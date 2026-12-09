@@ -24,7 +24,7 @@ export function TableInsertPicker({
     disabled: boolean;
     onInsert: (size: TableSize) => void;
 }) {
-    const t = useTranslations('worldLocation.table');
+    const t = useTranslations('richPage.table');
 
     const headerId = useId();
 

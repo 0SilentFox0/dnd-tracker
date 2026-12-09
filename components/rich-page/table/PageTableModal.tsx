@@ -3,11 +3,11 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { LocationBook } from '../LocationBook';
+import { RichPageBook } from '../RichPageBook';
 
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 
-export function LocationTableModal({
+export function PageTableModal({
     open,
     onOpenChange,
     children,
@@ -16,7 +16,7 @@ export function LocationTableModal({
     onOpenChange: (open: boolean) => void;
     children: ReactNode;
 }) {
-    const t = useTranslations('worldLocation.table');
+    const t = useTranslations('richPage.table');
 
     return (
         <ResponsiveDialog
@@ -27,11 +27,11 @@ export function LocationTableModal({
             size="lg"
             className="max-w-6xl"
         >
-            <LocationBook>
+            <RichPageBook>
                 <div className="loc-table-scroll max-h-[70dvh] overflow-y-auto">
                     {children}
                 </div>
-            </LocationBook>
+            </RichPageBook>
         </ResponsiveDialog>
     );
 }

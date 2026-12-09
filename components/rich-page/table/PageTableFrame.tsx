@@ -6,7 +6,7 @@ import { Maximize2 } from 'lucide-react';
 
 import { HudIconButton } from '@/components/hud';
 
-export function LocationTableFrame({
+export function PageTableFrame({
     onExpand,
     bar,
     barOpen = false,
@@ -17,14 +17,14 @@ export function LocationTableFrame({
     barOpen?: boolean;
     children: ReactNode;
 }) {
-    const t = useTranslations('worldLocation.table');
+    const t = useTranslations('richPage.table');
 
     return (
         <div className="relative my-3">
             {bar ? (
                 <div
                     contentEditable={false}
-                    data-slot="location-table-bar"
+                    data-slot="page-table-bar"
                     data-state={barOpen ? 'open' : 'closed'}
                     aria-hidden={!barOpen}
                     inert={!barOpen}

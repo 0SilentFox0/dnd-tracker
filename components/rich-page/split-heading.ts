@@ -100,7 +100,7 @@ export function splitHeadingTransaction(state: EditorState): Transaction | null 
     );
 }
 
-export function toggleLocationHeading(editor: Editor) {
+export function togglePageHeading(editor: Editor) {
     const tr = editor.isActive('heading', { level: LEVEL })
         ? null
         : splitHeadingTransaction(editor.state);

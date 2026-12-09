@@ -3,20 +3,20 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-import './location-page.css';
+import './rich-page.css';
 import { ScenarioBook } from '@/components/scenario/book/ScenarioBook';
 import { cn } from '@/lib/utils';
 
-export function LocationBook({
+export function RichPageBook({
     lore = false,
     children,
 }: {
     lore?: boolean;
     children: ReactNode;
 }) {
-    const t = useTranslations('worldLocation.book');
+    const t = useTranslations('richPage.book');
 
-    const te = useTranslations('world.location.editor');
+    const te = useTranslations('richPage.editor');
 
     const labels: CSSProperties & Record<`--${string}`, string> = {
         '--loc-read-label': JSON.stringify(te('readAloud')),

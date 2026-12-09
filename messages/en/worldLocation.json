@@ -5,15 +5,6 @@
     "settings": "Settings"
   },
   "facts": {
-    "tags": "Tags",
-    "fields": "Fields",
-    "text": "Description",
-    "editorLabel": "Location facts",
-    "fieldKey": "Field name",
-    "fieldValue": "Value",
-    "addField": "Add field",
-    "removeField": "Remove field",
-    "secretHint": "Tags and fields are visible to all players. Put hidden details in the description with the secret mark.",
     "empty": "No facts about this place yet",
     "template": {
       "label": "Template",
@@ -39,16 +30,6 @@
       "failed": "Failed"
     },
     "dmOnly": "DM only"
-  },
-  "gallery": {
-    "title": "Gallery",
-    "drop": "Add an image",
-    "hint": "JPEG, PNG or WebP",
-    "alt": "Illustration {index}",
-    "remove": "Remove image",
-    "zoom": "Enlarge image",
-    "limit": "Limit reached: {max}",
-    "uploadFailed": "Could not upload the image"
   },
   "templates": {
     "city": {
@@ -159,20 +140,5 @@
       "active": "Active",
       "completed": "Completed"
     }
-  },
-  "book": {
-    "secret": "Secret · visible to the DM only"
-  },
-  "table": {
-    "rowBefore": "Row above",
-    "rowAfter": "Row below",
-    "columnBefore": "Column left",
-    "columnAfter": "Column right",
-    "deleteRow": "Delete row",
-    "deleteColumn": "Delete column",
-    "deleteTable": "Delete table",
-    "expand": "Expand table",
-    "title": "Table",
-    "header": "Header row"
   }
 }

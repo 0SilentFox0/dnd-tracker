@@ -13,7 +13,7 @@ const noMentions = async () => [];
 
 const WRITE_BACK_MS = 400;
 
-export function LocationTableModalEditor({
+export function PageTableModalEditor({
     table,
     source,
 }: {

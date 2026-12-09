@@ -4,31 +4,33 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Editor } from '@tiptap/core';
 
-import { LocationTable } from './table/location-table';
-import { LocationBook } from './LocationBook';
-import { LocationEditorToolbar } from './LocationEditorToolbar';
+import { PageTable } from './table/page-table';
+import { RichPageBook } from './RichPageBook';
+import { RichPageToolbar } from './RichPageToolbar';
+import type { ImageUploadPort } from './types';
 
 import { RichTextEditor } from '@/components/scenario/editor/rich-text/RichTextEditor';
 import { HiddenFileInput } from '@/components/ui/file-button';
 import { useOptionalNotify } from '@/lib/hooks/common';
 import { useAutoMentionIndex, useMentionSearch } from '@/lib/hooks/scenario';
-import { useLocationImageUpload } from '@/lib/hooks/world';
 import type { RichDoc } from '@/types/scenario';
 
-export function LocationRichEditor({
+export function RichPageEditor({
     campaignId,
     doc,
+    image,
     label,
     lore = false,
     onChange,
 }: {
     campaignId: string;
     doc: RichDoc;
+    image: ImageUploadPort;
     label?: string;
     lore?: boolean;
     onChange: (doc: RichDoc) => void;
 }) {
-    const t = useTranslations('world.location');
+    const t = useTranslations('richPage.editor');
 
     const notify = useOptionalNotify();
 
@@ -41,8 +43,6 @@ export function LocationRichEditor({
         [search, index]
     );
 
-    const { upload, uploading } = useLocationImageUpload(campaignId);
-
     const [editor, setEditor] = useState<Editor | null>(null);
 
     const input = useRef<HTMLInputElement>(null);
@@ -51,46 +51,46 @@ export function LocationRichEditor({
         if (!editor) return;
 
         try {
-            const src = await upload(file, 'inline');
+            const src = await image.upload(file);
 
             editor
                 .chain()
                 .focus()
                 .insertContent({
                     type: 'image',
-                    attrs: { src, alt: t('editor.imageAlt'), caption: null },
+                    attrs: { src, alt: t('imageAlt'), caption: null },
                 })
                 .run();
         } catch (e) {
-            notify(e instanceof Error ? e.message : t('editor.imageFailed'));
+            notify(e instanceof Error ? e.message : t('imageFailed'));
         }
     };
 
     return (
         <div className="space-y-2">
-            <LocationEditorToolbar
+            <RichPageToolbar
                 editor={editor}
                 image={{
-                    busy: uploading,
+                    busy: image.uploading,
                     onInsert: () => input.current?.click(),
                 }}
             />
             <HiddenFileInput
                 ref={input}
                 accept="image/jpeg,image/png,image/webp"
-                inputLabel={t('editor.image')}
+                inputLabel={t('image')}
                 onFile={(f) => void onFile(f)}
             />
-            <LocationBook lore={lore}>
+            <RichPageBook lore={lore}>
                 <RichTextEditor
                     doc={doc}
-                    label={label ?? t('lore.editorLabel')}
-                    tableNode={LocationTable}
+                    label={label ?? t('label')}
+                    tableNode={PageTable}
                     mentions={mentions}
                     onChange={onChange}
                     onReady={setEditor}
                 />
-            </LocationBook>
+            </RichPageBook>
         </div>
     );
 }

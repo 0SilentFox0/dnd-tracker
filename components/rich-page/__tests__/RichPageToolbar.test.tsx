@@ -2,7 +2,7 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { LocationEditorToolbar } from '../LocationEditorToolbar';
+import { RichPageToolbar } from '../RichPageToolbar';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
 
@@ -12,17 +12,17 @@ vi.mock('../table/TableInsertPicker', () => ({
 
 afterEach(cleanup);
 
-describe('LocationEditorToolbar', () => {
+describe('RichPageToolbar', () => {
     it('sticks to the top of the scroll container on an opaque themed surface', () => {
         const { container } = render(
-            <LocationEditorToolbar
+            <RichPageToolbar
                 editor={null}
                 image={{ busy: false, onInsert: vi.fn() }}
             />
         );
 
         const bar = container.querySelector(
-            '[data-slot="location-editor-bar"]'
+            '[data-slot="page-editor-bar"]'
         ) as HTMLElement;
 
         expect(bar.className).toContain('sticky');

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 import { TableInsertPicker } from './table/TableInsertPicker';
-import { toggleLocationHeading } from './split-heading';
+import { togglePageHeading } from './split-heading';
 
 import { HudIconButton, HudToolbar } from '@/components/hud';
 import { useCssVarHeight } from '@/lib/hooks/common';
@@ -47,14 +47,14 @@ function Tool({
     );
 }
 
-export function LocationEditorToolbar({
+export function RichPageToolbar({
     editor,
     image,
 }: {
     editor: Editor | null;
     image: { onInsert: () => void; busy: boolean };
 }) {
-    const t = useTranslations('world.location.editor');
+    const t = useTranslations('richPage.editor');
 
     const tCallouts = useTranslations('scenario.calloutKinds');
 
@@ -81,7 +81,7 @@ export function LocationEditorToolbar({
     return (
         <div
             ref={bar}
-            data-slot="location-editor-bar"
+            data-slot="page-editor-bar"
             className="sticky -top-4 z-10 -mx-5 border-b border-hud-line bg-hud-panel px-5 py-1"
         >
             <HudToolbar
@@ -92,7 +92,7 @@ export function LocationEditorToolbar({
                     label={t('heading')}
                     active={state?.heading}
                     disabled={off}
-                    onClick={() => run(toggleLocationHeading)}
+                    onClick={() => run(togglePageHeading)}
                 >
                     <Heading3 className="size-4" />
                 </Tool>

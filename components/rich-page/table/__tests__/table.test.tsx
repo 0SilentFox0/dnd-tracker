@@ -10,8 +10,8 @@ import {
 import type { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { LocationRichText } from '../../LocationRichText';
-import { LocationTable } from '../location-table';
+import { RichPageText } from '../../RichPageText';
+import { PageTable } from '../page-table';
 import { TableInsertPicker } from '../TableInsertPicker';
 import { replaceTableNode } from '../write-back';
 
@@ -47,7 +47,7 @@ async function mountEditor(onChange = vi.fn()) {
             doc={tableDoc}
             label="lore"
             mentions={mentions}
-            tableNode={LocationTable}
+            tableNode={PageTable}
             onChange={onChange}
             onReady={(e) => {
                 editor = e;
@@ -69,7 +69,7 @@ describe('TableInsertPicker', () => {
         render(<TableInsertPicker disabled={false} onInsert={onInsert} />);
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'worldLocation.table.title' })
+            screen.getByRole('button', { name: 'richPage.table.title' })
         );
 
         const cells = screen
@@ -95,7 +95,7 @@ describe('table toolbar', () => {
 
         const bar = () =>
             document.querySelector(
-                '[data-slot="location-table-bar"]'
+                '[data-slot="page-table-bar"]'
             ) as HTMLElement;
 
         // out of flow, so showing it never moves the content; hidden from AT and pointer while closed
@@ -116,36 +116,36 @@ describe('table toolbar', () => {
         await waitFor(() => expect(e.isActive('table')).toBe(true));
         await waitFor(() =>
             expect(
-                screen.getByRole('toolbar', { name: 'worldLocation.table.title' })
+                screen.getByRole('toolbar', { name: 'richPage.table.title' })
             ).toBeTruthy()
         );
         expect(bar().getAttribute('data-state')).toBe('open');
         expect(bar().querySelector('[role="toolbar"]')).toBeTruthy();
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'worldLocation.table.rowAfter' })
+            screen.getByRole('button', { name: 'richPage.table.rowAfter' })
         );
         expect(rowCount(e)).toBe(3);
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'worldLocation.table.columnBefore' })
+            screen.getByRole('button', { name: 'richPage.table.columnBefore' })
         );
         expect(e.state.doc.firstChild?.firstChild?.childCount).toBe(3);
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'worldLocation.table.deleteRow' })
+            screen.getByRole('button', { name: 'richPage.table.deleteRow' })
         );
         expect(rowCount(e)).toBe(2);
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'worldLocation.table.header' })
+            screen.getByRole('button', { name: 'richPage.table.header' })
         );
         expect(e.state.doc.firstChild?.firstChild?.firstChild?.type.name).toBe(
             'tableHeader'
         );
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'worldLocation.table.deleteTable' })
+            screen.getByRole('button', { name: 'richPage.table.deleteTable' })
         );
         expect(e.state.doc.firstChild?.type.name).not.toBe('table');
     });
@@ -167,7 +167,7 @@ describe('table expand modal', () => {
         const e = await mountEditor();
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'worldLocation.table.expand' })
+            screen.getByRole('button', { name: 'richPage.table.expand' })
         );
 
         const dialog = await screen.findByRole('dialog');
@@ -179,7 +179,7 @@ describe('table expand modal', () => {
         expect(box).not.toBeNull();
 
         fireEvent.click(
-            screen.getAllByRole('button', { name: 'worldLocation.table.rowAfter' })[0]
+            screen.getAllByRole('button', { name: 'richPage.table.rowAfter' })[0]
         );
 
         await waitFor(() => expect(rowCount(e)).toBe(3));
@@ -190,13 +190,13 @@ describe('table expand modal', () => {
         const e = await mountEditor();
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'worldLocation.table.expand' })
+            screen.getByRole('button', { name: 'richPage.table.expand' })
         );
         await screen.findByRole('dialog');
 
         fireEvent.click(
             screen.getAllByRole('button', {
-                name: 'worldLocation.table.rowAfter',
+                name: 'richPage.table.rowAfter',
             })[0]
         );
 
@@ -209,7 +209,7 @@ describe('table expand modal', () => {
     it('closes the dialog', async () => {
         await mountEditor();
         fireEvent.click(
-            screen.getByRole('button', { name: 'worldLocation.table.expand' })
+            screen.getByRole('button', { name: 'richPage.table.expand' })
         );
         await screen.findByRole('dialog');
 
@@ -236,14 +236,14 @@ describe('replaceTableNode', () => {
 
 describe('read-only table', () => {
     it('wraps in a scroll container and expands read-only', async () => {
-        render(<LocationRichText doc={tableDoc} campaignId="c1" />);
+        render(<RichPageText doc={tableDoc} campaignId="c1" />);
 
         expect(
             document.querySelector('.loc-table-scroll table td')?.textContent
         ).toBe('a');
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'worldLocation.table.expand' })
+            screen.getByRole('button', { name: 'richPage.table.expand' })
         );
 
         const dialog = await screen.findByRole('dialog');
@@ -251,7 +251,7 @@ describe('read-only table', () => {
         expect(dialog.querySelector('table')).not.toBeNull();
         expect(dialog.querySelector('[contenteditable="true"]')).toBeNull();
         expect(
-            screen.queryByRole('button', { name: 'worldLocation.table.rowAfter' })
+            screen.queryByRole('button', { name: 'richPage.table.rowAfter' })
         ).toBeNull();
     });
 });

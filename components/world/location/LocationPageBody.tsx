@@ -3,12 +3,12 @@
 import { useId, useMemo, useState } from 'react';
 
 import { LocationBanner } from './LocationBanner';
-import { LocationSaveStatus } from './LocationSaveStatus';
 import { LocationTabPanel } from './LocationTabPanel';
 import { LocationTabs } from './LocationTabs';
 import type { LocationDmTabs } from './types';
 
 import { QueryState } from '@/components/common/states';
+import { DraftSaveStatus } from '@/components/rich-page/DraftSaveStatus';
 import { useLocationPage, useLocationPageDraft } from '@/lib/hooks/world';
 import { visibleLocationTabs } from '@/lib/utils/world/location-tabs';
 import type {
@@ -90,7 +90,7 @@ function LocationPageEditor({
                     actions={actions}
                     dm={dm}
                 />
-                <LocationSaveStatus
+                <DraftSaveStatus
                     status={status}
                     reload={() => void draftActions.reload()}
                 />

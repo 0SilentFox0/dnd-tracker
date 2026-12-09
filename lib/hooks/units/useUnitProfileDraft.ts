@@ -31,7 +31,7 @@ export function useUnitProfileDraft({
 }) {
     const queryClient = useQueryClient();
 
-    const t = useTranslations('world.location.draft');
+    const t = useTranslations('richPage.draft');
 
     const io = useMemo(() => {
         const setCache = (r: UnitProfileResponse) =>

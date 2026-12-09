@@ -3,18 +3,16 @@
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
-import type { useLocationPageDraft } from '@/lib/hooks/world';
+import type { DraftStatus } from '@/lib/hooks/common';
 
-type Draft = ReturnType<typeof useLocationPageDraft>;
-
-export function LocationSaveStatus({
+export function DraftSaveStatus({
     status,
     reload,
 }: {
-    status: Draft['status'];
+    status: DraftStatus;
     reload: () => void;
 }) {
-    const t = useTranslations('world.location.draft');
+    const t = useTranslations('richPage.draft');
 
     if (status.readOnly) return null;
 

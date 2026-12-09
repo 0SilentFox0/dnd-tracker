@@ -11,18 +11,18 @@ import {
     LOCATION_FIELD_VALUE_MAX,
     LOCATION_FIELDS_MAX,
 } from '@/lib/constants/world';
-import type { LocationField } from '@/types/world-location';
+import type { PageField } from '@/types/rich-page';
 
-export function LocationFieldsEditor({
+export function FactsFieldsEditor({
     value,
     onChange,
 }: {
-    value: LocationField[];
-    onChange: (next: LocationField[]) => void;
+    value: PageField[];
+    onChange: (next: PageField[]) => void;
 }) {
-    const t = useTranslations('worldLocation.facts');
+    const t = useTranslations('richPage.fields');
 
-    const patch = (index: number, change: Partial<LocationField>) =>
+    const patch = (index: number, change: Partial<PageField>) =>
         onChange(value.map((f, i) => (i === index ? { ...f, ...change } : f)));
 
     return (

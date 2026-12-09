@@ -23,8 +23,8 @@ vi.mock('@/lib/api/world', () => ({
     uploadLocationImage: vi.fn(),
     discardWorldMapUpload: vi.fn(),
 }));
-vi.mock('../LocationRichEditor', () => ({
-    LocationRichEditor: () => <div data-testid="editor" />,
+vi.mock('@/components/rich-page/RichPageEditor', () => ({
+    RichPageEditor: () => <div data-testid="editor" />,
 }));
 
 const doc = (text: string) => ({

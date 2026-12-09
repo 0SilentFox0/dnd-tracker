@@ -56,7 +56,7 @@ function Action({
 }
 
 export function TableToolbar({ editor }: { editor: Editor | null }) {
-    const t = useTranslations('worldLocation.table');
+    const t = useTranslations('richPage.table');
 
     const state = useEditorState({
         editor,

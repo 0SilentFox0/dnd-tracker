@@ -38,6 +38,7 @@ export type PackKey =
     | 'story'
     | 'mapStamps'
     | 'worldLocation'
+    | 'richPage'
     | 'battle'
     | 'battlePlan'
     | 'ai'

@@ -8,12 +8,12 @@ import {
     useEditorState,
 } from '@tiptap/react';
 
-import { LocationTableFrame } from './LocationTableFrame';
-import { LocationTableModal } from './LocationTableModal';
-import { LocationTableModalEditor } from './LocationTableModalEditor';
+import { PageTableFrame } from './PageTableFrame';
+import { PageTableModal } from './PageTableModal';
+import { PageTableModalEditor } from './PageTableModalEditor';
 import { TableToolbar } from './TableToolbar';
 
-export function LocationTableNodeView({ editor, node, getPos }: NodeViewProps) {
+export function PageTableNodeView({ editor, node, getPos }: NodeViewProps) {
     const [open, setOpen] = useState(false);
 
     const editing = useEditorState({
@@ -31,7 +31,7 @@ export function LocationTableNodeView({ editor, node, getPos }: NodeViewProps) {
 
     return (
         <NodeViewWrapper>
-            <LocationTableFrame
+            <PageTableFrame
                 onExpand={() => setOpen(true)}
                 bar={<TableToolbar editor={editor} />}
                 barOpen={editing}
@@ -39,13 +39,13 @@ export function LocationTableNodeView({ editor, node, getPos }: NodeViewProps) {
                 <table>
                     <NodeViewContent<'tbody'> as="tbody" />
                 </table>
-            </LocationTableFrame>
-            <LocationTableModal open={open} onOpenChange={setOpen}>
-                <LocationTableModalEditor
+            </PageTableFrame>
+            <PageTableModal open={open} onOpenChange={setOpen}>
+                <PageTableModalEditor
                     table={node.toJSON()}
                     source={{ editor, getPos }}
                 />
-            </LocationTableModal>
+            </PageTableModal>
         </NodeViewWrapper>
     );
 }

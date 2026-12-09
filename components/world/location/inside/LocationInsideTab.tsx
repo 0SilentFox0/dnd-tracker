@@ -3,14 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { Boxes, Lock } from 'lucide-react';
 
-import { LocationBook } from '../LocationBook';
-import { LocationRichEditor } from '../LocationRichEditor';
-import { LocationRichText } from '../LocationRichText';
 import { LocationBattleTrackBlock } from './LocationBattleTrackBlock';
 import { LocationCollectedList } from './LocationCollectedList';
 
 import { EmptyState } from '@/components/common/states';
-import type { LocationDraftValues } from '@/lib/hooks/world';
+import { RichPageBook } from '@/components/rich-page/RichPageBook';
+import { RichPageEditor } from '@/components/rich-page/RichPageEditor';
+import { RichPageText } from '@/components/rich-page/RichPageText';
+import { type LocationDraftValues, useRichPageImage } from '@/lib/hooks/world';
 import { hasCollected, hasDoc } from '@/lib/utils/world/location-tabs';
 import type { RichDoc } from '@/types/scenario';
 import type {
@@ -38,6 +38,8 @@ export function LocationInsideTab({
 }) {
     const t = useTranslations('worldLocation.inside');
 
+    const image = useRichPageImage(campaignId);
+
     const hasManual = hasDoc(inside);
 
     if (!onChange && !hasManual && !hasCollected(collected))
@@ -53,8 +55,9 @@ export function LocationInsideTab({
             {onChange ? (
                 <div className="space-y-2">
                     <h3 className="hud-label">{t('manual')}</h3>
-                    <LocationRichEditor
+                    <RichPageEditor
                         campaignId={campaignId}
+                        image={image}
                         doc={inside}
                         label={t('editorLabel')}
                         onChange={onChange}
@@ -77,9 +80,9 @@ export function LocationInsideTab({
                 </section>
             ) : null}
             {!onChange && hasManual ? (
-                <LocationBook>
-                    <LocationRichText doc={inside} campaignId={campaignId} />
-                </LocationBook>
+                <RichPageBook>
+                    <RichPageText doc={inside} campaignId={campaignId} />
+                </RichPageBook>
             ) : null}
         </div>
     );

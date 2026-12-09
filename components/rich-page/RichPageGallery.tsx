@@ -4,28 +4,28 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
+import type { ImageUploadPort } from './types';
+
 import { ImageZoomDialog } from '@/components/common/entity/ImageZoomDialog';
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { FileDropZone } from '@/components/common/fields/FileDropZone';
 import { HudButton, HudIconButton } from '@/components/hud';
-import { LOCATION_GALLERY_MAX } from '@/lib/constants/world';
 import { useOptionalNotify } from '@/lib/hooks/common';
-import { useLocationImageUpload } from '@/lib/hooks/world';
 
-export function LocationGallery({
-    campaignId,
+export function RichPageGallery({
     urls,
+    max,
+    image,
     onChange,
 }: {
-    campaignId: string;
     urls: string[];
+    max: number;
+    image?: ImageUploadPort;
     onChange?: (urls: string[]) => void;
 }) {
-    const t = useTranslations('worldLocation.gallery');
+    const t = useTranslations('richPage.gallery');
 
     const notify = useOptionalNotify();
-
-    const { upload, uploading } = useLocationImageUpload(campaignId);
 
     const urlsRef = useRef(urls);
 
@@ -35,13 +35,17 @@ export function LocationGallery({
 
     const [zoomed, setZoomed] = useState<number | null>(null);
 
-    if (!onChange && !urls.length) return null;
+    const editable = Boolean(onChange && image);
 
-    const full = urls.length >= LOCATION_GALLERY_MAX;
+    if (!editable && !urls.length) return null;
+
+    const full = urls.length >= max;
 
     const add = async (file: File) => {
+        if (!image) return;
+
         try {
-            const uploaded = await upload(file, 'inline');
+            const uploaded = await image.upload(file);
 
             onChange?.([...urlsRef.current, uploaded]);
         } catch (e) {
@@ -82,13 +86,13 @@ export function LocationGallery({
                             ) : null}
                         </li>
                     ))}
-                    {onChange ? (
-                        <li className="h-28" title={full ? t('limit', { max: LOCATION_GALLERY_MAX }) : t('hint')}>
+                    {onChange && image ? (
+                        <li className="h-28" title={full ? t('limit', { max }) : t('hint')}>
                             <FileDropZone
                                 compact
                                 accept="image/jpeg,image/png,image/webp"
                                 label={t('drop')}
-                                state={{ disabled: full, busy: uploading }}
+                                state={{ disabled: full, busy: image.uploading }}
                                 onFile={(f) => void add(f)}
                             />
                         </li>

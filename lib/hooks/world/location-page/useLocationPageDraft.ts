@@ -53,7 +53,7 @@ export function useLocationPageDraft({
 
     const queryClient = useQueryClient();
 
-    const t = useTranslations('world.location.draft');
+    const t = useTranslations('richPage.draft');
 
     const io = useMemo(
         () => ({

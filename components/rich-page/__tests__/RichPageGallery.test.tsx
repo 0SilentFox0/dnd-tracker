@@ -2,16 +2,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { LocationGallery } from '../LocationGallery';
+import { RichPageGallery } from '../RichPageGallery';
 
 let resolveUpload: (url: string) => void = () => undefined;
 
-vi.mock('@/lib/hooks/world', () => ({
-    useLocationImageUpload: () => ({
-        uploading: false,
-        upload: () => new Promise<string>((r) => (resolveUpload = r)),
-    }),
-}));
+const image = {
+    uploading: false,
+    upload: () => new Promise<string>((r) => (resolveUpload = r)),
+};
+
 vi.mock('@/components/common/entity/OptimizedImage', () => ({
     OptimizedImage: () => <span />,
 }));
@@ -29,16 +28,17 @@ vi.mock('@/components/ui/file-button', () => ({
     ),
 }));
 
-describe('LocationGallery', () => {
+describe('RichPageGallery', () => {
     afterEach(cleanup);
 
     it('keeps a tile removed while an upload was in flight removed', async () => {
         const onChange = vi.fn();
 
         const { rerender } = render(
-            <LocationGallery
-                campaignId="c"
+            <RichPageGallery
                 urls={['a', 'b']}
+                max={24}
+                image={image}
                 onChange={onChange}
             />
         );
@@ -47,7 +47,12 @@ describe('LocationGallery', () => {
             target: { files: [new File(['x'], 'a.png')] },
         });
         rerender(
-            <LocationGallery campaignId="c" urls={['a']} onChange={onChange} />
+            <RichPageGallery
+                urls={['a']}
+                max={24}
+                image={image}
+                onChange={onChange}
+            />
         );
         resolveUpload('new');
 

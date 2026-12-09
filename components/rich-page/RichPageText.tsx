@@ -1,11 +1,11 @@
 'use client';
 
-import { LocationReadTable } from './table/LocationReadTable';
+import { PageReadTable } from './table/PageReadTable';
 
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import type { RichDoc } from '@/types/scenario';
 
-export function LocationRichText({
+export function RichPageText({
     doc,
     campaignId,
 }: {
@@ -16,7 +16,7 @@ export function LocationRichText({
         <ScenarioRichText
             doc={doc}
             campaignId={campaignId}
-            renderTable={(rows) => <LocationReadTable rows={rows} />}
+            renderTable={(rows) => <PageReadTable rows={rows} />}
         />
     );
 }
