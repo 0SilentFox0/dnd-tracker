@@ -4,6 +4,8 @@ import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
 import {
     ZoneBarrierSchema,
     ZoneMissileSchema,
+    ZoneSpellBlockSchema,
+    ZoneTeleportSchema,
     zoneTriggerConflicts,
     ZoneTriggerSchema,
 } from '@/lib/utils/spells/model/zone-schema';
@@ -42,6 +44,8 @@ export const zoneSchema = <N extends z.ZodType>(rounds: N) =>
             move: ZoneMoveSchema.optional(),
             barrier: ZoneBarrierSchema.optional(),
             blocksMissiles: ZoneMissileSchema.optional(),
+            blocksTeleport: ZoneTeleportSchema.optional(),
+            blocksSpells: ZoneSpellBlockSchema.optional(),
             hidden: z.literal(true).optional(),
             consumeOnFire: z.literal(true).optional(),
             suppress: z.literal('magic').optional(),

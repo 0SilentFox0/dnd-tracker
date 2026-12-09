@@ -787,6 +787,19 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     zone: {
                         rounds: LONG,
                         side: 'all',
+                        blocksTeleport: {
+                            dir: 'in',
+                            save: 'charisma',
+                            who: {
+                                tags: [
+                                    'celestial',
+                                    'elemental',
+                                    'fey',
+                                    'fiend',
+                                    'undead',
+                                ],
+                            },
+                        },
                         barrier: {
                             blocks: 'enter',
                             who: {
@@ -819,6 +832,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         rounds: ROUNDS_PER_DAY,
                         label: 'Forbiddance',
                         side: 'all',
+                        blocksTeleport: { dir: 'in' },
                         onEnter: FORBIDDANCE_BURN,
                         onTurnEnd: FORBIDDANCE_BURN,
                     },
@@ -837,6 +851,12 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         rounds: LONG,
                         label: 'Hallowed Ground',
                         side: 'all',
+                        blocksTeleport: {
+                            dir: 'both',
+                            who: {
+                                tags: ['celestial', 'elemental', 'fey', 'fiend', 'undead'],
+                            },
+                        },
                         barrier: {
                             blocks: 'enter',
                             who: {
@@ -1439,11 +1459,12 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         rounds: LONG,
                         side: 'all',
                         barrier: { blocks: 'both', who: 'all' },
+                        blocksTeleport: { dir: 'out', save: 'charisma' },
                     },
                 },
                 [
                     note(
-                        'Teleporting or planar travel out of the cage needs a Charisma save; the DM resolves it.'
+                        'Leaving the cage by teleportation or planar travel needs a Charisma save, which the engine rolls for teleports; the DM resolves the rest.'
                     ),
                 ]
             ),
@@ -1881,7 +1902,28 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
             passwall: utility(SELF, [sheet(1, 'hour'), askDm()]),
             prestidigitation: utility(),
-            'private-sanctum': utility(SELF, [sheet(24, 'hour')]),
+            'private-sanctum': effects(
+                {
+                    kind: 'template',
+                    shape: 'cube',
+                    size: 30,
+                    side: 'all',
+                    maxTargets: 20,
+                    range: 120,
+                    zone: {
+                        rounds: ROUNDS_PER_DAY,
+                        label: 'Private Sanctum',
+                        side: 'all',
+                        terrain: ['blocksSight'],
+                        blocksTeleport: { dir: 'both' },
+                    },
+                },
+                [
+                    note(
+                        'The sanctum is sized 30 ft; sound, divination and planar travel properties stay with the DM.'
+                    ),
+                ]
+            ),
             'programmed-illusion': effects(
                 cubeZone(30, 120, {
                     rounds: ROUNDS_PER_DAY,
@@ -1954,11 +1996,12 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         rounds: LONG,
                         side: 'all',
                         barrier: { blocks: 'both', who: 'enemies' },
+                        blocksSpells: { maxLevel: 3 },
                     },
                 },
                 [
                     note(
-                        'The hut bars the caster’s enemies; weather, opacity and the block on spells of level 3 or lower are not modelled.'
+                        'The hut bars the caster’s enemies and shuts out spells of level 3 or lower; weather and opacity are not modelled.'
                     ),
                 ]
             ),

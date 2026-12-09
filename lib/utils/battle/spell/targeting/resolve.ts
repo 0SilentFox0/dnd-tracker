@@ -35,6 +35,7 @@ import {
     type SpellRef,
     type SpellTargetResolution,
 } from '@/lib/utils/battle/spell/targeting/types';
+import { withoutWarded } from '@/lib/utils/battle/spell/targeting/ward-filter';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import type { CastTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
@@ -270,7 +271,13 @@ export function resolveSpellTargets(
             ? { ...reached, maxTargets: reached.maxTargets + extra }
             : reached;
 
-    const res = resolveRaw(ps, caster, spell, widened, chosenIds, mapCtx);
+    const res = withoutWarded(
+        resolveRaw(ps, caster, spell, widened, chosenIds, mapCtx),
+        ps,
+        caster,
+        Math.max(spell.level, mapCtx?.castLevel ?? 0),
+        mapCtx?.map
+    );
 
     const charmers = conditionSourceIds(caster, 'charmed', ps);
 

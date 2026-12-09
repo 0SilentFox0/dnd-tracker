@@ -317,6 +317,11 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
                     maxCells: feetToCells(feet, flow.ctx.rules),
                 }),
                 ...(passengerId && { passengerId }),
+                gate: {
+                    rules: flow.ctx.rules,
+                    rng: flow.ctx.rng,
+                    round: flow.ctx.round,
+                },
             }
         );
 

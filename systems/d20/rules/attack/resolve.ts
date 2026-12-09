@@ -1,3 +1,4 @@
+import { d20MissileBlocked } from './missile';
 import { calculateAttackRoll } from './roll';
 
 import { autoCritsAdjacent } from '@/lib/utils/battle/attack/adjacent-crit';
@@ -201,6 +202,21 @@ export function resolveD20Attack(ctx: ResolveAttackCtx): ResolvedAttack {
         participants,
         modifiers[targetId]
     );
+
+    if (d20MissileBlocked(ctx))
+        return {
+            isHit: false,
+            attackRoll: rolled,
+            defenseValue: targetAC,
+            lines: [
+                ...lines,
+                textRef('battleD20.missileBlocked', {
+                    name: attacker.basicInfo.name,
+                    target: target.basicInfo.name,
+                }),
+            ],
+            uses: [],
+        };
 
     const guaranteedHit =
         findFlags(

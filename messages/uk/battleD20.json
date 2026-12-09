@@ -40,6 +40,7 @@
     "missToHit": "{who} ({ability}): промах перетворено на влучання ({before} проти {after})",
     "addDice": "{who} ({ability}): результат змінено {before} -> {after}"
   },
+  "missileBlocked": "{name}: снаряд відхиляє стіна вітру, постріл по {target} промахується",
   "initiativeSwap": {
     "title": "Обмін ініціативою",
     "ally": "Союзник",

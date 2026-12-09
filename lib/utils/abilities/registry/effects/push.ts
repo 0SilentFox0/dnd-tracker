@@ -13,6 +13,7 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { hazardHit, hazardUnder } from '@/lib/utils/battle/grid/hazard';
 import { isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { forceMove } from '@/lib/utils/battle/grid/push';
+import { teleportBlocked } from '@/lib/utils/battle/spell/zone-teleport';
 import type { AbilityEvent } from '@/types/abilities';
 import type { LogLine } from '@/types/text';
 
@@ -85,6 +86,26 @@ export function applyPush(
         )
             continue;
 
+        const ward = effect.teleport
+            ? teleportBlocked(
+                  map,
+                  ps,
+                  target,
+                  target.battleData.position,
+                  ctx.aim ?? eventCell,
+                  { rules: ctx.rules, rng: ctx.rng, round: ctx.round }
+              )
+            : undefined;
+
+        if (ward) {
+            ps = ward.participants;
+
+            if (ward.blocked) {
+                messages.push(...ward.lines);
+                continue;
+            }
+        }
+
         const { position, steps } = forceMove(map, ps, target, {
             mode: effect.mode ?? 'away',
             from: origin,
@@ -103,9 +124,11 @@ export function applyPush(
             continue;
         }
 
+        const current = findParticipant(ps, id) ?? target;
+
         const moved = {
-            ...target,
-            battleData: { ...target.battleData, position },
+            ...current,
+            battleData: { ...current.battleData, position },
         };
 
         ps = replaceParticipant(ps, moved);

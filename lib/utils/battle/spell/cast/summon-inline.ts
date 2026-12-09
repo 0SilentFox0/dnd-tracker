@@ -1,6 +1,7 @@
 import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
+import { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';
 import { withCasterDc } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
 import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
@@ -35,12 +36,7 @@ const baseCount = (
     typeof count === 'number'
         ? count
         : clamp(
-              caster.abilities.modifiers[
-                  count.ability === 'spellcasting'
-                      ? (caster.spellcasting.spellcastingAbility ??
-                        'intelligence')
-                      : count.ability
-              ] ?? 1,
+              abilityModOf(caster, count.ability),
               SUMMON_COUNT_BOUNDS[0],
               SUMMON_COUNT_BOUNDS[1]
           );

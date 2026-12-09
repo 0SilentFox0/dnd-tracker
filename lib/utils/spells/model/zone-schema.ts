@@ -104,3 +104,17 @@ export function zoneTriggerConflicts(
 
     return all.some((t) => t?.save && t.systemTest);
 }
+
+export const ZoneTeleportSchema = z.object({
+    dir: z.enum(['in', 'out', 'both']),
+    save: z.enum(ABILITY_KEYS).optional(),
+    who: z
+        .object({
+            tags: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
+        })
+        .optional(),
+});
+
+export const ZoneSpellBlockSchema = z.object({
+    maxLevel: z.number().int().min(0).max(9).optional(),
+});

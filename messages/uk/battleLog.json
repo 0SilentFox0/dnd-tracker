@@ -446,6 +446,7 @@
     "segmentDestroyed": "🧱 {name} руйнує сегмент стіни",
     "teleport": "🌀 {mover}: телепортується",
     "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна",
+    "teleportWarded": "🌀 {mover}: {spell} не дозволяє телепортацію",
     "teleportPassenger": "🌀 {mover} переносить із собою {passenger}",
     "teleportNoPassenger": "🌀 {mover}: поруч немає союзника, якого можна перенести",
     "sensorPlaced": "👁 {spell}: на мапі з'являється сенсор",

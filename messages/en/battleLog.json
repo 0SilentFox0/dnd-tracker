@@ -446,6 +446,7 @@
     "segmentDestroyed": "🧱 {name} destroys the wall segment",
     "teleport": "🌀 {mover}: teleports",
     "teleportBlocked": "🌀 {mover}: the destination cell is blocked or out of reach",
+    "teleportWarded": "🌀 {mover}: {spell} blocks the teleportation",
     "teleportPassenger": "🌀 {mover} carries {passenger} along",
     "teleportNoPassenger": "🌀 {mover}: no adjacent ally to carry along",
     "sensorPlaced": "👁 {spell}: a sensor is placed on the map",

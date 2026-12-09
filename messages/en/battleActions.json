@@ -121,7 +121,8 @@
       "pickChainFirst": "Pick one first target of the chain",
       "tooMany": "Too many targets",
       "charmerHostile": "You cannot cast hostile spells on whoever charmed you",
-      "indifferentHostile": "Calm forbids casting hostile spells on that side"
+      "indifferentHostile": "Calm forbids casting hostile spells on that side",
+      "warded": "A ward keeps the spell from reaching the target"
     },
     "castFinished": "casting finished",
     "extensionDropped": "{name} is beyond what the roll of {spell} could reach and is spared",
