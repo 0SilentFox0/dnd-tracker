@@ -56,4 +56,16 @@ describe('SpellPageHero', () => {
             '_blank'
         );
     });
+
+    it('shows the group once in the type line', async () => {
+        const { container } = await render(
+            spell({
+                spellGroup: { id: 'g', name: 'Evocation' },
+            } as Partial<Spell>)
+        );
+
+        const line = container.querySelector('p');
+
+        expect(line?.textContent?.match(/Evocation/g)).toHaveLength(1);
+    });
 });

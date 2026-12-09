@@ -65,7 +65,7 @@ export function SpellPageHero({
         card.school ?? tg(`spellLevels.${card.level}` as 'spellLevels.0'),
         spell.spellGroup?.name,
     ]
-        .filter(Boolean)
+        .filter((part, i, all) => part && all.indexOf(part) === i)
         .join(' · ');
 
     return (
