@@ -591,5 +591,6 @@ describe('moveSelf', () => {
 
         expect(dice(4)).toBe('5d8');
         expect(dice(4, { maxDice: 4 })).toBe('4d8');
+        expect(dice(4, { extraDice: '0d6' })).toBe('0d6');
     });
 });

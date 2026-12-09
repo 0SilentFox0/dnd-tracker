@@ -33,7 +33,7 @@ function riderDice(
 ): string {
     const m = DICE_COUNT.exec(effect.extraDice);
 
-    if (!m || !effect.upcastDice || steps <= 0) return effect.extraDice;
+    if (!m || Number(m[1]) === 0 || !effect.upcastDice || steps <= 0) return effect.extraDice;
 
     const count = Math.min(
         Number(m[1]) + effect.upcastDice * steps,
