@@ -12,9 +12,9 @@ vi.hoisted(() => {
             !['postgres:', 'postgresql:'].includes(url.protocol) ||
             !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) ||
             url.port !== '54322' ||
-            url.pathname !== '/constructor'
+            url.pathname.length < 2
         )
-            throw Error('LOCAL_CONSTRUCTOR_REQUIRED');
+            throw Error('LOCAL_DEV_DATABASE_REQUIRED');
 
         url.searchParams.set('connection_limit', '1');
         process.env[key] = url.toString();
@@ -160,6 +160,7 @@ it('export import source-update roundtrip preserves nested refs and records boun
                 kind: 'template',
                 visibility: 'official',
                 credits: 'Synthetic source',
+                rules: { system: { key: 'dnd5e' } },
             },
         });
 
@@ -172,6 +173,7 @@ it('export import source-update roundtrip preserves nested refs and records boun
                 inviteCode: randomUUID(),
                 createdFromId: source.id,
                 credits: 'Synthetic source',
+                rules: { system: { key: 'dnd5e' } },
             },
         });
 

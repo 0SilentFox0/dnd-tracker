@@ -16,6 +16,7 @@ import { targetHasTag } from '../traits/creature';
 import { grantedApAt } from '../traits/granted-armour';
 import { withFireWounds } from '../traits/regeneration';
 import { wardRoll } from '../traits/size';
+import { hasTalent } from '../traits/talents';
 import { entryReaches } from './attribute-tags';
 import { channelGainUpdate } from './channel-gain';
 
@@ -49,6 +50,8 @@ const isCharacteristic = (
 ): key is (typeof CHARACTERISTIC_KEYS)[number] =>
     (CHARACTERISTIC_KEYS as readonly string[]).includes(key);
 
+const HOLY_HATRED_WOUNDS = 2;
+
 /** Flat spell power (p235): the listed Damage plus WPB for a magic missile, plus the scaling bonus and overcast; dice-less spells only */
 export const wfrpSpellPower: NonNullable<RuleSystemMagic['spellPower']> = (
     c
@@ -69,6 +72,11 @@ export const wfrpSpellPower: NonNullable<RuleSystemMagic['spellPower']> = (
             : 0;
 
     const total = listed + wpb + scaled + c.overcastDamage;
+
+    const wrath =
+        magic.kind === 'miracle' && hasTalent(c.caster, 'holyHatred')
+            ? HOLY_HATRED_WOUNDS
+            : 0;
 
     const rows = [
         stepRow(textRef('battleWfrp.damage.steps.spell'), signed(listed)),
@@ -93,7 +101,21 @@ export const wfrpSpellPower: NonNullable<RuleSystemMagic['spellPower']> = (
             : []),
     ];
 
-    return { damage: total, heal: total, breakdown: rows };
+    return {
+        damage: total + wrath,
+        heal: total,
+        breakdown: [
+            ...rows,
+            ...(wrath
+                ? [
+                      stepRow(
+                          textRef('battleWfrp.damage.steps.holyHatred'),
+                          signed(wrath)
+                      ),
+                  ]
+                : []),
+        ],
+    };
 };
 
 const step = (key: string, value: number): MitigateStep => ({

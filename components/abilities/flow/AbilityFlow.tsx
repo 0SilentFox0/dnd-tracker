@@ -4,14 +4,20 @@ import { type ReactNode, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronRight } from 'lucide-react';
 
-import { FLOW_BORDER, FLOW_TEXT, type FlowPart } from './flow-part';
+import {
+    FLOW_BORDER,
+    FLOW_NEUTRAL,
+    FLOW_TEXT,
+    type FlowPart,
+} from './flow-part';
 
 import { HudButton } from '@/components/hud';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import { cn } from '@/lib/utils';
-import type {
-    AbilityFlowSummary,
-    Segment,
+import {
+    type AbilityFlowSummary,
+    type Segment,
+    segmentsDealDamage,
 } from '@/lib/utils/abilities/segments';
 
 interface AbilityFlowProps {
@@ -20,6 +26,7 @@ interface AbilityFlowProps {
     onChipClick?: (part: FlowPart) => void;
     sectionId?: (part: FlowPart) => string;
     as?: 'div' | 'span';
+    palette?: 'default' | 'page';
 }
 
 export function AbilityFlow({
@@ -28,6 +35,7 @@ export function AbilityFlow({
     onChipClick,
     sectionId,
     as: Root = 'div',
+    palette = 'default',
 }: AbilityFlowProps) {
     const t = useTranslations('abilities.flow');
 
@@ -35,12 +43,22 @@ export function AbilityFlow({
 
     const compact = variant === 'card';
 
-    const chip = (part: FlowPart, key: string, body: string): ReactNode => {
+    const chip = (
+        part: FlowPart,
+        key: string,
+        body: string,
+        neutral: boolean
+    ): ReactNode => {
+        const tone = neutral ? FLOW_NEUTRAL : null;
+
+        const colorPart: FlowPart =
+            palette === 'page' && part === 'if' ? 'when' : part;
+
         const className = cn(
             'inline-flex min-w-0 items-baseline gap-1.5 rounded-lg border bg-hud-field/60 px-2 py-0.5 text-left',
             compact ? 'text-xs' : 'text-sm',
-            FLOW_BORDER[part],
-            FLOW_TEXT[part]
+            tone?.border ?? FLOW_BORDER[colorPart],
+            tone?.text ?? FLOW_TEXT[colorPart]
         );
 
         const content = (
@@ -84,9 +102,15 @@ export function AbilityFlow({
             .filter((g) => g.items.length)
             .map((g) => ({
                 part: g.part,
-                bodies: g.items.map((segs) => text.segments(segs)),
+                bodies: g.items.map((segs) => ({
+                    body: text.segments(segs),
+                    neutral:
+                        palette === 'page' &&
+                        g.part === 'then' &&
+                        !segmentsDealDamage(segs),
+                })),
             }));
-    }, [summary, text]);
+    }, [summary, text, palette]);
 
     const nodes = chips.flatMap((g, i) => [
         ...(i > 0
@@ -98,7 +122,9 @@ export function AbilityFlow({
                   />,
               ]
             : []),
-        ...g.bodies.map((body, j) => chip(g.part, `${g.part}-${j}`, body)),
+        ...g.bodies.map((b, j) =>
+            chip(g.part, `${g.part}-${j}`, b.body, b.neutral)
+        ),
     ]);
 
     return (

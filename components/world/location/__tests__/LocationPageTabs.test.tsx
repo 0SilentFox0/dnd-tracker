@@ -24,8 +24,8 @@ vi.mock('@/lib/api/world', () => ({
     uploadLocationImage: vi.fn(),
     discardWorldMapUpload: vi.fn(),
 }));
-vi.mock('../LocationRichEditor', () => ({
-    LocationRichEditor: () => <div data-testid="editor" />,
+vi.mock('@/components/rich-page/RichPageEditor', () => ({
+    RichPageEditor: () => <div data-testid="editor" />,
 }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/campaigns/c1/world' }));
 vi.mock('@/components/ui/select-field', () =>
@@ -144,7 +144,7 @@ describe('location page tabs', () => {
             await screen.findByText('worldLocation.facts.template.apply')
         );
 
-        const keys = screen.getAllByLabelText('worldLocation.facts.fieldKey');
+        const keys = screen.getAllByLabelText('richPage.fields.fieldKey');
 
         expect(keys.map((k) => (k as HTMLInputElement).value)).toContain(
             'worldLocation.templates.city.fields.population'

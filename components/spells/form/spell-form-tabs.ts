@@ -2,6 +2,11 @@ export const SPELL_FORM_TAB = {
     basic: 'basic',
     roll: 'roll',
     effects: 'effects',
+    mechanics: 'mechanics',
+    animation: 'animation',
+    element: 'element',
+    aura: 'aura',
+    extra: 'extra',
 } as const;
 
 export type SpellFormTabId =

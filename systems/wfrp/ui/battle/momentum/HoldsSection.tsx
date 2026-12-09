@@ -40,6 +40,14 @@ export function HoldsSection({
                     {t(`reason.${panel.blocker}`)}
                 </div>
             )}
+            {panel.can.drilled && (
+                <PanelButton
+                    disabled={panel.isPending}
+                    onClick={panel.act.drilled}
+                >
+                    {t('drilled')}
+                </PanelButton>
+            )}
             <LeadershipSection
                 panel={panel}
                 open={leadershipOpen}

@@ -2,7 +2,7 @@ import { DMRacesPageClient } from './page-client';
 
 import { raceKeys } from '@/lib/hooks/races';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
-import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { readRaces } from '@/lib/server/races/read-races';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -15,7 +15,7 @@ export default async function DMRacesPage({
 }) {
     const { id } = await params;
 
-    const { campaign } = await requireCampaignDM(id);
+    const { campaign } = await requireCampaignMember(id);
 
     const races = await readOkJson<Race[]>(
         await readRaces({ id, accessChecked: true })

@@ -1,0 +1,75 @@
+.loc-ribbon-tab { position: relative; }
+.loc-ribbon-tab::after {
+  content: ""; position: absolute; left: 50%; bottom: -1px; width: 14px; height: 18px; translate: -50% 0;
+  background: var(--hud-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  opacity: 0; scale: 1 .4; transform-origin: top; transition: opacity .2s, scale .25s, bottom .25s;
+}
+.loc-ribbon-tab[aria-selected="true"]::after { opacity: 1; scale: 1 1; bottom: -18px; }
+@media (prefers-reduced-motion: reduce) { .loc-ribbon-tab::after { transition: none; } }
+
+.loc-book .scenario-book--inline.scenario-book {
+  --ink: var(--hud-ink); --ink-soft: var(--hud-muted); --rule: var(--hud-line); --margin: var(--palette-panel-2);
+  --gold: var(--hud-accent-fg); --blood: var(--hud-danger); --verdigris: var(--hud-good); --rust: var(--hud-accent-2);
+  --night: var(--hud-info); --shade: var(--hud-muted);
+  --tint-blood: color-mix(in srgb, var(--blood) 10%, transparent);
+  --tint-verd: color-mix(in srgb, var(--verdigris) 10%, transparent);
+  --tint-gold: color-mix(in srgb, var(--hud-accent-fg) 10%, transparent);
+  --tint-night: color-mix(in srgb, var(--night) 10%, transparent);
+  --tint-shade: color-mix(in srgb, var(--shade) 10%, transparent);
+  --tint-rust: color-mix(in srgb, var(--rust) 10%, transparent);
+  font-size: 1.0625rem; line-height: 1.7;
+}
+.loc-book .scenario-book .read { border-left: 3px solid var(--hud-accent-2); font-size: 1.0625rem; margin: 18px 0; padding: 2px 0 2px 16px; }
+.loc-book .scenario-book .read::before {
+  content: var(--loc-read-label); display: block; margin-bottom: 4px; font-style: normal; font-size: .75rem; font-weight: 600;
+  line-height: 1rem; letter-spacing: .06em; text-transform: uppercase; color: var(--hud-muted);
+}
+.loc-book .scenario-book .secret { color: var(--hud-info) !important; border-bottom: 1px dashed color-mix(in srgb, var(--hud-info) 60%, transparent); }
+.loc-book .scenario-book p > .secret:only-child {
+  display: block; margin: 6px 0; padding: 8px 12px; border: 1px dashed color-mix(in srgb, var(--hud-info) 60%, transparent);
+  border-radius: 8px; background: color-mix(in srgb, var(--hud-info) 8%, transparent);
+}
+.loc-book .scenario-book p > .secret:only-child::before {
+  content: var(--loc-secret-label); display: block; margin-bottom: 2px; font-size: .75rem; font-weight: 600;
+  line-height: 1rem; letter-spacing: .06em; text-transform: uppercase;
+}
+.loc-book .scenario-book h3 { font-family: var(--font-hud-sc), serif; text-align: center; font-size: 1.5rem; margin-bottom: 14px; }
+.loc-book--lore .scenario-book > p:first-child::first-letter,
+.loc-book--lore .sb-editor > p:first-child::first-letter {
+  float: left; font-family: var(--font-hud-sc), serif; font-weight: 700; font-size: 3.3em; line-height: .82;
+  margin: .06em .08em 0 0; color: var(--hud-accent-fg);
+}
+
+.loc-book--bestiary .scenario-book > p:first-child::first-letter,
+.loc-book--bestiary .sb-editor > p:first-child::first-letter {
+  float: none; font: inherit; line-height: inherit; margin: 0; color: inherit;
+}
+.loc-book--bestiary .scenario-book,
+.loc-book--bestiary .sb-editor { font-size: 1rem; line-height: 1.55; }
+.loc-book--bestiary .scenario-book h3,
+.loc-book--bestiary .sb-editor h3 {
+  text-align: left; font-size: 1.375rem; font-variant: small-caps; letter-spacing: .02em;
+  margin: 1.25rem 0 .5rem; padding-bottom: 2px; border-bottom: 2px solid var(--hud-line);
+}
+.loc-book--bestiary .scenario-book > h3:first-child,
+.loc-book--bestiary .sb-editor > h3:first-child { margin-top: 0; }
+.loc-book--bestiary .scenario-book p,
+.loc-book--bestiary .sb-editor p { margin: 0 0 .6em; }
+
+.loc-book .scenario-book .loc-table-scroll { overflow-x: auto; max-width: 100%; }
+.loc-book .scenario-book .loc-table-scroll table { width: max-content; min-width: 100%; border-collapse: collapse; margin: 0; font-size: .9375rem; }
+.loc-book .scenario-book .loc-table-scroll td,
+.loc-book .scenario-book .loc-table-scroll th { min-width: 8rem; max-width: 24rem; padding: 6px 10px; border: 1px solid var(--rule); vertical-align: top; }
+.loc-book .scenario-book .loc-table-scroll th { background: color-mix(in srgb, var(--ink) 6%, transparent); font-weight: 700; }
+.loc-book .scenario-book .loc-table-scroll .selectedCell { background: color-mix(in srgb, var(--hud-accent) 14%, transparent); }
+.loc-book .scenario-book .loc-table-scroll .tableWrapper { overflow: visible; }
+
+/* the global :focus-visible box-shadow paints a bright frame around the contenteditable; keep only a faint token hairline */
+.loc-book .sb-editor:focus-visible,
+.loc-book .ProseMirror:focus-visible,
+.loc-modal-editor .sb-editor:focus-visible,
+.loc-modal-editor .ProseMirror:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

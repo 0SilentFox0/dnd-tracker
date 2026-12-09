@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const advanceSchema = z.object({
-    kind: z.enum(['characteristic', 'skill', 'talent']),
+    kind: z.enum(['characteristic', 'skill', 'talent', 'spell']),
     key: z.string().min(1).max(60),
 });
 

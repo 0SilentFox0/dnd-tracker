@@ -63,6 +63,8 @@ export function canonDefence(
 
     const ambidextrous = hasTalent(defender, 'ambidextrous');
 
+    const inFighting = !!attacker && hasTalent(attacker, 'inFighter');
+
     const candidates = (defender.battleData.attacks ?? [])
         .filter((a) => attackKindOf(a.type) !== AttackType.RANGED)
         .map((a) => {
@@ -73,6 +75,7 @@ export function canonDefence(
             const { bonus, penalty } = qualityDefence(refs, 'canon');
 
             const longer =
+                !inFighting &&
                 attackerReach &&
                 slot?.reach &&
                 REACH_RANK[slot.reach] > REACH_RANK[attackerReach]

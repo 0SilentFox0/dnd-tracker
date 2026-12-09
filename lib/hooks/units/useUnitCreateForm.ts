@@ -17,7 +17,9 @@ export function useUnitCreateForm(campaignId: string) {
 
     const fields = useUnitFormFields(campaignId, emptyUnitFormDefaults);
 
-    const listHref = `/campaigns/${campaignId}/dm/units`;
+    const list = `/campaigns/${campaignId}/dm/units`;
+
+    const hrefs = { view: list, list };
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -25,7 +27,7 @@ export function useUnitCreateForm(campaignId: string) {
         if (!fields.abilities.valid) return;
 
         create.mutate(buildUnitCreatePayload(fields.form.data), {
-            onSuccess: () => router.push(listHref),
+            onSuccess: () => router.push(hrefs.list),
         });
     };
 
@@ -36,6 +38,6 @@ export function useUnitCreateForm(campaignId: string) {
             isSaving: create.isPending,
             error: create.error as Error | null,
         },
-        listHref,
+        hrefs,
     };
 }

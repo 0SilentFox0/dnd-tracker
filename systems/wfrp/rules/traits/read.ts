@@ -40,6 +40,14 @@ export const traitEffects = (
     abilities: readonly ResolvedAbility[]
 ): WfrpEffect[] => traitEntries(abilities).map((e) => e.effect);
 
+export const traitEffectsOf = <K extends WfrpEffect['kind']>(
+    abilities: readonly ResolvedAbility[],
+    kind: K
+): Extract<WfrpEffect, { kind: K }>[] =>
+    traitEffects(abilities).filter(
+        (e): e is Extract<WfrpEffect, { kind: K }> => e.kind === kind
+    );
+
 export const psychologyOf = (
     p: BattleParticipant
 ): { kind: PsychologyKind; value: number }[] =>

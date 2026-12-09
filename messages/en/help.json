@@ -67,7 +67,8 @@
     "sections": {
       "s0": {
         "heading": "Units and tiers",
-        "b0": "A unit is a monster or a squad: stats, attacks, spells, abilities. Level and tier determine how strong it is; stronger units have a higher difficulty class on their effects."
+        "b0": "A unit is a monster or a squad: stats, attacks, spells, abilities. Level and tier determine how strong it is; stronger units have a higher difficulty class on their effects.",
+        "b1": "A unit page shows lore, facts and a gallery; edit them in place or in the Lore tab of the unit form. Editing opens separately from viewing."
       },
       "s1": {
         "heading": "How balance works",

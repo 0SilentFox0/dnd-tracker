@@ -390,4 +390,24 @@ describe.each(PALETTES)('%s palette WCAG contrast', (id) => {
 
         expect(failures).toEqual([]);
     });
+
+    it('keeps flow chip labels at AA on the inset surface', () => {
+        const failures = [
+            '--flow-when',
+            '--flow-if',
+            '--flow-then',
+            '--flow-limit',
+        ].flatMap((token) => {
+            if (!tokens[token]) return [];
+
+            const ratio = contrastRatio(
+                tokens[token],
+                tokens['--palette-inset']
+            );
+
+            return ratio < 4.5 ? [`${token}: ${ratio.toFixed(2)}:1`] : [];
+        });
+
+        expect(failures).toEqual([]);
+    });
 });

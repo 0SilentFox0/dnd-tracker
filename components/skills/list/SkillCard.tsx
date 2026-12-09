@@ -10,7 +10,7 @@ import { AbilityFlowList } from '@/components/abilities/flow/AbilityFlow';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudCard } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import { useConfirm } from '@/lib/hooks/common';
+import { useCanEditContent, useConfirm } from '@/lib/hooks/common';
 import { useMainSkills, useUpdateSkill } from '@/lib/hooks/skills';
 import type { Skill } from '@/types/skills';
 
@@ -38,7 +38,7 @@ function SkillCardShell({
             {children}
         </div>
     ) : (
-        <HudCard className="flex h-full flex-col justify-between p-4">
+        <HudCard className="flex h-full flex-col justify-between bg-[color-mix(in_srgb,var(--color-hud-panel)_86%,black)] p-4">
             {children}
         </HudCard>
     );
@@ -67,6 +67,8 @@ export function SkillCard({
     } = skill;
 
     const { onDelete, onDuplicate } = actions ?? {};
+
+    const writable = useCanEditContent();
 
     const abilitySummary = skill.abilitySummary ?? [];
 
@@ -121,7 +123,7 @@ export function SkillCard({
                             </h3>
                         </div>
                     </div>
-                    {!printMode && (
+                    {!printMode && writable && (
                         <SkillCardActionsMenu
                             currentMainSkillId={skill.mainSkillId ?? null}
                             mainSkills={mainSkills}

@@ -26,6 +26,7 @@ import {
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
 import { parseProfile } from '@/systems/wfrp/server/schemas';
+import { withStoredTalentStats } from '@/systems/wfrp/server/talent-stats';
 
 type Campaign = CampaignAccessResult['campaign'];
 
@@ -222,7 +223,11 @@ async function persistDraft(args: PersistArgs) {
                     : CharacterStatus.PENDING,
                 controlledBy: dmOwner?.controlledBy ?? userId,
                 level: 1,
-                characteristics: plan.characteristics as Prisma.InputJsonValue,
+                characteristics: (await withStoredTalentStats(
+                    tx,
+                    campaignId,
+                    plan.characteristics
+                )) as Prisma.InputJsonValue,
                 experience: plan.experience,
                 initiative: heroInitiativeRange(campaign.rules).min,
                 avatar: avatar ?? undefined,

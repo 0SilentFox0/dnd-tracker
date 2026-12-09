@@ -89,7 +89,8 @@
         "everyone": "Усі"
       },
       "dice": "{count, plural, one {# кубик} few {# кубики} many {# кубиків} other {# кубика}}",
-      "save": "Рятівний кидок"
+      "save": "Рятівний кидок",
+      "damage": "Шкода"
     }
   },
   "selected": {
@@ -372,5 +373,58 @@
   "catalog": {
     "rail": "Групи заклинань",
     "all": "Усі заклинання"
+  },
+  "view": {
+    "back": "До заклинань",
+    "edit": "Редагувати",
+    "copyId": "Копіювати ID",
+    "print": "Друк",
+    "concentration": {
+      "on": "Концентрація",
+      "off": "Без концентрації"
+    },
+    "ritual": {
+      "on": "Ритуал",
+      "off": "Не ритуал"
+    },
+    "material": "Матеріали",
+    "description": "Опис",
+    "higherLevels": "На вищих рівнях",
+    "classes": "Класи",
+    "knownBy": "Знають",
+    "flow": {
+      "title": "Механіка заклинання",
+      "triggers": "Тригери",
+      "howItWorks": "Як працює",
+      "effect": "Ефект",
+      "noRules": "У цього заклинання немає автоматичних правил: ДМ розв'язує його вручну.",
+      "empty": "Немає ефектів такого роду: {categories}",
+      "saveSucceeds": "Рятівний кидок успішний",
+      "saveFails": "Рятівний кидок провалений",
+      "attackMisses": "Промах",
+      "half": "Пів шкоди",
+      "none": "Без ефекту",
+      "full": "Повний ефект",
+      "category": {
+        "conditions": "стани",
+        "zone": "зони",
+        "summon": "прикликання",
+        "movement": "переміщення"
+      },
+      "step": {
+        "targeting": "Ціль: {value}",
+        "resolution": "Перевірка: {value}",
+        "dice": "Кубики: {value}",
+        "upcast": "Вища комірка: {change}",
+        "upcastTargets": "{count, plural, one {+# ціль} few {+# цілі} many {+# цілей} other {+# цілі}}",
+        "systemTest": "Тест: {test}"
+      }
+    },
+    "upcast": {
+      "slot": "Комірка",
+      "dice": "Кубики"
+    },
+    "loading": "Завантаження заклинання…",
+    "notFound": "Заклинання не знайдено"
   }
 }

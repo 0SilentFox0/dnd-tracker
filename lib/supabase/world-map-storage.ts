@@ -1,3 +1,4 @@
+import { UNIT_PROFILE_UPLOAD_PREFIX } from '@/lib/constants/unit-profile';
 import {
     LOCATION_UPLOAD_PREFIX,
     MAX_WORLD_MAP_BYTES,
@@ -38,3 +39,17 @@ export const listLocationFiles = (campaignId: string) =>
     worldMaps.list(locationOwner(campaignId));
 export const removeLocationObjects = (campaignId: string, names: string[]) =>
     worldMaps.removeNames(locationOwner(campaignId), names);
+
+const unitProfileOwner = (campaignId: string) =>
+    `${campaignId}/${UNIT_PROFILE_UPLOAD_PREFIX}`;
+
+export const createUnitProfileUploadTicket = (
+    campaignId: string,
+    contentType: WorldUploadRequest['contentType']
+) => worldMaps.createTicket(unitProfileOwner(campaignId), contentType);
+export const ownedUnitProfilePath = (campaignId: string, url: string) =>
+    worldMaps.ownedPath(unitProfileOwner(campaignId), url);
+export const listUnitProfileFiles = (campaignId: string) =>
+    worldMaps.list(unitProfileOwner(campaignId));
+export const removeUnitProfileObjects = (campaignId: string, names: string[]) =>
+    worldMaps.removeNames(unitProfileOwner(campaignId), names);

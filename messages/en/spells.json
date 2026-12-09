@@ -89,7 +89,8 @@
         "everyone": "Everyone"
       },
       "dice": "{count, plural, one {# die} other {# dice}}",
-      "save": "Saving throw"
+      "save": "Saving throw",
+      "damage": "Damage"
     }
   },
   "selected": {
@@ -372,5 +373,58 @@
   "catalog": {
     "rail": "Spell groups",
     "all": "All spells"
+  },
+  "view": {
+    "back": "Back to spells",
+    "edit": "Edit",
+    "copyId": "Copy ID",
+    "print": "Print",
+    "concentration": {
+      "on": "Concentration",
+      "off": "No concentration"
+    },
+    "ritual": {
+      "on": "Ritual",
+      "off": "Not a ritual"
+    },
+    "material": "Materials",
+    "description": "Description",
+    "higherLevels": "At higher levels",
+    "classes": "Classes",
+    "knownBy": "Known by",
+    "flow": {
+      "title": "Spell mechanics",
+      "triggers": "Triggers",
+      "howItWorks": "How it works",
+      "effect": "Effect",
+      "noRules": "This spell has no automated rules: the DM resolves it by hand.",
+      "empty": "No effects of this kind: {categories}",
+      "saveSucceeds": "Save succeeds",
+      "saveFails": "Save fails",
+      "attackMisses": "Attack misses",
+      "half": "Half damage",
+      "none": "No effect",
+      "full": "Full effect",
+      "category": {
+        "conditions": "conditions",
+        "zone": "zones",
+        "summon": "summons",
+        "movement": "movement"
+      },
+      "step": {
+        "targeting": "Target: {value}",
+        "resolution": "Check: {value}",
+        "dice": "Dice: {value}",
+        "upcast": "Higher slot: {change}",
+        "upcastTargets": "{count, plural, one {+# target} other {+# targets}}",
+        "systemTest": "Test: {test}"
+      }
+    },
+    "upcast": {
+      "slot": "Slot",
+      "dice": "Dice"
+    },
+    "loading": "Loading spell…",
+    "notFound": "Spell not found"
   }
 }

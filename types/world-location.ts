@@ -1,16 +1,10 @@
+import type { PageFacts, PageField } from '@/types/rich-page';
 import type { RichDoc } from '@/types/scenario';
 import type { MarkerKind, WorldMarker } from '@/types/world';
 
-export interface LocationField {
-    key: string;
-    value: string;
-}
+export type LocationField = PageField;
 
-export interface LocationFacts {
-    tags: string[];
-    fields: LocationField[];
-    text: RichDoc;
-}
+export type LocationFacts = PageFacts;
 
 export interface LocationPage {
     markerId: string;

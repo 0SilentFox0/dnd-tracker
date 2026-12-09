@@ -9,6 +9,7 @@ import {
     settingsOf,
     type TemplateDb,
 } from './bundle';
+import { exportUnitProfiles } from './unit-profiles';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { bypassLayer } from '@/lib/db/content-layer';
@@ -45,7 +46,8 @@ async function build(
     db: TemplateDb,
     campaignId: string,
     rowsOf: (t: BundleTableDef) => Promise<Rows>,
-    withCompendium = true
+    withCompendium = true,
+    profiles?: { localOnly?: boolean }
 ): Promise<Bundle> {
     const campaign = await db.campaign.findUnique({
         where: { id: campaignId },
@@ -62,6 +64,17 @@ async function build(
     };
 
     for (const t of BUNDLE_TABLES) bundle[t.key] = await rowsOf(t);
+
+    if (profiles) {
+        const unitProfiles = await exportUnitProfiles(
+            db,
+            campaignId,
+            (bundle.units as Rows).map((r) => r.id),
+            profiles
+        );
+
+        if (unitProfiles.length > 0) bundle.unitProfiles = unitProfiles;
+    }
 
     if (withCompendium && db.compendiumEntry && db.compendiumSource && db.scenarioPage) {
         const section = await exportCompendiumSection(
@@ -88,7 +101,8 @@ export const exportCampaign = (
             (await storedRows(db, t, campaignId)).map(
                 (row) => pick(row, t.columns) as Rows[number]
             ),
-        options.compendium !== false
+        options.compendium !== false,
+        {}
     );
 
 /** Only id/name/title per row, as the campaign sees them: enough to match content by name. */
@@ -137,7 +151,9 @@ export async function exportLocalLayer(
                     ...pick(row, t.columns),
                     id: baseId ?? row.id,
                 } as Rows[number];
-            })
+            }),
+            true,
+            { localOnly: true }
         )
     );
 

@@ -16,7 +16,7 @@ export function UnitCreateForm({ campaignId: id }: { campaignId: string }) {
     return (
         <UnitFormPage
             editor={editor}
-            header={{ title: t('newTitle'), aside: t('newAside') }}
+            header={{ title: t('newTitle') }}
             labels={{
                 submit: t('submitCreate'),
                 saving: tc('actions.creating'),

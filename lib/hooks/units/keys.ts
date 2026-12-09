@@ -3,8 +3,13 @@ import { battleKeys } from '@/lib/hooks/battles/keys';
 export const unitKeys = {
     list: (campaignId: string) => ['units', campaignId] as const,
     compact: (campaignId: string) => ['units', campaignId, 'compact'] as const,
+    knowing: (campaignId: string, spellId: string) =>
+        ['units', campaignId, 'knows', spellId] as const,
     detail: (campaignId: string, unitId: string) =>
         ['unit', campaignId, unitId] as const,
+    // own root, so unit detail invalidation does not refetch the profile
+    profile: (campaignId: string, unitId: string) =>
+        ['unit-profile', campaignId, unitId] as const,
 };
 
 /** Unit writes change enemy power in battle balance (its query includes unit stats). */

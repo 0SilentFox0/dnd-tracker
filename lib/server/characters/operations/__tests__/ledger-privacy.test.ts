@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({
     access: vi.fn(),
     character: { findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn() },
+    feat: { findMany: vi.fn(async () => []) },
     $queryRaw: vi.fn(async () => []),
 }));
 

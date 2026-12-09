@@ -5,6 +5,7 @@ import type {
     LedgerEntry,
 } from '../characteristics/keys';
 import type { AdvancementRules } from './rules';
+import { advanceModFor, type PurchaseMods } from './talent-mods';
 
 export type CareerTierDef = {
     name: string;
@@ -43,6 +44,8 @@ export const careerChangeCost = (
         ? CAREER_CHANGE_SAME_CLASS_XP
         : CAREER_CHANGE_OTHER_CLASS_XP;
 
+export type PricedKind = Exclude<LedgerEntry['kind'], 'spell'>;
+
 export const tickKey = (kind: LedgerEntry['kind'], key: string) =>
     `${kind}:${key}`;
 
@@ -52,7 +55,7 @@ export const skillListed = (list: string[], key: string) =>
 
 const listed = (
     tier: CareerTierDef,
-    kind: LedgerEntry['kind'],
+    kind: PricedKind,
     key: string
 ) => {
     const list =
@@ -68,7 +71,7 @@ const listed = (
 // WFRP 4e: the current tier and all earlier tiers of the career are in-career
 export const inCareer = (
     ctx: CareerCtx,
-    kind: LedgerEntry['kind'],
+    kind: PricedKind,
     key: string
 ): boolean =>
     ctx.tiers.slice(0, ctx.state.tier).some((tier) => listed(tier, kind, key));
@@ -211,11 +214,17 @@ export type CareerPrice = { cost: number; outOfCareer: number | null };
 export function careerPrice(
     ctx: CareerCtx | undefined,
     rules: AdvancementRules,
-    kind: LedgerEntry['kind'],
+    kind: PricedKind,
     key: string,
-    base: number
+    base: number,
+    mods?: PurchaseMods
 ): CareerPrice {
-    if (!ctx || inCareer(ctx, kind, key))
+    const mod = advanceModFor(mods, kind, key);
+
+    if (mod?.flatCost !== undefined)
+        return { cost: mod.flatCost, outOfCareer: null };
+
+    if (!ctx || mod?.inCareer || inCareer(ctx, kind, key))
         return { cost: base, outOfCareer: null };
 
     return {

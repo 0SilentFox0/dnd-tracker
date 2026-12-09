@@ -42,7 +42,9 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
         fields.form.set(buildUnitFormData(unit));
     }
 
-    const listHref = `/campaigns/${campaignId}/dm/units`;
+    const list = `/campaigns/${campaignId}/dm/units`;
+
+    const hrefs = { view: `${list}/${unitId}`, list };
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -51,7 +53,7 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
 
         update.mutate(
             { unitId, data: buildUnitUpdatePayload(fields.form.data, unit) },
-            { onSuccess: () => router.push(listHref) }
+            { onSuccess: () => router.push(hrefs.view) }
         );
     };
 
@@ -63,7 +65,7 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
             onConfirm: () => del.mutateAsync(unitId),
         });
 
-        if (ok) router.push(listHref);
+        if (ok) router.push(hrefs.list);
     };
 
     return {
@@ -75,6 +77,6 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
             isDeleting: del.isPending,
             error: update.error as Error | null,
         },
-        listHref,
+        hrefs,
     };
 }

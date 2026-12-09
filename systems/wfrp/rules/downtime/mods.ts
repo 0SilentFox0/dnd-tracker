@@ -1,6 +1,7 @@
 import { resolveModeSources } from '../percentile/advantage';
 import type { TestMode } from '../percentile/resolve';
 import { testKeyMatches, type WfrpTestRef } from '../percentile/test-bonus';
+import { situationMatches } from '../percentile/test-groups';
 import type { Endeavour } from './types';
 
 import {
@@ -15,6 +16,8 @@ export interface DowntimeMods {
     difficultyStep: number;
     unitsSl: boolean;
     coins: number;
+    /** Criminal income multiplier (Lawless Earner) */
+    coinsMult: number;
     altSkills: string[];
     sources: string[];
 }
@@ -25,6 +28,7 @@ export const NO_DOWNTIME_MODS: DowntimeMods = {
     difficultyStep: 0,
     unitsSl: false,
     coins: 0,
+    coinsMult: 1,
     altSkills: [],
     sources: [],
 };
@@ -56,11 +60,17 @@ export function downtimeModsOf(
             if (testMod.success) {
                 const effect = testMod.data;
 
-                if (!testKeyMatches(effect.test, ref)) continue;
+                if (
+                    !testKeyMatches(effect.test, ref) ||
+                    !situationMatches(effect.when, ref)
+                )
+                    continue;
 
                 // No battle participant in downtime: unresolved cast-time values count as 0.
                 out.sl += typeof effect.sl === 'number' ? effect.sl : 0;
                 out.difficultyStep += effect.difficultyStep ?? 0;
+
+                if (effect.unitsSl) out.unitsSl = true;
 
                 if (effect.advantage === 'advantage') advantage += 1;
                 else if (effect.advantage === 'disadvantage') disadvantage += 1;
@@ -68,6 +78,18 @@ export function downtimeModsOf(
                 used = true;
             } else if (downtimeMod.success) {
                 const effect = downtimeMod.data;
+
+                const criminal =
+                    e.kind === 'earn' && e.params.criminal === true;
+
+                if (
+                    effect.sl === undefined &&
+                    !effect.unitsSl &&
+                    effect.coins === undefined &&
+                    !effect.altSkills &&
+                    !(effect.coinsMult && criminal)
+                )
+                    continue;
 
                 if (effect.endeavour !== 'any' && effect.endeavour !== e.kind)
                     continue;
@@ -77,6 +99,9 @@ export function downtimeModsOf(
 
                 out.sl += effect.sl ?? 0;
                 out.coins += effect.coins ?? 0;
+
+                if (effect.coinsMult && criminal)
+                    out.coinsMult = Math.max(out.coinsMult, effect.coinsMult);
 
                 if (effect.unitsSl) out.unitsSl = true;
 
@@ -98,3 +123,18 @@ export function downtimeModsOf(
 
     return out;
 }
+
+/** Wounds a healing success adds to the bearer: daily recovery and being tended (Fast Mender) */
+export const healWoundsOf = (abilities: readonly Ability[] | undefined): number =>
+    (abilities ?? []).reduce((sum, ability) => {
+        if (ability.trigger.event !== 'passive') return sum;
+
+        return (
+            sum +
+            ability.effects.reduce((acc, raw) => {
+                const m = WfrpDowntimeModSchema.safeParse(raw);
+
+                return acc + (m.success ? (m.data.healWounds ?? 0) : 0);
+            }, 0)
+        );
+    }, 0);

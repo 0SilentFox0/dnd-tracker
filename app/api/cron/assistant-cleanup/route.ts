@@ -7,6 +7,7 @@ import { cleanupStaleDemoCopies } from '@/lib/server/demo';
 import { sweepOrphanFeedbackImages } from '@/lib/server/feedback/sweep';
 import { cleanupReadNotifications } from '@/lib/server/notifications/cleanup';
 import { rollupAndPrune } from '@/lib/server/ops/rollup';
+import { sweepAllOrphanUnitProfileFiles } from '@/lib/server/units/profile-file-sweep';
 import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { bearerToken } from '@/lib/utils/api/bearer';
@@ -42,6 +43,14 @@ export async function GET(request: Request) {
             }
         );
 
+        const unitProfileFiles = await sweepAllOrphanUnitProfileFiles().catch(
+            (err) => {
+                logger.warn('[units] profile file sweep failed', {}, err);
+
+                return { unitProfileFilesDeleted: 0 };
+            }
+        );
+
         const feedbackImages = await sweepOrphanFeedbackImages().catch(
             (err) => {
                 logger.warn('[feedback] image sweep failed', {}, err);
@@ -61,6 +70,7 @@ export async function GET(request: Request) {
             battleSnapshotsDeleted: battleSnapshots.snapshots,
             demoCopiesDeleted: demoCopies.deleted,
             ...locationFiles,
+            ...unitProfileFiles,
             ...feedbackImages,
         });
     } catch (error) {

@@ -426,15 +426,6 @@
     }
   },
   "location": {
-    "draft": {
-      "notSaved": "Could not save. Retrying on the next change",
-      "reloadFailed": "Could not reload the page",
-      "conflict": "This page was changed elsewhere. Reload to continue editing",
-      "reload": "Reload",
-      "saved": "Saved",
-      "saving": "Saving",
-      "dirty": "Unsaved changes"
-    },
     "banner": {
       "add": "Add banner",
       "replace": "Replace banner",
@@ -449,20 +440,7 @@
       "lore": "Lore"
     },
     "lore": {
-      "empty": "Nothing is known about this place yet",
-      "editorLabel": "Location lore"
-    },
-    "editor": {
-      "formatting": "Formatting",
-      "heading": "Heading",
-      "list": "List",
-      "secret": "Secret for the DM",
-      "readAloud": "Read aloud",
-      "callout": "Callout",
-      "image": "Insert image",
-      "mention": "Mention",
-      "imageFailed": "Could not insert the image",
-      "imageAlt": "Illustration"
+      "empty": "Nothing is known about this place yet"
     },
     "bubble": {
       "openPage": "Open page"

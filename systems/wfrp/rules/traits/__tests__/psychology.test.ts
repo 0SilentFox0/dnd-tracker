@@ -108,6 +108,25 @@ describe('wfrpPsychology', () => {
         expect(conditionLevel(find(r.participants, 'h'), 'broken')).toBe(1);
     });
 
+    it('a fear-situation Cool advantage helps the ordinary fear roll', () => {
+        const steady = (when: string) =>
+            make('h', ParticipantSide.ALLY, [
+                { kind: 'wfrpTestMod', test: 'cool', advantage: 'advantage', when },
+            ]);
+
+        const run = (h: BattleParticipant) =>
+            find(
+                wfrpPsychology([h, monster('m', fear(3))], {
+                    round: 1,
+                    rng: rollOf(30, 10),
+                }).participants,
+                'h'
+            );
+
+        expect(conditionLevel(run(steady('fear')), 'broken')).toBe(0);
+        expect(conditionLevel(run(steady('begging')), 'broken')).toBe(1);
+    });
+
     it('terror failure adds levels by SL and then a fear test', () => {
         const r = wfrpPsychology([hero(), monster('m', terror(2))], {
             round: 1,

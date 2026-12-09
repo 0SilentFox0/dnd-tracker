@@ -11,11 +11,13 @@
     "atLimit": "Limit",
     "maxRank": "Max rank",
     "noCost": "—",
+    "excluded": "Excluded",
     "needXp": "Not enough XP",
     "advances": "Advances: {count}",
     "rank": "Rank {rank}/{max}",
     "rankOnly": "Rank {rank}",
     "unknownTalent": "Unknown talent",
+    "unknownSpell": "Unknown spell",
     "noTalents": "No talents with an XP cost in the catalog.",
     "ledgerEmpty": "No purchases yet.",
     "spent": "{cost} XP",
@@ -34,5 +36,23 @@
     "ticks": "Ticks {have}/{need}",
     "advance": "Advance",
     "forceBody": "Ticks {have} of {need}. Advance the career tier anyway?"
+  },
+  "sheetRoll": {
+    "situations": {
+      "title": "Circumstances",
+      "entry": "{source} — {situation}",
+      "used": "Circumstances: {list}"
+    },
+    "powers": {
+      "title": "Once per session",
+      "entry": "{source}: {power}",
+      "spent": "Used this session",
+      "used": "Power used: {power}",
+      "kind": {
+        "autoPass": "automatic success",
+        "ignoreNegatives": "negative modifiers ignored"
+      }
+    },
+    "unitsUsed": "Unit die as SL"
   }
 }

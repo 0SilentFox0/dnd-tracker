@@ -97,7 +97,7 @@ export const classesResource = defineResource<
     path: '/classes',
     schemas: { create: createClassSchema, update: updateClassSchema },
     errors: [409],
-    access: { list: 'member', item: 'dm' },
+    access: { list: 'member', item: 'member' },
     invalidates: [ReferenceKind.CLASSES],
     notFound: API_ERRORS.CLASS_NOT_FOUND,
     list: async (actor) =>

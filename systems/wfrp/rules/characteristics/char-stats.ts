@@ -45,5 +45,11 @@ export function withCharMods(
         base[k] += delta;
     }
 
-    return base ? { ...c, base } : c;
+    if (!base) return c;
+
+    const { talentStats: _folded, ...rest } = c;
+
+    const fortune = c.talentStats?.fortune;
+
+    return { ...rest, base, ...(fortune && { talentStats: { fortune } }) };
 }

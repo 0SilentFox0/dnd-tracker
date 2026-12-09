@@ -2,11 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 
-import { LocationBook } from './LocationBook';
-import { LocationGallery } from './LocationGallery';
-import { LocationRichEditor } from './LocationRichEditor';
-import { LocationRichText } from './LocationRichText';
-
+import { RichPageBook } from '@/components/rich-page/RichPageBook';
+import { RichPageEditor } from '@/components/rich-page/RichPageEditor';
+import { RichPageGallery } from '@/components/rich-page/RichPageGallery';
+import { RichPageText } from '@/components/rich-page/RichPageText';
+import { LOCATION_GALLERY_MAX } from '@/lib/constants/world';
+import { useRichPageImage } from '@/lib/hooks/world';
 import type { RichDoc } from '@/types/scenario';
 
 export function LocationLoreTab({
@@ -22,27 +23,31 @@ export function LocationLoreTab({
 }) {
     const t = useTranslations('world.location.lore');
 
+    const image = useRichPageImage(campaignId);
+
     return (
         <div className="space-y-4">
             {onChange ? (
-                <LocationRichEditor
+                <RichPageEditor
                     lore
                     campaignId={campaignId}
                     doc={doc}
+                    image={image}
                     onChange={onChange}
                 />
             ) : (
-                <LocationBook lore>
+                <RichPageBook lore>
                     {doc.content.length ? (
-                        <LocationRichText doc={doc} campaignId={campaignId} />
+                        <RichPageText doc={doc} campaignId={campaignId} />
                     ) : (
                         <p className="text-sm text-hud-muted">{t('empty')}</p>
                     )}
-                </LocationBook>
+                </RichPageBook>
             )}
-            <LocationGallery
-                campaignId={campaignId}
+            <RichPageGallery
                 urls={gallery.urls}
+                max={LOCATION_GALLERY_MAX}
+                image={image}
                 onChange={gallery.onChange}
             />
         </div>

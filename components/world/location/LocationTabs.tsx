@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import './location-page.css';
+import '@/components/rich-page/rich-page.css';
 import { HudButton } from '@/components/hud';
 import { useRovingIndex } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';

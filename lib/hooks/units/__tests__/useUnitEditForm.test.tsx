@@ -45,6 +45,17 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 afterEach(cleanup);
 
 describe('useUnitEditForm', () => {
+    it('returns view and list hrefs', () => {
+        const { result } = renderHook(() => useUnitEditForm('c1', 'u1'), {
+            wrapper,
+        });
+
+        expect(result.current.hrefs).toEqual({
+            view: '/campaigns/c1/dm/units/u1',
+            list: '/campaigns/c1/dm/units',
+        });
+    });
+
     it('loads the unit and spells, and keeps edits when the snapshot refetches', async () => {
         const { result } = renderHook(() => useUnitEditForm('c1', 'u1'), {
             wrapper,

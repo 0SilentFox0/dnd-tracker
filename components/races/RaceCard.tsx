@@ -11,6 +11,7 @@ import { ZoomableEntityIcon } from '@/components/common/entity/ZoomableEntityIco
 import { HudCard, HudPill } from '@/components/hud/page';
 import { useNoSkillSummary } from '@/components/systems/compose';
 import { abilityScoreTermKey } from '@/lib/constants/abilities';
+import { useCanEditContent } from '@/lib/hooks/common';
 import { useMainSkills, useSkills } from '@/lib/hooks/skills';
 import {
     countRaceSkills,
@@ -39,6 +40,8 @@ export function RaceCard({
     useSkillSummary = useNoSkillSummary,
 }: RaceCardProps) {
     const t = useTranslations('races');
+
+    const writable = useCanEditContent();
 
     const tc = useTranslations('common');
 
@@ -94,7 +97,7 @@ export function RaceCard({
                             {race.name}
                         </h3>
                     </div>
-                    {canEdit && (
+                    {canEdit && writable && (
                         <ActionsMenu
                             triggerSize="sm"
                             triggerClassName="h-8 w-8 p-0"

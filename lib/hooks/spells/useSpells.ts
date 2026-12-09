@@ -103,7 +103,10 @@ export function useMoveSpellToGroup(campaignId: string) {
     return useCrudMutation({
         mutationFn: (data: { spellId: string; groupId: string | null }) =>
             moveSpellToGroup(campaignId, data.spellId, data.groupId),
-        invalidateKeys: [spellKeys.list(campaignId)],
+        invalidateKeys: (_, { spellId }) => [
+            spellKeys.list(campaignId),
+            spellKeys.detail(campaignId, spellId),
+        ],
     });
 }
 

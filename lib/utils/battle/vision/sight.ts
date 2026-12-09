@@ -41,7 +41,7 @@ export function hasSenseOf(
     );
 }
 
-const hasLightData = (map: SightEnv['map']) =>
+export const hasLightData = (map: SightEnv['map']) =>
     !!map?.ambientLight || hasZoneLight(map);
 
 /** Env with light emitters resolved once; skipped on maps without light data. */

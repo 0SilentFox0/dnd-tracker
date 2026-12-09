@@ -1,14 +1,15 @@
-import { SpellEditForm } from '@/components/spells/form/forms/SpellEditForm';
-import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { SpellPageClient } from './page-client';
 
-export default async function EditSpellPage({
+import { requireCampaignMember } from '@/lib/server/campaigns/access';
+
+export default async function SpellPage({
     params,
 }: {
     params: Promise<{ id: string; spellId: string }>;
 }) {
     const { id, spellId } = await params;
 
-    await requireCampaignDM(id);
+    await requireCampaignMember(id);
 
-    return <SpellEditForm campaignId={id} spellId={spellId} />;
+    return <SpellPageClient campaignId={id} spellId={spellId} />;
 }

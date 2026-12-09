@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SpellEditForm } from '@/components/spells/form/forms/SpellEditForm';
@@ -41,7 +41,7 @@ beforeEach(() => mockMatchMedia(false));
 afterEach(cleanup);
 
 describe('SpellEditForm layout', () => {
-    it('renders notes in the aside, submit linked to the form, delete behind the menu', async () => {
+    it('renders notes in the aside, submit and delete in the actions bar', async () => {
         renderWithConfirm(<SpellEditForm campaignId="c1" spellId="s1" />);
 
         expect(document.querySelector('.hud-form-side')).toHaveTextContent(
@@ -53,21 +53,11 @@ describe('SpellEditForm layout', () => {
         expect(
             document.querySelector('.hud-form-actions button[type=submit]')
         ).toHaveAttribute('form', 'spell-form');
-        expect(
-            screen.queryByRole('button', { name: 'common.actions.delete' })
-        ).toBeNull();
-
-        fireEvent.pointerDown(
-            screen.getByRole('button', { name: 'common.actions.more' }),
-            { button: 0, ctrlKey: false }
+        fireEvent.click(
+            screen.getByRole('button', { name: 'common.actions.delete' })
         );
         fireEvent.click(
-            await screen.findByRole('menuitem', {
-                name: 'common.actions.delete',
-            })
-        );
-        fireEvent.click(
-            await screen.findByRole('button', {
+            within(await screen.findByRole('alertdialog')).getByRole('button', {
                 name: 'common.actions.delete',
             })
         );

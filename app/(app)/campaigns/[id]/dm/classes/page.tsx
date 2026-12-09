@@ -1,5 +1,5 @@
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
-import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function DMClassesPage({
@@ -9,7 +9,7 @@ export default async function DMClassesPage({
 }) {
     const { id } = await params;
 
-    const { campaign } = await requireCampaignDM(id);
+    const { campaign } = await requireCampaignMember(id);
 
     return (
         <SystemDmPage

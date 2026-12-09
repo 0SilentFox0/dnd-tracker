@@ -22,7 +22,7 @@ import {
 export type LedgerEntry = {
     id: string;
     at: string;
-    kind: 'characteristic' | 'skill' | 'talent';
+    kind: 'characteristic' | 'skill' | 'talent' | 'spell';
     key: string;
     from: number;
     to: number;
@@ -54,6 +54,11 @@ export type CareerState = CareerSnapshot & {
 
 export const CAREER_TIERS = [1, 2, 3, 4] as const;
 
+export type TalentStats = {
+    charMods?: Partial<Record<CharacteristicKey, number>>;
+    fortune?: number;
+};
+
 export type Characteristics = {
     base: Record<CharacteristicKey, number>;
     advances: Record<CharacteristicKey, number>;
@@ -64,6 +69,8 @@ export type Characteristics = {
     fortune?: number;
     extraWounds: number;
     talents: Record<string, number>;
+    /** Cache folded from passive `modifyStat wfrpX flat` talents, kept in sync by `withTalentStats` */
+    talentStats?: TalentStats;
     ledger: LedgerEntry[];
     spentArchived: number;
     career?: CareerState;
@@ -77,8 +84,9 @@ const fill = (value: number) =>
         number
     >;
 
-export const fortuneMax = (c: Pick<Characteristics, 'fate' | 'fortune'>) =>
-    c.fortune ?? c.fate;
+export const fortuneMax = (
+    c: Pick<Characteristics, 'fate' | 'fortune' | 'talentStats'>
+) => (c.fortune ?? c.fate) + (c.talentStats?.fortune ?? 0);
 
 export const DEFAULT_CHARACTERISTICS: Characteristics = {
     base: fill(30),
@@ -132,6 +140,31 @@ function readSkillAdvances(raw: unknown) {
     return valid
         ? { ...(raw as Record<string, number>) }
         : DEFAULT_CHARACTERISTICS.skillAdvances;
+}
+
+function readTalentStats(raw: unknown): TalentStats | undefined {
+    if (!isRecord(raw)) return undefined;
+
+    const mods = isRecord(raw.charMods)
+        ? Object.fromEntries(
+              Object.entries(raw.charMods).filter(
+                  ([k, v]) =>
+                      (CHARACTERISTIC_KEYS as readonly string[]).includes(k) &&
+                      isInt(v, -100, 100)
+              )
+          )
+        : {};
+
+    const fortune = isInt(raw.fortune, 0, 9) ? (raw.fortune as number) : 0;
+
+    return Object.keys(mods).length || fortune
+        ? {
+              ...(Object.keys(mods).length && {
+                  charMods: mods as TalentStats['charMods'],
+              }),
+              ...(fortune && { fortune }),
+          }
+        : undefined;
 }
 
 function readTalents(raw: unknown) {
@@ -221,7 +254,12 @@ function readCareer(raw: unknown): CareerState | undefined {
     return { ...snapshot, ...(change ? { lastChange: change } : {}) };
 }
 
-const LEDGER_KINDS: readonly unknown[] = ['characteristic', 'skill', 'talent'];
+const LEDGER_KINDS: readonly unknown[] = [
+    'characteristic',
+    'skill',
+    'talent',
+    'spell',
+];
 
 const isLedgerEntry = (v: unknown): v is LedgerEntry =>
     isRecord(v) &&
@@ -281,6 +319,8 @@ export function readCharacteristics(row: {
 
     const corruption = readCorruption(raw.corruption);
 
+    const talentStats = readTalentStats(raw.talentStats);
+
     return {
         base: readPerKey(raw.base, 1, 100, 30, DEFAULT_CHARACTERISTICS.base),
         advances: readPerKey(
@@ -296,6 +336,7 @@ export function readCharacteristics(row: {
         ...(isInt(raw.fortune, 0, 9) && { fortune: raw.fortune as number }),
         extraWounds: num('extraWounds', 0, 3),
         talents: readTalents(raw.talents),
+        ...(talentStats ? { talentStats } : {}),
         ledger: readLedger(raw.ledger),
         spentArchived:
             raw.spentArchived === undefined || !isInt(raw.spentArchived, 0, 1e9)

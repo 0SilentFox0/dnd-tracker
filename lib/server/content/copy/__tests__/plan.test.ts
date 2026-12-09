@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { buildCopyPlan } from '@/lib/server/content/copy/plan';
+import { buildCopyPlan, removeFromPlan } from '@/lib/server/content/copy/plan';
 import { createFakeDb } from '@/lib/server/templates/__tests__/fake-db';
 import { emptyBundle } from '@/lib/server/templates/bundle';
 import { importBundle } from '@/lib/server/templates/import-bundle';
@@ -312,5 +312,38 @@ describe('buildCopyPlan', () => {
         expect(plan.toCreate).toHaveLength(10);
         expect(plan.bundle.tracks).toHaveLength(10);
         expect(plan.skipped.filter((s) => s.reason === 'limit')).toHaveLength(20);
+    });
+
+    it('carries profiles of created units and removeFromPlan drops them', async () => {
+        const [U2] = ['g'].map(id);
+
+        const src = source();
+
+        src.units.push({ id: U2, name: 'Elf' });
+        src.units.push({ id: id('h'), name: 'Dwarf' });
+
+        const p = (unitId: string) => ({
+            unitId,
+            lore: {},
+            facts: {},
+            gallery: [],
+        });
+
+        src.unitProfiles = [p(U), p(U2), p(id('h'))];
+
+        const plan = await buildCopyPlan({
+            source: src,
+            target: emptyBundle(),
+            targetActor: actor,
+            selected: [{ kind: 'units', ids: [U, U2] }],
+        });
+
+        expect(plan.bundle.unitProfiles?.map((x) => x.unitId).sort()).toEqual(
+            [U, U2].sort()
+        );
+
+        removeFromPlan(plan, new Set([U2]));
+
+        expect(plan.bundle.unitProfiles?.map((x) => x.unitId)).toEqual([U]);
     });
 });

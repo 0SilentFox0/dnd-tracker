@@ -1556,6 +1556,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/units/[unitId]/profile',
+        methods: ['GET', 'PUT'],
+        task: 18,
+        adapter: 'ui-only unit profile',
+        state: 'handoff',
+    },
+    {
         route: 'campaigns/[id]/units/delete-all',
         methods: ['DELETE'],
         task: 5,

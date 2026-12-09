@@ -14,6 +14,7 @@ import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
 import { MAP_MOTION_MAX_SPEED } from '@/lib/constants/battle-motion';
 import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
+import { MAP_BIOMES } from '@/lib/constants/map-biomes';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { hexColorSchema } from '@/lib/schemas/common';
 import { STRIKE_RIDER_EFFECTS } from '@/lib/utils/abilities/schema';
@@ -56,6 +57,8 @@ export const doorStateSchema = z.object({
 });
 
 const cellKeySchema = z.string().regex(/^\d+:\d+$/);
+
+const terrainCells = z.array(cellKeySchema).max(MAP_LIMITS.maxTerrainCells);
 
 const mazeDifficultySchema = z.enum(MAZE_DIFFICULTIES);
 
@@ -106,7 +109,7 @@ export const mazeSchema = z.object({
     exit: mapCellSchema.nullable(),
     difficulty: mazeDifficultySchema,
     teleports: z.array(z.tuple([mapCellSchema, mapCellSchema])).max(20),
-    fog: z.array(cellKeySchema).max(MAP_LIMITS.maxTerrainCells),
+    fog: terrainCells,
     marks: z
         .record(
             cellKeySchema,
@@ -198,6 +201,7 @@ export const mapSide = (max: number) =>
 
 export const battleMapObject = z.object({
     gridType: z.enum(['square', 'hex']).optional(),
+    biome: z.enum(MAP_BIOMES).optional(),
     cols: mapSide(MAP_LIMITS.photoMaxSide),
     rows: mapSide(MAP_LIMITS.photoMaxSide),
     background: mapBackgroundSchema,
@@ -213,14 +217,8 @@ export const battleMapObject = z.object({
         })
         .optional(),
     opacity: z.number().min(0).max(1),
-    blocked: z
-        .array(z.string().regex(/^\d+:\d+$/))
-        .max(MAP_LIMITS.maxTerrainCells)
-        .optional(),
-    sightBlocked: z
-        .array(z.string().regex(/^\d+:\d+$/))
-        .max(MAP_LIMITS.maxTerrainCells)
-        .optional(),
+    blocked: terrainCells.optional(),
+    sightBlocked: terrainCells.optional(),
     terrain: z
         .record(
             z.string().regex(/^\d+:\d+$/),

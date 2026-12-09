@@ -11,6 +11,7 @@ import {
     DM_HOSTED_SECTION_KEYS,
     dmDashboardSectionsFor,
     PLAYER_DASHBOARD_SECTIONS,
+    playerLibrarySectionsFor,
 } from '@/lib/constants/campaign-dashboard';
 import { NOTIFICATION_TILE_TYPES } from '@/lib/constants/notifications';
 import { useNotifications } from '@/lib/hooks/notifications';
@@ -51,9 +52,16 @@ export function DashboardGroups({
         enabled: isPlayer,
     });
 
-    const sections = isDM
-        ? dmDashboardSectionsFor(context)
-        : PLAYER_DASHBOARD_SECTIONS;
+    const sections = useMemo(
+        () =>
+            isDM
+                ? dmDashboardSectionsFor(context)
+                : [
+                      ...PLAYER_DASHBOARD_SECTIONS,
+                      ...playerLibrarySectionsFor(context),
+                  ],
+        [isDM, context]
+    );
 
     const base = useMemo(
         () => sections.filter((s) => !layout?.hiddenKeys?.includes(s.key)),
@@ -111,12 +119,11 @@ export function DashboardGroups({
         );
     };
 
-    const isLibrary = (s: DashboardSection) =>
-        s.group === 'libraries' || (hostsDmBlocks && s.key === 'info');
+    const isLibrary = (s: DashboardSection) => s.group === 'libraries';
 
     const hosted = hostsDmBlocks ? DM_HOSTED_SECTION_KEYS : [];
 
-    const libraryItems = isPlayer ? [] : base.filter(isLibrary);
+    const libraryItems = base.filter(isLibrary);
 
     const mainItems = base.filter(
         (s) => !isLibrary(s) && !hosted.includes(s.key)

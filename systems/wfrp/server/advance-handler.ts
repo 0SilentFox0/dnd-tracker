@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -11,6 +12,7 @@ import {
     prisma,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
+import { readSpellLists } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
@@ -18,22 +20,34 @@ import {
     availableXp,
     planPurchase,
     planUndo,
+    purchaseModsOf,
 } from '@/systems/wfrp/rules/advancement';
 import type { PurchaseError } from '@/systems/wfrp/rules/advancement/plan';
+import type { SpellPurchaseCtx } from '@/systems/wfrp/rules/advancement/spell-purchase';
 import type {
     Characteristics,
     LedgerEntry,
 } from '@/systems/wfrp/rules/characteristics/keys';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
+import {
+    type SpellPick,
+    spellPicksOf,
+} from '@/systems/wfrp/rules/magic/spell-picks';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
 import type { AdvanceInput } from '@/systems/wfrp/server/progression-schemas';
+import {
+    loadFeatsById,
+    withStoredTalentStats,
+} from '@/systems/wfrp/server/talent-stats';
 
 export type AdvanceResult = {
     characteristics: Characteristics;
     experience: number;
     available: number;
     entry: LedgerEntry;
+    /** Present when the change touched the known spells (a spell bought or undone) */
+    knownSpells?: string[];
 };
 
 const PURCHASE_ERRORS: Record<PurchaseError, [string, number]> = {
@@ -44,12 +58,55 @@ const PURCHASE_ERRORS: Record<PurchaseError, [string, number]> = {
     UNKNOWN_TALENT: [WFRP_ERRORS.ADVANCE_UNKNOWN, 400],
     TALENT_NO_COST: [WFRP_ERRORS.ADVANCE_UNKNOWN, 400],
     ADVANCE_OUT_OF_CAREER: [WFRP_ERRORS.ADVANCE_OUT_OF_CAREER, 409],
+    EXCLUDED: [WFRP_ERRORS.ADVANCE_EXCLUDED, 409],
+    FREE_PICK: [WFRP_ERRORS.ADVANCE_SPELL_FREE, 409],
 };
 
 const UNDO_ERRORS = {
     LEDGER_EMPTY: WFRP_ERRORS.ADVANCE_LEDGER_EMPTY,
     LEDGER_STALE: WFRP_ERRORS.ADVANCE_LEDGER_STALE,
 } as const;
+
+/** Read inside the transaction that holds the row lock, so the list cannot move under the purchase */
+async function loadKnownSpells(
+    tx: Prisma.TransactionClient,
+    characterId: string
+): Promise<string[]> {
+    const row = await tx.character.findUnique({
+        where: { id: characterId },
+        select: { knownSpells: true },
+    });
+
+    const list = row?.knownSpells;
+
+    return Array.isArray(list) ? list.map(String) : [];
+}
+
+async function loadSpellCtx(
+    tx: Prisma.TransactionClient,
+    input: {
+        campaignId: string;
+        known: string[];
+        key: string;
+        picks: SpellPick[];
+    }
+): Promise<SpellPurchaseCtx> {
+    const rows = await tx.spell.findMany({
+        where: {
+            campaignId: input.campaignId,
+            id: { in: [...input.known, input.key] },
+        },
+        select: { id: true, lists: true },
+    });
+
+    return {
+        picks: input.picks,
+        known: input.known,
+        lists: Object.fromEntries(
+            rows.map((r) => [r.id, readSpellLists(r.lists)])
+        ),
+    };
+}
 
 function advancementOf({ access, character }: CharacterGate) {
     const advancement = ruleSystemOf(access.campaign.rules).advancement;
@@ -86,11 +143,45 @@ export async function advanceCharacter(
                           id: input.key,
                           campaignId: character.campaignId,
                       },
-                      select: { id: true, xpCost: true, maxRank: true },
+                      select: {
+                          id: true,
+                          xpCost: true,
+                          maxRank: true,
+                          abilities: true,
+                      },
                   })
                 : null;
 
-        const state = readCharacteristics(locked).career;
+        const owned = readCharacteristics(locked);
+
+        const talentFeats = await loadFeatsById(
+            tx,
+            character.campaignId,
+            Object.keys(owned.talents)
+        );
+
+        const mods = purchaseModsOf(
+            owned.talents,
+            talentFeats,
+            owned.skillAdvances
+        );
+
+        const known =
+            input.kind === 'spell'
+                ? await loadKnownSpells(tx, character.id)
+                : [];
+
+        const spell =
+            input.kind === 'spell'
+                ? await loadSpellCtx(tx, {
+                      campaignId: character.campaignId,
+                      known,
+                      key: input.key,
+                      picks: spellPicksOf(owned.talents, talentFeats),
+                  })
+                : undefined;
+
+        const state = owned.career;
 
         const row = state
             ? await tx.career.findFirst({
@@ -115,6 +206,8 @@ export async function advanceCharacter(
             flatTalent: edition.xpTables === 'canon5e',
             careerOnly: edition.xpTables === 'canon5e',
             talent: feat ?? undefined,
+            mods,
+            spell,
             career:
                 state && row
                     ? { state, tiers: toCareerData(row).tiers }
@@ -129,9 +222,21 @@ export async function advanceCharacter(
             throw new ContentError(message, status);
         }
 
+        const next = await withStoredTalentStats(
+            tx,
+            character.campaignId,
+            plan.next
+        );
+
+        const knownSpells =
+            input.kind === 'spell' ? [...known, input.key] : undefined;
+
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(plan.next) },
+            data: {
+                characteristics: characteristicsJson(next),
+                ...(knownSpells ? { knownSpells } : {}),
+            },
         });
 
         await writeCharacterLog(tx, [
@@ -151,10 +256,11 @@ export async function advanceCharacter(
         ]);
 
         return {
-            characteristics: plan.next,
+            characteristics: next,
             experience: locked.experience,
-            available: advancement.availableXp(locked.experience, plan.next),
+            available: advancement.availableXp(locked.experience, next),
             entry: plan.entry,
+            ...(knownSpells ? { knownSpells } : {}),
         };
     });
 }
@@ -176,9 +282,25 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
 
         if (!plan.ok) throw new ContentError(UNDO_ERRORS[plan.error], 409);
 
+        const next = await withStoredTalentStats(
+            tx,
+            character.campaignId,
+            plan.next
+        );
+
+        const knownSpells =
+            plan.entry.kind === 'spell'
+                ? (await loadKnownSpells(tx, character.id)).filter(
+                      (id) => id !== plan.entry.key
+                  )
+                : undefined;
+
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(plan.next) },
+            data: {
+                characteristics: characteristicsJson(next),
+                ...(knownSpells ? { knownSpells } : {}),
+            },
         });
 
         await writeCharacterLog(tx, [
@@ -199,10 +321,11 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
         ]);
 
         return {
-            characteristics: plan.next,
+            characteristics: next,
             experience: locked.experience,
-            available: advancement.availableXp(locked.experience, plan.next),
+            available: advancement.availableXp(locked.experience, next),
             entry: plan.entry,
+            ...(knownSpells ? { knownSpells } : {}),
         };
     });
 }

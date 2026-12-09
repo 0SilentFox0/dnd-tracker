@@ -42,7 +42,8 @@
     "actions": {
       "open": "Відкрити",
       "delete": "Видалити",
-      "menu": "Дії юніта"
+      "menu": "Дії юніта",
+      "edit": "Редагувати"
     },
     "magic": {
       "title": "Магія",
@@ -60,20 +61,21 @@
   },
   "form": {
     "newTitle": "Новий юніт",
-    "newAside": "Заповніть характеристики, расу й атаки",
     "editTitle": "Редагувати юніта: {name}",
-    "editAside": "Оновіть інформацію про юніта",
     "loading": "Завантаження юніта…",
     "error": "Помилка",
     "submitCreate": "Створити юніта",
     "submitSave": "Зберегти зміни",
     "deleteConfirm": "Ви впевнені, що хочете видалити цього юніта?",
     "tabs": {
-      "attacks": "Атаки",
       "magic": "Магія",
       "spells": "Заклинання",
-      "statblock": "Статблок"
-    }
+      "combat": "Бій",
+      "actions": "Дії",
+      "lore": "Лор",
+      "traits": "Риси"
+    },
+    "loreHint": "Історія, факти й галерея стануть доступні після збереження юніта"
   },
   "basic": {
     "name": "Назва юніта",
@@ -192,6 +194,8 @@
     "lairResistances": "Легендарний опір у лігві"
   },
   "validation": {
+    "profileImage": "Зображення в профілі має бути завантажене у сховище цієї кампанії",
+    "profileTooLarge": "Текст профілю завеликий",
     "avatarUrl": "Аватар — посилання на зображення (http(s):// або /)",
     "challengeRating": "CR: 0, 1/8, 1/4, 1/2 або ціле 1–30",
     "rechargeNeedsPerBattle": "Recharge потребує perBattle: 1",
@@ -208,5 +212,59 @@
   "catalog": {
     "rail": "Групи юнітів",
     "all": "Усі юніти"
+  },
+  "view": {
+    "back": "Юніти",
+    "edit": "Редагувати",
+    "loading": "Завантаження юніта…",
+    "tags": {
+      "legendary": "Легендарний",
+      "spellcaster": "Заклинач",
+      "multiattack": "Мультиатака ×{count}"
+    },
+    "stats": {
+      "ac": "КЗ",
+      "hp": "Здоров'я",
+      "speed": "Швидкість"
+    },
+    "abilities": "Характеристики",
+    "facts": {
+      "saves": "Рятівні кидки",
+      "senses": "Чуття",
+      "passivePerception": "Пасивне сприйняття {value}",
+      "languages": "Мови",
+      "telepathy": "Телепатія {value} фт",
+      "movement": "Рух",
+      "hover": "Ширяння",
+      "immunities": "Імунітети",
+      "challenge": "Небезпека",
+      "xp": "{value} XP"
+    },
+    "traits": {
+      "title": "Риси"
+    },
+    "actions": {
+      "title": "Дії",
+      "multiattack": "Мультиатака: {count} атаки за дію",
+      "entry": "{toHit} до влучання · {damage} {type}",
+      "melee": "Ближня",
+      "ranged": "Дальня"
+    },
+    "legendary": {
+      "title": "Легендарні дії",
+      "actions": "Дій за раунд: {count}",
+      "resistances": "Легендарна стійкість: {count}/добу",
+      "cost": "Вартість {count}"
+    },
+    "profile": {
+      "lore": "Історія",
+      "facts": "Факти",
+      "gallery": "Галерея",
+      "edit": "Редагувати",
+      "done": "Готово",
+      "emptyLore": "Історії цього юніта ще немає",
+      "emptyFacts": "Фактів про цього юніта ще немає",
+      "tags": "Теги"
+    }
   }
 }

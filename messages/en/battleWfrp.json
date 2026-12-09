@@ -154,6 +154,8 @@
     "helplessKill": "{name} finishes the helpless {target}",
     "momentumSecondAttack": "{name} spends Momentum on an attack with the second weapon",
     "leadershipTransfer": "{name} spends Momentum: Leadership (SL {sl}), {ally} gains Momentum",
+    "disengageDrilled": "{name} slips out of melee at no cost: the drilled line covers every foe",
+    "drilledTransfer": "{name} loses Momentum and passes it to {count} drilled ally(ies)",
     "disengageMomentum": "{name} spends Momentum and moves out of melee without penalty",
     "disengageSuccess": "{name} disengages from melee (SL {sl} against {foeSl})",
     "disengageFailed": "{name} fails to disengage (SL {sl} against {foeSl}), the foes gain Momentum",
@@ -186,7 +188,23 @@
     "ailmentNpc": "{target}: {op, select, cure {cure} other {onset}} of {ailment, select, festering {a festering wound} other {a disease}} on a non-player target; nothing is queued",
     "pendingAilment": "{target}: {op, select, cure {cure} other {onset}} of {ailment, select, festering {a festering wound} other {a disease}} to settle after the battle",
     "critReaction": "{name} fails to shrug off the pain",
-    "critReacted": "{crit} ({note})"
+    "critReacted": "{crit} ({note})",
+    "conditionReduced": "{target}: {condition} reduced by {levels}",
+    "conditionAvoided": "{target}: avoids {condition} ({skill} test passed)",
+    "resoluteKept": "{target}: keeps Momentum (Cool test passed)",
+    "flagellantFrenzy": "{name} flies into a Frenzy at the first wound",
+    "trade": {
+      "beatBlade": "{name} trades the damage to beat {target}'s blade aside: {target} can only dodge until the end of the next turn and is struck with Advantage",
+      "disarm": "{name} trades the damage to wrest the weapon from {target}"
+    },
+    "riposte": "{name} wins the parry and strikes back: {attacker} takes {amount} Wounds",
+    "reactionStrikeWin": "{name} meets the charge (Initiative test SL {sl}) and gets a free blow at {attacker}",
+    "reactionStrikeLose": "{name} fails to meet the charge (Initiative test SL {sl})",
+    "distractWin": "{name} distracts {target} (SL {sl} against {foeSl}): the foe loses Momentum and cannot regain it",
+    "distractLose": "{name} fails to distract {target} (SL {sl} against {foeSl})",
+    "inFightingWin": "{name} closes in on {target} (SL {sl} against {foeSl}): weapons longer than Short count as Improvised",
+    "inFightingLose": "{name} fails to close in on {target} (SL {sl} against {foeSl})",
+    "inFightingLeave": "{name} spends Momentum and breaks free of the grip"
   },
   "passion": {
     "frenzy": "Frenzy",
@@ -211,6 +229,7 @@
       "none": "No conditions"
     },
     "test": {
+      "power": "Once per session: {source}",
       "attempt": "Try to end: {condition}",
       "stand": "Stand up",
       "auto": "Auto",
@@ -257,6 +276,11 @@
         "body": "{name} scored a Critical parrying the blade of {attacker}. Trap the blade instead of wounding?",
         "spend": "Trap the blade",
         "accept": "Deal the Critical Hit"
+      },
+      "trade": {
+        "body": "{name} hit {attacker}. Give up the damage to beat the blade aside or wrest the weapon away?",
+        "spend": "Trade the damage",
+        "accept": "Deal the damage"
       }
     },
     "psychology": {
@@ -278,7 +302,9 @@
       "enclosed": "Cramped space",
       "badFooting": "Mud or water",
       "helplessRoll": "Helpless target: chosen roll",
-      "grapple": "Grapple"
+      "grapple": "Grapple",
+      "feint": "Feint (defender tests Intuition)",
+      "trade": "Trade damage (Beat Blade / Disarm)"
     },
     "mounted": {
       "label": "Mount",
@@ -288,6 +314,7 @@
       "title": "Momentum",
       "secondAttack": "Second attack",
       "disengage": "Disengage (action, test)",
+      "disengageDrilled": "Disengage (drilled, free)",
       "disengageFree": "Disengage (spend Momentum)",
       "run": "Run (double Movement)",
       "sprint": "Sprint (action, Athletics)",
@@ -306,6 +333,7 @@
         "entangle": "Tighten the hold",
         "free": "Break free"
       },
+      "drilled": "Pass Momentum along the line",
       "leadership": "Pass Momentum",
       "ally": "Ally",
       "reason": {
@@ -314,7 +342,10 @@
         "action": "Take your main action first",
         "cast": "No second attack after casting a spell",
         "weapons": "Two melee weapons required"
-      }
+      },
+      "distract": "Distract (Move, opposed)",
+      "inFight": "In-fighting grip (action, opposed)",
+      "leaveFight": "Break the grip (spend Momentum)"
     }
   },
   "attackMod": {
@@ -342,6 +373,7 @@
     "swarm": "Target is a Swarm",
     "flierShooter": "Shooter is flying",
     "surrounded": "Surrounded",
+    "darkness": "Target in darkness",
     "outnumbered": "Outnumbering",
     "cavalry": "Cavalry weapon from the saddle",
     "mountedFoe": "Foe on a larger mount"
@@ -390,6 +422,7 @@
       "ward": "Ward: d10 {roll} vs {ward}, hit negated",
       "size": "Size",
       "minimum": "Minimum damage",
+      "damageBonus": "Talent bonus",
       "frenzy": "Frenzy",
       "helplessKill": "Helpless",
       "crit": "Critical wound",
@@ -397,7 +430,8 @@
       "wpb": "Willpower bonus",
       "spellScale": "Spell bonus",
       "tagged": "Bonus against the tagged",
-      "overcast": "Overcast"
+      "overcast": "Overcast",
+      "holyHatred": "Holy hatred"
     },
     "total": "Total damage"
   },
@@ -420,5 +454,12 @@
       "1": "The weapon fails to fire; reload it",
       "2": "The weapon explodes and hurts your primary arm"
     }
+  },
+  "marker": {
+    "beaten": "Blade beaten aside",
+    "distracted": "Distracted",
+    "inFighting": "In-fighting",
+    "reactionStrike": "Reaction Strike ready",
+    "reactionSpent": "Reaction Strike used this round"
   }
 }

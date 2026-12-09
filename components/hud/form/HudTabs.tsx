@@ -155,6 +155,14 @@ export function HudTabs<T extends string>({
                                         styles.trigger
                                     )}
                                 >
+                                    {tab.icon && (
+                                        <span
+                                            aria-hidden
+                                            className="mr-2.5 inline-flex shrink-0 [&>svg]:size-4"
+                                        >
+                                            {tab.icon}
+                                        </span>
+                                    )}
                                     {tab.label}
                                     {tab.badge != null && (
                                         <Badge>{tab.badge}</Badge>

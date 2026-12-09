@@ -42,7 +42,8 @@
     "actions": {
       "open": "Open",
       "delete": "Delete",
-      "menu": "Unit actions"
+      "menu": "Unit actions",
+      "edit": "Edit"
     },
     "magic": {
       "title": "Magic",
@@ -60,20 +61,21 @@
   },
   "form": {
     "newTitle": "New unit",
-    "newAside": "Fill in stats, race and attacks",
     "editTitle": "Edit unit: {name}",
-    "editAside": "Update the unit's information",
     "loading": "Loading unit…",
     "error": "Error",
     "submitCreate": "Create unit",
     "submitSave": "Save changes",
     "deleteConfirm": "Are you sure you want to delete this unit?",
     "tabs": {
-      "attacks": "Attacks",
       "magic": "Magic",
       "spells": "Spells",
-      "statblock": "Stat block"
-    }
+      "combat": "Combat",
+      "actions": "Actions",
+      "lore": "Lore",
+      "traits": "Traits"
+    },
+    "loreHint": "Lore, facts and gallery become available after the unit is saved"
   },
   "basic": {
     "name": "Unit name",
@@ -192,6 +194,8 @@
     "lairResistances": "Legendary resistance in lair"
   },
   "validation": {
+    "profileImage": "An image in the profile must be uploaded to this campaign's storage",
+    "profileTooLarge": "The profile text is too large",
     "avatarUrl": "Avatar must be an image link (http(s):// or /)",
     "challengeRating": "CR: 0, 1/8, 1/4, 1/2 or an integer 1–30",
     "rechargeNeedsPerBattle": "Recharge requires perBattle: 1",
@@ -208,5 +212,59 @@
   "catalog": {
     "rail": "Unit groups",
     "all": "All units"
+  },
+  "view": {
+    "back": "Units",
+    "edit": "Edit",
+    "loading": "Loading unit…",
+    "tags": {
+      "legendary": "Legendary",
+      "spellcaster": "Spellcaster",
+      "multiattack": "Multiattack ×{count}"
+    },
+    "stats": {
+      "ac": "Armor Class",
+      "hp": "Hit Points",
+      "speed": "Speed"
+    },
+    "abilities": "Ability scores",
+    "facts": {
+      "saves": "Saving throws",
+      "senses": "Senses",
+      "passivePerception": "Passive Perception {value}",
+      "languages": "Languages",
+      "telepathy": "Telepathy {value} ft",
+      "movement": "Movement",
+      "hover": "Hover",
+      "immunities": "Immunities",
+      "challenge": "Challenge",
+      "xp": "{value} XP"
+    },
+    "traits": {
+      "title": "Traits"
+    },
+    "actions": {
+      "title": "Actions",
+      "multiattack": "Multiattack: {count} attacks per action",
+      "entry": "{toHit} to hit · {damage} {type}",
+      "melee": "Melee",
+      "ranged": "Ranged"
+    },
+    "legendary": {
+      "title": "Legendary actions",
+      "actions": "Actions per round: {count}",
+      "resistances": "Legendary resistance: {count}/day",
+      "cost": "Cost {count}"
+    },
+    "profile": {
+      "lore": "Lore",
+      "facts": "Facts",
+      "gallery": "Gallery",
+      "edit": "Edit",
+      "done": "Done",
+      "emptyLore": "No lore for this unit yet",
+      "emptyFacts": "No facts about this unit yet",
+      "tags": "Tags"
+    }
   }
 }

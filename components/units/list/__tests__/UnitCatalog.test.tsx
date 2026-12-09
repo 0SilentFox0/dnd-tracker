@@ -32,21 +32,19 @@ const mkGroup = (key: string, units: Unit[]): UnitRaceGroup =>
         tiers: [{ level: 1, units }],
     }) as UnitRaceGroup;
 
-function setup(groups: UnitRaceGroup[], open: string[] = []) {
+function setup(groups: UnitRaceGroup[]) {
     const drop = vi.fn();
-
-    const setOpen = vi.fn();
 
     const list = {
         units: groups.flatMap(g => g.tiers.flatMap(t => t.units)),
-        view: { groups, open, setOpen, chips: [] },
+        view: { groups, chips: [] },
         filter: { query: '' },
         actions: { deleteUnit: vi.fn(), drop },
     };
 
     render(<UnitCatalog campaignId="c1" list={list as never} />);
 
-    return { drop, setOpen };
+    return { drop };
 }
 
 describe('UnitCatalog', () => {

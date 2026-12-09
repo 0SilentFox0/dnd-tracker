@@ -16,8 +16,13 @@ import {
     grappleOp,
     momentumOp,
     movementOp,
+    talentActionOp,
 } from '@/systems/wfrp/api/battle';
 import type { DefensiveSkill } from '@/systems/wfrp/rules/combat/defensive';
+import {
+    drilledCovers,
+    drilledNeighbours,
+} from '@/systems/wfrp/rules/combat/drilled';
 import {
     engagedFoes,
     engagementJournal,
@@ -28,8 +33,10 @@ import {
     type SecondAttackBlocker,
     secondAttackBlocker,
 } from '@/systems/wfrp/rules/combat/momentum';
+import { isInFighting } from '@/systems/wfrp/rules/combat/trade-markers';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState } from '@/systems/wfrp/rules/state';
+import { hasTalent } from '@/systems/wfrp/rules/traits/talents';
 import type { BattleParticipant } from '@/types/battle';
 
 type Choice = 'damage' | 'entangle' | 'free';
@@ -41,6 +48,7 @@ interface Target {
 
 export interface MomentumPanel {
     holds: boolean;
+    drilledFree: boolean;
     blocker: SecondAttackBlocker | null;
     allies: Target[];
     isPending: boolean;
@@ -53,8 +61,17 @@ export interface MomentumPanel {
         defend: boolean;
         flee: boolean;
         grapple: boolean;
+        drilled: boolean;
+        distract: boolean;
+        inFight: boolean;
+        leaveFight: boolean;
     };
-    targets: { charge: Target[]; aim: Target[] };
+    targets: {
+        charge: Target[];
+        aim: Target[];
+        distract: Target[];
+        inFight: Target[];
+    };
     act: {
         disengage(roll?: number): void;
         run(): void;
@@ -66,6 +83,10 @@ export interface MomentumPanel {
         grapple(choice: Choice, roll?: number): void;
         secondAttack(): void;
         leadership(allyId: string, roll?: number): void;
+        drilled(): void;
+        distract(targetId: string): void;
+        inFight(targetId: string): void;
+        leaveFight(): void;
     };
 }
 
@@ -76,7 +97,8 @@ function momentumActions(
     send: ReturnType<
         typeof useBattleSceneActions
     >['actions']['system']['mutate'],
-    participantId: string
+    participantId: string,
+    drilledIds: string[]
 ): MomentumPanel['act'] {
     return {
         disengage: (roll) =>
@@ -97,6 +119,34 @@ function momentumActions(
         flee: () => send(fleeOp(participantId)),
         grapple: (choice, roll) =>
             send(grappleOp({ participantId, choice, ...serverRoll(roll) })),
+        distract: (targetId) =>
+            send(
+                talentActionOp({
+                    participantId,
+                    targetId,
+                    talent: 'distract',
+                    serverRoll: true,
+                })
+            ),
+        inFight: (targetId) =>
+            send(
+                talentActionOp({
+                    participantId,
+                    targetId,
+                    talent: 'inFighter',
+                    serverRoll: true,
+                })
+            ),
+        leaveFight: () =>
+            send(momentumOp({ mode: 'leaveInFighting', participantId })),
+        drilled: () =>
+            send(
+                momentumOp({
+                    mode: 'drilled',
+                    participantId,
+                    allyIds: drilledIds,
+                })
+            ),
         secondAttack: () =>
             send(momentumOp({ mode: 'secondAttack', participantId })),
         leadership: (allyId, roll) =>
@@ -136,10 +186,25 @@ export function useMomentumPanel(
         engagementJournal(battle.rules)
     );
 
+    const drilledFree = drilledCovers(
+        hero,
+        foes,
+        battle.initiativeOrder,
+        battle.map,
+        battle.rules
+    );
+
+    const drilledIds =
+        holds && hasTalent(hero, 'drilled')
+            ? drilledNeighbours(hero, battle.initiativeOrder, battle.map).map(
+                  (a) => a.basicInfo.id
+              )
+            : [];
+
     const canDisengage =
         foes.length > 0 &&
         !isSurrounded(foes) &&
-        (holds || !hero.actionFlags.hasUsedAction);
+        (holds || drilledFree || !hero.actionFlags.hasUsedAction);
 
     const freeMove = !wfrpState(hero).moveMode;
 
@@ -169,6 +234,18 @@ export function useMomentumPanel(
         !hero.actionFlags.hasUsedAction &&
         wfrpState(hero).grapple !== undefined;
 
+    const canDistract =
+        canon &&
+        freeMove &&
+        hasTalent(hero, 'distract') &&
+        !hero.battleData.movementUsed;
+
+    const canInFight =
+        canon &&
+        hasTalent(hero, 'inFighter') &&
+        foes.length > 0 &&
+        !hero.actionFlags.hasUsedAction;
+
     if (
         !holds &&
         !canDisengage &&
@@ -188,6 +265,7 @@ export function useMomentumPanel(
 
     return {
         holds,
+        drilledFree: canDisengage && drilledFree,
         blocker: secondAttackBlocker(hero, battle.rules),
         allies: battle.initiativeOrder
             .filter(
@@ -205,6 +283,7 @@ export function useMomentumPanel(
             'flee',
             'grapple',
             'movement',
+            'talent-action',
         ].some((kind) => isSystemActionPending(actions.system, kind)),
         can: {
             disengage: canDisengage,
@@ -215,11 +294,19 @@ export function useMomentumPanel(
             defend: canDefend,
             flee: canFlee,
             grapple: canGrapple,
+            drilled: drilledIds.length > 0,
+            distract: canDistract,
+            inFight: canInFight,
+            leaveFight: holds && isInFighting(hero),
         },
         targets: {
             charge: canCharge ? foesList() : [],
             aim: canAim ? foesList() : [],
+            distract: canDistract ? foesList() : [],
+            inFight: canInFight
+                ? foes.map((f) => ({ id: f.basicInfo.id, name: f.basicInfo.name }))
+                : [],
         },
-        act: momentumActions(actions.system.mutate, participantId),
+        act: momentumActions(actions.system.mutate, participantId, drilledIds),
     };
 }

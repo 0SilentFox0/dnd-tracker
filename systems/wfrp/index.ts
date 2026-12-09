@@ -29,12 +29,15 @@ import {
     wfrpBaseStats,
     wfrpParticipantFields,
 } from './rules/combat/participant';
+import { wfrpReactionStrikeAfterAttack } from './rules/combat/reaction-markers';
 import {
     resolveWfrpAttack,
     wfrpAbortedRoll,
     wfrpAttackTarget,
 } from './rules/combat/resolve-attack';
+import { wfrpFlagellantFrenzy } from './rules/combat/talent-flags';
 import { wfrpVentAfterAttack } from './rules/combat/vent-after-attack';
+import { tuneWfrpReload } from './rules/combat/weapon-flaws';
 import { WFRP_CONDITIONS } from './rules/conditions';
 import { WFRP_CONDITION_SET } from './rules/conditions/standard-set';
 import { editionOf } from './rules/edition';
@@ -54,6 +57,7 @@ import {
     wfrpFromStored,
     wfrpPersist,
     wfrpPersistPending,
+    wfrpPersistSessionUsed,
 } from './rules/state-parts';
 import { WFRP_TRAITS } from './rules/traits';
 import { wfrpHatredKill } from './rules/traits/passions/kill';
@@ -69,7 +73,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     participant: {
         fromStored: [wfrpFromStored],
         persist: [wfrpPersist],
-        persistAlways: [wfrpPersistPending],
+        persistAlways: [wfrpPersistPending, wfrpPersistSessionUsed],
         redactSlot: [redactWfrpSlot],
     },
     progression: {
@@ -158,10 +162,15 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     combat: {
         input: { assert: assertWfrpInput },
         assertAction: assertWfrpAction,
-        afterAttack: [wfrpVentAfterAttack, wfrpHatredKill],
+        afterAttack: [
+            wfrpVentAfterAttack,
+            wfrpHatredKill,
+            wfrpReactionStrikeAfterAttack,
+        ],
         judge: 'server',
         dice: 100,
         attacksOf: extractWfrpAttacks,
+        tuneAttacks: tuneWfrpReload,
         participantFields: wfrpParticipantFields,
         tieBreak: (p) => participantStats(p)?.ag ?? p.abilities.dexterity,
         baseStats: wfrpBaseStats,
@@ -177,7 +186,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
             editionOf(rules).woundModel !== 'critical',
         keepsDown: isOutOfFight,
         onRevived: wfrpOnRevived,
-        onDamaged: [wfrpLoseChannelled, wfrpCorrosiveBlood],
+        onDamaged: [wfrpLoseChannelled, wfrpCorrosiveBlood, wfrpFlagellantFrenzy],
         turn: WFRP_TURN,
         hitModel: wfrpHitModel,
         hitModelFor: wfrpHitModelFor,

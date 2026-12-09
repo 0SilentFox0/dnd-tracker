@@ -76,15 +76,25 @@ export const WFRP_META = {
         },
         budgetKb: {
             packs: {
-                battle: 8.89,
-                characterSheet: 10.02,
+                battle: 9.76,
+                characterSheet: 11.06,
                 contentLibrary: 9.5,
-                abilityDisplay: 5.21,
+                abilityDisplay: 7.43,
             },
             pages: { character: 4, dmCharacter: 4, dmCharacters: 2 },
         },
     },
     whatsNew: [
+        {
+            id: '2026-12-09-wfrp-spell-picks',
+            date: '2026-12-09',
+            audience: 'all',
+        },
+        {
+            id: '2026-12-09-wfrp-talent-situations',
+            date: '2026-12-09',
+            audience: 'all',
+        },
         {
             id: '2026-11-27-wfrp-backstory-quiz',
             date: '2026-11-27',

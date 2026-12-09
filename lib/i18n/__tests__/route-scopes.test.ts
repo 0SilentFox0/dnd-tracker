@@ -67,11 +67,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     reason: string;
 }[] = [
     {
-        route: '[id]/info',
-        ns: ['campaigns', 'characters', 'characterProfile', 'rest', 'races', 'feats', 'backgrounds', 'choices'],
-        reason: PACK,
-    },
-    {
         route: '[id]/character/draft',
         ns: ['rest', 'races', 'skills', 'artifacts', 'spells', 'spellEditor', 'contentImport', 'contentCopy'],
         reason: PACK,
@@ -238,6 +233,11 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
     {
         route: '[id]/dm/units/[unitId]',
+        ns: ['rest', 'races', 'feats', 'backgrounds', 'skills', 'artifacts', 'choices'],
+        reason: PACK,
+    },
+    {
+        route: '[id]/dm/units/[unitId]/edit',
         ns: ['editors', 'rest', 'races', 'feats', 'backgrounds', 'skills', 'artifacts', 'choices'],
         reason: PACK,
     },

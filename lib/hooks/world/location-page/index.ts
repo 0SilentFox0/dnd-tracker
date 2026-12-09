@@ -5,3 +5,4 @@ export {
     type LocationDraftValues,
     useLocationPageDraft,
 } from './useLocationPageDraft';
+export { useRichPageImage } from './useRichPageImage';

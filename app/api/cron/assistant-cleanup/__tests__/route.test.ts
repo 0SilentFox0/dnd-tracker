@@ -18,6 +18,11 @@ vi.mock('@/lib/server/notifications/cleanup', () => ({
 }));
 vi.mock('@/lib/server/battles/cleanup', () => ({ cleanupBattleSnapshots }));
 vi.mock('@/lib/server/ops/rollup', () => ({ rollupAndPrune }));
+vi.mock('@/lib/server/units/profile-file-sweep', () => ({
+    sweepAllOrphanUnitProfileFiles: vi
+        .fn()
+        .mockResolvedValue({ unitProfileFilesDeleted: 4 }),
+}));
 vi.mock('@/lib/server/world/location-file-sweep', () => ({
     sweepAllOrphanLocationFiles: vi
         .fn()
@@ -79,6 +84,7 @@ describe('GET /api/cron/assistant-cleanup', () => {
             battleSnapshotsDeleted: 4,
             demoCopiesDeleted: 5,
             locationFilesDeleted: 6,
+            unitProfileFilesDeleted: 4,
             feedbackImagesDeleted: 2,
         });
         expect(rollupAndPrune).toHaveBeenCalledWith(expect.any(Date), {

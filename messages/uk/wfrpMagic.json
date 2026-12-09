@@ -24,7 +24,8 @@
     "dispelProgress": "{name} розплітає {spell}: {roll}, SL {sl}, {progress}/{cn}",
     "dispelEnded": "{name} припиняє {spell}: {roll}, SL {sl}, {progress}/{cn}",
     "malignantOn": "{name} опиняється під Зловісним впливом",
-    "malignantOff": "Зловісний вплив над {name} зникає"
+    "malignantOff": "Зловісний вплив над {name} зникає",
+    "miscastAvoided": "{name} уникає невдачі заклинання: кидок падає нижче 1"
   },
   "miscast": {
     "minor": {
@@ -120,9 +121,13 @@
       "noLore": "Інше",
       "cn": "СН {cn}",
       "known": {
-        "title": "Відомі заклинання (ДМ)",
+        "title": "Відомі заклинання",
         "add": "Додати заклинання",
         "empty": "Заклинання напряму не призначені.",
+        "pick": "{name} {chosen}/{count}",
+        "choose": "Обрати заклинання",
+        "learn": "Вивчити за XP",
+        "outside": "Інші",
         "remove": "Прибрати заклинання"
       }
     },

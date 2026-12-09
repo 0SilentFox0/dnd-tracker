@@ -281,5 +281,16 @@
     "square": "Squares",
     "hex": "Hexes",
     "hexHint": "The grid type cannot be changed after the map is created. Hex maps have no maze or textures."
+  },
+  "biome": {
+    "label": "Terrain type",
+    "none": "Not set",
+    "coastal": "Coastal",
+    "desert": "Desert",
+    "rocky": "Rocky",
+    "tundra": "Tundra",
+    "wetland": "Wetland",
+    "woodland": "Woodland",
+    "hint": "Some abilities let a hero ignore difficult terrain only on a matching terrain type."
   }
 }

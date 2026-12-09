@@ -1,5 +1,9 @@
 export type { ConfirmOptions } from './confirm-context';
 export { ConfirmContext, type ConfirmFn } from './confirm-context';
+export {
+    ContentAccessProvider,
+    useCanEditContent,
+} from './content-access-context';
 export { prefersReducedMotion } from './media-query';
 export { shortcutBlocked } from './shortcut-guard';
 export {
@@ -32,7 +36,7 @@ export { useFlip } from './useFlip';
 export { useCloudMotion, useFogCanvas } from './useFogCanvas';
 export { type FogQuality, useFogCompact, useFogQuality } from './useFogQuality';
 export { type GhostFlash, useGhostValue } from './useGhostValue';
-export { useSyncedState } from './useSyncedState';
+export { useGroupOpen } from './useGroupOpen';
 export { useHydrated } from './useHydrated';
 export { useImageSize } from './useImageSize';
 export { flipDelta, useIndicatorFlip } from './useIndicatorFlip';
@@ -79,10 +83,15 @@ export { useSetLocale } from './useSetLocale';
 export { useSingleFlight } from './useSingleFlight';
 export { useSmoothHeight } from './useSmoothHeight';
 export { swipeTarget, useSwipeTabs } from './useSwipeTabs';
+export { useSyncedState } from './useSyncedState';
 export { tabDirection, useTabDirection } from './useTabDirection';
 export { useTimeZoneSetting } from './useTimeZoneSetting';
 export { type Toast, useToasts } from './useToasts';
 export { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
+export {
+    type DraftStatus,
+    useVersionedDraft,
+} from './useVersionedDraft';
 export {
     DRAG_THRESHOLD,
     useViewport,

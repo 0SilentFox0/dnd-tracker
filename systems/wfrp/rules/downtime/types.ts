@@ -26,7 +26,10 @@ export type EndeavourKind = 'earn' | 'train' | 'tend' | 'rest' | 'custom';
 export type Endeavour =
     | {
           kind: 'earn';
-          params: { skill: 'trade'; spec: string } | { skill: 'charm' };
+          params: (
+              | { skill: 'trade'; spec: string }
+              | { skill: 'charm' }
+          ) & { criminal?: true };
       }
     | {
           kind: 'train';

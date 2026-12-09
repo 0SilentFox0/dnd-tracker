@@ -33,22 +33,17 @@ const editor = (cr: number | null, change = vi.fn()): UnitFormFieldsState =>
     }) as never;
 
 describe('monster unit form', () => {
-    it('adds statblock and grant tabs only for CR units', () => {
+    it('labels the magic tab as grants only for CR units', () => {
         expect(
             unitFormTabs({ campaignId: 'c', editor: editor(2), t }).map(
                 (t) => t.label
             )
-        ).toEqual(
-            expect.arrayContaining([
-                'units.form.tabs.statblock',
-                'units.form.tabs.spells',
-            ])
-        );
+        ).toContain('units.form.tabs.spells');
         expect(
             unitFormTabs({ campaignId: 'c', editor: editor(null), t }).map(
                 (t) => t.label
             )
-        ).not.toContain('units.form.tabs.statblock');
+        ).toContain('units.form.tabs.magic');
     });
 
     it('edits senses without dropping the rest of the statblock', () => {
@@ -58,7 +53,7 @@ describe('monster unit form', () => {
             campaignId: 'c',
             editor: editor(2, change),
             t,
-        }).find((t) => t.label === 'units.form.tabs.statblock');
+        }).find((t) => t.label === 'units.form.tabs.combat');
 
         render(<>{tab?.content}</>);
         fireEvent.change(
@@ -70,6 +65,17 @@ describe('monster unit form', () => {
         expect(change).toHaveBeenCalledWith({
             statblock: { senses: { blindsight: 60 } },
         });
+    });
+
+    it('offers the lore tab on a new unit with a save hint', () => {
+        const tab = unitFormTabs({
+            campaignId: 'c',
+            editor: editor(null),
+            t,
+        }).find((t) => t.label === 'units.form.tabs.lore');
+
+        render(<>{tab?.content}</>);
+        expect(screen.getByText('units.form.loreHint')).toBeTruthy();
     });
 
     it('shows grant usage and lets the DM change its per-battle limit', () => {

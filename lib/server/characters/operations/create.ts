@@ -22,6 +22,7 @@ import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-char
 import { normalizeCharacterInput } from '@/lib/server/characters/core/system-fields';
 import { grantStartingKit } from '@/lib/server/characters/kit/grant-kit';
 import { ContentError } from '@/lib/server/content/errors';
+import { systemServerOf } from '@/lib/server/systems/lookup';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
 import type { Actor } from '@/lib/utils/api/actor';
@@ -235,6 +236,15 @@ async function createCharacterCore(
         campaign.rules,
         'create'
     );
+
+    const beforeWrite = systemServerOf(campaign.rules).characteristics
+        ?.beforeWrite;
+
+    if (data.characteristics && beforeWrite)
+        data.characteristics = (await beforeWrite(data.characteristics, {
+            db: prisma,
+            campaignId,
+        })) as typeof data.characteristics;
 
     const { min: heroMin, max: heroMax } = heroInitiativeRange(campaign.rules);
 

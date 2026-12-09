@@ -2,7 +2,11 @@ import { edgeKeyBetween } from './edge-keys';
 import { cellLine, gridOf } from './geometry';
 import { cornerOpen, edgeKey, wallSet } from './walls';
 
-import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import type { MapBiome } from '@/lib/constants/map-biomes';
+import {
+    collectModifiers,
+    findFlags,
+} from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { modeWalls } from '@/lib/utils/battle/modes/engine';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
@@ -126,11 +130,13 @@ export function passesWalls(mover?: BattleParticipant): boolean {
     );
 }
 
-export function ignoresDifficultTerrain(mover: BattleParticipant): boolean {
-    return (
-        collectModifiers([mover], mover.basicInfo.id, {
-            flag: 'ignoreDifficultTerrain',
-        }).entries.length > 0
+/** A flag with `terrain` only counts on a map of that biome */
+export function ignoresDifficultTerrain(
+    mover: BattleParticipant,
+    biome?: MapBiome
+): boolean {
+    return findFlags([mover], mover.basicInfo.id, 'ignoreDifficultTerrain').some(
+        (f) => !f.terrain || f.terrain === biome
     );
 }
 

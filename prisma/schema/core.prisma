@@ -86,6 +86,7 @@ model Campaign {
   slideDecks           SlideDeck[]
   show                 CampaignShow?
   units                Unit[]
+  unitProfiles         UnitProfile[]
   assistantIntents     AssistantIntent[]
   aiThreads            AiThread[]
   aiProposals          AiProposal[]
@@ -1199,6 +1200,38 @@ model WorldLocationPage {
 
   // exactly one of markerId / enemyPinId is set: CHECK world_location_pages_subject_one in SQL
   @@map("world_location_pages")
+}
+
+model UnitProfile {
+  id         String   @id @default(cuid())
+  campaignId String
+  // public unit id: a base id in a layered campaign, so no FK to units
+  unitId     String
+  lore       Json     @default("{\"type\":\"doc\",\"content\":[]}")
+  facts      Json     @default("{\"tags\":[],\"fields\":[],\"text\":{\"type\":\"doc\",\"content\":[]}}")
+  gallery    Json     @default("[]")
+  version    Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, unitId])
+  @@map("unit_profiles")
+}
+
+// published template profiles; not named UnitProfileBase: layeredModels() would treat UnitProfile as layered
+model UnitProfileRelease {
+  sourceCampaignId String
+  unitId           String
+  lore             Json
+  facts            Json
+  gallery          Json
+  validFrom        Int
+  validTo          Int?
+
+  @@id([sourceCampaignId, unitId, validFrom])
+  @@index([sourceCampaignId, validFrom, validTo])
+  @@map("unit_profiles_base")
 }
 
 model WorldLayer {

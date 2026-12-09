@@ -25,6 +25,7 @@ export interface FieldMeta {
     name: string;
     input: FieldInput;
     options?: readonly { value: string }[];
+    optionsKeyPrefix?: string;
     optional?: boolean;
     visibleWhen?: (value: Record<string, unknown>) => boolean;
 }

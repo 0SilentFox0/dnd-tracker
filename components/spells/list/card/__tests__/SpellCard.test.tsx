@@ -107,7 +107,10 @@ describe('SpellCard', () => {
     it('offers edit and copy id', async () => {
         setup(spell());
         openMenu();
-        expect(await screen.findByRole('menuitem', { name: /actions\.edit|edit/ })).toBeTruthy();
+
+        const edit = await screen.findByRole('menuitem', { name: /actions\.edit|edit/ });
+
+        expect(edit.getAttribute('href')).toBe('/campaigns/c1/dm/spells/s1/edit');
         expect(screen.getByRole('menuitem', { name: /card\.copyId/ })).toBeTruthy();
     });
 });

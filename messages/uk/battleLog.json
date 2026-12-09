@@ -470,7 +470,8 @@
     "defense": {
       "parry": "парирування",
       "dodge": "ухилення",
-      "shield": "щит"
+      "shield": "щит",
+      "intuition": "інтуїція"
     }
   },
   "door": {

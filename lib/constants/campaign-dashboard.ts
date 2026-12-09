@@ -36,8 +36,6 @@ export interface DashboardSection {
 
 const dm = (path: string) => (id: string) => `/campaigns/${id}/dm/${path}`;
 
-const info = (id: string) => `/campaigns/${id}/info`;
-
 const acquaintances = (id: string) => `/campaigns/${id}/acquaintances`;
 
 export const DM_DASHBOARD_SECTIONS: DashboardSection[] = [
@@ -50,7 +48,6 @@ export const DM_DASHBOARD_SECTIONS: DashboardSection[] = [
     { key: 'acquaintances', href: acquaintances, icon: Contact, group: 'game' },
     { key: 'ai', href: dm('ai'), icon: Cpu, group: 'game' },
     { key: 'characters', href: dm('characters'), icon: Users, group: 'heroes' },
-    { key: 'info', href: info, icon: BookOpen, group: 'heroes' },
     { key: 'units', href: dm('units'), icon: Skull, group: 'libraries' },
     { key: 'spells', href: dm('spells'), icon: Sparkles, group: 'libraries' },
     { key: 'artifacts', href: dm('artifacts'), icon: Gem, group: 'libraries' },
@@ -108,7 +105,7 @@ export function dashboardHiddenKeys({
     ];
 }
 
-const CAMPAIGN_LEVEL_KEYS = new Set(['info', 'acquaintances']);
+const CAMPAIGN_LEVEL_KEYS = new Set(['acquaintances']);
 
 export type DashboardContext = DmSectionContext;
 
@@ -117,7 +114,7 @@ export const DEFAULT_DASHBOARD_CONTEXT: DashboardContext = {
     classesEnabled: false,
 };
 
-/** Visibility comes from DM_SECTIONS (templates, classes rules); "info" is the reference page of a playable campaign. */
+/** Visibility comes from DM_SECTIONS (templates, classes rules). */
 export function dmDashboardSectionsFor(
     ctx: DashboardContext
 ): DashboardSection[] {
@@ -153,8 +150,27 @@ export const PLAYER_DASHBOARD_SECTIONS: DashboardSection[] = [
         icon: Contact,
         group: 'player',
     },
-    { key: 'info', href: info, icon: BookOpen, group: 'player' },
 ];
+
+/** Libraries players can browse read-only (same pages as the DM's, edit controls hidden). */
+export const PLAYER_LIBRARY_KEYS: readonly string[] = [
+    'spells',
+    'skills',
+    'units',
+    'races',
+    'feats',
+    'classes',
+];
+
+export function playerLibrarySectionsFor(
+    ctx: DashboardContext
+): DashboardSection[] {
+    const visible = new Set(dmTilesFor(ctx).map((s) => s.path));
+
+    return DM_DASHBOARD_SECTIONS.filter(
+        (s) => PLAYER_LIBRARY_KEYS.includes(s.key) && visible.has(s.key)
+    );
+}
 
 /** Sections the DM dashboard shows inside hero, squad or quick-actions blocks. */
 export const DM_HOSTED_SECTION_KEYS: readonly string[] = [

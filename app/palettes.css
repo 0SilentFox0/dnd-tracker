@@ -64,6 +64,7 @@ html[data-palette="parchment"] {
   --hud-rule: rgba(55, 38, 20, .12); --hud-line: rgba(55, 38, 20, .25); --hud-hi: rgba(255, 255, 255, .75);
   --hud-crimson: #a12b28; --hud-crimson-2: #761d1b; --hud-crimson-fg: #a12b28; --hud-crimson-ink: #fff4ef;
   --hud-hp: #b0332a; --hud-hp-2: #84231d;
+  --flow-when: #1a548d; --flow-if: #6b5200; --flow-then: #9c2c1a; --flow-limit: #5f5548;
   --skeleton: #dbd0bc; --skeleton-hi: #f1ebdf;
   --hud-accent: #7a5a0e; --hud-accent-fg: #6f5110; --hud-accent-2: #5a420a; --hud-accent-ink: #fff8e6;
   --hud-sh: inset 0 1px 0 var(--hud-hi), 0 2px 6px -2px rgba(70, 45, 20, .18), 0 18px 40px -22px rgba(70, 45, 20, .4);

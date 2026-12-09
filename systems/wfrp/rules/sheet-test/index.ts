@@ -25,10 +25,17 @@ import {
 import { cannotSpendFortune } from '../percentile/no-fortune';
 import { resolvePercentileTest } from '../percentile/resolve';
 import {
+    keepPositive,
+    sessionPowerOffers,
+    sessionUsedRecord,
+    usablePower,
+} from '../percentile/session-power';
+import {
     difficultyStepSl,
     wfrpTestBonus,
     type WfrpTestRef,
 } from '../percentile/test-bonus';
+import { unitsSlOf } from '../percentile/units-sl';
 import { skillDef } from '../skills/catalog';
 import { wfrpState } from '../state';
 import { wfrpExtraOf } from './extra';
@@ -41,7 +48,7 @@ import type {
     SheetTestResult,
 } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import type { PoolValues, SheetRollBody } from '@/types/characters';
+import type { SheetRollBody } from '@/types/characters';
 
 type WfrpTestBody = {
     kind: 'test';
@@ -70,13 +77,17 @@ export function acceptsWfrpSheetTest(
     );
 }
 
-function refOf(body: WfrpTestBody): WfrpTestRef {
-    if ('characteristic' in body) return { characteristic: body.characteristic };
+function refOf(body: WfrpTestBody, situations?: string[]): WfrpTestRef {
+    const declared = situations?.length ? { situations } : {};
+
+    if ('characteristic' in body)
+        return { characteristic: body.characteristic, ...declared };
 
     return {
         skill: body.skill,
         ...(body.spec && { spec: body.spec }),
         characteristic: skillDef(body.skill)?.characteristic ?? 'wp',
+        ...declared,
     };
 }
 
@@ -145,7 +156,27 @@ export function rollWfrpSheetTest({
 
     const c = withCharMods(readCharacteristics(character), [participant], id);
 
-    const bonus = wfrpTestBonus([participant], id, refOf(body));
+    const ref = refOf(body, extra.situations);
+
+    const bonus = wfrpTestBonus([participant], id, ref);
+
+    const used = extra.power ? (wfrpState(participant).sessionUsed ?? []) : [];
+
+    const power = extra.power
+        ? usablePower(sessionPowerOffers(participant), extra.power, ref, used)
+        : undefined;
+
+    if (extra.power && !power)
+        throw new ContentError(
+            used.includes(extra.power)
+                ? WFRP_ERRORS.POWER_USED
+                : WFRP_ERRORS.POWER_UNAVAILABLE,
+            409
+        );
+
+    const ignoring = power?.power === 'ignoreNegatives';
+
+    const soft = (n: number) => (ignoring ? keepPositive(n) : n);
 
     const difficulty = body.difficulty ?? 'challenging';
 
@@ -174,42 +205,47 @@ export function rollWfrpSheetTest({
 
     const modeOf = resolveModeSources({
         advantage: (edge && reverse ? 1 : 0) + (bonus.modes.advantage ?? 0),
-        disadvantage:
-            (selfModes(
-                participant,
-                'test',
-                edition,
-                'skill' in body ? body.skill : undefined
-            ).disadvantage ?? 0) + (bonus.modes.disadvantage ?? 0),
+        disadvantage: ignoring
+            ? 0
+            : (selfModes(
+                  participant,
+                  'test',
+                  edition,
+                  'skill' in body ? body.skill : undefined
+              ).disadvantage ?? 0) + (bonus.modes.disadvantage ?? 0),
     });
 
     const input = fortuneInputOf(extra, fortuneLeft);
 
     const slModifier =
-        DIFFICULTY_SL[difficulty] +
-        selfSlMod(participant, edition) +
+        soft(DIFFICULTY_SL[difficulty]) +
+        soft(selfSlMod(participant, edition)) +
         (edge && !reverse ? 1 : 0) +
-        modeOf.slMod +
-        bonus.sl +
-        difficultyStepSl(difficulty, bonus.difficultyStep) +
-        ('skill' in body
-            ? participant.abilities
+        soft(modeOf.slMod) +
+        soft(bonus.sl) +
+        soft(difficultyStepSl(difficulty, bonus.difficultyStep)) +
+        soft(
+            'skill' in body && participant.abilities
                 ? (participantStats(participant)?.testPenalty?.[body.skill] ??
-                  0)
+                      0)
                 : 0
-            : 0);
+        );
 
     const { result: r, fortune } = applyFortune(
         (preset) =>
             resolvePercentileTest({
-                target: target + selfTestMod(participant, 'test', edition),
+                target: target + soft(selfTestMod(participant, 'test', edition)),
                 slModifier,
                 doubles: false,
                 slModel: edition.slModel,
                 mode: modeOf.mode,
                 rng,
                 presetRoll: preset,
-                forced: forcedOf(input),
+                forced:
+                    forcedOf(input) ??
+                    (power?.power === 'autoPass'
+                        ? { outcome: 'success' as const, minSl: 0 }
+                        : undefined),
             }),
         input,
         (t) => t.outcome === 'success' || t.outcome === 'critical',
@@ -217,11 +253,19 @@ export function rollWfrpSheetTest({
         { repeat: fateSpendsOn(rules) }
     );
 
-    const resourcesAfter: PoolValues | undefined = fortune
-        ? fortune.kind === 'notFail'
-            ? { fate: fateLeft - 1 }
-            : { fortune: fortuneLeft - fortune.spent }
-        : undefined;
+    const passed = r.outcome === 'success' || r.outcome === 'critical';
+
+    const sl = bonus.unitsSl ? unitsSlOf(r.sl, r.roll, passed) : r.sl;
+
+    const spent: Record<string, number | Record<string, number>> = {
+        ...(fortune &&
+            (fortune.kind === 'notFail'
+                ? { fate: fateLeft - 1 }
+                : { fortune: fortuneLeft - fortune.spent })),
+        ...(power && { sessionUsed: sessionUsedRecord([power.key]) }),
+    };
+
+    const resourcesAfter = Object.keys(spent).length ? spent : undefined;
 
     const data: SheetPercentileRollResult = {
         label,
@@ -229,11 +273,14 @@ export function rollWfrpSheetTest({
         roll: r.roll,
         reversed: r.reversed,
         target: r.target,
-        sl: r.sl,
+        sl,
         outcome: r.outcome,
         auto: r.auto,
         difficulty,
         mode: r.mode,
+        ...(sl !== r.sl && { unitsUsed: true as const }),
+        ...(extra.situations?.length && { situations: extra.situations }),
+        ...(power && { power: power.power }),
         ...(fortune && {
             fortune: {
                 kind: fortune.kind === 'sl' ? 'advantage' : fortune.kind,
@@ -259,6 +306,9 @@ export function rollWfrpSheetTest({
             auto: data.auto,
             difficulty,
             mode: data.mode,
+            ...(data.situations && { situations: data.situations }),
+            ...(data.unitsUsed && { unitsUsed: true }),
+            ...(data.power && { power: data.power }),
         },
         ...(resourcesAfter && { resourcesAfter }),
     };

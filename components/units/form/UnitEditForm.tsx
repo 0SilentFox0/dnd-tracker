@@ -6,7 +6,7 @@ import { UnitFormBody, UnitFormPage } from './UnitFormPage';
 
 import { LoadingState, QueryState } from '@/components/common/states';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
-import { HudFormMenu } from '@/components/hud';
+import { HudFormDeleteButton } from '@/components/hud/form';
 import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
 import { useUnitEditForm } from '@/lib/hooks/units';
 
@@ -30,21 +30,15 @@ export function UnitEditForm({
             editor={editor}
             header={{
                 title: t('editTitle', { name: editor.form.data.name ?? '' }),
-                aside: t('editAside'),
-                menu: (
-                    <HudFormMenu
-                        items={[
-                            {
-                                label: tc('actions.delete'),
-                                tone: 'danger',
-                                disabled: editor.status.isDeleting,
-                                onSelect: () => void editor.actions.remove(),
-                            },
-                        ]}
-                    />
-                ),
             }}
             labels={{ submit: t('submitSave'), saving: tc('actions.saving') }}
+            trailing={
+                <HudFormDeleteButton
+                    label={tc('actions.delete')}
+                    disabled={editor.status.isDeleting}
+                    onDelete={() => void editor.actions.remove()}
+                />
+            }
             side={
                 hasNotes ? (
                     <SourceNotes
@@ -62,6 +56,7 @@ export function UnitEditForm({
                 {(unit) => (
                     <UnitFormBody
                         campaignId={id}
+                        unitId={unitId}
                         editor={editor}
                         abilityIssues={unit.abilityIssues}
                         formKey={unitId}

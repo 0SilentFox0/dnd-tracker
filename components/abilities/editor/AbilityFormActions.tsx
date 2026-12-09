@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 
 import { withAbilityErrors } from './save-label';
@@ -9,10 +10,11 @@ import { useTranslator } from '@/lib/i18n/use-translator';
 
 interface AbilityFormActionsProps {
     formId: string;
-    cancel: { href: string } | { onClick: () => void };
+    cancel?: { href: string } | { onClick: () => void };
     isSaving: boolean;
     abilities: { valid: boolean; errors: number };
-    labels: { submit: string; saving: string; cancel: string };
+    labels: { submit: string; saving: string; cancel?: string };
+    trailing?: ReactNode;
 }
 
 export function AbilityFormActions({
@@ -21,12 +23,13 @@ export function AbilityFormActions({
     isSaving,
     abilities,
     labels,
+    trailing,
 }: AbilityFormActionsProps) {
     const ta = useTranslator('abilities');
 
     return (
         <>
-            {'href' in cancel ? (
+            {!cancel ? null : 'href' in cancel ? (
                 <Button type="button" variant="outline" asChild>
                     <Link href={cancel.href}>{labels.cancel}</Link>
                 </Button>
@@ -48,6 +51,7 @@ export function AbilityFormActions({
                     ? labels.saving
                     : withAbilityErrors(labels.submit, abilities.errors, ta)}
             </Button>
+            {trailing}
         </>
     );
 }

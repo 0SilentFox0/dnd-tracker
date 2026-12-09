@@ -4,6 +4,7 @@ import { wfrpState } from '../state';
 import { SIZE_DAMAGE_PER_STEP, SIZE_HIT_PER_STEP } from './constants';
 import { isSwarm } from './creature';
 import { type CanonSize, canonSizeOf, canonSizeStep, sizeStep } from './read';
+import { hasTalent } from './talents';
 
 import { AttackType } from '@/lib/constants/battle';
 import { attackKindOf, castValueOr, collectModifiers } from '@/lib/utils/battle/kit';
@@ -155,8 +156,9 @@ const OUTNUMBER_WEIGHT: Record<CanonSize, 1 | 2 | 3 | 4> = {
     monstrous: 4,
 };
 
-export const outnumberWeight = (p: BattleParticipant): 1 | 2 | 3 | 4 =>
-    OUTNUMBER_WEIGHT[canonSizeOfParticipant(p)];
+export const outnumberWeight = (p: BattleParticipant): number =>
+    OUTNUMBER_WEIGHT[canonSizeOfParticipant(p)] *
+    (hasTalent(p, 'combatMaster') ? 2 : 1);
 
 /** A bigger mover shrugs off engagement by smaller foes (p360) */
 export const isBiggerThan = (

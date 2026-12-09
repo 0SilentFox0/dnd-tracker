@@ -113,6 +113,9 @@ describe('progression schemas', () => {
         ).toBe(true);
         expect(
             advanceSchema.safeParse({ kind: 'spell', key: 't' }).success
+        ).toBe(true);
+        expect(
+            advanceSchema.safeParse({ kind: 'feat', key: 't' }).success
         ).toBe(false);
         expect(
             advanceSchema.safeParse({ kind: 'skill', key: '' }).success

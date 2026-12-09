@@ -8,7 +8,16 @@ vi.mock('next/cache', () => ({
 vi.mock('@/lib/cache/campaign-list', () => ({
     invalidateCampaignLists: vi.fn(),
 }));
-vi.mock('@/lib/cache/tags', () => ({ invalidateAllReference: vi.fn() }));
+vi.mock('@/lib/cache/tags', async (importActual) => ({
+    ...(await importActual<typeof import('@/lib/cache/tags')>()),
+    invalidateAllReference: vi.fn(),
+}));
+vi.mock('@/lib/server/campaigns/campaign-limit', async (importActual) => ({
+    ...(await importActual<
+        typeof import('@/lib/server/campaigns/campaign-limit')
+    >()),
+    assertCanCreateCampaign: vi.fn(),
+}));
 vi.mock('@/lib/i18n/translator', () => ({
     getTranslator: vi.fn(async () => (key: string) => key),
 }));
@@ -59,6 +68,10 @@ import {
 } from '@/lib/server/templates/publish';
 import { publishTemplate } from '@/lib/server/templates/publish-service';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
+import {
+    readUnitProfile,
+    saveUnitProfile,
+} from '@/lib/server/units/profile-store';
 
 const raw = () => h.raw as unknown as Record<string, any>;
 
@@ -165,6 +178,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     dmUserId: marker,
                     inviteCode: randomUUID(),
                     kind: 'template',
+                    rules: { system: { key: 'homm' } },
                     visibility: 'official',
                     contentVersion: 1,
                 },
@@ -228,6 +242,12 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
         afterAll(async () => {
             const campaignIds = { in: [tpl, ...created] };
 
+            await raw().unitProfile.deleteMany({
+                where: { campaignId: campaignIds },
+            });
+            await raw().unitProfileRelease.deleteMany({
+                where: { sourceCampaignId: { in: [tpl, ...created] } },
+            });
             await raw().campaignContentHide.deleteMany({
                 where: { campaignId: campaignIds },
             });
@@ -426,6 +446,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     dmUserId: marker,
                     inviteCode: randomUUID(),
                     kind: 'template',
+                    rules: { system: { key: 'homm' } },
                     baseSourceId: tpl,
                     baseVersion: published,
                 },
@@ -474,6 +495,73 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 where: { sourceCampaignId: tpl, id: ids.s2 },
                 data: { validTo: null },
             });
+        });
+
+        it('a unit profile published with the template is readable through the layer, a first save keeps the base lore, and template edits need a republish', async () => {
+            const doc = (t: string) => ({
+                type: 'doc',
+                content: [
+                    { type: 'paragraph', content: [{ type: 'text', text: t }] },
+                ],
+            });
+
+            const setLore = (t: string) =>
+                raw().unitProfile.upsert({
+                    where: {
+                        campaignId_unitId: { campaignId: tpl, unitId: ids.u1 },
+                    },
+                    create: { campaignId: tpl, unitId: ids.u1, lore: doc(t) },
+                    update: { lore: doc(t) },
+                });
+
+            await setLore('published');
+            await publish(tpl);
+
+            const campaign = await createFromTemplate('With profile');
+
+            const first = await readUnitProfile(campaign.id, ids.u1);
+
+            expect(first).toMatchObject({ version: 0, lore: doc('published') });
+
+            const saved = await saveUnitProfile(campaign.id, ids.u1, 0, {
+                gallery: ['x.png'],
+            });
+
+            expect(saved).toMatchObject({
+                version: 1,
+                lore: doc('published'),
+                gallery: ['x.png'],
+            });
+            expect(
+                await raw().unitProfile.count({
+                    where: { campaignId: campaign.id, unitId: ids.u1 },
+                })
+            ).toBe(1);
+
+            const second = await createFromTemplate('Profile after edit');
+
+            await setLore('edited');
+            expect((await readUnitProfile(second.id, ids.u1)).lore).toEqual(
+                doc('published')
+            );
+
+            await publish(tpl);
+            expect((await readUnitProfile(second.id, ids.u1)).lore).toEqual(
+                doc('published')
+            );
+
+            const published = (await latestPublishedVersion(raw(), tpl))!;
+
+            await raw().campaign.update({
+                where: { id: second.id },
+                data: { baseVersion: published },
+            });
+            expect((await readUnitProfile(second.id, ids.u1)).lore).toEqual(
+                doc('edited')
+            );
+            expect((await readUnitProfile(campaign.id, ids.u1)).lore).toEqual(
+                doc('published')
+            );
         });
     }
 );

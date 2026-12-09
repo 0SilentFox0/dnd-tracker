@@ -1,10 +1,13 @@
 'use client';
 
+import { BookOpen, Scroll, ShieldPlus, Swords, WandSparkles, Zap } from 'lucide-react';
+
 import { UNIT_FORM_TAB, type UnitFormTabId } from './unit-form-tabs';
 import { UnitAttacks } from './UnitAttacks';
 import { UnitBasicInfo } from './UnitBasicInfo';
 import { UnitImmunities } from './UnitImmunities';
 import { UnitKnownSpells } from './UnitKnownSpells';
+import { UnitProfileEditor } from './UnitProfileEditor';
 import { UnitSpellcastingFields } from './UnitSpellcastingFields';
 import { UnitStatblockFields } from './UnitStatblockFields';
 
@@ -18,6 +21,7 @@ import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 
 interface UnitFormFieldsProps {
     campaignId: string;
+    unitId?: string;
     editor: UnitFormFieldsState;
     abilityIssues?: ConversionIssue[];
     t: Translator;
@@ -25,6 +29,7 @@ interface UnitFormFieldsProps {
 
 export function unitFormTabs({
     campaignId,
+    unitId,
     editor,
     abilityIssues,
     t,
@@ -39,6 +44,7 @@ export function unitFormTabs({
         {
             id: UNIT_FORM_TAB.basic,
             label: t('common.tabs.basic'),
+            icon: <BookOpen />,
             content: (
                 <div className="space-y-4">
                     <UnitBasicInfo
@@ -55,6 +61,15 @@ export function unitFormTabs({
                         }
                         fallbackText={formData.name || '?'}
                     />
+                </div>
+            ),
+        },
+        {
+            id: UNIT_FORM_TAB.combat,
+            label: t('units.form.tabs.combat'),
+            icon: <Swords />,
+            content: (
+                <>
                     {Ui && (
                         <Ui.UnitStatsFields
                             formData={formData}
@@ -62,22 +77,27 @@ export function unitFormTabs({
                             monsterStats={monsterStats}
                         />
                     )}
-                </div>
-            ),
-        },
-        {
-            id: UNIT_FORM_TAB.attacks,
-            label: t('units.form.tabs.attacks'),
-            content: (
-                <>
-                    <UnitAttacks formData={formData} onChange={change} />
                     <UnitImmunities formData={formData} onChange={change} />
+                    {formData.cr != null && (
+                        <UnitStatblockFields
+                            part="combat"
+                            formData={formData}
+                            onChange={change}
+                        />
+                    )}
                 </>
             ),
         },
         {
-            id: UNIT_FORM_TAB.abilities,
-            label: t('common.tabs.abilities'),
+            id: UNIT_FORM_TAB.actions,
+            label: t('units.form.tabs.actions'),
+            icon: <Zap />,
+            content: <UnitAttacks formData={formData} onChange={change} />,
+        },
+        {
+            id: UNIT_FORM_TAB.traits,
+            label: t('units.form.tabs.traits'),
+            icon: <ShieldPlus />,
             invalid:
                 editor.abilities.errors > 0 || (abilityIssues?.length ?? 0) > 0,
             content: (
@@ -97,6 +117,7 @@ export function unitFormTabs({
                 formData.cr != null
                     ? t('units.form.tabs.spells')
                     : t('units.form.tabs.magic'),
+            icon: <WandSparkles />,
             content:
                 formData.cr != null ? (
                     <UnitSpellcastingFields
@@ -112,19 +133,31 @@ export function unitFormTabs({
                     />
                 ),
         },
-        ...(formData.cr != null
-            ? [
-                  {
-                      id: UNIT_FORM_TAB.statblock,
-                      label: t('units.form.tabs.statblock'),
-                      content: (
-                          <UnitStatblockFields
-                              formData={formData}
-                              onChange={change}
-                          />
-                      ),
-                  },
-              ]
-            : []),
+        {
+            id: UNIT_FORM_TAB.lore,
+            label: t('units.form.tabs.lore'),
+            icon: <Scroll />,
+            content: (
+                <div className="space-y-6">
+                    {formData.cr != null && (
+                        <UnitStatblockFields
+                            part="identity"
+                            formData={formData}
+                            onChange={change}
+                        />
+                    )}
+                    {unitId ? (
+                        <UnitProfileEditor
+                            campaignId={campaignId}
+                            unitId={unitId}
+                        />
+                    ) : (
+                        <p className="text-sm text-hud-muted">
+                            {t('units.form.loreHint')}
+                        </p>
+                    )}
+                </div>
+            ),
+        },
     ];
 }

@@ -28,13 +28,15 @@ const full: AbilityFlowSummary = {
 const render = (
     summary: AbilityFlowSummary,
     onChipClick?: (p: never) => void,
-    locale: 'uk' | 'en' = 'uk'
+    locale: 'uk' | 'en' = 'uk',
+    palette?: 'default' | 'page'
 ) =>
     renderWithIntl(
         <AbilityFlow
             summary={summary}
             variant="card"
             onChipClick={onChipClick as never}
+            palette={palette}
         />,
         { locale, namespaces: NS }
     );
@@ -115,5 +117,49 @@ describe('AbilityFlow', () => {
         });
 
         expect(empty.container.textContent).toBe('—');
+    });
+
+    describe('page palette', () => {
+        const mixed: AbilityFlowSummary = {
+            when: [seg('summary.trigger.passive')],
+            if: [seg('summary.condition.hpBelow', { percent: 50 })],
+            then: [
+                [seg('summary.effects.dealDamage', { amount: 2 })],
+                [seg('summary.effects.note', { text: 'x' })],
+            ],
+            limits: [],
+        };
+
+        it('keeps when/if accents, neutral non-damage then, accented damage then', async () => {
+            const { container } = await render(
+                mixed,
+                undefined,
+                'uk',
+                'page'
+            );
+
+            expect(
+                container.querySelector('[data-part="if"]')?.className
+            ).toContain('border-[color:var(--flow-when)]');
+
+            const [damage, plain] = Array.from(
+                container.querySelectorAll('[data-part="then"]')
+            );
+
+            expect(damage.className).toContain('border-[color:var(--flow-then)]');
+            expect(plain.className).toContain('border-hud-faint-deco');
+            expect(plain.className).not.toContain('--flow-then');
+        });
+
+        it('default palette is unchanged', async () => {
+            const { container } = await render(mixed);
+
+            expect(
+                container.querySelector('[data-part="if"]')?.className
+            ).toContain('border-[color:var(--flow-if)]');
+
+            for (const el of container.querySelectorAll('[data-part="then"]'))
+                expect(el.className).toContain('border-[color:var(--flow-then)]');
+        });
     });
 });

@@ -2,14 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 
-import { LocationBook } from '../LocationBook';
-import { LocationRichEditor } from '../LocationRichEditor';
-import { LocationRichText } from '../LocationRichText';
-import { LocationFieldsEditor } from './LocationFieldsEditor';
 import { LocationTemplatePicker } from './LocationTemplatePicker';
 
 import { HudPill } from '@/components/hud/page';
-import { CommaListInput } from '@/components/ui/comma-list-input';
+import { FactsEditor } from '@/components/rich-page/facts/FactsEditor';
+import { RichPageBook } from '@/components/rich-page/RichPageBook';
+import { RichPageText } from '@/components/rich-page/RichPageText';
+import { useRichPageImage } from '@/lib/hooks/world';
 import { hasDoc, hasFacts } from '@/lib/utils/world/location-tabs';
 import { applyTemplate } from '@/lib/utils/world/location-template';
 import type {
@@ -21,10 +20,6 @@ export interface FactsEdit {
     kind: string | null;
     onChange: (facts: LocationFacts) => void;
     onKind: (kind: string | null) => void;
-}
-
-function Heading({ children }: { children: string }) {
-    return <h3 className="hud-label mb-1.5">{children}</h3>;
 }
 
 export function LocationFactsTab({
@@ -40,6 +35,8 @@ export function LocationFactsTab({
 }) {
     const t = useTranslations('worldLocation.facts');
 
+    const image = useRichPageImage(campaignId);
+
     if (edit)
         return (
             <div className="space-y-4">
@@ -52,35 +49,12 @@ export function LocationFactsTab({
                             edit.onChange(applyTemplate(facts, labels)),
                     }}
                 />
-                <div>
-                    <Heading>{t('tags')}</Heading>
-                    <CommaListInput
-                        aria-label={t('tags')}
-                        value={facts.tags}
-                        onChange={(tags) => edit.onChange({ ...facts, tags })}
-                    />
-                </div>
-                <div>
-                    <Heading>{t('fields')}</Heading>
-                    <LocationFieldsEditor
-                        value={facts.fields}
-                        onChange={(fields) =>
-                            edit.onChange({ ...facts, fields })
-                        }
-                    />
-                </div>
-                <div>
-                    <Heading>{t('text')}</Heading>
-                    <p className="mb-2 text-xs text-hud-muted">
-                        {t('secretHint')}
-                    </p>
-                    <LocationRichEditor
-                        campaignId={campaignId}
-                        doc={facts.text}
-                        label={t('editorLabel')}
-                        onChange={(text) => edit.onChange({ ...facts, text })}
-                    />
-                </div>
+                <FactsEditor
+                    campaignId={campaignId}
+                    facts={facts}
+                    image={image}
+                    onChange={edit.onChange}
+                />
             </div>
         );
 
@@ -115,9 +89,9 @@ export function LocationFactsTab({
                 </dl>
             ) : null}
             {hasDoc(facts.text) ? (
-                <LocationBook>
-                    <LocationRichText doc={facts.text} campaignId={campaignId} />
-                </LocationBook>
+                <RichPageBook>
+                    <RichPageText doc={facts.text} campaignId={campaignId} />
+                </RichPageBook>
             ) : null}
         </div>
     );

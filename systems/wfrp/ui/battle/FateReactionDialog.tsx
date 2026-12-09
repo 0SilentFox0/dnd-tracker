@@ -9,6 +9,16 @@ import { useFateReaction } from '@/systems/wfrp/hooks/useFateReaction';
 
 type Reaction = ReturnType<typeof useFateReaction>;
 
+const variant = (
+    r: Reaction['rows'][number],
+    part: 'body' | 'accept' | 'spend'
+) =>
+    r.trade
+        ? (`trade.${part}` as const)
+        : r.trapBlade
+          ? (`trapBlade.${part}` as const)
+          : part;
+
 export function FateReactionDialog() {
     const reaction = useFateReaction();
 
@@ -53,7 +63,7 @@ function FateReactionForm({
                 {rows.map((r) => (
                     <div key={r.key} className="flex flex-col gap-2">
                         <p>
-                            {t(r.trapBlade ? 'trapBlade.body' : 'body', {
+                            {t(variant(r, 'body'), {
                                 attacker: r.attackerName,
                                 name: r.holderName,
                             })}
@@ -65,7 +75,7 @@ function FateReactionForm({
                                     setSpend((s) => ({ ...s, [r.key]: false }))
                                 }
                             >
-                                {t(r.trapBlade ? 'trapBlade.accept' : 'accept')}
+                                {t(variant(r, 'accept'))}
                             </Button>
                             <Button
                                 variant={spend[r.key] ? 'default' : 'outline'}
@@ -73,7 +83,7 @@ function FateReactionForm({
                                     setSpend((s) => ({ ...s, [r.key]: true }))
                                 }
                             >
-                                {t(r.trapBlade ? 'trapBlade.spend' : 'spend')}
+                                {t(variant(r, 'spend'))}
                             </Button>
                         </div>
                     </div>

@@ -1,11 +1,10 @@
 {
   "page": {
     "createTitle": "Create a new spell",
-    "createAside": "Add information about the new spell",
     "createSubmit": "Create spell",
     "editTitle": "Edit spell",
     "editTitleNamed": "Edit spell: {name}",
-    "editAside": "Update the spell information",
+    "backToView": "Back to spell",
     "editSubmit": "Save changes",
     "loading": "Loading...",
     "deleteConfirm": "Are you sure you want to delete this spell?",
@@ -14,7 +13,12 @@
   "tabs": {
     "basic": "Basics",
     "power": "Power",
-    "effects": "Effects"
+    "effects": "Effects",
+    "mechanics": "Mechanics",
+    "animation": "Animation",
+    "element": "Element",
+    "aura": "Aura",
+    "extra": "Extra"
   },
   "body": {
     "manualNotice": "Manual spell: use the description. Automatic casting is locked until the mechanics are configured.",

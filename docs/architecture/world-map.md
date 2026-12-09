@@ -175,3 +175,8 @@
 - id вкладок і панелей будуються від `useId` (`tab={{ id, idBase }}`).
 - Файли локацій: `campaignLocationPagesFrom` — спільний SQL «що вважається посиланням» для `discardUnusedLocationFile` і sweep.
 - Локальний стан, що має слідувати за пропом (ім'я, нотатка), — `useSyncedState` (`lib/hooks/common`).
+
+## Спільні редактори сторінок (`components/rich-page`, 2026-12-09)
+
+- Редактор сторінки (книга, текст, таблиці, галерея, факти, `DraftSaveStatus`) переїхав із `components/world/location` у нейтральний `components/rich-page`; його використовують сторінка місця й профіль юніта. Типи — `types/rich-page.ts` (`PageFacts`), тексти — namespace `richPage`.
+- Чернетка з автозбереженням і оптимістичним `version` (409 → перечитати) — `useVersionedDraft` (`lib/hooks/common`); `useLocationPageDraft` і `useUnitProfileDraft` — тонкі обгортки з власними `io` (`write`/`read`/`valuesOf`/`versionOf`). Завантаження картинок — `useRichPageImage`.

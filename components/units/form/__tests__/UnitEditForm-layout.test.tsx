@@ -52,7 +52,7 @@ vi.mock('@/lib/hooks/units', () => ({
         abilities: { valid: true, errors: 0, onValidityChange: vi.fn() },
         actions: { submit: vi.fn(), remove },
         status: { isSaving: false, isDeleting: false, error: null },
-        listHref: '/campaigns/c1/dm/units',
+        hrefs: { view: '/campaigns/c1/dm/units/u1', list: '/campaigns/c1/dm/units' },
     }),
 }));
 
@@ -63,13 +63,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('UnitEditForm layout', () => {
-    it('puts delete in the more menu, submit outside the form, notes in the aside', async () => {
+    it('puts delete and submit in the actions bar outside the form, notes in the aside', async () => {
         renderWithConfirm(<UnitEditForm campaignId="c1" unitId="u1" />);
 
         const actions = document.querySelector('.hud-form-actions')!;
 
-        expect(actions).not.toContainElement(
-            screen.queryByRole('button', { name: 'common.actions.delete' })
+        expect(document.querySelector('form')).not.toContainElement(
+            actions as HTMLElement
         );
 
         const submit = actions.querySelector('button[type=submit]')!;
@@ -83,25 +83,21 @@ describe('UnitEditForm layout', () => {
 
         expect(aside).toHaveTextContent('Goblin source');
 
-        fireEvent.pointerDown(
-            screen.getByRole('button', { name: 'common.actions.more' }),
-            { button: 0, ctrlKey: false }
-        );
         fireEvent.click(
-            await screen.findByRole('menuitem', {
-                name: 'common.actions.delete',
-            })
+            screen.getByRole('button', { name: 'common.actions.delete' })
         );
         expect(remove).toHaveBeenCalledTimes(1);
     });
 
-    it('reserves no side column and no preview button without source notes', () => {
+    it('shows the live preview in the aside without source notes', () => {
         notesState.has = false;
         renderWithConfirm(<UnitEditForm campaignId="c1" unitId="u1" />);
 
-        expect(document.querySelector('.hud-form-side')).toBeNull();
+        expect(document.querySelector('.hud-form-side')).toHaveTextContent(
+            'Goblin'
+        );
         expect(
-            screen.queryByRole('button', { name: 'common.ui.preview' })
-        ).toBeNull();
+            document.querySelector('.hud-form-side')
+        ).not.toHaveTextContent('Goblin source');
     });
 });

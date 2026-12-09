@@ -6,7 +6,6 @@
     "app/(app)/campaigns/[id]/dm/print/skills/page-client.tsx": 4,
     "app/(app)/campaigns/[id]/dm/print/skills/page.tsx": 9,
     "app/(app)/campaigns/[id]/dm/skills/[skillId]/page.tsx": 1,
-    "app/(app)/campaigns/[id]/info/page.tsx": 1,
     "components/abilities/sections/PerformSection.tsx": 1,
     "components/artifacts/ArtifactCard.tsx": 2,
     "components/artifacts/ArtifactCreateForm.tsx": 6,

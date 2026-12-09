@@ -2,6 +2,10 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { CONTENT_ID_RE } from './ids';
+import {
+    type BundleUnitProfile,
+    bundleUnitProfileSchema,
+} from './unit-profiles';
 
 import type { ErrorParams } from '@/lib/constants/api-errors';
 import {
@@ -183,6 +187,7 @@ export const BundleSchema = z.object({
     credits: z.string().max(10_000).nullable().optional(),
     compendium: CompendiumBundleSchema.optional(),
     ...perTable(() => rowSchema),
+    unitProfiles: z.array(bundleUnitProfileSchema).max(5000).optional(),
     classes: rowSchema.default([]),
     feats: rowSchema.default([]),
     careers: rowSchema.default([]),
@@ -200,6 +205,7 @@ export type Bundle = {
     rules: unknown;
     credits?: string | null;
     compendium?: CompendiumBundle;
+    unitProfiles?: BundleUnitProfile[];
 } & Record<BundleTable, Array<Record<string, unknown> & { id: string }>>;
 
 export function emptyBundle(): Bundle {
@@ -218,7 +224,12 @@ export function emptyBundle(): Bundle {
 
 export type TemplateDb = Pick<Prisma.TransactionClient, Delegate | 'campaign'> &
     Partial<CompendiumBundleDb> &
-    Partial<Pick<Prisma.TransactionClient, 'campaignContentHide'>>;
+    Partial<
+        Pick<
+            Prisma.TransactionClient,
+            'campaignContentHide' | 'unitProfile' | 'unitProfileRelease'
+        >
+    >;
 
 export class TemplateLeakError extends Error {}
 

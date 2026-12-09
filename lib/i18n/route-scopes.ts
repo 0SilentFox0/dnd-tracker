@@ -22,7 +22,7 @@ export const CAMPAIGN_BASE = [
 ] as const satisfies readonly Namespace[];
 
 /** uk gzip budget (KB) of the base alone; routes and system packs have their own */
-export const CAMPAIGN_BASE_LIMIT_KB = 18.4;
+export const CAMPAIGN_BASE_LIMIT_KB = 18.5;
 
 export const PACKS = {
     campaigns: ['campaigns'],
@@ -78,6 +78,7 @@ export const PACKS = {
     ],
     mapStamps: ['mapStamps'],
     worldLocation: ['worldLocation'],
+    richPage: ['richPage'],
     battle: [...BATTLE_NAMESPACES, 'maps', 'tileLabels', 'music'],
     battlePlan: [...BATTLE_PLAN_NAMESPACES],
     ai: ['ai'],
@@ -128,13 +129,6 @@ export const ROUTE_SCOPES = {
     list: ['campaigns'],
     new: ['campaigns'],
     '[id]': ['dashboard', 'rules'],
-    '[id]/info': [
-        'dashboard',
-        'rules',
-        'characterSheet',
-        'abilityDisplay',
-        'reference',
-    ],
     '[id]/character': ['characterSheet', 'abilityDisplay', 'rules'],
     '[id]/character/draft': ['characterSheet', 'contentLibrary'],
     '[id]/character/new': ['characterSheet', 'contentLibrary'],
@@ -147,12 +141,13 @@ export const ROUTE_SCOPES = {
         'rules',
     ],
     '[id]/journal': ['story'],
-    '[id]/world': ['story', 'worldLocation'],
+    '[id]/world': ['story', 'worldLocation', 'richPage'],
     '[id]/show': ['story'],
     '[id]/acquaintances': ['story'],
     '[id]/dm/spells': CONTENT_LIST,
-    '[id]/dm/spells/[spellId]': PREVIEW,
-    '[id]/dm/spells/new': PREVIEW,
+    '[id]/dm/spells/[spellId]': ['abilityDisplay', 'characterSheet'],
+    '[id]/dm/spells/[spellId]/edit': ['abilityEditor'],
+    '[id]/dm/spells/new': EDITOR,
     '[id]/dm/spell-groups': CONTENT_LIST,
     '[id]/dm/races': CONTENT_EDIT,
     '[id]/dm/races/[raceId]': EDITOR,
@@ -183,15 +178,22 @@ export const ROUTE_SCOPES = {
         'contentLibrary',
     ],
     '[id]/dm/units': ['units', ...CONTENT_LIST],
-    '[id]/dm/units/new': ['units', ...EDITOR],
-    '[id]/dm/units/[unitId]': ['units', ...EDITOR],
+    '[id]/dm/units/new': ['units', ...EDITOR, 'richPage', 'scenarioTexts'],
+    '[id]/dm/units/[unitId]': [
+        'units',
+        'abilityDisplay',
+        'characterSheet',
+        'richPage',
+        'scenarioTexts',
+    ],
+    '[id]/dm/units/[unitId]/edit': ['units', ...EDITOR, 'richPage', 'scenarioTexts'],
     '[id]/dm/battles': ['battle', 'battlePlan', 'abilityDisplay'],
     '[id]/dm/maps': ['story'],
     '[id]/dm/maps/[mapId]': ['story', 'battle', 'abilityDisplay', 'mapStamps'],
     '[id]/dm/scenario': [...STORY_DASHBOARD, 'ai'],
     '[id]/dm/graph': STORY_DASHBOARD,
     '[id]/dm/show': STORY,
-    '[id]/dm/world': [...STORY, 'worldLocation'],
+    '[id]/dm/world': [...STORY, 'worldLocation', 'richPage'],
     '[id]/dm/music': STORY,
     '[id]/dm/ai': ['ai'],
     '[id]/dm/assistant': ['ai'],
@@ -211,7 +213,7 @@ const ROUTE_SYSTEM_PAGE: Partial<Record<RouteKey, SystemScopeSlot>> = {
     '[id]/dm/characters': 'dmCharacters',
     '[id]/dm/rules': 'dmRules',
     '[id]/dm/spells/new': 'dmSpells',
-    '[id]/dm/spells/[spellId]': 'dmSpells',
+    '[id]/dm/spells/[spellId]/edit': 'dmSpells',
 };
 
 export { systemPackScope };

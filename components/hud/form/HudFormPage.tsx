@@ -23,7 +23,7 @@ export function HudFormPage({
     width = 'narrow',
     actions,
     side,
-    sidePreview = true,
+    options,
     children,
     className,
 }: {
@@ -31,11 +31,13 @@ export function HudFormPage({
     width?: 'narrow' | 'wide';
     actions?: ReactNode;
     side?: ReactNode;
-    sidePreview?: boolean;
+    options?: { flat?: boolean; sidePreview?: boolean };
     children: ReactNode;
     className?: string;
 }) {
     const wide = width === 'wide';
+
+    const { flat = false, sidePreview = true } = options ?? {};
 
     const { title, aside, back, menu, lead } = header;
 
@@ -43,7 +45,10 @@ export function HudFormPage({
         <div
             className={cn(
                 HUD_SURFACE,
-                'hud-form hud-form-page ornate mx-auto w-full sm:my-4 sm:rounded-xl sm:bg-hud-panel sm:p-6 sm:shadow-[var(--hud-sh)]',
+                'hud-form hud-form-page mx-auto w-full sm:my-4',
+                flat
+                    ? 'hud-form-flat ornate sm:rounded-xl sm:bg-hud-panel sm:p-6 sm:shadow-[var(--hud-sh)]'
+                    : 'ornate sm:rounded-xl sm:bg-hud-panel sm:p-6 sm:shadow-[var(--hud-sh)]',
                 wide
                     ? 'hud-form-wide min-h-dvh max-w-[75rem] sm:min-h-0'
                     : 'flex min-h-dvh max-w-3xl flex-col sm:min-h-0',
@@ -72,7 +77,7 @@ export function HudFormPage({
                         </span>
                     )}
                 </header>
-                <div className="orn" aria-hidden />
+                {!flat && <div className="orn" aria-hidden />}
             </div>
             <HudPortalClassProvider value={HUD_SURFACE}>
                 {wide && lead && <div className="hud-form-lead">{lead}</div>}

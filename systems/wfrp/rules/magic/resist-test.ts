@@ -90,7 +90,13 @@ export function wfrpResistTest(ctx: ResistTestCtx): ResistTestResult {
     const bonus = wfrpTestBonus(
         [...participants],
         target.basicInfo.id,
-        { ...resolved.ref, groups: [WFRP_TEST_GROUPS.resistMagic] },
+        {
+            ...resolved.ref,
+            groups: [WFRP_TEST_GROUPS.resistMagic],
+            ...(resolved.skill === 'cool' && {
+                situations: ['resistInfluence'],
+            }),
+        },
         { rules, map: ctx.map }
     );
 

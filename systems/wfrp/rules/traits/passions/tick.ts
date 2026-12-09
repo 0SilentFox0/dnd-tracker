@@ -45,7 +45,7 @@ function frenzyEnds(
 function endFrenzy(
     ps: BattleParticipant[],
     id: string,
-    ctx: { round: number; rules?: Ruleset }
+    ctx: { round: number; rules?: Ruleset; rng?: Rng }
 ): SystemConditionResult {
     const cleared = ps.map((p) =>
         p.basicInfo.id === id ? withWfrpState(p, { frenzy: undefined }) : p
@@ -54,6 +54,7 @@ function endFrenzy(
     const name = cleared.find((p) => p.basicInfo.id === id)?.basicInfo.name;
 
     const tired = applyWfrpCondition(cleared, id, {
+        rng: ctx.rng,
         key: 'fatigued',
         levels: 1,
         round: ctx.round,
@@ -73,7 +74,12 @@ function endFrenzy(
 /** Round start: Frenzies whose reason is gone end for everyone */
 export function wfrpFrenzyRoundStart(
     ps: BattleParticipant[],
-    ctx: { round: number; rules?: Ruleset; map?: BattleMapConfig | null }
+    ctx: {
+        round: number;
+        rules?: Ruleset;
+        map?: BattleMapConfig | null;
+        rng?: Rng;
+    }
 ): SystemConditionResult {
     if (!extendedOf(ctx.rules)) return { participants: ps, messages: [] };
 

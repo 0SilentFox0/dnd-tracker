@@ -22,7 +22,6 @@ const SEGMENT_KEYS = [
     'sets',
     'groups',
     'main-skills',
-    'info',
     'print',
     'world',
     'show',

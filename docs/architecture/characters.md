@@ -42,7 +42,7 @@
 
 ## Створення 5e
 
-Спек `docs/superpowers/specs/2026-12-09-character-creation-5e-design.md`, план поруч. Нових колонок і міграцій нема.
+Спек `docs/archive/superpowers/specs/2026-12-09-character-creation-5e-design.md`, план у `docs/archive/superpowers/plans/`. Нових колонок і міграцій нема.
 
 - **Методи характеристик:** `AbilityMethod = standard | point-buy | rolled` (`lib/utils/abilities.ts`). `rolled` — 4d6 без найменшого на кожну з шести, значення цілі 3..18 (`validateAbilityScores`); `rolledScores` розкладає суми за пріоритетом класу/архетипу. `useAbilityMethod` (`lib/hooks/characters`) — спільний стан для форми ДМ і чернетки гравця; `AbilityMethodPicker` — спільний пікер (у `SYSTEM_UI_KIT`). Чернетка гравця приймає `method: "rolled"` (draft schema).
 - **Збережні кидки класу:** `classSaveKeys` (`lib/utils/characters/classes/saves.ts`) бере saves лише з першого класу; зміна класу не стирає ручні saves; у формі вони disabled+checked «з класу».

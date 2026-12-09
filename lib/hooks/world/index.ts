@@ -11,6 +11,7 @@ export {
     useLocationLinks,
     useLocationPage,
     useLocationPageDraft,
+    useRichPageImage,
 } from './location-page';
 export {
     type HintPointer,

@@ -5,6 +5,7 @@ import type {
     RuleSystemActions,
     RuleSystemReactions,
 } from './types-actions';
+import type { AttacksOf, TuneAttacks } from './types-attacks';
 import type { ActionDetailsView } from './types-sheet';
 import type { RuleSystemTurn } from './types-turn';
 
@@ -21,13 +22,11 @@ import type {
     DamageConsequencesResult,
 } from '@/lib/utils/battle/damage/consequences';
 import type { DieFx } from '@/lib/utils/battle/fx/dice/types';
-import type { EquippedArtifactRow } from '@/lib/utils/battle/participant/extract-artifacts';
 import type {
     RuleSystemProficiency,
     RuleSystemSaves,
 } from '@/lib/utils/battle/saves/types';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
-import type { ExtractedAttack } from '@/lib/utils/battle/types/participant';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -410,7 +409,7 @@ export type ActionAssertCtx =
           map?: BattleMapConfig | null;
           rules?: Ruleset;
       }
-    | { kind: 'cast'; actor: BattleParticipant };
+    | { kind: 'cast'; actor: BattleParticipant; cn?: number };
 
 export interface RuleSystemCombat {
     /** Critical-hit thresholds and effects of the campaign rules; absent means the neutral defaults */
@@ -420,8 +419,8 @@ export interface RuleSystemCombat {
     details?: RuleSystemActionDetails;
     /** Validates the system's input of an attack or a cast before it runs */
     input?: { assert(system: SystemSlot, ctx: SystemInputCtx): void };
-    /** Rejects an attack or a cast the actor's state forbids; absent means none */
-    assertAction?(ctx: ActionAssertCtx): void;
+    /** Rejects an attack or a cast the actor's state forbids, or waives the Action a cast costs; absent means none */
+    assertAction?(ctx: ActionAssertCtx): { waivesAction: true } | void;
     /** Off-hand attacks; absent means never */
     secondaryAttack?: OffHandRules;
     /** The attacker cannot use this attack right now (e.g. a disarmed hand); absent means never */
@@ -455,11 +454,8 @@ export interface RuleSystemCombat {
         hit: boolean;
     };
     dice: number;
-    attacksOf?(input: {
-        rows: EquippedArtifactRow[];
-        rules?: Ruleset;
-        characteristics?: unknown;
-    }): ExtractedAttack[];
+    attacksOf?: AttacksOf;
+    tuneAttacks?: TuneAttacks;
     participantFields?(
         row: { characteristics?: unknown },
         gear?: ArmourGear,

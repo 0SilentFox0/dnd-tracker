@@ -6,6 +6,7 @@ import {
 } from '@/systems/wfrp/rules/characteristics/derive';
 import { isHelpless } from '@/systems/wfrp/rules/combat/attack-mods/helpless';
 import {
+    type DefenseKind,
     MOMENTUM_SL_BONUS,
     OUTNUMBERING_BONUS,
 } from '@/systems/wfrp/rules/combat/constants';
@@ -31,11 +32,17 @@ import {
     markFree,
 } from '@/systems/wfrp/rules/combat/resolve-attack/setup';
 import { withBlackpowder } from '@/systems/wfrp/rules/combat/resolve-attack/steps/blackpowder';
+import { feintDefence } from '@/systems/wfrp/rules/combat/resolve-attack/steps/feint';
 import { resolveHelplessFor } from '@/systems/wfrp/rules/combat/resolve-attack/steps/helpless';
+import { withReactionStrike } from '@/systems/wfrp/rules/combat/resolve-attack/steps/reaction-strike';
+import { withRiposte } from '@/systems/wfrp/rules/combat/resolve-attack/steps/riposte';
+import { withTalentMomentum } from '@/systems/wfrp/rules/combat/resolve-attack/steps/talent-momentum';
+import { offerTrade } from '@/systems/wfrp/rules/combat/resolve-attack/steps/trade-damage';
 import {
     attackerTargetOf,
     parryTargetOf,
 } from '@/systems/wfrp/rules/combat/resolve-attack/targets';
+import { isBeaten } from '@/systems/wfrp/rules/combat/trade-markers';
 import {
     canTrapBlade,
     TRAP_BLADE_COST,
@@ -147,6 +154,24 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
         dodge: (defence?.sl.dodge ?? 0) + bonusSl.dodge,
     };
 
+    const feint = feintDefence(s);
+
+    const defenders: { kind: DefenseKind; target: number }[] = feint
+        ? [feint]
+        : [
+              {
+                  kind: 'parry',
+                  target:
+                      (defence?.parryTarget ??
+                          parryTargetOf(target, edition)) +
+                      selfTestMod(target, 'test', edition),
+              },
+              {
+                  kind: 'dodge',
+                  target: m.dodge + selfTestMod(target, 'test', edition),
+              },
+          ];
+
     return resolveOpposed({
         attackerTarget:
             attackerTargetOf(attacker, attack, edition, s.use?.target) +
@@ -157,18 +182,9 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
             isOutnumbering(attacker, target, participants, s.ctx.map)
                 ? OUTNUMBERING_BONUS
                 : 0),
-        defenderTargets: [
-            {
-                kind: 'parry',
-                target:
-                    (defence?.parryTarget ?? parryTargetOf(target, edition)) +
-                    selfTestMod(target, 'test', edition),
-            },
-            {
-                kind: 'dodge',
-                target: m.dodge + selfTestMod(target, 'test', edition),
-            },
-        ],
+        defenderTargets: defenders.filter(
+            (d) => !isBeaten(target) || d.kind === 'dodge'
+        ),
         attackerSlOnSuccess: attackSl.onSuccess,
         attackerSlOnFail: attackSl.onFail,
         attackerSlMod:
@@ -192,6 +208,7 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
                       s.fortuneAdvantage +
                       m.meleeAgainst.advantage +
                       (attackMods?.advantage ?? 0) +
+                      (isBeaten(target) ? 1 : 0) +
                       (isAfraidOf(target, attacker.basicInfo.id) ? 1 : 0),
                 disadvantage:
                     (selfModes(attacker, 'attack', edition).disadvantage ?? 0) +
@@ -305,16 +322,25 @@ function meleeOnce(
             qualityImpaleCrit(s.refs, result.attacker.roll, s.gear)
     );
 
-    const tracked: ResolvedAttack =
+    const withTalents = personal
+        ? withTalentMomentum(resolved, ctx, isSuccess(result.defender.outcome))
+        : resolved;
+
+    const tracked: ResolvedAttack = withRiposte(
+        s,
         canon && hit
             ? {
-                  ...resolved,
+                  ...withTalents,
                   attackerUpdate: (p) =>
-                      withWfrpState(resolved.attackerUpdate?.(p) ?? p, {
+                      withWfrpState(withTalents.attackerUpdate?.(p) ?? p, {
                           meleeHit: true,
                       }),
               }
-            : resolved;
+            : withTalents,
+        result,
+        defence?.weapon,
+        unopposed
+    );
 
     const trap =
         counterCrit &&
@@ -408,7 +434,14 @@ export function resolveMelee(s: AttackSetup): ResolvedAttack {
         s.refs,
         markFortune(
             s,
-            markFree(s, negateByFate(ctx, settleTrap(s, result), edition), free),
+            markFree(
+                s,
+                withReactionStrike(
+                    s,
+                    offerTrade(s, negateByFate(ctx, settleTrap(s, result), edition))
+                ),
+                free
+            ),
             fortune
         )
     );

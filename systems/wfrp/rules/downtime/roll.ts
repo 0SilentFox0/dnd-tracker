@@ -4,6 +4,7 @@ import {
     type SlModel,
     type TestMode,
 } from '../percentile/resolve';
+import { unitsSlOf } from '../percentile/units-sl';
 import { ENDEAVOUR_DIFFICULTY } from './constants';
 import type { TestOutcome } from './types';
 
@@ -48,7 +49,7 @@ export function rollDowntimeTest(
         test: {
             roll: r.roll,
             target: r.target,
-            sl: passed && unitsSl ? Math.max(r.sl, r.roll % 10) : r.sl,
+            sl: unitsSl ? unitsSlOf(r.sl, r.roll, passed) : r.sl,
             outcome: r.outcome,
         },
         passed,

@@ -1,9 +1,10 @@
 export const UNIT_FORM_TAB = {
     basic: 'basic',
-    attacks: 'attacks',
-    abilities: 'abilities',
+    combat: 'combat',
+    actions: 'actions',
+    traits: 'traits',
+    lore: 'lore',
     magic: 'magic',
-    statblock: 'statblock',
 } as const;
 
 export type UnitFormTabId = (typeof UNIT_FORM_TAB)[keyof typeof UNIT_FORM_TAB];

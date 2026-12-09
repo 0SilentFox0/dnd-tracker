@@ -565,6 +565,14 @@
       "squall": "Squall",
       "fireBurst": "Fire burst"
     },
+    "terrain": {
+      "coastal": "Coastal",
+      "desert": "Desert",
+      "rocky": "Rocky",
+      "tundra": "Tundra",
+      "wetland": "Wetland",
+      "woodland": "Woodland"
+    },
     "sense": {
       "darkvision": "Darkvision",
       "blindsight": "Blindsight",
@@ -842,6 +850,12 @@
       "legendary": "legendary action ({n})",
       "pool": "pool \"{key}\": {cost}"
     },
+    "spell": {
+      "cast": "{cost, select, action {cast as an action} bonusAction {cast as a bonus action} long {long casting} other {cast}}",
+      "ifSave": "target fails a {ability} saving throw",
+      "ifAttack": "the spell attack hits",
+      "ifTest": "test: {test}"
+    },
     "text": "{value}",
     "percent": {
       "number": "{value}%",
@@ -975,7 +989,7 @@
       "critImmunity": "a critical hit against the owner becomes a normal hit",
       "noSpellcasting": "cannot cast spells",
       "passesWalls": "passes through map walls and bars",
-      "ignoreDifficultTerrain": "ignores the extra movement cost of difficult terrain",
+      "ignoreDifficultTerrain": "ignores the extra movement cost of difficult terrain{hasTerrain, select, yes { (only on {terrain} maps)} other {}}",
       "cunningAction": "{hasList, select, yes {{list}} other {Dash, Disengage and Hide}} as a bonus action",
       "evasion": "Dexterity saving throw with half damage: success — 0, failure — half",
       "proneDefense": "melee attacks against the target have advantage, ranged — disadvantage",

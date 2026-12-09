@@ -13,3 +13,8 @@ export const FLOW_TEXT: Record<FlowPart, string> = {
     then: 'text-[color:var(--flow-then)]',
     limits: 'text-[color:var(--flow-limit)]',
 };
+
+export const FLOW_NEUTRAL = {
+    border: 'border-hud-faint-deco',
+    text: 'text-hud-muted',
+};

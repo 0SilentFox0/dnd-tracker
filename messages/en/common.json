@@ -53,6 +53,9 @@
     "campaign": "To campaign",
     "campaigns": "To campaigns"
   },
+  "readOnly": {
+    "notice": "Read-only: only the DM can change this content."
+  },
   "loading": {
     "battle": "Loading battle…",
     "form": "Loading form…",

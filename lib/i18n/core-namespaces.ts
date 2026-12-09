@@ -35,6 +35,7 @@ export const CAMPAIGN_NAMESPACES = [
     'tileLabels',
     'mapStamps',
     'worldLocation',
+    'richPage',
     'compendium',
     'contentImport',
     'gameTerms',

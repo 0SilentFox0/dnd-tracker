@@ -7,6 +7,7 @@ import {
 } from '@/lib/hooks/battle';
 import { asShownCrit } from '@/lib/utils/battle/crit-choice/pending';
 import { fateReactionOp } from '@/systems/wfrp/api/battle';
+import { TRADE_COST_PREFIX } from '@/systems/wfrp/rules/combat/resolve-attack/steps/trade-damage';
 import { TRAP_BLADE_COST } from '@/systems/wfrp/rules/combat/trap-blade';
 
 export interface FateReactionRow {
@@ -14,6 +15,7 @@ export interface FateReactionRow {
     holderName: string;
     attackerName: string;
     trapBlade: boolean;
+    trade?: string;
 }
 
 export function useFateReaction() {
@@ -45,6 +47,9 @@ export function useFateReaction() {
         holderName: nameOf(o.holderId),
         attackerName: nameOf(o.actorId),
         trapBlade: o.cost === TRAP_BLADE_COST,
+        ...(o.cost.startsWith(TRADE_COST_PREFIX) && {
+            trade: o.cost.slice(TRADE_COST_PREFIX.length),
+        }),
     }));
 
     return {

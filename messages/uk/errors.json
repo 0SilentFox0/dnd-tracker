@@ -282,6 +282,7 @@
   "worldMapNotFound": "Карту не знайдено",
   "worldMarkerNotFound": "Маркер не знайдено",
   "worldLocationConflict": "Сторінку локації змінено в іншій вкладці — перезавантажте її",
+  "unitProfileConflict": "Профіль юніта змінено в іншій вкладці — перезавантажте його",
   "worldRootExists": "Коренева карта вже є",
   "worldMapsLimit": "Забагато карт",
   "worldMarkersLimit": "Забагато маркерів на карті",

@@ -24,16 +24,24 @@ export function DisengageSection({
 }: Props) {
     const t = useTranslations('battleWfrp.ui.momentum');
 
+    const free = panel.holds || panel.drilledFree;
+
     return (
         <>
             <PanelButton
                 disabled={panel.isPending}
                 aria-expanded={open}
-                onClick={() => (panel.holds ? onRoll() : onToggle())}
+                onClick={() => (free ? onRoll() : onToggle())}
             >
-                {t(panel.holds ? 'disengageFree' : 'disengage')}
+                {t(
+                    panel.drilledFree
+                        ? 'disengageDrilled'
+                        : panel.holds
+                          ? 'disengageFree'
+                          : 'disengage'
+                )}
             </PanelButton>
-            {open && !panel.holds && (
+            {open && !free && (
                 <RollSource source={source} onRoll={onRoll} />
             )}
         </>

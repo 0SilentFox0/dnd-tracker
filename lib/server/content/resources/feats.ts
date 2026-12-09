@@ -56,7 +56,7 @@ export const featsResource = defineResource<FeatRow, CreateInput, UpdateInput>({
     path: '/feats',
     schemas: { create: createFeatSchema, update: updateFeatSchema },
     errors: [409],
-    access: { list: 'member', item: 'dm' },
+    access: { list: 'member', item: 'member' },
     invalidates: [ReferenceKind.FEATS],
     notFound: API_ERRORS.FEAT_NOT_FOUND,
     list: async (actor) =>

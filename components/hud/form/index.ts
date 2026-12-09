@@ -1,4 +1,5 @@
 export * from './HudForm';
+export * from './HudFormDeleteButton';
 export * from './HudFormPage';
 export * from './HudSection';
 export * from './HudTabs';

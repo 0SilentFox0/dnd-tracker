@@ -127,13 +127,13 @@ describe('HudFormPage', () => {
         expect(screen.getAllByText('preview').length).toBe(2);
     });
 
-    it('sidePreview={false} keeps the aside but drops the preview button', () => {
+    it('options={{ sidePreview: false }} keeps the aside but drops the preview button', () => {
         render(
             <HudFormPage
                 width="wide"
                 header={{ title: 'T' }}
                 side={<p>preview</p>}
-                sidePreview={false}
+                options={{ sidePreview: false }}
             >
                 body
             </HudFormPage>

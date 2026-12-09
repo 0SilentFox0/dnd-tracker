@@ -15,6 +15,7 @@ const db = vi.hoisted(() => ({
         delete: vi.fn(),
         deleteMany: vi.fn(),
     },
+    unitProfile: { deleteMany: vi.fn() },
 }));
 
 const revalidateTag = vi.hoisted(() => vi.fn());
