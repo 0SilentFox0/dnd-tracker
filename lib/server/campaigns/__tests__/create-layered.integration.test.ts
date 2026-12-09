@@ -8,7 +8,16 @@ vi.mock('next/cache', () => ({
 vi.mock('@/lib/cache/campaign-list', () => ({
     invalidateCampaignLists: vi.fn(),
 }));
-vi.mock('@/lib/cache/tags', () => ({ invalidateAllReference: vi.fn() }));
+vi.mock('@/lib/cache/tags', async (importActual) => ({
+    ...(await importActual<typeof import('@/lib/cache/tags')>()),
+    invalidateAllReference: vi.fn(),
+}));
+vi.mock('@/lib/server/campaigns/campaign-limit', async (importActual) => ({
+    ...(await importActual<
+        typeof import('@/lib/server/campaigns/campaign-limit')
+    >()),
+    assertCanCreateCampaign: vi.fn(),
+}));
 vi.mock('@/lib/i18n/translator', () => ({
     getTranslator: vi.fn(async () => (key: string) => key),
 }));
@@ -165,6 +174,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     dmUserId: marker,
                     inviteCode: randomUUID(),
                     kind: 'template',
+                    rules: { system: { key: 'homm' } },
                     visibility: 'official',
                     contentVersion: 1,
                 },
@@ -426,6 +436,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     dmUserId: marker,
                     inviteCode: randomUUID(),
                     kind: 'template',
+                    rules: { system: { key: 'homm' } },
                     baseSourceId: tpl,
                     baseVersion: published,
                 },
