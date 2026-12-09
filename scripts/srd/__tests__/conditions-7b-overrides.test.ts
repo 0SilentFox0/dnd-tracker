@@ -195,10 +195,10 @@ describe('part 7b condition data', () => {
         expect(json(w.if)).toContain('"amount":20');
     });
 
-    it('Divine Word has four threshold branches', () => {
+    it('Divine Word has four threshold branches and a banish branch', () => {
         const effects = effectsOf('divine-word');
 
-        expect(effects).toHaveLength(4);
+        expect(effects).toHaveLength(5);
         expect(effects.every((e) => e.kind === 'when')).toBe(true);
         expect(json(effects)).toContain('killIfHpAtMost');
     });

@@ -113,7 +113,7 @@ describe('part 5 dice data', () => {
             effectsOf('bestow-curse').find((e) => e.kind === 'damageBonus')
         ).toMatchObject({ roll: '+1d8', perMark: 'bestow-curse' });
         expect(effectsOf('divine-favor')[0]).toMatchObject({ roll: '+1d4' });
-        expect(effectsOf('enlargereduce')[0]).toMatchObject({ roll: '+1d4' });
+        expect(JSON.stringify(effectsOf('enlargereduce'))).toContain('+1d4');
     });
 
     it('guidance adds 1d4 to ability checks', () => {
@@ -133,7 +133,11 @@ describe('part 5 dice data', () => {
     });
 
     it('resistance reduces damage by 1d4 once per turn', () => {
-        expect(effectsOf('resistance')[0]).toMatchObject({
+        const options = (effectsOf('resistance')[0] as { options: unknown[] })
+            .options;
+
+        expect(options).toHaveLength(11);
+        expect(options[0]).toMatchObject({
             kind: 'flag',
             flag: 'damageReduction',
             amount: '1d4',

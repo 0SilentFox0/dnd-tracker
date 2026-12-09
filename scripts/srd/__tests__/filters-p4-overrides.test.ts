@@ -161,11 +161,11 @@ describe('part 4 filter data', () => {
         }
     );
 
-    it('blight gives plants a worse save', () => {
+    it('blight makes plants fail the save', () => {
         expect(row('blight').resolution.saveModeIf).toEqual([
             {
                 if: { type: 'targetCreatureType', types: ['plant'] },
-                mode: 'disadvantage',
+                mode: 'autoFail',
             },
         ]);
     });

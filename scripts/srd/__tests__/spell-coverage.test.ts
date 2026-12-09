@@ -139,6 +139,7 @@ describe('SRD spell effect coverage', () => {
                 extraDice: '2d8',
                 upcastDice: 1,
                 maxDice: 5,
+                extraVs: { creatureTypes: ['fiend', 'undead'], dice: '1d8' },
                 damageType: 'radiant',
                 charges: 1,
                 duration: { rounds: 1 },

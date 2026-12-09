@@ -46,7 +46,21 @@
   },
   "conditions": {
     "enabled": true,
-    "exhaustion": "2024"
+    "exhaustion": "2024",
+    "custom": [
+      {
+        "key": "custom:searing",
+        "name": "Searing",
+        "description": "Burning from Searing Smite: takes fire damage at the start of each turn until a Constitution save ends it.",
+        "markers": []
+      },
+      {
+        "key": "custom:shadow-form",
+        "name": "Shadow Form",
+        "description": "Shadowy Form from Boon of the Night Spirit: resistance to all damage except Force, Radiant and Psychic while in dim light or darkness.",
+        "markers": []
+      }
+    ]
   },
   "actions": {
     "enabled": true,

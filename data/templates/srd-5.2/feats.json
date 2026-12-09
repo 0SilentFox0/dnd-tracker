@@ -386,7 +386,398 @@
     },
     "repeatable": false,
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Merge with Shadows.** While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\n**Shadowy Form.** While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.",
-    "abilities": [],
+    "abilities": [
+      {
+        "id": "merge-with-shadows",
+        "name": "Merge with Shadows",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Merge with Shadows.** While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\n**Shadowy Form.** While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "inLight",
+              "who": "self",
+              "level": "dim"
+            },
+            {
+              "type": "inLight",
+              "who": "self",
+              "level": "darkness"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "invisible",
+            "duration": {
+              "rounds": 10
+            },
+            "endsOn": [
+              "ownAction"
+            ],
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "shadowy-form-turn",
+        "name": "Shadowy Form",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Merge with Shadows.** While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\n**Shadowy Form.** While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.",
+        "trigger": {
+          "event": "turnStart"
+        },
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "inLight",
+              "who": "self",
+              "level": "dim"
+            },
+            {
+              "type": "inLight",
+              "who": "self",
+              "level": "darkness"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "custom:shadow-form",
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "acid",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "bludgeoning",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "cold",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "fire",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "force",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "lightning",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "necrotic",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "piercing",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "poison",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "slashing",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "thunder",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          }
+        ]
+      },
+      {
+        "id": "shadowy-form-turn-end",
+        "name": "Shadowy Form ends",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Merge with Shadows.** While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\n**Shadowy Form.** While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.",
+        "trigger": {
+          "event": "turnStart"
+        },
+        "condition": {
+          "type": "inLight",
+          "who": "self",
+          "level": "bright"
+        },
+        "effects": [
+          {
+            "kind": "endEffect",
+            "target": "self",
+            "match": {
+              "condition": "custom:shadow-form"
+            }
+          }
+        ]
+      },
+      {
+        "id": "shadowy-form-move",
+        "name": "Shadowy Form",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Merge with Shadows.** While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\n**Shadowy Form.** While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "condition": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "inLight",
+              "who": "self",
+              "level": "dim"
+            },
+            {
+              "type": "inLight",
+              "who": "self",
+              "level": "darkness"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "custom:shadow-form",
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "acid",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "bludgeoning",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "cold",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "fire",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "force",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "lightning",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "necrotic",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "piercing",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "poison",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "slashing",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "thunder",
+            "percent": 50,
+            "duration": {
+              "rounds": 100
+            },
+            "target": "self",
+            "linkedToCondition": "custom:shadow-form"
+          }
+        ]
+      },
+      {
+        "id": "shadowy-form-move-end",
+        "name": "Shadowy Form ends",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Merge with Shadows.** While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\n**Shadowy Form.** While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "condition": {
+          "type": "inLight",
+          "who": "self",
+          "level": "bright"
+        },
+        "effects": [
+          {
+            "kind": "endEffect",
+            "target": "self",
+            "match": {
+              "condition": "custom:shadow-form"
+            }
+          }
+        ]
+      }
+    ],
     "choices": [
       {
         "id": "ability-score-increase",
@@ -490,7 +881,70 @@
     },
     "repeatable": false,
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\n**Punch and Grab.** When you hit a creature with an Unarmed Strike as part of the Attack action on your turn, you can use both the Damage and the Grapple option. You can use this benefit only once per turn.\n\n**Attack Advantage.** You have Advantage on attack rolls against a creature Grappled by you.\n\n**Fast Wrestler.** You don't have to spend extra movement to move a creature Grappled by you if the creature is your size or smaller.",
-    "abilities": [],
+    "abilities": [
+      {
+        "id": "punch-and-grab",
+        "name": "Punch and Grab",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\n**Punch and Grab.** When you hit a creature with an Unarmed Strike as part of the Attack action on your turn, you can use both the Damage and the Grapple option. You can use this benefit only once per turn.\n\n**Attack Advantage.** You have Advantage on attack rolls against a creature Grappled by you.\n\n**Fast Wrestler.** You don't have to spend extra movement to move a creature Grappled by you if the creature is your size or smaller.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker",
+          "attackKind": "melee"
+        },
+        "condition": {
+          "type": "weaponTrait",
+          "traits": [
+            "unarmed"
+          ]
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "d20Grapple",
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "attack-advantage",
+        "name": "Attack Advantage",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\n**Punch and Grab.** When you hit a creature with an Unarmed Strike as part of the Attack action on your turn, you can use both the Damage and the Grapple option. You can use this benefit only once per turn.\n\n**Attack Advantage.** You have Advantage on attack rolls against a creature Grappled by you.\n\n**Fast Wrestler.** You don't have to spend extra movement to move a creature Grappled by you if the creature is your size or smaller.",
+        "trigger": {
+          "event": "attack",
+          "phase": "before",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "targetHasCondition",
+          "condition": "grappled",
+          "bySelf": true
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "advantage",
+            "attackKind": "all",
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "fast-wrestler",
+        "name": "Fast Wrestler",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\n**Punch and Grab.** When you hit a creature with an Unarmed Strike as part of the Attack action on your turn, you can use both the Damage and the Grapple option. You can use this benefit only once per turn.\n\n**Attack Advantage.** You have Advantage on attack rolls against a creature Grappled by you.\n\n**Fast Wrestler.** You don't have to spend extra movement to move a creature Grappled by you if the creature is your size or smaller.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "dragFree"
+          }
+        ]
+      }
+    ],
     "choices": [
       {
         "id": "ability-score-increase",
