@@ -1,3 +1,4 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
-
-export default createRouteLoading({ variant: 'detail', label: 'detail' });
+/** Full-screen scene: no generic skeleton, the page backdrop shows until the scene mounts */
+export default function Loading() {
+    return null;
+}
