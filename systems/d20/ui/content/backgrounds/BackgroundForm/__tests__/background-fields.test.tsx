@@ -72,7 +72,31 @@ const data = (over: Partial<BackgroundFormData> = {}): BackgroundFormData => ({
 afterEach(cleanup);
 
 describe('SkillsField', () => {
-    it('renders a checkbox per skill and reflects the selection', () => {
+    const open = () =>
+        fireEvent.click(screen.getByText('backgrounds.form.skillsAdd'));
+
+    it('shows the placeholder when nothing is selected', () => {
+        render(<SkillsField data={data()} patch={vi.fn()} />);
+
+        expect(
+            screen.getByText('backgrounds.form.skillsEmpty')
+        ).toBeTruthy();
+    });
+
+    it('renders chips for the selected skills only', () => {
+        render(
+            <SkillsField
+                data={data({ skillProficiencies: ['arcana', 'history'] })}
+                patch={vi.fn()}
+            />
+        );
+
+        expect(screen.getByText('gameTerms.dndSkills.arcana')).toBeTruthy();
+        expect(screen.getByText('gameTerms.dndSkills.history')).toBeTruthy();
+        expect(screen.queryByText('gameTerms.dndSkills.stealth')).toBeNull();
+    });
+
+    it('lists skills grouped by ability in the popover and reflects the selection', () => {
         render(
             <SkillsField
                 data={data({ skillProficiencies: ['arcana'] })}
@@ -80,19 +104,29 @@ describe('SkillsField', () => {
             />
         );
 
-        const arcana = screen
-            .getByText('gameTerms.dndSkills.arcana')
-            .querySelector('button');
+        open();
 
-        const history = screen
-            .getByText('gameTerms.dndSkills.history')
-            .querySelector('button');
-
-        expect(arcana?.getAttribute('aria-checked')).toBe('true');
-        expect(history?.getAttribute('aria-checked')).toBe('false');
+        expect(
+            screen.getByText('gameTerms.abilities.strength.short')
+        ).toBeTruthy();
+        expect(
+            screen
+                .getAllByText('gameTerms.dndSkills.arcana')
+                .some(
+                    (el) =>
+                        el.closest('button')?.getAttribute('aria-pressed') ===
+                        'true'
+                )
+        ).toBe(true);
+        expect(
+            screen
+                .getByText('gameTerms.dndSkills.history')
+                .closest('button')
+                ?.getAttribute('aria-pressed')
+        ).toBe('false');
     });
 
-    it('adds an unchecked skill to the list on click', () => {
+    it('adds a skill picked in the popover', () => {
         const patch = vi.fn();
 
         render(
@@ -102,18 +136,37 @@ describe('SkillsField', () => {
             />
         );
 
-        fireEvent.click(
-            screen
-                .getByText('gameTerms.dndSkills.history')
-                .querySelector('button')!
-        );
+        open();
+        fireEvent.click(screen.getByText('gameTerms.dndSkills.history'));
 
         expect(patch).toHaveBeenCalledWith({
             skillProficiencies: ['arcana', 'history'],
         });
     });
 
-    it('removes a checked skill on click', () => {
+    it('removes a selected skill from the popover', () => {
+        const patch = vi.fn();
+
+        render(
+            <SkillsField
+                data={data({ skillProficiencies: ['arcana', 'history'] })}
+                patch={patch}
+            />
+        );
+
+        open();
+
+        const [inPopover] = screen.getAllByRole('button', {
+            pressed: true,
+            name: 'gameTerms.dndSkills.arcana',
+        });
+
+        fireEvent.click(inPopover);
+
+        expect(patch).toHaveBeenCalledWith({ skillProficiencies: ['history'] });
+    });
+
+    it('removes a skill via the chip cross', () => {
         const patch = vi.fn();
 
         render(
@@ -124,9 +177,9 @@ describe('SkillsField', () => {
         );
 
         fireEvent.click(
-            screen
-                .getByText('gameTerms.dndSkills.arcana')
-                .querySelector('button')!
+            screen.getAllByRole('button', {
+                name: /backgrounds\.form\.skillsRemove/,
+            })[0]
         );
 
         expect(patch).toHaveBeenCalledWith({ skillProficiencies: ['history'] });

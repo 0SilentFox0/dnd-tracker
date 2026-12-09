@@ -1,9 +1,14 @@
 import { useTranslations } from 'next-intl';
+import { Check, Plus, X } from 'lucide-react';
 
-import { Checkbox } from '@/components/ui/checkbox';
+import { HudButton } from '@/components/hud';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Textarea } from '@/components/ui/textarea';
-import { DND_SKILLS } from '@/lib/constants/skills';
+import { CORE_ABILITY_SCORES } from '@/lib/constants/abilities';
+import { DND_SKILL_META, DND_SKILLS, type DndSkill } from '@/lib/constants/skills';
+import { cn } from '@/lib/utils';
 import { toggleItem } from '@/lib/utils/common/collections';
 import type { BackgroundFormData } from '@/types/backgrounds';
 
@@ -12,35 +17,101 @@ interface FieldProps {
     patch: (next: Partial<BackgroundFormData>) => void;
 }
 
+const SKILL_GROUPS = CORE_ABILITY_SCORES.map(({ key }) => ({
+    ability: key,
+    skills: DND_SKILLS.filter((s) => DND_SKILL_META[s].ability === key),
+})).filter((g) => g.skills.length > 0);
+
 export function SkillsField({ data, patch }: FieldProps) {
     const t = useTranslations('backgrounds');
 
     const tg = useTranslations('gameTerms');
 
+    const selected = DND_SKILLS.filter((s) =>
+        data.skillProficiencies.includes(s)
+    );
+
+    const toggle = (skill: DndSkill) =>
+        patch({
+            skillProficiencies: toggleItem(data.skillProficiencies, skill),
+        });
+
     return (
         <fieldset className="ds-span space-y-2">
             <legend>{t('form.skills')}</legend>
-            <div className="flex flex-wrap gap-3">
-                {DND_SKILLS.map((skill) => (
-                    <Label
-                        variant="plain"
+            <div className="flex flex-wrap items-center gap-2">
+                {selected.map((skill) => (
+                    <HudButton
                         key={skill}
-                        className="flex items-center gap-2 text-sm"
+                        aria-label={t('form.skillsRemove', {
+                            skill: tg(`dndSkills.${skill}`),
+                        })}
+                        className="hud-body inline-flex h-8 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-hud-accent-fg shadow-[inset_0_0_0_1px_var(--color-hud-accent)]"
+                        onClick={() => toggle(skill)}
                     >
-                        <Checkbox
-                            checked={data.skillProficiencies.includes(skill)}
-                            onCheckedChange={() =>
-                                patch({
-                                    skillProficiencies: toggleItem(
-                                        data.skillProficiencies,
-                                        skill
-                                    ),
-                                })
-                            }
-                        />
                         {tg(`dndSkills.${skill}`)}
-                    </Label>
+                        <X className="size-3" aria-hidden />
+                    </HudButton>
                 ))}
+                {selected.length === 0 && (
+                    <span className="text-sm text-hud-muted">
+                        {t('form.skillsEmpty')}
+                    </span>
+                )}
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <Button type="button" variant="outline" size="sm">
+                            <Plus />
+                            {t('form.skillsAdd')}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-72 space-y-3 p-3">
+                        {SKILL_GROUPS.map(({ ability, skills }) => (
+                            <div
+                                key={ability}
+                                role="group"
+                                aria-labelledby={`skills-group-${ability}`}
+                                className="space-y-1"
+                            >
+                                <div
+                                    id={`skills-group-${ability}`}
+                                    className="hud-label"
+                                >
+                                    {tg(`abilities.${ability}.short`)}
+                                </div>
+                                <div className="flex flex-wrap gap-1">
+                                    {skills.map((skill) => {
+                                        const on =
+                                            data.skillProficiencies.includes(
+                                                skill
+                                            );
+
+                                        return (
+                                            <HudButton
+                                                key={skill}
+                                                aria-pressed={on}
+                                                className={cn(
+                                                    'hud-body inline-flex h-8 items-center gap-1 rounded-lg px-2 text-sm text-hud-muted hover:text-hud-ink',
+                                                    on &&
+                                                        'font-semibold text-hud-accent-fg'
+                                                )}
+                                                onClick={() => toggle(skill)}
+                                            >
+                                                {on && (
+                                                    <Check
+                                                        className="size-3"
+                                                        aria-hidden
+                                                    />
+                                                )}
+                                                {tg(`dndSkills.${skill}`)}
+                                            </HudButton>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        ))}
+                    </PopoverContent>
+                </Popover>
             </div>
         </fieldset>
     );
