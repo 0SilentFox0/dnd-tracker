@@ -1,0 +1,54 @@
+spells	PARTIAL	srd-2024_antimagic-field	SUPPRESS_AC_SPEED
+spells	PARTIAL	srd-2024_aura-of-life	TARGET_FILTER_STATE
+spells	PARTIAL	srd-2024_bless	DICE_BONUS_ROLL
+spells	PARTIAL	srd-2024_blink	TIMED_TRIGGERED_ABILITY
+spells	PARTIAL	srd-2024_chill-touch	NO_HEALING_DEBUFF
+spells	PARTIAL	srd-2024_chromatic-orb	CONDITIONAL_CHAIN
+spells	PARTIAL	srd-2024_conjure-animals	AURA_TURN_END,PACK_STR_ADV
+spells	PARTIAL	srd-2024_conjure-celestial	CHOICE_PER_TARGET
+spells	PARTIAL	srd-2024_conjure-fey	PERSISTENT_COMPANION,UPCAST_GRANT
+spells	PARTIAL	srd-2024_conjure-minor-elementals	TIMED_TRIGGERED_ABILITY,CONDITION_DISTANCE
+spells	PARTIAL	srd-2024_contagion	SAVE_ADVANTAGE_VS_CONDITION
+spells	PARTIAL	srd-2024_delayed-blast-fireball	DELAYED_EFFECT
+spells	PARTIAL	srd-2024_dispel-evil-and-good	CONDITIONAL_DISADV_BY_ATTACKER_TYPE,TIMED_TRIGGERED_ABILITY
+spells	PARTIAL	srd-2024_dispel-magic	DISPEL_BY_LEVEL
+spells	PARTIAL	srd-2024_divine-smite	TARGET_TYPE_DAMAGE_BONUS
+spells	PARTIAL	srd-2024_dragons-breath	
+spells	PARTIAL	srd-2024_enlargereduce	SIZE_CHANGE
+spells	PARTIAL	srd-2024_ensnaring-strike	SAVE_MOD_BY_CREATURE_TYPE,SUMMON_SCALING
+spells	PARTIAL	srd-2024_find-familiar	PERSISTENT_COMPANION
+spells	PARTIAL	srd-2024_find-steed	MOUNT_RIDING
+spells	PARTIAL	srd-2024_finger-of-death	ON_KILL_SUMMON
+spells	PARTIAL	srd-2024_flame-blade	UPCAST_GRANT
+spells	PARTIAL	srd-2024_globe-of-invulnerability	SPELL_LEVEL_FILTER
+spells	PARTIAL	srd-2024_goodberry	CONSUMABLE_ITEMS_CREATED
+spells	PARTIAL	srd-2024_greater-restoration	CLEANSE_FILTER,ABILITY_SCORE_DRAIN
+spells	PARTIAL	srd-2024_heal	CLEANSE_FILTER
+spells	PARTIAL	srd-2024_holy-aura	TIMED_TRIGGERED_ABILITY
+spells	PARTIAL	srd-2024_lesser-restoration	CLEANSE_FILTER
+spells	PARTIAL	srd-2024_mass-heal	DIVIDED_HEAL_POOL
+spells	PARTIAL	srd-2024_mirror-image	DECOY_INTERCEPT
+spells	PARTIAL	srd-2024_phantom-steed	SUMMON_STATBLOCK,MOUNT_RIDE
+spells	PARTIAL	srd-2024_planar-ally	SUMMON_STATBLOCK
+spells	PARTIAL	srd-2024_prayer-of-healing	REST_BENEFIT_GRANT
+spells	PARTIAL	srd-2024_prismatic-spray	RANDOM_TABLE_PER_TARGET
+spells	PARTIAL	srd-2024_produce-flame	UPCAST_GRANT
+spells	PARTIAL	srd-2024_protection-from-poison	SAVE_ADVANTAGE_VS_CONDITION
+spells	PARTIAL	srd-2024_reincarnate	BODY_CHANGE_TABLE
+spells	PARTIAL	srd-2024_remove-curse	CURSE_MODEL
+spells	PARTIAL	srd-2024_resilient-sphere	
+spells	PARTIAL	srd-2024_resistance	CHOICE_AT_CAST
+spells	PARTIAL	srd-2024_sanctuary	ATTACK_REDIRECT_SAVE
+spells	PARTIAL	srd-2024_searing-smite	RIDER_UNCONDITIONAL_EFFECT
+spells	PARTIAL	srd-2024_shillelagh	WEAPON_DAMAGE_TYPE_CHOICE
+spells	PARTIAL	srd-2024_shining-smite	HIT_RIDER_TARGET_EFFECTS
+spells	PARTIAL	srd-2024_shocking-grasp	OPPORTUNITY_ATTACK_BLOCK
+spells	PARTIAL	srd-2024_simulacrum	SUMMON_STATBLOCK
+spells	PARTIAL	srd-2024_slow	SAVE_MOD_BY_CREATURE_TYPE
+spells	PARTIAL	srd-2024_time-stop	EXTRA_TURNS
+spells	PARTIAL	srd-2024_true-strike	EXTRA_DAMAGE_TYPE_SPLIT
+spells	PARTIAL	srd-2024_vitriolic-sphere	DOT_TIMING
+spells	PARTIAL	srd-2024_wish	OOC_UTILITY
+feats	NONE	srd-2024_boon-of-dimensional-travel	
+feats	NONE	srd-2024_boon-of-the-night-spirit	
+feats	NONE	srd-2024_grappler	
