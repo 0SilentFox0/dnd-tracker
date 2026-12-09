@@ -229,6 +229,14 @@ html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pi
   .hud-form-wide:has([data-rail-from="lg"]):not(:has(> .hud-form-side)) { grid-template-areas: "head head actions" "rail notice notice" "rail main main"; }
   .hud-form-wide:has([data-rail-from="lg"]) > .hud-form-actions { grid-column: 3; }
 }
+.hud-form-wide > .hud-form-lead { grid-area: rail; width: 104px; margin-bottom: 16px; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hud-form-wide:has(> .hud-form-lead) { grid-template-columns: 200px minmax(0, 1fr) 320px; grid-template-areas: "head head actions" "rail notice side" "rail main side"; }
+  .hud-form-wide:has(> .hud-form-lead):not(:has(> .hud-form-side)) { grid-template-areas: "head head actions" "rail notice notice" "rail main main"; }
+  .hud-form-wide:has(> .hud-form-lead) > .hud-form-actions { grid-column: 3; }
+  .hud-form-wide > .hud-form-lead { width: auto; margin-bottom: 0; }
+}
+@media (min-width: 1280px) { .hud-form-wide > .hud-form-lead { width: auto; margin-bottom: 0; } }
 @media (min-width: 1280px) {
   .hud-form-wide { grid-template-columns: 208px minmax(0, 1fr) 360px; grid-template-areas: "head head actions" "rail notice side" "rail main side"; }
   .hud-form-wide:not(:has(> .hud-form-side)) { grid-template-areas: "head head actions" "rail notice notice" "rail main main"; }

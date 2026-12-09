@@ -22,6 +22,7 @@ export function HudFormPage({
     actions,
     side,
     sidePreview = true,
+    lead,
     children,
     className,
 }: {
@@ -30,6 +31,7 @@ export function HudFormPage({
     actions?: ReactNode;
     side?: ReactNode;
     sidePreview?: boolean;
+    lead?: ReactNode;
     children: ReactNode;
     className?: string;
 }) {
@@ -73,6 +75,7 @@ export function HudFormPage({
                 <div className="orn" aria-hidden />
             </div>
             <HudPortalClassProvider value={HUD_SURFACE}>
+                {wide && lead && <div className="hud-form-lead">{lead}</div>}
                 <div className={cn(wide ? 'hud-form-body' : 'contents')}>
                     {children}
                 </div>

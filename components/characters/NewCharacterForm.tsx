@@ -266,6 +266,18 @@ export function NewCharacterForm({
         <HudFormPage
             width="wide"
             header={{ title: t('form.title'), aside: t('form.aside') }}
+            lead={
+                <SheetBanner
+                    hero={{
+                        name: basicInfo.data.name,
+                        avatar: basicInfo.data.avatar || null,
+                        raceColor: heroRace?.color ?? null,
+                        raceIcon: heroRace?.icon ?? null,
+                        race: basicInfo.data.race,
+                    }}
+                    onPortrait={() => setPortraitOpen(true)}
+                />
+            }
             actions={
                 <>
                     <Button type="button" variant="outline" asChild>
@@ -283,25 +295,12 @@ export function NewCharacterForm({
                 </>
             }
         >
-            <div className="grid grid-cols-[104px_minmax(0,1fr)] gap-4 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-6">
-                <SheetBanner
-                    hero={{
-                        name: basicInfo.data.name,
-                        avatar: basicInfo.data.avatar || null,
-                        raceColor: heroRace?.color ?? null,
-                        raceIcon: heroRace?.icon ?? null,
-                        race: basicInfo.data.race,
-                    }}
-                    onPortrait={() => setPortraitOpen(true)}
-                />
-                <HudForm
-                    id={FORM_ID}
-                    onSubmit={handleSubmit}
-                    error={error}
-                    tabs={tabs}
-                    className="max-lg:col-span-2"
-                />
-            </div>
+            <HudForm
+                id={FORM_ID}
+                onSubmit={handleSubmit}
+                error={error}
+                tabs={tabs}
+            />
             <PortraitDialog
                 open={portraitOpen}
                 onOpenChange={setPortraitOpen}

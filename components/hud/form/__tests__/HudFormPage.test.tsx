@@ -42,6 +42,31 @@ describe('HudFormPage', () => {
         expect(screen.getAllByRole('button', { name: 'save' })).toHaveLength(1);
     });
 
+    it('lead sits beside the body in the rail slot, wide only', () => {
+        const { container, rerender } = render(
+            <HudFormPage
+                width="wide"
+                header={{ title: 'T' }}
+                lead={<p>banner</p>}
+            >
+                body
+            </HudFormPage>
+        );
+
+        expect(
+            container.querySelector('.hud-form-wide > .hud-form-lead')
+                ?.textContent
+        ).toBe('banner');
+
+        rerender(
+            <HudFormPage header={{ title: 'T' }} lead={<p>banner</p>}>
+                body
+            </HudFormPage>
+        );
+
+        expect(screen.queryByText('banner')).toBeNull();
+    });
+
     it('submits a form from actions rendered outside it', () => {
         const onSubmit = vi.fn((e) => e.preventDefault());
 
