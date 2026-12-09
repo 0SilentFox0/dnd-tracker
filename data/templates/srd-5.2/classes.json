@@ -1653,6 +1653,7 @@
       "tools": [
         "Choose 3 Musical Instruments"
       ],
+      "half": true,
       "multiclass": {
         "armor": [
           "Light armor"
