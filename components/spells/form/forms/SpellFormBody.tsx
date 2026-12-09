@@ -117,7 +117,7 @@ export function SpellFormBody({
                 {formData.executionMode === 'manual' && (
                     <p role="status">{t('spellEditor.body.manualNotice')}</p>
                 )}
-                <div className="hud-form-panel mb-4">
+                <div className="max-xl:mb-5">
                     <Label htmlFor="spell-execution-mode">
                         {t('spellEditor.body.execution.label')}
                     </Label>

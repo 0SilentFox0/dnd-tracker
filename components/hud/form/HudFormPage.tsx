@@ -45,7 +45,7 @@ export function HudFormPage({
                 HUD_SURFACE,
                 'hud-form hud-form-page mx-auto w-full sm:my-4',
                 flat
-                    ? 'hud-form-flat sm:px-2'
+                    ? 'hud-form-flat sm:rounded-xl sm:bg-hud-panel sm:p-6 sm:shadow-[var(--hud-sh)]'
                     : 'ornate sm:rounded-xl sm:bg-hud-panel sm:p-6 sm:shadow-[var(--hud-sh)]',
                 wide
                     ? 'hud-form-wide min-h-dvh max-w-[75rem] sm:min-h-0'

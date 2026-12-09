@@ -95,13 +95,15 @@ describe('UnitEditForm layout', () => {
         expect(remove).toHaveBeenCalledTimes(1);
     });
 
-    it('reserves no side column and no preview button without source notes', () => {
+    it('shows the live preview in the aside without source notes', () => {
         notesState.has = false;
         renderWithConfirm(<UnitEditForm campaignId="c1" unitId="u1" />);
 
-        expect(document.querySelector('.hud-form-side')).toBeNull();
+        expect(document.querySelector('.hud-form-side')).toHaveTextContent(
+            'Goblin'
+        );
         expect(
-            screen.queryByRole('button', { name: 'common.ui.preview' })
-        ).toBeNull();
+            document.querySelector('.hud-form-side')
+        ).not.toHaveTextContent('Goblin source');
     });
 });

@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AbilityFormActions } from '@/components/abilities';
-import { HudForm, HudFormPage } from '@/components/hud/form';
+import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
+import { UnitPreviewCard } from '@/components/units/form/preview/UnitPreviewCard';
 import { unitFormTabs } from '@/components/units/form/UnitFormFields';
 import type { UnitFormFieldsState } from '@/lib/hooks/units';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -55,7 +56,14 @@ export function UnitFormPage({
                     labels={{ ...labels, cancel: tc('actions.cancel') }}
                 />
             }
-            side={side}
+            side={
+                <>
+                    <HudSection title={tc('ui.previewTitle')}>
+                        <UnitPreviewCard data={editor.form.data} />
+                    </HudSection>
+                    {side}
+                </>
+            }
         >
             {children}
         </HudFormPage>
