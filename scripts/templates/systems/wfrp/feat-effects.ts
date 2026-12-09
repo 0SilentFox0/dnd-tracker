@@ -14,6 +14,7 @@ import {
     WfrpConditionGuardSchema,
     WfrpDamageBonusSchema,
     WfrpFearlessSchema,
+    WfrpFortuneMaxSchema,
     WfrpSessionPowerSchema,
     WfrpSpellPickSchema,
     WfrpWeaponFlawSchema,
@@ -66,6 +67,7 @@ const FEAT_EFFECT_CHECKS: Record<string, Check> = {
     wfrpAdvanceMod: bySchema(WfrpAdvanceModSchema),
     wfrpSpellPick: bySchema(WfrpSpellPickSchema),
     wfrpSessionPower: bySchema(WfrpSessionPowerSchema),
+    wfrpFortuneMax: bySchema(WfrpFortuneMaxSchema),
     wfrpReroll: bySchema(WfrpRerollSchema),
     flag: (e) => (e.flag === 'sense' ? null : 'only the sense flag is allowed'),
     modifyStat: (e) =>

@@ -84,8 +84,9 @@ const fill = (value: number) =>
         number
     >;
 
-export const fortuneMax = (c: Pick<Characteristics, 'fate' | 'fortune'>) =>
-    c.fortune ?? c.fate;
+export const fortuneMax = (
+    c: Pick<Characteristics, 'fate' | 'fortune' | 'talentStats'>
+) => (c.fortune ?? c.fate) + (c.talentStats?.fortune ?? 0);
 
 export const DEFAULT_CHARACTERISTICS: Characteristics = {
     base: fill(30),

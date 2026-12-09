@@ -49,5 +49,7 @@ export function withCharMods(
 
     const { talentStats: _folded, ...rest } = c;
 
-    return { ...rest, base };
+    const fortune = c.talentStats?.fortune;
+
+    return { ...rest, base, ...(fortune && { talentStats: { fortune } }) };
 }

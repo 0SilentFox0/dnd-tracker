@@ -540,6 +540,12 @@
           "autoPass": "Автоматичний успіх"
         }
       }
+    },
+    "wfrpFortuneMax": {
+      "label": "WFRP: Максимум Удачі",
+      "fields": {
+        "add": "Додається до максимуму Удачі"
+      }
     }
   },
   "stats": {
@@ -682,7 +688,8 @@
       "wfrpFearless": "Імунітет до страху й жаху від {group}",
       "wfrpSpellPick": "Обери {count, plural, one {# заклинання} few {# заклинання} many {# заклинань} other {# заклинання}} зі списків: {lists}{hasXp, select, yes {; решта за XP} other {}}",
       "wfrpAdvanceMod": "Розвиток {skill}{inCareer, select, yes { як кар'єрної} other {}}{hasFlat, select, yes { за {flat} XP за крок} other {}}",
-      "wfrpSessionPower": "Раз на сесію: {power, select, ignoreNegatives {ігнорувати негативні модифікатори} other {автоматичний успіх}}{hasTest, select, yes { у тесті {test}} other {}}"
+      "wfrpSessionPower": "Раз на сесію: {power, select, ignoreNegatives {ігнорувати негативні модифікатори} other {автоматичний успіх}}{hasTest, select, yes { у тесті {test}} other {}}",
+      "wfrpFortuneMax": "Максимум Удачі +{add}"
     }
   }
 }

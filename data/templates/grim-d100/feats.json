@@ -1133,7 +1133,7 @@
     "slug": "deep-sight",
     "name": "Deep Sight",
     "type": "origin",
-    "description": "Delver. Sees well in dim light. The DM waives penalties for dim light.",
+    "description": "Delver. Sees in the dark up to 60 ft: darkness gives no Disadvantage against targets there.",
     "maxRank": 1,
     "abilities": [
       {
@@ -1204,7 +1204,7 @@
     "slug": "twilight-eyes",
     "name": "Twilight Eyes",
     "type": "origin",
-    "description": "Veyl. Sees clearly at dusk and under starlight. The DM waives penalties for low light.",
+    "description": "Veyl. Sees in the dark up to 60 ft: darkness gives no Disadvantage against targets there.",
     "maxRank": 1,
     "abilities": [
       {
@@ -3801,7 +3801,22 @@
     "type": "general",
     "description": "+1 maximum Fortune per rank.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fortune's Favour",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFortuneMax",
+            "add": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "masterwork-maker",

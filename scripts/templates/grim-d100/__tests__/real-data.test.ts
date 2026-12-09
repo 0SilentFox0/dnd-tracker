@@ -175,6 +175,7 @@ describe('grim-d100 catalog', () => {
                             'wfrpAdvanceMod',
                             'wfrpSpellPick',
                             'wfrpSessionPower',
+                            'wfrpFortuneMax',
                             'wfrpReroll',
                         ].includes(effect.kind)
                     )

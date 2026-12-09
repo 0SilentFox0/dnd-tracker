@@ -348,6 +348,7 @@
     "swarm": "Target is a Swarm",
     "flierShooter": "Shooter is flying",
     "surrounded": "Surrounded",
+    "darkness": "Target in darkness",
     "outnumbered": "Outnumbering",
     "cavalry": "Cavalry weapon from the saddle",
     "mountedFoe": "Foe on a larger mount"

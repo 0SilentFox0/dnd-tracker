@@ -102,6 +102,11 @@ export const WfrpSessionPowerSchema = z.strictObject({
     when: z.string().refine(isSituation).optional(),
 });
 
+export const WfrpFortuneMaxSchema = z.strictObject({
+    kind: z.literal('wfrpFortuneMax'),
+    add: z.number().int().min(1).max(3),
+});
+
 export const WFRP_TALENT_EFFECT_SCHEMAS = [
     WfrpConditionGuardSchema,
     WfrpAttackModFloorSchema,
@@ -111,4 +116,5 @@ export const WFRP_TALENT_EFFECT_SCHEMAS = [
     WfrpAdvanceModSchema,
     WfrpSpellPickSchema,
     WfrpSessionPowerSchema,
+    WfrpFortuneMaxSchema,
 ] as const;

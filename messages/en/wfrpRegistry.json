@@ -540,6 +540,12 @@
           "autoPass": "Automatic success"
         }
       }
+    },
+    "wfrpFortuneMax": {
+      "label": "WFRP: Maximum Fortune",
+      "fields": {
+        "add": "Added to maximum Fortune"
+      }
     }
   },
   "stats": {
@@ -682,7 +688,8 @@
       "wfrpFearless": "Immune to Fear and Terror from {group}",
       "wfrpSpellPick": "Choose {count, plural, one {# spell} other {# spells}} from {lists}{hasXp, select, yes {; more for XP} other {}}",
       "wfrpAdvanceMod": "Advance {skill}{inCareer, select, yes { as in-career} other {}}{hasFlat, select, yes { for {flat} XP per step} other {}}",
-      "wfrpSessionPower": "Once per session: {power, select, ignoreNegatives {ignore negative modifiers} other {automatic success}}{hasTest, select, yes { on a {test} test} other {}}"
+      "wfrpSessionPower": "Once per session: {power, select, ignoreNegatives {ignore negative modifiers} other {automatic success}}{hasTest, select, yes { on a {test} test} other {}}",
+      "wfrpFortuneMax": "Maximum Fortune +{add}"
     }
   }
 }

@@ -303,6 +303,21 @@ export const sessionPower = {
     defaults: { power: 'autoPass' },
 } as const;
 
+export const fortuneMax = {
+    kind: 'wfrpFortuneMax',
+    row: {
+        kind: 'wfrpFortuneMax',
+        static: true,
+        pickable: false,
+        fields: [num('add')],
+        describe: (e: Of<'wfrpFortuneMax'>): Segment[] => [
+            seg('summary.effects.wfrpFortuneMax', { add: e.add }),
+        ],
+        apply,
+    },
+    defaults: { add: 1 },
+} as const;
+
 export const TALENT_ROWS = [
     testMod,
     conditionGuard,
@@ -313,4 +328,5 @@ export const TALENT_ROWS = [
     advanceMod,
     spellPick,
     sessionPower,
+    fortuneMax,
 ] as const;

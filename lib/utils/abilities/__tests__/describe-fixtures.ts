@@ -311,6 +311,8 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpDowntimeMod', endeavour: 'any', healWounds: 2 },
     { kind: 'wfrpFearless', group: '=Beasts' },
     { kind: 'wfrpSpellPick', spellLists: ['Cantrips'], count: 3, xp: 'petty' },
+    { kind: 'wfrpSessionPower', power: 'autoPass', test: 'endurance' },
+    { kind: 'wfrpFortuneMax', add: 1 },
     { kind: 'wfrpAdvanceMod', skill: 'language', flatCost: 50 },
     { kind: 'wfrpTestMod', test: 'language', advantage: 'advantage', exceptSpec: ['magick'] },
     { kind: 'wfrpAttackModFloor', attack: 'ranged', keys: ['range.long'], floor: 0 },
