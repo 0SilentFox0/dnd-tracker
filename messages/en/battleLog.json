@@ -364,6 +364,7 @@
     "cannotAttackRanged": "The attacker cannot attack at range",
     "cannotAttackMelee": "The attacker cannot attack in melee",
     "charmedTarget": "{name} cannot attack the one who charmed them",
+    "indifferentTarget": "{name} is calm and will not attack that side",
     "rollRequired": "A d20 roll is required (d20Roll, attackRoll or attackRolls)",
     "attackerMissing": "The attacker is not in the battle",
     "attackForbidden": "Only the DM or whoever is taking the turn can attack",

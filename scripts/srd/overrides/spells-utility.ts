@@ -382,7 +382,7 @@ const objectForm = (
     hp: number,
     attackBonus: number,
     damageDice: string,
-    count: number,
+    count: SummonInlineEffect['count'],
     perLevel: string
 ): SummonInlineEffect =>
     unit(`Animated Object (${size})`, size, ac, hp, {
@@ -530,27 +530,39 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
                 [{ kind: 'teleportSelf' }, worldTravel(8)]
             ),
-            'tree-stride': effects(
+            'tree-stride': effects(SELF, [
                 {
-                    kind: 'template',
-                    shape: 'circle',
-                    size: 5,
-                    side: 'all',
-                    maxTargets: 20,
-                    exact: true,
-                    range: 500,
-                },
-                [
-                    { kind: 'teleportSelf' },
-                    {
-                        kind: 'mark',
-                        markId: 'tree-stride',
-                        positive: true,
-                        target: 'self',
-                        duration: rounds(MINUTE),
+                    kind: 'grantCast',
+                    label: 'Tree Stride',
+                    cost: 'movement',
+                    moveFeet: 10,
+                    duration: rounds(MINUTE),
+                    target: 'self',
+                    cast: {
+                        targeting: {
+                            kind: 'template',
+                            shape: 'circle',
+                            size: 5,
+                            side: 'all',
+                            maxTargets: 20,
+                            exact: true,
+                            range: 500,
+                        },
+                        resolution: AUTO,
+                        dice: 0,
+                        teleportSelf: true,
+                        effects: [
+                            {
+                                kind: 'mark',
+                                markId: 'tree-stride',
+                                positive: true,
+                                target: 'self',
+                                duration: rounds(MINUTE),
+                            },
+                        ],
                     },
-                ]
-            ),
+                },
+            ]),
             'teleportation-circle': withTravel(
                 narrative(
                     'teleportation-circle',
@@ -936,7 +948,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             20,
                             8,
                             '1d4+4',
-                            4,
+                            { ability: 'spellcasting' },
                             'floor(2.5*(slotLevel-5))'
                         ),
                         objectForm(
@@ -945,7 +957,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             25,
                             6,
                             '1d8+2',
-                            4,
+                            { ability: 'spellcasting' },
                             'floor(2.5*(slotLevel-5))'
                         ),
                         objectForm(
@@ -954,7 +966,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             40,
                             5,
                             '2d6+1',
-                            4,
+                            { ability: 'spellcasting' },
                             'floor(2.5*(slotLevel-5))'
                         ),
                         objectForm(
@@ -969,7 +981,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ],
                 },
                 note(
-                    'The size sets the object stat block; Large objects count as two. The object count is capped at four and Huge objects are not modelled.'
+                    'The size sets the object stat block; Medium or smaller objects follow the spellcasting modifier (max 10), Large objects are fixed at two and Huge objects are not modelled.'
                 ),
             ]),
             'arcane-hand': effects(SELF, [
@@ -1268,7 +1280,13 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     duration: rounds(MINUTE),
                 },
             ]),
-            'feather-fall': utility(area('ally', 5, 60), [sheet(1, 'minute')]),
+            'feather-fall': effects(area('ally', 5, 60), [
+                {
+                    kind: 'flag',
+                    flag: 'noFallDamage',
+                    duration: rounds(10),
+                },
+            ]),
             'water-walk': utility(area('ally', 10, 30), [sheet(1, 'hour')]),
             'water-breathing': utility(area('ally', 10, 30), [
                 sheet(24, 'hour'),
@@ -1479,6 +1497,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             kind: 'dealDamage',
                             amount: { spellRoll: 100 },
                             damageType: 'bludgeoning',
+                            fall: true,
                         },
                         cond('immobilized', MINUTE),
                         {
@@ -1494,6 +1513,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                                         kind: 'dealDamage',
                                         amount: '10d6',
                                         damageType: 'bludgeoning',
+                                        fall: true,
                                     },
                                 ],
                             },

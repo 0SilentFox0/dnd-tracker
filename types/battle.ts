@@ -322,6 +322,8 @@ export interface SpellGrant {
     expiresRound?: number;
     concentrationOf?: { casterId: string; castId: string };
     castCost?: SpellCost;
+    /** spends this much movement instead of an action, once per round */
+    moveFeet?: number;
     /** casting it does not spend the turn action (cast as part of another spell) */
     noAction?: true;
 }

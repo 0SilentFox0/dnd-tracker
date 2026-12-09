@@ -47,6 +47,7 @@ export function withInlineDefinition(
         damageBonus,
         perObjectFeet,
         moveSummonFeet,
+        teleportSelf,
         effects,
     } = inline;
 
@@ -60,9 +61,13 @@ export function withInlineDefinition(
             cost: grant.castCost ?? 'action',
             targeting,
             resolution,
-            effects: moveSummonFeet
-                ? [...effects, { kind: 'moveSummon', feet: moveSummonFeet }]
-                : effects,
+            effects: [
+                ...effects,
+                ...(moveSummonFeet
+                    ? [{ kind: 'moveSummon' as const, feet: moveSummonFeet }]
+                    : []),
+                ...(teleportSelf ? [{ kind: 'teleportSelf' as const }] : []),
+            ],
             raceModifiers: [],
             fixedDice: true,
             ...(dieSides && { dieSides }),

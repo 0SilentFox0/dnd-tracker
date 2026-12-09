@@ -4,6 +4,7 @@ import { AbilityTargetSchema, AmountSchema, DurationSchema } from './common';
 import {
     CONDITION_KEY_RE,
     CUSTOM_CONDITION_KEY_RE,
+    DICE_RE,
     DOT_TICKS,
 } from './kinds';
 
@@ -70,4 +71,41 @@ export const EndEffectSchema = z.object({
     kind: z.literal('endEffect'),
     target: AbilityTargetSchema,
     match: EffectMatchSchema,
+});
+
+const delayField = z
+    .number({
+        error: (iss) =>
+            iss.input === undefined ? 'validation.spellDelayPair' : undefined,
+    })
+    .int()
+    .min(5)
+    .max(120)
+    .multipleOf(5);
+
+export const DealDamageSchema = z.object({
+    kind: z.literal('dealDamage'),
+    amount: AmountSchema,
+    damageType: z.string().min(1).optional(),
+    killIfHpAtMost: z.number().int().min(1).max(10000).optional(),
+    falloff: z.array(z.number().min(0).max(100)).min(1).optional(),
+    byDistance: z
+        .array(
+            z.object({
+                maxFeet: z.number().int().min(5).max(600).multipleOf(5),
+                dice: z.string().regex(DICE_RE),
+            })
+        )
+        .min(2)
+        .max(6)
+        .refine(
+            (r) => r.every((x, i) => i === 0 || x.maxFeet > r[i - 1].maxFeet),
+            { message: 'abilities.validation.distanceMustGrow' }
+        )
+        .optional(),
+    delayIfBeyond: z
+        .object({ feet: delayField, perRoundFeet: delayField })
+        .optional(),
+    fall: z.literal(true).optional(),
+    ...target,
 });

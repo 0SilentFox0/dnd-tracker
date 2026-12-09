@@ -8,6 +8,7 @@ import {
 } from './effects-condition';
 import {
     CleanseSchema,
+    DealDamageSchema,
     DotSchema,
     EffectMatchSchema,
     EndEffectSchema,
@@ -23,7 +24,6 @@ import {
     ATTACK_KINDS,
     CUNNING_ACTION_KEYS,
     DAMAGE_FILTER_KINDS,
-    DICE_RE,
     FORCED_ACTIONS,
     LEAVE_MAP_MODES,
     MANEUVERS,
@@ -387,42 +387,6 @@ const GrantActionSchema = z
         path: ['only'],
         message: 'abilities.validation.onlyNeedsExtraActions',
     });
-
-const delayField = z
-    .number({
-        error: (iss) =>
-            iss.input === undefined ? 'validation.spellDelayPair' : undefined,
-    })
-    .int()
-    .min(5)
-    .max(120)
-    .multipleOf(5);
-
-const DealDamageSchema = z.object({
-    kind: z.literal('dealDamage'),
-    amount: AmountSchema,
-    damageType: z.string().min(1).optional(),
-    killIfHpAtMost: z.number().int().min(1).max(10000).optional(),
-    falloff: z.array(z.number().min(0).max(100)).min(1).optional(),
-    byDistance: z
-        .array(
-            z.object({
-                maxFeet: z.number().int().min(5).max(600).multipleOf(5),
-                dice: z.string().regex(DICE_RE),
-            })
-        )
-        .min(2)
-        .max(6)
-        .refine(
-            (r) => r.every((x, i) => i === 0 || x.maxFeet > r[i - 1].maxFeet),
-            { message: 'abilities.validation.distanceMustGrow' }
-        )
-        .optional(),
-    delayIfBeyond: z
-        .object({ feet: delayField, perRoundFeet: delayField })
-        .optional(),
-    ...target,
-});
 
 const TempHpSchema = z.object({
     kind: z.literal('tempHp'),

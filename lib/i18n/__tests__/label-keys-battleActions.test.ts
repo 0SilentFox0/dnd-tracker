@@ -42,6 +42,7 @@ const SPELL_TARGET_KEYS = [
     'pickChainFirst',
     'tooMany',
     'charmerHostile',
+    'indifferentHostile',
 ];
 
 const mazeKeys = (value: unknown): string[] => {

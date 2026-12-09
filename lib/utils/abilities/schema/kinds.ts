@@ -164,6 +164,7 @@ export const CONDITION_KEYS = [
     'disable_spell_casting',
     'no_hostile_spells',
     'no_damage_dealt',
+    'indifferent',
     EffectMarker.SKIP_ACTION,
     EffectMarker.IMMOBILIZED,
 ] as const;

@@ -576,7 +576,8 @@
       "unconscious": "unconscious",
       "exhaustion": "exhaustion",
       "no_hostile_spells": "no hostile spells",
-      "no_damage_dealt": "deals no damage"
+      "no_damage_dealt": "deals no damage",
+      "indifferent": "will not attack the source's side"
     },
     "maneuver": {
       "dive": "Dive",
@@ -693,7 +694,8 @@
       "unconscious": "unconscious",
       "exhaustion": "exhaustion",
       "no_hostile_spells": "no hostile spells",
-      "no_damage_dealt": "deals no damage"
+      "no_damage_dealt": "deals no damage",
+      "indifferent": "will not attack the source's side"
     },
     "phase": {
       "before": "before",
@@ -882,7 +884,7 @@
       "scale": "[{scale}]%"
     },
     "effects": {
-      "dealDamage": "damage {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}",
+      "dealDamage": "damage {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}{fall, select, yes { (fall)} other {}}",
       "heal": "{revive, select, yes {revival} other {healing}} {amount}{pool, select, yes { (split among targets)} other {}}{upcast, plural, =0 {} other { +# per slot level}}",
       "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}{tick, select, turnEnd {, at the end of the bearer turn} failedSave {, when the condition save fails} other {}}",
       "hot": "healing {amount}/round × {rounds}",
@@ -1031,6 +1033,7 @@
       "revealed": "{source, select, yes {the one who cast the spell sees the bearer: invisibility and hiding grant no benefit against them} other {outlined by light: invisibility grants no benefit}}",
       "creatureTypeAs": "spells and magical effects treat the bearer as: {type}",
       "noRestBenefit": "the next rest restores nothing",
+      "noFallDamage": "takes no damage from falling",
       "initiativeSwap": "can swap initiative with a willing ally during the first round",
       "dragFree": "dragging a grappled creature costs no extra movement"
     },
@@ -1123,9 +1126,10 @@
       "cost": {
         "action": "action",
         "bonusAction": "bonus action",
-        "reaction": "reaction"
+        "reaction": "reaction",
+        "movement": "movement"
       },
-      "grantCast": "sub-cast “{label}” ({cost}{hasUses, select, yes {, ×{uses}} other {}}) for {rounds}",
+      "grantCast": "sub-cast “{label}” ({cost}{hasMove, select, yes { {moveFeet} ft, once a round} other {}}{hasUses, select, yes {, ×{uses}} other {}}) for {rounds}",
       "attack": {
         "any": "any",
         "melee": "melee",
@@ -1145,6 +1149,7 @@
       },
       "anchoredZone": "aura {radius} ft on the target ({side}{excludeBearer, select, yes {, except the bearer} other {}}) for {rounds}{hasEnter, select, yes {; on enter: {enter}} other {}}{hasTurnStart, select, yes {; turn start: {turnStart}} other {}}{endsOutside, select, yes {; ends if the turn starts outside the aura} other {}}{suppress, select, yes {; suppresses magic inside} other {}}",
       "item": "object",
+      "abilityMod": "the caster's {ability} modifier (min 1)",
       "hp": "{hp} HP",
       "acSpellDc": "= spell DC",
       "summonInline": "summons {count}× “{name}” ({hp}, AC {ac}) for {rounds}{multiattack, plural, =0 {} other {; multiattack ×#}}{abilityCount, plural, =0 {} other {; # abilities}}{hasScaling, select, yes {; scales with the slot level} other {}}{hasUpcast, select, yes {; +1 per {upcastEvery} slot levels} other {}}{hasAura, select, yes {; aura {auraRadius} ft{auraAttack, select, yes { (spell attack)} other {}}} other {}}",
@@ -1176,7 +1181,7 @@
         "ranged": "ranged",
         "all": "all"
       },
-      "suppressConditions": "suppresses {conditions} for {rounds}",
+      "suppressConditions": "suppresses {conditions} for {rounds}{immune, select, yes {, and grants immunity to them} other {}}",
       "terrainTransparent": "transparent",
       "terrainBlocksFire": "blocks ranged attacks",
       "terrainCover": "{cover} cover",

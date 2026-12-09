@@ -213,6 +213,7 @@ export const SuppressConditionsSchema = z.object({
     kind: z.literal('suppressConditions'),
     conditions: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
     rounds: z.number().int().min(1).max(MAX_DURATION_ROUNDS),
+    immune: z.literal(true).optional(),
 });
 
 const BurstSchema = z.object({
@@ -283,7 +284,10 @@ export const SummonInlineSchema = z.object({
     size: z.enum(SUMMON_INLINE_SIZES),
     ac: z.union([z.number().int().min(1).max(30), z.literal('spellDc')]),
     hp: z.number().int().min(1).max(500).nullable(),
-    count: z.number().int().min(1).max(4),
+    count: z.union([
+        z.number().int().min(1).max(4),
+        z.object({ ability: z.enum([...ABILITY_KEYS, 'spellcasting']) }),
+    ]),
     upcastEvery: z.number().int().min(1).max(9).optional(),
     attacks: z.array(InlineAttackSchema).max(6).optional(),
     multiattack: z.number().int().min(1).max(6).optional(),
@@ -369,6 +373,7 @@ const ChooseOneSchema = z.object({
                 TransformSchema,
                 NaturalWeaponSchema,
                 WeaponOverrideSchema,
+                SuppressConditionsSchema,
                 SetWeatherSchema,
                 SystemOptionSchema,
             ])

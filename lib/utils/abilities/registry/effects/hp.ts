@@ -21,6 +21,7 @@ import {
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { fallDamageNegated } from '@/lib/utils/abilities/engine/effects/fall-damage';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import {
     effectSource,
@@ -70,6 +71,8 @@ export function applyDealDamage(
         const found = findParticipant(ps, id);
 
         if (!found || !isActive(found)) continue;
+
+        if (fallDamageNegated(ps, id, effect)) continue;
 
         let t = found;
 
@@ -455,6 +458,7 @@ export const describeDealDamage = (e: Of<'dealDamage'>): Segment[] => [
         ...(e.damageType && { type: damageTypeSegment(e.damageType) }),
         hasFalloff: e.falloff ? 'yes' : 'no',
         ...(e.falloff && { falloff: e.falloff.join('% → ') }),
+        fall: e.fall ? 'yes' : 'no',
     }),
 ];
 

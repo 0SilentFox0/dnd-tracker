@@ -27,4 +27,5 @@ export const SPELL_FLAG_SCHEMAS = [
         type: z.string().trim().min(1).max(40),
     }),
     z.object({ ...flagBase, flag: z.literal('noRestBenefit') }),
+    z.object({ ...flagBase, flag: z.literal('noFallDamage') }),
 ] as const;

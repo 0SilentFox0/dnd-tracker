@@ -120,7 +120,8 @@
       "mustBeEnemy": "The target must be a living enemy",
       "pickChainFirst": "Pick one first target of the chain",
       "tooMany": "Too many targets",
-      "charmerHostile": "You cannot cast hostile spells on whoever charmed you"
+      "charmerHostile": "You cannot cast hostile spells on whoever charmed you",
+      "indifferentHostile": "Calm forbids casting hostile spells on that side"
     },
     "castFinished": "casting finished",
     "extensionDropped": "{name} is beyond what the roll of {spell} could reach and is spared",

@@ -152,6 +152,7 @@ type ChooseOneSpellOnlyKind = Extract<
             | 'transform'
             | 'naturalWeapon'
             | 'weaponOverride'
+            | 'suppressConditions'
             | 'setWeather';
     }
 >['kind'];

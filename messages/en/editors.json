@@ -90,6 +90,7 @@
         "label": "Subcast name",
         "cost": "Cost",
         "uses": "Uses",
+        "moveFeet": "Movement spent (feet, once a round)",
         "duration": "Duration (rounds)",
         "target": "Bearer",
         "castHeading": "Subcast",

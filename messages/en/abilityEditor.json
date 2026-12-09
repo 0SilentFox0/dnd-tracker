@@ -24,6 +24,7 @@
     "amount": "Amount (number, dice, formula, %)",
     "damageType": "Type",
     "falloff": "% damage per target in order (100, 50, 25…)",
+    "fall": "Counts as fall damage",
     "killIfHpAtMost": "Kills the target if its HP is at most",
     "revive": "Revives",
     "damagePerRound": "Damage/round (number, dice, formula)",
@@ -195,6 +196,9 @@
     },
     "noRestBenefit": {
       "label": "The next rest restores nothing"
+    },
+    "noFallDamage": {
+      "label": "No fall damage"
     },
     "guaranteedHit": {
       "label": "Guaranteed hit"

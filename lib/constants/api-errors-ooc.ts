@@ -15,4 +15,6 @@ export const OOC_API_ERRORS = {
     WORLD_LOCATION_CONFLICT: 'errors.worldLocationConflict',
     UNIT_PROFILE_CONFLICT: 'errors.unitProfileConflict',
     WORLD_LINK_FOREIGN: 'errors.worldLinkForeign',
+    GRANT_MOVE_SPENT: 'errors.grantMoveSpent',
+    GRANT_MOVE_SHORT: 'errors.grantMoveShort',
 } as const;

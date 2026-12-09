@@ -49,7 +49,7 @@ export function readiedAttack(
 
     if (!attack) return reject(actionReason('noAttack'));
 
-    assertAttackAllowed(actor, attack, [target]);
+    assertAttackAllowed(actor, attack, [target], participants);
 
     const reach = attackReachError(
         map,

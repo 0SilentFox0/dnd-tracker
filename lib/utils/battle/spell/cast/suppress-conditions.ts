@@ -3,6 +3,7 @@ import {
     findParticipant,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { suppressConditionsEffect } from '@/lib/utils/battle/spell/suppress';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
@@ -17,8 +18,9 @@ export function applySuppressConditions(input: {
     effects: SpellEffect[];
     targetIds: string[];
     round: number;
+    spellId: string;
 }): void {
-    const { flow, effects, targetIds, round } = input;
+    const { flow, effects, targetIds, round, spellId } = input;
 
     for (const effect of effects.filter(isSuppressConditions))
         for (const id of targetIds) {
@@ -26,7 +28,28 @@ export function applySuppressConditions(input: {
 
             if (!target) continue;
 
-            const next = suppressConditionsEffect(target, effect, round);
+            const suppressed = suppressConditionsEffect(target, effect, round);
+
+            const next = effect.immune
+                ? upsertTimedEffect(
+                      suppressed,
+                      {
+                          timedKey: `spell:${spellId}:immune`,
+                          name: spellId,
+                          type: 'buff',
+                          rounds: effect.rounds,
+                          stackable: false,
+                          abilityEffects: [
+                              {
+                                  kind: 'flag',
+                                  flag: 'conditionImmunity',
+                                  conditions: [...effect.conditions],
+                              },
+                          ],
+                      },
+                      round
+                  )
+                : suppressed;
 
             if (next === target) continue;
 

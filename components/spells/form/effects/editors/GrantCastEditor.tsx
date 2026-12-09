@@ -54,6 +54,7 @@ export function GrantCastEditor({
             {field('label', 'text')}
             {field('cost', 'select', GRANT_CAST_COSTS)}
             {field('uses', 'number')}
+            {field('moveFeet', 'number', undefined, true)}
             {field('duration', 'duration')}
             {field('target', 'select', ['self', 'eventTarget'], true)}
             <p className="col-span-6 text-xs font-medium">

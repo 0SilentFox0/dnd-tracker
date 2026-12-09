@@ -111,6 +111,8 @@
   "slotTooLow": "Slot level is lower than the spell",
   "slotEmpty": "No charges left in this slot",
   "slotMissing": "No such slot",
+  "grantMoveSpent": "This hop was already used this round",
+  "grantMoveShort": "Not enough movement left for this spell",
   "spellUsesEmpty": "No uses of this spell left",
   "spellRecharging": "Recharging (Recharge {min}–6)",
   "spellUntilNextTurn": "Available again from the start of your next turn",

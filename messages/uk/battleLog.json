@@ -364,6 +364,7 @@
     "cannotAttackRanged": "Атакуючий не може атакувати здалеку",
     "cannotAttackMelee": "Атакуючий не може атакувати в ближньому бою",
     "charmedTarget": "{name} не може атакувати того, хто його зачарував",
+    "indifferentTarget": "{name} спокійний і не атакує цю сторону",
     "rollRequired": "Потрібен кидок d20 (d20Roll, attackRoll або attackRolls)",
     "attackerMissing": "Атакуючого немає в бою",
     "attackForbidden": "Атакувати може лише DM або той, хто зараз ходить",

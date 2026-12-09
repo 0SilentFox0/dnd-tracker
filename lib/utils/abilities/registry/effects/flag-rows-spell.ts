@@ -6,6 +6,7 @@ export const SPELL_FLAG_ROWS: {
     revealed: FlagDefinition<'revealed'>;
     creatureTypeAs: FlagDefinition<'creatureTypeAs'>;
     noRestBenefit: FlagDefinition<'noRestBenefit'>;
+    noFallDamage: FlagDefinition<'noFallDamage'>;
 } = {
     spellImmunity: {
         fields: [
@@ -54,4 +55,5 @@ export const SPELL_FLAG_ROWS: {
         describe: (e) => [flagSeg('creatureTypeAs', { type: e.type })],
     },
     noRestBenefit: plain('noRestBenefit'),
+    noFallDamage: plain('noFallDamage'),
 };

@@ -98,7 +98,9 @@ export function applyGrantCasts({
             key: `cast:${castId}:${index}`,
             label: effect.label,
             inline: scaledInline(effect.cast, upcastSteps, casterLevel),
-            castCost: effect.cost,
+            ...(effect.cost === 'movement'
+                ? { noAction: true as const, moveFeet: effect.moveFeet ?? 5 }
+                : { castCost: effect.cost }),
             expiresRound: round + rounds,
             ...(effect.uses && { pool: poolKey, cost: 1 }),
             ...(!effect.uses && { cost: 0 }),

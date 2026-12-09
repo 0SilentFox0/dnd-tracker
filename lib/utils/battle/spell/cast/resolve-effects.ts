@@ -237,6 +237,7 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
             return !o || (!o.skip && !o.negateEffects);
         }),
         round: params.currentRound,
+        spellId: spell.id,
     });
 
     applyAnchoredZones({

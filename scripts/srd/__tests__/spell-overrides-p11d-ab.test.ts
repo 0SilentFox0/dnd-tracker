@@ -503,12 +503,13 @@ describe('p11d group B data', () => {
         );
     });
 
-    it('feather-fall is a one minute utility row', () => {
-        expect(get('feather-fall').executionMode).toBe('utility');
+    it('feather-fall grants noFallDamage for ten rounds (11d-2 FALL-1)', () => {
+        expect(get('feather-fall').executionMode).toBeUndefined();
         expect(effectsOf('feather-fall')).toEqual([
             expect.objectContaining({
-                kind: 'sheetEffect',
-                duration: { amount: 1, unit: 'minute' },
+                kind: 'flag',
+                flag: 'noFallDamage',
+                duration: { rounds: 10 },
             }),
         ]);
     });
