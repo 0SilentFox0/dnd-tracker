@@ -8,6 +8,7 @@ import {
     pendingOf,
     type WfrpPending,
 } from '../magic/spell-state';
+import { SHEET_SITUATIONS } from '../percentile/test-groups';
 import {
     parseSkillAdvanceKey,
     SKILL_CATALOG,
@@ -30,10 +31,12 @@ import {
     readCharacteristics,
 } from './keys';
 
+import { collectModifiers, resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
 import { poolValue } from '@/lib/utils/characters/resources/pools';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { SheetBlockInput } from '@/lib/utils/rules/systems/types';
+import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 
 export interface SheetWfrpBlock {
     characteristics: {
@@ -69,6 +72,43 @@ export interface SheetWfrpBlock {
     };
     /** Corruption and ailments earned in battle, waiting to be applied */
     pending?: WfrpPending;
+    /** Passive situational test bonuses the player may declare on a roll */
+    situational?: SheetSituational[];
+}
+
+export interface SheetSituational {
+    test: string;
+    when: string;
+    source: string;
+}
+
+function situationalOf(
+    participant: SheetBlockInput['participant']
+): SheetSituational[] {
+    const id = participant?.basicInfo.id;
+
+    if (!participant || id === undefined) return [];
+
+    const { entries } = collectModifiers([participant], id, {
+        systemKind: 'wfrpTestMod',
+    });
+
+    return entries.flatMap((e) => {
+        const effect = e.effect as WfrpEffect | undefined;
+
+        if (
+            effect?.kind !== 'wfrpTestMod' ||
+            !effect.when ||
+            !SHEET_SITUATIONS.includes(effect.when) ||
+            effect.rangeFt !== undefined ||
+            (effect.target ?? 'self') !== 'self'
+        )
+            return [];
+
+        const name = [e.source, e.label].find((v) => typeof v === 'string');
+
+        return [{ test: effect.test, when: effect.when, source: name ?? '' }];
+    });
 }
 
 export const wfrpSheetBlock = (input: SheetBlockInput): SystemSlot =>
@@ -134,6 +174,8 @@ function buildBlock({
 
     const mods = modifiersOf(c.corruption);
 
+    const situational = situationalOf(participant);
+
     const move = burdenedMove(moveOf(c), tier);
 
     return {
@@ -158,10 +200,14 @@ function buildBlock({
         sin: poolValue(resources, 'sin') ?? 0,
         corruption: {
             points: c.corruption?.points ?? 0,
-            threshold: corruptionThreshold(c),
+            threshold: corruptionThreshold(
+                c,
+                participant && resolvedAbilitiesOf(participant)
+            ),
             mutations: c.corruption?.mutations ?? [],
             ...(c.corruption?.soulLost && { soulLost: c.corruption.soulLost }),
         },
         ...(!isPendingEmpty(pending) && { pending }),
+        ...(situational.length > 0 && { situational }),
     };
 }

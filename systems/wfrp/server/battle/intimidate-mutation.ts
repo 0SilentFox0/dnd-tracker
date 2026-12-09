@@ -13,6 +13,7 @@ import {
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
 import { resolveModeSources } from '../../rules/percentile/advantage';
+import { COOL_REF } from '../../rules/percentile/test-bonus';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { isFrenzied } from '../../rules/traits/frenzy';
 import {
@@ -20,7 +21,7 @@ import {
     hatesTarget,
     isPsychImmune,
 } from '../../rules/traits/passions';
-import { coolTarget } from '../../rules/traits/psych-test';
+import { coolTarget, selfTest } from '../../rules/traits/psych-test';
 import { requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -119,13 +120,15 @@ function rollIntimidate(
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
 
-    const foe = resolvePercentileTest({
-        target: coolTarget(target) + selfTestMod(target, 'test', edition),
-        slModifier: selfSlMod(target, edition),
-        slModel: edition.slModel,
-        mode: 'normal',
+    const { t: foe } = selfTest(
+        target,
+        edition,
         rng,
-    });
+        coolTarget(target),
+        undefined,
+        { ...COOL_REF, situations: ['resistInfluence'] },
+        ctx.participants
+    );
 
     return { skill, own, foe };
 }

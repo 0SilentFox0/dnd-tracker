@@ -7,6 +7,9 @@ import { participantChars } from '../combat/participant';
 import { editionOf } from '../edition';
 import { conditionRuleOf } from '../magic/condition-rules';
 import { resolvePercentileTest } from '../percentile';
+import { resolveModeSources } from '../percentile/advantage';
+import { difficultyStepSl, wfrpTestBonus } from '../percentile/test-bonus';
+import { WFRP_TEST_GROUPS } from '../percentile/test-groups';
 import { wfrpState } from '../state';
 import { applyWfrpConditionTo, reduceWfrpCondition } from './apply';
 import { isWfrpConditionKey, WFRP_CONDITION_REGISTRY } from './catalog';
@@ -17,6 +20,10 @@ import { dynamicTextRef, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
+
+const END_GROUPS: Partial<Record<string, readonly string[]>> = {
+    poisoned: [WFRP_TEST_GROUPS.resistPoison],
+};
 
 const endTestOf = (test: string) =>
     (CHARACTERISTIC_KEYS as readonly string[]).includes(test)
@@ -74,10 +81,33 @@ export function attemptWfrpConditionEnd(
 
     const target = base + selfTestMod(p, 'test', edition);
 
+    const bonus = wfrpTestBonus(
+        ps,
+        id,
+        {
+            ...('skill' in endTest
+                ? {
+                      skill: endTest.skill,
+                      characteristic:
+                          skillTarget(c, endTest.skill)?.characteristic ?? 't',
+                  }
+                : { characteristic: endTest.characteristic }),
+            groups: END_GROUPS[key] ?? [],
+        },
+        { rules: ctx.rules }
+    );
+
+    const modeOf = resolveModeSources(bonus.modes);
+
     const t = resolvePercentileTest({
         target,
-        slModifier: selfSlMod(p, edition),
+        slModifier:
+            selfSlMod(p, edition) +
+            bonus.sl +
+            modeOf.slMod +
+            difficultyStepSl('average', bonus.difficultyStep),
         slModel: edition.slModel,
+        mode: modeOf.mode,
         rng: ctx.rng,
         presetRoll: ctx.presetRoll,
     });
@@ -130,6 +160,7 @@ export function attemptWfrpConditionEnd(
         (key === 'poisoned' ||
             (key === 'stunned' && conditionLevel(p, 'fatigued') === 0))
             ? applyWfrpConditionTo(cured.participant, {
+                  rng: ctx.rng,
                   key: 'fatigued',
                   round: ctx.round,
                   sourceName: condition,

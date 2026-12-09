@@ -1,4 +1,5 @@
 export { useAdvance } from './useAdvance';
+export { type AdvancePrice, useAdvancePricing } from './useAdvancePricing';
 export {
     type StatsKind,
     statsKindOf,
@@ -26,6 +27,10 @@ export { useMountedSwitch } from './useMountedSwitch';
 export { type PsychologyPanel, usePsychologyPanel } from './usePsychologyPanel';
 export { useRaceProfiles, useSaveRaceProfile } from './useRaceProfiles';
 export { type SheetFortune, useSheetFortune } from './useSheetFortune';
+export {
+    type SheetSituations,
+    useSheetSituations,
+} from './useSheetSituations';
 export { useStoryQuiz } from './useStoryQuiz';
 export {
     useWfrpDraftForm,

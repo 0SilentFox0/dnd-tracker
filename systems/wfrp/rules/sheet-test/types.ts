@@ -9,6 +9,8 @@ export interface SheetPercentileRollResult {
     auto: 'success' | 'failure' | null;
     difficulty: string;
     mode: 'normal' | 'advantage' | 'disadvantage';
+    situations?: string[];
+    unitsUsed?: true;
     fortune?: { kind: string; firstRoll?: number; spent: number };
 }
 
@@ -16,4 +18,5 @@ export interface WfrpSheetExtra {
     fortune?: 'advantage' | 'reroll' | 'notFail';
     rerolls?: number;
     critical?: boolean;
+    situations?: string[];
 }

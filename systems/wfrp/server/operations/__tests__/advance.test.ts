@@ -22,7 +22,7 @@ const h = (() => {
         state,
         access: vi.fn(),
         character: { findUnique: vi.fn(), update: vi.fn() },
-        feat: { findFirst: vi.fn() },
+        feat: { findFirst: vi.fn(), findMany: vi.fn() },
         career: { findFirst: vi.fn() },
         characterLog: { createMany: vi.fn() },
         $queryRaw: vi.fn(),
@@ -118,6 +118,7 @@ beforeEach(() => {
         }
     );
     h.feat.findFirst.mockResolvedValue(null);
+    h.feat.findMany.mockResolvedValue([]);
     h.career.findFirst.mockResolvedValue(null);
 });
 

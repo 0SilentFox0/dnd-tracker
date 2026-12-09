@@ -44,6 +44,7 @@ function followUp(
         return p;
 
     const applied = applyWfrpConditionTo(p, {
+        rng: ctx.rng,
         key: then.condition,
         levels: then.levels,
         round: ctx.round,
@@ -105,6 +106,7 @@ function runRoundTest(
         return { participant: p, loseTurn: false };
 
     const applied = applyWfrpConditionTo(p, {
+        rng: ctx.rng,
         key: condition,
         levels,
         round: ctx.round,

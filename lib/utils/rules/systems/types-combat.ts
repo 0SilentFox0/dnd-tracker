@@ -5,6 +5,7 @@ import type {
     RuleSystemActions,
     RuleSystemReactions,
 } from './types-actions';
+import type { AttacksOf, TuneAttacks } from './types-attacks';
 import type { ActionDetailsView } from './types-sheet';
 import type { RuleSystemTurn } from './types-turn';
 
@@ -21,13 +22,11 @@ import type {
     DamageConsequencesResult,
 } from '@/lib/utils/battle/damage/consequences';
 import type { DieFx } from '@/lib/utils/battle/fx/dice/types';
-import type { EquippedArtifactRow } from '@/lib/utils/battle/participant/extract-artifacts';
 import type {
     RuleSystemProficiency,
     RuleSystemSaves,
 } from '@/lib/utils/battle/saves/types';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
-import type { ExtractedAttack } from '@/lib/utils/battle/types/participant';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -455,11 +454,8 @@ export interface RuleSystemCombat {
         hit: boolean;
     };
     dice: number;
-    attacksOf?(input: {
-        rows: EquippedArtifactRow[];
-        rules?: Ruleset;
-        characteristics?: unknown;
-    }): ExtractedAttack[];
+    attacksOf?: AttacksOf;
+    tuneAttacks?: TuneAttacks;
     participantFields?(
         row: { characteristics?: unknown },
         gear?: ArmourGear,

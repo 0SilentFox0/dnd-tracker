@@ -129,8 +129,16 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-183-wfrpReroll": "Пасивно (завжди) · Безкоштовно перекидає наступний провалений тест",
   "effect-184-wfrpSpellList": "Пасивно (завжди) · Відкриває списки заклинань: School of Embers",
   "effect-185-wfrpDowntimeMod": "Пасивно (завжди) · Заробіток, +2 монети, або через Підкуп",
-  "effect-186-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
+  "effect-186-wfrpConditionGuard": "Пасивно (завжди) · stunned: на 1 рів. менше (перше накладання за бій)",
+  "effect-187-wfrpDowntimeMod": "Пасивно (завжди) · Будь-яке заняття, +2 Ран лікування",
+  "effect-188-wfrpFearless": "Пасивно (завжди) · Імунітет до страху й жаху від Beasts",
+  "effect-189-wfrpAdvanceMod": "Пасивно (завжди) · Розвиток language за 50 XP за крок",
   "effect-19-repeatSave": "Основна дія (кнопка) · повторює рятунок від станів цього наданого вміння",
+  "effect-190-wfrpTestMod": "Пасивно (завжди) · language, перевага, крім magick",
+  "effect-191-wfrpAttackModFloor": "Пасивно (завжди) · Дальня атака: штрафи range.long не гірші за 0 SL",
+  "effect-192-wfrpWeaponFlaw": "Пасивно (завжди) · Ігнорує ваду «Небезпечна» (blackpowder)",
+  "effect-193-wfrpDamageBonus": "Пасивно (завжди) · +1 до шкоди ближньої атаки з Перевагою",
+  "effect-194-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
   "effect-2-flag-guaranteedHit": "Пасивно (завжди) · гарантоване влучання",
   "effect-20-endEffect": "Основна дія (кнопка) · закінчує мітку «prey»",
   "effect-21-guard": "Основна дія (кнопка) · захист: 50% шкоди від атак × 2 раунди",
@@ -1065,6 +1073,38 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   [
     "wfrpDowntimeMod",
     "Заробіток, +2 монети, або через Підкуп",
+  ],
+  [
+    "wfrpConditionGuard",
+    "stunned: на 1 рів. менше (перше накладання за бій)",
+  ],
+  [
+    "wfrpDowntimeMod",
+    "Будь-яке заняття, +2 Ран лікування",
+  ],
+  [
+    "wfrpFearless",
+    "Імунітет до страху й жаху від Beasts",
+  ],
+  [
+    "wfrpAdvanceMod",
+    "Розвиток language за 50 XP за крок",
+  ],
+  [
+    "wfrpTestMod",
+    "language, перевага, крім magick",
+  ],
+  [
+    "wfrpAttackModFloor",
+    "Дальня атака: штрафи range.long не гірші за 0 SL",
+  ],
+  [
+    "wfrpWeaponFlaw",
+    "Ігнорує ваду «Небезпечна» (blackpowder)",
+  ],
+  [
+    "wfrpDamageBonus",
+    "+1 до шкоди ближньої атаки з Перевагою",
   ],
   [
     "wfrpWeaponQuality",

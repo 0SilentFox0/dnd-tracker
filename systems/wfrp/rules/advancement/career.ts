@@ -5,6 +5,7 @@ import type {
     LedgerEntry,
 } from '../characteristics/keys';
 import type { AdvancementRules } from './rules';
+import { advanceModFor, type PurchaseMods } from './talent-mods';
 
 export type CareerTierDef = {
     name: string;
@@ -213,9 +214,15 @@ export function careerPrice(
     rules: AdvancementRules,
     kind: LedgerEntry['kind'],
     key: string,
-    base: number
+    base: number,
+    mods?: PurchaseMods
 ): CareerPrice {
-    if (!ctx || inCareer(ctx, kind, key))
+    const mod = advanceModFor(mods, kind, key);
+
+    if (mod?.flatCost !== undefined)
+        return { cost: mod.flatCost, outOfCareer: null };
+
+    if (!ctx || mod?.inCareer || inCareer(ctx, kind, key))
         return { cost: base, outOfCareer: null };
 
     return {

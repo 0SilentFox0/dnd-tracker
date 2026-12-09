@@ -1,5 +1,6 @@
 export const WFRP_ERRORS = {
     ADVANCE_AT_LIMIT: 'wfrpErrors.advanceAtLimit',
+    ADVANCE_EXCLUDED: 'wfrpErrors.advanceExcluded',
     ADVANCE_INSUFFICIENT_XP: 'wfrpErrors.advanceInsufficientXp',
     ADVANCE_LEDGER_EMPTY: 'wfrpErrors.advanceLedgerEmpty',
     ADVANCE_LEDGER_STALE: 'wfrpErrors.advanceLedgerStale',
@@ -48,6 +49,7 @@ export const WFRP_ERRORS = {
     FRENZY_MOVE_TOWARD: 'wfrpErrors.frenzyMoveToward',
     FRENZY_NEAREST_FOE: 'wfrpErrors.frenzyNearestFoe',
     FRENZY_NO_CAST: 'wfrpErrors.frenzyNoCast',
+    FRENZY_NO_TALENT: 'wfrpErrors.frenzyNoTalent',
     HATRED_COMPELLED: 'wfrpErrors.hatredCompelled',
     INTIMIDATE_IMMUNE: 'wfrpErrors.intimidateImmune',
     INTIMIDATE_SKILL_MISSING: 'wfrpErrors.intimidateSkillMissing',

@@ -121,6 +121,8 @@ export function endeavourRef(
               skill: skill.key,
               spec: skill.spec,
               characteristic: t.characteristic,
+              ...(e.kind === 'earn' &&
+                  skill.key === 'charm' && { situations: ['begging'] }),
           }
         : null;
 }
@@ -215,6 +217,8 @@ export function resolveEndeavour(
 
     const bonusCoins = passed && e.kind === 'earn' ? (mods?.coins ?? 0) : 0;
 
+    const mult = mods?.coinsMult ?? 1;
+
     if (canon && e.kind === 'tend' && test.outcome === 'fumble')
         return {
             test,
@@ -227,7 +231,10 @@ export function resolveEndeavour(
     if (canon && e.kind === 'earn') {
         const coins = rollIncome(parseStatus(ctx.status), passed, ctx.rng);
 
-        const total = { ...coins, amount: coins.amount + bonusCoins };
+        const total = {
+            ...coins,
+            amount: (coins.amount + bonusCoins) * (passed ? mult : 1),
+        };
 
         return { test, ...(total.amount > 0 ? { coins: total } : {}) };
     }
@@ -244,7 +251,7 @@ export function resolveEndeavour(
                 test,
                 coins: {
                     coin: STATUS_COIN[status.tier],
-                    amount: sl * status.level + bonusCoins,
+                    amount: (sl * status.level + bonusCoins) * mult,
                 },
             };
         }

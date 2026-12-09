@@ -105,7 +105,22 @@
           "dualWielder": "Dual Wielder",
           "trickRider": "Trick Rider",
           "strongLegs": "Strong Legs",
-          "warLeader": "War Leader"
+          "warLeader": "War Leader",
+          "resolute": "Resolute",
+          "combatMaster": "Combat Master",
+          "frenzy": "Frenzy",
+          "flee": "Flee!",
+          "feint": "Feint",
+          "furiousAssault": "Furious Assault",
+          "slayer": "Slayer",
+          "reversal": "Reversal",
+          "inFighter": "In-Fighter",
+          "flagellant": "Flagellant",
+          "instinctiveDiction": "Instinctive Diction",
+          "aethyricAttunement": "Aethyric Attunement",
+          "holyHatred": "Holy Hatred",
+          "pureSoul": "Pure Soul",
+          "magicResistance": "Magic Resistance"
         }
       }
     },
@@ -140,7 +155,10 @@
         "advantage": "Mode",
         "difficultyStep": "Difficulty steps (+ easier)",
         "target": "Who",
-        "rangeFt": "Aura (ft)"
+        "rangeFt": "Aura (ft)",
+        "unitsSl": "Unit die as SL",
+        "exceptSpec": "Except specialisations",
+        "when": "Only when (situation)"
       },
       "options": {
         "advantage": {
@@ -219,7 +237,9 @@
         "sl": "SL",
         "unitsSl": "Unit die as SL",
         "coins": "Extra coins (earn)",
-        "altSkills": "Alternative skills (earn)"
+        "altSkills": "Alternative skills (earn)",
+        "healWounds": "Extra Wounds on healing",
+        "coinsMult": "Criminal income multiplier (earn)"
       },
       "options": {
         "endeavour": {
@@ -408,6 +428,89 @@
           "keepBetter": "Keep better"
         }
       }
+    },
+    "wfrpConditionGuard": {
+      "label": "WFRP: Condition guard",
+      "fields": {
+        "condition": "Condition",
+        "reduce": "Levels removed",
+        "per": "How often",
+        "testSkill": "Avoid test (skill key)"
+      },
+      "options": {
+        "per": {
+          "encounter": "Once per encounter",
+          "always": "Every time"
+        }
+      }
+    },
+    "wfrpAttackModFloor": {
+      "label": "WFRP: Attack penalty floor",
+      "fields": {
+        "attack": "Attack",
+        "keys": "Penalties softened",
+        "floor": "Lowest penalty (SL)",
+        "when": "Condition"
+      },
+      "options": {
+        "attack": {
+          "melee": "Melee",
+          "ranged": "Ranged"
+        },
+        "when": {
+          "advantage": "With Advantage",
+          "aimed": "After aiming"
+        }
+      }
+    },
+    "wfrpWeaponFlaw": {
+      "label": "WFRP: Weapon flaw",
+      "fields": {
+        "flaw": "Flaw",
+        "ignore": "Ignore it",
+        "by": "Rating change",
+        "groups": "Weapon groups"
+      },
+      "options": {
+        "flaw": {
+          "dangerous": "Dangerous",
+          "reload": "Reload"
+        }
+      }
+    },
+    "wfrpDamageBonus": {
+      "label": "WFRP: Damage bonus",
+      "fields": {
+        "attack": "Attack",
+        "value": "Bonus",
+        "when": "Condition",
+        "ignoreFlaws": "Armour flaws ignored"
+      },
+      "options": {
+        "attack": {
+          "melee": "Melee",
+          "ranged": "Ranged"
+        },
+        "when": {
+          "advantage": "With Advantage",
+          "charge": "On a Charge"
+        }
+      }
+    },
+    "wfrpAdvanceMod": {
+      "label": "WFRP: Advancement modifier",
+      "fields": {
+        "skill": "Skill (key or group: trade, art, language)",
+        "inCareer": "Counts as in-career",
+        "flatCost": "Flat price per step (XP)",
+        "exceptSpec": "Except specialisations"
+      }
+    },
+    "wfrpFearless": {
+      "label": "WFRP: Immune to Fear and Terror",
+      "fields": {
+        "group": "Enemy group"
+      }
     }
   },
   "stats": {
@@ -482,11 +585,11 @@
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Regenerate",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}{who, select, allAllies {, allies} allEnemies {, enemies} other {}}{hasRange, select, yes { within {range} ft} other {}}",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}{who, select, allAllies {, allies} allEnemies {, enemies} other {}}{hasRange, select, yes { within {range} ft} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasExcept, select, yes {, except {except}} other {}}{hasWhen, select, yes {, when {when}} other {}}",
       "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}{hasRange, select, yes {, within {range} ft} other {}}",
       "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}{zero, select, yes {, only at 0} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
-      "wfrpDowntimeMod": "{endeavour, select, earn {Earn} train {Train} tend {Tend} other {Any endeavour}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {coin} other {coins}}} other {}}{hasAlt, select, yes {, or via {alt}} other {}}",
+      "wfrpDowntimeMod": "{endeavour, select, earn {Earn} train {Train} tend {Tend} other {Any endeavour}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {coin} other {coins}}} other {}}{hasAlt, select, yes {, or via {alt}} other {}}{hasHeal, select, yes {, +{heal} Wounds healed} other {}}{doubled, select, yes {, criminal income doubled} other {}}",
       "wfrpCleanse": "Removes {all, select, yes {all levels} other {{levels, plural, one {# level} other {# levels}}}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}} of {conditions}{clean, select, yes {; a fully clean target gains an SL bonus} other {}}",
       "wfrpSpellList": "Opens spell lists: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}",
@@ -505,7 +608,50 @@
       "wfrpIgnoreConditionMods": "Ignores {scope, select, mental {mental} other {all}} condition penalties",
       "wfrpAdvantageDrain": "Enemies within {range} ft lose Advantage each round",
       "wfrpDenyAdvantage": "{tags} attackers gain no Advantage against the bearer",
-      "wfrpReroll": "{on, select, critInflicted {Rolls the critical table twice, keeps the better} other {Rerolls the next failed test for free}}"
+      "wfrpReroll": "{on, select, critInflicted {Rolls the critical table twice, keeps the better} other {Rerolls the next failed test for free}}",
+      "wfrpSituations": {
+        "begging": "Begging",
+        "identifyCoins": "Identifying coins",
+        "runJump": "Running and jumping",
+        "ownCause": "Own cause",
+        "lieAboutCause": "Lying about a cause",
+        "hearing": "Hearing",
+        "smell": "Smell",
+        "taste": "Taste",
+        "touch": "Touch",
+        "inCombat": "In combat",
+        "river": "On a river",
+        "longJourney": "Long journey",
+        "acrobatics": "Acrobatics",
+        "wilderness": "In the wilderness",
+        "resistInfluence": "Resisting influence",
+        "crowd": "In a crowd",
+        "nobles": "Among nobles",
+        "atSea": "At sea",
+        "talkOutOfTrouble": "Talking out of trouble",
+        "spoiledFood": "Spoiled food",
+        "arguingCase": "Arguing a case",
+        "cheating": "Cheating",
+        "delicateWork": "Delicate work",
+        "attracted": "Attracted target",
+        "falling": "Falling",
+        "escapeBonds": "Escaping bonds",
+        "appeaseSuperior": "Appeasing a superior",
+        "repair": "Repairs",
+        "cold": "Cold",
+        "magick": "Casting",
+        "resistMagic": "Resisting magic",
+        "corruption": "Corruption",
+        "fear": "Fear and terror",
+        "resistPoison": "Resisting poison",
+        "resistDisease": "Resisting disease"
+      },
+      "wfrpConditionGuard": "{condition}: {hasReduce, select, yes {{reduce} fewer level(s)} other {}}{hasTest, select, yes {{hasReduce, select, yes {, } other {}}avoided on a passed {skill} test} other {}}{hasReduce, select, yes {{per, select, encounter { (first time each encounter)} other {}}} other {}}",
+      "wfrpAttackModFloor": "{attack, select, melee {Melee} other {Ranged}}: {keys} penalties no worse than {floor} SL{when, select, advantage { with Advantage} aimed { after aiming} other {}}",
+      "wfrpWeaponFlaw": "{flaw, select, dangerous {Ignores the Dangerous flaw} other {Reload flaw rating -1}}{hasGroups, select, yes { ({groups})} other {}}",
+      "wfrpDamageBonus": "+{value} {attack, select, melee {melee} other {ranged}} damage{when, select, advantage { with Advantage} charge { on a Charge} other {}}{hasIgnore, select, yes {; ignores {ignore} armour} other {}}",
+      "wfrpFearless": "Immune to Fear and Terror from {group}",
+      "wfrpAdvanceMod": "Advance {skill}{inCareer, select, yes { as in-career} other {}}{hasFlat, select, yes { for {flat} XP per step} other {}}"
     }
   }
 }

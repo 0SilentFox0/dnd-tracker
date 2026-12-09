@@ -5,6 +5,7 @@ import { withMomentum } from '../../rules/combat/momentum';
 import { applyWfrpConditionTo } from '../../rules/conditions/apply';
 import { editionOf } from '../../rules/edition';
 import { wfrpState, withWfrpState } from '../../rules/state';
+import { hasTalent } from '../../rules/traits/talents';
 import {
     applyChanges,
     reject,
@@ -17,6 +18,7 @@ import {
     type MutationResult,
     textRef,
 } from '@/lib/utils/battle/kit';
+import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const fleeSchema = z
@@ -49,16 +51,18 @@ export function fleeMutation(
 
     if (foes.length === 0) throw reject(WFRP_ERRORS.DISENGAGE_NOT_ENGAGED);
 
-    const broken = applyWfrpConditionTo(
-        withWfrpState(actor, { moveMode: 'flee', aim: undefined }),
-        {
-            key: 'broken',
-            levels: foes.length,
-            round: ctx.scene.round,
-            edition,
-            sourceName: actor.basicInfo.name,
-        }
-    );
+    const running = withWfrpState(actor, { moveMode: 'flee', aim: undefined });
+
+    const broken = hasTalent(actor, 'flee')
+        ? { participant: running }
+        : applyWfrpConditionTo(running, {
+              key: 'broken',
+              levels: foes.length,
+              round: ctx.scene.round,
+              edition,
+              sourceName: actor.basicInfo.name,
+              rng: rngOf(ctx),
+          });
 
     const foeIds = new Set(foes.map((f) => f.basicInfo.id));
 

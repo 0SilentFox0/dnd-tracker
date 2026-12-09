@@ -16,6 +16,7 @@ import { fumbleModelOf } from '@/systems/wfrp/rules/combat/fumble';
 import { asLocation } from '@/systems/wfrp/rules/combat/location';
 import { refsOf } from '@/systems/wfrp/rules/combat/resolve-attack/result';
 import { attackTestRef } from '@/systems/wfrp/rules/combat/resolve-attack/targets';
+import { ignoresDangerous } from '@/systems/wfrp/rules/combat/weapon-flaws';
 import {
     canonWeaponUse,
     type WeaponUse,
@@ -221,7 +222,10 @@ export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
         fumbled: (roll) =>
             !forced && fumbleFrom !== undefined && roll >= fumbleFrom,
         dangerous: (roll, passed) =>
-            fumbles && !passed && qualityDangerousFumble(refs, roll, gear),
+            fumbles &&
+            !passed &&
+            qualityDangerousFumble(refs, roll, gear) &&
+            !ignoresDangerous(attacker, attack),
     };
 }
 

@@ -32,8 +32,12 @@ export const EndeavourSchema = z.discriminatedUnion('kind', [
             z.strictObject({
                 skill: z.literal('trade'),
                 spec: z.string().regex(SPEC_RE),
+                criminal: z.literal(true).optional(),
             }),
-            z.strictObject({ skill: z.literal('charm') }),
+            z.strictObject({
+                skill: z.literal('charm'),
+                criminal: z.literal(true).optional(),
+            }),
         ]),
     }),
     z.strictObject({ kind: z.literal('train'), params: TrainParamsSchema }),

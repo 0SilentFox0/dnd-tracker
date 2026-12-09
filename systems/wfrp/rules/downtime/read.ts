@@ -23,6 +23,9 @@ const AILMENT_KINDS: readonly unknown[] = ['festering', 'disease', 'injury'];
 const keys = (v: Record<string, unknown>, allowed: string[]) =>
     Object.keys(v).every((k) => allowed.includes(k));
 
+const criminalOf = (p: Record<string, unknown>) =>
+    p.criminal === true ? { criminal: true as const } : {};
+
 function readEndeavour(raw: unknown): Endeavour | undefined {
     if (!isRecord(raw) || !isRecord(raw.params)) return undefined;
 
@@ -30,18 +33,23 @@ function readEndeavour(raw: unknown): Endeavour | undefined {
 
     switch (raw.kind) {
         case 'earn':
-            if (p.skill === 'charm' && keys(p, ['skill']))
-                return { kind: 'earn', params: { skill: 'charm' } };
+            if (p.criminal !== undefined && p.criminal !== true) return undefined;
+
+            if (p.skill === 'charm' && keys(p, ['skill', 'criminal']))
+                return {
+                    kind: 'earn',
+                    params: { skill: 'charm', ...criminalOf(p) },
+                };
 
             if (
                 p.skill === 'trade' &&
                 typeof p.spec === 'string' &&
                 SPEC_RE.test(p.spec) &&
-                keys(p, ['skill', 'spec'])
+                keys(p, ['skill', 'spec', 'criminal'])
             )
                 return {
                     kind: 'earn',
-                    params: { skill: 'trade', spec: p.spec },
+                    params: { skill: 'trade', spec: p.spec, ...criminalOf(p) },
                 };
 
             return undefined;

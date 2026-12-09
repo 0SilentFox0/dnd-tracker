@@ -2,10 +2,13 @@ import { applyWfrpCondition } from '../conditions/apply';
 import { selfSlMod, selfTestMod } from '../conditions/test-mod';
 import { EDITION_PROFILES, editionOf, type EditionProfile } from '../edition';
 import { resolvePercentileTest } from '../percentile';
+import { FEAR_REF } from '../percentile/test-bonus';
 import type { FearEntry } from '../slots';
 import { wfrpState, withWfrpState } from '../state';
 import { PSYCHOLOGY_PASS_SL } from './constants';
 import { isUndead } from './creature';
+import { fearRollMods } from './fear-mods';
+import { fearlessOf } from './fearless';
 import { isFrenzied } from './frenzy';
 import { hatesTarget, isPsychImmune } from './passions';
 import { fearTestBase, isSuccess, selfTest } from './psych-test';
@@ -84,6 +87,7 @@ function pickThreat(
     const eligible = threats.filter(
         (t) =>
             isHostile(ctx.map, t.source, tester) &&
+            !fearlessOf(tester, t.source) &&
             !(extended && t.kind === 'fear' && hatesTarget(tester, t.source)) &&
             (isNew || !!fresh?.has(t.source.basicInfo.id))
     );
@@ -142,12 +146,15 @@ function testTester(
 
         const target = base + selfTestMod(current, 'test', model);
 
+        const mods = fearRollMods(current, st.participants, extended);
+
         const t = resolvePercentileTest({
             target,
             rng: ctx.rng,
+            mode: mods.mode,
             ...(extended && {
                 slModel: model.slModel,
-                slModifier: selfSlMod(current, model),
+                slModifier: selfSlMod(current, model) + mods.slModifier,
             }),
         });
 
@@ -179,6 +186,7 @@ function testTester(
 
     const breakBy = (levels: number) => {
         const r = applyWfrpCondition(st.participants, tester.basicInfo.id, {
+            rng: ctx.rng,
             key: 'broken',
             levels,
             round: ctx.round,
@@ -347,7 +355,7 @@ function fearRound(
         ctx.rng,
         fearTestBase(tester, ps),
         undefined,
-        undefined,
+        FEAR_REF,
         ps
     );
 

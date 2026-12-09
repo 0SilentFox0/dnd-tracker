@@ -1,5 +1,7 @@
 import { conditionLevel } from '../conditions/levels';
 import { wfrpState } from '../state';
+import { traitEffects } from './read';
+import { hasTalent } from './talents';
 
 import {
     footprint,
@@ -7,11 +9,22 @@ import {
     gridOf,
 } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf, footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
-import { inPlay, isHostile } from '@/lib/utils/battle/kit';
+import {
+    inPlay,
+    isHostile,
+    resolvedAbilitiesOf,
+} from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
 
 export const FRENZY_DAMAGE_BONUS = 1;
+
+/** Entering a Frenzy by choice needs the Frenzy talent or a Frenzy passion of its own */
+export const mayFrenzy = (p: BattleParticipant): boolean =>
+    hasTalent(p, 'frenzy') ||
+    traitEffects(resolvedAbilitiesOf(p)).some(
+        (e) => e.kind === 'wfrpPassion' && e.passion === 'frenzy'
+    );
 
 /** In a Frenzy until Stunned or down (p184); immune to other psychology meanwhile */
 export const isFrenzied = (p: BattleParticipant): boolean =>

@@ -186,7 +186,11 @@
     "ailmentNpc": "{target}: {op, select, cure {cure} other {onset}} of {ailment, select, festering {a festering wound} other {a disease}} on a non-player target; nothing is queued",
     "pendingAilment": "{target}: {op, select, cure {cure} other {onset}} of {ailment, select, festering {a festering wound} other {a disease}} to settle after the battle",
     "critReaction": "{name} fails to shrug off the pain",
-    "critReacted": "{crit} ({note})"
+    "critReacted": "{crit} ({note})",
+    "conditionReduced": "{target}: {condition} reduced by {levels}",
+    "conditionAvoided": "{target}: avoids {condition} ({skill} test passed)",
+    "resoluteKept": "{target}: keeps Momentum (Cool test passed)",
+    "flagellantFrenzy": "{name} flies into a Frenzy at the first wound"
   },
   "passion": {
     "frenzy": "Frenzy",
@@ -278,7 +282,8 @@
       "enclosed": "Cramped space",
       "badFooting": "Mud or water",
       "helplessRoll": "Helpless target: chosen roll",
-      "grapple": "Grapple"
+      "grapple": "Grapple",
+      "feint": "Feint (defender tests Intuition)"
     },
     "mounted": {
       "label": "Mount",
@@ -390,6 +395,7 @@
       "ward": "Ward: d10 {roll} vs {ward}, hit negated",
       "size": "Size",
       "minimum": "Minimum damage",
+      "damageBonus": "Talent bonus",
       "frenzy": "Frenzy",
       "helplessKill": "Helpless",
       "crit": "Critical wound",
@@ -397,7 +403,8 @@
       "wpb": "Willpower bonus",
       "spellScale": "Spell bonus",
       "tagged": "Bonus against the tagged",
-      "overcast": "Overcast"
+      "overcast": "Overcast",
+      "holyHatred": "Holy hatred"
     },
     "total": "Total damage"
   },

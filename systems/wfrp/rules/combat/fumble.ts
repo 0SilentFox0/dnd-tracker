@@ -117,6 +117,7 @@ function applyEffect(
 ): BattleParticipant {
     if (e.type === 'condition')
         return applyWfrpConditionTo(p, {
+            rng: ctx.rng,
             key: e.key,
             levels: e.levels,
             round: 0,

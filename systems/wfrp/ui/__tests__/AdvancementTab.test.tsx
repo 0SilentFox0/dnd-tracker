@@ -176,6 +176,34 @@ describe('AdvancementTab', () => {
         expect(screen.getByText('20')).toBeTruthy();
     });
 
+    it('blocks a talent the server would refuse as excluded', () => {
+        const passive = (effects: object[]) => [
+            { id: 'a1', trigger: { event: 'passive' }, effects },
+        ];
+
+        mocks.feats.data = [
+            {
+                ...feat('ward', 100, 1),
+                abilities: passive([
+                    { kind: 'wfrpTalent', talent: 'magicResistance' },
+                ]),
+            },
+            {
+                ...feat('mage', 100, 1),
+                abilities: passive([
+                    { kind: 'wfrpSpellList', spellLists: ['Fire'] },
+                ]),
+            },
+        ] as FeatData[];
+
+        mount({ chars: { talents: { mage: 1 } } });
+
+        expect(screen.getByRole('button', { name: 'Виключено' })).toHaveProperty(
+            'disabled',
+            true
+        );
+    });
+
     it('buys a characteristic with the right request', () => {
         mount({ experience: 100 });
 

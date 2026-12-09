@@ -31,7 +31,9 @@ import {
     markFree,
 } from '@/systems/wfrp/rules/combat/resolve-attack/setup';
 import { withBlackpowder } from '@/systems/wfrp/rules/combat/resolve-attack/steps/blackpowder';
+import { feintDefence } from '@/systems/wfrp/rules/combat/resolve-attack/steps/feint';
 import { resolveHelplessFor } from '@/systems/wfrp/rules/combat/resolve-attack/steps/helpless';
+import { withTalentMomentum } from '@/systems/wfrp/rules/combat/resolve-attack/steps/talent-momentum';
 import {
     attackerTargetOf,
     parryTargetOf,
@@ -147,6 +149,8 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
         dodge: (defence?.sl.dodge ?? 0) + bonusSl.dodge,
     };
 
+    const feint = feintDefence(s);
+
     return resolveOpposed({
         attackerTarget:
             attackerTargetOf(attacker, attack, edition, s.use?.target) +
@@ -157,7 +161,7 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
             isOutnumbering(attacker, target, participants, s.ctx.map)
                 ? OUTNUMBERING_BONUS
                 : 0),
-        defenderTargets: [
+        defenderTargets: feint ? [feint] : [
             {
                 kind: 'parry',
                 target:
@@ -305,16 +309,20 @@ function meleeOnce(
             qualityImpaleCrit(s.refs, result.attacker.roll, s.gear)
     );
 
+    const withTalents = personal
+        ? withTalentMomentum(resolved, ctx, isSuccess(result.defender.outcome))
+        : resolved;
+
     const tracked: ResolvedAttack =
         canon && hit
             ? {
-                  ...resolved,
+                  ...withTalents,
                   attackerUpdate: (p) =>
-                      withWfrpState(resolved.attackerUpdate?.(p) ?? p, {
+                      withWfrpState(withTalents.attackerUpdate?.(p) ?? p, {
                           meleeHit: true,
                       }),
               }
-            : resolved;
+            : withTalents;
 
     const trap =
         counterCrit &&

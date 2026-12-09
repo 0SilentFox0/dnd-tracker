@@ -186,7 +186,11 @@
     "ailmentNpc": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — не для персонажа гравця, у чергу не йде",
     "pendingAilment": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — зарахувати після бою",
     "critReaction": "{name} не витримує болю",
-    "critReacted": "{crit} ({note})"
+    "critReacted": "{crit} ({note})",
+    "conditionReduced": "{target}: {condition} слабшає на {levels}",
+    "conditionAvoided": "{target}: уникає стану {condition} (тест {skill} пройдено)",
+    "resoluteKept": "{target}: зберігає Momentum (тест Cool пройдено)",
+    "flagellantFrenzy": "{name} впадає в Шал від першої рани"
   },
   "passion": {
     "frenzy": "Шал",
@@ -278,7 +282,8 @@
       "enclosed": "Тісний простір",
       "badFooting": "Бруд або вода",
       "helplessRoll": "Безпорадна ціль: обраний кидок",
-      "grapple": "Захват"
+      "grapple": "Захват",
+      "feint": "Фінт (захист за Інтуїцією)"
     },
     "mounted": {
       "label": "Скакун",
@@ -390,6 +395,7 @@
       "ward": "Оберіг: d10 {roll} проти {ward}, удар поглинуто",
       "size": "Розмір",
       "minimum": "Мінімальна шкода",
+      "damageBonus": "Бонус таланту",
       "frenzy": "Шал",
       "helplessKill": "Безпорадний",
       "crit": "Критична рана",
@@ -397,7 +403,8 @@
       "wpb": "Бонус Сили Волі",
       "spellScale": "Бонус закляття",
       "tagged": "Бонус проти цілей",
-      "overcast": "Посилення"
+      "overcast": "Посилення",
+      "holyHatred": "Свята ненависть"
     },
     "total": "Усього шкоди"
   },

@@ -11,6 +11,7 @@ import {
     type WfrpConditionKey,
     wfrpConditionMarker,
 } from './catalog';
+import { guardCondition, resoluteKeepsMomentum } from './guard';
 import { conditionLevel } from './levels';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
@@ -123,6 +124,15 @@ const isImmune = (p: BattleParticipant, key: WfrpConditionKey): boolean =>
             (f.conditions as readonly string[]).includes(key)
     );
 
+const fullEdition = (
+    input: Pick<SystemConditionApply, 'rules'> & {
+        edition?: Pick<EditionProfile, 'conditionModel'>;
+    }
+): EditionProfile =>
+    input.edition && 'slModel' in input.edition
+        ? (input.edition as EditionProfile)
+        : editionOf(input.rules);
+
 export function applyWfrpConditionTo(
     p: BattleParticipant,
     input: SystemConditionApply & {
@@ -153,6 +163,18 @@ export function applyWfrpConditionTo(
             ],
         };
 
+    const guard = guardCondition(p, {
+        key,
+        levels: input.levels ?? 1,
+        rng: input.rng,
+        edition: fullEdition(input),
+    });
+
+    if (guard.avoided)
+        return { participant: guard.participant, messages: guard.messages };
+
+    p = guard.participant;
+
     const def = WFRP_CONDITION_REGISTRY[key];
 
     const effectKey = wfrpConditionEffectKey(key);
@@ -164,7 +186,7 @@ export function applyWfrpConditionTo(
 
     const levels = def.leveled
         ? Math.min(
-              Math.max(input.levels ?? 1, 1),
+              Math.max(guard.levels, 1),
               def.leveled.max - conditionLevel(p, key)
           )
         : 1;
@@ -242,7 +264,16 @@ export function applyWfrpConditionTo(
         };
     }
 
-    return { participant: loseMomentum(next), messages: [message] };
+    const resolute = resoluteKeepsMomentum(
+        next,
+        fullEdition(input),
+        input.rng
+    );
+
+    return {
+        participant: resolute.kept ? next : loseMomentum(next),
+        messages: [...guard.messages, message, ...resolute.messages],
+    };
 }
 
 /** `by` levels are removed one by one (the book removes one more per SL past the first) */

@@ -39,6 +39,8 @@ export type GrantInput = {
     presets?: GrantPresets;
     species?: CorruptionSpecies;
     exposure?: GrantSummary['exposure'];
+    /** The hero's talent abilities: Untainted Soul doubles the threshold */
+    abilities?: Parameters<typeof corruptionThreshold>[1];
 };
 
 function rollMutation({
@@ -124,6 +126,7 @@ export function planGrant({
     presets = {},
     species = 'human',
     exposure,
+    abilities,
 }: GrantInput): { state: CorruptionState; summary: GrantSummary } {
     const prev = c.corruption ?? EMPTY_CORRUPTION;
 
@@ -135,7 +138,7 @@ export function planGrant({
 
     let finalPoints = total;
 
-    const threshold = corruptionThreshold(c);
+    const threshold = corruptionThreshold(c, abilities);
 
     const summary: GrantSummary = {
         points,

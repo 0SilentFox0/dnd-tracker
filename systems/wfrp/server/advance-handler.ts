@@ -18,6 +18,7 @@ import {
     availableXp,
     planPurchase,
     planUndo,
+    purchaseModsOf,
 } from '@/systems/wfrp/rules/advancement';
 import type { PurchaseError } from '@/systems/wfrp/rules/advancement/plan';
 import type {
@@ -28,6 +29,10 @@ import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
 import type { AdvanceInput } from '@/systems/wfrp/server/progression-schemas';
+import {
+    loadFeatsById,
+    withStoredTalentStats,
+} from '@/systems/wfrp/server/talent-stats';
 
 export type AdvanceResult = {
     characteristics: Characteristics;
@@ -44,6 +49,7 @@ const PURCHASE_ERRORS: Record<PurchaseError, [string, number]> = {
     UNKNOWN_TALENT: [WFRP_ERRORS.ADVANCE_UNKNOWN, 400],
     TALENT_NO_COST: [WFRP_ERRORS.ADVANCE_UNKNOWN, 400],
     ADVANCE_OUT_OF_CAREER: [WFRP_ERRORS.ADVANCE_OUT_OF_CAREER, 409],
+    EXCLUDED: [WFRP_ERRORS.ADVANCE_EXCLUDED, 409],
 };
 
 const UNDO_ERRORS = {
@@ -86,11 +92,28 @@ export async function advanceCharacter(
                           id: input.key,
                           campaignId: character.campaignId,
                       },
-                      select: { id: true, xpCost: true, maxRank: true },
+                      select: {
+                          id: true,
+                          xpCost: true,
+                          maxRank: true,
+                          abilities: true,
+                      },
                   })
                 : null;
 
-        const state = readCharacteristics(locked).career;
+        const owned = readCharacteristics(locked);
+
+        const mods = purchaseModsOf(
+            owned.talents,
+            await loadFeatsById(
+                tx,
+                character.campaignId,
+                Object.keys(owned.talents)
+            ),
+            owned.skillAdvances
+        );
+
+        const state = owned.career;
 
         const row = state
             ? await tx.career.findFirst({
@@ -115,6 +138,7 @@ export async function advanceCharacter(
             flatTalent: edition.xpTables === 'canon5e',
             careerOnly: edition.xpTables === 'canon5e',
             talent: feat ?? undefined,
+            mods,
             career:
                 state && row
                     ? { state, tiers: toCareerData(row).tiers }
@@ -129,9 +153,15 @@ export async function advanceCharacter(
             throw new ContentError(message, status);
         }
 
+        const next = await withStoredTalentStats(
+            tx,
+            character.campaignId,
+            plan.next
+        );
+
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(plan.next) },
+            data: { characteristics: characteristicsJson(next) },
         });
 
         await writeCharacterLog(tx, [
@@ -151,9 +181,9 @@ export async function advanceCharacter(
         ]);
 
         return {
-            characteristics: plan.next,
+            characteristics: next,
             experience: locked.experience,
-            available: advancement.availableXp(locked.experience, plan.next),
+            available: advancement.availableXp(locked.experience, next),
             entry: plan.entry,
         };
     });
@@ -176,9 +206,15 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
 
         if (!plan.ok) throw new ContentError(UNDO_ERRORS[plan.error], 409);
 
+        const next = await withStoredTalentStats(
+            tx,
+            character.campaignId,
+            plan.next
+        );
+
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(plan.next) },
+            data: { characteristics: characteristicsJson(next) },
         });
 
         await writeCharacterLog(tx, [
@@ -199,9 +235,9 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
         ]);
 
         return {
-            characteristics: plan.next,
+            characteristics: next,
             experience: locked.experience,
-            available: advancement.availableXp(locked.experience, plan.next),
+            available: advancement.availableXp(locked.experience, next),
             entry: plan.entry,
         };
     });

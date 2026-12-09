@@ -44,7 +44,8 @@
     "patient": "Пацієнт",
     "text": "Опис",
     "characteristic": "Характеристика",
-    "skillKind": "Навичка"
+    "skillKind": "Навичка",
+    "criminal": "Злочинний промисел"
   },
   "ailments": {
     "festering": "Гнійна рана",

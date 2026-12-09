@@ -8,9 +8,15 @@ import {
 } from '../characteristics/keys';
 import type { DowntimeState } from '../downtime/types';
 import { isAdvancedSkill } from './canon';
-import { type CareerCtx, careerPrice, tickKey } from './career';
+import { type CareerCtx, careerPrice, inCareer, tickKey } from './career';
 import { advanceCost, advanceTarget, talentCost } from './cost';
 import type { AdvancementRules } from './rules';
+import {
+    advanceModFor,
+    purchaseExcluded,
+    type PurchaseMods,
+    talentFlagsOf,
+} from './talent-mods';
 
 export type PurchaseRequest = {
     kind: 'characteristic' | 'skill' | 'talent';
@@ -24,12 +30,14 @@ export type PurchaseError =
     | 'UNKNOWN_KEY'
     | 'UNKNOWN_TALENT'
     | 'TALENT_NO_COST'
-    | 'ADVANCE_OUT_OF_CAREER';
+    | 'ADVANCE_OUT_OF_CAREER'
+    | 'EXCLUDED';
 
 export type PurchaseTalent = {
     id: string;
     xpCost: number | null;
     maxRank: number | null;
+    abilities?: unknown;
 };
 
 export type PurchaseInput = {
@@ -44,6 +52,8 @@ export type PurchaseInput = {
     /** `xpTables: canon5e`: out-of-career talents and advanced skills cannot be bought (p44, p197) */
     careerOnly?: boolean;
     talent?: PurchaseTalent;
+    /** `purchaseModsOf` of the bought talents */
+    mods?: PurchaseMods;
     career?: CareerCtx;
     now: string;
     id: string;
@@ -170,12 +180,23 @@ export function planPurchase(input: PurchaseInput): PurchaseResult {
 
     if ('error' in priced) return { ok: false, error: priced.error };
 
+    if (
+        purchaseExcluded(
+            input.mods,
+            request.kind,
+            request.key,
+            input.talent && talentFlagsOf(input.talent.abilities)
+        )
+    )
+        return { ok: false, error: 'EXCLUDED' };
+
     const { cost, outOfCareer } = careerPrice(
         input.career,
         rules,
         request.kind,
         request.key,
-        priced.cost
+        priced.cost,
+        input.mods
     );
 
     if (
@@ -188,9 +209,14 @@ export function planPurchase(input: PurchaseInput): PurchaseResult {
 
     const key = tickKey(request.kind, request.key);
 
+    const viaMod =
+        advanceModFor(input.mods, request.kind, request.key) !== undefined &&
+        !(input.career && inCareer(input.career, request.kind, request.key));
+
     const tick =
         input.career &&
         outOfCareer === null &&
+        !viaMod &&
         !input.career.state.ticks.includes(key)
             ? key
             : undefined;

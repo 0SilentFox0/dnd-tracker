@@ -7,6 +7,7 @@ import {
     wfrpDataOf,
 } from './common';
 import { equipmentIssues } from './equipment';
+import { featEffectIssue } from './feat-effects';
 import { powerKindOf, unlistedPowerIssues } from './spell-damage';
 import { FORBIDDEN_CONDITIONS, spellIssues, unitSpellIssues } from './spells';
 import { unitIssues } from './units';
@@ -22,17 +23,9 @@ import {
     IMPORT_SPECS,
     nameKey,
 } from '@/lib/utils/content/import';
-import {
-    WfrpCastModSchema,
-    WfrpDowntimeModSchema,
-    WfrpSpellListSchema,
-    WfrpTestModSchema,
-} from '@/systems/wfrp/rules/ability-effects';
-import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 import type { TableRow } from '@/systems/wfrp/rules/tables/schema';
-import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
 import { SpeciesProfileSchema } from '@/systems/wfrp/server/schemas';
 
 const label = (kind: string, index: number, name: unknown) =>
@@ -55,16 +48,6 @@ const PROFILE_LISTS = [
     'randomTalents',
     'careerTable',
 ] as const;
-
-const FEAT_STATS: readonly string[] = [
-    'attackBonus',
-    'maxHp',
-    'initiative',
-    'speed',
-    ...Object.values(CHAR_STATS),
-];
-
-const FEAT_TRAIT_KINDS: readonly string[] = ['wfrpPassion', 'wfrpPsychology'];
 
 const STATUS_RE = /^(brass|silver|gold)\s+[1-9]$/i;
 
@@ -243,43 +226,10 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                 );
 
             for (const effect of Array.isArray(effects) ? effects : []) {
-                const { kind, stat, talent, flag } = (
-                    isRecord(effect) ? effect : {}
-                ) as {
-                    kind?: unknown;
-                    stat?: unknown;
-                    talent?: unknown;
-                    flag?: unknown;
-                };
+                const issue = featEffectIssue(effect);
 
-                if (
-                    kind === 'note' ||
-                    (kind === 'wfrpTalent' &&
-                        (TALENT_KINDS as readonly unknown[]).includes(
-                            talent
-                        )) ||
-                    (typeof kind === 'string' &&
-                        FEAT_TRAIT_KINDS.includes(kind)) ||
-                    (kind === 'wfrpTestMod' &&
-                        WfrpTestModSchema.safeParse(effect).success) ||
-                    (kind === 'wfrpCastMod' &&
-                        WfrpCastModSchema.safeParse(effect).success) ||
-                    (kind === 'wfrpSpellList' &&
-                        WfrpSpellListSchema.safeParse(effect).success) ||
-                    (kind === 'wfrpDowntimeMod' &&
-                        WfrpDowntimeModSchema.safeParse(effect).success) ||
-                    (kind === 'flag' && flag === 'sense')
-                )
-                    continue;
-
-                if (
-                    kind !== 'modifyStat' ||
-                    typeof stat !== 'string' ||
-                    !FEAT_STATS.includes(stat)
-                )
-                    issues.push(
-                        `${where}: only modifyStat on ${FEAT_STATS.join('/')}, a note, a wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod/wfrpCastMod/wfrpSpellList/wfrpDowntimeMod or a sense flag acts on a wfrp hero`
-                    );
+                if (issue)
+                    issues.push(`${where}: ${issue} (acts on a wfrp hero)`);
             }
         });
     });

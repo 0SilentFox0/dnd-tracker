@@ -45,5 +45,9 @@ export function withCharMods(
         base[k] += delta;
     }
 
-    return base ? { ...c, base } : c;
+    if (!base) return c;
+
+    const { talentStats: _folded, ...rest } = c;
+
+    return { ...rest, base };
 }

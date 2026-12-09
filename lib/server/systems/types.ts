@@ -313,6 +313,16 @@ export interface SystemServer {
     /** Exclusive slot of a base; an addon never sets it */
     drafts?: SystemDrafts;
     participant?: SystemParticipantServer;
+    /** Last server-side step before the `characteristics` blob of a hero is written (PATCH and create); recomputes server-owned caches */
+    characteristics?: {
+        beforeWrite?(
+            value: unknown,
+            ctx: {
+                db: Pick<Prisma.TransactionClient, 'feat'>;
+                campaignId: string;
+            }
+        ): Promise<unknown>;
+    };
     balance: SystemBalance;
     operations?: Record<string, SystemOperation>;
     /** Keys are core assistant operations: rewrites an input body from before fields moved into pools/extra, so stored proposals still apply */

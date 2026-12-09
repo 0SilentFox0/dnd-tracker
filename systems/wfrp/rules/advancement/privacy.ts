@@ -40,6 +40,7 @@ export function preserveServerOwned(
     return {
         ...rest,
         talents: existing.talents,
+        ...(existing.talentStats ? { talentStats: existing.talentStats } : {}),
         ledger: existing.ledger,
         advances: existing.advances,
         skillAdvances: existing.skillAdvances,

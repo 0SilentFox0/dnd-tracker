@@ -34,7 +34,9 @@ import {
     wfrpAbortedRoll,
     wfrpAttackTarget,
 } from './rules/combat/resolve-attack';
+import { wfrpFlagellantFrenzy } from './rules/combat/talent-flags';
 import { wfrpVentAfterAttack } from './rules/combat/vent-after-attack';
+import { tuneWfrpReload } from './rules/combat/weapon-flaws';
 import { WFRP_CONDITIONS } from './rules/conditions';
 import { WFRP_CONDITION_SET } from './rules/conditions/standard-set';
 import { editionOf } from './rules/edition';
@@ -162,6 +164,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
         judge: 'server',
         dice: 100,
         attacksOf: extractWfrpAttacks,
+        tuneAttacks: tuneWfrpReload,
         participantFields: wfrpParticipantFields,
         tieBreak: (p) => participantStats(p)?.ag ?? p.abilities.dexterity,
         baseStats: wfrpBaseStats,
@@ -177,7 +180,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
             editionOf(rules).woundModel !== 'critical',
         keepsDown: isOutOfFight,
         onRevived: wfrpOnRevived,
-        onDamaged: [wfrpLoseChannelled, wfrpCorrosiveBlood],
+        onDamaged: [wfrpLoseChannelled, wfrpCorrosiveBlood, wfrpFlagellantFrenzy],
         turn: WFRP_TURN,
         hitModel: wfrpHitModel,
         hitModelFor: wfrpHitModelFor,

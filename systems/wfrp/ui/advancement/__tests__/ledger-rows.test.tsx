@@ -182,7 +182,7 @@ describe('TalentRows', () => {
         pricing: { rules: DEFAULT_ADVANCEMENT_RULES },
         available: 1000,
         pending: false,
-        price: (_id: string, base: number) => ({
+        price: (_feat: unknown, base: number) => ({
             cost: base,
             outOfCareer: null,
         }),

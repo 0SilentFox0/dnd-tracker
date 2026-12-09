@@ -13,18 +13,7 @@ import { TalentRows } from './advancement/TalentRows';
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { LoadingState } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useCharacter } from '@/lib/hooks/characters';
-import { useFeats } from '@/lib/hooks/feats';
-import { useAdvance } from '@/systems/wfrp/hooks';
-import { useCareers } from '@/systems/wfrp/hooks/careers';
-import {
-    advancementFor,
-    availableXp,
-    careerPrice,
-} from '@/systems/wfrp/rules/advancement';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { editionOf } from '@/systems/wfrp/rules/edition';
+import { useAdvance, useAdvancePricing } from '@/systems/wfrp/hooks';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
 
 export function AdvancementTab() {
@@ -32,45 +21,14 @@ export function AdvancementTab() {
 
     const t = useTranslations('wfrpAdvancement.ui');
 
-    const character = useCharacter(campaignId, characterId);
-
-    const rules = useCampaignRules(campaignId);
-
-    const feats = useFeats(campaignId);
-
     const advance = useAdvance(campaignId, characterId);
 
-    const careers = useCareers(campaignId);
+    const pricing = useAdvancePricing(campaignId, characterId);
 
-    if (!character.data || !rules.data || !feats.data || !careers.data)
-        return <LoadingState />;
+    if (!pricing) return <LoadingState />;
 
-    const edition = editionOf(rules.data);
-
-    const advancement = advancementFor(rules.data.advancement, edition);
-
-    const step = edition.advanceStep;
-
-    const c = readCharacteristics(character.data);
-
-    const available = availableXp(character.data.experience ?? 0, c);
-
-    const career = c.career;
-
-    const tiers = career
-        ? careers.data.find((row) => row.id === career.careerId)?.tiers
-        : undefined;
-
-    const ctx = career && tiers ? { state: career, tiers } : undefined;
-
-    const price = (
-        kind: 'characteristic' | 'skill' | 'talent',
-        key: string,
-        base: number | null
-    ) =>
-        base === null
-            ? { cost: null, outOfCareer: null }
-            : careerPrice(ctx, advancement, kind, key, base);
+    const { c, feats, featsById, edition, advancement, price, available } =
+        pricing;
 
     const sections = {
         c,
@@ -79,7 +37,7 @@ export function AdvancementTab() {
         pending: advance.isPending,
         buy: advance.buy,
         advancement,
-        step,
+        step: edition.advanceStep,
     };
 
     const skillRows = SHEET_SLOT.read(sheet.systemSlot)?.skills ?? [];
@@ -93,7 +51,7 @@ export function AdvancementTab() {
             <CareerPanel
                 campaignId={campaignId}
                 characterId={characterId}
-                state={career}
+                state={c.career}
                 isDM={sheet.viewer.isDM}
             />
             {advance.error && (
@@ -105,14 +63,14 @@ export function AdvancementTab() {
             <AdvanceSkills ctx={sections} skillRows={skillRows} />
             <HudSection title={t('talents')}>
                 <TalentRows
-                    feats={feats.data}
+                    feats={feats}
                     talents={c.talents}
                     pricing={{
                         rules: advancement,
                         flat: edition.xpTables === 'canon5e',
                     }}
-                    price={(id, base) =>
-                        careerPrice(ctx, advancement, 'talent', id, base)
+                    price={(feat, base) =>
+                        price('talent', feat.id, base, feat.abilities)
                     }
                     available={available}
                     pending={advance.isPending}
@@ -122,7 +80,7 @@ export function AdvancementTab() {
             <HudSection title={t('ledger')}>
                 <AdvanceLedger
                     ledger={c.ledger}
-                    featsById={new Map(feats.data.map((f) => [f.id, f]))}
+                    featsById={featsById}
                     isDM={sheet.viewer.isDM}
                     pending={advance.isPending}
                     onUndo={() => void advance.undo()}

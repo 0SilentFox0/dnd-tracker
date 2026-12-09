@@ -3661,22 +3661,16 @@
         "keys": []
       },
       "heavy-hitter": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DMG"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "reckless-rush": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DMG"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "telling-shot": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DMG"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "deep-sight": {
         "verdict": "PARTIAL",
@@ -3695,52 +3689,36 @@
         "keys": []
       },
       "crack-marksman": {
-        "verdict": "NONE",
-        "keys": [
-          "ATKPEN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "long-shot": {
-        "verdict": "NONE",
-        "keys": [
-          "ATKPEN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "measured-blow": {
-        "verdict": "NONE",
-        "keys": [
-          "ATKPEN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "penance-bearer": {
-        "verdict": "NONE",
-        "keys": [
-          "ATKPEN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "pinpoint-shot": {
-        "verdict": "NONE",
-        "keys": [
-          "ATKPEN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "powder-hand": {
-        "verdict": "NONE",
-        "keys": [
-          "ATKPEN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "swift-reload": {
-        "verdict": "NONE",
-        "keys": [
-          "ATKPEN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "tight-quarters-fighter": {
-        "verdict": "NONE",
-        "keys": [
-          "ATKPEN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "battle-weaver": {
         "verdict": "NONE",
@@ -3749,56 +3727,40 @@
         ]
       },
       "clean-incantation": {
-        "verdict": "NONE",
-        "keys": [
-          "CASTMOD"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "steadied-weave": {
-        "verdict": "NONE",
-        "keys": [
-          "CASTMOD"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "wrathful-prayer": {
-        "verdict": "NONE",
-        "keys": [
-          "CASTMOD"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "hard-head": {
-        "verdict": "NONE",
-        "keys": [
-          "CG"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "slow-to-bleed": {
-        "verdict": "NONE",
-        "keys": [
-          "CG"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "stout-heart": {
-        "verdict": "NONE",
-        "keys": [
-          "CG"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "stubborn-grit": {
-        "verdict": "NONE",
-        "keys": [
-          "CG"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "deft-hands": {
         "verdict": "FULL",
         "keys": []
       },
       "hale-constitution": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CM_DERIVED"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "level-head": {
         "verdict": "FULL",
@@ -3809,10 +3771,8 @@
         "keys": []
       },
       "quick-feet": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CM_DERIVED"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "sharp-mind": {
         "verdict": "FULL",
@@ -3827,34 +3787,24 @@
         "keys": []
       },
       "untainted-soul": {
-        "verdict": "NONE",
-        "keys": [
-          "CORR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "artist-s-gift-calligraphy": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANCE_FREE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "artist-s-gift-painting": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANCE_FREE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "artist-s-gift-sculpture": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANCE_FREE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "artist-s-gift-weaving": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANCE_FREE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "deep-pockets": {
         "verdict": "FULL",
@@ -3869,7 +3819,7 @@
         "keys": []
       },
       "dutiful-aide": {
-        "verdict": "NARRATIVE",
+        "verdict": "FULL",
         "keys": []
       },
       "game-finder": {
@@ -3881,47 +3831,37 @@
         "keys": []
       },
       "gifted-craftsman-carpenter": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANCE_FREE"
-        ]
-      },
-      "gifted-craftsman-cook": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANCE_FREE"
-        ]
-      },
-      "gifted-craftsman-mason": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANCE_FREE"
-        ]
-      },
-      "gifted-craftsman-smith": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANCE_FREE"
-        ]
-      },
-      "gifted-craftsman-tanner": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANCE_FREE"
-        ]
-      },
-      "gifted-craftsman-weaver": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANCE_FREE"
-        ]
-      },
-      "jack-of-repairs": {
-        "verdict": "NARRATIVE",
+        "verdict": "FULL",
         "keys": []
       },
+      "gifted-craftsman-cook": {
+        "verdict": "FULL",
+        "keys": []
+      },
+      "gifted-craftsman-mason": {
+        "verdict": "FULL",
+        "keys": []
+      },
+      "gifted-craftsman-smith": {
+        "verdict": "FULL",
+        "keys": []
+      },
+      "gifted-craftsman-tanner": {
+        "verdict": "FULL",
+        "keys": []
+      },
+      "gifted-craftsman-weaver": {
+        "verdict": "FULL",
+        "keys": []
+      },
+      "jack-of-repairs": {
+        "verdict": "PARTIAL",
+        "keys": [
+          "TRADE_BASIC"
+        ]
+      },
       "lawless-earner": {
-        "verdict": "NARRATIVE",
+        "verdict": "FULL",
         "keys": []
       },
       "line-and-net": {
@@ -3937,22 +3877,16 @@
         "keys": []
       },
       "seasoned-tradesman-brewer": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TRADE_TEST_OUTSIDE_DOWNTIME"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "seasoned-tradesman-carpenter": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TRADE_TEST_OUTSIDE_DOWNTIME"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "seasoned-tradesman-smith": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TRADE_TEST_OUTSIDE_DOWNTIME"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "skim-the-till": {
         "verdict": "FULL",
@@ -3999,8 +3933,10 @@
         "keys": []
       },
       "minor-gift": {
-        "verdict": "NARRATIVE",
-        "keys": [],
+        "verdict": "NONE",
+        "keys": [
+          "SPELL_PICK"
+        ],
         "reason": "talents cannot store picked spells (no choices on WFRP talents, no pick step in advancement); needs storage, purchase UI and loader read"
       },
       "patron-s-boon-banner": {
@@ -4010,12 +3946,6 @@
       "patron-s-boon-deep-wood": {
         "verdict": "FULL",
         "keys": []
-      },
-      "patron-s-boon-forge-fathers": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE_NO_LIST"
-        ]
       },
       "patron-s-boon-forged-crown": {
         "verdict": "FULL",
@@ -4066,60 +3996,46 @@
         "keys": []
       },
       "wild-spark": {
-        "verdict": "NARRATIVE",
-        "keys": [],
+        "verdict": "NONE",
+        "keys": [
+          "SPELL_PICK"
+        ],
         "reason": "talents cannot store picked spells (no choices on WFRP talents, no pick step in advancement); needs storage, purchase UI and loader read"
       },
       "fast-mender": {
-        "verdict": "NONE",
-        "keys": [
-          "HEALMOD"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "field-bandager": {
-        "verdict": "NONE",
-        "keys": [
-          "HEALMOD"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "unafraid-beasts": {
-        "verdict": "NONE",
-        "keys": [
-          "IMM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "unafraid-constructs": {
-        "verdict": "NONE",
-        "keys": [
-          "IMM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "unafraid-cultists": {
-        "verdict": "NONE",
-        "keys": [
-          "IMM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "unafraid-horrors": {
-        "verdict": "NONE",
-        "keys": [
-          "IMM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "unafraid-raiders": {
-        "verdict": "NONE",
-        "keys": [
-          "IMM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "unafraid-restless-dead": {
-        "verdict": "NONE",
-        "keys": [
-          "IMM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "face-changer": {
-        "verdict": "NARRATIVE",
+        "verdict": "FULL",
         "keys": []
       },
       "lettered": {
@@ -4127,7 +4043,7 @@
         "keys": []
       },
       "memory-palace": {
-        "verdict": "NARRATIVE",
+        "verdict": "FULL",
         "keys": []
       },
       "relic-sense": {
@@ -4179,7 +4095,7 @@
         "keys": []
       },
       "saddle-hardened": {
-        "verdict": "NARRATIVE",
+        "verdict": "FULL",
         "keys": []
       },
       "stone-sense": {
@@ -4187,7 +4103,7 @@
         "keys": []
       },
       "tongue-for-tongues": {
-        "verdict": "NARRATIVE",
+        "verdict": "FULL",
         "keys": []
       },
       "way-with-beasts": {
@@ -4199,9 +4115,9 @@
         "keys": []
       },
       "always-ready": {
-        "verdict": "NONE",
+        "verdict": "NARRATIVE",
         "keys": [
-          "ONCE"
+          "NARR"
         ]
       },
       "focused-mind": {
@@ -4211,34 +4127,32 @@
         ]
       },
       "hardened-against-cold": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "ONCE"
         ]
       },
       "hardened-against-plague": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "ONCE"
         ]
       },
       "hardened-against-poison": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "ONCE"
         ]
       },
       "roadside-brewer": {
-        "verdict": "NONE",
+        "verdict": "NARRATIVE",
         "keys": [
-          "ONCE"
+          "NARR"
         ]
       },
       "battle-press": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "blade-bind": {
         "verdict": "NONE",
@@ -4247,16 +4161,12 @@
         ]
       },
       "blood-fury": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "bolt-for-it": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "charge-stopper": {
         "verdict": "NONE",
@@ -4283,22 +4193,16 @@
         ]
       },
       "false-attack": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "field-commander": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "flurry-strike": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "formation-drill": {
         "verdict": "NONE",
@@ -4307,21 +4211,17 @@
         ]
       },
       "giant-s-bane": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "grim-resolve": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "quibbler": {
-        "verdict": "NONE",
+        "verdict": "NARRATIVE",
         "keys": [
-          "OPT"
+          "NARR"
         ]
       },
       "quick-draw": {
@@ -4331,22 +4231,18 @@
         ]
       },
       "short-blade-trick": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "OPT"
         ]
       },
       "turn-the-tables": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "vital-strike": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "weapon-wrest": {
         "verdict": "NONE",
@@ -4361,52 +4257,36 @@
         ]
       },
       "spell-ward": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "accent-mimic": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "alley-prowler": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "alms-charm": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "barge-hand": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "coin-lore": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "danger-sense": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "deck-steady": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "deep-scholar-folklore": {
         "verdict": "FULL",
@@ -4457,242 +4337,172 @@
         "keys": []
       },
       "easy-talker": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fast-runner": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fervent-cause-faith": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fervent-cause-guild": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fervent-cause-homeland": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "gaming-streak": {
         "verdict": "FULL",
         "keys": []
       },
       "helm-craft": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "inner-compass": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "iron-stomach": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "keen-sense-smell": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "keen-sense-taste": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "keen-sense-touch": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lip-reader": {
-        "verdict": "NONE",
+        "verdict": "NARRATIVE",
         "keys": [
-          "SK"
+          "NARR"
         ]
       },
       "looming-menace": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "page-turner": {
         "verdict": "NONE",
         "keys": [
-          "SK"
+          "EXT"
         ]
       },
       "palm-greaser": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "plot-weaver": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "quick-reckoner": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "rallying-voice": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "sea-dog": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "seasoned-reveller": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "snare-wise": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "spellbinding-speaker": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "spring-back": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "spring-legs": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "stacked-deck": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "SK"
+          "OPPOSED_REROLL"
         ]
       },
       "striking-looks": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "tail-master": {
-        "verdict": "NONE",
+        "verdict": "NARRATIVE",
         "keys": [
-          "SK"
+          "NARR"
         ]
       },
       "trouble-sniffer": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "true-ear": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "tunnel-stalker": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "unbowed-will": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "wall-climber": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "whip-hand": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "wildwalker": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "court-manners": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fast-talker": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "haggler-s-instinct": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "keen-ears": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lamp-lit-studies": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "light-fingers": {
         "verdict": "FULL",
@@ -4707,64 +4517,44 @@
         "keys": []
       },
       "river-reader": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "road-worn": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "silver-tongue": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "steady-hands": {
-        "verdict": "NONE",
-        "keys": [
-          "SK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "steel-nerves": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "trail-sense": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "underfoot": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SK_SITUATIONAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "born-swimmer": {
-        "verdict": "NONE",
-        "keys": [
-          "TERRAIN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "feline-landing": {
-        "verdict": "NONE",
-        "keys": [
-          "TERRAIN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "supple-frame": {
-        "verdict": "NONE",
-        "keys": [
-          "TERRAIN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "terrain-strider-coastal": {
         "verdict": "NONE",
@@ -4815,10 +4605,8 @@
         "keys": []
       },
       "simmering-fury": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TEST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "swift-stride": {
         "verdict": "FULL",

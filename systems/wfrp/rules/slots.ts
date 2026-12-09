@@ -208,6 +208,8 @@ export interface WfrpParticipantState extends WfrpSpellState {
     hatredKill?: string;
     /** The War Leader whose Leadership Test replaces Cool for this fighter's next Fear tests (p128) */
     fearTestBy?: string;
+    /** Conditions whose once-per-encounter guard already fired this battle */
+    guardUsed?: Partial<Record<string, true>>;
 }
 
 export interface LastCast {
@@ -453,6 +455,13 @@ const readOutcome = (
         }),
         ...(typeof raw.fearTestBy === 'string' && {
             fearTestBy: raw.fearTestBy,
+        }),
+        ...(isRecord(raw.guardUsed) && {
+            guardUsed: Object.fromEntries(
+                Object.entries(raw.guardUsed)
+                    .filter(([, v]) => v === true)
+                    .map(([k]) => [k, true as const])
+            ),
         }),
         ...(raw.frenzy === true && { frenzy: true as const }),
         ...(finite(raw.frenzyTried) && { frenzyTried: raw.frenzyTried }),

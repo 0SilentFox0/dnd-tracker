@@ -32,7 +32,20 @@ vi.mock('@/systems/wfrp/rules/advancement', () => ({
     planPurchase: vi.fn(),
     planUndo: vi.fn(),
     availableXp: vi.fn(),
+    purchaseModsOf: () => ({
+        advance: [],
+        magicResistance: false,
+        spellTalent: false,
+    }),
     advancementFor: (rules: unknown) => rules,
+}));
+vi.mock('@/systems/wfrp/server/talent-stats', () => ({
+    loadFeatsById: async () => new Map(),
+    withStoredTalentStats: async (
+        _db: unknown,
+        _campaignId: string,
+        c: unknown
+    ) => c,
 }));
 vi.mock('@/systems/wfrp/server/careers/row', () => ({
     toCareerData: (row: { tiers: unknown[] }) => ({ tiers: row.tiers }),
@@ -160,7 +173,7 @@ describe('advanceCharacter', () => {
 
         expect(db.feat.findFirst).toHaveBeenCalledWith({
             where: { id: 'f1', campaignId: 'camp' },
-            select: { id: true, xpCost: true, maxRank: true },
+            select: { id: true, xpCost: true, maxRank: true, abilities: true },
         });
         expect(db.career.findFirst).not.toHaveBeenCalled();
 
