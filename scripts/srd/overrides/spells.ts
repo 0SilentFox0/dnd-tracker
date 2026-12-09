@@ -63,6 +63,13 @@ export const FRIENDLY_FIRE_SPELLS: ReadonlySet<string> = new Set(
     ].map((slug) => `srd-2024_${slug}`)
 );
 
+const FIGHTING_ADVANTAGE_SAVE: SpellOverride['resolution'] = {
+    kind: 'save',
+    ability: 'wisdom',
+    onSuccess: 'none',
+    saveModeIf: [{ if: { type: 'actorIsEnemy' }, mode: 'advantage' }],
+};
+
 const NO_DAMAGE: SpellOverride = {
     dice: 0,
     dieSides: undefined,
@@ -1126,6 +1133,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             move: { feet: 50, by: 'drift' },
             onEnter: {
                 save: { ability: 'strength' },
+                saveHalf: true,
                 effects: [
                     {
                         kind: 'dealDamage',
@@ -1281,12 +1289,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 condition: 'charmed',
                 duration: rounds(10),
                 breakOnDamage: true,
+                endsOn: ['allyHelp'],
             },
             {
                 kind: 'applyCondition',
                 condition: 'incapacitated',
                 duration: rounds(10),
                 breakOnDamage: true,
+                endsOn: ['allyHelp'],
             },
             {
                 kind: 'modifyStat',
@@ -1387,18 +1397,9 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         targeting: wall(50, 120, {
             rounds: SPELL_DURATION,
             side: 'all',
+            blocksMissiles: { groups: ['ammunition', 'thrown'] },
         }),
-        spellEffects: [
-            strike('bludgeoning'),
-            {
-                kind: 'createTerrain',
-                terrain: 'difficult',
-                shape: 'cell',
-                cells: 10,
-                rounds: SPELL_DURATION,
-                blocksFire: true,
-            },
-        ],
+        spellEffects: [strike('bludgeoning')],
     },
     'srd-2024_gust-of-wind': {
         ...NO_DAMAGE,
@@ -1889,10 +1890,24 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'applyCondition',
                 condition: 'charmed',
                 duration: rounds(14400),
+                breakOnDamage: true,
+                breakOnDamageFrom: 'sourceSide',
+            },
+        ],
+    },
+    'srd-2024_suggestion': {
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(8 * HOUR),
+                breakOnDamage: true,
+                breakOnDamageFrom: 'sourceSide',
             },
         ],
     },
     'srd-2024_dominate-person': {
+        resolution: FIGHTING_ADVANTAGE_SAVE,
         targeting: {
             kind: 'enemy',
             range: 60,
@@ -1903,12 +1918,17 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'applyCondition',
                 condition: 'charmed',
                 duration: rounds(SPELL_DURATION),
-                saveEnds: { ability: 'wisdom' },
+            },
+            {
+                kind: 'charm',
+                duration: rounds(SPELL_DURATION),
+                affectsHeroes: true,
             },
             repeatSaveOnDamage(),
         ],
     },
     'srd-2024_dominate-beast': {
+        resolution: FIGHTING_ADVANTAGE_SAVE,
         targeting: {
             kind: 'enemy',
             range: 60,
@@ -1919,18 +1939,27 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'applyCondition',
                 condition: 'charmed',
                 duration: rounds(SPELL_DURATION),
-                saveEnds: { ability: 'wisdom' },
+            },
+            {
+                kind: 'charm',
+                duration: rounds(SPELL_DURATION),
+                affectsHeroes: true,
             },
             repeatSaveOnDamage(),
         ],
     },
     'srd-2024_dominate-monster': {
+        resolution: FIGHTING_ADVANTAGE_SAVE,
         spellEffects: [
             {
                 kind: 'applyCondition',
                 condition: 'charmed',
                 duration: rounds(SPELL_DURATION),
-                saveEnds: { ability: 'wisdom' },
+            },
+            {
+                kind: 'charm',
+                duration: rounds(SPELL_DURATION),
+                affectsHeroes: true,
             },
             repeatSaveOnDamage(),
         ],
@@ -2049,6 +2078,124 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 damagePerRound: { spellRoll: 50 },
                 damageType: 'acid',
                 duration: rounds(1),
+            },
+        ],
+    },
+    'srd-2024_prismatic-wall': {
+        ...NO_DAMAGE,
+        targeting: wall(90, 60, {
+            rounds: TEN_MINUTES,
+            label: 'Prismatic Wall',
+            terrain: ['blocksSight'],
+            side: 'enemies',
+            onEnter: {
+                save: { ability: 'dexterity' },
+                saveHalf: true,
+                effects: [
+                    { kind: 'dealDamage', amount: '12d6', damageType: 'fire' },
+                ],
+            },
+        }),
+        resolution: { kind: 'auto' },
+    },
+    'srd-2024_phantasmal-force': {
+        ...NO_DAMAGE,
+        targeting: { kind: 'enemy', range: 60 },
+    },
+    'srd-2024_irresistible-dance': {
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(10),
+                saveEnds: { ability: 'wisdom' },
+            },
+            {
+                kind: 'modifyStat',
+                stat: 'speed',
+                percent: -100,
+                duration: rounds(10),
+            },
+            { kind: 'flag', flag: 'disadvantage', duration: rounds(10) },
+            {
+                kind: 'flag',
+                flag: 'saveDisadvantage',
+                abilities: ['dexterity'],
+                duration: rounds(10),
+            },
+            {
+                kind: 'flag',
+                flag: 'advantageForAttackers',
+                duration: rounds(10),
+            },
+        ],
+    },
+    'srd-2024_antipathysympathy': {
+        targeting: { kind: 'enemy', range: 60 },
+        resolution: { kind: 'auto' },
+        spellEffects: [
+            {
+                kind: 'anchoredZone',
+                radiusFeet: 60,
+                side: 'all',
+                excludeBearer: true,
+                onEnter: {
+                    save: { ability: 'wisdom' },
+                    effects: [
+                        {
+                            kind: 'applyCondition',
+                            condition: 'frightened',
+                            duration: rounds(TEN_MINUTES),
+                        },
+                    ],
+                },
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    'srd-2024_dream': {
+        targeting: { kind: 'enemy', range: 600 },
+        spellEffects: [
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'psychic',
+            },
+            {
+                kind: 'note',
+                text: 'The messenger delivers a message of up to ten words; on a failed save the target gains no benefit from its rest.',
+            },
+        ],
+    },
+    'srd-2024_modify-memory': {
+        resolution: FIGHTING_ADVANTAGE_SAVE,
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(MINUTE),
+                breakOnDamage: true,
+            },
+            {
+                kind: 'applyCondition',
+                condition: 'incapacitated',
+                duration: rounds(MINUTE),
+                breakOnDamage: true,
+            },
+            {
+                kind: 'grantAbility',
+                target: 'targets',
+                duration: rounds(MINUTE),
+                ability: {
+                    id: 'ends-when-targeted',
+                    name: 'Ends when targeted by a spell',
+                    trigger: { event: 'spellCast', phase: 'after', role: 'target' },
+                    effects: [{ kind: 'endEffect', target: 'self', match: 'grant' }],
+                },
+            },
+            {
+                kind: 'note',
+                text: 'The caster rewrites one memory; the DM adjudicates the change.',
             },
         ],
     },

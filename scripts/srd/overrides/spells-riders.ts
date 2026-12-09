@@ -1,5 +1,6 @@
 import { HOUR, MINUTE, rounds, SPELL_DURATION, TEN_MINUTES } from './durations';
 import type { SpellOverride } from './spells';
+import { DIVINATION_TARGETED } from './spells-utility';
 
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
@@ -298,7 +299,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'flag',
                 flag: 'conditionImmunity',
-                conditions: ['charmed'],
+                conditions: ['charmed', 'charm'],
                 duration: rounds(SPELL_DURATION),
             },
             {
@@ -306,6 +307,12 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 flag: 'resistance',
                 damageType: 'psychic',
                 percent: 100,
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'flag',
+                flag: 'spellImmunity',
+                spellIds: DIVINATION_TARGETED,
                 duration: rounds(SPELL_DURATION),
             },
         ],
@@ -595,14 +602,10 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_sequester': {
         spellEffects: [
             {
-                kind: 'mark',
-                markId: 'sequester',
-                positive: true,
+                kind: 'flag',
+                flag: 'spellImmunity',
+                spellIds: DIVINATION_TARGETED,
                 duration: rounds(14400),
-            },
-            {
-                kind: 'note',
-                text: 'The target becomes invisible and undetectable by divination.',
             },
             cond('invisible', 14400),
             { ...cond('unconscious', 14400), breakOnDamage: true },
@@ -627,7 +630,22 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_divine-word': {
+        targeting: { kind: 'area', side: 'enemy', maxTargets: 20, range: 30 },
         spellEffects: [
+            {
+                kind: 'when',
+                if: {
+                    type: 'targetCreatureType',
+                    types: ['celestial', 'elemental', 'fey', 'fiend'],
+                },
+                then: [
+                    {
+                        kind: 'leaveMap',
+                        mode: 'banish',
+                        duration: rounds(14400),
+                    },
+                ],
+            },
             divineTier(30, 20, [
                 cond('blinded', HOUR),
                 cond('deafened', HOUR),

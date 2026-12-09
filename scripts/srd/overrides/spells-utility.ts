@@ -24,6 +24,27 @@ const LONG = SPELL_DURATION;
 
 const SELF: SpellTargeting = { kind: 'self' };
 
+export const DIVINATION_TARGETED = [
+    'foresight',
+    'guidance',
+    'hunters-mark',
+    'mind-spike',
+    'telepathic-bond',
+    'tongues',
+    'true-seeing',
+    'detect-thoughts',
+    'locate-creature',
+    'scrying',
+    'sending',
+].map((slug) => `srd-2024_${slug}`);
+
+const divinationWard = (n: number): SpellEffect => ({
+    kind: 'flag',
+    flag: 'spellImmunity',
+    spellIds: DIVINATION_TARGETED,
+    duration: rounds(n),
+});
+
 const touch = (range = 5): SpellTargeting => ({ kind: 'ally', range });
 
 const AUTO = { kind: 'auto' } as const;
@@ -97,6 +118,54 @@ const aimPoint = (range: number): SpellTargeting => ({
     exact: true,
     range,
 });
+
+const cubeZone = (
+    size: number,
+    range: number,
+    zone: SpellZone
+): SpellTargeting => ({
+    kind: 'template',
+    shape: 'cube',
+    size,
+    side: 'all',
+    maxTargets: 20,
+    range,
+    zone,
+});
+
+const moveDouble = (label: string, range: number, feet: number): SpellEffect => ({
+    kind: 'grantCast',
+    label,
+    cost: 'action',
+    duration: rounds(LONG),
+    cast: {
+        targeting: aimPoint(range),
+        resolution: AUTO,
+        dice: 0,
+        moveSummonFeet: feet as 60,
+        effects: [note('The illusion moves; the caster can gesture and speak through it.')],
+    },
+});
+
+const FORBIDDANCE_BURN = {
+    who: {
+        tags: [
+            'aberration',
+            'celestial',
+            'elemental',
+            'fey',
+            'fiend',
+            'undead',
+        ],
+    },
+    effects: [
+        {
+            kind: 'dealDamage' as const,
+            amount: '5d10',
+            damageType: 'radiant',
+        },
+    ],
+};
 
 const worldTravel = (companions: number): SpellEffect => ({
     kind: 'worldTravel',
@@ -529,11 +598,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 ),
                 8
             ),
-            'project-image': narrative(
-                'project-image',
-                'An illusory double of the caster appears within 500 feet and can cast spells from its position.',
-                LONG
-            ),
+            'project-image': effects(aimPoint(600), [
+                unit('Projected Image', 'medium', 10, 1, { attacks: [] }),
+                moveDouble('Move Projected Image', 600, 60),
+            ]),
             'instant-summons': utility(SELF, [askDm()]),
 
             // vitality
@@ -548,10 +616,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ),
             reincarnate: raise(1, false),
             clone: utility(),
-            'create-food-and-water': narrative(
-                'create-food-and-water',
-                'Food and water for up to 15 humanoids or 5 steeds appear.'
-            ),
+            'create-food-and-water': utility(),
             goodberry: effects(area('ally', 10, 5), [
                 { kind: 'heal', amount: 1 },
             ]),
@@ -658,10 +723,23 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ),
                 ]
             ),
-            forbiddance: narrative(
-                'forbiddance',
-                'The area bars planar travel and damages chosen creature types; the DM resolves it.',
-                LONG
+            forbiddance: effects(
+                {
+                    kind: 'template',
+                    shape: 'cube',
+                    size: 200,
+                    side: 'all',
+                    maxTargets: 20,
+                    range: 5,
+                    zone: {
+                        rounds: ROUNDS_PER_DAY,
+                        label: 'Forbiddance',
+                        side: 'all',
+                        onEnter: FORBIDDANCE_BURN,
+                        onTurnEnd: FORBIDDANCE_BURN,
+                    },
+                },
+                []
             ),
             hallow: effects(
                 {
@@ -924,16 +1002,18 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 ),
             ]),
             awaken: utility(),
-            'planar-binding': narrative(
-                'planar-binding',
-                'The bound creature serves according to the DM ruling.',
-                LONG
+            'planar-binding': effects(
+                {
+                    kind: 'enemy',
+                    range: 60,
+                    filter: {
+                        creatureTypes: ['celestial', 'elemental', 'fey', 'fiend'],
+                    },
+                },
+                [{ kind: 'charm', duration: rounds(14400) }],
+                save('charisma')
             ),
-            'rope-trick': narrative(
-                'rope-trick',
-                'A rope leads to a pocket space that holds up to eight creatures.',
-                LONG
-            ),
+            'rope-trick': utility(SELF, [sheet(1, 'hour'), askDm()]),
 
             // transformations: the target keeps its HP, takes the form stat block and gains its HP as temporary HP
             polymorph: hostileSave({ kind: 'enemy', range: 60 }, 'wisdom', [
@@ -988,11 +1068,11 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         naturalWeapon('Fangs', 'piercing'),
                         naturalWeapon('Horns', 'piercing'),
                         naturalWeapon('Hooves', 'bludgeoning'),
+                        note(
+                            'Change Appearance: the caster decides how the body looks; no statistics change.'
+                        ),
                     ],
                 },
-                note(
-                    'Change Appearance: the caster decides how the body looks; no statistics change.'
-                ),
             ]),
             'animal-shapes': effects(area('ally', 10, 30), [
                 {
@@ -1077,7 +1157,6 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
             jump: effects(touch(), [
                 marker('jump', MINUTE),
-                note('Jump distance is tripled.'),
                 {
                     kind: 'modifyStat',
                     stat: 'speed',
@@ -1085,12 +1164,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     duration: rounds(MINUTE),
                 },
             ]),
-            'feather-fall': narrative(
-                'feather-fall',
-                'Falling creatures descend slowly and take no falling damage.',
-                1,
-                area('ally', 5, 60)
-            ),
+            'feather-fall': utility(area('ally', 5, 60), [sheet(1, 'minute')]),
             'water-walk': utility(area('ally', 10, 30), [sheet(1, 'hour')]),
             'water-breathing': utility(area('ally', 10, 30), [
                 sheet(24, 'hour'),
@@ -1109,12 +1183,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     },
                 },
             ]),
-            nondetection: narrative(
-                'nondetection',
-                'The target cannot be targeted by divination magic or perceived by scrying sensors.',
-                LONG,
-                touch()
-            ),
+            nondetection: effects(touch(), [
+                divinationWard(8 * HOUR),
+                note('DM: the target is also hidden from scrying sensors.'),
+            ]),
             glibness: narrative(
                 'glibness',
                 'The caster treats Charisma checks as at least 15 and cannot be forced to lie.',
@@ -1145,9 +1217,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
             enthrall: hostileSave(area('enemy', 20, 60), 'wisdom', [
                 {
-                    kind: 'flag',
-                    flag: 'checkDisadvantage',
-                    skills: ['perception'],
+                    kind: 'modifyStat',
+                    stat: 'checkBonus',
+                    skill: 'perception',
+                    flat: -10,
                     duration: rounds(MINUTE),
                 },
             ]),
@@ -1172,12 +1245,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 marker('sanctuary', MINUTE),
                 ...endsOnOwnAction(MINUTE),
             ]),
-            seeming: narrative(
-                'seeming',
-                'The appearance of the targets changes.',
-                LONG,
-                area('ally', 10, 30)
-            ),
+            seeming: utility(area('ally', 10, 30), [sheet(8, 'hour')]),
             'dragons-breath': effects(touch(), [
                 {
                     kind: 'grantCast',
@@ -1231,25 +1299,52 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     cond('disable_ranged_attacks', MINUTE),
                 ]
             ),
-            'reverse-gravity': hostileSave(
-                {
-                    kind: 'template',
-                    shape: 'circle',
-                    size: 50,
-                    side: 'all',
-                    maxTargets: 20,
-                    range: 100,
-                },
-                'dexterity',
-                [
+            'reverse-gravity': {
+                ...hostileSave(
                     {
-                        kind: 'dealDamage',
-                        amount: '5d6',
-                        damageType: 'bludgeoning',
+                        kind: 'template',
+                        shape: 'circle',
+                        size: 50,
+                        side: 'all',
+                        maxTargets: 20,
+                        range: 100,
                     },
-                    cond('restrained', MINUTE),
-                ]
-            ),
+                    'dexterity',
+                    [
+                        {
+                            kind: 'inputDice',
+                            label: 'Ceiling height (tens of feet)',
+                            max: 10,
+                        },
+                        {
+                            kind: 'dealDamage',
+                            amount: { spellRoll: 100 },
+                            damageType: 'bludgeoning',
+                        },
+                        cond('immobilized', MINUTE),
+                        {
+                            kind: 'grantAbility',
+                            target: 'targets',
+                            duration: rounds(MINUTE),
+                            ability: {
+                                id: 'gravity-returns',
+                                name: 'Gravity returns',
+                                trigger: { event: 'effectExpired' },
+                                effects: [
+                                    {
+                                        kind: 'dealDamage',
+                                        amount: '10d6',
+                                        damageType: 'bludgeoning',
+                                    },
+                                ],
+                            },
+                        },
+                    ]
+                ),
+                dice: 1,
+                dieSides: 6,
+                fixedDice: true,
+            },
             silence: effects(
                 sphereZone(20, 120, {
                     rounds: LONG,
@@ -1285,25 +1380,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     },
                 ]
             ),
-            'move-earth': effects(
-                {
-                    kind: 'template',
-                    shape: 'cube',
-                    size: 40,
-                    side: 'enemy',
-                    maxTargets: 1,
-                    range: 120,
-                },
-                [
-                    {
-                        kind: 'createTerrain',
-                        terrain: 'difficult',
-                        shape: 'cell',
-                        cells: 12,
-                        rounds: LONG,
-                    },
-                ]
-            ),
+            'move-earth': utility(aimPoint(120), [askDm()]),
             'plant-growth': effects(
                 sphereZone(100, 150, {
                     rounds: LONG,
@@ -1322,10 +1399,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 }),
                 []
             ),
-            'stone-shape': narrative(
-                'stone-shape',
-                'A stone object is reshaped as desired.'
-            ),
+            'stone-shape': utility(touch(), [askDm()]),
             'control-water': effects(
                 {
                     kind: 'template',
@@ -1353,18 +1427,9 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
                 sheet(8, 'hour'),
             ]),
-            'create-or-destroy-water': narrative(
-                'create-or-destroy-water',
-                'Up to 10 gallons of water appear or a volume of water or fog is destroyed.'
-            ),
-            creation: narrative(
-                'creation',
-                'A nonliving object of vegetable matter or mineral up to a 5-foot cube appears.'
-            ),
-            fabricate: narrative(
-                'fabricate',
-                'Raw materials are converted into a product of the same material.'
-            ),
+            'create-or-destroy-water': utility(),
+            creation: utility(SELF, [askDm()]),
+            fabricate: utility(SELF, [askDm()]),
             'continual-flame': effects(touch(), [
                 {
                     kind: 'emitLight',
@@ -1381,14 +1446,16 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     duration: rounds(HOUR),
                 },
             ]),
-            'dancing-lights': effects(SELF, [
-                {
-                    kind: 'emitLight',
-                    bright: 0,
-                    dim: 10,
-                    duration: rounds(MINUTE),
-                },
-            ]),
+            'dancing-lights': effects(
+                sphereZone(10, 120, {
+                    rounds: MINUTE,
+                    label: 'Dancing Lights',
+                    light: 'dim',
+                    side: 'all',
+                    move: { feet: 60, by: 'bonusAction' },
+                }),
+                []
+            ),
 
             // detection, divination and utility
             alarm: effects(
@@ -1401,7 +1468,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     range: 30,
                     zone: {
                         rounds: LONG,
-                        side: 'all',
+                        side: 'enemies',
                         hidden: true,
                         onEnter: {
                             effects: [
@@ -1430,18 +1497,11 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
                 ...askAndSheet(1, 'hour'),
             ]),
-            'arcane-lock': narrative(
-                'arcane-lock',
-                'A door, window or container is magically locked.',
-                undefined,
-                touch()
-            ),
-            'arcanists-magic-aura': narrative(
-                'arcanists-magic-aura',
-                'The magic aura of an object is masked or altered.',
-                undefined,
-                touch()
-            ),
+            'arcane-lock': utility(touch(), [askDm()]),
+            'arcanists-magic-aura': utility(touch(), [
+                sheet(1, 'day'),
+                askDm(),
+            ]),
             augury: utility(SELF, [askDm()]),
             clairvoyance: utility(aimPoint(600), [
                 { kind: 'remoteSensor', rounds: TEN_MINUTES, at: 'aim' },
@@ -1451,10 +1511,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             'contact-other-plane': utility(SELF, [askDm()]),
             'commune-with-nature': utility(SELF, [askDm()]),
             'comprehend-languages': utility(SELF, [sheet(1, 'hour')]),
-            contingency: narrative(
-                'contingency',
-                'A prepared spell triggers when the chosen condition occurs; the DM resolves it.'
-            ),
+            contingency: utility(SELF, [sheet(10, 'day'), askDm()]),
             demiplane: withTravel(
                 narrative(
                     'demiplane',
@@ -1473,17 +1530,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 askDm(),
             ]),
             'detect-thoughts': utility(SELF, [sheet(1, 'minute'), askDm()]),
-            'disguise-self': narrative(
-                'disguise-self',
-                'The caster appearance changes.',
-                LONG
-            ),
+            'disguise-self': utility(SELF, [sheet(1, 'hour')]),
             divination: utility(SELF, [askDm()]),
             druidcraft: utility(),
-            elementalism: narrative(
-                'elementalism',
-                'A minor elemental effect: gust, flame, water or earth tremor.'
-            ),
+            elementalism: utility(),
             'find-the-path': utility(SELF, [sheet(1, 'day'), askDm()]),
             'find-traps': utility(SELF, [askDm()]),
             // explosive-rune glyph: the first creature to step on it takes the blast alone (5d8 fire, scaled by slot); the 20-ft burst and stored spells are not modelled
@@ -1519,94 +1569,116 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ),
                 ]
             ),
-            'guards-and-wards': narrative(
-                'guards-and-wards',
-                'The building is warded with fog, locks and illusions.',
-                LONG
-            ),
-            'hallucinatory-terrain': narrative(
-                'hallucinatory-terrain',
-                'Natural terrain looks like different terrain.',
-                LONG
-            ),
+            'guards-and-wards': utility(SELF, [sheet(24, 'hour'), askDm()]),
+            'hallucinatory-terrain': utility(SELF, [sheet(1, 'day'), askDm()]),
             identify: utility(SELF, [askDm()]),
             'illusory-script': narrative(
                 'illusory-script',
                 'Writing is readable only by chosen creatures.',
                 LONG
             ),
-            knock: narrative('knock', 'A lock, bar or stuck mechanism opens.'),
+            knock: utility(SELF, [askDm()]),
             'legend-lore': utility(SELF, [askDm()]),
             'locate-animals-or-plants': utility(SELF, [askDm()]),
             'locate-creature': utility(SELF, [sheet(1, 'hour'), askDm()]),
             'locate-object': utility(SELF, [sheet(10, 'minute'), askDm()]),
-            'magic-jar': narrative(
-                'magic-jar',
-                'The soul enters a vessel and can possess creatures; the DM resolves possession.',
-                LONG
-            ),
+            'magic-jar': effects(SELF, [
+                {
+                    kind: 'applyCondition',
+                    condition: 'incapacitated',
+                    duration: rounds(LONG),
+                },
+                {
+                    kind: 'grantCast',
+                    label: 'Possess',
+                    cost: 'action',
+                    duration: rounds(LONG),
+                    cast: {
+                        targeting: {
+                            kind: 'enemy',
+                            range: 100,
+                            filter: { creatureTypes: ['humanoid'] },
+                        },
+                        resolution: save('charisma'),
+                        dice: 0,
+                        effects: [
+                            {
+                                kind: 'charm',
+                                duration: rounds(LONG),
+                                affectsHeroes: true,
+                            },
+                        ],
+                    },
+                },
+            ]),
             'magic-mouth': utility(),
-            'magnificent-mansion': narrative(
-                'magnificent-mansion',
-                'A door opens to an extradimensional mansion.',
-                LONG
+            'magnificent-mansion': utility(SELF, [
+                sheet(24, 'hour'),
+                askDm(),
+            ]),
+            'major-image': effects(
+                cubeZone(20, 120, {
+                    rounds: TEN_MINUTES,
+                    label: 'Major Image',
+                    side: 'all',
+                    move: { feet: 120, by: 'action' },
+                }),
+                []
             ),
-            'major-image': narrative(
-                'major-image',
-                'A convincing illusory image with sound, smell and temperature appears.',
-                MINUTE
+            'silent-image': effects(
+                cubeZone(15, 60, {
+                    rounds: TEN_MINUTES,
+                    label: 'Silent Image',
+                    side: 'all',
+                    move: { feet: 60, by: 'action' },
+                }),
+                []
             ),
-            'silent-image': narrative(
-                'silent-image',
-                'An illusory image of an object, creature or effect appears.',
-                MINUTE
+            'minor-illusion': effects(
+                cubeZone(5, 30, {
+                    rounds: MINUTE,
+                    label: 'Minor Illusion',
+                    terrain: ['blocksSight'],
+                    side: 'all',
+                }),
+                []
             ),
-            'minor-illusion': narrative(
-                'minor-illusion',
-                'A sound or an image of an object appears.',
-                MINUTE
-            ),
-            mending: narrative(
-                'mending',
-                'A single break or tear in an object is repaired.'
-            ),
+            mending: utility(),
             message: utility(),
-            'mirage-arcane': narrative(
-                'mirage-arcane',
-                'The terrain looks, sounds and feels like different terrain.',
-                LONG
-            ),
+            'mirage-arcane': utility(SELF, [
+                sheet(10, 'day'),
+                askDm(),
+            ]),
             mislead: effects(SELF, [
                 {
                     kind: 'applyCondition',
                     condition: 'invisible',
-                    duration: rounds(MINUTE),
+                    duration: rounds(HOUR),
                 },
-                marker('mislead', MINUTE),
-                note(
-                    'An illusory double stands where the caster was; the DM voices it.'
-                ),
-                ...endsOnOwnAction(MINUTE, true),
+                unit('Illusory Double', 'medium', 10, null, {
+                    duration: rounds(HOUR),
+                }),
+                moveDouble('Move Illusory Double', 120, 60),
+                ...endsOnOwnAction(HOUR, true),
             ]),
-            passwall: narrative(
-                'passwall',
-                'A passage opens through a wooden, plaster or stone surface.',
-                LONG
-            ),
+            passwall: utility(SELF, [sheet(1, 'hour'), askDm()]),
             prestidigitation: utility(),
             'private-sanctum': utility(SELF, [sheet(24, 'hour')]),
-            'programmed-illusion': narrative(
-                'programmed-illusion',
-                'An illusion plays out when a trigger occurs.',
-                LONG
+            'programmed-illusion': effects(
+                cubeZone(30, 120, {
+                    rounds: ROUNDS_PER_DAY,
+                    label: 'Programmed Illusion',
+                    hidden: true,
+                    side: 'all',
+                    onEnter: {
+                        effects: [note('The programmed illusion springs into being.')],
+                    },
+                }),
+                []
             ),
             'purify-food-and-drink': utility(),
             scrying: utility(SELF, [askDm(), sheet(10, 'minute')]),
-            'secret-chest': narrative(
-                'secret-chest',
-                'A chest is hidden on the Ethereal Plane and can be recalled.',
-                LONG
-            ),
+            'secret-chest': utility(SELF, [askDm()]),
             sending: narrative(
                 'sending',
                 'A message of up to 25 words reaches a known creature, which can reply.'
@@ -1619,14 +1691,37 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ),
             'speak-with-animals': utility(),
             'speak-with-dead': utility(),
-            'speak-with-plants': utility(),
+            'speak-with-plants': effects(
+                {
+                    kind: 'template',
+                    shape: 'emanation',
+                    size: 30,
+                    side: 'all',
+                    maxTargets: 20,
+                    zone: { rounds: 100, terrain: ['difficult'], side: 'all' },
+                },
+                []
+            ),
             'telepathic-bond': narrative(
                 'telepathic-bond',
                 'Willing creatures communicate telepathically at any distance on the same plane.',
                 LONG,
                 area('ally', 8, 30)
             ),
-            thaumaturgy: utility(),
+            thaumaturgy: utility(SELF, [
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        {
+                            kind: 'flag',
+                            flag: 'checkAdvantage',
+                            skills: ['intimidation'],
+                            duration: rounds(MINUTE),
+                        },
+                        note('Minor wonder: eyes, flames, door, sound or tremors.'),
+                    ],
+                },
+            ]),
             tongues: utility(touch(), [sheet(1, 'hour')]),
             'gentle-repose': utility(touch(), [sheet(10, 'day')]),
             'meld-into-stone': utility(SELF, [sheet(8, 'hour')]),
