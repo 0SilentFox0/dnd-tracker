@@ -60,7 +60,7 @@ export function completeCast({
             ...(settle.cast.success && { cancelledBy: params.cancelledBy }),
         });
 
-    if (spellGesturesFail(state)) return fizzleCast(state, { cost, settle, finish });
+    if (spellGesturesFail(state, params)) return fizzleCast(state, { cost, settle, finish });
 
     const { castId, tag } = beginSustain({
         params,

@@ -88,6 +88,31 @@ describe('spellFailure flag', () => {
         expect(out.hp).toBe(30);
     });
 
+    it('a DM or legendary cast does not roll the flag', () => {
+        const c = caster();
+
+        for (const own of [{ isDMCast: true }, { isLegendaryCast: true }]) {
+            const r = castSpell({
+                rules: DEFAULT_RULES,
+                caster: c,
+                spell: bolt(true),
+                targetIds: ['t'],
+                allParticipants: [c, foe],
+                currentRound: 1,
+                battleId: 'b',
+                diceRolls: [],
+                rng: () => 0.1,
+                ...own,
+            });
+
+            const t = (r.allParticipantsUpdated as BattleParticipant[]).find(
+                (p) => p.basicInfo.id === 't'
+            );
+
+            expect(t?.combatStats.currentHp).toBe(30);
+        }
+    });
+
     it('somaticOnly skips spells without an S component', () => {
         expect(cast(caster(), bolt(false), 0.1).hp).toBe(30);
         expect(cast(caster(false), bolt(false), 0.1).hp).toBe(40);

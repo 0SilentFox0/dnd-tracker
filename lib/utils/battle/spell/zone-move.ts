@@ -98,7 +98,8 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
 
     let next = shifted.map;
 
-    if (by === 'free') next = markZoneMoved(next, zoneId, round);
+    if (by === 'free' && actorId === zone.casterId)
+        next = markZoneMoved(next, zoneId, round);
 
     const messages: LogLine[] = [
         textRef('battleLog.spellFx.zoneMoved', {

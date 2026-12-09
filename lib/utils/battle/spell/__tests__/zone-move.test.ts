@@ -313,4 +313,17 @@ describe('moveZone free', () => {
 
         expect(next.ok).toBe(true);
     });
+
+    it("a DM move by someone else leaves the caster's free move unspent", () => {
+        const dm = moveZone({
+            ...base,
+            map: freeMap(),
+            isDM: true,
+            actorId: 'foe',
+        });
+
+        if (!dm.ok) throw new Error(dm.error);
+
+        expect(dm.map.spellZones?.[zoneId].movedRound).toBeUndefined();
+    });
 });

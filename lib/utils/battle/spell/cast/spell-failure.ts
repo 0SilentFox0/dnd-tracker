@@ -4,7 +4,12 @@ import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
 
 /** Rolls the caster's `spellFailure` flags; a failed gesture ends the cast after its cost is paid */
-export function spellGesturesFail(state: SpellCastState): boolean {
+export function spellGesturesFail(
+    state: SpellCastState,
+    own: { isDMCast?: boolean; isLegendaryCast?: boolean } = {}
+): boolean {
+    if (own.isDMCast || own.isLegendaryCast) return false;
+
     const { flow, spell, caster } = state;
 
     const flags = findFlags(
