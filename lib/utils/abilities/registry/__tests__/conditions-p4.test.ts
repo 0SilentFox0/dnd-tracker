@@ -214,3 +214,32 @@ describe('targetCreatureType who', () => {
         expect(on()).toBe(false);
     });
 });
+
+describe('targetHasCondition bySelf', () => {
+    const held = (sourceId: string) =>
+        withTarget((p) => {
+            p.battleData.activeEffects = [
+                {
+                    id: 'g',
+                    name: 'grappled',
+                    type: 'condition',
+                    duration: 1,
+                    appliedAt: { round: 1, timestamp: new Date(0) },
+                    effects: [{ type: 'grappled', value: 1 }],
+                    source: { participantId: sourceId, name: sourceId },
+                },
+            ];
+        });
+
+    it('requires the condition to come from the owner', () => {
+        const c: Condition = {
+            type: 'targetHasCondition',
+            condition: 'grappled',
+            bySelf: true,
+        };
+
+        expect(ev(c, ctx(held('o')))).toBe(true);
+        expect(ev(c, ctx(held('someone')))).toBe(false);
+        expect(ev({ ...c, bySelf: undefined }, ctx(held('someone')))).toBe(true);
+    });
+});

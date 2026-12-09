@@ -133,7 +133,7 @@ export interface ActiveEffect {
     saveEnds?: { ability: AbilityKey; dc: number; tally?: SaveTally };
     cureSave?: { ability: AbilityKey; dc: number };
     saveTally?: { s: number; f: number };
-    endsOn?: 'allyHelp'[];
+    endsOn?: ('allyHelp' | 'ownAction')[];
     escapeDc?: number;
     linkedTo?: string;
     concentrationOf?: { casterId: string; castId: string };

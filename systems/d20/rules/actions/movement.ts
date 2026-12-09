@@ -8,6 +8,7 @@ import type {
 } from '@/lib/utils/battle/actions/types';
 import { releaseGrapples } from '@/lib/utils/battle/conditions/grapple-links';
 import {
+    findFlags,
     findParticipant,
     replaceParticipant,
     textRef,
@@ -104,7 +105,9 @@ export function resolveMovement(input: MovementInput): MovementResult {
     const dragged = plan?.targets ?? [];
 
     if (dragged.length) {
-        spent = cost * 2;
+        spent = findFlags(participants, mover.basicInfo.id, 'dragFree').length
+            ? cost
+            : cost * 2;
 
         if (spent > budget)
             throw ruleErrorOf(

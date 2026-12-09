@@ -15,6 +15,7 @@ export const D20_FLAG_ROWS: SystemFlagRows<
     | 'skillExpertise'
     | 'proficiency'
     | 'initiativeSwap'
+    | 'dragFree'
 > = {
     saveProficiency: {
         fields: [
@@ -66,4 +67,5 @@ export const D20_FLAG_ROWS: SystemFlagRows<
         ],
     },
     initiativeSwap: plain('initiativeSwap'),
+    dragFree: plain('dragFree'),
 };

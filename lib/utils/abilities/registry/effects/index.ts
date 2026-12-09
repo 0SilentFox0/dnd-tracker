@@ -1,9 +1,6 @@
 import { describeCondition } from '../conditions';
 import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
-import {
-    conditionKeySegment,
-    limitsSegments,
-} from '../labels';
+import { limitsSegments } from '../labels';
 import { describeTrigger } from '../triggers';
 import { CLEANSE_ROW } from './state/cleanse-row';
 import { SLOT_EFFECT_ROWS } from './state/slot-rows';
@@ -11,6 +8,7 @@ import {
     applyBreakConcentration,
     describeBreakConcentration,
 } from './concentration';
+import { describeApplyCondition } from './condition-describe';
 import { APPLY_CONDITION_FIELDS } from './condition-fields';
 import {
     applyBerserk,
@@ -96,7 +94,6 @@ import {
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import {
-    durationOf,
     durationSeg,
     joinSegments,
     seg,
@@ -293,46 +290,7 @@ const BASE_EFFECT_REGISTRY: {
         kind: 'applyCondition',
         static: false,
         fields: APPLY_CONDITION_FIELDS,
-        describe: (e) => [
-            seg('summary.effects.applyCondition', {
-                condition: conditionKeySegment(e.condition),
-                hasPercent:
-                    e.condition === 'skip_action' && e.percent ? 'yes' : 'no',
-                ...(e.condition === 'skip_action' &&
-                    e.percent && { percent: e.percent }),
-                hasLevels: e.levels ? 'yes' : 'no',
-                ...(e.levels && { levels: e.levels }),
-                rounds: durationOf(e.duration),
-                breakOnDamage: e.breakOnDamage ? 'yes' : 'no',
-                breakFrom: e.breakOnDamageFrom ?? 'any',
-                hasSave: e.saveEnds ? 'yes' : 'no',
-                escape:
-                    e.escapeDc === undefined
-                        ? 'none'
-                        : e.escapeDc === true
-                          ? 'caster'
-                          : 'fixed',
-                ...(typeof e.escapeDc === 'number' && { escapeDc: e.escapeDc }),
-                ...(e.saveEnds && {
-                    ability: seg(`options.abilities.${e.saveEnds.ability}`),
-                }),
-                hasTally: e.saveEnds?.tally ? 'yes' : 'no',
-                ...(e.saveEnds?.tally && {
-                    successes: e.saveEnds.tally.successes,
-                    failures: e.saveEnds.tally.failures,
-                    hasOnFail: e.saveEnds.tally.onFail?.length ? 'yes' : 'no',
-                    onFail: {
-                        join: ', ',
-                        items: (e.saveEnds.tally.onFail ?? []).map((f) =>
-                            conditionKeySegment(f.condition)
-                        ),
-                    },
-                }),
-                allyHelp: e.endsOn?.includes('allyHelp') ? 'yes' : 'no',
-                hasCure: e.cureSave ? 'yes' : 'no',
-                ...(e.cureSave && { cure: seg(`options.abilities.${e.cureSave}`) }),
-            }),
-        ],
+        describe: describeApplyCondition,
         apply: applyCondition,
     },
     grantAction: {

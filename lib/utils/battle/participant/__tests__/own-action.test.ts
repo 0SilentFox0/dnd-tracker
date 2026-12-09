@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+
+import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    applyBonusActionUsed,
+    applyMainActionUsed,
+} from '@/lib/utils/battle/participant';
+import {
+    endOwnActionStates,
+    spendKeepingNew,
+} from '@/lib/utils/battle/participant/own-action';
+import { spendCastEconomy } from '@/lib/utils/battle/spell/cast/finish';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+
+const effect = (id: string, endsOn?: ActiveEffect['endsOn']): ActiveEffect => ({
+    id,
+    name: id,
+    type: 'condition',
+    duration: 5,
+    appliedAt: { round: 1, timestamp: new Date(0) },
+    effects: [{ type: id, value: 1 }],
+    ...(endsOn && { endsOn }),
+});
+
+const bearer = (): BattleParticipant => {
+    const p = makeParticipant({ id: 'n' });
+
+    return {
+        ...p,
+        battleData: {
+            ...p.battleData,
+            activeEffects: [effect('invisible', ['ownAction']), effect('prone')],
+        },
+    };
+};
+
+const ids = (p: BattleParticipant) => p.battleData.activeEffects.map((e) => e.id);
+
+describe('ownAction states', () => {
+    it('end when the bearer spends an action, a bonus action or a reaction', () => {
+        expect(ids(applyMainActionUsed(bearer()))).toEqual(['prone']);
+        expect(ids(applyBonusActionUsed(bearer()))).toEqual(['prone']);
+        expect(
+            ids(spendCastEconomy(bearer(), 'reaction', { isDMCast: false }))
+        ).toEqual(['prone']);
+    });
+
+    it('states without the marker are untouched', () => {
+        const p = makeParticipant({ id: 'x' });
+
+        expect(applyMainActionUsed(p).battleData.activeEffects).toEqual(
+            p.battleData.activeEffects
+        );
+    });
+
+    it('endOwnActionStates can keep chosen ids', () => {
+        expect(
+            ids(endOwnActionStates(bearer(), new Set(['invisible'])))
+        ).toEqual(['invisible', 'prone']);
+    });
+
+    it('spendKeepingNew keeps the state the spending ability just granted', () => {
+        const before = new Set(['invisible']);
+
+        const p = {
+            ...bearer(),
+            battleData: {
+                ...bearer().battleData,
+                activeEffects: [
+                    effect('invisible', ['ownAction']),
+                    effect('fresh', ['ownAction']),
+                ],
+            },
+        };
+
+        expect(ids(spendKeepingNew(p, applyBonusActionUsed, before))).toEqual([
+            'fresh',
+        ]);
+    });
+});

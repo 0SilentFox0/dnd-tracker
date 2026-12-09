@@ -17,6 +17,9 @@ const kinds: Record<string, string> = {};
 
 const flags: Record<string, string> = {};
 
+export const isStaticSystemEffectKind = (kind: string): boolean =>
+    rows.some((r) => r.kind === kind && r.row.static);
+
 export const isSystemEffectKind = (kind: string): boolean =>
     Object.hasOwn(SYSTEM_EFFECT_DEFAULTS, kind);
 

@@ -146,6 +146,9 @@
     "stabilize": {
       "label": "Stabilize"
     },
+    "d20Grapple": {
+      "label": "Grapple the target"
+    },
     "rollModifier": {
       "label": "Roll modifier",
       "fields": {
@@ -538,7 +541,8 @@
       "failedSave": "on a failed save"
     },
     "endsOn": {
-      "allyHelp": "an adjacent ally helps"
+      "allyHelp": "an adjacent ally helps",
+      "ownAction": "its bearer takes an action, bonus action or reaction"
     },
     "condition": {
       "no_bonus_action": "no bonus action",
@@ -892,7 +896,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Statblock",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, until damaged by the source side} other {, until damaged}}} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{escape, select, caster {, escape vs spell DC} fixed {, escape DC {escapeDc}} other {}}{hasTally, select, yes {, {successes} successes / {failures} failures{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, an adjacent ally can end it with an action} other {}}{hasCure, select, yes {, removing it needs a {cure} save} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, until damaged by the source side} other {, until damaged}}} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{escape, select, caster {, escape vs spell DC} fixed {, escape DC {escapeDc}} other {}}{hasTally, select, yes {, {successes} successes / {failures} failures{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, an adjacent ally can end it with an action} other {}}{ownAction, select, yes {, ends when the bearer uses an action, bonus action or reaction} other {}}{hasCure, select, yes {, removing it needs a {cure} save} other {}}",
       "restoreSpellSlotLevels": "restores spell slots up to level {level} by level budget on a short rest",
       "restoreSpellSlot": "+{count} slot{cast, select, yes { of the cast slot's level (up to {max})} other {}}",
       "drainSpellSlot": "−{count} spell slot",
@@ -921,6 +925,7 @@
       "grantExtraOnly": "+{n} action (only: {list})",
       "breakConcentration": "breaks concentration{hasSave, select, yes { (save {ability})} other {}}",
       "stabilize": "stabilizes a dying creature",
+      "d20Grapple": "grapples the target (Strength contest)",
       "rollModifier": {
         "reroll": "reroll {roll} below {below}{hasRange, select, yes { within {rangeFeet} ft} other {}}",
         "keepHigher": "{roll}: roll twice, keep higher{hasRange, select, yes { within {rangeFeet} ft} other {}}",
@@ -1010,7 +1015,8 @@
       "damageThreshold": "damage threshold {value}: lower damage is ignored",
       "ignoreResistance": "ignores resistance{hasTypes, select, yes { to {types}} other {}} on damage dealt",
       "revealed": "outlined by light: invisibility grants no benefit",
-      "initiativeSwap": "can swap initiative with a willing ally during the first round"
+      "initiativeSwap": "can swap initiative with a willing ally during the first round",
+      "dragFree": "dragging a grappled creature costs no extra movement"
     },
     "unknownEffect": "unknown effect ({kind})",
     "triggers": {
@@ -1035,6 +1041,7 @@
         "magic": "magic"
       },
       "targetHasCondition": "target has condition \"{condition}\"",
+      "targetHasConditionBySelf": "target is {condition} from you",
       "targetCreatureType": "target creature type: {types}",
       "creatureTypeOf": "{who}: creature type {types}",
       "targetRace": "target race: {races}",

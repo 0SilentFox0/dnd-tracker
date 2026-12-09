@@ -325,6 +325,7 @@ const TRAIT_FIXTURES = [
         damage: 'wpb',
         ignoreAp: true,
     },
+    { kind: 'd20Grapple', target: 'eventTarget' },
 ] as const satisfies readonly SystemEffect[];
 
 const MERGED_EFFECTS: Effect[] = [
@@ -469,10 +470,15 @@ const CONDITION_BASES: Record<Condition['type'], Condition> = {
     hpAbove: { type: 'hpAbove', who: 'eventTarget', percent: 80 },
     hpAtMost: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
     attackKind: { type: 'attackKind', kind: 'magic' },
-    targetHasCondition: { type: 'targetHasCondition', condition: 'stunned' },
+    targetHasCondition: {
+        type: 'targetHasCondition',
+        condition: 'grappled',
+        bySelf: true,
+    },
     targetCreatureType: {
         type: 'targetCreatureType',
         types: ['undead', 'fiend'],
+        who: 'eventActor',
     },
     targetRace: { type: 'targetRace', races: ['Orc'] },
     weaponTrait: { type: 'weaponTrait', traits: ['finesse', 'light'] },

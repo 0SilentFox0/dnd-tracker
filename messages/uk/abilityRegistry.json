@@ -146,6 +146,9 @@
     "stabilize": {
       "label": "Стабілізувати"
     },
+    "d20Grapple": {
+      "label": "Схопити ціль"
+    },
     "rollModifier": {
       "label": "Модифікатор кидка",
       "fields": {
@@ -538,7 +541,8 @@
       "failedSave": "при провалі рятунку"
     },
     "endsOn": {
-      "allyHelp": "сусідній союзник допомагає"
+      "allyHelp": "сусідній союзник допомагає",
+      "ownAction": "носій витрачає дію, бонусну дію або реакцію"
     },
     "condition": {
       "no_bonus_action": "без бонусної дії",
@@ -892,7 +896,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Статблок",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}{hasCure, select, yes {, зняття вимагає рятівного кидка {cure}} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}{ownAction, select, yes {, закінчується, коли носій витрачає дію, бонусну дію або реакцію} other {}}{hasCure, select, yes {, зняття вимагає рятівного кидка {cure}} other {}}",
       "restoreSpellSlotLevels": "відновлює слоти до {level}-го кола за бюджетом кіл на короткому відпочинку",
       "restoreSpellSlot": "+{count} слот{cast, select, yes { рівня витраченого слота (до {max})} other {}}",
       "drainSpellSlot": "−{count} слот заклинань",
@@ -921,6 +925,7 @@
       "grantExtraOnly": "+{n} дія (лише: {list})",
       "breakConcentration": "ламає концентрацію{hasSave, select, yes { (сейв {ability})} other {}}",
       "stabilize": "стабілізує конаючу істоту",
+      "d20Grapple": "хапає ціль (змагання Сили)",
       "rollModifier": {
         "reroll": "перекинути {roll} нижче {below}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
         "keepHigher": "{roll}: кинути двічі, взяти вищий{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
@@ -1010,7 +1015,8 @@
       "ignoreResistance": "ігнорує опір{hasTypes, select, yes { до {types}} other {}} завданій шкоді",
       "damageThreshold": "поріг шкоди {value}: менша шкода ігнорується",
       "revealed": "підсвічений: невидимість не дає переваги",
-      "initiativeSwap": "може обмінятися ініціативою з охочим союзником у першому раунді"
+      "initiativeSwap": "може обмінятися ініціативою з охочим союзником у першому раунді",
+      "dragFree": "тягнути схоплену істоту можна без додаткової витрати руху"
     },
     "unknownEffect": "невідомий ефект ({kind})",
     "triggers": {
@@ -1035,6 +1041,7 @@
         "magic": "магія"
       },
       "targetHasCondition": "ціль має стан «{condition}»",
+      "targetHasConditionBySelf": "ціль у стані «{condition}» від вас",
       "targetCreatureType": "тип істоти цілі: {types}",
       "creatureTypeOf": "{who}: тип істоти {types}",
       "targetRace": "раса цілі: {races}",

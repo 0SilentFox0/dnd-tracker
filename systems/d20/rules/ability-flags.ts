@@ -23,4 +23,5 @@ export const D20_FLAG_SCHEMAS = [
         kinds: z.array(z.enum(PROFICIENCY_KINDS)).min(1),
     }),
     z.object({ ...flagBase, flag: z.literal('initiativeSwap') }),
+    z.object({ ...flagBase, flag: z.literal('dragFree') }),
 ] as const;

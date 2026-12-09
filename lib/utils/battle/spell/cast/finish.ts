@@ -17,6 +17,7 @@ import {
     applyBonusActionUsed,
     applyMainActionUsed,
 } from '@/lib/utils/battle/participant';
+import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
 import { diffAppliedEffects } from '@/lib/utils/battle/spell/applied-effects';
 import {
     actionOf,
@@ -43,7 +44,10 @@ export function spendCastEconomy(
     if (src.isDMCast || src.isLegendaryCast || src.grant?.noAction) return p;
 
     return spellCost === 'reaction'
-        ? { ...p, actionFlags: { ...p.actionFlags, hasUsedReaction: true } }
+        ? endOwnActionStates({
+              ...p,
+              actionFlags: { ...p.actionFlags, hasUsedReaction: true },
+          })
         : spellCost === 'bonusAction'
           ? applyBonusActionUsed(p)
           : applyMainActionUsed(p);

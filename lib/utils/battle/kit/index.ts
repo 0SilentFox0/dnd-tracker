@@ -134,6 +134,7 @@ export { movementBudget } from '@/lib/utils/battle/grid/path';
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
 export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/granted-attacks';
+export { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
 export { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 export type {
     BattleMutationContext,

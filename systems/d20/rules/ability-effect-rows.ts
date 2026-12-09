@@ -10,6 +10,7 @@ import {
     ROLL_MOD_ROLLS,
     type RollModifier,
 } from '@/systems/d20/rules/ability-effects';
+import { applyD20Grapple } from '@/systems/d20/rules/ability-grapple-effect';
 
 const options = (values: readonly string[]) =>
     values.map((value) => ({ value }));
@@ -72,6 +73,19 @@ const rollModifier = {
     defaults: { roll: 'damage', mode: 'keepHigher' },
 } as const;
 
+const d20Grapple = {
+    kind: 'd20Grapple',
+    row: {
+        kind: 'd20Grapple',
+        static: false,
+        fields: [TARGET_FIELD],
+        describe: (): Segment[] => [seg('summary.effects.d20Grapple')],
+        apply: applyD20Grapple,
+    },
+    defaults: { target: 'eventTarget' },
+} as const;
+
 export const D20_EFFECT_ROWS = [
     rollModifier,
+    d20Grapple,
 ] as const satisfies readonly SystemEffectRowInput[];

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { textOf } from '@/lib/i18n/test/text';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
+import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { runCoreAction } from '@/lib/utils/battle/actions/dispatch';
 import { hasCondition } from '@/lib/utils/battle/conditions';
@@ -468,6 +469,32 @@ describe('тягнення при русі', () => {
                 message: 'battleActions.reject.dragNoMovement',
             })
         );
+    });
+
+    it('dragFree: тягнення без подвоєння вартості', () => {
+        const free = {
+            ...mk('hero', 'ally', 0, 0),
+        };
+
+        const withFlag = {
+            ...free,
+            battleData: {
+                ...free.battleData,
+                resolvedAbilities: [
+                    resolved({
+                        trigger: { event: 'passive' },
+                        effects: [{ kind: 'flag', flag: 'dragFree' }],
+                    }),
+                ],
+            },
+        };
+
+        const out = moveMutation(
+            ctxWith(grappled(withFlag, mk('gob', 'enemy', 1, 0))),
+            { participantId: 'hero', to: { x: 0, y: 4 } }
+        );
+
+        expect(get(out.participants, 'hero').battleData.movementUsed).toBe(4);
     });
 
     it('клітинка зайнята — схоплення розривається, рух за звичайною вартістю', () => {
