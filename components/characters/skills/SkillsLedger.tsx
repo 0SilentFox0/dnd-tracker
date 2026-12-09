@@ -3,27 +3,31 @@ import { useTranslations } from 'next-intl';
 import { SkillLevelControl } from './SkillLevelControl';
 
 import { HudSection } from '@/components/hud/form';
+import type { SkillBudgetRow } from '@/lib/utils/characters/skills/ledger';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
 
 interface SkillsLedgerProps {
     view: SkillLedgerView;
     onCycle?: (skill: string) => void;
+    hideBudget?: readonly SkillBudgetRow['source'][];
 }
 
 const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 
-export function SkillsLedger({ view, onCycle }: SkillsLedgerProps) {
+export function SkillsLedger({ view, onCycle, hideBudget = [] }: SkillsLedgerProps) {
     const t = useTranslations('characters.skills');
 
     const tg = useTranslations('gameTerms');
 
     const ts = useTranslations('characters.form.sections');
 
+    const budget = view.budget.filter((b) => !hideBudget.includes(b.source));
+
     return (
         <HudSection panel title={ts('skills')}>
-            {view.budget.length > 0 && (
+            {budget.length > 0 && (
                 <ul className="mb-3 flex flex-wrap gap-x-4 text-xs text-muted-foreground">
-                    {view.budget.map((b) => (
+                    {budget.map((b) => (
                         <li key={b.source}>
                             {t(`budget.${b.source}`, {
                                 picked: b.picked,

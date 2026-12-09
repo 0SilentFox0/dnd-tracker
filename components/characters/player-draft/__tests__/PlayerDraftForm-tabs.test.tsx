@@ -78,6 +78,7 @@ describe('PlayerDraftForm tabs', () => {
         state.choiceIssues = [];
         state.error = null;
         state.scoresValid = true;
+        state.values = { name: 'A', race: 'Elf', class: 'x', classId: 'c1' };
     });
 
     it('simple form has no choices or skills tabs', () => {
@@ -88,6 +89,20 @@ describe('PlayerDraftForm tabs', () => {
         expect(tab('story')).not.toBeNull();
         expect(tab('choices')).toBeNull();
         expect(tab('skills')).toBeNull();
+    });
+
+    it('no choices tab until the race has choices or a class is picked', () => {
+        state.refs = { ready: true, race: {} };
+        state.values = { ...state.values, classId: '' };
+
+        const { rerender } = render(<PlayerDraftForm campaignId="camp" />);
+
+        expect(tab('choices')).toBeNull();
+
+        state.values = { ...state.values, classId: 'c1' };
+        rerender(<PlayerDraftForm campaignId="camp" />);
+
+        expect(tab('choices')).not.toBeNull();
     });
 
     it('Next walks the tabs and the last one has none; submit stays reachable', () => {

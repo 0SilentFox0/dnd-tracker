@@ -56,6 +56,13 @@ describe('SkillsLedger', () => {
             ).toBeTruthy();
     });
 
+    it('hides the budget rows of the listed sources', () => {
+        render(<SkillsLedger view={view} hideBudget={['class']} />);
+
+        expect(screen.queryByText(/characters.skills.budget.class/)).toBeNull();
+        expect(screen.getByText('gameTerms.dndSkills.perception')).toBeTruthy();
+    });
+
     it('is read-only without onCycle', () => {
         render(<SkillsLedger view={view} />);
 
