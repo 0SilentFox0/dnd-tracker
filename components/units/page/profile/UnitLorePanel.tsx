@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 
 import { ProfileSectionHeader } from './ProfileSectionHeader';
 
+import { LazyRichPageEditor as RichPageEditor } from '@/components/rich-page/LazyRichPageEditor';
 import { RichPageBook } from '@/components/rich-page/RichPageBook';
-import { RichPageEditor } from '@/components/rich-page/RichPageEditor';
 import { RichPageText } from '@/components/rich-page/RichPageText';
 import type { ImageUploadPort } from '@/components/rich-page/types';
 import type { RichDoc } from '@/types/scenario';

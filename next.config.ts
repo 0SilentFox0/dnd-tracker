@@ -61,7 +61,10 @@ const nextConfig: NextConfig = {
     // separate output lets a production build run beside `next dev`
     distDir: process.env.NEXT_DIST_DIR || '.next',
     // CSS goes into the HTML instead of render-blocking requests (mobile LCP)
-    experimental: { inlineCss: true },
+    experimental: {
+        inlineCss: true,
+        optimizePackageImports: ['@tiptap/react', '@tiptap/core', 'recharts'],
+    },
     // tsc runs in CI and the pre-push hook; on Vercel it cost ~8.7 of ~10 build minutes
     typescript: { ignoreBuildErrors: Boolean(process.env.VERCEL) },
     async headers() {

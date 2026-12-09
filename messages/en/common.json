@@ -60,7 +60,9 @@
     "battle": "Loading battle…",
     "form": "Loading form…",
     "character": "Loading character…",
-    "generic": "Loading…"
+    "generic": "Loading…",
+    "list": "Loading list…",
+    "detail": "Loading details…"
   },
   "joinErrors": {
     "campaignNotFound": "Campaign not found. Check the invite code.",

@@ -21,7 +21,30 @@ const page = {
     content: { legend: [], sections: [] },
 };
 
-vi.mock('next/dynamic', () => ({ default: () => () => null }));
+vi.mock('next/dynamic', async () => {
+    const React = await import('react');
+
+    return {
+        default: (loader: () => Promise<unknown>) => {
+            const Lazy = React.lazy(async () => {
+                const mod = (await loader()) as {
+                    default?: React.ComponentType;
+                };
+
+                return { default: mod.default ?? (mod as never) };
+            });
+
+            return (props: object) => (
+                <React.Suspense fallback={null}>
+                    <Lazy {...props} />
+                </React.Suspense>
+            );
+        },
+    };
+});
+vi.mock('@/components/scenario/page/ScenarioAiPanel', () => ({
+    ScenarioAiPanel: () => <div data-testid="ai-panel" />,
+}));
 
 const useAiProposals = vi.hoisted(() => vi.fn());
 
@@ -29,6 +52,8 @@ vi.mock('@/lib/hooks/ai', () => ({ useAiProposals }));
 vi.mock('@/components/ai', () => ({
     AiPanel: () => <div data-testid="ai-panel" />,
     AiProposalCard: () => null,
+}));
+vi.mock('@/components/ai/proposals/AiProposalBadge', () => ({
     AiProposalBadge: ({
         count,
         onClick,
@@ -133,7 +158,7 @@ describe('ScenarioPageClient AI', () => {
         );
     });
 
-    it('aiEnabled=true: кнопка відкриває панель, бейдж показує кількість', () => {
+    it('aiEnabled=true: кнопка відкриває панель, бейдж показує кількість', async () => {
         render(
             <ScenarioPageClient
                 campaignId="c1"
@@ -151,7 +176,7 @@ describe('ScenarioPageClient AI', () => {
         expect(screen.queryByTestId('ai-panel')).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'AI' }));
         fireEvent.click(screen.getByText('scenario.pageBody.openAi'));
-        expect(screen.getByTestId('ai-panel')).toBeTruthy();
+        expect(await screen.findByTestId('ai-panel')).toBeTruthy();
         expect(useAiProposals).toHaveBeenLastCalledWith(
             'c1',
             'p1',

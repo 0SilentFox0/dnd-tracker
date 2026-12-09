@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { RichPageEditor } from '../RichPageEditor';
+import { LazyRichPageEditor as RichPageEditor } from '../LazyRichPageEditor';
 import type { ImageUploadPort } from '../types';
 import { FactsFieldsEditor } from './FactsFieldsEditor';
 

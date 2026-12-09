@@ -84,7 +84,8 @@
     "test:ratchets": "vitest run --project=ratchets",
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "migrate:deploy": "bash scripts/db/prisma-migrate-deploy.sh",
-    "db:local": "docker compose up -d --wait db && pnpm migrate:deploy"
+    "db:local": "docker compose up -d --wait db && pnpm migrate:deploy",
+    "analyze": "next experimental-analyze --output"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4",

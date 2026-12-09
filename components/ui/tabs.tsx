@@ -48,7 +48,7 @@ const TabsContent = React.forwardRef<
         ref={ref}
         data-slot="tabs-content"
         className={cn(
-            'mt-2 [&:not([data-dir])]:data-[state=active]:animate-[tab-panel-in_180ms_var(--ease-out)]',
+            'mt-2 [&:not([data-dir])]:data-[state=active]:animate-[tab-panel-in_180ms_var(--ease-out)] motion-reduce:animate-none',
             className
         )}
         {...props}

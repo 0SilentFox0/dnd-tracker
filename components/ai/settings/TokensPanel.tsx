@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
-import { ApiTokenList } from '@/components/ai';
+import { ApiTokenList } from './ApiTokenList';
+
 import { QueryState } from '@/components/common/states';
 import { HudPanel } from '@/components/hud/page';
 import type { ApiTokenScope } from '@/lib/constants/ai';

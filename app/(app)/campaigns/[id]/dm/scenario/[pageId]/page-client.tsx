@@ -13,7 +13,6 @@ import {
     type TocControl,
 } from '@/components/scenario';
 import { VersionsDialog } from '@/components/scenario/editor/dialogs/VersionsDialog';
-import { ScenarioAiPanel } from '@/components/scenario/page/ScenarioAiPanel';
 import { ScenarioPageActions } from '@/components/scenario/page/ScenarioPageActions';
 import { ScenarioPageContent } from '@/components/scenario/page/ScenarioPageContent';
 import { ScenarioShowDock } from '@/components/scenario/play/ScenarioShowDock';
@@ -31,6 +30,14 @@ import {
 import { useAppDark } from '@/lib/hooks/theme';
 import { playedLookup } from '@/lib/utils/scenario/reveal';
 import type { ScenarioPage } from '@/types/scenario';
+
+const ScenarioAiPanel = dynamic(
+    () =>
+        import('@/components/scenario/page/ScenarioAiPanel').then(
+            (m) => m.ScenarioAiPanel
+        ),
+    { ssr: false }
+);
 
 const ScenarioEditor = dynamic(() => import('@/components/scenario/editor'), {
     ssr: false,

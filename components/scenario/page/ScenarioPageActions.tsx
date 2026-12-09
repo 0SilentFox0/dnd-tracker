@@ -6,7 +6,7 @@ import { ChevronDown, Loader2, MessageSquare, RefreshCw } from 'lucide-react';
 
 import { ScenePlayedToggle } from './ScenePlayedToggle';
 
-import { AiProposalBadge } from '@/components/ai';
+import { AiProposalBadge } from '@/components/ai/proposals/AiProposalBadge';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import {

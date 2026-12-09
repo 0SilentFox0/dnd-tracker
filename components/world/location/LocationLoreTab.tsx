@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
+import { LazyRichPageEditor as RichPageEditor } from '@/components/rich-page/LazyRichPageEditor';
 import { RichPageBook } from '@/components/rich-page/RichPageBook';
-import { RichPageEditor } from '@/components/rich-page/RichPageEditor';
 import { RichPageGallery } from '@/components/rich-page/RichPageGallery';
 import { RichPageText } from '@/components/rich-page/RichPageText';
 import { LOCATION_GALLERY_MAX } from '@/lib/constants/world';

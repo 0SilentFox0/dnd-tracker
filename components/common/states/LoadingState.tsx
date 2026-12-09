@@ -2,7 +2,14 @@ import { useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
 
-export type LoadingVariant = 'rows' | 'cards' | 'list' | 'detail' | 'form';
+export type LoadingVariant = 'rows'
+    | 'cards'
+    | 'list'
+    | 'detail'
+    | 'form'
+    | 'grid'
+    | 'table'
+    | 'profile';
 
 const bar = (cls: string) => (
     <div className={cn('ds-skeleton rounded-lg', cls)} />
@@ -81,6 +88,52 @@ function Body({ variant, count }: { variant: LoadingVariant; count: number }) {
                             >
                                 {bar('h-4 w-1/4')}
                                 {bar('h-10 w-full')}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        case 'grid':
+            return (
+                <div className="ds-list-grid">
+                    {items.map((i) => (
+                        <div
+                            key={i}
+                            data-slot="skeleton-tile"
+                            className="ds-panel space-y-3 p-3"
+                        >
+                            {bar('aspect-square w-full rounded-xl')}
+                            {bar('h-4 w-3/4')}
+                        </div>
+                    ))}
+                </div>
+            );
+        case 'table':
+            return (
+                <div className="space-y-2">
+                    {bar('h-10 w-full')}
+                    {items.map((i) => (
+                        <div key={i} data-slot="skeleton-table-row">
+                            {bar('h-12 w-full')}
+                        </div>
+                    ))}
+                </div>
+            );
+        case 'profile':
+            return (
+                <div className="space-y-4">
+                    {bar('h-40 w-full rounded-xl')}
+                    <div className="grid gap-4 md:grid-cols-2">
+                        {[0, 1].map((i) => (
+                            <div
+                                key={i}
+                                data-slot="skeleton-panel"
+                                className="ds-panel space-y-3 p-4"
+                            >
+                                {bar('h-5 w-1/3')}
+                                {bar('h-4 w-full')}
+                                {bar('h-4 w-5/6')}
+                                {bar('h-4 w-2/3')}
                             </div>
                         ))}
                     </div>

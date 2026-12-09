@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { AiInstructionsEditor } from '@/components/ai';
+import { AiInstructionsEditor } from './AiInstructionsEditor';
+
 import { QueryState } from '@/components/common/states';
 import { HudPanel } from '@/components/hud/page';
 import { useAiSettings } from '@/lib/hooks/ai';

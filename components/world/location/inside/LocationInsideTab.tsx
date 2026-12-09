@@ -7,8 +7,8 @@ import { LocationBattleTrackBlock } from './LocationBattleTrackBlock';
 import { LocationCollectedList } from './LocationCollectedList';
 
 import { EmptyState } from '@/components/common/states';
+import { LazyRichPageEditor as RichPageEditor } from '@/components/rich-page/LazyRichPageEditor';
 import { RichPageBook } from '@/components/rich-page/RichPageBook';
-import { RichPageEditor } from '@/components/rich-page/RichPageEditor';
 import { RichPageText } from '@/components/rich-page/RichPageText';
 import { type LocationDraftValues, useRichPageImage } from '@/lib/hooks/world';
 import { hasCollected, hasDoc } from '@/lib/utils/world/location-tabs';

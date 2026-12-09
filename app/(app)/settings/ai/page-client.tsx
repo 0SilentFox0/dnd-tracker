@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { AiProviderCard } from '@/components/ai';
+import { AiProviderCard } from '@/components/ai/settings/AiProviderCard';
 import { ErrorState, QueryState } from '@/components/common/states';
 import { HudFormPage, HudSection } from '@/components/hud/form';
 import { AI_PROVIDERS } from '@/lib/constants/ai';

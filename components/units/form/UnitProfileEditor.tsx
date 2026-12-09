@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { FactsEditor } from '@/components/rich-page/facts/FactsEditor';
-import { RichPageEditor } from '@/components/rich-page/RichPageEditor';
+import { LazyRichPageEditor as RichPageEditor } from '@/components/rich-page/LazyRichPageEditor';
 import { RichPageGallery } from '@/components/rich-page/RichPageGallery';
 import { UnitProfileLoader } from '@/components/units/page/profile/UnitProfileLoader';
 import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/unit-profile';
