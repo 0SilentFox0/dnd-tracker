@@ -185,7 +185,7 @@ export const ROUTE_SCOPES = {
         'contentLibrary',
     ],
     '[id]/dm/units': ['units', ...CONTENT_LIST],
-    '[id]/dm/units/new': ['units', ...EDITOR],
+    '[id]/dm/units/new': ['units', ...EDITOR, 'richPage', 'scenarioTexts'],
     '[id]/dm/units/[unitId]': [
         'units',
         'abilityDisplay',
@@ -193,7 +193,7 @@ export const ROUTE_SCOPES = {
         'richPage',
         'scenarioTexts',
     ],
-    '[id]/dm/units/[unitId]/edit': ['units', ...EDITOR],
+    '[id]/dm/units/[unitId]/edit': ['units', ...EDITOR, 'richPage', 'scenarioTexts'],
     '[id]/dm/battles': ['battle', 'battlePlan', 'abilityDisplay'],
     '[id]/dm/maps': ['story'],
     '[id]/dm/maps/[mapId]': ['story', 'battle', 'abilityDisplay', 'mapStamps'],

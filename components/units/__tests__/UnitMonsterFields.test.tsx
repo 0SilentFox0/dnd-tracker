@@ -72,6 +72,17 @@ describe('monster unit form', () => {
         });
     });
 
+    it('offers the lore tab on a new unit with a save hint', () => {
+        const tab = unitFormTabs({
+            campaignId: 'c',
+            editor: editor(null),
+            t,
+        }).find((t) => t.label === 'units.form.tabs.lore');
+
+        render(<>{tab?.content}</>);
+        expect(screen.getByText('units.form.loreHint')).toBeTruthy();
+    });
+
     it('shows grant usage and lets the DM change its per-battle limit', () => {
         const change = vi.fn();
 

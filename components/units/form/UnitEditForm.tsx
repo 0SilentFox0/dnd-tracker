@@ -56,6 +56,7 @@ export function UnitEditForm({
                 {(unit) => (
                     <UnitFormBody
                         campaignId={id}
+                        unitId={unitId}
                         editor={editor}
                         abilityIssues={unit.abilityIssues}
                         formKey={unitId}

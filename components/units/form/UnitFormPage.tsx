@@ -80,8 +80,10 @@ export function UnitFormBody({
     editor,
     abilityIssues,
     formKey,
+    unitId,
 }: {
     campaignId: string;
+    unitId?: string;
     editor: UnitFormEditor;
     abilityIssues?: ConversionIssue[];
     formKey?: string;
@@ -95,7 +97,13 @@ export function UnitFormBody({
             key={formKey}
             id={FORM_ID}
             onSubmit={editor.actions.submit}
-            tabs={unitFormTabs({ campaignId, editor, abilityIssues, t: tr })}
+            tabs={unitFormTabs({
+                campaignId,
+                unitId,
+                editor,
+                abilityIssues,
+                t: tr,
+            })}
             tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
             error={
                 editor.status.error

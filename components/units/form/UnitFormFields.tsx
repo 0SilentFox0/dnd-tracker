@@ -7,6 +7,7 @@ import { UnitAttacks } from './UnitAttacks';
 import { UnitBasicInfo } from './UnitBasicInfo';
 import { UnitImmunities } from './UnitImmunities';
 import { UnitKnownSpells } from './UnitKnownSpells';
+import { UnitProfileEditor } from './UnitProfileEditor';
 import { UnitSpellcastingFields } from './UnitSpellcastingFields';
 import { UnitStatblockFields } from './UnitStatblockFields';
 
@@ -20,6 +21,7 @@ import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 
 interface UnitFormFieldsProps {
     campaignId: string;
+    unitId?: string;
     editor: UnitFormFieldsState;
     abilityIssues?: ConversionIssue[];
     t: Translator;
@@ -27,6 +29,7 @@ interface UnitFormFieldsProps {
 
 export function unitFormTabs({
     campaignId,
+    unitId,
     editor,
     abilityIssues,
     t,
@@ -130,21 +133,31 @@ export function unitFormTabs({
                     />
                 ),
         },
-        ...(formData.cr != null
-            ? [
-                  {
-                      id: UNIT_FORM_TAB.lore,
-                      label: t('units.form.tabs.lore'),
-                      icon: <Scroll />,
-                      content: (
-                          <UnitStatblockFields
-                              part="identity"
-                              formData={formData}
-                              onChange={change}
-                          />
-                      ),
-                  },
-              ]
-            : []),
+        {
+            id: UNIT_FORM_TAB.lore,
+            label: t('units.form.tabs.lore'),
+            icon: <Scroll />,
+            content: (
+                <div className="space-y-6">
+                    {formData.cr != null && (
+                        <UnitStatblockFields
+                            part="identity"
+                            formData={formData}
+                            onChange={change}
+                        />
+                    )}
+                    {unitId ? (
+                        <UnitProfileEditor
+                            campaignId={campaignId}
+                            unitId={unitId}
+                        />
+                    ) : (
+                        <p className="text-sm text-hud-muted">
+                            {t('units.form.loreHint')}
+                        </p>
+                    )}
+                </div>
+            ),
+        },
     ];
 }

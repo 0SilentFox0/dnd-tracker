@@ -21,8 +21,8 @@ const res = (version: number, over: Partial<V> = {}): R => ({
 
 const setup = (
     over: {
-        write?: ReturnType<typeof vi.fn>;
-        read?: ReturnType<typeof vi.fn>;
+        write?: (patch: { expectedVersion: number }) => Promise<R>;
+        read?: () => Promise<R>;
         readOnly?: boolean;
     } = {}
 ) => {

@@ -48,6 +48,7 @@ import type quests from './messages/uk/quests.json';
 import type races from './messages/uk/races.json';
 import type reference from './messages/uk/reference.json';
 import type rest from './messages/uk/rest.json';
+import type richPage from './messages/uk/richPage.json';
 import type rules from './messages/uk/rules.json';
 import type scenario from './messages/uk/scenario.json';
 import type scenarioGraph from './messages/uk/scenarioGraph.json';
@@ -115,6 +116,7 @@ declare module 'next-intl' {
             tileLabels: typeof tileLabels;
             mapStamps: typeof mapStamps;
             worldLocation: typeof worldLocation;
+            richPage: typeof richPage;
             // <systems:generated>
             battleD20: typeof import('./messages/uk/battleD20.json');
             battleMorale: typeof import('./messages/uk/battleMorale.json');
