@@ -122,7 +122,10 @@
           "pureSoul": "Pure Soul",
           "magicResistance": "Magic Resistance",
           "drilled": "Drilled",
-          "warWizard": "War Wizard"
+          "warWizard": "War Wizard",
+          "beatBlade": "Beat Blade",
+          "disarm": "Disarm",
+          "distract": "Distract"
         }
       }
     },

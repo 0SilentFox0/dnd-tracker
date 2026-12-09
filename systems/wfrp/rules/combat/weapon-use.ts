@@ -1,8 +1,10 @@
 import { canonGroupUse, type GroupUse } from '../edition/group-use';
 import type { QualityRef } from '../equipment/qualities';
+import { REACH_RANK } from '../equipment/weapon-profile';
 import { ATTACK_SLOT } from '../slots';
 import { hasTalent } from '../traits/talents';
 import { participantChars } from './participant';
+import { isInFighting } from './trade-markers';
 import { weaponEffectsOf, withEffectQualities } from './weapon-refs';
 
 import { AttackType } from '@/lib/constants/battle';
@@ -52,7 +54,17 @@ export function canonWeaponUse(
         slot?.group
     );
 
-    const flaws = slot?.flaws ?? [];
+    const improvised =
+        isInFighting(wielder) &&
+        !!slot?.reach &&
+        REACH_RANK[slot.reach] > REACH_RANK.short;
+
+    const flaws = [
+        ...(slot?.flaws ?? []),
+        ...(improvised
+            ? [{ key: 'unbalanced' as const }, { key: 'undamaging' as const }]
+            : []),
+    ];
 
     const qualities = withEffectQualities(
         use.noQualities ? [] : (slot?.qualities ?? []),

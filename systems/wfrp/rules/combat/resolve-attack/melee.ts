@@ -34,10 +34,12 @@ import { withBlackpowder } from '@/systems/wfrp/rules/combat/resolve-attack/step
 import { feintDefence } from '@/systems/wfrp/rules/combat/resolve-attack/steps/feint';
 import { resolveHelplessFor } from '@/systems/wfrp/rules/combat/resolve-attack/steps/helpless';
 import { withTalentMomentum } from '@/systems/wfrp/rules/combat/resolve-attack/steps/talent-momentum';
+import { offerTrade } from '@/systems/wfrp/rules/combat/resolve-attack/steps/trade-damage';
 import {
     attackerTargetOf,
     parryTargetOf,
 } from '@/systems/wfrp/rules/combat/resolve-attack/targets';
+import { isBeaten } from '@/systems/wfrp/rules/combat/trade-markers';
 import {
     canTrapBlade,
     TRAP_BLADE_COST,
@@ -161,7 +163,7 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
             isOutnumbering(attacker, target, participants, s.ctx.map)
                 ? OUTNUMBERING_BONUS
                 : 0),
-        defenderTargets: feint ? [feint] : [
+        defenderTargets: (feint ? [feint] : [
             {
                 kind: 'parry',
                 target:
@@ -172,7 +174,7 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
                 kind: 'dodge',
                 target: m.dodge + selfTestMod(target, 'test', edition),
             },
-        ],
+        ]).filter((d) => !isBeaten(target) || d.kind === 'dodge'),
         attackerSlOnSuccess: attackSl.onSuccess,
         attackerSlOnFail: attackSl.onFail,
         attackerSlMod:
@@ -196,6 +198,7 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
                       s.fortuneAdvantage +
                       m.meleeAgainst.advantage +
                       (attackMods?.advantage ?? 0) +
+                      (isBeaten(target) ? 1 : 0) +
                       (isAfraidOf(target, attacker.basicInfo.id) ? 1 : 0),
                 disadvantage:
                     (selfModes(attacker, 'attack', edition).disadvantage ?? 0) +
@@ -416,7 +419,11 @@ export function resolveMelee(s: AttackSetup): ResolvedAttack {
         s.refs,
         markFortune(
             s,
-            markFree(s, negateByFate(ctx, settleTrap(s, result), edition), free),
+            markFree(
+                s,
+                offerTrade(s, negateByFate(ctx, settleTrap(s, result), edition)),
+                free
+            ),
             fortune
         )
     );

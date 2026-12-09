@@ -192,7 +192,16 @@
     "conditionReduced": "{target}: {condition} reduced by {levels}",
     "conditionAvoided": "{target}: avoids {condition} ({skill} test passed)",
     "resoluteKept": "{target}: keeps Momentum (Cool test passed)",
-    "flagellantFrenzy": "{name} flies into a Frenzy at the first wound"
+    "flagellantFrenzy": "{name} flies into a Frenzy at the first wound",
+    "trade": {
+      "beatBlade": "{name} trades the damage to beat {target}'s blade aside: {target} can only dodge until the end of the next turn and is struck with Advantage",
+      "disarm": "{name} trades the damage to wrest the weapon from {target}"
+    },
+    "distractWin": "{name} distracts {target} (SL {sl} against {foeSl}): the foe loses Momentum and cannot regain it",
+    "distractLose": "{name} fails to distract {target} (SL {sl} against {foeSl})",
+    "inFightingWin": "{name} closes in on {target} (SL {sl} against {foeSl}): weapons longer than Short count as Improvised",
+    "inFightingLose": "{name} fails to close in on {target} (SL {sl} against {foeSl})",
+    "inFightingLeave": "{name} spends Momentum and breaks free of the grip"
   },
   "passion": {
     "frenzy": "Frenzy",
@@ -264,6 +273,11 @@
         "body": "{name} scored a Critical parrying the blade of {attacker}. Trap the blade instead of wounding?",
         "spend": "Trap the blade",
         "accept": "Deal the Critical Hit"
+      },
+      "trade": {
+        "body": "{name} hit {attacker}. Give up the damage to beat the blade aside or wrest the weapon away?",
+        "spend": "Trade the damage",
+        "accept": "Deal the damage"
       }
     },
     "psychology": {
@@ -286,7 +300,8 @@
       "badFooting": "Mud or water",
       "helplessRoll": "Helpless target: chosen roll",
       "grapple": "Grapple",
-      "feint": "Feint (defender tests Intuition)"
+      "feint": "Feint (defender tests Intuition)",
+      "trade": "Trade damage (Beat Blade / Disarm)"
     },
     "mounted": {
       "label": "Mount",
@@ -324,7 +339,10 @@
         "action": "Take your main action first",
         "cast": "No second attack after casting a spell",
         "weapons": "Two melee weapons required"
-      }
+      },
+      "distract": "Distract (Move, opposed)",
+      "inFight": "In-fighting grip (action, opposed)",
+      "leaveFight": "Break the grip (spend Momentum)"
     }
   },
   "attackMod": {
@@ -433,5 +451,10 @@
       "1": "The weapon fails to fire; reload it",
       "2": "The weapon explodes and hurts your primary arm"
     }
+  },
+  "marker": {
+    "beaten": "Blade beaten aside",
+    "distracted": "Distracted",
+    "inFighting": "In-fighting"
   }
 }

@@ -67,6 +67,9 @@ export const TALENT_KINDS = [
     'magicResistance',
     'drilled',
     'warWizard',
+    'beatBlade',
+    'disarm',
+    'distract',
 ] as const;
 
 export const CREATURE_TRAITS = [

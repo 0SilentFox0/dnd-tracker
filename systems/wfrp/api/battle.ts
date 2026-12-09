@@ -30,6 +30,7 @@ export const fortuneConditionOp = (
 
 export type MomentumBody =
     | { mode: 'secondAttack'; participantId: string }
+    | { mode: 'leaveInFighting'; participantId: string }
     | { mode: 'drilled'; participantId: string; allyIds: string[] }
     | {
           mode: 'leadership';
@@ -105,6 +106,17 @@ export const intimidateOp = (body: {
     serverRoll?: boolean;
 }): SystemOpBody => ({
     action: 'intimidate',
+    body,
+});
+
+export const talentActionOp = (body: {
+    participantId: string;
+    targetId: string;
+    talent: 'distract' | 'inFighter';
+    roll?: number;
+    serverRoll?: boolean;
+}): SystemOpBody => ({
+    action: 'talent-action',
     body,
 });
 

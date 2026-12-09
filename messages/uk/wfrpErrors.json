@@ -79,5 +79,9 @@
   "gateFailed": "Випробування провалено: оберіть іншу ціль або іншу дію",
   "drilledAllyInvalid": "Цей союзник не може отримати Momentum від муштри",
   "drilledNoTalent": "Передати Momentum по строю може лише муштрований боєць",
-  "warWizardNoMagic": "Після бойового чародійства магія цього ходу закрита"
+  "warWizardNoMagic": "Після бойового чародійства магія цього ходу закрита",
+  "talentActionMoveUsed": "Рух цього ходу вже витрачено",
+  "talentActionNoTalent": "Бійцю бракує таланту або стану для цієї дії",
+  "talentActionRange": "Ціль поза досяжністю для цієї дії",
+  "talentActionSkillMissing": "Немає навички для цього тесту"
 }

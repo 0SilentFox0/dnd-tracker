@@ -21,6 +21,8 @@ type Section =
     | 'sprint'
     | 'charge'
     | 'aim'
+    | 'distract'
+    | 'inFight'
     | 'defend'
     | 'grapple'
     | 'leadership';
@@ -109,6 +111,33 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
                         onPick: pick('aim', () => act.aim(f.id)),
                     }))}
                 />
+            )}
+            {can.distract && targets.distract.length > 0 && (
+                <ChoiceSection
+                    label={t('distract')}
+                    {...section('distract')}
+                    choices={targets.distract.map((f) => ({
+                        key: f.id,
+                        label: f.name,
+                        onPick: pick('distract', () => act.distract(f.id)),
+                    }))}
+                />
+            )}
+            {can.inFight && targets.inFight.length > 0 && (
+                <ChoiceSection
+                    label={t('inFight')}
+                    {...section('inFight')}
+                    choices={targets.inFight.map((f) => ({
+                        key: f.id,
+                        label: f.name,
+                        onPick: pick('inFight', () => act.inFight(f.id)),
+                    }))}
+                />
+            )}
+            {can.leaveFight && (
+                <PanelButton disabled={panel.isPending} onClick={act.leaveFight}>
+                    {t('leaveFight')}
+                </PanelButton>
             )}
             {can.defend && (
                 <ChoiceSection

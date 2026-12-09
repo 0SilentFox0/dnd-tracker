@@ -23,6 +23,7 @@ import { withWfrpState } from '../../rules/state';
 import { hasTalent } from '../../rules/traits/talents';
 import { drilledTransfer } from './drilled-momentum';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
+import { leaveInFighting } from './talent-action-mutation';
 
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
@@ -54,6 +55,7 @@ export const momentumSchema = z
             roll: z.number().int().min(1).max(100).optional(),
             serverRoll: z.boolean().optional(),
         }),
+        z.object({ mode: z.literal('leaveInFighting'), ...base }),
         z.object({
             mode: z.literal('drilled'),
             ...base,
@@ -226,6 +228,8 @@ export function momentumMutation(
         throw reject(WFRP_ERRORS.MOMENTUM_NONE);
 
     const at = { battleId: ctx.scene.id, round: ctx.scene.round };
+
+    if (body.mode === 'leaveInFighting') return leaveInFighting(ctx, actor);
 
     if (body.mode === 'drilled')
         return drilledTransfer(ctx, actor, body.allyIds);

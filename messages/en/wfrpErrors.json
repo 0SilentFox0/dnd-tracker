@@ -79,5 +79,9 @@
   "gateFailed": "The test failed: choose a different target or action",
   "drilledAllyInvalid": "This ally cannot take Momentum from a drilled formation",
   "drilledNoTalent": "Only a Drilled fighter can pass Momentum along the line",
-  "warWizardNoMagic": "Magic is closed for the rest of this turn after a War Wizard cast"
+  "warWizardNoMagic": "Magic is closed for the rest of this turn after a War Wizard cast",
+  "talentActionMoveUsed": "The Move is already spent this turn",
+  "talentActionNoTalent": "This fighter lacks the talent or the state for this action",
+  "talentActionRange": "The target is out of reach for this action",
+  "talentActionSkillMissing": "No skill to make this test"
 }

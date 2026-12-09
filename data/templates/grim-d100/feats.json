@@ -1856,7 +1856,22 @@
     "type": "general",
     "description": "Trade damage to make the foe lose a defence option.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Blade Bind",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "beatBlade"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unremarked",
@@ -2748,7 +2763,22 @@
     "type": "general",
     "description": "Trade damage to disarm the foe on a high SL.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Weapon Wrest",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "disarm"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "diversion",
@@ -2756,7 +2786,22 @@
     "type": "general",
     "description": "Spend your Move on an opposed test to unsettle a foe.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Diversion",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "distract"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "marked-fate",
