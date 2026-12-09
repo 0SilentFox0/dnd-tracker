@@ -318,6 +318,176 @@ describe('hitRider', () => {
     });
 });
 
+describe('hitRider onHit, extraVs and saveModeIf', () => {
+    const withType = (ps: BattleParticipant[], type: string) =>
+        ps.map((p) =>
+            p.basicInfo.id === 'f'
+                ? { ...p, abilities: { ...p.abilities, creatureType: type } }
+                : p
+        );
+
+    const push: SpellEffect = rider({
+        onHit: [{ kind: 'push', feet: 15, from: 'caster' }],
+    });
+
+    it('onHit effects land on every hit without a save', () => {
+        const ps = armed([push]);
+
+        expect(strike(ps, bow, 15).targetUpdated.battleData.position?.x).toBe(
+            4
+        );
+        expect(strike(ps, bow, 2).targetUpdated.battleData.position?.x).toBe(
+            1
+        );
+    });
+
+    it('onHit does not trigger once the rider hit downs the target', () => {
+        const ps = armed([push]).map((p) =>
+            p.basicInfo.id === 'f'
+                ? {
+                      ...p,
+                      combatStats: { ...p.combatStats, currentHp: 5, maxHp: 5 },
+                  }
+                : p
+        );
+
+        expect(strike(ps, bow, 15).targetUpdated.battleData.position?.x).toBe(
+            1
+        );
+    });
+
+    it('onHit lands before the save and the onFail effects', () => {
+        const ps = armed(
+            [
+                rider({
+                    onHit: [{ kind: 'push', feet: 5, from: 'caster' }],
+                    save: {
+                        ability: 'strength',
+                        onFail: [{ kind: 'push', feet: 10, from: 'caster' }],
+                    },
+                }),
+            ],
+            30
+        );
+
+        expect(strike(ps, bow, 15).targetUpdated.battleData.position?.x).toBe(
+            4
+        );
+    });
+
+    it('extraVs adds its dice only against the listed creature types', () => {
+        const ps = armed([
+            rider({
+                extraDice: '1d6',
+                extraVs: { creatureTypes: ['fiend', 'undead'], dice: '1d8' },
+            }),
+        ]);
+
+        const fiend = strike(withType(ps, 'Fiend'), bow, 15);
+
+        const human = strike(withType(ps, 'humanoid'), bow, 15);
+
+        expect(eventTextOf(fiend.battleAction)).toContain('1d6+1d8 =');
+        expect(eventTextOf(human.battleAction)).not.toContain('1d8');
+        expect(eventTextOf(human.battleAction)).toContain('1d6 =');
+    });
+
+    it('upcast adds upcastDice per slot level to onHit and onFail dot dice', () => {
+        const dot = (d: string): SpellEffect & { kind: 'dot' } =>
+            ({
+                kind: 'dot',
+                damagePerRound: d,
+                damageType: 'fire',
+                duration: { rounds: 10 },
+            }) as never;
+
+        const c = caster();
+
+        const r = castSpell({
+            rules: DEFAULT_RULES,
+            caster: {
+                ...c,
+                spellcasting: {
+                    ...c.spellcasting,
+                    spellSlots: { '3': { max: 1, current: 1 } },
+                },
+            },
+            spell: spellOf([
+                rider({
+                    upcastDice: 1,
+                    onHit: [dot('1d6')],
+                    save: { ability: 'constitution', onFail: [dot('1d4')] },
+                }),
+            ]),
+            targetIds: [],
+            allParticipants: [c, foe()],
+            currentRound: 1,
+            battleId: 'b',
+            diceRolls: [],
+            rng: () => 0.5,
+            map,
+            castLevel: 3,
+            slotKey: '3',
+        });
+
+        const state = r.allParticipantsUpdated
+            ?.find((p) => p.basicInfo.id === 'c')
+            ?.battleData.activeEffects.find((e) => e.hitRider)?.hitRider;
+
+        expect(state?.onHit).toMatchObject([{ damagePerRound: '3d6' }]);
+        expect(state?.save?.onFail).toMatchObject([{ damagePerRound: '3d4' }]);
+    });
+
+    it('saveModeIf grants advantage on the rider save when its condition holds', () => {
+        const ps = armed(
+            [
+                rider({
+                    extraDice: '0d6',
+                    save: {
+                        ability: 'strength',
+                        saveModeIf: [
+                            {
+                                if: {
+                                    type: 'targetCreatureType',
+                                    types: ['giant'],
+                                },
+                                mode: 'advantage',
+                            },
+                        ],
+                        onFail: [{ kind: 'push', feet: 15, from: 'caster' }],
+                    },
+                }),
+            ],
+            11
+        );
+
+        const rolls = (type: string) => {
+            const seq = [0, 0.95];
+
+            let i = 0;
+
+            const target = withType(ps, type);
+
+            return processAttack({
+                attacker: target.find((p) => p.basicInfo.id === 'c')!,
+                target: target.find((p) => p.basicInfo.id === 'f')!,
+                attack: bow,
+                d20Roll: 15,
+                damageRolls: [3],
+                allParticipants: target,
+                currentRound: 1,
+                battleId: 'b',
+                rng: () => seq[Math.min(i++, seq.length - 1)],
+                map,
+                rules: DEFAULT_RULES,
+            }).targetUpdated.battleData.position?.x;
+        };
+
+        expect(rolls('giant')).toBe(1);
+        expect(rolls('beast')).toBe(4);
+    });
+});
+
 describe('moveSelf', () => {
     const run = (
         target: BattleParticipant,

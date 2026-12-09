@@ -102,6 +102,16 @@ export const CastTargetingSchema = targetingSchema(
     CastZoneSchema
 );
 
+export const SaveModeIfSchema = z
+    .array(
+        z.object({
+            if: ConditionSchema,
+            mode: z.enum(['advantage', 'disadvantage']),
+        })
+    )
+    .min(1)
+    .max(3);
+
 export const SpellResolutionSchema = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('auto') }),
     z.object({
@@ -132,16 +142,7 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
                 message: 'spellEditor.validation.immunityDuration',
             })
             .optional(),
-        saveModeIf: z
-            .array(
-                z.object({
-                    if: ConditionSchema,
-                    mode: z.enum(['advantage', 'disadvantage']),
-                })
-            )
-            .min(1)
-            .max(3)
-            .optional(),
+        saveModeIf: SaveModeIfSchema.optional(),
     }),
     z.object({
         kind: z.literal('attack'),

@@ -12,6 +12,7 @@ import {
 import { DICE_RE } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import {
+    SaveModeIfSchema,
     SpellDieSidesSchema,
     SpellResolutionSchema,
     SpellTargetingSchema,
@@ -69,6 +70,14 @@ export const HitRiderSchema = z.object({
         .object({
             ability: z.enum(ABILITY_KEYS),
             onFail: z.array(NonRandomEffectSchema).min(1).max(3),
+            saveModeIf: SaveModeIfSchema.optional(),
+        })
+        .optional(),
+    onHit: z.array(NonRandomEffectSchema).min(1).max(4).optional(),
+    extraVs: z
+        .object({
+            creatureTypes: z.array(z.string().trim().min(1).max(30)).min(1).max(8),
+            dice: z.string().regex(DICE_RE),
         })
         .optional(),
     expireAtTurnEnd: z.boolean().optional(),

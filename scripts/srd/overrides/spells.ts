@@ -145,12 +145,14 @@ const damageChoice = (types: string[]): SpellEffect => ({
 const smite = (
     extraDice: string,
     damageType: string,
-    upcast: { upcastDice: number; maxDice?: number }
+    upcast: { upcastDice: number; maxDice?: number },
+    more: Partial<Extract<SpellEffect, { kind: 'hitRider' }>> = {}
 ): SpellEffect => ({
     kind: 'hitRider',
     attackKind: 'melee',
     extraDice,
     ...upcast,
+    ...more,
     damageType,
     charges: 1,
     duration: rounds(1),
@@ -1304,16 +1306,49 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             ]),
         ],
     },
-    // cast right before the hit: the extra dice ride on the next melee hit of the turn (the fiend/undead bonus die stays manual)
+    // cast right before the hit: the extra dice ride on the next melee hit of the turn
     'srd-2024_divine-smite': {
         targeting: { kind: 'self' },
         resolution: { kind: 'auto' },
-        spellEffects: [smite('2d8', 'radiant', { upcastDice: 1, maxDice: 5 })],
+        spellEffects: [
+            smite(
+                '2d8',
+                'radiant',
+                { upcastDice: 1, maxDice: 5 },
+                { extraVs: { creatureTypes: ['fiend', 'undead'], dice: '1d8' } }
+            ),
+        ],
     },
     'srd-2024_shining-smite': {
         targeting: { kind: 'self' },
         resolution: { kind: 'auto' },
-        spellEffects: [smite('2d6', 'radiant', { upcastDice: 1 })],
+        spellEffects: [
+            smite(
+                '2d6',
+                'radiant',
+                { upcastDice: 1 },
+                {
+                    onHit: [
+                        {
+                            kind: 'flag',
+                            flag: 'advantageForAttackers',
+                            duration: rounds(MINUTE),
+                        },
+                        {
+                            kind: 'flag',
+                            flag: 'revealed',
+                            duration: rounds(MINUTE),
+                        },
+                        {
+                            kind: 'emitLight',
+                            bright: 5,
+                            dim: 0,
+                            duration: rounds(MINUTE),
+                        },
+                    ],
+                }
+            ),
+        ],
     },
     // the CON save only guards the held item: the opening damage is automatic, the bonus-action repeat is a grant
     // 2d4 + 4 temp HP; the +5 per slot level above 1 stays manual

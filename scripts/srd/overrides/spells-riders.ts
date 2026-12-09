@@ -137,17 +137,16 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 damageType: 'fire',
                 charges: 1,
                 duration: rounds(SPELL_DURATION),
-                save: {
-                    ability: 'constitution',
-                    onFail: [
-                        {
-                            kind: 'dot',
-                            damagePerRound: '1d6',
-                            damageType: 'fire',
-                            duration: rounds(MINUTE),
-                        },
-                    ],
-                },
+                onHit: [
+                    cond('custom:searing', MINUTE, 'constitution'),
+                    {
+                        kind: 'dot',
+                        damagePerRound: '1d6',
+                        damageType: 'fire',
+                        duration: rounds(MINUTE),
+                        linkedToCondition: true,
+                    },
+                ],
             },
         ],
     },
@@ -161,8 +160,19 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 damageType: 'piercing',
                 charges: 1,
                 duration: rounds(SPELL_DURATION),
+                upcastDice: 1,
                 save: {
                     ability: 'strength',
+                    saveModeIf: [
+                        {
+                            if: {
+                                type: 'targetSize',
+                                who: 'eventTarget',
+                                min: 'large',
+                            },
+                            mode: 'advantage',
+                        },
+                    ],
                     onFail: [
                         {
                             kind: 'applyCondition',

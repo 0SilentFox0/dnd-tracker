@@ -27,7 +27,11 @@ import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import type { FxAuraKind } from '@/lib/utils/battle/fx';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
-import type { InlineCast, SpellCost } from '@/lib/utils/spells/model/schema';
+import type {
+    InlineCast,
+    SpellCost,
+    SpellResolution,
+} from '@/lib/utils/spells/model/schema';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
 import type {
     AnchoredZoneState,
@@ -55,6 +59,8 @@ export interface RestrictedActionsState {
     left: number;
 }
 
+type SaveModeIf = Extract<SpellResolution, { kind: 'save' }>['saveModeIf'];
+
 export interface HitRiderState {
     attackKind: 'melee' | 'ranged' | 'any';
     extraDice: string;
@@ -62,7 +68,14 @@ export interface HitRiderState {
     chargesLeft: number;
     casterId: string;
     consumeOnMiss?: boolean;
-    save?: { ability: AbilityKey; dc?: number; onFail: NonRandomEffect[] };
+    save?: {
+        ability: AbilityKey;
+        dc?: number;
+        onFail: NonRandomEffect[];
+        saveModeIf?: SaveModeIf;
+    };
+    onHit?: NonRandomEffect[];
+    extraVs?: { creatureTypes: string[]; dice: string };
 }
 
 export interface ActiveEffect {
