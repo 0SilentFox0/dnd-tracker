@@ -108,6 +108,7 @@
     "originFeat": "Origin feat"
   },
   "validation": {
+    "incomplete": "Not all choices are made{detail}",
     "idFormat": "Id — lowercase Latin letters, digits and hyphens",
     "optionsRequired": "Add at least one option",
     "featTypesRequired": "Choose feat types",

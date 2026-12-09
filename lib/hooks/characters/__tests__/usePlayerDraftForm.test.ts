@@ -6,8 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createDraft, getDraftPortraitPools } from '@/lib/api/characters';
 import { ApiError } from '@/lib/api/client';
+import { emptyDraft } from '@/lib/hooks/characters/draft-form-helpers';
 import { usePlayerDraftForm } from '@/lib/hooks/characters/usePlayerDraftForm';
 import { refs } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import type { DraftInput } from '@/types/characters';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -32,13 +34,13 @@ const classMode = vi.hoisted(() => ({
 
 vi.mock('@/lib/hooks/classes', () => ({ useClassMode: () => classMode.value }));
 
-const setup = (initial?: 'generate') => {
+const setup = (initial?: 'generate' | DraftInput, characterId?: string) => {
     const client = new QueryClient();
 
     const wrapper = ({ children }: { children: ReactNode }) =>
         createElement(QueryClientProvider, { client }, children);
 
-    return renderHook(() => usePlayerDraftForm({ campaignId: 'c1', initial }), {
+    return renderHook(() => usePlayerDraftForm({ campaignId: 'c1', initial, characterId }), {
         wrapper,
     });
 };
@@ -98,6 +100,17 @@ describe('usePlayerDraftForm', () => {
         await waitFor(() =>
             expect(result.current.form.values.name).not.toBe('')
         );
+    });
+
+    it('editing a submitted rolled draft locks the reroll', () => {
+        const rolled = { ...emptyDraft('uk'), method: 'rolled' as const };
+
+        expect(setup(rolled, 'ch1').result.current.form.rollLocked).toBe(true);
+        expect(setup(rolled).result.current.form.rollLocked).toBe(false);
+        expect(
+            setup({ ...rolled, method: 'standard' }, 'ch1').result.current.form
+                .rollLocked
+        ).toBe(false);
     });
 
     it('setMethod(pointBuy) resets scores to 8', () => {
@@ -231,8 +244,8 @@ describe('usePlayerDraftForm', () => {
             'raceChoices.keen-senses',
         ]);
         result.current.submit.choiceIssues.forEach((i) => {
-            expect(i.message).toContain('errors.choiceIncomplete');
-            expect(i.message).not.toBe('errors.choiceIncomplete');
+            expect(i.message).toContain('choices.validation.incomplete');
+            expect(i.message).not.toContain('errors.');
         });
         expect(result.current.submit.error).toBe(
             'characters.draft.choicesIncomplete'
@@ -303,13 +316,12 @@ describe('usePlayerDraftForm', () => {
                 },
             ]);
 
-            expect(result.current.submit.choiceIssues).toEqual([
-                {
-                    path: 'raceChoices.x',
-                    code: 'CHOICE_INCOMPLETE',
-                    message: 'm',
-                },
-            ]);
+            const { choiceIssues } = result.current.submit;
+
+            expect(choiceIssues.map((i) => i.path)).toEqual(['raceChoices.x']);
+            expect(choiceIssues[0].message).toContain(
+                'choices.validation.incomplete'
+            );
         });
     });
 });

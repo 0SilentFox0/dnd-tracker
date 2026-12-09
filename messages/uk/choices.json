@@ -108,6 +108,7 @@
     "originFeat": "Риса походження"
   },
   "validation": {
+    "incomplete": "Не всі вибори зроблено{detail}",
     "idFormat": "Id — малі латинські літери, цифри й дефіс",
     "optionsRequired": "Додайте хоча б одну опцію",
     "featTypesRequired": "Оберіть типи рис",

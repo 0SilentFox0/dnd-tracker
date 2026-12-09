@@ -8,8 +8,6 @@ import { characterKeys } from './keys';
 
 import { createDraft, updateDraft } from '@/lib/api/characters';
 import { ApiError } from '@/lib/api/client';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
 import { pendingIssues } from '@/lib/utils/characters/choices/pending';
 import {
     draftChoicesState,
@@ -44,11 +42,16 @@ export function usePlayerDraftSubmit({
 }: PlayerDraftSubmitOptions) {
     const t = useTranslations('characters.draft');
 
-    const tRoot = useTranslator();
+    const tc = useTranslations('choices');
 
     const router = useRouter();
 
     const queryClient = useQueryClient();
+
+    const incompleteText = (issue: ChoiceIssue) =>
+        tc('validation.incomplete', {
+            detail: String(issue.params?.detail ?? ''),
+        });
 
     const submitMutation = useMutation({
         mutationFn: (refs?: ChoiceRefs) => {
@@ -84,7 +87,13 @@ export function usePlayerDraftSubmit({
 
             setChoiceIssues(
                 Array.isArray(issues?.issues)
-                    ? issues.issues.filter(isChoiceIssue)
+                    ? issues.issues
+                          .filter(isChoiceIssue)
+                          .map((i) =>
+                              i.code === 'CHOICE_INCOMPLETE'
+                                  ? { ...i, message: incompleteText(i) }
+                                  : i
+                          )
                     : []
             );
         },
@@ -131,7 +140,7 @@ export function usePlayerDraftSubmit({
         setChoiceIssues(
             issues.map((issue) => ({
                 ...issue,
-                message: translateIssue(tRoot, issue),
+                message: incompleteText(issue),
             }))
         );
 
