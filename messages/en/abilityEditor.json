@@ -80,6 +80,7 @@
     "vsTags": "Only against these sources",
     "vsCreatureTypes": "Only against creature types",
     "vsConditions": "Only against applied conditions",
+    "tick": "When it deals damage",
     "cureSave": "Removing the condition needs a saving throw",
     "vsSpells": "Only against spells",
     "whileTempHp": "Only while temp HP remain",
@@ -321,6 +322,9 @@
     },
     "saveAdvantage": {
       "label": "Advantage on saving throws"
+    },
+    "maxHpLock": {
+      "label": "Maximum HP protection"
     },
     "saveDisadvantage": {
       "label": "Disadvantage on saving throws"

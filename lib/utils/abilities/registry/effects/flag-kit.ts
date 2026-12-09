@@ -46,3 +46,21 @@ export const listParams = (group: string, a: readonly string[] | 'all') => ({
         list: { join: ', ', items: a.map((k) => seg(`options.${group}.${k}`)) },
     }),
 });
+
+export const LINKED_FIELD: FieldMeta = {
+    name: 'linkedToCondition',
+    input: 'toggle',
+    optional: true,
+};
+
+export const LINKABLE_FLAGS = new Set<FlagKey>([
+    'advantage',
+    'disadvantage',
+    'advantageForAttackers',
+    'disadvantageForAttackers',
+    'resistance',
+    'saveAdvantage',
+    'saveDisadvantage',
+    'checkAdvantage',
+    'checkDisadvantage',
+]);

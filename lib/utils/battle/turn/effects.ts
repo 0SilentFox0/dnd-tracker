@@ -10,14 +10,15 @@ import type { LogLine } from '@/types/text';
 export function applyDOTEffects(
     participant: BattleParticipant,
     participants: BattleParticipant[] = [participant],
-    rng: () => number = Math.random
+    rng: () => number = Math.random,
+    pick: (e: ActiveEffect) => boolean = (e) => !e.dotDamage?.tick
 ): { newHp: number; damageMessages: LogLine[] } {
     let currentHp = participant.combatStats.currentHp;
 
     const damageMessages: LogLine[] = [];
 
     for (const effect of participant.battleData.activeEffects) {
-        if (effect.dotDamage) {
+        if (effect.dotDamage && pick(effect)) {
             const { dice, damageType, fromSpell } = effect.dotDamage;
 
             const damagePerRound = dice

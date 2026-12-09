@@ -28,6 +28,17 @@ const cond = (
     ...(saveEnds && { saveEnds: { ability: saveEnds } }),
 });
 
+const auraWards = (): NonRandomEffect[] => [
+    {
+        kind: 'flag',
+        flag: 'resistance',
+        damageType: 'necrotic',
+        percent: 50,
+        duration: rounds(1),
+    },
+    { kind: 'flag', flag: 'maxHpLock', duration: rounds(1) },
+];
+
 const forced = (
     action:
         | 'wander'
@@ -230,7 +241,8 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 damagePerRound: '5d10',
                 damageType: 'psychic',
                 duration: rounds(SPELL_DURATION),
-                linkedToCondition: true,
+                linkedToCondition: 'frightened',
+                tick: 'failedSave',
             },
         ],
     },
@@ -816,11 +828,27 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 duration: rounds(SPELL_DURATION),
             },
             {
+                kind: 'flag',
+                flag: 'maxHpLock',
+                duration: rounds(SPELL_DURATION),
+            },
+            {
                 kind: 'anchoredZone',
                 radiusFeet: 30,
                 side: 'allies',
+                onEnter: { effects: auraWards() },
                 onTurnStart: {
-                    effects: [{ kind: 'heal', amount: 1, revive: true }],
+                    effects: [
+                        ...auraWards(),
+                        {
+                            kind: 'when',
+                            if: {
+                                type: 'targetHasCondition',
+                                condition: 'unconscious',
+                            },
+                            then: [{ kind: 'heal', amount: 1, revive: true }],
+                        },
+                    ],
                 },
                 duration: rounds(SPELL_DURATION),
             },

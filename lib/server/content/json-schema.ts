@@ -34,6 +34,7 @@ import {
     EffectSchema,
     NonRandomEffectSchema,
 } from '@/lib/utils/abilities/schema/effects';
+import { LinkedToConditionSchema } from '@/lib/utils/abilities/schema/effects-state';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
 import { TriggerSchema } from '@/lib/utils/abilities/schema/triggers';
 import { ArmorStatsSchema } from '@/lib/utils/artifacts/armor-stats';
@@ -108,6 +109,7 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [AbilityTargetSchema, 'AbilityTarget'],
     [DurationSchema, 'Duration'],
     [AbilityKeySchema, 'AbilityKey'],
+    [LinkedToConditionSchema, 'LinkedToCondition'],
     [AnyConditionSchema, 'AnyCondition'],
     [SpellFxSchema, 'SpellFx'],
     [WeaponStatsSchema, 'WeaponStats'],

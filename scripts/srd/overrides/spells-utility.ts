@@ -1626,31 +1626,30 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
             commune: utility(SELF, [askDm()]),
             // no battle rest event: the day-long incapacity stands for "until a long rest"
-            'contact-other-plane': {
-                ...effects(
-                    SELF,
-                    [
-                        {
-                            kind: 'dealDamage',
-                            amount: { spellRoll: 100 },
-                            damageType: 'psychic',
-                        },
-                        {
-                            kind: 'applyCondition',
-                            condition: 'incapacitated',
-                            duration: rounds(ROUNDS_PER_DAY),
-                        },
-                        askDm(),
-                    ],
+            'contact-other-plane': effects(
+                SELF,
+                [
                     {
-                        kind: 'save',
-                        ability: 'intelligence',
-                        dc: 15,
-                        onSuccess: 'none',
-                    }
-                ),
-                executionMode: 'utility',
-            },
+                        kind: 'dealDamage',
+                        amount: { spellRoll: 100 },
+                        damageType: 'psychic',
+                    },
+                    {
+                        kind: 'applyCondition',
+                        condition: 'incapacitated',
+                        duration: rounds(ROUNDS_PER_DAY),
+                    },
+                    note(
+                        'On a successful save the caster may ask the entity up to five questions; the DM answers.'
+                    ),
+                ],
+                {
+                    kind: 'save',
+                    ability: 'intelligence',
+                    dc: 15,
+                    onSuccess: 'none',
+                }
+            ),
             'commune-with-nature': utility(SELF, [askDm()]),
             'comprehend-languages': utility(SELF, [sheet(1, 'hour')]),
             contingency: utility(SELF, [sheet(10, 'day'), askDm()]),

@@ -532,6 +532,11 @@
     "breakOnDamageFrom": {
       "sourceSide": "сторони джерела"
     },
+    "tick": {
+      "turnStart": "на початку ходу",
+      "turnEnd": "наприкінці ходу",
+      "failedSave": "при провалі рятунку"
+    },
     "endsOn": {
       "allyHelp": "сусідній союзник допомагає"
     },
@@ -862,7 +867,7 @@
     "effects": {
       "dealDamage": "шкода {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}",
       "heal": "{revive, select, yes {воскресіння} other {лікування}} {amount}{pool, select, yes { (ділиться між цілями)} other {}}{upcast, plural, =0 {} other { +# за рівень комірки}}",
-      "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}",
+      "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}{tick, select, turnEnd {, наприкінці ходу носія} failedSave {, при провалі рятунку від стану} other {}}",
       "hot": "лікування {amount}/раунд × {rounds}",
       "hotTemp": "тимчасові HP {amount}/раунд × {rounds}",
       "maxHpReduce": "макс. HP −{amount}{fromDamage, select, yes { (на завдану шкоду)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
@@ -977,6 +982,7 @@
       "fireWave": "влучання обпікає ворогів позаду цілі (конус {size} фт): {percent}% шкоди вогнем",
       "banishSummons": "прикликані ворогом істоти втрачають {percent}% HP",
       "saveAdvantage": "перевага на рятівні кидки{hasList, select, yes { ({list})} other {}}{vsSpells, select, yes { проти заклинань} other {}}{hasTags, select, yes { проти: {tags}} other {}}{hasConditions, select, yes { що накладають стани: {conditions}} other {}}{hasTypes, select, yes { від істот: {types}} other {}}",
+      "maxHpLock": "максимум HP не знижується",
       "saveDisadvantage": "недолік на рятівні кидки{hasList, select, yes { ({list})} other {}}{hasTags, select, yes { проти: {tags}} other {}}",
       "autoFailSave": "автопровал рятівних кидків{hasList, select, yes { ({list})} other {}}",
       "saveProficiency": "майстерність в рятівних кидках{hasList, select, yes { ({list})} other {}}",

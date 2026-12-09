@@ -126,7 +126,12 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
         kind: z.literal('save'),
         ability: z.enum(ABILITY_KEYS),
         orAbility: z.enum(ABILITY_KEYS).optional(),
-        dc: z.number().int().min(1).max(30).optional(),
+        // published as `{}` (1..30) to stay inside the AI tool-schema size
+        dc: z
+            .custom<number>(
+                (n) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 30
+            )
+            .optional(),
         onSuccess: z.enum(['half', 'none']),
         tags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
         immunityAfterSave: z

@@ -9,6 +9,7 @@ import {
     NonRandomEffectSchema,
     StaticEffectSchema,
 } from '@/lib/utils/abilities/schema/effects';
+import { LinkedToConditionSchema } from '@/lib/utils/abilities/schema/effects-state';
 import { DICE_RE } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import {
@@ -94,6 +95,7 @@ export const GrantAbilitySchema = z
         target: z.enum(['self', 'targets']),
         duration: DurationSchema,
         useCasterDc: z.literal(true).optional(),
+        linkedToCondition: LinkedToConditionSchema.optional(),
         consumeOnUse: z.literal(true).optional(),
         onSuccess: z.literal(true).optional(),
         saveEnds: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),

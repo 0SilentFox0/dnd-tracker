@@ -15,8 +15,9 @@ import {
     EndEffectSchema,
     HealSchema,
     HotSchema,
+    LinkedToConditionSchema,
 } from './effects-state';
-import { flagBase, ignoreDifficultTerrainFlag } from './flag-base';
+import { flagBase, ignoreDifficultTerrainFlag, linkableFlagBase } from './flag-base';
 import { DAMAGE_FLAG_SCHEMAS } from './flags-damage';
 import { SAVE_FLAG_SCHEMAS } from './flags-save';
 import {
@@ -104,6 +105,7 @@ const ModifyStatSchema = z
         roll: DiceBonusSchema.optional(),
         spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
         until: z.literal('turnEnd').optional(),
+        linkedToCondition: LinkedToConditionSchema.optional(),
         ...timed,
     })
     .refine((e) => hasValue(e) || e.atLeast !== undefined, {
@@ -194,7 +196,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
         range: z.number().int().min(5).max(1000),
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('advantage'),
         attackKind: z.enum([...ATTACK_KINDS, 'all']),
         attackAbility: AbilityKeySchema.optional(),
@@ -203,17 +205,17 @@ const FlagSchema = z.discriminatedUnion('flag', [
         until: z.literal('turnEnd').optional(),
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('disadvantage'),
         consumeOn: z.literal('ownAttack').optional(),
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('disadvantageForAttackers'),
         vsCreatureTypes: creatureTypeList.optional(),
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('advantageForAttackers'),
         vsCreatureTypes: creatureTypeList.optional(),
     }),
@@ -222,7 +224,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
     z.object({ ...flagBase, flag: z.literal('noHealing') }),
     z.object({ ...flagBase, flag: z.literal('revealed') }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('resistance'),
         damageType: z.string().min(1),
         percent: z
@@ -318,7 +320,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
     }),
     ...SAVE_FLAG_SCHEMAS,
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('saveDisadvantage'),
         abilities: AbilitiesOrAll,
         vsTags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
@@ -329,12 +331,12 @@ const FlagSchema = z.discriminatedUnion('flag', [
         abilities: z.array(AbilityKeySchema).min(1),
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('checkAdvantage'),
         skills: SkillsOrAll,
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('checkDisadvantage'),
         skills: SkillsOrAll,
     }),

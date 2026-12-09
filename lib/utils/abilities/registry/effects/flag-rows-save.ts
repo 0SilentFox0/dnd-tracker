@@ -2,6 +2,7 @@ import {
     type FlagDefinition,
     flagSeg,
     listParams,
+    plain,
     SAVE_ABILITY_OPTIONS,
     SAVE_TAG_OPTIONS,
 } from './flag-kit';
@@ -10,6 +11,7 @@ import { seg } from '@/lib/utils/abilities/segments';
 
 export const SAVE_FLAG_ROWS: {
     saveAdvantage: FlagDefinition<'saveAdvantage'>;
+    maxHpLock: FlagDefinition<'maxHpLock'>;
 } = {
     saveAdvantage: {
         fields: [
@@ -47,4 +49,5 @@ export const SAVE_FLAG_ROWS: {
             }),
         ],
     },
+    maxHpLock: plain('maxHpLock'),
 };

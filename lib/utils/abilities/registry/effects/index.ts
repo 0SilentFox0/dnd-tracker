@@ -86,6 +86,7 @@ import type {
     EffectKind,
 } from '@/lib/utils/abilities/schema';
 import {
+    DOT_TICKS,
     FORCED_ACTIONS,
     LEAVE_MAP_MODES,
     MANEUVERS,
@@ -241,6 +242,12 @@ const BASE_EFFECT_REGISTRY: {
             { ...AMOUNT, name: 'damagePerRound' },
             { name: 'damageType', input: 'text' },
             { name: 'linkedToCondition', input: 'toggle', optional: true },
+            {
+                name: 'tick',
+                input: 'select',
+                optional: true,
+                options: DOT_TICKS.map((value) => ({ value })),
+            },
             TARGET_FIELD,
             REQUIRED_DURATION,
         ],

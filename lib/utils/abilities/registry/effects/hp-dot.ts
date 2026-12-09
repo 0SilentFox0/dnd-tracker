@@ -1,5 +1,5 @@
 import { amountSegment, damageTypeSegment } from '../labels';
-import { linkedConditionId } from './linked-condition';
+import { linkAnchor } from './linked-condition';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { textRef } from '@/lib/i18n/text-ref';
@@ -76,11 +76,14 @@ export function applyDot(
 
         if (dmg <= 0) continue;
 
-        const linkedTo = effect.linkedToCondition
-            ? linkedConditionId(t, ability.key, input.ownerId)
-            : undefined;
+        const linkedTo = linkAnchor(
+            effect.linkedToCondition,
+            t,
+            ability.key,
+            input.ownerId
+        );
 
-        if (effect.linkedToCondition && !linkedTo) continue;
+        if (linkedTo === null) continue;
 
         ps = replaceParticipant(
             ps,
@@ -105,6 +108,8 @@ export function applyDot(
                         }),
                         damageType: effect.damageType,
                         ...(fromSpell && { fromSpell: true }),
+                        ...(effect.tick &&
+                            effect.tick !== 'turnStart' && { tick: effect.tick }),
                     },
                 },
                 ctx.round
@@ -200,6 +205,7 @@ export const describeDot = (e: Of<'dot'>): Segment[] => [
         amount: amountSegment(e.damagePerRound),
         rounds: rounds(e),
         linked: e.linkedToCondition ? 'yes' : 'no',
+        tick: e.tick ?? 'turnStart',
     }),
 ];
 

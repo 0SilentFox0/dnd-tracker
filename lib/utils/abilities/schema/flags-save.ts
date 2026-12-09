@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { flagBase } from './flag-base';
-import { CONDITION_KEY_RE, SAVE_SOURCE_TAGS } from './kinds';
+import { flagBase, linkableFlagBase } from './flag-base';
+import { SAVE_SOURCE_TAGS } from './kinds';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 
@@ -12,20 +12,17 @@ const AbilitiesOrAll = z.union([
 
 export const SAVE_FLAG_SCHEMAS = [
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('saveAdvantage'),
         abilities: AbilitiesOrAll,
         vsSpells: z.boolean().optional(),
         vsTags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
-        vsConditions: z
-            .array(z.string().regex(CONDITION_KEY_RE))
-            .min(1)
-            .max(6)
-            .optional(),
+        vsConditions: z.array(z.string().max(40)).min(1).max(6).optional(),
         vsCreatureTypes: z
             .array(z.string().trim().min(1).max(60))
             .min(1)
             .max(20)
             .optional(),
     }),
+    z.object({ ...flagBase, flag: z.literal('maxHpLock') }),
 ] as const;

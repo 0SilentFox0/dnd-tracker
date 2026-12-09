@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 import { AbilityTargetSchema, AmountSchema, DurationSchema } from './common';
-import { CONDITION_KEY_RE } from './kinds';
+import {
+    CONDITION_KEY_RE,
+    CUSTOM_CONDITION_KEY_RE,
+    DOT_TICKS,
+} from './kinds';
 
 const target = { target: AbilityTargetSchema.optional() };
 
@@ -15,12 +19,19 @@ export const HealSchema = z.object({
     ...target,
 });
 
+export const LinkedToConditionSchema = z.union([
+    z.literal(true),
+    z.string().regex(CONDITION_KEY_RE),
+    z.string().regex(CUSTOM_CONDITION_KEY_RE),
+]);
+
 export const DotSchema = z.object({
     kind: z.literal('dot'),
     damagePerRound: AmountSchema,
     damageType: z.string().min(1),
     duration: DurationSchema,
-    linkedToCondition: z.literal(true).optional(),
+    linkedToCondition: LinkedToConditionSchema.optional(),
+    tick: z.enum(DOT_TICKS).optional(),
     ...target,
 });
 

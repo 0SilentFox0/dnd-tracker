@@ -63,6 +63,24 @@ export const FRIENDLY_FIRE_SPELLS: ReadonlySet<string> = new Set(
     ].map((slug) => `srd-2024_${slug}`)
 );
 
+const suggestionOrders = (n: number): SpellEffect => ({
+    kind: 'chooseOne',
+    options: (['halt', 'flee', 'approach'] as const).map(
+        (action): ChooseOneOption => ({
+            kind: 'grantAbility',
+            target: 'targets',
+            duration: rounds(n),
+            linkedToCondition: 'charmed',
+            ability: {
+                id: `suggestion-${action}`,
+                name: `Suggestion: ${action}`,
+                trigger: { event: 'turnStart' },
+                effects: [{ kind: 'forcedAction', action, target: 'self' }],
+            },
+        })
+    ),
+});
+
 const FIGHTING_ADVANTAGE_SAVE: SpellOverride['resolution'] = {
     kind: 'save',
     ability: 'wisdom',
@@ -2069,6 +2087,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 breakOnDamage: true,
                 breakOnDamageFrom: 'sourceSide',
             },
+            suggestionOrders(14400),
         ],
     },
     'srd-2024_suggestion': {
@@ -2080,6 +2099,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 breakOnDamage: true,
                 breakOnDamageFrom: 'sourceSide',
             },
+            suggestionOrders(8 * HOUR),
         ],
     },
     'srd-2024_dominate-person': {
@@ -2216,6 +2236,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'applyCondition',
                 condition: 'poisoned',
                 duration: rounds(SPELL_DURATION),
+                cureSave: 'constitution',
                 saveEnds: {
                     ability: 'constitution',
                     tally: {
@@ -2224,6 +2245,25 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                         onFail: [{ condition: 'poisoned' }],
                     },
                 },
+            },
+            {
+                kind: 'chooseOne',
+                options: [
+                    'strength',
+                    'dexterity',
+                    'constitution',
+                    'intelligence',
+                    'wisdom',
+                    'charisma',
+                ].map(
+                    (ability): ChooseOneOption => ({
+                        kind: 'flag',
+                        flag: 'saveDisadvantage',
+                        abilities: [ability as 'strength'],
+                        duration: rounds(SPELL_DURATION),
+                        linkedToCondition: 'poisoned',
+                    })
+                ),
             },
         ],
     },
@@ -2242,6 +2282,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 damagePerRound: '5d4',
                 damageType: 'acid',
                 duration: rounds(1),
+                tick: 'turnEnd',
             },
         ],
     },

@@ -8,6 +8,8 @@ import {
     ABILITY_OPTIONS,
     type FlagDefinition,
     flagSeg,
+    LINKABLE_FLAGS,
+    LINKED_FIELD,
     listParams,
     plain,
     SAVE_ABILITY_OPTIONS,
@@ -478,7 +480,9 @@ onAbilityInstall(() => {
     FLAG_OPTIONS.push(...FLAG_KEYS.map((value) => ({ value })));
 
     for (const [k, d] of entries) {
-        FLAG_FIELDS[k] = d.fields;
+        FLAG_FIELDS[k] = LINKABLE_FLAGS.has(k)
+            ? [...d.fields, LINKED_FIELD]
+            : d.fields;
         FLAG_DEFAULTS[k] = d.defaults;
     }
 });

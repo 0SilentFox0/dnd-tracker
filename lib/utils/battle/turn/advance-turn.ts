@@ -1,3 +1,4 @@
+import { tickDots } from './dot-tick';
 import { finishTurnEffects } from './end-turn-cleanup';
 import { beforeAdvanceHooks, runTurnHooks } from './hooks';
 import { runAdvanceTurnLoop } from './run-advance-turn-loop';
@@ -177,6 +178,25 @@ function advanceFrom(
         if (zoned.messages.length > 0)
             actions.push(turnEndAction(ending, scene, zoned.messages));
 
+        const tickCtx = {
+            round: scene.round,
+            rng: rng ?? Math.random,
+            map,
+            rules,
+        };
+
+        const endDots = tickDots(
+            order,
+            ending.basicInfo.id,
+            { tick: 'turnEnd' },
+            tickCtx
+        );
+
+        order = endDots.participants;
+
+        if (endDots.messages.length > 0)
+            actions.push(turnEndAction(ending, scene, endDots.messages));
+
         const finished = finishTurnEffects(
             findParticipant(order, ending.basicInfo.id) ?? ending,
             {
@@ -212,12 +232,26 @@ function advanceFrom(
                 saveCtx
             );
 
-            if (!fired) continue;
+            if (fired) {
+                order = fired.participants;
 
-            order = fired.participants;
+                if (fired.messages.length > 0)
+                    actions.push(turnEndAction(ending, scene, fired.messages));
+            }
 
-            if (fired.messages.length > 0)
-                actions.push(turnEndAction(ending, scene, fired.messages));
+            if (r.success) continue;
+
+            const failed = tickDots(
+                order,
+                ending.basicInfo.id,
+                { tick: 'failedSave', anchorId: r.effectId },
+                saveCtx
+            );
+
+            order = failed.participants;
+
+            if (failed.messages.length > 0)
+                actions.push(turnEndAction(ending, scene, failed.messages));
         }
 
         if (finished.messages.length > 0)

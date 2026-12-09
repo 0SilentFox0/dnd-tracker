@@ -15,7 +15,7 @@ import {
     eventDamage,
     eventSpellRoll,
 } from '@/lib/utils/abilities/engine/core/events';
-import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
+import { healFlagsOf, maxHpLocked } from '@/lib/utils/abilities/engine/core/heal-flags';
 import {
     findParticipant,
     isActive,
@@ -362,6 +362,8 @@ export function applyMaxHpBoost(
 
         if (effect.reduce ? t.combatStats.status === CombatStatus.DEAD : !isActive(t))
             continue;
+
+        if (effect.reduce && maxHpLocked(ps, id)) continue;
 
         const amount = resolveAmount(effect.amount, {
             owner,

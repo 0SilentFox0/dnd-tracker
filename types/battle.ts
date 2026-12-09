@@ -102,6 +102,7 @@ export interface ActiveEffect {
         dice?: string;
         damageType: string;
         fromSpell?: boolean;
+        tick?: 'turnEnd' | 'failedSave';
     };
     hotHeal?: {
         healPerRound: number;

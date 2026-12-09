@@ -12,6 +12,7 @@ import {
     effectSource,
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
+import { linkAnchor } from '@/lib/utils/abilities/registry/effects/linked-condition';
 import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
@@ -116,6 +117,15 @@ export function applyGrantAbilities({
                     holder
                 );
 
+            const anchor = linkAnchor(
+                effect.linkedToCondition,
+                holder,
+                ability.key,
+                casterId
+            );
+
+            if (anchor === null) continue;
+
             const attacks = ruleSystemOf(flow.ctx.rules).traits?.grantedAttacks?.(
                 [granted],
                 holder,
@@ -133,6 +143,7 @@ export function applyGrantAbilities({
                             : 'buff',
                     rounds,
                     stackable: false,
+                    ...(anchor && { linkedTo: anchor }),
                     ...(effect.saveEnds &&
                         saveDc !== undefined && {
                             saveEnds: {

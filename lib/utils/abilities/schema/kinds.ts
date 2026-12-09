@@ -167,6 +167,8 @@ export const CONDITION_KEYS = [
     EffectMarker.IMMOBILIZED,
 ] as const;
 
+export const DOT_TICKS = ['turnStart', 'turnEnd', 'failedSave'] as const;
+
 export const CONDITION_KEY_RE = /^[a-z][a-z0-9_]{0,39}$/;
 
 export type StandardConditionKey = string;
