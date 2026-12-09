@@ -52,14 +52,13 @@ async function assertNameFree(
         });
 }
 
-const withHalf = <T extends object>(profs: T, half: boolean | undefined) =>
-    half === undefined ? profs : { ...profs, half };
-
-function updateData(data: UpdateInput): Prisma.GameClassUncheckedUpdateInput {
+function updateData(
+    data: UpdateInput,
+    storedHalf: boolean | undefined
+): Prisma.GameClassUncheckedUpdateInput {
     const {
         savingThrows,
         proficiencies,
-        halfProficiency,
         skillChoices,
         features,
         subclasses,
@@ -71,7 +70,11 @@ function updateData(data: UpdateInput): Prisma.GameClassUncheckedUpdateInput {
         ...rest,
         ...(savingThrows && { savingThrows: toInputJson(savingThrows) }),
         ...(proficiencies && {
-            proficiencies: toInputJson(withHalf(proficiencies, halfProficiency)),
+            proficiencies: toInputJson({
+                ...proficiencies,
+                ...(proficiencies.half === undefined &&
+                    storedHalf !== undefined && { half: storedHalf }),
+            }),
         }),
         ...(skillChoices && { skillChoices: toInputJson(skillChoices) }),
         ...(features && { features: toInputJson(features) }),
@@ -122,9 +125,7 @@ export const classesResource = defineResource<
                 color: data.color ?? null,
                 hitDie: data.hitDie,
                 savingThrows: toInputJson(data.savingThrows),
-                proficiencies: toInputJson(
-                    withHalf(data.proficiencies, data.halfProficiency)
-                ),
+                proficiencies: toInputJson(data.proficiencies),
                 skillChoices: toInputJson(data.skillChoices),
                 caster: data.caster,
                 spellcastingAbility: data.spellcastingAbility,
@@ -189,7 +190,7 @@ export const classesResource = defineResource<
 
         return prisma.gameClass.update({
             where: { id: existing.id },
-            data: updateData(data),
+            data: updateData(data, stored.proficiencies.half),
         });
     },
     async remove(actor, existing) {

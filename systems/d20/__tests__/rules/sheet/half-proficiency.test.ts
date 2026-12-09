@@ -5,15 +5,21 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { d20HalfProficiency } from '@/systems/d20/rules/sheet/half-proficiency';
 import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
 
-const entry = (half?: boolean): ResolvedClassEntry =>
+const entry = (half?: boolean, level = 2): ResolvedClassEntry =>
     ({
-        class: { halfProficiency: half } as GameClassData,
+        level,
+        class: { proficiencies: { half } } as GameClassData,
     }) as ResolvedClassEntry;
 
 describe('d20HalfProficiency', () => {
     it('is true when any class carries the flag', () => {
         expect(d20HalfProficiency([entry(true)])).toBe(true);
         expect(d20HalfProficiency([entry(false), entry(true)])).toBe(true);
+    });
+
+    it('applies from class level 2 only', () => {
+        expect(d20HalfProficiency([entry(true, 1)])).toBe(false);
+        expect(d20HalfProficiency([entry(true, 2)])).toBe(true);
     });
 
     it('is false without the flag, classes or a resolved class', () => {

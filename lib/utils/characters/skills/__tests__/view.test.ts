@@ -24,6 +24,7 @@ const bg = {
 const cls = (extra: Partial<GameClassData> = {}) =>
     ({
         id: 'c1',
+        proficiencies: { armor: [], weapons: [], tools: [] },
         skillChoices: { count: 2, from: ['arcana', 'history'] },
         subclasses: [],
         features: [],
@@ -35,6 +36,7 @@ const view = (
         classData?: GameClassData | null;
         manual?: unknown;
         backgroundId?: string | null;
+        classLevel?: number;
     } = {}
 ) =>
     skillLedgerView({
@@ -45,7 +47,7 @@ const view = (
             backgroundId: over.backgroundId === undefined ? 'bg' : over.backgroundId,
             raceChoices: {},
             feats: [],
-            classes: over.classData === null ? [] : [{ classId: 'c1', level: 1 }],
+            classes: over.classData === null ? [] : [{ classId: 'c1', level: over.classLevel ?? 1 }],
         },
         refs: {
             race: null,
@@ -84,10 +86,17 @@ describe('skillLedgerView', () => {
         expect(rowOf(view({ manual: { arcana: 2 } }), 'arcana').level).toBe(2);
     });
 
-    it('applies the half proficiency flag of the class', () => {
-        const v = view({ classData: cls({ halfProficiency: true }) });
+    it('applies the half proficiency flag from class level 2', () => {
+        const classData = cls({
+            proficiencies: { armor: [], weapons: [], tools: [], half: true },
+        });
 
-        expect(rowOf(v, 'stealth').level).toBe(0.5);
+        expect(
+            rowOf(view({ classData, classLevel: 1 }), 'stealth').level
+        ).toBe(0);
+        expect(
+            rowOf(view({ classData, classLevel: 2 }), 'stealth').level
+        ).toBe(0.5);
     });
 
     it('survives no class and no background', () => {

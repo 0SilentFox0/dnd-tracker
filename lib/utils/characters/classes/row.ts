@@ -82,8 +82,8 @@ export function toGameClassData(row: GameClass): GameClassData {
             armor: strings(proficiencies.armor),
             weapons: strings(proficiencies.weapons),
             tools: strings(proficiencies.tools),
+            ...(proficiencies.half === true && { half: true }),
         },
-        ...(proficiencies.half === true && { halfProficiency: true }),
         ...(multiclass && {
             multiclassProficiencies: {
                 armor: strings(multiclass.armor),

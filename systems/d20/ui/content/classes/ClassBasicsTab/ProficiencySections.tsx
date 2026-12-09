@@ -98,9 +98,14 @@ export function ProficiencyLists({ data, patch }: Props) {
                 className="ds-span flex items-center gap-2 text-sm"
             >
                 <Checkbox
-                    checked={data.halfProficiency === true}
+                    checked={data.proficiencies.half === true}
                     onCheckedChange={(checked) =>
-                        patch({ halfProficiency: checked === true })
+                        patch({
+                            proficiencies: {
+                                ...data.proficiencies,
+                                half: checked === true,
+                            },
+                        })
                     }
                 />
                 {t('classes.basics.halfProficiency')}

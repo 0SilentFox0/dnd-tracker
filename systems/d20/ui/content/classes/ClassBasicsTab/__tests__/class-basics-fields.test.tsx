@@ -111,7 +111,9 @@ describe('ProficiencyLists', () => {
                 .querySelector('button')!
         );
 
-        expect(patch).toHaveBeenCalledWith({ halfProficiency: true });
+        expect(patch).toHaveBeenCalledWith({
+            proficiencies: expect.objectContaining({ half: true }),
+        });
     });
 
     it('parses a comma list into the matching proficiency only', () => {

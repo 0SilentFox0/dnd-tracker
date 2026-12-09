@@ -34,14 +34,18 @@ export interface GameClassData {
     color: string | null;
     hitDie: HitDie;
     savingThrows: AbilityKey[];
-    proficiencies: { armor: string[]; weapons: string[]; tools: string[] };
+    proficiencies: {
+        armor: string[];
+        weapons: string[];
+        tools: string[];
+        half?: boolean;
+    };
     multiclassProficiencies?: {
         armor: string[];
         weapons: string[];
         skills?: { count: number; from: string[] };
     };
     skillChoices: { count: number; from: string[] };
-    halfProficiency?: boolean;
     caster: ClassCaster;
     spellcastingAbility: AbilityKey | null;
     features: ClassFeature[];

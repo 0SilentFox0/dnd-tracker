@@ -233,7 +233,7 @@ describe('d20SheetBlock', () => {
                     skills: { stealth: true },
                 },
                 classes: [
-                    { class: { halfProficiency: true } },
+                    { level: 2, class: { proficiencies: { half: true } } },
                 ] as unknown as ResolvedClassEntry[],
             })
         );
@@ -298,8 +298,8 @@ describe('d20SheetBlock', () => {
         const p = hero();
 
         const classes = [
-            { level: 3, class: { hitDie: 8 } },
-            { level: 2, class: { hitDie: 6 } },
+            { level: 3, class: { hitDie: 8, proficiencies: {} } },
+            { level: 2, class: { hitDie: 6, proficiencies: {} } },
             { level: 1, class: null },
         ] as unknown as ResolvedClassEntry[];
 

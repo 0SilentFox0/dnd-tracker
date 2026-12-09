@@ -16,7 +16,7 @@ vi.mock('@/lib/server/classes/class-name', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createClassSchema } from '@/lib/schemas';
+import { createClassSchema, updateClassSchema } from '@/lib/schemas';
 import type { Actor } from '@/lib/utils/api/actor';
 import { classesResource } from '@/systems/d20/server/content/classes';
 
@@ -129,5 +129,73 @@ describe('classesResource', () => {
             status: 400,
         });
         expect(db.gameClass.update).not.toHaveBeenCalled();
+    });
+});
+
+describe('classesResource half proficiency', () => {
+    it('schema accepts proficiencies.half and create stores it', async () => {
+        const data = createClassSchema.parse({
+            name: 'Bard',
+            proficiencies: { armor: [], weapons: [], tools: [], half: true },
+        });
+
+        expect(data.proficiencies.half).toBe(true);
+
+        await classesResource.create(actor, data);
+
+        expect(db.gameClass.create).toHaveBeenCalledWith({
+            data: expect.objectContaining({
+                proficiencies: expect.objectContaining({ half: true }),
+            }),
+        });
+    });
+
+    it('PATCH of proficiencies without the flag keeps the stored one', async () => {
+        const existing = {
+            id: 'k1',
+            name: 'Bard',
+            proficiencies: { armor: [], weapons: [], tools: [], half: true },
+        } as never;
+
+        await classesResource.update(
+            actor,
+            existing,
+            updateClassSchema.parse({
+                proficiencies: { armor: ['Light'], weapons: [], tools: [] },
+            })
+        );
+
+        expect(db.gameClass.update).toHaveBeenCalledWith({
+            where: { id: 'k1' },
+            data: expect.objectContaining({
+                proficiencies: expect.objectContaining({
+                    armor: ['Light'],
+                    half: true,
+                }),
+            }),
+        });
+    });
+
+    it('an explicit false clears the flag', async () => {
+        const existing = {
+            id: 'k1',
+            name: 'Bard',
+            proficiencies: { armor: [], weapons: [], tools: [], half: true },
+        } as never;
+
+        await classesResource.update(
+            actor,
+            existing,
+            updateClassSchema.parse({
+                proficiencies: { armor: [], weapons: [], tools: [], half: false },
+            })
+        );
+
+        expect(db.gameClass.update).toHaveBeenCalledWith({
+            where: { id: 'k1' },
+            data: expect.objectContaining({
+                proficiencies: expect.objectContaining({ half: false }),
+            }),
+        });
     });
 });
