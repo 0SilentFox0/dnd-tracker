@@ -68,8 +68,13 @@ describe('wind wall against d20 attacks', () => {
 
     it('thrown weapons are stopped, melee and trait-less shots are not', () => {
         expect(shoot({ traits: ['thrown'] }).isHit).toBe(false);
-        expect(shoot({ type: AttackType.MELEE, traits: ['thrown'] }).isHit).toBe(true);
-        expect(shoot({ traits: [] }).isHit).toBe(true);
+        expect(shoot({ type: AttackType.MELEE, traits: ['thrown'] }).isHit).toBe(false);
+        expect(shoot({ type: AttackType.MELEE }).isHit).toBe(true);
+    });
+
+    it('a trait-less statblock bow shot is stopped, a non-physical ranged attack is not', () => {
+        expect(shoot({ name: 'Longbow', traits: undefined }).isHit).toBe(false);
+        expect(shoot({ damageType: 'acid' }).isHit).toBe(true);
     });
 
     it('without the zone the arrow lands', () => {

@@ -109,8 +109,13 @@ describe('ILL-1 sight', () => {
 });
 
 describe('ILL-1 fog of war', () => {
-    const base = (map: BattleMapConfig, participants: ReturnType<typeof hero>[]) =>
+    const base = (
+        map: BattleMapConfig,
+        participants: ReturnType<typeof hero>[],
+        shareAllies = true
+    ) =>
         fogView({
+            shareAllies,
             map,
             participants,
             mode: 'vision',
@@ -142,6 +147,17 @@ describe('ILL-1 fog of war', () => {
 
         expect(base(wall({ seenThroughBy: ['ally'] }), [mine(), ally, foe]).visible.has(FAR)).toBe(true);
         expect(base(wall({ seenThroughBy: ['foe'] }), [mine(), ally, foe]).visible.has(FAR)).toBe(false);
+    });
+
+    it('an ally study does not open the fog when ally vision is not shared', () => {
+        const ally = placed('ally', { at: { x: 1, y: 1 }, side: ParticipantSide.ALLY });
+
+        ally.basicInfo.controlledBy = 'dm';
+
+        const map = wall({ seenThroughBy: ['ally'] });
+
+        expect(base(map, [mine(), ally], false).visible.has(FAR)).toBe(false);
+        expect(base(map, [mine(), ally], true).visible.has(FAR)).toBe(true);
     });
 });
 
@@ -184,6 +200,11 @@ describe('ILL-1 Study action', () => {
         expect(validateCoreAction('study', hero(), [hero()], plain, DEFAULT_RULES)).not.toBeNull();
         expect(validateCoreAction('study', hero(), [hero()], wall(), DEFAULT_RULES)).toBeNull();
         expect(studiableZones(wall({ seenThroughBy: ['hero'] }), hero(), DEFAULT_RULES)).toEqual([]);
+    });
+
+    it('skips hidden illusion zones', () => {
+        expect(studiableZones(wall({ hidden: true }), hero(), DEFAULT_RULES)).toEqual([]);
+        expect(validateCoreAction('study', hero(), [hero()], wall({ hidden: true }), DEFAULT_RULES)).not.toBeNull();
     });
 
     it('a success records the viewer and spends the action', () => {

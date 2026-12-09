@@ -435,8 +435,10 @@
         "keys": []
       },
       "srd-2024_dream": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "REST_DENIAL"
+        ]
       },
       "srd-2024_druidcraft": {
         "verdict": "NARRATIVE",

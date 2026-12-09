@@ -33,6 +33,7 @@ export function studiableZones(
     return Object.entries(map.spellZones).filter(
         ([id, zone]) =>
             zone.illusion &&
+            !zone.hidden &&
             !zone.seenThroughBy?.includes(actor.basicInfo.id) &&
             Object.entries(map.terrain ?? {}).some(
                 ([key, cell]) =>

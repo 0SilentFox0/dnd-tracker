@@ -84,7 +84,7 @@ export function fogView({
                       radius,
                       tileBlocksSight,
                       illusoryCellsFor(map, p, [...participants], {
-                          bySide: true,
+                          bySide: shareAllies,
                       })
                   ),
               ])

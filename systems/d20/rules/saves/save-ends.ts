@@ -278,7 +278,7 @@ function waitsOutsideTurnEnd(
 
     if (save?.by === 'action') return true;
 
-    if (save?.when !== 'noSightOfSource') return false;
+    if (save?.when !== 'noSightOfSource' || !map) return false;
 
     const world = withSelf(participants, bearer);
 

@@ -65,6 +65,12 @@ describe('saveEnds.when noSightOfSource', () => {
         expect(left(r.participant)).toBe(0);
     });
 
+    it('without a map the save is rolled every turn end', () => {
+        const r = turnEnd(scene(e));
+
+        expect(r.results).toHaveLength(1);
+    });
+
     it('an effect without `when` still rolls every turn end', () => {
         const plain = frightened({ ability: 'wisdom', dc: 10 });
 
