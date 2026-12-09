@@ -38,6 +38,7 @@ export function UnitFormPage({
     return (
         <HudFormPage
             width="wide"
+            flat
             header={{
                 ...header,
                 back: {
@@ -82,7 +83,7 @@ export function UnitFormBody({
             id={FORM_ID}
             onSubmit={editor.actions.submit}
             tabs={unitFormTabs({ campaignId, editor, abilityIssues, t: tr })}
-            tabStyles={{ variant: 'rail' }}
+            tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
             error={
                 editor.status.error
                     ? editor.status.error.message || t('error')
