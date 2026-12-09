@@ -2,6 +2,8 @@ import type { EditorState, SystemUi } from './types';
 
 import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
+import { useChoiceRefs, useSkillLedger } from '@/lib/hooks/characters';
+import { formChoicesState } from '@/lib/utils/characters/choices/picks';
 import type { SheetTotal } from '@/types/characters';
 
 export function CombatEditTab({
@@ -16,6 +18,21 @@ export function CombatEditTab({
     armorClass: SheetTotal | null | undefined;
 }) {
     const { form } = state.editor;
+
+    const { formData, abilityScores, skills } = form;
+
+    const refs = useChoiceRefs(campaignId, formData.basicInfo.race);
+
+    const ledger = useSkillLedger({
+        campaignId,
+        refs,
+        state: formChoicesState(formData),
+        classMode: state.heroClassMode,
+        level: formData.basicInfo.level,
+        scores: abilityScores.data,
+        manual: skills.data.skills,
+        setSkillLevel: skills.handlers.setSkillLevel,
+    });
 
     const hasClasses =
         state.classesEnabled &&
@@ -36,7 +53,7 @@ export function CombatEditTab({
                 classArmor={hasClasses ? armorClass : undefined}
             />
             {!Ui.hideProgression && (
-                <CharacterSkillsSection skills={form.skills} />
+                <CharacterSkillsSection skills={form.skills} ledger={ledger} />
             )}
         </div>
     );
