@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useEffectEvent, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ChoicePicker, type PickerContext } from '../picker/ChoicePicker';
@@ -21,6 +21,7 @@ import { useTranslator } from '@/lib/i18n/use-translator';
 import { mergeBackground } from '@/lib/utils/backgrounds/selection';
 import { classChoiceDefs } from '@/lib/utils/characters/choices/class-choices';
 import { isChoiceOpen } from '@/lib/utils/characters/choices/count';
+import type { BackgroundData } from '@/types/backgrounds';
 import type {
     Choice,
     ChoiceHero,
@@ -56,6 +57,21 @@ export function ChoicesEditor({
 
     const [creatingBackground, setCreatingBackground] = useState(false);
 
+    // Radix's native select emits onValueChange('') for a value whose option is not rendered yet, so the option goes in one commit and the selection in the next
+    const [created, setCreated] = useState<BackgroundData | null>(null);
+
+    const selectCreated = useEffectEvent((b: BackgroundData) =>
+        set({ ...data, ...mergeBackground(data, { backgroundId: b.id }) })
+    );
+
+    useEffect(() => {
+        if (created) selectCreated(created);
+    }, [created]);
+
+    const backgroundsById = created
+        ? { [created.id]: created, ...refs.backgroundsById }
+        : refs.backgroundsById;
+
     const tg = useTranslator('gameTerms');
 
     const base = pickerBase(data, refs, hero, saved);
@@ -86,7 +102,7 @@ export function ChoicesEditor({
     const raceDefs = refs.race?.choices ?? [];
 
     const background = data.backgroundId
-        ? refs.backgroundsById?.[data.backgroundId]
+        ? backgroundsById?.[data.backgroundId]
         : null;
 
     const backgroundFeat = background?.originFeatId
@@ -117,9 +133,9 @@ export function ChoicesEditor({
                             }
                             allowNone
                             noneLabel={t('editor.noBackground')}
-                            options={Object.values(
-                                refs.backgroundsById ?? {}
-                            ).map((b) => ({ value: b.id, label: b.name }))}
+                            options={Object.values(backgroundsById ?? {}).map(
+                                (b) => ({ value: b.id, label: b.name })
+                            )}
                         />
                     </Label>
                     <p className="text-xs text-hud-muted">
@@ -138,14 +154,7 @@ export function ChoicesEditor({
                                 open={creatingBackground}
                                 onOpenChange={setCreatingBackground}
                                 campaignId={createBackground.campaignId}
-                                onCreated={(b) =>
-                                    set({
-                                        ...data,
-                                        ...mergeBackground(data, {
-                                            backgroundId: b.id,
-                                        }),
-                                    })
-                                }
+                                onCreated={setCreated}
                             />
                         </>
                     )}

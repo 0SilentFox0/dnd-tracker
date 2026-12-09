@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CharacterChoicesTab } from '@/components/choices/character/CharacterChoicesTab';
@@ -28,10 +34,23 @@ vi.mock('@/components/choices/picker/CustomBackgroundDialog', () => ({
         onCreated,
     }: {
         open: boolean;
-        onCreated: (b: { id: string }) => void;
+        onCreated: (b: object) => void;
     }) =>
         open ? (
-            <button onClick={() => onCreated({ id: 'new-bg' })}>
+            <button
+                onClick={() =>
+                    onCreated({
+                        id: 'new-bg',
+                        name: 'New',
+                        description: null,
+                        choices: [],
+                        skillProficiencies: [],
+                        toolProficiencies: [],
+                        originFeatId: null,
+                        equipmentText: null,
+                    })
+                }
+            >
                 dialog-create
             </button>
         ) : null,
@@ -91,7 +110,7 @@ describe('CharacterChoicesTab', () => {
         ]);
     });
 
-    it('offers a custom background to the DM and selects the created one', () => {
+    it('offers a custom background to the DM and selects the created one', async () => {
         render(<Harness canCreateBackground />);
 
         fireEvent.click(
@@ -99,9 +118,12 @@ describe('CharacterChoicesTab', () => {
         );
         fireEvent.click(screen.getByText('dialog-create'));
 
-        const out = JSON.parse(screen.getByTestId('json').textContent ?? '{}');
-
-        expect(out.choices.backgroundId).toBe('new-bg');
+        await waitFor(() =>
+            expect(
+                JSON.parse(screen.getByTestId('json').textContent ?? '{}')
+                    .choices.backgroundId
+            ).toBe('new-bg')
+        );
     });
 
     it('does not offer it by default (player draft)', () => {
