@@ -20,14 +20,24 @@ describe('classSkillIssues', () => {
         ).toEqual([]);
     });
 
-    it('rejects a skill outside the list', () => {
+    it('lets a manual level on a skill outside the list through', () => {
         expect(
             classSkillIssues({
-                skills: { arcana: true },
+                skills: { arcana: 1, stealth: 2, history: 0.5 },
                 cls,
                 otherSources: [],
-            })[0]
-        ).toMatchObject({ code: 'SKILL_NOT_ALLOWED', path: 'skills' });
+            })
+        ).toEqual([]);
+    });
+
+    it('does not count expertise on a listed skill against the count', () => {
+        expect(
+            classSkillIssues({
+                skills: { athletics: 1, perception: 1, survival: 2 },
+                cls,
+                otherSources: [],
+            })
+        ).toEqual([]);
     });
 
     it('rejects more than count', () => {

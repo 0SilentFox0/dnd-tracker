@@ -1,6 +1,6 @@
 import { type DndSkill, isDndSkill } from '@/lib/constants/skills';
+import { readSkillLevels } from '@/lib/constants/skill-levels';
 import { choiceIssue } from '@/lib/utils/characters/choices/validate';
-import { skillFlags } from '@/lib/utils/characters/choices/walk';
 import type { ChoiceIssue, Picks } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 
@@ -14,7 +14,7 @@ export function skillIdsInPicks(picks: Picks | undefined): DndSkill[] {
     );
 }
 
-/** First-class `skillChoices`: flags must come from the class list or other known sources, and the class share must fit `count`. */
+/** Only proficiency flags on the class skill list count against `skillChoices.count`; other manual levels are free. */
 export function classSkillIssues(input: {
     skills: unknown;
     cls: Pick<GameClassData, 'skillChoices'>;
@@ -24,15 +24,12 @@ export function classSkillIssues(input: {
 
     if (count <= 0 || from.length === 0) return [];
 
-    const flags = skillFlags(input.skills);
-
     const other = new Set<string>(input.otherSources);
 
-    const own = flags.filter((s) => !other.has(s));
-
-    const stray = own.find((s) => !from.includes(s));
-
-    if (stray) return [choiceIssue('skills', 'SKILL_NOT_ALLOWED', stray)];
+    const own = Object.entries(readSkillLevels(input.skills)).filter(
+        ([skill, level]) =>
+            level === 1 && !other.has(skill) && from.includes(skill as DndSkill)
+    );
 
     return own.length > count
         ? [choiceIssue('skills', 'CHOICE_COUNT', `${own.length}/${count}`)]
