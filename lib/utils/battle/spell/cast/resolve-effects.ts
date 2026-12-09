@@ -348,6 +348,12 @@ function registerFollowUps(input: ResolveEffectsInput): void {
         castId,
         round,
         concentrationOf: tag,
+        optionIndex: params.optionIndex,
+        upcastSteps: ruleSystemOf(params.rules).magic.upcast.steps(
+            spell.level,
+            castLevel
+        ),
+        casterLevel: state.caster.abilities.level,
     });
 
     applyGrantSpells({

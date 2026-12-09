@@ -39,6 +39,8 @@ export const InlineCastSchema = z
         moveSummonFeet: MoveSummonSchema.shape.feet.optional(),
         anchorMarkId: z.string().min(1).max(40).optional(),
         perObjectFeet: z.number().int().min(5).max(60).optional(),
+        upcastDice: z.number().int().min(1).max(10).optional(),
+        cantripScaling: z.literal(true).optional(),
         auto: z
             .object({ on: z.enum(['attackAgainstMarked', 'damageToMarked']) })
             .optional(),

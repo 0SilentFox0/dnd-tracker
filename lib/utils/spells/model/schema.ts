@@ -363,6 +363,7 @@ const ChooseOneSchema = z.object({
             z.union([
                 NonRandomEffectSchema,
                 GrantAbilitySchema,
+                GrantCastSchema,
                 SummonInlineSchema,
                 TransformSchema,
                 NaturalWeaponSchema,
@@ -372,7 +373,7 @@ const ChooseOneSchema = z.object({
             ])
         )
         .min(2)
-        .max(10),
+        .max(12),
 });
 
 const SPELL_ONLY_EFFECTS = [

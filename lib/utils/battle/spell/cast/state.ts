@@ -145,6 +145,7 @@ type ChooseOneSpellOnlyKind = Extract<
     {
         kind:
             | 'grantAbility'
+            | 'grantCast'
             | 'summonInline'
             | 'transform'
             | 'naturalWeapon'
@@ -198,11 +199,18 @@ export const flatEffects = (effects: Array<Effect | SpellEffect>): Effect[] =>
     );
 
 export const grantCastsOf = (
-    effects: SpellEffect[]
+    effects: SpellEffect[],
+    optionIndex = 0
 ): Array<{ effect: GrantCastEffect; index: number }> =>
-    effects.flatMap((effect, index) =>
-        effect.kind === 'grantCast' ? [{ effect, index }] : []
-    );
+    effects.flatMap((effect, index) => {
+        if (effect.kind === 'grantCast') return [{ effect, index }];
+
+        if (effect.kind !== 'chooseOne') return [];
+
+        const option = effect.options[optionIndex] ?? effect.options[0];
+
+        return option.kind === 'grantCast' ? [{ effect: option, index }] : [];
+    });
 
 export const hitRidersOf = (
     effects: SpellEffect[]

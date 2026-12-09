@@ -1303,25 +1303,31 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             seeming: utility(area('ally', 10, 30), [sheet(8, 'hour')]),
             'dragons-breath': effects(touch(), [
                 {
-                    kind: 'grantCast',
-                    label: "Dragon's Breath",
-                    cost: 'action',
-                    duration: rounds(MINUTE),
-                    target: 'eventTarget',
-                    cast: {
-                        targeting: {
-                            kind: 'template',
-                            shape: 'cone',
-                            size: 15,
-                            side: 'all',
-                            maxTargets: 20,
-                            range: 5,
-                        },
-                        resolution: save('dexterity', 'half'),
-                        dice: 3,
-                        dieSides: 6,
-                        effects: [breath('fire')],
-                    },
+                    kind: 'chooseOne',
+                    options: DRACONIC_TYPES.map(
+                        (damageType): SpellEffect => ({
+                            kind: 'grantCast',
+                            label: `Dragon's Breath (${damageType})`,
+                            cost: 'action',
+                            duration: rounds(MINUTE),
+                            target: 'eventTarget',
+                            cast: {
+                                targeting: {
+                                    kind: 'template',
+                                    shape: 'cone',
+                                    size: 15,
+                                    side: 'all',
+                                    maxTargets: 20,
+                                    range: 5,
+                                },
+                                resolution: save('dexterity', 'half'),
+                                dice: 3,
+                                dieSides: 6,
+                                upcastDice: 1,
+                                effects: [breath(damageType)],
+                            },
+                        })
+                    ),
                 },
             ]),
             // control and terrain

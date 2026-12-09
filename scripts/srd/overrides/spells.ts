@@ -131,6 +131,20 @@ const resist = (
     duration: rounds(n),
 });
 
+const RESISTANCE_TYPES = [
+    'acid',
+    'bludgeoning',
+    'cold',
+    'fire',
+    'lightning',
+    'necrotic',
+    'piercing',
+    'poison',
+    'radiant',
+    'slashing',
+    'thunder',
+];
+
 const damageChoice = (types: string[]): SpellEffect => ({
     kind: 'chooseOne',
     options: types.map(
@@ -743,7 +757,6 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     // self-range in the SRD, but the effect lands on a target
-    'srd-2024_produce-flame': { targeting: { kind: 'enemy', range: 60 } },
     'srd-2024_eyebite': { targeting: { kind: 'enemy', range: 60 } },
     'srd-2024_sunbeam': {
         targeting: {
@@ -861,15 +874,20 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    // the chosen damage type is not modelled (chooseOne holds at most 7 options): the reduction applies to any type
     'srd-2024_resistance': {
         spellEffects: [
             {
-                kind: 'flag',
-                flag: 'damageReduction',
-                amount: '1d4',
-                perTurn: 1,
-                duration: rounds(10),
+                kind: 'chooseOne',
+                options: RESISTANCE_TYPES.map(
+                    (damageType): NonRandomEffect => ({
+                        kind: 'flag',
+                        flag: 'damageReduction',
+                        amount: '1d4',
+                        damageTypes: [damageType],
+                        perTurn: 1,
+                        duration: rounds(10),
+                    })
+                ),
             },
         ],
     },

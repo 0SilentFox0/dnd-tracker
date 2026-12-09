@@ -4,6 +4,7 @@ import type { ComponentType } from 'react';
 import { X } from 'lucide-react';
 
 import { GrantAbilityEditor } from './GrantAbilityEditor';
+import { GrantCastEditor } from './GrantCastEditor';
 import { NaturalWeaponEditor } from './NaturalWeaponEditor';
 import { SummonInlineEditor } from './SummonInlineEditor';
 import { TransformEditor } from './TransformEditor';
@@ -32,6 +33,7 @@ interface ChooseOneOptionCardProps {
 type OptionKind = Extract<
     ChooseOneOption['kind'],
     | 'grantAbility'
+    | 'grantCast'
     | 'summonInline'
     | 'transform'
     | 'naturalWeapon'
@@ -47,6 +49,7 @@ const OPTION_EDITORS: {
     }>;
 } = {
     grantAbility: GrantAbilityEditor,
+    grantCast: GrantCastEditor,
     summonInline: SummonInlineEditor,
     transform: TransformEditor,
     naturalWeapon: NaturalWeaponEditor,
