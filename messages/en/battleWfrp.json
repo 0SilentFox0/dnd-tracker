@@ -197,6 +197,9 @@
       "beatBlade": "{name} trades the damage to beat {target}'s blade aside: {target} can only dodge until the end of the next turn and is struck with Advantage",
       "disarm": "{name} trades the damage to wrest the weapon from {target}"
     },
+    "riposte": "{name} wins the parry and strikes back: {attacker} takes {amount} Wounds",
+    "reactionStrikeWin": "{name} meets the charge (Initiative test SL {sl}) and gets a free blow at {attacker}",
+    "reactionStrikeLose": "{name} fails to meet the charge (Initiative test SL {sl})",
     "distractWin": "{name} distracts {target} (SL {sl} against {foeSl}): the foe loses Momentum and cannot regain it",
     "distractLose": "{name} fails to distract {target} (SL {sl} against {foeSl})",
     "inFightingWin": "{name} closes in on {target} (SL {sl} against {foeSl}): weapons longer than Short count as Improvised",
@@ -455,6 +458,8 @@
   "marker": {
     "beaten": "Blade beaten aside",
     "distracted": "Distracted",
-    "inFighting": "In-fighting"
+    "inFighting": "In-fighting",
+    "reactionStrike": "Reaction Strike ready",
+    "reactionSpent": "Reaction Strike used this round"
   }
 }

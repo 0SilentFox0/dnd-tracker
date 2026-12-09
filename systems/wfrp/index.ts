@@ -29,6 +29,7 @@ import {
     wfrpBaseStats,
     wfrpParticipantFields,
 } from './rules/combat/participant';
+import { wfrpReactionStrikeAfterAttack } from './rules/combat/reaction-markers';
 import {
     resolveWfrpAttack,
     wfrpAbortedRoll,
@@ -161,7 +162,11 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     combat: {
         input: { assert: assertWfrpInput },
         assertAction: assertWfrpAction,
-        afterAttack: [wfrpVentAfterAttack, wfrpHatredKill],
+        afterAttack: [
+            wfrpVentAfterAttack,
+            wfrpHatredKill,
+            wfrpReactionStrikeAfterAttack,
+        ],
         judge: 'server',
         dice: 100,
         attacksOf: extractWfrpAttacks,

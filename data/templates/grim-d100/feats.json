@@ -4611,7 +4611,22 @@
     "type": "general",
     "description": "Pass an Initiative test to make a free attack against a charging enemy.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Charge Stopper",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "reactionStrike"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "turn-the-tables",
@@ -4642,7 +4657,22 @@
     "type": "general",
     "description": "Win an opposed defence and deal damage back to the attacker.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Counterstrike",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "riposte"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "fast-mender",

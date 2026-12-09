@@ -33,6 +33,8 @@ import {
 import { withBlackpowder } from '@/systems/wfrp/rules/combat/resolve-attack/steps/blackpowder';
 import { feintDefence } from '@/systems/wfrp/rules/combat/resolve-attack/steps/feint';
 import { resolveHelplessFor } from '@/systems/wfrp/rules/combat/resolve-attack/steps/helpless';
+import { withReactionStrike } from '@/systems/wfrp/rules/combat/resolve-attack/steps/reaction-strike';
+import { withRiposte } from '@/systems/wfrp/rules/combat/resolve-attack/steps/riposte';
 import { withTalentMomentum } from '@/systems/wfrp/rules/combat/resolve-attack/steps/talent-momentum';
 import { offerTrade } from '@/systems/wfrp/rules/combat/resolve-attack/steps/trade-damage';
 import {
@@ -316,7 +318,8 @@ function meleeOnce(
         ? withTalentMomentum(resolved, ctx, isSuccess(result.defender.outcome))
         : resolved;
 
-    const tracked: ResolvedAttack =
+    const tracked: ResolvedAttack = withRiposte(
+        s,
         canon && hit
             ? {
                   ...withTalents,
@@ -325,7 +328,11 @@ function meleeOnce(
                           meleeHit: true,
                       }),
               }
-            : withTalents;
+            : withTalents,
+        result,
+        defence?.weapon,
+        unopposed
+    );
 
     const trap =
         counterCrit &&
@@ -421,7 +428,10 @@ export function resolveMelee(s: AttackSetup): ResolvedAttack {
             s,
             markFree(
                 s,
-                offerTrade(s, negateByFate(ctx, settleTrap(s, result), edition)),
+                withReactionStrike(
+                    s,
+                    offerTrade(s, negateByFate(ctx, settleTrap(s, result), edition))
+                ),
                 free
             ),
             fortune

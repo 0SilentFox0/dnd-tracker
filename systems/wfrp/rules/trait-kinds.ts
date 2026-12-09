@@ -70,6 +70,8 @@ export const TALENT_KINDS = [
     'beatBlade',
     'disarm',
     'distract',
+    'riposte',
+    'reactionStrike',
 ] as const;
 
 export const CREATURE_TRAITS = [
