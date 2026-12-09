@@ -5364,7 +5364,23 @@
     "type": "general",
     "description": "Ignore movement penalties from coastal terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Coastal)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "coastal"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-desert",
@@ -5372,7 +5388,23 @@
     "type": "general",
     "description": "Ignore movement penalties from desert terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Desert)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "desert"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-rocky",
@@ -5380,7 +5412,23 @@
     "type": "general",
     "description": "Ignore movement penalties from rocky terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Rocky)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "rocky"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-tundra",
@@ -5388,7 +5436,23 @@
     "type": "general",
     "description": "Ignore movement penalties from tundra terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Tundra)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "tundra"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-wetland",
@@ -5396,7 +5460,23 @@
     "type": "general",
     "description": "Ignore movement penalties from wetland terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Wetland)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "wetland"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-woodland",
@@ -5404,7 +5484,23 @@
     "type": "general",
     "description": "Ignore movement penalties from woodland terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Woodland)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "woodland"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "quick-reckoner",

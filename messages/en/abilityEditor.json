@@ -60,6 +60,7 @@
     "then": "Then",
     "else": "Otherwise",
     "options": "Options",
+    "terrain": "Terrain",
     "sense": "Sense",
     "range": "Range, feet",
     "attackAbility": "Only attacks with this ability",

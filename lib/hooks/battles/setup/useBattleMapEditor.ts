@@ -14,6 +14,7 @@ import {
     DEFAULT_HAZARD_DICE,
     DEFAULT_MAP_BACKGROUND,
 } from '@/lib/constants/battle';
+import type { MapBiome } from '@/lib/constants/map-biomes';
 import { useMapMotionTool } from '@/lib/hooks/battle/map-tools/useMapMotionTool';
 import { useImageSize } from '@/lib/hooks/common';
 import {
@@ -192,6 +193,11 @@ export function useBattleMapEditor(
         setNotice,
     });
 
+    const setBiome = useCallback(
+        (biome: MapBiome | undefined) => setMap((m) => ({ ...m, biome })),
+        []
+    );
+
     const setMotion = useCallback(
         (motion: MapMotion | null) => setMap((m) => ({ ...m, motion })),
         []
@@ -283,6 +289,7 @@ export function useBattleMapEditor(
             setBrush,
             setMode,
             setGridType,
+            setBiome,
             onStroke,
         },
     };

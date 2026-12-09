@@ -4,6 +4,7 @@ import {
 } from '@/lib/constants/battle';
 import type { LightLevel } from '@/lib/constants/battle-light';
 import type { WEATHER_KINDS } from '@/lib/constants/battle-weather';
+import type { MapBiome } from '@/lib/constants/map-biomes';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import type { GridWindow } from '@/lib/utils/battle/grid/layout';
 import type { ModeView } from '@/lib/utils/battle/modes/types';
@@ -85,6 +86,7 @@ export type GridKind = 'square' | 'hex';
 
 export interface BattleMapConfig {
     gridType?: GridKind;
+    biome?: MapBiome;
     cols: number;
     rows: number;
     background: string | null;
