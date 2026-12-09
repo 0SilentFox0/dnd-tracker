@@ -1,5 +1,13 @@
-import { GenericPageSkeleton } from '@/components/common/skeleton/GenericPageSkeleton';
+'use client';
+
+import { usePathname } from 'next/navigation';
+
+import { DmRouteSkeleton } from './dm-route-skeleton';
 
 export default function Loading() {
-    return <GenericPageSkeleton />;
+    return (
+        <DmRouteSkeleton
+            path={usePathname().replace(/^\/campaigns\/[^/]+\/dm/, '') || '/'}
+        />
+    );
 }

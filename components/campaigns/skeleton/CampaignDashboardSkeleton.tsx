@@ -22,8 +22,8 @@ export function CampaignDashboardSkeleton() {
     const t = useTranslations('common.loading');
 
     return (
-        <SkeletonPage label={t('detail')} width="wide">
-            <div className="campaign-dashboard !max-w-[1400px] !p-0 [&>*+*]:mt-[18px]">
+        <SkeletonPage label={t('detail')} width="page" className="campaign-dashboard hud-wide">
+            <div className="[&>*+*]:mt-[18px]">
                 <div data-slot="skeleton-dashboard-hero">
                 <HudPanel as="div" className="dashboard-hero">
                     <div className="space-y-3">

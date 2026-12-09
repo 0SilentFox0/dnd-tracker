@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { HudPage } from '@/components/hud/page';
+import { cn } from '@/lib/utils';
 
 type PageWidth = Parameters<typeof HudPage>[0]['width'];
 
@@ -8,14 +9,16 @@ type PageWidth = Parameters<typeof HudPage>[0]['width'];
 export function SkeletonPage({
     label,
     width = 'wide',
+    className,
     children,
 }: {
     label: string;
     width?: PageWidth;
+    className?: string;
     children: ReactNode;
 }) {
     return (
-        <HudPage width={width} className="print:hidden">
+        <HudPage width={width} className={cn('print:hidden', className)}>
             <div role="status" aria-busy="true" aria-label={label} className="space-y-3">
                 {children}
             </div>

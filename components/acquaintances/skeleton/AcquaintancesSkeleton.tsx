@@ -12,7 +12,7 @@ export function AcquaintancesSkeleton() {
     const t = useTranslations('common.loading');
 
     return (
-        <SkeletonPage label={t('list')}>
+        <SkeletonPage label={t('list')} width="page">
             <PageHeaderSkeleton actions={0} />
             <div className="space-y-3">
                 <Bone className="h-10 w-full" />

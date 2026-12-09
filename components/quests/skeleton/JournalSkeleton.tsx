@@ -14,7 +14,7 @@ export function JournalSkeleton() {
     const t = useTranslations('common.loading');
 
     return (
-        <SkeletonPage label={t('list')}>
+        <SkeletonPage label={t('list')} width="page" className="hud-wide">
             <PageHeaderSkeleton actions={1} />
             <div className="flex flex-wrap gap-2">
                 {Array.from({ length: 5 }, (_, i) => (
