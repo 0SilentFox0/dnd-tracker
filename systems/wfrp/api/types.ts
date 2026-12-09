@@ -36,6 +36,7 @@ export type AdvanceResult = {
     experience: number;
     available: number;
     entry: LedgerEntry;
+    knownSpells?: string[];
 };
 
 export interface RaceProfileItem {

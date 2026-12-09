@@ -535,9 +535,9 @@
     "slug": "tongue-for-tongues",
     "name": "Tongue for Tongues",
     "type": "general",
-    "description": "Picks up languages quickly. Each rank, the DM allows a new language to be learned in a short time.",
+    "description": "Picks up languages quickly: advancing a language costs 50 XP per step, and language tests (except Magick) have Advantage.",
     "xpCost": 100,
-    "maxRank": 3,
+    "maxRank": 1,
     "abilities": [
       {
         "id": "a1",
@@ -547,8 +547,20 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Picks up languages quickly. Each rank, the DM allows a new language to be learned in a short time."
+            "kind": "wfrpTestMod",
+            "test": "language",
+            "advantage": "advantage",
+            "exceptSpec": [
+              "magick"
+            ]
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "language",
+            "flatCost": 50,
+            "exceptSpec": [
+              "magick"
+            ]
           }
         ]
       }
@@ -560,7 +572,30 @@
     "type": "general",
     "description": "Knows etiquette of the high halls. The DM grants an edge when mingling with nobles and officials.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Court Manners",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage",
+            "when": "nobles"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "gossip",
+            "advantage": "advantage",
+            "when": "nobles"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "silver-tongue",
@@ -699,7 +734,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "navigation",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "wilderness"
           }
         ]
       }
@@ -769,7 +805,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "navigation",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "river"
           }
         ]
       }
@@ -779,9 +816,25 @@
     "slug": "born-swimmer",
     "name": "Born Swimmer",
     "type": "general",
-    "description": "Swims as easily as walking. The DM waives penalties for swimming in calm water.",
+    "description": "Swims as easily as walking: Advantage on Swim tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Born Swimmer",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "swim",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "steady-hands",
@@ -789,7 +842,30 @@
     "type": "general",
     "description": "Precise handiwork. Each rank, the DM grants an edge on delicate work such as surgery or repairs.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Steady Hands",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "heal",
+            "advantage": "advantage",
+            "when": "delicateWork"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "trade",
+            "advantage": "advantage",
+            "when": "delicateWork"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "green-thumb",
@@ -820,7 +896,24 @@
     "type": "general",
     "description": "Shrugs off bad food and mild poisons. The DM grants an edge on resisting rot and spoilage.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Iron Stomach",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage",
+            "when": "spoiledFood"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "parade-ground-voice",
@@ -863,7 +956,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "cool",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "fear"
           }
         ]
       }
@@ -922,7 +1016,24 @@
     "type": "general",
     "description": "Talks fast and confusingly. The DM grants an edge when talking one's way out of trouble.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fast Talker",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage",
+            "when": "talkOutOfTrouble"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "road-worn",
@@ -942,7 +1053,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "endurance",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "longJourney"
           }
         ]
       }
@@ -966,7 +1078,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "perception",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "hearing"
           }
         ]
       }
@@ -1020,7 +1133,7 @@
     "slug": "deep-sight",
     "name": "Deep Sight",
     "type": "origin",
-    "description": "Delver. Sees well in dim light. The DM waives penalties for dim light.",
+    "description": "Delver. Sees in the dark up to 60 ft: darkness gives no Disadvantage against targets there.",
     "maxRank": 1,
     "abilities": [
       {
@@ -1080,7 +1193,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "stealth:urban",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "crowd"
           }
         ]
       }
@@ -1090,7 +1204,7 @@
     "slug": "twilight-eyes",
     "name": "Twilight Eyes",
     "type": "origin",
-    "description": "Veyl. Sees clearly at dusk and under starlight. The DM waives penalties for low light.",
+    "description": "Veyl. Sees in the dark up to 60 ft: darkness gives no Disadvantage against targets there.",
     "maxRank": 1,
     "abilities": [
       {
@@ -1207,9 +1321,24 @@
     "slug": "steadied-weave",
     "name": "Steadied Weave",
     "type": "general",
-    "description": "Roll twice on the minor miscast table and keep the better result.",
+    "description": "Roll twice on the minor miscast table and keep the better result; from rank 2 the major table too.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Steadied Weave",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "aethyricAttunement"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "alley-prowler",
@@ -1276,7 +1405,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "perception",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "smell"
           }
         ]
       }
@@ -1300,7 +1430,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "perception",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "taste"
           }
         ]
       }
@@ -1324,7 +1455,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "perception",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "touch"
           }
         ]
       }
@@ -1334,7 +1466,7 @@
     "slug": "lore-casting-embers",
     "name": "Lore Casting (Embers)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Embers.",
+    "description": "Learn one spell of your choice from the School of Embers; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1346,10 +1478,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Embers"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1359,7 +1493,7 @@
     "slug": "lore-casting-gloam",
     "name": "Lore Casting (Gloam)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Gloam.",
+    "description": "Learn one spell of your choice from the School of Gloam; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1371,10 +1505,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Gloam"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1384,7 +1520,7 @@
     "slug": "lore-casting-radiance",
     "name": "Lore Casting (Radiance)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Radiance.",
+    "description": "Learn one spell of your choice from the School of Radiance; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1396,10 +1532,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Radiance"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1409,7 +1547,7 @@
     "slug": "lore-casting-alloy",
     "name": "Lore Casting (Alloy)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Alloy.",
+    "description": "Learn one spell of your choice from the School of Alloy; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1421,10 +1559,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Alloy"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1434,7 +1574,7 @@
     "slug": "lore-casting-verdance",
     "name": "Lore Casting (Verdance)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Verdance.",
+    "description": "Learn one spell of your choice from the School of Verdance; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1446,10 +1586,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Verdance"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1459,7 +1601,7 @@
     "slug": "lore-casting-firmament",
     "name": "Lore Casting (Firmament)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Firmament.",
+    "description": "Learn one spell of your choice from the School of Firmament; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1471,10 +1613,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Firmament"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1484,7 +1628,7 @@
     "slug": "lore-casting-dusk",
     "name": "Lore Casting (Dusk)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Dusk.",
+    "description": "Learn one spell of your choice from the School of Dusk; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1496,10 +1640,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Dusk"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1509,7 +1655,7 @@
     "slug": "lore-casting-wilds",
     "name": "Lore Casting (Wilds)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Wilds.",
+    "description": "Learn one spell of your choice from the School of Wilds; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1521,10 +1667,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Wilds"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1542,7 +1690,7 @@
     "slug": "artist-s-gift-painting",
     "name": "Artist's Gift (Painting)",
     "type": "general",
-    "description": "Art can always be advanced; gains a bonus when working in painting.",
+    "description": "Art can always be advanced; Advantage when working in painting.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1556,7 +1704,12 @@
           {
             "kind": "wfrpTestMod",
             "test": "art:painting",
-            "sl": 1
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "art",
+            "inCareer": true
           }
         ]
       }
@@ -1566,7 +1719,7 @@
     "slug": "artist-s-gift-sculpture",
     "name": "Artist's Gift (Sculpture)",
     "type": "general",
-    "description": "Art can always be advanced; gains a bonus when working in sculpture.",
+    "description": "Art can always be advanced; Advantage when working in sculpture.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1580,7 +1733,12 @@
           {
             "kind": "wfrpTestMod",
             "test": "art:sculpture",
-            "sl": 1
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "art",
+            "inCareer": true
           }
         ]
       }
@@ -1590,7 +1748,7 @@
     "slug": "artist-s-gift-weaving",
     "name": "Artist's Gift (Weaving)",
     "type": "general",
-    "description": "Art can always be advanced; gains a bonus when working in weaving.",
+    "description": "Art can always be advanced; Advantage when working in weaving.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1604,7 +1762,12 @@
           {
             "kind": "wfrpTestMod",
             "test": "art:weaving",
-            "sl": 1
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "art",
+            "inCareer": true
           }
         ]
       }
@@ -1614,7 +1777,7 @@
     "slug": "artist-s-gift-calligraphy",
     "name": "Artist's Gift (Calligraphy)",
     "type": "general",
-    "description": "Art can always be advanced; gains a bonus when working in calligraphy.",
+    "description": "Art can always be advanced; Advantage when working in calligraphy.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1628,7 +1791,12 @@
           {
             "kind": "wfrpTestMod",
             "test": "art:calligraphy",
-            "sl": 1
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "art",
+            "inCareer": true
           }
         ]
       }
@@ -1640,13 +1808,30 @@
     "type": "general",
     "description": "Charm on those drawn to you gains an added effect.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Striking Looks",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "unitsSl": true,
+            "when": "attracted"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "simmering-fury",
     "name": "Simmering Fury",
     "type": "general",
-    "description": "Fall into a frenzy without a test and enjoy its benefits.",
+    "description": "A successful Willpower test throws you into a frenzy, and you enjoy its benefits.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1671,7 +1856,22 @@
     "type": "general",
     "description": "Trade damage to make the foe lose a defence option.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Blade Bind",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "beatBlade"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unremarked",
@@ -1702,7 +1902,24 @@
     "type": "general",
     "description": "Charging adds damage to the blow.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Reckless Rush",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDamageBonus",
+            "attack": "melee",
+            "value": 2,
+            "when": "charge"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-hearth",
@@ -1980,14 +2197,6 @@
     ]
   },
   {
-    "slug": "patron-s-boon-forge-fathers",
-    "name": "Patron's Boon (Forge-Fathers)",
-    "type": "general",
-    "description": "Grants the faithful every blessing of the Rites of the Forge-Fathers.",
-    "xpCost": 100,
-    "maxRank": 1
-  },
-  {
     "slug": "palm-greaser",
     "name": "Palm Greaser",
     "type": "general",
@@ -2017,7 +2226,30 @@
     "type": "general",
     "description": "Reroll opposed Gamble tests on doubles; edge when cheating.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Stacked Deck",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "gamble",
+            "advantage": "advantage",
+            "when": "cheating"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "sleight-of-hand",
+            "advantage": "advantage",
+            "when": "cheating"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "measured-blow",
@@ -2025,15 +2257,65 @@
     "type": "general",
     "description": "Smaller penalty for called shots in melee.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Measured Blow",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "melee",
+            "keys": [
+              "calledShot"
+            ],
+            "floor": -1
+          },
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "melee",
+            "keys": [
+              "calledShot"
+            ],
+            "floor": 0,
+            "when": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "seasoned-reveller",
     "name": "Seasoned Reveller",
     "type": "general",
-    "description": "Modest drinking has no effect on you.",
+    "description": "Modest drinking has no effect on you; Advantage on Consume Alcohol tests and on Endurance tests against poison.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Seasoned Reveller",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "drink",
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage",
+            "when": "resistPoison"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "feline-landing",
@@ -2041,13 +2323,30 @@
     "type": "general",
     "description": "Falls count as controlled; advantage on Athletics when falling.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Feline Landing",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "athletics",
+            "advantage": "advantage",
+            "when": "falling"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "dark-weave-pact",
     "name": "Dark Weave (Pact)",
     "type": "general",
-    "description": "Lets the hero cast spells from the Pact Rites at a cost to the soul.",
+    "description": "Learn one spell of your choice from the Pact Rites at a cost to the soul; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -2059,10 +2358,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "Pact Rites"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -2072,7 +2373,7 @@
     "slug": "dark-weave-grave",
     "name": "Dark Weave (Grave)",
     "type": "general",
-    "description": "Lets the hero cast spells from the Grave Rites at a cost to the soul.",
+    "description": "Learn one spell of your choice from the Grave Rites at a cost to the soul; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -2084,10 +2385,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "Grave Rites"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -2099,7 +2402,22 @@
     "type": "general",
     "description": "Counts as two combatants when working out outnumbering.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Battle Press",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "combatMaster"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "roadside-brewer",
@@ -2128,6 +2446,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:smith",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:smith",
+            "inCareer": true
           }
         ]
       }
@@ -2152,6 +2475,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:carpenter",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:carpenter",
+            "inCareer": true
           }
         ]
       }
@@ -2176,6 +2504,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:tanner",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:tanner",
+            "inCareer": true
           }
         ]
       }
@@ -2200,6 +2533,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:cook",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:cook",
+            "inCareer": true
           }
         ]
       }
@@ -2224,6 +2562,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:mason",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:mason",
+            "inCareer": true
           }
         ]
       }
@@ -2248,6 +2591,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:weaver",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:weaver",
+            "inCareer": true
           }
         ]
       }
@@ -2269,8 +2617,9 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Doubles income from criminal enterprise."
+            "kind": "wfrpDowntimeMod",
+            "endeavour": "earn",
+            "coinsMult": 2
           }
         ]
       }
@@ -2282,7 +2631,24 @@
     "type": "general",
     "description": "Squeeze through narrow gaps; advantage on Athletics to escape.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Supple Frame",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "athletics",
+            "advantage": "advantage",
+            "when": "escapeBonds"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "whip-hand",
@@ -2314,7 +2680,35 @@
     "type": "general",
     "description": "Smaller penalty for called shots at range.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Pinpoint Shot",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "ranged",
+            "keys": [
+              "calledShot"
+            ],
+            "floor": -1
+          },
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "ranged",
+            "keys": [
+              "calledShot"
+            ],
+            "floor": 0,
+            "when": "aimed"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "relic-sense",
@@ -2369,7 +2763,22 @@
     "type": "general",
     "description": "Trade damage to disarm the foe on a high SL.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Weapon Wrest",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "disarm"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "diversion",
@@ -2377,7 +2786,22 @@
     "type": "general",
     "description": "Spend your Move on an opposed test to unsettle a foe.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Diversion",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "distract"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "marked-fate",
@@ -2407,7 +2831,22 @@
     "type": "general",
     "description": "Allies disengage freely; bonus when standing shoulder to shoulder.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Formation Drill",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "drilled"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "twin-blades",
@@ -2465,7 +2904,26 @@
     "type": "general",
     "description": "Ignore melee penalties for cramped spaces.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Tight-Quarters Fighter",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "melee",
+            "keys": [
+              "enclosed"
+            ],
+            "floor": 0
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "quick-draw",
@@ -2479,49 +2937,139 @@
     "slug": "unafraid-beasts",
     "name": "Unafraid (Beasts)",
     "type": "general",
-    "description": "Immune to fear caused by Beasts.",
+    "description": "Immune to Fear and Terror caused by Beasts.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Beasts)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Beasts"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unafraid-raiders",
     "name": "Unafraid (Raiders)",
     "type": "general",
-    "description": "Immune to fear caused by Raiders.",
+    "description": "Immune to Fear and Terror caused by Raiders.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Raiders)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Raiders"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unafraid-restless-dead",
     "name": "Unafraid (Restless Dead)",
     "type": "general",
-    "description": "Immune to fear caused by the Restless Dead.",
+    "description": "Immune to Fear and Terror caused by the Restless Dead.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Restless Dead)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Restless Dead"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unafraid-cultists",
     "name": "Unafraid (Cultists)",
     "type": "general",
-    "description": "Immune to fear caused by Cultists.",
+    "description": "Immune to Fear and Terror caused by Cultists.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Cultists)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Cultists"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unafraid-constructs",
     "name": "Unafraid (Constructs)",
     "type": "general",
-    "description": "Immune to fear caused by Constructs.",
+    "description": "Immune to Fear and Terror caused by Constructs.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Constructs)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Constructs"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unafraid-horrors",
     "name": "Unafraid (Horrors)",
     "type": "general",
-    "description": "Immune to fear caused by Horrors.",
+    "description": "Immune to Fear and Terror caused by Horrors.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Horrors)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Horrors"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "false-attack",
@@ -2529,15 +3077,46 @@
     "type": "general",
     "description": "While you hold Momentum, force the foe to defend with Intuition.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "False Attack",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "feint"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "field-bandager",
     "name": "Field Bandager",
     "type": "general",
-    "description": "Advantage on Heal; can improvise bandages.",
+    "description": "Advantage on Heal tests; improvise bandages and splints from whatever is at hand.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Field Bandager",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "heal",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "line-and-net",
@@ -2568,7 +3147,22 @@
     "type": "general",
     "description": "Ignore pain and critical wound penalties.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Penance Bearer",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "flagellant"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "bolt-for-it",
@@ -2576,7 +3170,22 @@
     "type": "general",
     "description": "Gain extra movement when you disengage from a fight or flee it.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Bolt for It",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "flee"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "swift-stride",
@@ -2608,7 +3217,22 @@
     "type": "general",
     "description": "Pass a Willpower test to fly into a frenzy: extra attacks, and fear no longer slows you.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Blood Fury",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "frenzy"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "dread-aspect",
@@ -2712,7 +3336,22 @@
     "type": "general",
     "description": "Miracles that wound your foes deal extra damage.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Wrathful Prayer",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "holyHatred"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "sacred-sight",
@@ -2766,7 +3405,22 @@
     "type": "general",
     "description": "Once per round, give up Momentum to make an extra attack.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Flurry Strike",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "furiousAssault"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "powder-hand",
@@ -2774,7 +3428,28 @@
     "type": "general",
     "description": "Ignore the Dangerous flaw on powder weapons.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Powder Hand",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpWeaponFlaw",
+            "flaw": "dangerous",
+            "ignore": true,
+            "groups": [
+              "blackpowder",
+              "engineering",
+              "explosives"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "fervent-cause-faith",
@@ -2794,7 +3469,14 @@
           {
             "kind": "wfrpTestMod",
             "test": "charm",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "ownCause"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "disadvantage",
+            "when": "lieAboutCause"
           }
         ]
       }
@@ -2818,7 +3500,14 @@
           {
             "kind": "wfrpTestMod",
             "test": "charm",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "ownCause"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "disadvantage",
+            "when": "lieAboutCause"
           }
         ]
       }
@@ -2842,7 +3531,14 @@
           {
             "kind": "wfrpTestMod",
             "test": "charm",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "ownCause"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "disadvantage",
+            "when": "lieAboutCause"
           }
         ]
       }
@@ -2854,7 +3550,24 @@
     "type": "general",
     "description": "When you would gain Bleeding conditions, gain one fewer.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Slow to Bleed",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "bleeding",
+            "reduce": 1,
+            "per": "always"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "short-blade-trick",
@@ -2862,7 +3575,22 @@
     "type": "general",
     "description": "Use an opposed trick action to cancel the reach advantage of a longer weapon.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Short-Blade Trick",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "inFighter"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "rallying-voice",
@@ -2882,7 +3610,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "leadership",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "inCombat"
           }
         ]
       }
@@ -2894,7 +3623,24 @@
     "type": "general",
     "description": "The first Stunned condition you gain each encounter is reduced by one.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Hard Head",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "stunned",
+            "reduce": 1,
+            "per": "encounter"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unbowed-will",
@@ -2914,6 +3660,12 @@
           {
             "kind": "wfrpTestMod",
             "test": "cool",
+            "advantage": "advantage",
+            "when": "resistInfluence"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "resistMagic",
             "advantage": "advantage"
           }
         ]
@@ -2937,8 +3689,14 @@
         "effects": [
           {
             "kind": "wfrpTestMod",
-            "test": "athletics",
-            "advantage": "advantage"
+            "test": "performance:acrobatics",
+            "advantage": "advantage",
+            "when": "acrobatics"
+          },
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "prone",
+            "testSkill": "athletics"
           }
         ]
       }
@@ -2950,7 +3708,22 @@
     "type": "general",
     "description": "Reduce your minor miscast roll by 20.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Clean Incantation",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "instinctiveDiction"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "rite-keeper-tide",
@@ -3088,7 +3861,22 @@
     "type": "general",
     "description": "+1 maximum Fortune per rank.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fortune's Favour",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFortuneMax",
+            "add": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "masterwork-maker",
@@ -3132,6 +3920,10 @@
             "kind": "wfrpCastMod",
             "direction": "incoming",
             "sl": -3
+          },
+          {
+            "kind": "wfrpTalent",
+            "talent": "magicResistance"
           }
         ]
       }
@@ -3188,7 +3980,7 @@
     "slug": "face-changer",
     "name": "Face Changer",
     "type": "general",
-    "description": "Alter your appearance with posture and clothing.",
+    "description": "Alter your appearance with posture and clothing; on a successful Entertain (Acting) test use the rolled SL or the unit die, whichever is better.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -3200,8 +3992,9 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Alter your appearance with posture and clothing."
+            "kind": "wfrpTestMod",
+            "test": "entertain:acting",
+            "unitsSl": true
           }
         ]
       }
@@ -3213,7 +4006,24 @@
     "type": "general",
     "description": "Sound convincing on any topic; bonus to speech-based tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Spellbinding Speaker",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore",
+            "advantage": "advantage",
+            "when": "arguingCase"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "seasoned-tradesman-smith",
@@ -3231,9 +4041,8 @@
         },
         "effects": [
           {
-            "kind": "wfrpDowntimeMod",
-            "endeavour": "earn",
-            "skill": "trade:smith",
+            "kind": "wfrpTestMod",
+            "test": "trade:smith",
             "unitsSl": true
           }
         ]
@@ -3256,9 +4065,8 @@
         },
         "effects": [
           {
-            "kind": "wfrpDowntimeMod",
-            "endeavour": "earn",
-            "skill": "trade:carpenter",
+            "kind": "wfrpTestMod",
+            "test": "trade:carpenter",
             "unitsSl": true
           }
         ]
@@ -3281,9 +4089,8 @@
         },
         "effects": [
           {
-            "kind": "wfrpDowntimeMod",
-            "endeavour": "earn",
-            "skill": "trade:brewer",
+            "kind": "wfrpTestMod",
+            "test": "trade:brewer",
             "unitsSl": true
           }
         ]
@@ -3394,7 +4201,7 @@
     "slug": "trouble-sniffer",
     "name": "Trouble Sniffer",
     "type": "general",
-    "description": "Advantage on Intuition tests to find fights and gambling.",
+    "description": "Advantage on Intuition tests; you sense where fights and gambling are.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -3432,7 +4239,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "evaluate",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "identifyCoins"
           }
         ]
       }
@@ -3456,7 +4264,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "charm",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "begging"
           }
         ]
       }
@@ -3507,8 +4316,12 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Manifest three petty spells; unlocks petty magic."
+            "kind": "wfrpSpellPick",
+            "spellLists": [
+              "Cantrips"
+            ],
+            "count": 3,
+            "xp": "petty"
           }
         ]
       }
@@ -3520,7 +4333,30 @@
     "type": "general",
     "description": "At sea, use the rolled SL or the unit die on Row and Sail tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Sea Dog",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "row",
+            "unitsSl": true,
+            "when": "atSea"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "sail",
+            "unitsSl": true,
+            "when": "atSea"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "inner-compass",
@@ -3573,7 +4409,7 @@
     "slug": "helm-craft",
     "name": "Helm Craft",
     "type": "general",
-    "description": "Advantage on Row and Sail tests when passing through danger.",
+    "description": "Advantage on Row and Sail tests.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -3612,7 +4448,30 @@
     "type": "general",
     "description": "Once per session, gain a bonus to resist poison.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Hardened Against (Poison)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage",
+            "when": "resistPoison"
+          },
+          {
+            "kind": "wfrpSessionPower",
+            "power": "autoPass",
+            "test": "endurance",
+            "when": "resistPoison"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "hardened-against-plague",
@@ -3620,7 +4479,30 @@
     "type": "general",
     "description": "Once per session, gain a bonus to resist plague.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Hardened Against (Plague)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage",
+            "when": "resistDisease"
+          },
+          {
+            "kind": "wfrpSessionPower",
+            "power": "autoPass",
+            "test": "endurance",
+            "when": "resistDisease"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "hardened-against-cold",
@@ -3628,7 +4510,30 @@
     "type": "general",
     "description": "Once per session, gain a bonus to resist cold.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Hardened Against (Cold)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage",
+            "when": "cold"
+          },
+          {
+            "kind": "wfrpSessionPower",
+            "power": "autoPass",
+            "test": "endurance",
+            "when": "cold"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "grim-resolve",
@@ -3636,7 +4541,22 @@
     "type": "general",
     "description": "Pass a Cool test to keep Momentum when you gain a condition.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Grim Resolve",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "resolute"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "untainted-soul",
@@ -3644,7 +4564,22 @@
     "type": "general",
     "description": "Resist taint: double the Corruption you can bear before a mutation test.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Untainted Soul",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "pureSoul"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "swift-reload",
@@ -3652,7 +4587,23 @@
     "type": "general",
     "description": "Reduce the Reload flaw rating by one.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Swift Reload",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpWeaponFlaw",
+            "flaw": "reload",
+            "by": -1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "charge-stopper",
@@ -3660,7 +4611,22 @@
     "type": "general",
     "description": "Pass an Initiative test to make a free attack against a charging enemy.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Charge Stopper",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "reactionStrike"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "turn-the-tables",
@@ -3668,7 +4634,22 @@
     "type": "general",
     "description": "Keep Momentum when you are struck but your own test succeeded.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Turn the Tables",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "reversal"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "counterstrike",
@@ -3676,7 +4657,22 @@
     "type": "general",
     "description": "Win an opposed defence and deal damage back to the attacker.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Counterstrike",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "riposte"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "fast-mender",
@@ -3684,13 +4680,29 @@
     "type": "general",
     "description": "Heal 2 extra Wounds whenever a healing test succeeds.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fast Mender",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDowntimeMod",
+            "endeavour": "any",
+            "healWounds": 2
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "saddle-hardened",
     "name": "Saddle Hardened",
     "type": "general",
-    "description": "Ride steadily in poor conditions and direct your mount's actions.",
+    "description": "Your mount acts on your word without a Ride test; Advantage on Ride tests.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -3702,8 +4714,9 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Ride steadily in poor conditions and direct your mount's actions."
+            "kind": "wfrpTestMod",
+            "test": "ride",
+            "advantage": "advantage"
           }
         ]
       }
@@ -4051,7 +5064,28 @@
     "type": "general",
     "description": "Gain extra yield from Gossip tests or Lore (Politics) tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Plot Weaver",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "gossip",
+            "unitsSl": true
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:politics",
+            "unitsSl": true
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deck-steady",
@@ -4059,7 +5093,24 @@
     "type": "general",
     "description": "Never seasick, and gain Advantage on tests while at sea.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deck Steady",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "*",
+            "advantage": "advantage",
+            "when": "atSea"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "weave-seer",
@@ -4145,7 +5196,27 @@
     "type": "general",
     "description": "Ignore prone and cover penalties on ranged attacks.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Crack Marksman",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "ranged",
+            "keys": [
+              "cover",
+              "prone"
+            ],
+            "floor": 0
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "danger-sense",
@@ -4153,7 +5224,23 @@
     "type": "general",
     "description": "Test Intuition to notice traps and ambushes before they spring.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Danger Sense",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "surprised",
+            "testSkill": "intuition"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "long-shot",
@@ -4161,7 +5248,34 @@
     "type": "general",
     "description": "Reduced penalties on ranged attacks at long range.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Long Shot",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "ranged",
+            "keys": [
+              "range.long"
+            ],
+            "floor": 0
+          },
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "ranged",
+            "keys": [
+              "range.extreme"
+            ],
+            "floor": -1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "page-turner",
@@ -4177,7 +5291,22 @@
     "type": "general",
     "description": "Gain Momentum when charged by a larger creature.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Giant's Bane",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "slayer"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "fast-runner",
@@ -4197,7 +5326,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "athletics",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "runJump"
           }
         ]
       }
@@ -4209,7 +5339,24 @@
     "type": "general",
     "description": "The first time you are Broken each encounter, reduce it by one.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Stout Heart",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "broken",
+            "reduce": 1,
+            "per": "encounter"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-coastal",
@@ -4217,7 +5364,23 @@
     "type": "general",
     "description": "Ignore movement penalties from coastal terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Coastal)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "coastal"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-desert",
@@ -4225,7 +5388,23 @@
     "type": "general",
     "description": "Ignore movement penalties from desert terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Desert)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "desert"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-rocky",
@@ -4233,7 +5412,23 @@
     "type": "general",
     "description": "Ignore movement penalties from rocky terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Rocky)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "rocky"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-tundra",
@@ -4241,7 +5436,23 @@
     "type": "general",
     "description": "Ignore movement penalties from tundra terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Tundra)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "tundra"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-wetland",
@@ -4249,7 +5460,23 @@
     "type": "general",
     "description": "Ignore movement penalties from wetland terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Wetland)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "wetland"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-woodland",
@@ -4257,7 +5484,23 @@
     "type": "general",
     "description": "Ignore movement penalties from woodland terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Woodland)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "woodland"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "quick-reckoner",
@@ -4289,7 +5532,29 @@
     "type": "general",
     "description": "Deal extra melee damage, and more when you hold Advantage.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Heavy Hitter",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDamageBonus",
+            "attack": "melee",
+            "value": 1
+          },
+          {
+            "kind": "wfrpDamageBonus",
+            "attack": "melee",
+            "value": 2,
+            "when": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "vital-strike",
@@ -4297,7 +5562,23 @@
     "type": "general",
     "description": "Roll crits twice and choose one; no penalty to a silent takedown.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Vital Strike",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpReroll",
+            "on": "critInflicted",
+            "mode": "keepBetter"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "spring-legs",
@@ -4305,13 +5586,30 @@
     "type": "general",
     "description": "Use rolled SL or the unit die on Athletics jumps.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Spring Legs",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "athletics",
+            "unitsSl": true,
+            "when": "runJump"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "dutiful-aide",
     "name": "Dutiful Aide",
     "type": "general",
-    "description": "Ignore Status penalties when using Charm on superiors.",
+    "description": "Advantage on Charm tests to appease a superior; the DM waives Status penalties when you use Charm on them.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -4323,8 +5621,10 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Ignore Status penalties when using Charm on superiors."
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage",
+            "when": "appeaseSuperior"
           }
         ]
       }
@@ -4336,7 +5636,27 @@
     "type": "general",
     "description": "+1 ranged damage; ignore partial armour, and Impale hits weak points.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Telling Shot",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDamageBonus",
+            "attack": "ranged",
+            "value": 1,
+            "ignoreFlaws": [
+              "partial",
+              "weakpoints"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "stubborn-grit",
@@ -4344,7 +5664,24 @@
     "type": "general",
     "description": "Once per encounter, gain one fewer Fatigued condition.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Stubborn Grit",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "fatigued",
+            "reduce": 1,
+            "per": "encounter"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "focused-mind",
@@ -4352,7 +5689,22 @@
     "type": "general",
     "description": "Once per session, ignore negative modifiers on one test.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Focused Mind",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSessionPower",
+            "power": "ignoreNegatives"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "jack-of-repairs",
@@ -4372,6 +5724,12 @@
           {
             "kind": "note",
             "text": "Repair almost anything; Trade skills count as basic for you."
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "trade",
+            "advantage": "advantage",
+            "when": "repair"
           }
         ]
       }
@@ -4381,7 +5739,7 @@
     "slug": "memory-palace",
     "name": "Memory Palace",
     "type": "general",
-    "description": "Perfectly recall large amounts of information.",
+    "description": "Perfectly recall large amounts of information; on a successful Lore test use the rolled SL or the unit die, whichever is better.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -4393,8 +5751,9 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Perfectly recall large amounts of information."
+            "kind": "wfrpTestMod",
+            "test": "lore",
+            "unitsSl": true
           }
         ]
       }
@@ -4406,7 +5765,22 @@
     "type": "general",
     "description": "Cast a low-CN spell as a free action during combat.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Battle Weaver",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "warWizard"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "snare-wise",
@@ -4509,7 +5883,22 @@
     "type": "general",
     "description": "Allies may use your Leadership instead of their Cool.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Field Commander",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "warLeader"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "barge-hand",
@@ -4517,7 +5906,30 @@
     "type": "general",
     "description": "Use rolled SL or the unit die on Row or Sail on rivers.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Barge Hand",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "row",
+            "unitsSl": true,
+            "when": "river"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "sail",
+            "unitsSl": true,
+            "when": "river"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-pockets",
@@ -4567,8 +5979,20 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Learn one spell from a colour or witch lore without a gate."
+            "kind": "wfrpSpellPick",
+            "spellLists": [
+              "School of Embers",
+              "School of Gloam",
+              "School of Radiance",
+              "School of Alloy",
+              "School of Verdance",
+              "School of Firmament",
+              "School of Dusk",
+              "School of Wilds",
+              "Thornwitchery"
+            ],
+            "count": 1,
+            "xp": "witch"
           }
         ]
       }

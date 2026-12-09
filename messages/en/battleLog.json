@@ -470,7 +470,8 @@
     "defense": {
       "parry": "parry",
       "dodge": "dodge",
-      "shield": "shield"
+      "shield": "shield",
+      "intuition": "intuition"
     }
   },
   "door": {

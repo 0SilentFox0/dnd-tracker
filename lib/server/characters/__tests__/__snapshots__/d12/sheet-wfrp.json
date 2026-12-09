@@ -443,6 +443,7 @@
     "race": "Людина",
     "raceIcon": null,
     "raceColor": null,
+    "classIcon": null,
     "alignment": null
   },
   "abilities": [],

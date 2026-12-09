@@ -32,6 +32,10 @@ import type {
     CorruptionGrantInput,
     CorruptionUndoInput,
 } from '@/systems/wfrp/server/corruption-schemas';
+import {
+    loadTalentFeats,
+    talentAbilitiesOf,
+} from '@/systems/wfrp/server/downtime/talent-abilities';
 
 export function prepare({ access, character }: CharacterGate) {
     const corruption = ruleSystemOf(access.campaign.rules).corruption;
@@ -145,6 +149,11 @@ export async function grantCorruptionIn(
 
     const characteristics = readCharacteristics(locked);
 
+    const abilities = talentAbilitiesOf(
+        characteristics,
+        await loadTalentFeats(campaignId, [characteristics])
+    );
+
     const at = new Date().toISOString();
 
     const plan =
@@ -170,7 +179,7 @@ export async function grantCorruptionIn(
         const summary = {
             points: 0,
             total: current.points,
-            threshold: corruptionThreshold(characteristics),
+            threshold: corruptionThreshold(characteristics, abilities),
             exposure,
         };
 
@@ -198,6 +207,7 @@ export async function grantCorruptionIn(
         characteristics,
         rules: access.campaign.rules,
         points,
+        abilities,
         reason: input.reason,
         exposure,
         rng: Math.random,

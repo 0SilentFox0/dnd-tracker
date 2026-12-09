@@ -2,6 +2,7 @@ import { applyWfrpConditionTo } from '../conditions/apply';
 import { editionOf } from '../edition';
 import { wfrpState, withWfrpState } from '../state';
 import { rollSlot, rowText } from '../tables/resolve';
+import { hasTalent, talentCount } from '../traits/talents';
 import { CHANNEL_MISCAST_STEP, SIN_WRATH_STEP } from './constants';
 
 import { findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
@@ -59,6 +60,36 @@ function applyMiscastWounds(
     return { participants, messages };
 }
 
+const SLOT_OF: Record<string, 'wrath' | 'miscastMajor' | 'miscastMinor'> = {
+    wrath: 'wrath',
+    major: 'miscastMajor',
+};
+
+const INSTINCTIVE_DICTION_STEP = 20;
+
+/** Aethyric Attunement rolls the minor table twice (the major one from rank 2) and keeps the better result */
+function bestMiscastRoll(
+    caster: BattleParticipant,
+    kind: string,
+    offset: number,
+    ctx: { rng: Rng; rules: Ruleset; presetRoll?: number }
+) {
+    const slot = SLOT_OF[kind] ?? 'miscastMinor';
+
+    const rank = talentCount(caster, 'aethyricAttunement');
+
+    const twice =
+        (kind === 'minor' && rank >= 1) || (kind === 'major' && rank >= 2);
+
+    const first = rollSlot(ctx.rules, slot, ctx.rng, ctx.presetRoll, offset);
+
+    if (!twice) return first;
+
+    const second = rollSlot(ctx.rules, slot, ctx.rng, undefined, offset);
+
+    return second.roll < first.roll ? second : first;
+}
+
 export function wfrpMiscast(
     ps: BattleParticipant[],
     casterId: string,
@@ -83,17 +114,32 @@ export function wfrpMiscast(
 
     const lostSl = canonModel ? (wfrpState(caster).miscastSl ?? 0) : 0;
 
-    const { row } = rollSlot(
-        ctx.rules,
-        kind === 'wrath'
-            ? 'wrath'
-            : kind === 'major'
-              ? 'miscastMajor'
-              : 'miscastMinor',
-        ctx.rng,
-        ctx.presetRoll,
-        sin * SIN_WRATH_STEP + lostSl * CHANNEL_MISCAST_STEP
-    );
+    const offset =
+        sin * SIN_WRATH_STEP +
+        lostSl * CHANNEL_MISCAST_STEP -
+        (kind === 'minor' && hasTalent(caster, 'instinctiveDiction')
+            ? INSTINCTIVE_DICTION_STEP
+            : 0);
+
+    const { row, roll } = bestMiscastRoll(caster, kind, offset, ctx);
+
+    if (roll + offset < 1) {
+        const calm = lostSl
+            ? replaceParticipant(
+                  ps,
+                  withWfrpState(caster, { miscastSl: undefined })
+              )
+            : ps;
+
+        return {
+            participants: calm,
+            messages: [
+                textRef('wfrpMagic.log.miscastAvoided', {
+                    name: caster.basicInfo.name,
+                }),
+            ],
+        };
+    }
 
     const effect = rowText(row);
 
@@ -119,6 +165,7 @@ export function wfrpMiscast(
         const target = findParticipant(participants, casterId) ?? caster;
 
         const applied = applyWfrpConditionTo(target, {
+            rng: ctx.rng,
             key: e.key,
             levels: e.levels,
             round: ctx.round,

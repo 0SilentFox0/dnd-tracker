@@ -154,6 +154,8 @@
     "helplessKill": "{name} добиває безпорадного {target}",
     "momentumSecondAttack": "{name} витрачає Momentum на атаку другою зброєю",
     "leadershipTransfer": "{name} витрачає Momentum: Лідерство (РУ {sl}), {ally} отримує Momentum",
+    "disengageDrilled": "{name} виходить із січі безкоштовно: муштрований стрій прикриває кожного ворога",
+    "drilledTransfer": "{name} втрачає Momentum і передає його муштрованим союзникам: {count}",
     "disengageMomentum": "{name} витрачає Momentum і виходить із ближнього бою без штрафу",
     "disengageSuccess": "{name} виходить із ближнього бою (РУ {sl} проти {foeSl})",
     "disengageFailed": "{name} не вдається вийти з бою (РУ {sl} проти {foeSl}), вороги отримують Momentum",
@@ -186,7 +188,23 @@
     "ailmentNpc": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — не для персонажа гравця, у чергу не йде",
     "pendingAilment": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — зарахувати після бою",
     "critReaction": "{name} не витримує болю",
-    "critReacted": "{crit} ({note})"
+    "critReacted": "{crit} ({note})",
+    "conditionReduced": "{target}: {condition} слабшає на {levels}",
+    "conditionAvoided": "{target}: уникає стану {condition} (тест {skill} пройдено)",
+    "resoluteKept": "{target}: зберігає Momentum (тест Cool пройдено)",
+    "flagellantFrenzy": "{name} впадає в Шал від першої рани",
+    "trade": {
+      "beatBlade": "{name} обмінює шкоду на відбитий клинок {target}: до кінця наступного ходу {target} лише ухиляється, а по ній б'ють з перевагою",
+      "disarm": "{name} обмінює шкоду на те, щоб вирвати зброю в {target}"
+    },
+    "riposte": "{name} виграє парирування й завдає удару у відповідь: {attacker} втрачає {amount} Ран",
+    "reactionStrikeWin": "{name} зустрічає натиск (тест Ініціативи, SL {sl}) і безкоштовно б'є {attacker}",
+    "reactionStrikeLose": "{name} не встигає зустріти натиск (тест Ініціативи, SL {sl})",
+    "distractWin": "{name} відвертає увагу {target} (РУ {sl} проти {foeSl}): ворог втрачає Momentum і не може його здобути",
+    "distractLose": "{name} не вдається відвернути увагу {target} (РУ {sl} проти {foeSl})",
+    "inFightingWin": "{name} стискає дистанцію з {target} (РУ {sl} проти {foeSl}): зброя довша за Short вважається імпровізованою",
+    "inFightingLose": "{name} не вдається стиснути дистанцію з {target} (РУ {sl} проти {foeSl})",
+    "inFightingLeave": "{name} витрачає Momentum і вирветься із захвату"
   },
   "passion": {
     "frenzy": "Шал",
@@ -211,6 +229,7 @@
       "none": "Немає станів"
     },
     "test": {
+      "power": "Раз на сесію: {source}",
       "attempt": "Спробувати зняти: {condition}",
       "stand": "Встати",
       "auto": "Авто",
@@ -257,6 +276,11 @@
         "body": "{name} отримав Критичний успіх, парируючи клинок {attacker}. Зловити клинок замість поранення?",
         "spend": "Зловити клинок",
         "accept": "Завдати критичного удару"
+      },
+      "trade": {
+        "body": "{name} влучає в {attacker}. Відмовитися від шкоди, щоб відбити клинок або вирвати зброю?",
+        "spend": "Обміняти шкоду",
+        "accept": "Завдати шкоди"
       }
     },
     "psychology": {
@@ -278,7 +302,9 @@
       "enclosed": "Тісний простір",
       "badFooting": "Бруд або вода",
       "helplessRoll": "Безпорадна ціль: обраний кидок",
-      "grapple": "Захват"
+      "grapple": "Захват",
+      "feint": "Фінт (захист за Інтуїцією)",
+      "trade": "Обмін шкоди (Відбити клинок / Роззброєння)"
     },
     "mounted": {
       "label": "Скакун",
@@ -288,6 +314,7 @@
       "title": "Momentum",
       "secondAttack": "Друга атака",
       "disengage": "Відступити (дія, тест)",
+      "disengageDrilled": "Відступ (муштра, безкоштовно)",
       "disengageFree": "Відступити (витратити Momentum)",
       "run": "Біг (подвійний рух)",
       "sprint": "Спринт (дія, Атлетика)",
@@ -306,6 +333,7 @@
         "entangle": "Стиснути міцніше",
         "free": "Вирватися"
       },
+      "drilled": "Передати Momentum по строю",
       "leadership": "Передати Momentum",
       "ally": "Союзник",
       "reason": {
@@ -314,7 +342,10 @@
         "action": "Спершу виконайте основну дію",
         "cast": "Після закляття другої атаки немає",
         "weapons": "Потрібні дві зброї ближнього бою"
-      }
+      },
+      "distract": "Відвернути увагу (Рух, змагальний)",
+      "inFight": "Ближній захват (дія, змагальний)",
+      "leaveFight": "Вирватися із захвату (витратити Momentum)"
     }
   },
   "attackMod": {
@@ -342,6 +373,7 @@
     "swarm": "Ціль - Рій",
     "flierShooter": "Стрілець у польоті",
     "surrounded": "В оточенні",
+    "darkness": "Ціль у темряві",
     "outnumbered": "Чисельна перевага",
     "cavalry": "Кавалерійська зброя з сідла",
     "mountedFoe": "Ворог на більшому коні"
@@ -390,6 +422,7 @@
       "ward": "Оберіг: d10 {roll} проти {ward}, удар поглинуто",
       "size": "Розмір",
       "minimum": "Мінімальна шкода",
+      "damageBonus": "Бонус таланту",
       "frenzy": "Шал",
       "helplessKill": "Безпорадний",
       "crit": "Критична рана",
@@ -397,7 +430,8 @@
       "wpb": "Бонус Сили Волі",
       "spellScale": "Бонус закляття",
       "tagged": "Бонус проти цілей",
-      "overcast": "Посилення"
+      "overcast": "Посилення",
+      "holyHatred": "Свята ненависть"
     },
     "total": "Усього шкоди"
   },
@@ -420,5 +454,12 @@
       "1": "Зброя не стріляє; потрібне перезаряджання",
       "2": "Зброя вибухає й ранить вашу основну руку"
     }
+  },
+  "marker": {
+    "beaten": "Клинок відбито",
+    "distracted": "Відволікання",
+    "inFighting": "Ближній бій впритул",
+    "reactionStrike": "Удар у відповідь на натиск готовий",
+    "reactionSpent": "Удар у відповідь на натиск цього раунду використано"
   }
 }

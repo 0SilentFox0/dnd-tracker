@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { engagedFoes, engagementJournal } from '../../rules/combat/engagement';
+import { attemptWfrpConditionEnd } from '../../rules/conditions/end-test';
 import { editionOf } from '../../rules/edition';
 import { conditionRuleOf } from '../../rules/magic/condition-rules';
 import { wfrpState, withWfrpState } from '../../rules/state';
@@ -26,6 +27,7 @@ export const conditionTestSchema = z
         condition: z.string().min(1).max(40),
         roll: z.number().int().min(1).max(100).optional(),
         serverRoll: z.boolean().optional(),
+        power: z.string().min(1).max(120).optional(),
     })
     .refine((d) => d.roll !== undefined || d.serverRoll === true, {
         message: REJECT.rollsRequired,
@@ -85,7 +87,7 @@ export function conditionTestMutation(
 
     const round = ctx.scene.round;
 
-    const r = conditions.attemptEnd(
+    const r = attemptWfrpConditionEnd(
         ctx.participants,
         actor.basicInfo.id,
         body.condition,
@@ -94,8 +96,17 @@ export function conditionTestMutation(
             rng: rngOf(ctx),
             rules: ctx.meta.rules,
             presetRoll: body.serverRoll ? undefined : body.roll,
+            power: body.power,
         }
     );
+
+    if (body.power && !r.powerSpent)
+        throw new BattleRuleError(
+            'action_rejected',
+            (wfrpState(actor).sessionUsed ?? []).includes(body.power)
+                ? WFRP_ERRORS.POWER_USED
+                : WFRP_ERRORS.POWER_UNAVAILABLE
+        );
 
     const participants = r.participants.map((p) =>
         p.basicInfo.id === actor.basicInfo.id
@@ -104,6 +115,14 @@ export function conditionTestMutation(
                       ...(wfrpState(actor).conditionTests ?? []),
                       body.condition,
                   ],
+                  ...(r.powerSpent
+                      ? {
+                            sessionUsed: [
+                                ...(wfrpState(actor).sessionUsed ?? []),
+                                r.powerSpent,
+                            ],
+                        }
+                      : {}),
               })
             : p
     );

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { skillTarget } from '../../rules/characteristics/derive';
+import { drilledCovers } from '../../rules/combat/drilled';
 import {
     engagedFoes,
     engagementJournal,
@@ -17,6 +18,7 @@ import {
     participantChars,
 } from '../../rules/combat/participant';
 import { parryTargetOf } from '../../rules/combat/resolve-attack';
+import { withBoltExtraMove } from '../../rules/combat/talent-flags';
 import {
     movementSlMod,
     selfModes,
@@ -80,14 +82,18 @@ function freeDisengage(
     ctx: BattleMutationContext,
     actor: Actor,
     at: At,
-    round: number
+    round: number,
+    drilled = false
 ): MutationResult {
     const id = actor.basicInfo.id;
 
-    const free = upsertLabeled(
-        loseMomentum(actor),
-        disengagedEffect(id),
-        round
+    const free = withBoltExtraMove(
+        upsertLabeled(
+            drilled ? actor : loseMomentum(actor),
+            disengagedEffect(id),
+            round
+        ),
+        ctx.meta.rules
     );
 
     return {
@@ -104,9 +110,12 @@ function freeDisengage(
                     {
                         actionDetails: {},
                         ...logFields(
-                            textRef('battleWfrp.log.disengageMomentum', {
-                                name: actor.basicInfo.name,
-                            })
+                            textRef(
+                                drilled
+                                    ? 'battleWfrp.log.disengageDrilled'
+                                    : 'battleWfrp.log.disengageMomentum',
+                                { name: actor.basicInfo.name }
+                            )
                         ),
                     }
                 )
@@ -228,6 +237,9 @@ export function disengageMutation(
 
     const at = { battleId: ctx.scene.id, round };
 
+    if (drilledCovers(actor, foes, ctx.participants, map, ctx.meta.rules))
+        return freeDisengage(ctx, actor, at, round, true);
+
     if (hasMomentum(actor)) return freeDisengage(ctx, actor, at, round);
 
     if (actor.actionFlags.hasUsedAction)
@@ -244,7 +256,10 @@ export function disengageMutation(
     const used = applyMainActionUsed(actor);
 
     const next = escaped
-        ? upsertLabeled(used, disengagedEffect(id), round)
+        ? withBoltExtraMove(
+              upsertLabeled(used, disengagedEffect(id), round),
+              ctx.meta.rules
+          )
         : used;
 
     const foeIds = new Set(foes.filter(isActive).map((f) => f.basicInfo.id));

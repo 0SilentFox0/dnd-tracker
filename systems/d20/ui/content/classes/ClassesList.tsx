@@ -9,6 +9,7 @@ import { ContentTransferButtons } from '@/components/content-import/shared/Conte
 import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useClassesList } from '@/lib/hooks/classes';
+import { useCanEditContent } from '@/lib/hooks/common';
 import { ClassCard } from '@/systems/d20/ui/content/classes/ClassCard';
 import { CreateClassDialog } from '@/systems/d20/ui/content/classes/CreateClassDialog';
 
@@ -16,6 +17,8 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
     const t = useTranslations('classes');
 
     const list = useClassesList(campaignId);
+
+    const canEdit = useCanEditContent();
 
     const { classes } = list;
 
@@ -25,6 +28,7 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
                 title={t('page.title')}
                 subtitle={t('page.subtitle', { count: classes.length })}
                 actions={
+                    canEdit && (
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
@@ -38,6 +42,7 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
                             {t('page.newClass')}
                         </Button>
                     </>
+                    )
                 }
             />
 
@@ -65,11 +70,13 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
                 </DmCardGrid>
             </DmListBody>
 
-            <CreateClassDialog
-                open={list.createDialog.open}
-                onOpenChange={list.createDialog.setOpen}
-                onCreateClass={list.actions.createClass}
-            />
+            {canEdit && (
+                <CreateClassDialog
+                    open={list.createDialog.open}
+                    onOpenChange={list.createDialog.setOpen}
+                    onCreateClass={list.actions.createClass}
+                />
+            )}
         </HudPage>
     );
 }

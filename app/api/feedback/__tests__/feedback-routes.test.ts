@@ -34,8 +34,8 @@ vi.mock('@/lib/server/feedback/service', () => ({
     updateFeedbackStatus: mocks.update,
 }));
 
-import { GET as adminList } from '@/app/api/admin/feedback/route';
 import { GET as adminGet, PATCH } from '@/app/api/admin/feedback/[id]/route';
+import { GET as adminList } from '@/app/api/admin/feedback/route';
 import { POST as submit } from '@/app/api/feedback/route';
 import { POST as upload } from '@/app/api/feedback/upload/route';
 

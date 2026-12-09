@@ -10,10 +10,11 @@ import {
 } from '@/lib/server/units/profile-store';
 import { ownedUnitProfilePath } from '@/lib/supabase/world-map-storage';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
+import { withAccess, withDM } from '@/lib/utils/api/as-dm';
 import { loadOwned } from '@/lib/utils/api/load-owned';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { richDocImageSrcs } from '@/lib/utils/scenario/rich-doc-images';
+import { stripSecrets } from '@/lib/utils/world/strip-secrets';
 import type { UnitProfileResponse } from '@/types/unit-profile';
 
 const ownedUnit = (campaignId: string, unitId: string) =>
@@ -26,15 +27,26 @@ const ownedUnit = (campaignId: string, unitId: string) =>
     );
 
 export function getUnitProfileHandler(campaignId: string, unitId: string) {
-    return withDM(campaignId, 'read unit profile', async () => {
+    return withAccess(campaignId, 'read unit profile', async ({ isDM }) => {
         const owned = await ownedUnit(campaignId, unitId);
 
         if (owned instanceof NextResponse) return owned;
 
-        const body: UnitProfileResponse = {
-            profile: await readUnitProfile(campaignId, unitId),
-            canEdit: true,
-        };
+        const profile = await readUnitProfile(campaignId, unitId);
+
+        const body: UnitProfileResponse = isDM
+            ? { profile, canEdit: true }
+            : {
+                  profile: {
+                      ...profile,
+                      lore: stripSecrets(profile.lore),
+                      facts: {
+                          ...profile.facts,
+                          text: stripSecrets(profile.facts.text),
+                      },
+                  },
+                  canEdit: false,
+              };
 
         return NextResponse.json(body);
     });

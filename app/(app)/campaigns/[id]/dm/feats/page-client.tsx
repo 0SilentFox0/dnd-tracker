@@ -12,12 +12,15 @@ import { FeatCard } from '@/components/feats/FeatCard';
 import { HudChipTabs, HudPage, HudPageHeader } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { FEAT_TYPES } from '@/lib/constants/choices';
+import { useCanEditContent } from '@/lib/hooks/common';
 import { useFeatsList } from '@/lib/hooks/feats';
 
 export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
     const t = useTranslations('feats');
 
     const list = useFeatsList(campaignId);
+
+    const canEdit = useCanEditContent();
 
     const { feats, all, typeFilter } = list;
 
@@ -27,6 +30,7 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                 title={t('page.title')}
                 subtitle={t('page.subtitle', { count: all.length })}
                 actions={
+                    canEdit && (
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
@@ -40,6 +44,7 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                             {t('page.create')}
                         </Button>
                     </>
+                    )
                 }
             />
 
@@ -87,11 +92,13 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                 </DmCardGrid>
             </DmListBody>
 
-            <CreateFeatDialog
-                open={list.createDialog.open}
-                onOpenChange={list.createDialog.setOpen}
-                onCreateFeat={list.actions.createFeat}
-            />
+            {canEdit && (
+                <CreateFeatDialog
+                    open={list.createDialog.open}
+                    onOpenChange={list.createDialog.setOpen}
+                    onCreateFeat={list.actions.createFeat}
+                />
+            )}
         </HudPage>
     );
 }

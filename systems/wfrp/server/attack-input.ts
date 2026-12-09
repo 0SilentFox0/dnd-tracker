@@ -35,6 +35,8 @@ const Body = z.object({
                         badFooting: z.boolean().optional(),
                         helplessRoll: roll.optional(),
                         grapple: z.boolean().optional(),
+                        feint: z.boolean().optional(),
+                        trade: z.boolean().optional(),
                     })
                     .optional(),
                 prayer: z

@@ -6,15 +6,23 @@ import { RollResultView } from '@/components/character-profile/combat/RollResult
 import type { RollDialogBodyProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { useSheetFortune } from '@/systems/wfrp/hooks';
+import { useTranslator } from '@/lib/i18n/use-translator';
+import {
+    useSheetFortune,
+    useSheetSessionPowers,
+    useSheetSituations,
+} from '@/systems/wfrp/hooks';
 import {
     DIFFICULTY_KEYS,
     type DifficultyKey,
 } from '@/systems/wfrp/rules/percentile/difficulty';
 import type { SheetPercentileRollResult } from '@/systems/wfrp/rules/sheet-test/types';
 import { FortunePicker } from '@/systems/wfrp/ui/battle/FortunePicker';
+import { SessionPowerPicker } from '@/systems/wfrp/ui/sheet-roll/SessionPowerPicker';
+import { SituationPicker } from '@/systems/wfrp/ui/sheet-roll/SituationPicker';
 
 export function RollDialogBody({
+    request,
     result,
     difficulty,
     setDifficulty,
@@ -25,7 +33,15 @@ export function RollDialogBody({
 
     const tg = useTranslations('gameTerms');
 
+    const tw = useTranslator('abilityRegistry');
+
+    const tr = useTranslations('wfrpAdvancement.sheetRoll');
+
     const fortune = useSheetFortune({ extra, setExtra });
+
+    const situations = useSheetSituations({ request, extra, setExtra });
+
+    const powers = useSheetSessionPowers({ request, extra, setExtra });
 
     const shown =
         result?.kind === 'system'
@@ -47,6 +63,8 @@ export function RollDialogBody({
                     triggerClassName="w-full"
                 />
             </div>
+            {situations && !result && <SituationPicker {...situations} />}
+            {powers && !result && <SessionPowerPicker {...powers} />}
             {fortune && !result && <FortunePicker {...fortune} />}
             {shown && (
                 <RollResultView
@@ -70,6 +88,27 @@ export function RollDialogBody({
                     <div className="text-xs text-hud-muted">
                         {tg(`difficulty.${shown.difficulty as DifficultyKey}`)}
                     </div>
+                    {shown.unitsUsed && (
+                        <div className="text-xs text-hud-muted">
+                            {tr('unitsUsed')}
+                        </div>
+                    )}
+                    {shown.situations && (
+                        <div className="text-xs text-hud-muted">
+                            {tr('situations.used', {
+                                list: shown.situations
+                                    .map((s) => tw(`summary.effects.wfrpSituations.${s}`))
+                                    .join(', '),
+                            })}
+                        </div>
+                    )}
+                    {shown.power && (
+                        <div className="text-xs text-hud-muted">
+                            {tr('powers.used', {
+                                power: tr(`powers.kind.${shown.power}`),
+                            })}
+                        </div>
+                    )}
                     {shown.fortune && (
                         <div className="text-xs text-hud-muted">
                             {t(

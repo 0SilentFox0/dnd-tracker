@@ -6,6 +6,7 @@ import { ChevronLeft, Pencil } from 'lucide-react';
 
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
+import { useCanEditContent } from '@/lib/hooks/common';
 import type { UnitPageModel } from '@/lib/utils/units/page-model';
 
 export function UnitPageTop({
@@ -16,6 +17,8 @@ export function UnitPageTop({
     hrefs: { list: string; edit: string };
 }) {
     const t = useTranslations('units.view');
+
+    const canEdit = useCanEditContent();
 
     const { facts } = model.card;
 
@@ -41,12 +44,14 @@ export function UnitPageTop({
                         {tag}
                     </HudPill>
                 ))}
-                <Button asChild variant="outline" size="sm">
-                    <Link href={hrefs.edit}>
-                        <Pencil aria-hidden className="size-4" />
-                        {t('edit')}
-                    </Link>
-                </Button>
+                {canEdit && (
+                    <Button asChild variant="outline" size="sm">
+                        <Link href={hrefs.edit}>
+                            <Pencil aria-hidden className="size-4" />
+                            {t('edit')}
+                        </Link>
+                    </Button>
+                )}
             </div>
         </div>
     );

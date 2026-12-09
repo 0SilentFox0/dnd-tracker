@@ -21,13 +21,19 @@ export const value = (c: Characteristics, key: CharacteristicKey) =>
 export const bonus = (c: Characteristics, key: CharacteristicKey) =>
     Math.floor(value(c, key) / 10);
 
+/** Bonus as the Wounds formula sees it: the talent cache counts here, in a fight `withCharMods` folds the same talents into the base instead */
+const woundsBonus = (c: Characteristics, key: CharacteristicKey) =>
+    Math.floor(
+        Math.max(1, value(c, key) + (c.talentStats?.charMods?.[key] ?? 0)) / 10
+    );
+
 export const woundsMax = (c: Characteristics) =>
     Math.max(
         1,
-        bonus(c, 's') +
-            2 * bonus(c, 't') +
-            bonus(c, 'wp') +
-            c.extraWounds * bonus(c, 't') +
+        woundsBonus(c, 's') +
+            2 * woundsBonus(c, 't') +
+            woundsBonus(c, 'wp') +
+            c.extraWounds * woundsBonus(c, 't') +
             modifiersOf(c.corruption).maxWounds
     );
 
@@ -88,7 +94,7 @@ export function skillTarget(
 }
 
 export function woundsBreakdown(c: Characteristics): HpBreakdownLine[] {
-    const tb = bonus(c, 't');
+    const tb = woundsBonus(c, 't');
 
     const mutation = modifiersOf(c.corruption).maxWounds;
 
@@ -96,9 +102,9 @@ export function woundsBreakdown(c: Characteristics): HpBreakdownLine[] {
         {
             label: sheetLineKey('wounds'),
             params: {
-                sb: bonus(c, 's'),
+                sb: woundsBonus(c, 's'),
                 tb,
-                wpb: bonus(c, 'wp'),
+                wpb: woundsBonus(c, 'wp'),
                 extra: c.extraWounds * tb,
             },
         },

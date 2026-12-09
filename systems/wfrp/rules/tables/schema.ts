@@ -54,7 +54,7 @@ export const FUMBLE_KINDS = [
 
 export type FumbleKind = (typeof FUMBLE_KINDS)[number];
 
-export const MARKER_KEYS = ['winded', 'disarmed', 'crippled'] as const;
+export const MARKER_KEYS = ['winded', 'disarmed', 'crippled', 'beaten', 'distracted'] as const;
 
 export type TableEffect =
     | { type: 'damage'; amount: number }

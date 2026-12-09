@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
@@ -41,6 +41,10 @@ const access = (userId: string, role: 'dm' | 'player') =>
             members: [{ userId, role }],
         },
     }) as never;
+
+beforeAll(async () => {
+    await import('@/app/api/campaigns/[id]/characters/[characterId]/stash/route');
+}, 120_000);
 
 const params = { params: Promise.resolve({ id: 'camp', characterId: 'a' }) };
 

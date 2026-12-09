@@ -22,7 +22,7 @@ import { SpellStatColumns } from '@/components/spells/page/SpellStatColumns';
 import { SpellTagChips } from '@/components/spells/page/SpellTagChips';
 import { SpellIcon } from '@/components/spells/SpellIcon';
 import { Button } from '@/components/ui/button';
-import { useCopyToClipboard } from '@/lib/hooks/common';
+import { useCanEditContent, useCopyToClipboard } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { SpellCardModel } from '@/lib/utils/spells/card-model';
 import type { Spell, SpellGroup } from '@/types/spells';
@@ -63,6 +63,8 @@ export function SpellPageHero({
     const tc = useTranslations('spells.card');
 
     const tg = useTranslations('gameTerms');
+
+    const canEdit = useCanEditContent();
 
     const { copy } = useCopyToClipboard();
 
@@ -122,12 +124,14 @@ export function SpellPageHero({
                     )}
                     <SpellTagChips spell={spell} model={card} />
                     <div className="flex flex-wrap items-center gap-2 border-t border-hud-faint-deco/40 pt-3">
-                        <Button asChild variant="ghost" size="sm">
-                            <Link href={hrefs.edit}>
-                                <Pencil aria-hidden className="size-4" />
-                                {t('edit')}
-                            </Link>
-                        </Button>
+                        {canEdit && (
+                            <Button asChild variant="ghost" size="sm">
+                                <Link href={hrefs.edit}>
+                                    <Pencil aria-hidden className="size-4" />
+                                    {t('edit')}
+                                </Link>
+                            </Button>
+                        )}
                         <Button
                             type="button"
                             variant="ghost"
@@ -137,18 +141,22 @@ export function SpellPageHero({
                             <Copy aria-hidden className="size-4" />
                             {t('copyId')}
                         </Button>
-                        <Button asChild variant="ghost" size="sm">
-                            <Link href={hrefs.print} target="_blank">
-                                <Printer aria-hidden className="size-4" />
-                                {t('print')}
-                            </Link>
-                        </Button>
-                        <SpellCardMenu
-                            spell={spell}
-                            editHref={hrefs.edit}
-                            spellGroups={groups}
-                            actions={{ onMoveToGroup: actions.moveToGroup }}
-                        />
+                        {canEdit && (
+                            <>
+                                <Button asChild variant="ghost" size="sm">
+                                    <Link href={hrefs.print} target="_blank">
+                                        <Printer aria-hidden className="size-4" />
+                                        {t('print')}
+                                    </Link>
+                                </Button>
+                                <SpellCardMenu
+                                    spell={spell}
+                                    editHref={hrefs.edit}
+                                    spellGroups={groups}
+                                    actions={{ onMoveToGroup: actions.moveToGroup }}
+                                />
+                            </>
+                        )}
                     </div>
                 </div>
             </div>

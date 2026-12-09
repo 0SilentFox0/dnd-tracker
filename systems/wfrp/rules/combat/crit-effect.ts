@@ -2,12 +2,12 @@ import { bonus } from '../characteristics/derive';
 import { applyWfrpConditionTo } from '../conditions/apply';
 import type { EditionProfile } from '../edition';
 import { critTakenReaction } from '../magic/crit-reaction';
-import { isPainless } from '../traits/creature';
 import type { CritResult } from './crit-table';
 import { notTodayLine, recordCritWound } from './critical';
 import { sidedMarker, spotOf } from './location';
 import { participantChars } from './participant';
 import { resolveRounds } from './rounds-formula';
+import { shrugsOffCritPenalties } from './talent-flags';
 
 import {
     PERMANENT_ROUNDS,
@@ -70,6 +70,7 @@ export function applyWfrpCrit(
 
     for (const { key, levels } of crit.conditions)
         participant = applyWfrpConditionTo(participant, {
+            rng: react?.rng,
             key,
             levels,
             round,
@@ -79,7 +80,7 @@ export function applyWfrpCrit(
 
     // Painless ignores the penalties of Critical Wounds, bar amputation (p358)
     const penalties =
-        edition?.traitModel === 'canon' && isPainless(target)
+        edition?.traitModel === 'canon' && shrugsOffCritPenalties(target)
             ? crit.markers.filter((k) => AMPUTATION_MARKERS.includes(k))
             : crit.markers;
 

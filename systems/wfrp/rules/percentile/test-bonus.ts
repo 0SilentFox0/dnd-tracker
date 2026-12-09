@@ -5,6 +5,7 @@ import {
     DIFFICULTY_SL,
     type DifficultyKey,
 } from './difficulty';
+import { situationMatches } from './test-groups';
 
 import {
     castValueOr,
@@ -24,15 +25,19 @@ export interface WfrpTestRef {
     spec?: string;
     characteristic: CharacteristicKey;
     groups?: readonly string[];
+    situations?: readonly string[];
 }
 
 export interface WfrpTestBonus {
     sl: number;
     modes: ModeSources;
     difficultyStep: number;
+    unitsSl: boolean;
 }
 
 export const COOL_REF: WfrpTestRef = { skill: 'cool', characteristic: 'wp' };
+
+export const FEAR_REF: WfrpTestRef = { ...COOL_REF, groups: ['fear'] };
 
 export const DODGE_REF: WfrpTestRef = { skill: 'dodge', characteristic: 'ag' };
 
@@ -99,6 +104,7 @@ export function wfrpTestBonus(
         sl: 0,
         modes: { advantage: 0, disadvantage: 0 },
         difficultyStep: 0,
+        unitsSl: false,
     };
 
     let advantage = 0;
@@ -116,7 +122,13 @@ export function wfrpTestBonus(
     for (const e of entries) {
         const effect = e.effect as TestModEffect | undefined;
 
-        if (!effect || !testKeyMatches(effect.test, ref)) continue;
+        if (
+            !effect ||
+            !testKeyMatches(effect.test, ref) ||
+            !situationMatches(effect.when, ref) ||
+            (ref.spec !== undefined && effect.exceptSpec?.includes(ref.spec))
+        )
+            continue;
 
         const owner = ps.find((p) => p.basicInfo.id === e.ownerId);
 
@@ -149,6 +161,8 @@ export function wfrpTestBonus(
                 ? 0
                 : castValueOr(effect.sl, bearer, [-6, 6]);
         out.difficultyStep += effect.difficultyStep ?? 0;
+
+        if (effect.unitsSl) out.unitsSl = true;
 
         if (effect.advantage === 'advantage') advantage += 1;
         else if (effect.advantage === 'disadvantage') disadvantage += 1;

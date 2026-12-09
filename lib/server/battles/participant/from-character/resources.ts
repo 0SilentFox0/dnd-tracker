@@ -24,7 +24,7 @@ import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
 import { sheetActiveEffects } from '@/lib/utils/characters/sheet-effects/to-active';
 import { type Ruleset } from '@/lib/utils/rules';
-import { currencyValueOf } from '@/lib/utils/rules/systems';
+import { currencyValueOf, ruleSystemOf } from '@/lib/utils/rules/systems';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
 import { buildIngredientStock } from '@/lib/utils/spells/ingredients/stock';
@@ -220,7 +220,7 @@ export function battleDataOf(a: {
         gameMinutes,
     } = a;
 
-    const { attacks, equippedArtifacts, completed, resolvedClasses } = refs;
+    const { equippedArtifacts, completed, resolvedClasses } = refs;
 
     const ingredientStock = ingredientStockOf(character, rules);
 
@@ -228,6 +228,19 @@ export function battleDataOf(a: {
         ...(resolvedClasses ? classPools(resolvedClasses) : {}),
         ...grantPools,
     };
+
+    const resolvedAbilities = resolveCharacterAbilities(
+        character,
+        refs,
+        choiceGroups,
+        rules
+    );
+
+    const attacks =
+        ruleSystemOf(rules).combat.tuneAttacks?.(
+            refs.attacks,
+            resolvedAbilities
+        ) ?? refs.attacks;
 
     return {
         attacks,
@@ -241,12 +254,7 @@ export function battleDataOf(a: {
                   ),
         equippedArtifacts,
         artifactSets: completed.progress,
-        resolvedAbilities: resolveCharacterAbilities(
-            character,
-            refs,
-            choiceGroups,
-            rules
-        ),
+        resolvedAbilities,
         schoolMastery,
         abilityUsage: {},
         ...(Object.keys(pools).length > 0 && { pools }),

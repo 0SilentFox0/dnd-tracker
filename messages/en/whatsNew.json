@@ -1,4 +1,12 @@
 {
+  "2026-12-09-wfrp-spell-picks": {
+    "title": "Spell picks and session powers",
+    "body": "Talents grant spell picks, and some a once-per-session power."
+  },
+  "2026-12-09-wfrp-talent-situations": {
+    "title": "Situational talents",
+    "body": "Pick the circumstances of a test in the roll dialog."
+  },
   "2026-12-08-unit-spell-pages": {
     "title": "Unit and spell pages",
     "body": "Units and spells now have their own view pages, and editing opens separately. Units gained lore, facts and a gallery: write them right on the page or in the Lore tab of the edit form."

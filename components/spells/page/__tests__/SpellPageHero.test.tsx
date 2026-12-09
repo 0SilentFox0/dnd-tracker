@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpellPageHero } from '../SpellPageHero';
 import { NS, spell } from './fixtures';
 
+import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { spellCardModel } from '@/lib/utils/spells/card-model';
@@ -14,18 +15,20 @@ enableRealIntl();
 
 afterEach(cleanup);
 
-const render = (s: Spell) =>
+const render = (s: Spell, canEdit = true) =>
     renderWithIntl(
-        <SpellPageHero
-            spell={s}
-            card={spellCardModel(s)}
-            groups={[]}
-            hrefs={{
-                edit: '/campaigns/c1/dm/spells/s1/edit',
-                print: '/campaigns/c1/dm/print/spells?spell=s1',
-            }}
-            actions={{ moveToGroup: vi.fn() }}
-        />,
+        <ContentAccessProvider canEdit={canEdit}>
+            <SpellPageHero
+                spell={s}
+                card={spellCardModel(s)}
+                groups={[]}
+                hrefs={{
+                    edit: '/campaigns/c1/dm/spells/s1/edit',
+                    print: '/campaigns/c1/dm/print/spells?spell=s1',
+                }}
+                actions={{ moveToGroup: vi.fn() }}
+            />
+        </ContentAccessProvider>,
         { locale: 'en', namespaces: NS }
     );
 
@@ -55,6 +58,13 @@ describe('SpellPageHero', () => {
             'target',
             '_blank'
         );
+    });
+
+    it('hides edit and print for a player', async () => {
+        await render(spell(), false);
+
+        expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
+        expect(screen.queryByRole('link', { name: 'Print' })).toBeNull();
     });
 
     it('shows the group once in the type line', async () => {

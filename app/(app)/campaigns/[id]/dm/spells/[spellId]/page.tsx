@@ -1,6 +1,6 @@
 import { SpellPageClient } from './page-client';
 
-import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { requireCampaignMember } from '@/lib/server/campaigns/access';
 
 export default async function SpellPage({
     params,
@@ -9,7 +9,7 @@ export default async function SpellPage({
 }) {
     const { id, spellId } = await params;
 
-    await requireCampaignDM(id);
+    await requireCampaignMember(id);
 
     return <SpellPageClient campaignId={id} spellId={spellId} />;
 }

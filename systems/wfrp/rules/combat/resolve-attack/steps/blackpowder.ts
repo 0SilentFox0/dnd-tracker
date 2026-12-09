@@ -49,6 +49,7 @@ export function withBlackpowder(
 
     const shock = (p: BattleParticipant) =>
         applyWfrpConditionTo(p, {
+            rng: ctx.rng,
             key: 'broken',
             round: 0,
             edition,

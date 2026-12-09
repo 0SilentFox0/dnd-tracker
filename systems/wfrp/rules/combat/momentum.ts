@@ -4,6 +4,7 @@ import { wfrpState, withWfrpState } from '../state';
 import { isAfraid } from '../traits/fear';
 import { hasTalent } from '../traits/talents';
 import { wfrpAttackBlocked } from './disarm';
+import { isDistracted } from './trade-markers';
 
 import { AttackType } from '@/lib/constants/battle';
 import { withAttacksLeft } from '@/lib/utils/battle/attack/attacks-left';
@@ -54,7 +55,7 @@ export const withMomentum = (
     p: BattleParticipant,
     on: boolean
 ): BattleParticipant =>
-    hasMomentum(p) === on || (on && isAfraid(p))
+    hasMomentum(p) === on || (on && (isAfraid(p) || isDistracted(p)))
         ? p
         : withWfrpState(p, { momentum: on ? true : undefined });
 
@@ -73,6 +74,14 @@ export const dualWielderFree = (
     rules: Ruleset
 ): boolean =>
     editionOf(rules).actionsModel === 'canon' && hasTalent(p, 'dualWielder');
+
+/** Furious Assault: after a melee hit the Momentum buys an extra attack without a weapon in each hand */
+const furiousAssault = (p: BattleParticipant, rules: Ruleset): boolean =>
+    hasTalent(p, 'furiousAssault') &&
+    wfrpState(p).meleeHit === true &&
+    p.battleData.attacks.some(
+        (a) => a.type === AttackType.MELEE && !wfrpAttackBlocked(p, a, rules)
+    );
 
 export type SecondAttackBlocker =
     | 'none'
@@ -97,6 +106,8 @@ export function secondAttackBlocker(
     if (lastHand === 'cast') return 'cast';
 
     if (lastHand !== 'main' && lastHand !== 'off') return 'action';
+
+    if (furiousAssault(p, rules)) return null;
 
     const otherHand = (a: BattleAttack) => {
         const hand = ATTACK_SLOT.read(a.system)?.hand;

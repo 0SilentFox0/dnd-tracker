@@ -24,7 +24,8 @@
     "dispelProgress": "{name} unravels {spell}: {roll}, SL {sl}, {progress}/{cn}",
     "dispelEnded": "{name} ends {spell}: {roll}, SL {sl}, {progress}/{cn}",
     "malignantOn": "{name} falls under a Malignant Influence",
-    "malignantOff": "The Malignant Influence over {name} lifts"
+    "malignantOff": "The Malignant Influence over {name} lifts",
+    "miscastAvoided": "{name} shrugs off the miscast: the roll drops below 1"
   },
   "miscast": {
     "minor": {
@@ -120,9 +121,13 @@
       "noLore": "Other",
       "cn": "CN {cn}",
       "known": {
-        "title": "Known spells (DM)",
+        "title": "Known spells",
         "add": "Add spell",
         "empty": "No spells assigned directly.",
+        "pick": "{name} {chosen}/{count}",
+        "choose": "Choose spell",
+        "learn": "Learn for XP",
+        "outside": "Other",
         "remove": "Remove spell"
       }
     },

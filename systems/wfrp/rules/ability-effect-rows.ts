@@ -24,6 +24,7 @@ import {
     spellList,
     suffocate,
 } from './ability-effect-rows-spell';
+import { TALENT_ROWS } from './ability-effect-rows-talent';
 
 import {
     castLabel,
@@ -286,47 +287,6 @@ const regenerate = {
     defaults: {},
 } as const;
 
-const testMod = {
-    kind: 'wfrpTestMod',
-    row: {
-        kind: 'wfrpTestMod',
-        static: true,
-        fields: [
-            { name: 'test', input: 'text' },
-            castNum('sl', true),
-            {
-                name: 'advantage',
-                input: 'select',
-                optional: true,
-                options: options(['advantage', 'disadvantage']),
-            },
-            num('difficultyStep', true),
-            {
-                name: 'target',
-                input: 'select',
-                optional: true,
-                options: options(['self', 'allAllies', 'allEnemies']),
-            },
-            castNum('rangeFt', true),
-        ],
-        describe: (e: Of<'wfrpTestMod'>): Segment[] => [
-            seg('summary.effects.wfrpTestMod', {
-                test: e.test,
-                hasSl: e.sl ? 'yes' : 'no',
-                sl: e.sl === undefined ? 0 : castLabel(e.sl),
-                mode: e.advantage ?? 'none',
-                hasStep: e.difficultyStep ? 'yes' : 'no',
-                step: e.difficultyStep ?? 0,
-                who: e.target ?? 'self',
-                hasRange: e.rangeFt ? 'yes' : 'no',
-                range: e.rangeFt === undefined ? 0 : castLabel(e.rangeFt),
-            }),
-        ],
-        apply,
-    },
-    defaults: { test: 'cool', sl: 1 },
-} as const;
-
 const castMod = {
     kind: 'wfrpCastMod',
     row: {
@@ -430,6 +390,8 @@ const downtimeMod = {
             { name: 'unitsSl', input: 'toggle', optional: true },
             num('coins', true),
             { name: 'altSkills', input: 'strings', optional: true },
+            num('healWounds', true),
+            num('coinsMult', true),
         ],
         describe: (e: Of<'wfrpDowntimeMod'>): Segment[] => [
             seg('summary.effects.wfrpDowntimeMod', {
@@ -439,6 +401,9 @@ const downtimeMod = {
                 unitsSl: e.unitsSl ? 'yes' : 'no',
                 hasCoins: e.coins ? 'yes' : 'no',
                 coins: e.coins ?? 0,
+                doubled: e.coinsMult ? 'yes' : 'no',
+                hasHeal: e.healWounds ? 'yes' : 'no',
+                heal: e.healWounds ?? 0,
                 hasAlt: e.altSkills ? 'yes' : 'no',
                 alt: {
                     join: ', ',
@@ -461,7 +426,7 @@ export const WFRP_EFFECT_ROWS = [
     talent,
     creature,
     regenerate,
-    testMod,
+    ...TALENT_ROWS,
     castMod,
     fortune,
     cleanse,

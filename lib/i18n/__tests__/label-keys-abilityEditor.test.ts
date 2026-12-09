@@ -103,6 +103,18 @@ describe('ability editor labels have translations', () => {
                     for (const o of f.options ?? []) {
                         const set = optionSetKey(f.name);
 
+                        if (f.optionsKeyPrefix) {
+                            expect(
+                                has(
+                                    registry,
+                                    `${f.optionsKeyPrefix}.${o.value}`
+                                ),
+                                `${owner} option ${f.name}.${o.value}`
+                            ).toBe(true);
+
+                            continue;
+                        }
+
                         expect(
                             has(ownTree, `${owner}.${set}.${o.value}`) ||
                                 has(registry, `${set}.${o.value}`),

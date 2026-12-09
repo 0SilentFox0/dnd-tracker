@@ -71,6 +71,7 @@ export function withMeleeLedger(
                           round: 0,
                           edition,
                           sourceName: attacker.basicInfo.name,
+                          rng: ctx.rng,
                       }).participant
                     : prior;
             }),

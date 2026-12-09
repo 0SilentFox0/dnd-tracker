@@ -53,7 +53,7 @@ export const racesResource = defineResource<
     path: '/races',
     schemas: { create: createRaceSchema, update: updateRaceSchema },
     errors: [409],
-    access: { list: 'member', item: 'dm' },
+    access: { list: 'member', item: 'member' },
     invalidates: [ReferenceKind.RACES, ReferenceKind.UNITS],
     notFound: API_ERRORS.RACE_NOT_FOUND,
     list: (actor) => getCachedRaces(actor.campaignId),

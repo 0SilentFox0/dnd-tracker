@@ -155,18 +155,60 @@ describe('unit profile handlers', () => {
         expect(JSON.stringify(await res.json())).toContain('profileTooLarge');
     });
 
-    it('rejects a non-DM on GET', async () => {
-        m.dm.mockResolvedValue(
-            NextResponse.json({ error: 'x' }, { status: 403 })
+    it('strips secret fragments for a player on GET', async () => {
+        const secret = {
+            type: 'paragraph',
+            content: [
+                { type: 'text', text: 'hidden', marks: [{ type: 'secret' }] },
+            ],
+        };
+
+        const open = {
+            type: 'paragraph',
+            content: [{ type: 'text', text: 'open' }],
+        };
+
+        m.access.mockResolvedValue({ isDM: false, userId: 'p' });
+        m.findProfile.mockResolvedValue(
+            row({
+                lore: { type: 'doc', content: [open, secret] },
+                facts: {
+                    tags: ['t'],
+                    fields: [],
+                    text: { type: 'doc', content: [secret] },
+                },
+            })
         );
 
-        expect((await getUnitProfileHandler('c1', 'u1')).status).toBe(403);
-    });
-
-    it('lets the DM read with canEdit', async () => {
         const res = await getUnitProfileHandler('c1', 'u1');
 
+        const json = await res.json();
+
         expect(res.status).toBe(200);
-        expect((await res.json()).canEdit).toBe(true);
+        expect(json.canEdit).toBe(false);
+        expect(JSON.stringify(json)).not.toContain('hidden');
+        expect(JSON.stringify(json)).toContain('open');
+        expect(json.profile.facts.tags).toEqual(['t']);
+    });
+
+    it('lets the DM read the full doc with canEdit', async () => {
+        const secret = {
+            type: 'paragraph',
+            content: [
+                { type: 'text', text: 'hidden', marks: [{ type: 'secret' }] },
+            ],
+        };
+
+        m.findProfile.mockResolvedValue(
+            row({ lore: { type: 'doc', content: [secret] } })
+        );
+
+        const res = await getUnitProfileHandler('c1', 'u1');
+
+        const json = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(json.canEdit).toBe(true);
+        expect(JSON.stringify(json)).toContain('hidden');
     });
 });

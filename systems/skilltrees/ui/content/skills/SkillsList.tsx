@@ -11,6 +11,7 @@ import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
+import { useCanEditContent } from '@/lib/hooks/common';
 import { useSkillsList } from '@/systems/skilltrees/hooks';
 import { SkillGroupAccordion } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordion';
 import { SkillsListActions } from '@/systems/skilltrees/ui/content/skills/list/SkillsListActions';
@@ -20,6 +21,8 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
 
     const { skills, isLoading, search, groups, actions } =
         useSkillsList(campaignId);
+
+    const canEdit = useCanEditContent();
 
     const groupNames = groups.map((g) => g.name);
 
@@ -49,10 +52,14 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
                     campaignId={campaignId}
                     spellGroups={[]}
                     mainSkillColor={group.color}
-                    actions={{
-                        onDelete: actions.deleteSkill,
-                        onDuplicate: actions.duplicateSkill,
-                    }}
+                    actions={
+                        canEdit
+                            ? {
+                                  onDelete: actions.deleteSkill,
+                                  onDuplicate: actions.duplicateSkill,
+                              }
+                            : undefined
+                    }
                 />
             ))}
         </Accordion>
@@ -64,15 +71,17 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
                 title={t('title')}
                 subtitle={t('subtitle')}
                 actions={
-                    <SkillsListActions
-                        campaignId={campaignId}
-                        newSkillHref={newSkillHref}
-                        skillCount={skills.length}
-                        onDeleteAll={actions.removeAll}
-                    />
+                    canEdit && (
+                        <SkillsListActions
+                            campaignId={campaignId}
+                            newSkillHref={newSkillHref}
+                            skillCount={skills.length}
+                            onDeleteAll={actions.removeAll}
+                        />
+                    )
                 }
             />
-            <OnboardingHint id="dm.skills" />
+            {canEdit && <OnboardingHint id="dm.skills" />}
 
             {isLoading && skills.length === 0 ? (
                 <LoadingState count={6} label={t('loading')} />
@@ -82,9 +91,13 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
                     title={t('emptyTitle')}
                     description={t('emptyDescription')}
                     action={
-                        <Button asChild>
-                            <Link href={newSkillHref}>{t('createFirst')}</Link>
-                        </Button>
+                        canEdit ? (
+                            <Button asChild>
+                                <Link href={newSkillHref}>
+                                    {t('createFirst')}
+                                </Link>
+                            </Button>
+                        ) : undefined
                     }
                 />
             ) : (

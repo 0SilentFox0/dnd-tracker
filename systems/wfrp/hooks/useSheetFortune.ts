@@ -63,12 +63,17 @@ export function useSheetFortune({
 
     const kind = picked.fortune;
 
+    const kept = picked.situations ? { situations: picked.situations } : {};
+
     return {
         left,
         fateLeft,
         value: kind ? TO_CHOICE[kind as SheetFortuneKind] : null,
         onChange: (value) =>
-            setExtra(value ? { fortune: FROM_CHOICE[value] } : {}),
+            setExtra({
+                ...kept,
+                ...(value && { fortune: FROM_CHOICE[value] }),
+            }),
         advantageLabel: editionOf(rules).advantageModel === 'reverse',
         ...(canon && {
             rerolls: {
@@ -79,6 +84,7 @@ export function useSheetFortune({
                 critical: picked.critical === true,
                 set: (critical) =>
                     setExtra({
+                        ...kept,
                         fortune: 'notFail',
                         ...(critical && { critical }),
                     }),

@@ -17,6 +17,7 @@ import { EntityPortrait } from '@/components/common/entity/EntityPortrait';
 import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
+import { useCanEditContent } from '@/lib/hooks/common';
 import { useConfirm } from '@/lib/hooks/common';
 import type { SpellLookup } from '@/lib/hooks/units';
 import { unitCardModel } from '@/lib/utils/units/card-model';
@@ -42,6 +43,8 @@ export const UnitCard = memo(function UnitCard({
 
     const confirm = useConfirm();
 
+    const writable = useCanEditContent();
+
     const model = useMemo(() => unitCardModel(unit), [unit]);
 
     const href = `/campaigns/${campaignId}/dm/units/${unit.id}`;
@@ -65,15 +68,18 @@ export const UnitCard = memo(function UnitCard({
     return (
         <HudCard link={{ href, label: unit.name }} className={ORNATE_CARD_CLASS}>
             <OrnateCorners />
-            <div
-                data-testid="unit-card-drag"
-                draggable
-                onDragStart={handleDragStart}
-                title={t('dragTitle')}
-                className="absolute top-3 left-3 z-10 cursor-grab touch-none text-hud-ink drop-shadow hover:text-hud-accent-fg active:cursor-grabbing"
-            >
-                <GripVertical aria-hidden className="size-4" />
-            </div>
+            {writable && (
+                <div
+                    data-testid="unit-card-drag"
+                    draggable
+                    onDragStart={handleDragStart}
+                    title={t('dragTitle')}
+                    className="absolute top-3 left-3 z-10 cursor-grab touch-none text-hud-ink drop-shadow hover:text-hud-accent-fg active:cursor-grabbing"
+                >
+                    <GripVertical aria-hidden className="size-4" />
+                </div>
+            )}
+            {writable && (
             <div className="absolute top-3 right-3 z-10">
                 <ActionsMenu
                     label={t('actions.menu')}
@@ -93,6 +99,7 @@ export const UnitCard = memo(function UnitCard({
                     ]}
                 />
             </div>
+            )}
             <div className="grid grid-cols-[10.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 p-5 pb-7 @3xl:grid-cols-[15rem_minmax(0,1fr)] @5xl:grid-cols-[15rem_minmax(0,1fr)_auto]">
                 <EntityPortrait
                     arched

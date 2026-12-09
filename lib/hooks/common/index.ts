@@ -1,5 +1,9 @@
 export type { ConfirmOptions } from './confirm-context';
 export { ConfirmContext, type ConfirmFn } from './confirm-context';
+export {
+    ContentAccessProvider,
+    useCanEditContent,
+} from './content-access-context';
 export { prefersReducedMotion } from './media-query';
 export { shortcutBlocked } from './shortcut-guard';
 export {

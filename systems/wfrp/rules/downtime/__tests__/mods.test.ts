@@ -112,6 +112,23 @@ describe('downtimeModsOf', () => {
     });
 });
 
+describe('downtimeModsOf unitsSl via wfrpTestMod', () => {
+    const tradesman = talent('Seasoned Tradesman', {
+        kind: 'wfrpTestMod',
+        test: 'trade:smith',
+        unitsSl: true,
+    });
+
+    it('applies to its own trade and no other', () => {
+        const ref = { skill: 'trade', spec: 'smith', characteristic: 'dex' } as const;
+
+        expect(downtimeModsOf([tradesman], smith, ref).unitsSl).toBe(true);
+        expect(
+            downtimeModsOf([tradesman], smith, { ...ref, spec: 'brewer' }).unitsSl
+        ).toBe(false);
+    });
+});
+
 describe('resolveEndeavour with talents', () => {
     const c = chars({ 'trade:smith': 5 });
 
@@ -241,5 +258,41 @@ describe('resolveEndeavour with talents', () => {
                 })
             );
         }
+    });
+});
+
+describe('situational mods in downtime', () => {
+    const endurance = talent('Hardy', {
+        kind: 'wfrpTestMod',
+        test: 'endurance',
+        advantage: 'advantage',
+        when: 'longJourney',
+    });
+
+    it('a when mod is skipped unless the endeavour declares the situation', () => {
+        const ref = { skill: 'heal', characteristic: 'int' } as const;
+
+        expect(downtimeModsOf([talent('Hardy', { ...endurance.effects[0] as object, test: 'heal' })], tend, ref).mode).toBe('normal');
+        expect(
+            downtimeModsOf(
+                [talent('Hardy', { ...(endurance.effects[0] as object), test: 'heal' })],
+                tend,
+                { ...ref, situations: ['longJourney'] }
+            ).mode
+        ).toBe('advantage');
+    });
+
+    it('earning through Charm declares begging', () => {
+        const alms = talent('Alms', {
+            kind: 'wfrpTestMod',
+            test: 'charm',
+            sl: 1,
+            when: 'begging',
+        });
+
+        const earn: Endeavour = { kind: 'earn', params: {} } as never;
+
+        expect(endeavourMods([alms], earn, chars({ charm: 5 }))?.sl).toBe(1);
+        expect(endeavourMods([alms], smith, chars({ 'trade:smith': 5 }))?.sl).toBe(0);
     });
 });

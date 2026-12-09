@@ -31,7 +31,22 @@ export {
     type PurchaseTalent,
 } from './plan';
 export type { AdvancementRules, AdvancementTrack } from './rules';
+export {
+    boughtSpellsOf,
+    quoteSpell,
+    type SpellPurchaseCtx,
+    type SpellQuote,
+} from './spell-purchase';
 export { availableXp, talentGroups } from './talent-groups';
+export {
+    type AdvanceMod,
+    advanceModFor,
+    NO_MODS,
+    purchaseExcluded,
+    type PurchaseMods,
+    purchaseModsOf,
+    talentFlagsOf,
+} from './talent-mods';
 export { planUndo, type UndoResult } from './undo';
 
 export const WFRP_ADVANCEMENT: RuleSystemAdvancement = {

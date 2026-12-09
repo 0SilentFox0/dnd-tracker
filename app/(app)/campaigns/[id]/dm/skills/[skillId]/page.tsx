@@ -1,6 +1,7 @@
+import { ReadOnlyContent } from '@/components/common/shell/ReadOnlyContent';
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
 import { prisma } from '@/lib/db';
-import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { MainSkill } from '@/types/main-skills';
 
@@ -11,7 +12,7 @@ export default async function EditSkillPage({
 }) {
     const { id: campaignId, skillId } = await params;
 
-    const { campaign } = await requireCampaignDM(campaignId);
+    const { campaign } = await requireCampaignMember(campaignId);
 
     const [spells, mainSkills] = await Promise.all([
         prisma.spell.findMany({
@@ -36,6 +37,7 @@ export default async function EditSkillPage({
     }));
 
     return (
+        <ReadOnlyContent>
         <SystemDmPage
             campaignId={campaignId}
             section="skills"
@@ -43,5 +45,6 @@ export default async function EditSkillPage({
             view={{ type: 'edit', id: skillId }}
             data={{ spells, mainSkills: initialMainSkills }}
         />
+        </ReadOnlyContent>
     );
 }

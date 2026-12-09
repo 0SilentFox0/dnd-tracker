@@ -16,12 +16,15 @@ import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { CreateSpellGroupDialog } from '@/components/spells/dialogs/CreateSpellGroupDialog';
 import { SpellCatalog } from '@/components/spells/list/SpellCatalog';
 import { Button } from '@/components/ui/button';
+import { useCanEditContent } from '@/lib/hooks/common';
 import { useSpellsList } from '@/lib/hooks/spells';
 
 export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
     const t = useTranslations('spells');
 
     const list = useSpellsList(campaignId);
+
+    const canEdit = useCanEditContent();
 
     const count = list.spells.length;
 
@@ -32,22 +35,28 @@ export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
                 subtitle={t('page.subtitle', { count })}
                 actions={
                     <>
-                        <ContentTransferButtons
-                            campaignId={campaignId}
-                            kind="spells"
-                            iconOnly
-                        />
-                        <CreateSpellGroupDialog campaignId={campaignId} />
-                        <Button
-                            className="text-xs whitespace-nowrap sm:text-sm"
-                            asChild
-                        >
-                            <Link
-                                href={`/campaigns/${campaignId}/dm/spells/new`}
-                            >
-                                {t('page.create')}
-                            </Link>
-                        </Button>
+                        {canEdit && (
+                            <>
+                                <ContentTransferButtons
+                                    campaignId={campaignId}
+                                    kind="spells"
+                                    iconOnly
+                                />
+                                <CreateSpellGroupDialog
+                                    campaignId={campaignId}
+                                />
+                                <Button
+                                    className="text-xs whitespace-nowrap sm:text-sm"
+                                    asChild
+                                >
+                                    <Link
+                                        href={`/campaigns/${campaignId}/dm/spells/new`}
+                                    >
+                                        {t('page.create')}
+                                    </Link>
+                                </Button>
+                            </>
+                        )}
                         {count > 0 && (
                             <Button
                                 variant="outline"
@@ -66,6 +75,7 @@ export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
                                 </Link>
                             </Button>
                         )}
+                        {canEdit && (
                         <DeleteAllButton
                             count={count}
                             noun={t('deleteAll.noun')}
@@ -77,10 +87,11 @@ export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
                             }}
                             actions={{ onConfirm: list.actions.removeAll }}
                         />
+                        )}
                     </>
                 }
             />
-            <OnboardingHint id="dm.spells" />
+            {canEdit && <OnboardingHint id="dm.spells" />}
             {list.listFilter.tags.length > 0 && (
                 <div data-tour="libraries.filters">
                     <HudChipTabs

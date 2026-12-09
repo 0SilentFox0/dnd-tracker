@@ -10,4 +10,5 @@ export const onSession = (
     compactResources({
         ...r,
         fortune: fortuneMax(readCharacteristics({ characteristics })),
+        sessionUsed: undefined,
     });

@@ -28,6 +28,7 @@ import { helplessKillsOf, isHelpless } from './attack-mods/helpless';
 import { applyWfrpCrit } from './crit-effect';
 import { type CritResult, rollCrit } from './crit-table';
 import { computeWfrpDamage } from './damage';
+import { talentDamage } from './damage-bonus';
 import { asLocation, sideOf } from './location';
 import { martyrRedirect } from './martyr';
 import { chargeSb } from './mounted';
@@ -178,6 +179,7 @@ function mitigationAfterHit({
 
         for (const { key, strength } of conditions) {
             const applied = applyWfrpConditionTo(participant, {
+                rng: react.rng,
                 key,
                 ...(strength !== undefined && { strength }),
                 round,
@@ -240,13 +242,16 @@ function baseDamage(
 
     const stats = participantStats(target);
 
+    const talent = talentDamage(attacker, ctx.attack);
+
     const ignoredAp =
         gear === 'canon'
             ? Math.max(
-                  ctx.crit && hasQuality(refs.qualities, 'impale')
+                  (ctx.crit || talent.ignoreWeakpoints) &&
+                      hasQuality(refs.qualities, 'impale')
                       ? markedApAt(stats, 'weakpoints', location)
                       : 0,
-                  partialIgnored(ctx.attackRoll)
+                  talent.ignorePartial || partialIgnored(ctx.attackRoll)
                       ? markedApAt(stats, 'partial', location)
                       : 0
               )
@@ -310,6 +315,9 @@ function baseDamage(
         extra: [
             ...qualitySteps,
             ...(frenzyBonus ? [{ key: 'frenzy', value: frenzyBonus }] : []),
+            ...(talent.value
+                ? [{ key: 'damageBonus', value: talent.value }]
+                : []),
         ],
         minDamage: effect.minDamage,
     });

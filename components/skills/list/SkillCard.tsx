@@ -10,7 +10,7 @@ import { AbilityFlowList } from '@/components/abilities/flow/AbilityFlow';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudCard } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import { useConfirm } from '@/lib/hooks/common';
+import { useCanEditContent, useConfirm } from '@/lib/hooks/common';
 import { useMainSkills, useUpdateSkill } from '@/lib/hooks/skills';
 import type { Skill } from '@/types/skills';
 
@@ -68,6 +68,8 @@ export function SkillCard({
 
     const { onDelete, onDuplicate } = actions ?? {};
 
+    const writable = useCanEditContent();
+
     const abilitySummary = skill.abilitySummary ?? [];
 
     const handleRemove = () =>
@@ -121,7 +123,7 @@ export function SkillCard({
                             </h3>
                         </div>
                     </div>
-                    {!printMode && (
+                    {!printMode && writable && (
                         <SkillCardActionsMenu
                             currentMainSkillId={skill.mainSkillId ?? null}
                             mainSkills={mainSkills}

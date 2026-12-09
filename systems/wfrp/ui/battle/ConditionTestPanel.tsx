@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { D100Input } from './D100Input';
@@ -8,6 +8,8 @@ import { D100Input } from './D100Input';
 import { AiRollButton } from '@/components/battle/hud/DiceInput';
 import { HudButton } from '@/components/hud';
 import type { ConditionTestPanelProps } from '@/components/systems/types';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { useConditionTestPanel } from '@/systems/wfrp/hooks/useConditionTestPanel';
@@ -28,18 +30,23 @@ export function ConditionTestPanel({ hero }: ConditionTestPanelProps) {
 
     const [open, setOpen] = useState<string | null>(null);
 
+    const uid = useId();
+
+    const [power, setPower] = useState<string | null>(null);
+
     const [source, setSource] = useState<(typeof SOURCES)[number]>('server');
 
     if (!panel) return null;
 
     const run = (key: string, roll?: number) => {
         setOpen(null);
-        panel.attempt(key, roll);
+        panel.attempt(key, roll, power ?? undefined);
+        setPower(null);
     };
 
     return (
         <div className="mt-2 space-y-1.5">
-            {panel.items.map(({ key, label, stand, testable }) => (
+            {panel.items.map(({ key, label, stand, testable, powers }) => (
                 <div key={key}>
                     {testable && (
                         <HudButton
@@ -70,6 +77,27 @@ export function ConditionTestPanel({ hero }: ConditionTestPanelProps) {
                     )}
                     {testable && open === key && (
                         <div className="pb-1">
+                            {powers.map((w) => (
+                                <div
+                                    key={w.key}
+                                    className="mt-2 flex items-center gap-2"
+                                >
+                                    <Checkbox
+                                        id={`${uid}-${w.key}`}
+                                        checked={power === w.key}
+                                        onCheckedChange={(v) =>
+                                            setPower(v === true ? w.key : null)
+                                        }
+                                    />
+                                    <Label
+                                        htmlFor={`${uid}-${w.key}`}
+                                        variant="plain"
+                                        className="text-sm"
+                                    >
+                                        {t('power', { source: w.source })}
+                                    </Label>
+                                </div>
+                            ))}
                             <div className="mt-2 grid h-9 grid-cols-2 border border-white/20">
                                 {SOURCES.map((m) => (
                                     <HudButton

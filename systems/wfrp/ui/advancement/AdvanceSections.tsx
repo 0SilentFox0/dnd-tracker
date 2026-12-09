@@ -6,11 +6,10 @@ import { AdvanceRow, TILE_GRID } from './AdvanceRow';
 import { NewSkillPicker } from './NewSkillPicker';
 
 import { HudSection } from '@/components/hud/form';
-import { useAdvance } from '@/systems/wfrp/hooks';
+import { type AdvancePrice, useAdvance } from '@/systems/wfrp/hooks';
 import {
     advanceCost,
     type advancementFor,
-    type careerPrice,
 } from '@/systems/wfrp/rules/advancement';
 import { value } from '@/systems/wfrp/rules/characteristics';
 import {
@@ -20,15 +19,13 @@ import {
 import { skillAdvanceKey } from '@/systems/wfrp/rules/skills/catalog';
 import { skillLabel } from '@/systems/wfrp/ui/skill-label';
 
-type Price = ReturnType<typeof careerPrice> | { cost: null; outOfCareer: null };
-
 export interface AdvanceSectionsCtx {
     c: ReturnType<typeof readCharacteristics>;
     price(
         kind: 'characteristic' | 'skill' | 'talent',
         key: string,
         base: number | null
-    ): Price;
+    ): AdvancePrice;
     available: number;
     pending: boolean;
     buy: ReturnType<typeof useAdvance>['buy'];

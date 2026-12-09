@@ -67,11 +67,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     reason: string;
 }[] = [
     {
-        route: '[id]/info',
-        ns: ['campaigns', 'characters', 'characterProfile', 'rest', 'races', 'feats', 'backgrounds', 'choices'],
-        reason: PACK,
-    },
-    {
         route: '[id]/character/draft',
         ns: ['rest', 'races', 'skills', 'artifacts', 'spells', 'spellEditor', 'contentImport', 'contentCopy'],
         reason: PACK,

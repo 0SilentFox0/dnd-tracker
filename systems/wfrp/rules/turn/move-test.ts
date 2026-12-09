@@ -70,6 +70,7 @@ export function wfrpMoveTest(ctx: MoveEndCtx): TurnHookResult {
 
         if (isWfrpConditionKey(mt.onFail.condition)) {
             const applied = applyWfrpConditionTo(p, {
+                rng: ctx.rng,
                 key: mt.onFail.condition,
                 levels: mt.onFail.levels,
                 round: ctx.round,

@@ -239,6 +239,7 @@ export function grappleMutation(
             round: ctx.scene.round,
             edition,
             sourceName: actor.basicInfo.name,
+            rng,
         }).participant;
 
         return applyChanges(

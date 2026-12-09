@@ -16,9 +16,12 @@ import {
 import { conditionLevel } from '../../rules/conditions/levels';
 import { selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
+import { resolveModeSources } from '../../rules/percentile/advantage';
 import { resolvePercentileTest } from '../../rules/percentile/resolve';
+import { wfrpTestBonus } from '../../rules/percentile/test-bonus';
 import { withWfrpState } from '../../rules/state';
 import { hasTalent } from '../../rules/traits/talents';
+import { drilledTransfer, leaveInFighting } from './drilled-momentum';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
@@ -50,6 +53,12 @@ export const momentumSchema = z
             allyId: z.string().min(1),
             roll: z.number().int().min(1).max(100).optional(),
             serverRoll: z.boolean().optional(),
+        }),
+        z.object({ mode: z.literal('leaveInFighting'), ...base }),
+        z.object({
+            mode: z.literal('drilled'),
+            ...base,
+            allyIds: z.array(z.string().min(1)).min(1).max(8),
         }),
     ])
     .refine(
@@ -134,12 +143,23 @@ function leadership(
 
     if (!skill) throw reject(WFRP_ERRORS.LEADERSHIP_SKILL_MISSING);
 
+    const bonus = wfrpTestBonus(ctx.participants, id, {
+        skill: 'leadership',
+        characteristic: skill.characteristic,
+        groups: ['inCombat'],
+    });
+
+    const modeOf = resolveModeSources(bonus.modes);
+
     const result = resolvePercentileTest({
         target: skill.target + selfTestMod(actor, 'test', edition),
         slModifier:
-            selfSlMod(actor, edition) + armourPenaltyFor(actor, 'leadership'),
+            selfSlMod(actor, edition) +
+            armourPenaltyFor(actor, 'leadership') +
+            bonus.sl +
+            modeOf.slMod,
         slModel: edition.slModel,
-        mode: 'normal',
+        mode: modeOf.mode,
         rng: rngOf(ctx),
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
@@ -207,6 +227,11 @@ export function momentumMutation(
         throw reject(WFRP_ERRORS.MOMENTUM_NONE);
 
     const at = { battleId: ctx.scene.id, round: ctx.scene.round };
+
+    if (body.mode === 'leaveInFighting') return leaveInFighting(ctx, actor);
+
+    if (body.mode === 'drilled')
+        return drilledTransfer(ctx, actor, body.allyIds);
 
     if (body.mode === 'secondAttack')
         return secondAttack(ctx, actor, freeSecond, at);

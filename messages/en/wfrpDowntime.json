@@ -44,7 +44,8 @@
     "patient": "Patient",
     "text": "Description",
     "characteristic": "Characteristic",
-    "skillKind": "Skill"
+    "skillKind": "Skill",
+    "criminal": "Criminal enterprise"
   },
   "ailments": {
     "festering": "Festering wound",

@@ -20,6 +20,8 @@ export function rollDailyRecovery(i: {
     endurance: number;
     tb: number;
     rested: boolean;
+    /** Extra Wounds on a successful test */
+    bonus?: number;
     rng: Rng;
     presetRoll?: number;
 }): { test: TestOutcome; healed: number } {
@@ -33,7 +35,7 @@ export function rollDailyRecovery(i: {
     return {
         test,
         healed:
-            (passed ? Math.max(0, test.sl) + i.tb : 0) + (i.rested ? i.tb : 0),
+            (passed ? Math.max(0, test.sl) + i.tb + (i.bonus ?? 0) : 0) + (i.rested ? i.tb : 0),
     };
 }
 

@@ -16,6 +16,8 @@ import { fumbleModelOf } from '@/systems/wfrp/rules/combat/fumble';
 import { asLocation } from '@/systems/wfrp/rules/combat/location';
 import { refsOf } from '@/systems/wfrp/rules/combat/resolve-attack/result';
 import { attackTestRef } from '@/systems/wfrp/rules/combat/resolve-attack/targets';
+import { isDistracted } from '@/systems/wfrp/rules/combat/trade-markers';
+import { ignoresDangerous } from '@/systems/wfrp/rules/combat/weapon-flaws';
 import {
     canonWeaponUse,
     type WeaponUse,
@@ -208,7 +210,9 @@ export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
         canonMods,
         calledLocation,
         slBonus: slBonusOf(ctx, edition, fortuneEdge, attackSl),
-        advantageDenied: deniesAdvantage(ctx.target, ctx.attacker),
+        advantageDenied:
+            deniesAdvantage(ctx.target, ctx.attacker) ||
+            isDistracted(ctx.attacker),
         fortuneAdvantage: fortuneEdge && reverse ? 1 : 0,
         reverse,
         attackMods,
@@ -221,7 +225,10 @@ export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
         fumbled: (roll) =>
             !forced && fumbleFrom !== undefined && roll >= fumbleFrom,
         dangerous: (roll, passed) =>
-            fumbles && !passed && qualityDangerousFumble(refs, roll, gear),
+            fumbles &&
+            !passed &&
+            qualityDangerousFumble(refs, roll, gear) &&
+            !ignoresDangerous(attacker, attack),
     };
 }
 

@@ -368,3 +368,18 @@ W4 (`canon5e`; тести `systems/wfrp/__tests__/canon/{second-attack,disengage
 - **Каст:** поля `{cast}` у `teleportSelf.feet`/`summon.count` (`cast/teleport-feet.ts`, `freezeSummonCount`); `summon.at: 'target'` ставить юніт біля цілі (`nearestStandable`; Engage лише за суміжністю, журнальний режим канону потребував би обміну); `grantSpell` як self-підтримка `giftSpell`.
 - **Бар'єри й снаряди:** `barrier.test` + `barrierCrossingTest` (невдалий тест зупиняє рухомого перед лінією, див. battle.md); `zone.blocksMissiles` читає `resolveRanged` через `missileBlockedBy` (`lib/utils/battle/spell/zone-missile.ts`): зона з групою `bow`/`crossbow`, у якій ціль або яку перетинає лінія пострілу, анулює постріл (`battleWfrp.log.missileBlocked`); порох і праща проходять.
 - **Межі:** `cloak-of-nothing` фільтрує лише явні цілі, жетон не ховається; dark-door без Surprised.
+
+## Таланти Grim, Ч11c-1 (покриття здібностей)
+
+- **Читачі:** `wfrpTestBonus` (`percentile/test-bonus.ts`) відсіює `when` без вибраної ситуації й `exceptSpec`; `fear-mods.ts` і `end-test.ts` (`groups`) читають моди страху та кінця стану; `conditions/guard.ts` — `wfrpConditionGuard` (тест охорони кидається лише з `rng` у стані, прецедент `apply-shock.ts`); `combat/attack-mods/floors.ts`, `weapon-flaws.ts`, `damage-bonus.ts` — ATK-1/ATK-2/DMG-1; `combat/talent-flags.ts` + `traits/frenzy.ts` — прапорці TAL-1 (ручний Frenzy тепер вимагає талант або Passion); `traits/fearless.ts` — IMM-1 (страх і жах); `magic/miscast.ts` (`talentCount`) — CAST-1; `corruption/threshold.ts` приймає ефекти героя (CORR-1); `downtime/endeavours.ts` — `params.criminal` і `coinsMult`, `downtime/ailments.ts` — festering проти `resistDisease`.
+- **Хук `combat.tuneAttacks`** (swift-reload) застосовується в `battleDataOf`; типи атак `attacksOf`/`tuneAttacks` — у `lib/utils/rules/systems/types-attacks.ts`.
+- **Розвиток:** `rules/advancement/talent-mods.ts` (чисті `purchaseModsOf`, `advanceModFor`, `purchaseExcluded`); сервер вантажить feat-и раз на транзакцію (`advance-handler`), клієнт рахує ту саму ціну з `useFeats`; спільний тест `talent-mods.test.ts` перевіряє збіг цін.
+- **Бюджети:** OpenAPI-стеля піднімалася по задачах 1–8 з 226 740 до 232 050 байт (коментарі в `openapi*.test.ts`); uk-бюджети scope-size на момент закриття 11c-1 червоні (див. звіт задачі 9), не піднімалися.
+
+## Таланти Grim, Ч11c-2 (покриття здібностей)
+
+- **Шов `guardKnownSpells`** (`lib/server/systems/types.ts`, виклик у `characters/operations/patch/editable.ts`): система може відхилити PATCH `knownSpells` гравця; WFRP — `server/known-spells-guard.ts`. Побічний ефект: гравець без талантів-вибору не додає заклять сам.
+- **Стан сесії:** `sessionUsed` у стані учасника (`wfrpFromStored`, `persistAlways`); `SheetTestResult.resourcesAfter` тепер `Record<string, number | string[]>`.
+- **Каст:** `assertAction` може повернути `{ waivesAction: true }` з контекстом `cn` (cast-preflight) — War Wizard; Drilled — вільний Disengage.
+- **Бекфіли (прод, лише з «так» власника, спершу dry-run):** `backfill-talent-stats` (11c-1) і `backfill-lore-picks` (`scripts/templates/systems/wfrp/`, адитивний, ідемпотентний, `--apply`) — Lore Casting/Dark Weave героїв без нього втратять динамічний список, бо фіти вже не несуть `wfrpSpellList`.
+- **Бюджети:** OpenAPI-стеля 228 000 → 229 200 (задачі 10–17); uk-бюджети scope-size «wfrp pack» (battle 9.75/9.07, characterSheet 11.05/10.28, abilityDisplay 7.43/6.94) червоні, не піднімалися; `system-core-imports` червоний на файлах `attack-mods/light.ts`, `combat/drilled.ts`, `server/battle/talent-action-mutation.ts`.
