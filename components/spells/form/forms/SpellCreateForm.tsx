@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -67,14 +66,10 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
             flat
             header={{
                 title: t('createTitle'),
-                aside: t('createAside'),
                 back: { href: listHref, label: tc('dmSections.spells') },
             }}
             actions={
                 <>
-                    <Button type="button" variant="outline" asChild>
-                        <Link href={listHref}>{tc('actions.cancel')}</Link>
-                    </Button>
                     <Button
                         type="submit"
                         form={FORM_ID}

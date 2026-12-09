@@ -269,10 +269,29 @@ html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pi
 .hud-form-flat .hud-form-panel section > div > h2 { font-size: 1.125rem; line-height: 1.3; }
 .hud-form-flat .hud-form-panel .hud-title { font-size: 1.125rem; }
 @media (min-width: 1280px) {
-  .hud-form-flat [data-notice] { margin-bottom: 0; padding: 0 0 20px 24px; border-inline-start: 1px solid color-mix(in srgb, var(--hud-rule) 60%, transparent); }
+  .hud-form-flat [data-notice] { margin-bottom: 0; padding: 0 0 12px 24px; }
   .hud-form-flat [data-slot="hud-tabs-panels"] { padding-inline-start: 24px; border-inline-start: 1px solid color-mix(in srgb, var(--hud-rule) 60%, transparent); }
   .hud-form-flat > .hud-form-side { padding-inline-start: 24px; border-inline-start: 1px solid color-mix(in srgb, var(--hud-rule) 60%, transparent); }
 }
 .hud-form-flat > .hud-form-actions { background: none; backdrop-filter: none; border-top: 0; }
 .hud-form-flat .hud-form-side h2 { font-size: 1.125rem; }
 .hud-form-flat .hud-form-head { padding-bottom: 4px; }
+.hud-form-flat .hud-form-panel > * + *:not(section) { margin-top: 16px; }
+.hud-form-flat [data-slot="hud-tabs-list"] [role="tab"][data-state="active"] { background: var(--palette-panel-2); border-radius: var(--r-lg); box-shadow: none; }
+@media (max-width: 1023px) { .hud-form-flat.hud-form-wide:has(> .hud-form-actions) { grid-template-rows: auto auto auto 1fr 72px; } }
+.hud-form-page.hud-form-wide { --form-zoom: 1; }
+@media (min-width: 2400px) { .hud-form-page.hud-form-wide { zoom: 1.2; --form-zoom: 1.2; } }
+@media (min-width: 3200px) { .hud-form-page.hud-form-wide { zoom: 1.6; --form-zoom: 1.6; } }
+@media (min-width: 1280px) {
+  .hud-form-flat.hud-form-wide {
+    --frame-h: clamp(32rem, calc(100dvh / var(--form-zoom) - 15rem), 64rem);
+    grid-template-rows: auto auto var(--frame-h);
+    grid-template-areas: "head head actions" ". notice ." "rail main side";
+  }
+  .hud-form-flat.hud-form-wide:not(:has(> .hud-form-side)) { grid-template-areas: "head head actions" ". notice notice" "rail main main"; }
+  .hud-form-flat.hud-form-wide:has(> .hud-form-actions) { grid-template-rows: auto auto var(--frame-h); }
+  .hud-form-flat [data-slot="hud-tabs-panels"] { align-self: stretch; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; padding-block: 0 4px; }
+  .hud-form-flat > .hud-form-side { position: static; align-self: stretch; overflow-y: auto; scrollbar-gutter: stable; }
+  .hud-form-flat [data-slot="hud-tabs-list"][data-rail-from] { position: static; align-self: start; margin-bottom: 0; }
+  .hud-form-flat [data-slot="hud-tabs-panels"] > [role="tabpanel"] { margin-top: 0; padding-top: 0; }
+}

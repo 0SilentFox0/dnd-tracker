@@ -21,7 +21,7 @@ export function SpellPageClient({
     );
 
     return (
-        <HudPage width="page">
+        <HudPage width="list">
             <QueryState query={query}>
                 {(spell) =>
                     card &&

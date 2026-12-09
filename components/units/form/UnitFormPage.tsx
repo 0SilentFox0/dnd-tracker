@@ -21,8 +21,9 @@ interface UnitFormEditor extends UnitFormFieldsState {
 
 interface UnitFormPageProps {
     editor: UnitFormEditor;
-    header: { title: string; aside: string; menu?: ReactNode };
+    header: { title: string };
     labels: { submit: string; saving: string };
+    trailing?: ReactNode;
     side?: ReactNode;
     children: ReactNode;
 }
@@ -31,6 +32,7 @@ export function UnitFormPage({
     editor,
     header,
     labels,
+    trailing,
     side,
     children,
 }: UnitFormPageProps) {
@@ -50,10 +52,10 @@ export function UnitFormPage({
             actions={
                 <AbilityFormActions
                     formId={FORM_ID}
-                    cancel={{ href: editor.listHref }}
                     isSaving={editor.status.isSaving}
                     abilities={editor.abilities}
-                    labels={{ ...labels, cancel: tc('actions.cancel') }}
+                    labels={labels}
+                    trailing={trailing}
                 />
             }
             side={

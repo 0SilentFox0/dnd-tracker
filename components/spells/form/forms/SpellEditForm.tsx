@@ -1,14 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { LoadingState } from '@/components/common/states';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
-import { HudFormMenu } from '@/components/hud';
-import { HudFormPage } from '@/components/hud/form';
+import { HudFormDeleteButton, HudFormPage } from '@/components/hud/form';
 import { SpellFormBody } from '@/components/spells/form/forms/SpellFormBody';
 import { SpellFormPreview } from '@/components/spells/form/preview/SpellFormPreview';
 import type { SpellFormData } from '@/components/spells/form/spell-form-defaults';
@@ -115,33 +113,10 @@ export function SpellEditForm({
                 title: t('spellEditor.page.editTitleNamed', {
                     name: formData.name ?? '',
                 }),
-                aside: t('spellEditor.page.editAside'),
                 back: { href: viewHref, label: t('spellEditor.page.backToView') },
-                menu: (
-                    <HudFormMenu
-                        items={[
-                            {
-                                label: t('common.actions.delete'),
-                                tone: 'danger',
-                                disabled: deleteSpellMutation.isPending,
-                                confirm: {
-                                    title: t('spellEditor.page.deleteConfirm'),
-                                    confirmLabel: t('common.actions.delete'),
-                                    destructive: true,
-                                },
-                                onSelect: handleDelete,
-                            },
-                        ]}
-                    />
-                ),
             }}
             actions={
                 <>
-                    <Button type="button" variant="outline" asChild>
-                        <Link href={viewHref}>
-                            {t('common.actions.cancel')}
-                        </Link>
-                    </Button>
                     <Button
                         type="submit"
                         form={FORM_ID}
@@ -151,6 +126,15 @@ export function SpellEditForm({
                             ? t('common.actions.saving')
                             : t('spellEditor.page.editSubmit')}
                     </Button>
+                    <HudFormDeleteButton
+                        label={t('common.actions.delete')}
+                        disabled={deleteSpellMutation.isPending}
+                        confirm={{
+                            title: t('spellEditor.page.deleteConfirm'),
+                            confirmLabel: t('common.actions.delete'),
+                        }}
+                        onDelete={handleDelete}
+                    />
                 </>
             }
             side={

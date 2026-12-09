@@ -60,19 +60,19 @@
   },
   "form": {
     "newTitle": "New unit",
-    "newAside": "Fill in stats, race and attacks",
     "editTitle": "Edit unit: {name}",
-    "editAside": "Update the unit's information",
     "loading": "Loading unit…",
     "error": "Error",
     "submitCreate": "Create unit",
     "submitSave": "Save changes",
     "deleteConfirm": "Are you sure you want to delete this unit?",
     "tabs": {
-      "attacks": "Attacks",
       "magic": "Magic",
       "spells": "Spells",
-      "statblock": "Stat block"
+      "combat": "Combat",
+      "actions": "Actions",
+      "lore": "Lore",
+      "traits": "Traits"
     }
   },
   "basic": {

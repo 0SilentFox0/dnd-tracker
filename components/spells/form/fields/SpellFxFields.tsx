@@ -11,6 +11,7 @@ import {
 } from '@/lib/utils/battle/fx/types';
 
 interface SpellFxFieldsProps {
+    only?: (typeof FIELDS)[number]['key'];
     value: SpellFx;
     onChange: (fx: SpellFx) => void;
 }
@@ -31,12 +32,12 @@ const FIELDS = [
     { key: 'aura', label: 'aura', group: 'auras', values: FX_AURA_KINDS },
 ] as const;
 
-export function SpellFxFields({ value, onChange }: SpellFxFieldsProps) {
+export function SpellFxFields({ only, value, onChange }: SpellFxFieldsProps) {
     const t = useTranslator();
 
     return (
         <>
-            {FIELDS.map(({ key, label, group, values }) => (
+            {FIELDS.filter((f) => !only || f.key === only).map(({ key, label, group, values }) => (
                 <div key={key} className="min-w-0">
                     <Label htmlFor={`fx-${key}`}>
                         {t(`spellEditor.fx.${label}`)}

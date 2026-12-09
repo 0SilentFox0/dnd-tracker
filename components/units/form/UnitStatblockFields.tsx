@@ -20,9 +20,11 @@ const MOVEMENT_KEYS = ['fly', 'swim', 'climb', 'burrow'] as const;
 export function UnitStatblockFields({
     formData,
     onChange,
+    part,
 }: {
     formData: Partial<Unit>;
     onChange: (data: Partial<Unit>) => void;
+    part: 'identity' | 'combat';
 }) {
     const t = useTranslations('units.statblock');
 
@@ -61,6 +63,8 @@ export function UnitStatblockFields({
 
     return (
         <div className="ds-fields [&>*]:min-w-0">
+            {part === 'identity' ? (
+                <>
             <div>
                 <Label htmlFor="creature-type">{t('creatureType')}</Label>
                 <Input
@@ -104,6 +108,26 @@ export function UnitStatblockFields({
                     }
                 />
             </div>
+            <div className="ds-span">
+                <Label htmlFor="creature-languages">{t('languages')}</Label>
+                <Input
+                    id="creature-languages"
+                    value={block.languages ?? ''}
+                    maxLength={300}
+                    onChange={(e) =>
+                        set({ languages: e.target.value || undefined })
+                    }
+                />
+            </div>
+            {number(
+                'creature-telepathy',
+                t('telepathy'),
+                block.telepathy,
+                (telepathy) => set({ telepathy })
+            )}
+                </>
+            ) : (
+                <>
             {MONSTER_SENSE_KEYS.map((key) =>
                 number(
                     `sense-${key}`,
@@ -143,23 +167,6 @@ export function UnitStatblockFields({
                 />
                 {tMonster('hover')}
             </Label>
-            <div className="ds-span">
-                <Label htmlFor="creature-languages">{t('languages')}</Label>
-                <Input
-                    id="creature-languages"
-                    value={block.languages ?? ''}
-                    maxLength={300}
-                    onChange={(e) =>
-                        set({ languages: e.target.value || undefined })
-                    }
-                />
-            </div>
-            {number(
-                'creature-telepathy',
-                t('telepathy'),
-                block.telepathy,
-                (telepathy) => set({ telepathy })
-            )}
             {number(
                 'lair-resistances',
                 t('lairResistances'),
@@ -167,6 +174,8 @@ export function UnitStatblockFields({
                 (lairResistances) => set({ lairResistances }),
                 0,
                 10
+            )}
+                </>
             )}
         </div>
     );

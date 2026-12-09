@@ -1,10 +1,26 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import {
+    BookOpen,
+    Clapperboard,
+    Ellipsis,
+    Flame,
+    Radio,
+    SlidersHorizontal,
+    Sparkles,
+    Zap,
+} from 'lucide-react';
 
 import { SpellComponentsFields } from '../fields/SpellComponentsFields';
-import { SpellFormBasicFields } from '../fields/SpellFormBasicFields';
+import {
+    SpellAppearanceField,
+    SpellDescriptionField,
+    SpellFormBasicFields,
+    SpellIconField,
+} from '../fields/SpellFormBasicFields';
 import { SpellFormPowerFields } from '../fields/SpellFormPowerFields';
+import { SpellFxFields } from '../fields/SpellFxFields';
 import type { SpellFormData } from '../spell-form-defaults';
 import { SPELL_FORM_TAB, type SpellFormTabId } from '../spell-form-tabs';
 import { SpellFormEffects } from './SpellFormEffects';
@@ -59,28 +75,54 @@ export function SpellFormBody({
 
     const utility = isUtilitySpell(formData);
 
+    const setFx = (fx: SpellFormData['fx']) =>
+        setFormData({ ...formData, fx });
+
     const tabs: HudTab<SpellFormTabId>[] = [
         {
             id: SPELL_FORM_TAB.basic,
             label: t('spellEditor.tabs.basic'),
+            icon: <BookOpen />,
             content: (
-                <>
+                <div className="space-y-5">
+                    {formData.executionMode === 'manual' && (
+                        <p role="status">{t('spellEditor.body.manualNotice')}</p>
+                    )}
+                    <div>
+                        <Label htmlFor="spell-execution-mode">
+                            {t('spellEditor.body.execution.label')}
+                        </Label>
+                        <SelectField
+                            id="spell-execution-mode"
+                            value={formData.executionMode ?? 'native'}
+                            onValueChange={(v) =>
+                                setFormData({
+                                    ...formData,
+                                    executionMode: v as SpellExecutionMode,
+                                })
+                            }
+                            options={SPELL_EXECUTION_MODES.map((mode) => ({
+                                value: mode,
+                                label: t(`spellEditor.body.execution.${mode}`),
+                            }))}
+                        />
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            {t('spellEditor.body.execution.hint')}
+                        </p>
+                    </div>
                     <SpellFormBasicFields
                         formData={formData}
                         setFormData={setFormData}
                         spellGroups={spellGroups}
                         magic={!!magic}
                     />
-                    <SpellComponentsFields
-                        formData={formData}
-                        setFormData={setFormData}
-                    />
-                </>
+                </div>
             ),
         },
         {
             id: SPELL_FORM_TAB.roll,
             label: t('spellEditor.tabs.power'),
+            icon: <Zap />,
             content: (
                 <SpellFormPowerFields
                     formData={formData}
@@ -98,55 +140,104 @@ export function SpellFormBody({
                   {
                       id: SPELL_FORM_TAB.effects,
                       label: t('spellEditor.tabs.effects'),
+                      icon: <Sparkles />,
                       content: (
-                          <div className="space-y-4">
-                              <SpellFormEffects
-                                  campaignId={campaignId}
-                                  formData={formData}
-                                  setFormData={setFormData}
-                              />
-                          </div>
+                          <SpellFormEffects
+                              campaignId={campaignId}
+                              part="effects"
+                              formData={formData}
+                              setFormData={setFormData}
+                          />
                       ),
                   },
               ]),
+        {
+            id: SPELL_FORM_TAB.mechanics,
+            label: t('spellEditor.tabs.mechanics'),
+            icon: <SlidersHorizontal />,
+            content: (
+                <>
+                    <SpellDescriptionField
+                        formData={formData}
+                        setFormData={setFormData}
+                    />
+                    <SpellComponentsFields
+                        formData={formData}
+                        setFormData={setFormData}
+                    />
+                    {!utility && (
+                        <SpellFormEffects
+                            campaignId={campaignId}
+                            part="rules"
+                            formData={formData}
+                            setFormData={setFormData}
+                        />
+                    )}
+                </>
+            ),
+        },
+        {
+            id: SPELL_FORM_TAB.animation,
+            label: t('spellEditor.tabs.animation'),
+            icon: <Clapperboard />,
+            content: (
+                <div className="space-y-4">
+                    <SpellFxFields
+                        only="archetype"
+                        value={formData.fx}
+                        onChange={setFx}
+                    />
+                    <SpellAppearanceField
+                        formData={formData}
+                        setFormData={setFormData}
+                    />
+                </div>
+            ),
+        },
+        {
+            id: SPELL_FORM_TAB.element,
+            label: t('spellEditor.tabs.element'),
+            icon: <Flame />,
+            content: (
+                <SpellFxFields
+                    only="element"
+                    value={formData.fx}
+                    onChange={setFx}
+                />
+            ),
+        },
+        {
+            id: SPELL_FORM_TAB.aura,
+            label: t('spellEditor.tabs.aura'),
+            icon: <Radio />,
+            content: (
+                <SpellFxFields
+                    only="aura"
+                    value={formData.fx}
+                    onChange={setFx}
+                />
+            ),
+        },
+        {
+            id: SPELL_FORM_TAB.extra,
+            label: t('spellEditor.tabs.extra'),
+            icon: <Ellipsis />,
+            content: (
+                <SpellIconField
+                    formData={formData}
+                    setFormData={setFormData}
+                />
+            ),
+        },
     ];
 
     return (
-        <>
-            <div data-notice>
-                {formData.executionMode === 'manual' && (
-                    <p role="status">{t('spellEditor.body.manualNotice')}</p>
-                )}
-                <div className="max-xl:mb-5">
-                    <Label htmlFor="spell-execution-mode">
-                        {t('spellEditor.body.execution.label')}
-                    </Label>
-                    <SelectField
-                        id="spell-execution-mode"
-                        value={formData.executionMode ?? 'native'}
-                        onValueChange={(v) =>
-                            setFormData({
-                                ...formData,
-                                executionMode: v as SpellExecutionMode,
-                            })
-                        }
-                        options={SPELL_EXECUTION_MODES.map((mode) => ({
-                            value: mode,
-                            label: t(`spellEditor.body.execution.${mode}`),
-                        }))}
-                    />
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        {t('spellEditor.body.execution.hint')}
-                    </p>
-                </div>
-            </div>
-            <HudForm
-                id={submit.id}
-                onSubmit={submit.onSubmit}
-                tabs={tabs}
-                error={submit.error}
-                tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
-            />
-        </>
+        <HudForm
+            id={submit.id}
+            onSubmit={submit.onSubmit}
+            tabs={tabs}
+            error={submit.error}
+            tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
+        />
     );
 }

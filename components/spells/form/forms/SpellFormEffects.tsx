@@ -55,9 +55,13 @@ function bounds(issue: object): ErrorParams {
 
 export function SpellFormEffects({
     campaignId,
+    part,
     formData,
     setFormData,
-}: SpellFormFieldsProps & { campaignId: string }) {
+}: SpellFormFieldsProps & {
+    campaignId: string;
+    part?: 'effects' | 'rules';
+}) {
     const t = useTranslations('spellEditor.effects');
 
     const tc = useTranslations('common.actions');
@@ -108,6 +112,7 @@ export function SpellFormEffects({
 
     return (
         <>
+            {part !== 'rules' && (
             <HudSection
                 header={
                     <CollapsibleHeader
@@ -190,7 +195,10 @@ export function SpellFormEffects({
                     </div>
                 )}
             </HudSection>
+            )}
 
+            {part !== 'effects' && (
+            <>
             <HudSection title={t('concentrationTitle')}>
                 <div className="flex items-center gap-3">
                     <Checkbox
@@ -374,6 +382,8 @@ export function SpellFormEffects({
                     {t('addRace')}
                 </Button>
             </HudSection>
+            </>
+            )}
         </>
     );
 }
