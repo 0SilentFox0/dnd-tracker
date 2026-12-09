@@ -5,7 +5,10 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { mergeResourcesAfter } from '@/lib/utils/characters/resources/merge-after';
+import {
+    mergeResourcesAfter,
+    sameStored,
+} from '@/lib/utils/characters/resources/merge-after';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -19,7 +22,10 @@ import {
     wfrpSheetSpends,
 } from '@/systems/wfrp/rules/sheet-test/extra';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { wfrpFromStored, wfrpPersistSessionUsed } from '@/systems/wfrp/rules/state-parts';
+import {
+    wfrpFromStored,
+    wfrpPersistSessionUsed,
+} from '@/systems/wfrp/rules/state-parts';
 import type { BattleParticipant } from '@/types/battle';
 
 const characteristics = {
@@ -28,7 +34,9 @@ const characteristics = {
     skillAdvances: { cool: 5, endurance: 5 },
 };
 
-const KEY = 'skill:s1:a0';
+const SRC = 'cm9x2k4f70000abcd1234efgh';
+
+const KEY = `skill:${SRC}:a0`;
 
 const withEffects = (...effects: object[]): BattleParticipant => {
     const p = makeParticipant({ id: 'h' });
@@ -38,11 +46,14 @@ const withEffects = (...effects: object[]): BattleParticipant => {
         battleData: {
             ...p.battleData,
             resolvedAbilities: effects.map((e, i) =>
-                resolved({
-                    id: `a${i}`,
-                    trigger: { event: 'passive' },
-                    effects: [e],
-                } as never)
+                resolved(
+                    {
+                        id: `a${i}`,
+                        trigger: { event: 'passive' },
+                        effects: [e],
+                    } as never,
+                    { id: SRC }
+                )
             ),
         },
     };
@@ -54,7 +65,12 @@ const power = (over: object = {}) => ({
     ...over,
 });
 
-const run = (p: BattleParticipant, body: object, extra?: object, presetRoll = 33) => {
+const run = (
+    p: BattleParticipant,
+    body: object,
+    extra?: object,
+    presetRoll = 33
+) => {
     const r = rollWfrpSheetTest({
         participant: p,
         character: { characteristics },
@@ -115,9 +131,16 @@ describe('wfrpSessionPower on the sheet', () => {
     it('autoPass turns a failed roll into a success', () => {
         const p = withEffects(power({ power: 'autoPass' }));
 
-        expect((run(p, cool, undefined, 90).data as never as { outcome: string }).outcome).toBe('failure');
         expect(
-            (run(p, cool, { power: KEY }, 90).data as never as { outcome: string }).outcome
+            (run(p, cool, undefined, 90).data as never as { outcome: string })
+                .outcome
+        ).toBe('failure');
+        expect(
+            (
+                run(p, cool, { power: KEY }, 90).data as never as {
+                    outcome: string;
+                }
+            ).outcome
         ).toBe('success');
     });
 
@@ -126,14 +149,19 @@ describe('wfrpSessionPower on the sheet', () => {
             run(withEffects(power({ test: 'endurance' })), cool, { power: KEY })
         ).toThrow(WFRP_ERRORS.POWER_UNAVAILABLE);
 
-        const cold = withEffects(power({ power: 'autoPass', test: 'endurance', when: 'cold' }));
+        const cold = withEffects(
+            power({ power: 'autoPass', test: 'endurance', when: 'cold' })
+        );
 
-        expect(() =>
-            run(cold, { skill: 'endurance' }, { power: KEY })
-        ).toThrow(WFRP_ERRORS.POWER_UNAVAILABLE);
+        expect(() => run(cold, { skill: 'endurance' }, { power: KEY })).toThrow(
+            WFRP_ERRORS.POWER_UNAVAILABLE
+        );
         expect(
-            run(cold, { skill: 'endurance' }, { power: KEY, situations: ['cold'] })
-                .resourcesAfter
+            run(
+                cold,
+                { skill: 'endurance' },
+                { power: KEY, situations: ['cold'] }
+            ).resourcesAfter
         ).toEqual({ sessionUsed: { [KEY]: 1 } });
     });
 
@@ -146,7 +174,9 @@ describe('wfrpSessionPower on the sheet', () => {
 
 describe('sessionUsed lifecycle', () => {
     it('onSession clears it', () => {
-        expect(onSession({ sessionUsed: { [KEY]: 1 }, fortune: 0 }, {})).not.toHaveProperty('sessionUsed');
+        expect(
+            onSession({ sessionUsed: { [KEY]: 1 }, fortune: 0 }, {})
+        ).not.toHaveProperty('sessionUsed');
     });
 
     it('persists the battle state on top of the stored list', () => {
@@ -179,11 +209,25 @@ describe('sessionUsed lifecycle', () => {
         } as never);
 
         expect(wfrpState(p).sessionUsed).toEqual([KEY]);
-        expect(() => run(p, cool, { power: KEY })).toThrow(WFRP_ERRORS.POWER_USED);
+        expect(() => run(p, cool, { power: KEY })).toThrow(
+            WFRP_ERRORS.POWER_USED
+        );
 
         const fresh = readResources(onSession(stored, {}));
 
         expect(sessionUsedOf(fresh)).toEqual([]);
+    });
+
+    it('a cuid-length key is not dropped by the schema', () => {
+        expect(KEY.length).toBeGreaterThan(30);
+        expect(
+            readResources({ sessionUsed: { [KEY]: 1 } }).sessionUsed
+        ).toEqual({ [KEY]: 1 });
+    });
+
+    it('missing pool equals 0 in the stale comparison', () => {
+        expect(sameStored(undefined, 0)).toBe(true);
+        expect(sameStored(1, undefined)).toBe(false);
     });
 
     it('the locked merge keeps entries a concurrent writer stored', () => {

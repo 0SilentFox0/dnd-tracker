@@ -1,5 +1,5 @@
 export const sameStored = (a: unknown, b: unknown): boolean =>
-    JSON.stringify(a) === JSON.stringify(b);
+    JSON.stringify(a ?? 0) === JSON.stringify(b ?? 0);
 
 /** Record-valued keys merge into the locked row's record, so a concurrent writer's entries survive */
 export function mergeResourcesAfter(
