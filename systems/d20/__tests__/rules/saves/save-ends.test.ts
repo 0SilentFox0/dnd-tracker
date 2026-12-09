@@ -71,3 +71,49 @@ describe('rollSaveEnds', () => {
         });
     });
 });
+
+describe('rollSaveEnds vs saveAdvantage.vsConditions', () => {
+    const withWard = (marker: string): BattleParticipant => {
+        const p = holder();
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                activeEffects: [
+                    makeEffect('c', {
+                        type: 'condition',
+                        effects: [{ type: marker, value: 1 }],
+                        saveEnds: { ability: 'constitution', dc: 14 },
+                    }),
+                    makeEffect('ward', {
+                        abilityEffects: [
+                            {
+                                kind: 'flag',
+                                flag: 'saveAdvantage',
+                                abilities: 'all',
+                                vsConditions: ['poisoned'],
+                            },
+                        ],
+                    }),
+                ],
+            },
+        };
+    };
+
+    it('rolls with advantage when the ended condition is listed', () => {
+        const p = withWard('poisoned');
+
+        const r = rollSaveEnds(p, [p], DEFAULT_RULES, seq(0.1, 0.9));
+
+        expect(r.results[0].success).toBe(true);
+    });
+
+    it('stays flat for another condition', () => {
+        const p = withWard('blinded');
+
+        const r = rollSaveEnds(p, [p], DEFAULT_RULES, seq(0.1, 0.9));
+
+        expect(r.results[0].success).toBe(false);
+    });
+});

@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { conditionKeysOf } from '@/lib/utils/abilities/engine/core/condition-keys';
 import {
     findParticipant,
     isActive,
@@ -159,6 +160,7 @@ function riderSave(
         rules: flow.ctx.rules,
         rng: flow.ctx.rng,
         vsSpell: true,
+        source: { conditions: conditionKeysOf(state.save.onFail) },
         ...(modes.some((m) => m.mode === 'advantage') && { advantage: true }),
         ...(modes.some((m) => m.mode === 'disadvantage') && {
             disadvantage: true,

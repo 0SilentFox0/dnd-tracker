@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { conditionKeysOf } from '@/lib/utils/abilities/engine/core/condition-keys';
 import {
     findParticipant,
     isActive,
@@ -206,6 +207,7 @@ export function fireTrigger(
             rules: ctx.rules,
             rng: ctx.rng,
             vsSpell: true,
+            source: { conditions: conditionKeysOf(trigger.effects) },
             round: ctx.round,
             map: ctx.map,
         });

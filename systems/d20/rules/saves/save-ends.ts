@@ -39,6 +39,7 @@ function rollOne(
         rules,
         rng,
         round,
+        source: { conditions: e.effects.map((m) => m.type) },
     });
 
     const resolved = resolveSave(current, rolled);
