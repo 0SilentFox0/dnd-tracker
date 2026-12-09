@@ -66,6 +66,7 @@ export const WFRP_ERRORS = {
     SECOND_ATTACK_UNAVAILABLE: 'wfrpErrors.secondAttackUnavailable',
     SKILL_UNTRAINED: 'wfrpErrors.skillUntrained',
     SPECIES_PROFILE_NOT_READY: 'wfrpErrors.speciesProfileNotReady',
+    SPELL_PICK_LIMIT: 'wfrpErrors.spellPickLimit',
     SYSTEM_DRAFT_INVALID: 'wfrpErrors.systemDraftInvalid',
     NO_FORTUNE: 'wfrpErrors.noFortune',
     NO_FATE: 'wfrpErrors.noFate',

@@ -4221,8 +4221,12 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Manifest three petty spells; unlocks petty magic."
+            "kind": "wfrpSpellPick",
+            "spellLists": [
+              "Cantrips"
+            ],
+            "count": 3,
+            "xp": "petty"
           }
         ]
       }
@@ -5706,8 +5710,20 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Learn one spell from a colour or witch lore without a gate."
+            "kind": "wfrpSpellPick",
+            "spellLists": [
+              "School of Embers",
+              "School of Gloam",
+              "School of Radiance",
+              "School of Alloy",
+              "School of Verdance",
+              "School of Firmament",
+              "School of Dusk",
+              "School of Wilds",
+              "Thornwitchery"
+            ],
+            "count": 1,
+            "xp": "witch"
           }
         ]
       }

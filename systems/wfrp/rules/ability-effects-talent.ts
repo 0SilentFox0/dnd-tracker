@@ -79,6 +79,17 @@ export const WfrpAdvanceModSchema = z
         message: 'abilities.validation.wfrpEffectEmpty',
     });
 
+export const SPELL_XP_KINDS = ['arcane', 'petty', 'witch'] as const;
+
+export type SpellXpKind = (typeof SPELL_XP_KINDS)[number];
+
+export const WfrpSpellPickSchema = z.strictObject({
+    kind: z.literal('wfrpSpellPick'),
+    spellLists: z.array(z.string().trim().min(1).max(60)).min(1).max(12),
+    count: z.number().int().min(1).max(5),
+    xp: z.enum(SPELL_XP_KINDS).optional(),
+});
+
 export const WFRP_TALENT_EFFECT_SCHEMAS = [
     WfrpConditionGuardSchema,
     WfrpAttackModFloorSchema,
@@ -86,4 +97,5 @@ export const WFRP_TALENT_EFFECT_SCHEMAS = [
     WfrpDamageBonusSchema,
     WfrpFearlessSchema,
     WfrpAdvanceModSchema,
+    WfrpSpellPickSchema,
 ] as const;

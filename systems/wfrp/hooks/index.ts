@@ -21,6 +21,11 @@ export { useEncumbrance } from './useEncumbrance';
 export { type EquippedAp, equippedApOf, useEquippedAp } from './useEquippedAp';
 export { type FateReactionRow, useFateReaction } from './useFateReaction';
 export { type GrantForm, useGrantForm } from './useGrantForm';
+export {
+    type PickView,
+    type SpellOption,
+    useKnownSpells,
+} from './useKnownSpells';
 export { useMalignantToggle } from './useMalignantToggle';
 export { type MomentumPanel, useMomentumPanel } from './useMomentumPanel';
 export { useMountedSwitch } from './useMountedSwitch';

@@ -6,7 +6,7 @@ import {
     type Of,
     options,
 } from './ability-effect-row-kit';
-import { ATTACK_MOD_KEYS } from './ability-effects-talent';
+import { ATTACK_MOD_KEYS, SPELL_XP_KINDS } from './ability-effects-talent';
 
 import { castLabel, seg, type Segment } from '@/lib/utils/battle/kit';
 
@@ -238,6 +238,34 @@ export const advanceMod = {
     defaults: { skill: 'art', inCareer: true },
 } as const;
 
+export const spellPick = {
+    kind: 'wfrpSpellPick',
+    row: {
+        kind: 'wfrpSpellPick',
+        static: true,
+        pickable: false,
+        fields: [
+            { name: 'spellLists', input: 'strings' },
+            num('count'),
+            {
+                name: 'xp',
+                input: 'select',
+                optional: true,
+                options: options(SPELL_XP_KINDS),
+            },
+        ],
+        describe: (e: Of<'wfrpSpellPick'>): Segment[] => [
+            seg('summary.effects.wfrpSpellPick', {
+                lists: e.spellLists.join(', '),
+                count: e.count,
+                hasXp: e.xp ? 'yes' : 'no',
+            }),
+        ],
+        apply,
+    },
+    defaults: { spellLists: [], count: 1 },
+} as const;
+
 export const TALENT_ROWS = [
     testMod,
     conditionGuard,
@@ -246,4 +274,5 @@ export const TALENT_ROWS = [
     damageBonus,
     fearless,
     advanceMod,
+    spellPick,
 ] as const;

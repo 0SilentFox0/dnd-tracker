@@ -8,6 +8,7 @@
   "advanceExcluded": "Magic Resistance and spellcasting (Channelling, spell lists) cannot be combined",
   "advanceOutOfCareer": "Outside the career only characteristics and basic skills can be advanced",
   "advanceUnknown": "Unknown advancement target",
+  "spellPickLimit": "This spell is outside the talent's pool or its free picks are used up",
   "animosityCompelled": "Animosity: insult, provoke or attack {group} before ending the turn (the GM may release)",
   "battleChannelUnsupported": "This rule system has no channelling",
   "battleCharacterSoulLost": "The character's soul is lost to Chaos, so they cannot join a battle",

@@ -323,6 +323,13 @@ export interface SystemServer {
             }
         ): Promise<unknown>;
     };
+    /** Throws when a player's `knownSpells` change leaves the system's allowance; the DM is never checked */
+    guardKnownSpells?(input: {
+        campaignId: string;
+        characteristics: unknown;
+        current: string[];
+        next: string[];
+    }): Promise<void>;
     balance: SystemBalance;
     operations?: Record<string, SystemOperation>;
     /** Keys are core assistant operations: rewrites an input body from before fields moved into pools/extra, so stored proposals still apply */

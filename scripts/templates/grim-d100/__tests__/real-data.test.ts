@@ -173,6 +173,7 @@ describe('grim-d100 catalog', () => {
                             'wfrpDamageBonus',
                             'wfrpFearless',
                             'wfrpAdvanceMod',
+                            'wfrpSpellPick',
                             'wfrpReroll',
                         ].includes(effect.kind)
                     )

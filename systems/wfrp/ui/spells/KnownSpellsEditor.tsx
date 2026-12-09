@@ -6,85 +6,148 @@ import { X } from 'lucide-react';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
-import { useCharacter, useUpdateCharacter } from '@/lib/hooks/characters';
-import { useSpells } from '@/lib/hooks/spells';
+import { type SpellOption, useKnownSpells } from '@/systems/wfrp/hooks';
 
 interface KnownSpellsEditorProps {
     campaignId: string;
     characterId: string;
+    isDM: boolean;
+}
+
+interface ChipsProps {
+    ids: string[];
+    nameOf: (id: string) => string;
+    disabled: boolean;
+    onRemove: (id: string) => void;
+}
+
+function SpellChips({ ids, nameOf, disabled, onRemove }: ChipsProps) {
+    const t = useTranslations('wfrpMagic.ui.sheet.known');
+
+    return (
+        <ul className="flex flex-wrap gap-2">
+            {ids.map((id) => (
+                <li
+                    key={id}
+                    className="flex items-center gap-1 rounded-lg bg-hud-field px-3 py-1 text-sm"
+                >
+                    {nameOf(id)}
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t('remove')}
+                        disabled={disabled}
+                        onClick={() => onRemove(id)}
+                    >
+                        <X className="h-4 w-4" />
+                    </Button>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function SpellSelect({
+    options,
+    placeholder,
+    disabled,
+    onPick,
+}: {
+    options: SpellOption[];
+    placeholder: string;
+    disabled: boolean;
+    onPick: (id: string) => void;
+}) {
+    return (
+        <SelectField
+            value=""
+            disabled={disabled}
+            onValueChange={onPick}
+            placeholder={placeholder}
+            options={options}
+            triggerClassName="w-[200px]"
+        />
+    );
 }
 
 export function KnownSpellsEditor({
     campaignId,
     characterId,
+    isDM,
 }: KnownSpellsEditorProps) {
     const t = useTranslations('wfrpMagic.ui.sheet.known');
 
-    const { data: character } = useCharacter(campaignId, characterId);
+    const model = useKnownSpells(campaignId, characterId);
 
-    const { data: spells = [] } = useSpells(campaignId);
+    if (!model) return null;
 
-    const update = useUpdateCharacter(campaignId, characterId, {
-        awaitInvalidation: true,
-    });
+    const { picks, outside, nameOf, isPending } = model;
 
-    if (!character) return null;
+    const open = picks.some((p) => !p.full && p.options.length > 0);
 
-    const known = (character.knownSpells as string[] | null) ?? [];
-
-    const wfrpSpells = spells.filter((s) => s.casting?.magic);
-
-    const byId = new Map(spells.map((s) => [s.id, s]));
-
-    const save = (next: string[]) =>
-        void update.mutateAsync({ knownSpells: next }).catch(() => undefined);
-
-    const available = wfrpSpells.filter((s) => !known.includes(s.id));
+    if (!isDM && picks.length === 0) return null;
 
     return (
         <HudSection
             title={t('title')}
             action={
-                available.length > 0 && (
-                    <SelectField
-                        value=""
-                        disabled={update.isPending}
-                        onValueChange={(id) => id && save([...known, id])}
+                isDM &&
+                model.dmOptions.length > 0 && (
+                    <SpellSelect
+                        options={model.dmOptions}
                         placeholder={t('add')}
-                        options={available.map((s) => ({
-                            value: s.id,
-                            label: s.name,
-                        }))}
-                        triggerClassName="w-[200px]"
+                        disabled={isPending}
+                        onPick={model.add}
                     />
                 )
             }
         >
-            {known.length === 0 ? (
+            {picks.map((p) => (
+                <div key={p.source} className="mb-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <b className="text-sm">
+                            {t('pick', {
+                                name: p.name,
+                                chosen: p.chosen.length,
+                                count: p.count,
+                            })}
+                        </b>
+                        {!p.full && p.options.length > 0 && (
+                            <SpellSelect
+                                options={p.options}
+                                placeholder={t('choose')}
+                                disabled={isPending}
+                                onPick={model.add}
+                            />
+                        )}
+                    </div>
+                    {p.chosen.length > 0 && (
+                        <SpellChips
+                            ids={p.chosen}
+                            nameOf={nameOf}
+                            disabled={isPending}
+                            onRemove={model.remove}
+                        />
+                    )}
+                </div>
+            ))}
+            {model.known.length === 0 && !open ? (
                 <p className="text-sm text-hud-muted">{t('empty')}</p>
             ) : (
-                <ul className="flex flex-wrap gap-2">
-                    {known.map((id) => (
-                        <li
-                            key={id}
-                            className="flex items-center gap-1 rounded-lg bg-hud-field px-3 py-1 text-sm"
-                        >
-                            {byId.get(id)?.name ?? id}
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                aria-label={t('remove')}
-                                disabled={update.isPending}
-                                onClick={() =>
-                                    save(known.filter((k) => k !== id))
-                                }
-                            >
-                                <X className="h-4 w-4" />
-                            </Button>
-                        </li>
-                    ))}
-                </ul>
+                outside.length > 0 && (
+                    <div className="space-y-2">
+                        {picks.length > 0 && (
+                            <b className="text-sm">{t('outside')}</b>
+                        )}
+                        <SpellChips
+                            ids={outside}
+                            nameOf={nameOf}
+                            disabled={isPending}
+                            onRemove={model.remove}
+                        />
+                    </div>
+                )
             )}
         </HudSection>
     );
