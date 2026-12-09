@@ -59,7 +59,7 @@ export function SheetIdentityChips({
             name={name}
             size={48}
             emoji
-            className="size-8 rounded-none bg-transparent text-hud-accent-fg"
+            className="size-full rounded-none bg-transparent text-hud-accent-fg"
             fallback={fallback}
         />
     );
