@@ -100,6 +100,7 @@ export const wfrpResetState: TurnStateReset = (p, scope) => {
     const {
         conditionTests,
         momentumAttack,
+        noMagicThisTurn,
         lastHand,
         moveMode,
         channelledNow,
@@ -112,6 +113,7 @@ export const wfrpResetState: TurnStateReset = (p, scope) => {
     const cleared =
         conditionTests ||
         momentumAttack ||
+        noMagicThisTurn ||
         lastHand ||
         moveMode ||
         channelledNow ||
@@ -122,6 +124,7 @@ export const wfrpResetState: TurnStateReset = (p, scope) => {
             ? withWfrpState(p, {
                   conditionTests: undefined,
                   momentumAttack: undefined,
+                  noMagicThisTurn: undefined,
                   lastHand: undefined,
                   moveMode: undefined,
                   channelledNow: undefined,

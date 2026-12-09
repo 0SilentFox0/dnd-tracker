@@ -154,6 +154,8 @@
     "helplessKill": "{name} добиває безпорадного {target}",
     "momentumSecondAttack": "{name} витрачає Momentum на атаку другою зброєю",
     "leadershipTransfer": "{name} витрачає Momentum: Лідерство (РУ {sl}), {ally} отримує Momentum",
+    "disengageDrilled": "{name} виходить із січі безкоштовно: муштрований стрій прикриває кожного ворога",
+    "drilledTransfer": "{name} втрачає Momentum і передає його муштрованим союзникам: {count}",
     "disengageMomentum": "{name} витрачає Momentum і виходить із ближнього бою без штрафу",
     "disengageSuccess": "{name} виходить із ближнього бою (РУ {sl} проти {foeSl})",
     "disengageFailed": "{name} не вдається вийти з бою (РУ {sl} проти {foeSl}), вороги отримують Momentum",
@@ -294,6 +296,7 @@
       "title": "Momentum",
       "secondAttack": "Друга атака",
       "disengage": "Відступити (дія, тест)",
+      "disengageDrilled": "Відступ (муштра, безкоштовно)",
       "disengageFree": "Відступити (витратити Momentum)",
       "run": "Біг (подвійний рух)",
       "sprint": "Спринт (дія, Атлетика)",
@@ -312,6 +315,7 @@
         "entangle": "Стиснути міцніше",
         "free": "Вирватися"
       },
+      "drilled": "Передати Momentum по строю",
       "leadership": "Передати Momentum",
       "ally": "Союзник",
       "reason": {

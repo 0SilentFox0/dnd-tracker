@@ -409,7 +409,7 @@ export type ActionAssertCtx =
           map?: BattleMapConfig | null;
           rules?: Ruleset;
       }
-    | { kind: 'cast'; actor: BattleParticipant };
+    | { kind: 'cast'; actor: BattleParticipant; cn?: number };
 
 export interface RuleSystemCombat {
     /** Critical-hit thresholds and effects of the campaign rules; absent means the neutral defaults */
@@ -419,8 +419,8 @@ export interface RuleSystemCombat {
     details?: RuleSystemActionDetails;
     /** Validates the system's input of an attack or a cast before it runs */
     input?: { assert(system: SystemSlot, ctx: SystemInputCtx): void };
-    /** Rejects an attack or a cast the actor's state forbids; absent means none */
-    assertAction?(ctx: ActionAssertCtx): void;
+    /** Rejects an attack or a cast the actor's state forbids, or waives the Action a cast costs; absent means none */
+    assertAction?(ctx: ActionAssertCtx): { waivesAction: true } | void;
     /** Off-hand attacks; absent means never */
     secondaryAttack?: OffHandRules;
     /** The attacker cannot use this attack right now (e.g. a disarmed hand); absent means never */

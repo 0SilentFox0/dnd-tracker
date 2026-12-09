@@ -65,6 +65,8 @@ export const TALENT_KINDS = [
     'holyHatred',
     'pureSoul',
     'magicResistance',
+    'drilled',
+    'warWizard',
 ] as const;
 
 export const CREATURE_TRAITS = [

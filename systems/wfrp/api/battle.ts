@@ -30,6 +30,7 @@ export const fortuneConditionOp = (
 
 export type MomentumBody =
     | { mode: 'secondAttack'; participantId: string }
+    | { mode: 'drilled'; participantId: string; allyIds: string[] }
     | {
           mode: 'leadership';
           participantId: string;

@@ -22,6 +22,7 @@ import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { wfrpState } from '@/systems/wfrp/rules/state';
 
 export const channelSchema = z.object({
     participantId: z.string().min(1),
@@ -50,6 +51,12 @@ export function channelMutation(
     });
 
     assertCanAct(ctx, actor.basicInfo.id);
+
+    if (wfrpState(actor).noMagicThisTurn)
+        throw new BattleRuleError(
+            'action_rejected',
+            WFRP_ERRORS.WAR_WIZARD_NO_MAGIC
+        );
 
     if (actor.actionFlags.hasUsedAction)
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);

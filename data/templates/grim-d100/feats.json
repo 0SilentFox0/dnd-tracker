@@ -2786,7 +2786,22 @@
     "type": "general",
     "description": "Allies disengage freely; bonus when standing shoulder to shoulder.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Formation Drill",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "drilled"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "twin-blades",
@@ -5579,7 +5594,22 @@
     "type": "general",
     "description": "Cast a low-CN spell as a free action during combat.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Battle Weaver",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "warWizard"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "snare-wise",

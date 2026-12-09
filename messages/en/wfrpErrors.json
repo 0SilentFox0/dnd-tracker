@@ -76,5 +76,8 @@
   "foreignCareer": "The career does not belong to this campaign",
   "dispelUsed": "Already tried to dispel this round",
   "targetInvisible": "The target is invisible and cannot be chosen",
-  "gateFailed": "The test failed: choose a different target or action"
+  "gateFailed": "The test failed: choose a different target or action",
+  "drilledAllyInvalid": "This ally cannot take Momentum from a drilled formation",
+  "drilledNoTalent": "Only a Drilled fighter can pass Momentum along the line",
+  "warWizardNoMagic": "Magic is closed for the rest of this turn after a War Wizard cast"
 }

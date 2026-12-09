@@ -154,6 +154,8 @@
     "helplessKill": "{name} finishes the helpless {target}",
     "momentumSecondAttack": "{name} spends Momentum on an attack with the second weapon",
     "leadershipTransfer": "{name} spends Momentum: Leadership (SL {sl}), {ally} gains Momentum",
+    "disengageDrilled": "{name} slips out of melee at no cost: the drilled line covers every foe",
+    "drilledTransfer": "{name} loses Momentum and passes it to {count} drilled ally(ies)",
     "disengageMomentum": "{name} spends Momentum and moves out of melee without penalty",
     "disengageSuccess": "{name} disengages from melee (SL {sl} against {foeSl})",
     "disengageFailed": "{name} fails to disengage (SL {sl} against {foeSl}), the foes gain Momentum",
@@ -294,6 +296,7 @@
       "title": "Momentum",
       "secondAttack": "Second attack",
       "disengage": "Disengage (action, test)",
+      "disengageDrilled": "Disengage (drilled, free)",
       "disengageFree": "Disengage (spend Momentum)",
       "run": "Run (double Movement)",
       "sprint": "Sprint (action, Athletics)",
@@ -312,6 +315,7 @@
         "entangle": "Tighten the hold",
         "free": "Break free"
       },
+      "drilled": "Pass Momentum along the line",
       "leadership": "Pass Momentum",
       "ally": "Ally",
       "reason": {
