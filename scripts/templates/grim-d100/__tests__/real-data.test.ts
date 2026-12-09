@@ -150,7 +150,7 @@ describe('grim-d100 catalog', () => {
         expect(data.raceProfiles).toHaveLength(data.races.length);
     });
 
-    it('feat abilities are passive wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod, a sense flag or modifyStat on stats that act on a wfrp hero', () => {
+    it('feat abilities are passive wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod, a sense or terrain flag or modifyStat on stats that act on a wfrp hero', () => {
         for (const feat of data.feats)
             for (const ability of abilitiesOf(feat)) {
                 expect(ability.trigger.event).toBe('passive');
@@ -182,7 +182,7 @@ describe('grim-d100 catalog', () => {
                         continue;
 
                     if (effect.kind === 'flag') {
-                        expect(effect.flag).toBe('sense');
+                        expect(['sense', 'ignoreDifficultTerrain']).toContain(effect.flag);
                         continue;
                     }
 

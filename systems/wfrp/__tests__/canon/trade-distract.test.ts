@@ -7,6 +7,8 @@ import {
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
+import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import {
     hasMomentum,
@@ -29,10 +31,8 @@ import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { momentumMutation } from '@/systems/wfrp/server/battle/momentum-mutation';
 import { talentActionMutation } from '@/systems/wfrp/server/battle/talent-action-mutation';
-import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
 const rules = RulesetSchema.parse({
