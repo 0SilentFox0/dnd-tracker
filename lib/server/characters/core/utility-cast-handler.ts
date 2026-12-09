@@ -29,6 +29,7 @@ import { systemServerOf } from '@/lib/server/systems/lookup';
 import { castMishap } from '@/lib/utils/battle/spell/cast/cast-test';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
+import { keepCastPactSpend } from '@/lib/utils/characters/resources/rest-benefit';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { sheetDuration } from '@/lib/utils/characters/sheet-effects/duration';
 import {
@@ -296,7 +297,11 @@ export async function castUtilityFor(
                 : current;
 
         const resources = rest
-            ? rest.apply(character.id, spentResources)
+            ? keepCastPactSpend(
+                  rest.apply(character.id, spentResources),
+                  current,
+                  spentResources
+              )
             : spentResources;
 
         for (const id of new Set([

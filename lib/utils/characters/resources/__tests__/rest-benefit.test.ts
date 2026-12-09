@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyRestBenefit, restBenefitHeal } from '../rest-benefit';
+import {
+    applyRestBenefit,
+    keepCastPactSpend,
+    restBenefitHeal,
+} from '../rest-benefit';
 
 import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
 import type { CharacterResources } from '@/types/characters';
@@ -51,5 +55,27 @@ describe('restBenefitHeal', () => {
 
     it('no dice, no healing', () => {
         expect(restBenefitHeal({}, 3)).toBe(0);
+    });
+});
+
+describe('keepCastPactSpend', () => {
+    it('keeps the pact slot the cast paid after the rest refilled the pool', () => {
+        const before: CharacterResources = { slotsSpent: { [PACT_KEY]: 1 } };
+
+        const cast: CharacterResources = { slotsSpent: { [PACT_KEY]: 2 } };
+
+        const out = keepCastPactSpend(
+            applyRestBenefit(cast, 0, 30),
+            before,
+            cast
+        );
+
+        expect(out.slotsSpent).toEqual({ [PACT_KEY]: 1 });
+    });
+
+    it('does nothing when the cast paid no pact slot', () => {
+        const r: CharacterResources = { slotsSpent: { '1': 1 } };
+
+        expect(keepCastPactSpend(r, r, r)).toBe(r);
     });
 });

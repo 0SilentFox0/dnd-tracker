@@ -47,3 +47,21 @@ export function applyRestBenefit(
 
     return compactResources(healed);
 }
+
+/** The pact slot the cast itself paid stays spent after the rest benefit refilled the pool. */
+export function keepCastPactSpend(
+    rested: CharacterResources,
+    before: CharacterResources,
+    cast: CharacterResources
+): CharacterResources {
+    const paid =
+        (cast.slotsSpent?.[PACT_KEY] ?? 0) -
+        (before.slotsSpent?.[PACT_KEY] ?? 0);
+
+    return paid > 0
+        ? {
+              ...rested,
+              slotsSpent: { ...rested.slotsSpent, [PACT_KEY]: paid },
+          }
+        : rested;
+}
