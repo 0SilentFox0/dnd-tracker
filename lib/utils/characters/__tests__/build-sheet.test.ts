@@ -375,6 +375,7 @@ describe('buildCharacterSheet', () => {
             id: 'f',
             name: 'Fighter',
             color: null,
+            proficiencies: { armor: [], weapons: [], tools: [] },
             features: [],
             subclassLevel: null,
             subclasses: [],
