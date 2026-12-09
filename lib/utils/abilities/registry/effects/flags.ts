@@ -187,16 +187,6 @@ const BASE_FLAG_REGISTRY: {
             flagSeg('castSpellOnHit', { count: e.spellIds.length }),
         ],
     },
-    spellImmunity: {
-        fields: [{ name: 'spellIds', input: 'spells', optional: true }],
-        defaults: {},
-        describe: (e) => [
-            flagSeg('spellImmunity', {
-                hasIds: e.spellIds ? 'yes' : 'no',
-                count: e.spellIds?.length ?? 0,
-            }),
-        ],
-    },
     spellTargeting: {
         fields: [
             {

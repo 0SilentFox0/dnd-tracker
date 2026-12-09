@@ -1279,14 +1279,20 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ),
             'true-strike': effects(SELF, [
                 {
-                    kind: 'weaponOverride',
-                    target: 'self',
-                    appliesTo: 'all',
-                    ability: 'spellcasting',
-                    damageType: 'radiant',
-                    extraDice: ['', '1d6', '2d6', '3d6'],
-                    consumeOnUse: true,
-                    duration: rounds(1),
+                    kind: 'chooseOne',
+                    options: [true, false].map(
+                        (radiant): ChooseOneOption => ({
+                            kind: 'weaponOverride',
+                            target: 'self',
+                            appliesTo: 'all',
+                            ability: 'spellcasting',
+                            ...(radiant && { damageType: 'radiant' }),
+                            extraDice: ['', '1d6', '2d6', '3d6'],
+                            extraDamageType: 'radiant',
+                            consumeOnUse: true,
+                            duration: rounds(1),
+                        })
+                    ),
                 },
             ]),
             shillelagh: effects(SELF, [

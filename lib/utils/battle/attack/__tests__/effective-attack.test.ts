@@ -43,6 +43,32 @@ const bearing = (...states: WeaponOverrideState[]): BattleParticipant => {
 };
 
 describe('effectiveAttack', () => {
+    it('extraDamageType splits the extra dice type from the main damage type', () => {
+        const p = bearing({
+            appliesTo: 'all',
+            extraDice: '1d6',
+            extraDamageType: 'radiant',
+        });
+
+        expect(effectiveAttack(p, MELEE)).toMatchObject({
+            damageType: 'bludgeoning',
+            extraDamage: { dice: '1d6', type: 'radiant' },
+        });
+    });
+
+    it('without extraDamageType the extra dice follow the main type', () => {
+        const p = bearing({
+            appliesTo: 'all',
+            damageType: 'radiant',
+            extraDice: '1d6',
+        });
+
+        expect(effectiveAttack(p, MELEE).extraDamage).toEqual({
+            dice: '1d6',
+            type: 'radiant',
+        });
+    });
+
     it('returns the same object when nothing applies', () => {
         const p = bearing();
 

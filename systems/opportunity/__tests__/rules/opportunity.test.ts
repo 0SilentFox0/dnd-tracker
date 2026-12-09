@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { AttackType } from '@/lib/constants/battle';
+import { AttackType, EffectMarker } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
+import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { runCoreAction } from '@/lib/utils/battle/actions/dispatch';
 import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
@@ -179,6 +180,25 @@ describe('resolveOpportunityAttacks', () => {
         expect(
             go([m, mk('e', 'enemy', 0, 1, [bow])], { x: 3, y: 0 }).actions
         ).toHaveLength(0);
+    });
+
+    it('маркер no_free_attacks — ворог не б\'є, без нього б\'є', () => {
+        const e = mk('e', 'enemy', 0, 1, [sword]);
+
+        const marked = upsertTimedEffect(
+            e,
+            {
+                timedKey: 'shock',
+                name: 'Shocking Grasp',
+                type: 'condition',
+                rounds: 1,
+                effects: [{ type: EffectMarker.NO_FREE_ATTACKS }],
+            },
+            1
+        );
+
+        expect(go([m, marked], { x: 3, y: 0 }).actions).toHaveLength(0);
+        expect(go([m, e], { x: 3, y: 0 }).actions).toHaveLength(1);
     });
 
     it('disengaged — без атак', () => {

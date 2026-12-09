@@ -107,6 +107,19 @@ describe('applyWeaponOverrides', () => {
         ).toEqual({ appliesTo: 'melee', ability: 'wisdom', die: '1d10' });
     });
 
+    it('freezes extraDamageType by tier', () => {
+        expect(
+            cast(
+                { extraDice: ['', '1d6'], extraDamageType: 'radiant' },
+                { caster: druid(5) }
+            )[0].weaponOverride
+        ).toEqual({
+            appliesTo: 'all',
+            extraDice: '1d6',
+            extraDamageType: 'radiant',
+        });
+    });
+
     it('scales Magic Weapon bonuses on an ally by upcast steps', () => {
         const bonus = (slot: number) =>
             cast(

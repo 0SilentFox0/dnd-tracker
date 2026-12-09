@@ -185,6 +185,7 @@ export interface WeaponOverrideState {
     die?: string;
     damageType?: string;
     extraDice?: string;
+    extraDamageType?: string;
     attackBonus?: number;
     damageBonus?: number;
     magical?: true;

@@ -546,6 +546,7 @@
     },
     "condition": {
       "no_bonus_action": "без бонусної дії",
+      "no_free_attacks": "без вільних атак при відході",
       "no_reaction": "без реакції",
       "action_or_bonus": "дія або бонусна дія, не обидві",
       "one_attack": "одна атака за дію",
@@ -662,6 +663,7 @@
       "berserk": "шал",
       "charm": "чарування (Ляльковод)",
       "no_bonus_action": "без бонусної дії",
+      "no_free_attacks": "без вільних атак при відході",
       "no_reaction": "без реакції",
       "action_or_bonus": "дія або бонусна дія, не обидві",
       "one_attack": "одна атака за дію",
@@ -965,6 +967,7 @@
       "spellAbsorb": "лікується на {percent}% шкоди від заклинань школи {school}",
       "castSpellOnHit": "влучання накладає випадкове закляття (із {count})",
       "spellImmunity": "{hasIds, select, yes {імунітет до заклинань ({count})} other {імунітет до всіх заклинань}}",
+      "spellFailure": "{somatic, select, yes {заклинання з соматичним компонентом} other {заклинання}} провалюються з шансом {percent}%",
       "spellTargeting": "{scope, select, school {закляття школи {school}} ids {закляття ({count})} other {закляття}} — {mode, select, all {на всіх} other {по області (до {max} цілей)}}",
       "counterAttack": "відсіч{ranged, select, yes { (і на дальні)} other {}} +{percent}%",
       "thorns": "{damage} шкоди ({type}) тому, хто влучив по цілі{ranged, select, yes { (ближній або дальній бій)} other { у ближньому бою}}{tempHp, select, yes {, поки лишаються тимчасові HP} other {}}",

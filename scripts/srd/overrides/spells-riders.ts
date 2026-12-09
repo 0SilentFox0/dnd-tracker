@@ -416,6 +416,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                         saveAbility: 'dexterity',
                         flat: -2,
                     },
+                    { kind: 'flag', flag: 'spellFailure', percent: 25, somaticOnly: true },
                 ],
                 ability: {
                     id: 'slow-effect',

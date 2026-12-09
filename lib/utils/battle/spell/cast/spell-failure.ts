@@ -1,0 +1,29 @@
+import { textRef } from '@/lib/i18n/text-ref';
+import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
+import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
+
+/** Rolls the caster's `spellFailure` flags; a failed gesture ends the cast after its cost is paid */
+export function spellGesturesFail(state: SpellCastState): boolean {
+    const { flow, spell, caster } = state;
+
+    const flags = findFlags(
+        withSelf(flow.ps, caster),
+        caster.basicInfo.id,
+        'spellFailure'
+    ).filter((f) => !f.somaticOnly || spell.components?.s);
+
+    const failing = flags.find((f) => flow.ctx.rng() * 100 < f.percent);
+
+    if (!failing) return false;
+
+    flow.messages.push(
+        textRef('battleActions.spell.gesturesFailed', {
+            name: caster.basicInfo.name,
+            spell: spell.name,
+            percent: failing.percent,
+        })
+    );
+
+    return true;
+}

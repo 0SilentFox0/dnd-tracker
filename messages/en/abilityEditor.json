@@ -83,6 +83,7 @@
     "tick": "When it deals damage",
     "cureSave": "Removing the condition needs a saving throw",
     "vsSpells": "Only against spells",
+    "somaticOnly": "Only spells with a somatic component",
     "whileTempHp": "Only while temp HP remain",
     "upcastDamage": "Damage per slot level above base",
     "reduce": "Reduces max HP instead",
@@ -224,6 +225,9 @@
       "fields": {
         "spellIds": "Spells (empty = all)"
       }
+    },
+    "spellFailure": {
+      "label": "Spell failure"
     },
     "spellTargeting": {
       "label": "Spell targeting mode",

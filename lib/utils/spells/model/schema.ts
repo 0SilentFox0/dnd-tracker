@@ -268,6 +268,7 @@ export const WeaponOverrideSchema = z
         die: TierDiceSchema.optional(),
         damageType: z.string().trim().min(1).max(30).optional(),
         extraDice: TierDiceSchema.optional(),
+        extraDamageType: z.string().trim().min(1).max(30).optional(),
         attackBonus: z.number().int().min(-10).max(10).optional(),
         damageBonus: z.number().int().min(-10).max(10).optional(),
         upcastEvery: z.number().int().min(1).max(9).optional(),

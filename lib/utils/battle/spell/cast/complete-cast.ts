@@ -10,6 +10,7 @@ import {
 } from '@/lib/utils/battle/spell/cast/pay-cost';
 import type { CastTestPhase } from '@/lib/utils/battle/spell/cast/prepare-cast-test';
 import { resolveEffects } from '@/lib/utils/battle/spell/cast/resolve-effects';
+import { spellGesturesFail } from '@/lib/utils/battle/spell/cast/spell-failure';
 import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
 import type {
     CastSpellParams,
@@ -58,6 +59,8 @@ export function completeCast({
             finish,
             ...(settle.cast.success && { cancelledBy: params.cancelledBy }),
         });
+
+    if (spellGesturesFail(state)) return fizzleCast(state, { cost, settle, finish });
 
     const { castId, tag } = beginSustain({
         params,

@@ -50,6 +50,7 @@ const canProvoke = (
     ps: BattleParticipant[]
 ) =>
     canReact(e) &&
+    !hasEffectMarker(e, EffectMarker.NO_FREE_ATTACKS) &&
     isOnMap(e) &&
     !conditionSourceIds(e, 'charmed', ps).includes(moverId);
 

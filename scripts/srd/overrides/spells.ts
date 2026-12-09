@@ -1332,6 +1332,20 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
+    'srd-2024_shocking-grasp': {
+        spellEffects: [
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'lightning',
+            },
+            {
+                kind: 'applyCondition',
+                condition: 'no_free_attacks',
+                duration: rounds(1),
+            },
+        ],
+    },
     'srd-2024_chill-touch': {
         spellEffects: [
             {

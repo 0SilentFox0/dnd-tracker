@@ -156,6 +156,7 @@ export const TIMED_STATS = [
 export const CONDITION_KEYS = [
     EffectMarker.NO_BONUS_ACTION,
     EffectMarker.NO_REACTION,
+    EffectMarker.NO_FREE_ATTACKS,
     EffectMarker.ACTION_OR_BONUS,
     EffectMarker.ONE_ATTACK,
     'disable_melee_attacks',

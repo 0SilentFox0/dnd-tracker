@@ -41,6 +41,7 @@ export const EffectMarker = {
     IMMOBILIZED: 'immobilized',
     SKIP_ACTION: 'skip_action',
     NO_REACTION: 'no_reaction',
+    NO_FREE_ATTACKS: 'no_free_attacks',
     NO_BONUS_ACTION: 'no_bonus_action',
     ACTION_OR_BONUS: 'action_or_bonus',
     ONE_ATTACK: 'one_attack',

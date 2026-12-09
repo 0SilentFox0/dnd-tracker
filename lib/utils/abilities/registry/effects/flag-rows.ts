@@ -1,6 +1,7 @@
 import { type FlagDefinition, flagSeg } from './flag-kit';
 import { DAMAGE_FLAG_ROWS } from './flag-rows-damage';
 import { SAVE_FLAG_ROWS } from './flag-rows-save';
+import { SPELL_FLAG_ROWS } from './flag-rows-spell';
 
 import { MAP_BIOMES } from '@/lib/constants/map-biomes';
 import { seg } from '@/lib/utils/abilities/segments';
@@ -32,5 +33,6 @@ const TERRAIN_FLAG_ROWS: {
 export const EXTRA_FLAG_ROWS = {
     ...DAMAGE_FLAG_ROWS,
     ...SAVE_FLAG_ROWS,
+    ...SPELL_FLAG_ROWS,
     ...TERRAIN_FLAG_ROWS,
 };

@@ -142,6 +142,7 @@
     "captionDamageHits": "damage: {dealt} ({hits})",
     "captionHeal": "healing: {healed} HP",
     "fizzled": "{name} fails to cast {spell}",
+    "gesturesFailed": "{name} fumbles the gestures: {spell} fails ({percent}% chance)",
     "cancelled": "{name}'s {spell} is cancelled by {by}",
     "cast": "{name} casts {spell}",
     "castCaption": "{name} casts {spell} ({caption})",

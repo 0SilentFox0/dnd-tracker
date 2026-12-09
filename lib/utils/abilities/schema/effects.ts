@@ -20,6 +20,7 @@ import {
 import { flagBase, ignoreDifficultTerrainFlag, linkableFlagBase } from './flag-base';
 import { DAMAGE_FLAG_SCHEMAS } from './flags-damage';
 import { SAVE_FLAG_SCHEMAS } from './flags-save';
+import { SPELL_FLAG_SCHEMAS } from './flags-spell';
 import {
     ATTACK_KINDS,
     CONDITION_ENDS_ON,
@@ -249,11 +250,6 @@ const FlagSchema = z.discriminatedUnion('flag', [
     }),
     z.object({
         ...flagBase,
-        flag: z.literal('spellImmunity'),
-        spellIds: z.array(z.string().min(1)).min(1).optional(),
-    }),
-    z.object({
-        ...flagBase,
         flag: z.literal('counterAttack'),
         // old records may hold "magic" — spells never trigger retaliation
         attackKinds: z.preprocess(
@@ -319,6 +315,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
         percent: z.number().int().min(1).max(100),
     }),
     ...SAVE_FLAG_SCHEMAS,
+    ...SPELL_FLAG_SCHEMAS,
     z.object({
         ...linkableFlagBase,
         flag: z.literal('saveDisadvantage'),
