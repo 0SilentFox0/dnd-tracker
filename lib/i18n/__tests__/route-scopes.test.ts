@@ -238,6 +238,11 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
     {
         route: '[id]/dm/units/[unitId]',
+        ns: ['rest', 'races', 'feats', 'backgrounds', 'skills', 'artifacts', 'choices'],
+        reason: PACK,
+    },
+    {
+        route: '[id]/dm/units/[unitId]/edit',
         ns: ['editors', 'rest', 'races', 'feats', 'backgrounds', 'skills', 'artifacts', 'choices'],
         reason: PACK,
     },

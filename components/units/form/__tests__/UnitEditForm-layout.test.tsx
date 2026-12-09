@@ -52,7 +52,7 @@ vi.mock('@/lib/hooks/units', () => ({
         abilities: { valid: true, errors: 0, onValidityChange: vi.fn() },
         actions: { submit: vi.fn(), remove },
         status: { isSaving: false, isDeleting: false, error: null },
-        listHref: '/campaigns/c1/dm/units',
+        hrefs: { view: '/campaigns/c1/dm/units/u1', list: '/campaigns/c1/dm/units' },
     }),
 }));
 

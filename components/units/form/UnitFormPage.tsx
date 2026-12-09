@@ -16,7 +16,7 @@ const FORM_ID = 'unit-form';
 interface UnitFormEditor extends UnitFormFieldsState {
     actions: { submit: (e: React.FormEvent) => void };
     status: { isSaving: boolean; error: Error | null };
-    listHref: string;
+    hrefs: { view: string; list: string };
 }
 
 interface UnitFormPageProps {
@@ -45,8 +45,11 @@ export function UnitFormPage({
             header={{
                 ...header,
                 back: {
-                    href: editor.listHref,
-                    label: tc('dmSections.units'),
+                    href: editor.hrefs.view,
+                    label:
+                        editor.hrefs.view === editor.hrefs.list
+                            ? tc('dmSections.units')
+                            : editor.form.data.name || tc('dmSections.units'),
                 },
             }}
             actions={

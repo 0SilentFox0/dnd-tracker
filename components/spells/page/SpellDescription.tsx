@@ -3,7 +3,6 @@
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { HudPanel } from '@/components/hud/page';
 import { ScenarioRichText } from '@/components/scenario';
 import { markdownToDoc } from '@/lib/utils/scenario/markdown';
 import { splitHigherLevels } from '@/lib/utils/spells/card-model';
@@ -33,8 +32,7 @@ export function SpellDescription({
     if (!description.trim()) return null;
 
     return (
-        <HudPanel className="space-y-4">
-            <h2 className="hud-sc text-xl text-hud-ink">{t('description')}</h2>
+        <div className="space-y-4">
             <div className="space-y-2 break-words text-hud-ink/90">
                 <ScenarioRichText doc={main} campaignId={campaignId} />
             </div>
@@ -46,6 +44,6 @@ export function SpellDescription({
                     </div>
                 </div>
             )}
-        </HudPanel>
+        </div>
     );
 }

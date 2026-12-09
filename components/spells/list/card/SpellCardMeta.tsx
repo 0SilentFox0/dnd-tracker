@@ -21,7 +21,7 @@ import type { SpellCardModel } from '@/lib/utils/spells/card-model';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 import type { Spell } from '@/types/spells';
 
-const TARGET_ICONS: Record<string, LucideIcon> = {
+export const TARGET_ICONS: Record<string, LucideIcon> = {
     self: User,
     ally: HeartHandshake,
     enemy: Sword,

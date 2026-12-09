@@ -42,7 +42,8 @@
     "actions": {
       "open": "Відкрити",
       "delete": "Видалити",
-      "menu": "Дії юніта"
+      "menu": "Дії юніта",
+      "edit": "Редагувати"
     },
     "magic": {
       "title": "Магія",
@@ -208,5 +209,49 @@
   "catalog": {
     "rail": "Групи юнітів",
     "all": "Усі юніти"
+  },
+  "view": {
+    "back": "Юніти",
+    "edit": "Редагувати",
+    "loading": "Завантаження юніта…",
+    "tags": {
+      "legendary": "Легендарний",
+      "spellcaster": "Заклинач",
+      "multiattack": "Мультиатака ×{count}"
+    },
+    "stats": {
+      "ac": "КЗ",
+      "hp": "Здоров'я",
+      "speed": "Швидкість"
+    },
+    "abilities": "Характеристики",
+    "facts": {
+      "saves": "Рятівні кидки",
+      "senses": "Чуття",
+      "passivePerception": "Пасивне сприйняття {value}",
+      "languages": "Мови",
+      "telepathy": "Телепатія {value} фт",
+      "movement": "Рух",
+      "hover": "Ширяння",
+      "immunities": "Імунітети",
+      "challenge": "Небезпека",
+      "xp": "{value} XP"
+    },
+    "traits": {
+      "title": "Риси"
+    },
+    "actions": {
+      "title": "Дії",
+      "multiattack": "Мультиатака: {count} атаки за дію",
+      "entry": "{toHit} до влучання · {damage} {type}",
+      "melee": "Ближня",
+      "ranged": "Дальня"
+    },
+    "legendary": {
+      "title": "Легендарні дії",
+      "actions": "Дій за раунд: {count}",
+      "resistances": "Легендарна стійкість: {count}/добу",
+      "cost": "Вартість {count}"
+    }
   }
 }

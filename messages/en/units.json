@@ -42,7 +42,8 @@
     "actions": {
       "open": "Open",
       "delete": "Delete",
-      "menu": "Unit actions"
+      "menu": "Unit actions",
+      "edit": "Edit"
     },
     "magic": {
       "title": "Magic",
@@ -208,5 +209,49 @@
   "catalog": {
     "rail": "Unit groups",
     "all": "All units"
+  },
+  "view": {
+    "back": "Units",
+    "edit": "Edit",
+    "loading": "Loading unit…",
+    "tags": {
+      "legendary": "Legendary",
+      "spellcaster": "Spellcaster",
+      "multiattack": "Multiattack ×{count}"
+    },
+    "stats": {
+      "ac": "Armor Class",
+      "hp": "Hit Points",
+      "speed": "Speed"
+    },
+    "abilities": "Ability scores",
+    "facts": {
+      "saves": "Saving throws",
+      "senses": "Senses",
+      "passivePerception": "Passive Perception {value}",
+      "languages": "Languages",
+      "telepathy": "Telepathy {value} ft",
+      "movement": "Movement",
+      "hover": "Hover",
+      "immunities": "Immunities",
+      "challenge": "Challenge",
+      "xp": "{value} XP"
+    },
+    "traits": {
+      "title": "Traits"
+    },
+    "actions": {
+      "title": "Actions",
+      "multiattack": "Multiattack: {count} attacks per action",
+      "entry": "{toHit} to hit · {damage} {type}",
+      "melee": "Melee",
+      "ranged": "Ranged"
+    },
+    "legendary": {
+      "title": "Legendary actions",
+      "actions": "Actions per round: {count}",
+      "resistances": "Legendary resistance: {count}/day",
+      "cost": "Cost {count}"
+    }
   }
 }

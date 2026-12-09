@@ -2,7 +2,7 @@
 
 import { type DragEvent, memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { ExternalLink, GripVertical, Trash2 } from 'lucide-react';
+import { ExternalLink, GripVertical, Pencil, Trash2 } from 'lucide-react';
 
 import { UnitActionRows } from './UnitActionRows';
 import { UnitCardHeader } from './UnitCardHeader';
@@ -82,6 +82,7 @@ export const UnitCard = memo(function UnitCard({
                     triggerClassName="rounded-lg border border-hud-accent/30"
                     actions={[
                         { label: t('actions.open'), icon: ExternalLink, href },
+                        { label: t('actions.edit'), icon: Pencil, href: `${href}/edit` },
                         {
                             label: t('actions.delete'),
                             icon: Trash2,

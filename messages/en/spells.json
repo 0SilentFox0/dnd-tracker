@@ -89,7 +89,8 @@
         "everyone": "Everyone"
       },
       "dice": "{count, plural, one {# die} other {# dice}}",
-      "save": "Saving throw"
+      "save": "Saving throw",
+      "damage": "Damage"
     }
   },
   "selected": {

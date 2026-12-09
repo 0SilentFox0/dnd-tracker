@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl';
 
-import { MONSTER_SENSE_KEYS } from '@/lib/constants/monster';
 import { useAlignmentLabel } from '@/lib/hooks/characters';
 import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
+import { statblockMovement, statblockSenses } from '@/lib/utils/units/page-model';
 import type { UnitStatblock } from '@/types/units';
 
 export function MonsterStatblock({ block }: { block: UnitStatblock }) {
@@ -12,32 +12,22 @@ export function MonsterStatblock({ block }: { block: UnitStatblock }) {
 
     const alignmentLabel = useAlignmentLabel();
 
-    const senses = MONSTER_SENSE_KEYS.flatMap((key) => {
-        const value = block.senses?.[key];
+    const { list: senseList, passivePerception } = statblockSenses(block);
 
-        return value === undefined
-            ? []
-            : [t('distance', { label: t(`senses.${key}`), value })];
-    });
+    const senses = senseList.map(({ key, value }) =>
+        t('distance', { label: t(`senses.${key}`), value })
+    );
 
-    if (block.senses?.passivePerception !== undefined)
-        senses.push(
-            t('passivePerception', { value: block.senses.passivePerception })
-        );
+    if (passivePerception !== null)
+        senses.push(t('passivePerception', { value: passivePerception }));
 
-    const movement = Object.entries({
-        fly: t('fly'),
-        swim: t('swim'),
-        climb: t('climb'),
-        burrow: t('burrow'),
-    }).flatMap(([key, label]) => {
-        const value =
-            block.movement?.[key as 'fly' | 'swim' | 'climb' | 'burrow'];
+    const { list: movementList, hover } = statblockMovement(block);
 
-        return value === undefined ? [] : [t('distance', { label, value })];
-    });
+    const movement = movementList.map(({ key, value }) =>
+        t('distance', { label: t(key), value })
+    );
 
-    if (block.movement?.hover) movement.push(t('hover'));
+    if (hover) movement.push(t('hover'));
 
     return (
         <div className="space-y-1 text-xs text-muted-foreground">

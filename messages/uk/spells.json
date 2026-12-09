@@ -89,7 +89,8 @@
         "everyone": "Усі"
       },
       "dice": "{count, plural, one {# кубик} few {# кубики} many {# кубиків} other {# кубика}}",
-      "save": "Рятівний кидок"
+      "save": "Рятівний кидок",
+      "damage": "Шкода"
     }
   },
   "selected": {

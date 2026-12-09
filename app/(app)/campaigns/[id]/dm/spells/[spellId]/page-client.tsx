@@ -33,18 +33,14 @@ export function SpellPageClient({
                                 groups={groups}
                                 hrefs={hrefs}
                                 actions={actions}
-                            />
-                            <SpellFlowPanel flow={flow} />
-                            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                            >
                                 <SpellDescription
                                     description={spell.description ?? ''}
                                     campaignId={campaignId}
                                 />
-                                <SpellKnownBy
-                                    units={knownBy}
-                                    unitHref={hrefs.unit}
-                                />
-                            </div>
+                            </SpellPageHero>
+                            <SpellFlowPanel flow={flow} />
+                            <SpellKnownBy units={knownBy} unitHref={hrefs.unit} />
                         </div>
                     )
                 }

@@ -1,7 +1,8 @@
-import { UnitEditForm } from '@/components/units/form/UnitEditForm';
+import { UnitPageClient } from './page-client';
+
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 
-export default async function EditUnitPage({
+export default async function UnitPage({
     params,
 }: {
     params: Promise<{ id: string; unitId: string }>;
@@ -10,5 +11,5 @@ export default async function EditUnitPage({
 
     await requireCampaignDM(id);
 
-    return <UnitEditForm campaignId={id} unitId={unitId} />;
+    return <UnitPageClient campaignId={id} unitId={unitId} />;
 }
