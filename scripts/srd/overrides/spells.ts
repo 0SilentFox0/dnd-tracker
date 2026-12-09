@@ -77,6 +77,8 @@ const NO_DAMAGE: SpellOverride = {
     spellEffects: [],
 };
 
+const CURSE_SPELLS = ['srd-2024_bestow-curse', 'srd-2024_hex'];
+
 const sizeShift = (
     id: 'enlarge' | 'reduce',
     roll: '+1d4' | '-1d4',
@@ -567,7 +569,10 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_heal': {
         targeting: { kind: 'ally', range: 60 },
         resolution: { kind: 'auto' },
-        spellEffects: [{ kind: 'heal', amount: 70 }],
+        spellEffects: [
+            { kind: 'heal', amount: 70, upcastAmount: 10 },
+            { kind: 'cleanse', conditions: ['blinded', 'deafened', 'poisoned'] },
+        ],
     },
     'srd-2024_prayer-of-healing': {
         dice: 2,
@@ -977,10 +982,31 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_lesser-restoration': {
-        spellEffects: [{ kind: 'cleanse', includeConditions: true }],
+        spellEffects: [
+            {
+                kind: 'chooseOne',
+                options: ['blinded', 'deafened', 'paralyzed', 'poisoned'].map(
+                    (condition): ChooseOneOption => ({
+                        kind: 'cleanse',
+                        conditions: [condition],
+                    })
+                ),
+            },
+        ],
     },
     'srd-2024_greater-restoration': {
-        spellEffects: [{ kind: 'cleanse', includeConditions: true }],
+        spellEffects: [
+            {
+                kind: 'chooseOne',
+                options: [
+                    { kind: 'cleanse', exhaustion: 1 },
+                    { kind: 'cleanse', conditions: ['charmed'] },
+                    { kind: 'cleanse', conditions: ['petrified'] },
+                    { kind: 'cleanse', spellIds: CURSE_SPELLS },
+                    { kind: 'cleanse', reductions: true },
+                ],
+            },
+        ],
     },
     'srd-2024_ray-of-enfeeblement': {
         resolution: {

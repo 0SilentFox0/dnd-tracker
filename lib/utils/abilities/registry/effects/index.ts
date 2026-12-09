@@ -5,6 +5,7 @@ import {
     limitsSegments,
 } from '../labels';
 import { describeTrigger } from '../triggers';
+import { CLEANSE_ROW } from './state/cleanse-row';
 import { SLOT_EFFECT_ROWS } from './state/slot-rows';
 import {
     applyBreakConcentration,
@@ -46,7 +47,6 @@ import { isEffectInSystem } from './ownership';
 import { applyPush, describePush } from './push';
 import { applyRandomOf, describeRandomOf } from './random-of';
 import {
-    applyCleanse,
     applyCondition,
     applyGrantAction,
     applyGuard,
@@ -197,6 +197,8 @@ const BASE_EFFECT_REGISTRY: {
             AMOUNT,
             { name: 'revive', input: 'toggle', optional: true },
             { name: 'unlessDamagedBy', input: 'strings', optional: true },
+            { name: 'upcastAmount', input: 'number', optional: true },
+            { name: 'pool', input: 'toggle', optional: true },
             TARGET_FIELD,
         ],
         describe: describeHeal,
@@ -459,21 +461,7 @@ const BASE_EFFECT_REGISTRY: {
         describe: describeRaiseDead,
         apply: applyRaiseDead,
     },
-    cleanse: {
-        kind: 'cleanse',
-        static: false,
-        fields: [
-            { name: 'includeConditions', input: 'toggle', optional: true },
-            { name: 'includeBuffs', input: 'toggle', optional: true },
-            TARGET_FIELD,
-        ],
-        describe: (e) => [
-            seg('summary.effects.cleanse', {
-                includeConditions: e.includeConditions ? 'yes' : 'no',
-            }),
-        ],
-        apply: applyCleanse,
-    },
+    cleanse: CLEANSE_ROW,
     maneuver: {
         kind: 'maneuver',
         static: false,

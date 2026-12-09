@@ -14,6 +14,11 @@ import {
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { each, immuneTo } from '@/lib/utils/abilities/registry/effects/each';
+import {
+    hasCleanseFilter,
+    matchesCleanse,
+    reduceExhaustion,
+} from '@/lib/utils/abilities/registry/effects/state/cleanse-filter';
 import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
@@ -317,18 +322,24 @@ export function applyCleanse(
 ): EffectApplyResult {
     const { ability, effect } = input;
 
+    const filtered = hasCleanseFilter(effect);
+
     return each(
         input,
         (p) => {
-            const { participant: cleaned, removed } = removeEffects(
-                p,
-                (e) =>
-                    e.type === 'debuff' ||
-                    (!!effect.includeBuffs && e.type === 'buff') ||
-                    (!!effect.includeConditions && e.type === 'condition')
+            const { participant: stripped, removed } = removeEffects(p, (e) =>
+                filtered
+                    ? matchesCleanse(e, effect)
+                    : e.type === 'debuff' ||
+                      (!!effect.includeBuffs && e.type === 'buff') ||
+                      (!!effect.includeConditions && e.type === 'condition')
             );
 
-            if (!removed.length) return null;
+            const cleaned = effect.exhaustion
+                ? reduceExhaustion(stripped)
+                : stripped;
+
+            if (!removed.length && cleaned === stripped) return null;
 
             const charm = removed.find((e) => e.charmOrigin);
 
@@ -343,11 +354,16 @@ export function applyCleanse(
                 : cleaned;
         },
         (names) =>
-            textRef('abilityText.log.cleanse', {
-                ability: ability.name,
-                target: names,
-                conditions: flag(effect.includeConditions),
-            })
+            textRef(
+                filtered
+                    ? 'abilityText.log.cleanseFiltered'
+                    : 'abilityText.log.cleanse',
+                {
+                    ability: ability.name,
+                    target: names,
+                    conditions: flag(effect.includeConditions),
+                }
+            )
     );
 }
 

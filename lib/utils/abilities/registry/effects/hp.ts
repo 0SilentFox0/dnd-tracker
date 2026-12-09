@@ -1,4 +1,5 @@
 import { amountSegment, damageTypeSegment } from '../labels';
+import { healPoolShares } from './heal-pool';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { CombatStatus } from '@/lib/constants/battle';
@@ -200,6 +201,8 @@ export function applyHeal(
 
     const events: AbilityEvent[] = [];
 
+    const shares = effect.pool ? healPoolShares(input, owner) : null;
+
     const label =
         owner && !input.targetIds.every((id) => id === owner.basicInfo.id)
             ? `${ability.name} (${owner.basicInfo.name})`
@@ -231,16 +234,18 @@ export function applyHeal(
             continue;
         }
 
-        const amount = resolveAmount(effect.amount, {
-            owner,
-            target: t,
-            eventDamage: eventDamage(input.event),
-            spellRoll: eventSpellRoll(input.event),
-            maximize: flags.maximize,
-            rng: ctx.rng,
-            participants: input.participants,
-            rules: ctx.rules,
-        });
+        const amount = shares
+            ? (shares.get(id) ?? 0)
+            : resolveAmount(effect.amount, {
+                  owner,
+                  target: t,
+                  eventDamage: eventDamage(input.event),
+                  spellRoll: eventSpellRoll(input.event),
+                  maximize: flags.maximize,
+                  rng: ctx.rng,
+                  participants: input.participants,
+                  rules: ctx.rules,
+              });
 
         const before = Math.max(0, t.combatStats.currentHp);
 
@@ -455,6 +460,8 @@ export const describeHeal = (e: Of<'heal'>): Segment[] => [
     seg('summary.effects.heal', {
         revive: e.revive ? 'yes' : 'no',
         amount: amountSegment(e.amount),
+        pool: e.pool ? 'yes' : 'no',
+        upcast: e.upcastAmount ?? 0,
     }),
 ];
 

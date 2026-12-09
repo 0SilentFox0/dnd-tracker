@@ -101,7 +101,10 @@
       "label": "Підняти мертвих"
     },
     "cleanse": {
-      "label": "Зняти дебафи"
+      "label": "Зняти дебафи",
+      "fields": {
+        "spellIds": "Зняти ефекти цих заклинань"
+      }
     },
     "maneuver": {
       "label": "Маневр"
@@ -858,7 +861,7 @@
     },
     "effects": {
       "dealDamage": "шкода {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}",
-      "heal": "{revive, select, yes {воскресіння} other {лікування}} {amount}",
+      "heal": "{revive, select, yes {воскресіння} other {лікування}} {amount}{pool, select, yes { (ділиться між цілями)} other {}}{upcast, plural, =0 {} other { +# за рівень комірки}}",
       "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}",
       "hot": "лікування {amount}/раунд × {rounds}",
       "hotTemp": "тимчасові HP {amount}/раунд × {rounds}",
@@ -896,6 +899,10 @@
       "copySpellBuffs": "копіює бафи закляття, накладені на союзника",
       "guard": "захист: {percent}% шкоди від атак × {rounds}",
       "cleanse": "{includeConditions, select, yes {зняття дебафів і станів} other {зняття дебафів}}",
+      "cleanseFiltered": "зняття: {what}",
+      "cleanseSpells": "ефекти заклинань",
+      "cleanseExhaustion": "1 рівень виснаження",
+      "cleanseReductions": "зниження характеристик і макс. HP",
       "randomOf": "одне з: {options}",
       "when": "якщо {if}: {then}{hasElse, select, yes {; інакше: {else}} other {}}",
       "help": "перевага союзнику на наступну атаку",

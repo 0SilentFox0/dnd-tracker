@@ -101,7 +101,10 @@
       "label": "Raise the dead"
     },
     "cleanse": {
-      "label": "Remove debuffs"
+      "label": "Remove debuffs",
+      "fields": {
+        "spellIds": "Remove effects of these spells"
+      }
     },
     "maneuver": {
       "label": "Maneuver"
@@ -858,7 +861,7 @@
     },
     "effects": {
       "dealDamage": "damage {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}",
-      "heal": "{revive, select, yes {revival} other {healing}} {amount}",
+      "heal": "{revive, select, yes {revival} other {healing}} {amount}{pool, select, yes { (split among targets)} other {}}{upcast, plural, =0 {} other { +# per slot level}}",
       "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}",
       "hot": "healing {amount}/round × {rounds}",
       "hotTemp": "temp HP {amount}/round × {rounds}",
@@ -896,6 +899,10 @@
       "copySpellBuffs": "copies spell buffs cast on an ally",
       "guard": "guard: {percent}% of attack damage × {rounds}",
       "cleanse": "{includeConditions, select, yes {removes debuffs and conditions} other {removes debuffs}}",
+      "cleanseFiltered": "removes: {what}",
+      "cleanseSpells": "effects of spells",
+      "cleanseExhaustion": "1 level of exhaustion",
+      "cleanseReductions": "ability score and max HP reductions",
       "randomOf": "one of: {options}",
       "when": "if {if}: {then}{hasElse, select, yes {; otherwise: {else}} other {}}",
       "help": "advantage for an ally on their next attack",

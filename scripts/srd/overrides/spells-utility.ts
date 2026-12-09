@@ -46,6 +46,8 @@ const divinationWard = (n: number): SpellEffect => ({
     duration: rounds(n),
 });
 
+const DISPEL_TYPES = ['celestial', 'elemental', 'fey', 'fiend', 'undead'];
+
 const touch = (range = 5): SpellTargeting => ({ kind: 'ally', range });
 
 const AUTO = { kind: 'auto' } as const;
@@ -646,8 +648,8 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
             'spare-the-dying': effects(touch(15), [{ kind: 'stabilize' }]),
             'mass-heal': effects({ kind: 'allAllies' }, [
-                { kind: 'heal', amount: 700 },
-                { kind: 'cleanse', includeConditions: true },
+                { kind: 'heal', amount: 700, pool: true },
+                { kind: 'cleanse', conditions: ['blinded', 'deafened', 'poisoned'] },
             ]),
 
             // reactions and dispelling
@@ -664,19 +666,56 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
             ]),
             'remove-curse': effects(touch(), [
-                { kind: 'cleanse', includeConditions: true },
+                {
+                    kind: 'cleanse',
+                    spellIds: ['srd-2024_bestow-curse', 'srd-2024_hex'],
+                },
             ]),
             'dispel-evil-and-good': effects(SELF, [
                 {
                     kind: 'flag',
-                    flag: 'conditionImmunity',
-                    conditions: ['charmed', 'frightened'],
+                    flag: 'disadvantageForAttackers',
+                    vsCreatureTypes: DISPEL_TYPES,
                     duration: rounds(MINUTE),
                 },
-                marker('dispel-evil-and-good', MINUTE),
-                note(
-                    'Celestials, fiends and similar creatures have disadvantage to attack the caster; the DM applies it.'
-                ),
+                {
+                    kind: 'grantCast',
+                    label: 'Break Enchantment',
+                    cost: 'action',
+                    duration: rounds(MINUTE),
+                    cast: {
+                        targeting: { kind: 'ally', range: 5 },
+                        resolution: AUTO,
+                        dice: 0,
+                        effects: [
+                            { kind: 'cleanse', conditions: ['charmed', 'frightened'] },
+                            { kind: 'breakConcentration', target: 'self' },
+                        ],
+                    },
+                },
+                {
+                    kind: 'grantCast',
+                    label: 'Dismissal',
+                    cost: 'action',
+                    duration: rounds(MINUTE),
+                    cast: {
+                        targeting: {
+                            kind: 'enemy',
+                            range: 5,
+                            filter: { creatureTypes: DISPEL_TYPES },
+                        },
+                        resolution: save('charisma'),
+                        dice: 0,
+                        effects: [
+                            {
+                                kind: 'leaveMap',
+                                mode: 'banish',
+                                duration: rounds(ROUNDS_PER_DAY),
+                            },
+                            { kind: 'breakConcentration', target: 'self' },
+                        ],
+                    },
+                },
             ]),
             'globe-of-invulnerability': effects(SELF, [
                 {

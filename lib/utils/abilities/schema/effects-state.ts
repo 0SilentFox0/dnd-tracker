@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { AbilityTargetSchema, AmountSchema, DurationSchema } from './common';
+import { CONDITION_KEY_RE } from './kinds';
 
 const target = { target: AbilityTargetSchema.optional() };
 
@@ -9,6 +10,8 @@ export const HealSchema = z.object({
     amount: AmountSchema,
     revive: z.boolean().optional(),
     unlessDamagedBy: z.array(z.string().min(1)).min(1).optional(),
+    upcastAmount: z.number().int().min(1).max(100).optional(),
+    pool: z.literal(true).optional(),
     ...target,
 });
 
@@ -33,6 +36,10 @@ export const CleanseSchema = z.object({
     kind: z.literal('cleanse'),
     includeConditions: z.boolean().optional(),
     includeBuffs: z.boolean().optional(),
+    conditions: z.array(z.string().regex(CONDITION_KEY_RE)).min(1).max(6).optional(),
+    spellIds: z.array(z.string().min(1)).min(1).max(10).optional(),
+    exhaustion: z.literal(1).optional(),
+    reductions: z.literal(true).optional(),
     ...target,
 });
 

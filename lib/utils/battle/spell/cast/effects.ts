@@ -55,7 +55,9 @@ function scaleUpcast(effect: Effect, steps: number): Effect {
     if (steps <= 0) return effect;
 
     if (
-        (effect.kind === 'tempHp' || effect.kind === 'maxHpBoost') &&
+        (effect.kind === 'tempHp' ||
+            effect.kind === 'maxHpBoost' ||
+            effect.kind === 'heal') &&
         effect.upcastAmount &&
         typeof effect.amount === 'number'
     )
