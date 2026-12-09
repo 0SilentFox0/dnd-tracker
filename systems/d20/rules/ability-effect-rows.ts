@@ -78,6 +78,7 @@ const d20Grapple = {
     row: {
         kind: 'd20Grapple',
         static: false,
+        triggerable: true,
         fields: [TARGET_FIELD],
         describe: (): Segment[] => [seg('summary.effects.d20Grapple')],
         apply: applyD20Grapple,

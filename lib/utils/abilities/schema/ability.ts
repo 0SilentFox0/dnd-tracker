@@ -20,7 +20,7 @@ import { isActionScopedTrigger, type Trigger, TriggerSchema } from './triggers';
 import type { ErrorParams } from '@/lib/constants/api-errors';
 import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/classes';
 import {
-    isStaticSystemEffectKind,
+    isPassiveOnlySystemEffectKind,
     isSystemEffectKind,
 } from '@/lib/utils/abilities/registry/effects/system-rows';
 import {
@@ -132,7 +132,7 @@ function triggeredEffectIssues(
 ): EffectIssue[] {
     const issues: EffectIssue[] = [];
 
-    if (isStaticSystemEffectKind(effect.kind))
+    if (isPassiveOnlySystemEffectKind(effect.kind))
         issues.push({ message: 'abilities.validation.passiveEffectKinds' });
 
     if ('target' in effect && isAreaTarget(effect.target)) {
