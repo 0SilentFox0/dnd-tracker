@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { backgroundKeys } from './keys';
 
@@ -41,10 +41,21 @@ export function useBackground(campaignId: string, backgroundId: string) {
 }
 
 export function useCreateBackground(campaignId: string) {
+    const queryClient = useQueryClient();
+
     return useCrudMutation({
         mutationFn: (data: BackgroundFormData) =>
             createBackground(campaignId, data),
         invalidateKeys: [backgroundKeys.list(campaignId)],
+        // the caller selects the new id right away; the list must already hold it
+        onSuccess: (created) =>
+            queryClient.setQueryData<BackgroundData[]>(
+                backgroundKeys.list(campaignId),
+                (list) =>
+                    list && !list.some((b) => b.id === created.id)
+                        ? [...list, created]
+                        : list
+            ),
     });
 }
 
