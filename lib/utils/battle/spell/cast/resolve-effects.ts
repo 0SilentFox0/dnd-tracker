@@ -6,7 +6,11 @@ import { runAutoReactions } from '@/lib/utils/battle/spell/auto-reaction';
 import { applyAnchoredZones } from '@/lib/utils/battle/spell/cast/anchored-zone';
 import type { SustainTag } from '@/lib/utils/battle/spell/cast/begin-sustain';
 import { applyBursts } from '@/lib/utils/battle/spell/cast/burst';
-import { applyTo, fireSpellHit } from '@/lib/utils/battle/spell/cast/effects';
+import {
+    applyPoolHeal,
+    applyTo,
+    fireSpellHit,
+} from '@/lib/utils/battle/spell/cast/effects';
 import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { applyGrantCasts } from '@/lib/utils/battle/spell/cast/grant-cast';
 import { applyGrantSpells } from '@/lib/utils/battle/spell/cast/grant-spell';
@@ -27,6 +31,7 @@ import {
     chosenSpellOnly,
     hasMoveSelf,
     isPerTarget,
+    isPoolHeal,
     moveSummonOf,
     readsEventDamage,
     type SpellCastState,
@@ -82,10 +87,19 @@ function applyMainEffects({ state, params }: ResolveEffectsInput): void {
 
         for (const [index, id] of targetIds.entries()) {
             def.effects.forEach((effect, effectIndex) => {
-                if (isPerTarget(effect) && !readsEventDamage(effect))
+                if (
+                    isPerTarget(effect) &&
+                    !readsEventDamage(effect) &&
+                    !isPoolHeal(effect)
+                )
                     applyTo(state, effect, effectIndex, id, index);
             });
         }
+
+        def.effects.forEach((effect, effectIndex) => {
+            if (isPoolHeal(effect) && isPerTarget(effect))
+                applyPoolHeal(state, effect, effectIndex, targetIds);
+        });
     }
 
     def.effects.forEach((effect, effectIndex) => {

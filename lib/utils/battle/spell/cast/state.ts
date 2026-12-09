@@ -132,6 +132,8 @@ export const isPerTarget = (e: Effect) =>
     !NO_TARGET_KINDS.has(e.kind) &&
     (targetOf(e) === undefined || targetOf(e) === 'eventTarget');
 
+export const isPoolHeal = (e: Effect) => e.kind === 'heal' && e.pool === true;
+
 export const readsEventDamage = (e: Effect) =>
     (e.kind === 'heal' ||
         e.kind === 'dealDamage' ||

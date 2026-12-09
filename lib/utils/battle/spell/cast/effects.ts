@@ -166,6 +166,22 @@ export function fireSpellHit(
     });
 }
 
+export function applyPoolHeal(
+    state: SpellCastState,
+    effect: Effect,
+    effectIndex: number,
+    ids: string[]
+): void {
+    const open = ids.filter((id) => {
+        const o = outcomeFor(state, id);
+
+        return !o.skip && !o.negateEffects;
+    });
+
+    if (open.length)
+        runEffect(state, effect, effectIndex, open, baseFor(state, effect, open[0]));
+}
+
 export function applyTo(
     state: SpellCastState,
     effect: Effect,
