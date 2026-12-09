@@ -1,4 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
+import type { SkillLevel } from '@/lib/utils/characters/skills';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { CharacterFormData } from '@/types/characters';
 
@@ -10,6 +11,7 @@ export interface SectionBinding<S> {
 export interface CharacterFormHandlers {
     toggleSavingThrow: (ability: string) => void;
     toggleSkill: (skill: string) => void;
+    setSkillLevel: (skill: string, level: SkillLevel) => void;
 }
 
 type SetFormData = React.Dispatch<React.SetStateAction<CharacterFormData>>;

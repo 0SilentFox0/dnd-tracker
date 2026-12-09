@@ -16,6 +16,7 @@ import {
 } from '@/lib/schemas/choices';
 import { CharacterClassesSchema } from '@/lib/schemas/classes';
 import { SystemDataSchema } from '@/lib/schemas/common';
+import { skillLevelsInput } from '@/lib/utils/characters/skills';
 
 export const createCharacterSchema = z.object({
     name: z.string().min(1).max(100),
@@ -52,7 +53,7 @@ export const createCharacterSchema = z.object({
     speed: z.number().min(0).default(30),
 
     savingThrows: z.record(z.string(), z.boolean()).default({}),
-    skills: z.record(z.string(), z.boolean()).default({}),
+    skills: skillLevelsInput.default({}),
 
     spellcastingAbility: z.enum(SPELLCASTING_ABILITIES).nullable().optional(),
     spellSlots: z

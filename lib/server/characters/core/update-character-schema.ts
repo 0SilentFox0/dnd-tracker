@@ -9,6 +9,7 @@ import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
 import { BackgroundSelectionFields } from '@/lib/schemas/choices';
 import { CharacterClassesSchema } from '@/lib/schemas/classes';
 import { SystemDataSchema } from '@/lib/schemas/common';
+import { skillLevelsInput } from '@/lib/utils/characters/skills';
 
 export const updateCharacterSchema = z.object({
     ...BackgroundSelectionFields,
@@ -43,7 +44,7 @@ export const updateCharacterSchema = z.object({
     speed: z.number().min(0).optional(),
 
     savingThrows: z.record(z.string(), z.boolean()).optional(),
-    skills: z.record(z.string(), z.boolean()).optional(),
+    skills: skillLevelsInput.optional(),
 
     spellcastingAbility: z.preprocess(
         (v) => (v === '' ? null : v),

@@ -19,6 +19,7 @@ import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
 import type { DndSkill } from '@/lib/constants/skills';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
+import type { SkillLevel } from '@/lib/utils/characters/skills';
 import type { SystemData, SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
 import type { BackgroundSelection } from '@/types/backgrounds';
@@ -94,7 +95,7 @@ export interface CharacterFormData {
     };
     skills: {
         savingThrows: Record<string, boolean>;
-        skills: Record<string, boolean>;
+        skills: Record<string, SkillLevel>;
     };
     spellcasting: {
         spellcastingAbility?: SpellcastingAbility;
@@ -145,7 +146,7 @@ export interface Character {
     initiative: number;
     speed: number;
     savingThrows: Record<string, boolean>;
-    skills: Record<string, boolean>;
+    skills: Record<string, SkillLevel>;
     spellcastingAbility?: SpellcastingAbility | null;
     spellSlots?: Record<string, { max: number; current: number }>;
     knownSpells: string[];

@@ -195,7 +195,7 @@ function characterCreateData({
         },
 
         savingThrows: data.savingThrows as Record<string, boolean>,
-        skills: data.skills as Record<string, boolean>,
+        skills: data.skills,
 
         spellcastingAbility:
             fromClasses?.spellcastingAbility ?? data.spellcastingAbility,

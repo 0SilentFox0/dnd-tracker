@@ -6,6 +6,7 @@ import {
     HERO_INITIATIVE_BOUNDS,
 } from '@/lib/constants/characters';
 import { backgroundFields } from '@/lib/utils/backgrounds/selection';
+import { type SkillLevel } from '@/lib/utils/characters/skills';
 import { fullSpellSlots } from '@/lib/utils/spells/spell-slots';
 import type { Character, CharacterFormData } from '@/types/characters';
 import type { SpellSlotProgression } from '@/types/races';
@@ -63,7 +64,7 @@ export function characterToFormData(
         skills: {
             savingThrows:
                 (character.savingThrows as Record<string, boolean>) || {},
-            skills: (character.skills as Record<string, boolean>) || {},
+            skills: (character.skills as Record<string, SkillLevel>) || {},
         },
         spellcasting: {
             spellcastingAbility: character.spellcastingAbility ?? undefined,

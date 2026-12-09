@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { DND_SAVING_THROWS, DND_SKILLS } from '@/lib/constants/skills';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
+import { skillLevelOf } from '@/lib/utils/characters/skills';
 
 interface CharacterSkillsSectionProps {
     skills: CharacterFormBindings['skills'];
@@ -67,7 +68,7 @@ export function CharacterSkillsSection({
                             className="flex h-11 cursor-pointer items-center gap-3 border-b border-hud-line/60"
                         >
                             <Checkbox
-                                checked={skills[skill] || false}
+                                checked={!!skillLevelOf(skills[skill])}
                                 onCheckedChange={() =>
                                     handlers.toggleSkill(skill)
                                 }

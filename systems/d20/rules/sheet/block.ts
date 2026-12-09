@@ -4,10 +4,11 @@ import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { DND_SKILL_META, DND_SKILLS } from '@/lib/constants/skills';
 import { hitDiceLabel } from '@/lib/utils/characters/classes';
 import { abilityLabel } from '@/lib/utils/characters/sheet/line-parts';
+import { readSkillLevels } from '@/lib/utils/characters/skills/level';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type { SheetBlock } from '@/lib/utils/rules/systems/types';
 
-const flags = (raw: unknown) =>
+const saveFlags = (raw: unknown) =>
     raw && typeof raw === 'object' && !Array.isArray(raw)
         ? (raw as Record<string, boolean>)
         : {};
@@ -26,19 +27,22 @@ export const d20SheetBlock: SheetBlock = ({
 
     const primary = p.abilities.primaryAbility ?? null;
 
-    const manualSaves = flags(c.savingThrows);
+    const manualSaves = saveFlags(c.savingThrows);
 
     const isSaveProficient = (key: AbilityKey) =>
         !!manualSaves[key] || !!p.abilities.saveProficiencies?.includes(key);
 
-    const skillFlags = flags(c.skills);
+    const skillLevels = readSkillLevels(c.skills);
 
     const skills = DND_SKILLS.map((key) => {
         const meta = DND_SKILL_META[key];
 
-        const proficient = !!skillFlags[key] || !!choices?.skills.has(key);
+        const level = skillLevels[key] ?? 0;
 
-        const expertise = proficient && !!choices?.expertise.has(key);
+        const proficient = level >= 1 || !!choices?.skills.has(key);
+
+        const expertise =
+            proficient && (level === 2 || !!choices?.expertise.has(key));
 
         return {
             key,

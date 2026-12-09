@@ -4,6 +4,7 @@ import {
     isChoiceOpen,
     resolveChoiceCount,
 } from '@/lib/utils/characters/choices/count';
+import { proficientSkills } from '@/lib/utils/characters/skills';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { maxSlotLevelFor } from '@/lib/utils/spells/class-slots';
 import type { BackgroundData } from '@/types/backgrounds';
@@ -299,5 +300,4 @@ export const skillPicksOf = (
     ),
 ];
 
-export const skillFlags = (raw: unknown): DndSkill[] =>
-    isRecord(raw) ? DND_SKILLS.filter((k) => raw[k] === true) : [];
+export const skillFlags = (raw: unknown): DndSkill[] => proficientSkills(raw);

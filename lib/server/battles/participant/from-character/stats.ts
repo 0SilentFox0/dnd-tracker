@@ -12,12 +12,12 @@ import {
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
-import { DND_SKILLS } from '@/lib/constants/skills';
 import { damageModelStamp } from '@/lib/utils/battle/participant/damage-model';
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { classSaves } from '@/lib/utils/characters/classes';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
+import { proficientSkills } from '@/lib/utils/characters/skills';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { type Ruleset } from '@/lib/utils/rules';
@@ -52,12 +52,7 @@ function characterProficiencies(
 
     const rawSkills = character.skills;
 
-    const dndSkillProficiencies =
-        rawSkills && typeof rawSkills === 'object' && !Array.isArray(rawSkills)
-            ? DND_SKILLS.filter(
-                  (k) => (rawSkills as Record<string, unknown>)[k] === true
-              )
-            : [];
+    const dndSkillProficiencies = proficientSkills(rawSkills);
 
     return { saveProficiencies, classProficiency, dndSkillProficiencies };
 }

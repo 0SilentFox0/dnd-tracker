@@ -202,6 +202,26 @@ describe('d20SheetBlock', () => {
         expect(stealth.label).toBe('gameTerms.dndSkills.stealth');
     });
 
+    it('a manual level 2 gives expertise and a legacy true still gives proficiency', () => {
+        const p = hero({ dexterity: 14 }, 3);
+
+        const out = d20SheetBlock(
+            ctxOf(p, {
+                character: {
+                    ...ctxOf(p).character,
+                    dexterity: 14,
+                    skills: { stealth: 2, acrobatics: true, arcana: 0.5 },
+                },
+            })
+        );
+
+        const by = Object.fromEntries(out.skills!.map((s) => [s.key, s]));
+
+        expect(by.stealth).toMatchObject({ bonus: 2 + 6, expertise: true });
+        expect(by.acrobatics).toMatchObject({ proficient: true, bonus: 2 + 3 });
+        expect(by.arcana.proficient).toBe(false);
+    });
+
     it('proficiency from the manual flag or from choices; expertise doubles it only when proficient', () => {
         const p = hero({ dexterity: 14, wisdom: 12 }, 3);
 

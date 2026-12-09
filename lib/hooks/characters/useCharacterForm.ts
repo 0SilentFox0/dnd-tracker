@@ -10,6 +10,7 @@ import { classSaveKeys } from '@/lib/utils/characters/classes';
 import { buildCharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { defaultCharacterFormData } from '@/lib/utils/characters/form/defaults';
 import { withRecommendedScores } from '@/lib/utils/characters/form/recommended-scores';
+import { type SkillLevel, skillLevelOf } from '@/lib/utils/characters/skills';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { Character } from '@/types/characters';
 import { CharacterFormData } from '@/types/characters';
@@ -79,18 +80,30 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
         }));
     }, []);
 
-    const toggleSkill = useCallback((skill: string) => {
+    const setSkillLevel = useCallback((skill: string, level: SkillLevel) => {
         setFormData((prev) => ({
             ...prev,
             skills: {
                 ...prev.skills,
-                skills: {
-                    ...prev.skills.skills,
-                    [skill]: !prev.skills.skills[skill],
-                },
+                skills: { ...prev.skills.skills, [skill]: level },
             },
         }));
     }, []);
+
+    const toggleSkill = useCallback(
+        (skill: string) =>
+            setFormData((prev) => ({
+                ...prev,
+                skills: {
+                    ...prev.skills,
+                    skills: {
+                        ...prev.skills.skills,
+                        [skill]: skillLevelOf(prev.skills.skills[skill]) ? 0 : 1,
+                    },
+                },
+            })),
+        []
+    );
 
     const recommendScores = options.recommendScores;
 
@@ -182,7 +195,7 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
             buildCharacterFormBindings(
                 formData,
                 recommendScores ? setWithRecommendation : setFormData,
-                { toggleSavingThrow, toggleSkill },
+                { toggleSavingThrow, toggleSkill, setSkillLevel },
                 fromClass
             ),
         [
@@ -191,6 +204,7 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
             setWithRecommendation,
             toggleSavingThrow,
             toggleSkill,
+            setSkillLevel,
             fromClass,
         ]
     );
@@ -210,6 +224,7 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
             updateFields,
             toggleSavingThrow,
             toggleSkill,
+            setSkillLevel,
             handleSubmit,
             handleCancel,
             setFormData,
