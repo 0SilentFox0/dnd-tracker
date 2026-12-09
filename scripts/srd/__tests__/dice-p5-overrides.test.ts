@@ -133,8 +133,9 @@ describe('part 5 dice data', () => {
     });
 
     it('resistance reduces damage by 1d4 once per turn', () => {
-        const options = (effectsOf('resistance')[0] as { options: unknown[] })
-            .options;
+        const [choice] = effectsOf('resistance');
+
+        const options = Array.isArray(choice.options) ? choice.options : [];
 
         expect(options).toHaveLength(11);
         expect(options[0]).toMatchObject({

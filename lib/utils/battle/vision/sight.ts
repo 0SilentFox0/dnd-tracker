@@ -154,7 +154,7 @@ export function isRevealed(
         flag: 'revealed',
     });
 
-    if (flags.some((f) => !f.to)) return true;
+    if (flags.some((f) => f.flag === 'revealed' && !f.to)) return true;
 
     return (
         !!viewer &&

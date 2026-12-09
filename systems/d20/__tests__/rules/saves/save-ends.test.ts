@@ -106,7 +106,7 @@ describe('rollSaveEnds vs saveAdvantage.vsConditions', () => {
 
         const r = rollSaveEnds(p, [p], DEFAULT_RULES, seq(0.1, 0.9));
 
-        expect(r.results[0].success).toBe(true);
+        expect(r.results?.[0].success).toBe(true);
     });
 
     it('stays flat for another condition', () => {
@@ -114,6 +114,6 @@ describe('rollSaveEnds vs saveAdvantage.vsConditions', () => {
 
         const r = rollSaveEnds(p, [p], DEFAULT_RULES, seq(0.1, 0.9));
 
-        expect(r.results[0].success).toBe(false);
+        expect(r.results?.[0].success).toBe(false);
     });
 });

@@ -20,9 +20,9 @@ const withEffects = (p: BattleParticipant, e: ReturnType<typeof makeEffect>[]) =
     battleData: { ...p.battleData, activeEffects: e },
 });
 
-const cleric = makeParticipant({ id: 'cleric', side: ParticipantSide.PLAYER });
+const cleric = makeParticipant({ id: 'cleric', side: ParticipantSide.ALLY });
 
-const ally = makeParticipant({ id: 'ally', side: ParticipantSide.PLAYER });
+const ally = makeParticipant({ id: 'ally', side: ParticipantSide.ALLY });
 
 const brute = withEffects(makeParticipant({ id: 'brute', side: ParticipantSide.ENEMY }), [calmEffect]);
 

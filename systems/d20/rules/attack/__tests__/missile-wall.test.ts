@@ -33,7 +33,7 @@ const map = {
 } as unknown as BattleMapConfig;
 
 const shoot = (attack: Partial<BattleAttack>, withMap: BattleMapConfig | null = map) => {
-    const attacker = at('a', 2, ParticipantSide.PLAYER);
+    const attacker = at('a', 2, ParticipantSide.ALLY);
 
     const target = at('t', 20, ParticipantSide.ENEMY);
 

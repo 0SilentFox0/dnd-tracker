@@ -116,8 +116,10 @@ describe('p11d group C data', () => {
     it('shillelagh picks force or the weapon type', () => {
         const [choice] = effectsOf('shillelagh');
 
-        expect(choice.options).toHaveLength(2);
-        expect(choice.options.map((o) => o.damageType)).toEqual([
+        const options = choice.kind === 'chooseOne' ? choice.options : [];
+
+        expect(options).toHaveLength(2);
+        expect(options.map((o) => ('damageType' in o ? o.damageType : undefined))).toEqual([
             'force',
             undefined,
         ]);
@@ -151,8 +153,10 @@ describe('p11d group C data', () => {
     it('enlargereduce offers two size options', () => {
         const [choice] = effectsOf('enlargereduce');
 
-        expect(choice.options).toHaveLength(2);
-        expect(JSON.stringify(choice.options[1])).toContain('-1d4');
+        const options = choice.kind === 'chooseOne' ? choice.options : [];
+
+        expect(options).toHaveLength(2);
+        expect(JSON.stringify(options[1])).toContain('-1d4');
     });
 });
 

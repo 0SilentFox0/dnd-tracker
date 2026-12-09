@@ -11,7 +11,7 @@ import { zoneSchema } from '@/lib/utils/spells/model/zone-schema-factory';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, SpellZoneRuntime } from '@/types/battle-grid';
 
-const at = (id: string, x: number, y = 0, side = ParticipantSide.PLAYER): BattleParticipant => {
+const at = (id: string, x: number, y = 0, side = ParticipantSide.ALLY): BattleParticipant => {
     const p = makeParticipant({ id, side });
 
     return { ...p, battleData: { ...p.battleData, position: { x, y } } };

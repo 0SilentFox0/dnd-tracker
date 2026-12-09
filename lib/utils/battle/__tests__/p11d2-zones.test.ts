@@ -10,7 +10,11 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, SpellZoneRuntime } from '@/types/battle-grid';
 
-const at = (id: string, x: number, side = ParticipantSide.PLAYER): BattleParticipant => {
+const at = (
+    id: string,
+    x: number,
+    side: BattleParticipant['basicInfo']['side'] = ParticipantSide.ALLY
+): BattleParticipant => {
     const p = makeParticipant({ id, side });
 
     return { ...p, battleData: { ...p.battleData, position: { x, y: 0 } } };

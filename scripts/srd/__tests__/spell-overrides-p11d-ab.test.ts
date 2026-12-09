@@ -515,12 +515,12 @@ describe('p11d group B data', () => {
     });
 
     it('forbiddance burns six creature types on entry and turn end', () => {
-        const { zone } = get('forbiddance').targeting as {
-            zone: Record<string, { who: { tags: string[] } }>;
-        };
+        const targeting = get('forbiddance').targeting;
 
-        expect(zone.onEnter.who.tags).toHaveLength(6);
-        expect(zone.onTurnEnd.who.tags).toEqual(zone.onEnter.who.tags);
+        const zone = targeting && 'zone' in targeting ? targeting.zone : undefined;
+
+        expect(zone?.onEnter?.who?.tags).toHaveLength(6);
+        expect(zone?.onTurnEnd?.who?.tags).toEqual(zone?.onEnter?.who?.tags);
         expect(get('forbiddance').targeting).toMatchObject({
             shape: 'cube',
             size: 200,

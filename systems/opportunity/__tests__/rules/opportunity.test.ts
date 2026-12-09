@@ -192,7 +192,8 @@ describe('resolveOpportunityAttacks', () => {
                 name: 'Shocking Grasp',
                 type: 'condition',
                 rounds: 1,
-                effects: [{ type: EffectMarker.NO_FREE_ATTACKS }],
+                stackable: false,
+                effects: [{ type: EffectMarker.NO_FREE_ATTACKS, value: 0 }],
             },
             1
         );

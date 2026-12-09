@@ -2,7 +2,7 @@ import { HOUR, MINUTE, rounds, SPELL_DURATION, TEN_MINUTES } from './durations';
 import type { SpellOverride } from './spells';
 import { DIVINATION_TARGETED } from './spells-utility';
 
-import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
+import type { Effect, NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
     ChooseOneOption,
     InlineCast,
@@ -158,7 +158,7 @@ const strikeZone = (ability: 'dexterity'): ZoneTrigger => ({
 const searing = (
     result: 'fail' | 'success',
     amount: string
-): NonRandomEffect => ({
+): Extract<Effect, { kind: 'when' }> => ({
     kind: 'when',
     if: {
         type: 'all',

@@ -74,7 +74,10 @@ const marker = (id: string, n = LONG): SpellEffect => ({
     duration: rounds(n),
 });
 
-const note = (text: string): SpellEffect => ({ kind: 'note', text });
+const note = (text: string): Extract<NonRandomEffect, { kind: 'note' }> => ({
+    kind: 'note',
+    text,
+});
 
 const flightOf = (feet: number, n: number): SpellEffect => ({
     kind: 'movementMode',
@@ -1423,7 +1426,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 {
                     kind: 'chooseOne',
                     options: DRACONIC_TYPES.map(
-                        (damageType): SpellEffect => ({
+                        (damageType): ChooseOneOption => ({
                             kind: 'grantCast',
                             label: `Dragon's Breath (${damageType})`,
                             cost: 'action',
@@ -1544,7 +1547,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ]
                 ),
                 dice: 1,
-                dieSides: 6,
+                dieSides: 6 as const,
                 fixedDice: true,
             },
             silence: effects(
