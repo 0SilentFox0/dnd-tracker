@@ -13,6 +13,7 @@ import {
     poolAffordable,
     withinCountLimits,
 } from '@/lib/utils/abilities/engine/core/usage';
+import { conditionKnownAtUse } from '@/lib/utils/abilities/registry/condition-known-at-use';
 import {
     conditionRequiresStill,
     evaluateCondition,
@@ -167,16 +168,18 @@ export async function runAbilityUse(
             rounds: wait,
         });
 
+    const knownCondition = conditionKnownAtUse(ability.condition);
+
     const { emitters } = emittersFor(
-        ability.condition,
+        knownCondition,
         ctx.participants,
         ctx.meta.map
     );
 
     if (
-        ability.condition &&
-        (conditionRequiresStill(ability.condition) || emitters) &&
-        !evaluateCondition(ability.condition, {
+        knownCondition &&
+        (conditionRequiresStill(knownCondition) || emitters) &&
+        !evaluateCondition(knownCondition, {
             owner: participant,
             event: null,
             participants: ctx.participants,
