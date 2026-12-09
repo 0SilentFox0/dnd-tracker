@@ -42,6 +42,19 @@ describe('useAbilityMethod', () => {
         );
     });
 
+    it('rollLocked blocks rolling and keeps the stored scores', () => {
+        const { result } = setup({ rollLocked: true });
+
+        const before = result.current.scores;
+
+        act(() => result.current.model.setMethod('rolled'));
+        act(() => result.current.model.roll());
+
+        expect(result.current.model.rolls).toBeNull();
+        expect(result.current.scores).toEqual(before);
+        expect(result.current.model.rollLocked).toBe(true);
+    });
+
     it('setScore swaps with the holder so the rolled set is unchanged', () => {
         const { result } = setup();
 

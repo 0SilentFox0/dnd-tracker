@@ -25,6 +25,7 @@ export interface UseAbilityMethodArgs {
     priority?: readonly AbilityKey[] | null;
     validate?: boolean;
     reveal?: { start: (steps: Array<RollStep<AbilityKey>>) => void };
+    rollLocked?: boolean;
 }
 
 export interface AbilityMethodModel {
@@ -33,6 +34,7 @@ export interface AbilityMethodModel {
     setScore: (key: AbilityKey, value: number) => void;
     rolls: AbilityRoll[] | null;
     roll: () => void;
+    rollLocked: boolean;
     status: { valid: boolean; spent?: number };
 }
 
@@ -45,6 +47,7 @@ export function useAbilityMethod({
     priority = null,
     validate = true,
     reveal,
+    rollLocked = false,
 }: UseAbilityMethodArgs): AbilityMethodModel {
     const [inner, setInner] = useState<AbilityMethod | null>(initialMethod);
 
@@ -53,6 +56,8 @@ export function useAbilityMethod({
     const method = controlled === undefined ? inner : controlled;
 
     const roll = useCallback(() => {
+        if (rollLocked) return;
+
         const next = rollAbilityArray(Math.random);
 
         const assigned = rolledScores(next, priority ?? []);
@@ -68,14 +73,16 @@ export function useAbilityMethod({
                 final: assigned[key],
             }))
         );
-    }, [priority, reveal, setScores]);
+    }, [priority, reveal, rollLocked, setScores]);
 
     const setMethod = useCallback(
         (next: AbilityMethod) => {
             setInner(next);
             onMethodChange?.(next);
 
-            if (next === 'rolled') roll();
+            if (next === 'rolled') {
+                if (!rollLocked) roll();
+            }
             else if (next === 'pointBuy')
                 setScores(
                     Object.fromEntries(
@@ -84,7 +91,7 @@ export function useAbilityMethod({
                 );
             else setScores(recommendedScores(priority ?? []));
         },
-        [onMethodChange, priority, roll, setScores]
+        [onMethodChange, priority, roll, rollLocked, setScores]
     );
 
     const setScore = useCallback(
@@ -113,5 +120,5 @@ export function useAbilityMethod({
         [validate, method, scores]
     );
 
-    return { method, setMethod, setScore, rolls, roll, status };
+    return { method, setMethod, setScore, rolls, roll, rollLocked, status };
 }

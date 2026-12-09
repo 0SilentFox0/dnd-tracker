@@ -48,7 +48,15 @@ export function AbilityMethodPicker({
 
     const tg = useTranslations('gameTerms');
 
-    const { method, setMethod, setScore, rolls, roll, status: scoreStatus } = model;
+    const {
+        method,
+        setMethod,
+        setScore,
+        rolls,
+        roll,
+        rollLocked,
+        status: scoreStatus,
+    } = model;
 
     const methods: Array<{ key: AbilityMethod; label: string }> = [
         { key: 'standard', label: t('standard') },
@@ -97,14 +105,16 @@ export function AbilityMethodPicker({
             )}
             {method === 'rolled' && (
                 <div className="flex flex-wrap items-center gap-3">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={roll}
-                    >
-                        {rolls ? t('rerolled') : t('roll')}
-                    </Button>
+                    {!rollLocked && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={roll}
+                        >
+                            {rolls ? t('rerolled') : t('roll')}
+                        </Button>
+                    )}
                     {!showCells && (
                         <span className="text-sm tabular-nums text-hud-muted">
                             {rolledOptions.join(' · ')}

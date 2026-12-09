@@ -81,6 +81,10 @@ export function usePlayerDraftForm({
         onMethodChange: (method) => set('method', method),
         priority: priorityOf(values),
         reveal,
+        rollLocked:
+            !!characterId &&
+            typeof initial === 'object' &&
+            initial.method === 'rolled',
     });
 
     const setArchetype = useCallback(
@@ -173,6 +177,7 @@ export function usePlayerDraftForm({
             setMethod: abilityMethod.setMethod,
             rolls: abilityMethod.rolls,
             roll: abilityMethod.roll,
+            rollLocked: abilityMethod.rollLocked,
         },
         choices: {
             data: draftChoicesState(

@@ -24,6 +24,7 @@ export function AbilityScoresPicker({
                 setScore: form.setScore,
                 rolls: form.rolls ?? null,
                 roll: form.roll,
+                rollLocked: form.rollLocked,
                 status: scoreStatus,
             }}
             reveal={reveal}
