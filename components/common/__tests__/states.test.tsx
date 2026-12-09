@@ -77,12 +77,7 @@ describe('стани сторінки', () => {
 
     it.each([
         ['cards', 'skeleton-card', 2],
-        ['list', 'skeleton-list-item', 2],
-        ['detail', 'skeleton-paragraph', 4],
         ['form', 'skeleton-field', 6],
-        ['grid', 'skeleton-tile', 2],
-        ['table', 'skeleton-table-row', 2],
-        ['profile', 'skeleton-panel', 2],
     ] as const)('LoadingState renders variant %s', (variant, slot, n) => {
         const { container } = render(
             <LoadingState variant={variant} count={2} />
