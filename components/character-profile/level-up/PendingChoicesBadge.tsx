@@ -40,6 +40,7 @@ export function PendingChoicesBadge() {
                 onOpenChange={setOpen}
                 campaignId={campaignId}
                 characterId={characterId}
+                canCreateBackground={sheet.viewer.isDM}
             />
         </span>
     );

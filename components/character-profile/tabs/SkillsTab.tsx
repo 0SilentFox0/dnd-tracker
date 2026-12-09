@@ -104,6 +104,7 @@ export function SkillsTab({
                     campaignId={campaignId}
                     characterId={characterId}
                     startAt={choices.startAt}
+                    canCreateBackground={sheet.viewer.isDM}
                 />
             ) : null}
             <FeatsBlock />

@@ -187,7 +187,15 @@
       "originFeat": "Origin feat",
       "equipment": "Equipment",
       "pickFirst": "Choose a background to continue.",
-      "featDuplicate": "The hero already has the background feat \"{name}\", and it cannot be taken twice."
+      "featDuplicate": "The hero already has the background feat \"{name}\", and it cannot be taken twice.",
+      "custom": {
+        "button": "Create custom",
+        "title": "Custom background",
+        "description": "Name, skills and tools. Choices and the origin feat can be added later in the DM backgrounds section.",
+        "importHintDm": "Missing a background? Import more content in the",
+        "importLink": "compendium import",
+        "importHintPlayer": "Missing a background? Ask your DM to import more content."
+      }
     }
   },
   "kindHints": {

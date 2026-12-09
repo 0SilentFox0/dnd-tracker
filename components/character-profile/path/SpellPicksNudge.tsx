@@ -33,6 +33,7 @@ export function SpellPicksNudge({ onPick }: { onPick?: () => void }) {
                 campaignId={campaignId}
                 characterId={characterId}
                 startAt={firstOpenSpellKey(sheet.classProgression)}
+                canCreateBackground={sheet.viewer.isDM}
             />
         ) : null;
 

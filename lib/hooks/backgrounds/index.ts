@@ -8,3 +8,4 @@ export {
     useUpdateBackground,
 } from './useBackgrounds';
 export { useBackgroundsList } from './useBackgroundsList';
+export { useCreateBackgroundForm } from './useCreateBackgroundForm';

@@ -2,8 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 
-import { SkillsField, ToolsField } from './BackgroundFields';
-
+import {
+    SkillsField,
+    ToolsField,
+} from '@/components/choices/editor/BackgroundFields';
 import { ImageUpload } from '@/components/common/fields/ImageUpload';
 import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
@@ -24,83 +26,72 @@ export function BackgroundBasicsTab({
     const t = useTranslations('backgrounds');
 
     return (
-                <div className="ds-fields">
-                    <div className="space-y-2">
-                        <Label htmlFor="background-name">
-                            {t('form.name')}
-                        </Label>
-                        <Input
-                            id="background-name"
-                            required
-                            value={data.name}
-                            onChange={(e) =>
-                                patch({ name: e.target.value })
-                            }
-                        />
-                    </div>
-                    <ImageUpload
-                        value={data.icon ?? ''}
-                        onChange={(icon) =>
-                            patch({ icon: icon || null })
-                        }
-                        label={t('form.icon')}
-                        fallbackText={data.name}
-                        allowFile={false}
-                    />
-                    <div className="ds-span space-y-2">
-                        <Label htmlFor="background-description">
-                            {t('form.description')}
-                        </Label>
-                        <Textarea
-                            id="background-description"
-                            value={data.description ?? ''}
-                            onChange={(e) =>
-                                patch({
-                                    description:
-                                        e.target.value || null,
-                                })
-                            }
-                        />
-                    </div>
-                    <SkillsField data={data} patch={patch} />
-                    <ToolsField data={data} patch={patch} />
-                    <div className="space-y-2">
-                        <Label htmlFor="background-origin">
-                            {t('form.origin')}
-                        </Label>
-                        <SelectField
-                            id="background-origin"
-                            triggerClassName={`${HUD_SELECT_TRIGGER_CLASS} w-auto`}
-                            value={data.originFeatId ?? ''}
-                            onValueChange={(originFeatId) =>
-                                patch({
-                                    originFeatId:
-                                        originFeatId || null,
-                                })
-                            }
-                            allowNone
-                            noneLabel={t('form.noOrigin')}
-                            options={originOptions}
-                        />
-                    </div>
-                    <div className="ds-span space-y-2">
-                        <Label htmlFor="background-equipment">
-                            {t('form.equipment')}
-                        </Label>
-                        <Textarea
-                            id="background-equipment"
-                            value={data.equipmentText ?? ''}
-                            onChange={(e) =>
-                                patch({
-                                    equipmentText:
-                                        e.target.value || null,
-                                })
-                            }
-                        />
-                        <p className="text-sm text-muted-foreground">
-                            {t('form.equipmentNote')}
-                        </p>
-                    </div>
-                </div>
+        <div className="ds-fields">
+            <div className="space-y-2">
+                <Label htmlFor="background-name">{t('form.name')}</Label>
+                <Input
+                    id="background-name"
+                    required
+                    value={data.name}
+                    onChange={(e) => patch({ name: e.target.value })}
+                />
+            </div>
+            <ImageUpload
+                value={data.icon ?? ''}
+                onChange={(icon) => patch({ icon: icon || null })}
+                label={t('form.icon')}
+                fallbackText={data.name}
+                allowFile={false}
+            />
+            <div className="ds-span space-y-2">
+                <Label htmlFor="background-description">
+                    {t('form.description')}
+                </Label>
+                <Textarea
+                    id="background-description"
+                    value={data.description ?? ''}
+                    onChange={(e) =>
+                        patch({
+                            description: e.target.value || null,
+                        })
+                    }
+                />
+            </div>
+            <SkillsField data={data} patch={patch} />
+            <ToolsField data={data} patch={patch} />
+            <div className="space-y-2">
+                <Label htmlFor="background-origin">{t('form.origin')}</Label>
+                <SelectField
+                    id="background-origin"
+                    triggerClassName={`${HUD_SELECT_TRIGGER_CLASS} w-auto`}
+                    value={data.originFeatId ?? ''}
+                    onValueChange={(originFeatId) =>
+                        patch({
+                            originFeatId: originFeatId || null,
+                        })
+                    }
+                    allowNone
+                    noneLabel={t('form.noOrigin')}
+                    options={originOptions}
+                />
+            </div>
+            <div className="ds-span space-y-2">
+                <Label htmlFor="background-equipment">
+                    {t('form.equipment')}
+                </Label>
+                <Textarea
+                    id="background-equipment"
+                    value={data.equipmentText ?? ''}
+                    onChange={(e) =>
+                        patch({
+                            equipmentText: e.target.value || null,
+                        })
+                    }
+                />
+                <p className="text-sm text-muted-foreground">
+                    {t('form.equipmentNote')}
+                </p>
+            </div>
+        </div>
     );
 }

@@ -1,9 +1,13 @@
 'use client';
 
+import { useState } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { ChoiceCard } from '@/components/choices/editor/ChoiceCard';
+import { CustomBackgroundDialog } from '@/components/choices/picker/CustomBackgroundDialog';
 import { useBackgroundFacts } from '@/components/choices/picker/useBackgroundFacts';
+import { Button } from '@/components/ui/button';
 import { summarize } from '@/lib/utils/characters/classes/summary';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { FeatData } from '@/types/choices';
@@ -13,15 +17,23 @@ interface BackgroundPickerProps {
     feats: Record<string, FeatData>;
     value: string | null;
     onChange: (id: string | null) => void;
+    create?: { campaignId: string };
 }
+
+const SHORT_LIST = 4;
 
 export function BackgroundPicker({
     backgrounds,
     feats,
     value,
     onChange,
+    create,
 }: BackgroundPickerProps) {
     const t = useTranslations('choices');
+
+    const tw = useTranslations('choices.wizard.background.custom');
+
+    const [creating, setCreating] = useState(false);
 
     const facts = useBackgroundFacts();
 
@@ -48,33 +60,69 @@ export function BackgroundPicker({
             .join('\n\n');
 
     return (
-        <div
-            role="radiogroup"
-            aria-label={t('wizard.background.title')}
-            className="grid gap-2 sm:grid-cols-2 [&>div]:h-full [&>div>[role=radio]]:h-full"
-        >
-            {backgrounds.map((b) => (
-                <ChoiceCard
-                    key={b.id}
-                    control={{
-                        role: 'radio',
-                        checked: value === b.id,
-                        onClick: () => onChange(b.id),
-                    }}
-                    content={{
-                        title: b.name,
-                        name: b.name,
-                        icon: b.icon,
-                        summary: (
-                            <span className="line-clamp-2 block min-h-[2lh]">
-                                {summarize(b.description ?? undefined) ||
-                                    summaryOf(b)}
-                            </span>
-                        ),
-                        description: () => details(b),
-                    }}
-                />
-            ))}
+        <div className="space-y-3">
+            <div
+                role="radiogroup"
+                aria-label={t('wizard.background.title')}
+                className="grid gap-2 sm:grid-cols-2 [&>div]:h-full [&>div>[role=radio]]:h-full"
+            >
+                {backgrounds.map((b) => (
+                    <ChoiceCard
+                        key={b.id}
+                        control={{
+                            role: 'radio',
+                            checked: value === b.id,
+                            onClick: () => onChange(b.id),
+                        }}
+                        content={{
+                            title: b.name,
+                            name: b.name,
+                            icon: b.icon,
+                            summary: (
+                                <span className="line-clamp-2 block min-h-[2lh]">
+                                    {summarize(b.description ?? undefined) ||
+                                        summaryOf(b)}
+                                </span>
+                            ),
+                            description: () => details(b),
+                        }}
+                    />
+                ))}
+            </div>
+            {backgrounds.length < SHORT_LIST && (
+                <p className="text-sm text-hud-muted">
+                    {create ? (
+                        <>
+                            {tw('importHintDm')}{' '}
+                            <Link
+                                href={`/campaigns/${create.campaignId}/dm/compendium`}
+                                className="underline"
+                            >
+                                {tw('importLink')}
+                            </Link>
+                        </>
+                    ) : (
+                        tw('importHintPlayer')
+                    )}
+                </p>
+            )}
+            {create && (
+                <>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setCreating(true)}
+                    >
+                        {tw('button')}
+                    </Button>
+                    <CustomBackgroundDialog
+                        open={creating}
+                        onOpenChange={setCreating}
+                        campaignId={create.campaignId}
+                        onCreated={(b) => onChange(b.id)}
+                    />
+                </>
+            )}
         </div>
     );
 }

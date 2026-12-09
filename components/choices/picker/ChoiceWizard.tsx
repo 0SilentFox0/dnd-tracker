@@ -29,6 +29,7 @@ interface ChoiceWizardProps {
     hero: ChoiceHero;
     refs: ChoiceRefsView;
     startAt?: string;
+    canCreateBackground?: boolean;
     actions: { onSaved?: (updated: Character) => void; onClose: () => void };
 }
 
@@ -54,6 +55,7 @@ export function ChoiceWizard({
     hero,
     refs,
     startAt,
+    canCreateBackground,
     actions,
 }: ChoiceWizardProps) {
     const { onSaved, onClose } = actions;
@@ -161,6 +163,9 @@ export function ChoiceWizard({
                     <BackgroundPicker
                         backgrounds={Object.values(refs.backgroundsById ?? {})}
                         feats={refs.featsById}
+                        create={
+                            canCreateBackground ? { campaignId } : undefined
+                        }
                         value={data.backgroundId ?? null}
                         onChange={(id) =>
                             set(withStepBackground(wizard.saved, data, id))

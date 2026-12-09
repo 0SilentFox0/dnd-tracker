@@ -3,8 +3,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BackgroundBasicsTab } from '../BackgroundBasicsTab';
-import { SkillsField, ToolsField } from '../BackgroundFields';
 
+import {
+    SkillsField,
+    ToolsField,
+} from '@/components/choices/editor/BackgroundFields';
 import type { BackgroundFormData } from '@/types/backgrounds';
 
 vi.mock('@/components/common/fields/ImageUpload', () => ({

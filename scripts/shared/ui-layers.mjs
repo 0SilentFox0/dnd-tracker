@@ -18,6 +18,7 @@ export const SYSTEM_UI_KIT = [
     '@/components/artifacts/ArtifactCard',
     '@/components/campaigns/info/detail/ClassReferenceDetail',
     '@/components/choices/editor/ChoiceListEditor',
+    '@/components/choices/editor/BackgroundFields',
     '@/components/content-copy/ContentCopyButton',
     '@/components/content-import/shared/ContentTransferButtons',
     '@/components/content-import/shared/SourceNotes',

@@ -16,6 +16,7 @@ interface ChoicesDialogProps {
     campaignId: string;
     characterId: string;
     startAt?: string;
+    canCreateBackground?: boolean;
 }
 
 export default function ChoicesDialog({
@@ -24,6 +25,7 @@ export default function ChoicesDialog({
     campaignId,
     characterId,
     startAt,
+    canCreateBackground,
 }: ChoicesDialogProps) {
     const t = useTranslations('characterProfile.choices');
 
@@ -77,6 +79,7 @@ export default function ChoicesDialog({
                     initial={state}
                     refs={refs}
                     startAt={startAt}
+                    canCreateBackground={canCreateBackground}
                     hero={hero}
                     actions={{ onClose: () => onOpenChange(false) }}
                 />
