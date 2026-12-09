@@ -1273,6 +1273,7 @@
   "feats/stubborn-grit/abilities[#a1].name": {"text":"Вперта витримка","en":"Stubborn Grit"},
   "feats/stubborn-grit/description": {"text":"Раз за сутичку отримуєте на одну Втому менше.","en":"Once per encounter, gain one fewer Fatigued condition."},
   "feats/focused-mind/name": {"text":"Зосереджений розум","en":"Focused Mind"},
+  "feats/focused-mind/abilities[#a1].name": {"text":"Зосереджений розум","en":"Focused Mind"},
   "feats/focused-mind/description": {"text":"Раз за сесію ігноруєте негативні модифікатори одного тесту.","en":"Once per session, ignore negative modifiers on one test."},
   "feats/jack-of-repairs/name": {"text":"Майстер лагодження","en":"Jack of Repairs"},
   "feats/jack-of-repairs/description": {"text":"Лагодите майже все; навички ремесел вважаються базовими.","en":"Repair almost anything; Trade skills count as basic for you."},

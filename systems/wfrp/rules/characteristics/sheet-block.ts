@@ -8,6 +8,11 @@ import {
     pendingOf,
     type WfrpPending,
 } from '../magic/spell-state';
+import {
+    type SessionPowerOffer,
+    sessionPowerOffers,
+    sessionUsedOf,
+} from '../percentile/session-power';
 import { SHEET_SITUATIONS } from '../percentile/test-groups';
 import {
     parseSkillAdvanceKey,
@@ -74,7 +79,11 @@ export interface SheetWfrpBlock {
     pending?: WfrpPending;
     /** Passive situational test bonuses the player may declare on a roll */
     situational?: SheetSituational[];
+    /** Once-per-session talent powers, `used` once spent since the last session reset */
+    powers?: SheetSessionPower[];
 }
+
+export type SheetSessionPower = SessionPowerOffer & { used: boolean };
 
 export interface SheetSituational {
     test: string;
@@ -176,6 +185,13 @@ function buildBlock({
 
     const situational = situationalOf(participant);
 
+    const spentKeys = sessionUsedOf(resources);
+
+    const powers = sessionPowerOffers(participant).map((o) => ({
+        ...o,
+        used: spentKeys.includes(o.key),
+    }));
+
     const move = burdenedMove(moveOf(c), tier);
 
     return {
@@ -209,5 +225,6 @@ function buildBlock({
         },
         ...(!isPendingEmpty(pending) && { pending }),
         ...(situational.length > 0 && { situational }),
+        ...(powers.length > 0 && { powers }),
     };
 }

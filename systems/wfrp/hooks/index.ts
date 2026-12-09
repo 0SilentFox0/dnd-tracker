@@ -33,6 +33,10 @@ export { type PsychologyPanel, usePsychologyPanel } from './usePsychologyPanel';
 export { useRaceProfiles, useSaveRaceProfile } from './useRaceProfiles';
 export { type SheetFortune, useSheetFortune } from './useSheetFortune';
 export {
+    type SheetSessionPowers,
+    useSheetSessionPowers,
+} from './useSheetSessionPowers';
+export {
     type SheetSituations,
     useSheetSituations,
 } from './useSheetSituations';

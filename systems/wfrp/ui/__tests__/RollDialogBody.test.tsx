@@ -11,6 +11,7 @@ const sheetFortune = vi.hoisted(() => vi.fn((): unknown => null));
 vi.mock('@/systems/wfrp/hooks', () => ({
     useSheetFortune: sheetFortune,
     useSheetSituations: () => null,
+    useSheetSessionPowers: () => null,
 }));
 
 vi.mock('@/components/ui/select-field', () => ({

@@ -70,6 +70,8 @@
   "speciesProfileNotReady": "This species has no creation profile yet",
   "systemDraftInvalid": "The hero creation choices are invalid",
   "noFortune": "The hero has no Fortune",
+  "powerUsed": "This power was already used this session",
+  "powerUnavailable": "This power does not apply to this test",
   "noFate": "The hero has no Fate",
   "foreignCareer": "The career does not belong to this campaign",
   "dispelUsed": "Already tried to dispel this round",

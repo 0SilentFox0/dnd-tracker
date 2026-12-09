@@ -6,7 +6,11 @@ import {
     type Of,
     options,
 } from './ability-effect-row-kit';
-import { ATTACK_MOD_KEYS, SPELL_XP_KINDS } from './ability-effects-talent';
+import {
+    ATTACK_MOD_KEYS,
+    SESSION_POWERS,
+    SPELL_XP_KINDS,
+} from './ability-effects-talent';
 
 import { castLabel, seg, type Segment } from '@/lib/utils/battle/kit';
 
@@ -266,6 +270,39 @@ export const spellPick = {
     defaults: { spellLists: [], count: 1 },
 } as const;
 
+export const sessionPower = {
+    kind: 'wfrpSessionPower',
+    row: {
+        kind: 'wfrpSessionPower',
+        static: true,
+        pickable: false,
+        fields: [
+            {
+                name: 'power',
+                input: 'select',
+                options: options(SESSION_POWERS),
+            },
+            { name: 'test', input: 'text', optional: true },
+            {
+                name: 'when',
+                input: 'select',
+                optional: true,
+                options: options(WFRP_SITUATIONS),
+                optionsKeyPrefix: 'summary.effects.wfrpSituations',
+            },
+        ],
+        describe: (e: Of<'wfrpSessionPower'>): Segment[] => [
+            seg('summary.effects.wfrpSessionPower', {
+                power: e.power,
+                hasTest: e.test ? 'yes' : 'no',
+                test: e.test ?? '',
+            }),
+        ],
+        apply,
+    },
+    defaults: { power: 'autoPass' },
+} as const;
+
 export const TALENT_ROWS = [
     testMod,
     conditionGuard,
@@ -275,4 +312,5 @@ export const TALENT_ROWS = [
     fearless,
     advanceMod,
     spellPick,
+    sessionPower,
 ] as const;

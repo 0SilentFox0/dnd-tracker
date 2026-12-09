@@ -526,6 +526,20 @@
           "witch": "за шкалою Witch!"
         }
       }
+    },
+    "wfrpSessionPower": {
+      "label": "WFRP: Сила раз на сесію",
+      "fields": {
+        "power": "Сила",
+        "test": "Тест (навичка, характеристика чи група; порожньо = будь-який)",
+        "when": "Лише в ситуації"
+      },
+      "options": {
+        "power": {
+          "ignoreNegatives": "Ігнорувати негативні модифікатори",
+          "autoPass": "Автоматичний успіх"
+        }
+      }
     }
   },
   "stats": {
@@ -667,7 +681,8 @@
       "wfrpDamageBonus": "+{value} до шкоди {attack, select, melee {ближньої} other {дальньої}} атаки{when, select, advantage { з Перевагою} charge { у Натиску} other {}}{hasIgnore, select, yes {; ігнорує вади броні: {ignore}} other {}}",
       "wfrpFearless": "Імунітет до страху й жаху від {group}",
       "wfrpSpellPick": "Обери {count, plural, one {# заклинання} few {# заклинання} many {# заклинань} other {# заклинання}} зі списків: {lists}{hasXp, select, yes {; решта за XP} other {}}",
-      "wfrpAdvanceMod": "Розвиток {skill}{inCareer, select, yes { як кар'єрної} other {}}{hasFlat, select, yes { за {flat} XP за крок} other {}}"
+      "wfrpAdvanceMod": "Розвиток {skill}{inCareer, select, yes { як кар'єрної} other {}}{hasFlat, select, yes { за {flat} XP за крок} other {}}",
+      "wfrpSessionPower": "Раз на сесію: {power, select, ignoreNegatives {ігнорувати негативні модифікатори} other {автоматичний успіх}}{hasTest, select, yes { у тесті {test}} other {}}"
     }
   }
 }

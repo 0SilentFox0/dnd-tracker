@@ -15,7 +15,7 @@ export interface SheetSituations {
     toggle(when: string, on: boolean): void;
 }
 
-function refOf(
+export function refOf(
     subject: RollDialogBodyProps['request']['subject']
 ): WfrpTestRef | null {
     if (subject.kind !== 'test') return null;

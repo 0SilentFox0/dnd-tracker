@@ -43,6 +43,16 @@
       "entry": "{source} — {situation}",
       "used": "Обставини: {list}"
     },
+    "powers": {
+      "title": "Раз на сесію",
+      "entry": "{source}: {power}",
+      "spent": "Використано цієї сесії",
+      "used": "Використано силу: {power}",
+      "kind": {
+        "autoPass": "автоматичний успіх",
+        "ignoreNegatives": "негативні модифікатори ігноруються"
+      }
+    },
     "unitsUsed": "Кістка одиниць як SL"
   }
 }

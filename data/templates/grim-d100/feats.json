@@ -4387,6 +4387,12 @@
             "test": "endurance",
             "advantage": "advantage",
             "when": "resistPoison"
+          },
+          {
+            "kind": "wfrpSessionPower",
+            "power": "autoPass",
+            "test": "endurance",
+            "when": "resistPoison"
           }
         ]
       }
@@ -4412,6 +4418,12 @@
             "test": "endurance",
             "advantage": "advantage",
             "when": "resistDisease"
+          },
+          {
+            "kind": "wfrpSessionPower",
+            "power": "autoPass",
+            "test": "endurance",
+            "when": "resistDisease"
           }
         ]
       }
@@ -4436,6 +4448,12 @@
             "kind": "wfrpTestMod",
             "test": "endurance",
             "advantage": "advantage",
+            "when": "cold"
+          },
+          {
+            "kind": "wfrpSessionPower",
+            "power": "autoPass",
+            "test": "endurance",
             "when": "cold"
           }
         ]
@@ -5470,7 +5488,22 @@
     "type": "general",
     "description": "Once per session, ignore negative modifiers on one test.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Focused Mind",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSessionPower",
+            "power": "ignoreNegatives"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "jack-of-repairs",

@@ -100,6 +100,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpFearless',
     'wfrpAdvanceMod',
     'wfrpSpellPick',
+    'wfrpSessionPower',
     'wfrpCastMod',
     'wfrpFortune',
     'wfrpCleanse',

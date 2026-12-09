@@ -215,6 +215,7 @@
       "none": "No conditions"
     },
     "test": {
+      "power": "Once per session: {source}",
       "attempt": "Try to end: {condition}",
       "stand": "Stand up",
       "auto": "Auto",

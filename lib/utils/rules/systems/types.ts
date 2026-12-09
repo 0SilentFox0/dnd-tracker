@@ -76,7 +76,7 @@ export interface SheetTestInput {
 
 /** `resourcesAfter` holds the absolute resource values the roll leaves (Fortune/Fate spend); the handler writes them under lock */
 export type SheetTestResult = SheetRollResult & {
-    resourcesAfter?: PoolValues;
+    resourcesAfter?: Record<string, number | string[]>;
     /** Stored `character_logs.data` of a system result; the core builds it for the d20 kinds */
     logData?: Record<string, unknown>;
 };

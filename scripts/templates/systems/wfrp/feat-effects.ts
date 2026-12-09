@@ -14,6 +14,7 @@ import {
     WfrpConditionGuardSchema,
     WfrpDamageBonusSchema,
     WfrpFearlessSchema,
+    WfrpSessionPowerSchema,
     WfrpSpellPickSchema,
     WfrpWeaponFlawSchema,
 } from '@/systems/wfrp/rules/ability-effects-talent';
@@ -64,6 +65,7 @@ const FEAT_EFFECT_CHECKS: Record<string, Check> = {
     wfrpFearless: bySchema(WfrpFearlessSchema),
     wfrpAdvanceMod: bySchema(WfrpAdvanceModSchema),
     wfrpSpellPick: bySchema(WfrpSpellPickSchema),
+    wfrpSessionPower: bySchema(WfrpSessionPowerSchema),
     wfrpReroll: bySchema(WfrpRerollSchema),
     flag: (e) => (e.flag === 'sense' ? null : 'only the sense flag is allowed'),
     modifyStat: (e) =>

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/keys';
+import { isSituation } from '@/systems/wfrp/rules/percentile/test-groups';
 import { PASSION_GROUP_MAX } from '@/systems/wfrp/rules/trait-kinds';
 
 export const WfrpConditionGuardSchema = z
@@ -90,6 +91,17 @@ export const WfrpSpellPickSchema = z.strictObject({
     xp: z.enum(SPELL_XP_KINDS).optional(),
 });
 
+export const SESSION_POWERS = ['ignoreNegatives', 'autoPass'] as const;
+
+export type SessionPowerKind = (typeof SESSION_POWERS)[number];
+
+export const WfrpSessionPowerSchema = z.strictObject({
+    kind: z.literal('wfrpSessionPower'),
+    power: z.enum(SESSION_POWERS),
+    test: z.string().min(1).max(60).optional(),
+    when: z.string().refine(isSituation).optional(),
+});
+
 export const WFRP_TALENT_EFFECT_SCHEMAS = [
     WfrpConditionGuardSchema,
     WfrpAttackModFloorSchema,
@@ -98,4 +110,5 @@ export const WFRP_TALENT_EFFECT_SCHEMAS = [
     WfrpFearlessSchema,
     WfrpAdvanceModSchema,
     WfrpSpellPickSchema,
+    WfrpSessionPowerSchema,
 ] as const;

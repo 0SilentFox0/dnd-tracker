@@ -526,6 +526,20 @@
           "witch": "Witch! scale"
         }
       }
+    },
+    "wfrpSessionPower": {
+      "label": "WFRP: Once-per-session power",
+      "fields": {
+        "power": "Power",
+        "test": "Test (skill, characteristic or group; empty = any)",
+        "when": "Only in the situation"
+      },
+      "options": {
+        "power": {
+          "ignoreNegatives": "Ignore negative modifiers",
+          "autoPass": "Automatic success"
+        }
+      }
     }
   },
   "stats": {
@@ -667,7 +681,8 @@
       "wfrpDamageBonus": "+{value} {attack, select, melee {melee} other {ranged}} damage{when, select, advantage { with Advantage} charge { on a Charge} other {}}{hasIgnore, select, yes {; ignores {ignore} armour} other {}}",
       "wfrpFearless": "Immune to Fear and Terror from {group}",
       "wfrpSpellPick": "Choose {count, plural, one {# spell} other {# spells}} from {lists}{hasXp, select, yes {; more for XP} other {}}",
-      "wfrpAdvanceMod": "Advance {skill}{inCareer, select, yes { as in-career} other {}}{hasFlat, select, yes { for {flat} XP per step} other {}}"
+      "wfrpAdvanceMod": "Advance {skill}{inCareer, select, yes { as in-career} other {}}{hasFlat, select, yes { for {flat} XP per step} other {}}",
+      "wfrpSessionPower": "Once per session: {power, select, ignoreNegatives {ignore negative modifiers} other {automatic success}}{hasTest, select, yes { on a {test} test} other {}}"
     }
   }
 }

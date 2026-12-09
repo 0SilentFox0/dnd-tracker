@@ -5,6 +5,7 @@ export interface ConditionTestBody {
     condition: string;
     roll?: number;
     serverRoll?: boolean;
+    power?: string;
 }
 
 export const conditionTestOp = (body: ConditionTestBody): SystemOpBody => ({

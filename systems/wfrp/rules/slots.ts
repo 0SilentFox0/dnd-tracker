@@ -210,6 +210,8 @@ export interface WfrpParticipantState extends WfrpSpellState {
     fearTestBy?: string;
     /** Conditions whose once-per-encounter guard already fired this battle */
     guardUsed?: Partial<Record<string, true>>;
+    /** Once-per-session talent powers spent since the last session reset (ability keys) */
+    sessionUsed?: string[];
 }
 
 export interface LastCast {
@@ -250,6 +252,11 @@ const readFlags = (
         ...(finite(raw.fate) && { fate: raw.fate }),
         ...(Array.isArray(raw.gateFailed) && {
             gateFailed: raw.gateFailed.filter(
+                (v): v is string => typeof v === 'string'
+            ),
+        }),
+        ...(Array.isArray(raw.sessionUsed) && {
+            sessionUsed: raw.sessionUsed.filter(
                 (v): v is string => typeof v === 'string'
             ),
         }),

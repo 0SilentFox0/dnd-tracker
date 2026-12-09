@@ -70,6 +70,8 @@ export const WFRP_ERRORS = {
     SPELL_PICK_LIMIT: 'wfrpErrors.spellPickLimit',
     SYSTEM_DRAFT_INVALID: 'wfrpErrors.systemDraftInvalid',
     NO_FORTUNE: 'wfrpErrors.noFortune',
+    POWER_USED: 'wfrpErrors.powerUsed',
+    POWER_UNAVAILABLE: 'wfrpErrors.powerUnavailable',
     NO_FATE: 'wfrpErrors.noFate',
     FOREIGN_CAREER: 'wfrpErrors.foreignCareer',
     DISPEL_USED: 'wfrpErrors.dispelUsed',

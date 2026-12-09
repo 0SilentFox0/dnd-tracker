@@ -56,6 +56,7 @@ import {
     wfrpFromStored,
     wfrpPersist,
     wfrpPersistPending,
+    wfrpPersistSessionUsed,
 } from './rules/state-parts';
 import { WFRP_TRAITS } from './rules/traits';
 import { wfrpHatredKill } from './rules/traits/passions/kill';
@@ -71,7 +72,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     participant: {
         fromStored: [wfrpFromStored],
         persist: [wfrpPersist],
-        persistAlways: [wfrpPersistPending],
+        persistAlways: [wfrpPersistPending, wfrpPersistSessionUsed],
         redactSlot: [redactWfrpSlot],
     },
     progression: {
