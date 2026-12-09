@@ -22,7 +22,22 @@ vi.mock('@/lib/hooks/characters', () => ({
     }),
 }));
 
-function Harness() {
+vi.mock('@/components/choices/picker/CustomBackgroundDialog', () => ({
+    CustomBackgroundDialog: ({
+        open,
+        onCreated,
+    }: {
+        open: boolean;
+        onCreated: (b: { id: string }) => void;
+    }) =>
+        open ? (
+            <button onClick={() => onCreated({ id: 'new-bg' })}>
+                dialog-create
+            </button>
+        ) : null,
+}));
+
+function Harness({ canCreateBackground }: { canCreateBackground?: boolean }) {
     const [data, set] = useState<CharacterFormData>({
         ...defaultCharacterFormData,
         basicInfo: {
@@ -38,11 +53,13 @@ function Harness() {
                 campaignId="c1"
                 form={{ data, set }}
                 classesEnabled
+                canCreateBackground={canCreateBackground}
             />
             <output data-testid="json">
                 {JSON.stringify({
                     choices: data.choices,
                     classes: data.basicInfo.classes,
+                    backgroundId: data.choices?.backgroundId,
                 })}
             </output>
         </>
@@ -72,5 +89,26 @@ describe('CharacterChoicesTab', () => {
                 choices: { cantrips: [{ id: 'sp-firebolt' }] },
             },
         ]);
+    });
+
+    it('offers a custom background to the DM and selects the created one', () => {
+        render(<Harness canCreateBackground />);
+
+        fireEvent.click(
+            screen.getByText('choices.wizard.background.custom.button')
+        );
+        fireEvent.click(screen.getByText('dialog-create'));
+
+        const out = JSON.parse(screen.getByTestId('json').textContent ?? '{}');
+
+        expect(out.choices.backgroundId).toBe('new-bg');
+    });
+
+    it('does not offer it by default (player draft)', () => {
+        render(<Harness />);
+
+        expect(
+            screen.queryByText('choices.wizard.background.custom.button')
+        ).toBeNull();
     });
 });

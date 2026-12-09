@@ -19,6 +19,7 @@ interface CharacterChoicesTabProps {
     };
     classesEnabled: boolean;
     creation?: boolean;
+    canCreateBackground?: boolean;
 }
 
 export function CharacterChoicesTab({
@@ -26,6 +27,7 @@ export function CharacterChoicesTab({
     form: { data, set },
     classesEnabled,
     creation,
+    canCreateBackground,
 }: CharacterChoicesTabProps) {
     const t = useTranslations('choices');
 
@@ -64,6 +66,7 @@ export function CharacterChoicesTab({
             }}
             refs={refs}
             creation={creation}
+            createBackground={canCreateBackground ? { campaignId } : undefined}
             hero={{
                 level: data.basicInfo.level,
                 scores,

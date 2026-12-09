@@ -236,6 +236,7 @@ export function NewCharacterForm({
                               form={{ data: formData, set: setFormData }}
                               classesEnabled={classMode.enabled}
                               creation
+                              canCreateBackground
                           />
                       ),
                   },

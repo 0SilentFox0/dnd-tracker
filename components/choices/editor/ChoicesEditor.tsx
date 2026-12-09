@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ChoicePicker, type PickerContext } from '../picker/ChoicePicker';
@@ -10,8 +10,11 @@ import {
     pickerBase,
 } from '../picker/picker-context';
 
+import { CustomBackgroundDialog } from '../picker/CustomBackgroundDialog';
+
 import { HudButton } from '@/components/hud';
 import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type { ChoiceRefsView } from '@/lib/hooks/characters';
@@ -36,6 +39,7 @@ interface ChoicesEditorProps {
     saved?: ChoicesState;
     only?: { classId: string; level: number; multiclass?: boolean };
     creation?: boolean;
+    createBackground?: { campaignId: string };
 }
 
 export function ChoicesEditor({
@@ -46,8 +50,11 @@ export function ChoicesEditor({
     saved,
     only,
     creation = false,
+    createBackground,
 }: ChoicesEditorProps) {
     const t = useTranslations('choices');
+
+    const [creatingBackground, setCreatingBackground] = useState(false);
 
     const tg = useTranslator('gameTerms');
 
@@ -118,6 +125,30 @@ export function ChoicesEditor({
                     <p className="text-xs text-hud-muted">
                         {t('editor.backgroundHint')}
                     </p>
+                    {createBackground && (
+                        <>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setCreatingBackground(true)}
+                            >
+                                {t('wizard.background.custom.button')}
+                            </Button>
+                            <CustomBackgroundDialog
+                                open={creatingBackground}
+                                onOpenChange={setCreatingBackground}
+                                campaignId={createBackground.campaignId}
+                                onCreated={(b) =>
+                                    set({
+                                        ...data,
+                                        ...mergeBackground(data, {
+                                            backgroundId: b.id,
+                                        }),
+                                    })
+                                }
+                            />
+                        </>
+                    )}
                     {background && (
                         <div className="space-y-3">
                             {background.description && (
