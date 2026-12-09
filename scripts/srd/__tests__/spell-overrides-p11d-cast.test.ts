@@ -17,6 +17,7 @@ describe('p11d attack and cast data', () => {
             'true-strike',
             'globe-of-invulnerability',
             'prismatic-spray',
+            'prayer-of-healing',
         ])
             for (const e of effectsOf(slug))
                 expect(SpellEffectSchema.safeParse(e).success, slug).toBe(true);
@@ -59,5 +60,58 @@ describe('p11d attack and cast data', () => {
                 extraDice: ['', '1d6', '2d6', '3d6'],
                 extraDamageType: 'radiant',
             });
+    });
+
+    it('globe blocks level 5 and lower, rising with the slot, for allies in 10 ft', () => {
+        const o = SPELL_OVERRIDES['srd-2024_globe-of-invulnerability'];
+
+        expect(o.targeting).toMatchObject({ kind: 'area', side: 'ally', range: 10 });
+        expect(effectsOf('globe-of-invulnerability')).toContainEqual(
+            expect.objectContaining({
+                kind: 'flag',
+                flag: 'spellImmunity',
+                maxLevel: 5,
+                upcastLevel: true,
+            })
+        );
+    });
+
+    it('prismatic-spray rolls one of seven rays per target on a Dex save', () => {
+        const o = SPELL_OVERRIDES['srd-2024_prismatic-spray'];
+
+        expect(o.resolution).toMatchObject({ kind: 'save', ability: 'dexterity', onSuccess: 'half' });
+        expect(o).toMatchObject({ dice: 12, dieSides: 6 });
+
+        const [e] = effectsOf('prismatic-spray') as Array<{
+            kind: string;
+            perTarget: boolean;
+            options: Array<{ kind: string; damageType?: string; condition?: string }>;
+        }>;
+
+        expect(e).toMatchObject({ kind: 'randomOf', perTarget: true });
+        expect(e.options.map((x) => x.damageType ?? x.condition)).toEqual([
+            'fire',
+            'acid',
+            'lightning',
+            'poison',
+            'cold',
+            'restrained',
+            'blinded',
+        ]);
+    });
+
+    it('prayer-of-healing is a utility cast: short rest benefits, 2d8 without a modifier', () => {
+        const o = SPELL_OVERRIDES['srd-2024_prayer-of-healing'];
+
+        expect(o).toMatchObject({ executionMode: 'utility', addAbilityMod: false });
+        expect(effectsOf('prayer-of-healing')).toEqual([
+            {
+                kind: 'sheetEffect',
+                duration: { amount: 1, unit: 'day' },
+                restBenefit: 'short',
+                heal: '2d8',
+                upcastHeal: '1d8',
+            },
+        ]);
     });
 });

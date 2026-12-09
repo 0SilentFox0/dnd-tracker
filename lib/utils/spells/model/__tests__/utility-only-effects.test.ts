@@ -72,6 +72,22 @@ describe('sheetEffect / askDm schema', () => {
     });
 });
 
+describe('sheetEffect rest benefit', () => {
+    it('accepts a short rest benefit with healing dice', () => {
+        const r = def(
+            [sheet({ restBenefit: 'short', heal: '2d8', upcastHeal: '1d8' })],
+            'utility'
+        );
+
+        expect(r.success).toBe(true);
+    });
+
+    it('rejects a long rest benefit and malformed dice', () => {
+        expect(def([sheet({ restBenefit: 'long' })], 'utility').success).toBe(false);
+        expect(def([sheet({ heal: 'lots' })], 'utility').success).toBe(false);
+    });
+});
+
 describe('accessors', () => {
     it('sheetEffectOf and asksDm', () => {
         const d = { effects: [sheet(), { kind: 'askDm' }] } as never;

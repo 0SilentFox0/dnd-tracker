@@ -137,6 +137,8 @@
     "rangeFt": "Range, feet",
     "action": "Action",
     "weights": "Option weights",
+    "perTarget": "Roll separately for each target",
+    "upcastLevel": "Limit rises with the slot level",
     "only": "Only",
     "actions": "Only these actions",
     "saveAbilityNone": "No save (breaks)",

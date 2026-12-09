@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { FormulaSchema } from '@/lib/utils/abilities/schema/common';
+import { DICE_RE } from '@/lib/utils/abilities/schema/kinds';
 import { SheetModifierSchema } from '@/lib/utils/characters/sheet-effects/modifier-schema';
 
 export const SheetDurationSchema = z.object({
@@ -12,6 +13,9 @@ export const SheetEffectSchema = z.object({
     kind: z.literal('sheetEffect'),
     duration: SheetDurationSchema,
     modifiers: z.array(SheetModifierSchema).max(6).optional(),
+    restBenefit: z.literal('short').optional(),
+    heal: z.string().regex(DICE_RE).optional(),
+    upcastHeal: z.string().regex(DICE_RE).optional(),
 });
 
 export const AskDmSchema = z.object({ kind: z.literal('askDm') });

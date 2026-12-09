@@ -1,12 +1,6 @@
 import { z } from 'zod';
 
-import {
-    AbilityTargetSchema,
-    AmountSchema,
-    DurationSchema,
-    FlatSchema,
-    FormulaSchema,
-} from './common';
+import { AbilityTargetSchema, AmountSchema, DurationSchema, FlatSchema, FormulaSchema } from './common';
 import { ConditionSchema } from './conditions';
 import {
     CleanseSchema,
@@ -707,6 +701,7 @@ export const RandomOfSchema = z
         kind: z.literal('randomOf'),
         options: z.array(NonRandomEffectSchema).min(2),
         weights: z.array(z.number().int().min(1).max(20)).optional(),
+        perTarget: z.literal(true).optional(),
     })
     .refine((e) => !e.weights || e.weights.length === e.options.length, {
         path: ['weights'],

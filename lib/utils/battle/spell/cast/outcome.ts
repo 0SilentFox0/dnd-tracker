@@ -94,7 +94,8 @@ function refuseImmune(
             spell.id,
             flow.ps,
             state.actionModifiers[id],
-            state.caster.basicInfo.id
+            state.caster.basicInfo.id,
+            state.castLevel
         )
     ) {
         flow.messages.push(

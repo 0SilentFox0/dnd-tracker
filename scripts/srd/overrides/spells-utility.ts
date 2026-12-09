@@ -717,10 +717,14 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     },
                 },
             ]),
-            'globe-of-invulnerability': effects(SELF, [
+            'globe-of-invulnerability': effects(
+                { kind: 'area', side: 'ally', maxTargets: 20, range: 10 },
+                [
                 {
                     kind: 'flag',
                     flag: 'spellImmunity',
+                    maxLevel: 5,
+                    upcastLevel: true,
                     duration: rounds(MINUTE),
                 },
                 marker('globe-of-invulnerability', MINUTE),

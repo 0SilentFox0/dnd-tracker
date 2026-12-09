@@ -19,6 +19,8 @@ export type SpellOverride = Partial<
     Omit<SpellRow, 'slug' | 'name' | 'level' | 'groupId' | 'description'>
 >;
 
+const DAMAGE_RAYS = ['fire', 'acid', 'lightning', 'poison', 'cold'];
+
 export const FRIENDLY_FIRE_SPELLS: ReadonlySet<string> = new Set(
     [
         'acid-splash',
@@ -608,14 +610,64 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             { kind: 'cleanse', conditions: ['blinded', 'deafened', 'poisoned'] },
         ],
     },
+    // Short Rest benefits (without Hit Dice) + 2d8 HP once per Long Rest; the day-long sheet entry is the repeat guard
     'srd-2024_prayer-of-healing': {
-        dice: 2,
-        dieSides: 8,
+        executionMode: 'utility',
+        dice: 0,
+        upcastDice: 0,
+        addAbilityMod: false,
         targeting: { kind: 'area', side: 'ally', maxTargets: 5, range: 30 },
         resolution: { kind: 'auto' },
-        addAbilityMod: true,
-        spellEffects: [{ kind: 'heal', amount: { spellRoll: 100 } }],
-        upcastDice: 1,
+        spellEffects: [
+            {
+                kind: 'sheetEffect',
+                duration: { amount: 1, unit: 'day' },
+                restBenefit: 'short',
+                heal: '2d8',
+                upcastHeal: '1d8',
+            },
+        ],
+    },
+    // d8 per target: 1-5 damage rays, 6 restrains (3 saves, then petrified), 7 blinds; the 8 ("two rays") is approximated by a uniform pick over 1-7
+    'srd-2024_prismatic-spray': {
+        dice: 12,
+        dieSides: 6,
+        upcastDice: 0,
+        resolution: { kind: 'save', ability: 'dexterity', onSuccess: 'half' },
+        spellEffects: [
+            {
+                kind: 'randomOf',
+                perTarget: true,
+                options: [
+                    ...DAMAGE_RAYS.map(
+                        (damageType): NonRandomEffect => ({
+                            kind: 'dealDamage',
+                            amount: { spellRoll: 100 },
+                            damageType,
+                        })
+                    ),
+                    {
+                        kind: 'applyCondition',
+                        condition: 'restrained',
+                        duration: rounds(SPELL_DURATION),
+                        saveEnds: {
+                            ability: 'constitution',
+                            tally: {
+                                successes: 3,
+                                failures: 3,
+                                onFail: [{ condition: 'petrified' }],
+                            },
+                        },
+                    },
+                    {
+                        kind: 'applyCondition',
+                        condition: 'blinded',
+                        duration: rounds(2),
+                        saveEnds: { ability: 'wisdom' },
+                    },
+                ],
+            },
+        ],
     },
     'srd-2024_revivify': {
         targeting: { kind: 'allyDead', range: 5 },

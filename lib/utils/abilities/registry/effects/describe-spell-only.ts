@@ -311,6 +311,8 @@ export function describeSpellOnly(
                             ? effect.duration.amount
                             : effect.duration.amount.formula,
                     unit: effect.duration.unit,
+                    rest: effect.restBenefit ? 'yes' : 'no',
+                    heal: effect.heal ?? 'none',
                 }),
             ];
 

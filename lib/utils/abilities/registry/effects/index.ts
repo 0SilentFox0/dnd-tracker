@@ -43,7 +43,7 @@ import { MODULE_EFFECT_ROWS } from './module-effect-rows';
 import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
 import { applyPush, describePush } from './push';
-import { applyRandomOf, describeRandomOf } from './random-of';
+import { applyRandomOf, describeRandomOf, RANDOM_OF_FIELDS } from './random-of';
 import {
     applyCondition,
     applyGrantAction,
@@ -559,10 +559,7 @@ const BASE_EFFECT_REGISTRY: {
     randomOf: {
         kind: 'randomOf',
         static: false,
-        fields: [
-            { name: 'options', input: 'effects' },
-            { name: 'weights', input: 'numberList', optional: true },
-        ],
+        fields: RANDOM_OF_FIELDS,
         describe: (e) => describeRandomOf(e, describeEffect),
         apply: (i) => applyRandomOf(i, applyEffect),
     },

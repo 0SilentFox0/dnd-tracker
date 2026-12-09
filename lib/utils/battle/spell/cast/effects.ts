@@ -3,6 +3,7 @@ import { castValueOr } from '@/lib/utils/abilities/engine/core/cast-values';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { conditionReadsSave } from '@/lib/utils/abilities/registry/conditions';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
+import { pickWeighted } from '@/lib/utils/abilities/registry/effects/forced';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { isCastValue } from '@/lib/utils/abilities/schema/cast-value-guard';
 import {
@@ -75,6 +76,14 @@ function scaleUpcast(effect: Effect, steps: number): Effect {
             ...effect,
             damage: effect.damage + effect.upcastDamage * steps,
         };
+
+    if (
+        effect.kind === 'flag' &&
+        effect.flag === 'spellImmunity' &&
+        effect.upcastLevel &&
+        effect.maxLevel !== undefined
+    )
+        return { ...effect, maxLevel: effect.maxLevel + steps };
 
     return effect;
 }
@@ -205,6 +214,16 @@ function applyWithOutcome(
             applyWithOutcome(state, b, effectIndex, id, index, ungated);
 
         return;
+    }
+
+    if (effect.kind === 'randomOf' && effect.perTarget) {
+        const { option } = pickWeighted(
+            effect.options,
+            effect.weights,
+            state.flow.ctx.rng
+        );
+
+        return applyWithOutcome(state, option, effectIndex, id, index, forced);
     }
 
     if (NO_TARGET_KINDS.has(effect.kind))

@@ -5,12 +5,18 @@ export const SPELL_FLAG_ROWS: {
     spellFailure: FlagDefinition<'spellFailure'>;
 } = {
     spellImmunity: {
-        fields: [{ name: 'spellIds', input: 'spells', optional: true }],
+        fields: [
+            { name: 'spellIds', input: 'spells', optional: true },
+            { name: 'maxLevel', input: 'number', optional: true },
+            { name: 'upcastLevel', input: 'toggle', optional: true },
+        ],
         defaults: {},
         describe: (e) => [
             flagSeg('spellImmunity', {
                 hasIds: e.spellIds ? 'yes' : 'no',
                 count: e.spellIds?.length ?? 0,
+                hasLevel: e.maxLevel === undefined ? 'no' : 'yes',
+                level: e.maxLevel ?? 0,
             }),
         ],
     },

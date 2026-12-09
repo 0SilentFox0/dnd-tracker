@@ -999,4 +999,112 @@ describe('castUtilityFor', () => {
             ).not.toHaveProperty('targets');
         });
     });
+    describe('restBenefit', () => {
+        const restRow = (over: Record<string, unknown> = {}) =>
+            row({
+                level: 0,
+                targeting: { kind: 'area', side: 'ally', maxTargets: 2 },
+                spellEffects: [
+                    {
+                        kind: 'sheetEffect',
+                        duration: { amount: 1, unit: 'day' },
+                        restBenefit: 'short',
+                        heal: '2d1',
+                    },
+                ],
+                ...over,
+            });
+
+        const tired = {
+            hp: 5,
+            charges: { surge: { used: 1, rest: 'short' } },
+            hitDiceSpent: { d8: 1 },
+        };
+
+        const writes = () =>
+            Object.fromEntries(
+                tx.character.update.mock.calls
+                    .map((c) => c[0])
+                    .filter((c) => c.data.resources)
+                    .map((c) => [c.where.id, c.data.resources])
+            );
+
+        it('recharges short-rest resources and heals every target without Hit Dice', async () => {
+            spellFindFirst.mockResolvedValue(restRow());
+            targetFindMany.mockResolvedValue([
+                { id: 'c', name: 'Hero' },
+                { id: 'd', name: 'Ally' },
+            ]);
+            lockCharacters.mockResolvedValue(
+                new Map([
+                    ['c', { resources: tired, sheetEffects: [] }],
+                    ['d', { resources: tired, sheetEffects: [] }],
+                ])
+            );
+
+            await castUtilityFor(gate(), {
+                spellId: 's1',
+                targetCharacterIds: ['c', 'd'],
+            });
+
+            for (const id of ['c', 'd']) {
+                expect(writes()[id]).toEqual({
+                    hp: 7,
+                    hitDiceSpent: { d8: 1 },
+                });
+            }
+        });
+
+        it('refuses a target that still carries the spell entry and writes nothing', async () => {
+            spellFindFirst.mockResolvedValue(restRow());
+            lockCharacters.mockResolvedValue(
+                new Map([
+                    [
+                        'c',
+                        {
+                            resources: tired,
+                            sheetEffects: [
+                                {
+                                    id: 'e',
+                                    spellId: 's1',
+                                    name: 'Prayer',
+                                    casterId: 'x',
+                                    casterName: 'X',
+                                    expiresAt: 500,
+                                },
+                            ],
+                        },
+                    ],
+                ])
+            );
+
+            await expect(
+                castUtilityFor(gate(), { spellId: 's1' })
+            ).rejects.toMatchObject({
+                status: 409,
+                message: API_ERRORS.OOC_CAST_ALREADY_AFFECTED,
+            });
+            expect(tx.character.update).not.toHaveBeenCalled();
+        });
+
+        it('a sheet effect without restBenefit leaves resources alone', async () => {
+            spellFindFirst.mockResolvedValue(
+                restRow({
+                    spellEffects: [
+                        {
+                            kind: 'sheetEffect',
+                            duration: { amount: 1, unit: 'day' },
+                        },
+                    ],
+                })
+            );
+            lockCharacters.mockResolvedValue(
+                new Map([['c', { resources: tired, sheetEffects: [] }]])
+            );
+
+            await castUtilityFor(gate(), { spellId: 's1' });
+
+            expect(writes()).toEqual({});
+        });
+    });
 });
