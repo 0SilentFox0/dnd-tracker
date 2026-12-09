@@ -14,4 +14,5 @@ export const CORE_ACTION_REGISTRY: Record<CoreActionKey, CoreActionDef> = {
     grapple: { cost: 'action', target: 'enemyAdjacent' },
     shove: { cost: 'action', target: 'enemyAdjacent' },
     escape: { cost: 'action', target: 'none' },
+    saveAgain: { cost: 'action', target: 'none' },
 };

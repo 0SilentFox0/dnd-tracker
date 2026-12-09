@@ -120,6 +120,7 @@ export {
     removeEffects,
     syncExhaustion,
 } from '@/lib/utils/battle/conditions';
+export { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 export {
     applyDamageConsequences,
     type DamageConsequencesResult,

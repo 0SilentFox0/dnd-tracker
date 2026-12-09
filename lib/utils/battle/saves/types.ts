@@ -139,7 +139,8 @@ export interface RuleSystemSaves {
         participants: BattleParticipant[],
         rules: Ruleset,
         rng: () => number,
-        round?: number
+        round?: number,
+        map?: BattleMapConfig | null
     ): SaveEndsResult;
     /** One end-save of a single effect, outside the end-of-turn pass; absent: the system has none */
     rollEffectEnds?(

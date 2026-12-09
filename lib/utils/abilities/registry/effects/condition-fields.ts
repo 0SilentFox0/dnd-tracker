@@ -69,6 +69,12 @@ export const APPLY_CONDITION_FIELDS: readonly FieldMeta[] = [
         options: ABILITY_KEYS.map((value) => ({ value })),
         visibleWhen: (v) => !isMechanicalConditionKey(String(v.condition)),
     },
+    {
+        name: 'endsMinFeet',
+        input: 'number',
+        optional: true,
+        visibleWhen: (v) => Array.isArray(v.endsOn) && v.endsOn.includes('outOfSight'),
+    },
     { name: 'onlyIfAffected', input: 'toggle', optional: true },
     TARGET_FIELD,
     { ...DURATION_FIELD, optional: false },

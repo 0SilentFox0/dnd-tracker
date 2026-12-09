@@ -55,6 +55,9 @@ export function canStandUp(p: BattleParticipant, rules: Ruleset): boolean {
     );
 }
 
+export const actionSaveEffects = (p: BattleParticipant) =>
+    p.battleData.activeEffects.filter((e) => e.saveEnds?.by === 'action');
+
 export const boundByAllyHelp = (p: BattleParticipant) =>
     p.battleData.activeEffects.some((e) => e.endsOn?.includes('allyHelp'));
 
@@ -115,6 +118,9 @@ export function validateCoreAction(
 
     if (key === 'escape' && !escapableEffect(actor))
         return actionReason('notGrappled');
+
+    if (key === 'saveAgain' && !actionSaveEffects(actor).length)
+        return actionReason('noActionSave');
 
     if (target === 'none') return null;
 

@@ -10,6 +10,7 @@ export const CORE_ACTION_KEYS = [
     'grapple',
     'shove',
     'escape',
+    'saveAgain',
 ] as const;
 
 export type CoreActionKey = (typeof CORE_ACTION_KEYS)[number];

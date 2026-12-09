@@ -130,10 +130,17 @@ export interface ActiveEffect {
     };
     permanent?: boolean;
     zone?: { ownerId: string; key: string };
-    saveEnds?: { ability: AbilityKey; dc: number; tally?: SaveTally };
+    saveEnds?: {
+        ability: AbilityKey;
+        dc: number;
+        tally?: SaveTally;
+        when?: 'noSightOfSource';
+        by?: 'action';
+    };
     cureSave?: { ability: AbilityKey; dc: number };
     saveTally?: { s: number; f: number };
-    endsOn?: ('allyHelp' | 'ownAction')[];
+    endsOn?: ('allyHelp' | 'ownAction' | 'outOfSight')[];
+    endsMinFeet?: number;
     escapeDc?: number;
     linkedTo?: string;
     concentrationOf?: { casterId: string; castId: string };

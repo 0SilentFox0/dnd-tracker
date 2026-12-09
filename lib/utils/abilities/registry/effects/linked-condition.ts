@@ -10,10 +10,11 @@ export const linkedConditionId = (
 ) =>
     target.battleData.activeEffects.find(
         (e) =>
-            e.type === 'condition' &&
             e.abilityKey?.startsWith(`${abilityKey}#`) &&
             e.source?.participantId === ownerId &&
-            (!condition || e.effects.some((m) => m.type === condition))
+            (e.type === 'condition'
+                ? !condition || e.effects.some((m) => m.type === condition)
+                : !condition && !!e.granted && !!e.saveEnds)
     )?.id;
 
 /** `undefined` = no link requested, `null` = requested but no anchor on the target. */

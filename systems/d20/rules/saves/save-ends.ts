@@ -3,13 +3,14 @@ import { resolveSave } from './legendary';
 import { rollSave } from './roll-save';
 
 import { abilityRef, effectName } from '@/lib/utils/battle/common/terms';
-import { applyRollUses, PERMANENT_ROUNDS, removeEffects, replaceParticipant, type RollModUse, type Ruleset, textRef, withActiveEffects } from '@/lib/utils/battle/kit';
+import { applyRollUses, cellFeetOf, findParticipant, PERMANENT_ROUNDS, removeEffects, replaceParticipant, type RollModUse, type Ruleset, seesFrightSource, textRef, withActiveEffects, withSelf } from '@/lib/utils/battle/kit';
 import type {
     EffectEndsResult,
     SaveEndsEntry,
     SaveEndsResult,
 } from '@/lib/utils/battle/saves/types';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 interface Rolled {
@@ -265,12 +266,39 @@ export function rollEffectEnds(
     };
 }
 
+/** Not rolled automatically at turn end: waits for the bearer's action, or for the bearer to lose sight of the source. */
+function waitsOutsideTurnEnd(
+    e: ActiveEffect,
+    bearer: BattleParticipant,
+    participants: BattleParticipant[],
+    rules: Ruleset,
+    map: BattleMapConfig | null | undefined
+): boolean {
+    const save = e.saveEnds;
+
+    if (save?.by === 'action') return true;
+
+    if (save?.when !== 'noSightOfSource') return false;
+
+    const world = withSelf(participants, bearer);
+
+    const source = e.source && findParticipant(world, e.source.participantId);
+
+    return (
+        !!source &&
+        seesFrightSource(map, bearer, source, world, {
+            cellFeet: cellFeetOf(rules),
+        })
+    );
+}
+
 export function rollSaveEnds(
     p: BattleParticipant,
     participants: BattleParticipant[],
     rules: Ruleset,
     rng: () => number,
-    round?: number
+    round?: number,
+    map?: BattleMapConfig | null
 ): SaveEndsResult {
     const messages: LogLine[] = [];
 
@@ -292,6 +320,8 @@ export function rollSaveEnds(
         );
 
         if (!live?.saveEnds) continue;
+
+        if (waitsOutsideTurnEnd(live, current, world, rules, map)) continue;
 
         const r = rollOne(
             current,

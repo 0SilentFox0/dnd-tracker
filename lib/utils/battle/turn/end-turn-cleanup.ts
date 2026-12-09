@@ -1,4 +1,5 @@
 import { runTurnHooks } from './hooks';
+import { endOutOfSight } from './out-of-sight';
 
 import {
     findParticipant,
@@ -17,11 +18,13 @@ import { decreaseEffectDurations } from '@/lib/utils/battle/turn/effects';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 export interface SaveEndsContext {
     participants: BattleParticipant[];
     round?: number;
+    map?: BattleMapConfig | null;
     rules: Ruleset;
     rng: () => number;
 }
@@ -44,11 +47,21 @@ export function finishTurnEffects(
               saves.participants,
               saves.rules,
               saves.rng,
-              saves.round
+              saves.round,
+              saves.map
           )
         : { participant: source, messages: [], results: undefined, uses: undefined };
 
     let p = rolled.participant;
+
+    const sight = saves ?? hookEnv;
+
+    if (sight) {
+        const out = endOutOfSight(p, sight.participants, sight.rules, sight.map);
+
+        p = out.participant;
+        rolled.messages.push(...out.messages);
+    }
 
     const endHooks =
         hookEnv && ruleSystemOf(hookEnv.rules).combat.turn?.onTurnEnd;

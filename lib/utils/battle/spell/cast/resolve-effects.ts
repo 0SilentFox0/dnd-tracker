@@ -13,6 +13,7 @@ import {
 } from '@/lib/utils/battle/spell/cast/effects';
 import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { applyGrantCasts } from '@/lib/utils/battle/spell/cast/grant-cast';
+import { applyGrantLinkedDots, isGrantLinkedDot } from '@/lib/utils/battle/spell/cast/grant-linked-dot';
 import { applyGrantSpells } from '@/lib/utils/battle/spell/cast/grant-spell';
 import { applyHitRiders } from '@/lib/utils/battle/spell/cast/hit-rider';
 import {
@@ -21,6 +22,7 @@ import {
 } from '@/lib/utils/battle/spell/cast/move-self';
 import { moveSummon } from '@/lib/utils/battle/spell/cast/move-summon';
 import { applyNaturalWeapons } from '@/lib/utils/battle/spell/cast/natural-weapon';
+import { applyOnSuccessEffects } from '@/lib/utils/battle/spell/cast/on-success';
 import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome';
 import { phantomRequests } from '@/lib/utils/battle/spell/cast/phantom';
 import {
@@ -66,7 +68,7 @@ export interface ResolveEffectsInput {
     cast: (params: CastSpellParams) => CastSpellResult;
 }
 
-function applyMainEffects({ state, params }: ResolveEffectsInput): void {
+function applyMainEffects({ state, params, source }: ResolveEffectsInput): void {
     const { flow, targetIds, spell } = state;
 
     const def = spell.definition;
@@ -90,7 +92,8 @@ function applyMainEffects({ state, params }: ResolveEffectsInput): void {
                 if (
                     isPerTarget(effect) &&
                     !readsEventDamage(effect) &&
-                    !isPoolHeal(effect)
+                    !isPoolHeal(effect) &&
+                    !isGrantLinkedDot(effect, source.definition.effects)
                 )
                     applyTo(state, effect, effectIndex, id, index);
             });
@@ -100,10 +103,12 @@ function applyMainEffects({ state, params }: ResolveEffectsInput): void {
             if (isPoolHeal(effect) && isPerTarget(effect))
                 applyPoolHeal(state, effect, effectIndex, targetIds);
         });
+
+        applyOnSuccessEffects(state, targetIds);
     }
 
     def.effects.forEach((effect, effectIndex) => {
-        if (isPerTarget(effect)) return;
+        if (isPerTarget(effect) || isGrantLinkedDot(effect, def.effects)) return;
 
         if (
             'onlyIfAffected' in effect &&
@@ -182,6 +187,8 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         optionIndex: params.optionIndex,
         castSl: state.castMargin,
     });
+
+    applyGrantLinkedDots(state, effects);
 
     applyNaturalWeapons({
         flow,

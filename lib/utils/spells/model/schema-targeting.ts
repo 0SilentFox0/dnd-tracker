@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { ConditionSchema } from '@/lib/utils/abilities/schema/conditions';
+import { NonRandomEffectSchema } from '@/lib/utils/abilities/schema/effects';
 import { SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import {
     bounded,
@@ -149,6 +150,7 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
             })
             .optional(),
         saveModeIf: SaveModeIfSchema.optional(),
+        onSuccessEffects: z.array(NonRandomEffectSchema).min(1).max(3).optional(),
     }),
     z.object({
         kind: z.literal('attack'),
