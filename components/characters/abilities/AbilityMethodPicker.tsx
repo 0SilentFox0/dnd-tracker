@@ -67,7 +67,9 @@ export function AbilityMethodPicker({
     useEscape(reveal.rolling && !!reveal.skip, () => reveal.skip?.());
 
     const rolledOptions = [
-        ...new Set(rolls ? rolls.map((r) => r.total) : Object.values(scores)),
+        ...new Set(rolls
+            ? rolls.map((r) => r.total)
+            : ABILITY_KEYS.map((k) => scores[k])),
     ].sort((a, b) => b - a);
 
     const shown = (key: AbilityKey) =>
