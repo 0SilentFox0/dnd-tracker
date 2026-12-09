@@ -7,6 +7,10 @@ import {
     toPrismaJson,
 } from './bundle';
 import { exportCampaign } from './export-campaign';
+import {
+    applyProfileRelease,
+    planProfileRelease,
+} from './unit-profile-release';
 
 import { layeredModels } from '@/lib/db/layer/config';
 import { bumpContentVersion } from '@/lib/server/campaigns/version';
@@ -42,6 +46,19 @@ interface VersionWindow {
     _max: { validFrom: number | null; validTo: number | null };
 }
 
+const profileWindowOf = async (
+    db: object,
+    templateId: string
+): Promise<VersionWindow> =>
+    (await unsafeCast<{
+        unitProfileRelease?: {
+            aggregate(args: unknown): Promise<VersionWindow>;
+        };
+    }>(db).unitProfileRelease?.aggregate({
+        where: { sourceCampaignId: templateId },
+        _max: { validFrom: true, validTo: true },
+    })) ?? { _max: { validFrom: null, validTo: null } };
+
 /** Newest version at which the template's base rows changed; null while it was never published. */
 export async function latestPublishedVersion(
     db: object,
@@ -61,7 +78,9 @@ export async function latestPublishedVersion(
         )
     );
 
-    const versions = windows
+    const profileWindow = await profileWindowOf(db, templateId);
+
+    const versions = [...windows, profileWindow]
         .flatMap((w) => [w._max.validFrom, w._max.validTo])
         .filter((v): v is number => v != null);
 
@@ -123,6 +142,12 @@ export async function publishTemplateVersion(
         })
     );
 
+    const profilePlan = await planProfileRelease(
+        db,
+        templateId,
+        bundle.unitProfiles ?? []
+    );
+
     for (const { t, slugFixes } of plans)
         for (const row of slugFixes)
             await baseDelegate(db, t).updateMany({
@@ -134,10 +159,17 @@ export async function publishTemplateVersion(
                 data: { slug: (row.slug as string | null | undefined) ?? null },
             });
 
-    const touched = plans.some((p) => p.inserts.length || p.closes.length);
+    const touched =
+        plans.some((p) => p.inserts.length || p.closes.length) ||
+        profilePlan.inserts.length > 0 ||
+        profilePlan.closes.length > 0;
 
     if (!touched) {
-        const latest = Math.max(0, ...plans.map((p) => p.latest));
+        const latest = Math.max(
+            0,
+            profilePlan.latest,
+            ...plans.map((p) => p.latest)
+        );
 
         return { version: latest, added: 0, changed: 0, removed: 0 };
     }
@@ -185,6 +217,8 @@ export async function publishTemplateVersion(
         removed += r;
         changed += inserts.length - a;
     }
+
+    await applyProfileRelease(db, templateId, profilePlan, version);
 
     return { version, added, changed, removed };
 }
