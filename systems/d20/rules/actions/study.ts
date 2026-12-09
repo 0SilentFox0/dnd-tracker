@@ -24,6 +24,8 @@ export function studiableZones(
 ): Array<[string, SpellZoneRuntime]> {
     if (!map?.spellZones || !map.terrain || !isOnMap(actor)) return [];
 
+    const { terrain } = map;
+
     const grid = gridOf(map);
 
     const from = cellsOf(actor, grid);
@@ -35,7 +37,7 @@ export function studiableZones(
             zone.illusion &&
             !zone.hidden &&
             !zone.seenThroughBy?.includes(actor.basicInfo.id) &&
-            Object.entries(map.terrain ?? {}).some(
+            Object.entries(terrain).some(
                 ([key, cell]) =>
                     cell.zoneId === id &&
                     footprintDistance(from, [parseCellKey(key)], grid) * feet <=
