@@ -17,6 +17,7 @@
     "rank": "Ранг {rank}/{max}",
     "rankOnly": "Ранг {rank}",
     "unknownTalent": "Невідомий талант",
+    "unknownSpell": "Невідоме заклинання",
     "noTalents": "У каталозі немає талантів із ціною в досвіді.",
     "ledgerEmpty": "Покупок ще не було.",
     "spent": "{cost} досвіду",
@@ -41,6 +42,16 @@
       "title": "Обставини",
       "entry": "{source} — {situation}",
       "used": "Обставини: {list}"
+    },
+    "powers": {
+      "title": "Раз на сесію",
+      "entry": "{source}: {power}",
+      "spent": "Використано цієї сесії",
+      "used": "Використано силу: {power}",
+      "kind": {
+        "autoPass": "автоматичний успіх",
+        "ignoreNegatives": "негативні модифікатори ігноруються"
+      }
     },
     "unitsUsed": "Кістка одиниць як SL"
   }

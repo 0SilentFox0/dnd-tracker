@@ -12,7 +12,7 @@ import {
     plain,
     SKILL_OPTIONS,
 } from './flag-kit';
-import { DAMAGE_FLAG_ROWS } from './flag-rows-damage';
+import { EXTRA_FLAG_ROWS } from './flag-rows';
 import { SYSTEM_FLAG_ROWS } from './system-flag-rows';
 
 import { DEFAULT_AREA_TARGETS } from '@/lib/constants/abilities';
@@ -293,7 +293,7 @@ const BASE_FLAG_REGISTRY: {
         describe: (e) => [flagSeg('lifesteal', { percent: e.percent })],
     },
     strikeAndReturn: plain('strikeAndReturn'),
-    ...DAMAGE_FLAG_ROWS,
+    ...EXTRA_FLAG_ROWS,
     extraSummons: {
         fields: [
             { name: 'count', input: 'number' },
@@ -486,7 +486,6 @@ const BASE_FLAG_REGISTRY: {
             }),
         ],
     },
-    ignoreDifficultTerrain: plain('ignoreDifficultTerrain'),
 };
 
 export const FLAG_REGISTRY = { ...BASE_FLAG_REGISTRY } as {

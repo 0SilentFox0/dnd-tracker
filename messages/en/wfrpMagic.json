@@ -121,9 +121,13 @@
       "noLore": "Other",
       "cn": "CN {cn}",
       "known": {
-        "title": "Known spells (DM)",
+        "title": "Known spells",
         "add": "Add spell",
         "empty": "No spells assigned directly.",
+        "pick": "{name} {chosen}/{count}",
+        "choose": "Choose spell",
+        "learn": "Learn for XP",
+        "outside": "Other",
         "remove": "Remove spell"
       }
     },

@@ -21,12 +21,13 @@ const hero = {} as unknown as ConditionTestPanelProps['hero'];
 
 const panel = (over: Partial<Panel> = {}): Panel => ({
     items: [
-        { key: 'prone', label: 'Збитий', stand: true, testable: true },
+        { key: 'prone', label: 'Збитий', stand: true, testable: true, powers: [] },
         {
             key: 'stunned',
             label: 'Приголомшений',
             stand: false,
             testable: true,
+            powers: [],
         },
     ],
     attempt: vi.fn(),
@@ -54,7 +55,7 @@ describe('ConditionTestPanel', () => {
         vi.mocked(useConditionTestPanel).mockReturnValue(p);
         render(<ConditionTestPanel hero={hero} />);
         fireEvent.click(screen.getByRole('button', { name: 'Встати' }));
-        expect(p.attempt).toHaveBeenCalledWith('prone', undefined);
+        expect(p.attempt).toHaveBeenCalledWith('prone', undefined, undefined);
     });
 
     it('other conditions expand a roll source; auto attempts without a roll', () => {
@@ -71,8 +72,31 @@ describe('ConditionTestPanel', () => {
         fireEvent.click(toggle);
         expect(toggle).toHaveAttribute('aria-expanded', 'true');
         fireEvent.click(screen.getByRole('button', { name: 'Авто-кидок' }));
-        expect(p.attempt).toHaveBeenCalledWith('stunned', undefined);
+        expect(p.attempt).toHaveBeenCalledWith('stunned', undefined, undefined);
         expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('a ticked session power rides along with the attempt', () => {
+        const p = panel({
+            items: [
+                {
+                    key: 'poisoned',
+                    label: 'Отруєний',
+                    stand: false,
+                    testable: true,
+                    powers: [{ key: 'k1', source: 'Загартований' }],
+                },
+            ],
+        });
+
+        vi.mocked(useConditionTestPanel).mockReturnValue(p);
+        render(<ConditionTestPanel hero={hero} />);
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Спробувати зняти: Отруєний' })
+        );
+        fireEvent.click(screen.getByRole('checkbox'));
+        fireEvent.click(screen.getByRole('button', { name: 'Авто-кидок' }));
+        expect(p.attempt).toHaveBeenCalledWith('poisoned', undefined, 'k1');
     });
 
     it('manual source passes the typed roll', () => {
@@ -90,7 +114,7 @@ describe('ConditionTestPanel', () => {
             target: { value: '64' },
         });
         fireEvent.click(screen.getByRole('button', { name: 'Кинути' }));
-        expect(p.attempt).toHaveBeenCalledWith('stunned', 64);
+        expect(p.attempt).toHaveBeenCalledWith('stunned', 64, undefined);
     });
 
     it('clicking the open toggle again collapses it; pending disables every row', () => {

@@ -21,6 +21,7 @@ import { resolvePercentileTest } from '../../rules/percentile/resolve';
 import { wfrpTestBonus } from '../../rules/percentile/test-bonus';
 import { withWfrpState } from '../../rules/state';
 import { hasTalent } from '../../rules/traits/talents';
+import { drilledTransfer, leaveInFighting } from './drilled-momentum';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
@@ -52,6 +53,12 @@ export const momentumSchema = z
             allyId: z.string().min(1),
             roll: z.number().int().min(1).max(100).optional(),
             serverRoll: z.boolean().optional(),
+        }),
+        z.object({ mode: z.literal('leaveInFighting'), ...base }),
+        z.object({
+            mode: z.literal('drilled'),
+            ...base,
+            allyIds: z.array(z.string().min(1)).min(1).max(8),
         }),
     ])
     .refine(
@@ -220,6 +227,11 @@ export function momentumMutation(
         throw reject(WFRP_ERRORS.MOMENTUM_NONE);
 
     const at = { battleId: ctx.scene.id, round: ctx.scene.round };
+
+    if (body.mode === 'leaveInFighting') return leaveInFighting(ctx, actor);
+
+    if (body.mode === 'drilled')
+        return drilledTransfer(ctx, actor, body.allyIds);
 
     if (body.mode === 'secondAttack')
         return secondAttack(ctx, actor, freeSecond, at);

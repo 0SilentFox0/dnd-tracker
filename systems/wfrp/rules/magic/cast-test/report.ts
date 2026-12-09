@@ -1,5 +1,7 @@
 import { textRef } from '@/lib/utils/battle/kit';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
+import { loseMomentum } from '@/systems/wfrp/rules/combat/momentum';
+import { warWizardWaiver } from '@/systems/wfrp/rules/combat/war-wizard';
 import type { CastOvercast } from '@/systems/wfrp/rules/magic/cast-test/outcome';
 import type { CastRoll } from '@/systems/wfrp/rules/magic/cast-test/roll';
 import type { CastSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
@@ -102,6 +104,8 @@ export function casterUpdateOf(
 
     const remember = canon && success;
 
+    const warWizard = warWizardWaiver(ctx.caster, ctx.magic.cn);
+
     const gains = success
         ? fortuneGainsOf(ctx.spell.definition?.effects, ctx.caster, {
               sl: test.sl,
@@ -116,6 +120,7 @@ export function casterUpdateOf(
         dropChannelled ||
         markCast ||
         remember ||
+        warWizard ||
         canon ||
         gains.length > 0
         ? (p: BattleParticipant, final?: { targets: readonly GridPoint[] }) => {
@@ -125,11 +130,14 @@ export function casterUpdateOf(
                   ? spentFor(p, fortune.kind, fortune.spent)
                   : {};
 
-              return withWfrpState(free ? withoutFreeReroll(p, 'failedTest') : p, {
+              const base = free ? withoutFreeReroll(p, 'failedTest') : p;
+
+              return withWfrpState(warWizard ? loseMomentum(base) : base, {
                   ...applyFortuneGains(p, spent, gains),
                   ...(dropChannelled && { channelledSl: undefined }),
                   ...(canon && { aim: undefined }),
                   ...(markCast && { lastHand: 'cast' as const }),
+                  ...(warWizard && { noMagicThisTurn: true as const }),
                   ...(remember && {
                       lastCast: {
                           spell: ctx.spell.name,

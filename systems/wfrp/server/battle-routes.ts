@@ -268,6 +268,28 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             };
         },
     },
+    'talent-action': {
+        settings: {
+            access: 'member',
+            blockedByMode: true,
+            rateLimitScope: 'attack',
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
+        },
+        serverDice: {
+            placeholder: { serverRoll: true },
+            roll: () => ({ serverRoll: true }),
+        },
+        load: async () => {
+            const { talentActionMutation, talentActionSchema } = await import(
+                '@/systems/wfrp/server/battle/talent-action-mutation'
+            );
+
+            return {
+                schema: talentActionSchema,
+                mutate: talentActionMutation,
+            };
+        },
+    },
     passion: {
         settings: {
             access: 'member',

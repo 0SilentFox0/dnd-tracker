@@ -1,5 +1,6 @@
 import { applyAttackFloors } from './floors';
 import { helplessMods } from './helpless';
+import { lightMods } from './light';
 import { meleeMods } from './melee';
 import { rangedMods } from './ranged';
 import { sizeMods } from './size';
@@ -16,6 +17,7 @@ const SOURCES: readonly AttackModSource[] = [
     helplessMods,
     traitMods,
     talentMods,
+    lightMods,
 ];
 
 export function collectAttackMods(c: Parameters<AttackModSource>[0]): {

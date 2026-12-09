@@ -12,6 +12,7 @@ import { loadRaceProgression } from '@/lib/server/characters/core/load-race-prog
 import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
 import { normalizeCharacterInput } from '@/lib/server/characters/core/system-fields';
 import { ContentError } from '@/lib/server/content/errors';
+import { systemServerOf } from '@/lib/server/systems/lookup';
 import { keepStoredPicks } from '@/lib/utils/characters/choices/picks';
 import { heroInitiativeRange } from '@/lib/utils/characters/initiative-range';
 import { seenLevelOnLevelChange } from '@/lib/utils/characters/seen-level';
@@ -55,6 +56,16 @@ export async function editableData({ access, character }: Gate, input: Parsed) {
               controlledBy: character.controlledBy,
               type: character.type,
           } as typeof parsed);
+
+    if (!isDM && data.knownSpells !== undefined)
+        await systemServerOf(campaign.rules).guardKnownSpells?.({
+            campaignId: character.campaignId,
+            characteristics: character.characteristics,
+            current: Array.isArray(character.knownSpells)
+                ? character.knownSpells.map(String)
+                : [],
+            next: data.knownSpells,
+        });
 
     const characteristics = ruleSystemOf(campaign.rules).characteristics;
 

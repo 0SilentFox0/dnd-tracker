@@ -3,6 +3,7 @@ import { ATTACK_SLOT } from '../slots';
 import { wfrpState } from '../state';
 import { isFrenzied, nearestFoes } from '../traits/frenzy';
 import { compelTargets, groupLabel, inGroup } from '../traits/passions';
+import { warWizardWaiver } from './war-wizard';
 import { canonWeaponUse } from './weapon-use';
 
 import { AttackType } from '@/lib/constants/battle';
@@ -12,7 +13,9 @@ import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types-combat';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 /** Frenzy allows only melee attacks (p184); a failed Hatred test forces attacks onto the hated group (p184) */
-export function assertWfrpAction(ctx: ActionAssertCtx): void {
+export function assertWfrpAction(
+    ctx: ActionAssertCtx
+): { waivesAction: true } | void {
     const { actor } = ctx;
 
     if (isFrenzied(actor)) {
@@ -35,7 +38,17 @@ export function assertWfrpAction(ctx: ActionAssertCtx): void {
         return;
     }
 
-    if (ctx.kind !== 'attack') return;
+    if (ctx.kind === 'cast') {
+        if (wfrpState(actor).noMagicThisTurn)
+            throw ruleErrorOf(
+                'action_rejected',
+                WFRP_ERRORS.WAR_WIZARD_NO_MAGIC
+            );
+
+        return warWizardWaiver(actor, ctx.cn)
+            ? { waivesAction: true }
+            : undefined;
+    }
 
     if (
         ctx.rules &&

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { skillTarget } from '../../rules/characteristics/derive';
+import { drilledCovers } from '../../rules/combat/drilled';
 import {
     engagedFoes,
     engagementJournal,
@@ -81,12 +82,17 @@ function freeDisengage(
     ctx: BattleMutationContext,
     actor: Actor,
     at: At,
-    round: number
+    round: number,
+    drilled = false
 ): MutationResult {
     const id = actor.basicInfo.id;
 
     const free = withBoltExtraMove(
-        upsertLabeled(loseMomentum(actor), disengagedEffect(id), round),
+        upsertLabeled(
+            drilled ? actor : loseMomentum(actor),
+            disengagedEffect(id),
+            round
+        ),
         ctx.meta.rules
     );
 
@@ -104,9 +110,12 @@ function freeDisengage(
                     {
                         actionDetails: {},
                         ...logFields(
-                            textRef('battleWfrp.log.disengageMomentum', {
-                                name: actor.basicInfo.name,
-                            })
+                            textRef(
+                                drilled
+                                    ? 'battleWfrp.log.disengageDrilled'
+                                    : 'battleWfrp.log.disengageMomentum',
+                                { name: actor.basicInfo.name }
+                            )
                         ),
                     }
                 )
@@ -227,6 +236,9 @@ export function disengageMutation(
     const round = ctx.scene.round;
 
     const at = { battleId: ctx.scene.id, round };
+
+    if (drilledCovers(actor, foes, ctx.participants, map, ctx.meta.rules))
+        return freeDisengage(ctx, actor, at, round, true);
 
     if (hasMomentum(actor)) return freeDisengage(ctx, actor, at, round);
 

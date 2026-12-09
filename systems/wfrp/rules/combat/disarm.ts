@@ -3,17 +3,13 @@ import { editionOf } from '../edition';
 import { ATTACK_SLOT } from '../slots';
 import { wfrpState } from '../state';
 import { sidedMarker } from './location';
+import { hasMarker } from './trade-markers';
 
 import { AttackType } from '@/lib/constants/battle';
 import { attackKindOf, type Ruleset } from '@/lib/utils/battle/kit';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const BOW_GROUP = 'bow';
-
-const hasMarker = (p: BattleParticipant, type: string) =>
-    p.battleData.activeEffects.some((e) =>
-        e.effects.some((x) => x.type === type)
-    );
 
 const disarmedHand = (p: BattleParticipant, hand: 'main' | 'off') =>
     hand === 'off'

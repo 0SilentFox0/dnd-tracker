@@ -22,7 +22,7 @@ import {
 export type LedgerEntry = {
     id: string;
     at: string;
-    kind: 'characteristic' | 'skill' | 'talent';
+    kind: 'characteristic' | 'skill' | 'talent' | 'spell';
     key: string;
     from: number;
     to: number;
@@ -84,8 +84,9 @@ const fill = (value: number) =>
         number
     >;
 
-export const fortuneMax = (c: Pick<Characteristics, 'fate' | 'fortune'>) =>
-    c.fortune ?? c.fate;
+export const fortuneMax = (
+    c: Pick<Characteristics, 'fate' | 'fortune' | 'talentStats'>
+) => (c.fortune ?? c.fate) + (c.talentStats?.fortune ?? 0);
 
 export const DEFAULT_CHARACTERISTICS: Characteristics = {
     base: fill(30),
@@ -253,7 +254,12 @@ function readCareer(raw: unknown): CareerState | undefined {
     return { ...snapshot, ...(change ? { lastChange: change } : {}) };
 }
 
-const LEDGER_KINDS: readonly unknown[] = ['characteristic', 'skill', 'talent'];
+const LEDGER_KINDS: readonly unknown[] = [
+    'characteristic',
+    'skill',
+    'talent',
+    'spell',
+];
 
 const isLedgerEntry = (v: unknown): v is LedgerEntry =>
     isRecord(v) &&

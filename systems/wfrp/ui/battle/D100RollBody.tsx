@@ -7,6 +7,7 @@ import { canFeint } from '../../rules/combat/talent-flags';
 import { editionOf } from '../../rules/edition';
 import { SCENE_SLOT } from '../../rules/slots';
 import { wfrpState } from '../../rules/state';
+import { hasTalent } from '../../rules/traits/talents';
 import { attackModsControls } from './attack-mods-controls';
 import { AttackModsPicker } from './AttackModsPicker';
 import { D100RollPicker } from './D100RollPicker';
@@ -76,6 +77,11 @@ export function D100RollBody({
                     {...modsControls}
                     kind={view.attackKind}
                     helpless={!!strikeTarget && isHelpless(strikeTarget)}
+                    canTrade={
+                        !!attacker &&
+                        (hasTalent(attacker, 'beatBlade') ||
+                            hasTalent(attacker, 'disarm'))
+                    }
                     canFeint={
                         !!attacker && !!strikeTarget && canFeint(attacker, strikeTarget)
                     }

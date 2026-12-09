@@ -11,6 +11,7 @@ export interface SheetPercentileRollResult {
     mode: 'normal' | 'advantage' | 'disadvantage';
     situations?: string[];
     unitsUsed?: true;
+    power?: 'ignoreNegatives' | 'autoPass';
     fortune?: { kind: string; firstRoll?: number; spent: number };
 }
 
@@ -19,4 +20,6 @@ export interface WfrpSheetExtra {
     rerolls?: number;
     critical?: boolean;
     situations?: string[];
+    /** Ability key of the once-per-session power to spend */
+    power?: string;
 }

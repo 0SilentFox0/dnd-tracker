@@ -45,7 +45,7 @@ const perKey = (min: number, max: number, fill: number) =>
 const LedgerEntrySchema = z.object({
     id: z.string().min(1).max(64),
     at: z.string().min(1).max(40),
-    kind: z.enum(['characteristic', 'skill', 'talent']),
+    kind: z.enum(['characteristic', 'skill', 'talent', 'spell']),
     key: z.string().min(1).max(80),
     from: z.number().int().min(0).max(1e6),
     to: z.number().int().min(0).max(1e6),

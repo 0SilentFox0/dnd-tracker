@@ -155,13 +155,20 @@ export async function assertCasterMayCast(
             tested,
         });
 
-    ruleSystemOf(ctx.meta.rules).combat.assertAction?.({
+    const waived = ruleSystemOf(ctx.meta.rules).combat.assertAction?.({
         kind: 'cast',
         actor: caster,
+        cn: definition.casting?.magic?.cn,
     });
 
     if (!data.preview && !legendaryAbility)
-        assertActionAvailable(ctx, caster, spell, free, !!grant?.noAction);
+        assertActionAvailable(
+            ctx,
+            caster,
+            spell,
+            free,
+            !!grant?.noAction || !!waived
+        );
 
     if (hasEffectMarker(caster, 'disable_spell_casting')) {
         throw new BattleRuleError(

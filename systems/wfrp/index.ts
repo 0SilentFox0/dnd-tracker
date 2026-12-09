@@ -29,6 +29,7 @@ import {
     wfrpBaseStats,
     wfrpParticipantFields,
 } from './rules/combat/participant';
+import { wfrpReactionStrikeAfterAttack } from './rules/combat/reaction-markers';
 import {
     resolveWfrpAttack,
     wfrpAbortedRoll,
@@ -56,6 +57,7 @@ import {
     wfrpFromStored,
     wfrpPersist,
     wfrpPersistPending,
+    wfrpPersistSessionUsed,
 } from './rules/state-parts';
 import { WFRP_TRAITS } from './rules/traits';
 import { wfrpHatredKill } from './rules/traits/passions/kill';
@@ -71,7 +73,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     participant: {
         fromStored: [wfrpFromStored],
         persist: [wfrpPersist],
-        persistAlways: [wfrpPersistPending],
+        persistAlways: [wfrpPersistPending, wfrpPersistSessionUsed],
         redactSlot: [redactWfrpSlot],
     },
     progression: {
@@ -160,7 +162,11 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     combat: {
         input: { assert: assertWfrpInput },
         assertAction: assertWfrpAction,
-        afterAttack: [wfrpVentAfterAttack, wfrpHatredKill],
+        afterAttack: [
+            wfrpVentAfterAttack,
+            wfrpHatredKill,
+            wfrpReactionStrikeAfterAttack,
+        ],
         judge: 'server',
         dice: 100,
         attacksOf: extractWfrpAttacks,

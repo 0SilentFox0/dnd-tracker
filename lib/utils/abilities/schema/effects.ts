@@ -8,7 +8,7 @@ import {
     FormulaSchema,
 } from './common';
 import { ConditionSchema } from './conditions';
-import { flagBase } from './flag-base';
+import { flagBase, ignoreDifficultTerrainFlag } from './flag-base';
 import { DAMAGE_FLAG_SCHEMAS } from './flags-damage';
 import {
     ATTACK_KINDS,
@@ -351,7 +351,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
     }),
     z.object({ ...flagBase, flag: z.literal('critImmunity') }),
     z.object({ ...flagBase, flag: z.literal('passesWalls') }),
-    z.object({ ...flagBase, flag: z.literal('ignoreDifficultTerrain') }),
+    ignoreDifficultTerrainFlag,
     z.object({ ...flagBase, flag: z.literal('noSpellcasting') }),
     z.object({
         ...flagBase,

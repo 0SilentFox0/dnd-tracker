@@ -59,10 +59,11 @@ export function MagicTab() {
                     <b className="text-lg text-hud-ink">{channelling ?? '—'}</b>
                 </span>
             </div>
-            {canEdit && sheet.viewer.isDM && (
+            {canEdit && (
                 <KnownSpellsEditor
                     campaignId={campaignId}
                     characterId={characterId}
+                    isDM={sheet.viewer.isDM}
                 />
             )}
             {groups.length === 0 ? (

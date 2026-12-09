@@ -19,6 +19,7 @@ interface AttackModsPickerProps {
     kind: 'melee' | 'ranged' | null;
     helpless: boolean;
     canFeint?: boolean;
+    canTrade?: boolean;
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -65,6 +66,7 @@ export function AttackModsPicker({
     kind,
     helpless,
     canFeint = false,
+    canTrade = false,
 }: AttackModsPickerProps) {
     const t = useTranslations('battleWfrp.ui.attackMods');
 
@@ -141,6 +143,16 @@ export function AttackModsPicker({
                         }
                     >
                         {t('feint')}
+                    </Toggle>
+                )}
+                {kind === 'melee' && canTrade && (
+                    <Toggle
+                        on={!!mods.trade}
+                        onClick={() =>
+                            set({ trade: mods.trade ? undefined : true })
+                        }
+                    >
+                        {t('trade')}
                     </Toggle>
                 )}
             </Row>

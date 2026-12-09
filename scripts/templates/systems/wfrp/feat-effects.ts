@@ -1,5 +1,6 @@
 import type { ZodType } from 'zod';
 
+import { MAP_BIOMES } from '@/lib/constants/map-biomes';
 import { isRecord } from '@/lib/utils/common/is-record';
 import {
     WfrpCastModSchema,
@@ -14,6 +15,9 @@ import {
     WfrpConditionGuardSchema,
     WfrpDamageBonusSchema,
     WfrpFearlessSchema,
+    WfrpFortuneMaxSchema,
+    WfrpSessionPowerSchema,
+    WfrpSpellPickSchema,
     WfrpWeaponFlawSchema,
 } from '@/systems/wfrp/rules/ability-effects-talent';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
@@ -62,8 +66,16 @@ const FEAT_EFFECT_CHECKS: Record<string, Check> = {
     wfrpDamageBonus: bySchema(WfrpDamageBonusSchema),
     wfrpFearless: bySchema(WfrpFearlessSchema),
     wfrpAdvanceMod: bySchema(WfrpAdvanceModSchema),
+    wfrpSpellPick: bySchema(WfrpSpellPickSchema),
+    wfrpSessionPower: bySchema(WfrpSessionPowerSchema),
+    wfrpFortuneMax: bySchema(WfrpFortuneMaxSchema),
     wfrpReroll: bySchema(WfrpRerollSchema),
-    flag: (e) => (e.flag === 'sense' ? null : 'only the sense flag is allowed'),
+    flag: (e) =>
+        e.flag === 'sense' ||
+        (e.flag === 'ignoreDifficultTerrain' &&
+            (MAP_BIOMES as readonly unknown[]).includes(e.terrain))
+            ? null
+            : 'only the sense flag and ignoreDifficultTerrain with a terrain are allowed',
     modifyStat: (e) =>
         typeof e.stat === 'string' && FEAT_STATS.includes(e.stat)
             ? null

@@ -4,6 +4,7 @@ import { wfrpState, withWfrpState } from '../state';
 import { isAfraid } from '../traits/fear';
 import { hasTalent } from '../traits/talents';
 import { wfrpAttackBlocked } from './disarm';
+import { isDistracted } from './trade-markers';
 
 import { AttackType } from '@/lib/constants/battle';
 import { withAttacksLeft } from '@/lib/utils/battle/attack/attacks-left';
@@ -54,7 +55,7 @@ export const withMomentum = (
     p: BattleParticipant,
     on: boolean
 ): BattleParticipant =>
-    hasMomentum(p) === on || (on && isAfraid(p))
+    hasMomentum(p) === on || (on && (isAfraid(p) || isDistracted(p)))
         ? p
         : withWfrpState(p, { momentum: on ? true : undefined });
 

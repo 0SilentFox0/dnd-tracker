@@ -120,7 +120,14 @@
           "aethyricAttunement": "Aethyric Attunement",
           "holyHatred": "Holy Hatred",
           "pureSoul": "Pure Soul",
-          "magicResistance": "Magic Resistance"
+          "magicResistance": "Magic Resistance",
+          "drilled": "Drilled",
+          "warWizard": "War Wizard",
+          "beatBlade": "Beat Blade",
+          "disarm": "Disarm",
+          "distract": "Distract",
+          "riposte": "Riposte",
+          "reactionStrike": "Reaction Strike"
         }
       }
     },
@@ -511,6 +518,41 @@
       "fields": {
         "group": "Enemy group"
       }
+    },
+    "wfrpSpellPick": {
+      "label": "WFRP: Spell picks",
+      "fields": {
+        "spellLists": "Spell lists to pick from",
+        "count": "Free picks",
+        "xp": "Further spells cost"
+      },
+      "options": {
+        "xp": {
+          "arcane": "Arcane Magic scale",
+          "petty": "Petty Magic scale",
+          "witch": "Witch! scale"
+        }
+      }
+    },
+    "wfrpSessionPower": {
+      "label": "WFRP: Once-per-session power",
+      "fields": {
+        "power": "Power",
+        "test": "Test (skill, characteristic or group; empty = any)",
+        "when": "Only in the situation"
+      },
+      "options": {
+        "power": {
+          "ignoreNegatives": "Ignore negative modifiers",
+          "autoPass": "Automatic success"
+        }
+      }
+    },
+    "wfrpFortuneMax": {
+      "label": "WFRP: Maximum Fortune",
+      "fields": {
+        "add": "Added to maximum Fortune"
+      }
     }
   },
   "stats": {
@@ -651,7 +693,10 @@
       "wfrpWeaponFlaw": "{flaw, select, dangerous {Ignores the Dangerous flaw} other {Reload flaw rating -1}}{hasGroups, select, yes { ({groups})} other {}}",
       "wfrpDamageBonus": "+{value} {attack, select, melee {melee} other {ranged}} damage{when, select, advantage { with Advantage} charge { on a Charge} other {}}{hasIgnore, select, yes {; ignores {ignore} armour} other {}}",
       "wfrpFearless": "Immune to Fear and Terror from {group}",
-      "wfrpAdvanceMod": "Advance {skill}{inCareer, select, yes { as in-career} other {}}{hasFlat, select, yes { for {flat} XP per step} other {}}"
+      "wfrpSpellPick": "Choose {count, plural, one {# spell} other {# spells}} from {lists}{hasXp, select, yes {; more for XP} other {}}",
+      "wfrpAdvanceMod": "Advance {skill}{inCareer, select, yes { as in-career} other {}}{hasFlat, select, yes { for {flat} XP per step} other {}}",
+      "wfrpSessionPower": "Once per session: {power, select, ignoreNegatives {ignore negative modifiers} other {automatic success}}{hasTest, select, yes { on a {test} test} other {}}",
+      "wfrpFortuneMax": "Maximum Fortune +{add}"
     }
   }
 }

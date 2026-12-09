@@ -17,6 +17,7 @@
     "rank": "Rank {rank}/{max}",
     "rankOnly": "Rank {rank}",
     "unknownTalent": "Unknown talent",
+    "unknownSpell": "Unknown spell",
     "noTalents": "No talents with an XP cost in the catalog.",
     "ledgerEmpty": "No purchases yet.",
     "spent": "{cost} XP",
@@ -41,6 +42,16 @@
       "title": "Circumstances",
       "entry": "{source} — {situation}",
       "used": "Circumstances: {list}"
+    },
+    "powers": {
+      "title": "Once per session",
+      "entry": "{source}: {power}",
+      "spent": "Used this session",
+      "used": "Power used: {power}",
+      "kind": {
+        "autoPass": "automatic success",
+        "ignoreNegatives": "negative modifiers ignored"
+      }
     },
     "unitsUsed": "Unit die as SL"
   }

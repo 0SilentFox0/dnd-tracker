@@ -9,6 +9,7 @@ import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { conditionTestOp, fortuneConditionOp } from '@/systems/wfrp/api/battle';
 import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
+import { conditionEndPowers } from '@/systems/wfrp/rules/conditions/end-test';
 import { conditionRuleOf } from '@/systems/wfrp/rules/magic/condition-rules';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
@@ -19,11 +20,12 @@ export interface ConditionTestItem {
     label: LogLine;
     stand: boolean;
     testable: boolean;
+    powers: { key: string; source: string }[];
 }
 
 export interface ConditionTestPanel {
     items: ConditionTestItem[];
-    attempt(key: string, roll?: number): void;
+    attempt(key: string, roll?: number, power?: string): void;
     removeWithFortune(key: string): void;
     canRemoveWithFortune: boolean;
     isPending: boolean;
@@ -65,6 +67,12 @@ export function useConditionTestPanel(
                     label: dynamicTextRef(info.label),
                     stand: info.endTest === 'stand' && !ruleTest,
                     testable,
+                    powers: testable
+                        ? conditionEndPowers(hero, key).map(({ key: id, source }) => ({
+                              key: id,
+                              source,
+                          }))
+                        : [],
                 },
             ];
         });
@@ -73,12 +81,13 @@ export function useConditionTestPanel(
 
     return {
         items,
-        attempt: (key, roll) =>
+        attempt: (key, roll, power) =>
             actions.system.mutate(
                 conditionTestOp({
                     participantId: hero.basicInfo.id,
                     condition: key,
                     ...(roll === undefined ? { serverRoll: true } : { roll }),
+                    ...(power ? { power } : {}),
                 })
             ),
         removeWithFortune: (key) =>

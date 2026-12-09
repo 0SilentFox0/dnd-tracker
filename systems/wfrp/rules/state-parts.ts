@@ -1,6 +1,7 @@
 import { fortuneMax } from './characteristics/keys';
 import { expireFortune } from './magic/fortune-spell';
 import { isPendingEmpty, mergePending, pendingOf } from './magic/spell-state';
+import { sessionUsedOf, sessionUsedRecord } from './percentile/session-power';
 import { isFrenzied } from './traits/frenzy';
 import { editionOf } from './edition';
 import { PARTICIPANT_SLOT } from './slots';
@@ -28,13 +29,21 @@ export const wfrpFromStored: StoredPart = (p, { stored }) => {
 
     const sin = poolValue(stored.resources, 'sin');
 
-    if (fortune === undefined && sin === undefined && fate === undefined)
+    const sessionUsed = sessionUsedOf(stored.resources);
+
+    if (
+        fortune === undefined &&
+        sin === undefined &&
+        fate === undefined &&
+        sessionUsed.length === 0
+    )
         return p;
 
     return withWfrpState(p, {
         ...(fortune !== undefined && { fortune }),
         ...(fate !== undefined && { fate }),
         ...(sin !== undefined && { sin }),
+        ...(sessionUsed.length > 0 && { sessionUsed }),
     });
 };
 
@@ -68,12 +77,30 @@ export const wfrpPersistPending: PersistPart = ({ participant }, acc) => {
     };
 };
 
+/** Powers spent in battle outlive the `persistResources` toggle, like the pending queue */
+export const wfrpPersistSessionUsed: PersistPart = ({ participant }, acc) => {
+    const used = [
+        ...new Set([
+            ...sessionUsedOf(acc.resources),
+            ...(wfrpState(participant).sessionUsed ?? []),
+        ]),
+    ];
+
+    return {
+        resources: {
+            ...acc.resources,
+            sessionUsed: used.length ? sessionUsedRecord(used) : undefined,
+        },
+    };
+};
+
 export const wfrpResetState: TurnStateReset = (p, scope) => {
     if (scope !== 'turn') return p;
 
     const {
         conditionTests,
         momentumAttack,
+        noMagicThisTurn,
         lastHand,
         moveMode,
         channelledNow,
@@ -86,6 +113,7 @@ export const wfrpResetState: TurnStateReset = (p, scope) => {
     const cleared =
         conditionTests ||
         momentumAttack ||
+        noMagicThisTurn ||
         lastHand ||
         moveMode ||
         channelledNow ||
@@ -96,6 +124,7 @@ export const wfrpResetState: TurnStateReset = (p, scope) => {
             ? withWfrpState(p, {
                   conditionTests: undefined,
                   momentumAttack: undefined,
+                  noMagicThisTurn: undefined,
                   lastHand: undefined,
                   moveMode: undefined,
                   channelledNow: undefined,

@@ -45,20 +45,55 @@ function flatMods(abilities: unknown): [CharacteristicKey, number][] {
     );
 }
 
-/** Passive `modifyStat wfrpX flat` of the bought talents, once per rank */
+const fortuneBonus = (abilities: unknown): number =>
+    Array.isArray(abilities)
+        ? abilities.reduce(
+              (n: number, a) =>
+                  n +
+                  (isRecord(a) &&
+                  isRecord(a.trigger) &&
+                  a.trigger.event === 'passive' &&
+                  Array.isArray(a.effects)
+                      ? a.effects.reduce(
+                            (m: number, e) =>
+                                m +
+                                (isRecord(e) &&
+                                e.kind === 'wfrpFortuneMax' &&
+                                typeof e.add === 'number'
+                                    ? e.add
+                                    : 0),
+                            0
+                        )
+                      : 0),
+              0
+          )
+        : 0;
+
+/** Passive `modifyStat wfrpX flat` and `wfrpFortuneMax` of the bought talents, once per rank */
 export function talentStatsOf(
     talents: Characteristics['talents'],
     feats: TalentFeats
 ): TalentStats | undefined {
     const charMods: Partial<Record<CharacteristicKey, number>> = {};
 
-    for (const [id, rank] of Object.entries(talents))
-        for (const [key, flat] of flatMods(feats.get(id)?.abilities))
+    let fortune = 0;
+
+    for (const [id, rank] of Object.entries(talents)) {
+        const abilities = feats.get(id)?.abilities;
+
+        for (const [key, flat] of flatMods(abilities))
             charMods[key] = (charMods[key] ?? 0) + flat * rank;
+
+        fortune += fortuneBonus(abilities) * rank;
+    }
 
     for (const k of CHARACTERISTIC_KEYS) if (!charMods[k]) delete charMods[k];
 
-    return Object.keys(charMods).length ? { charMods } : undefined;
+    const hasMods = Object.keys(charMods).length > 0;
+
+    return hasMods || fortune
+        ? { ...(hasMods && { charMods }), ...(fortune && { fortune }) }
+        : undefined;
 }
 
 /** Every writer of `talents` runs the result through this so the cache never goes stale */

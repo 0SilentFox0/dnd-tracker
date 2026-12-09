@@ -140,6 +140,8 @@ export interface WfrpParticipantState extends WfrpSpellState {
     outOfFight?: true;
     /** Spent Momentum on the second weapon's attack this turn (p167) */
     momentumAttack?: true;
+    /** A War Wizard cast spent this turn's magic: no more casting or channelling (canon5e) */
+    noMagicThisTurn?: true;
     /** Hand of the last weapon attack this turn, or `cast` after a spell (p167) */
     lastHand?: WfrpHand | 'cast';
     /** A melee attack hit this turn: the Parry weapon's second attack is then unopposed (p304), canon gear */
@@ -210,6 +212,8 @@ export interface WfrpParticipantState extends WfrpSpellState {
     fearTestBy?: string;
     /** Conditions whose once-per-encounter guard already fired this battle */
     guardUsed?: Partial<Record<string, true>>;
+    /** Once-per-session talent powers spent since the last session reset (ability keys) */
+    sessionUsed?: string[];
 }
 
 export interface LastCast {
@@ -253,6 +257,11 @@ const readFlags = (
                 (v): v is string => typeof v === 'string'
             ),
         }),
+        ...(Array.isArray(raw.sessionUsed) && {
+            sessionUsed: raw.sessionUsed.filter(
+                (v): v is string => typeof v === 'string'
+            ),
+        }),
         ...(Array.isArray(raw.fortuneTemp) && {
             fortuneTemp: raw.fortuneTemp.flatMap((t: unknown) =>
                 isRecord(t) &&
@@ -267,6 +276,9 @@ const readFlags = (
         ...(raw.outOfFight === true && { outOfFight: true as const }),
         ...(raw.momentumAttack === true && {
             momentumAttack: true as const,
+        }),
+        ...(raw.noMagicThisTurn === true && {
+            noMagicThisTurn: true as const,
         }),
         ...((raw.lastHand === 'main' ||
             raw.lastHand === 'off' ||

@@ -6,7 +6,11 @@ import {
     type Of,
     options,
 } from './ability-effect-row-kit';
-import { ATTACK_MOD_KEYS } from './ability-effects-talent';
+import {
+    ATTACK_MOD_KEYS,
+    SESSION_POWERS,
+    SPELL_XP_KINDS,
+} from './ability-effects-talent';
 
 import { castLabel, seg, type Segment } from '@/lib/utils/battle/kit';
 
@@ -238,6 +242,82 @@ export const advanceMod = {
     defaults: { skill: 'art', inCareer: true },
 } as const;
 
+export const spellPick = {
+    kind: 'wfrpSpellPick',
+    row: {
+        kind: 'wfrpSpellPick',
+        static: true,
+        pickable: false,
+        fields: [
+            { name: 'spellLists', input: 'strings' },
+            num('count'),
+            {
+                name: 'xp',
+                input: 'select',
+                optional: true,
+                options: options(SPELL_XP_KINDS),
+            },
+        ],
+        describe: (e: Of<'wfrpSpellPick'>): Segment[] => [
+            seg('summary.effects.wfrpSpellPick', {
+                lists: e.spellLists.join(', '),
+                count: e.count,
+                hasXp: e.xp ? 'yes' : 'no',
+            }),
+        ],
+        apply,
+    },
+    defaults: { spellLists: [], count: 1 },
+} as const;
+
+export const sessionPower = {
+    kind: 'wfrpSessionPower',
+    row: {
+        kind: 'wfrpSessionPower',
+        static: true,
+        pickable: false,
+        fields: [
+            {
+                name: 'power',
+                input: 'select',
+                options: options(SESSION_POWERS),
+            },
+            { name: 'test', input: 'text', optional: true },
+            {
+                name: 'when',
+                input: 'select',
+                optional: true,
+                options: options(WFRP_SITUATIONS),
+                optionsKeyPrefix: 'summary.effects.wfrpSituations',
+            },
+        ],
+        describe: (e: Of<'wfrpSessionPower'>): Segment[] => [
+            seg('summary.effects.wfrpSessionPower', {
+                power: e.power,
+                hasTest: e.test ? 'yes' : 'no',
+                test: e.test ?? '',
+            }),
+        ],
+        apply,
+    },
+    defaults: { power: 'autoPass' },
+} as const;
+
+export const fortuneMax = {
+    kind: 'wfrpFortuneMax',
+    row: {
+        kind: 'wfrpFortuneMax',
+        static: true,
+        pickable: false,
+        fields: [num('add')],
+        describe: (e: Of<'wfrpFortuneMax'>): Segment[] => [
+            seg('summary.effects.wfrpFortuneMax', { add: e.add }),
+        ],
+        apply,
+    },
+    defaults: { add: 1 },
+} as const;
+
 export const TALENT_ROWS = [
     testMod,
     conditionGuard,
@@ -246,4 +326,7 @@ export const TALENT_ROWS = [
     damageBonus,
     fearless,
     advanceMod,
+    spellPick,
+    sessionPower,
+    fortuneMax,
 ] as const;

@@ -13,7 +13,10 @@ import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { ContentError } from '@/lib/server/content/errors';
-import { poolValue } from '@/lib/utils/characters/resources/pools';
+import {
+    mergeResourcesAfter,
+    sameStored,
+} from '@/lib/utils/characters/resources/merge-after';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -136,7 +139,7 @@ export async function rollForSheet(
             const now = readResources(row?.resources);
 
             const stale = spends.find(
-                (pool) => poolValue(now, pool) !== poolValue(before, pool)
+                (pool) => !sameStored(now[pool], before[pool])
             );
 
             if (stale) return { stale };
@@ -144,10 +147,10 @@ export async function rollForSheet(
             await tx.character.update({
                 where: { id: character.id },
                 data: {
-                    resources: {
-                        ...now,
-                        ...resourcesAfter,
-                    } as Prisma.InputJsonValue,
+                    resources: mergeResourcesAfter(
+                        now,
+                        resourcesAfter
+                    ) as Prisma.InputJsonValue,
                 },
             });
         }

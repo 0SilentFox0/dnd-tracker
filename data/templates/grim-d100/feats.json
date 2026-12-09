@@ -1133,7 +1133,7 @@
     "slug": "deep-sight",
     "name": "Deep Sight",
     "type": "origin",
-    "description": "Delver. Sees well in dim light. The DM waives penalties for dim light.",
+    "description": "Delver. Sees in the dark up to 60 ft: darkness gives no Disadvantage against targets there.",
     "maxRank": 1,
     "abilities": [
       {
@@ -1204,7 +1204,7 @@
     "slug": "twilight-eyes",
     "name": "Twilight Eyes",
     "type": "origin",
-    "description": "Veyl. Sees clearly at dusk and under starlight. The DM waives penalties for low light.",
+    "description": "Veyl. Sees in the dark up to 60 ft: darkness gives no Disadvantage against targets there.",
     "maxRank": 1,
     "abilities": [
       {
@@ -1466,7 +1466,7 @@
     "slug": "lore-casting-embers",
     "name": "Lore Casting (Embers)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Embers.",
+    "description": "Learn one spell of your choice from the School of Embers; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1478,10 +1478,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Embers"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1491,7 +1493,7 @@
     "slug": "lore-casting-gloam",
     "name": "Lore Casting (Gloam)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Gloam.",
+    "description": "Learn one spell of your choice from the School of Gloam; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1503,10 +1505,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Gloam"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1516,7 +1520,7 @@
     "slug": "lore-casting-radiance",
     "name": "Lore Casting (Radiance)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Radiance.",
+    "description": "Learn one spell of your choice from the School of Radiance; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1528,10 +1532,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Radiance"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1541,7 +1547,7 @@
     "slug": "lore-casting-alloy",
     "name": "Lore Casting (Alloy)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Alloy.",
+    "description": "Learn one spell of your choice from the School of Alloy; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1553,10 +1559,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Alloy"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1566,7 +1574,7 @@
     "slug": "lore-casting-verdance",
     "name": "Lore Casting (Verdance)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Verdance.",
+    "description": "Learn one spell of your choice from the School of Verdance; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1578,10 +1586,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Verdance"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1591,7 +1601,7 @@
     "slug": "lore-casting-firmament",
     "name": "Lore Casting (Firmament)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Firmament.",
+    "description": "Learn one spell of your choice from the School of Firmament; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1603,10 +1613,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Firmament"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1616,7 +1628,7 @@
     "slug": "lore-casting-dusk",
     "name": "Lore Casting (Dusk)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Dusk.",
+    "description": "Learn one spell of your choice from the School of Dusk; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1628,10 +1640,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Dusk"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1641,7 +1655,7 @@
     "slug": "lore-casting-wilds",
     "name": "Lore Casting (Wilds)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Wilds.",
+    "description": "Learn one spell of your choice from the School of Wilds; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1653,10 +1667,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Wilds"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1840,7 +1856,22 @@
     "type": "general",
     "description": "Trade damage to make the foe lose a defence option.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Blade Bind",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "beatBlade"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unremarked",
@@ -2315,7 +2346,7 @@
     "slug": "dark-weave-pact",
     "name": "Dark Weave (Pact)",
     "type": "general",
-    "description": "Lets the hero cast spells from the Pact Rites at a cost to the soul.",
+    "description": "Learn one spell of your choice from the Pact Rites at a cost to the soul; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -2327,10 +2358,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "Pact Rites"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -2340,7 +2373,7 @@
     "slug": "dark-weave-grave",
     "name": "Dark Weave (Grave)",
     "type": "general",
-    "description": "Lets the hero cast spells from the Grave Rites at a cost to the soul.",
+    "description": "Learn one spell of your choice from the Grave Rites at a cost to the soul; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -2352,10 +2385,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "Grave Rites"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -2728,7 +2763,22 @@
     "type": "general",
     "description": "Trade damage to disarm the foe on a high SL.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Weapon Wrest",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "disarm"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "diversion",
@@ -2736,7 +2786,22 @@
     "type": "general",
     "description": "Spend your Move on an opposed test to unsettle a foe.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Diversion",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "distract"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "marked-fate",
@@ -2766,7 +2831,22 @@
     "type": "general",
     "description": "Allies disengage freely; bonus when standing shoulder to shoulder.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Formation Drill",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "drilled"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "twin-blades",
@@ -3781,7 +3861,22 @@
     "type": "general",
     "description": "+1 maximum Fortune per rank.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fortune's Favour",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFortuneMax",
+            "add": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "masterwork-maker",
@@ -4221,8 +4316,12 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Manifest three petty spells; unlocks petty magic."
+            "kind": "wfrpSpellPick",
+            "spellLists": [
+              "Cantrips"
+            ],
+            "count": 3,
+            "xp": "petty"
           }
         ]
       }
@@ -4363,6 +4462,12 @@
             "test": "endurance",
             "advantage": "advantage",
             "when": "resistPoison"
+          },
+          {
+            "kind": "wfrpSessionPower",
+            "power": "autoPass",
+            "test": "endurance",
+            "when": "resistPoison"
           }
         ]
       }
@@ -4388,6 +4493,12 @@
             "test": "endurance",
             "advantage": "advantage",
             "when": "resistDisease"
+          },
+          {
+            "kind": "wfrpSessionPower",
+            "power": "autoPass",
+            "test": "endurance",
+            "when": "resistDisease"
           }
         ]
       }
@@ -4412,6 +4523,12 @@
             "kind": "wfrpTestMod",
             "test": "endurance",
             "advantage": "advantage",
+            "when": "cold"
+          },
+          {
+            "kind": "wfrpSessionPower",
+            "power": "autoPass",
+            "test": "endurance",
             "when": "cold"
           }
         ]
@@ -4494,7 +4611,22 @@
     "type": "general",
     "description": "Pass an Initiative test to make a free attack against a charging enemy.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Charge Stopper",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "reactionStrike"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "turn-the-tables",
@@ -4525,7 +4657,22 @@
     "type": "general",
     "description": "Win an opposed defence and deal damage back to the attacker.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Counterstrike",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "riposte"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "fast-mender",
@@ -5217,7 +5364,23 @@
     "type": "general",
     "description": "Ignore movement penalties from coastal terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Coastal)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "coastal"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-desert",
@@ -5225,7 +5388,23 @@
     "type": "general",
     "description": "Ignore movement penalties from desert terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Desert)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "desert"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-rocky",
@@ -5233,7 +5412,23 @@
     "type": "general",
     "description": "Ignore movement penalties from rocky terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Rocky)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "rocky"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-tundra",
@@ -5241,7 +5436,23 @@
     "type": "general",
     "description": "Ignore movement penalties from tundra terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Tundra)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "tundra"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-wetland",
@@ -5249,7 +5460,23 @@
     "type": "general",
     "description": "Ignore movement penalties from wetland terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Wetland)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "wetland"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-woodland",
@@ -5257,7 +5484,23 @@
     "type": "general",
     "description": "Ignore movement penalties from woodland terrain.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Terrain Strider (Woodland)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreDifficultTerrain",
+            "terrain": "woodland"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "quick-reckoner",
@@ -5446,7 +5689,22 @@
     "type": "general",
     "description": "Once per session, ignore negative modifiers on one test.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Focused Mind",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSessionPower",
+            "power": "ignoreNegatives"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "jack-of-repairs",
@@ -5507,7 +5765,22 @@
     "type": "general",
     "description": "Cast a low-CN spell as a free action during combat.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Battle Weaver",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "warWizard"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "snare-wise",
@@ -5706,8 +5979,20 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Learn one spell from a colour or witch lore without a gate."
+            "kind": "wfrpSpellPick",
+            "spellLists": [
+              "School of Embers",
+              "School of Gloam",
+              "School of Radiance",
+              "School of Alloy",
+              "School of Verdance",
+              "School of Firmament",
+              "School of Dusk",
+              "School of Wilds",
+              "Thornwitchery"
+            ],
+            "count": 1,
+            "xp": "witch"
           }
         ]
       }

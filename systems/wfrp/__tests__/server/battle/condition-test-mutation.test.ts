@@ -5,11 +5,12 @@ import {
     goblin,
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState } from '@/systems/wfrp/rules/state';
+import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import {
     conditionTestMutation,
     conditionTestSchema,
@@ -194,5 +195,78 @@ describe('conditionTestMutation', () => {
                 body({ roll: 95 })
             ).events
         ).toHaveLength(1);
+    });
+
+    describe('once-per-session power', () => {
+        const withPower = (used: string[] = []) => {
+            const c = ctx({}, [['poisoned', 1]]);
+
+            const [h, ...rest] = c.participants;
+
+            const carrier = {
+                ...h,
+                battleData: {
+                    ...h.battleData,
+                    resolvedAbilities: [
+                        resolved({
+                            id: 'p',
+                            trigger: { event: 'passive' },
+                            effects: [
+                                {
+                                    kind: 'wfrpSessionPower',
+                                    power: 'autoPass',
+                                    test: 'endurance',
+                                    when: 'resistPoison',
+                                },
+                            ],
+                        } as never),
+                    ],
+                },
+            };
+
+            return {
+                ...c,
+                participants: [
+                    used.length ? withWfrpState(carrier, { sessionUsed: used }) : carrier,
+                    ...rest,
+                ],
+            };
+        };
+
+        const KEY = 'skill:s1:p';
+
+        it('an auto-success ends Poisoned despite a failing roll and is marked spent', () => {
+            const out = conditionTestMutation(
+                withPower(),
+                body({ condition: 'poisoned', roll: 95, power: KEY })
+            );
+
+            expect(levelOf(heroOf(out), 'poisoned')).toBe(0);
+            expect(wfrpState(heroOf(out)).sessionUsed).toEqual([KEY]);
+        });
+
+        it('without the power the same roll fails', () => {
+            const out = conditionTestMutation(
+                withPower(),
+                body({ condition: 'poisoned', roll: 95 })
+            );
+
+            expect(levelOf(heroOf(out), 'poisoned')).toBe(1);
+        });
+
+        it('a spent or unknown power is rejected', () => {
+            expect(() =>
+                conditionTestMutation(
+                    withPower([KEY]),
+                    body({ condition: 'poisoned', roll: 95, power: KEY })
+                )
+            ).toThrow(WFRP_ERRORS.POWER_USED);
+            expect(() =>
+                conditionTestMutation(
+                    withPower(),
+                    body({ condition: 'poisoned', power: 'nope' })
+                )
+            ).toThrow(WFRP_ERRORS.POWER_UNAVAILABLE);
+        });
     });
 });

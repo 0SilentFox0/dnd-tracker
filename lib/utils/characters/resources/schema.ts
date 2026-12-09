@@ -23,6 +23,10 @@ const shape = {
         .optional(),
     exhaustion: z.number().int().min(0).max(MAX_EXHAUSTION).optional(),
     shortRestOpen: z.boolean().optional(),
+    /** Once-per-session powers spent, keyed by ability key (long, unlike the pending queue's keys) */
+    sessionUsed: z
+        .record(z.string().min(1).max(300), z.number().int().min(0).max(1))
+        .optional(),
 };
 
 const poolValue = z.number().int().min(0).max(99);

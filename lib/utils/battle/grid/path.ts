@@ -256,7 +256,7 @@ export function searchPaths(
         );
     };
 
-    const difficult = ignoresDifficultTerrain(mover) || canFly(mover)
+    const difficult = ignoresDifficultTerrain(mover, map.biome) || canFly(mover)
         ? new Set<string>()
         : difficultSet(map);
 

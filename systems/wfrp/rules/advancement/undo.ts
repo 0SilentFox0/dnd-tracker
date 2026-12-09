@@ -95,6 +95,10 @@ function undoLast(characteristics: Characteristics): UndoResult {
         };
     }
 
+    // the spell itself lives in `knownSpells`, which the server handler takes back
+    if (entry.kind === 'spell')
+        return { ok: true, next: { ...characteristics, ledger }, entry };
+
     if ((characteristics.talents[entry.key] ?? 0) !== entry.to) return stale;
 
     const talents =

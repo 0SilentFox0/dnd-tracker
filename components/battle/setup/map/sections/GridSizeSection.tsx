@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { GridTypeChoice } from '../shared/GridTypeChoice';
+import { MapBiomeField } from '../shared/MapBiomeField';
 
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +20,7 @@ export function GridSizeSection({ editor }: { editor: BattleMapEditor }) {
     return (
         <div className="space-y-4">
             <GridTypeChoice value={grid} onChange={actions.setGridType} />
+            <MapBiomeField value={map.biome} onChange={actions.setBiome} />
             <div className="grid grid-cols-2 gap-3">
                 <div className="min-w-0">
                     <Label htmlFor="map-cols">{t('cols')}</Label>

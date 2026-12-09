@@ -565,6 +565,14 @@
       "squall": "Шквал",
       "fireBurst": "Вогняний вибух"
     },
+    "terrain": {
+      "coastal": "Узбережжя",
+      "desert": "Пустеля",
+      "rocky": "Скелі",
+      "tundra": "Тундра",
+      "wetland": "Болота",
+      "woodland": "Ліс"
+    },
     "sense": {
       "darkvision": "Темнозір",
       "blindsight": "Сліпочуття",
@@ -975,7 +983,7 @@
       "critImmunity": "критичне влучання по власнику стає звичайним",
       "noSpellcasting": "не може творити закляття",
       "passesWalls": "проходить крізь стіни та ґрати на мапі",
-      "ignoreDifficultTerrain": "ігнорує додаткову вартість руху по важкій місцевості",
+      "ignoreDifficultTerrain": "ігнорує додаткову вартість руху по важкій місцевості{hasTerrain, select, yes { (лише на картах: {terrain})} other {}}",
       "cunningAction": "{hasList, select, yes {{list}} other {Ривок, Відхід і Сховатися}} бонусною дією",
       "evasion": "рятівний кидок Спритності з половиною шкоди: успіх — 0, провал — половина",
       "proneDefense": "ближні атаки по цілі з перевагою, дальні — з недоліком",
