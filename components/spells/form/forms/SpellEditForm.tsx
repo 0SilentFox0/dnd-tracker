@@ -48,6 +48,8 @@ export function SpellEditForm({
 
     const listHref = `/campaigns/${id}/dm/spells`;
 
+    const viewHref = `${listHref}/${spellId}`;
+
     const issueText = useSpellIssueText();
 
     const [formData, setFormData] = useState<SpellFormData>(
@@ -91,7 +93,7 @@ export function SpellEditForm({
         }
 
         updateSpellMutation.mutate(formToPayload(formData), {
-            onSuccess: () => router.push(listHref),
+            onSuccess: () => router.push(viewHref),
             onError: (error) => console.error('Error updating spell:', error),
         });
     };
@@ -128,7 +130,7 @@ export function SpellEditForm({
                     name: formData.name ?? '',
                 }),
                 aside: t('spellEditor.page.editAside'),
-                back: { href: listHref, label: t('common.dmSections.spells') },
+                back: { href: viewHref, label: t('spellEditor.page.backToView') },
                 menu: (
                     <HudFormMenu
                         items={[
@@ -150,7 +152,7 @@ export function SpellEditForm({
             actions={
                 <>
                     <Button type="button" variant="outline" asChild>
-                        <Link href={listHref}>
+                        <Link href={viewHref}>
                             {t('common.actions.cancel')}
                         </Link>
                     </Button>

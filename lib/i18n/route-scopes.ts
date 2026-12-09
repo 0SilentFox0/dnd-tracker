@@ -151,7 +151,8 @@ export const ROUTE_SCOPES = {
     '[id]/show': ['story'],
     '[id]/acquaintances': ['story'],
     '[id]/dm/spells': CONTENT_LIST,
-    '[id]/dm/spells/[spellId]': PREVIEW,
+    '[id]/dm/spells/[spellId]': ['abilityDisplay', 'characterSheet'],
+    '[id]/dm/spells/[spellId]/edit': ['abilityEditor', 'reference'],
     '[id]/dm/spells/new': PREVIEW,
     '[id]/dm/spell-groups': CONTENT_LIST,
     '[id]/dm/races': CONTENT_EDIT,
@@ -211,7 +212,7 @@ const ROUTE_SYSTEM_PAGE: Partial<Record<RouteKey, SystemScopeSlot>> = {
     '[id]/dm/characters': 'dmCharacters',
     '[id]/dm/rules': 'dmRules',
     '[id]/dm/spells/new': 'dmSpells',
-    '[id]/dm/spells/[spellId]': 'dmSpells',
+    '[id]/dm/spells/[spellId]/edit': 'dmSpells',
 };
 
 export { systemPackScope };

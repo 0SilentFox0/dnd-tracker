@@ -58,6 +58,7 @@ export function UndoableResultDialog({
         <>
             <Button
                 type="button"
+                size="sm"
                 variant="outline"
                 onClick={() => setOpen(true)}
             >

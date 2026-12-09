@@ -58,7 +58,7 @@ export function SpellCardMenu({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild>
-                    <Link href={href}>
+                    <Link href={`${href}/edit`}>
                         <Pencil className="mr-2 size-4" />
                         {ta('edit')}
                     </Link>
