@@ -7,5 +7,7 @@ export { type UnitFormFieldsState } from './useUnitFormFields';
 export { useUnitPicker } from './useUnitPicker';
 export type { Unit } from './useUnits';
 export { useUnits, useUnitsCompact } from './useUnits';
+export { useUnitsKnowingSpell } from './useUnitsKnowingSpell';
 export { useUnitsList } from './useUnitsList';
 export { type SpellLookup, useUnitSpellIndex } from './useUnitSpellIndex';
+export type { UnitListItem } from '@/lib/api/units';

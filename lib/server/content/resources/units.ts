@@ -79,6 +79,19 @@ export const unitsResource = defineResource<
     list: async (actor, query) => {
         const units = await getCachedUnits(actor.campaignId);
 
+        const spellId = query.get('knowsSpell');
+
+        if (spellId)
+            return units
+                .filter(
+                    (u) =>
+                        u.knownSpells.includes(spellId) ||
+                        (u.spellcasting?.spells ?? []).some(
+                            (s) => s.spellId === spellId
+                        )
+                )
+                .map(({ id, name, avatar }) => ({ id, name, avatar }));
+
         return query.has('compact')
             ? units.map(({ id, name, avatar }) => ({ id, name, avatar }))
             : units;
