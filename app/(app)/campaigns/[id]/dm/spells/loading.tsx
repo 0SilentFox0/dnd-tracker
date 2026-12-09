@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { SpellsListSkeleton } from '@/components/spells/skeleton/SpellsListSkeleton';
 
-export default createRouteLoading({ variant: 'table', label: 'list' });
+export default function Loading() {
+    return <SpellsListSkeleton />;
+}

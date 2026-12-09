@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { UnitsListSkeleton } from '@/components/units/skeleton/UnitsListSkeleton';
 
-export default createRouteLoading({ variant: 'grid', label: 'list' });
+export default function Loading() {
+    return <UnitsListSkeleton />;
+}
