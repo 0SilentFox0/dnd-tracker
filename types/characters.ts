@@ -380,7 +380,7 @@ export interface DraftInput {
     backgroundChoices?: Picks;
     backgroundFeatPicks?: Picks;
     avatar?: string;
-    method: 'standard' | 'pointBuy';
+    method: 'standard' | 'pointBuy' | 'rolled';
     strength: number;
     dexterity: number;
     constitution: number;
