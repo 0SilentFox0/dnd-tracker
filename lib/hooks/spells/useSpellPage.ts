@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react';
 
 import { useMoveSpellToGroup, useSpell, useSpellGroups } from './useSpells';
 
+// deep import: the units barrel imports the spells barrel (cycle)
 import { useUnitsKnowingSpell } from '@/lib/hooks/units/useUnitsKnowingSpell';
 import { spellCardModel } from '@/lib/utils/spells/card-model';
 import { spellFlowModel } from '@/lib/utils/spells/flow-model';

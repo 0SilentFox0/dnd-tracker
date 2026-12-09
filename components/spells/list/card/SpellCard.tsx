@@ -56,7 +56,7 @@ export const SpellCard = memo(function SpellCard({
             <div className="absolute top-3 right-3 z-10">
                 <SpellCardMenu
                     spell={spell}
-                    href={href}
+                    editHref={`${href}/edit`}
                     spellGroups={spellGroups}
                     actions={actions}
                 />

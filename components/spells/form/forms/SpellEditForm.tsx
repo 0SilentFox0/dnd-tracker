@@ -157,10 +157,7 @@ export function SpellEditForm({
                 <>
                     <SpellFormPreview
                         data={formData}
-                        groupName={
-                            spellGroups.find((g) => g.id === formData.groupId)
-                                ?.name ?? null
-                        }
+                        groups={spellGroups}
                     />
                     <SourceNotes
                         campaignId={id}

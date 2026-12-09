@@ -49,7 +49,6 @@ describe('spellFlowModel on real spells', () => {
             key: 'options.abilities.dexterity',
         });
         expect(m.split).toEqual({ kind: 'save', onSuccess: 'half' });
-        expect(m.effects[0].damage).toBe(true);
         expect(m.upcast?.levels).toEqual([3, 4, 5, 6]);
         expect(m.upcast?.dice).toEqual(['8d6', '9d6', '10d6', '11d6']);
         expect(m.empty).toEqual(['conditions', 'zone', 'summon', 'movement']);
@@ -66,7 +65,6 @@ describe('spellFlowModel on real spells', () => {
         const m = spellFlowModel(real('Magic Missile'));
 
         expect(m.split).toBeNull();
-        expect(m.effects[0].damage).toBe(true);
     });
 
     it('Shield', () => {
@@ -74,18 +72,15 @@ describe('spellFlowModel on real spells', () => {
 
         const m = spellFlowModel(spell);
 
-        expect(m.reaction).toBe(true);
         expect(m.trigger.when[0]).toEqual({
             key: 'summary.text',
             params: { value: spell.casting?.trigger },
         });
-        expect(m.effects.every((e) => !e.damage)).toBe(true);
     });
 
     it('Counterspell', () => {
         const m = spellFlowModel(real('Counterspell'));
 
-        expect(m.reaction).toBe(true);
         expect(m.trigger.when[0].key).toBe('summary.text');
         expect(m.trigger.if[0].params?.ability).toEqual({
             key: 'options.abilities.constitution',
@@ -103,14 +98,12 @@ describe('spellFlowModel on real spells', () => {
         const m = spellFlowModel(real('Thunderwave'));
 
         expect(m.empty).not.toContain('movement');
-        expect(m.effects.filter((e) => e.damage)).toHaveLength(1);
-        expect(m.effects.filter((e) => !e.damage)).toHaveLength(1);
+        expect(m.effects).toHaveLength(2);
     });
 
     it('Cure Wounds', () => {
         const m = spellFlowModel(real('Cure Wounds'));
 
-        expect(m.effects[0].damage).toBe(false);
         expect(m.steps).toContainEqual(
             expect.objectContaining({ kind: 'dice', damage: false })
         );
@@ -125,7 +118,6 @@ describe('spellFlowModel on real spells', () => {
     it('Light', () => {
         const m = spellFlowModel(real('Light'));
 
-        expect(m.effects.every((e) => !e.damage)).toBe(true);
         expect(m.steps.some((s) => s.kind === 'dice')).toBe(false);
     });
 });

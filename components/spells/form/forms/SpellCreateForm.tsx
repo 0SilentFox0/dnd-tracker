@@ -89,10 +89,7 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
             side={
                 <SpellFormPreview
                         data={formData}
-                        groupName={
-                            spellGroups.find((g) => g.id === formData.groupId)
-                                ?.name ?? null
-                        }
+                        groups={spellGroups}
                     />
             }
         >

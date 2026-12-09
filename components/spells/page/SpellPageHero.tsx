@@ -137,7 +137,7 @@ export function SpellPageHero({
                     </Button>
                     <SpellCardMenu
                         spell={spell}
-                        href={hrefs.edit}
+                        editHref={hrefs.edit}
                         spellGroups={groups}
                         actions={{ onMoveToGroup: actions.moveToGroup }}
                     />

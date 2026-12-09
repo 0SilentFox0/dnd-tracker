@@ -31,8 +31,8 @@ function Branch({ title, children }: { title: string; children: ReactNode }) {
 export function SpellFlowPanel({ flow }: { flow: SpellFlowModel }) {
     const t = useTranslations('spells.view.flow');
 
-    const effects = flow.effects.map((effect, i) => (
-        <AbilityFlow key={i} summary={effect.summary} variant="card" palette="page" />
+    const effects = flow.effects.map((summary, i) => (
+        <AbilityFlow key={i} summary={summary} variant="card" palette="page" />
     ));
 
     const { split } = flow;

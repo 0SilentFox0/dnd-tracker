@@ -22,17 +22,11 @@ export type SpellFlowStep =
     | { kind: 'dice'; dice: string; damage: boolean }
     | { kind: 'upcast'; dice: string | null; targets: number | null };
 
-export interface SpellFlowEffect {
-    summary: AbilityFlowSummary;
-    damage: boolean;
-}
-
 export interface SpellFlowModel {
     mode: 'rules' | 'none';
-    reaction: boolean;
     trigger: AbilityFlowSummary;
     steps: SpellFlowStep[];
-    effects: SpellFlowEffect[];
+    effects: AbilityFlowSummary[];
     split:
         | { kind: 'save'; onSuccess: 'half' | 'none' }
         | { kind: 'attack'; halfOnMiss: boolean }
@@ -53,8 +47,6 @@ const CATEGORY_KINDS: Record<SpellFlowCategory, readonly string[]> = {
     ],
     movement: ['push', 'pull', 'moveTo', 'teleportTo', 'moveSelf', 'teleportSelf'],
 };
-
-const DAMAGE_KINDS = new Set(['dealDamage', 'dot']);
 
 const HEAL_KINDS = new Set(['heal', 'hot']);
 
@@ -143,7 +135,6 @@ export function spellFlowModel(spell: Spell): SpellFlowModel {
 
     return {
         mode: none ? 'none' : 'rules',
-        reaction: def.cost === 'reaction',
         trigger: {
             when: whenOf(def),
             if: ifOf(def.resolution),
@@ -166,10 +157,7 @@ export function spellFlowModel(spell: Spell): SpellFlowModel {
                   ]
                 : []),
         ],
-        effects: def.effects.map((e) => ({
-            summary: line(describeEffect(e)),
-            damage: DAMAGE_KINDS.has(e.kind),
-        })),
+        effects: def.effects.map((e) => line(describeEffect(e))),
         split: splitOf(def.resolution),
         empty: (Object.keys(CATEGORY_KINDS) as SpellFlowCategory[]).filter(
             (c) => !kinds.some((k) => CATEGORY_KINDS[c].includes(k))

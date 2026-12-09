@@ -21,7 +21,7 @@ import type { Spell, SpellGroup } from '@/types/spells';
 
 interface SpellCardMenuProps {
     spell: Spell;
-    href: string;
+    editHref: string;
     spellGroups: SpellGroup[];
     actions?: {
         onRemoveFromGroup?: (spellId: string) => void;
@@ -31,7 +31,7 @@ interface SpellCardMenuProps {
 
 export function SpellCardMenu({
     spell,
-    href,
+    editHref,
     spellGroups,
     actions,
 }: SpellCardMenuProps) {
@@ -58,7 +58,7 @@ export function SpellCardMenu({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild>
-                    <Link href={`${href}/edit`}>
+                    <Link href={editHref}>
                         <Pencil className="mr-2 size-4" />
                         {ta('edit')}
                     </Link>
