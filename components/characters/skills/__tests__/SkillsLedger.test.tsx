@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SkillsLedger } from '../SkillsLedger';
 
+import { DND_SKILLS } from '@/lib/constants/skills';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
 
 afterEach(cleanup);
@@ -32,10 +33,27 @@ describe('SkillsLedger', () => {
         ).toBeTruthy();
         expect(screen.getByText('characters.skills.level.1')).toBeTruthy();
         expect(
-            screen.getByText('characters.skills.source.background')
+            screen.getByTitle('characters.skills.source.background')
         ).toBeTruthy();
         expect(screen.getByText('+4')).toBeTruthy();
         expect(screen.getByText(/characters.skills.budget.class/)).toBeTruthy();
+    });
+
+    it('renders a full, non-truncated name in each of the 18 rows', () => {
+        const rows = DND_SKILLS.map((skill) => ({
+            ...view.rows[0],
+            skill,
+            sources: [],
+        }));
+
+        render(<SkillsLedger view={{ rows, budget: [] }} />);
+
+        expect(rows).toHaveLength(18);
+
+        for (const skill of DND_SKILLS)
+            expect(
+                screen.getByText(`gameTerms.dndSkills.${skill}`)
+            ).toBeTruthy();
     });
 
     it('is read-only without onCycle', () => {

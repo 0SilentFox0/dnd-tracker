@@ -41,6 +41,31 @@ describe('FormDialog', () => {
         expect(onSubmit).toHaveBeenCalledTimes(1);
     });
 
+    it('does not submit an enclosing form through the portal', () => {
+        const outer = vi.fn((e: React.FormEvent) => e.preventDefault());
+
+        const onSubmit = vi.fn();
+
+        render(
+            <form onSubmit={outer}>
+                <FormDialog
+                    dialog={{ open: true, onOpenChange: vi.fn(), title: 'T' }}
+                    submit={{ label: 'Go' }}
+                    onSubmit={onSubmit}
+                >
+                    <input aria-label="f" />
+                </FormDialog>
+            </form>
+        );
+
+        fireEvent.submit(
+            screen.getByLabelText('f').closest('form') as HTMLFormElement
+        );
+
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+        expect(outer).not.toHaveBeenCalled();
+    });
+
     it('cancel closes the dialog', () => {
         const { onOpenChange } = renderDialog();
 

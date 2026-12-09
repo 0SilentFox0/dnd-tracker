@@ -34,13 +34,16 @@ export function SkillsLedger({ view, onCycle }: SkillsLedgerProps) {
                 </ul>
             )}
 
-            <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-x-8">
                 {view.rows.map((row) => (
                     <li
                         key={row.skill}
-                        className="flex min-h-11 items-center gap-2 border-b border-hud-line/60 text-sm"
+                        title={row.sources
+                            .map((s) => t(`source.${s.kind}`))
+                            .join(', ')}
+                        className="flex min-h-11 items-center gap-2 border-b border-hud-line/60 text-sm whitespace-nowrap"
                     >
-                        <span className="min-w-0 flex-1 truncate">
+                        <span className="min-w-0 flex-1">
                             {tg(`dndSkills.${row.skill}`)}
                         </span>
                         <span className="text-xs text-muted-foreground">
@@ -51,14 +54,6 @@ export function SkillsLedger({ view, onCycle }: SkillsLedgerProps) {
                             level={row.level}
                             onCycle={onCycle && (() => onCycle(row.skill))}
                         />
-                        {row.sources.map((s) => (
-                            <span
-                                key={s.kind}
-                                className="text-xs text-muted-foreground uppercase"
-                            >
-                                {t(`source.${s.kind}`)}
-                            </span>
-                        ))}
                         <span className="w-8 text-right tabular-nums">
                             {signed(row.bonus)}
                         </span>
