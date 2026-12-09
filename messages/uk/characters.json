@@ -30,6 +30,7 @@
       "abilityScores": "Характеристики",
       "combatParams": "Бойові параметри",
       "personalAbility": "Персональне вміння",
+      "fromClass": "Від класу",
       "savingThrows": "Рятівні кидки",
       "skills": "Навички"
     },

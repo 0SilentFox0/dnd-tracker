@@ -30,6 +30,7 @@
       "abilityScores": "Ability scores",
       "combatParams": "Combat parameters",
       "personalAbility": "Personal ability",
+      "fromClass": "From class",
       "savingThrows": "Saving throws",
       "skills": "Skills"
     },

@@ -7,6 +7,7 @@ import { useCharacter, useUpdateCharacter } from './useCharacters';
 
 import { ApiError } from '@/lib/api/client';
 import { useCampaignMembers } from '@/lib/hooks/campaigns';
+import { useClassMode } from '@/lib/hooks/classes';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { characterToFormData } from '@/lib/utils/characters/character-form';
@@ -40,7 +41,10 @@ export function useCharacterEditor({
 
     const [seededFor, setSeededFor] = useState<string | null>(null);
 
+    const classMode = useClassMode(campaignId);
+
     const form = useCharacterForm({
+        classesById: classMode.byId,
         requireRace: system?.lineage,
         requireClass: system ? statColumnsOf(system).has('classes') : undefined,
         onSubmit: async (data) => {

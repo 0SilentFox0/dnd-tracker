@@ -97,6 +97,7 @@ export function NewCharacterForm({
         requireClass: hasClasses,
         seedCharacteristics: system.characteristics.defaults,
         recommendScores: classMode.byId,
+        classesById: classMode.byId,
         onSubmit: async (data) => {
             const created = await create.mutateAsync(
                 refsRef.current?.ready

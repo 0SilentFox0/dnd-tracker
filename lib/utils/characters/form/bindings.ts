@@ -1,3 +1,4 @@
+import type { AbilityKey } from '@/lib/constants/abilities';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { CharacterFormData } from '@/types/characters';
 
@@ -57,13 +58,14 @@ function characteristicsBinding(
 export function buildCharacterFormBindings(
     formData: CharacterFormData,
     setFormData: SetFormData,
-    handlers: CharacterFormHandlers
+    handlers: CharacterFormHandlers,
+    classSaves: readonly AbilityKey[] = []
 ) {
     return {
         basicInfo: sectionBinding(formData, setFormData, 'basicInfo'),
         abilityScores: sectionBinding(formData, setFormData, 'abilityScores'),
         combatStats: sectionBinding(formData, setFormData, 'combatStats'),
-        skills: { data: formData.skills, handlers },
+        skills: { data: formData.skills, handlers, classSaves },
         spellcasting: sectionBinding(formData, setFormData, 'spellcasting'),
         abilities: sectionBinding(formData, setFormData, 'abilities'),
         characteristics: characteristicsBinding(formData, setFormData),

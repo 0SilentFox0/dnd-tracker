@@ -20,20 +20,25 @@ export function CharacterSkillsSection({
     const {
         data: { savingThrows, skills },
         handlers,
+        classSaves,
     } = skillsGroup;
 
     return (
         <div className="w-full space-y-5">
             <HudSection panel title={t('savingThrows')}>
                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-                    {DND_SAVING_THROWS.map((ability) => (
+                    {DND_SAVING_THROWS.map((ability) => {
+                        const fromClass = classSaves.includes(ability);
+
+                        return (
                         <Label
                             variant="plain"
                             key={ability}
                             className="flex h-11 cursor-pointer items-center gap-3 border-b border-hud-line/60"
                         >
                             <Checkbox
-                                checked={savingThrows[ability] || false}
+                                checked={fromClass || savingThrows[ability] || false}
+                                disabled={fromClass}
                                 onCheckedChange={() =>
                                     handlers.toggleSavingThrow(ability)
                                 }
@@ -42,8 +47,14 @@ export function CharacterSkillsSection({
                             <span className="text-sm">
                                 {tg(`abilities.${ability}.label`)}
                             </span>
+                            {fromClass && (
+                                <span className="text-xs text-muted-foreground">
+                                    {t('fromClass')}
+                                </span>
+                            )}
                         </Label>
-                    ))}
+                        );
+                    })}
                 </div>
             </HudSection>
 

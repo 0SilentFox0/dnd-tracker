@@ -6,6 +6,7 @@ import {
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
 import { characterToFormData } from '@/lib/utils/characters/character-form';
+import { classSaveKeys } from '@/lib/utils/characters/classes';
 import { buildCharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { defaultCharacterFormData } from '@/lib/utils/characters/form/defaults';
 import { withRecommendedScores } from '@/lib/utils/characters/form/recommended-scores';
@@ -18,6 +19,7 @@ interface UseCharacterFormOptions {
     initialData?: Partial<Character> | Partial<CharacterFormData>;
     type?: CharacterTypeValue;
     recommendScores?: Record<string, GameClassData>;
+    classesById?: Record<string, GameClassData>;
     requireRace?: boolean;
     requireClass?: boolean;
     seedCharacteristics?: () => SystemData | undefined;
@@ -155,6 +157,18 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
         }
     }, [options]);
 
+    const classesById = options.classesById ?? recommendScores;
+
+    const firstClassId = formData.basicInfo.classes?.[0]?.classId;
+
+    const fromClass = useMemo(
+        () =>
+            classSaveKeys([
+                { class: (firstClassId && classesById?.[firstClassId]) || null },
+            ]),
+        [firstClassId, classesById]
+    );
+
     const {
         basicInfo,
         abilityScores,
@@ -168,7 +182,8 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
             buildCharacterFormBindings(
                 formData,
                 recommendScores ? setWithRecommendation : setFormData,
-                { toggleSavingThrow, toggleSkill }
+                { toggleSavingThrow, toggleSkill },
+                fromClass
             ),
         [
             formData,
@@ -176,6 +191,7 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
             setWithRecommendation,
             toggleSavingThrow,
             toggleSkill,
+            fromClass,
         ]
     );
 
