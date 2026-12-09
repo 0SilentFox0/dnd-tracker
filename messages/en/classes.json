@@ -48,6 +48,7 @@
     "armor": "Armor proficiencies",
     "weapons": "Weapon proficiencies",
     "tools": "Tool proficiencies",
+    "halfProficiency": "Half proficiency in skills",
     "skillCount": "Skills to choose",
     "skillList": "Skills to choose from",
     "caster": "Caster type",

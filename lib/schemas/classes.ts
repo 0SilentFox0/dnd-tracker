@@ -195,6 +195,7 @@ export const createClassSchema = z
         subclasses: z.array(subclassSchema).max(20).default([]),
         columns: columnsSchema.default([]),
         spellList: z.string().trim().min(1).max(40).nullable().optional(),
+        halfProficiency: z.boolean().optional(),
     })
     .refine(uniqueSubclassIds, duplicateSubclass)
     .superRefine(refineTable);
@@ -233,6 +234,7 @@ export const updateClassSchema = z
         subclasses: z.array(subclassSchema).max(20).optional(),
         columns: columnsSchema.optional(),
         spellList: z.string().trim().min(1).max(40).nullable().optional(),
+        halfProficiency: z.boolean().optional(),
     })
     .refine(uniqueSubclassIds, duplicateSubclass)
     .superRefine(refineTable);

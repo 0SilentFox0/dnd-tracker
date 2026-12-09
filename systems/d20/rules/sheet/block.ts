@@ -1,3 +1,4 @@
+import { d20HalfProficiency } from './half-proficiency';
 import { abilityLines, armorTotal, checkBonus } from './lines';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
@@ -34,12 +35,16 @@ export const d20SheetBlock: SheetBlock = ({
 
     const skillLevels = readSkillLevels(c.skills);
 
+    const classHalf = d20HalfProficiency(classes ?? []);
+
     const skills = DND_SKILLS.map((key) => {
         const meta = DND_SKILL_META[key];
 
         const level = skillLevels[key] ?? 0;
 
         const proficient = level >= 1 || !!choices?.skills.has(key);
+
+        const half = !proficient && (level === 0.5 || classHalf);
 
         const expertise =
             proficient && (level === 2 || !!choices?.expertise.has(key));
@@ -51,8 +56,8 @@ export const d20SheetBlock: SheetBlock = ({
             proficient,
             bonus: checkBonus(
                 scores[meta.ability],
-                proficient,
-                expertise ? prof * 2 : prof
+                proficient || half,
+                proficient ? (expertise ? prof * 2 : prof) : Math.floor(prof / 2)
             ),
             ...(expertise && { expertise: true as const }),
         };

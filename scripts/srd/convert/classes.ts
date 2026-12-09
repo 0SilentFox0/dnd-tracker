@@ -17,6 +17,7 @@ import {
     EXTRA_COLUMNS,
     FEATURE_LEVELS,
     type FeatureOption,
+    HALF_PROFICIENCY_CLASSES,
     KEEP_SPELL_LISTS,
     MULTICLASS_PROFICIENCIES,
     POOL_COLUMNS,
@@ -112,9 +113,17 @@ function withMulticlass(
     traits: ReturnType<typeof parseCoreTraits>,
     classSlug: string
 ) {
+    const half = HALF_PROFICIENCY_CLASSES.has(classSlug)
+        ? { half: true as const }
+        : {};
+
     const entry = MULTICLASS_PROFICIENCIES[classSlug];
 
-    if (!entry) return traits;
+    if (!entry)
+        return {
+            ...traits,
+            proficiencies: { ...traits.proficiencies, ...half },
+        };
 
     const { skills, ...lists } = entry;
 
@@ -133,7 +142,7 @@ function withMulticlass(
 
     return {
         ...traits,
-        proficiencies: { ...traits.proficiencies, multiclass },
+        proficiencies: { ...traits.proficiencies, ...half, multiclass },
     };
 }
 

@@ -93,6 +93,18 @@ export function ProficiencyLists({ data, patch }: Props) {
                     patch({ proficiencies: { ...data.proficiencies, weapons } })
                 }
             />
+            <Label
+                variant="plain"
+                className="ds-span flex items-center gap-2 text-sm"
+            >
+                <Checkbox
+                    checked={data.halfProficiency === true}
+                    onCheckedChange={(checked) =>
+                        patch({ halfProficiency: checked === true })
+                    }
+                />
+                {t('classes.basics.halfProficiency')}
+            </Label>
             <ListInput
                 id="class-tools"
                 label={t('classes.basics.tools')}

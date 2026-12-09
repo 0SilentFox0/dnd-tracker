@@ -129,7 +129,11 @@ export interface RuleSystemDefinition {
         initiativeRange?(rules: Ruleset): { min: number; max: number };
     };
     stats?: { columns: readonly StatColumnsPart[] };
-    sheet?: { blocks: readonly SheetBlock[] };
+    sheet?: {
+        blocks: readonly SheetBlock[];
+        /** Whether the classes halve the proficiency bonus on unproficient checks */
+        halfProficiency?(classes: readonly ResolvedClassEntry[]): boolean;
+    };
     characteristics: {
         /** The `characteristics` column carries system data (otherwise it is dropped on write) */
         persisted: boolean;

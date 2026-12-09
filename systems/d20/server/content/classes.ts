@@ -52,10 +52,14 @@ async function assertNameFree(
         });
 }
 
+const withHalf = <T extends object>(profs: T, half: boolean | undefined) =>
+    half === undefined ? profs : { ...profs, half };
+
 function updateData(data: UpdateInput): Prisma.GameClassUncheckedUpdateInput {
     const {
         savingThrows,
         proficiencies,
+        halfProficiency,
         skillChoices,
         features,
         subclasses,
@@ -66,7 +70,9 @@ function updateData(data: UpdateInput): Prisma.GameClassUncheckedUpdateInput {
     return {
         ...rest,
         ...(savingThrows && { savingThrows: toInputJson(savingThrows) }),
-        ...(proficiencies && { proficiencies: toInputJson(proficiencies) }),
+        ...(proficiencies && {
+            proficiencies: toInputJson(withHalf(proficiencies, halfProficiency)),
+        }),
         ...(skillChoices && { skillChoices: toInputJson(skillChoices) }),
         ...(features && { features: toInputJson(features) }),
         ...(subclasses && { subclasses: toInputJson(subclasses) }),
@@ -116,7 +122,9 @@ export const classesResource = defineResource<
                 color: data.color ?? null,
                 hitDie: data.hitDie,
                 savingThrows: toInputJson(data.savingThrows),
-                proficiencies: toInputJson(data.proficiencies),
+                proficiencies: toInputJson(
+                    withHalf(data.proficiencies, data.halfProficiency)
+                ),
                 skillChoices: toInputJson(data.skillChoices),
                 caster: data.caster,
                 spellcastingAbility: data.spellcastingAbility,

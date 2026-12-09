@@ -57,6 +57,11 @@ describe('convertClasses', () => {
         ]);
     });
 
+    it('only Bard carries the half-proficiency flag', () => {
+        expect(cls('Bard').proficiencies.half).toBe(true);
+        expect(cls('Fighter').proficiencies.half).toBeUndefined();
+    });
+
     it('multiclass skill grant: Bard any skill, Fighter none', () => {
         expect(cls('Bard').proficiencies.multiclass).toMatchObject({
             skills: { count: 1, from: [...DND_SKILLS] },

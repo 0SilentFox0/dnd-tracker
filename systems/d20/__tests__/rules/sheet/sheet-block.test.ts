@@ -219,7 +219,30 @@ describe('d20SheetBlock', () => {
 
         expect(by.stealth).toMatchObject({ bonus: 2 + 6, expertise: true });
         expect(by.acrobatics).toMatchObject({ proficient: true, bonus: 2 + 3 });
-        expect(by.arcana.proficient).toBe(false);
+        expect(by.arcana).toMatchObject({ proficient: false, bonus: 0 + 1 });
+    });
+
+    it('class half-proficiency adds floor(prof/2) only to unproficient skills', () => {
+        const p = hero({ dexterity: 14 }, 3);
+
+        const out = d20SheetBlock(
+            ctxOf(p, {
+                character: {
+                    ...ctxOf(p).character,
+                    dexterity: 14,
+                    skills: { stealth: true },
+                },
+                classes: [
+                    { class: { halfProficiency: true } },
+                ] as unknown as ResolvedClassEntry[],
+            })
+        );
+
+        const by = Object.fromEntries(out.skills!.map((s) => [s.key, s]));
+
+        expect(by.stealth.bonus).toBe(2 + 3);
+        expect(by.acrobatics.bonus).toBe(2 + 1);
+        expect(by.athletics.bonus).toBe(2 + 1);
     });
 
     it('proficiency from the manual flag or from choices; expertise doubles it only when proficient', () => {

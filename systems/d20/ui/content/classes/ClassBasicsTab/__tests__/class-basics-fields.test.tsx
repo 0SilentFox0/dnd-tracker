@@ -99,6 +99,21 @@ describe('SavingThrowsField', () => {
 });
 
 describe('ProficiencyLists', () => {
+    it('toggles the half-proficiency flag', () => {
+        const patch = vi.fn();
+
+        render(<ProficiencyLists data={cls()} patch={patch} />);
+
+        fireEvent.click(
+            screen
+                .getByText('classes.basics.halfProficiency')
+                .closest('label')!
+                .querySelector('button')!
+        );
+
+        expect(patch).toHaveBeenCalledWith({ halfProficiency: true });
+    });
+
     it('parses a comma list into the matching proficiency only', () => {
         const patch = vi.fn();
 

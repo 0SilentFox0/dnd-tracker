@@ -22,6 +22,7 @@ import { d20MaxHp } from './rules/progression/max-hp';
 import { D20_REACTIONS } from './rules/reactions';
 import { D20_PROFICIENCY, D20_SAVES } from './rules/saves';
 import { d20SheetBlock } from './rules/sheet/block';
+import { d20HalfProficiency } from './rules/sheet/half-proficiency';
 import { rollFromSheet } from './rules/sheet-roll';
 import { upgradeD20State } from './rules/state';
 import { D20_STAT_COLUMNS } from './rules/stats';
@@ -58,7 +59,10 @@ export const D20_MODULE: RuleSystemDefinition = {
         }),
     },
     stats: { columns: [{ owns: D20_STAT_COLUMNS }] },
-    sheet: { blocks: [d20SheetBlock] },
+    sheet: {
+        blocks: [d20SheetBlock],
+        halfProficiency: d20HalfProficiency,
+    },
     characteristics: {
         persisted: false,
         columnView: {

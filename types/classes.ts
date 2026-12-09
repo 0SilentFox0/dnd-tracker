@@ -41,6 +41,7 @@ export interface GameClassData {
         skills?: { count: number; from: string[] };
     };
     skillChoices: { count: number; from: string[] };
+    halfProficiency?: boolean;
     caster: ClassCaster;
     spellcastingAbility: AbilityKey | null;
     features: ClassFeature[];

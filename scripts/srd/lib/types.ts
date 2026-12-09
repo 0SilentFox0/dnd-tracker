@@ -91,6 +91,7 @@ export interface ClassRow {
         armor: string[];
         weapons: string[];
         tools: string[];
+        half?: boolean;
         multiclass?: {
             armor: string[];
             weapons: string[];
