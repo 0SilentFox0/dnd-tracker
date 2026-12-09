@@ -40,6 +40,7 @@ const DEFAULTS: { [K in SpellOnlyKind]: Omit<SpellOnlyEffect<K>, 'kind'> } = {
     remoteSensor: { rounds: 10, at: 'aim' },
     showTokens: { radiusFeet: 30, rounds: 10, at: 'caster' },
     setWeather: { weather: 'rain' },
+    disperseZones: { tag: 'gas', radiusFeet: 15, at: 'aim' },
     worldTravel: { companions: 0 },
     createTerrain: {
         terrain: 'difficult',

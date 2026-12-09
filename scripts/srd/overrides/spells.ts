@@ -681,6 +681,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: SPELL_DURATION,
             terrain: ['difficult'],
             side: 'all',
+            burnsOn: ['fire'],
             onEnter: saveRestrained('dexterity'),
             onTurnStart: saveRestrained('dexterity'),
         }),
@@ -1638,6 +1639,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: HOUR,
             terrain: ['obscured'],
             side: 'all',
+            gas: true,
         }),
     },
     'srd-2024_darkness': {
@@ -1831,6 +1833,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: TEN_MINUTES,
             terrain: ['obscured'],
             side: 'all',
+            gas: true,
             move: { feet: 10, by: 'drift' },
             onEnter: areaSave('constitution', 'poison'),
             onTurnEnd: areaSave('constitution', 'poison'),
@@ -1850,7 +1853,8 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: MINUTE,
             terrain: ['obscured'],
             side: 'all',
-            move: { feet: 10, by: 'drift' },
+            gas: true,
+            move: { feet: 10, by: 'drift', steer: true },
             onEnter: areaSave('dexterity', 'fire'),
             onTurnEnd: areaSave('dexterity', 'fire'),
         }),
@@ -1995,6 +1999,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: SPELL_DURATION,
             terrain: ['obscured'],
             side: 'all',
+            gas: true,
             onTurnStart: {
                 save: { ability: 'constitution' },
                 effects: [

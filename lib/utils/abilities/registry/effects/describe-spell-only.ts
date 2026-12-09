@@ -31,6 +31,7 @@ type SpellOnly = Extract<
             | 'remoteSensor'
             | 'showTokens'
             | 'setWeather'
+            | 'disperseZones'
             | 'worldTravel'
             | 'chooseOne';
     }
@@ -61,6 +62,7 @@ const SPELL_ONLY_KINDS = new Set([
     'remoteSensor',
     'showTokens',
     'setWeather',
+    'disperseZones',
     'worldTravel',
     'chooseOne',
 ]);
@@ -394,6 +396,13 @@ export function describeSpellOnly(
             return [
                 seg('summary.spellOnly.setWeather', {
                     weather: seg(`summary.spellOnly.weather.${effect.weather}`),
+                }),
+            ];
+
+        case 'disperseZones':
+            return [
+                seg('summary.spellOnly.disperseZones', {
+                    radius: amountOf(effect.radiusFeet),
                 }),
             ];
 

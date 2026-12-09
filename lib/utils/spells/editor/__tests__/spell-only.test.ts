@@ -21,6 +21,7 @@ describe('spell-only kinds', () => {
             'burst',
             'chooseOne',
             'createTerrain',
+            'disperseZones',
             'grantAbility',
             'grantCast',
             'grantSpell',

@@ -1196,6 +1196,7 @@
       "remoteSensor": "око: {hasRadius, select, yes {радіус {radius} фт} other {радіус огляду туману}}, {rounds}{hasMove, select, yes {, рухається на {feet} фт {by, select, bonusAction {бонусною дією} other {дією}}} other {}}",
       "showTokens": "показує істот у радіусі {radius} фт на {rounds}",
       "setWeather": "погода: {weather}",
+      "disperseZones": "розвіює газові хмари в радіусі {radius} фт",
       "worldTravel": "подорож до маркера світу (+{companions} супутників)",
       "weather": {
         "rain": "дощ",

@@ -194,4 +194,29 @@ describe('pruneExpiredMapEffects', () => {
             pruneExpiredMapEffects(withSensors, Number.POSITIVE_INFINITY)
         ).not.toHaveProperty('sensors');
     });
+
+    it('disperseZones clears gas cells around the aim and leaves other zones', () => {
+        const cell = (zoneId: string) => ({ kind: 'hazard' as const, zoneId });
+
+        const zone = (spellName: string, gas?: true) => ({
+            casterId: 'x',
+            spellId: spellName,
+            spellName,
+            side: 'all' as const,
+            triggers: {},
+            ...(gas && { gas }),
+        });
+
+        const withGas = {
+            ...map,
+            terrain: { '9:9': cell('fog'), '10:9': cell('fog'), '2:2': cell('fog'), '9:10': cell('web') },
+            spellZones: { fog: zone('Fog', true), web: zone('Web') },
+        } as BattleMapConfig;
+
+        const out = run([{ kind: 'disperseZones', tag: 'gas', radiusFeet: 15, at: 'aim' }], {
+            map: withGas,
+        });
+
+        expect(Object.keys(out.map?.terrain ?? {}).sort()).toEqual(['2:2', '9:10']);
+    });
 });

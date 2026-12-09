@@ -64,7 +64,8 @@ export const mapEffectAnchorFits = (d: {
         if (
             e.kind !== 'revealFog' &&
             e.kind !== 'remoteSensor' &&
-            e.kind !== 'showTokens'
+            e.kind !== 'showTokens' &&
+            e.kind !== 'disperseZones'
         )
             return true;
 

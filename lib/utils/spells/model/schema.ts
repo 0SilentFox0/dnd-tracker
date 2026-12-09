@@ -29,6 +29,7 @@ import {
     SpellMagicSchema,
 } from '@/lib/utils/spells/model/magic-schema';
 import {
+    DisperseZonesSchema,
     MAP_EFFECT_SCHEMAS,
     SetWeatherSchema,
 } from '@/lib/utils/spells/model/map-effects';
@@ -375,6 +376,7 @@ const ChooseOneSchema = z.object({
                 WeaponOverrideSchema,
                 SuppressConditionsSchema,
                 SetWeatherSchema,
+                DisperseZonesSchema,
                 SystemOptionSchema,
             ])
         )

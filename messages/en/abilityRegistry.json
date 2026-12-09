@@ -1196,6 +1196,7 @@
       "remoteSensor": "eye: {hasRadius, select, yes {radius {radius} ft} other {fog vision radius}}, {rounds}{hasMove, select, yes {, moves {feet} ft as {by, select, bonusAction {a bonus action} other {an action}}} other {}}",
       "showTokens": "shows creatures within {radius} ft for {rounds}",
       "setWeather": "weather: {weather}",
+      "disperseZones": "disperses gas clouds within {radius} ft",
       "worldTravel": "travels to a world marker (+{companions} companions)",
       "weather": {
         "rain": "rain",

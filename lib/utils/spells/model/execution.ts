@@ -66,6 +66,7 @@ export const BATTLE_MAP_KINDS: readonly string[] = [
     'remoteSensor',
     'showTokens',
     'setWeather',
+    'disperseZones',
 ];
 
 export function battleMapEffectsOf(

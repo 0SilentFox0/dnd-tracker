@@ -37,3 +37,24 @@ describe('p11d2 zone rows', () => {
         expect(zoneOf('magic-circle').blocksTeleport).toMatchObject({ dir: 'in', save: 'charisma' });
     });
 });
+
+describe('p11d2 gas, burn and steer rows', () => {
+    it('gas clouds carry the gas tag', () => {
+        for (const slug of ['fog-cloud', 'stinking-cloud', 'cloudkill', 'incendiary-cloud'])
+            expect(zoneOf(slug).gas, slug).toBe(true);
+    });
+
+    it('web burns on fire, incendiary cloud can be steered', () => {
+        expect(zoneOf('web').burnsOn).toEqual(['fire']);
+        expect(zoneOf('incendiary-cloud').move).toMatchObject({ by: 'drift', steer: true });
+    });
+
+    it('create or destroy water offers rain or dispersing gas at the aim', () => {
+        const row = get('create-or-destroy-water');
+
+        const choose = (row.spellEffects ?? []).find((e) => e.kind === 'chooseOne') as { options: { kind: string }[] };
+
+        expect(choose.options.map((o) => o.kind)).toEqual(expect.arrayContaining(['setWeather', 'disperseZones']));
+        expect((row.targeting as { kind: string }).kind).toBe('template');
+    });
+});

@@ -1627,7 +1627,23 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
                 sheet(8, 'hour'),
             ]),
-            'create-or-destroy-water': utility(),
+            'create-or-destroy-water': utility(aimPoint(30), [
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        { kind: 'setWeather', weather: 'rain' },
+                        {
+                            kind: 'disperseZones',
+                            tag: 'gas',
+                            radiusFeet: 15,
+                            at: 'aim',
+                        },
+                        note(
+                            'Fills or empties containers with up to 10 gallons of water; the DM resolves it.'
+                        ),
+                    ],
+                },
+            ]),
             creation: utility(SELF, [askDm()]),
             fabricate: utility(SELF, [askDm()]),
             'continual-flame': effects(touch(), [

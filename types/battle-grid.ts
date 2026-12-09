@@ -222,7 +222,9 @@ export interface SpellZoneRuntime {
     move?: {
         feet: number;
         by: 'action' | 'bonusAction' | 'drift' | 'free';
+        steer?: true;
     };
+    steerDir?: { dx: number; dy: number };
     movedRound?: number;
     onTurnEnd?: ZoneTrigger;
     onRound?: Array<{ round: number } & ZoneTrigger>;
@@ -242,6 +244,8 @@ export interface SpellZoneRuntime {
     hidden?: true;
     consumeOnFire?: true;
     suppress?: 'magic';
+    gas?: true;
+    burnsOn?: Array<'fire'>;
 }
 
 export interface WallSegment {

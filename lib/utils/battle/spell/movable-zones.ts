@@ -17,7 +17,9 @@ export function movableZonesOf(
             ([, z]) =>
                 z.casterId === casterId &&
                 (z.move?.by === by ||
-                    (by === 'bonusAction' && z.move?.by === 'free'))
+                    (by === 'bonusAction' &&
+                        (z.move?.by === 'free' ||
+                            (z.move?.by === 'drift' && z.move.steer))))
         )
         .map(([id, z]) => ({
             id,
