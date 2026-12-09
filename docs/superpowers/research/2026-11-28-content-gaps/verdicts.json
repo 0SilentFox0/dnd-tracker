@@ -83,10 +83,8 @@
         "keys": []
       },
       "srd-2024_arcanists-magic-aura": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MAGIC_AURA_MASK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "extra_armor-of-agathys": {
         "verdict": "FULL",
@@ -169,10 +167,8 @@
         "keys": []
       },
       "srd-2024_calm-emotions": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "INDIFFERENCE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_chain-lightning": {
         "verdict": "FULL",
@@ -313,10 +309,8 @@
         "keys": []
       },
       "srd-2024_create-or-destroy-water": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ZONE_DISPERSE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_create-undead": {
         "verdict": "PARTIAL",
@@ -441,10 +435,8 @@
         "keys": []
       },
       "srd-2024_dream": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REST_DENIAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_druidcraft": {
         "verdict": "NARRATIVE",
@@ -495,10 +487,8 @@
         "keys": []
       },
       "srd-2024_eyebite": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FORCED_BEHAVIOR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_fabricate": {
         "verdict": "FULL",
@@ -517,17 +507,12 @@
         "keys": []
       },
       "srd-2024_fear": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FORCED_BEHAVIOR",
-          "FEAR_INCOMPLETE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_feather-fall": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FALL_DAMAGE_MODEL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_find-familiar": {
         "verdict": "PARTIAL",
@@ -600,10 +585,8 @@
         "keys": []
       },
       "srd-2024_forbiddance": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ZONE_NOTELEPORT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_forcecage": {
         "verdict": "PARTIAL",
@@ -647,10 +630,8 @@
         "keys": []
       },
       "srd-2024_glibness": {
-        "verdict": "NONE",
-        "keys": [
-          "CHECK_ROLL_FLOOR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_globe-of-invulnerability": {
         "verdict": "FULL",
@@ -794,10 +775,8 @@
         "keys": []
       },
       "srd-2024_incendiary-cloud": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DRIFT_DIRECTION_CHOICE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_inflict-wounds": {
         "verdict": "FULL",
@@ -816,10 +795,8 @@
         "keys": []
       },
       "srd-2024_irresistible-dance": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_SAVE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_jump": {
         "verdict": "FULL",
@@ -904,10 +881,8 @@
         "keys": []
       },
       "srd-2024_major-image": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ILLUSION_SIGHT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_mass-cure-wounds": {
         "verdict": "FULL",
@@ -952,16 +927,12 @@
         "keys": []
       },
       "srd-2024_mind-spike": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_minor-illusion": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ILLUSION_SIGHT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_mirage-arcane": {
         "verdict": "FULL",
@@ -1008,16 +979,12 @@
         ]
       },
       "srd-2024_phantasmal-force": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ILLUSION_STUDY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_phantasmal-killer": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DOT_FAIL_SAVE_TIMING"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_phantom-steed": {
         "verdict": "FULL",
@@ -1080,20 +1047,16 @@
         ]
       },
       "srd-2024_private-sanctum": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "BARRIER_ZONE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_produce-flame": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_programmed-illusion": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ILLUSION_SIGHT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_project-image": {
         "verdict": "FULL",
@@ -1244,10 +1207,8 @@
         "keys": []
       },
       "srd-2024_silent-image": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ILLUSION_SIGHT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_simulacrum": {
         "verdict": "PARTIAL",
@@ -1387,10 +1348,8 @@
         ]
       },
       "srd-2024_tiny-hut": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "BARRIER_SPELL_BLOCK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_tongues": {
         "verdict": "FULL",
@@ -1401,10 +1360,8 @@
         "keys": []
       },
       "srd-2024_tree-stride": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TERRAIN_OBJECT_TARGET"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_true-polymorph": {
         "verdict": "PARTIAL",
@@ -1481,10 +1438,8 @@
         "keys": []
       },
       "srd-2024_web": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ENVIRONMENT_INTERACTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_weird": {
         "verdict": "FULL",
@@ -1495,10 +1450,8 @@
         "keys": []
       },
       "srd-2024_wind-wall": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MISSILE_WALL_D20"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_wish": {
         "verdict": "PARTIAL",

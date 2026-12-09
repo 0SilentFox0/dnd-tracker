@@ -141,3 +141,7 @@ Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they
 
 - `BattleMapConfig.biome?` (`types/battle-grid.ts`, значення `MAP_BIOMES` у `lib/constants/map-biomes.ts`) — нейтральна мітка карти; d20 без `biome` працює як раніше. Редагується `MapBiomeField` у налаштуванні бою й вкладці фону бібліотеки карт (`useBattleMapEditor.setBiome`, ключі `maps.biome`).
 - Прапор `ignoreDifficultTerrain` має необов'язкове `terrain`: шлях (`grid/edges.ts`, `path.ts`) ігнорує важку місцевість лише на карті з цим біомом (Terrain Strider ×6). Біом на рівні карти — наближення для змішаних карт.
+
+## Зони-ілюзії й бар'єри (Ч11d-2)
+
+Заклинні зони несуть `illusion`/`seenThroughBy`/`revealOnTrigger`, `blocksTeleport`, `blocksSpells`, `gas`, `burnsOn`, `move.steer` (`types/battle-grid.ts`, `spells/model/zone-schema-factory.ts`). Зір і туман читають ілюзії через `illusoryCellsFor`: без жодної ілюзорної зони на карті (`hasIllusions`) шлях зору й `tiles/derive.ts` не змінюються. Деталі — [battle.md](battle.md#заклинання-srd-ч11d-2-зони-й-ілюзії).

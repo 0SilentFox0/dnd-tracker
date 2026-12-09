@@ -2477,7 +2477,9 @@
             "size": "tiny",
             "ac": 18,
             "hp": 20,
-            "count": 4,
+            "count": {
+              "ability": "spellcasting"
+            },
             "duration": {
               "rounds": 10
             },
@@ -2501,7 +2503,9 @@
             "size": "small",
             "ac": 16,
             "hp": 25,
-            "count": 4,
+            "count": {
+              "ability": "spellcasting"
+            },
             "duration": {
               "rounds": 10
             },
@@ -2525,7 +2529,9 @@
             "size": "medium",
             "ac": 13,
             "hp": 40,
-            "count": 4,
+            "count": {
+              "ability": "spellcasting"
+            },
             "duration": {
               "rounds": 10
             },
@@ -2571,7 +2577,7 @@
       },
       {
         "kind": "note",
-        "text": "The size sets the object stat block; Large objects count as two. The object count is capped at four and Huge objects are not modelled."
+        "text": "The size sets the object stat block; Medium or smaller objects follow the spellcasting modifier (max 10), Large objects are fixed at two and Huge objects are not modelled."
       }
     ],
     "lists": [
@@ -3148,20 +3154,106 @@
     },
     "spellEffects": [
       {
-        "kind": "sheetEffect",
-        "duration": {
-          "amount": 1,
-          "unit": "day"
-        }
-      },
-      {
-        "kind": "askDm"
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "beast",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "celestial",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "construct",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "dragon",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "elemental",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "fey",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "fiend",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "humanoid",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "monstrosity",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "plant",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "creatureTypeAs",
+            "type": "undead",
+            "duration": {
+              "rounds": 14400
+            }
+          },
+          {
+            "kind": "note",
+            "text": "False Aura: the object shows the aura the caster picks to detection magic."
+          }
+        ]
       }
     ],
     "lists": [
       "Wizard"
-    ],
-    "executionMode": "utility"
+    ]
   },
   {
     "slug": "srd-2024_astral-projection",
@@ -4895,33 +4987,24 @@
     },
     "spellEffects": [
       {
-        "kind": "suppressConditions",
-        "conditions": [
-          "charmed",
-          "frightened"
-        ],
-        "rounds": 10
-      },
-      {
         "kind": "chooseOne",
         "options": [
           {
-            "kind": "flag",
-            "flag": "conditionImmunity",
+            "kind": "suppressConditions",
             "conditions": [
               "charmed",
               "frightened"
             ],
-            "duration": {
-              "rounds": 10
-            }
+            "rounds": 10,
+            "immune": true
           },
           {
             "kind": "applyCondition",
-            "condition": "no_damage_dealt",
+            "condition": "indifferent",
             "duration": {
               "rounds": 10
-            }
+            },
+            "breakOnDamage": true
           }
         ]
       }
@@ -5636,6 +5719,7 @@
           "obscured"
         ],
         "side": "all",
+        "gas": true,
         "move": {
           "feet": 10,
           "by": "drift"
@@ -7674,12 +7758,38 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "circle",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 20,
+      "exact": true,
+      "range": 30
     },
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "setWeather",
+            "weather": "rain"
+          },
+          {
+            "kind": "disperseZones",
+            "tag": "gas",
+            "radiusFeet": 15,
+            "at": "aim"
+          },
+          {
+            "kind": "note",
+            "text": "Fills or empties containers with up to 10 gallons of water; the DM resolves it."
+          }
+        ]
+      }
+    ],
     "lists": [
       "Cleric",
       "Druid"
@@ -10124,6 +10234,13 @@
         "damageType": "psychic"
       },
       {
+        "kind": "flag",
+        "flag": "noRestBenefit",
+        "duration": {
+          "rounds": 14400
+        }
+      },
+      {
         "kind": "note",
         "text": "The messenger delivers a message of up to ten words; on a failed save the target gains no benefit from its rest."
       }
@@ -11070,7 +11187,10 @@
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "immunityAfterSave": {
+        "rounds": 10
+      }
     },
     "spellEffects": [
       {
@@ -11082,14 +11202,21 @@
             "duration": {
               "rounds": 10
             },
-            "breakOnDamage": true
+            "breakOnDamage": true,
+            "endsOn": [
+              "allyHelp"
+            ]
           },
           {
             "kind": "applyCondition",
             "condition": "frightened",
             "duration": {
               "rounds": 10
-            }
+            },
+            "endsOn": [
+              "outOfSight"
+            ],
+            "endsMinFeet": 60
           },
           {
             "kind": "applyCondition",
@@ -11099,6 +11226,132 @@
             }
           }
         ]
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "linkedToCondition": "frightened",
+        "ability": {
+          "id": "eyebite-flee",
+          "name": "Eyebite: Panicked",
+          "trigger": {
+            "event": "turnStart"
+          },
+          "effects": [
+            {
+              "kind": "forcedAction",
+              "action": "flee",
+              "target": "self"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grantCast",
+        "label": "Eyebite: Asleep",
+        "cost": "action",
+        "duration": {
+          "rounds": 10
+        },
+        "cast": {
+          "targeting": {
+            "kind": "enemy",
+            "range": 60
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wisdom",
+            "onSuccess": "none",
+            "immunityAfterSave": {
+              "rounds": 10
+            }
+          },
+          "dice": 0,
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "unconscious",
+              "duration": {
+                "rounds": 10
+              },
+              "breakOnDamage": true,
+              "endsOn": [
+                "allyHelp"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grantCast",
+        "label": "Eyebite: Panicked",
+        "cost": "action",
+        "duration": {
+          "rounds": 10
+        },
+        "cast": {
+          "targeting": {
+            "kind": "enemy",
+            "range": 60
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wisdom",
+            "onSuccess": "none",
+            "immunityAfterSave": {
+              "rounds": 10
+            }
+          },
+          "dice": 0,
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "frightened",
+              "duration": {
+                "rounds": 10
+              },
+              "endsOn": [
+                "outOfSight"
+              ],
+              "endsMinFeet": 60
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grantCast",
+        "label": "Eyebite: Sickened",
+        "cost": "action",
+        "duration": {
+          "rounds": 10
+        },
+        "cast": {
+          "targeting": {
+            "kind": "enemy",
+            "range": 60
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "wisdom",
+            "onSuccess": "none",
+            "immunityAfterSave": {
+              "rounds": 10
+            }
+          },
+          "dice": 0,
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "poisoned",
+              "duration": {
+                "rounds": 10
+              }
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -11385,6 +11638,32 @@
         "condition": "frightened",
         "duration": {
           "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom",
+          "when": "noSightOfSource"
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "linkedToCondition": "frightened",
+        "ability": {
+          "id": "fear-flee",
+          "name": "Fear: flee",
+          "trigger": {
+            "event": "turnStart"
+          },
+          "effects": [
+            {
+              "kind": "forcedAction",
+              "action": "flee",
+              "target": "self"
+            }
+          ]
         }
       }
     ],
@@ -11433,10 +11712,10 @@
     },
     "spellEffects": [
       {
-        "kind": "sheetEffect",
+        "kind": "flag",
+        "flag": "noFallDamage",
         "duration": {
-          "amount": 1,
-          "unit": "minute"
+          "rounds": 10
         }
       }
     ],
@@ -11444,8 +11723,7 @@
       "Bard",
       "Sorcerer",
       "Wizard"
-    ],
-    "executionMode": "utility"
+    ]
   },
   {
     "slug": "srd-2024_find-familiar",
@@ -12422,7 +12700,8 @@
         "terrain": [
           "obscured"
         ],
-        "side": "all"
+        "side": "all",
+        "gas": true
       }
     },
     "resolution": {
@@ -12475,6 +12754,9 @@
         "rounds": 14400,
         "label": "Forbiddance",
         "side": "all",
+        "blocksTeleport": {
+          "dir": "in"
+        },
         "onEnter": {
           "who": {
             "tags": [
@@ -12563,6 +12845,10 @@
         "barrier": {
           "blocks": "both",
           "who": "all"
+        },
+        "blocksTeleport": {
+          "dir": "out",
+          "save": "charisma"
         }
       }
     },
@@ -12572,7 +12858,7 @@
     "spellEffects": [
       {
         "kind": "note",
-        "text": "Teleporting or planar travel out of the cage needs a Charisma save; the DM resolves it."
+        "text": "Leaving the cage by teleportation or planar travel needs a Charisma save, which the engine rolls for teleports; the DM resolves the rest."
       }
     ],
     "lists": [
@@ -13660,16 +13946,31 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "glibness",
-        "positive": true,
+        "kind": "grantAbility",
+        "target": "self",
         "duration": {
           "rounds": 600
+        },
+        "ability": {
+          "id": "glibness-floor",
+          "name": "Glibness",
+          "trigger": {
+            "event": "passive"
+          },
+          "effects": [
+            {
+              "kind": "rollModifier",
+              "roll": "check",
+              "mode": "floor",
+              "min": 15,
+              "checkAbility": "charisma"
+            }
+          ]
         }
       },
       {
         "kind": "note",
-        "text": "The caster treats Charisma checks as at least 15 and cannot be forced to lie."
+        "text": "Truth-detecting magic reports the caster as truthful."
       }
     ],
     "lists": [
@@ -14554,6 +14855,18 @@
         "rounds": 14400,
         "label": "Hallowed Ground",
         "side": "all",
+        "blocksTeleport": {
+          "dir": "both",
+          "who": {
+            "tags": [
+              "celestial",
+              "elemental",
+              "fey",
+              "fiend",
+              "undead"
+            ]
+          }
+        },
         "barrier": {
           "blocks": "enter",
           "who": {
@@ -16178,9 +16491,11 @@
           "obscured"
         ],
         "side": "all",
+        "gas": true,
         "move": {
           "feet": 10,
-          "by": "drift"
+          "by": "drift",
+          "steer": true
         },
         "onEnter": {
           "save": {
@@ -16699,7 +17014,18 @@
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "onSuccessEffects": [
+        {
+          "kind": "modifyStat",
+          "stat": "speed",
+          "percent": -100,
+          "until": "turnEnd",
+          "duration": {
+            "rounds": 1
+          }
+        }
+      ]
     },
     "spellEffects": [
       {
@@ -16709,7 +17035,8 @@
           "rounds": 10
         },
         "saveEnds": {
-          "ability": "wisdom"
+          "ability": "wisdom",
+          "by": "action"
         }
       },
       {
@@ -16718,14 +17045,16 @@
         "percent": -100,
         "duration": {
           "rounds": 10
-        }
+        },
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "flag",
         "flag": "disadvantage",
         "duration": {
           "rounds": 10
-        }
+        },
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "flag",
@@ -16735,14 +17064,16 @@
         ],
         "duration": {
           "rounds": 10
-        }
+        },
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "flag",
         "flag": "advantageForAttackers",
         "duration": {
           "rounds": 10
-        }
+        },
+        "linkedToCondition": "charmed"
       }
     ],
     "lists": [
@@ -17778,6 +18109,19 @@
       "zone": {
         "rounds": 600,
         "side": "all",
+        "blocksTeleport": {
+          "dir": "in",
+          "save": "charisma",
+          "who": {
+            "tags": [
+              "celestial",
+              "elemental",
+              "fey",
+              "fiend",
+              "undead"
+            ]
+          }
+        },
         "barrier": {
           "blocks": "enter",
           "who": {
@@ -18150,6 +18494,12 @@
         "rounds": 100,
         "label": "Major Image",
         "side": "all",
+        "terrain": [
+          "blocksSight"
+        ],
+        "illusion": {
+          "study": "investigation"
+        },
         "move": {
           "feet": 120,
           "by": "action"
@@ -18850,6 +19200,14 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "flag",
+        "flag": "revealed",
+        "to": "grantSource",
+        "duration": {
+          "rounds": 600
+        }
       }
     ],
     "lists": [
@@ -18897,6 +19255,9 @@
         "terrain": [
           "blocksSight"
         ],
+        "illusion": {
+          "study": "investigation"
+        },
         "side": "all"
       }
     },
@@ -19781,7 +20142,17 @@
       "ability": "intelligence",
       "onSuccess": "none"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "dot",
+        "damagePerRound": "2d8",
+        "damageType": "psychic",
+        "duration": {
+          "rounds": 10
+        },
+        "tick": "sourceTurnStart"
+      }
+    ],
     "lists": [
       "Bard",
       "Sorcerer",
@@ -19827,13 +20198,37 @@
         "damageType": "psychic"
       },
       {
-        "kind": "applyCondition",
-        "condition": "frightened",
+        "kind": "grantAbility",
+        "target": "targets",
         "duration": {
           "rounds": 10
         },
         "saveEnds": {
           "ability": "wisdom"
+        },
+        "modifiers": [
+          {
+            "kind": "flag",
+            "flag": "disadvantage"
+          },
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": "all"
+          }
+        ],
+        "ability": {
+          "id": "phantasmal-killer-fear",
+          "name": "Phantasmal Killer",
+          "trigger": {
+            "event": "passive"
+          },
+          "effects": [
+            {
+              "kind": "note",
+              "text": "Disadvantage on ability checks and attack rolls; a failed save at turn end deals the damage again."
+            }
+          ]
         }
       },
       {
@@ -19845,7 +20240,8 @@
         "duration": {
           "rounds": 10
         },
-        "linkedToCondition": true
+        "linkedToCondition": true,
+        "tick": "failedSave"
       }
     ],
     "lists": [
@@ -20715,24 +21111,36 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "cube",
+      "size": 30,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 120,
+      "zone": {
+        "rounds": 14400,
+        "label": "Private Sanctum",
+        "side": "all",
+        "terrain": [
+          "blocksSight"
+        ],
+        "blocksTeleport": {
+          "dir": "both"
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "sheetEffect",
-        "duration": {
-          "amount": 24,
-          "unit": "hour"
-        }
+        "kind": "note",
+        "text": "The sanctum is sized 30 ft; sound, divination and planar travel properties stay with the DM."
       }
     ],
     "lists": [
       "Wizard"
-    ],
-    "executionMode": "utility"
+    ]
   },
   {
     "slug": "srd-2024_produce-flame",
@@ -20841,6 +21249,10 @@
         "rounds": 14400,
         "label": "Programmed Illusion",
         "hidden": true,
+        "revealOnTrigger": true,
+        "illusion": {
+          "study": "investigation"
+        },
         "side": "all",
         "onEnter": {
           "effects": [
@@ -22172,7 +22584,8 @@
         "amount": {
           "spellRoll": 100
         },
-        "damageType": "bludgeoning"
+        "damageType": "bludgeoning",
+        "fall": true
       },
       {
         "kind": "applyCondition",
@@ -22197,7 +22610,8 @@
             {
               "kind": "dealDamage",
               "amount": "10d6",
-              "damageType": "bludgeoning"
+              "damageType": "bludgeoning",
+              "fall": true
             }
           ]
         }
@@ -23569,6 +23983,12 @@
         "rounds": 100,
         "label": "Silent Image",
         "side": "all",
+        "terrain": [
+          "blocksSight"
+        ],
+        "illusion": {
+          "study": "investigation"
+        },
         "move": {
           "feet": 60,
           "by": "action"
@@ -24756,6 +25176,7 @@
           "obscured"
         ],
         "side": "all",
+        "gas": true,
         "onTurnStart": {
           "save": {
             "ability": "constitution"
@@ -26415,6 +26836,9 @@
         "barrier": {
           "blocks": "both",
           "who": "enemies"
+        },
+        "blocksSpells": {
+          "maxLevel": 3
         }
       }
     },
@@ -26424,7 +26848,7 @@
     "spellEffects": [
       {
         "kind": "note",
-        "text": "The hut bars the caster’s enemies; weather, opacity and the block on spells of level 3 or lower are not modelled."
+        "text": "The hut bars the caster’s enemies and shuts out spells of level 3 or lower; weather and opacity are not modelled."
       }
     ],
     "lists": [
@@ -26550,28 +26974,47 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "template",
-      "shape": "circle",
-      "size": 5,
-      "side": "all",
-      "maxTargets": 20,
-      "exact": true,
-      "range": 500
+      "kind": "self"
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "teleportSelf"
-      },
-      {
-        "kind": "mark",
-        "markId": "tree-stride",
-        "positive": true,
-        "target": "self",
+        "kind": "grantCast",
+        "label": "Tree Stride",
+        "cost": "movement",
+        "moveFeet": 10,
         "duration": {
           "rounds": 10
+        },
+        "target": "self",
+        "cast": {
+          "targeting": {
+            "kind": "template",
+            "shape": "circle",
+            "size": 5,
+            "side": "all",
+            "maxTargets": 20,
+            "exact": true,
+            "range": 500
+          },
+          "resolution": {
+            "kind": "auto"
+          },
+          "dice": 0,
+          "teleportSelf": true,
+          "effects": [
+            {
+              "kind": "mark",
+              "markId": "tree-stride",
+              "positive": true,
+              "target": "self",
+              "duration": {
+                "rounds": 10
+              }
+            }
+          ]
         }
       }
     ],
@@ -28000,6 +28443,9 @@
           "difficult"
         ],
         "side": "all",
+        "burnsOn": [
+          "fire"
+        ],
         "onEnter": {
           "save": {
             "ability": "dexterity"
