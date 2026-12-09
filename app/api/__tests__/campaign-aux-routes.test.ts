@@ -24,7 +24,11 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/supabase/world-map-storage', () => ({
     createWorldMapUploadTicket: mocks.ticket,
+    createLocationUploadTicket: vi.fn(),
+    createUnitProfileUploadTicket: vi.fn(),
     ownedWorldMapPath: vi.fn(),
+    ownedLocationPath: vi.fn(),
+    ownedUnitProfilePath: vi.fn(),
     removeWorldMapFiles: vi.fn(),
 }));
 vi.mock('@/lib/server/assistant/proposals', () => ({
