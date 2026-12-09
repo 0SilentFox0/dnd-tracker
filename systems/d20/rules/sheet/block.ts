@@ -2,7 +2,7 @@ import { d20HalfProficiency } from './half-proficiency';
 import { abilityLines, armorTotal, checkBonus } from './lines';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { readSkillLevels } from '@/lib/constants/skill-levels';
+import { effectiveSkillLevels } from '@/lib/constants/skill-levels';
 import { DND_SKILL_META, DND_SKILLS } from '@/lib/constants/skills';
 import { hitDiceLabel } from '@/lib/utils/characters/classes';
 import { abilityLabel } from '@/lib/utils/characters/sheet/line-parts';
@@ -33,9 +33,10 @@ export const d20SheetBlock: SheetBlock = ({
     const isSaveProficient = (key: AbilityKey) =>
         !!manualSaves[key] || !!p.abilities.saveProficiencies?.includes(key);
 
-    const skillLevels = readSkillLevels(c.skills);
-
-    const classHalf = d20HalfProficiency(classes ?? []);
+    const skillLevels = effectiveSkillLevels(
+        c.skills,
+        d20HalfProficiency(classes ?? [])
+    );
 
     const skills = DND_SKILLS.map((key) => {
         const meta = DND_SKILL_META[key];
@@ -44,7 +45,7 @@ export const d20SheetBlock: SheetBlock = ({
 
         const proficient = level >= 1 || !!choices?.skills.has(key);
 
-        const half = !proficient && (level === 0.5 || classHalf);
+        const half = !proficient && level === 0.5;
 
         const expertise =
             proficient && (level === 2 || !!choices?.expertise.has(key));

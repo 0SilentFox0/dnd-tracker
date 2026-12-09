@@ -40,3 +40,14 @@ export const nextManualLevel = (current: unknown, shown = 0): SkillLevel => {
 
     return CYCLE.find((l) => l > base) ?? 0;
 };
+
+export const effectiveSkillLevels = (
+    raw: unknown,
+    half: boolean
+): Partial<Record<DndSkill, SkillLevel>> => {
+    const manual = readSkillLevels(raw);
+
+    return half
+        ? Object.fromEntries(DND_SKILLS.map((s) => [s, manual[s] ?? 0.5]))
+        : manual;
+};

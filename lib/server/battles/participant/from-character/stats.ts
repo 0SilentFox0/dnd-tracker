@@ -17,7 +17,8 @@ import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { classSaves } from '@/lib/utils/characters/classes';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
-import { proficientSkills } from '@/lib/utils/characters/skills';
+import { proficientSkills, readSkillLevels } from '@/lib/utils/characters/skills';
+import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { type Ruleset } from '@/lib/utils/rules';
@@ -54,7 +55,21 @@ function characterProficiencies(
 
     const dndSkillProficiencies = proficientSkills(rawSkills);
 
-    return { saveProficiencies, classProficiency, dndSkillProficiencies };
+    const skillLevels = Object.fromEntries(
+        Object.entries(readSkillLevels(rawSkills)).filter(
+            ([, level]) => level === 0.5 || level === 2
+        )
+    ) as NonNullable<BattleParticipant['abilities']['skillLevels']>;
+
+    const half = halfProficiencyOf(rules, resolvedClasses ?? []);
+
+    return {
+        saveProficiencies,
+        classProficiency,
+        dndSkillProficiencies,
+        skillLevels,
+        half,
+    };
 }
 
 type RuleSystem = ReturnType<typeof ruleSystemOf>;
@@ -79,6 +94,8 @@ function participantAbilities(a: {
     dndSkillProficiencies: NonNullable<
         BattleParticipant['abilities']['skillProficiencies']
     >;
+    skillLevels: NonNullable<BattleParticipant['abilities']['skillLevels']>;
+    half: boolean;
 }): BattleParticipant['abilities'] {
     const {
         character,
@@ -92,6 +109,8 @@ function participantAbilities(a: {
         classProficiency,
         saveProficiencies,
         dndSkillProficiencies,
+        skillLevels,
+        half,
     } = a;
 
     const modifiers = {
@@ -136,6 +155,8 @@ function participantAbilities(a: {
         ...(dndSkillProficiencies.length && {
             skillProficiencies: dndSkillProficiencies,
         }),
+        ...(Object.keys(skillLevels).length > 0 && { skillLevels }),
+        ...(half && { halfProficiency: true }),
     };
 }
 
@@ -210,8 +231,13 @@ export function assembleParticipant(a: {
         ? (character.primaryAbility as AbilityKey)
         : undefined;
 
-    const { saveProficiencies, classProficiency, dndSkillProficiencies } =
-        characterProficiencies(character, resolvedClasses, rules);
+    const {
+        saveProficiencies,
+        classProficiency,
+        dndSkillProficiencies,
+        skillLevels,
+        half,
+    } = characterProficiencies(character, resolvedClasses, rules);
 
     const computedMaxHp = characterBaseHp(character, {
         entries: resolvedClasses,
@@ -238,6 +264,8 @@ export function assembleParticipant(a: {
             classProficiency,
             saveProficiencies,
             dndSkillProficiencies,
+            skillLevels,
+            half,
         }),
         combatStats: combatStatsOf(character, baseStats, computedMaxHp, rules),
         spellcasting: spell.spellcasting,

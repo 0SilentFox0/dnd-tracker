@@ -110,10 +110,17 @@ function bonusFrom(
         (!!actor.abilities.skillProficiencies?.includes(skill) ||
             listed('skillProficiency', skill));
 
+    const manual = skill ? actor.abilities.skillLevels?.[skill] : undefined;
+
+    const half = !proficient && (manual === 0.5 || (!!skill && !!actor.abilities.halfProficiency));
+
+    const expert = manual === 2 || (!!skill && listed('skillExpertise', skill));
+
     const proficiency = proficient
-        ? actor.abilities.proficiencyBonus *
-          (skill && listed('skillExpertise', skill) ? 2 : 1)
-        : 0;
+        ? actor.abilities.proficiencyBonus * (expert ? 2 : 1)
+        : half
+          ? Math.floor(actor.abilities.proficiencyBonus / 2)
+          : 0;
 
     const exhaustion =
         exhaustionVariant(actor, rules) === '2024'

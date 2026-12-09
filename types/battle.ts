@@ -272,6 +272,9 @@ export interface BattleParticipantAbilities {
     proficiencies?: { armor: string[]; weapons: string[] };
     saveProficiencies?: AbilityKey[];
     skillProficiencies?: DndSkill[];
+    /** Manual half (0.5) and expertise (2) levels; the rest of the proficient skills are 1. */
+    skillLevels?: Partial<Record<DndSkill, 0.5 | 2>>;
+    halfProficiency?: true;
     heroDice?: {
         melee?: Record<number, string>;
         ranged?: Record<number, string>;

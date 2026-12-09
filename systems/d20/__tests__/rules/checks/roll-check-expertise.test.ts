@@ -78,3 +78,33 @@ describe('checkBonus: expertise', () => {
         ).toBe(6);
     });
 });
+
+describe('checkBonus: half proficiency and manual expertise', () => {
+    const withAbilities = (extra: object, profs: string[] = []) => {
+        const a = actor([], profs);
+
+        Object.assign(a.abilities, extra);
+
+        return a;
+    };
+
+    const bonus = (a: BattleParticipant, skill: 'stealth' | 'arcana') =>
+        checkBonus(a, { skill }, [], DEFAULT_RULES).bonus;
+
+    it('manual expertise level doubles proficiency', () => {
+        expect(
+            bonus(withAbilities({ skillLevels: { stealth: 2 } }, ['stealth']), 'stealth')
+        ).toBe(6);
+    });
+
+    it('class half proficiency adds floor(prof/2) to unproficient skills only', () => {
+        const a = withAbilities({ halfProficiency: true }, ['stealth']);
+
+        expect(bonus(a, 'arcana')).toBe(1);
+        expect(bonus(a, 'stealth')).toBe(3);
+    });
+
+    it('manual 0.5 gives half without the class flag', () => {
+        expect(bonus(withAbilities({ skillLevels: { arcana: 0.5 } }), 'arcana')).toBe(1);
+    });
+});

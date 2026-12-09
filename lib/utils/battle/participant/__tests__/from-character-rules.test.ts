@@ -123,4 +123,22 @@ describe('createBattleParticipantFromCharacter: навички героя', () =
 
         expect('skillProficiencies' in q.abilities).toBe(false);
     });
+
+    it('manual half and expertise levels reach the snapshot', async () => {
+        const p = await createBattleParticipantFromCharacter(
+            { ...character, skills: { stealth: 2, arcana: 0.5, athletics: 1 } } as never,
+            'b1',
+            ParticipantSide.ALLY,
+            undefined,
+            context,
+            { rules: DEFAULT_RULES }
+        );
+
+        expect(p.abilities.skillLevels).toEqual({ stealth: 2, arcana: 0.5 });
+        expect([...(p.abilities.skillProficiencies ?? [])].sort()).toEqual([
+            'athletics',
+            'stealth',
+        ]);
+        expect('halfProficiency' in p.abilities).toBe(false);
+    });
 });
