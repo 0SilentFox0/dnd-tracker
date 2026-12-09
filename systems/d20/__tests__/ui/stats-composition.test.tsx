@@ -17,6 +17,9 @@ vi.mock('@/systems/d20/ui/battle/SlotGrid', () => ({
         <div>slots:{participant.id}</div>
     ),
 }));
+vi.mock('@/lib/hooks/classes', () => ({
+    useClassMode: () => ({ classes: [], enabled: false, byId: {}, pending: false }),
+}));
 vi.mock('@/systems/d20/ui/stats/CharacterCombatParams', () => ({
     CharacterCombatParams: ({
         extraFields,
@@ -36,6 +39,7 @@ vi.mock('@/systems/d20/ui/units/UnitFiveEFields', () => ({
 const bindings = (data: Record<string, unknown> = {}, set = vi.fn()) =>
     ({
         abilityScores: { data, set },
+        basicInfo: { data: {}, set: vi.fn() },
         combatStats: {},
     }) as never;
 
@@ -100,6 +104,57 @@ describe('d20 CharacterAbilityScores', () => {
         fireEvent.blur(input);
 
         expect(set).toHaveBeenCalledWith('strength', 14);
+    });
+});
+
+describe('d20 CharacterAbilityScores methods', () => {
+    afterEach(cleanup);
+
+    const config = { campaignId: 'c' };
+
+    it('shows the three methods and writes scores through set()', () => {
+        const set = vi.fn();
+
+        render(
+            <CharacterAbilityScores
+                abilityScores={{ data: {}, set } as never}
+                methods={config}
+            />
+        );
+
+        expect(screen.getAllByRole('button').length).toBeGreaterThanOrEqual(3);
+
+        fireEvent.click(screen.getByText('characters.draft.scores.rolled'));
+        expect(set).toHaveBeenCalledTimes(6);
+
+        set.mockClear();
+        fireEvent.click(
+            screen.getByText(/characters\.draft\.scores\.pointBuy/)
+        );
+        expect(set).toHaveBeenCalledWith('strength', 8);
+
+        set.mockClear();
+        fireEvent.click(screen.getByText('characters.draft.scores.standard'));
+        expect(set).toHaveBeenCalledWith('strength', 8);
+        expect(set).toHaveBeenCalledWith('constitution', 15);
+    });
+
+    it('keeps the free-form grid', () => {
+        const set = vi.fn();
+
+        render(
+            <CharacterAbilityScores
+                abilityScores={{ data: {}, set } as never}
+                methods={config}
+            />
+        );
+
+        const input = document.getElementById('strength') as HTMLElement;
+
+        fireEvent.change(input, { target: { value: '25' } });
+        fireEvent.blur(input);
+
+        expect(set).toHaveBeenCalledWith('strength', 25);
     });
 });
 

@@ -12,6 +12,7 @@ export const SYSTEM_UI_KIT = [
     '@/components/battle/participants/Section',
     '@/components/spells/book/SpellBookPages',
     '@/components/characters/rest/CharacterPickList',
+    '@/components/characters/abilities/AbilityMethodPicker',
     '@/components/abilities',
     '@/components/abilities/flow/AbilityFlow',
     '@/components/artifacts/ArtifactCard',

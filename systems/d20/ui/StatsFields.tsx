@@ -8,7 +8,7 @@ import { CharacterAbilityScores } from '@/systems/d20/ui/stats/CharacterAbilityS
 import { CharacterCombatParams } from '@/systems/d20/ui/stats/CharacterCombatParams';
 
 export function StatsFields({
-    bindings: { abilityScores, combatStats },
+    bindings: { abilityScores, combatStats, basicInfo },
     campaignId,
     mode,
     classArmor,
@@ -40,7 +40,14 @@ export function StatsFields({
     return (
         <>
             <HudSection title={t('form.sections.abilityScores')}>
-                <CharacterAbilityScores abilityScores={abilityScores} />
+                <CharacterAbilityScores
+                    abilityScores={abilityScores}
+                    methods={{
+                        campaignId,
+                        classId: basicInfo.data.classes?.[0]?.classId,
+                        archetype: basicInfo.data.archetype,
+                    }}
+                />
             </HudSection>
             <HudSection title={t('form.sections.combatParams')}>
                 <CharacterCombatParams
