@@ -1,4 +1,4 @@
-import { hasMarker } from './trade-markers';
+import { hasMarker, withoutMarker } from './trade-markers';
 
 import { textRef, upsertLabeled } from '@/lib/utils/battle/kit';
 import type { AfterAttackHook } from '@/lib/utils/rules/systems/types';
@@ -29,16 +29,6 @@ export const withReactionMarker = (
         round
     );
 
-const withoutPending = (p: BattleParticipant): BattleParticipant => ({
-    ...p,
-    battleData: {
-        ...p.battleData,
-        activeEffects: p.battleData.activeEffects.filter(
-            (e) => !e.effects.some((x) => x.type === REACTION_PENDING)
-        ),
-    },
-});
-
 /** Reaction Strike: the bearer's queued free blow lands once the charger's attack has resolved */
 export const wfrpReactionStrikeAfterAttack: AfterAttackHook = (ctx) => {
     const defender = ctx.participants.find(
@@ -48,7 +38,7 @@ export const wfrpReactionStrikeAfterAttack: AfterAttackHook = (ctx) => {
     if (!defender || !hasMarker(defender, REACTION_PENDING)) return null;
 
     const cleared = ctx.participants.map((p) =>
-        p.basicInfo.id === ctx.defenderId ? withoutPending(p) : p
+        p.basicInfo.id === ctx.defenderId ? withoutMarker(p, REACTION_PENDING) : p
     );
 
     return (

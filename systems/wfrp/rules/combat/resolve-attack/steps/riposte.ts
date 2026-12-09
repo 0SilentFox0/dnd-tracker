@@ -35,20 +35,18 @@ export function withRiposte(
     )
         return r;
 
-    const win = { weapon, sl: -o.netSl, rawRoll: o.defender.rawRoll, roll: o.defender.roll };
-
-    const location = hitLocation(win.rawRoll, s.split);
+    const location = hitLocation(o.defender.rawRoll, s.split);
 
     const hit = mitigateWfrpDamage({
         attacker: target,
         target: attacker,
-        weapon: win.weapon.damageBonus ?? 0,
+        weapon: weapon.damageBonus ?? 0,
         amount: 1,
-        margin: Math.max(0, win.sl),
+        margin: Math.max(0, -o.netSl),
         location,
         crit: false,
-        attackRoll: win.roll,
-        attack: win.weapon,
+        attackRoll: o.defender.roll,
+        attack: weapon,
         rng,
         rules,
         map,

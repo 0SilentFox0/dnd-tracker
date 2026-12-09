@@ -40,9 +40,9 @@ export const withTradeMarker = (
         round
     );
 
-export const withoutTradeMarker = (
+export const withoutMarker = (
     p: BattleParticipant,
-    marker: TradeMarker
+    marker: string
 ): BattleParticipant => ({
     ...p,
     battleData: {

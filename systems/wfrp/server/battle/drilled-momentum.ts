@@ -1,6 +1,6 @@
 import { drilledNeighbours } from '../../rules/combat/drilled';
 import { loseMomentum, withMomentum } from '../../rules/combat/momentum';
-import { isInFighting, withoutTradeMarker } from '../../rules/combat/trade-markers';
+import { isInFighting, withoutMarker } from '../../rules/combat/trade-markers';
 import { hasTalent } from '../../rules/traits/talents';
 import { applyChanges, reject } from './preamble';
 
@@ -52,7 +52,7 @@ export function leaveInFighting(
     return applyChanges(
         ctx,
         actor,
-        [withoutTradeMarker(loseMomentum(actor), 'inFighting')],
+        [withoutMarker(loseMomentum(actor), 'inFighting')],
         textRef('battleWfrp.log.inFightingLeave', {
             name: actor.basicInfo.name,
         })
