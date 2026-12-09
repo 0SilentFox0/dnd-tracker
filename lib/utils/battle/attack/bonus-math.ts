@@ -194,9 +194,9 @@ export function rollModeReasonsOf(
 
     const targetSeesInvisible = !!target && seesInvisible(env, target, attacker);
 
-    const attackerRevealed = isRevealed(ps, attacker);
+    const attackerRevealed = isRevealed(ps, attacker, target);
 
-    const targetRevealed = isRevealed(ps, target);
+    const targetRevealed = isRevealed(ps, target, attacker);
 
     const proneDefense = target
         ? labels(

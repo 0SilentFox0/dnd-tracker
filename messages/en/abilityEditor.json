@@ -121,6 +121,8 @@
     "escapeDcFixed": "Fixed DC",
     "breakOnDamageFrom": "Ends when damaged by",
     "endsOn": "Also ends when",
+    "endsMinFeet": "Only at least this far away (ft)",
+    "to": "Visible to",
     "saveTally": "Counter (like Flesh to Stone)",
     "saveTallySuccesses": "Successes",
     "saveTallyFailures": "Failures",
@@ -184,6 +186,15 @@
     },
     "revealed": {
       "label": "Revealed by light (no invisibility benefit)"
+    },
+    "creatureTypeAs": {
+      "label": "Treated as a creature type",
+      "fields": {
+        "type": "Creature type"
+      }
+    },
+    "noRestBenefit": {
+      "label": "The next rest restores nothing"
     },
     "guaranteedHit": {
       "label": "Guaranteed hit"

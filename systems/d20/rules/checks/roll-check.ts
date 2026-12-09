@@ -187,7 +187,14 @@ export function rollCheck(input: CheckRollInput): CheckRollResult {
         round: input.round,
         map: input.map,
         rules,
-    }).filter((m) => needed !== undefined || m.effect.mode === 'reroll');
+    }).filter(
+        (m) =>
+            (m.effect.checkAbility === undefined ||
+                m.effect.checkAbility === abilityOf(subject)) &&
+            (needed !== undefined ||
+                m.effect.mode === 'reroll' ||
+                m.effect.mode === 'floor')
+    );
 
     const adjusted = mods.length
         ? applyD20RollMods({

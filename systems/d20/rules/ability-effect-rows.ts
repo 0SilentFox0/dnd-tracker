@@ -1,3 +1,4 @@
+import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import {
     type FieldMeta,
     seg,
@@ -44,6 +45,13 @@ const fields: readonly FieldMeta[] = [
         input: 'text',
         optional: true,
         visibleWhen: whenMode('addDice'),
+    },
+    {
+        name: 'checkAbility',
+        input: 'select',
+        optional: true,
+        options: options(ABILITY_KEYS),
+        visibleWhen: (v) => v.roll === 'check',
     },
     TARGET_FIELD,
     { name: 'rangeFeet', input: 'number', optional: true },

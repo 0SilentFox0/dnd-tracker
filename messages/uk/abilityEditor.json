@@ -120,6 +120,8 @@
     "escapeDcCaster": "СК заклинання кастера",
     "escapeDcFixed": "Фіксований СК",
     "breakOnDamageFrom": "Знімається шкодою від",
+    "endsMinFeet": "Лише від цієї відстані й далі (фт)",
+    "to": "Видимий для",
     "endsOn": "Також знімається, коли",
     "saveTally": "Лічильник (як Flesh to Stone)",
     "saveTallySuccesses": "Успіхи",
@@ -184,6 +186,15 @@
     },
     "revealed": {
       "label": "Підсвічений (невидимість не діє)"
+    },
+    "creatureTypeAs": {
+      "label": "Вважається типом істоти",
+      "fields": {
+        "type": "Тип істоти"
+      }
+    },
+    "noRestBenefit": {
+      "label": "Наступний відпочинок нічого не відновлює"
     },
     "guaranteedHit": {
       "label": "Гарантоване влучання"

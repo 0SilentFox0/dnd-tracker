@@ -134,11 +134,29 @@ export const seesInvisible = (
         'seeInvisible',
     ]);
 
-export const isRevealed = (
+/** `viewer` unlocks the reveals bound to their own spell (`to: 'grantSource'`). */
+export function isRevealed(
     participants: BattleParticipant[],
-    p: BattleParticipant | undefined
-) =>
-    !!p &&
-    collectModifiers(withSelf(participants, p), p.basicInfo.id, {
+    p: BattleParticipant | undefined,
+    viewer?: BattleParticipant
+): boolean {
+    if (!p) return false;
+
+    const { flags } = collectModifiers(withSelf(participants, p), p.basicInfo.id, {
         flag: 'revealed',
-    }).flags.length > 0;
+    });
+
+    if (flags.some((f) => !f.to)) return true;
+
+    return (
+        !!viewer &&
+        flags.length > 0 &&
+        p.battleData.activeEffects.some(
+            (e) =>
+                e.source?.participantId === viewer.basicInfo.id &&
+                e.abilityEffects?.some(
+                    (a) => a.kind === 'flag' && a.flag === 'revealed'
+                )
+        )
+    );
+}

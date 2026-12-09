@@ -31,6 +31,7 @@ import { armorWornMatches } from '@/lib/utils/artifacts/worn-armor';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf, isAdjacent } from '@/lib/utils/battle/grid/occupancy';
+import { creatureTypeIn, creatureTypeOf } from '@/lib/utils/battle/participant/creature-type';
 import {
     participantSize,
     sizeWithin,
@@ -408,14 +409,8 @@ export function evaluateCondition(
                 hasConditionFrom(p, c, ctx.owner.basicInfo.id)
             );
         case 'targetCreatureType':
-            return subjects(c.who ?? 'eventTarget', ctx).some(
-                (p) =>
-                    !!p.abilities.creatureType &&
-                    c.types.some(
-                        (type) =>
-                            type.trim().toLowerCase() ===
-                            p.abilities.creatureType?.trim().toLowerCase()
-                    )
+            return subjects(c.who ?? 'eventTarget', ctx).some((p) =>
+                creatureTypeIn(c.types, creatureTypeOf(p))
             );
         case 'targetRace':
             return subjects('eventTarget', ctx).some((p) =>

@@ -17,6 +17,7 @@
     "standSpeedZero": "Cannot stand up: speed is 0",
     "standNoMovement": "Not enough movement",
     "notGrappled": "Nothing holds you",
+    "noActionSave": "Nothing here can be shaken off with an action",
     "noBoundAlly": "This ally needs no help",
     "noAdjacentAlly": "No adjacent ally",
     "noAdjacentEnemy": "No adjacent enemy",

@@ -4,6 +4,7 @@ import { endsOnOwnAction, repeatSaveOnDamage } from './grants';
 import { SPELL_RIDER_OVERRIDES } from './spells-riders';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
+import { ROUNDS_PER_DAY } from '@/lib/constants/duration';
 import type { DndSkill } from '@/lib/constants/skills';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
@@ -2411,30 +2412,52 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         targeting: { kind: 'enemy', range: 60 },
     },
     'srd-2024_irresistible-dance': {
+        resolution: {
+            kind: 'save',
+            ability: 'wisdom',
+            onSuccess: 'none',
+            onSuccessEffects: [
+                {
+                    kind: 'modifyStat',
+                    stat: 'speed',
+                    percent: -100,
+                    until: 'turnEnd',
+                    duration: rounds(1),
+                },
+            ],
+        },
         spellEffects: [
             {
                 kind: 'applyCondition',
                 condition: 'charmed',
-                duration: rounds(10),
-                saveEnds: { ability: 'wisdom' },
+                duration: rounds(SPELL_DURATION),
+                saveEnds: { ability: 'wisdom', by: 'action' },
             },
             {
                 kind: 'modifyStat',
                 stat: 'speed',
                 percent: -100,
-                duration: rounds(10),
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: 'charmed',
             },
-            { kind: 'flag', flag: 'disadvantage', duration: rounds(10) },
+            {
+                kind: 'flag',
+                flag: 'disadvantage',
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: 'charmed',
+            },
             {
                 kind: 'flag',
                 flag: 'saveDisadvantage',
                 abilities: ['dexterity'],
-                duration: rounds(10),
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: 'charmed',
             },
             {
                 kind: 'flag',
                 flag: 'advantageForAttackers',
-                duration: rounds(10),
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: 'charmed',
             },
         ],
     },
@@ -2468,6 +2491,11 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'dealDamage',
                 amount: { spellRoll: 100 },
                 damageType: 'psychic',
+            },
+            {
+                kind: 'flag',
+                flag: 'noRestBenefit',
+                duration: rounds(ROUNDS_PER_DAY),
             },
             {
                 kind: 'note',

@@ -232,7 +232,8 @@
     "legendaryResist": "👑 {name}: Legendary Resistance — a failure becomes a success ({left} left)",
     "tallyFreed": "{head} — freed from “{effect}” ({s}/{successes} successes)",
     "tallyProgress": "{head} — “{effect}”: {s}/{successes} successes, {f}/{failures} failures",
-    "tallyFailed": "{head} — “{effect}” takes hold ({f}/{failures} failures)"
+    "tallyFailed": "{head} — “{effect}” takes hold ({f}/{failures} failures)",
+    "sightFreed": "{name} is out of sight of the source — “{effect}” ends"
   },
   "summon": {
     "banish": "🚫 Banishment: {name} −{percent}% HP ({hp}/{max})",

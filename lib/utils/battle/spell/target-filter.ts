@@ -3,7 +3,7 @@ import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { canFly } from '@/lib/utils/battle/grid/movement-modes';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
-import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
+import { creatureTypeIn, creatureTypeOf } from '@/lib/utils/battle/participant/creature-type';
 import {
     participantSize,
     sizeIndex,
@@ -52,7 +52,7 @@ export function matchesTargetFilter(
         requiresLineOfSight,
     } = filter;
 
-    const type = p.abilities.creatureType;
+    const type = creatureTypeOf(p);
 
     if (creatureTypes && !creatureTypeIn(creatureTypes, type)) return false;
 

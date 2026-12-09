@@ -14,7 +14,7 @@ import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
-import { ContentError } from '@/lib/server/content/errors';
+import { ContentError, toJsonInput } from '@/lib/server/content/errors';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { loadClassesById } from '@/lib/utils/battle/participant/load-classes';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
@@ -30,6 +30,8 @@ import {
     restAbilityOutcome,
 } from '@/lib/utils/characters/resources/rest-abilities';
 import { readResources } from '@/lib/utils/characters/resources/schema';
+import { mayDenyRest, restDenial } from '@/lib/utils/characters/sheet-effects/rest-denial';
+import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { CharacterResources } from '@/types/characters';
 
@@ -108,9 +110,29 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
     const updated = await prisma.$transaction(async (tx) => {
         const locked = await lockCharacters(tx, ids);
 
+        const benefitsRest = body.kind === 'short' || body.kind === 'long';
+
+        const denied = new Map<string, SheetEffectEntry[]>();
+
+        if (
+            benefitsRest &&
+            [...locked.values()].some((l) => mayDenyRest(l.sheetEffects))
+        ) {
+            const now = await advanceGameClock(tx, campaign.id, 0);
+
+            for (const [id, l] of locked) {
+                const d = restDenial(l.sheetEffects, now);
+
+                if (d.denied) denied.set(id, d.kept);
+            }
+        }
+
         const rested = characters.map((c) => {
             const current =
                 locked.get(c.id)?.resources ?? readResources(c.resources);
+
+            if (denied.has(c.id))
+                return { id: c.id, resources: current, dead: !!current.dead };
 
             const pool = hitDicePoolFor(c.classes, classesById);
 
@@ -137,12 +159,17 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
         if ((body.kind === 'short' || body.kind === 'long') && party.length) {
             const out = restAbilityOutcome({
                 kind: body.kind,
-                party: party.map((m) => ({
-                    ...m,
-                    resources: rested.find(
-                        (u) => u.id === m.participant.basicInfo.sourceId
-                    )?.resources as CharacterResources,
-                })),
+                party: party
+                    .filter(
+                        (m) =>
+                            !denied.has(m.participant.basicInfo.sourceId ?? '')
+                    )
+                    .map((m) => ({
+                        ...m,
+                        resources: rested.find(
+                            (u) => u.id === m.participant.basicInfo.sourceId
+                        )?.resources as CharacterResources,
+                    })),
                 rng: Math.random,
                 rules: campaign.rules,
             });
@@ -156,7 +183,12 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
         for (const u of rested)
             await tx.character.update({
                 where: { id: u.id },
-                data: { resources: u.resources as Prisma.InputJsonValue },
+                data: {
+                    resources: u.resources as Prisma.InputJsonValue,
+                    ...(denied.has(u.id) && {
+                        sheetEffects: toJsonInput(denied.get(u.id)),
+                    }),
+                },
             });
 
         await writeCharacterLog(

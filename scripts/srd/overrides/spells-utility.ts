@@ -46,6 +46,21 @@ const divinationWard = (n: number): SpellEffect => ({
     duration: rounds(n),
 });
 
+// Mask picks any type but the target's own; the option list is capped at 12 with False Aura
+const MASK_TYPES = [
+    'beast',
+    'celestial',
+    'construct',
+    'dragon',
+    'elemental',
+    'fey',
+    'fiend',
+    'humanoid',
+    'monstrosity',
+    'plant',
+    'undead',
+];
+
 const DISPEL_TYPES = ['celestial', 'elemental', 'fey', 'fiend', 'undead'];
 
 const touch = (range = 5): SpellTargeting => ({ kind: 'ally', range });
@@ -1276,11 +1291,28 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 divinationWard(8 * HOUR),
                 note('DM: the target is also hidden from scrying sensors.'),
             ]),
-            glibness: narrative(
-                'glibness',
-                'The caster treats Charisma checks as at least 15 and cannot be forced to lie.',
-                LONG
-            ),
+            glibness: effects(SELF, [
+                {
+                    kind: 'grantAbility',
+                    target: 'self',
+                    duration: rounds(LONG),
+                    ability: {
+                        id: 'glibness-floor',
+                        name: 'Glibness',
+                        trigger: { event: 'passive' },
+                        effects: [
+                            {
+                                kind: 'rollModifier',
+                                roll: 'check',
+                                mode: 'floor',
+                                min: 15,
+                                checkAbility: 'charisma',
+                            } as unknown as NonRandomEffect,
+                        ],
+                    },
+                },
+                note('Truth-detecting magic reports the caster as truthful.'),
+            ]),
             'true-strike': effects(SELF, [
                 {
                     kind: 'chooseOne',
@@ -1625,9 +1657,24 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 ...askAndSheet(1, 'hour'),
             ]),
             'arcane-lock': utility(touch(), [askDm()]),
-            'arcanists-magic-aura': utility(touch(), [
-                sheet(1, 'day'),
-                askDm(),
+            'arcanists-magic-aura': effects(touch(), [
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        ...MASK_TYPES.map(
+                            (type): ChooseOneOption => ({
+                                kind: 'flag',
+                                flag: 'creatureTypeAs',
+                                type,
+                                duration: rounds(ROUNDS_PER_DAY),
+                            })
+                        ),
+                        {
+                            kind: 'note',
+                            text: 'False Aura: the object shows the aura the caster picks to detection magic.',
+                        },
+                    ],
+                },
             ]),
             augury: utility(SELF, [askDm()]),
             clairvoyance: utility(aimPoint(600), [

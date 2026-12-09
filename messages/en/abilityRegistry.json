@@ -158,6 +158,7 @@
         "min": "Minimum die value",
         "maxMiss": "Max miss margin",
         "dice": "Dice",
+        "checkAbility": "Only this ability's checks",
         "rangeFeet": "Range (ft)"
       },
       "options": {
@@ -542,7 +543,11 @@
     },
     "endsOn": {
       "allyHelp": "an adjacent ally helps",
-      "ownAction": "its bearer takes an action, bonus action or reaction"
+      "ownAction": "its bearer takes an action, bonus action or reaction",
+      "outOfSight": "its bearer is out of sight of the source"
+    },
+    "to": {
+      "grantSource": "only the one who cast the spell"
     },
     "condition": {
       "no_bonus_action": "no bonus action",
@@ -904,7 +909,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Statblock",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, until damaged by the source side} other {, until damaged}}} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{escape, select, caster {, escape vs spell DC} fixed {, escape DC {escapeDc}} other {}}{hasTally, select, yes {, {successes} successes / {failures} failures{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, an adjacent ally can end it with an action} other {}}{ownAction, select, yes {, ends when the bearer uses an action, bonus action or reaction} other {}}{hasCure, select, yes {, removing it needs a {cure} save} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, until damaged by the source side} other {, until damaged}}} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{escape, select, caster {, escape vs spell DC} fixed {, escape DC {escapeDc}} other {}}{hasTally, select, yes {, {successes} successes / {failures} failures{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, an adjacent ally can end it with an action} other {}}{ownAction, select, yes {, ends when the bearer uses an action, bonus action or reaction} other {}}{outOfSight, select, yes {, ends when the bearer cannot see the source{hasMinFeet, select, yes { and is {minFeet} ft or more away} other {}}} other {}}{sightSave, select, yes {, the save is rolled only out of sight of the source} other {}}{actionSave, select, yes {, repeated with an action} other {}}{hasCure, select, yes {, removing it needs a {cure} save} other {}}",
       "restoreSpellSlotLevels": "restores spell slots up to level {level} by level budget on a short rest",
       "restoreSpellSlot": "+{count} slot{cast, select, yes { of the cast slot's level (up to {max})} other {}}",
       "drainSpellSlot": "−{count} spell slot",
@@ -1023,7 +1028,9 @@
       "damageReduction": "reduces damage by {amount}{hasTypes, select, yes { ({types})} other {}} per hit{perTurn, select, yes {, once per turn} other {}}",
       "damageThreshold": "damage threshold {value}: lower damage is ignored",
       "ignoreResistance": "ignores resistance{hasTypes, select, yes { to {types}} other {}} on damage dealt",
-      "revealed": "outlined by light: invisibility grants no benefit",
+      "revealed": "{source, select, yes {the one who cast the spell sees the bearer: invisibility and hiding grant no benefit against them} other {outlined by light: invisibility grants no benefit}}",
+      "creatureTypeAs": "spells and magical effects treat the bearer as: {type}",
+      "noRestBenefit": "the next rest restores nothing",
       "initiativeSwap": "can swap initiative with a willing ally during the first round",
       "dragFree": "dragging a grappled creature costs no extra movement"
     },

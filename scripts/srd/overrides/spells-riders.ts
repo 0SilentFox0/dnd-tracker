@@ -66,6 +66,43 @@ const commandOption = (
     },
 });
 
+const eyebiteAsleep = () => ({
+    ...cond('unconscious', SPELL_DURATION),
+    breakOnDamage: true,
+    endsOn: ['allyHelp' as const],
+});
+
+const eyebitePanicked = () => ({
+    ...cond('frightened', SPELL_DURATION),
+    endsOn: ['outOfSight' as const],
+    endsMinFeet: 60,
+});
+
+const eyebiteStates = (): [string, NonRandomEffect][] => [
+    ['Asleep', eyebiteAsleep()],
+    ['Panicked', eyebitePanicked()],
+    ['Sickened', cond('poisoned', SPELL_DURATION)],
+];
+
+const eyebiteRetargets = (): SpellEffect[] =>
+    eyebiteStates().map(([label, effect]) => ({
+        kind: 'grantCast',
+        label: `Eyebite: ${label}`,
+        cost: 'action',
+        duration: rounds(SPELL_DURATION),
+        cast: {
+            targeting: { kind: 'enemy', range: 60 },
+            resolution: {
+                kind: 'save',
+                ability: 'wisdom',
+                onSuccess: 'none',
+                immunityAfterSave: { rounds: SPELL_DURATION },
+            },
+            dice: 0,
+            effects: [effect],
+        },
+    }));
+
 const divineTier = (
     atMost: number,
     notAtMost: number,
@@ -279,13 +316,65 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_phantasmal-killer': {
         spellEffects: [
             strike('psychic'),
-            cond('frightened', SPELL_DURATION, 'wisdom'),
+            {
+                kind: 'grantAbility',
+                target: 'targets',
+                duration: rounds(SPELL_DURATION),
+                saveEnds: { ability: 'wisdom' },
+                modifiers: [
+                    { kind: 'flag', flag: 'disadvantage' },
+                    { kind: 'flag', flag: 'checkDisadvantage', skills: 'all' },
+                ],
+                ability: {
+                    id: 'phantasmal-killer-fear',
+                    name: 'Phantasmal Killer',
+                    trigger: { event: 'passive' },
+                    effects: [
+                        {
+                            kind: 'note',
+                            text: 'Disadvantage on ability checks and attack rolls; a failed save at turn end deals the damage again.',
+                        },
+                    ],
+                },
+            },
             {
                 kind: 'dot',
                 damagePerRound: { spellRoll: 100 },
                 damageType: 'psychic',
                 duration: rounds(SPELL_DURATION),
                 linkedToCondition: true,
+                tick: 'failedSave',
+            },
+        ],
+    },
+    'srd-2024_fear': {
+        spellEffects: [
+            {
+                ...cond('frightened', SPELL_DURATION),
+                saveEnds: { ability: 'wisdom', when: 'noSightOfSource' },
+            },
+            {
+                kind: 'grantAbility',
+                target: 'targets',
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: 'frightened',
+                ability: {
+                    id: 'fear-flee',
+                    name: 'Fear: flee',
+                    trigger: { event: 'turnStart' },
+                    effects: [forced('flee')],
+                },
+            },
+        ],
+    },
+    'srd-2024_mind-spike': {
+        spellEffects: [
+            strike('psychic'),
+            {
+                kind: 'flag',
+                flag: 'revealed',
+                to: 'grantSource',
+                duration: rounds(SPELL_DURATION),
             },
         ],
     },
@@ -799,18 +888,30 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_eyebite': {
+        resolution: {
+            kind: 'save',
+            ability: 'wisdom',
+            onSuccess: 'none',
+            immunityAfterSave: { rounds: SPELL_DURATION },
+        },
         spellEffects: [
             {
                 kind: 'chooseOne',
-                options: [
-                    {
-                        ...cond('unconscious', SPELL_DURATION),
-                        breakOnDamage: true,
-                    },
-                    cond('frightened', SPELL_DURATION),
-                    cond('poisoned', SPELL_DURATION),
-                ],
+                options: eyebiteStates().map(([, effect]) => effect),
             },
+            {
+                kind: 'grantAbility',
+                target: 'targets',
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: 'frightened',
+                ability: {
+                    id: 'eyebite-flee',
+                    name: 'Eyebite: Panicked',
+                    trigger: { event: 'turnStart' },
+                    effects: [forced('flee')],
+                },
+            },
+            ...eyebiteRetargets(),
         ],
     },
     'srd-2024_arcane-sword': {
