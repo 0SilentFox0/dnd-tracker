@@ -124,7 +124,7 @@ export function applyCharm(
             continue;
         }
 
-        if (immuneTo(ps, id, 'charm')) {
+        if (immuneTo(ps, id, 'charm') || immuneTo(ps, id, 'charmed')) {
             messages.push(
                 textRef('abilityText.log.immune', {
                     ability: ability.name,

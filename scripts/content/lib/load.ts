@@ -48,6 +48,11 @@ function collectEffect(e: Raw, acc: Collected) {
     if (kind === 'grantAbility') {
         if (isObj(e.ability)) collectEffects(e.ability.effects, acc);
 
+        collectEffects(e.modifiers, acc);
+
+        if (Array.isArray(e.markers) && e.markers.length > 0)
+            acc.effects.push({ kind: 'marker' });
+
         return;
     }
 

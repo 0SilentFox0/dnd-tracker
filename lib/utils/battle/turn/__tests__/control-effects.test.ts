@@ -254,7 +254,9 @@ describe('charm', () => {
 });
 
 describe('імунітет до станів', () => {
-    const immune = (conditions: 'all' | Array<'berserk' | 'charm'>) => {
+    const immune = (
+        conditions: 'all' | Array<'berserk' | 'charm' | 'charmed'>
+    ) => {
         const p = unitOf('ogre', ParticipantSide.ENEMY);
 
         p.battleData.resolvedAbilities = [
@@ -292,6 +294,19 @@ describe('імунітет до станів', () => {
             }
         }
     );
+
+    it('імунітет до charmed блокує charm з логом immune', () => {
+        const r = cast(
+            { kind: 'charm', duration: { rounds: 1 } },
+            immune(['charmed'])
+        );
+
+        const t = r.participants[1];
+
+        expect(t.battleData.activeEffects).toHaveLength(0);
+        expect(t.basicInfo.side).toBe(ParticipantSide.ENEMY);
+        expect(r.messages).toHaveLength(1);
+    });
 
     it('імунітет до іншого ключа не заважає', () => {
         const t = cast(

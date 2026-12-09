@@ -23,7 +23,19 @@ export function resetTurnFlags(
     participant: BattleParticipant;
     skippedBy: { name: LogLine; percent: number } | undefined;
 } {
-    const skipChances = original.battleData.activeEffects.flatMap((e) =>
+    const fresh = updated.battleData.activeEffects.filter(
+        (e) => !original.battleData.activeEffects.some((o) => o.id === e.id)
+    );
+
+    const source = {
+        ...original,
+        battleData: {
+            ...original.battleData,
+            activeEffects: [...original.battleData.activeEffects, ...fresh],
+        },
+    };
+
+    const skipChances = source.battleData.activeEffects.flatMap((e) =>
         e.effects
             .filter((d) => d.type === EffectMarker.SKIP_ACTION)
             .map((d) => ({ name: effectName(e), percent: d.value }))
@@ -39,11 +51,11 @@ export function resetTurnFlags(
             ...updated.actionFlags,
             hasUsedAction: skippedBy !== undefined,
             hasUsedBonusAction: hasEffectMarker(
-                original,
+                source,
                 EffectMarker.NO_BONUS_ACTION
             ),
             hasUsedReaction: hasEffectMarker(
-                original,
+                source,
                 EffectMarker.NO_REACTION
             ),
         },
