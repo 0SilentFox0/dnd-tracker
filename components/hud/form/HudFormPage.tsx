@@ -14,6 +14,8 @@ export interface HudFormPageHeader {
     aside?: ReactNode;
     back?: { href: string; label: ReactNode };
     menu?: ReactNode;
+    /** wide only: sits in the rail column beside the form */
+    lead?: ReactNode;
 }
 
 export function HudFormPage({
@@ -22,7 +24,6 @@ export function HudFormPage({
     actions,
     side,
     sidePreview = true,
-    lead,
     children,
     className,
 }: {
@@ -31,13 +32,12 @@ export function HudFormPage({
     actions?: ReactNode;
     side?: ReactNode;
     sidePreview?: boolean;
-    lead?: ReactNode;
     children: ReactNode;
     className?: string;
 }) {
     const wide = width === 'wide';
 
-    const { title, aside, back, menu } = header;
+    const { title, aside, back, menu, lead } = header;
 
     return (
         <div

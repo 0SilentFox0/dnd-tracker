@@ -46,8 +46,7 @@ describe('HudFormPage', () => {
         const { container, rerender } = render(
             <HudFormPage
                 width="wide"
-                header={{ title: 'T' }}
-                lead={<p>banner</p>}
+                header={{ title: 'T', lead: <p>banner</p> }}
             >
                 body
             </HudFormPage>
@@ -59,7 +58,7 @@ describe('HudFormPage', () => {
         ).toBe('banner');
 
         rerender(
-            <HudFormPage header={{ title: 'T' }} lead={<p>banner</p>}>
+            <HudFormPage header={{ title: 'T', lead: <p>banner</p> }}>
                 body
             </HudFormPage>
         );

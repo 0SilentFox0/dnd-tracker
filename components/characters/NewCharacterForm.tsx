@@ -265,19 +265,22 @@ export function NewCharacterForm({
     return (
         <HudFormPage
             width="wide"
-            header={{ title: t('form.title'), aside: t('form.aside') }}
-            lead={
-                <SheetBanner
-                    hero={{
-                        name: basicInfo.data.name,
-                        avatar: basicInfo.data.avatar || null,
-                        raceColor: heroRace?.color ?? null,
-                        raceIcon: heroRace?.icon ?? null,
-                        race: basicInfo.data.race,
-                    }}
-                    onPortrait={() => setPortraitOpen(true)}
-                />
-            }
+            header={{
+                title: t('form.title'),
+                aside: t('form.aside'),
+                lead: (
+                    <SheetBanner
+                        hero={{
+                            name: basicInfo.data.name,
+                            avatar: basicInfo.data.avatar || null,
+                            raceColor: heroRace?.color ?? null,
+                            raceIcon: heroRace?.icon ?? null,
+                            race: basicInfo.data.race,
+                        }}
+                        onPortrait={() => setPortraitOpen(true)}
+                    />
+                ),
+            }}
             actions={
                 <>
                     <Button type="button" variant="outline" asChild>
