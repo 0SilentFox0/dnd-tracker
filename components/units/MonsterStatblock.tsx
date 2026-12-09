@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { useAlignmentLabel } from '@/lib/hooks/characters';
 import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
-import { statblockMovement, statblockSenses } from '@/lib/utils/units/page-model';
+import { statblockMovement, statblockSenses } from '@/lib/utils/units/statblock-lines';
 import type { UnitStatblock } from '@/types/units';
 
 export function MonsterStatblock({ block }: { block: UnitStatblock }) {

@@ -4,7 +4,6 @@ export { useGroupLabel } from './useGroupLabel';
 export { useUnitCreateForm } from './useUnitCreateForm';
 export { useUnitEditForm } from './useUnitEditForm';
 export { type UnitFormFieldsState } from './useUnitFormFields';
-export { useUnitPage } from './useUnitPage';
 export { useUnitPicker } from './useUnitPicker';
 export { useUnitProfile } from './useUnitProfile';
 export { useUnitProfileDraft } from './useUnitProfileDraft';

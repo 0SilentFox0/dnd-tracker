@@ -4,7 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { spellKeys, useSpellPage } from '@/lib/hooks/spells';
+import { spellKeys } from '@/lib/hooks/spells';
+import { useSpellPage } from '@/lib/hooks/spells/useSpellPage';
 import { unitKeys } from '@/lib/hooks/units';
 import type { Spell } from '@/types/spells';
 

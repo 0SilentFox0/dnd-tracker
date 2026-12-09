@@ -6,7 +6,8 @@ import { SpellDescription } from '@/components/spells/page/SpellDescription';
 import { SpellFlowPanel } from '@/components/spells/page/SpellFlowPanel';
 import { SpellKnownBy } from '@/components/spells/page/SpellKnownBy';
 import { SpellPageHero } from '@/components/spells/page/SpellPageHero';
-import { useSpellPage } from '@/lib/hooks/spells';
+// deep import: the barrel would pull card-model and zod into the battle and profile entry chunks
+import { useSpellPage } from '@/lib/hooks/spells/useSpellPage';
 
 export function SpellPageClient({
     campaignId,

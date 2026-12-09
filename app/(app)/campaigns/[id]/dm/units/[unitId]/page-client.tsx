@@ -15,7 +15,8 @@ import { UnitPageHero } from '@/components/units/page/UnitPageHero';
 import { UnitPagePortrait } from '@/components/units/page/UnitPagePortrait';
 import { UnitPageTop } from '@/components/units/page/UnitPageTop';
 import { UnitTraitsPanel } from '@/components/units/page/UnitTraitsPanel';
-import { useUnitPage } from '@/lib/hooks/units';
+// deep import: the barrel would pull the ability schema and zod into the battle entry chunk
+import { useUnitPage } from '@/lib/hooks/units/useUnitPage';
 
 export function UnitPageClient({
     campaignId,
