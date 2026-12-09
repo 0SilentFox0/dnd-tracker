@@ -52,6 +52,17 @@ describe('startingEquipmentChoice', () => {
         expect(wizard.options![0].description).toContain("Scholar's Pack");
     });
 
+    it('repairs words split by the upstream text', () => {
+        const druid = startingEquipmentChoice(
+            '(A) Longbow, 20 Ar rows, Ar cane Focus, Ar mor, and 1 GP',
+            gear
+        )!;
+
+        expect(druid.options![0].description).toBe(
+            'Longbow, 20 Arrows, Arcane Focus, Armor, and 1 GP'
+        );
+    });
+
     it('an unknown item stays out of the kit; no cell, no choice', () => {
         const odd = startingEquipmentChoice(
             '(A) Dagger, Mystery Widget, and 1 GP',

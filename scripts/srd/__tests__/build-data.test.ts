@@ -61,6 +61,7 @@ describe('build helpers', () => {
             units: 0,
             artifacts: 0,
         });
+        expect(manifest.cover?.src).toBe('/templates/dnd5e.png');
         expect(readSrdManifest(dir)).toEqual(manifest);
         expect(readSrdData(dir)).toEqual(data);
     });

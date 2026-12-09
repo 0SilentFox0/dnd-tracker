@@ -473,6 +473,8 @@ export function startingEquipmentChoice(
         text: text
             .replace(/^or\s+/i, '')
             .replace(/\bAr mor\b/g, 'Armor')
+            .replace(/\bAr rows\b/g, 'Arrows')
+            .replace(/\bAr cane\b/g, 'Arcane')
             .trim(),
     }));
 

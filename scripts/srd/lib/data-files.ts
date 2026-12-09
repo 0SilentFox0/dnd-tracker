@@ -38,6 +38,7 @@ export function writeSrdData(data: SrdData, dir: string): TemplateManifest {
         },
         credits: SRD_CREDITS,
         counts: Object.fromEntries(SRD_KINDS.map((k) => [k, data[k].length])),
+        cover: { src: '/templates/dnd5e.png', fit: 'contain', plate: 'dark' },
     };
 
     write(fileOf(dir, 'manifest'), manifest);
