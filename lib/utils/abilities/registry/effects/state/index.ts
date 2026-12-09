@@ -107,6 +107,10 @@ function applyConditionToTargets(
                           ...(effect.saveEnds.tally && {
                               tally: effect.saveEnds.tally,
                           }),
+                          ...(effect.saveEnds.when && {
+                              when: effect.saveEnds.when,
+                          }),
+                          ...(effect.saveEnds.by && { by: effect.saveEnds.by }),
                       }
                     : undefined,
             source,
@@ -134,6 +138,7 @@ function applyConditionToTargets(
                     }),
                 }),
                 ...(effect.endsOn && { endsOn: effect.endsOn }),
+                ...(effect.endsMinFeet && { endsMinFeet: effect.endsMinFeet }),
                 ...(effect.cureSave &&
                     saveDc !== undefined && {
                         cureSave: { ability: effect.cureSave, dc: saveDc },

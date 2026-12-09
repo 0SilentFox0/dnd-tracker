@@ -16,6 +16,10 @@ import {
 } from '@/lib/utils/battle/grid/occupancy';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { canInteract } from '@/lib/utils/battle/participant/off-map';
+import {
+    teleportBlocked,
+    type TeleportGate,
+} from '@/lib/utils/battle/spell/zone-teleport';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -120,7 +124,7 @@ export function teleportTo(
     participants: BattleParticipant[],
     moverId: string,
     cell: GridPoint | undefined,
-    opts: { maxCells?: number; passengerId?: string } = {}
+    opts: { maxCells?: number; passengerId?: string; gate?: TeleportGate } = {}
 ): { participants: BattleParticipant[]; message: LogLine } {
     const mover = participants.find((p) => p.basicInfo.id === moverId);
 
@@ -154,6 +158,14 @@ export function teleportTo(
             message: textRef('battleLog.spellFx.teleportBlocked', {
                 mover: mover.basicInfo.name,
             }),
+        };
+
+    const ward = teleportBlocked(map, participants, mover, from, cell, opts.gate);
+
+    if (ward.blocked)
+        return {
+            participants: ward.participants,
+            message: joinLines(ward.lines, ' '),
         };
 
     const passenger = opts.passengerId

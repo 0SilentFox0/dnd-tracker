@@ -31,6 +31,7 @@ import {
 import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
 import { spellMapEffects } from '@/lib/utils/battle/spell/map-effects';
 import { castingAbilityOf, spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { burnByCast } from '@/lib/utils/battle/spell/zone-dissipate';
 import {
     spellTerrainEffects,
     spellZoneHazard,
@@ -401,10 +402,33 @@ async function finalizeCast(
             ctx.meta.mapState?.fog?.visionRadius ?? FOG_DEFAULT_VISION_RADIUS,
     });
 
-    const map = mapEffects.map ?? terrainMap ?? zoneMap;
+    const afterMapFx = mapEffects.map ?? terrainMap ?? zoneMap ?? ctx.meta.map;
+
+    const burned =
+        afterMapFx &&
+        flatEffects(spell.definition.effects).some(
+            (e) => isDamageEffect(e) && 'damageType' in e && e.damageType === 'fire'
+        )
+            ? burnByCast({
+                  map: afterMapFx,
+                  participants: summoned.order,
+                  cells: resolution.cells,
+                  targetIds: resolution.targetIds,
+                  ctx: {
+                      round: ctx.scene.round,
+                      rng,
+                      rules: ctx.meta.rules,
+                  },
+              })
+            : null;
+
+    if (burned) summoned.order = burned.participants;
+
+    const map = burned?.map ?? mapEffects.map ?? terrainMap ?? zoneMap;
 
     const mapLines = [
         ...mapEffects.messages,
+        ...(burned?.messages ?? []),
         ...(worldTravelOf(spell.definition) &&
         spell.definition.effects.every((e) => e.kind === 'worldTravel')
             ? [

@@ -17,6 +17,7 @@ import {
     sliceSegments,
 } from '@/lib/utils/battle/grid/wall-segments';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
+import { zoneFlagsOf } from '@/lib/utils/battle/spell/zone-flags';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { expandDice } from '@/lib/utils/common/dice';
 import type {
@@ -74,9 +75,9 @@ const hasExtendedFields = (zone: SpellZone): boolean =>
         zone.move ||
         zone.barrier ||
         zone.blocksMissiles ||
-        zone.hidden ||
-        zone.consumeOnFire ||
-        zone.suppress
+        zone.blocksTeleport ||
+        zone.blocksSpells ||
+        Object.keys(zoneFlagsOf(zone)).length > 0
     );
 
 export const zoneHasRuntime = (zone: SpellZone): boolean =>
@@ -138,9 +139,9 @@ export function registerZone({
         ...(zone.onMove && { onMove: zone.onMove }),
         ...(zone.barrier && { barrier: zone.barrier }),
         ...(zone.blocksMissiles && { blocksMissiles: zone.blocksMissiles }),
-        ...(zone.hidden && { hidden: zone.hidden }),
-        ...(zone.consumeOnFire && { consumeOnFire: zone.consumeOnFire }),
-        ...(zone.suppress && { suppress: zone.suppress }),
+        ...(zone.blocksTeleport && { blocksTeleport: zone.blocksTeleport }),
+        ...(zone.blocksSpells && { blocksSpells: zone.blocksSpells }),
+        ...zoneFlagsOf(zone),
     };
 }
 

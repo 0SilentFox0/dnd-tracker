@@ -21,7 +21,7 @@ export function castUtility(
     const keepsConcentration = battleMapEffectsOf(
         params.spell.definition,
         params.optionIndex
-    ).some((e) => e.kind !== 'setWeather');
+    ).some((e) => e.kind !== 'setWeather' && e.kind !== 'disperseZones');
 
     const stripped: ChosenSpell = {
         ...spell,

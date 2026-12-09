@@ -158,6 +158,7 @@
         "min": "Мінімум на кістці",
         "maxMiss": "Макс. запас промаху",
         "dice": "Кістки",
+        "checkAbility": "Лише перевірки цієї характеристики",
         "rangeFeet": "Дальність (фт)"
       },
       "options": {
@@ -538,11 +539,16 @@
     "tick": {
       "turnStart": "на початку ходу",
       "turnEnd": "наприкінці ходу",
-      "failedSave": "при провалі рятунку"
+      "failedSave": "при провалі рятунку",
+      "sourceTurnStart": "на початку ходу джерела"
     },
     "endsOn": {
       "allyHelp": "сусідній союзник допомагає",
-      "ownAction": "носій витрачає дію, бонусну дію або реакцію"
+      "ownAction": "носій витрачає дію, бонусну дію або реакцію",
+      "outOfSight": "носій поза зором джерела"
+    },
+    "to": {
+      "grantSource": "лише той, хто наклав заклинання"
     },
     "condition": {
       "no_bonus_action": "без бонусної дії",
@@ -571,7 +577,8 @@
       "unconscious": "непритомний",
       "exhaustion": "виснаження",
       "no_hostile_spells": "без ворожих заклинань",
-      "no_damage_dealt": "не завдає шкоди"
+      "no_damage_dealt": "не завдає шкоди",
+      "indifferent": "не атакує бік джерела"
     },
     "maneuver": {
       "dive": "Пікірування",
@@ -688,7 +695,8 @@
       "unconscious": "непритомний",
       "exhaustion": "виснаження",
       "no_hostile_spells": "без ворожих заклинань",
-      "no_damage_dealt": "не завдає шкоди"
+      "no_damage_dealt": "не завдає шкоди",
+      "indifferent": "не атакує бік джерела"
     },
     "phase": {
       "before": "до",
@@ -877,9 +885,9 @@
       "scale": "[{scale}]%"
     },
     "effects": {
-      "dealDamage": "шкода {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}",
+      "dealDamage": "шкода {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}{fall, select, yes { (падіння)} other {}}",
       "heal": "{revive, select, yes {воскресіння} other {лікування}} {amount}{pool, select, yes { (ділиться між цілями)} other {}}{upcast, plural, =0 {} other { +# за рівень комірки}}",
-      "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}{tick, select, turnEnd {, наприкінці ходу носія} failedSave {, при провалі рятунку від стану} other {}}",
+      "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}{tick, select, turnEnd {, наприкінці ходу носія} failedSave {, при провалі рятунку від стану} sourceTurnStart {, на початку ходу джерела} other {}}",
       "hot": "лікування {amount}/раунд × {rounds}",
       "hotTemp": "тимчасові HP {amount}/раунд × {rounds}",
       "maxHpReduce": "макс. HP −{amount}{fromDamage, select, yes { (на завдану шкоду)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
@@ -904,7 +912,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Статблок",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}{ownAction, select, yes {, закінчується, коли носій витрачає дію, бонусну дію або реакцію} other {}}{hasCure, select, yes {, зняття вимагає рятівного кидка {cure}} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}{ownAction, select, yes {, закінчується, коли носій витрачає дію, бонусну дію або реакцію} other {}}{outOfSight, select, yes {, закінчується, коли носій не бачить джерела{hasMinFeet, select, yes { і віддалений на {minFeet} фт або більше} other {}}} other {}}{sightSave, select, yes {, кидок робиться лише поза зором джерела} other {}}{actionSave, select, yes {, повторюється дією} other {}}{hasCure, select, yes {, зняття вимагає рятівного кидка {cure}} other {}}",
       "restoreSpellSlotLevels": "відновлює слоти до {level}-го кола за бюджетом кіл на короткому відпочинку",
       "restoreSpellSlot": "+{count} слот{cast, select, yes { рівня витраченого слота (до {max})} other {}}",
       "drainSpellSlot": "−{count} слот заклинань",
@@ -1023,7 +1031,10 @@
       "damageReduction": "зменшує шкоду на {amount}{hasTypes, select, yes { ({types})} other {}} за удар{perTurn, select, yes {, раз за хід} other {}}",
       "ignoreResistance": "ігнорує опір{hasTypes, select, yes { до {types}} other {}} завданій шкоді",
       "damageThreshold": "поріг шкоди {value}: менша шкода ігнорується",
-      "revealed": "підсвічений: невидимість не дає переваги",
+      "revealed": "{source, select, yes {той, хто наклав заклинання, бачить носія: невидимість і сховок не дають переваги проти нього} other {підсвічений: невидимість не дає переваги}}",
+      "creatureTypeAs": "заклинання й магічні ефекти вважають носія істотою типу: {type}",
+      "noFallDamage": "не отримує шкоди від падіння",
+      "noRestBenefit": "наступний відпочинок нічого не відновлює",
       "initiativeSwap": "може обмінятися ініціативою з охочим союзником у першому раунді",
       "dragFree": "тягнути схоплену істоту можна без додаткової витрати руху"
     },
@@ -1116,9 +1127,10 @@
       "cost": {
         "action": "дія",
         "bonusAction": "бонусна дія",
-        "reaction": "реакція"
+        "reaction": "реакція",
+        "movement": "рух"
       },
-      "grantCast": "підкаст «{label}» ({cost}{hasUses, select, yes {, ×{uses}} other {}}) на {rounds}",
+      "grantCast": "підкаст «{label}» ({cost}{hasMove, select, yes { {moveFeet} фт, раз за раунд} other {}}{hasUses, select, yes {, ×{uses}} other {}}) на {rounds}",
       "attack": {
         "any": "будь-яку",
         "melee": "ближню",
@@ -1138,6 +1150,7 @@
       },
       "anchoredZone": "аура {radius} фт на цілі ({side}{excludeBearer, select, yes {, крім носія} other {}}) на {rounds}{hasEnter, select, yes {; вхід: {enter}} other {}}{hasTurnStart, select, yes {; початок ходу: {turnStart}} other {}}{endsOutside, select, yes {; закінчується, якщо хід починається поза аурою} other {}}{suppress, select, yes {; придушує магію всередині} other {}}",
       "item": "предмет",
+      "abilityMod": "модифікатор {ability} заклинача (мін. 1)",
       "hp": "{hp} HP",
       "acSpellDc": "= СК",
       "summonInline": "викликає {count}× «{name}» ({hp}, КЗ {ac}) на {rounds}{multiattack, plural, =0 {} other {; мультиатака ×#}}{abilityCount, plural, =0 {} other {; здібностей: #}}{hasScaling, select, yes {; масштабується зі слотом} other {}}{hasUpcast, select, yes {; +1 за кожні {upcastEvery} кола слота} other {}}{hasAura, select, yes {; аура {auraRadius} фт{auraAttack, select, yes { (атака заклинанням)} other {}}} other {}}",
@@ -1169,7 +1182,7 @@
         "ranged": "дальні",
         "all": "усі"
       },
-      "suppressConditions": "призупиняє стани {conditions} на {rounds}",
+      "suppressConditions": "призупиняє стани {conditions} на {rounds}{immune, select, yes {, і дає імунітет до них} other {}}",
       "terrainTransparent": "прозора",
       "terrainBlocksFire": "блокує дистанційні атаки",
       "terrainCover": "укриття: {cover}",
@@ -1184,6 +1197,7 @@
       "remoteSensor": "око: {hasRadius, select, yes {радіус {radius} фт} other {радіус огляду туману}}, {rounds}{hasMove, select, yes {, рухається на {feet} фт {by, select, bonusAction {бонусною дією} other {дією}}} other {}}",
       "showTokens": "показує істот у радіусі {radius} фт на {rounds}",
       "setWeather": "погода: {weather}",
+      "disperseZones": "розвіює газові хмари в радіусі {radius} фт",
       "worldTravel": "подорож до маркера світу (+{companions} супутників)",
       "weather": {
         "rain": "дощ",

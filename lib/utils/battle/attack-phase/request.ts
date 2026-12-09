@@ -264,7 +264,7 @@ export function validateAttackRequest(
     if (data.offHand) assertOffHand(attacker, attack, rules);
     else assertMainHandWeapon(attack);
 
-    assertAttackAllowed(attacker, attack, chosenTargets);
+    assertAttackAllowed(attacker, attack, chosenTargets, order);
 
     ruleSystemOf(rules).combat.assertAction?.({
         kind: 'attack',

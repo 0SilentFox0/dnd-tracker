@@ -49,6 +49,13 @@ export const SetWeatherSchema = z.object({
     weather: z.enum(WEATHER_CHOICES),
 });
 
+export const DisperseZonesSchema = z.object({
+    kind: z.literal('disperseZones'),
+    tag: z.literal('gas'),
+    radiusFeet: feet(),
+    at: z.enum(AT).default('aim'),
+});
+
 export const WorldTravelSchema = z.object({
     kind: z.literal('worldTravel'),
     companions: z.number().int().min(0).max(20),
@@ -59,6 +66,7 @@ export const MAP_EFFECT_SCHEMAS = [
     RemoteSensorSchema,
     ShowTokensSchema,
     SetWeatherSchema,
+    DisperseZonesSchema,
     WorldTravelSchema,
 ] as const;
 
@@ -66,10 +74,12 @@ export type RevealFogEffect = z.infer<typeof RevealFogSchema>;
 export type RemoteSensorEffect = z.infer<typeof RemoteSensorSchema>;
 export type ShowTokensEffect = z.infer<typeof ShowTokensSchema>;
 export type SetWeatherEffect = z.infer<typeof SetWeatherSchema>;
+export type DisperseZonesEffect = z.infer<typeof DisperseZonesSchema>;
 export type WorldTravelEffect = z.infer<typeof WorldTravelSchema>;
 
 export type BattleMapEffect =
     | RevealFogEffect
     | RemoteSensorEffect
     | ShowTokensEffect
-    | SetWeatherEffect;
+    | SetWeatherEffect
+    | DisperseZonesEffect;

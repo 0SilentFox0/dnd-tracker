@@ -21,7 +21,11 @@ import {
 } from '@/lib/utils/battle/participant';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type {
+    BattleMapConfig,
+    GridPoint,
+    SpellZoneRuntime,
+} from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 export interface MoveZoneInput {
@@ -56,6 +60,8 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     if (!zone) return fail(API_ERRORS.ZONE_MOVE_NO_ZONE);
 
     const by = zone.move?.by;
+
+    if (by === 'drift' && zone.move?.steer) return steerZone(input, zone);
 
     if (!zone.move || !by || by === 'drift' || !zone.centre || !zone.offsets)
         return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
@@ -133,6 +139,47 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     fire(shifted.covered, 'onEnter');
 
     return { ok: true, map: next, participants: ps, messages };
+}
+
+// Steering only stores the heading; the zone itself drifts at the start of the caster's turn.
+function steerZone(input: MoveZoneInput, zone: SpellZoneRuntime): MoveZoneResult {
+    const { map, zoneId, actorId, isDM, to, round } = input;
+
+    if (!isDM && (actorId !== zone.casterId || !input.onTurn))
+        return fail(API_ERRORS.FORBIDDEN);
+
+    if (zone.movedRound === round) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+
+    if (!zone.centre) return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
+
+    if (!inBounds(map, to)) return fail(API_ERRORS.ZONE_MOVE_OFF_MAP);
+
+    const dx = Math.sign(to.x - zone.centre.x);
+
+    const dy = Math.sign(to.y - zone.centre.y);
+
+    if (dx === 0 && dy === 0) return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
+
+    const steered = markZoneMoved(map, zoneId, round);
+
+    const live = steered.spellZones?.[zoneId];
+
+    return {
+        ok: true,
+        map: live
+            ? {
+                  ...steered,
+                  spellZones: {
+                      ...steered.spellZones,
+                      [zoneId]: { ...live, steerDir: { dx, dy } },
+                  },
+              }
+            : steered,
+        participants: input.participants,
+        messages: [
+            textRef('battleLog.spellFx.zoneSteered', { spell: zone.spellName }),
+        ],
+    };
 }
 
 function markZoneMoved(

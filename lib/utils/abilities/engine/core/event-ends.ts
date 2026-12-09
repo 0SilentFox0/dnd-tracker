@@ -25,7 +25,10 @@ function endsBy(
     return !!actor && actor.basicInfo.side === sourceP.basicInfo.side;
 }
 
-/** Strips effects that end when the source's side damages the carrier */
+const isIndifference = (e: ActiveEffect) =>
+    e.effects.some((m) => m.type === 'indifferent');
+
+/** Strips effects that end when the source's side damages the carrier; an `indifferent` ally ends too (sight of the harm is not checked) */
 export function applyEventEnds(
     ps: BattleParticipant[],
     event: AbilityEvent
@@ -47,15 +50,36 @@ export function applyEventEnds(
         endsBy(e, actorId, ps)
     );
 
-    if (!removed.length) return { participants: ps, messages: [] };
+    let next = removed.length ? replaceParticipant(ps, participant) : ps;
 
-    return {
-        participants: replaceParticipant(ps, participant),
-        messages: removed.map((e) =>
-            textRef('abilityText.log.endedByDamage', {
-                name: carrier.basicInfo.name,
-                effect: effectName(e),
-            })
-        ),
-    };
+    const messages = removed.map((e) =>
+        textRef('abilityText.log.endedByDamage', {
+            name: carrier.basicInfo.name,
+            effect: effectName(e),
+        })
+    );
+
+    for (const witness of ps) {
+        if (
+            witness.basicInfo.id === carrier.basicInfo.id ||
+            witness.basicInfo.side !== carrier.basicInfo.side
+        )
+            continue;
+
+        const calmed = removeEffects(witness, isIndifference);
+
+        if (!calmed.removed.length) continue;
+
+        next = replaceParticipant(next, calmed.participant);
+        messages.push(
+            ...calmed.removed.map((e) =>
+                textRef('abilityText.log.endedByDamage', {
+                    name: witness.basicInfo.name,
+                    effect: effectName(e),
+                })
+            )
+        );
+    }
+
+    return { participants: next, messages };
 }

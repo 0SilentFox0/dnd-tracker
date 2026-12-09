@@ -132,7 +132,6 @@ const BASE_FLAG_REGISTRY: {
     guaranteedHit: plain('guaranteedHit'),
     healMaximize: plain('healMaximize'),
     noHealing: plain('noHealing'),
-    revealed: plain('revealed'),
     resistance: {
         fields: [
             { name: 'damageType', input: 'text' },

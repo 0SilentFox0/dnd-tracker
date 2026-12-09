@@ -17,6 +17,7 @@
     "standSpeedZero": "Cannot stand up: speed is 0",
     "standNoMovement": "Not enough movement",
     "notGrappled": "Nothing holds you",
+    "noActionSave": "Nothing here can be shaken off with an action",
     "noBoundAlly": "This ally needs no help",
     "noAdjacentAlly": "No adjacent ally",
     "noAdjacentEnemy": "No adjacent enemy",
@@ -33,7 +34,8 @@
     "castInterrupted": "Casting was interrupted: start again",
     "castContinued": "The casting was already continued this round",
     "castOverrun": "The credited time exceeds the remaining casting time",
-    "manualSpell": "Configure the spell mechanics or apply it manually"
+    "manualSpell": "Configure the spell mechanics or apply it manually",
+    "noIllusion": "No illusion nearby that you have not already seen through"
   },
   "core": {
     "done": "{icon} {name}: {action}{tail}",
@@ -41,7 +43,9 @@
     "freeAlly": "🔓 {name}: {action} — {target} is freed from: {effects}",
     "help": "🤝 {name}: {action} — the next attack against {target} has advantage until {name}'s next turn",
     "hideSpotted": " — 🎲 Stealth {total} vs passive Perception {dc}, spotted",
-    "hideHidden": " — 🎲 Stealth {total} vs passive Perception {dc}, hidden"
+    "hideHidden": " — 🎲 Stealth {total} vs passive Perception {dc}, hidden",
+    "studySeen": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, you see through it",
+    "studyFooled": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, still convincing"
   },
   "effects": {
     "hidden": "Hidden"
@@ -119,7 +123,9 @@
       "mustBeEnemy": "The target must be a living enemy",
       "pickChainFirst": "Pick one first target of the chain",
       "tooMany": "Too many targets",
-      "charmerHostile": "You cannot cast hostile spells on whoever charmed you"
+      "charmerHostile": "You cannot cast hostile spells on whoever charmed you",
+      "indifferentHostile": "Calm forbids casting hostile spells on that side",
+      "warded": "A ward keeps the spell from reaching the target"
     },
     "castFinished": "casting finished",
     "extensionDropped": "{name} is beyond what the roll of {spell} could reach and is spared",

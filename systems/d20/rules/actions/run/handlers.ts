@@ -18,7 +18,7 @@ import {
     textRef,
     upsertLabeled,
 } from '@/lib/utils/battle/kit';
-import { standUpCost } from '@/systems/d20/rules/actions/availability';
+import { actionSaveEffects, standUpCost } from '@/systems/d20/rules/actions/availability';
 import {
     disengageEffect,
     dodgeEffect,
@@ -32,9 +32,15 @@ import {
 import type { CoreActionKey } from '@/systems/d20/rules/actions/keys';
 import type { CoreActionBody } from '@/systems/d20/rules/actions/schema';
 import {
+    studiableZones,
+    studyDcOf,
+    studyEffects,
+} from '@/systems/d20/rules/actions/study';
+import {
     passivePerception,
     rollCheck,
 } from '@/systems/d20/rules/checks/roll-check';
+import { rollEffectEnds } from '@/systems/d20/rules/saves/save-ends';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -183,6 +189,39 @@ const freeAlly: Handler<'freeAlly'> = (
     };
 };
 
+const saveAgain: Handler<'saveAgain'> = ({
+    actor,
+    spent,
+    participants,
+    rules,
+    rng,
+    round,
+    done,
+}) => {
+    let ps = replaceParticipant(participants, spent);
+
+    const lines: LogLine[] = [];
+
+    for (const e of actionSaveEffects(actor)) {
+        const current = findParticipant(ps, actor.basicInfo.id) ?? spent;
+
+        const r = rollEffectEnds(current, e.id, ps, rules, rng, round);
+
+        ps = applyRollUses(replaceParticipant(ps, r.participant), r.uses, round);
+        lines.push(...r.messages);
+    }
+
+    const result = done(
+        '🎲',
+        findParticipant(ps, actor.basicInfo.id) ?? spent
+    );
+
+    return {
+        participants: ps,
+        messages: [...result.messages, ...lines],
+    };
+};
+
 const standUp: Handler<'standUp'> = ({ actor, rules, done }) => {
     const { participant } = removeEffects(actor, (e) =>
         e.effects.some((m) => m.type === 'prone')
@@ -249,6 +288,114 @@ const hide: Handler<'hide'> = ({
     };
 };
 
+const study: Handler<'study'> = ({
+    actor,
+    spent,
+    participants,
+    rules,
+    rng,
+    round,
+    map,
+    done,
+}) => {
+    let seen = map;
+
+    let ps = replaceParticipant(participants, spent);
+
+    const lines: LogLine[] = [];
+
+    for (const [zoneId, zone] of studiableZones(map, actor, rules)) {
+        const dc = studyDcOf(zone);
+
+        const check = rollCheck({
+            actor,
+            subject: { skill: 'investigation' },
+            participants,
+            rules,
+            rng,
+            round,
+            needed: dc,
+            map,
+        });
+
+        const found = check.total >= dc;
+
+        const live = seen?.spellZones?.[zoneId];
+
+        if (found && seen && live)
+            seen = {
+                ...seen,
+                spellZones: {
+                    ...seen.spellZones,
+                    [zoneId]: {
+                        ...live,
+                        seenThroughBy: [
+                            ...(live.seenThroughBy ?? []),
+                            actor.basicInfo.id,
+                        ],
+                    },
+                },
+            };
+
+        if (check.uses) ps = applyRollUses(ps, check.uses, round);
+
+        lines.push(
+            textRef(
+                found
+                    ? 'battleActions.core.studySeen'
+                    : 'battleActions.core.studyFooled',
+                { spell: zone.spellName, total: check.total, dc }
+            ),
+            ...(check.rollModLines ?? [])
+        );
+    }
+
+    for (const effect of studyEffects(actor)) {
+        const dc = effect.dotDamage?.studyDc ?? 10;
+
+        const check = rollCheck({
+            actor,
+            subject: { skill: 'investigation' },
+            participants,
+            rules,
+            rng,
+            round,
+            needed: dc,
+            map,
+        });
+
+        const found = check.total >= dc;
+
+        if (check.uses) ps = applyRollUses(ps, check.uses, round);
+
+        const self = findParticipant(ps, actor.basicInfo.id);
+
+        if (found && self)
+            ps = replaceParticipant(
+                ps,
+                removeEffects(self, (e) => e.id === effect.id).participant
+            );
+
+        lines.push(
+            textRef(
+                found
+                    ? 'battleActions.core.studySeen'
+                    : 'battleActions.core.studyFooled',
+                { spell: effect.name, total: check.total, dc }
+            ),
+            ...(check.rollModLines ?? [])
+        );
+    }
+
+    const result = done('🔍', spent);
+
+    return {
+        participants: ps,
+        messages: [...result.messages, ...lines],
+        ...(seen && seen !== map && { map: seen }),
+    };
+};
+
 const ready: Handler<'ready'> = ({ spent, round, done }) =>
     done('⏳', {
         ...spent,
@@ -278,4 +425,6 @@ export const CORE_ACTION_HANDLERS: { [K in CoreActionKey]: Handler<K> } = {
             })
         ),
     escape: (ctx) => asResult(runEscape(grappleInput(ctx))),
+    saveAgain,
+    study,
 };

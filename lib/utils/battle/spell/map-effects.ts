@@ -7,6 +7,7 @@ import { feetToCells } from '@/lib/utils/battle/grid/template';
 import { applyWeather } from '@/lib/utils/battle/map-ops/scene-ops';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { targetingNumber } from '@/lib/utils/battle/spell/targeting/values';
+import { disperseGas } from '@/lib/utils/battle/spell/zone-dissipate';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleMapEffect } from '@/lib/utils/spells/model/map-effects';
@@ -102,6 +103,39 @@ export function spellMapEffects(input: SpellMapEffectsInput): {
         }
 
         const anchor = anchorOf(effect.at, input);
+
+        if (effect.kind === 'disperseZones') {
+            const holder =
+                anchor && 'participantId' in anchor
+                    ? participants.find(
+                          (p) => p.basicInfo.id === anchor.participantId
+                      )
+                    : undefined;
+
+            const at =
+                anchor && 'cell' in anchor
+                    ? anchor.cell
+                    : holder?.battleData.position;
+
+            const dispersed = at
+                ? disperseGas(
+                      next,
+                      at,
+                      radiusOf(effect.radiusFeet)
+                  )
+                : null;
+
+            if (dispersed) next = dispersed.map;
+
+            messages.push(
+                textRef('battleLog.spellFx.zonesDispersed', {
+                    spell: spell.name,
+                    cells: dispersed?.cells ?? 0,
+                })
+            );
+
+            continue;
+        }
 
         if (!anchor) {
             messages.push(textRef('battleLog.spellFx.noFog', { spell: spell.name }));

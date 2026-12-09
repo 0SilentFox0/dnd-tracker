@@ -31,6 +31,7 @@ type SpellOnly = Extract<
             | 'remoteSensor'
             | 'showTokens'
             | 'setWeather'
+            | 'disperseZones'
             | 'worldTravel'
             | 'chooseOne';
     }
@@ -61,6 +62,7 @@ const SPELL_ONLY_KINDS = new Set([
     'remoteSensor',
     'showTokens',
     'setWeather',
+    'disperseZones',
     'worldTravel',
     'chooseOne',
 ]);
@@ -137,6 +139,8 @@ export function describeSpellOnly(
                     cost: seg(`summary.spellOnly.cost.${effect.cost}`),
                     hasUses: yn(effect.uses),
                     uses: effect.uses ?? 0,
+                    hasMove: yn(effect.moveFeet),
+                    moveFeet: effect.moveFeet ?? 0,
                     rounds: durationSeg(effect.duration.rounds),
                 }),
             ];
@@ -215,7 +219,12 @@ export function describeSpellOnly(
         case 'summonInline':
             return [
                 seg('summary.spellOnly.summonInline', {
-                    count: effect.count,
+                    count:
+                        typeof effect.count === 'number'
+                            ? effect.count
+                            : seg('summary.spellOnly.abilityMod', {
+                                  ability: effect.count.ability,
+                              }),
                     name: effect.name,
                     hp:
                         effect.hp === null
@@ -351,6 +360,7 @@ export function describeSpellOnly(
                 seg('summary.spellOnly.suppressConditions', {
                     conditions: effect.conditions.join(', '),
                     rounds: durationSeg(effect.rounds),
+                    immune: yn(effect.immune),
                 }),
             ];
 
@@ -386,6 +396,13 @@ export function describeSpellOnly(
             return [
                 seg('summary.spellOnly.setWeather', {
                     weather: seg(`summary.spellOnly.weather.${effect.weather}`),
+                }),
+            ];
+
+        case 'disperseZones':
+            return [
+                seg('summary.spellOnly.disperseZones', {
+                    radius: amountOf(effect.radiusFeet),
                 }),
             ];
 

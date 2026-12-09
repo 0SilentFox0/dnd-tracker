@@ -38,6 +38,7 @@ export const REJECT = {
     cannotAttackRanged: 'battleLog.reject.cannotAttackRanged',
     cannotAttackMelee: 'battleLog.reject.cannotAttackMelee',
     charmedTarget: 'battleLog.reject.charmedTarget',
+    indifferentTarget: 'battleLog.reject.indifferentTarget',
     cannotCast: 'battleLog.reject.cannotCast',
     rollRequired: 'battleLog.reject.rollRequired',
     attackerMissing: 'battleLog.reject.attackerMissing',

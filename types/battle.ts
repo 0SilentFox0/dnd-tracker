@@ -102,7 +102,8 @@ export interface ActiveEffect {
         dice?: string;
         damageType: string;
         fromSpell?: boolean;
-        tick?: 'turnEnd' | 'failedSave';
+        tick?: 'turnEnd' | 'failedSave' | 'sourceTurnStart';
+        studyDc?: number;
     };
     hotHeal?: {
         healPerRound: number;
@@ -130,10 +131,17 @@ export interface ActiveEffect {
     };
     permanent?: boolean;
     zone?: { ownerId: string; key: string };
-    saveEnds?: { ability: AbilityKey; dc: number; tally?: SaveTally };
+    saveEnds?: {
+        ability: AbilityKey;
+        dc: number;
+        tally?: SaveTally;
+        when?: 'noSightOfSource';
+        by?: 'action';
+    };
     cureSave?: { ability: AbilityKey; dc: number };
     saveTally?: { s: number; f: number };
-    endsOn?: ('allyHelp' | 'ownAction')[];
+    endsOn?: ('allyHelp' | 'ownAction' | 'outOfSight')[];
+    endsMinFeet?: number;
     escapeDc?: number;
     linkedTo?: string;
     concentrationOf?: { casterId: string; castId: string };
@@ -315,6 +323,8 @@ export interface SpellGrant {
     expiresRound?: number;
     concentrationOf?: { casterId: string; castId: string };
     castCost?: SpellCost;
+    /** spends this much movement instead of an action, once per round */
+    moveFeet?: number;
     /** casting it does not spend the turn action (cast as part of another spell) */
     noAction?: true;
 }

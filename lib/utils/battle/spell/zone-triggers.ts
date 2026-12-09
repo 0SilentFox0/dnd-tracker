@@ -1,5 +1,6 @@
 import { anchorMove, anchorTurnStart } from './anchored-zone';
 import { type Fired, fireZoneTrigger, type ZoneCtx } from './zone-fire';
+import { touchIllusion } from './zone-illusion';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import {
@@ -302,6 +303,7 @@ function spellZonesMove(args: Parameters<typeof zoneMove>[0]): ZoneMoveResult {
         }
 
         for (const zoneId of [...cur].filter((z) => !prev.has(z))) {
+            map = touchIllusion(map, zoneId, id);
             apply(fire(ps, zoneId, 'onEnter', id, { ...ctx, map }));
         }
 

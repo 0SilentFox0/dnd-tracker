@@ -2,6 +2,7 @@ import { escapableEffect } from './grapple';
 import type { CoreActionKey } from './keys';
 import { CORE_ACTION_REGISTRY } from './registry';
 import { tooBigToHold } from './size-limit';
+import { studiableZones, studyEffects } from './study';
 
 import type { CunningActionKey } from '@/lib/utils/abilities/schema/kinds';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
@@ -54,6 +55,9 @@ export function canStandUp(p: BattleParticipant, rules: Ruleset): boolean {
         remainingMovement(p, rules) >= standUpCost(p, rules)
     );
 }
+
+export const actionSaveEffects = (p: BattleParticipant) =>
+    p.battleData.activeEffects.filter((e) => e.saveEnds?.by === 'action');
 
 export const boundByAllyHelp = (p: BattleParticipant) =>
     p.battleData.activeEffects.some((e) => e.endsOn?.includes('allyHelp'));
@@ -115,6 +119,16 @@ export function validateCoreAction(
 
     if (key === 'escape' && !escapableEffect(actor))
         return actionReason('notGrappled');
+
+    if (key === 'saveAgain' && !actionSaveEffects(actor).length)
+        return actionReason('noActionSave');
+
+    if (
+        key === 'study' &&
+        !studiableZones(map, actor, rules).length &&
+        !studyEffects(actor).length
+    )
+        return actionReason('noIllusion');
 
     if (target === 'none') return null;
 

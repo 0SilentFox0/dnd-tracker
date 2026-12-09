@@ -59,13 +59,17 @@ export function applyGrantAbilities({
         return !o || (!o.skip && !o.negateEffects);
     });
 
+    const failed = affected.filter((id) => !outcomes?.get(id)?.save?.success);
+
     for (const { effect, slot } of grantAbilitiesOf(effects, optionIndex)) {
         const holders =
             effect.target === 'self'
                 ? effect.onSuccess && affected.length === 0
                     ? []
                     : [casterId]
-                : affected;
+                : effect.saveEnds
+                  ? failed
+                  : affected;
 
         const timedKey = `${ability.key}#${slot}@${casterId}`;
 

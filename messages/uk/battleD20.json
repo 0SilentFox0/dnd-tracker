@@ -34,12 +34,13 @@
     "dies": "💀 {name} не може регенерувати й помирає"
   },
   "rollMods": {
-    "floor": "{who} ({ability}): кубики шкоди {before} -> {after}",
+    "floor": "{who} ({ability}): кидок підвищено {before} -> {after}",
     "keepHigher": "{who} ({ability}): другий кидок шкоди вищий, сума {before} -> {after}",
     "reroll": "{who} ({ability}): перекидання {before} -> {after}",
     "missToHit": "{who} ({ability}): промах перетворено на влучання ({before} проти {after})",
     "addDice": "{who} ({ability}): результат змінено {before} -> {after}"
   },
+  "missileBlocked": "{name}: снаряд відхиляє стіна вітру, постріл по {target} промахується",
   "initiativeSwap": {
     "title": "Обмін ініціативою",
     "ally": "Союзник",

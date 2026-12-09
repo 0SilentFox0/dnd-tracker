@@ -1,3 +1,4 @@
+import type { AbilityKey } from '@/lib/constants/abilities';
 import {
     type MAZE_DIFFICULTIES,
     type MAZE_MARK_SYMBOLS,
@@ -221,7 +222,9 @@ export interface SpellZoneRuntime {
     move?: {
         feet: number;
         by: 'action' | 'bonusAction' | 'drift' | 'free';
+        steer?: true;
     };
+    steerDir?: { dx: number; dy: number };
     movedRound?: number;
     onTurnEnd?: ZoneTrigger;
     onRound?: Array<{ round: number } & ZoneTrigger>;
@@ -232,9 +235,20 @@ export interface SpellZoneRuntime {
         test?: { test: string; difficulty?: string; exceptTags?: string[] };
     };
     blocksMissiles?: { groups: string[] };
+    blocksTeleport?: {
+        dir: 'in' | 'out' | 'both';
+        save?: AbilityKey;
+        who?: { tags: string[] };
+    };
+    blocksSpells?: { maxLevel?: number };
     hidden?: true;
     consumeOnFire?: true;
     suppress?: 'magic';
+    gas?: true;
+    burnsOn?: Array<'fire'>;
+    illusion?: { study: 'investigation' };
+    seenThroughBy?: string[];
+    revealOnTrigger?: true;
 }
 
 export interface WallSegment {

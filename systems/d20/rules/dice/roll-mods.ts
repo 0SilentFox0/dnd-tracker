@@ -257,6 +257,20 @@ export function applyD20RollMods(i: {
         }
     }
 
+    if (i.roll === 'check') {
+        for (const m of ofMode('floor')) {
+            const min = m.effect.min ?? 1;
+
+            if (natural >= min || !claim(m, spent)) continue;
+
+            lines.push(lineOf('floor', m, natural, min));
+            total += min - natural;
+            natural = min;
+            success = total >= i.needed;
+            record(m);
+        }
+    }
+
     for (const m of ofMode('missToHit')) {
         if (
             i.locked ||

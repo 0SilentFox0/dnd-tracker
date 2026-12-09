@@ -27,6 +27,7 @@ import {
     type SpellCastState,
     spellDiceOf,
 } from '@/lib/utils/battle/spell/cast/state';
+import { spendGrantMove } from '@/lib/utils/battle/spell/grant-move';
 import type { CastSpellResult } from '@/lib/utils/battle/types/spell-process';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemMagicResource } from '@/lib/utils/rules/systems/types';
@@ -120,6 +121,13 @@ export function spendCastCost(
     }
 
     caster = spendCastEconomy(caster, state.spell.definition.cost, cost);
+
+    caster = spendGrantMove(
+        caster,
+        cost.grant,
+        state.flow.ctx.round,
+        state.flow.ctx.rules
+    );
 
     put(state.flow, caster);
 }

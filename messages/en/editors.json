@@ -26,6 +26,7 @@
       "remoteSensor": "Remote sensor (eye)",
       "showTokens": "Sense creatures",
       "setWeather": "Set weather",
+      "disperseZones": "Disperse gas",
       "worldTravel": "Travel to a world marker"
     },
     "fields": {
@@ -90,6 +91,7 @@
         "label": "Subcast name",
         "cost": "Cost",
         "uses": "Uses",
+        "moveFeet": "Movement spent (feet, once a round)",
         "duration": "Duration (rounds)",
         "target": "Bearer",
         "castHeading": "Subcast",
@@ -227,6 +229,10 @@
       "setWeather": {
         "weather": "Weather"
       },
+      "disperseZones": {
+        "radiusFeet": "Radius (ft)",
+        "at": "Centre"
+      },
       "worldTravel": {
         "companions": "Companions (up to)"
       }
@@ -359,6 +365,7 @@
       "remoteSensor": "A sensor that shows what is around it to the caster's side; only the owner and the DM see the eye on the map.",
       "showTokens": "Creatures matching the filter that stand within the radius are shown through the fog.",
       "setWeather": "Changes the battle map weather when the spell is cast. In a caster's choice, only the picked option applies.",
+      "disperseZones": "Removes the cells of gas zones (fog, clouds) within the radius of the centre.",
       "worldTravel": "Out of battle moves the caster and up to N companions to a world map marker the caster knows. Does nothing in battle."
     },
     "delete": "Remove effect",

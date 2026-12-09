@@ -4,6 +4,7 @@ import {
     findParticipant,
     isAirborne,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { indifferentTowardIds } from '@/lib/utils/battle/conditions/indifferent';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { isMeasurable } from '@/lib/utils/battle/grid/occupancy';
@@ -34,6 +35,7 @@ import {
     type SpellRef,
     type SpellTargetResolution,
 } from '@/lib/utils/battle/spell/targeting/types';
+import { withoutWarded } from '@/lib/utils/battle/spell/targeting/ward-filter';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import type { CastTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
@@ -269,18 +271,35 @@ export function resolveSpellTargets(
             ? { ...reached, maxTargets: reached.maxTargets + extra }
             : reached;
 
-    const res = resolveRaw(ps, caster, spell, widened, chosenIds, mapCtx);
+    const res = withoutWarded(
+        resolveRaw(ps, caster, spell, widened, chosenIds, mapCtx),
+        ps,
+        caster,
+        Math.max(spell.level, mapCtx?.castLevel ?? 0),
+        mapCtx?.map
+    );
 
     const charmers = conditionSourceIds(caster, 'charmed', ps);
 
-    if (!res.ok || !charmers.length || !hostile(targeting)) return res;
+    const calm = indifferentTowardIds(caster, ps);
 
-    const targetIds = res.targetIds.filter((id) => !charmers.includes(id));
+    if (!res.ok || !(charmers.length || calm.length) || !hostile(targeting))
+        return res;
+
+    const targetIds = res.targetIds.filter(
+        (id) => !charmers.includes(id) && !calm.includes(id)
+    );
 
     if (targetIds.length === res.targetIds.length) return res;
 
     if (targetIds.length === 0)
-        return fail(textRef('battleActions.spell.target.charmerHostile'));
+        return fail(
+            textRef(
+                charmers.length
+                    ? 'battleActions.spell.target.charmerHostile'
+                    : 'battleActions.spell.target.indifferentHostile'
+            )
+        );
 
     if ('projectiles' in targeting && targeting.projectiles)
         return spreadProjectiles(

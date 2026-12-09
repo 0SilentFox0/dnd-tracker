@@ -17,7 +17,7 @@ export function seesFrightSource(
         isActive(source) &&
         !hasCondition(bearer, 'blinded') &&
         (!hasCondition(source, 'invisible') ||
-            isRevealed(participants, source)) &&
+            isRevealed(participants, source, bearer)) &&
         !sightBlocked({ map, participants, ...sight }, bearer, source) &&
         wallsAllowSight(map, bearer, source)
     );

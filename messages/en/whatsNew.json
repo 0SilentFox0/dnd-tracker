@@ -560,5 +560,13 @@
   "2026-11-27-wfrp-backstory-quiz": {
     "title": "Grim d100 (5e): the hero backstory quiz",
     "body": "A new Story step in hero creation: questions about origin, family, friends, memories and temper with d100 table rolls, plus age, height, eye and hair colour by species. The answers are composed into the hero's biography and goals."
+  },
+  "2026-12-09-save-again": {
+    "title": "Shake off a spell with an action",
+    "body": "Some spells (Irresistible Dance) end only when the affected creature spends an action to repeat its saving throw. The new core action does exactly that; fear and similar spells now allow the save only out of sight of their caster."
+  },
+  "2026-12-09-illusions": {
+    "title": "Study an illusion",
+    "body": "Illusory spells (Minor Illusion, Silent Image) now block sight for those fooled by them. Spend the new Study action to make an Investigation check against the spell DC and see through it; touching an illusion reveals it too, and truesight ignores it."
   }
 }

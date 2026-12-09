@@ -34,12 +34,13 @@
     "dies": "💀 {name} cannot regenerate and dies"
   },
   "rollMods": {
-    "floor": "{who} ({ability}): damage dice {before} -> {after}",
+    "floor": "{who} ({ability}): roll raised {before} -> {after}",
     "keepHigher": "{who} ({ability}): second damage roll is higher, total {before} -> {after}",
     "reroll": "{who} ({ability}): reroll {before} -> {after}",
     "missToHit": "{who} ({ability}): near miss turned into a hit ({before} vs {after})",
     "addDice": "{who} ({ability}): result changed {before} -> {after}"
   },
+  "missileBlocked": "{name}: the missile is turned aside by the wall of wind, the shot at {target} misses",
   "initiativeSwap": {
     "title": "Swap initiative",
     "ally": "Ally",

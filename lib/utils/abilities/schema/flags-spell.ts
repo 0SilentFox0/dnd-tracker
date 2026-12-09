@@ -16,4 +16,16 @@ export const SPELL_FLAG_SCHEMAS = [
         percent: z.number().int().min(1).max(100),
         somaticOnly: z.literal(true).optional(),
     }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('revealed'),
+        to: z.literal('grantSource').optional(),
+    }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('creatureTypeAs'),
+        type: z.string().trim().min(1).max(40),
+    }),
+    z.object({ ...flagBase, flag: z.literal('noRestBenefit') }),
+    z.object({ ...flagBase, flag: z.literal('noFallDamage') }),
 ] as const;

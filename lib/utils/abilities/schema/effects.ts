@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { AbilityTargetSchema, AmountSchema, DurationSchema, FlatSchema, FormulaSchema } from './common';
 import { ConditionSchema } from './conditions';
 import {
+    AnyConditionSchema,
+    ApplyConditionSchema,
+} from './effects-condition';
+import {
     CleanseSchema,
+    DealDamageSchema,
     DotSchema,
     EffectMatchSchema,
     EndEffectSchema,
@@ -17,13 +22,8 @@ import { SAVE_FLAG_SCHEMAS } from './flags-save';
 import { SPELL_FLAG_SCHEMAS } from './flags-spell';
 import {
     ATTACK_KINDS,
-    CONDITION_ENDS_ON,
-    CONDITION_KEY_RE,
     CUNNING_ACTION_KEYS,
-    CUSTOM_CONDITION_KEY_RE,
-    type CustomConditionKey,
     DAMAGE_FILTER_KINDS,
-    DICE_RE,
     FORCED_ACTIONS,
     LEAVE_MAP_MODES,
     MANEUVERS,
@@ -42,9 +42,9 @@ import { SYSTEM_EFFECT_SCHEMAS, type SystemEffect } from './system-effects';
 import { SYSTEM_FLAG_SCHEMAS } from './system-flags';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { DND_SKILLS } from '@/lib/constants/skills';
 
+export { AnyConditionSchema, CustomConditionKeySchema, type SaveTally } from './effects-condition';
 export {
     type AnyConditionKey,
     BAKED_STATS,
@@ -163,12 +163,6 @@ const DamageBonusSchema = z
 
 export const AbilityKeySchema = z.enum(ABILITY_KEYS);
 
-export const AnyConditionSchema = z.string().regex(CONDITION_KEY_RE);
-
-export const CustomConditionKeySchema = z
-    .string()
-    .regex(CUSTOM_CONDITION_KEY_RE) as unknown as z.ZodType<CustomConditionKey>;
-
 const DndSkillSchema = z.enum(DND_SKILLS);
 
 const SkillsOrAll = z.union([z.literal('all'), z.array(DndSkillSchema).min(1)]);
@@ -217,7 +211,6 @@ const FlagSchema = z.discriminatedUnion('flag', [
     z.object({ ...flagBase, flag: z.literal('guaranteedHit') }),
     z.object({ ...flagBase, flag: z.literal('healMaximize') }),
     z.object({ ...flagBase, flag: z.literal('noHealing') }),
-    z.object({ ...flagBase, flag: z.literal('revealed') }),
     z.object({
         ...linkableFlagBase,
         flag: z.literal('resistance'),
@@ -395,42 +388,6 @@ const GrantActionSchema = z
         message: 'abilities.validation.onlyNeedsExtraActions',
     });
 
-const delayField = z
-    .number({
-        error: (iss) =>
-            iss.input === undefined ? 'validation.spellDelayPair' : undefined,
-    })
-    .int()
-    .min(5)
-    .max(120)
-    .multipleOf(5);
-
-const DealDamageSchema = z.object({
-    kind: z.literal('dealDamage'),
-    amount: AmountSchema,
-    damageType: z.string().min(1).optional(),
-    killIfHpAtMost: z.number().int().min(1).max(10000).optional(),
-    falloff: z.array(z.number().min(0).max(100)).min(1).optional(),
-    byDistance: z
-        .array(
-            z.object({
-                maxFeet: z.number().int().min(5).max(600).multipleOf(5),
-                dice: z.string().regex(DICE_RE),
-            })
-        )
-        .min(2)
-        .max(6)
-        .refine(
-            (r) => r.every((x, i) => i === 0 || x.maxFeet > r[i - 1].maxFeet),
-            { message: 'abilities.validation.distanceMustGrow' }
-        )
-        .optional(),
-    delayIfBeyond: z
-        .object({ feet: delayField, perRoundFeet: delayField })
-        .optional(),
-    ...target,
-});
-
 const TempHpSchema = z.object({
     kind: z.literal('tempHp'),
     amount: AmountSchema,
@@ -450,54 +407,6 @@ const CharmSchema = z.object({
     kind: z.literal('charm'),
     duration: DurationSchema,
     affectsHeroes: z.boolean().optional(),
-    ...target,
-});
-
-const SaveTallySchema = z.object({
-    successes: z.number().int().min(1).max(5),
-    failures: z.number().int().min(1).max(5),
-    onFail: z
-        .array(
-            z.object({
-                condition: z.union([
-                    AnyConditionSchema,
-                    CustomConditionKeySchema,
-                ]),
-                rounds: z
-                    .number()
-                    .int()
-                    .min(1)
-                    .max(MAX_DURATION_ROUNDS)
-                    .optional(),
-            })
-        )
-        .max(2)
-        .optional(),
-});
-
-export type SaveTally = z.infer<typeof SaveTallySchema>;
-
-const ApplyConditionSchema = z.object({
-    kind: z.literal('applyCondition'),
-    condition: z.union([AnyConditionSchema, CustomConditionKeySchema]),
-    duration: DurationSchema,
-    levels: z.number().int().min(1).max(6).optional(),
-    strength: FlatSchema.optional(),
-    saveEnds: z
-        .object({
-            ability: AbilityKeySchema,
-            tally: SaveTallySchema.optional(),
-        })
-        .optional(),
-    percent: z.number().int().min(1).max(100).optional(),
-    breakOnDamage: z.boolean().optional(),
-    breakOnDamageFrom: z.literal('sourceSide').optional(),
-    cureSave: AbilityKeySchema.optional(),
-    onlyIfAffected: z.boolean().optional(),
-    escapeDc: z
-        .union([z.literal(true), z.number().int().min(5).max(30)])
-        .optional(),
-    endsOn: z.array(z.enum(CONDITION_ENDS_ON)).min(1).max(1).optional(),
     ...target,
 });
 

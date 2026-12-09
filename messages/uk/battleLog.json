@@ -232,7 +232,8 @@
     "legendaryResist": "👑 {name}: Легендарний опір — провал стає успіхом ({left} залишилось)",
     "tallyFreed": "{head} — звільнено від «{effect}» ({s}/{successes} успіхів)",
     "tallyProgress": "{head} — «{effect}»: {s}/{successes} успіхів, {f}/{failures} провалів",
-    "tallyFailed": "{head} — «{effect}» закріплюється ({f}/{failures} провалів)"
+    "tallyFailed": "{head} — «{effect}» закріплюється ({f}/{failures} провалів)",
+    "sightFreed": "{name} поза зором джерела — «{effect}» закінчується"
   },
   "summon": {
     "banish": "🚫 Вигнання: {name} −{percent}% HP ({hp}/{max})",
@@ -363,6 +364,7 @@
     "cannotAttackRanged": "Атакуючий не може атакувати здалеку",
     "cannotAttackMelee": "Атакуючий не може атакувати в ближньому бою",
     "charmedTarget": "{name} не може атакувати того, хто його зачарував",
+    "indifferentTarget": "{name} спокійний і не атакує цю сторону",
     "rollRequired": "Потрібен кидок d20 (d20Roll, attackRoll або attackRolls)",
     "attackerMissing": "Атакуючого немає в бою",
     "attackForbidden": "Атакувати може лише DM або той, хто зараз ходить",
@@ -439,11 +441,15 @@
     "zoneAutoHit": "🎯 {target}: «{spell}» — влучає автоматично (у цій системі немає кидка атаки)",
     "zonePull": "🌀 {name}: «{spell}» тягне назад до центру",
     "zoneMoved": "🌀 {caster}: пересуває «{spell}»",
+    "zoneSteered": "🌀 «{spell}»: нова течія — хмара дрейфуватиме в обраному напрямку",
+    "zoneBurned": "🔥 «{spell}» палає: клітинок згоріло — {cells}",
+    "zonesDispersed": "💨 «{spell}» розвіює газ: клітинок — {cells}",
     "segmentHit": "🧱 {name}: сегмент стіни — атака {roll}+{bonus}={total} проти КЗ {ac}: влучання, шкода {damage}",
     "segmentMiss": "🧱 {name}: сегмент стіни — атака {roll}+{bonus}={total} проти КЗ {ac}: промах",
     "segmentDestroyed": "🧱 {name} руйнує сегмент стіни",
     "teleport": "🌀 {mover}: телепортується",
     "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна",
+    "teleportWarded": "🌀 {mover}: {spell} не дозволяє телепортацію",
     "teleportPassenger": "🌀 {mover} переносить із собою {passenger}",
     "teleportNoPassenger": "🌀 {mover}: поруч немає союзника, якого можна перенести",
     "sensorPlaced": "👁 {spell}: на мапі з'являється сенсор",

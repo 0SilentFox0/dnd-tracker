@@ -118,9 +118,9 @@ function driftTarget(
 
     const steps = Math.floor(zone.move.feet / cellFeetOf(rules));
 
-    const dx = Math.sign(zone.centre.x - at.x);
+    const dx = zone.steerDir?.dx ?? Math.sign(zone.centre.x - at.x);
 
-    const dy = Math.sign(zone.centre.y - at.y);
+    const dy = zone.steerDir?.dy ?? Math.sign(zone.centre.y - at.y);
 
     if (steps <= 0 || (dx === 0 && dy === 0)) return null;
 

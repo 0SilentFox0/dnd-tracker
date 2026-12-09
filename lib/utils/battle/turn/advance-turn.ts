@@ -204,6 +204,7 @@ function advanceFrom(
                 rules,
                 rng: rng ?? Math.random,
                 round: scene.round,
+                map,
             }
         );
 

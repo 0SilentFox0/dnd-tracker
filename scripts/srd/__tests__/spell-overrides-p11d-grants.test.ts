@@ -142,7 +142,10 @@ describe('p11d grant-cast data', () => {
         const fireIdx =
             choice.kind === 'chooseOne'
                 ? choice.options.findIndex(
-                      (o) => o.kind === 'flag' && o.damageTypes?.[0] === 'fire'
+                      (o) =>
+                          o.kind === 'flag' &&
+                          o.flag === 'damageReduction' &&
+                          o.damageTypes?.[0] === 'fire'
                   )
                 : -1;
 

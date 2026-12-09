@@ -15,6 +15,7 @@ import {
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { durationOf, seg, type Segment } from '@/lib/utils/abilities/segments';
+import { teleportBlocked } from '@/lib/utils/battle/spell/zone-teleport';
 import { durationRef } from '@/lib/utils/duration/format';
 import type { LogLine } from '@/types/text';
 
@@ -57,6 +58,24 @@ export function applyLeaveMap(
         if (!target || !isActive(target)) continue;
 
         if (id === input.ownerId && effect.mode === 'engulfed') continue;
+
+        if (effect.mode !== 'engulfed') {
+            const ward = teleportBlocked(
+                ctx.map,
+                ps,
+                target,
+                target.battleData.position,
+                undefined,
+                { rules: ctx.rules, rng: ctx.rng, round: ctx.round }
+            );
+
+            ps = ward.participants;
+
+            if (ward.blocked) {
+                messages.push(...ward.lines);
+                continue;
+            }
+        }
 
         const dmg = effect.dot
             ? resolveAmount(effect.dot.amount, {

@@ -82,11 +82,13 @@ export function SummonInlineEditor({
                 }}
                 onChange={onChange}
             />
-            <SpellOnlyField
-                owner={owner}
-                field={{ name: 'count', input: 'number' }}
-                onChange={onChange}
-            />
+            {typeof effect.count === 'number' && (
+                <SpellOnlyField
+                    owner={owner}
+                    field={{ name: 'count', input: 'number' }}
+                    onChange={onChange}
+                />
+            )}
             <SpellOnlyField
                 owner={owner}
                 field={{ name: 'upcastEvery', input: 'number' }}

@@ -12,6 +12,8 @@ export const coreActionSchema = z.discriminatedUnion('action', [
             'ready',
             'standUp',
             'escape',
+            'saveAgain',
+            'study',
         ]),
         participantId: id,
     }),

@@ -2,6 +2,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
+import { fallDamageNegated } from '@/lib/utils/abilities/engine/effects/fall-damage';
 import {
     applyRawDamage,
     applyRawHeal,
@@ -261,7 +262,7 @@ export function dealSpellDamage(
         index
     );
 
-    if (planned <= 0) return;
+    if (planned <= 0 || fallDamageNegated(flow.ps, id, effect)) return;
 
     if (dealsNoDamage(getP(flow, casterIdOf(state)))) {
         flow.messages.push(

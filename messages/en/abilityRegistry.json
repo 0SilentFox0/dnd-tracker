@@ -158,6 +158,7 @@
         "min": "Minimum die value",
         "maxMiss": "Max miss margin",
         "dice": "Dice",
+        "checkAbility": "Only this ability's checks",
         "rangeFeet": "Range (ft)"
       },
       "options": {
@@ -538,11 +539,16 @@
     "tick": {
       "turnStart": "at the start of the turn",
       "turnEnd": "at the end of the turn",
-      "failedSave": "on a failed save"
+      "failedSave": "on a failed save",
+      "sourceTurnStart": "at the start of the source turn"
     },
     "endsOn": {
       "allyHelp": "an adjacent ally helps",
-      "ownAction": "its bearer takes an action, bonus action or reaction"
+      "ownAction": "its bearer takes an action, bonus action or reaction",
+      "outOfSight": "its bearer is out of sight of the source"
+    },
+    "to": {
+      "grantSource": "only the one who cast the spell"
     },
     "condition": {
       "no_bonus_action": "no bonus action",
@@ -571,7 +577,8 @@
       "unconscious": "unconscious",
       "exhaustion": "exhaustion",
       "no_hostile_spells": "no hostile spells",
-      "no_damage_dealt": "deals no damage"
+      "no_damage_dealt": "deals no damage",
+      "indifferent": "will not attack the source's side"
     },
     "maneuver": {
       "dive": "Dive",
@@ -688,7 +695,8 @@
       "unconscious": "unconscious",
       "exhaustion": "exhaustion",
       "no_hostile_spells": "no hostile spells",
-      "no_damage_dealt": "deals no damage"
+      "no_damage_dealt": "deals no damage",
+      "indifferent": "will not attack the source's side"
     },
     "phase": {
       "before": "before",
@@ -877,9 +885,9 @@
       "scale": "[{scale}]%"
     },
     "effects": {
-      "dealDamage": "damage {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}",
+      "dealDamage": "damage {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}{fall, select, yes { (fall)} other {}}",
       "heal": "{revive, select, yes {revival} other {healing}} {amount}{pool, select, yes { (split among targets)} other {}}{upcast, plural, =0 {} other { +# per slot level}}",
-      "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}{tick, select, turnEnd {, at the end of the bearer turn} failedSave {, when the condition save fails} other {}}",
+      "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}{tick, select, turnEnd {, at the end of the bearer turn} failedSave {, when the condition save fails} sourceTurnStart {, at the start of the source turn} other {}}",
       "hot": "healing {amount}/round × {rounds}",
       "hotTemp": "temp HP {amount}/round × {rounds}",
       "maxHpReduce": "max HP −{amount}{fromDamage, select, yes { (by the damage dealt)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
@@ -904,7 +912,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Statblock",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, until damaged by the source side} other {, until damaged}}} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{escape, select, caster {, escape vs spell DC} fixed {, escape DC {escapeDc}} other {}}{hasTally, select, yes {, {successes} successes / {failures} failures{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, an adjacent ally can end it with an action} other {}}{ownAction, select, yes {, ends when the bearer uses an action, bonus action or reaction} other {}}{hasCure, select, yes {, removing it needs a {cure} save} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, until damaged by the source side} other {, until damaged}}} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{escape, select, caster {, escape vs spell DC} fixed {, escape DC {escapeDc}} other {}}{hasTally, select, yes {, {successes} successes / {failures} failures{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, an adjacent ally can end it with an action} other {}}{ownAction, select, yes {, ends when the bearer uses an action, bonus action or reaction} other {}}{outOfSight, select, yes {, ends when the bearer cannot see the source{hasMinFeet, select, yes { and is {minFeet} ft or more away} other {}}} other {}}{sightSave, select, yes {, the save is rolled only out of sight of the source} other {}}{actionSave, select, yes {, repeated with an action} other {}}{hasCure, select, yes {, removing it needs a {cure} save} other {}}",
       "restoreSpellSlotLevels": "restores spell slots up to level {level} by level budget on a short rest",
       "restoreSpellSlot": "+{count} slot{cast, select, yes { of the cast slot's level (up to {max})} other {}}",
       "drainSpellSlot": "−{count} spell slot",
@@ -1023,7 +1031,10 @@
       "damageReduction": "reduces damage by {amount}{hasTypes, select, yes { ({types})} other {}} per hit{perTurn, select, yes {, once per turn} other {}}",
       "damageThreshold": "damage threshold {value}: lower damage is ignored",
       "ignoreResistance": "ignores resistance{hasTypes, select, yes { to {types}} other {}} on damage dealt",
-      "revealed": "outlined by light: invisibility grants no benefit",
+      "revealed": "{source, select, yes {the one who cast the spell sees the bearer: invisibility and hiding grant no benefit against them} other {outlined by light: invisibility grants no benefit}}",
+      "creatureTypeAs": "spells and magical effects treat the bearer as: {type}",
+      "noRestBenefit": "the next rest restores nothing",
+      "noFallDamage": "takes no damage from falling",
       "initiativeSwap": "can swap initiative with a willing ally during the first round",
       "dragFree": "dragging a grappled creature costs no extra movement"
     },
@@ -1116,9 +1127,10 @@
       "cost": {
         "action": "action",
         "bonusAction": "bonus action",
-        "reaction": "reaction"
+        "reaction": "reaction",
+        "movement": "movement"
       },
-      "grantCast": "sub-cast “{label}” ({cost}{hasUses, select, yes {, ×{uses}} other {}}) for {rounds}",
+      "grantCast": "sub-cast “{label}” ({cost}{hasMove, select, yes { {moveFeet} ft, once a round} other {}}{hasUses, select, yes {, ×{uses}} other {}}) for {rounds}",
       "attack": {
         "any": "any",
         "melee": "melee",
@@ -1138,6 +1150,7 @@
       },
       "anchoredZone": "aura {radius} ft on the target ({side}{excludeBearer, select, yes {, except the bearer} other {}}) for {rounds}{hasEnter, select, yes {; on enter: {enter}} other {}}{hasTurnStart, select, yes {; turn start: {turnStart}} other {}}{endsOutside, select, yes {; ends if the turn starts outside the aura} other {}}{suppress, select, yes {; suppresses magic inside} other {}}",
       "item": "object",
+      "abilityMod": "the caster's {ability} modifier (min 1)",
       "hp": "{hp} HP",
       "acSpellDc": "= spell DC",
       "summonInline": "summons {count}× “{name}” ({hp}, AC {ac}) for {rounds}{multiattack, plural, =0 {} other {; multiattack ×#}}{abilityCount, plural, =0 {} other {; # abilities}}{hasScaling, select, yes {; scales with the slot level} other {}}{hasUpcast, select, yes {; +1 per {upcastEvery} slot levels} other {}}{hasAura, select, yes {; aura {auraRadius} ft{auraAttack, select, yes { (spell attack)} other {}}} other {}}",
@@ -1169,7 +1182,7 @@
         "ranged": "ranged",
         "all": "all"
       },
-      "suppressConditions": "suppresses {conditions} for {rounds}",
+      "suppressConditions": "suppresses {conditions} for {rounds}{immune, select, yes {, and grants immunity to them} other {}}",
       "terrainTransparent": "transparent",
       "terrainBlocksFire": "blocks ranged attacks",
       "terrainCover": "{cover} cover",
@@ -1184,6 +1197,7 @@
       "remoteSensor": "eye: {hasRadius, select, yes {radius {radius} ft} other {fog vision radius}}, {rounds}{hasMove, select, yes {, moves {feet} ft as {by, select, bonusAction {a bonus action} other {an action}}} other {}}",
       "showTokens": "shows creatures within {radius} ft for {rounds}",
       "setWeather": "weather: {weather}",
+      "disperseZones": "disperses gas clouds within {radius} ft",
       "worldTravel": "travels to a world marker (+{companions} companions)",
       "weather": {
         "rain": "rain",

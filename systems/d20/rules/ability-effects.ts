@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { ABILITY_KEYS } from '@/lib/constants/abilities';
+
 export const ROLL_MOD_ROLLS = [
     'attack',
     'save',
@@ -45,6 +47,7 @@ export const RollModifierSchema = z
             .string()
             .regex(/^\d+d\d+$/)
             .optional(),
+        checkAbility: z.enum(ABILITY_KEYS).optional(),
         target: z.enum(['self', 'allAllies', 'allEnemies']).optional(),
         rangeFeet: z.number().int().min(5).max(300).optional(),
     })
@@ -52,12 +55,15 @@ export const RollModifierSchema = z
         if (e.mode === 'reroll' && e.roll === 'attack')
             issue(ctx, 'mode', 'rollModRerollAttack');
         else if (
-            ((e.mode === 'keepHigher' || e.mode === 'floor') &&
-                e.roll !== 'damage') ||
+            (e.mode === 'keepHigher' && e.roll !== 'damage') ||
+            (e.mode === 'floor' && e.roll !== 'damage' && e.roll !== 'check') ||
             (e.mode === 'missToHit' && e.roll !== 'attack') ||
             (e.mode === 'addDice' && e.roll === 'damage')
         )
             issue(ctx, 'mode', 'rollModRollMode');
+
+        if (e.checkAbility && e.roll !== 'check')
+            issue(ctx, 'checkAbility', 'rollModFields');
 
         const allowed: readonly string[] = MODE_FIELDS[e.mode];
 

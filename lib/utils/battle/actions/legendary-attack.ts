@@ -54,7 +54,7 @@ export function legendaryAttack(
     )
         return reject(actionReason('enemyRequired'));
 
-    assertAttackAllowed(actor, attack, [target]);
+    assertAttackAllowed(actor, attack, [target], participants);
 
     const reach = attackReachError(
         map,

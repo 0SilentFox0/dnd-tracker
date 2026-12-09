@@ -46,6 +46,21 @@ const divinationWard = (n: number): SpellEffect => ({
     duration: rounds(n),
 });
 
+// Mask picks any type but the target's own; the option list is capped at 12 with False Aura
+const MASK_TYPES = [
+    'beast',
+    'celestial',
+    'construct',
+    'dragon',
+    'elemental',
+    'fey',
+    'fiend',
+    'humanoid',
+    'monstrosity',
+    'plant',
+    'undead',
+];
+
 const DISPEL_TYPES = ['celestial', 'elemental', 'fey', 'fiend', 'undead'];
 
 const touch = (range = 5): SpellTargeting => ({ kind: 'ally', range });
@@ -59,7 +74,10 @@ const marker = (id: string, n = LONG): SpellEffect => ({
     duration: rounds(n),
 });
 
-const note = (text: string): SpellEffect => ({ kind: 'note', text });
+const note = (text: string): Extract<NonRandomEffect, { kind: 'note' }> => ({
+    kind: 'note',
+    text,
+});
 
 const flightOf = (feet: number, n: number): SpellEffect => ({
     kind: 'movementMode',
@@ -121,6 +139,8 @@ const aimPoint = (range: number): SpellTargeting => ({
     exact: true,
     range,
 });
+
+const STUDY_ILLUSION = { study: 'investigation' } as const;
 
 const cubeZone = (
     size: number,
@@ -367,7 +387,7 @@ const objectForm = (
     hp: number,
     attackBonus: number,
     damageDice: string,
-    count: number,
+    count: SummonInlineEffect['count'],
     perLevel: string
 ): SummonInlineEffect =>
     unit(`Animated Object (${size})`, size, ac, hp, {
@@ -515,27 +535,39 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
                 [{ kind: 'teleportSelf' }, worldTravel(8)]
             ),
-            'tree-stride': effects(
+            'tree-stride': effects(SELF, [
                 {
-                    kind: 'template',
-                    shape: 'circle',
-                    size: 5,
-                    side: 'all',
-                    maxTargets: 20,
-                    exact: true,
-                    range: 500,
-                },
-                [
-                    { kind: 'teleportSelf' },
-                    {
-                        kind: 'mark',
-                        markId: 'tree-stride',
-                        positive: true,
-                        target: 'self',
-                        duration: rounds(MINUTE),
+                    kind: 'grantCast',
+                    label: 'Tree Stride',
+                    cost: 'movement',
+                    moveFeet: 10,
+                    duration: rounds(MINUTE),
+                    target: 'self',
+                    cast: {
+                        targeting: {
+                            kind: 'template',
+                            shape: 'circle',
+                            size: 5,
+                            side: 'all',
+                            maxTargets: 20,
+                            exact: true,
+                            range: 500,
+                        },
+                        resolution: AUTO,
+                        dice: 0,
+                        teleportSelf: true,
+                        effects: [
+                            {
+                                kind: 'mark',
+                                markId: 'tree-stride',
+                                positive: true,
+                                target: 'self',
+                                duration: rounds(MINUTE),
+                            },
+                        ],
                     },
-                ]
-            ),
+                },
+            ]),
             'teleportation-circle': withTravel(
                 narrative(
                     'teleportation-circle',
@@ -760,6 +792,19 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     zone: {
                         rounds: LONG,
                         side: 'all',
+                        blocksTeleport: {
+                            dir: 'in',
+                            save: 'charisma',
+                            who: {
+                                tags: [
+                                    'celestial',
+                                    'elemental',
+                                    'fey',
+                                    'fiend',
+                                    'undead',
+                                ],
+                            },
+                        },
                         barrier: {
                             blocks: 'enter',
                             who: {
@@ -792,6 +837,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         rounds: ROUNDS_PER_DAY,
                         label: 'Forbiddance',
                         side: 'all',
+                        blocksTeleport: { dir: 'in' },
                         onEnter: FORBIDDANCE_BURN,
                         onTurnEnd: FORBIDDANCE_BURN,
                     },
@@ -810,6 +856,12 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         rounds: LONG,
                         label: 'Hallowed Ground',
                         side: 'all',
+                        blocksTeleport: {
+                            dir: 'both',
+                            who: {
+                                tags: ['celestial', 'elemental', 'fey', 'fiend', 'undead'],
+                            },
+                        },
                         barrier: {
                             blocks: 'enter',
                             who: {
@@ -921,7 +973,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             20,
                             8,
                             '1d4+4',
-                            4,
+                            { ability: 'spellcasting' },
                             'floor(2.5*(slotLevel-5))'
                         ),
                         objectForm(
@@ -930,7 +982,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             25,
                             6,
                             '1d8+2',
-                            4,
+                            { ability: 'spellcasting' },
                             'floor(2.5*(slotLevel-5))'
                         ),
                         objectForm(
@@ -939,7 +991,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             40,
                             5,
                             '2d6+1',
-                            4,
+                            { ability: 'spellcasting' },
                             'floor(2.5*(slotLevel-5))'
                         ),
                         objectForm(
@@ -954,7 +1006,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ],
                 },
                 note(
-                    'The size sets the object stat block; Large objects count as two. The object count is capped at four and Huge objects are not modelled.'
+                    'The size sets the object stat block; Medium or smaller objects follow the spellcasting modifier (max 10), Large objects are fixed at two and Huge objects are not modelled.'
                 ),
             ]),
             'arcane-hand': effects(SELF, [
@@ -1253,7 +1305,13 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     duration: rounds(MINUTE),
                 },
             ]),
-            'feather-fall': utility(area('ally', 5, 60), [sheet(1, 'minute')]),
+            'feather-fall': effects(area('ally', 5, 60), [
+                {
+                    kind: 'flag',
+                    flag: 'noFallDamage',
+                    duration: rounds(10),
+                },
+            ]),
             'water-walk': utility(area('ally', 10, 30), [sheet(1, 'hour')]),
             'water-breathing': utility(area('ally', 10, 30), [
                 sheet(24, 'hour'),
@@ -1276,11 +1334,28 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 divinationWard(8 * HOUR),
                 note('DM: the target is also hidden from scrying sensors.'),
             ]),
-            glibness: narrative(
-                'glibness',
-                'The caster treats Charisma checks as at least 15 and cannot be forced to lie.',
-                LONG
-            ),
+            glibness: effects(SELF, [
+                {
+                    kind: 'grantAbility',
+                    target: 'self',
+                    duration: rounds(LONG),
+                    ability: {
+                        id: 'glibness-floor',
+                        name: 'Glibness',
+                        trigger: { event: 'passive' },
+                        effects: [
+                            {
+                                kind: 'rollModifier',
+                                roll: 'check',
+                                mode: 'floor',
+                                min: 15,
+                                checkAbility: 'charisma',
+                            } as unknown as NonRandomEffect,
+                        ],
+                    },
+                },
+                note('Truth-detecting magic reports the caster as truthful.'),
+            ]),
             'true-strike': effects(SELF, [
                 {
                     kind: 'chooseOne',
@@ -1351,7 +1426,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 {
                     kind: 'chooseOne',
                     options: DRACONIC_TYPES.map(
-                        (damageType): SpellEffect => ({
+                        (damageType): ChooseOneOption => ({
                             kind: 'grantCast',
                             label: `Dragon's Breath (${damageType})`,
                             cost: 'action',
@@ -1389,11 +1464,12 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         rounds: LONG,
                         side: 'all',
                         barrier: { blocks: 'both', who: 'all' },
+                        blocksTeleport: { dir: 'out', save: 'charisma' },
                     },
                 },
                 [
                     note(
-                        'Teleporting or planar travel out of the cage needs a Charisma save; the DM resolves it.'
+                        'Leaving the cage by teleportation or planar travel needs a Charisma save, which the engine rolls for teleports; the DM resolves the rest.'
                     ),
                 ]
             ),
@@ -1447,6 +1523,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             kind: 'dealDamage',
                             amount: { spellRoll: 100 },
                             damageType: 'bludgeoning',
+                            fall: true,
                         },
                         cond('immobilized', MINUTE),
                         {
@@ -1462,6 +1539,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                                         kind: 'dealDamage',
                                         amount: '10d6',
                                         damageType: 'bludgeoning',
+                                        fall: true,
                                     },
                                 ],
                             },
@@ -1469,7 +1547,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ]
                 ),
                 dice: 1,
-                dieSides: 6,
+                dieSides: 6 as const,
                 fixedDice: true,
             },
             silence: effects(
@@ -1554,7 +1632,23 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
                 sheet(8, 'hour'),
             ]),
-            'create-or-destroy-water': utility(),
+            'create-or-destroy-water': utility(aimPoint(30), [
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        { kind: 'setWeather', weather: 'rain' },
+                        {
+                            kind: 'disperseZones',
+                            tag: 'gas',
+                            radiusFeet: 15,
+                            at: 'aim',
+                        },
+                        note(
+                            'Fills or empties containers with up to 10 gallons of water; the DM resolves it.'
+                        ),
+                    ],
+                },
+            ]),
             creation: utility(SELF, [askDm()]),
             fabricate: utility(SELF, [askDm()]),
             'continual-flame': effects(touch(), [
@@ -1625,9 +1719,24 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 ...askAndSheet(1, 'hour'),
             ]),
             'arcane-lock': utility(touch(), [askDm()]),
-            'arcanists-magic-aura': utility(touch(), [
-                sheet(1, 'day'),
-                askDm(),
+            'arcanists-magic-aura': effects(touch(), [
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        ...MASK_TYPES.map(
+                            (type): ChooseOneOption => ({
+                                kind: 'flag',
+                                flag: 'creatureTypeAs',
+                                type,
+                                duration: rounds(ROUNDS_PER_DAY),
+                            })
+                        ),
+                        {
+                            kind: 'note',
+                            text: 'False Aura: the object shows the aura the caster picks to detection magic.',
+                        },
+                    ],
+                },
             ]),
             augury: utility(SELF, [askDm()]),
             clairvoyance: utility(aimPoint(600), [
@@ -1772,6 +1881,8 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     rounds: TEN_MINUTES,
                     label: 'Major Image',
                     side: 'all',
+                    terrain: ['blocksSight'],
+                    illusion: STUDY_ILLUSION,
                     move: { feet: 120, by: 'action' },
                 }),
                 []
@@ -1781,6 +1892,8 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     rounds: TEN_MINUTES,
                     label: 'Silent Image',
                     side: 'all',
+                    terrain: ['blocksSight'],
+                    illusion: STUDY_ILLUSION,
                     move: { feet: 60, by: 'action' },
                 }),
                 []
@@ -1790,6 +1903,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     rounds: MINUTE,
                     label: 'Minor Illusion',
                     terrain: ['blocksSight'],
+                    illusion: STUDY_ILLUSION,
                     side: 'all',
                 }),
                 []
@@ -1814,12 +1928,35 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
             passwall: utility(SELF, [sheet(1, 'hour'), askDm()]),
             prestidigitation: utility(),
-            'private-sanctum': utility(SELF, [sheet(24, 'hour')]),
+            'private-sanctum': effects(
+                {
+                    kind: 'template',
+                    shape: 'cube',
+                    size: 30,
+                    side: 'all',
+                    maxTargets: 20,
+                    range: 120,
+                    zone: {
+                        rounds: ROUNDS_PER_DAY,
+                        label: 'Private Sanctum',
+                        side: 'all',
+                        terrain: ['blocksSight'],
+                        blocksTeleport: { dir: 'both' },
+                    },
+                },
+                [
+                    note(
+                        'The sanctum is sized 30 ft; sound, divination and planar travel properties stay with the DM.'
+                    ),
+                ]
+            ),
             'programmed-illusion': effects(
                 cubeZone(30, 120, {
                     rounds: ROUNDS_PER_DAY,
                     label: 'Programmed Illusion',
                     hidden: true,
+                    revealOnTrigger: true,
+                    illusion: STUDY_ILLUSION,
                     side: 'all',
                     onEnter: {
                         effects: [note('The programmed illusion springs into being.')],
@@ -1887,11 +2024,12 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         rounds: LONG,
                         side: 'all',
                         barrier: { blocks: 'both', who: 'enemies' },
+                        blocksSpells: { maxLevel: 3 },
                     },
                 },
                 [
                     note(
-                        'The hut bars the caster’s enemies; weather, opacity and the block on spells of level 3 or lower are not modelled.'
+                        'The hut bars the caster’s enemies and shuts out spells of level 3 or lower; weather and opacity are not modelled.'
                     ),
                 ]
             ),

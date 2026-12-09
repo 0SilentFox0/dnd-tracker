@@ -21,7 +21,7 @@ import {
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
-import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
+import { creatureTypeIn, creatureTypeOf } from '@/lib/utils/battle/participant/creature-type';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance, markPerTurnSpent } from '@/lib/utils/battle/resistance';
 import { savesOf } from '@/lib/utils/battle/saves/access';
@@ -208,7 +208,7 @@ function riderDamage(
 
     const bonus =
         state.extraVs &&
-        creatureTypeIn(state.extraVs.creatureTypes, target.abilities.creatureType)
+        creatureTypeIn(state.extraVs.creatureTypes, creatureTypeOf(target))
             ? state.extraVs.dice
             : undefined;
 

@@ -1,4 +1,5 @@
 import { lightEmitters } from './emitters';
+import { illusoryCellsFor } from './illusion';
 import { lightAt, type LightEmitter } from './light';
 
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
@@ -76,8 +77,15 @@ export function sightBlocked(
 
     const atCells = cellsOf(at, grid);
 
+    const hollow = illusoryCellsFor(env.map, viewer, env.participants);
+
     const obscured =
-        !!terrain && atCells.some((c) => terrain[cellKey(c)]?.obscured);
+        !!terrain &&
+        atCells.some((c) => {
+            const key = cellKey(c);
+
+            return terrain[key]?.obscured && !hollow.has(key);
+        });
 
     if (obscured)
         return !hasSenseOf(env, viewer, seen, ['blindsight', 'truesight']);
@@ -134,11 +142,29 @@ export const seesInvisible = (
         'seeInvisible',
     ]);
 
-export const isRevealed = (
+/** `viewer` unlocks the reveals bound to their own spell (`to: 'grantSource'`). */
+export function isRevealed(
     participants: BattleParticipant[],
-    p: BattleParticipant | undefined
-) =>
-    !!p &&
-    collectModifiers(withSelf(participants, p), p.basicInfo.id, {
+    p: BattleParticipant | undefined,
+    viewer?: BattleParticipant
+): boolean {
+    if (!p) return false;
+
+    const { flags } = collectModifiers(withSelf(participants, p), p.basicInfo.id, {
         flag: 'revealed',
-    }).flags.length > 0;
+    });
+
+    if (flags.some((f) => f.flag === 'revealed' && !f.to)) return true;
+
+    return (
+        !!viewer &&
+        flags.length > 0 &&
+        p.battleData.activeEffects.some(
+            (e) =>
+                e.source?.participantId === viewer.basicInfo.id &&
+                e.abilityEffects?.some(
+                    (a) => a.kind === 'flag' && a.flag === 'revealed'
+                )
+        )
+    );
+}

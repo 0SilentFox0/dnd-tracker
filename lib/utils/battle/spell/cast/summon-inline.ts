@@ -1,8 +1,11 @@
+import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
+import { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';
 import { withCasterDc } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
 import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
@@ -25,6 +28,18 @@ interface SummonInlineInput {
     concentrationOf?: { casterId: string; castId: string };
     rng?: Rng;
 }
+
+const baseCount = (
+    count: SummonInlineEffect['count'],
+    caster: BattleParticipant
+): number =>
+    typeof count === 'number'
+        ? count
+        : clamp(
+              abilityModOf(caster, count.ability),
+              SUMMON_COUNT_BOUNDS[0],
+              SUMMON_COUNT_BOUNDS[1]
+          );
 
 const isSummonInline = (e: SpellEffect): e is SummonInlineEffect =>
     e.kind === 'summonInline';
@@ -78,7 +93,7 @@ export function inlineSummonRequests({
 
         return {
             ownerId,
-            count: e.count + extra,
+            count: baseCount(e.count, caster) + extra,
             spellId: spell.id,
             castId,
             expiresRound: round + rounds,

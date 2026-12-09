@@ -192,7 +192,7 @@ export function applyTo(
     applyWithOutcome(state, effect, effectIndex, id, index, undefined);
 }
 
-function applyWithOutcome(
+export function applyWithOutcome(
     state: SpellCastState,
     effect: Effect,
     effectIndex: number,

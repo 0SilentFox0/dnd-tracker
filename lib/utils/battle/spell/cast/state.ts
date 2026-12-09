@@ -152,7 +152,9 @@ type ChooseOneSpellOnlyKind = Extract<
             | 'transform'
             | 'naturalWeapon'
             | 'weaponOverride'
-            | 'setWeather';
+            | 'suppressConditions'
+            | 'setWeather'
+            | 'disperseZones';
     }
 >['kind'];
 
@@ -181,6 +183,7 @@ export const SPELL_ONLY_KINDS = new Set<string>([
     'remoteSensor',
     'showTokens',
     'setWeather',
+    'disperseZones',
     'worldTravel',
 ]);
 

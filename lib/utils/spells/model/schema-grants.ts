@@ -38,6 +38,7 @@ export const InlineCastSchema = z
         damageBonus: z.number().int().min(-20).max(40).optional(),
         effects: z.array(NonRandomEffectSchema).min(1).max(6),
         moveSummonFeet: MoveSummonSchema.shape.feet.optional(),
+        teleportSelf: z.literal(true).optional(),
         anchorMarkId: z.string().min(1).max(40).optional(),
         perObjectFeet: z.number().int().min(5).max(60).optional(),
         upcastDice: z.number().int().min(1).max(10).optional(),
@@ -48,13 +49,14 @@ export const InlineCastSchema = z
     })
     .refine(attackNeedsEnemy, ATTACK_TARGET_ISSUE);
 
-export const GRANT_CAST_COSTS = ['action', 'bonusAction', 'reaction'] as const;
+export const GRANT_CAST_COSTS = ['action', 'bonusAction', 'reaction', 'movement'] as const;
 
 export const GrantCastSchema = z.object({
     kind: z.literal('grantCast'),
     label: z.string().trim().min(1).max(60),
     cost: z.enum(GRANT_CAST_COSTS),
     uses: z.number().int().min(1).max(20).optional(),
+    moveFeet: z.number().int().min(5).max(120).multipleOf(5).optional(),
     duration: DurationSchema,
     target: z.enum(['self', 'eventTarget']).optional(),
     cast: InlineCastSchema,

@@ -4,6 +4,7 @@ import { endsOnOwnAction, repeatSaveOnDamage } from './grants';
 import { SPELL_RIDER_OVERRIDES } from './spells-riders';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
+import { ROUNDS_PER_DAY } from '@/lib/constants/duration';
 import type { DndSkill } from '@/lib/constants/skills';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
@@ -680,6 +681,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: SPELL_DURATION,
             terrain: ['difficult'],
             side: 'all',
+            burnsOn: ['fire'],
             onEnter: saveRestrained('dexterity'),
             onTurnStart: saveRestrained('dexterity'),
         }),
@@ -1637,6 +1639,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: HOUR,
             terrain: ['obscured'],
             side: 'all',
+            gas: true,
         }),
     },
     'srd-2024_darkness': {
@@ -1830,6 +1833,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: TEN_MINUTES,
             terrain: ['obscured'],
             side: 'all',
+            gas: true,
             move: { feet: 10, by: 'drift' },
             onEnter: areaSave('constitution', 'poison'),
             onTurnEnd: areaSave('constitution', 'poison'),
@@ -1849,7 +1853,8 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: MINUTE,
             terrain: ['obscured'],
             side: 'all',
-            move: { feet: 10, by: 'drift' },
+            gas: true,
+            move: { feet: 10, by: 'drift', steer: true },
             onEnter: areaSave('dexterity', 'fire'),
             onTurnEnd: areaSave('dexterity', 'fire'),
         }),
@@ -1994,6 +1999,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: SPELL_DURATION,
             terrain: ['obscured'],
             side: 'all',
+            gas: true,
             onTurnStart: {
                 save: { ability: 'constitution' },
                 effects: [
@@ -2409,32 +2415,63 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_phantasmal-force': {
         ...NO_DAMAGE,
         targeting: { kind: 'enemy', range: 60 },
+        spellEffects: [
+            {
+                kind: 'dot',
+                damagePerRound: '2d8',
+                damageType: 'psychic',
+                duration: rounds(SPELL_DURATION),
+                tick: 'sourceTurnStart',
+            },
+        ],
     },
     'srd-2024_irresistible-dance': {
+        resolution: {
+            kind: 'save',
+            ability: 'wisdom',
+            onSuccess: 'none',
+            onSuccessEffects: [
+                {
+                    kind: 'modifyStat',
+                    stat: 'speed',
+                    percent: -100,
+                    until: 'turnEnd',
+                    duration: rounds(1),
+                },
+            ],
+        },
         spellEffects: [
             {
                 kind: 'applyCondition',
                 condition: 'charmed',
-                duration: rounds(10),
-                saveEnds: { ability: 'wisdom' },
+                duration: rounds(SPELL_DURATION),
+                saveEnds: { ability: 'wisdom', by: 'action' },
             },
             {
                 kind: 'modifyStat',
                 stat: 'speed',
                 percent: -100,
-                duration: rounds(10),
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: 'charmed',
             },
-            { kind: 'flag', flag: 'disadvantage', duration: rounds(10) },
+            {
+                kind: 'flag',
+                flag: 'disadvantage',
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: 'charmed',
+            },
             {
                 kind: 'flag',
                 flag: 'saveDisadvantage',
                 abilities: ['dexterity'],
-                duration: rounds(10),
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: 'charmed',
             },
             {
                 kind: 'flag',
                 flag: 'advantageForAttackers',
-                duration: rounds(10),
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: 'charmed',
             },
         ],
     },
@@ -2468,6 +2505,11 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'dealDamage',
                 amount: { spellRoll: 100 },
                 damageType: 'psychic',
+            },
+            {
+                kind: 'flag',
+                flag: 'noRestBenefit',
+                duration: rounds(ROUNDS_PER_DAY),
             },
             {
                 kind: 'note',

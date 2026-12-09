@@ -520,6 +520,9 @@
           "difficult"
         ],
         "side": "all",
+        "burnsOn": [
+          "fire"
+        ],
         "onEnter": {
           "save": {
             "ability": "dexterity"

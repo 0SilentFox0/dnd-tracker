@@ -5,6 +5,7 @@ import { AskDmEditor } from './editors/AskDmEditor';
 import { BurstEditor } from './editors/BurstEditor';
 import { ChooseOneEditor } from './editors/ChooseOneEditor';
 import { CreateTerrainEditor } from './editors/CreateTerrainEditor';
+import { DisperseZonesEditor } from './editors/DisperseZonesEditor';
 import { FogSightEditor } from './editors/FogSightEditor';
 import { GrantAbilityEditor } from './editors/GrantAbilityEditor';
 import { GrantCastEditor } from './editors/GrantCastEditor';
@@ -59,5 +60,6 @@ export const SPELL_ONLY_EDITORS: EditorMap = {
     remoteSensor: FogSightEditor,
     showTokens: ShowTokensEditor,
     setWeather: SetWeatherEditor,
+    disperseZones: DisperseZonesEditor,
     worldTravel: WorldTravelEditor,
 };

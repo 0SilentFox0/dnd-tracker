@@ -1,0 +1,140 @@
+# Task 15 report (commit b34dce252)
+
+## Metric
+- Before (coverage-before-t15.json): spells 174/117/37/12, feats 18/0/3.
+- After: spells 253/69/2/16, feats 20/0/1 (plan 257/66/1/16).
+- Off-target (-4 FULL, +3 P, +1 NONE): animate-dead (+2 creatures/level not done), conjure-celestial (upcast of fixed 6d12/3d12/4d12 not modelled), prismatic-spray (violet second-save plane transport not modelled), reverse-gravity (fall-back damage fixed 10d6 regardless of ceiling height) kept PARTIAL with honest keys. phantasmal-force has zero effects after T3 (auto class empty -> NONE regardless of verdict); needs a note effect or 11d-2 Study/dot to be PARTIAL. NONE = glibness (11d-2) + phantasmal-force.
+
+## Data
+- rules.json (srd-5.2 and srd-5.2-empty, test requires equal): conditions.custom += custom:searing, custom:shadow-form (hand-edited source, no generator).
+- srd:build needs .env.local (absent in worktree): ran tsx with placeholder DATABASE_URL. Restored classes.json and manifest.json.
+- spells-derive file snapshot: no change needed (test green with -u, file unchanged).
+
+## i18n (uk)
+- 85 missing + 1 stale translated and applied (`i18n apply`), 48 orphans removed from uk.json. status: ok 9385, stale 0, missing 0, orphan 0. Catalog size constants updated (data-integrity-i18n 9348 -> 9385, wfrp i18n test 9370 -> 9385).
+
+## Stale tests fixed (earlier tasks changed data, tests not rerun)
+- conditions-7b divine-word (5 branches), dice-p5 enlargereduce/resistance (chooseOne), filters-p4 blight autoFail, preset conditions.custom, spell-coverage (zone-only fixture +10, extraVs), data-integrity (self-targeted list, inputDice exempt from dice-in-text, Produce Flame self).
+
+## Verdict changes
+- alter-self: PARTIAL -> FULL
+- disguise-self: NONE -> FULL
+- seeming: NONE -> FULL
+- hallucinatory-terrain: NONE -> FULL
+- mirage-arcane: NONE -> FULL
+- project-image: NONE -> FULL
+- mislead: PARTIAL -> FULL
+- nondetection: NONE -> FULL
+- mind-blank: PARTIAL -> FULL
+- sequester: PARTIAL -> FULL
+- planar-binding: NONE -> FULL
+- modify-memory: PARTIAL -> FULL
+- enthrall: PARTIAL -> FULL
+- thaumaturgy: NARRATIVE -> FULL
+- alarm: PARTIAL -> FULL
+- astral-projection: PARTIAL -> FULL
+- demiplane: PARTIAL -> FULL
+- plane-shift: PARTIAL -> FULL
+- gate: PARTIAL -> FULL
+- continual-flame: PARTIAL -> FULL
+- light: PARTIAL -> FULL
+- mage-hand: PARTIAL -> FULL
+- floating-disk: PARTIAL -> FULL
+- creation: NONE -> FULL
+- fabricate: NONE -> FULL
+- magnificent-mansion: NONE -> FULL
+- rope-trick: NONE -> FULL
+- secret-chest: NONE -> FULL
+- guards-and-wards: NONE -> FULL
+- dancing-lights: PARTIAL -> FULL
+- divine-word: PARTIAL -> FULL
+- jump: PARTIAL -> FULL
+- move-earth: PARTIAL -> FULL
+- bless: PARTIAL -> FULL
+- blink: PARTIAL -> FULL
+- chill-touch: PARTIAL -> FULL
+- finger-of-death: PARTIAL -> FULL
+- goodberry: PARTIAL -> FULL
+- phantom-steed: PARTIAL -> FULL
+- planar-ally: PARTIAL -> FULL
+- reincarnate: PARTIAL -> FULL
+- resilient-sphere: PARTIAL -> FULL
+- shillelagh: PARTIAL -> FULL
+- lesser-restoration: PARTIAL -> FULL
+- greater-restoration: PARTIAL -> FULL
+- heal: PARTIAL -> FULL
+- mass-heal: PARTIAL -> FULL
+- remove-curse: PARTIAL -> FULL
+- dispel-evil-and-good: PARTIAL -> FULL
+- searing-smite: PARTIAL -> FULL
+- shining-smite: PARTIAL -> FULL
+- ensnaring-strike: PARTIAL -> FULL
+- divine-smite: PARTIAL -> FULL
+- conjure-fey: PARTIAL -> FULL
+- dragons-breath: PARTIAL -> FULL
+- flame-blade: PARTIAL -> FULL
+- produce-flame: PARTIAL -> FULL
+- resistance: PARTIAL -> FULL
+- protection-from-poison: PARTIAL -> FULL
+- contagion: PARTIAL -> FULL
+- vitriolic-sphere: PARTIAL -> FULL
+- aura-of-life: PARTIAL -> FULL
+- conjure-animals: PARTIAL -> FULL
+- holy-aura: PARTIAL -> FULL
+- shocking-grasp: PARTIAL -> FULL
+- slow: PARTIAL -> FULL
+- true-strike: PARTIAL -> FULL
+- globe-of-invulnerability: PARTIAL -> FULL
+- prayer-of-healing: PARTIAL -> FULL
+- dominate-beast: PARTIAL -> FULL
+- dominate-person: PARTIAL -> FULL
+- dominate-monster: PARTIAL -> FULL
+- suggestion: PARTIAL -> FULL
+- mass-suggestion: PARTIAL -> FULL
+- stinking-cloud: PARTIAL -> FULL
+- weird: PARTIAL -> FULL
+- contact-other-plane: PARTIAL -> FULL
+- blight: PARTIAL -> FULL
+- levitate: PARTIAL -> FULL
+- illusory-script: NONE -> NARRATIVE
+- sending: NONE -> NARRATIVE
+- telepathic-bond: NONE -> NARRATIVE
+- create-food-and-water: NONE -> NARRATIVE
+- elementalism: NONE -> NARRATIVE
+- mending: NONE -> NARRATIVE
+- speak-with-plants: NARRATIVE -> PARTIAL ['NARRATIVE_UTILITY']
+- arcanists-magic-aura: NONE -> PARTIAL ['MAGIC_AURA_MASK']
+- minor-illusion: NONE -> PARTIAL ['ILLUSION_SIGHT']
+- silent-image: NONE -> PARTIAL ['ILLUSION_SIGHT']
+- major-image: NONE -> PARTIAL ['ILLUSION_SIGHT']
+- programmed-illusion: NONE -> PARTIAL ['ILLUSION_SIGHT']
+- dream: NONE -> PARTIAL ['REST_DENIAL']
+- magic-jar: NONE -> PARTIAL ['POSSESSION']
+- antipathysympathy: NONE -> PARTIAL ['AURA_ON_TARGET_BY_CREATURE_TYPE']
+- arcane-lock: NONE -> PARTIAL ['DOOR_OPS']
+- knock: NONE -> PARTIAL ['DOOR_OPS']
+- stone-shape: NONE -> PARTIAL ['DOOR_OPS', 'TERRAIN_CARVE']
+- passwall: NONE -> PARTIAL ['TERRAIN_CARVE']
+- contingency: NONE -> PARTIAL ['STORED_SPELL']
+- create-or-destroy-water: NONE -> PARTIAL ['ZONE_DISPERSE']
+- feather-fall: NONE -> PARTIAL ['FALL_DAMAGE_MODEL']
+- forbiddance: NONE -> PARTIAL ['ZONE_NOTELEPORT']
+- prismatic-wall: NONE -> PARTIAL ['PRISM_LAYERS']
+- wind-wall: PARTIAL -> PARTIAL ['MISSILE_WALL_D20']
+- tsunami: PARTIAL -> PARTIAL ['ZONE_CARRY']
+- animate-objects: PARTIAL -> PARTIAL ['ANIMATED_OBJECT_STATS']
+- conjure-minor-elementals: PARTIAL -> PARTIAL ['ANCHORED_TERRAIN', 'DAMAGE_BONUS_TYPE']
+- wish: PARTIAL -> PARTIAL ['WISH_PACK']
+- sanctuary: PARTIAL -> PARTIAL ['ATTACK_GATE_SAVE']
+- phantasmal-force: PARTIAL -> PARTIAL ['ILLUSION_STUDY']
+- irresistible-dance: PARTIAL -> PARTIAL ['ACTION_SAVE']
+- calm-emotions: PARTIAL -> PARTIAL ['INDIFFERENCE']
+- animate-dead: PARTIAL -> PARTIAL ['UPCAST_SUMMON_COUNT']
+- conjure-celestial: PARTIAL -> PARTIAL ['UPCAST_FIXED_DICE']
+- prismatic-spray: PARTIAL -> PARTIAL ['PRISM_VIOLET_TRANSPORT']
+- reverse-gravity: PARTIAL -> PARTIAL ['FALL_DAMAGE_BY_HEIGHT']
+- feat:boon-of-the-night-spirit: NONE -> FULL
+- feat:grappler: NONE -> FULL
+
+## Tests
+- scripts/srd scripts/content scripts/templates lib/server/content lib/utils/templates lib/server/templates lib/__tests__: all green except tool-schemas (known red): spells create/update schema 30_444 chars vs limit 30_310 (not raised).

@@ -17,6 +17,7 @@ import {
     describeCharm,
 } from './control';
 import { applyCopySpellBuffs } from './copy-buffs';
+import { DEAL_DAMAGE_TAIL_FIELDS } from './damage-fields';
 import { describeSpellOnly, isSpellOnlyEffect } from './describe-spell-only';
 import { matchParams } from './effect-match';
 import { describeEmitLight } from './emit-light';
@@ -177,12 +178,7 @@ const BASE_EFFECT_REGISTRY: {
             { name: 'killIfHpAtMost', input: 'number', optional: true },
             { name: 'falloff', input: 'numberList', optional: true },
             { name: 'byDistance', input: 'distanceDice', optional: true },
-            { name: 'delayIfBeyond.feet', input: 'number', optional: true },
-            {
-                name: 'delayIfBeyond.perRoundFeet',
-                input: 'number',
-                optional: true,
-            },
+            ...DEAL_DAMAGE_TAIL_FIELDS,
             TARGET_FIELD,
         ],
         describe: describeDealDamage,

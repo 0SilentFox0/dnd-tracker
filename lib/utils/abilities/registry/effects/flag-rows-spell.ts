@@ -1,8 +1,12 @@
-import { type FlagDefinition, flagSeg } from './flag-kit';
+import { type FlagDefinition, flagSeg, plain } from './flag-kit';
 
 export const SPELL_FLAG_ROWS: {
     spellImmunity: FlagDefinition<'spellImmunity'>;
     spellFailure: FlagDefinition<'spellFailure'>;
+    revealed: FlagDefinition<'revealed'>;
+    creatureTypeAs: FlagDefinition<'creatureTypeAs'>;
+    noRestBenefit: FlagDefinition<'noRestBenefit'>;
+    noFallDamage: FlagDefinition<'noFallDamage'>;
 } = {
     spellImmunity: {
         fields: [
@@ -33,4 +37,23 @@ export const SPELL_FLAG_ROWS: {
             }),
         ],
     },
+    revealed: {
+        fields: [
+            {
+                name: 'to',
+                input: 'select',
+                optional: true,
+                options: [{ value: 'grantSource' }],
+            },
+        ],
+        defaults: {},
+        describe: (e) => [flagSeg('revealed', { source: e.to ? 'yes' : 'no' })],
+    },
+    creatureTypeAs: {
+        fields: [{ name: 'type', input: 'text' }],
+        defaults: { type: 'fey' },
+        describe: (e) => [flagSeg('creatureTypeAs', { type: e.type })],
+    },
+    noRestBenefit: plain('noRestBenefit'),
+    noFallDamage: plain('noFallDamage'),
 };

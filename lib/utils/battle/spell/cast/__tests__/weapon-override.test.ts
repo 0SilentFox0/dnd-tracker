@@ -110,7 +110,7 @@ describe('applyWeaponOverrides', () => {
     it('freezes extraDamageType by tier', () => {
         expect(
             cast(
-                { extraDice: ['', '1d6'], extraDamageType: 'radiant' },
+                { extraDice: ['', '1d6', '1d6', '1d6'], extraDamageType: 'radiant' },
                 { caster: druid(5) }
             )[0].weaponOverride
         ).toEqual({

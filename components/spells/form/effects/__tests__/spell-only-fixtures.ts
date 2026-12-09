@@ -248,6 +248,10 @@ export const SPELL_ONLY_FIXTURES: Record<string, Fixture> = {
         effect: { kind: 'setWeather', weather: 'rain' },
         edit: { id: 'weather', value: 'clear', patch: { weather: 'clear' } },
     },
+    disperseZones: {
+        effect: { kind: 'disperseZones', tag: 'gas', radiusFeet: 15, at: 'aim' },
+        edit: { id: 'at', value: 'caster', patch: { at: 'caster' } },
+    },
     worldTravel: {
         effect: { kind: 'worldTravel', companions: 2 },
         edit: { id: 'companions', value: '5', patch: { companions: 5 } },

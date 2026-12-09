@@ -90,7 +90,9 @@ export type CoreActionBody =
               | 'hide'
               | 'ready'
               | 'standUp'
-              | 'escape';
+              | 'escape'
+              | 'saveAgain'
+              | 'study';
           participantId: string;
       }
     | {

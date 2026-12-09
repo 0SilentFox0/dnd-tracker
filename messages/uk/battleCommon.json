@@ -72,7 +72,9 @@
     "standUp": "Підвестися",
     "grapple": "Схопити",
     "shove": "Штовхнути",
-    "escape": "Вирватися"
+    "escape": "Вирватися",
+    "saveAgain": "Отямитися",
+    "study": "Дослідити ілюзію"
   },
   "cunningStrike": {
     "poison": "Отрута",

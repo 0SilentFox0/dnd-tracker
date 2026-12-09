@@ -72,7 +72,9 @@
     "standUp": "Stand up",
     "grapple": "Grapple",
     "shove": "Shove",
-    "escape": "Escape"
+    "escape": "Escape",
+    "saveAgain": "Shake it off",
+    "study": "Study an illusion"
   },
   "cunningStrike": {
     "poison": "Poison",

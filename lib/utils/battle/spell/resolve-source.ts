@@ -12,6 +12,7 @@ import {
 } from '@/lib/utils/battle/actions/legendary-options';
 import { currentOf } from '@/lib/utils/battle/common/control';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { grantMoveBlock } from '@/lib/utils/battle/spell/grant-move';
 import { isGrantLive } from '@/lib/utils/battle/spell/inline-grant';
 import { spellLimitError } from '@/lib/utils/battle/spell/limit-error';
 import { spellLimitBlock } from '@/lib/utils/battle/spell/limits';
@@ -183,6 +184,15 @@ export function resolveSpellSource(
             API_ERRORS.SPELL_USES_EMPTY
         );
     }
+
+    const moveBlock = grantMoveBlock(
+        caster,
+        grant,
+        ctx.scene.round,
+        ctx.meta.rules
+    );
+
+    if (moveBlock) throw new BattleRuleError('action_rejected', moveBlock);
 
     if (grant?.castLevel !== undefined && grant.castLevel < spell.level)
         throw new BattleRuleError(
