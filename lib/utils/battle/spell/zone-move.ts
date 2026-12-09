@@ -70,9 +70,11 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     if (!isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
     const used =
-        by === 'action'
-            ? actor.actionFlags.hasUsedAction
-            : actor.actionFlags.hasUsedBonusAction;
+        by === 'free'
+            ? zone.movedRound === round
+            : by === 'action'
+              ? actor.actionFlags.hasUsedAction
+              : actor.actionFlags.hasUsedBonusAction;
 
     if (used) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
@@ -84,15 +86,20 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     if (feet > zone.move.feet) return fail(API_ERRORS.ZONE_MOVE_TOO_FAR);
 
     const spent =
-        by === 'action'
-            ? applyMainActionUsed(actor)
-            : applyBonusActionUsed(actor);
+        by === 'free'
+            ? actor
+            : by === 'action'
+              ? applyMainActionUsed(actor)
+              : applyBonusActionUsed(actor);
 
     let ps = replaceParticipant(input.participants, spent);
 
     const shifted = shiftZone(map, zoneId, to, ps);
 
     let next = shifted.map;
+
+    if (by === 'free' && actorId === zone.casterId)
+        next = markZoneMoved(next, zoneId, round);
 
     const messages: LogLine[] = [
         textRef('battleLog.spellFx.zoneMoved', {
@@ -126,4 +133,22 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     fire(shifted.covered, 'onEnter');
 
     return { ok: true, map: next, participants: ps, messages };
+}
+
+function markZoneMoved(
+    map: BattleMapConfig,
+    zoneId: string,
+    round: number
+): BattleMapConfig {
+    const zone = map.spellZones?.[zoneId];
+
+    return zone
+        ? {
+              ...map,
+              spellZones: {
+                  ...map.spellZones,
+                  [zoneId]: { ...zone, movedRound: round },
+              },
+          }
+        : map;
 }

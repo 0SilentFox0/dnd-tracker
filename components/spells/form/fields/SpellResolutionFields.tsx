@@ -258,14 +258,15 @@ export function SpellResolutionFields({
                                                           ...r,
                                                           mode: mode as
                                                               | 'advantage'
-                                                              | 'disadvantage',
+                                                              | 'disadvantage'
+                                                              | 'autoFail',
                                                       }
                                                     : r
                                             )
                                         )
                                     }
                                     options={optionsOf(
-                                        ['advantage', 'disadvantage'],
+                                        ['advantage', 'disadvantage', 'autoFail'],
                                         'spellEditor.power.saveModes'
                                     )}
                                 />

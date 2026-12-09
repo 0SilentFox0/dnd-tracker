@@ -609,3 +609,11 @@ Spell reducer/payload facade — `flows/spell-flow.ts` (guards — `spell-flow-g
 - **Реакції (OPT-3):** `reaction-markers.ts` + хук `afterAttack`; Riposte (парирування успіхом → шкода напряму, без крита, поза ходом) і Reaction Strike (тест Initiative, вільний удар після атаки зарядника, раз на раунд через маркер `reactionSpent`). `requireOwnTurnActor` для решти дій не змінений.
 - **Мутація таланту:** `server/battle/talent-action-mutation.ts` (фіксовані параметри, без нової схеми ефекту); маркери тривають 2 раунди (наближення «до кінця наступного ходу»). Fast Shot і Relentless не реалізовані.
 - **Темрява:** штраф до атаки/тесту без darkvision через `hasLightData` (`vision/sight.ts`).
+
+## Заклинання SRD, Ч11d-1 (покриття здібностей)
+
+- **Рятівки:** `resolution.save.dc` задає DC заклинання, `autoFail` у `saveModeIf` і `saveAdvantage.vsConditions` читає `roll-save`; `applyCondition.cureSave` ставить `ActiveEffect.cureSave`, `cleanse`/`endEffect` на такому стані потребують успішної рятівки.
+- **Тики:** `dot.tick` обробляє `turn/dot-tick.ts` (`turnEnd` перед `finishTurnEffects`, `failedSave` — на кожен провал у `saveResults`); `linkedToCondition` знімається разом зі станом-якорем через `removeEffects`.
+- **Удари-приправи:** `hitRider.onHit` виконується після шкоди приправи й до рятівки (`attack/process/hit-rider.ts`, `applyRiderEffects`), `extraVs` додає кубики проти типів істот; `upcastDice` застосовується на касті.
+- **Каст:** `spellFailure` перевіряє `complete-cast.ts` до ефектів (`fizzleCast`, слот і дія витрачені), `spellImmunity.maxLevel` читає `participantImmuneToSpell(..., level)`, `randomOf.perTarget` розгортається в `cast/effects.ts`, `grantCast` береться з `chooseOne` за індексом (`grant-cast.ts`).
+- **Зони й ходи:** вільне переміщення зони раз на раунд (`movedRound`), `fireTrigger` оцінює `when` з істотою в зоні як актором; `ownAction` знімає стан після дії/бонусної дії/реакції (`endOwnActionStates`); нова мутація не додана, нових маршрутів і міграцій немає.

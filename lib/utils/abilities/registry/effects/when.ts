@@ -53,7 +53,7 @@ export function applyWhen(
                                   resolveTargetIds(
                                       effect.target,
                                       i.ownerId,
-                                      narrowEventTarget(i.event, i.ownerId, id),
+                                      narrowEventTarget(i.event, id),
                                       result.participants,
                                       { ...i.ctx, ability: i.ability }
                                   )

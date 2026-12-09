@@ -187,3 +187,59 @@ describe('regression', () => {
         );
     });
 });
+
+describe('targetCreatureType who', () => {
+    const t = withTarget((p) => {
+        p.abilities.creatureType = 'humanoid';
+    });
+
+    const foe = makeParticipant({ id: 'f', side: ParticipantSide.ENEMY });
+
+    foe.abilities.creatureType = 'Fiend';
+
+    const hit: AbilityEvent = {
+        type: 'action',
+        actorId: 'f',
+        abilityKey: '',
+        targetIds: ['o'],
+    };
+
+    it('reads the event actor when who is eventActor', () => {
+        const c = { ...ctx(t), event: hit, participants: [owner, t, foe] };
+
+        const on = (who?: 'eventActor') =>
+            ev({ type: 'targetCreatureType', types: ['fiend'], who }, c);
+
+        expect(on('eventActor')).toBe(true);
+        expect(on()).toBe(false);
+    });
+});
+
+describe('targetHasCondition bySelf', () => {
+    const held = (sourceId: string) =>
+        withTarget((p) => {
+            p.battleData.activeEffects = [
+                {
+                    id: 'g',
+                    name: 'grappled',
+                    type: 'condition',
+                    duration: 1,
+                    appliedAt: { round: 1, timestamp: new Date(0) },
+                    effects: [{ type: 'grappled', value: 1 }],
+                    source: { participantId: sourceId, name: sourceId },
+                },
+            ];
+        });
+
+    it('requires the condition to come from the owner', () => {
+        const c: Condition = {
+            type: 'targetHasCondition',
+            condition: 'grappled',
+            bySelf: true,
+        };
+
+        expect(ev(c, ctx(held('o')))).toBe(true);
+        expect(ev(c, ctx(held('someone')))).toBe(false);
+        expect(ev({ ...c, bySelf: undefined }, ctx(held('someone')))).toBe(true);
+    });
+});

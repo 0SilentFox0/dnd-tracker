@@ -1,0 +1,54 @@
+spells	PARTIAL	srd-2024_alter-self	ILLUSION_DISGUISE
+spells	NONE	srd-2024_antipathysympathy	FORCED_BEHAVIOR,AURA_ON_TARGET_BY_CREATURE_TYPE
+spells	NONE	srd-2024_arcanists-magic-aura	ILLUSION_DISGUISE
+spells	PARTIAL	srd-2024_calm-emotions	SUPPRESS_OPTION_SCOPE,INDIFFERENT_APPROX
+spells	PARTIAL	srd-2024_compulsion	FORCED_BEHAVIOR,CHARM_NO_MECHANICS
+spells	PARTIAL	srd-2024_contact-other-plane	CONTACT_BACKLASH
+spells	NONE	srd-2024_disguise-self	ILLUSION_DISGUISE
+spells	PARTIAL	srd-2024_dissonant-whispers	FORCED_BEHAVIOR
+spells	PARTIAL	srd-2024_dominate-beast	CHARM_NO_MECHANICS
+spells	PARTIAL	srd-2024_dominate-monster	CHARM_NO_MECHANICS
+spells	PARTIAL	srd-2024_dominate-person	CHARM_NO_MECHANICS
+spells	NONE	srd-2024_dream	NARRATIVE_UTILITY
+spells	PARTIAL	srd-2024_enthrall	PASSIVE_SKILL_PENALTY
+spells	PARTIAL	srd-2024_eyebite	FORCED_BEHAVIOR
+spells	PARTIAL	srd-2024_fear	FORCED_BEHAVIOR,FEAR_INCOMPLETE
+spells	PARTIAL	srd-2024_geas	FORCED_BEHAVIOR
+spells	NONE	srd-2024_glibness	CHECK_ROLL_FLOOR
+spells	NONE	srd-2024_hallucinatory-terrain	ILLUSION_DISGUISE
+spells	NONE	srd-2024_illusory-script	ILLUSION_DISGUISE
+spells	PARTIAL	srd-2024_irresistible-dance	FORCED_BEHAVIOR,CHARM_NO_MECHANICS
+spells	NONE	srd-2024_magic-jar	POSSESSION_BODY_SWAP
+spells	NONE	srd-2024_major-image	ILLUSION_INFO
+spells	PARTIAL	srd-2024_mass-suggestion	MIND_CONTROL_COMMAND,CHARM_NO_MECHANICS
+spells	PARTIAL	srd-2024_mind-blank	ILLUSION_INFO
+spells	PARTIAL	srd-2024_mind-spike	ILLUSION_INFO
+spells	NONE	srd-2024_minor-illusion	ILLUSION_INFO
+spells	NONE	srd-2024_mirage-arcane	ILLUSION_INFO,OBJECT_TERRAIN_MANIP
+spells	PARTIAL	srd-2024_mislead	ILLUSION_INFO
+spells	PARTIAL	srd-2024_modify-memory	MIND_CONTROL_COMMAND,OOC_UTILITY
+spells	NONE	srd-2024_nondetection	ILLUSION_INFO
+spells	PARTIAL	srd-2024_phantasmal-force	ILLUSION_INFO
+spells	PARTIAL	srd-2024_phantasmal-killer	DOT_FAIL_SAVE_TIMING
+spells	NONE	srd-2024_planar-binding	MIND_CONTROL_COMMAND
+spells	NONE	srd-2024_programmed-illusion	ILLUSION_INFO,TRAP_TRIGGER
+spells	NONE	srd-2024_project-image	ILLUSION_INFO
+spells	NONE	srd-2024_seeming	ILLUSION_INFO
+spells	NONE	srd-2024_sending	ILLUSION_INFO
+spells	PARTIAL	srd-2024_sequester	EXTRADIM_SPACE,ILLUSION_INFO
+spells	NONE	srd-2024_silent-image	ILLUSION_INFO
+spells	PARTIAL	srd-2024_suggestion	MIND_CONTROL_COMMAND
+spells	NONE	srd-2024_telepathic-bond	ILLUSION_INFO
+spells	PARTIAL	srd-2024_weird	DOT_FAIL_SAVE_TIMING
+spells	NARRATIVE	srd-2024_animal-messenger	
+spells	NARRATIVE	srd-2024_awaken	
+spells	NARRATIVE	srd-2024_clone	
+spells	NARRATIVE	srd-2024_druidcraft	
+spells	NARRATIVE	srd-2024_magic-mouth	
+spells	NARRATIVE	srd-2024_message	
+spells	NARRATIVE	srd-2024_prestidigitation	
+spells	NARRATIVE	srd-2024_purify-food-and-drink	
+spells	NARRATIVE	srd-2024_speak-with-animals	
+spells	NARRATIVE	srd-2024_speak-with-dead	
+spells	NARRATIVE	srd-2024_speak-with-plants	
+spells	NARRATIVE	srd-2024_thaumaturgy	

@@ -127,7 +127,8 @@
     "saveModeRemove": "Remove",
     "saveModes": {
       "advantage": "Advantage",
-      "disadvantage": "Disadvantage"
+      "disadvantage": "Disadvantage",
+      "autoFail": "Automatic failure"
     }
   },
   "effects": {

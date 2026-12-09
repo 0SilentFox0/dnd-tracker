@@ -27,10 +27,14 @@ describe('SRD rules preset', () => {
             unitsDieAtZero: true,
         });
         expect(SRD_RULES.concentration.enabled).toBe(true);
-        expect(SRD_RULES.conditions).toEqual({
+        expect(SRD_RULES.conditions).toMatchObject({
             enabled: true,
             exhaustion: '2024',
         });
+        expect(SRD_RULES.conditions.custom?.map((c) => c.key)).toEqual([
+            'custom:searing',
+            'custom:shadow-form',
+        ]);
         expect(SRD_RULES.actions).toEqual({
             enabled: true,
             opportunityAttacks: true,

@@ -12,6 +12,7 @@ const SET_PREFIX: Record<string, string> = {
     skill: 'options.skills',
     checkAbility: 'options.abilities',
     'escape.ability': 'options.abilities',
+    cureSave: 'options.abilities',
 };
 
 export const optionSetKey = (field: string) =>

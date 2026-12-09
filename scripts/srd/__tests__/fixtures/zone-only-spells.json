@@ -1,12 +1,22 @@
 [
+    "conjure-celestial",
     "control-water",
+    "dancing-lights",
     "darkness",
     "daylight",
     "fog-cloud",
+    "forbiddance",
     "hallow",
+    "major-image",
+    "minor-illusion",
+    "phantasmal-force",
     "plant-growth",
+    "prismatic-wall",
+    "programmed-illusion",
     "silence",
+    "silent-image",
     "sleet-storm",
+    "speak-with-plants",
     "spike-growth",
     "stinking-cloud"
 ]

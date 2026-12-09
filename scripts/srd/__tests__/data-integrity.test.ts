@@ -141,7 +141,7 @@ describe('SRD 5.2 data files', () => {
         }
     );
 
-    it("no self-targeted spell harms a creature (only Mislead, which makes the caster invisible)", () => {
+    it('no self-targeted spell harms a creature (only the caster-side effects of Contact Other Plane, Magic Jar and Mislead)', () => {
         const harmful = data.spells
             .filter(
                 (r) =>
@@ -154,7 +154,11 @@ describe('SRD 5.2 data files', () => {
             )
             .map((r) => r.name);
 
-        expect(harmful).toEqual(['Mislead']);
+        expect(harmful).toEqual([
+            'Contact Other Plane',
+            'Magic Jar',
+            'Mislead',
+        ]);
     });
 
     it("a damage or heal row's dice appear in its own text", () => {
@@ -162,6 +166,7 @@ describe('SRD 5.2 data files', () => {
             .filter(
                 (r) =>
                     r.dice > 0 &&
+                    !r.spellEffects.some((e) => e.kind === 'inputDice') &&
                     r.spellEffects.some(
                         (e) => e.kind === 'dealDamage' || e.kind === 'heal'
                     ) &&
@@ -185,10 +190,7 @@ describe('SRD 5.2 data files', () => {
     it('popular spells: harmful self-range spells target enemies, Hex marks a foe, timed buffs reach the spec coverage', () => {
         const byName = (n: string) => data.spells.find((r) => r.name === n)!;
 
-        expect(byName('Produce Flame').targeting).toEqual({
-            kind: 'enemy',
-            range: 60,
-        });
+        expect(byName('Produce Flame').targeting).toEqual({ kind: 'self' });
         expect(byName('Vampiric Touch')).toMatchObject({
             targeting: { kind: 'enemy', range: 5 },
             resolution: { kind: 'attack' },

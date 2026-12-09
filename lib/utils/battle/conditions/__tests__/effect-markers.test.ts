@@ -42,6 +42,7 @@ describe('hasCondition == hasEffectMarker', () => {
             'hidden',
             'immobilized',
             'no_bonus_action',
+            'no_free_attacks',
             'no_reaction',
             'one_attack',
             'skip_action',

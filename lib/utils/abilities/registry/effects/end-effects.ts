@@ -1,3 +1,4 @@
+import { failedCureSaves } from './state/cure-save';
 import { each } from './each';
 import { matchingEffects } from './effect-match';
 import type { EffectApplyInput, EffectApplyResult } from './types';
@@ -22,11 +23,19 @@ export function applyEndEffect(
 ): EffectApplyResult {
     const { ability, effect } = input;
 
-    return each(
+    const notes: LogLine[] = [];
+
+    const result = each(
         input,
         (p) => {
+            const found = matchingEffects(p, effect.match, ability);
+
+            const gate = failedCureSaves(p, input, (e) => found.includes(e));
+
+            notes.push(...gate.messages);
+
             const ids = new Set(
-                matchingEffects(p, effect.match, ability).map((e) => e.id)
+                found.filter((e) => !gate.kept.has(e.id)).map((e) => e.id)
             );
 
             if (!ids.size) return null;
@@ -39,6 +48,10 @@ export function applyEndEffect(
                 target: names,
             })
     );
+
+    return notes.length
+        ? { ...result, messages: [...result.messages, ...notes] }
+        : result;
 }
 
 export function applyRepeatSave(

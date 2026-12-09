@@ -1,10 +1,14 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { conditionKeysOf } from '@/lib/utils/abilities/engine/core/condition-keys';
 import {
     findParticipant,
     isActive,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { narrowEventTarget } from '@/lib/utils/abilities/engine/core/when';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
+import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
+import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import { critDoublesDice, doubledDice } from '@/lib/utils/battle/attack/crit-dice';
 import {
     type ActionFlow,
@@ -17,6 +21,7 @@ import {
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
+import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance, markPerTurnSpent } from '@/lib/utils/battle/resistance';
 import { savesOf } from '@/lib/utils/battle/saves/access';
@@ -81,6 +86,48 @@ function riderAbility(rider: ActiveEffect): ResolvedAbility {
     } as ResolvedAbility;
 }
 
+function applyRiderEffects(
+    flow: ActionFlow,
+    rider: ActiveEffect,
+    a: {
+        attackerId: string;
+        targetId: string;
+        effects: NonRandomEffect[];
+        base: number;
+    }
+): void {
+    const state = rider.hitRider;
+
+    if (!state) return;
+
+    const ownerId = findParticipant(flow.ps, state.casterId)
+        ? state.casterId
+        : a.attackerId;
+
+    a.effects.forEach((effect, i) => {
+        const r = applyEffect({
+            participants: flow.ps,
+            ability: riderAbility(rider),
+            effectIndex: a.base + i,
+            ownerId,
+            effect,
+            targetIds: [a.targetId],
+            event: {
+                type: 'spellCast',
+                phase: 'after',
+                actorId: ownerId,
+                targetIds: [a.targetId],
+            },
+            ctx: flow.ctx,
+        });
+
+        flow.ps = r.participants;
+        flow.messages.push(...r.messages);
+
+        for (const ev of r.events ?? []) fireNested(flow, ev);
+    });
+}
+
 function riderSave(
     flow: ActionFlow,
     rider: ActiveEffect,
@@ -93,6 +140,18 @@ function riderSave(
 
     const target = getP(flow, targetId);
 
+    const owner = findParticipant(flow.ps, state.casterId) ?? getP(flow, attackerId);
+
+    const modes = (state.save.saveModeIf ?? []).filter((e) =>
+        evaluateCondition(e.if, {
+            owner,
+            participants: flow.ps,
+            event: narrowEventTarget(null, targetId),
+            rules: flow.ctx.rules,
+            map: flow.ctx.map,
+        })
+    );
+
     const result = savesOf(flow.ctx.rules).roll({
         target,
         ability: state.save.ability,
@@ -101,6 +160,12 @@ function riderSave(
         rules: flow.ctx.rules,
         rng: flow.ctx.rng,
         vsSpell: true,
+        source: { conditions: conditionKeysOf(state.save.onFail) },
+        ...(modes.some((m) => m.mode === 'advantage') && { advantage: true }),
+        ...(modes.some((m) => m.mode === 'disadvantage') && {
+            disadvantage: true,
+        }),
+        ...(modes.some((m) => m.mode === 'autoFail') && { autoFail: true }),
     });
 
     flow.messages.push(
@@ -116,31 +181,11 @@ function riderSave(
 
     if (result.success) return;
 
-    const ownerId = findParticipant(flow.ps, state.casterId)
-        ? state.casterId
-        : attackerId;
-
-    state.save.onFail.forEach((effect, i) => {
-        const r = applyEffect({
-            participants: flow.ps,
-            ability: riderAbility(rider),
-            effectIndex: 100 + i,
-            ownerId,
-            effect,
-            targetIds: [targetId],
-            event: {
-                type: 'spellCast',
-                phase: 'after',
-                actorId: ownerId,
-                targetIds: [targetId],
-            },
-            ctx: flow.ctx,
-        });
-
-        flow.ps = r.participants;
-        flow.messages.push(...r.messages);
-
-        for (const ev of r.events ?? []) fireNested(flow, ev);
+    applyRiderEffects(flow, rider, {
+        attackerId,
+        targetId,
+        effects: state.save.onFail,
+        base: 100,
     });
 }
 
@@ -159,13 +204,23 @@ function riderDamage(
 
     if (dealsNoDamage(attacker)) return;
 
-    const dice = critDoublesDice(flow.ctx.rules, crit)
+    const target = getP(flow, targetId);
+
+    const bonus =
+        state.extraVs &&
+        creatureTypeIn(state.extraVs.creatureTypes, target.abilities.creatureType)
+            ? state.extraVs.dice
+            : undefined;
+
+    const base = critDoublesDice(flow.ctx.rules, crit)
         ? doubledDice(state.extraDice)
         : state.extraDice;
 
-    const rolled = rollDice(dice, flow.ctx.rng);
+    const dice = bonus
+        ? `${base}+${critDoublesDice(flow.ctx.rules, crit) ? doubledDice(bonus) : bonus}`
+        : base;
 
-    const target = getP(flow, targetId);
+    const rolled = rollDice(dice, flow.ctx.rng);
 
     const planned = applyBalanceDamageMultiplier(attacker, rolled).damage;
 
@@ -215,9 +270,21 @@ export function applyHitRiders(
         riderDamage(flow, rider, a.attackerId, a.targetId, a.crit);
         spendCharge(flow, a.attackerId, rider);
 
-        if (isActive(getP(flow, a.targetId)))
-            riderSave(flow, rider, a.attackerId, a.targetId);
-        else settleDowned(flow, a.targetId, a.attackerId);
+        if (!isActive(getP(flow, a.targetId))) {
+            settleDowned(flow, a.targetId, a.attackerId);
+
+            continue;
+        }
+
+        if (rider.hitRider?.onHit)
+            applyRiderEffects(flow, rider, {
+                attackerId: a.attackerId,
+                targetId: a.targetId,
+                effects: rider.hitRider.onHit,
+                base: 200,
+            });
+
+        riderSave(flow, rider, a.attackerId, a.targetId);
     }
 }
 

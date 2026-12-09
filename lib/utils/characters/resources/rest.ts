@@ -20,7 +20,7 @@ function withoutKey<T>(
     );
 }
 
-function shortRestCharges(
+export function shortRestCharges(
     charges: CharacterResources['charges']
 ): CharacterResources['charges'] {
     const next = Object.entries(charges ?? {}).flatMap(([key, c]) => {

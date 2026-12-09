@@ -9,6 +9,7 @@ import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
 import { advanceGameClock } from '@/lib/server/campaigns/game-clock';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
+import { planRestBenefit } from '@/lib/server/characters/core/utility-cast-rest';
 import {
     buildTargetParticipants,
     patchesByCharacter,
@@ -28,6 +29,7 @@ import { systemServerOf } from '@/lib/server/systems/lookup';
 import { castMishap } from '@/lib/utils/battle/spell/cast/cast-test';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
+import { keepCastPactSpend } from '@/lib/utils/characters/resources/rest-benefit';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { sheetDuration } from '@/lib/utils/characters/sheet-effects/duration';
 import {
@@ -101,9 +103,13 @@ export async function castUtilityFor(
     if (!participant.spellcasting.knownSpells.includes(spell.id))
         throw new ContentError(API_ERRORS.OOC_CAST_UNKNOWN_SPELL, 422);
 
-    const targetPeople = bodyCast
-        ? await buildTargetParticipants(targets, participant, { maxLevel, rules })
-        : undefined;
+    const targetPeople =
+        bodyCast || sheet?.restBenefit
+            ? await buildTargetParticipants(targets, participant, {
+                  maxLevel,
+                  rules,
+              })
+            : undefined;
 
     if (body.ritual && !spell.definition.ritual)
         throw new ContentError(API_ERRORS.OOC_CAST_NOT_RITUAL, 422);
@@ -226,6 +232,31 @@ export async function castUtilityFor(
         )
             throw new ContentError(API_ERRORS.OOC_CAST_NO_SLOT, 409);
 
+        const gameMinutes = applySheet
+            ? await advanceGameClock(tx, character.campaignId, 0)
+            : 0;
+
+        const rest =
+            applySheet && sheet?.restBenefit
+                ? planRestBenefit({
+                      sheet,
+                      spellId: spell.id,
+                      steps: ruleSystemOf(rules).magic.upcast.steps(
+                          spell.level,
+                          level
+                      ),
+                      targets: targets.map((t) => ({
+                          id: t.id,
+                          maxHp:
+                              targetPeople?.get(t.id)?.combatStats.maxHp ?? 0,
+                          sheetEffects: readSheetEffects(
+                              locked.get(t.id)?.sheetEffects,
+                              gameMinutes
+                          ),
+                      })),
+                  })
+                : undefined;
+
         const patches = patchesByCharacter(
             !test || test.success || test.mishap
                 ? systemServerOf(rules).utilityCast?.({
@@ -235,7 +266,7 @@ export async function castUtilityFor(
                       resources: current,
                       rules,
                       mishap: !!test?.mishap,
-                      ...(targetPeople && {
+                      ...(bodyCast && targetPeople && {
                           targets: targets.flatMap((t) => {
                               const p = targetPeople.get(t.id);
 
@@ -260,21 +291,36 @@ export async function castUtilityFor(
 
         const queued = patches[character.id];
 
-        const resources =
+        const spentResources =
             slotsSpent || queued
                 ? { ...current, ...(slotsSpent && { slotsSpent }), ...queued }
                 : current;
 
-        for (const [id, patch] of Object.entries(patches)) {
+        const resources = rest
+            ? keepCastPactSpend(
+                  rest.apply(character.id, spentResources),
+                  current,
+                  spentResources
+              )
+            : spentResources;
+
+        for (const id of new Set([
+            ...Object.keys(patches),
+            ...(rest?.ids ?? []),
+        ])) {
             if (id === character.id) continue;
+
+            const next = {
+                ...(locked.get(id)?.resources ?? {}),
+                ...patches[id],
+            };
 
             await tx.character.update({
                 where: { id },
                 data: {
-                    resources: {
-                        ...(locked.get(id)?.resources ?? {}),
-                        ...patch,
-                    } as Prisma.InputJsonValue,
+                    resources: (rest
+                        ? rest.apply(id, next)
+                        : next) as Prisma.InputJsonValue,
                 },
             });
         }
@@ -297,12 +343,6 @@ export async function castUtilityFor(
         };
 
         if (sheet && applySheet) {
-            const gameMinutes = await advanceGameClock(
-                tx,
-                character.campaignId,
-                0
-            );
-
             const { minutes: sheetMinutes } = sheetDuration(
                 sheet,
                 participant,

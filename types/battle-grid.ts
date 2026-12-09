@@ -218,7 +218,11 @@ export interface SpellZoneRuntime {
     concentrationOf?: { casterId: string; castId: string };
     offsets?: GridPoint[];
     castRound?: number;
-    move?: { feet: number; by: 'action' | 'bonusAction' | 'drift' };
+    move?: {
+        feet: number;
+        by: 'action' | 'bonusAction' | 'drift' | 'free';
+    };
+    movedRound?: number;
     onTurnEnd?: ZoneTrigger;
     onRound?: Array<{ round: number } & ZoneTrigger>;
     onMove?: { perFeet: number } & ZoneTrigger;

@@ -10,14 +10,15 @@ import type { LogLine } from '@/types/text';
 export function applyDOTEffects(
     participant: BattleParticipant,
     participants: BattleParticipant[] = [participant],
-    rng: () => number = Math.random
+    rng: () => number = Math.random,
+    pick: (e: ActiveEffect) => boolean = (e) => !e.dotDamage?.tick
 ): { newHp: number; damageMessages: LogLine[] } {
     let currentHp = participant.combatStats.currentHp;
 
     const damageMessages: LogLine[] = [];
 
     for (const effect of participant.battleData.activeEffects) {
-        if (effect.dotDamage) {
+        if (effect.dotDamage && pick(effect)) {
             const { dice, damageType, fromSpell } = effect.dotDamage;
 
             const damagePerRound = dice
@@ -154,6 +155,15 @@ export function countDownRoundEffects(p: BattleParticipant): BattleParticipant {
     );
 }
 
+function dropLinked(
+    kept: ActiveEffect[],
+    expired: ActiveEffect[]
+): ActiveEffect[] {
+    const gone = new Set(expired.map((e) => e.id));
+
+    return kept.filter((e) => !e.linkedTo || !gone.has(e.linkedTo));
+}
+
 export function countDownAtTurnStart(effects: ActiveEffect[]): {
     kept: ActiveEffect[];
     expired: LogLine[];
@@ -162,13 +172,17 @@ export function countDownAtTurnStart(effects: ActiveEffect[]): {
 
     const expired: LogLine[] = [];
 
+    const ended: ActiveEffect[] = [];
+
     for (const e of effects) {
         if (!e.countdownAtTurnStart) kept.push(e);
-        else if (e.duration <= 1) expired.push(effectName(e));
-        else kept.push({ ...e, duration: e.duration - 1 });
+        else if (e.duration <= 1) {
+            expired.push(effectName(e));
+            ended.push(e);
+        } else kept.push({ ...e, duration: e.duration - 1 });
     }
 
-    return { kept, expired };
+    return { kept: dropLinked(kept, ended), expired };
 }
 
 export function decreaseEffectDurations(participant: BattleParticipant): {
@@ -178,6 +192,8 @@ export function decreaseEffectDurations(participant: BattleParticipant): {
     const updatedEffects: ActiveEffect[] = [];
 
     const expiredEffects: LogLine[] = [];
+
+    const ended: ActiveEffect[] = [];
 
     for (const effect of participant.battleData.activeEffects) {
         if (!effect.armed) {
@@ -189,6 +205,7 @@ export function decreaseEffectDurations(participant: BattleParticipant): {
 
         if (newDuration <= 0 || effect.expireAtTurnEnd) {
             expiredEffects.push(effectName(effect));
+            ended.push(effect);
         } else {
             const { armed: _armed, ...rest } = effect;
 
@@ -197,7 +214,7 @@ export function decreaseEffectDurations(participant: BattleParticipant): {
     }
 
     return {
-        updatedEffects,
+        updatedEffects: dropLinked(updatedEffects, ended),
         expiredEffects,
     };
 }

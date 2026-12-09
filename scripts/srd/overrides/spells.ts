@@ -19,6 +19,8 @@ export type SpellOverride = Partial<
     Omit<SpellRow, 'slug' | 'name' | 'level' | 'groupId' | 'description'>
 >;
 
+const DAMAGE_RAYS = ['fire', 'acid', 'lightning', 'poison', 'cold'];
+
 export const FRIENDLY_FIRE_SPELLS: ReadonlySet<string> = new Set(
     [
         'acid-splash',
@@ -63,12 +65,79 @@ export const FRIENDLY_FIRE_SPELLS: ReadonlySet<string> = new Set(
     ].map((slug) => `srd-2024_${slug}`)
 );
 
+const suggestionOrders = (n: number): SpellEffect => ({
+    kind: 'chooseOne',
+    options: (['halt', 'flee', 'approach'] as const).map(
+        (action): ChooseOneOption => ({
+            kind: 'grantAbility',
+            target: 'targets',
+            duration: rounds(n),
+            linkedToCondition: 'charmed',
+            ability: {
+                id: `suggestion-${action}`,
+                name: `Suggestion: ${action}`,
+                trigger: { event: 'turnStart' },
+                effects: [{ kind: 'forcedAction', action, target: 'self' }],
+            },
+        })
+    ),
+});
+
+const FIGHTING_ADVANTAGE_SAVE: SpellOverride['resolution'] = {
+    kind: 'save',
+    ability: 'wisdom',
+    onSuccess: 'none',
+    saveModeIf: [{ if: { type: 'actorIsEnemy' }, mode: 'advantage' }],
+};
+
 const NO_DAMAGE: SpellOverride = {
     dice: 0,
     dieSides: undefined,
     upcastDice: undefined,
     spellEffects: [],
 };
+
+const CURSE_SPELLS = ['srd-2024_bestow-curse', 'srd-2024_hex'];
+
+const sizeShift = (
+    id: 'enlarge' | 'reduce',
+    roll: '+1d4' | '-1d4',
+    enlarged: boolean
+): ChooseOneOption => ({
+    kind: 'grantAbility',
+    target: 'targets',
+    duration: rounds(SPELL_DURATION),
+    modifiers: [
+        { kind: 'damageBonus', filter: { kind: 'physical' }, roll },
+        enlarged
+            ? { kind: 'flag', flag: 'saveAdvantage', abilities: ['strength'] }
+            : {
+                  kind: 'flag',
+                  flag: 'saveDisadvantage',
+                  abilities: ['strength'],
+              },
+        enlarged
+            ? { kind: 'flag', flag: 'checkAdvantage', skills: ['athletics'] }
+            : {
+                  kind: 'flag',
+                  flag: 'checkDisadvantage',
+                  skills: ['athletics'],
+              },
+    ],
+    ability: {
+        id: `${id}-size`,
+        name: enlarged ? 'Enlarge' : 'Reduce',
+        trigger: { event: 'passive' },
+        effects: [
+            {
+                kind: 'note',
+                text: enlarged
+                    ? 'Size increases by one category.'
+                    : 'Size decreases by one category.',
+            },
+        ],
+    },
+});
 
 const resist = (
     damageType: string,
@@ -81,6 +150,20 @@ const resist = (
     percent,
     duration: rounds(n),
 });
+
+const RESISTANCE_TYPES = [
+    'acid',
+    'bludgeoning',
+    'cold',
+    'fire',
+    'lightning',
+    'necrotic',
+    'piercing',
+    'poison',
+    'radiant',
+    'slashing',
+    'thunder',
+];
 
 const damageChoice = (types: string[]): SpellEffect => ({
     kind: 'chooseOne',
@@ -96,12 +179,14 @@ const damageChoice = (types: string[]): SpellEffect => ({
 const smite = (
     extraDice: string,
     damageType: string,
-    upcast: { upcastDice: number; maxDice?: number }
+    upcast: { upcastDice: number; maxDice?: number },
+    more: Partial<Extract<SpellEffect, { kind: 'hitRider' }>> = {}
 ): SpellEffect => ({
     kind: 'hitRider',
     attackKind: 'melee',
     extraDice,
     ...upcast,
+    ...more,
     damageType,
     charges: 1,
     duration: rounds(1),
@@ -520,16 +605,69 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_heal': {
         targeting: { kind: 'ally', range: 60 },
         resolution: { kind: 'auto' },
-        spellEffects: [{ kind: 'heal', amount: 70 }],
+        spellEffects: [
+            { kind: 'heal', amount: 70, upcastAmount: 10 },
+            { kind: 'cleanse', conditions: ['blinded', 'deafened', 'poisoned'] },
+        ],
     },
+    // Short Rest benefits (without Hit Dice) + 2d8 HP once per Long Rest; the day-long sheet entry is the repeat guard
     'srd-2024_prayer-of-healing': {
-        dice: 2,
-        dieSides: 8,
+        executionMode: 'utility',
+        dice: 0,
+        upcastDice: 0,
+        addAbilityMod: false,
         targeting: { kind: 'area', side: 'ally', maxTargets: 5, range: 30 },
         resolution: { kind: 'auto' },
-        addAbilityMod: true,
-        spellEffects: [{ kind: 'heal', amount: { spellRoll: 100 } }],
-        upcastDice: 1,
+        spellEffects: [
+            {
+                kind: 'sheetEffect',
+                duration: { amount: 1, unit: 'day' },
+                restBenefit: 'short',
+                heal: '2d8',
+                upcastHeal: '1d8',
+            },
+        ],
+    },
+    // d8 per target: 1-5 damage rays, 6 restrains (3 saves, then petrified), 7 blinds; the 8 ("two rays") is approximated by a uniform pick over 1-7
+    'srd-2024_prismatic-spray': {
+        dice: 12,
+        dieSides: 6,
+        upcastDice: 0,
+        resolution: { kind: 'save', ability: 'dexterity', onSuccess: 'half' },
+        spellEffects: [
+            {
+                kind: 'randomOf',
+                perTarget: true,
+                options: [
+                    ...DAMAGE_RAYS.map(
+                        (damageType): NonRandomEffect => ({
+                            kind: 'dealDamage',
+                            amount: { spellRoll: 100 },
+                            damageType,
+                        })
+                    ),
+                    {
+                        kind: 'applyCondition',
+                        condition: 'restrained',
+                        duration: rounds(SPELL_DURATION),
+                        saveEnds: {
+                            ability: 'constitution',
+                            tally: {
+                                successes: 3,
+                                failures: 3,
+                                onFail: [{ condition: 'petrified' }],
+                            },
+                        },
+                    },
+                    {
+                        kind: 'applyCondition',
+                        condition: 'blinded',
+                        duration: rounds(2),
+                        saveEnds: { ability: 'wisdom' },
+                    },
+                ],
+            },
+        ],
     },
     'srd-2024_revivify': {
         targeting: { kind: 'allyDead', range: 5 },
@@ -689,7 +827,6 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     // self-range in the SRD, but the effect lands on a target
-    'srd-2024_produce-flame': { targeting: { kind: 'enemy', range: 60 } },
     'srd-2024_eyebite': { targeting: { kind: 'enemy', range: 60 } },
     'srd-2024_sunbeam': {
         targeting: {
@@ -756,7 +893,19 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             resist('slashing'),
         ],
     },
-    'srd-2024_protection-from-poison': { spellEffects: [resist('poison')] },
+    'srd-2024_protection-from-poison': {
+        spellEffects: [
+            { kind: 'cleanse', conditions: ['poisoned'] },
+            {
+                kind: 'flag',
+                flag: 'saveAdvantage',
+                abilities: 'all',
+                vsConditions: ['poisoned'],
+                duration: rounds(HOUR),
+            },
+            resist('poison', 50, HOUR),
+        ],
+    },
     'srd-2024_enhance-ability': {
         spellEffects: [abilityChecks('checkAdvantage')],
     },
@@ -807,15 +956,20 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    // the chosen damage type is not modelled (chooseOne holds at most 7 options): the reduction applies to any type
     'srd-2024_resistance': {
         spellEffects: [
             {
-                kind: 'flag',
-                flag: 'damageReduction',
-                amount: '1d4',
-                perTurn: 1,
-                duration: rounds(10),
+                kind: 'chooseOne',
+                options: RESISTANCE_TYPES.map(
+                    (damageType): NonRandomEffect => ({
+                        kind: 'flag',
+                        flag: 'damageReduction',
+                        amount: '1d4',
+                        damageTypes: [damageType],
+                        perTurn: 1,
+                        duration: rounds(10),
+                    })
+                ),
             },
         ],
     },
@@ -921,24 +1075,40 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         resolution: { kind: 'auto' },
         spellEffects: [
             {
-                kind: 'damageBonus',
-                filter: { kind: 'physical' },
-                roll: '+1d4',
-                duration: rounds(10),
-            },
-            {
-                kind: 'flag',
-                flag: 'saveAdvantage',
-                abilities: ['strength'],
-                duration: rounds(10),
+                kind: 'chooseOne',
+                options: [
+                    sizeShift('enlarge', '+1d4', true),
+                    sizeShift('reduce', '-1d4', false),
+                ],
             },
         ],
     },
     'srd-2024_lesser-restoration': {
-        spellEffects: [{ kind: 'cleanse', includeConditions: true }],
+        spellEffects: [
+            {
+                kind: 'chooseOne',
+                options: ['blinded', 'deafened', 'paralyzed', 'poisoned'].map(
+                    (condition): ChooseOneOption => ({
+                        kind: 'cleanse',
+                        conditions: [condition],
+                    })
+                ),
+            },
+        ],
     },
     'srd-2024_greater-restoration': {
-        spellEffects: [{ kind: 'cleanse', includeConditions: true }],
+        spellEffects: [
+            {
+                kind: 'chooseOne',
+                options: [
+                    { kind: 'cleanse', exhaustion: 1 },
+                    { kind: 'cleanse', conditions: ['charmed'] },
+                    { kind: 'cleanse', conditions: ['petrified'] },
+                    { kind: 'cleanse', spellIds: CURSE_SPELLS },
+                    { kind: 'cleanse', reductions: true },
+                ],
+            },
+        ],
     },
     'srd-2024_ray-of-enfeeblement': {
         resolution: {
@@ -1126,6 +1296,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             move: { feet: 50, by: 'drift' },
             onEnter: {
                 save: { ability: 'strength' },
+                saveHalf: true,
                 effects: [
                     {
                         kind: 'dealDamage',
@@ -1154,6 +1325,31 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         resolution: { kind: 'auto' },
         spellEffects: [
             {
+                kind: 'grantAbility',
+                target: 'targets',
+                useCasterDc: true,
+                duration: rounds(10),
+                ability: {
+                    id: 'holy-aura-retribution',
+                    name: 'Holy Aura',
+                    trigger: { event: 'hit', role: 'target', attackKind: 'melee' },
+                    condition: {
+                        type: 'targetCreatureType',
+                        who: 'eventActor',
+                        types: ['fiend', 'undead'],
+                    },
+                    save: { ability: 'constitution', dc: 15 },
+                    effects: [
+                        {
+                            kind: 'applyCondition',
+                            condition: 'blinded',
+                            duration: rounds(1),
+                            target: 'eventActor',
+                        },
+                    ],
+                },
+            },
+            {
                 kind: 'flag',
                 flag: 'disadvantageForAttackers',
                 duration: rounds(10),
@@ -1166,12 +1362,47 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    // the per-turn d6 is not modelled: one blink (ethereal until the next turn) per cast
     'srd-2024_blink': {
         spellEffects: [
             {
-                kind: 'leaveMap',
-                mode: 'ethereal',
+                kind: 'grantAbility',
+                target: 'self',
+                duration: rounds(MINUTE),
+                ability: {
+                    id: 'blink',
+                    name: 'Blink',
+                    trigger: { event: 'turnEnd' },
+                    limits: { chance: 50 },
+                    effects: [
+                        {
+                            kind: 'leaveMap',
+                            mode: 'ethereal',
+                            duration: rounds(1),
+                        },
+                    ],
+                },
+            },
+        ],
+    },
+    'srd-2024_shocking-grasp': {
+        spellEffects: [
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'lightning',
+            },
+            {
+                kind: 'applyCondition',
+                condition: 'no_free_attacks',
+                duration: rounds(1),
+            },
+        ],
+    },
+    'srd-2024_chill-touch': {
+        spellEffects: [
+            {
+                kind: 'flag',
+                flag: 'noHealing',
                 duration: rounds(1),
             },
         ],
@@ -1214,16 +1445,49 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             ]),
         ],
     },
-    // cast right before the hit: the extra dice ride on the next melee hit of the turn (the fiend/undead bonus die stays manual)
+    // cast right before the hit: the extra dice ride on the next melee hit of the turn
     'srd-2024_divine-smite': {
         targeting: { kind: 'self' },
         resolution: { kind: 'auto' },
-        spellEffects: [smite('2d8', 'radiant', { upcastDice: 1, maxDice: 5 })],
+        spellEffects: [
+            smite(
+                '2d8',
+                'radiant',
+                { upcastDice: 1, maxDice: 5 },
+                { extraVs: { creatureTypes: ['fiend', 'undead'], dice: '1d8' } }
+            ),
+        ],
     },
     'srd-2024_shining-smite': {
         targeting: { kind: 'self' },
         resolution: { kind: 'auto' },
-        spellEffects: [smite('2d6', 'radiant', { upcastDice: 1 })],
+        spellEffects: [
+            smite(
+                '2d6',
+                'radiant',
+                { upcastDice: 1 },
+                {
+                    onHit: [
+                        {
+                            kind: 'flag',
+                            flag: 'advantageForAttackers',
+                            duration: rounds(MINUTE),
+                        },
+                        {
+                            kind: 'flag',
+                            flag: 'revealed',
+                            duration: rounds(MINUTE),
+                        },
+                        {
+                            kind: 'emitLight',
+                            bright: 5,
+                            dim: 0,
+                            duration: rounds(MINUTE),
+                        },
+                    ],
+                }
+            ),
+        ],
     },
     // the CON save only guards the held item: the opening damage is automatic, the bonus-action repeat is a grant
     // 2d4 + 4 temp HP; the +5 per slot level above 1 stays manual
@@ -1273,7 +1537,36 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_disintegrate': { damageBonus: 40 },
-    'srd-2024_finger-of-death': { damageBonus: 30 },
+    'srd-2024_finger-of-death': {
+        damageBonus: 30,
+        spellEffects: [
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'necrotic',
+            },
+            {
+                kind: 'when',
+                if: {
+                    type: 'all',
+                    conditions: [
+                        { type: 'targetDead' },
+                        {
+                            type: 'targetCreatureType',
+                            types: ['humanoid'],
+                        },
+                    ],
+                },
+                then: [
+                    {
+                        kind: 'summon',
+                        unitId: 'srd-2024_zombie',
+                        at: 'target',
+                    },
+                ],
+            },
+        ],
+    },
     'srd-2024_hypnotic-pattern': {
         spellEffects: [
             {
@@ -1281,12 +1574,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 condition: 'charmed',
                 duration: rounds(10),
                 breakOnDamage: true,
+                endsOn: ['allyHelp'],
             },
             {
                 kind: 'applyCondition',
                 condition: 'incapacitated',
                 duration: rounds(10),
                 breakOnDamage: true,
+                endsOn: ['allyHelp'],
             },
             {
                 kind: 'modifyStat',
@@ -1387,18 +1682,9 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         targeting: wall(50, 120, {
             rounds: SPELL_DURATION,
             side: 'all',
+            blocksMissiles: { groups: ['ammunition', 'thrown'] },
         }),
-        spellEffects: [
-            strike('bludgeoning'),
-            {
-                kind: 'createTerrain',
-                terrain: 'difficult',
-                shape: 'cell',
-                cells: 10,
-                rounds: SPELL_DURATION,
-                blocksFire: true,
-            },
-        ],
+        spellEffects: [strike('bludgeoning')],
     },
     'srd-2024_gust-of-wind': {
         ...NO_DAMAGE,
@@ -1889,10 +2175,26 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'applyCondition',
                 condition: 'charmed',
                 duration: rounds(14400),
+                breakOnDamage: true,
+                breakOnDamageFrom: 'sourceSide',
             },
+            suggestionOrders(14400),
+        ],
+    },
+    'srd-2024_suggestion': {
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(8 * HOUR),
+                breakOnDamage: true,
+                breakOnDamageFrom: 'sourceSide',
+            },
+            suggestionOrders(8 * HOUR),
         ],
     },
     'srd-2024_dominate-person': {
+        resolution: FIGHTING_ADVANTAGE_SAVE,
         targeting: {
             kind: 'enemy',
             range: 60,
@@ -1903,12 +2205,17 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'applyCondition',
                 condition: 'charmed',
                 duration: rounds(SPELL_DURATION),
-                saveEnds: { ability: 'wisdom' },
+            },
+            {
+                kind: 'charm',
+                duration: rounds(SPELL_DURATION),
+                affectsHeroes: true,
             },
             repeatSaveOnDamage(),
         ],
     },
     'srd-2024_dominate-beast': {
+        resolution: FIGHTING_ADVANTAGE_SAVE,
         targeting: {
             kind: 'enemy',
             range: 60,
@@ -1919,18 +2226,27 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'applyCondition',
                 condition: 'charmed',
                 duration: rounds(SPELL_DURATION),
-                saveEnds: { ability: 'wisdom' },
+            },
+            {
+                kind: 'charm',
+                duration: rounds(SPELL_DURATION),
+                affectsHeroes: true,
             },
             repeatSaveOnDamage(),
         ],
     },
     'srd-2024_dominate-monster': {
+        resolution: FIGHTING_ADVANTAGE_SAVE,
         spellEffects: [
             {
                 kind: 'applyCondition',
                 condition: 'charmed',
                 duration: rounds(SPELL_DURATION),
-                saveEnds: { ability: 'wisdom' },
+            },
+            {
+                kind: 'charm',
+                duration: rounds(SPELL_DURATION),
+                affectsHeroes: true,
             },
             repeatSaveOnDamage(),
         ],
@@ -2011,6 +2327,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'applyCondition',
                 condition: 'poisoned',
                 duration: rounds(SPELL_DURATION),
+                cureSave: 'constitution',
                 saveEnds: {
                     ability: 'constitution',
                     tally: {
@@ -2019,6 +2336,25 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                         onFail: [{ condition: 'poisoned' }],
                     },
                 },
+            },
+            {
+                kind: 'chooseOne',
+                options: [
+                    'strength',
+                    'dexterity',
+                    'constitution',
+                    'intelligence',
+                    'wisdom',
+                    'charisma',
+                ].map(
+                    (ability): ChooseOneOption => ({
+                        kind: 'flag',
+                        flag: 'saveDisadvantage',
+                        abilities: [ability as 'strength'],
+                        duration: rounds(SPELL_DURATION),
+                        linkedToCondition: 'poisoned',
+                    })
+                ),
             },
         ],
     },
@@ -2037,6 +2373,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 damagePerRound: '5d4',
                 damageType: 'acid',
                 duration: rounds(1),
+                tick: 'turnEnd',
             },
         ],
     },
@@ -2049,6 +2386,124 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 damagePerRound: { spellRoll: 50 },
                 damageType: 'acid',
                 duration: rounds(1),
+            },
+        ],
+    },
+    'srd-2024_prismatic-wall': {
+        ...NO_DAMAGE,
+        targeting: wall(90, 60, {
+            rounds: TEN_MINUTES,
+            label: 'Prismatic Wall',
+            terrain: ['blocksSight'],
+            side: 'enemies',
+            onEnter: {
+                save: { ability: 'dexterity' },
+                saveHalf: true,
+                effects: [
+                    { kind: 'dealDamage', amount: '12d6', damageType: 'fire' },
+                ],
+            },
+        }),
+        resolution: { kind: 'auto' },
+    },
+    'srd-2024_phantasmal-force': {
+        ...NO_DAMAGE,
+        targeting: { kind: 'enemy', range: 60 },
+    },
+    'srd-2024_irresistible-dance': {
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(10),
+                saveEnds: { ability: 'wisdom' },
+            },
+            {
+                kind: 'modifyStat',
+                stat: 'speed',
+                percent: -100,
+                duration: rounds(10),
+            },
+            { kind: 'flag', flag: 'disadvantage', duration: rounds(10) },
+            {
+                kind: 'flag',
+                flag: 'saveDisadvantage',
+                abilities: ['dexterity'],
+                duration: rounds(10),
+            },
+            {
+                kind: 'flag',
+                flag: 'advantageForAttackers',
+                duration: rounds(10),
+            },
+        ],
+    },
+    'srd-2024_antipathysympathy': {
+        targeting: { kind: 'enemy', range: 60 },
+        resolution: { kind: 'auto' },
+        spellEffects: [
+            {
+                kind: 'anchoredZone',
+                radiusFeet: 60,
+                side: 'all',
+                excludeBearer: true,
+                onEnter: {
+                    save: { ability: 'wisdom' },
+                    effects: [
+                        {
+                            kind: 'applyCondition',
+                            condition: 'frightened',
+                            duration: rounds(TEN_MINUTES),
+                        },
+                    ],
+                },
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    'srd-2024_dream': {
+        targeting: { kind: 'enemy', range: 600 },
+        spellEffects: [
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'psychic',
+            },
+            {
+                kind: 'note',
+                text: 'The messenger delivers a message of up to ten words; on a failed save the target gains no benefit from its rest.',
+            },
+        ],
+    },
+    'srd-2024_modify-memory': {
+        resolution: FIGHTING_ADVANTAGE_SAVE,
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(MINUTE),
+                breakOnDamage: true,
+            },
+            {
+                kind: 'applyCondition',
+                condition: 'incapacitated',
+                duration: rounds(MINUTE),
+                breakOnDamage: true,
+            },
+            {
+                kind: 'grantAbility',
+                target: 'targets',
+                duration: rounds(MINUTE),
+                ability: {
+                    id: 'ends-when-targeted',
+                    name: 'Ends when targeted by a spell',
+                    trigger: { event: 'spellCast', phase: 'after', role: 'target' },
+                    effects: [{ kind: 'endEffect', target: 'self', match: 'grant' }],
+                },
+            },
+            {
+                kind: 'note',
+                text: 'The caster rewrites one memory; the DM adjudicates the change.',
             },
         ],
     },

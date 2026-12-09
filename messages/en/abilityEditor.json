@@ -79,12 +79,19 @@
     "abilities": "Abilities",
     "vsTags": "Only against these sources",
     "vsCreatureTypes": "Only against creature types",
+    "vsConditions": "Only against applied conditions",
+    "tick": "When it deals damage",
+    "cureSave": "Removing the condition needs a saving throw",
     "vsSpells": "Only against spells",
+    "somaticOnly": "Only spells with a somatic component",
     "whileTempHp": "Only while temp HP remain",
     "upcastDamage": "Damage per slot level above base",
     "reduce": "Reduces max HP instead",
     "fromDamageDealt": "Reduction = damage this cast dealt",
     "upcastAmount": "Temp HP per slot level above base",
+    "pool": "Split the total among targets",
+    "exhaustion": "Reduce exhaustion by (levels)",
+    "reductions": "Remove ability score and max HP reductions",
     "skills": "Skills",
     "kinds": "Proficiency",
     "conditions": "Conditions",
@@ -130,6 +137,8 @@
     "rangeFt": "Range, feet",
     "action": "Action",
     "weights": "Option weights",
+    "perTarget": "Roll separately for each target",
+    "upcastLevel": "Limit rises with the slot level",
     "only": "Only",
     "actions": "Only these actions",
     "saveAbilityNone": "No save (breaks)",
@@ -218,6 +227,9 @@
       "fields": {
         "spellIds": "Spells (empty = all)"
       }
+    },
+    "spellFailure": {
+      "label": "Spell failure"
     },
     "spellTargeting": {
       "label": "Spell targeting mode",
@@ -317,6 +329,9 @@
     "saveAdvantage": {
       "label": "Advantage on saving throws"
     },
+    "maxHpLock": {
+      "label": "Maximum HP protection"
+    },
     "saveDisadvantage": {
       "label": "Disadvantage on saving throws"
     },
@@ -401,6 +416,9 @@
     },
     "initiativeSwap": {
       "label": "Initiative swap"
+    },
+    "dragFree": {
+      "label": "Drag grappled creatures freely"
     }
   },
   "optionGroups": {

@@ -8,6 +8,7 @@ import {
     effectSource,
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
+import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { hitRidersOf } from '@/lib/utils/battle/spell/cast/state';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
@@ -32,7 +33,8 @@ function riderDice(
 ): string {
     const m = DICE_COUNT.exec(effect.extraDice);
 
-    if (!m || !effect.upcastDice || steps <= 0) return effect.extraDice;
+    if (!m || Number(m[1]) === 0 || !effect.upcastDice || steps <= 0)
+        return effect.extraDice;
 
     const count = Math.min(
         Number(m[1]) + effect.upcastDice * steps,
@@ -41,6 +43,30 @@ function riderDice(
 
     return `${count}d${m[2]}`;
 }
+
+const scaleRiderEffect = (
+    e: NonRandomEffect,
+    extra: number
+): NonRandomEffect => {
+    if (extra <= 0) return e;
+
+    const bump = (dice: unknown) => {
+        const m = typeof dice === 'string' ? DICE_COUNT.exec(dice) : null;
+
+        return m ? `${Number(m[1]) + extra}d${m[2]}` : dice;
+    };
+
+    if (e.kind === 'dot')
+        return {
+            ...e,
+            damagePerRound: bump(e.damagePerRound) as typeof e.damagePerRound,
+        };
+
+    if (e.kind === 'dealDamage')
+        return { ...e, amount: bump(e.amount) as typeof e.amount };
+
+    return e;
+};
 
 export function applyHitRiders({
     flow,
@@ -54,6 +80,11 @@ export function applyHitRiders({
 }: HitRiderInput): void {
     for (const { effect, index } of hitRidersOf(effects)) {
         const extraDice = riderDice(effect, upcastSteps);
+
+        const extra = (effect.upcastDice ?? 0) * upcastSteps;
+
+        const scaled = (list: NonRandomEffect[]) =>
+            list.map((e) => scaleRiderEffect(e, extra));
 
         const rounds = durationRounds(
             effect.duration,
@@ -94,9 +125,14 @@ export function applyHitRiders({
                             save: {
                                 ability: effect.save.ability,
                                 ...(saveDc !== undefined && { dc: saveDc }),
-                                onFail: effect.save.onFail,
+                                onFail: scaled(effect.save.onFail),
+                                ...(effect.save.saveModeIf && {
+                                    saveModeIf: effect.save.saveModeIf,
+                                }),
                             },
                         }),
+                        ...(effect.onHit && { onHit: scaled(effect.onHit) }),
+                        ...(effect.extraVs && { extraVs: effect.extraVs }),
                     },
                 },
                 round

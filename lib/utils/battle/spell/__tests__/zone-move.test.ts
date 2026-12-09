@@ -267,3 +267,63 @@ describe('moveZone', () => {
         });
     });
 });
+
+describe('moveZone free', () => {
+    const freeMap = (): BattleMapConfig => ({
+        ...map,
+        spellZones: {
+            [zoneId]: {
+                ...(map.spellZones as Record<string, SpellZoneRuntime>)[
+                    zoneId
+                ],
+                move: { feet: 30, by: 'free' as const },
+            },
+        },
+    });
+
+    it('moves without spending an action and once per round', () => {
+        const first = moveZone({ ...base, map: freeMap() });
+
+        if (!first.ok) throw new Error(first.error);
+
+        expect(first.participants[0].actionFlags.hasUsedAction).toBe(false);
+        expect(first.participants[0].actionFlags.hasUsedBonusAction).toBe(
+            false
+        );
+
+        const again = moveZone({
+            ...base,
+            map: first.map,
+            participants: first.participants,
+            to: { x: 12, y: 4 },
+        });
+
+        expect(again).toEqual({
+            ok: false,
+            error: API_ERRORS.ZONE_MOVE_NO_ACTION,
+        });
+
+        const next = moveZone({
+            ...base,
+            map: first.map,
+            participants: first.participants,
+            to: { x: 12, y: 4 },
+            round: 2,
+        });
+
+        expect(next.ok).toBe(true);
+    });
+
+    it("a DM move by someone else leaves the caster's free move unspent", () => {
+        const dm = moveZone({
+            ...base,
+            map: freeMap(),
+            isDM: true,
+            actorId: 'foe',
+        });
+
+        if (!dm.ok) throw new Error(dm.error);
+
+        expect(dm.map.spellZones?.[zoneId].movedRound).toBeUndefined();
+    });
+});

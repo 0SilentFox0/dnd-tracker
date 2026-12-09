@@ -1,5 +1,5 @@
 import { amountSegment, damageTypeSegment } from '../labels';
-import { linkedConditionId } from './linked-condition';
+import { healPoolShares } from './heal-pool';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { CombatStatus } from '@/lib/constants/battle';
@@ -15,7 +15,7 @@ import {
     eventDamage,
     eventSpellRoll,
 } from '@/lib/utils/abilities/engine/core/events';
-import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
+import { healFlagsOf, maxHpLocked } from '@/lib/utils/abilities/engine/core/heal-flags';
 import {
     findParticipant,
     isActive,
@@ -24,7 +24,6 @@ import {
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import {
     effectSource,
-    upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { Effect, Rounds } from '@/lib/utils/abilities/schema';
 import { durationOf, seg, type Segment } from '@/lib/utils/abilities/segments';
@@ -40,12 +39,10 @@ import { isDying } from '@/lib/utils/battle/death-saves';
 import { keepsDown } from '@/lib/utils/battle/participant/state';
 import {
     applyResistance,
-    hasImmunity,
     markPerTurnSpent,
 } from '@/lib/utils/battle/resistance';
 import { addActiveEffect } from '@/lib/utils/battle/turn/effects';
 import { forgoDice } from '@/lib/utils/common/dice';
-import { durationRef } from '@/lib/utils/duration/format';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
 import type { LogLine } from '@/types/text';
@@ -204,6 +201,8 @@ export function applyHeal(
 
     const events: AbilityEvent[] = [];
 
+    const shares = effect.pool ? healPoolShares(input, owner) : null;
+
     const label =
         owner && !input.targetIds.every((id) => id === owner.basicInfo.id)
             ? `${ability.name} (${owner.basicInfo.name})`
@@ -235,16 +234,18 @@ export function applyHeal(
             continue;
         }
 
-        const amount = resolveAmount(effect.amount, {
-            owner,
-            target: t,
-            eventDamage: eventDamage(input.event),
-            spellRoll: eventSpellRoll(input.event),
-            maximize: flags.maximize,
-            rng: ctx.rng,
-            participants: input.participants,
-            rules: ctx.rules,
-        });
+        const amount = shares
+            ? (shares.get(id) ?? 0)
+            : resolveAmount(effect.amount, {
+                  owner,
+                  target: t,
+                  eventDamage: eventDamage(input.event),
+                  spellRoll: eventSpellRoll(input.event),
+                  maximize: flags.maximize,
+                  rng: ctx.rng,
+                  participants: input.participants,
+                  rules: ctx.rules,
+              });
 
         const before = Math.max(0, t.combatStats.currentHp);
 
@@ -293,101 +294,6 @@ export function applyHeal(
     }
 
     return { participants: ps, messages, events };
-}
-
-export function applyDot(
-    input: EffectApplyInput<Of<'dot'>>
-): EffectApplyResult {
-    const { ability, effect, ctx } = input;
-
-    let ps = input.participants;
-
-    const owner = findParticipant(ps, input.ownerId);
-
-    const roundsTotal = durationRounds(effect.duration, owner, ctx.rng);
-
-    if (!owner) return { participants: ps, messages: [] };
-
-    const messages: LogLine[] = [];
-
-    const fromSpell = input.event.type === 'spellCast';
-
-    for (const id of input.targetIds) {
-        const t = findParticipant(ps, id);
-
-        if (!t || !isActive(t)) continue;
-
-        if (
-            hasImmunity(t, effect.damageType, { participants: ps, fromSpell })
-        ) {
-            messages.push(
-                textRef('abilityText.log.immuneTo', {
-                    ability: ability.name,
-                    target: t.basicInfo.name,
-                    type: effect.damageType,
-                })
-            );
-            continue;
-        }
-
-        const dmg = resolveAmount(effect.damagePerRound, {
-            owner,
-            target: t,
-            eventDamage: eventDamage(input.event),
-            spellRoll: eventSpellRoll(input.event),
-            rng: ctx.rng,
-            participants: input.participants,
-            rules: ctx.rules,
-        });
-
-        if (dmg <= 0) continue;
-
-        const linkedTo = effect.linkedToCondition
-            ? linkedConditionId(t, ability.key, input.ownerId)
-            : undefined;
-
-        if (effect.linkedToCondition && !linkedTo) continue;
-
-        ps = replaceParticipant(
-            ps,
-            upsertTimedEffect(
-                t,
-                {
-                    timedKey: `${ability.key}#${input.effectIndex}`,
-                    source: effectSource(
-                        findParticipant(input.participants, input.ownerId),
-                        ability
-                    ),
-                    name: ability.name,
-                    type: 'debuff',
-                    linkedTo,
-                    rounds: roundsTotal,
-                    stackable: ability.stackable === true,
-                    maxStacks: ability.maxStacks,
-                    dotDamage: {
-                        damagePerRound: dmg,
-                        ...(typeof effect.damagePerRound === 'string' && {
-                            dice: effect.damagePerRound,
-                        }),
-                        damageType: effect.damageType,
-                        ...(fromSpell && { fromSpell: true }),
-                    },
-                },
-                ctx.round
-            )
-        );
-        messages.push(
-            textRef('abilityText.log.dot', {
-                ability: ability.name,
-                type: effect.damageType,
-                amount: dmg,
-                target: t.basicInfo.name,
-                rounds: durationRef(roundsTotal),
-            })
-        );
-    }
-
-    return { participants: ps, messages };
 }
 
 export function applyTempHp(
@@ -456,6 +362,8 @@ export function applyMaxHpBoost(
 
         if (effect.reduce ? t.combatStats.status === CombatStatus.DEAD : !isActive(t))
             continue;
+
+        if (effect.reduce && maxHpLocked(ps, id)) continue;
 
         const amount = resolveAmount(effect.amount, {
             owner,
@@ -537,76 +445,6 @@ export function applyMaxHpBoost(
     return { participants: ps, messages };
 }
 
-export function applyHot(
-    input: EffectApplyInput<Of<'hot'>>
-): EffectApplyResult {
-    const { ability, effect, ctx } = input;
-
-    let ps = input.participants;
-
-    const owner = findParticipant(ps, input.ownerId);
-
-    const roundsTotal = durationRounds(effect.duration, owner, ctx.rng);
-
-    if (!owner) return { participants: ps, messages: [] };
-
-    const messages: LogLine[] = [];
-
-    for (const id of input.targetIds) {
-        const t = findParticipant(ps, id);
-
-        if (!t || !isActive(t)) continue;
-
-        const heal = resolveAmount(effect.healPerRound, {
-            owner,
-            target: t,
-            eventDamage: eventDamage(input.event),
-            spellRoll: eventSpellRoll(input.event),
-            rng: ctx.rng,
-            participants: input.participants,
-            rules: ctx.rules,
-        });
-
-        if (heal <= 0) continue;
-
-        ps = replaceParticipant(
-            ps,
-            upsertTimedEffect(
-                t,
-                {
-                    timedKey: `${ability.key}#${input.effectIndex}`,
-                    source: effectSource(owner, ability),
-                    name: ability.name,
-                    type: 'buff',
-                    rounds: roundsTotal,
-                    stackable: ability.stackable === true,
-                    maxStacks: ability.maxStacks,
-                    hotHeal: {
-                        healPerRound: heal,
-                        ...(effect.temp && { temp: true as const }),
-                    },
-                },
-                ctx.round
-            )
-        );
-        messages.push(
-            textRef(
-                effect.temp
-                    ? 'abilityText.log.hotTemp'
-                    : 'abilityText.log.hot',
-                {
-                    ability: ability.name,
-                    amount: heal,
-                    target: t.basicInfo.name,
-                    rounds: durationRef(roundsTotal),
-                }
-            )
-        );
-    }
-
-    return { participants: ps, messages };
-}
-
 const rounds = (e: { duration?: { rounds: Rounds } }) =>
     durationOf(e.duration);
 
@@ -624,6 +462,8 @@ export const describeHeal = (e: Of<'heal'>): Segment[] => [
     seg('summary.effects.heal', {
         revive: e.revive ? 'yes' : 'no',
         amount: amountSegment(e.amount),
+        pool: e.pool ? 'yes' : 'no',
+        upcast: e.upcastAmount ?? 0,
     }),
 ];
 
@@ -645,20 +485,4 @@ export const describeMaxHpBoost = (e: Of<'maxHpBoost'>): Segment[] =>
 
 export const describeTempHp = (e: Of<'tempHp'>): Segment[] => [
     seg('summary.effects.tempHp', { amount: amountSegment(e.amount) }),
-];
-
-export const describeDot = (e: Of<'dot'>): Segment[] => [
-    seg('summary.effects.dot', {
-        type: damageTypeSegment(e.damageType),
-        amount: amountSegment(e.damagePerRound),
-        rounds: rounds(e),
-        linked: e.linkedToCondition ? 'yes' : 'no',
-    }),
-];
-
-export const describeHot = (e: Of<'hot'>): Segment[] => [
-    seg(e.temp ? 'summary.effects.hotTemp' : 'summary.effects.hot', {
-        amount: amountSegment(e.healPerRound),
-        rounds: rounds(e),
-    }),
 ];

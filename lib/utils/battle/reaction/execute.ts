@@ -20,6 +20,7 @@ import {
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
+import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
 import { castSpell } from '@/lib/utils/battle/spell/cast';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
@@ -50,10 +51,13 @@ const markReacted = (flow: ActionFlow, id: string): void => {
     const p = findParticipant(flow.ps, id);
 
     if (p)
-        put(flow, {
-            ...p,
-            actionFlags: { ...p.actionFlags, hasUsedReaction: true },
-        });
+        put(
+            flow,
+            endOwnActionStates({
+                ...p,
+                actionFlags: { ...p.actionFlags, hasUsedReaction: true },
+            })
+        );
 };
 
 function runAbilityOption(

@@ -142,6 +142,7 @@
     "captionDamageHits": "шкода: {dealt} ({hits})",
     "captionHeal": "лікування: {healed} HP",
     "fizzled": "{name} невдало застосовує {spell}",
+    "gesturesFailed": "{name} надто повільно робить жести: {spell} провалюється (шанс {percent}%)",
     "cancelled": "{spell} від {name} скасовано: {by}",
     "cast": "{name} застосовує {spell}",
     "castCaption": "{name} застосовує {spell} ({caption})",

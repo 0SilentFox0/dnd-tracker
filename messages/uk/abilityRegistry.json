@@ -101,7 +101,10 @@
       "label": "Підняти мертвих"
     },
     "cleanse": {
-      "label": "Зняти дебафи"
+      "label": "Зняти дебафи",
+      "fields": {
+        "spellIds": "Зняти ефекти цих заклинань"
+      }
     },
     "maneuver": {
       "label": "Маневр"
@@ -142,6 +145,9 @@
     },
     "stabilize": {
       "label": "Стабілізувати"
+    },
+    "d20Grapple": {
+      "label": "Схопити ціль"
     },
     "rollModifier": {
       "label": "Модифікатор кидка",
@@ -529,11 +535,18 @@
     "breakOnDamageFrom": {
       "sourceSide": "сторони джерела"
     },
+    "tick": {
+      "turnStart": "на початку ходу",
+      "turnEnd": "наприкінці ходу",
+      "failedSave": "при провалі рятунку"
+    },
     "endsOn": {
-      "allyHelp": "сусідній союзник допомагає"
+      "allyHelp": "сусідній союзник допомагає",
+      "ownAction": "носій витрачає дію, бонусну дію або реакцію"
     },
     "condition": {
       "no_bonus_action": "без бонусної дії",
+      "no_free_attacks": "без вільних атак при відході",
       "no_reaction": "без реакції",
       "action_or_bonus": "дія або бонусна дія, не обидві",
       "one_attack": "одна атака за дію",
@@ -650,6 +663,7 @@
       "berserk": "шал",
       "charm": "чарування (Ляльковод)",
       "no_bonus_action": "без бонусної дії",
+      "no_free_attacks": "без вільних атак при відході",
       "no_reaction": "без реакції",
       "action_or_bonus": "дія або бонусна дія, не обидві",
       "one_attack": "одна атака за дію",
@@ -864,8 +878,8 @@
     },
     "effects": {
       "dealDamage": "шкода {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}",
-      "heal": "{revive, select, yes {воскресіння} other {лікування}} {amount}",
-      "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}",
+      "heal": "{revive, select, yes {воскресіння} other {лікування}} {amount}{pool, select, yes { (ділиться між цілями)} other {}}{upcast, plural, =0 {} other { +# за рівень комірки}}",
+      "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}{tick, select, turnEnd {, наприкінці ходу носія} failedSave {, при провалі рятунку від стану} other {}}",
       "hot": "лікування {amount}/раунд × {rounds}",
       "hotTemp": "тимчасові HP {amount}/раунд × {rounds}",
       "maxHpReduce": "макс. HP −{amount}{fromDamage, select, yes { (на завдану шкоду)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
@@ -890,7 +904,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Статблок",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}{ownAction, select, yes {, закінчується, коли носій витрачає дію, бонусну дію або реакцію} other {}}{hasCure, select, yes {, зняття вимагає рятівного кидка {cure}} other {}}",
       "restoreSpellSlotLevels": "відновлює слоти до {level}-го кола за бюджетом кіл на короткому відпочинку",
       "restoreSpellSlot": "+{count} слот{cast, select, yes { рівня витраченого слота (до {max})} other {}}",
       "drainSpellSlot": "−{count} слот заклинань",
@@ -902,7 +916,11 @@
       "copySpellBuffs": "копіює бафи закляття, накладені на союзника",
       "guard": "захист: {percent}% шкоди від атак × {rounds}",
       "cleanse": "{includeConditions, select, yes {зняття дебафів і станів} other {зняття дебафів}}",
-      "randomOf": "одне з: {options}",
+      "cleanseFiltered": "зняття: {what}",
+      "cleanseSpells": "ефекти заклинань",
+      "cleanseExhaustion": "1 рівень виснаження",
+      "cleanseReductions": "зниження характеристик і макс. HP",
+      "randomOf": "одне з: {options}{each, select, yes { (окремо на кожну ціль)} other {}}",
       "when": "якщо {if}: {then}{hasElse, select, yes {; інакше: {else}} other {}}",
       "help": "перевага союзнику на наступну атаку",
       "push": "відштовхнути на {feet} фт від кастера",
@@ -910,11 +928,12 @@
       "moveTo": "перемістити до {feet} фт до обраної клітинки",
       "teleportTo": "телепортувати до {feet} фт в обрану клітинку",
       "forcedAction": "примус на початку ходу: {action}",
-      "randomOfWeighted": "випадок на {sides}: {items}",
+      "randomOfWeighted": "випадок на {sides}: {items}{each, select, yes { (окремо на кожну ціль)} other {}}",
       "randomOfItem": "{range} — {effect}",
       "grantExtraOnly": "+{n} дія (лише: {list})",
       "breakConcentration": "ламає концентрацію{hasSave, select, yes { (сейв {ability})} other {}}",
       "stabilize": "стабілізує конаючу істоту",
+      "d20Grapple": "хапає ціль (змагання Сили)",
       "rollModifier": {
         "reroll": "перекинути {roll} нижче {below}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
         "keepHigher": "{roll}: кинути двічі, взяти вищий{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
@@ -953,7 +972,8 @@
       "resistance": "{mode, select, immune {імунітет: {type}} vuln {вразливість {type} {n}%} other {опір {type} {n}%}}{kind, select, ranged { (дальні атаки)} melee { (ближні атаки)} other {}}{hasSchool, select, yes { (заклинання школи {school})} other {}}",
       "spellAbsorb": "лікується на {percent}% шкоди від заклинань школи {school}",
       "castSpellOnHit": "влучання накладає випадкове закляття (із {count})",
-      "spellImmunity": "{hasIds, select, yes {імунітет до заклинань ({count})} other {імунітет до всіх заклинань}}",
+      "spellImmunity": "{hasIds, select, yes {імунітет до заклинань ({count})} other {імунітет до всіх заклинань}}{hasLevel, select, yes { рівня {level} і нижче} other {}}",
+      "spellFailure": "{somatic, select, yes {заклинання з соматичним компонентом} other {заклинання}} провалюються з шансом {percent}%",
       "spellTargeting": "{scope, select, school {закляття школи {school}} ids {закляття ({count})} other {закляття}} — {mode, select, all {на всіх} other {по області (до {max} цілей)}}",
       "counterAttack": "відсіч{ranged, select, yes { (і на дальні)} other {}} +{percent}%",
       "thorns": "{damage} шкоди ({type}) тому, хто влучив по цілі{ranged, select, yes { (ближній або дальній бій)} other { у ближньому бою}}{tempHp, select, yes {, поки лишаються тимчасові HP} other {}}",
@@ -975,7 +995,8 @@
       "piercingShot": "дальня атака влучає в усіх ворогів на лінії за ціллю",
       "fireWave": "влучання обпікає ворогів позаду цілі (конус {size} фт): {percent}% шкоди вогнем",
       "banishSummons": "прикликані ворогом істоти втрачають {percent}% HP",
-      "saveAdvantage": "перевага на рятівні кидки{hasList, select, yes { ({list})} other {}}{vsSpells, select, yes { проти заклинань} other {}}{hasTags, select, yes { проти: {tags}} other {}}{hasTypes, select, yes { від істот: {types}} other {}}",
+      "saveAdvantage": "перевага на рятівні кидки{hasList, select, yes { ({list})} other {}}{vsSpells, select, yes { проти заклинань} other {}}{hasTags, select, yes { проти: {tags}} other {}}{hasConditions, select, yes { що накладають стани: {conditions}} other {}}{hasTypes, select, yes { від істот: {types}} other {}}",
+      "maxHpLock": "максимум HP не знижується",
       "saveDisadvantage": "недолік на рятівні кидки{hasList, select, yes { ({list})} other {}}{hasTags, select, yes { проти: {tags}} other {}}",
       "autoFailSave": "автопровал рятівних кидків{hasList, select, yes { ({list})} other {}}",
       "saveProficiency": "майстерність в рятівних кидках{hasList, select, yes { ({list})} other {}}",
@@ -1003,7 +1024,8 @@
       "ignoreResistance": "ігнорує опір{hasTypes, select, yes { до {types}} other {}} завданій шкоді",
       "damageThreshold": "поріг шкоди {value}: менша шкода ігнорується",
       "revealed": "підсвічений: невидимість не дає переваги",
-      "initiativeSwap": "може обмінятися ініціативою з охочим союзником у першому раунді"
+      "initiativeSwap": "може обмінятися ініціативою з охочим союзником у першому раунді",
+      "dragFree": "тягнути схоплену істоту можна без додаткової витрати руху"
     },
     "unknownEffect": "невідомий ефект ({kind})",
     "triggers": {
@@ -1028,7 +1050,9 @@
         "magic": "магія"
       },
       "targetHasCondition": "ціль має стан «{condition}»",
+      "targetHasConditionBySelf": "ціль у стані «{condition}» від вас",
       "targetCreatureType": "тип істоти цілі: {types}",
+      "creatureTypeOf": "{who}: тип істоти {types}",
       "targetRace": "раса цілі: {races}",
       "weaponTrait": "властивість зброї: {traits}",
       "targetDead": "ціль мертва",
@@ -1120,7 +1144,7 @@
       "transform": "перетворює ціль на {hasMenu, select, yes {одну з {count} форм} other {{picks, select, yes {обрану заклиначем форму ({type}, {capKind, select, fixed {CR до {cap}} casterLevel {CR до рівня заклинача} other {CR до CR або рівня цілі}})} other {форму юніта}}}}{perTarget, select, yes {, окремо для кожної цілі} other {}} на {rounds}; {tempHp, select, yes {форма дає тимчасові HP і закінчується, коли вони вичерпані} other {на 0 HP форми — відкат, надлишок шкоди переходить на звичайну форму}}",
       "phantom": "створює двійника цілі на боці кастера (ті ж характеристики й вміння, 1 HP); гине від першої шкоди",
       "interruptCast": "перериває закляття цілі, якщо вона провалила спас",
-      "sheetEffect": "на аркуші {amount} {unit, select, round {раунд.} minute {хв} hour {год} day {діб} other {}}",
+      "sheetEffect": "на аркуші {amount} {unit, select, round {раунд.} minute {хв} hour {год} day {діб} other {}}{rest, select, yes {; переваги короткого відпочинку{heal, select, none {} other { і {heal} HP}}} other {}}",
       "askDm": "ДМ відповідає в журналі",
       "moveSelf": "кастер переміщується до цілі",
       "teleportSelf": "заклиначка телепортується в обрану клітинку",

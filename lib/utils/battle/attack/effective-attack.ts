@@ -37,7 +37,10 @@ export function effectiveAttack(
             damageBonus: (attack.damageBonus ?? 0) + (o.damageBonus ?? 0),
         }),
         ...(o.extraDice && {
-            extraDamage: { dice: o.extraDice, type: damageType },
+            extraDamage: {
+                dice: o.extraDice,
+                type: o.extraDamageType ?? damageType,
+            },
         }),
         ...(o.magical &&
             !attack.properties?.includes('magical') && {

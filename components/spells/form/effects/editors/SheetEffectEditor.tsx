@@ -84,6 +84,66 @@ export function SheetEffectEditor({
                     }
                 />
             </div>
+            <div className="col-span-6 min-w-0 space-y-1">
+                <Label
+                    htmlFor={`${path}.restBenefit`}
+                    className="text-xs text-muted-foreground"
+                >
+                    {t('spellEffects.fields.sheetEffect.restBenefit')}
+                </Label>
+                <SelectField
+                    id={`${path}.restBenefit`}
+                    value={effect.restBenefit ?? 'none'}
+                    options={[
+                        {
+                            value: 'none',
+                            label: t(
+                                'spellEffects.fields.sheetEffect.restBenefitNone'
+                            ),
+                        },
+                        {
+                            value: 'short',
+                            label: t(
+                                'spellEffects.fields.sheetEffect.restBenefitShort'
+                            ),
+                        },
+                    ]}
+                    onValueChange={(v) =>
+                        onChange(
+                            pruneEmpty({
+                                ...effect,
+                                restBenefit: v === 'short' ? 'short' : undefined,
+                            })
+                        )
+                    }
+                />
+            </div>
+            {effect.restBenefit && (
+                <>
+                    {(['heal', 'upcastHeal'] as const).map((field) => (
+                        <div key={field} className="col-span-3 min-w-0 space-y-1">
+                            <Label
+                                htmlFor={`${path}.${field}`}
+                                className="text-xs text-muted-foreground"
+                            >
+                                {t(`spellEffects.fields.sheetEffect.${field}`)}
+                            </Label>
+                            <Input
+                                id={`${path}.${field}`}
+                                value={effect[field] ?? ''}
+                                onChange={(e) =>
+                                    onChange(
+                                        pruneEmpty({
+                                            ...effect,
+                                            [field]: e.target.value.trim() || undefined,
+                                        })
+                                    )
+                                }
+                            />
+                        </div>
+                    ))}
+                </>
+            )}
             <NestedEffectsEditor<SheetModifier>
                 effects={effect.modifiers ?? []}
                 path={`${path}.modifiers`}

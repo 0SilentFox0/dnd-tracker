@@ -259,6 +259,7 @@
   "oocCastNoSlot": "No free slot for this spell",
   "oocCastNotRitual": "This spell is not a ritual",
   "oocCastBadTargets": "Invalid targets for this spell",
+  "oocCastAlreadyAffected": "One of the targets has already felt this spell and cannot be affected again until a Long Rest",
   "oocCastBadDestination": "That place is unknown to the character or unavailable",
   "oocCastTravelRequired": "Choose where to travel",
   "oocResourcesDisabled": "Resources between battles are disabled in the campaign rules",

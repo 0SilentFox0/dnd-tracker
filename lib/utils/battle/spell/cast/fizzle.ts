@@ -14,7 +14,7 @@ type FinishBase = Omit<
 
 export interface FizzleInput {
     cost: CastCost;
-    settle: CastSettle;
+    settle?: CastSettle;
     finish: FinishBase;
     cancelledBy?: string;
 }
@@ -28,7 +28,7 @@ export function fizzleCast(
 
     return finishSpellAction(state, {
         ...finish,
-        details: settle.cast.details,
+        ...(settle && { details: settle.cast.details }),
         fizzled: true,
         ...(cancelledBy !== undefined && { cancelledBy }),
     });

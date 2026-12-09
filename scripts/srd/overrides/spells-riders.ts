@@ -1,5 +1,6 @@
 import { HOUR, MINUTE, rounds, SPELL_DURATION, TEN_MINUTES } from './durations';
 import type { SpellOverride } from './spells';
+import { DIVINATION_TARGETED } from './spells-utility';
 
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
@@ -26,6 +27,17 @@ const cond = (
     duration: rounds(n),
     ...(saveEnds && { saveEnds: { ability: saveEnds } }),
 });
+
+const auraWards = (): NonRandomEffect[] => [
+    {
+        kind: 'flag',
+        flag: 'resistance',
+        damageType: 'necrotic',
+        percent: 50,
+        duration: rounds(1),
+    },
+    { kind: 'flag', flag: 'maxHpLock', duration: rounds(1) },
+];
 
 const forced = (
     action:
@@ -106,6 +118,36 @@ const strikeZone = (ability: 'dexterity'): ZoneTrigger => ({
     effects: [strike('slashing')],
 });
 
+const searing = (
+    result: 'fail' | 'success',
+    amount: string
+): NonRandomEffect => ({
+    kind: 'when',
+    if: {
+        type: 'all',
+        conditions: [
+            { type: 'actorIsEnemy' },
+            { type: 'saveResult', result },
+        ],
+    },
+    then: [{ kind: 'dealDamage', amount, damageType: 'radiant' }],
+});
+
+// foes: Dex save, 6d12 radiant (half = 3d12 on a success); allies heal 4d12 (the save roll is incidental)
+const celestialZone: ZoneTrigger = {
+    save: { ability: 'dexterity' },
+    saveHalf: true,
+    effects: [
+        searing('fail', '6d12'),
+        searing('success', '3d12'),
+        {
+            kind: 'when',
+            if: { type: 'not', condition: { type: 'actorIsEnemy' } },
+            then: [{ kind: 'heal', amount: '4d12' }],
+        },
+    ],
+};
+
 const abilityCheckCurse = (): NonRandomEffect => ({
     kind: 'flag',
     flag: 'checkDisadvantage',
@@ -136,17 +178,16 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 damageType: 'fire',
                 charges: 1,
                 duration: rounds(SPELL_DURATION),
-                save: {
-                    ability: 'constitution',
-                    onFail: [
-                        {
-                            kind: 'dot',
-                            damagePerRound: '1d6',
-                            damageType: 'fire',
-                            duration: rounds(MINUTE),
-                        },
-                    ],
-                },
+                onHit: [
+                    cond('custom:searing', MINUTE, 'constitution'),
+                    {
+                        kind: 'dot',
+                        damagePerRound: '1d6',
+                        damageType: 'fire',
+                        duration: rounds(MINUTE),
+                        linkedToCondition: true,
+                    },
+                ],
             },
         ],
     },
@@ -160,8 +201,19 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 damageType: 'piercing',
                 charges: 1,
                 duration: rounds(SPELL_DURATION),
+                upcastDice: 1,
                 save: {
                     ability: 'strength',
+                    saveModeIf: [
+                        {
+                            if: {
+                                type: 'targetSize',
+                                who: 'eventTarget',
+                                min: 'large',
+                            },
+                            mode: 'advantage',
+                        },
+                    ],
                     onFail: [
                         {
                             kind: 'applyCondition',
@@ -219,7 +271,8 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 damagePerRound: '5d10',
                 damageType: 'psychic',
                 duration: rounds(SPELL_DURATION),
-                linkedToCondition: true,
+                linkedToCondition: 'frightened',
+                tick: 'failedSave',
             },
         ],
     },
@@ -298,7 +351,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'flag',
                 flag: 'conditionImmunity',
-                conditions: ['charmed'],
+                conditions: ['charmed', 'charm'],
                 duration: rounds(SPELL_DURATION),
             },
             {
@@ -306,6 +359,12 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 flag: 'resistance',
                 damageType: 'psychic',
                 percent: 100,
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'flag',
+                flag: 'spellImmunity',
+                spellIds: DIVINATION_TARGETED,
                 duration: rounds(SPELL_DURATION),
             },
         ],
@@ -335,7 +394,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             saveModeIf: [
                 {
                     if: { type: 'targetCreatureType', types: ['plant'] },
-                    mode: 'disadvantage',
+                    mode: 'autoFail',
                 },
             ],
         },
@@ -357,6 +416,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                         saveAbility: 'dexterity',
                         flat: -2,
                     },
+                    { kind: 'flag', flag: 'spellFailure', percent: 25, somaticOnly: true },
                 ],
                 ability: {
                     id: 'slow-effect',
@@ -569,24 +629,25 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_conjure-celestial': {
         dice: 4,
         dieSides: 12,
-    },
-    'srd-2024_goodberry': {
-        ...selfCast,
-        spellEffects: [
-            {
-                kind: 'grantCast',
-                label: 'Goodberry',
-                cost: 'bonusAction',
-                uses: 10,
-                duration: rounds(SPELL_DURATION),
-                cast: {
-                    targeting: { kind: 'ally', range: 5 },
-                    resolution: { kind: 'auto' },
-                    dice: 0,
-                    effects: [{ kind: 'heal', amount: 1 }],
-                },
+        targeting: {
+            kind: 'template',
+            shape: 'circle',
+            size: 10,
+            side: 'all',
+            maxTargets: 20,
+            exact: true,
+            range: 90,
+            zone: {
+                rounds: SPELL_DURATION,
+                side: 'all',
+                light: 'bright',
+                onEnter: celestialZone,
+                onTurnEnd: celestialZone,
+                move: { feet: 30, by: 'free' },
             },
-        ],
+        },
+        resolution: { kind: 'auto' },
+        spellEffects: [],
     },
     'srd-2024_geas': {
         ...flat(),
@@ -595,14 +656,10 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_sequester': {
         spellEffects: [
             {
-                kind: 'mark',
-                markId: 'sequester',
-                positive: true,
+                kind: 'flag',
+                flag: 'spellImmunity',
+                spellIds: DIVINATION_TARGETED,
                 duration: rounds(14400),
-            },
-            {
-                kind: 'note',
-                text: 'The target becomes invisible and undetectable by divination.',
             },
             cond('invisible', 14400),
             { ...cond('unconscious', 14400), breakOnDamage: true },
@@ -627,7 +684,22 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_divine-word': {
+        targeting: { kind: 'area', side: 'enemy', maxTargets: 20, range: 30 },
         spellEffects: [
+            {
+                kind: 'when',
+                if: {
+                    type: 'targetCreatureType',
+                    types: ['celestial', 'elemental', 'fey', 'fiend'],
+                },
+                then: [
+                    {
+                        kind: 'leaveMap',
+                        mode: 'banish',
+                        duration: rounds(14400),
+                    },
+                ],
+            },
             divineTier(30, 20, [
                 cond('blinded', HOUR),
                 cond('deafened', HOUR),
@@ -763,14 +835,22 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 resolution: { kind: 'attack' },
                 dice: 3,
                 dieSides: 6,
+                upcastDice: 1,
                 addAbilityMod: true,
                 effects: [strike('fire')],
             }),
+            {
+                kind: 'emitLight',
+                bright: 10,
+                dim: 10,
+                target: 'self',
+                duration: rounds(TEN_MINUTES),
+            },
         ],
     },
     'srd-2024_produce-flame': {
+        ...selfCast,
         spellEffects: [
-            strike('fire'),
             {
                 kind: 'emitLight',
                 bright: 20,
@@ -783,6 +863,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 resolution: { kind: 'attack' },
                 dice: 1,
                 dieSides: 8,
+                cantripScaling: true,
                 effects: [strike('fire')],
             }),
         ],
@@ -797,47 +878,60 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 duration: rounds(SPELL_DURATION),
             },
             {
+                kind: 'flag',
+                flag: 'maxHpLock',
+                duration: rounds(SPELL_DURATION),
+            },
+            {
                 kind: 'anchoredZone',
                 radiusFeet: 30,
                 side: 'allies',
+                onEnter: { effects: auraWards() },
                 onTurnStart: {
-                    effects: [{ kind: 'heal', amount: 1, revive: true }],
+                    effects: [
+                        ...auraWards(),
+                        {
+                            kind: 'when',
+                            if: {
+                                type: 'targetHasCondition',
+                                condition: 'unconscious',
+                            },
+                            then: [{ kind: 'heal', amount: 1, revive: true }],
+                        },
+                    ],
                 },
                 duration: rounds(SPELL_DURATION),
             },
         ],
     },
+    // the pack is a free-moving zone (30 ft once per turn); the Str-save advantage next to it is simplified to the caster alone
     'srd-2024_conjure-animals': {
+        dice: 3,
+        dieSides: 10,
         targeting: {
             kind: 'template',
             shape: 'circle',
-            size: 10,
+            size: 15,
             side: 'all',
-            maxTargets: 1,
+            maxTargets: 20,
             exact: true,
             range: 60,
+            zone: {
+                rounds: SPELL_DURATION,
+                side: 'enemies',
+                onEnter: strikeZone('dexterity'),
+                onTurnEnd: strikeZone('dexterity'),
+                move: { feet: 30, by: 'free' },
+            },
         },
         resolution: { kind: 'auto' },
         spellEffects: [
             {
-                kind: 'chooseOne',
-                options: ['Wolves', 'Serpents', 'Birds'].map(
-                    (form): SummonInlineEffect => ({
-                        kind: 'summonInline',
-                        name: `Spectral Pack (${form})`,
-                        size: 'large',
-                        ac: 10,
-                        hp: null,
-                        count: 1,
-                        aura: {
-                            radiusFeet: 10,
-                            side: 'enemies',
-                            onEnter: strikeZone('dexterity'),
-                            onTurnStart: strikeZone('dexterity'),
-                        },
-                        duration: rounds(SPELL_DURATION),
-                    })
-                ),
+                kind: 'flag',
+                flag: 'saveAdvantage',
+                abilities: ['strength'],
+                target: 'self',
+                duration: rounds(SPELL_DURATION),
             },
         ],
     },
@@ -893,6 +987,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 resolution: { kind: 'attack' },
                 dice: 3,
                 dieSides: 12,
+                upcastDice: 1,
                 addAbilityMod: true,
                 effects: [strike('psychic'), cond('frightened', 1)],
             }),

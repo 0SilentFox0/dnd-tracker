@@ -13,6 +13,7 @@ import {
     poolAffordable,
     withinCountLimits,
 } from '@/lib/utils/abilities/engine/core/usage';
+import { conditionKnownAtUse } from '@/lib/utils/abilities/registry/condition-known-at-use';
 import {
     conditionRequiresStill,
     evaluateCondition,
@@ -25,6 +26,7 @@ import {
     applyBonusActionUsed,
     applyMainActionUsed,
 } from '@/lib/utils/battle/participant';
+import { spendKeepingNew } from '@/lib/utils/battle/participant/own-action';
 import {
     banishedActionBlock,
     restrictedActionBlock,
@@ -44,6 +46,7 @@ import { assertCanAct } from '@/lib/utils/battle/turn';
 import { assertAbilityAim } from '@/lib/utils/battle/validation/ability-aim';
 import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
 import { abilityOnMap } from '@/lib/utils/battle/view';
+import { emittersFor } from '@/lib/utils/battle/vision/emitters';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
@@ -165,14 +168,27 @@ export async function runAbilityUse(
             rounds: wait,
         });
 
+    const knownCondition = conditionKnownAtUse(ability.condition);
+
+    const { emitters } = emittersFor(
+        knownCondition,
+        ctx.participants,
+        ctx.meta.map
+    );
+
     if (
-        ability.condition &&
-        conditionRequiresStill(ability.condition) &&
-        !evaluateCondition(ability.condition, {
+        knownCondition &&
+        (conditionRequiresStill(knownCondition) || emitters) &&
+        !evaluateCondition(knownCondition, {
             owner: participant,
             event: null,
             participants: ctx.participants,
             adjacent: adjacencyOf(ctx.meta.map),
+            ...(emitters && {
+                map: ctx.meta.map,
+                rules: ctx.meta.rules,
+                emitters,
+            }),
         })
     )
         throw new BattleRuleError(
@@ -225,9 +241,13 @@ export async function runAbilityUse(
         deps,
     });
 
+    const before = new Set(participant.battleData.activeEffects.map((e) => e.id));
+
     const participants = usage.spendFirst
         ? summoned.order
-        : updateParticipant(summoned.order, id, spend[trigger]);
+        : updateParticipant(summoned.order, id, (p) =>
+              spendKeepingNew(p, spend[trigger], before)
+          );
 
     const text = run.fired.length
         ? lineText([...run.messages, ...summoned.messages], ' | ')

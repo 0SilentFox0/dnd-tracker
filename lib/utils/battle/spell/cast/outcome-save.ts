@@ -1,5 +1,6 @@
 import type { CriticalEffect, CriticalEffectType } from '@/lib/constants/critical-effects';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { conditionKeysOf } from '@/lib/utils/abilities/engine/core/condition-keys';
 import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import { narrowEventTarget } from '@/lib/utils/abilities/engine/core/when';
@@ -112,7 +113,7 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
         evaluateCondition(e.if, {
             owner: state.caster,
             participants: flow.ps,
-            event: narrowEventTarget(null, state.caster.basicInfo.id, id),
+            event: narrowEventTarget(null, id),
             rules: flow.ctx.rules,
             map: flow.ctx.map,
         })
@@ -128,6 +129,7 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
         ...(modeIf.some((e) => e.mode === 'disadvantage') && {
             disadvantage: true,
         }),
+        ...(modeIf.some((e) => e.mode === 'autoFail') && { autoFail: true }),
         participants: flow.ps,
         rules: flow.ctx.rules,
         rng: state.rng,
@@ -136,6 +138,7 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
         source: {
             tags: resolution.tags,
             creatureType: state.caster.abilities.creatureType,
+            conditions: conditionKeysOf(state.spell.definition.effects),
         },
         rider: flow.ctx.crit?.rider,
         round: flow.ctx.round,

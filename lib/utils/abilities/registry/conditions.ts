@@ -1,5 +1,9 @@
+import {
+    describeCreatureType,
+    describeHasCondition,
+    hasConditionFrom,
+} from './condition-target';
 import type { FieldMeta } from './fields';
-import { conditionKeysAll, conditionKeySegment } from './labels';
 
 import { AttackType } from '@/lib/constants/battle';
 import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
@@ -18,7 +22,6 @@ import {
     markKey,
 } from '@/lib/utils/abilities/engine/effects/marks';
 import {
-    type AnyConditionKey,
     type Condition,
     type ConditionSubject,
 } from '@/lib/utils/abilities/schema';
@@ -32,7 +35,6 @@ import {
     participantSize,
     sizeWithin,
 } from '@/lib/utils/battle/participant/size';
-import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import { hpRatio } from '@/lib/utils/battle/view/health';
 import { lightAt, type LightEmitter } from '@/lib/utils/battle/vision/light';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -90,8 +92,15 @@ export const CONDITION_REGISTRY: Record<
             },
         ],
     },
-    targetHasCondition: { fields: [{ name: 'condition', input: 'text' }] },
-    targetCreatureType: { fields: [{ name: 'types', input: 'strings' }] },
+    targetHasCondition: {
+        fields: [
+            { name: 'condition', input: 'text' },
+            { name: 'bySelf', input: 'toggle', optional: true },
+        ],
+    },
+    targetCreatureType: {
+        fields: [{ name: 'types', input: 'strings' }, { ...WHO, optional: true }],
+    },
     targetRace: { fields: [{ name: 'races', input: 'strings' }] },
     weaponTrait: { fields: [{ name: 'traits', input: 'strings' }] },
     targetSize: {
@@ -211,21 +220,9 @@ export function describeCondition(c: Condition): Segment[] {
                 }),
             ];
         case 'targetHasCondition':
-            return [
-                seg('summary.conditions.targetHasCondition', {
-                    condition: (
-                        conditionKeysAll() as readonly string[]
-                    ).includes(c.condition)
-                        ? conditionKeySegment(c.condition as AnyConditionKey)
-                        : c.condition,
-                }),
-            ];
+            return describeHasCondition(c);
         case 'targetCreatureType':
-            return [
-                seg('summary.conditions.targetCreatureType', {
-                    types: listParam(c.types),
-                }),
-            ];
+            return describeCreatureType(c);
         case 'weaponTrait':
             return [
                 seg('summary.conditions.weaponTrait', {
@@ -407,11 +404,11 @@ export function evaluateCondition(
         case 'attackKind':
             return eventAttackKind(ctx.event) === c.kind;
         case 'targetHasCondition':
-            return subjects('eventTarget', ctx).some(
-                (p) => findEffectMarker(p, c.condition) !== undefined
+            return subjects('eventTarget', ctx).some((p) =>
+                hasConditionFrom(p, c, ctx.owner.basicInfo.id)
             );
         case 'targetCreatureType':
-            return subjects('eventTarget', ctx).some(
+            return subjects(c.who ?? 'eventTarget', ctx).some(
                 (p) =>
                     !!p.abilities.creatureType &&
                     c.types.some(

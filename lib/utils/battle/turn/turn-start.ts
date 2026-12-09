@@ -5,9 +5,9 @@ import {
     countDownAtTurnStart,
 } from './effects';
 import { runTurnHooks } from './hooks';
-import { resetTurnState } from './turn-state';
+import { resetTurnFlags } from './turn-flags';
 
-import { CombatStatus, EffectMarker, isRecharge } from '@/lib/constants/battle';
+import { CombatStatus, isRecharge } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import {
     findParticipant,
@@ -29,7 +29,6 @@ import {
     emitAndSettle,
     healedEvent,
 } from '@/lib/utils/battle/common/emit-events';
-import { effectName } from '@/lib/utils/battle/common/terms';
 import { restoreMaxHp } from '@/lib/utils/battle/conditions/query';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { clearGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
@@ -39,10 +38,6 @@ import {
     hazardUnder,
 } from '@/lib/utils/battle/grid/hazard';
 import { landDive } from '@/lib/utils/battle/maneuvers';
-import {
-    actionsPerTurnPool,
-    setExtraActionPool,
-} from '@/lib/utils/battle/participant/helpers';
 import { offMapOf } from '@/lib/utils/battle/participant/off-map';
 import {
     autoUnconscious,
@@ -405,52 +400,6 @@ function applyStartOfTurnDamage(
         systemPending,
         events: events.filter((e): e is AbilityEvent => !!e),
         ...(zoneMap && { map: zoneMap }),
-    };
-}
-
-function resetTurnFlags(
-    updated: BattleParticipant,
-    original: BattleParticipant,
-    allParticipants: BattleParticipant[],
-    rng: Rng,
-    rules: Ruleset
-): {
-    participant: BattleParticipant;
-    skippedBy: { name: LogLine; percent: number } | undefined;
-} {
-    const skipChances = original.battleData.activeEffects.flatMap((e) =>
-        e.effects
-            .filter((d) => d.type === EffectMarker.SKIP_ACTION)
-            .map((d) => ({ name: effectName(e), percent: d.value }))
-    );
-
-    const skippedBy = isActive(updated)
-        ? skipChances.find((s) => rng() * 100 < s.percent)
-        : undefined;
-
-    const flagged = {
-        ...updated,
-        actionFlags: {
-            ...updated.actionFlags,
-            hasUsedAction: skippedBy !== undefined,
-            hasUsedBonusAction: hasEffectMarker(
-                original,
-                EffectMarker.NO_BONUS_ACTION
-            ),
-            hasUsedReaction: hasEffectMarker(
-                original,
-                EffectMarker.NO_REACTION
-            ),
-        },
-        battleData: resetTurnState(updated, { rules }),
-    };
-
-    return {
-        participant: setExtraActionPool(
-            flagged,
-            isActive(flagged) ? actionsPerTurnPool(flagged, allParticipants) : 0
-        ),
-        skippedBy,
     };
 }
 

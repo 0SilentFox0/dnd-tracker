@@ -1,15 +1,20 @@
 import { z } from 'zod';
 
-import {
-    AbilityTargetSchema,
-    AmountSchema,
-    DurationSchema,
-    FlatSchema,
-    FormulaSchema,
-} from './common';
+import { AbilityTargetSchema, AmountSchema, DurationSchema, FlatSchema, FormulaSchema } from './common';
 import { ConditionSchema } from './conditions';
-import { flagBase, ignoreDifficultTerrainFlag } from './flag-base';
+import {
+    CleanseSchema,
+    DotSchema,
+    EffectMatchSchema,
+    EndEffectSchema,
+    HealSchema,
+    HotSchema,
+    LinkedToConditionSchema,
+} from './effects-state';
+import { flagBase, ignoreDifficultTerrainFlag, linkableFlagBase } from './flag-base';
 import { DAMAGE_FLAG_SCHEMAS } from './flags-damage';
+import { SAVE_FLAG_SCHEMAS } from './flags-save';
+import { SPELL_FLAG_SCHEMAS } from './flags-spell';
 import {
     ATTACK_KINDS,
     CONDITION_ENDS_ON,
@@ -95,6 +100,7 @@ const ModifyStatSchema = z
         roll: DiceBonusSchema.optional(),
         spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
         until: z.literal('turnEnd').optional(),
+        linkedToCondition: LinkedToConditionSchema.optional(),
         ...timed,
     })
     .refine((e) => hasValue(e) || e.atLeast !== undefined, {
@@ -185,7 +191,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
         range: z.number().int().min(5).max(1000),
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('advantage'),
         attackKind: z.enum([...ATTACK_KINDS, 'all']),
         attackAbility: AbilityKeySchema.optional(),
@@ -194,17 +200,17 @@ const FlagSchema = z.discriminatedUnion('flag', [
         until: z.literal('turnEnd').optional(),
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('disadvantage'),
         consumeOn: z.literal('ownAttack').optional(),
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('disadvantageForAttackers'),
         vsCreatureTypes: creatureTypeList.optional(),
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('advantageForAttackers'),
         vsCreatureTypes: creatureTypeList.optional(),
     }),
@@ -213,7 +219,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
     z.object({ ...flagBase, flag: z.literal('noHealing') }),
     z.object({ ...flagBase, flag: z.literal('revealed') }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('resistance'),
         damageType: z.string().min(1),
         percent: z
@@ -235,11 +241,6 @@ const FlagSchema = z.discriminatedUnion('flag', [
         flag: z.literal('castSpellOnHit'),
         spellIds: z.array(z.string().min(1)).min(1),
         attackKind: z.enum(ATTACK_KINDS).optional(),
-    }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('spellImmunity'),
-        spellIds: z.array(z.string().min(1)).min(1).optional(),
     }),
     z.object({
         ...flagBase,
@@ -307,20 +308,10 @@ const FlagSchema = z.discriminatedUnion('flag', [
         flag: z.literal('banishSummons'),
         percent: z.number().int().min(1).max(100),
     }),
+    ...SAVE_FLAG_SCHEMAS,
+    ...SPELL_FLAG_SCHEMAS,
     z.object({
-        ...flagBase,
-        flag: z.literal('saveAdvantage'),
-        abilities: AbilitiesOrAll,
-        vsSpells: z.boolean().optional(),
-        vsTags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
-        vsCreatureTypes: z
-            .array(z.string().trim().min(1).max(60))
-            .min(1)
-            .max(20)
-            .optional(),
-    }),
-    z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('saveDisadvantage'),
         abilities: AbilitiesOrAll,
         vsTags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
@@ -331,12 +322,12 @@ const FlagSchema = z.discriminatedUnion('flag', [
         abilities: z.array(AbilityKeySchema).min(1),
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('checkAdvantage'),
         skills: SkillsOrAll,
     }),
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('checkDisadvantage'),
         skills: SkillsOrAll,
     }),
@@ -440,35 +431,10 @@ const DealDamageSchema = z.object({
     ...target,
 });
 
-const HealSchema = z.object({
-    kind: z.literal('heal'),
-    amount: AmountSchema,
-    revive: z.boolean().optional(),
-    unlessDamagedBy: z.array(z.string().min(1)).min(1).optional(),
-    ...target,
-});
-
 const TempHpSchema = z.object({
     kind: z.literal('tempHp'),
     amount: AmountSchema,
     upcastAmount: z.number().int().min(1).max(100).optional(),
-    ...target,
-});
-
-const DotSchema = z.object({
-    kind: z.literal('dot'),
-    damagePerRound: AmountSchema,
-    damageType: z.string().min(1),
-    duration: DurationSchema,
-    linkedToCondition: z.literal(true).optional(),
-    ...target,
-});
-
-const HotSchema = z.object({
-    kind: z.literal('hot'),
-    healPerRound: AmountSchema,
-    temp: z.literal(true).optional(),
-    duration: DurationSchema,
     ...target,
 });
 
@@ -526,6 +492,7 @@ const ApplyConditionSchema = z.object({
     percent: z.number().int().min(1).max(100).optional(),
     breakOnDamage: z.boolean().optional(),
     breakOnDamageFrom: z.literal('sourceSide').optional(),
+    cureSave: AbilityKeySchema.optional(),
     onlyIfAffected: z.boolean().optional(),
     escapeDc: z
         .union([z.literal(true), z.number().int().min(5).max(30)])
@@ -559,39 +526,16 @@ const DrainSpellSlotSchema = z.object({
     ...target,
 });
 
-const CleanseSchema = z.object({
-    kind: z.literal('cleanse'),
-    includeConditions: z.boolean().optional(),
-    includeBuffs: z.boolean().optional(),
-    ...target,
-});
-
 const RemoveMarkSchema = z.object({
     kind: z.literal('removeMark'),
     markId: z.string().min(1),
     ...target,
 });
 
-export const EffectMatchSchema = z.union([
-    z.literal('grant'),
-    z
-        .object({
-            condition: z.string().min(1).optional(),
-            markId: z.string().min(1).optional(),
-        })
-        .refine((m) => !!m.condition || !!m.markId),
-]);
-
-export type EffectMatch = z.infer<typeof EffectMatchSchema>;
+export { type EffectMatch,EffectMatchSchema } from './effects-state';
 
 const RepeatSaveSchema = z.object({
     kind: z.literal('repeatSave'),
-    target: AbilityTargetSchema,
-    match: EffectMatchSchema,
-});
-
-const EndEffectSchema = z.object({
-    kind: z.literal('endEffect'),
     target: AbilityTargetSchema,
     match: EffectMatchSchema,
 });
@@ -757,6 +701,7 @@ export const RandomOfSchema = z
         kind: z.literal('randomOf'),
         options: z.array(NonRandomEffectSchema).min(2),
         weights: z.array(z.number().int().min(1).max(20)).optional(),
+        perTarget: z.literal(true).optional(),
     })
     .refine((e) => !e.weights || e.weights.length === e.options.length, {
         path: ['weights'],

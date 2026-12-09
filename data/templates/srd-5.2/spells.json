@@ -1196,7 +1196,7 @@
       "range": 30,
       "zone": {
         "rounds": 4800,
-        "side": "all",
+        "side": "enemies",
         "hidden": true,
         "onEnter": {
           "effects": [
@@ -1335,12 +1335,12 @@
             "duration": {
               "rounds": 600
             }
+          },
+          {
+            "kind": "note",
+            "text": "Change Appearance: the caster decides how the body looks; no statistics change."
           }
         ]
-      },
-      {
-        "kind": "note",
-        "text": "Change Appearance: the caster decides how the body looks; no statistics change."
       }
     ],
     "lists": [
@@ -2764,14 +2764,28 @@
       "range": 60
     },
     "resolution": {
-      "kind": "save",
-      "ability": "wisdom",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "frightened",
+        "kind": "anchoredZone",
+        "radiusFeet": 60,
+        "side": "all",
+        "excludeBearer": true,
+        "onEnter": {
+          "save": {
+            "ability": "wisdom"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "frightened",
+              "duration": {
+                "rounds": 100
+              }
+            }
+          ]
+        },
         "duration": {
           "rounds": 14400
         }
@@ -3012,13 +3026,13 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "A door, window or container is magically locked."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_arcane-sword",
@@ -3134,13 +3148,20 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "The magic aura of an object is masked or altered."
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 1,
+          "unit": "day"
+        }
+      },
+      {
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_astral-projection",
@@ -3296,15 +3317,67 @@
         }
       },
       {
+        "kind": "flag",
+        "flag": "maxHpLock",
+        "duration": {
+          "rounds": 100
+        }
+      },
+      {
         "kind": "anchoredZone",
         "radiusFeet": 30,
         "side": "allies",
+        "onEnter": {
+          "effects": [
+            {
+              "kind": "flag",
+              "flag": "resistance",
+              "damageType": "necrotic",
+              "percent": 50,
+              "duration": {
+                "rounds": 1
+              }
+            },
+            {
+              "kind": "flag",
+              "flag": "maxHpLock",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
+        },
         "onTurnStart": {
           "effects": [
             {
-              "kind": "heal",
-              "amount": 1,
-              "revive": true
+              "kind": "flag",
+              "flag": "resistance",
+              "damageType": "necrotic",
+              "percent": 50,
+              "duration": {
+                "rounds": 1
+              }
+            },
+            {
+              "kind": "flag",
+              "flag": "maxHpLock",
+              "duration": {
+                "rounds": 1
+              }
+            },
+            {
+              "kind": "when",
+              "if": {
+                "type": "targetHasCondition",
+                "condition": "unconscious"
+              },
+              "then": [
+                {
+                  "kind": "heal",
+                  "amount": 1,
+                  "revive": true
+                }
+              ]
             }
           ]
         },
@@ -4190,7 +4263,7 @@
               "plant"
             ]
           },
-          "mode": "disadvantage"
+          "mode": "autoFail"
         }
       ]
     },
@@ -4300,10 +4373,29 @@
     },
     "spellEffects": [
       {
-        "kind": "leaveMap",
-        "mode": "ethereal",
+        "kind": "grantAbility",
+        "target": "self",
         "duration": {
-          "rounds": 1
+          "rounds": 10
+        },
+        "ability": {
+          "id": "blink",
+          "name": "Blink",
+          "trigger": {
+            "event": "turnEnd"
+          },
+          "limits": {
+            "chance": 50
+          },
+          "effects": [
+            {
+              "kind": "leaveMap",
+              "mode": "ethereal",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
         }
       }
     ],
@@ -5118,11 +5210,11 @@
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "necrotic"
+        "kind": "flag",
+        "flag": "noHealing",
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": [
@@ -6154,149 +6246,62 @@
     "targeting": {
       "kind": "template",
       "shape": "circle",
-      "size": 10,
+      "size": 15,
       "side": "all",
-      "maxTargets": 1,
+      "maxTargets": 20,
       "exact": true,
-      "range": 60
+      "range": 60,
+      "zone": {
+        "rounds": 100,
+        "side": "enemies",
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "slashing"
+            }
+          ]
+        },
+        "onTurnEnd": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "slashing"
+            }
+          ]
+        },
+        "move": {
+          "feet": 30,
+          "by": "free"
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "chooseOne",
-        "options": [
-          {
-            "kind": "summonInline",
-            "name": "Spectral Pack (Wolves)",
-            "size": "large",
-            "ac": 10,
-            "hp": null,
-            "count": 1,
-            "aura": {
-              "radiusFeet": 10,
-              "side": "enemies",
-              "onEnter": {
-                "save": {
-                  "ability": "dexterity"
-                },
-                "effects": [
-                  {
-                    "kind": "dealDamage",
-                    "amount": {
-                      "spellRoll": 100
-                    },
-                    "damageType": "slashing"
-                  }
-                ]
-              },
-              "onTurnStart": {
-                "save": {
-                  "ability": "dexterity"
-                },
-                "effects": [
-                  {
-                    "kind": "dealDamage",
-                    "amount": {
-                      "spellRoll": 100
-                    },
-                    "damageType": "slashing"
-                  }
-                ]
-              }
-            },
-            "duration": {
-              "rounds": 100
-            }
-          },
-          {
-            "kind": "summonInline",
-            "name": "Spectral Pack (Serpents)",
-            "size": "large",
-            "ac": 10,
-            "hp": null,
-            "count": 1,
-            "aura": {
-              "radiusFeet": 10,
-              "side": "enemies",
-              "onEnter": {
-                "save": {
-                  "ability": "dexterity"
-                },
-                "effects": [
-                  {
-                    "kind": "dealDamage",
-                    "amount": {
-                      "spellRoll": 100
-                    },
-                    "damageType": "slashing"
-                  }
-                ]
-              },
-              "onTurnStart": {
-                "save": {
-                  "ability": "dexterity"
-                },
-                "effects": [
-                  {
-                    "kind": "dealDamage",
-                    "amount": {
-                      "spellRoll": 100
-                    },
-                    "damageType": "slashing"
-                  }
-                ]
-              }
-            },
-            "duration": {
-              "rounds": 100
-            }
-          },
-          {
-            "kind": "summonInline",
-            "name": "Spectral Pack (Birds)",
-            "size": "large",
-            "ac": 10,
-            "hp": null,
-            "count": 1,
-            "aura": {
-              "radiusFeet": 10,
-              "side": "enemies",
-              "onEnter": {
-                "save": {
-                  "ability": "dexterity"
-                },
-                "effects": [
-                  {
-                    "kind": "dealDamage",
-                    "amount": {
-                      "spellRoll": 100
-                    },
-                    "damageType": "slashing"
-                  }
-                ]
-              },
-              "onTurnStart": {
-                "save": {
-                  "ability": "dexterity"
-                },
-                "effects": [
-                  {
-                    "kind": "dealDamage",
-                    "amount": {
-                      "spellRoll": 100
-                    },
-                    "damageType": "slashing"
-                  }
-                ]
-              }
-            },
-            "duration": {
-              "rounds": 100
-            }
-          }
-        ]
+        "kind": "flag",
+        "flag": "saveAdvantage",
+        "abilities": [
+          "strength"
+        ],
+        "target": "self",
+        "duration": {
+          "rounds": 100
+        }
       }
     ],
     "lists": [
@@ -6330,22 +6335,158 @@
       "kind": "template",
       "shape": "circle",
       "size": 10,
-      "side": "ally",
+      "side": "all",
       "maxTargets": 20,
       "exact": true,
-      "range": 90
+      "range": 90,
+      "zone": {
+        "rounds": 100,
+        "side": "all",
+        "light": "bright",
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "when",
+              "if": {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "actorIsEnemy"
+                  },
+                  {
+                    "type": "saveResult",
+                    "result": "fail"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "kind": "dealDamage",
+                  "amount": "6d12",
+                  "damageType": "radiant"
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "if": {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "actorIsEnemy"
+                  },
+                  {
+                    "type": "saveResult",
+                    "result": "success"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "kind": "dealDamage",
+                  "amount": "3d12",
+                  "damageType": "radiant"
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "if": {
+                "type": "not",
+                "condition": {
+                  "type": "actorIsEnemy"
+                }
+              },
+              "then": [
+                {
+                  "kind": "heal",
+                  "amount": "4d12"
+                }
+              ]
+            }
+          ]
+        },
+        "onTurnEnd": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "when",
+              "if": {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "actorIsEnemy"
+                  },
+                  {
+                    "type": "saveResult",
+                    "result": "fail"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "kind": "dealDamage",
+                  "amount": "6d12",
+                  "damageType": "radiant"
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "if": {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "actorIsEnemy"
+                  },
+                  {
+                    "type": "saveResult",
+                    "result": "success"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "kind": "dealDamage",
+                  "amount": "3d12",
+                  "damageType": "radiant"
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "if": {
+                "type": "not",
+                "condition": {
+                  "type": "actorIsEnemy"
+                }
+              },
+              "then": [
+                {
+                  "kind": "heal",
+                  "amount": "4d12"
+                }
+              ]
+            }
+          ]
+        },
+        "move": {
+          "feet": 30,
+          "by": "free"
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "heal",
-        "amount": {
-          "spellRoll": 100
-        }
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric"
     ]
@@ -6707,6 +6848,7 @@
           },
           "dice": 3,
           "dieSides": 12,
+          "upcastDice": 1,
           "addAbilityMod": true,
           "effects": [
             {
@@ -6759,24 +6901,47 @@
     },
     "spellEffects": [
       {
-        "kind": "summonInline",
-        "name": "Minor Elemental",
-        "size": "small",
-        "ac": 15,
-        "hp": 20,
-        "count": 2,
-        "duration": {
-          "rounds": 60
+        "kind": "anchoredZone",
+        "radiusFeet": 15,
+        "side": "enemies",
+        "excludeBearer": true,
+        "onEnter": {
+          "effects": [
+            {
+              "kind": "mark",
+              "markId": "cme",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
         },
-        "upcastEvery": 1,
-        "attacks": [
-          {
-            "name": "Slam",
-            "attackBonus": 5,
-            "damageDice": "1d8+3",
-            "damageType": "fire"
-          }
-        ]
+        "onTurnStart": {
+          "effects": [
+            {
+              "kind": "mark",
+              "markId": "cme",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
+        },
+        "duration": {
+          "rounds": 100
+        }
+      },
+      {
+        "kind": "damageBonus",
+        "filter": {
+          "kind": "all"
+        },
+        "roll": "+2d8",
+        "perMark": "cme",
+        "target": "self",
+        "duration": {
+          "rounds": 100
+        }
       }
     ],
     "lists": [
@@ -6926,18 +7091,35 @@
       "kind": "self"
     },
     "resolution": {
-      "kind": "auto"
+      "kind": "save",
+      "ability": "intelligence",
+      "dc": 15,
+      "onSuccess": "none"
     },
     "spellEffects": [
       {
-        "kind": "askDm"
+        "kind": "dealDamage",
+        "amount": {
+          "spellRoll": 100
+        },
+        "damageType": "psychic"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "incapacitated",
+        "duration": {
+          "rounds": 14400
+        }
+      },
+      {
+        "kind": "note",
+        "text": "On a successful save the caster may ask the entity up to five questions; the DM answers."
       }
     ],
     "lists": [
       "Warlock",
       "Wizard"
-    ],
-    "executionMode": "utility"
+    ]
   },
   {
     "slug": "srd-2024_contagion",
@@ -6982,6 +7164,7 @@
         "duration": {
           "rounds": 14400
         },
+        "cureSave": "constitution",
         "saveEnds": {
           "ability": "constitution",
           "tally": {
@@ -6994,6 +7177,77 @@
             ]
           }
         }
+      },
+      {
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "flag",
+            "flag": "saveDisadvantage",
+            "abilities": [
+              "strength"
+            ],
+            "duration": {
+              "rounds": 14400
+            },
+            "linkedToCondition": "poisoned"
+          },
+          {
+            "kind": "flag",
+            "flag": "saveDisadvantage",
+            "abilities": [
+              "dexterity"
+            ],
+            "duration": {
+              "rounds": 14400
+            },
+            "linkedToCondition": "poisoned"
+          },
+          {
+            "kind": "flag",
+            "flag": "saveDisadvantage",
+            "abilities": [
+              "constitution"
+            ],
+            "duration": {
+              "rounds": 14400
+            },
+            "linkedToCondition": "poisoned"
+          },
+          {
+            "kind": "flag",
+            "flag": "saveDisadvantage",
+            "abilities": [
+              "intelligence"
+            ],
+            "duration": {
+              "rounds": 14400
+            },
+            "linkedToCondition": "poisoned"
+          },
+          {
+            "kind": "flag",
+            "flag": "saveDisadvantage",
+            "abilities": [
+              "wisdom"
+            ],
+            "duration": {
+              "rounds": 14400
+            },
+            "linkedToCondition": "poisoned"
+          },
+          {
+            "kind": "flag",
+            "flag": "saveDisadvantage",
+            "abilities": [
+              "charisma"
+            ],
+            "duration": {
+              "rounds": 14400
+            },
+            "linkedToCondition": "poisoned"
+          }
+        ]
       }
     ],
     "lists": [
@@ -7037,13 +7291,20 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "A prepared spell triggers when the chosen condition occurs; the DM resolves it."
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 10,
+          "unit": "day"
+        }
+      },
+      {
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_continual-flame",
@@ -7379,16 +7640,12 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "Food and water for up to 15 humanoids or 5 steeds appear."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric",
       "Paladin"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_create-or-destroy-water",
@@ -7422,16 +7679,12 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "Up to 10 gallons of water appear or a volume of water or fog is destroyed."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric",
       "Druid"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_create-undead",
@@ -7529,14 +7782,14 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "A nonliving object of vegetable matter or mineral up to a 5-foot cube appears."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_cure-wounds",
@@ -7610,21 +7863,28 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "circle",
+      "size": 10,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 120,
+      "zone": {
+        "rounds": 10,
+        "label": "Dancing Lights",
+        "light": "dim",
+        "side": "all",
+        "move": {
+          "feet": 60,
+          "by": "bonusAction"
+        }
+      },
+      "exact": true
     },
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "emitLight",
-        "bright": 0,
-        "dim": 10,
-        "duration": {
-          "rounds": 10
-        }
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Sorcerer",
@@ -8206,23 +8466,19 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "disguise-self",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 600
+          "amount": 1,
+          "unit": "hour"
         }
-      },
-      {
-        "kind": "note",
-        "text": "The caster appearance changes."
       }
     ],
     "lists": [
       "Bard",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_disintegrate",
@@ -8311,26 +8567,90 @@
     "spellEffects": [
       {
         "kind": "flag",
-        "flag": "conditionImmunity",
-        "conditions": [
-          "charmed",
-          "frightened"
+        "flag": "disadvantageForAttackers",
+        "vsCreatureTypes": [
+          "celestial",
+          "elemental",
+          "fey",
+          "fiend",
+          "undead"
         ],
         "duration": {
           "rounds": 10
         }
       },
       {
-        "kind": "mark",
-        "markId": "dispel-evil-and-good",
-        "positive": true,
+        "kind": "grantCast",
+        "label": "Break Enchantment",
+        "cost": "action",
         "duration": {
           "rounds": 10
+        },
+        "cast": {
+          "targeting": {
+            "kind": "ally",
+            "range": 5
+          },
+          "resolution": {
+            "kind": "auto"
+          },
+          "dice": 0,
+          "effects": [
+            {
+              "kind": "cleanse",
+              "conditions": [
+                "charmed",
+                "frightened"
+              ]
+            },
+            {
+              "kind": "breakConcentration",
+              "target": "self"
+            }
+          ]
         }
       },
       {
-        "kind": "note",
-        "text": "Celestials, fiends and similar creatures have disadvantage to attack the caster; the DM applies it."
+        "kind": "grantCast",
+        "label": "Dismissal",
+        "cost": "action",
+        "duration": {
+          "rounds": 10
+        },
+        "cast": {
+          "targeting": {
+            "kind": "enemy",
+            "range": 5,
+            "filter": {
+              "creatureTypes": [
+                "celestial",
+                "elemental",
+                "fey",
+                "fiend",
+                "undead"
+              ]
+            }
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "charisma",
+            "onSuccess": "none"
+          },
+          "dice": 0,
+          "effects": [
+            {
+              "kind": "leaveMap",
+              "mode": "banish",
+              "duration": {
+                "rounds": 14400
+              }
+            },
+            {
+              "kind": "breakConcentration",
+              "target": "self"
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -8545,6 +8865,13 @@
         "extraDice": "2d8",
         "upcastDice": 1,
         "maxDice": 5,
+        "extraVs": {
+          "creatureTypes": [
+            "fiend",
+            "undead"
+          ],
+          "dice": "1d8"
+        },
         "damageType": "radiant",
         "charges": 1,
         "duration": {
@@ -8577,7 +8904,9 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "enemy",
+      "kind": "area",
+      "side": "enemy",
+      "maxTargets": 20,
       "range": 30
     },
     "resolution": {
@@ -8586,6 +8915,27 @@
       "onSuccess": "none"
     },
     "spellEffects": [
+      {
+        "kind": "when",
+        "if": {
+          "type": "targetCreatureType",
+          "types": [
+            "celestial",
+            "elemental",
+            "fey",
+            "fiend"
+          ]
+        },
+        "then": [
+          {
+            "kind": "leaveMap",
+            "mode": "banish",
+            "duration": {
+              "rounds": 14400
+            }
+          }
+        ]
+      },
       {
         "kind": "when",
         "if": {
@@ -8830,7 +9180,15 @@
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "saveModeIf": [
+        {
+          "if": {
+            "type": "actorIsEnemy"
+          },
+          "mode": "advantage"
+        }
+      ]
     },
     "spellEffects": [
       {
@@ -8838,10 +9196,14 @@
         "condition": "charmed",
         "duration": {
           "rounds": 10
-        },
-        "saveEnds": {
-          "ability": "wisdom"
         }
+      },
+      {
+        "kind": "charm",
+        "duration": {
+          "rounds": 10
+        },
+        "affectsHeroes": true
       },
       {
         "kind": "grantAbility",
@@ -8898,7 +9260,15 @@
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "saveModeIf": [
+        {
+          "if": {
+            "type": "actorIsEnemy"
+          },
+          "mode": "advantage"
+        }
+      ]
     },
     "spellEffects": [
       {
@@ -8906,10 +9276,14 @@
         "condition": "charmed",
         "duration": {
           "rounds": 600
-        },
-        "saveEnds": {
-          "ability": "wisdom"
         }
+      },
+      {
+        "kind": "charm",
+        "duration": {
+          "rounds": 600
+        },
+        "affectsHeroes": true
       },
       {
         "kind": "grantAbility",
@@ -8972,7 +9346,15 @@
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "saveModeIf": [
+        {
+          "if": {
+            "type": "actorIsEnemy"
+          },
+          "mode": "advantage"
+        }
+      ]
     },
     "spellEffects": [
       {
@@ -8980,10 +9362,14 @@
         "condition": "charmed",
         "duration": {
           "rounds": 10
-        },
-        "saveEnds": {
-          "ability": "wisdom"
         }
+      },
+      {
+        "kind": "charm",
+        "duration": {
+          "rounds": 10
+        },
+        "affectsHeroes": true
       },
       {
         "kind": "grantAbility",
@@ -9502,39 +9888,189 @@
     },
     "spellEffects": [
       {
-        "kind": "grantCast",
-        "label": "Dragon's Breath",
-        "cost": "action",
-        "duration": {
-          "rounds": 10
-        },
-        "target": "eventTarget",
-        "cast": {
-          "targeting": {
-            "kind": "template",
-            "shape": "cone",
-            "size": 15,
-            "side": "all",
-            "maxTargets": 20,
-            "range": 5
-          },
-          "resolution": {
-            "kind": "save",
-            "ability": "dexterity",
-            "onSuccess": "half"
-          },
-          "dice": 3,
-          "dieSides": 6,
-          "effects": [
-            {
-              "kind": "dealDamage",
-              "amount": {
-                "spellRoll": 100
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "grantCast",
+            "label": "Dragon's Breath (acid)",
+            "cost": "action",
+            "duration": {
+              "rounds": 10
+            },
+            "target": "eventTarget",
+            "cast": {
+              "targeting": {
+                "kind": "template",
+                "shape": "cone",
+                "size": 15,
+                "side": "all",
+                "maxTargets": 20,
+                "range": 5
               },
-              "damageType": "fire"
+              "resolution": {
+                "kind": "save",
+                "ability": "dexterity",
+                "onSuccess": "half"
+              },
+              "dice": 3,
+              "dieSides": 6,
+              "upcastDice": 1,
+              "effects": [
+                {
+                  "kind": "dealDamage",
+                  "amount": {
+                    "spellRoll": 100
+                  },
+                  "damageType": "acid"
+                }
+              ]
             }
-          ]
-        }
+          },
+          {
+            "kind": "grantCast",
+            "label": "Dragon's Breath (cold)",
+            "cost": "action",
+            "duration": {
+              "rounds": 10
+            },
+            "target": "eventTarget",
+            "cast": {
+              "targeting": {
+                "kind": "template",
+                "shape": "cone",
+                "size": 15,
+                "side": "all",
+                "maxTargets": 20,
+                "range": 5
+              },
+              "resolution": {
+                "kind": "save",
+                "ability": "dexterity",
+                "onSuccess": "half"
+              },
+              "dice": 3,
+              "dieSides": 6,
+              "upcastDice": 1,
+              "effects": [
+                {
+                  "kind": "dealDamage",
+                  "amount": {
+                    "spellRoll": 100
+                  },
+                  "damageType": "cold"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantCast",
+            "label": "Dragon's Breath (fire)",
+            "cost": "action",
+            "duration": {
+              "rounds": 10
+            },
+            "target": "eventTarget",
+            "cast": {
+              "targeting": {
+                "kind": "template",
+                "shape": "cone",
+                "size": 15,
+                "side": "all",
+                "maxTargets": 20,
+                "range": 5
+              },
+              "resolution": {
+                "kind": "save",
+                "ability": "dexterity",
+                "onSuccess": "half"
+              },
+              "dice": 3,
+              "dieSides": 6,
+              "upcastDice": 1,
+              "effects": [
+                {
+                  "kind": "dealDamage",
+                  "amount": {
+                    "spellRoll": 100
+                  },
+                  "damageType": "fire"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantCast",
+            "label": "Dragon's Breath (lightning)",
+            "cost": "action",
+            "duration": {
+              "rounds": 10
+            },
+            "target": "eventTarget",
+            "cast": {
+              "targeting": {
+                "kind": "template",
+                "shape": "cone",
+                "size": 15,
+                "side": "all",
+                "maxTargets": 20,
+                "range": 5
+              },
+              "resolution": {
+                "kind": "save",
+                "ability": "dexterity",
+                "onSuccess": "half"
+              },
+              "dice": 3,
+              "dieSides": 6,
+              "upcastDice": 1,
+              "effects": [
+                {
+                  "kind": "dealDamage",
+                  "amount": {
+                    "spellRoll": 100
+                  },
+                  "damageType": "lightning"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantCast",
+            "label": "Dragon's Breath (poison)",
+            "cost": "action",
+            "duration": {
+              "rounds": 10
+            },
+            "target": "eventTarget",
+            "cast": {
+              "targeting": {
+                "kind": "template",
+                "shape": "cone",
+                "size": 15,
+                "side": "all",
+                "maxTargets": 20,
+                "range": 5
+              },
+              "resolution": {
+                "kind": "save",
+                "ability": "dexterity",
+                "onSuccess": "half"
+              },
+              "dice": 3,
+              "dieSides": 6,
+              "upcastDice": 1,
+              "effects": [
+                {
+                  "kind": "dealDamage",
+                  "amount": {
+                    "spellRoll": 100
+                  },
+                  "damageType": "poison"
+                }
+              ]
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -9572,7 +10108,7 @@
     ],
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 600
     },
     "resolution": {
       "kind": "save",
@@ -9586,6 +10122,10 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "note",
+        "text": "The messenger delivers a message of up to ten words; on a failed save the target gains no benefit from its rest."
       }
     ],
     "lists": [
@@ -9860,17 +10400,13 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "A minor elemental effect: gust, flame, water or earth tremor."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Druid",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_elephant_trample",
@@ -10057,24 +10593,95 @@
     },
     "spellEffects": [
       {
-        "kind": "damageBonus",
-        "filter": {
-          "kind": "physical"
-        },
-        "roll": "+1d4",
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "flag",
-        "flag": "saveAdvantage",
-        "abilities": [
-          "strength"
-        ],
-        "duration": {
-          "rounds": 10
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 10
+            },
+            "modifiers": [
+              {
+                "kind": "damageBonus",
+                "filter": {
+                  "kind": "physical"
+                },
+                "roll": "+1d4"
+              },
+              {
+                "kind": "flag",
+                "flag": "saveAdvantage",
+                "abilities": [
+                  "strength"
+                ]
+              },
+              {
+                "kind": "flag",
+                "flag": "checkAdvantage",
+                "skills": [
+                  "athletics"
+                ]
+              }
+            ],
+            "ability": {
+              "id": "enlarge-size",
+              "name": "Enlarge",
+              "trigger": {
+                "event": "passive"
+              },
+              "effects": [
+                {
+                  "kind": "note",
+                  "text": "Size increases by one category."
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 10
+            },
+            "modifiers": [
+              {
+                "kind": "damageBonus",
+                "filter": {
+                  "kind": "physical"
+                },
+                "roll": "-1d4"
+              },
+              {
+                "kind": "flag",
+                "flag": "saveDisadvantage",
+                "abilities": [
+                  "strength"
+                ]
+              },
+              {
+                "kind": "flag",
+                "flag": "checkDisadvantage",
+                "skills": [
+                  "athletics"
+                ]
+              }
+            ],
+            "ability": {
+              "id": "reduce-size",
+              "name": "Reduce",
+              "trigger": {
+                "event": "passive"
+              },
+              "effects": [
+                {
+                  "kind": "note",
+                  "text": "Size decreases by one category."
+                }
+              ]
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -10119,8 +10726,19 @@
         "duration": {
           "rounds": 10
         },
+        "upcastDice": 1,
         "save": {
           "ability": "strength",
+          "saveModeIf": [
+            {
+              "if": {
+                "type": "targetSize",
+                "who": "eventTarget",
+                "min": "large"
+              },
+              "mode": "advantage"
+            }
+          ],
           "onFail": [
             {
               "kind": "applyCondition",
@@ -10233,11 +10851,10 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "checkDisadvantage",
-        "skills": [
-          "perception"
-        ],
+        "kind": "modifyStat",
+        "stat": "checkBonus",
+        "skill": "perception",
+        "flat": -10,
         "duration": {
           "rounds": 10
         }
@@ -10519,13 +11136,13 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "Raw materials are converted into a product of the same material."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_faerie-fire",
@@ -10816,23 +11433,19 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "feather-fall",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 1
+          "amount": 1,
+          "unit": "minute"
         }
-      },
-      {
-        "kind": "note",
-        "text": "Falling creatures descend slowly and take no falling damage."
       }
     ],
     "lists": [
       "Bard",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_find-familiar",
@@ -11061,6 +11674,30 @@
           "spellRoll": 100
         },
         "damageType": "necrotic"
+      },
+      {
+        "kind": "when",
+        "if": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "targetDead"
+            },
+            {
+              "type": "targetCreatureType",
+              "types": [
+                "humanoid"
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "kind": "summon",
+            "unitId": "srd-2024_zombie",
+            "at": "target"
+          }
+        ]
       }
     ],
     "lists": [
@@ -11372,6 +12009,7 @@
           },
           "dice": 3,
           "dieSides": 6,
+          "upcastDice": 1,
           "addAbilityMod": true,
           "effects": [
             {
@@ -11382,6 +12020,15 @@
               "damageType": "fire"
             }
           ]
+        }
+      },
+      {
+        "kind": "emitLight",
+        "bright": 10,
+        "dim": 10,
+        "target": "self",
+        "duration": {
+          "rounds": 100
         }
       }
     ],
@@ -11818,25 +12465,60 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "cube",
+      "size": 200,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 5,
+      "zone": {
+        "rounds": 14400,
+        "label": "Forbiddance",
+        "side": "all",
+        "onEnter": {
+          "who": {
+            "tags": [
+              "aberration",
+              "celestial",
+              "elemental",
+              "fey",
+              "fiend",
+              "undead"
+            ]
+          },
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": "5d10",
+              "damageType": "radiant"
+            }
+          ]
+        },
+        "onTurnEnd": {
+          "who": {
+            "tags": [
+              "aberration",
+              "celestial",
+              "elemental",
+              "fey",
+              "fiend",
+              "undead"
+            ]
+          },
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": "5d10",
+              "damageType": "radiant"
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "forbiddance",
-        "positive": true,
-        "duration": {
-          "rounds": 14400
-        }
-      },
-      {
-        "kind": "note",
-        "text": "The area bars planar travel and damages chosen creature types; the DM resolves it."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric"
     ]
@@ -13022,7 +13704,10 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "area",
+      "side": "ally",
+      "maxTargets": 20,
+      "range": 10
     },
     "resolution": {
       "kind": "auto"
@@ -13031,6 +13716,8 @@
       {
         "kind": "flag",
         "flag": "spellImmunity",
+        "maxLevel": 5,
+        "upcastLevel": true,
         "duration": {
           "rounds": 10
         }
@@ -13185,7 +13872,10 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "area",
+      "side": "ally",
+      "maxTargets": 10,
+      "range": 5
     },
     "resolution": {
       "kind": "auto"
@@ -13195,14 +13885,14 @@
         "kind": "grantCast",
         "label": "Goodberry",
         "cost": "bonusAction",
-        "uses": 10,
+        "uses": 1,
         "duration": {
           "rounds": 14400
         },
+        "target": "eventTarget",
         "cast": {
           "targeting": {
-            "kind": "ally",
-            "range": 5
+            "kind": "self"
           },
           "resolution": {
             "kind": "auto"
@@ -13424,8 +14114,36 @@
     },
     "spellEffects": [
       {
-        "kind": "cleanse",
-        "includeConditions": true
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "cleanse",
+            "exhaustion": 1
+          },
+          {
+            "kind": "cleanse",
+            "conditions": [
+              "charmed"
+            ]
+          },
+          {
+            "kind": "cleanse",
+            "conditions": [
+              "petrified"
+            ]
+          },
+          {
+            "kind": "cleanse",
+            "spellIds": [
+              "srd-2024_bestow-curse",
+              "srd-2024_hex"
+            ]
+          },
+          {
+            "kind": "cleanse",
+            "reductions": true
+          }
+        ]
       }
     ],
     "lists": [
@@ -13619,22 +14337,21 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "guards-and-wards",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 14400
+          "amount": 24,
+          "unit": "hour"
         }
       },
       {
-        "kind": "note",
-        "text": "The building is warded with fog, locks and illusions."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Bard",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_guidance",
@@ -13895,16 +14612,14 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "hallucinatory-terrain",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 14400
+          "amount": 1,
+          "unit": "day"
         }
       },
       {
-        "kind": "note",
-        "text": "Natural terrain looks like different terrain."
+        "kind": "askDm"
       }
     ],
     "lists": [
@@ -13912,7 +14627,8 @@
       "Druid",
       "Warlock",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_harm",
@@ -14165,7 +14881,16 @@
     "spellEffects": [
       {
         "kind": "heal",
-        "amount": 70
+        "amount": 70,
+        "upcastAmount": 10
+      },
+      {
+        "kind": "cleanse",
+        "conditions": [
+          "blinded",
+          "deafened",
+          "poisoned"
+        ]
       }
     ],
     "lists": [
@@ -14867,6 +15592,45 @@
     },
     "spellEffects": [
       {
+        "kind": "grantAbility",
+        "target": "targets",
+        "useCasterDc": true,
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "holy-aura-retribution",
+          "name": "Holy Aura",
+          "trigger": {
+            "event": "hit",
+            "role": "target",
+            "attackKind": "melee"
+          },
+          "condition": {
+            "type": "targetCreatureType",
+            "who": "eventActor",
+            "types": [
+              "fiend",
+              "undead"
+            ]
+          },
+          "save": {
+            "ability": "constitution",
+            "dc": 15
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "blinded",
+              "duration": {
+                "rounds": 1
+              },
+              "target": "eventActor"
+            }
+          ]
+        }
+      },
+      {
         "kind": "flag",
         "flag": "disadvantageForAttackers",
         "duration": {
@@ -15023,7 +15787,10 @@
         "duration": {
           "rounds": 10
         },
-        "breakOnDamage": true
+        "breakOnDamage": true,
+        "endsOn": [
+          "allyHelp"
+        ]
       },
       {
         "kind": "applyCondition",
@@ -15031,7 +15798,10 @@
         "duration": {
           "rounds": 10
         },
-        "breakOnDamage": true
+        "breakOnDamage": true,
+        "endsOn": [
+          "allyHelp"
+        ]
       },
       {
         "kind": "modifyStat",
@@ -15941,6 +16711,38 @@
         "saveEnds": {
           "ability": "wisdom"
         }
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "percent": -100,
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "disadvantage",
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "saveDisadvantage",
+        "abilities": [
+          "dexterity"
+        ],
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "advantageForAttackers",
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": [
@@ -15985,10 +16787,6 @@
         }
       },
       {
-        "kind": "note",
-        "text": "Jump distance is tripled."
-      },
-      {
         "kind": "modifyStat",
         "stat": "speed",
         "flat": 20,
@@ -16031,15 +16829,15 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "A lock, bar or stuck mechanism opens."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Bard",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_kraken_fling",
@@ -16336,8 +17134,33 @@
     },
     "spellEffects": [
       {
-        "kind": "cleanse",
-        "includeConditions": true
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "cleanse",
+            "conditions": [
+              "blinded"
+            ]
+          },
+          {
+            "kind": "cleanse",
+            "conditions": [
+              "deafened"
+            ]
+          },
+          {
+            "kind": "cleanse",
+            "conditions": [
+              "paralyzed"
+            ]
+          },
+          {
+            "kind": "cleanse",
+            "conditions": [
+              "poisoned"
+            ]
+          }
+        ]
       }
     ],
     "lists": [
@@ -16375,11 +17198,29 @@
       }
     ],
     "targeting": {
-      "kind": "ally",
+      "kind": "template",
+      "shape": "circle",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 1,
+      "exact": true,
       "range": 60
     },
     "resolution": {
-      "kind": "auto"
+      "kind": "save",
+      "ability": "constitution",
+      "onSuccess": "none",
+      "saveModeIf": [
+        {
+          "if": {
+            "type": "not",
+            "condition": {
+              "type": "actorIsEnemy"
+            }
+          },
+          "mode": "autoFail"
+        }
+      ]
     },
     "spellEffects": [
       {
@@ -16407,6 +17248,21 @@
         "duration": {
           "rounds": 10
         }
+      },
+      {
+        "kind": "when",
+        "if": {
+          "type": "actorIsEnemy"
+        },
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "immobilized",
+            "duration": {
+              "rounds": 10
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -16988,16 +17844,45 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "magic-jar",
-        "positive": true,
+        "kind": "applyCondition",
+        "condition": "incapacitated",
         "duration": {
           "rounds": 14400
         }
       },
       {
-        "kind": "note",
-        "text": "The soul enters a vessel and can possess creatures; the DM resolves possession."
+        "kind": "grantCast",
+        "label": "Possess",
+        "cost": "action",
+        "duration": {
+          "rounds": 14400
+        },
+        "cast": {
+          "targeting": {
+            "kind": "enemy",
+            "range": 100,
+            "filter": {
+              "creatureTypes": [
+                "humanoid"
+              ]
+            }
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "charisma",
+            "onSuccess": "none"
+          },
+          "dice": 0,
+          "effects": [
+            {
+              "kind": "charm",
+              "duration": {
+                "rounds": 14400
+              },
+              "affectsHeroes": true
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -17212,22 +18097,21 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "magnificent-mansion",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 14400
+          "amount": 24,
+          "unit": "hour"
         }
       },
       {
-        "kind": "note",
-        "text": "A door opens to an extradimensional mansion."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Bard",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_major-image",
@@ -17256,25 +18140,26 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "cube",
+      "size": 20,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 120,
+      "zone": {
+        "rounds": 100,
+        "label": "Major Image",
+        "side": "all",
+        "move": {
+          "feet": 120,
+          "by": "action"
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "major-image",
-        "positive": true,
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "note",
-        "text": "A convincing illusory image with sound, smell and temperature appears."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Sorcerer",
@@ -17447,11 +18332,16 @@
     "spellEffects": [
       {
         "kind": "heal",
-        "amount": 700
+        "amount": 700,
+        "pool": true
       },
       {
         "kind": "cleanse",
-        "includeConditions": true
+        "conditions": [
+          "blinded",
+          "deafened",
+          "poisoned"
+        ]
       }
     ],
     "lists": [
@@ -17545,7 +18435,80 @@
         "condition": "charmed",
         "duration": {
           "rounds": 14400
-        }
+        },
+        "breakOnDamage": true,
+        "breakOnDamageFrom": "sourceSide"
+      },
+      {
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 14400
+            },
+            "linkedToCondition": "charmed",
+            "ability": {
+              "id": "suggestion-halt",
+              "name": "Suggestion: halt",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "halt",
+                  "target": "self"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 14400
+            },
+            "linkedToCondition": "charmed",
+            "ability": {
+              "id": "suggestion-flee",
+              "name": "Suggestion: flee",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "flee",
+                  "target": "self"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 14400
+            },
+            "linkedToCondition": "charmed",
+            "ability": {
+              "id": "suggestion-approach",
+              "name": "Suggestion: approach",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "approach",
+                  "target": "self"
+                }
+              ]
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -17671,19 +18634,15 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "A single break or tear in an object is repaired."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Cleric",
       "Druid",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_message",
@@ -17812,7 +18771,8 @@
         "kind": "flag",
         "flag": "conditionImmunity",
         "conditions": [
-          "charmed"
+          "charmed",
+          "charm"
         ],
         "duration": {
           "rounds": 14400
@@ -17823,6 +18783,26 @@
         "flag": "resistance",
         "damageType": "psychic",
         "percent": 100,
+        "duration": {
+          "rounds": 14400
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "spellImmunity",
+        "spellIds": [
+          "srd-2024_foresight",
+          "srd-2024_guidance",
+          "srd-2024_hunters-mark",
+          "srd-2024_mind-spike",
+          "srd-2024_telepathic-bond",
+          "srd-2024_tongues",
+          "srd-2024_true-seeing",
+          "srd-2024_detect-thoughts",
+          "srd-2024_locate-creature",
+          "srd-2024_scrying",
+          "srd-2024_sending"
+        ],
         "duration": {
           "rounds": 14400
         }
@@ -17905,25 +18885,25 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "cube",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 30,
+      "zone": {
+        "rounds": 10,
+        "label": "Minor Illusion",
+        "terrain": [
+          "blocksSight"
+        ],
+        "side": "all"
+      }
     },
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "minor-illusion",
-        "positive": true,
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "note",
-        "text": "A sound or an image of an object appears."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Sorcerer",
@@ -17959,23 +18939,22 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "mirage-arcane",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 14400
+          "amount": 10,
+          "unit": "day"
         }
       },
       {
-        "kind": "note",
-        "text": "The terrain looks, sounds and feels like different terrain."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Bard",
       "Druid",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_mirror-image",
@@ -18048,26 +19027,55 @@
         "kind": "applyCondition",
         "condition": "invisible",
         "duration": {
-          "rounds": 10
+          "rounds": 600
         }
       },
       {
-        "kind": "mark",
-        "markId": "mislead",
-        "positive": true,
+        "kind": "summonInline",
+        "name": "Illusory Double",
+        "size": "medium",
+        "ac": 10,
+        "hp": null,
+        "count": 1,
         "duration": {
-          "rounds": 10
+          "rounds": 600
         }
       },
       {
-        "kind": "note",
-        "text": "An illusory double stands where the caster was; the DM voices it."
+        "kind": "grantCast",
+        "label": "Move Illusory Double",
+        "cost": "action",
+        "duration": {
+          "rounds": 600
+        },
+        "cast": {
+          "targeting": {
+            "kind": "template",
+            "shape": "circle",
+            "size": 5,
+            "side": "all",
+            "maxTargets": 20,
+            "exact": true,
+            "range": 120
+          },
+          "resolution": {
+            "kind": "auto"
+          },
+          "dice": 0,
+          "moveSummonFeet": 60,
+          "effects": [
+            {
+              "kind": "note",
+              "text": "The illusion moves; the caster can gesture and speak through it."
+            }
+          ]
+        }
       },
       {
         "kind": "grantAbility",
         "target": "targets",
         "duration": {
-          "rounds": 10
+          "rounds": 600
         },
         "ability": {
           "id": "ends-on-attack",
@@ -18090,7 +19098,7 @@
         "kind": "grantAbility",
         "target": "targets",
         "duration": {
-          "rounds": 10
+          "rounds": 600
         },
         "ability": {
           "id": "ends-on-cast",
@@ -18113,7 +19121,7 @@
         "kind": "grantAbility",
         "target": "targets",
         "duration": {
-          "rounds": 10
+          "rounds": 600
         },
         "ability": {
           "id": "ends-on-damage",
@@ -18207,7 +19215,15 @@
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "saveModeIf": [
+        {
+          "if": {
+            "type": "actorIsEnemy"
+          },
+          "mode": "advantage"
+        }
+      ]
     },
     "spellEffects": [
       {
@@ -18215,7 +19231,43 @@
         "condition": "charmed",
         "duration": {
           "rounds": 10
+        },
+        "breakOnDamage": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "incapacitated",
+        "duration": {
+          "rounds": 10
+        },
+        "breakOnDamage": true
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "ends-when-targeted",
+          "name": "Ends when targeted by a spell",
+          "trigger": {
+            "event": "spellCast",
+            "phase": "after",
+            "role": "target"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
         }
+      },
+      {
+        "kind": "note",
+        "text": "The caster rewrites one memory; the DM adjudicates the change."
       }
     ],
     "lists": [
@@ -18344,10 +19396,11 @@
     ],
     "targeting": {
       "kind": "template",
-      "shape": "cube",
-      "size": 40,
-      "side": "enemy",
-      "maxTargets": 1,
+      "shape": "circle",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 20,
+      "exact": true,
       "range": 120
     },
     "resolution": {
@@ -18355,18 +19408,15 @@
     },
     "spellEffects": [
       {
-        "kind": "createTerrain",
-        "terrain": "difficult",
-        "shape": "cell",
-        "cells": 12,
-        "rounds": 1200
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Druid",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_mummy_dreadful-glare",
@@ -18520,16 +19570,28 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "nondetection",
-        "positive": true,
+        "kind": "flag",
+        "flag": "spellImmunity",
+        "spellIds": [
+          "srd-2024_foresight",
+          "srd-2024_guidance",
+          "srd-2024_hunters-mark",
+          "srd-2024_mind-spike",
+          "srd-2024_telepathic-bond",
+          "srd-2024_tongues",
+          "srd-2024_true-seeing",
+          "srd-2024_detect-thoughts",
+          "srd-2024_locate-creature",
+          "srd-2024_scrying",
+          "srd-2024_sending"
+        ],
         "duration": {
           "rounds": 4800
         }
       },
       {
         "kind": "note",
-        "text": "The target cannot be targeted by divination magic or perceived by scrying sensors."
+        "text": "DM: the target is also hidden from scrying sensors."
       }
     ],
     "lists": [
@@ -18669,21 +19731,20 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "passwall",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 600
+          "amount": 1,
+          "unit": "hour"
         }
       },
       {
-        "kind": "note",
-        "text": "A passage opens through a wooden, plaster or stone surface."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_phantasmal-force",
@@ -18695,8 +19756,7 @@
     "casting": {
       "text": "action"
     },
-    "dice": 2,
-    "dieSides": 8,
+    "dice": 0,
     "concentration": true,
     "ritual": false,
     "componentFlags": {
@@ -18713,11 +19773,7 @@
       }
     ],
     "targeting": {
-      "kind": "template",
-      "shape": "cube",
-      "size": 10,
-      "side": "enemy",
-      "maxTargets": 20,
+      "kind": "enemy",
       "range": 60
     },
     "resolution": {
@@ -18725,15 +19781,7 @@
       "ability": "intelligence",
       "onSuccess": "none"
     },
-    "spellEffects": [
-      {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "psychic"
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Sorcerer",
@@ -18833,20 +19881,17 @@
     },
     "spellEffects": [
       {
-        "kind": "summonInline",
-        "name": "Phantom Steed",
-        "size": "large",
-        "ac": 11,
-        "hp": 13,
-        "count": 1,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 60
+          "amount": 1,
+          "unit": "hour"
         }
       }
     ],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_pirate_enthralling-panache",
@@ -18936,32 +19981,13 @@
     },
     "spellEffects": [
       {
-        "kind": "summonInline",
-        "name": "Planar Ally",
-        "size": "large",
-        "ac": 16,
-        "hp": 90,
-        "count": 1,
-        "duration": {
-          "rounds": 14400
-        },
-        "attacks": [
-          {
-            "name": "Slam",
-            "attackBonus": 8,
-            "damageDice": "2d8+5",
-            "damageType": "radiant"
-          }
-        ]
-      },
-      {
-        "kind": "note",
-        "text": "The DM negotiates the ally service and payment."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Cleric"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_planar-binding",
@@ -18992,23 +20018,28 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "enemy",
+      "range": 60,
+      "filter": {
+        "creatureTypes": [
+          "celestial",
+          "elemental",
+          "fey",
+          "fiend"
+        ]
+      }
     },
     "resolution": {
-      "kind": "auto"
+      "kind": "save",
+      "ability": "charisma",
+      "onSuccess": "none"
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "planar-binding",
-        "positive": true,
+        "kind": "charm",
         "duration": {
           "rounds": 14400
         }
-      },
-      {
-        "kind": "note",
-        "text": "The bound creature serves according to the DM ruling."
       }
     ],
     "lists": [
@@ -19416,7 +20447,7 @@
       "rounds": 10,
       "text": "1minute"
     },
-    "dice": 2,
+    "dice": 0,
     "concentration": false,
     "ritual": false,
     "componentFlags": {
@@ -19436,19 +20467,23 @@
     },
     "spellEffects": [
       {
-        "kind": "heal",
-        "amount": {
-          "spellRoll": 100
-        }
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 1,
+          "unit": "day"
+        },
+        "restBenefit": "short",
+        "heal": "2d8",
+        "upcastHeal": "1d8"
       }
     ],
     "lists": [
       "Cleric",
       "Paladin"
     ],
-    "dieSides": 8,
-    "addAbilityMod": true,
-    "upcastDice": 1
+    "executionMode": "utility",
+    "upcastDice": 0,
+    "addAbilityMod": false
   },
   {
     "slug": "srd-2024_prestidigitation",
@@ -19494,8 +20529,8 @@
     "casting": {
       "text": "action"
     },
-    "dice": 1,
-    "dieSides": 8,
+    "dice": 12,
+    "dieSides": 6,
     "concentration": false,
     "ritual": false,
     "componentFlags": {
@@ -19518,18 +20553,82 @@
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "lightning"
+        "kind": "randomOf",
+        "perTarget": true,
+        "options": [
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "spellRoll": 100
+            },
+            "damageType": "fire"
+          },
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "spellRoll": 100
+            },
+            "damageType": "acid"
+          },
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "spellRoll": 100
+            },
+            "damageType": "lightning"
+          },
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "spellRoll": 100
+            },
+            "damageType": "poison"
+          },
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "spellRoll": 100
+            },
+            "damageType": "cold"
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "restrained",
+            "duration": {
+              "rounds": 14400
+            },
+            "saveEnds": {
+              "ability": "constitution",
+              "tally": {
+                "successes": 3,
+                "failures": 3,
+                "onFail": [
+                  {
+                    "condition": "petrified"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "blinded",
+            "duration": {
+              "rounds": 2
+            },
+            "saveEnds": {
+              "ability": "wisdom"
+            }
+          }
+        ]
       }
     ],
     "lists": [
       "Bard",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "upcastDice": 0
   },
   {
     "slug": "srd-2024_prismatic-wall",
@@ -19541,8 +20640,7 @@
     "casting": {
       "text": "action"
     },
-    "dice": 12,
-    "dieSides": 6,
+    "dice": 0,
     "concentration": false,
     "ritual": false,
     "componentFlags": {
@@ -19552,23 +20650,38 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "enemy",
-      "range": 60
+      "kind": "template",
+      "shape": "line",
+      "size": 90,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 60,
+      "zone": {
+        "rounds": 100,
+        "label": "Prismatic Wall",
+        "terrain": [
+          "blocksSight"
+        ],
+        "side": "enemies",
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": "12d6",
+              "damageType": "fire"
+            }
+          ]
+        }
+      }
     },
     "resolution": {
-      "kind": "save",
-      "ability": "constitution",
-      "onSuccess": "half"
+      "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "lightning"
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Wizard"
@@ -19631,8 +20744,7 @@
     "casting": {
       "text": "bonus-action"
     },
-    "dice": 1,
-    "dieSides": 8,
+    "dice": 0,
     "concentration": false,
     "ritual": false,
     "componentFlags": {
@@ -19642,20 +20754,12 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "enemy",
-      "range": 60
+      "kind": "self"
     },
     "resolution": {
-      "kind": "attack"
+      "kind": "auto"
     },
     "spellEffects": [
-      {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "fire"
-      },
       {
         "kind": "emitLight",
         "bright": 20,
@@ -19682,6 +20786,7 @@
           },
           "dice": 1,
           "dieSides": 8,
+          "cantripScaling": true,
           "effects": [
             {
               "kind": "dealDamage",
@@ -19726,25 +20831,31 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "cube",
+      "size": 30,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 120,
+      "zone": {
+        "rounds": 14400,
+        "label": "Programmed Illusion",
+        "hidden": true,
+        "side": "all",
+        "onEnter": {
+          "effects": [
+            {
+              "kind": "note",
+              "text": "The programmed illusion springs into being."
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "programmed-illusion",
-        "positive": true,
-        "duration": {
-          "rounds": 14400
-        }
-      },
-      {
-        "kind": "note",
-        "text": "An illusion plays out when a trigger occurs."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Wizard"
@@ -19778,23 +20889,59 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "circle",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 20,
+      "exact": true,
+      "range": 600
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "project-image",
-        "positive": true,
+        "kind": "summonInline",
+        "name": "Projected Image",
+        "size": "medium",
+        "ac": 10,
+        "hp": 1,
+        "count": 1,
         "duration": {
           "rounds": 14400
-        }
+        },
+        "attacks": []
       },
       {
-        "kind": "note",
-        "text": "An illusory double of the caster appears within 500 feet and can cast spells from its position."
+        "kind": "grantCast",
+        "label": "Move Projected Image",
+        "cost": "action",
+        "duration": {
+          "rounds": 14400
+        },
+        "cast": {
+          "targeting": {
+            "kind": "template",
+            "shape": "circle",
+            "size": 5,
+            "side": "all",
+            "maxTargets": 20,
+            "exact": true,
+            "range": 600
+          },
+          "resolution": {
+            "kind": "auto"
+          },
+          "dice": 0,
+          "moveSummonFeet": 60,
+          "effects": [
+            {
+              "kind": "note",
+              "text": "The illusion moves; the caster can gesture and speak through it."
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -19974,6 +21121,23 @@
       "kind": "auto"
     },
     "spellEffects": [
+      {
+        "kind": "cleanse",
+        "conditions": [
+          "poisoned"
+        ]
+      },
+      {
+        "kind": "flag",
+        "flag": "saveAdvantage",
+        "abilities": "all",
+        "vsConditions": [
+          "poisoned"
+        ],
+        "duration": {
+          "rounds": 600
+        }
+      },
       {
         "kind": "flag",
         "flag": "resistance",
@@ -20534,22 +21698,20 @@
       }
     ],
     "targeting": {
-      "kind": "allyDead",
-      "range": 5
+      "kind": "self"
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "heal",
-        "amount": 1,
-        "revive": true
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Druid"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_remorhaz_swallow",
@@ -20633,7 +21795,10 @@
     "spellEffects": [
       {
         "kind": "cleanse",
-        "includeConditions": true
+        "spellIds": [
+          "srd-2024_bestow-curse",
+          "srd-2024_hex"
+        ]
       }
     ],
     "lists": [
@@ -20671,7 +21836,12 @@
     ],
     "targeting": {
       "kind": "enemy",
-      "range": 30
+      "range": 30,
+      "filter": {
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -20681,21 +21851,31 @@
     "spellEffects": [
       {
         "kind": "applyCondition",
-        "condition": "immobilized",
+        "condition": "no_hostile_spells",
         "duration": {
           "rounds": 10
         }
       },
       {
-        "kind": "applyCondition",
-        "condition": "disable_melee_attacks",
+        "kind": "modifyStat",
+        "stat": "speed",
+        "percent": -50,
         "duration": {
           "rounds": 10
         }
       },
       {
-        "kind": "applyCondition",
-        "condition": "disable_ranged_attacks",
+        "kind": "flag",
+        "flag": "resistance",
+        "damageType": "all",
+        "percent": 100,
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "spellImmunity",
         "duration": {
           "rounds": 10
         }
@@ -20733,13 +21913,141 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "damageReduction",
-        "amount": "1d4",
-        "perTurn": 1,
-        "duration": {
-          "rounds": 10
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "acid"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "bludgeoning"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "cold"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "fire"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "lightning"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "necrotic"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "piercing"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "poison"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "radiant"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "slashing"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": "1d4",
+            "damageTypes": [
+              "thunder"
+            ],
+            "perTurn": 1,
+            "duration": {
+              "rounds": 10
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -20823,7 +22131,7 @@
     "casting": {
       "text": "action"
     },
-    "dice": 0,
+    "dice": 1,
     "concentration": true,
     "ritual": false,
     "componentFlags": {
@@ -20855,15 +22163,43 @@
     },
     "spellEffects": [
       {
+        "kind": "inputDice",
+        "label": "Ceiling height (tens of feet)",
+        "max": 10
+      },
+      {
         "kind": "dealDamage",
-        "amount": "5d6",
+        "amount": {
+          "spellRoll": 100
+        },
         "damageType": "bludgeoning"
       },
       {
         "kind": "applyCondition",
-        "condition": "restrained",
+        "condition": "immobilized",
         "duration": {
           "rounds": 10
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "gravity-returns",
+          "name": "Gravity returns",
+          "trigger": {
+            "event": "effectExpired"
+          },
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": "10d6",
+              "damageType": "bludgeoning"
+            }
+          ]
         }
       }
     ],
@@ -20871,7 +22207,9 @@
       "Druid",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "dieSides": 6,
+    "fixedDice": true
   },
   {
     "slug": "srd-2024_revivify",
@@ -20955,21 +22293,20 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "rope-trick",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 600
+          "amount": 1,
+          "unit": "hour"
         }
       },
       {
-        "kind": "note",
-        "text": "A rope leads to a pocket space that holds up to eight creatures."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_sacred-flame",
@@ -21164,6 +22501,28 @@
             }
           ]
         }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "ends-on-damage",
+          "name": "Ends on dealing damage",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "source"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -21339,19 +22698,27 @@
         "duration": {
           "rounds": 10
         },
-        "save": {
-          "ability": "constitution",
-          "onFail": [
-            {
-              "kind": "dot",
-              "damagePerRound": "1d6",
-              "damageType": "fire",
-              "duration": {
-                "rounds": 10
-              }
+        "onHit": [
+          {
+            "kind": "applyCondition",
+            "condition": "custom:searing",
+            "duration": {
+              "rounds": 10
+            },
+            "saveEnds": {
+              "ability": "constitution"
             }
-          ]
-        }
+          },
+          {
+            "kind": "dot",
+            "damagePerRound": "1d6",
+            "damageType": "fire",
+            "duration": {
+              "rounds": 10
+            },
+            "linkedToCondition": true
+          }
+        ]
       }
     ],
     "lists": [
@@ -21400,21 +22767,13 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "secret-chest",
-        "positive": true,
-        "duration": {
-          "rounds": 14400
-        }
-      },
-      {
-        "kind": "note",
-        "text": "A chest is hidden on the Ethereal Plane and can be recalled."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_see-invisibility",
@@ -21495,23 +22854,19 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "seeming",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 4800
+          "amount": 8,
+          "unit": "hour"
         }
-      },
-      {
-        "kind": "note",
-        "text": "The appearance of the targets changes."
       }
     ],
     "lists": [
       "Bard",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_sending",
@@ -21593,16 +22948,24 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "sequester",
-        "positive": true,
+        "kind": "flag",
+        "flag": "spellImmunity",
+        "spellIds": [
+          "srd-2024_foresight",
+          "srd-2024_guidance",
+          "srd-2024_hunters-mark",
+          "srd-2024_mind-spike",
+          "srd-2024_telepathic-bond",
+          "srd-2024_tongues",
+          "srd-2024_true-seeing",
+          "srd-2024_detect-thoughts",
+          "srd-2024_locate-creature",
+          "srd-2024_scrying",
+          "srd-2024_sending"
+        ],
         "duration": {
           "rounds": 14400
         }
-      },
-      {
-        "kind": "note",
-        "text": "The target becomes invisible and undetectable by divination."
       },
       {
         "kind": "applyCondition",
@@ -21915,20 +23278,42 @@
     },
     "spellEffects": [
       {
-        "kind": "weaponOverride",
-        "target": "self",
-        "appliesTo": "melee",
-        "ability": "spellcasting",
-        "die": [
-          "1d8",
-          "1d10",
-          "1d12",
-          "2d6"
-        ],
-        "magical": true,
-        "duration": {
-          "rounds": 10
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "weaponOverride",
+            "target": "self",
+            "appliesTo": "melee",
+            "ability": "spellcasting",
+            "die": [
+              "1d8",
+              "1d10",
+              "1d12",
+              "2d6"
+            ],
+            "damageType": "force",
+            "magical": true,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "weaponOverride",
+            "target": "self",
+            "appliesTo": "melee",
+            "ability": "spellcasting",
+            "die": [
+              "1d8",
+              "1d10",
+              "1d12",
+              "2d6"
+            ],
+            "magical": true,
+            "duration": {
+              "rounds": 10
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -21966,6 +23351,30 @@
         "attackKind": "melee",
         "extraDice": "2d6",
         "upcastDice": 1,
+        "onHit": [
+          {
+            "kind": "flag",
+            "flag": "advantageForAttackers",
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "revealed",
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "emitLight",
+            "bright": 5,
+            "dim": 0,
+            "duration": {
+              "rounds": 10
+            }
+          }
+        ],
         "damageType": "radiant",
         "charges": 1,
         "duration": {
@@ -22012,6 +23421,13 @@
           "spellRoll": 100
         },
         "damageType": "lightning"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "no_free_attacks",
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": [
@@ -22143,25 +23559,26 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "cube",
+      "size": 15,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 60,
+      "zone": {
+        "rounds": 100,
+        "label": "Silent Image",
+        "side": "all",
+        "move": {
+          "feet": 60,
+          "by": "action"
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "silent-image",
-        "positive": true,
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "note",
-        "text": "An illusory image of an object, creature or effect appears."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Sorcerer",
@@ -22485,6 +23902,12 @@
             "stat": "savingThrow",
             "saveAbility": "dexterity",
             "flat": -2
+          },
+          {
+            "kind": "flag",
+            "flag": "spellFailure",
+            "percent": 25,
+            "somaticOnly": true
           }
         ],
         "ability": {
@@ -22794,7 +24217,18 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "emanation",
+      "size": 30,
+      "side": "all",
+      "maxTargets": 20,
+      "zone": {
+        "rounds": 100,
+        "terrain": [
+          "difficult"
+        ],
+        "side": "all"
+      }
     },
     "resolution": {
       "kind": "auto"
@@ -22804,8 +24238,7 @@
       "Bard",
       "Druid",
       "Ranger"
-    ],
-    "executionMode": "utility"
+    ]
   },
   {
     "slug": "srd-2024_sphinx-of-lore_mind-rending-roar",
@@ -23390,22 +24823,23 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "ally",
+      "range": 5
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "A stone object is reshaped as desired."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Cleric",
       "Druid",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_stoneskin",
@@ -23753,7 +25187,80 @@
         "condition": "charmed",
         "duration": {
           "rounds": 4800
-        }
+        },
+        "breakOnDamage": true,
+        "breakOnDamageFrom": "sourceSide"
+      },
+      {
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 4800
+            },
+            "linkedToCondition": "charmed",
+            "ability": {
+              "id": "suggestion-halt",
+              "name": "Suggestion: halt",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "halt",
+                  "target": "self"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 4800
+            },
+            "linkedToCondition": "charmed",
+            "ability": {
+              "id": "suggestion-flee",
+              "name": "Suggestion: flee",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "flee",
+                  "target": "self"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 4800
+            },
+            "linkedToCondition": "charmed",
+            "ability": {
+              "id": "suggestion-approach",
+              "name": "Suggestion: approach",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "approach",
+                  "target": "self"
+                }
+              ]
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -24747,7 +26254,27 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "flag",
+            "flag": "checkAdvantage",
+            "skills": [
+              "intimidation"
+            ],
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "note",
+            "text": "Minor wonder: eyes, flames, door, sound or tremors."
+          }
+        ]
+      }
+    ],
     "lists": [
       "Cleric"
     ],
@@ -25241,21 +26768,44 @@
     },
     "spellEffects": [
       {
-        "kind": "weaponOverride",
-        "target": "self",
-        "appliesTo": "all",
-        "ability": "spellcasting",
-        "damageType": "radiant",
-        "extraDice": [
-          "",
-          "1d6",
-          "2d6",
-          "3d6"
-        ],
-        "consumeOnUse": true,
-        "duration": {
-          "rounds": 1
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "weaponOverride",
+            "target": "self",
+            "appliesTo": "all",
+            "ability": "spellcasting",
+            "damageType": "radiant",
+            "extraDice": [
+              "",
+              "1d6",
+              "2d6",
+              "3d6"
+            ],
+            "extraDamageType": "radiant",
+            "consumeOnUse": true,
+            "duration": {
+              "rounds": 1
+            }
+          },
+          {
+            "kind": "weaponOverride",
+            "target": "self",
+            "appliesTo": "all",
+            "ability": "spellcasting",
+            "extraDice": [
+              "",
+              "1d6",
+              "2d6",
+              "3d6"
+            ],
+            "extraDamageType": "radiant",
+            "consumeOnUse": true,
+            "duration": {
+              "rounds": 1
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -25304,6 +26854,7 @@
           "save": {
             "ability": "strength"
           },
+          "saveHalf": true,
           "effects": [
             {
               "kind": "dealDamage",
@@ -25698,7 +27249,8 @@
         "damageType": "acid",
         "duration": {
           "rounds": 1
-        }
+        },
+        "tick": "turnEnd"
       }
     ],
     "lists": [
@@ -26559,7 +28111,8 @@
         "duration": {
           "rounds": 10
         },
-        "linkedToCondition": true
+        "linkedToCondition": "frightened",
+        "tick": "failedSave"
       }
     ],
     "lists": [
@@ -26743,7 +28296,13 @@
       "range": 120,
       "zone": {
         "rounds": 10,
-        "side": "all"
+        "side": "all",
+        "blocksMissiles": {
+          "groups": [
+            "ammunition",
+            "thrown"
+          ]
+        }
       }
     },
     "resolution": {
@@ -26758,14 +28317,6 @@
           "spellRoll": 100
         },
         "damageType": "bludgeoning"
-      },
-      {
-        "kind": "createTerrain",
-        "terrain": "difficult",
-        "shape": "cell",
-        "cells": 10,
-        "rounds": 10,
-        "blocksFire": true
       }
     ],
     "lists": [
@@ -26850,16 +28401,6 @@
               "percentOf": "maxHp",
               "value": 100
             },
-            "target": "self"
-          },
-          {
-            "kind": "restoreSpellSlot",
-            "count": 3,
-            "target": "self"
-          },
-          {
-            "kind": "grantAction",
-            "extraActions": 1,
             "target": "self"
           }
         ]

@@ -14,16 +14,12 @@
         "keys": []
       },
       "srd-2024_alarm": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ALARM_DESIGNATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_alter-self": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ILLUSION_DISGUISE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_animal-friendship": {
         "verdict": "FULL",
@@ -40,13 +36,13 @@
       "srd-2024_animate-dead": {
         "verdict": "PARTIAL",
         "keys": [
-          "OBJECT_TARGETING"
+          "UPCAST_SUMMON_COUNT"
         ]
       },
       "srd-2024_animate-objects": {
         "verdict": "PARTIAL",
         "keys": [
-          "OBJECT_TARGETING"
+          "ANIMATED_OBJECT_STATS"
         ]
       },
       "srd-2024_antilife-shell": {
@@ -63,9 +59,8 @@
         ]
       },
       "srd-2024_antipathysympathy": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "FORCED_BEHAVIOR",
           "AURA_ON_TARGET_BY_CREATURE_TYPE"
         ]
       },
@@ -78,9 +73,9 @@
         "keys": []
       },
       "srd-2024_arcane-lock": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "WORLD_OBJECTS"
+          "DOOR_OPS"
         ]
       },
       "srd-2024_arcane-sword": {
@@ -88,9 +83,9 @@
         "keys": []
       },
       "srd-2024_arcanists-magic-aura": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ILLUSION_DISGUISE"
+          "MAGIC_AURA_MASK"
         ]
       },
       "extra_armor-of-agathys": {
@@ -98,20 +93,16 @@
         "keys": []
       },
       "srd-2024_astral-projection": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ASTRAL_BODY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_augury": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_aura-of-life": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TARGET_FILTER_STATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_awaken": {
         "verdict": "NARRATIVE",
@@ -150,26 +141,20 @@
         "keys": []
       },
       "srd-2024_bless": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_blight": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OBJECT_TARGETING"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_blindnessdeafness": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_blink": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TIMED_TRIGGERED_ABILITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_blur": {
         "verdict": "FULL",
@@ -186,8 +171,7 @@
       "srd-2024_calm-emotions": {
         "verdict": "PARTIAL",
         "keys": [
-          "SUPPRESS_OPTION_SCOPE",
-          "INDIFFERENT_APPROX"
+          "INDIFFERENCE"
         ]
       },
       "srd-2024_chain-lightning": {
@@ -203,10 +187,8 @@
         "keys": []
       },
       "srd-2024_chill-touch": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NO_HEALING_DEBUFF"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_chromatic-orb": {
         "verdict": "PARTIAL",
@@ -266,16 +248,13 @@
         "keys": []
       },
       "srd-2024_conjure-animals": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "AURA_TURN_END",
-          "PACK_STR_ADV"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_conjure-celestial": {
         "verdict": "PARTIAL",
         "keys": [
-          "CHOICE_PER_TARGET"
+          "UPCAST_FIXED_DICE"
         ]
       },
       "srd-2024_conjure-elemental": {
@@ -283,17 +262,14 @@
         "keys": []
       },
       "srd-2024_conjure-fey": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PERSISTENT_COMPANION",
-          "UPCAST_GRANT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_conjure-minor-elementals": {
         "verdict": "PARTIAL",
         "keys": [
-          "TIMED_TRIGGERED_ABILITY",
-          "CONDITION_DISTANCE"
+          "ANCHORED_TERRAIN",
+          "DAMAGE_BONUS_TYPE"
         ]
       },
       "srd-2024_conjure-woodland-beings": {
@@ -301,28 +277,22 @@
         "keys": []
       },
       "srd-2024_contact-other-plane": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONTACT_BACKLASH"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_contagion": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SAVE_ADVANTAGE_VS_CONDITION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_contingency": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "SPELL_STORED_TRIGGER"
+          "STORED_SPELL"
         ]
       },
       "srd-2024_continual-flame": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "WORLD_OBJECTS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_control-water": {
         "verdict": "PARTIAL",
@@ -339,15 +309,13 @@
         "keys": []
       },
       "srd-2024_create-food-and-water": {
-        "verdict": "NONE",
-        "keys": [
-          "WORLD_OBJECTS"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_create-or-destroy-water": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "WORLD_OBJECTS"
+          "ZONE_DISPERSE"
         ]
       },
       "srd-2024_create-undead": {
@@ -357,20 +325,16 @@
         ]
       },
       "srd-2024_creation": {
-        "verdict": "NONE",
-        "keys": [
-          "WORLD_OBJECTS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_cure-wounds": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_dancing-lights": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "WORLD_OBJECTS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_darkness": {
         "verdict": "FULL",
@@ -395,10 +359,8 @@
         ]
       },
       "srd-2024_demiplane": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DEMIPLANE_ROOM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_detect-evil-and-good": {
         "verdict": "FULL",
@@ -421,10 +383,8 @@
         "keys": []
       },
       "srd-2024_disguise-self": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_DISGUISE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_disintegrate": {
         "verdict": "PARTIAL",
@@ -433,11 +393,8 @@
         ]
       },
       "srd-2024_dispel-evil-and-good": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONDITIONAL_DISADV_BY_ATTACKER_TYPE",
-          "TIMED_TRIGGERED_ABILITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_dispel-magic": {
         "verdict": "PARTIAL",
@@ -460,43 +417,33 @@
         "keys": []
       },
       "srd-2024_divine-smite": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TARGET_TYPE_DAMAGE_BONUS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_divine-word": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TRAVEL_PLANAR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_dominate-beast": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_dominate-monster": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_dominate-person": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_dragons-breath": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_dream": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NARRATIVE_UTILITY"
+          "REST_DENIAL"
         ]
       },
       "srd-2024_druidcraft": {
@@ -512,10 +459,8 @@
         "keys": []
       },
       "srd-2024_elementalism": {
-        "verdict": "NONE",
-        "keys": [
-          "WORLD_OBJECTS"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_enhance-ability": {
         "verdict": "FULL",
@@ -528,11 +473,8 @@
         ]
       },
       "srd-2024_ensnaring-strike": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SAVE_MOD_BY_CREATURE_TYPE",
-          "SUMMON_SCALING"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_entangle": {
         "verdict": "FULL",
@@ -541,7 +483,7 @@
       "srd-2024_enthrall": {
         "verdict": "PARTIAL",
         "keys": [
-          "PASSIVE_SKILL_PENALTY"
+          "ENTHRALL_FIGHTING_AUTOSUCCEED"
         ]
       },
       "srd-2024_etherealness": {
@@ -559,10 +501,8 @@
         ]
       },
       "srd-2024_fabricate": {
-        "verdict": "NONE",
-        "keys": [
-          "WORLD_OBJECTS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_faerie-fire": {
         "verdict": "FULL",
@@ -584,7 +524,7 @@
         ]
       },
       "srd-2024_feather-fall": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "FALL_DAMAGE_MODEL"
         ]
@@ -610,10 +550,8 @@
         "keys": []
       },
       "srd-2024_finger-of-death": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ON_KILL_SUMMON"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_fire-bolt": {
         "verdict": "FULL",
@@ -634,10 +572,8 @@
         "keys": []
       },
       "srd-2024_flame-blade": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "UPCAST_GRANT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_flame-strike": {
         "verdict": "FULL",
@@ -652,10 +588,8 @@
         "keys": []
       },
       "srd-2024_floating-disk": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "WORLD_OBJECTS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_fly": {
         "verdict": "FULL",
@@ -666,10 +600,9 @@
         "keys": []
       },
       "srd-2024_forbiddance": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "MOVEMENT_BARRIER",
-          "TRAVEL_PLANAR"
+          "ZONE_NOTELEPORT"
         ]
       },
       "srd-2024_forcecage": {
@@ -696,10 +629,8 @@
         "keys": []
       },
       "srd-2024_gate": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "GATE_SUMMON"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_geas": {
         "verdict": "PARTIAL",
@@ -722,10 +653,8 @@
         ]
       },
       "srd-2024_globe-of-invulnerability": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SPELL_LEVEL_FILTER"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_glyph-of-warding": {
         "verdict": "PARTIAL",
@@ -735,10 +664,8 @@
         ]
       },
       "srd-2024_goodberry": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONSUMABLE_ITEMS_CREATED"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_grease": {
         "verdict": "FULL",
@@ -749,22 +676,16 @@
         "keys": []
       },
       "srd-2024_greater-restoration": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CLEANSE_FILTER",
-          "ABILITY_SCORE_DRAIN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_guardian-of-faith": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_guards-and-wards": {
-        "verdict": "NONE",
-        "keys": [
-          "PLACED_TRAP_TRIGGER",
-          "WORLD_OBJECTS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_guidance": {
         "verdict": "FULL",
@@ -787,10 +708,8 @@
         ]
       },
       "srd-2024_hallucinatory-terrain": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_DISGUISE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_harm": {
         "verdict": "FULL",
@@ -801,10 +720,8 @@
         "keys": []
       },
       "srd-2024_heal": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CLEANSE_FILTER"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_healing-word": {
         "verdict": "FULL",
@@ -845,10 +762,8 @@
         "keys": []
       },
       "srd-2024_holy-aura": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TIMED_TRIGGERED_ABILITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_hunters-mark": {
         "verdict": "FULL",
@@ -871,10 +786,8 @@
         "keys": []
       },
       "srd-2024_illusory-script": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_DISGUISE"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_imprisonment": {
         "verdict": "FULL",
@@ -905,20 +818,17 @@
       "srd-2024_irresistible-dance": {
         "verdict": "PARTIAL",
         "keys": [
-          "FORCED_BEHAVIOR",
-          "CHARM_NO_MECHANICS"
+          "ACTION_SAVE"
         ]
       },
       "srd-2024_jump": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "JUMP_DISTANCE_APPROX"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_knock": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "WORLD_OBJECTS"
+          "DOOR_OPS"
         ]
       },
       "srd-2024_legend-lore": {
@@ -926,22 +836,16 @@
         "keys": []
       },
       "srd-2024_lesser-restoration": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CLEANSE_FILTER"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_levitate": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "UNWILLING_TARGET"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_light": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "WORLD_OBJECTS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_lightning-bolt": {
         "verdict": "FULL",
@@ -968,10 +872,8 @@
         "keys": []
       },
       "srd-2024_mage-hand": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OBJECT_TERRAIN_MANIP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_magic-circle": {
         "verdict": "PARTIAL",
@@ -980,9 +882,9 @@
         ]
       },
       "srd-2024_magic-jar": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "POSSESSION_BODY_SWAP"
+          "POSSESSION"
         ]
       },
       "srd-2024_magic-missile": {
@@ -998,15 +900,13 @@
         "keys": []
       },
       "srd-2024_magnificent-mansion": {
-        "verdict": "NONE",
-        "keys": [
-          "EXTRADIM_SPACE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_major-image": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ILLUSION_INFO"
+          "ILLUSION_SIGHT"
         ]
       },
       "srd-2024_mass-cure-wounds": {
@@ -1014,21 +914,16 @@
         "keys": []
       },
       "srd-2024_mass-heal": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DIVIDED_HEAL_POOL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_mass-healing-word": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_mass-suggestion": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MIND_CONTROL_COMMAND",
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_maze": {
         "verdict": "FULL",
@@ -1039,10 +934,8 @@
         "keys": []
       },
       "srd-2024_mending": {
-        "verdict": "NONE",
-        "keys": [
-          "OBJECT_TERRAIN_MANIP"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_message": {
         "verdict": "NARRATIVE",
@@ -1055,10 +948,8 @@
         ]
       },
       "srd-2024_mind-blank": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_mind-spike": {
         "verdict": "PARTIAL",
@@ -1067,17 +958,14 @@
         ]
       },
       "srd-2024_minor-illusion": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ILLUSION_INFO"
+          "ILLUSION_SIGHT"
         ]
       },
       "srd-2024_mirage-arcane": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_INFO",
-          "OBJECT_TERRAIN_MANIP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_mirror-image": {
         "verdict": "PARTIAL",
@@ -1086,52 +974,43 @@
         ]
       },
       "srd-2024_mislead": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_misty-step": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_modify-memory": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MIND_CONTROL_COMMAND",
-          "OOC_UTILITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_moonbeam": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_move-earth": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OBJECT_TERRAIN_MANIP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_nondetection": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_pass-without-trace": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_passwall": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "OBJECT_TERRAIN_MANIP"
+          "TERRAIN_CARVE"
         ]
       },
       "srd-2024_phantasmal-force": {
         "verdict": "PARTIAL",
         "keys": [
-          "ILLUSION_INFO"
+          "ILLUSION_STUDY"
         ]
       },
       "srd-2024_phantasmal-killer": {
@@ -1141,29 +1020,20 @@
         ]
       },
       "srd-2024_phantom-steed": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SUMMON_STATBLOCK",
-          "MOUNT_RIDE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_planar-ally": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SUMMON_STATBLOCK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_planar-binding": {
-        "verdict": "NONE",
-        "keys": [
-          "MIND_CONTROL_COMMAND"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_plane-shift": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PLANE_SHIFT_BANISH"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_plant-growth": {
         "verdict": "FULL",
@@ -1190,10 +1060,8 @@
         "keys": []
       },
       "srd-2024_prayer-of-healing": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REST_BENEFIT_GRANT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_prestidigitation": {
         "verdict": "NARRATIVE",
@@ -1202,14 +1070,13 @@
       "srd-2024_prismatic-spray": {
         "verdict": "PARTIAL",
         "keys": [
-          "RANDOM_TABLE_PER_TARGET"
+          "PRISM_VIOLET_TRANSPORT"
         ]
       },
       "srd-2024_prismatic-wall": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "BARRIER_ZONE",
-          "LAYERED_BARRIER"
+          "PRISM_LAYERS"
         ]
       },
       "srd-2024_private-sanctum": {
@@ -1219,23 +1086,18 @@
         ]
       },
       "srd-2024_produce-flame": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "UPCAST_GRANT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_programmed-illusion": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ILLUSION_INFO",
-          "TRAP_TRIGGER"
+          "ILLUSION_SIGHT"
         ]
       },
       "srd-2024_project-image": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_protection-from-energy": {
         "verdict": "FULL",
@@ -1246,10 +1108,8 @@
         "keys": []
       },
       "srd-2024_protection-from-poison": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SAVE_ADVANTAGE_VS_CONDITION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_purify-food-and-drink": {
         "verdict": "NARRATIVE",
@@ -1276,26 +1136,20 @@
         "keys": []
       },
       "srd-2024_reincarnate": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "BODY_CHANGE_TABLE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_remove-curse": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CURSE_MODEL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_resilient-sphere": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_resistance": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHOICE_AT_CAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_resurrection": {
         "verdict": "FULL",
@@ -1304,7 +1158,7 @@
       "srd-2024_reverse-gravity": {
         "verdict": "PARTIAL",
         "keys": [
-          "FORCED_MOVEMENT_VERTICAL"
+          "FALL_DAMAGE_BY_HEIGHT"
         ]
       },
       "srd-2024_revivify": {
@@ -1312,10 +1166,8 @@
         "keys": []
       },
       "srd-2024_rope-trick": {
-        "verdict": "NONE",
-        "keys": [
-          "EXTRADIM_SPACE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_sacred-flame": {
         "verdict": "FULL",
@@ -1324,7 +1176,7 @@
       "srd-2024_sanctuary": {
         "verdict": "PARTIAL",
         "keys": [
-          "ATTACK_REDIRECT_SAVE"
+          "ATTACK_GATE_SAVE"
         ]
       },
       "srd-2024_scorching-ray": {
@@ -1336,39 +1188,28 @@
         "keys": []
       },
       "srd-2024_searing-smite": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "RIDER_UNCONDITIONAL_EFFECT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_secret-chest": {
-        "verdict": "NONE",
-        "keys": [
-          "EXTRADIM_SPACE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_see-invisibility": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_seeming": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_sending": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_sequester": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "EXTRADIM_SPACE",
-          "ILLUSION_INFO"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_shapechange": {
         "verdict": "FULL",
@@ -1387,31 +1228,25 @@
         "keys": []
       },
       "srd-2024_shillelagh": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "WEAPON_DAMAGE_TYPE_CHOICE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_shining-smite": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "HIT_RIDER_TARGET_EFFECTS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_shocking-grasp": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OPPORTUNITY_ATTACK_BLOCK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_silence": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_silent-image": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ILLUSION_INFO"
+          "ILLUSION_SIGHT"
         ]
       },
       "srd-2024_simulacrum": {
@@ -1429,10 +1264,8 @@
         "keys": []
       },
       "srd-2024_slow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SAVE_MOD_BY_CREATURE_TYPE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_sorcerous-burst": {
         "verdict": "FULL",
@@ -1451,8 +1284,10 @@
         "keys": []
       },
       "srd-2024_speak-with-plants": {
-        "verdict": "NARRATIVE",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "NARRATIVE_UTILITY"
+        ]
       },
       "srd-2024_spider-climb": {
         "verdict": "FULL",
@@ -1475,15 +1310,14 @@
         "keys": []
       },
       "srd-2024_stinking-cloud": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ZONE_TURNSTART_ACTION_DENIAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_stone-shape": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "OBJECT_TERRAIN_MANIP"
+          "DOOR_OPS",
+          "TERRAIN_CARVE"
         ]
       },
       "srd-2024_stoneskin": {
@@ -1498,10 +1332,8 @@
         ]
       },
       "srd-2024_suggestion": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MIND_CONTROL_COMMAND"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_summon-dragon": {
         "verdict": "FULL",
@@ -1529,10 +1361,8 @@
         ]
       },
       "srd-2024_telepathic-bond": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_teleport": {
         "verdict": "FULL",
@@ -1543,7 +1373,7 @@
         "keys": []
       },
       "srd-2024_thaumaturgy": {
-        "verdict": "NARRATIVE",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_thunderwave": {
@@ -1591,16 +1421,13 @@
         "keys": []
       },
       "srd-2024_true-strike": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "EXTRA_DAMAGE_TYPE_SPLIT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_tsunami": {
         "verdict": "PARTIAL",
         "keys": [
-          "WALL_OBSTACLE",
-          "ZONE_DAMAGE_DECAY"
+          "ZONE_CARRY"
         ]
       },
       "srd-2024_unseen-servant": {
@@ -1616,10 +1443,8 @@
         "keys": []
       },
       "srd-2024_vitriolic-sphere": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DOT_TIMING"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_wall-of-fire": {
         "verdict": "FULL",
@@ -1662,10 +1487,8 @@
         ]
       },
       "srd-2024_weird": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DOT_FAIL_SAVE_TIMING"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_wind-walk": {
         "verdict": "FULL",
@@ -1674,13 +1497,13 @@
       "srd-2024_wind-wall": {
         "verdict": "PARTIAL",
         "keys": [
-          "WALL_OBSTACLE"
+          "MISSILE_WALL_D20"
         ]
       },
       "srd-2024_wish": {
         "verdict": "PARTIAL",
         "keys": [
-          "OOC_UTILITY"
+          "WISH_PACK"
         ]
       },
       "srd-2024_word-of-recall": {
@@ -2418,7 +2241,7 @@
         "keys": []
       },
       "srd-2024_boon-of-the-night-spirit": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_boon-of-truesight": {
@@ -2430,7 +2253,7 @@
         "keys": []
       },
       "srd-2024_grappler": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_great-weapon-fighting": {

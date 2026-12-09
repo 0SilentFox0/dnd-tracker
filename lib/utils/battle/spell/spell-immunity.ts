@@ -9,7 +9,8 @@ export function participantImmuneToSpell(
     spellId: string,
     participants: BattleParticipant[] = [participant],
     extra?: StaticEffect[],
-    casterId?: string
+    casterId?: string,
+    level?: number
 ): boolean {
     if (
         casterId &&
@@ -24,5 +25,10 @@ export function participantImmuneToSpell(
         participant.basicInfo.id,
         'spellImmunity',
         extra
-    ).some((f) => !f.spellIds || f.spellIds.includes(spellId));
+    ).some(
+        (f) =>
+            (!f.spellIds || f.spellIds.includes(spellId)) &&
+            (f.maxLevel === undefined ||
+                (level !== undefined && level <= f.maxLevel))
+    );
 }

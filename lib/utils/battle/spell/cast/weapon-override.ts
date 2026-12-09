@@ -75,6 +75,9 @@ function freezeWeaponOverride(
         ...(die && { die }),
         ...(effect.damageType && { damageType: effect.damageType }),
         ...(extraDice && { extraDice }),
+        ...(effect.extraDamageType && {
+            extraDamageType: effect.extraDamageType,
+        }),
         ...(effect.attackBonus !== undefined && {
             attackBonus: effect.attackBonus + boost,
         }),

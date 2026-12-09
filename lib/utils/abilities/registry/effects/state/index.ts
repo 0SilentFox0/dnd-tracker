@@ -14,6 +14,12 @@ import {
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { each, immuneTo } from '@/lib/utils/abilities/registry/effects/each';
+import {
+    hasCleanseFilter,
+    matchesCleanse,
+    reduceExhaustion,
+} from '@/lib/utils/abilities/registry/effects/state/cleanse-filter';
+import { failedCureSaves } from '@/lib/utils/abilities/registry/effects/state/cure-save';
 import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
@@ -128,6 +134,10 @@ function applyConditionToTargets(
                     }),
                 }),
                 ...(effect.endsOn && { endsOn: effect.endsOn }),
+                ...(effect.cureSave &&
+                    saveDc !== undefined && {
+                        cureSave: { ability: effect.cureSave, dc: saveDc },
+                    }),
                 ...(effect.saveEnds?.tally && { saveTally: undefined }),
             };
 
@@ -317,18 +327,34 @@ export function applyCleanse(
 ): EffectApplyResult {
     const { ability, effect } = input;
 
-    return each(
+    const filtered = hasCleanseFilter(effect);
+
+    const notes: LogLine[] = [];
+
+    const targeted = (e: ActiveEffect) =>
+        filtered
+            ? matchesCleanse(e, effect)
+            : e.type === 'debuff' ||
+              (!!effect.includeBuffs && e.type === 'buff') ||
+              (!!effect.includeConditions && e.type === 'condition');
+
+    const result = each(
         input,
         (p) => {
-            const { participant: cleaned, removed } = removeEffects(
+            const gate = failedCureSaves(p, input, targeted);
+
+            notes.push(...gate.messages);
+
+            const { participant: stripped, removed } = removeEffects(
                 p,
-                (e) =>
-                    e.type === 'debuff' ||
-                    (!!effect.includeBuffs && e.type === 'buff') ||
-                    (!!effect.includeConditions && e.type === 'condition')
+                (e) => targeted(e) && !gate.kept.has(e.id)
             );
 
-            if (!removed.length) return null;
+            const cleaned = effect.exhaustion
+                ? reduceExhaustion(stripped)
+                : stripped;
+
+            if (!removed.length && cleaned === stripped) return null;
 
             const charm = removed.find((e) => e.charmOrigin);
 
@@ -343,12 +369,21 @@ export function applyCleanse(
                 : cleaned;
         },
         (names) =>
-            textRef('abilityText.log.cleanse', {
-                ability: ability.name,
-                target: names,
-                conditions: flag(effect.includeConditions),
-            })
+            textRef(
+                filtered
+                    ? 'abilityText.log.cleanseFiltered'
+                    : 'abilityText.log.cleanse',
+                {
+                    ability: ability.name,
+                    target: names,
+                    conditions: flag(effect.includeConditions),
+                }
+            )
     );
+
+    return notes.length
+        ? { ...result, messages: [...result.messages, ...notes] }
+        : result;
 }
 
 export function describeGrantAction(e: Of<'grantAction'>): Segment[] {

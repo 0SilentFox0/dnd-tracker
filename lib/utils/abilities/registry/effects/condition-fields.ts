@@ -1,6 +1,7 @@
 import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
 import { conditionKeysAll } from '../labels';
 
+import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import {
     CONDITION_ENDS_ON,
     isMechanicalConditionKey,
@@ -60,6 +61,13 @@ export const APPLY_CONDITION_FIELDS: readonly FieldMeta[] = [
         input: 'multiselect',
         optional: true,
         options: CONDITION_ENDS_ON.map((value) => ({ value })),
+    },
+    {
+        name: 'cureSave',
+        input: 'select',
+        optional: true,
+        options: ABILITY_KEYS.map((value) => ({ value })),
+        visibleWhen: (v) => !isMechanicalConditionKey(String(v.condition)),
     },
     { name: 'onlyIfAffected', input: 'toggle', optional: true },
     TARGET_FIELD,

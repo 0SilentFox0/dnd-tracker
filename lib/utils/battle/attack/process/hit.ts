@@ -201,7 +201,7 @@ export function resolveHit(p: ResolveHitParams): {
         ...(forgo > 0 && { cunningDice: forgo }),
         crit: p.attackRoll.isCritical,
         damageType: attack.damageType,
-        ...(attack.traits?.length && { attackTraits: attack.traits }),
+        ...hitTraits(attack),
     });
 
     applyHitRiders(flow, {
@@ -288,6 +288,16 @@ export function resolveHit(p: ResolveHitParams): {
         vampirismHeal: vampirism.vampirismHeal,
     };
 }
+
+// the default melee attack is the unarmed strike
+const hitTraits = (attack: { id?: string; traits?: string[] }) => {
+    const traits = [
+        ...(attack.traits ?? []),
+        ...(attack.id === 'default-melee' ? ['unarmed'] : []),
+    ];
+
+    return traits.length ? { attackTraits: traits } : {};
+};
 
 const ABILITY_HIT_LINE = /^💥 (.+?): .+ −(\d+) HP$/;
 

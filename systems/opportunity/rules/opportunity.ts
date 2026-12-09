@@ -9,7 +9,7 @@ import {
     gridOf,
     isOnMap,
 } from '@/lib/utils/battle/grid';
-import { type ActionFlow, conditionSourceIds, findParticipant, hasEffectMarker, isActive, isHostile, put, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import { type ActionFlow, conditionSourceIds, endOwnActionStates, findParticipant, hasEffectMarker, isActive, isHostile, put, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import {
     canReact,
@@ -50,6 +50,7 @@ const canProvoke = (
     ps: BattleParticipant[]
 ) =>
     canReact(e) &&
+    !hasEffectMarker(e, EffectMarker.NO_FREE_ATTACKS) &&
     isOnMap(e) &&
     !conditionSourceIds(e, 'charmed', ps).includes(moverId);
 
@@ -150,10 +151,13 @@ export function resolveOpportunityAttacks(
                 ...mover,
                 battleData: { ...mover.battleData, position: from },
             });
-            put(flow, {
-                ...e,
-                actionFlags: { ...e.actionFlags, hasUsedReaction: true },
-            });
+            put(
+                flow,
+                endOwnActionStates({
+                    ...e,
+                    actionFlags: { ...e.actionFlags, hasUsedReaction: true },
+                })
+            );
 
             messages.push(
                 textRef('battleActions.opportunity.attack', {

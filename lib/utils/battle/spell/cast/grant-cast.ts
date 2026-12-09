@@ -8,7 +8,8 @@ import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { grantCastsOf } from '@/lib/utils/battle/spell/cast/state';
 import { durationRef } from '@/lib/utils/duration/format';
 import { castPoolKey } from '@/lib/utils/items/pools';
-import type { SpellEffect } from '@/lib/utils/spells/model/schema';
+import { cantripTier } from '@/lib/utils/spells/model/dice';
+import type { InlineCast, SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 
 interface GrantCastInput {
@@ -20,6 +21,23 @@ interface GrantCastInput {
     castId: string;
     round: number;
     concentrationOf?: SpellGrant['concentrationOf'];
+    optionIndex?: number;
+    upcastSteps?: number;
+    casterLevel?: number;
+}
+
+function scaledInline(
+    cast: InlineCast,
+    steps: number,
+    casterLevel: number
+): InlineCast {
+    const { upcastDice = 0, cantripScaling, ...rest } = cast;
+
+    const dice = cantripScaling
+        ? cast.dice * cantripTier(casterLevel)
+        : cast.dice + upcastDice * steps;
+
+    return dice === cast.dice ? cast : { ...rest, dice };
 }
 
 export function withGrant(
@@ -59,8 +77,11 @@ export function applyGrantCasts({
     castId,
     round,
     concentrationOf,
+    optionIndex,
+    upcastSteps = 0,
+    casterLevel = 1,
 }: GrantCastInput): void {
-    for (const { effect, index } of grantCastsOf(effects)) {
+    for (const { effect, index } of grantCastsOf(effects, optionIndex)) {
         const holders =
             effect.target === 'eventTarget' ? targetIds : [casterId];
 
@@ -76,7 +97,7 @@ export function applyGrantCasts({
             spellId: spell.id,
             key: `cast:${castId}:${index}`,
             label: effect.label,
-            inline: effect.cast,
+            inline: scaledInline(effect.cast, upcastSteps, casterLevel),
             castCost: effect.cost,
             expiresRound: round + rounds,
             ...(effect.uses && { pool: poolKey, cost: 1 }),

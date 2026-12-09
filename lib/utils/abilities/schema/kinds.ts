@@ -44,7 +44,7 @@ export type CunningActionKey = (typeof CUNNING_ACTION_KEYS)[number];
 
 export type SaveSourceTag = (typeof SAVE_SOURCE_TAGS)[number];
 
-export const CONDITION_ENDS_ON = ['allyHelp'] as const;
+export const CONDITION_ENDS_ON = ['allyHelp', 'ownAction'] as const;
 
 export const SENSE_FLAG_KEYS = [
     ...MONSTER_SENSE_KEYS,
@@ -156,6 +156,7 @@ export const TIMED_STATS = [
 export const CONDITION_KEYS = [
     EffectMarker.NO_BONUS_ACTION,
     EffectMarker.NO_REACTION,
+    EffectMarker.NO_FREE_ATTACKS,
     EffectMarker.ACTION_OR_BONUS,
     EffectMarker.ONE_ATTACK,
     'disable_melee_attacks',
@@ -166,6 +167,8 @@ export const CONDITION_KEYS = [
     EffectMarker.SKIP_ACTION,
     EffectMarker.IMMOBILIZED,
 ] as const;
+
+export const DOT_TICKS = ['turnStart', 'turnEnd', 'failedSave'] as const;
 
 export const CONDITION_KEY_RE = /^[a-z][a-z0-9_]{0,39}$/;
 

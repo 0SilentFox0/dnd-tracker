@@ -13,7 +13,12 @@ export function movableZonesOf(
     by: 'action' | 'bonusAction'
 ): MovableZone[] {
     const zones = Object.entries(map?.spellZones ?? {})
-        .filter(([, z]) => z.casterId === casterId && z.move?.by === by)
+        .filter(
+            ([, z]) =>
+                z.casterId === casterId &&
+                (z.move?.by === by ||
+                    (by === 'bonusAction' && z.move?.by === 'free'))
+        )
         .map(([id, z]) => ({
             id,
             kind: 'zone' as const,

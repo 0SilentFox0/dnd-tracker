@@ -8,14 +8,14 @@ import { emittersFor } from '@/lib/utils/battle/vision/emitters';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
+// without an event the creature under test stands as the actor, so `actorIsEnemy` asks whether it is the owner's enemy
 export function narrowEventTarget(
     e: AbilityEvent | null,
-    ownerId: string,
     targetId: string
 ): AbilityEvent {
     return e
         ? conditionEventForTarget(e, targetId)
-        : { type: 'action', actorId: ownerId, abilityKey: '', targetIds: [targetId] };
+        : { type: 'action', actorId: targetId, abilityKey: '', targetIds: [targetId] };
 }
 
 export function whenBranch(
@@ -33,7 +33,7 @@ export function whenBranch(
         participants: i.participants,
         ...i.ctx,
         ...emittersFor(effect.if, i.participants, i.ctx?.map),
-        event: narrowEventTarget(i.event, i.owner.basicInfo.id, i.targetId),
+        event: narrowEventTarget(i.event, i.targetId),
     });
 
     return holds ? effect.then : (effect.else ?? []);

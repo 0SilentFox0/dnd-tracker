@@ -5,6 +5,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
+import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import { BattleParticipant } from '@/types/battle';
 
@@ -67,13 +68,18 @@ export function applyMainActionUsed(
 ): BattleParticipant {
     const spent = withRestrictedLeft(spendMainAction(participant));
 
-    return hasEffectMarker(spent, EffectMarker.ACTION_OR_BONUS)
-        ? {
-              ...spent,
-              battleData: { ...spent.battleData, pendingExtraActions: 0 },
-              actionFlags: { ...spent.actionFlags, hasUsedBonusAction: true },
-          }
-        : spent;
+    return endOwnActionStates(
+        hasEffectMarker(spent, EffectMarker.ACTION_OR_BONUS)
+            ? {
+                  ...spent,
+                  battleData: { ...spent.battleData, pendingExtraActions: 0 },
+                  actionFlags: {
+                      ...spent.actionFlags,
+                      hasUsedBonusAction: true,
+                  },
+              }
+            : spent
+    );
 }
 
 export function applyBonusActionUsed(
@@ -84,13 +90,15 @@ export function applyBonusActionUsed(
         actionFlags: { ...participant.actionFlags, hasUsedBonusAction: true },
     };
 
-    return hasEffectMarker(spent, EffectMarker.ACTION_OR_BONUS)
-        ? {
-              ...spent,
-              battleData: { ...spent.battleData, pendingExtraActions: 0 },
-              actionFlags: { ...spent.actionFlags, hasUsedAction: true },
-          }
-        : spent;
+    return endOwnActionStates(
+        hasEffectMarker(spent, EffectMarker.ACTION_OR_BONUS)
+            ? {
+                  ...spent,
+                  battleData: { ...spent.battleData, pendingExtraActions: 0 },
+                  actionFlags: { ...spent.actionFlags, hasUsedAction: true },
+              }
+            : spent
+    );
 }
 
 export function grantExtraActions(

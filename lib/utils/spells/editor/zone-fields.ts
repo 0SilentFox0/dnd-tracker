@@ -18,6 +18,7 @@ export const ZONE_MOVE_BY: ZoneMove['by'][] = [
     'action',
     'bonusAction',
     'drift',
+    'free',
 ];
 
 export const ZONE_BARRIER_BLOCKS: ZoneBarrier['blocks'][] = [

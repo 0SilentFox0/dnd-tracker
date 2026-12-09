@@ -1,5 +1,6 @@
 import type { AbilityCore } from '../lib/abilities';
 
+import type { Condition } from '@/lib/utils/abilities/schema';
 import type { Choice } from '@/types/choices';
 
 export interface FeatMechanics {
@@ -30,8 +31,10 @@ const MI_LISTS = ['Cleric', 'Druid', 'Wizard'];
 export const EXTRA_MAGIC_INITIATE_LISTS = ['Druid'];
 
 // system effects are outside the core effect union; AbilitySchema validates them at build
-const rollMod = (e: object): AbilityCore['effects'][number] =>
-    ({ kind: 'rollModifier', ...e }) as unknown as AbilityCore['effects'][number];
+const sysEffect = (e: object): AbilityCore['effects'][number] =>
+    e as unknown as AbilityCore['effects'][number];
+
+const rollMod = (e: object) => sysEffect({ kind: 'rollModifier', ...e });
 
 const ABILITY_OPTIONS: Choice['options'] = (
     ['intelligence', 'wisdom', 'charisma'] as const
@@ -40,6 +43,81 @@ const ABILITY_OPTIONS: Choice['options'] = (
     name: id[0].toUpperCase() + id.slice(1),
     abilities: [],
 }));
+
+const DAMAGE_EXCEPT_PSYCHIC_RADIANT = [
+    'acid',
+    'bludgeoning',
+    'cold',
+    'fire',
+    'force',
+    'lightning',
+    'necrotic',
+    'piercing',
+    'poison',
+    'slashing',
+    'thunder',
+];
+
+const lightAt = (level: 'bright' | 'dim' | 'darkness'): Condition => ({
+    type: 'inLight',
+    who: 'self',
+    level,
+});
+
+const dimOrDark: Condition = {
+    type: 'any',
+    conditions: [lightAt('dim'), lightAt('darkness')],
+};
+
+const SHADOW_FORM = 'custom:shadow-form';
+
+const SHADOW_ROUNDS = { rounds: 100 };
+
+// the light is read on the bearer's turn start and after each of their moves; an anchor state carries the 11 resistances so one endEffect drops them all
+const shadowForm = (trigger: AbilityCore['trigger'], id: string) => [
+    {
+        id,
+        name: 'Shadowy Form',
+        core: {
+            trigger,
+            condition: dimOrDark,
+            effects: [
+                {
+                    kind: 'applyCondition',
+                    condition: SHADOW_FORM,
+                    duration: SHADOW_ROUNDS,
+                    target: 'self',
+                },
+                ...DAMAGE_EXCEPT_PSYCHIC_RADIANT.map(
+                    (damageType): AbilityCore['effects'][number] => ({
+                        kind: 'flag',
+                        flag: 'resistance',
+                        damageType,
+                        percent: 50,
+                        duration: SHADOW_ROUNDS,
+                        target: 'self',
+                        linkedToCondition: SHADOW_FORM,
+                    })
+                ),
+            ],
+        } as AbilityCore,
+    },
+    {
+        id: `${id}-end`,
+        name: 'Shadowy Form ends',
+        core: {
+            trigger,
+            condition: lightAt('bright'),
+            effects: [
+                {
+                    kind: 'endEffect',
+                    target: 'self',
+                    match: { condition: SHADOW_FORM },
+                },
+            ],
+        } as AbilityCore,
+    },
+];
 
 const boon: FeatMechanics = { abilities: [], choices: [asi(1, 30)] };
 
@@ -125,7 +203,52 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
         choices: [asi(2, 20)],
     },
     'srd-2024_grappler': {
-        abilities: [],
+        abilities: [
+            {
+                id: 'punch-and-grab',
+                name: 'Punch and Grab',
+                core: {
+                    trigger: {
+                        event: 'hit',
+                        role: 'attacker',
+                        attackKind: 'melee',
+                    },
+                    condition: { type: 'weaponTrait', traits: ['unarmed'] },
+                    limits: { perTurn: 1 },
+                    effects: [
+                        sysEffect({ kind: 'd20Grapple', target: 'eventTarget' }),
+                    ],
+                },
+            },
+            {
+                id: 'attack-advantage',
+                name: 'Attack Advantage',
+                core: {
+                    trigger: { event: 'attack', phase: 'before', role: 'attacker' },
+                    condition: {
+                        type: 'targetHasCondition',
+                        condition: 'grappled',
+                        bySelf: true,
+                    },
+                    effects: [
+                        {
+                            kind: 'flag',
+                            flag: 'advantage',
+                            attackKind: 'all',
+                            target: 'self',
+                        },
+                    ],
+                },
+            },
+            {
+                id: 'fast-wrestler',
+                name: 'Fast Wrestler',
+                core: {
+                    trigger: { event: 'passive' },
+                    effects: [{ kind: 'flag', flag: 'dragFree' }],
+                },
+            },
+        ],
         choices: [asi(1, 20, ['strength', 'dexterity'])],
     },
     'srd-2024_archery': {
@@ -356,7 +479,33 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
             },
         ],
     },
-    'srd-2024_boon-of-the-night-spirit': boon,
+    'srd-2024_boon-of-the-night-spirit': {
+        ...boon,
+        abilities: [
+            {
+                id: 'merge-with-shadows',
+                name: 'Merge with Shadows',
+                core: {
+                    trigger: { event: 'bonusAction' },
+                    condition: dimOrDark,
+                    effects: [
+                        {
+                            kind: 'applyCondition',
+                            condition: 'invisible',
+                            duration: { rounds: 10 },
+                            endsOn: ['ownAction'],
+                            target: 'self',
+                        },
+                    ],
+                },
+            },
+            ...shadowForm({ event: 'turnStart' }, 'shadowy-form-turn'),
+            ...shadowForm(
+                { event: 'moved', cause: 'voluntary' },
+                'shadowy-form-move'
+            ),
+        ],
+    },
     'srd-2024_boon-of-truesight': {
         ...boon,
         abilities: [

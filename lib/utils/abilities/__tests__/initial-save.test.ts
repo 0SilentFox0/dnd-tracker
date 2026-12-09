@@ -97,6 +97,22 @@ describe('ability initial save', () => {
         expect(target(r).battleData.activeEffects).toHaveLength(0);
     });
 
+    it('tells the roll which conditions the ability applies', () => {
+        const roll = vi.fn(access.savesOf(DEFAULT_RULES).roll);
+
+        const spy = vi.spyOn(access, 'savesOf').mockReturnValue({
+            ...access.savesOf(DEFAULT_RULES),
+            roll,
+        });
+
+        run(0);
+        spy.mockRestore();
+
+        expect(roll.mock.calls[0][0].source).toEqual({
+            conditions: ['poisoned'],
+        });
+    });
+
     it('rolls once per target for all effects', () => {
         const roll = vi.fn(access.savesOf(DEFAULT_RULES).roll);
 

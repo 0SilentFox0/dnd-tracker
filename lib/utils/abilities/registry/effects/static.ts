@@ -6,6 +6,7 @@ import {
     statSegment,
 } from '../labels';
 import { immuneTo } from './each';
+import { linkAnchor } from './linked-condition';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
@@ -108,7 +109,24 @@ export function applyStatic(
 
     const repeated = new Set(targetIds.filter(alreadyApplied));
 
-    for (const id of targetIds.filter((t) => !blocked.includes(t))) {
+    const link = 'linkedToCondition' in effect ? effect.linkedToCondition : undefined;
+
+    const unlinked = new Set<string>();
+
+    const anchors = new Map<string, string>();
+
+    for (const id of targetIds) {
+        const t = findParticipant(input.participants, id);
+
+        const anchor = t && linkAnchor(link, t, ability.key, input.ownerId);
+
+        if (anchor === null || (link !== undefined && !t)) unlinked.add(id);
+        else if (anchor) anchors.set(id, anchor);
+    }
+
+    for (const id of targetIds.filter(
+        (t) => !blocked.includes(t) && !unlinked.has(t)
+    )) {
         ps = updateParticipant(ps, id, (target) => {
             const { participant, removed } = applySpellTimedEffect(
                 target,
@@ -125,6 +143,7 @@ export function applyStatic(
                     stackable: ability.stackable === true,
                     maxStacks: ability.maxStacks,
                     abilityEffects: [stripped],
+                    ...(anchors.has(id) && { linkedTo: anchors.get(id) }),
                     ...(consumeOn && { consumeOn }),
                     ...(until && { until }),
                 },
@@ -145,7 +164,7 @@ export function applyStatic(
     }
 
     const applied = targetIds.filter(
-        (t) => !blocked.includes(t) && !repeated.has(t)
+        (t) => !blocked.includes(t) && !repeated.has(t) && !unlinked.has(t)
     );
 
     const messages: LogLine[] = [
@@ -185,6 +204,7 @@ export const modifyStatFields: readonly FieldMeta[] = [
         options: STAT_KEYS.map((value) => ({ value })),
     },
     ...VALUE_FIELDS,
+    { name: 'linkedToCondition', input: 'toggle', optional: true },
     {
         name: 'atLeast',
         input: 'number',

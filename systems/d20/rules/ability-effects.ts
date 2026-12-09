@@ -69,6 +69,11 @@ export const RollModifierSchema = z
         }
     });
 
-export const D20_EFFECT_SCHEMAS = [RollModifierSchema] as const;
+export const D20GrappleSchema = z.strictObject({
+    kind: z.literal('d20Grapple'),
+    target: z.enum(['self', 'eventTarget']).optional(),
+});
+
+export const D20_EFFECT_SCHEMAS = [RollModifierSchema, D20GrappleSchema] as const;
 
 export type RollModifier = z.infer<typeof RollModifierSchema>;

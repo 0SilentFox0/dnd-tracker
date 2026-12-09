@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { conditionKeysOf } from '@/lib/utils/abilities/engine/core/condition-keys';
 import {
     findParticipant,
     isActive,
@@ -206,6 +207,7 @@ export function fireTrigger(
             rules: ctx.rules,
             rng: ctx.rng,
             vsSpell: true,
+            source: { conditions: conditionKeysOf(trigger.effects) },
             round: ctx.round,
             map: ctx.map,
         });
@@ -383,11 +385,12 @@ export function fireTrigger(
 
         const current = findParticipant(next, src.casterId) ?? owner;
 
+        // the creature in the zone stands as actor so `actorIsEnemy` splits foes from allies
         whenBranch(effect, {
             owner: current,
             targetId,
             participants: next,
-            event,
+            event: { ...event, actorId: targetId },
             ctx: { rules: ctx.rules, map: ctx.map, save },
         }).forEach((branch) => applyOne(branch, i));
     });

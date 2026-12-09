@@ -1,0 +1,50 @@
+import { conditionKeySegment } from '../labels';
+
+import type { Effect } from '@/lib/utils/abilities/schema';
+import { durationOf, seg, type Segment } from '@/lib/utils/abilities/segments';
+
+export function describeApplyCondition(
+    e: Extract<Effect, { kind: 'applyCondition' }>
+): Segment[] {
+    return [
+        seg('summary.effects.applyCondition', {
+            condition: conditionKeySegment(e.condition),
+            hasPercent:
+                e.condition === 'skip_action' && e.percent ? 'yes' : 'no',
+            ...(e.condition === 'skip_action' &&
+                e.percent && { percent: e.percent }),
+            hasLevels: e.levels ? 'yes' : 'no',
+            ...(e.levels && { levels: e.levels }),
+            rounds: durationOf(e.duration),
+            breakOnDamage: e.breakOnDamage ? 'yes' : 'no',
+            breakFrom: e.breakOnDamageFrom ?? 'any',
+            hasSave: e.saveEnds ? 'yes' : 'no',
+            escape:
+                e.escapeDc === undefined
+                    ? 'none'
+                    : e.escapeDc === true
+                      ? 'caster'
+                      : 'fixed',
+            ...(typeof e.escapeDc === 'number' && { escapeDc: e.escapeDc }),
+            ...(e.saveEnds && {
+                ability: seg(`options.abilities.${e.saveEnds.ability}`),
+            }),
+            hasTally: e.saveEnds?.tally ? 'yes' : 'no',
+            ...(e.saveEnds?.tally && {
+                successes: e.saveEnds.tally.successes,
+                failures: e.saveEnds.tally.failures,
+                hasOnFail: e.saveEnds.tally.onFail?.length ? 'yes' : 'no',
+                onFail: {
+                    join: ', ',
+                    items: (e.saveEnds.tally.onFail ?? []).map((f) =>
+                        conditionKeySegment(f.condition)
+                    ),
+                },
+            }),
+            allyHelp: e.endsOn?.includes('allyHelp') ? 'yes' : 'no',
+            ownAction: e.endsOn?.includes('ownAction') ? 'yes' : 'no',
+            hasCure: e.cureSave ? 'yes' : 'no',
+            ...(e.cureSave && { cure: seg(`options.abilities.${e.cureSave}`) }),
+        }),
+    ];
+}

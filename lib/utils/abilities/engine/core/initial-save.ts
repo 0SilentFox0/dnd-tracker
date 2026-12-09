@@ -1,3 +1,4 @@
+import { conditionKeysOf } from './condition-keys';
 import { saveResolvedEvent } from './event-builders';
 import { findParticipant, replaceParticipant } from './participants';
 import type { AbilityRunContext } from './types';
@@ -56,6 +57,7 @@ export function rollInitialSaves(
             rules: ctx.rules,
             rng: ctx.rng,
             vsSpell: false,
+            source: { conditions: conditionKeysOf(ability.effects) },
             round: ctx.round,
             map: ctx.map,
         });

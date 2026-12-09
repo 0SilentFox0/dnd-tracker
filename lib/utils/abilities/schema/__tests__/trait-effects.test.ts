@@ -141,3 +141,17 @@ describe('system effect rows', () => {
         expect(isSystemEffectKind('heal')).toBe(false);
     });
 });
+
+describe('system kinds in a triggered ability', () => {
+    const hit = { event: 'hit', role: 'attacker' };
+
+    it.each(valid)('still rejects %j', (effect) => {
+        expect(parse(effect, hit).success).toBe(false);
+    });
+
+    it('accepts only the kinds that opt in (d20Grapple)', () => {
+        expect(
+            parse({ kind: 'd20Grapple', target: 'eventTarget' }, hit).success
+        ).toBe(true);
+    });
+});

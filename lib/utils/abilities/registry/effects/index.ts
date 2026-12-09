@@ -1,15 +1,14 @@
 import { describeCondition } from '../conditions';
 import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
-import {
-    conditionKeySegment,
-    limitsSegments,
-} from '../labels';
+import { limitsSegments } from '../labels';
 import { describeTrigger } from '../triggers';
+import { CLEANSE_ROW } from './state/cleanse-row';
 import { SLOT_EFFECT_ROWS } from './state/slot-rows';
 import {
     applyBreakConcentration,
     describeBreakConcentration,
 } from './concentration';
+import { describeApplyCondition } from './condition-describe';
 import { APPLY_CONDITION_FIELDS } from './condition-fields';
 import {
     applyBerserk,
@@ -26,30 +25,26 @@ import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
 import {
     applyForcedAction,
     describeForcedAction,
-    pickWeighted,
 } from './forced';
 import {
     applyDealDamage,
-    applyDot,
     applyHeal,
-    applyHot,
     applyMaxHpBoost,
     applyTempHp,
     describeDealDamage,
-    describeDot,
     describeHeal,
-    describeHot,
     describeMaxHpBoost,
     describeTempHp,
 } from './hp';
+import { applyDot, applyHot, describeDot, describeHot } from './hp-dot';
 import { applyLeaveMap, describeLeaveMap } from './leave-map';
 import { applyManeuver, describeManeuver } from './maneuver';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
 import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
 import { applyPush, describePush } from './push';
+import { applyRandomOf, describeRandomOf, RANDOM_OF_FIELDS } from './random-of';
 import {
-    applyCleanse,
     applyCondition,
     applyGrantAction,
     applyGuard,
@@ -80,9 +75,7 @@ import type {
 import { applyWhen } from './when';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { textRef } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import type {
     Ability,
@@ -91,6 +84,7 @@ import type {
     EffectKind,
 } from '@/lib/utils/abilities/schema';
 import {
+    DOT_TICKS,
     FORCED_ACTIONS,
     LEAVE_MAP_MODES,
     MANEUVERS,
@@ -100,7 +94,6 @@ import {
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import {
-    durationOf,
     durationSeg,
     joinSegments,
     seg,
@@ -202,6 +195,8 @@ const BASE_EFFECT_REGISTRY: {
             AMOUNT,
             { name: 'revive', input: 'toggle', optional: true },
             { name: 'unlessDamagedBy', input: 'strings', optional: true },
+            { name: 'upcastAmount', input: 'number', optional: true },
+            { name: 'pool', input: 'toggle', optional: true },
             TARGET_FIELD,
         ],
         describe: describeHeal,
@@ -244,6 +239,12 @@ const BASE_EFFECT_REGISTRY: {
             { ...AMOUNT, name: 'damagePerRound' },
             { name: 'damageType', input: 'text' },
             { name: 'linkedToCondition', input: 'toggle', optional: true },
+            {
+                name: 'tick',
+                input: 'select',
+                optional: true,
+                options: DOT_TICKS.map((value) => ({ value })),
+            },
             TARGET_FIELD,
             REQUIRED_DURATION,
         ],
@@ -289,44 +290,7 @@ const BASE_EFFECT_REGISTRY: {
         kind: 'applyCondition',
         static: false,
         fields: APPLY_CONDITION_FIELDS,
-        describe: (e) => [
-            seg('summary.effects.applyCondition', {
-                condition: conditionKeySegment(e.condition),
-                hasPercent:
-                    e.condition === 'skip_action' && e.percent ? 'yes' : 'no',
-                ...(e.condition === 'skip_action' &&
-                    e.percent && { percent: e.percent }),
-                hasLevels: e.levels ? 'yes' : 'no',
-                ...(e.levels && { levels: e.levels }),
-                rounds: durationOf(e.duration),
-                breakOnDamage: e.breakOnDamage ? 'yes' : 'no',
-                breakFrom: e.breakOnDamageFrom ?? 'any',
-                hasSave: e.saveEnds ? 'yes' : 'no',
-                escape:
-                    e.escapeDc === undefined
-                        ? 'none'
-                        : e.escapeDc === true
-                          ? 'caster'
-                          : 'fixed',
-                ...(typeof e.escapeDc === 'number' && { escapeDc: e.escapeDc }),
-                ...(e.saveEnds && {
-                    ability: seg(`options.abilities.${e.saveEnds.ability}`),
-                }),
-                hasTally: e.saveEnds?.tally ? 'yes' : 'no',
-                ...(e.saveEnds?.tally && {
-                    successes: e.saveEnds.tally.successes,
-                    failures: e.saveEnds.tally.failures,
-                    hasOnFail: e.saveEnds.tally.onFail?.length ? 'yes' : 'no',
-                    onFail: {
-                        join: ', ',
-                        items: (e.saveEnds.tally.onFail ?? []).map((f) =>
-                            conditionKeySegment(f.condition)
-                        ),
-                    },
-                }),
-                allyHelp: e.endsOn?.includes('allyHelp') ? 'yes' : 'no',
-            }),
-        ],
+        describe: describeApplyCondition,
         apply: applyCondition,
     },
     grantAction: {
@@ -464,21 +428,7 @@ const BASE_EFFECT_REGISTRY: {
         describe: describeRaiseDead,
         apply: applyRaiseDead,
     },
-    cleanse: {
-        kind: 'cleanse',
-        static: false,
-        fields: [
-            { name: 'includeConditions', input: 'toggle', optional: true },
-            { name: 'includeBuffs', input: 'toggle', optional: true },
-            TARGET_FIELD,
-        ],
-        describe: (e) => [
-            seg('summary.effects.cleanse', {
-                includeConditions: e.includeConditions ? 'yes' : 'no',
-            }),
-        ],
-        apply: applyCleanse,
-    },
+    cleanse: CLEANSE_ROW,
     maneuver: {
         kind: 'maneuver',
         static: false,
@@ -609,85 +559,9 @@ const BASE_EFFECT_REGISTRY: {
     randomOf: {
         kind: 'randomOf',
         static: false,
-        fields: [
-            { name: 'options', input: 'effects' },
-            { name: 'weights', input: 'numberList', optional: true },
-        ],
-        describe: (e) => {
-            const options = e.options.map(describeEffect);
-
-            if (!e.weights)
-                return [
-                    seg('summary.effects.randomOf', {
-                        options: {
-                            join: ' / ',
-                            items: options.flat(),
-                        },
-                    }),
-                ];
-
-            let from = 1;
-
-            const weights = e.weights;
-
-            const items = options.map((segments, idx) => {
-                const to = from + weights[idx] - 1;
-
-                const range = from === to ? `${from}` : `${from}–${to}`;
-
-                from = to + 1;
-
-                return seg('summary.effects.randomOfItem', {
-                    range,
-                    effect: { join: ', ', items: segments },
-                });
-            });
-
-            return [
-                seg('summary.effects.randomOfWeighted', {
-                    sides: from - 1,
-                    items: { join: '; ', items },
-                }),
-            ];
-        },
-        apply: (i) => {
-            const picked = pickWeighted(
-                i.effect.options,
-                i.effect.weights,
-                i.ctx.rng
-            );
-
-            const option = picked.option;
-
-            const targetIds =
-                'target' in option && option.target
-                    ? resolveTargetIds(
-                          option.target,
-                          i.ownerId,
-                          i.event,
-                          i.participants,
-                          { ...i.ctx, ability: i.ability }
-                      )
-                    : i.targetIds;
-
-            const r = applyEffect({ ...i, effect: option, targetIds });
-
-            const { roll, sides } = picked;
-
-            return roll === undefined || sides === undefined
-                ? r
-                : {
-                      ...r,
-                      messages: [
-                          textRef('abilityText.log.randomOfRoll', {
-                              ability: i.ability.name,
-                              roll,
-                              sides,
-                          }),
-                          ...r.messages,
-                      ],
-                  };
-        },
+        fields: RANDOM_OF_FIELDS,
+        describe: (e) => describeRandomOf(e, describeEffect),
+        apply: (i) => applyRandomOf(i, applyEffect),
     },
     forcedAction: {
         kind: 'forcedAction',

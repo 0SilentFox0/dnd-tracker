@@ -33,7 +33,12 @@
         "amount": "Duration",
         "unit": "Unit",
         "modifiers": "Modifiers while active",
-        "addModifier": "Add modifier"
+        "addModifier": "Add modifier",
+        "restBenefit": "Short Rest benefits",
+        "restBenefitNone": "None",
+        "restBenefitShort": "Short Rest (without Hit Dice)",
+        "heal": "Healing dice",
+        "upcastHeal": "Healing per slot level above the spell's"
       },
       "inputDice": {
         "label": "Field label",
@@ -389,7 +394,8 @@
       "moveByOptions": {
         "action": "Action",
         "bonusAction": "Bonus action",
-        "drift": "Drifts on its own"
+        "drift": "Drifts on its own",
+        "free": "Free, once per turn"
       },
       "barrier": "Barrier",
       "barrierBlocks": "Blocks",

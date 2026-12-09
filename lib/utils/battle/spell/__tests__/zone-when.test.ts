@@ -169,3 +169,28 @@ describe('when inside zone triggers', () => {
         expect(r.failed).toBe(true);
     });
 });
+
+describe('side split in zone triggers', () => {
+    const split: ZoneTrigger = {
+        effects: [
+            {
+                kind: 'when',
+                if: { type: 'actorIsEnemy' },
+                then: [damage],
+                else: [{ kind: 'heal', amount: 7, target: 'eventTarget' }],
+            },
+        ],
+    };
+
+    it('hurts an enemy of the caster and heals an ally', () => {
+        const foe = fire(split, world());
+
+        expect(hp(foe.participants, 'victim')).toBe(45);
+
+        const ally = makeParticipant({ id: 'victim', hp: 20, maxHp: 50 });
+
+        const healed = fire(split, [makeParticipant({ id: 'mage' }), ally]);
+
+        expect(hp(healed.participants, 'victim')).toBe(27);
+    });
+});
