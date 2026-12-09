@@ -458,9 +458,9 @@ const readOutcome = (
         }),
         ...(isRecord(raw.guardUsed) && {
             guardUsed: Object.fromEntries(
-                Object.keys(raw.guardUsed)
-                    .filter((k) => raw.guardUsed[k] === true)
-                    .map((k) => [k, true as const])
+                Object.entries(raw.guardUsed)
+                    .filter(([, v]) => v === true)
+                    .map(([k]) => [k, true as const])
             ),
         }),
         ...(raw.frenzy === true && { frenzy: true as const }),

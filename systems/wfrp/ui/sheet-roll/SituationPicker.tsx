@@ -5,14 +5,13 @@ import { useTranslations } from 'next-intl';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import type { SheetSituations } from '@/systems/wfrp/hooks';
 
 export function SituationPicker({ entries, isOn, toggle }: SheetSituations) {
     const t = useTranslations('wfrpAdvancement.sheetRoll.situations');
 
-    const tg = useTranslations(
-        'abilityRegistry.summary.effects.wfrpSituations'
-    );
+    const tg = useTranslator('abilityRegistry');
 
     const uid = useId();
 
@@ -32,7 +31,7 @@ export function SituationPicker({ entries, isOn, toggle }: SheetSituations) {
                         <Label htmlFor={id} variant="plain" className="text-sm">
                             {t('entry', {
                                 source: e.source,
-                                situation: tg(e.when),
+                                situation: tg(`summary.effects.wfrpSituations.${e.when}`),
                             })}
                         </Label>
                     </div>

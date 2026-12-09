@@ -30,7 +30,7 @@ export function planTalentStats(
     rows: readonly CharacterRow[],
     featsOf: (campaignId: string) => TalentFeats
 ): TalentStatsPlan[] {
-    return rows.flatMap((r) => {
+    return rows.flatMap((r): TalentStatsPlan[] => {
         const before =
             typeof r.characteristics === 'object' &&
             r.characteristics !== null &&

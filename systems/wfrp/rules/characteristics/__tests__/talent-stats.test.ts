@@ -28,7 +28,7 @@ const hale = {
     ],
 };
 
-const feats: TalentFeats = new Map([
+const feats: TalentFeats = new Map<string, { abilities?: unknown }>([
     ['hale', hale],
     ['note', { abilities: [{ id: 'a1', trigger: { event: 'passive' }, effects: [{ kind: 'note', text: 'x' }] }] }],
     ['timed', { abilities: [{ id: 'a1', trigger: { event: 'passive' }, effects: [{ kind: 'modifyStat', stat: 'wfrpT', percent: 10 }] }] }],

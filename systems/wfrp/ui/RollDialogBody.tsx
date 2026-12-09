@@ -6,6 +6,7 @@ import { RollResultView } from '@/components/character-profile/combat/RollResult
 import type { RollDialogBodyProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { useSheetFortune, useSheetSituations } from '@/systems/wfrp/hooks';
 import {
     DIFFICULTY_KEYS,
@@ -27,9 +28,7 @@ export function RollDialogBody({
 
     const tg = useTranslations('gameTerms');
 
-    const tw = useTranslations(
-        'abilityRegistry.summary.effects.wfrpSituations'
-    );
+    const tw = useTranslator('abilityRegistry');
 
     const tr = useTranslations('wfrpAdvancement.sheetRoll');
 
@@ -90,7 +89,7 @@ export function RollDialogBody({
                         <div className="text-xs text-hud-muted">
                             {tr('situations.used', {
                                 list: shown.situations
-                                    .map((s) => tw(s))
+                                    .map((s) => tw(`summary.effects.wfrpSituations.${s}`))
                                     .join(', '),
                             })}
                         </div>

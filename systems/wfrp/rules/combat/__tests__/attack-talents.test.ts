@@ -286,7 +286,7 @@ describe('mitigate with talent damage', () => {
                     stats: {
                         ...slot.stats,
                         ap: { head: 0, arm: 0, body: 4, leg: 0 },
-                        marks: { partial: { body: 4 } },
+                        marks: { partial: { head: 0, arm: 0, body: 4, leg: 0 } },
                     },
                 }),
             },

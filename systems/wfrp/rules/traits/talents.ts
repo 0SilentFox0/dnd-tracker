@@ -28,7 +28,7 @@ export const hasTalentIn = (
             a.trigger.event === 'passive' &&
             a.effects.some(
                 (e) =>
-                    e.kind === 'wfrpTalent' &&
+                    (e.kind as string) === 'wfrpTalent' &&
                     (e as { talent?: string }).talent === talent
             )
     );
