@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import type { EditorState, SystemUi } from './types';
 
 import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
@@ -21,12 +23,26 @@ export function CombatEditTab({
 
     const { formData, abilityScores, skills } = form;
 
-    const refs = useChoiceRefs(campaignId, formData.basicInfo.race);
+    const showLedger = !Ui.hideProgression;
+
+    const refs = useChoiceRefs(campaignId, formData.basicInfo.race, {
+        enabled: showLedger,
+    });
+
+    const { choices } = formData;
+
+    const { classes } = formData.basicInfo;
+
+    const choicesState = useMemo(
+        () => formChoicesState({ choices, basicInfo: { classes } }),
+        [choices, classes]
+    );
 
     const ledger = useSkillLedger({
+        enabled: showLedger,
         campaignId,
         refs,
-        state: formChoicesState(formData),
+        state: choicesState,
         classMode: state.heroClassMode,
         level: formData.basicInfo.level,
         scores: abilityScores.data,
@@ -52,7 +68,7 @@ export function CombatEditTab({
                 }
                 classArmor={hasClasses ? armorClass : undefined}
             />
-            {!Ui.hideProgression && (
+            {showLedger && (
                 <CharacterSkillsSection skills={form.skills} ledger={ledger} />
             )}
         </div>

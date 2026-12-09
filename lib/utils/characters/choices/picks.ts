@@ -111,7 +111,10 @@ export function lineageName(
     return lineage.options?.find((o) => o.id === id)?.name ?? null;
 }
 
-export const formChoicesState = (data: CharacterFormData): ChoicesState => ({
+export const formChoicesState = (data: {
+    choices?: CharacterFormData['choices'];
+    basicInfo: { classes?: CharacterFormData['basicInfo']['classes'] };
+}): ChoicesState => ({
     ...backgroundFields(data.choices ?? {}),
     raceChoices: data.choices?.raceChoices ?? {},
     feats: data.choices?.feats ?? [],

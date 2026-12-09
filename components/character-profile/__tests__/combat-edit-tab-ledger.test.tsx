@@ -71,7 +71,9 @@ describe('CombatEditTab skills ledger', () => {
     it('feeds the ledger with form state in edit mode', () => {
         const { setSkillLevel } = setup();
 
-        expect(mocks.useChoiceRefs).toHaveBeenCalledWith('c', 'elf');
+        expect(mocks.useChoiceRefs).toHaveBeenCalledWith('c', 'elf', {
+            enabled: true,
+        });
 
         const opts = mocks.useSkillLedger.mock.calls.at(-1)?.[0];
 
@@ -94,7 +96,12 @@ describe('CombatEditTab skills ledger', () => {
     });
 
     it('renders no skills section when progression is hidden', () => {
+        mocks.useChoiceRefs.mockClear();
         setup(true);
         expect(screen.queryByText('ledger')).toBeNull();
+        expect(mocks.useChoiceRefs).toHaveBeenCalledWith('c', 'elf', {
+            enabled: false,
+        });
+        expect(mocks.useSkillLedger.mock.calls.at(-1)?.[0].enabled).toBe(false);
     });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -140,10 +140,23 @@ export function NewCharacterForm({
 
     const openSpells = useOpenSpellPicks(refs, formData, heroClassMode);
 
+    const { choices: formChoices } = formData;
+
+    const { classes: formClasses } = formData.basicInfo;
+
+    const choicesState = useMemo(
+        () =>
+            formChoicesState({
+                choices: formChoices,
+                basicInfo: { classes: formClasses },
+            }),
+        [formChoices, formClasses]
+    );
+
     const ledger = useSkillLedger({
         campaignId: id,
         refs,
-        state: formChoicesState(formData),
+        state: choicesState,
         classMode: heroClassMode,
         level: basicInfo.data.level,
         scores: formData.abilityScores,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import type { ChoiceRefsView } from './useChoiceRefs';
 
@@ -25,6 +25,7 @@ export interface SkillLedgerOptions {
     scores: Record<AbilityKey, number>;
     manual?: unknown;
     setSkillLevel?: (skill: string, level: SkillLevel) => void;
+    enabled?: boolean;
 }
 
 export function useSkillLedger({
@@ -36,6 +37,7 @@ export function useSkillLedger({
     scores,
     manual,
     setSkillLevel,
+    enabled = true,
 }: SkillLedgerOptions): {
     view: SkillLedgerView | null;
     cycle?: (skill: string) => void;
@@ -53,18 +55,21 @@ export function useSkillLedger({
         [manual, setSkillLevel]
     );
 
-    return {
-        view: rules
-            ? skillLedgerView({
-                  rules,
-                  level,
-                  scores,
-                  state,
-                  refs,
-                  classMode,
-                  manual,
-              })
-            : null,
-        cycle: setSkillLevel ? cycle : undefined,
-    };
+    const view = useMemo(
+        () =>
+            rules && enabled
+                ? skillLedgerView({
+                      rules,
+                      level,
+                      scores,
+                      state,
+                      refs,
+                      classMode,
+                      manual,
+                  })
+                : null,
+        [rules, enabled, level, scores, state, refs, classMode, manual]
+    );
+
+    return { view, cycle: setSkillLevel ? cycle : undefined };
 }
