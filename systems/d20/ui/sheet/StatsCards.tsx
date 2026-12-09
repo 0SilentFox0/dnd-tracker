@@ -34,7 +34,18 @@ export interface RollProps {
     onRoll: (request: SheetRollRequest) => void;
 }
 
-export function Mark({ count }: { count: 0 | 1 | 2 }) {
+export function Mark({ count }: { count: 0 | 0.5 | 1 | 2 }) {
+    if (count === 0.5) {
+        return (
+            <span
+                aria-hidden
+                className="flex w-6 shrink-0 items-center text-sm leading-none font-bold text-hud-accent-fg"
+            >
+                ½
+            </span>
+        );
+    }
+
     return (
         <span aria-hidden className="flex w-6 shrink-0 items-center gap-0.5">
             {Array.from({ length: count || 1 }, (_, i) => (
@@ -181,7 +192,7 @@ export function SkillRow({
 
     const name = tg(`dndSkills.${s.key as DndSkill}`);
 
-    const level = s.expertise ? 2 : s.proficient ? 1 : 0;
+    const level = s.expertise ? 2 : s.proficient ? 1 : s.half ? 0.5 : 0;
 
     return (
         <li className="border-b border-hud-rule">
@@ -200,7 +211,14 @@ export function SkillRow({
                 <Mark count={level} />
                 {level > 0 && (
                     <span className="sr-only">
-                        {t(level === 2 ? 'expertise' : 'proficient')}:{' '}
+                        {t(
+                            level === 2
+                                ? 'expertise'
+                                : level === 0.5
+                                  ? 'halfProficient'
+                                  : 'proficient'
+                        )}
+                        :{' '}
                     </span>
                 )}
                 <span

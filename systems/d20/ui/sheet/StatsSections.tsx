@@ -61,6 +61,12 @@ export function SkillsSection({ roll }: { roll: RollProps }) {
                         {t('proficient')}
                         <Mark count={2} />
                         {t('expertise')}
+                        {sheet.skills.some((s) => s.half) && (
+                            <>
+                                <Mark count={0.5} />
+                                {t('halfProficient')}
+                            </>
+                        )}
                         {roll.canRoll && (
                             <span className="ml-3 text-hud-muted max-sm:hidden">
                                 {t('tapToRoll')}

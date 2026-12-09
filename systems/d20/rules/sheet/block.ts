@@ -65,6 +65,7 @@ export const d20SheetBlock: SheetBlock = ({
                     : Math.floor(prof / 2)
             ),
             ...(expertise && { expertise: true as const }),
+            ...(half && { half: true as const }),
         };
     });
 

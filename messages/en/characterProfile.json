@@ -84,6 +84,7 @@
     "untrained": "Untrained skill: the test is not possible",
     "proficient": "Proficient",
     "expertise": "Expertise",
+    "halfProficient": "Half proficiency",
     "primary": "Primary",
     "passives": "Passives",
     "langsProfs": "Languages & proficiencies",

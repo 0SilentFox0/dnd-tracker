@@ -261,6 +261,7 @@ export interface SheetCheck {
     bonus: number;
     proficient: boolean;
     expertise?: true;
+    half?: true;
 }
 
 export interface SheetArtifact {

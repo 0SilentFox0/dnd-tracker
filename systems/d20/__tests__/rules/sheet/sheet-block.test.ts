@@ -245,6 +245,57 @@ describe('d20SheetBlock', () => {
         expect(by.athletics.bonus).toBe(2 + 1);
     });
 
+    it('marks half only on unproficient skills (Bard level 2)', () => {
+        const p = hero({}, 2);
+
+        const out = d20SheetBlock(
+            ctxOf(p, {
+                character: {
+                    ...ctxOf(p).character,
+                    skills: { stealth: true },
+                },
+                classes: [
+                    { level: 2, class: { proficiencies: { half: true } } },
+                ] as unknown as ResolvedClassEntry[],
+            })
+        );
+
+        const by = Object.fromEntries(out.skills!.map((s) => [s.key, s]));
+
+        expect(by.arcana.half).toBe(true);
+        expect(by.stealth.half).toBeUndefined();
+    });
+
+    it('no half flag without the class flag or at level 1', () => {
+        const p = hero({}, 2);
+
+        const plain = d20SheetBlock(ctxOf(p));
+
+        expect(plain.skills!.some((s) => s.half)).toBe(false);
+
+        const lvl1 = d20SheetBlock(
+            ctxOf(p, {
+                classes: [
+                    { level: 1, class: { proficiencies: { half: true } } },
+                ] as unknown as ResolvedClassEntry[],
+            })
+        );
+
+        expect(lvl1.skills!.some((s) => s.half)).toBe(false);
+    });
+
+    it('manual level 0.5 shows half without a class flag', () => {
+        const p = hero({}, 2);
+
+        const out = d20SheetBlock(
+            ctxOf(p, {
+                character: { ...ctxOf(p).character, skills: { arcana: 0.5 } },
+            })
+        );
+
+        expect(out.skills!.find((s) => s.key === 'arcana')?.half).toBe(true);
+    });
+
     it('proficiency from the manual flag or from choices; expertise doubles it only when proficient', () => {
         const p = hero({ dexterity: 14, wisdom: 12 }, 3);
 
