@@ -135,3 +135,7 @@ html[data-palette="parchment"] {
   --path-label-ink: #101820;
   --path-label-halo: #f6f1e4;
 }
+
+/* Preparation screen lets the page backdrop (body::after) show through */
+html[data-palette] body .battle-hud.battle-prep { background: transparent; }
+html[data-palette] body .battle-hud.battle-prep::before { background: none; }

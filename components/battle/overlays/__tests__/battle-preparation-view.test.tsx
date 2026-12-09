@@ -50,4 +50,35 @@ describe('BattlePreparationView: старт', () => {
         fireEvent.click(screen.getByRole('button', { name: 'ДО БОЮ!' }));
         expect(onStart).toHaveBeenCalled();
     });
+
+    it('поки склад вантажиться, показує скелетон за кількістю учасників', () => {
+        render(
+            <BattlePreparationView
+                alliesCount={3}
+                enemiesCount={20}
+                isDM
+                onStartBattle={vi.fn()}
+                isStarting={false}
+                rosterPending
+            />
+        );
+
+        const lists = screen.getAllByTestId('prep-team-skeleton');
+
+        expect(lists.map((l) => l.children.length)).toEqual([3, 12]);
+    });
+
+    it('без rosterPending (гравець) скелетона немає', () => {
+        render(
+            <BattlePreparationView
+                alliesCount={3}
+                enemiesCount={2}
+                isDM={false}
+                onStartBattle={vi.fn()}
+                isStarting={false}
+            />
+        );
+
+        expect(screen.queryByTestId('prep-team-skeleton')).toBeNull();
+    });
 });

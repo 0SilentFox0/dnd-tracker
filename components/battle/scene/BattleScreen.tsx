@@ -15,6 +15,7 @@ import { BattleAudioProvider } from '@/components/battle/audio/BattleAudioProvid
 import { CounterWindowBanner } from '@/components/battle/counter/CounterWindowBanner';
 import { CounterWindowDialog } from '@/components/battle/counter/CounterWindowDialog';
 import { ReactionWindowDialog } from '@/components/battle/counter/ReactionWindowDialog';
+import { BattlePreparationView } from '@/components/battle/overlays/BattlePreparationView';
 import {
     useSystemBattleUi,
     useSystemFx,
@@ -106,12 +107,6 @@ const BattleFxLayer = dynamic(
     { ssr: false }
 );
 
-const BattlePreparationView = dynamic(() =>
-    import('@/components/battle/overlays/BattlePreparationView').then(
-        (m) => m.BattlePreparationView
-    )
-);
-
 const sideCount = (
     participants: BattlePreparationParticipant[],
     side: string
@@ -191,10 +186,19 @@ export function BattleScreen() {
             {battle.status === BattleStatus.PREPARED ? (
                 <div
                     className={cn(
-                        'battle-hud scene-full overflow-y-auto',
+                        'battle-hud battle-prep scene-full overflow-y-auto',
                         hudFontClassName
                     )}
                 >
+                    <div className="z-50 h-0">
+                        <BattlePlayerViewToggle className="absolute top-3 right-3" />
+                        <Link
+                            href={`/campaigns/${battle.campaignId}`}
+                            className="hud-sc absolute top-3 left-3 flex h-10 items-center text-sm text-hud-soft hover:text-hud-ink"
+                        >
+                            {tTop('toCampaign')}
+                        </Link>
+                    </div>
                     {isDM && (
                         <OnboardingHint
                             id="dm.battle-scene"
@@ -215,14 +219,8 @@ export function BattleScreen() {
                         isStarting={actions.start.isPending}
                         canStart={onFieldCount(battle.participants) > 0}
                         roster={roster}
+                        rosterPending={isDM && !roster}
                     />
-                    <BattlePlayerViewToggle className="fixed top-3 right-3 z-50" />
-                    <Link
-                        href={`/campaigns/${battle.campaignId}`}
-                        className="hud-sc fixed top-3 left-3 z-50 flex h-10 items-center text-sm text-hud-soft hover:text-hud-ink"
-                    >
-                        {tTop('toCampaign')}
-                    </Link>
                 </div>
             ) : (
                 <div className={cn('battle-hud', hudFontClassName)}>

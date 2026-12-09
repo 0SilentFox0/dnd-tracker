@@ -16,6 +16,31 @@ interface BattlePreparationViewProps {
     isStarting: boolean;
     canStart?: boolean;
     roster?: PrepRoster | null;
+    rosterPending?: boolean;
+}
+
+const SKELETON_TILES_MAX = 12;
+
+function TeamSkeleton({ count }: { count: number }) {
+    return (
+        <ul
+            aria-hidden
+            data-testid="prep-team-skeleton"
+            className="flex flex-wrap justify-center gap-2"
+        >
+            {Array.from({ length: Math.min(count, SKELETON_TILES_MAX) }).map(
+                (_, i) => (
+                    <li
+                        key={i}
+                        className="flex w-20 animate-pulse flex-col items-center gap-1"
+                    >
+                        <span className="size-14 rounded-lg bg-black/30 ring-1 ring-hud-line" />
+                        <span className="h-4 w-14 rounded bg-black/30" />
+                    </li>
+                )
+            )}
+        </ul>
+    );
 }
 
 function TeamList({
@@ -75,6 +100,7 @@ export function BattlePreparationView({
     isStarting,
     canStart = true,
     roster = null,
+    rosterPending = false,
 }: BattlePreparationViewProps) {
     const t = useTranslations('battle.prep');
 
@@ -86,7 +112,7 @@ export function BattlePreparationView({
 
             <div
                 data-tour="battle.arena"
-                className="relative z-10 w-full max-w-2xl animate-in space-y-8 duration-300 slide-in-from-bottom-5 fade-in"
+                className="relative z-10 w-full max-w-2xl animate-in space-y-8 duration-300 fade-in"
             >
                 <div className="space-y-4">
                     <span className="hud-sc inline-flex h-8 items-center border-y border-hud-line bg-hud-panel-2 px-5 text-sm tracking-[.2em] text-hud-ink">
@@ -130,11 +156,15 @@ export function BattlePreparationView({
                             >
                                 {stat.value}
                             </span>
-                            {roster && (
+                            {roster ? (
                                 <TeamList
                                     side={stat.side}
                                     entries={roster[stat.side]}
                                 />
+                            ) : (
+                                rosterPending && (
+                                    <TeamSkeleton count={stat.value} />
+                                )
                             )}
                         </div>
                     ))}
