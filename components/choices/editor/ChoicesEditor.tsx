@@ -98,7 +98,7 @@ export function ChoicesEditor({
     const origin = data.feats.find((f) => f.source === 'origin');
 
     return (
-        <div className="space-y-4">
+        <div className="ds-sections">
             {!only && hero.classMode && (
                 <HudSection title={t('editor.background')}>
                     <Label variant="plain" className="block space-y-2">

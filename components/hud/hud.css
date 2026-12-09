@@ -258,6 +258,7 @@ html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pi
 /* container-driven field grids */
 .ds-fields { display: grid; gap: 16px 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
 .ds-fields--num { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
+.ds-sections { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
 .ds-span { grid-column: 1 / -1; }
 .ds-list-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @container (min-width: 52rem) { .ds-list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
