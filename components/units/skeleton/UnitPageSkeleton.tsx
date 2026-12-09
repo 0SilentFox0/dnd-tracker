@@ -28,7 +28,7 @@ export function UnitPageSkeleton() {
         <SkeletonPage label={t('detail')} width="list">
             <article className={ORNATE_CARD_CLASS}>
                 <div className="relative grid gap-6 p-5 sm:p-7 md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]">
-                    <Bone className="min-h-72 rounded-t-[3rem] md:min-h-96" />
+                    <Bone className="min-h-72 rounded-t-full rounded-b-lg md:min-h-96" />
                     <div className="min-w-0 space-y-5">
                         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                             <Bone className="h-7 w-20" />

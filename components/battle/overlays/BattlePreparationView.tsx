@@ -13,8 +13,7 @@ interface BattlePreparationViewProps {
     enemiesCount: number;
     isDM: boolean;
     onStartBattle: () => void;
-    isStarting: boolean;
-    canStart?: boolean;
+    start: { pending: boolean; allowed?: boolean };
     roster?: PrepRoster | null;
     rosterPending?: boolean;
 }
@@ -35,7 +34,7 @@ function TeamSkeleton({ count }: { count: number }) {
                         className="flex w-20 animate-pulse flex-col items-center gap-1"
                     >
                         <span className="size-14 rounded-lg bg-black/30 ring-1 ring-hud-line" />
-                        <span className="h-4 w-14 rounded bg-black/30" />
+                        <span className="h-4 w-14 rounded-sm bg-black/30" />
                     </li>
                 )
             )}
@@ -97,11 +96,12 @@ export function BattlePreparationView({
     enemiesCount,
     isDM,
     onStartBattle,
-    isStarting,
-    canStart = true,
+    start,
     roster = null,
     rosterPending = false,
 }: BattlePreparationViewProps) {
+    const { pending: isStarting, allowed: canStart = true } = start;
+
     const t = useTranslations('battle.prep');
 
     const ts = useTranslations('battle.sides');

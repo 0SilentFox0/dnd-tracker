@@ -6,7 +6,7 @@ export function SpellCardSkeleton() {
     return (
         <div data-slot="skeleton-spell-card" className={ORNATE_CARD_CLASS}>
             <div className="grid grid-cols-[9rem_minmax(0,1fr)] gap-4 p-5 pb-9 @3xl:grid-cols-[15rem_minmax(0,1fr)]">
-                <Bone className="aspect-[3/4] w-full rounded-t-[3rem]" />
+                <Bone className="aspect-[3/4] w-full rounded-t-full rounded-b-lg" />
                 <div className="min-w-0 space-y-4">
                     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pr-12">
                         <div className="min-w-0 space-y-2">

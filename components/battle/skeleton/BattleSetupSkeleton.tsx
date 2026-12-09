@@ -9,7 +9,7 @@ export function BattleSetupSkeleton() {
             layout="tabs"
             tabs={3}
             actions={3}
-            sections={1}
+            panel={{ sections: 1 }}
             intro={
                 <div className="space-y-2 px-4 pb-3">
                     <Bone className="h-10 w-full" />

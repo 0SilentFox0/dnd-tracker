@@ -20,8 +20,7 @@ describe('BattlePreparationView: старт', () => {
                 enemiesCount={1}
                 isDM
                 onStartBattle={onStart}
-                isStarting={false}
-                canStart={false}
+                start={{ pending: false, allowed: false }}
             />
         );
 
@@ -44,7 +43,7 @@ describe('BattlePreparationView: старт', () => {
                 enemiesCount={1}
                 isDM
                 onStartBattle={onStart}
-                isStarting={false}
+                start={{ pending: false }}
             />
         );
         fireEvent.click(screen.getByRole('button', { name: 'ДО БОЮ!' }));
@@ -58,7 +57,7 @@ describe('BattlePreparationView: старт', () => {
                 enemiesCount={20}
                 isDM
                 onStartBattle={vi.fn()}
-                isStarting={false}
+                start={{ pending: false }}
                 rosterPending
             />
         );
@@ -75,7 +74,7 @@ describe('BattlePreparationView: старт', () => {
                 enemiesCount={2}
                 isDM={false}
                 onStartBattle={vi.fn()}
-                isStarting={false}
+                start={{ pending: false }}
             />
         );
 

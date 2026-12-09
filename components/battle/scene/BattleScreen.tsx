@@ -216,8 +216,10 @@ export function BattleScreen() {
                         )}
                         isDM={isDM}
                         onStartBattle={() => actions.start.mutate({})}
-                        isStarting={actions.start.isPending}
-                        canStart={onFieldCount(battle.participants) > 0}
+                        start={{
+                            pending: actions.start.isPending,
+                            allowed: onFieldCount(battle.participants) > 0,
+                        }}
                         roster={roster}
                         rosterPending={isDM && !roster}
                     />

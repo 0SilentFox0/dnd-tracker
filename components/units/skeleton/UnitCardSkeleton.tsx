@@ -6,7 +6,7 @@ export function UnitCardSkeleton() {
     return (
         <div data-slot="skeleton-unit-card" className={ORNATE_CARD_CLASS}>
             <div className="grid grid-cols-[10.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 p-5 pb-7 @3xl:grid-cols-[15rem_minmax(0,1fr)] @5xl:grid-cols-[15rem_minmax(0,1fr)_auto]">
-                <Bone className="aspect-[3/4] w-full rounded-t-[3rem]" />
+                <Bone className="aspect-[3/4] w-full rounded-t-full rounded-b-lg" />
                 <div className="min-w-0 space-y-3">
                     <div className="space-y-2">
                         <Bone className="h-4 w-2/5" />

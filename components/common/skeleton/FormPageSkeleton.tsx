@@ -46,25 +46,23 @@ export function FormPageSkeleton({
     tabs = 5,
     layout = 'rail',
     width = 'wide',
-    side = false,
-    lead = false,
-    back = false,
+    chrome = {},
     actions = 1,
-    sections = 2,
-    fields = 6,
+    panel = {},
     intro,
 }: {
     tabs?: number;
     layout?: 'rail' | 'tabs';
     width?: 'wide' | 'narrow';
-    side?: boolean;
-    lead?: boolean;
-    back?: boolean;
+    chrome?: { back?: boolean; side?: boolean; lead?: boolean };
     actions?: number;
-    sections?: number;
-    fields?: number;
+    panel?: { sections?: number; fields?: number };
     intro?: ReactNode;
 }) {
+    const { back = false, side = false, lead = false } = chrome;
+
+    const { sections = 2, fields = 6 } = panel;
+
     const t = useTranslations('common.loading');
 
     const wide = width === 'wide';

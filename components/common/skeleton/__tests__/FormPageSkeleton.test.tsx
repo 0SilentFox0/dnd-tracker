@@ -10,7 +10,7 @@ const count = (c: HTMLElement, slot: string) =>
     c.querySelectorAll(`[data-slot="${slot}"]`).length;
 
 it('rail layout: tab rail, panel fields, preview aside', () => {
-    const { container } = render(<FormPageSkeleton tabs={6} back side />);
+    const { container } = render(<FormPageSkeleton tabs={6} chrome={{ back: true, side: true }} />);
 
     expect(container.querySelector('[role="status"]')?.getAttribute('aria-busy')).toBe('true');
     expect(count(container, 'hud-tabs-list')).toBe(1);
@@ -20,7 +20,7 @@ it('rail layout: tab rail, panel fields, preview aside', () => {
 });
 
 it('tabs layout without side: no aside, no rail', () => {
-    const { container } = render(<FormPageSkeleton layout="tabs" lead tabs={4} />);
+    const { container } = render(<FormPageSkeleton layout="tabs" chrome={{ lead: true }} tabs={4} />);
 
     expect(count(container, 'hud-tabs-list')).toBe(0);
     expect(count(container, 'skeleton-form-tab')).toBe(4);
