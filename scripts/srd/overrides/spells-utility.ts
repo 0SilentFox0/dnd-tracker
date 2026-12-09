@@ -8,6 +8,7 @@ import type {
     StaticEffect,
 } from '@/lib/utils/abilities/schema';
 import type {
+    ChooseOneOption,
     NaturalWeaponEffect,
     SpellEffect,
     SpellTargeting,
@@ -614,11 +615,24 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 { percentOf: 'maxHp', value: 100 },
                 false
             ),
-            reincarnate: raise(1, false),
+            reincarnate: utility(SELF, [askDm()]),
             clone: utility(),
             'create-food-and-water': utility(),
             goodberry: effects(area('ally', 10, 5), [
-                { kind: 'heal', amount: 1 },
+                {
+                    kind: 'grantCast',
+                    label: 'Goodberry',
+                    cost: 'bonusAction',
+                    uses: 1,
+                    duration: rounds(LONG),
+                    target: 'eventTarget',
+                    cast: {
+                        targeting: SELF,
+                        resolution: AUTO,
+                        dice: 0,
+                        effects: [{ kind: 'heal', amount: 1 }],
+                    },
+                },
             ]),
             'heroes-feast': effects(area('ally', 12, 30), [
                 { kind: 'maxHpBoost', amount: '2d10' },
@@ -914,19 +928,31 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 }),
             ]),
             'conjure-minor-elementals': effects(SELF, [
-                unit('Minor Elemental', 'small', 15, 20, {
-                    count: 2,
-                    upcastEvery: 1,
-                    duration: rounds(MINUTE * 6),
-                    attacks: [
-                        {
-                            name: 'Slam',
-                            attackBonus: 5,
-                            damageDice: '1d8+3',
-                            damageType: 'fire',
-                        },
-                    ],
-                }),
+                {
+                    kind: 'anchoredZone',
+                    radiusFeet: 15,
+                    side: 'enemies',
+                    excludeBearer: true,
+                    onEnter: {
+                        effects: [
+                            { kind: 'mark', markId: 'cme', duration: rounds(1) },
+                        ],
+                    },
+                    onTurnStart: {
+                        effects: [
+                            { kind: 'mark', markId: 'cme', duration: rounds(1) },
+                        ],
+                    },
+                    duration: rounds(LONG),
+                },
+                {
+                    kind: 'damageBonus',
+                    filter: { kind: 'all' },
+                    roll: '+2d8',
+                    perMark: 'cme',
+                    target: 'self',
+                    duration: rounds(LONG),
+                },
             ]),
             'giant-insect': effects(SELF, [
                 {
@@ -946,24 +972,8 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ],
                 },
             ]),
-            'phantom-steed': effects(SELF, [
-                unit('Phantom Steed', 'large', 11, 13, {
-                    duration: rounds(MINUTE * 6),
-                }),
-            ]),
-            'planar-ally': effects(SELF, [
-                unit('Planar Ally', 'large', 16, 90, {
-                    attacks: [
-                        {
-                            name: 'Slam',
-                            attackBonus: 8,
-                            damageDice: '2d8+5',
-                            damageType: 'radiant',
-                        },
-                    ],
-                }),
-                note('The DM negotiates the ally service and payment.'),
-            ]),
+            'phantom-steed': utility(SELF, [sheet(1, 'hour')]),
+            'planar-ally': utility(SELF, [askDm()]),
             'summon-dragon': effects(SELF, [
                 {
                     kind: 'chooseOne',
@@ -1206,13 +1216,19 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
             shillelagh: effects(SELF, [
                 {
-                    kind: 'weaponOverride',
-                    target: 'self',
-                    appliesTo: 'melee',
-                    ability: 'spellcasting',
-                    die: ['1d8', '1d10', '1d12', '2d6'],
-                    magical: true,
-                    duration: rounds(MINUTE),
+                    kind: 'chooseOne',
+                    options: [true, false].map(
+                        (force): ChooseOneOption => ({
+                            kind: 'weaponOverride',
+                            target: 'self',
+                            appliesTo: 'melee',
+                            ability: 'spellcasting',
+                            die: ['1d8', '1d10', '1d12', '2d6'],
+                            ...(force && { damageType: 'force' }),
+                            magical: true,
+                            duration: rounds(MINUTE),
+                        })
+                    ),
                 },
             ]),
             enthrall: hostileSave(area('enemy', 20, 60), 'wisdom', [
@@ -1243,7 +1259,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     duration: rounds(MINUTE),
                 },
                 marker('sanctuary', MINUTE),
-                ...endsOnOwnAction(MINUTE),
+                ...endsOnOwnAction(MINUTE, true),
             ]),
             seeming: utility(area('ally', 10, 30), [sheet(8, 'hour')]),
             'dragons-breath': effects(touch(), [
@@ -1291,12 +1307,32 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 ]
             ),
             'resilient-sphere': hostileSave(
-                { kind: 'enemy', range: 30 },
+                {
+                    kind: 'enemy',
+                    range: 30,
+                    filter: { sizes: { max: 'large' } },
+                },
                 'dexterity',
                 [
-                    cond('immobilized', MINUTE),
-                    cond('disable_melee_attacks', MINUTE),
-                    cond('disable_ranged_attacks', MINUTE),
+                    cond('no_hostile_spells', MINUTE),
+                    {
+                        kind: 'modifyStat',
+                        stat: 'speed',
+                        percent: -50,
+                        duration: rounds(MINUTE),
+                    },
+                    {
+                        kind: 'flag',
+                        flag: 'resistance',
+                        damageType: 'all',
+                        percent: 100,
+                        duration: rounds(MINUTE),
+                    },
+                    {
+                        kind: 'flag',
+                        flag: 'spellImmunity',
+                        duration: rounds(MINUTE),
+                    },
                 ]
             ),
             'reverse-gravity': {
@@ -1789,12 +1825,6 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         {
                             kind: 'heal',
                             amount: { percentOf: 'maxHp', value: 100 },
-                            target: 'self',
-                        },
-                        { kind: 'restoreSpellSlot', count: 3, target: 'self' },
-                        {
-                            kind: 'grantAction',
-                            extraActions: 1,
                             target: 'self',
                         },
                     ],

@@ -77,6 +77,46 @@ const NO_DAMAGE: SpellOverride = {
     spellEffects: [],
 };
 
+const sizeShift = (
+    id: 'enlarge' | 'reduce',
+    roll: '+1d4' | '-1d4',
+    enlarged: boolean
+): ChooseOneOption => ({
+    kind: 'grantAbility',
+    target: 'targets',
+    duration: rounds(SPELL_DURATION),
+    modifiers: [
+        { kind: 'damageBonus', filter: { kind: 'physical' }, roll },
+        enlarged
+            ? { kind: 'flag', flag: 'saveAdvantage', abilities: ['strength'] }
+            : {
+                  kind: 'flag',
+                  flag: 'saveDisadvantage',
+                  abilities: ['strength'],
+              },
+        enlarged
+            ? { kind: 'flag', flag: 'checkAdvantage', skills: ['athletics'] }
+            : {
+                  kind: 'flag',
+                  flag: 'checkDisadvantage',
+                  skills: ['athletics'],
+              },
+    ],
+    ability: {
+        id: `${id}-size`,
+        name: enlarged ? 'Enlarge' : 'Reduce',
+        trigger: { event: 'passive' },
+        effects: [
+            {
+                kind: 'note',
+                text: enlarged
+                    ? 'Size increases by one category.'
+                    : 'Size decreases by one category.',
+            },
+        ],
+    },
+});
+
 const resist = (
     damageType: string,
     percent = 50,
@@ -928,16 +968,11 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         resolution: { kind: 'auto' },
         spellEffects: [
             {
-                kind: 'damageBonus',
-                filter: { kind: 'physical' },
-                roll: '+1d4',
-                duration: rounds(10),
-            },
-            {
-                kind: 'flag',
-                flag: 'saveAdvantage',
-                abilities: ['strength'],
-                duration: rounds(10),
+                kind: 'chooseOne',
+                options: [
+                    sizeShift('enlarge', '+1d4', true),
+                    sizeShift('reduce', '-1d4', false),
+                ],
             },
         ],
     },
@@ -1174,12 +1209,33 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    // the per-turn d6 is not modelled: one blink (ethereal until the next turn) per cast
     'srd-2024_blink': {
         spellEffects: [
             {
-                kind: 'leaveMap',
-                mode: 'ethereal',
+                kind: 'grantAbility',
+                target: 'self',
+                duration: rounds(MINUTE),
+                ability: {
+                    id: 'blink',
+                    name: 'Blink',
+                    trigger: { event: 'turnEnd' },
+                    limits: { chance: 50 },
+                    effects: [
+                        {
+                            kind: 'leaveMap',
+                            mode: 'ethereal',
+                            duration: rounds(1),
+                        },
+                    ],
+                },
+            },
+        ],
+    },
+    'srd-2024_chill-touch': {
+        spellEffects: [
+            {
+                kind: 'flag',
+                flag: 'noHealing',
                 duration: rounds(1),
             },
         ],
@@ -1281,7 +1337,36 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_disintegrate': { damageBonus: 40 },
-    'srd-2024_finger-of-death': { damageBonus: 30 },
+    'srd-2024_finger-of-death': {
+        damageBonus: 30,
+        spellEffects: [
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'necrotic',
+            },
+            {
+                kind: 'when',
+                if: {
+                    type: 'all',
+                    conditions: [
+                        { type: 'targetDead' },
+                        {
+                            type: 'targetCreatureType',
+                            types: ['humanoid'],
+                        },
+                    ],
+                },
+                then: [
+                    {
+                        kind: 'summon',
+                        unitId: 'srd-2024_zombie',
+                        at: 'target',
+                    },
+                ],
+            },
+        ],
+    },
     'srd-2024_hypnotic-pattern': {
         spellEffects: [
             {

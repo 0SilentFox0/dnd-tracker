@@ -577,24 +577,6 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         dice: 4,
         dieSides: 12,
     },
-    'srd-2024_goodberry': {
-        ...selfCast,
-        spellEffects: [
-            {
-                kind: 'grantCast',
-                label: 'Goodberry',
-                cost: 'bonusAction',
-                uses: 10,
-                duration: rounds(SPELL_DURATION),
-                cast: {
-                    targeting: { kind: 'ally', range: 5 },
-                    resolution: { kind: 'auto' },
-                    dice: 0,
-                    effects: [{ kind: 'heal', amount: 1 }],
-                },
-            },
-        ],
-    },
     'srd-2024_geas': {
         ...flat(),
         spellEffects: [cond('charmed', SPELL_DURATION)],
