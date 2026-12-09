@@ -193,6 +193,8 @@
     "lairResistances": "Legendary resistance in lair"
   },
   "validation": {
+    "profileImage": "An image in the profile must be uploaded to this campaign's storage",
+    "profileTooLarge": "The profile text is too large",
     "avatarUrl": "Avatar must be an image link (http(s):// or /)",
     "challengeRating": "CR: 0, 1/8, 1/4, 1/2 or an integer 1–30",
     "rechargeNeedsPerBattle": "Recharge requires perBattle: 1",

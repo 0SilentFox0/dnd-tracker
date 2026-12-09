@@ -227,9 +227,15 @@ export const unitsResource = defineResource<
         await prisma.unit.deleteMany({
             where: { id: existing.id, campaignId: actor.campaignId },
         });
+        await prisma.unitProfile.deleteMany({
+            where: { campaignId: actor.campaignId, unitId: existing.id },
+        });
     },
     removeAll: async (actor) => {
         await detachRefs(prisma, actor.campaignId, 'unit', 'all');
+        await prisma.unitProfile.deleteMany({
+            where: { campaignId: actor.campaignId },
+        });
 
         return (
             await prisma.unit.deleteMany({

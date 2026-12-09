@@ -13,6 +13,7 @@ const db = vi.hoisted(() => ({
         findFirst: vi.fn(),
         findUnique: vi.fn(async () => null),
     },
+    unitProfile: { deleteMany: vi.fn() },
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: db }));
@@ -207,5 +208,20 @@ describe('unitsResource', () => {
             where: { id: 'u1', campaignId: 'c1' },
         });
         expect(await unitsResource.removeAll?.(actor)).toBe(2);
+    });
+
+    it('remove drops only that unit profile; removeAll drops the campaign profiles', async () => {
+        await unitsResource.remove(actor, { id: 'u1' } as never);
+
+        expect(db.unitProfile.deleteMany).toHaveBeenCalledWith({
+            where: { campaignId: 'c1', unitId: 'u1' },
+        });
+
+        db.unitProfile.deleteMany.mockClear();
+        await unitsResource.removeAll?.(actor);
+
+        expect(db.unitProfile.deleteMany).toHaveBeenCalledWith({
+            where: { campaignId: 'c1' },
+        });
     });
 });

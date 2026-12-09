@@ -193,6 +193,8 @@
     "lairResistances": "Легендарний опір у лігві"
   },
   "validation": {
+    "profileImage": "Зображення в профілі має бути завантажене у сховище цієї кампанії",
+    "profileTooLarge": "Текст профілю завеликий",
     "avatarUrl": "Аватар — посилання на зображення (http(s):// або /)",
     "challengeRating": "CR: 0, 1/8, 1/4, 1/2 або ціле 1–30",
     "rechargeNeedsPerBattle": "Recharge потребує perBattle: 1",

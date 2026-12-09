@@ -23,19 +23,13 @@ import { withDM } from '@/lib/utils/api/as-dm';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { fromJson } from '@/lib/utils/common/json';
+import { richDocImageSrcs } from '@/lib/utils/scenario/rich-doc-images';
 import { toPlayerPage } from '@/lib/utils/world/location-page-view';
-import type { RichDoc, RichNode } from '@/types/scenario';
+import type { RichDoc } from '@/types/scenario';
 import type {
     LocationPageResponse,
     LocationPageSaveResponse,
 } from '@/types/world-location';
-
-const imageSrcs = (node: RichNode): string[] => [
-    ...(node.type === 'image' && typeof node.attrs?.src === 'string'
-        ? [node.attrs.src]
-        : []),
-    ...(node.content ?? []).flatMap(imageSrcs),
-];
 
 function locationImagesOwned(
     campaignId: string,
@@ -48,9 +42,9 @@ function locationImagesOwned(
     return [patch.lore, patch.inside, patch.facts?.text].every(
         (doc) =>
             !doc ||
-            doc.content
-                .flatMap(imageSrcs)
-                .every((src) => ownedLocationPath(campaignId, src))
+            richDocImageSrcs(doc).every((src) =>
+                ownedLocationPath(campaignId, src)
+            )
     );
 }
 

@@ -9,8 +9,10 @@ import { discardUnusedLocationFile } from '@/lib/server/world/location-file-disc
 import { worldImageInUse } from '@/lib/server/world/map-store';
 import {
     createLocationUploadTicket,
+    createUnitProfileUploadTicket,
     createWorldMapUploadTicket,
     ownedLocationPath,
+    ownedUnitProfilePath,
     ownedWorldMapPath,
     removeWorldMapFiles,
 } from '@/lib/supabase/world-map-storage';
@@ -24,10 +26,11 @@ export function issueWorldUploadHandler(req: Request, campaignId: string) {
 
         if (body instanceof NextResponse) return body;
 
-        const issue =
-            body.kind === 'location'
-                ? createLocationUploadTicket
-                : createWorldMapUploadTicket;
+        const issue = {
+            map: createWorldMapUploadTicket,
+            location: createLocationUploadTicket,
+            unitProfile: createUnitProfileUploadTicket,
+        }[body.kind];
 
         const ticket = await issue(campaignId, body.contentType);
 
@@ -48,6 +51,9 @@ export function discardWorldUploadHandler(req: Request, campaignId: string) {
 
             return NextResponse.json({ ok: true });
         }
+
+        if (ownedUnitProfilePath(campaignId, body.imageUrl))
+            return NextResponse.json({ ok: true });
 
         if (!ownedWorldMapPath(campaignId, body.imageUrl))
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
