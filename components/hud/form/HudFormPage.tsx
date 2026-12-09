@@ -48,7 +48,7 @@ export function HudFormPage({
                     ? 'hud-form-flat ornate sm:rounded-xl sm:bg-hud-panel sm:p-6 sm:shadow-[var(--hud-sh)]'
                     : 'ornate sm:rounded-xl sm:bg-hud-panel sm:p-6 sm:shadow-[var(--hud-sh)]',
                 wide
-                    ? 'hud-form-wide min-h-dvh max-w-page sm:min-h-0'
+                    ? 'hud-form-wide min-h-dvh max-w-[75rem] sm:min-h-0'
                     : 'flex min-h-dvh max-w-3xl flex-col sm:min-h-0',
                 className
             )}
