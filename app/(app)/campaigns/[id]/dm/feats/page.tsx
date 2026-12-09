@@ -1,6 +1,6 @@
 import { DMFeatsPageClient } from './page-client';
 
-import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { requireCampaignMember } from '@/lib/server/campaigns/access';
 
 export default async function DMFeatsPage({
     params,
@@ -9,7 +9,7 @@ export default async function DMFeatsPage({
 }) {
     const { id } = await params;
 
-    await requireCampaignDM(id);
+    await requireCampaignMember(id);
 
     return <DMFeatsPageClient campaignId={id} />;
 }

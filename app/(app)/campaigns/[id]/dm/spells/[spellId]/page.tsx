@@ -1,5 +1,6 @@
+import { ReadOnlyContent } from '@/components/common/shell/ReadOnlyContent';
 import { SpellEditForm } from '@/components/spells/form/forms/SpellEditForm';
-import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { requireCampaignMember } from '@/lib/server/campaigns/access';
 
 export default async function EditSpellPage({
     params,
@@ -8,7 +9,11 @@ export default async function EditSpellPage({
 }) {
     const { id, spellId } = await params;
 
-    await requireCampaignDM(id);
+    await requireCampaignMember(id);
 
-    return <SpellEditForm campaignId={id} spellId={spellId} />;
+    return (
+        <ReadOnlyContent>
+            <SpellEditForm campaignId={id} spellId={spellId} />
+        </ReadOnlyContent>
+    );
 }

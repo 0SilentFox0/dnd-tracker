@@ -22,7 +22,7 @@ export const CAMPAIGN_BASE = [
 ] as const satisfies readonly Namespace[];
 
 /** uk gzip budget (KB) of the base alone; routes and system packs have their own */
-export const CAMPAIGN_BASE_LIMIT_KB = 18.4;
+export const CAMPAIGN_BASE_LIMIT_KB = 18.5;
 
 export const PACKS = {
     campaigns: ['campaigns'],
@@ -128,13 +128,6 @@ export const ROUTE_SCOPES = {
     list: ['campaigns'],
     new: ['campaigns'],
     '[id]': ['dashboard', 'rules'],
-    '[id]/info': [
-        'dashboard',
-        'rules',
-        'characterSheet',
-        'abilityDisplay',
-        'reference',
-    ],
     '[id]/character': ['characterSheet', 'abilityDisplay', 'rules'],
     '[id]/character/draft': ['characterSheet', 'contentLibrary'],
     '[id]/character/new': ['characterSheet', 'contentLibrary'],

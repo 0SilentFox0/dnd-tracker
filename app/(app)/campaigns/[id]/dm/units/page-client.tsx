@@ -14,6 +14,7 @@ import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { Button } from '@/components/ui/button';
 import { UnitCatalog } from '@/components/units/list/UnitCatalog';
 import { UnitsToolbar } from '@/components/units/list/UnitsToolbar';
+import { useCanEditContent } from '@/lib/hooks/common';
 import { useUnitsList } from '@/lib/hooks/units';
 import type { Unit } from '@/types/units';
 
@@ -30,6 +31,8 @@ export function DMUnitsPageClient({
 
     const list = useUnitsList(campaignId, initialUnits);
 
+    const canEdit = useCanEditContent();
+
     return (
         <HudPage width="wide">
             <HudPageHeader
@@ -37,11 +40,13 @@ export function DMUnitsPageClient({
                 subtitle={t('page.subtitle', { count: list.units.length })}
                 actions={
                     <>
-                        <ContentTransferButtons
-                            campaignId={campaignId}
-                            kind="units"
-                            iconOnly
-                        />
+                        {canEdit && (
+                            <ContentTransferButtons
+                                campaignId={campaignId}
+                                kind="units"
+                                iconOnly
+                            />
+                        )}
                         <Button
                             variant="outline"
                             className={`text-xs whitespace-nowrap sm:text-sm ${ICON_ONLY}`}
@@ -53,16 +58,19 @@ export function DMUnitsPageClient({
                                 <ActionLabel>{t('page.addRace')}</ActionLabel>
                             </Link>
                         </Button>
-                        <Button
-                            className="text-xs whitespace-nowrap sm:text-sm"
-                            asChild
-                        >
-                            <Link
-                                href={`/campaigns/${campaignId}/dm/units/new`}
+                        {canEdit && (
+                            <Button
+                                className="text-xs whitespace-nowrap sm:text-sm"
+                                asChild
                             >
-                                {t('page.create')}
-                            </Link>
-                        </Button>
+                                <Link
+                                    href={`/campaigns/${campaignId}/dm/units/new`}
+                                >
+                                    {t('page.create')}
+                                </Link>
+                            </Button>
+                        )}
+                        {canEdit && (
                         <DeleteAllButton
                             count={list.units.length}
                             noun={t('deleteAll.noun')}
@@ -74,6 +82,7 @@ export function DMUnitsPageClient({
                             }}
                             actions={{ onConfirm: list.actions.removeAll }}
                         />
+                        )}
                     </>
                 }
             >
@@ -87,7 +96,7 @@ export function DMUnitsPageClient({
                     />
                 )}
             </HudPageHeader>
-            <OnboardingHint id="dm.units" />
+            {canEdit && <OnboardingHint id="dm.units" />}
 
             {list.isLoading && list.units.length === 0 ? (
                 <LoadingState count={6} label={t('page.loading')} />

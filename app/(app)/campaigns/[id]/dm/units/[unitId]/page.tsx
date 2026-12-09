@@ -1,5 +1,6 @@
+import { ReadOnlyContent } from '@/components/common/shell/ReadOnlyContent';
 import { UnitEditForm } from '@/components/units/form/UnitEditForm';
-import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { requireCampaignMember } from '@/lib/server/campaigns/access';
 
 export default async function EditUnitPage({
     params,
@@ -8,7 +9,11 @@ export default async function EditUnitPage({
 }) {
     const { id, unitId } = await params;
 
-    await requireCampaignDM(id);
+    await requireCampaignMember(id);
 
-    return <UnitEditForm campaignId={id} unitId={unitId} />;
+    return (
+        <ReadOnlyContent>
+            <UnitEditForm campaignId={id} unitId={unitId} />
+        </ReadOnlyContent>
+    );
 }

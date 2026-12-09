@@ -7,6 +7,7 @@ import { Edit, Trash2 } from 'lucide-react';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { ZoomableEntityIcon } from '@/components/common/entity/ZoomableEntityIcon';
 import { HudCard } from '@/components/hud/page';
+import { useCanEditContent } from '@/lib/hooks/common';
 
 interface DmEntityCardProps {
     href: string;
@@ -29,6 +30,8 @@ export function DmEntityCard({
 }: DmEntityCardProps) {
     const t = useTranslations('common.actions');
 
+    const writable = useCanEditContent();
+
     return (
         <HudCard
             link={canEdit ? { href: href, label: title } : undefined}
@@ -49,7 +52,7 @@ export function DmEntityCard({
                         {title}
                     </h3>
                 </div>
-                {canEdit && (
+                {canEdit && writable && (
                     <ActionsMenu
                         triggerSize="sm"
                         triggerClassName="h-8 w-8 p-0"

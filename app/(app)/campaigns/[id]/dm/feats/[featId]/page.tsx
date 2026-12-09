@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 
+import { ReadOnlyContent } from '@/components/common/shell/ReadOnlyContent';
 import { FeatForm } from '@/components/feats/FeatForm';
-import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { findFeatRow } from '@/lib/server/content/page-rows';
 import { toFeatData } from '@/lib/utils/feats/row';
 
@@ -12,11 +13,15 @@ export default async function EditFeatPage({
 }) {
     const { id, featId } = await params;
 
-    await requireCampaignDM(id);
+    await requireCampaignMember(id);
 
     const row = await findFeatRow(id, featId);
 
     if (!row) redirect(`/campaigns/${id}/dm/feats`);
 
-    return <FeatForm campaignId={id} feat={toFeatData(row)} />;
+    return (
+        <ReadOnlyContent>
+            <FeatForm campaignId={id} feat={toFeatData(row)} />
+        </ReadOnlyContent>
+    );
 }

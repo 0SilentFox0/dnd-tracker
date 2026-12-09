@@ -16,6 +16,7 @@ import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
 import { SpellIcon } from '@/components/spells/SpellIcon';
+import { useCanEditContent } from '@/lib/hooks/common';
 import { spellCardModel } from '@/lib/utils/spells/card-model';
 import type { Spell, SpellGroup } from '@/types/spells';
 
@@ -41,6 +42,8 @@ export const SpellCard = memo(function SpellCard({
 
     const model = useMemo(() => spellCardModel(spell), [spell]);
 
+    const writable = useCanEditContent();
+
     const href = `/campaigns/${campaignId}/dm/spells/${spell.id}`;
 
     return (
@@ -50,14 +53,16 @@ export const SpellCard = memo(function SpellCard({
             className={ORNATE_CARD_CLASS}
         >
             <OrnateCorners />
-            <div className="absolute top-3 right-3 z-10">
-                <SpellCardMenu
-                    spell={spell}
-                    href={href}
-                    spellGroups={spellGroups}
-                    actions={actions}
-                />
-            </div>
+            {writable && (
+                <div className="absolute top-3 right-3 z-10">
+                    <SpellCardMenu
+                        spell={spell}
+                        href={href}
+                        spellGroups={spellGroups}
+                        actions={actions}
+                    />
+                </div>
+            )}
             <div className="grid grid-cols-[9rem_minmax(0,1fr)] gap-4 p-5 pb-9 @3xl:grid-cols-[15rem_minmax(0,1fr)]">
                 <EntityPortrait
                     src={model.icon}

@@ -15,6 +15,7 @@ import { CreateRaceDialog } from '@/components/races/CreateRaceDialog';
 import { RaceCard } from '@/components/races/RaceCard';
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
+import { useCanEditContent } from '@/lib/hooks/common';
 import { useRacesList } from '@/lib/hooks/races';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 
@@ -29,6 +30,8 @@ export function DMRacesPageClient({
 
     const list = useRacesList(campaignId);
 
+    const canEdit = useCanEditContent();
+
     const useSkillSummary = systemUiOf(system.key, system.modules).races
         ?.useSkillSummary;
 
@@ -42,6 +45,7 @@ export function DMRacesPageClient({
                 title={t('page.title')}
                 subtitle={t('page.subtitle', { count: total })}
                 actions={
+                    canEdit && (
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
@@ -55,9 +59,10 @@ export function DMRacesPageClient({
                             {t('page.create')}
                         </Button>
                     </>
+                    )
                 }
             />
-            <OnboardingHint id="dm.races" />
+            {canEdit && <OnboardingHint id="dm.races" />}
 
             <DmListBody
                 isLoading={list.isLoading}
@@ -98,13 +103,15 @@ export function DMRacesPageClient({
                 </>
             </DmListBody>
 
-            <CreateRaceDialog
-                open={list.createDialog.open}
-                onOpenChange={list.createDialog.setOpen}
-                campaignId={campaignId}
-                onCreateRace={list.actions.createRace}
-                status={list.createDialog.status}
-            />
+            {canEdit && (
+                <CreateRaceDialog
+                    open={list.createDialog.open}
+                    onOpenChange={list.createDialog.setOpen}
+                    campaignId={campaignId}
+                    onCreateRace={list.actions.createRace}
+                    status={list.createDialog.status}
+                />
+            )}
         </HudPage>
     );
 }

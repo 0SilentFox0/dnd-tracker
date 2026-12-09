@@ -1,7 +1,7 @@
 import { DMUnitsPageClient } from './page-client';
 
 import { getCachedUnits } from '@/lib/cache/reference-data';
-import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { requireCampaignMember } from '@/lib/server/campaigns/access';
 
 export default async function DMUnitsPage({
     params,
@@ -10,7 +10,7 @@ export default async function DMUnitsPage({
 }) {
     const { id } = await params;
 
-    await requireCampaignDM(id);
+    await requireCampaignMember(id);
 
     return (
         <DMUnitsPageClient
