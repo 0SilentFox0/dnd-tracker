@@ -33,7 +33,8 @@ function riderDice(
 ): string {
     const m = DICE_COUNT.exec(effect.extraDice);
 
-    if (!m || Number(m[1]) === 0 || !effect.upcastDice || steps <= 0) return effect.extraDice;
+    if (!m || Number(m[1]) === 0 || !effect.upcastDice || steps <= 0)
+        return effect.extraDice;
 
     const count = Math.min(
         Number(m[1]) + effect.upcastDice * steps,
@@ -56,7 +57,10 @@ const scaleRiderEffect = (
     };
 
     if (e.kind === 'dot')
-        return { ...e, damagePerRound: bump(e.damagePerRound) as typeof e.damagePerRound };
+        return {
+            ...e,
+            damagePerRound: bump(e.damagePerRound) as typeof e.damagePerRound,
+        };
 
     if (e.kind === 'dealDamage')
         return { ...e, amount: bump(e.amount) as typeof e.amount };
