@@ -1,0 +1,60 @@
+import { resetTurnState } from './turn-state';
+
+import { EffectMarker } from '@/lib/constants/battle';
+import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import { effectName } from '@/lib/utils/battle/common/terms';
+import {
+    actionsPerTurnPool,
+    setExtraActionPool,
+} from '@/lib/utils/battle/participant/helpers';
+import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
+import type { Ruleset } from '@/lib/utils/rules';
+import type { BattleParticipant } from '@/types/battle';
+import type { LogLine } from '@/types/text';
+
+export function resetTurnFlags(
+    updated: BattleParticipant,
+    original: BattleParticipant,
+    allParticipants: BattleParticipant[],
+    rng: Rng,
+    rules: Ruleset
+): {
+    participant: BattleParticipant;
+    skippedBy: { name: LogLine; percent: number } | undefined;
+} {
+    const skipChances = original.battleData.activeEffects.flatMap((e) =>
+        e.effects
+            .filter((d) => d.type === EffectMarker.SKIP_ACTION)
+            .map((d) => ({ name: effectName(e), percent: d.value }))
+    );
+
+    const skippedBy = isActive(updated)
+        ? skipChances.find((s) => rng() * 100 < s.percent)
+        : undefined;
+
+    const flagged = {
+        ...updated,
+        actionFlags: {
+            ...updated.actionFlags,
+            hasUsedAction: skippedBy !== undefined,
+            hasUsedBonusAction: hasEffectMarker(
+                original,
+                EffectMarker.NO_BONUS_ACTION
+            ),
+            hasUsedReaction: hasEffectMarker(
+                original,
+                EffectMarker.NO_REACTION
+            ),
+        },
+        battleData: resetTurnState(updated, { rules }),
+    };
+
+    return {
+        participant: setExtraActionPool(
+            flagged,
+            isActive(flagged) ? actionsPerTurnPool(flagged, allParticipants) : 0
+        ),
+        skippedBy,
+    };
+}

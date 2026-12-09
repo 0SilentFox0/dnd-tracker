@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { EffectMarker } from '@/lib/constants/battle';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import {
     GRAPPLED_BY_CASTER,
@@ -14,19 +13,15 @@ import {
     DurationSchema,
     FormulaSchema,
 } from '@/lib/utils/abilities/schema/common';
-import { ConditionSchema } from '@/lib/utils/abilities/schema/conditions';
 import {
     BASE_EFFECTS,
-    isBakedStat,
     NonRandomEffectSchema,
     RandomOfSchema,
-    StaticEffectSchema,
     SummonScalingSchema,
     WhenSchema,
 } from '@/lib/utils/abilities/schema/effects';
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
-import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
-import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
+import { DICE_RE } from '@/lib/utils/abilities/schema/kinds';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
 import { GrantSpellSchema } from '@/lib/utils/spells/model/grant-spell-schema';
 import {
@@ -37,12 +32,25 @@ import {
     MAP_EFFECT_SCHEMAS,
     SetWeatherSchema,
 } from '@/lib/utils/spells/model/map-effects';
+import { SpellTargetFilterSchema } from '@/lib/utils/spells/model/primitives';
 import {
-    bounded,
-    orFormula,
-    orFormulaOrCast,
-    SpellTargetFilterSchema,
-} from '@/lib/utils/spells/model/primitives';
+    GRANT_CAST_COSTS,
+    GrantAbilitySchema,
+    GrantCastSchema,
+    HitRiderSchema,
+    InlineCastSchema,
+    MoveSummonSchema,
+} from '@/lib/utils/spells/model/schema-grants';
+import {
+    CastTargetingSchema,
+    CastZoneSchema,
+    SpellDiceSchema,
+    SpellDieSidesSchema,
+    SpellResolutionSchema,
+    SpellTargetingSchema,
+    SpellZoneSchema,
+    TEMPLATE_SHAPES,
+} from '@/lib/utils/spells/model/schema-targeting';
 import {
     ATTACK_TARGET_ISSUE,
     attackNeedsEnemy,
@@ -58,10 +66,7 @@ import {
     type ZoneTrigger,
     ZoneTriggerSchema,
 } from '@/lib/utils/spells/model/zone-schema';
-import {
-    ZONE_TERRAIN,
-    zoneSchema,
-} from '@/lib/utils/spells/model/zone-schema-factory';
+import { ZONE_TERRAIN } from '@/lib/utils/spells/model/zone-schema-factory';
 
 export const SPELL_COSTS = [
     'action',
@@ -119,14 +124,24 @@ export type SpellCastingTime = z.infer<typeof SpellCastingTimeSchema>;
 
 export const SpellCostSchema = z.enum(SPELL_COSTS);
 
-export const TEMPLATE_SHAPES = [
-    'circle',
-    'cube',
-    'cone',
-    'line',
-    'cross',
-    'emanation',
-] as const;
+export {
+    CastTargetingSchema,
+    CastZoneSchema,
+    GRANT_CAST_COSTS,
+    GrantAbilitySchema,
+    InlineCastSchema,
+    SpellDiceSchema,
+    SpellDieSidesSchema,
+    SpellResolutionSchema,
+    SpellTargetingSchema,
+    SpellZoneSchema,
+    TEMPLATE_SHAPES,
+};
+export type {
+    CastZone,
+    SpellTargetFilter,
+    SpellZone,
+} from '@/lib/utils/spells/model/schema-targeting';
 
 export { TARGETING_BOUNDS, ZONE_MAX_ROUNDS };
 
@@ -138,265 +153,18 @@ export {
     ZoneTriggerSchema,
 };
 
-export const SpellZoneSchema = zoneSchema(orFormula(bounded('zoneRounds')));
-export const CastZoneSchema = zoneSchema(bounded('zoneRounds'));
-
-export type SpellZone = z.infer<typeof SpellZoneSchema>;
-export type CastZone = z.infer<typeof CastZoneSchema>;
-
 export { GRAPPLED_BY_CASTER, SpellTargetFilterSchema };
-
-const filterField = SpellTargetFilterSchema.optional();
-
-export type SpellTargetFilter = z.infer<typeof SpellTargetFilterSchema>;
-
-const targetingSchema = <
-    R extends z.ZodType,
-    S extends z.ZodType,
-    M extends z.ZodType,
-    Z extends z.ZodType,
->(
-    range: R,
-    size: S,
-    maxTargets: M,
-    zone: Z
-) =>
-    z.discriminatedUnion('kind', [
-        z.object({ kind: z.literal('self') }),
-        z.object({
-            kind: z.literal('ally'),
-            range: range.optional(),
-            filter: filterField,
-        }),
-        z.object({
-            kind: z.literal('enemy'),
-            range: range.optional(),
-            filter: filterField,
-            projectiles: z.boolean().optional(),
-        }),
-        z.object({ kind: z.literal('allyDead'), range: range.optional() }),
-        z.object({ kind: z.literal('allAlliesDead') }),
-        z.object({
-            kind: z.literal('area'),
-            side: z.enum(['ally', 'enemy']),
-            maxTargets,
-            range: range.optional(),
-            chain: z.boolean().optional(),
-            filter: filterField,
-            projectiles: z.boolean().optional(),
-        }),
-        z
-            .object({
-                kind: z.literal('template'),
-                shape: z.enum(TEMPLATE_SHAPES),
-                size,
-                side: z.enum(['ally', 'enemy', 'all']),
-                maxTargets,
-                range: range.optional(),
-                zone: zone.optional(),
-                hollow: z.boolean().optional(),
-                exact: z.boolean().optional(),
-                filter: filterField,
-            })
-            .refine((t) => t.exact === undefined || t.shape === 'circle', {
-                message: 'spellEditor.validation.exactCircleOnly',
-                path: ['exact'],
-            }),
-        z.object({ kind: z.literal('allAllies') }),
-        z.object({ kind: z.literal('allEnemies') }),
-        z.object({ kind: z.literal('everyone') }),
-    ]);
-
-export const SpellTargetingSchema = targetingSchema(
-    orFormula(bounded('range')),
-    orFormula(bounded('size')),
-    orFormulaOrCast(bounded('maxTargets')),
-    SpellZoneSchema
-);
-
-export const CastTargetingSchema = targetingSchema(
-    bounded('range'),
-    bounded('size'),
-    bounded('maxTargets'),
-    CastZoneSchema
-);
-
-export const SpellResolutionSchema = z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('auto') }),
-    z.object({
-        kind: z.literal('systemTest'),
-        test: z.string().min(1).max(40),
-        difficulty: z.string().max(20).optional(),
-        opposed: z.boolean().optional(),
-        slPenaltyPer: z.number().int().min(1).max(6).optional(),
-        onPass: z.enum(['none', 'half']).default('none'),
-    }),
-    z.object({
-        kind: z.literal('save'),
-        ability: z.enum(ABILITY_KEYS),
-        orAbility: z.enum(ABILITY_KEYS).optional(),
-        onSuccess: z.enum(['half', 'none']),
-        tags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
-        immunityAfterSave: z
-            .object({
-                rounds: z
-                    .number()
-                    .int()
-                    .min(1)
-                    .max(MAX_DURATION_ROUNDS)
-                    .optional(),
-                hours: z.number().int().min(1).max(24).optional(),
-            })
-            .refine((i) => i.rounds !== undefined || i.hours !== undefined, {
-                message: 'spellEditor.validation.immunityDuration',
-            })
-            .optional(),
-        saveModeIf: z
-            .array(
-                z.object({
-                    if: ConditionSchema,
-                    mode: z.enum(['advantage', 'disadvantage']),
-                })
-            )
-            .min(1)
-            .max(3)
-            .optional(),
-    }),
-    z.object({
-        kind: z.literal('attack'),
-        halfOnMiss: z.literal(true).optional(),
-    }),
-]);
 
 export const RaceModifierSchema = z.object({
     raceId: z.string().min(1),
     percent: z.number().min(-100).max(200),
 });
 
-export const SpellDiceSchema = z.number().int().min(0).max(40);
-
-export const SpellDieSidesSchema = z.union([
-    z.literal(4),
-    z.literal(6),
-    z.literal(8),
-    z.literal(10),
-    z.literal(12),
-    z.literal(20),
-]);
-
 const InputDiceSchema = z.object({
     kind: z.literal('inputDice'),
     label: z.string().trim().min(1).max(40),
     max: z.number().int().min(1).max(40),
 });
-
-const MoveSummonSchema = z.object({
-    kind: z.literal('moveSummon'),
-    feet: z.number().int().min(5).max(120).multipleOf(5),
-});
-
-export const InlineCastSchema = z
-    .object({
-        targeting: SpellTargetingSchema,
-        resolution: SpellResolutionSchema,
-        dice: z.number().int().min(0).max(40),
-        dieSides: SpellDieSidesSchema.optional(),
-        addAbilityMod: z.boolean().optional(),
-        damageBonus: z.number().int().min(-20).max(40).optional(),
-        effects: z.array(NonRandomEffectSchema).min(1).max(6),
-        moveSummonFeet: MoveSummonSchema.shape.feet.optional(),
-        anchorMarkId: z.string().min(1).max(40).optional(),
-        perObjectFeet: z.number().int().min(5).max(60).optional(),
-        auto: z
-            .object({ on: z.enum(['attackAgainstMarked', 'damageToMarked']) })
-            .optional(),
-    })
-    .refine(attackNeedsEnemy, ATTACK_TARGET_ISSUE);
-
-export const GRANT_CAST_COSTS = ['action', 'bonusAction', 'reaction'] as const;
-
-const GrantCastSchema = z.object({
-    kind: z.literal('grantCast'),
-    label: z.string().trim().min(1).max(60),
-    cost: z.enum(GRANT_CAST_COSTS),
-    uses: z.number().int().min(1).max(20).optional(),
-    duration: DurationSchema,
-    target: z.enum(['self', 'eventTarget']).optional(),
-    cast: InlineCastSchema,
-});
-
-const HitRiderSchema = z.object({
-    kind: z.literal('hitRider'),
-    attackKind: z.enum(['melee', 'ranged', 'any']),
-    extraDice: z.string().regex(DICE_RE),
-    upcastDice: z.number().int().min(1).max(10).optional(),
-    maxDice: z.number().int().min(1).max(30).optional(),
-    damageType: z.string().trim().min(1).max(30),
-    charges: z.number().int().min(1).max(10),
-    consumeOnMiss: z.boolean().optional(),
-    save: z
-        .object({
-            ability: z.enum(ABILITY_KEYS),
-            onFail: z.array(NonRandomEffectSchema).min(1).max(3),
-        })
-        .optional(),
-    expireAtTurnEnd: z.boolean().optional(),
-    duration: DurationSchema,
-    target: z.enum(['self', 'eventTarget']).optional(),
-});
-
-export const GrantAbilitySchema = z
-    .object({
-        kind: z.literal('grantAbility'),
-        ability: AbilitySchema,
-        target: z.enum(['self', 'targets']),
-        duration: DurationSchema,
-        useCasterDc: z.literal(true).optional(),
-        consumeOnUse: z.literal(true).optional(),
-        onSuccess: z.literal(true).optional(),
-        saveEnds: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),
-        markers: z
-            .array(
-                z.enum([
-                    EffectMarker.NO_BONUS_ACTION,
-                    EffectMarker.NO_REACTION,
-                    EffectMarker.SKIP_ACTION,
-                    EffectMarker.ACTION_OR_BONUS,
-                    EffectMarker.ONE_ATTACK,
-                ])
-            )
-            .min(1)
-            .max(5)
-            .optional(),
-        modifiers: z.array(StaticEffectSchema).min(1).max(6).optional(),
-    })
-    .superRefine((g, ctx) => {
-        if (g.useCasterDc && !g.ability.save) {
-            ctx.addIssue({
-                code: 'custom',
-                path: ['useCasterDc'],
-                message: 'spellEditor.validation.grantCasterDcNoSave',
-            });
-        }
-
-        if (g.ability.trigger.event !== 'passive') return;
-
-        g.ability.effects.forEach((e, i) => {
-            const nested = nestedEffects(e) ?? [e];
-
-            if (
-                nested.some(
-                    (n) => n.kind === 'modifyStat' && isBakedStat(n.stat)
-                )
-            ) {
-                ctx.addIssue({
-                    code: 'custom',
-                    path: ['ability', 'effects', i],
-                    message: 'spellEditor.validation.grantBakedStat',
-                });
-            }
-        });
-    });
 
 const DamageTypeListSchema = z
     .array(z.string().trim().min(1).max(30))

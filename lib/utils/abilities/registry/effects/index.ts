@@ -26,28 +26,25 @@ import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
 import {
     applyForcedAction,
     describeForcedAction,
-    pickWeighted,
 } from './forced';
 import {
     applyDealDamage,
-    applyDot,
     applyHeal,
-    applyHot,
     applyMaxHpBoost,
     applyTempHp,
     describeDealDamage,
-    describeDot,
     describeHeal,
-    describeHot,
     describeMaxHpBoost,
     describeTempHp,
 } from './hp';
+import { applyDot, applyHot, describeDot, describeHot } from './hp-dot';
 import { applyLeaveMap, describeLeaveMap } from './leave-map';
 import { applyManeuver, describeManeuver } from './maneuver';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
 import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
 import { applyPush, describePush } from './push';
+import { applyRandomOf, describeRandomOf } from './random-of';
 import {
     applyCleanse,
     applyCondition,
@@ -80,9 +77,7 @@ import type {
 import { applyWhen } from './when';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { textRef } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import type {
     Ability,
@@ -613,81 +608,8 @@ const BASE_EFFECT_REGISTRY: {
             { name: 'options', input: 'effects' },
             { name: 'weights', input: 'numberList', optional: true },
         ],
-        describe: (e) => {
-            const options = e.options.map(describeEffect);
-
-            if (!e.weights)
-                return [
-                    seg('summary.effects.randomOf', {
-                        options: {
-                            join: ' / ',
-                            items: options.flat(),
-                        },
-                    }),
-                ];
-
-            let from = 1;
-
-            const weights = e.weights;
-
-            const items = options.map((segments, idx) => {
-                const to = from + weights[idx] - 1;
-
-                const range = from === to ? `${from}` : `${from}–${to}`;
-
-                from = to + 1;
-
-                return seg('summary.effects.randomOfItem', {
-                    range,
-                    effect: { join: ', ', items: segments },
-                });
-            });
-
-            return [
-                seg('summary.effects.randomOfWeighted', {
-                    sides: from - 1,
-                    items: { join: '; ', items },
-                }),
-            ];
-        },
-        apply: (i) => {
-            const picked = pickWeighted(
-                i.effect.options,
-                i.effect.weights,
-                i.ctx.rng
-            );
-
-            const option = picked.option;
-
-            const targetIds =
-                'target' in option && option.target
-                    ? resolveTargetIds(
-                          option.target,
-                          i.ownerId,
-                          i.event,
-                          i.participants,
-                          { ...i.ctx, ability: i.ability }
-                      )
-                    : i.targetIds;
-
-            const r = applyEffect({ ...i, effect: option, targetIds });
-
-            const { roll, sides } = picked;
-
-            return roll === undefined || sides === undefined
-                ? r
-                : {
-                      ...r,
-                      messages: [
-                          textRef('abilityText.log.randomOfRoll', {
-                              ability: i.ability.name,
-                              roll,
-                              sides,
-                          }),
-                          ...r.messages,
-                      ],
-                  };
-        },
+        describe: (e) => describeRandomOf(e, describeEffect),
+        apply: (i) => applyRandomOf(i, applyEffect),
     },
     forcedAction: {
         kind: 'forcedAction',
