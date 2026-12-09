@@ -7,6 +7,8 @@ const FLAG_KEYS = [
     'suppress',
     'gas',
     'burnsOn',
+    'illusion',
+    'revealOnTrigger',
 ] as const satisfies ReadonlyArray<keyof SpellZone & keyof SpellZoneRuntime>;
 
 export function zoneFlagsOf(zone: SpellZone): Partial<SpellZoneRuntime> {

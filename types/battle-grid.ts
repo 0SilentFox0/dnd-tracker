@@ -246,6 +246,9 @@ export interface SpellZoneRuntime {
     suppress?: 'magic';
     gas?: true;
     burnsOn?: Array<'fire'>;
+    illusion?: { study: 'investigation' };
+    seenThroughBy?: string[];
+    revealOnTrigger?: true;
 }
 
 export interface WallSegment {

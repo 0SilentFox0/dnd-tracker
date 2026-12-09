@@ -3,6 +3,7 @@ import { gridOf } from './geometry';
 import { cellsOf, isOnMap } from './occupancy';
 
 import { modeSightedTargets } from '@/lib/utils/battle/modes/engine';
+import { illusoryCellsFor } from '@/lib/utils/battle/vision/illusion';
 import {
     sightBlockingCells,
     zonesAllowSight,
@@ -42,7 +43,7 @@ export function wallsAllowSight(
     return allowSight(
         map,
         wallsOf(map),
-        sightBlockingCells(map),
+        sightBlockingCells(map, illusoryCellsFor(map, viewer)),
         viewer,
         target
     );
@@ -70,7 +71,10 @@ export function sightedTargets(
 
     const walls = wallsOf(map);
 
-    const blocking = sightBlockingCells(map);
+    const blocking = sightBlockingCells(
+        map,
+        illusoryCellsFor(map, caster, ps)
+    );
 
     if (!walls.size && !blocking.size) return sighted;
 

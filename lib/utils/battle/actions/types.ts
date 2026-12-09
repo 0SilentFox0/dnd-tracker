@@ -48,6 +48,7 @@ export interface RunCoreActionResult {
     messages: LogLine[];
     actions?: BattleAction[];
     sceneState?: SystemSlot;
+    map?: BattleMapConfig;
 }
 
 export interface LegendaryAttackInput {

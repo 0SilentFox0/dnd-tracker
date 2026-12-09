@@ -87,20 +87,33 @@ export function visibleFrom(
     map: BattleMapConfig,
     source: GridPoint,
     radius: number,
-    tileBlocksSight: ReadonlySet<string> = new Set()
+    tileBlocksSight: ReadonlySet<string> = new Set(),
+    seeThrough?: ReadonlySet<string>
 ): Set<string> {
-    return visibleFromWith(map, source, radius, opaqueCells(map, tileBlocksSight));
+    return visibleFromWith(
+        map,
+        source,
+        radius,
+        opaqueCells(map, tileBlocksSight, seeThrough)
+    );
 }
 
 function opaqueCells(
     map: BattleMapConfig,
-    tileBlocksSight: ReadonlySet<string>
+    tileBlocksSight: ReadonlySet<string>,
+    seeThrough?: ReadonlySet<string>
 ): Set<string> {
     const opaque = new Set(tileBlocksSight);
 
-    for (const [key, terrain] of Object.entries(map.terrain ?? {}))
-        if (terrain.obscured || terrain.blocksSight || terrain.light === 'darkness')
+    for (const [key, terrain] of Object.entries(map.terrain ?? {})) {
+        const hollow = seeThrough?.has(key);
+
+        if (
+            (!hollow && (terrain.obscured || terrain.blocksSight)) ||
+            terrain.light === 'darkness'
+        )
             opaque.add(key);
+    }
 
     for (const key of map.sightBlocked ?? []) opaque.add(key);
 
@@ -161,11 +174,12 @@ export function visibleFromMany(
     map: BattleMapConfig,
     sources: readonly GridPoint[],
     radius: number,
-    tileBlocksSight: ReadonlySet<string> = new Set()
+    tileBlocksSight: ReadonlySet<string> = new Set(),
+    seeThrough?: ReadonlySet<string>
 ): Set<string> {
     const visible = new Set<string>();
 
-    const opaque = opaqueCells(map, tileBlocksSight);
+    const opaque = opaqueCells(map, tileBlocksSight, seeThrough);
 
     for (const source of sources)
         for (const cell of visibleFromWith(map, source, radius, opaque))
@@ -177,11 +191,12 @@ export function visibleFromMany(
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
 
 export function sightBlockingCells(
-    map: Pick<BattleMapConfig, 'terrain' | 'sightBlocked'>
+    map: Pick<BattleMapConfig, 'terrain' | 'sightBlocked'>,
+    seeThrough?: ReadonlySet<string>
 ): ReadonlySet<string> {
     const keys = [
         ...Object.keys(map.terrain ?? {}).filter(
-            (k) => map.terrain?.[k].blocksSight
+            (k) => map.terrain?.[k].blocksSight && !seeThrough?.has(k)
         ),
         ...(map.sightBlocked ?? []),
     ];

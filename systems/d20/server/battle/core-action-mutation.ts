@@ -78,6 +78,8 @@ export function coreActionMutation(
         participants: out.participants,
         pending: ctx.pending,
         events,
-        ...(Object.keys(patch).length > 0 && { scene: patch }),
+        ...((Object.keys(patch).length > 0 || out.map) && {
+            scene: { ...patch, ...(out.map && { map: out.map }) },
+        }),
     };
 }

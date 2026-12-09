@@ -34,7 +34,8 @@
     "castInterrupted": "Casting was interrupted: start again",
     "castContinued": "The casting was already continued this round",
     "castOverrun": "The credited time exceeds the remaining casting time",
-    "manualSpell": "Configure the spell mechanics or apply it manually"
+    "manualSpell": "Configure the spell mechanics or apply it manually",
+    "noIllusion": "No illusion nearby that you have not already seen through"
   },
   "core": {
     "done": "{icon} {name}: {action}{tail}",
@@ -42,7 +43,9 @@
     "freeAlly": "🔓 {name}: {action} — {target} is freed from: {effects}",
     "help": "🤝 {name}: {action} — the next attack against {target} has advantage until {name}'s next turn",
     "hideSpotted": " — 🎲 Stealth {total} vs passive Perception {dc}, spotted",
-    "hideHidden": " — 🎲 Stealth {total} vs passive Perception {dc}, hidden"
+    "hideHidden": " — 🎲 Stealth {total} vs passive Perception {dc}, hidden",
+    "studySeen": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, you see through it",
+    "studyFooled": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, still convincing"
   },
   "effects": {
     "hidden": "Hidden"

@@ -564,5 +564,9 @@
   "2026-12-09-save-again": {
     "title": "Shake off a spell with an action",
     "body": "Some spells (Irresistible Dance) end only when the affected creature spends an action to repeat its saving throw. The new core action does exactly that; fear and similar spells now allow the save only out of sight of their caster."
+  },
+  "2026-12-09-illusions": {
+    "title": "Study an illusion",
+    "body": "Illusory spells (Minor Illusion, Silent Image) now block sight for those fooled by them. Spend the new Study action to make an Investigation check against the spell DC and see through it; touching an illusion reveals it too, and truesight ignores it."
   }
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
+import { zoneIllusionShape } from '@/lib/utils/spells/model/zone-illusion-schema';
 import {
     ZoneBarrierSchema,
     ZoneMissileSchema,
@@ -52,6 +53,7 @@ export const zoneSchema = <N extends z.ZodType>(rounds: N) =>
             suppress: z.literal('magic').optional(),
             gas: z.literal(true).optional(),
             burnsOn: z.array(z.enum(['fire'])).min(1).max(1).optional(),
+            ...zoneIllusionShape,
         })
         .refine((z) => !(z.barrier && z.move), {
             message: 'spells.zone.barrierMove',

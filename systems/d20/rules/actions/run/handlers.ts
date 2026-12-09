@@ -31,6 +31,7 @@ import {
 } from '@/systems/d20/rules/actions/grapple';
 import type { CoreActionKey } from '@/systems/d20/rules/actions/keys';
 import type { CoreActionBody } from '@/systems/d20/rules/actions/schema';
+import { studiableZones, studyDcOf } from '@/systems/d20/rules/actions/study';
 import {
     passivePerception,
     rollCheck,
@@ -283,6 +284,77 @@ const hide: Handler<'hide'> = ({
     };
 };
 
+const study: Handler<'study'> = ({
+    actor,
+    spent,
+    participants,
+    rules,
+    rng,
+    round,
+    map,
+    done,
+}) => {
+    let seen = map;
+
+    let ps = replaceParticipant(participants, spent);
+
+    const lines: LogLine[] = [];
+
+    for (const [zoneId, zone] of studiableZones(map, actor, rules)) {
+        const dc = studyDcOf(zone);
+
+        const check = rollCheck({
+            actor,
+            subject: { skill: 'investigation' },
+            participants,
+            rules,
+            rng,
+            round,
+            needed: dc,
+            map,
+        });
+
+        const found = check.total >= dc;
+
+        const live = seen?.spellZones?.[zoneId];
+
+        if (found && seen && live)
+            seen = {
+                ...seen,
+                spellZones: {
+                    ...seen.spellZones,
+                    [zoneId]: {
+                        ...live,
+                        seenThroughBy: [
+                            ...(live.seenThroughBy ?? []),
+                            actor.basicInfo.id,
+                        ],
+                    },
+                },
+            };
+
+        if (check.uses) ps = applyRollUses(ps, check.uses, round);
+
+        lines.push(
+            textRef(
+                found
+                    ? 'battleActions.core.studySeen'
+                    : 'battleActions.core.studyFooled',
+                { spell: zone.spellName, total: check.total, dc }
+            ),
+            ...(check.rollModLines ?? [])
+        );
+    }
+
+    const result = done('🔍', spent);
+
+    return {
+        participants: ps,
+        messages: [...result.messages, ...lines],
+        ...(seen && seen !== map && { map: seen }),
+    };
+};
+
 const ready: Handler<'ready'> = ({ spent, round, done }) =>
     done('⏳', {
         ...spent,
@@ -313,4 +385,5 @@ export const CORE_ACTION_HANDLERS: { [K in CoreActionKey]: Handler<K> } = {
         ),
     escape: (ctx) => asResult(runEscape(grappleInput(ctx))),
     saveAgain,
+    study,
 };

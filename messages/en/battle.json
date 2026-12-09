@@ -351,7 +351,8 @@
       "grapple": "A contest (2014) or saving throw (2024): the target becomes grappled.",
       "shove": "A contest (2014) or saving throw (2024): knock the target prone or push it 5 ft.",
       "escape": "A contest against the grappler (or against a fixed DC): removes the grappled or restrained condition (web, constrict).",
-      "saveAgain": "Repeat the saving throw against an effect that can only be ended by spending an action."
+      "saveAgain": "Repeat the saving throw against an effect that can only be ended by spending an action.",
+      "study": "An Investigation check against the spell DC: on a success you see through the illusion within 60 ft."
     }
   },
   "actions": {

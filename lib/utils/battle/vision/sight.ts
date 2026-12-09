@@ -1,4 +1,5 @@
 import { lightEmitters } from './emitters';
+import { illusoryCellsFor } from './illusion';
 import { lightAt, type LightEmitter } from './light';
 
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
@@ -76,8 +77,15 @@ export function sightBlocked(
 
     const atCells = cellsOf(at, grid);
 
+    const hollow = illusoryCellsFor(env.map, viewer, env.participants);
+
     const obscured =
-        !!terrain && atCells.some((c) => terrain[cellKey(c)]?.obscured);
+        !!terrain &&
+        atCells.some((c) => {
+            const key = cellKey(c);
+
+            return terrain[key]?.obscured && !hollow.has(key);
+        });
 
     if (obscured)
         return !hasSenseOf(env, viewer, seen, ['blindsight', 'truesight']);

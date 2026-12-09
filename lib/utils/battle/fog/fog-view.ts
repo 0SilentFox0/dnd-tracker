@@ -7,6 +7,7 @@ import { centreCell } from '@/lib/utils/battle/grid/map-scene';
 import { cellsOf, isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import { isOffMap } from '@/lib/utils/battle/participant/off-map';
+import { hasIllusions, illusoryCellsFor } from '@/lib/utils/battle/vision/illusion';
 import { visibleFrom, visibleFromMany } from '@/lib/utils/battle/vision/shadowcast';
 import type { BattleParticipant } from '@/types/battle';
 import type {
@@ -75,12 +76,24 @@ export function fogView({
                             )?.basicInfo.side))
         );
 
-        const cells = visibleFromMany(
-            map,
-            viewers.map((p) => centreCell(p, gridOf(map))),
-            radius,
-            tileBlocksSight
-        );
+        const cells = hasIllusions(map)
+            ? viewers.flatMap((p) => [
+                  ...visibleFromMany(
+                      map,
+                      [centreCell(p, grid)],
+                      radius,
+                      tileBlocksSight,
+                      illusoryCellsFor(map, p, [...participants], {
+                          bySide: true,
+                      })
+                  ),
+              ])
+            : visibleFromMany(
+                  map,
+                  viewers.map((p) => centreCell(p, grid)),
+                  radius,
+                  tileBlocksSight
+              );
 
         for (const cell of cells) visible.add(cell);
     }

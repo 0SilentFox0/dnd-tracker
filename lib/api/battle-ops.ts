@@ -91,7 +91,8 @@ export type CoreActionBody =
               | 'ready'
               | 'standUp'
               | 'escape'
-              | 'saveAgain';
+              | 'saveAgain'
+              | 'study';
           participantId: string;
       }
     | {

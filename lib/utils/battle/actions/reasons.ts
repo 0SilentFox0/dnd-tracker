@@ -20,6 +20,7 @@ export const ACTION_REASONS = [
     'standNoMovement',
     'notGrappled',
     'noActionSave',
+    'noIllusion',
     'noAdjacentAlly',
     'noBoundAlly',
     'noAdjacentEnemy',

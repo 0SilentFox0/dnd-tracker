@@ -15,4 +15,5 @@ export const CORE_ACTION_REGISTRY: Record<CoreActionKey, CoreActionDef> = {
     shove: { cost: 'action', target: 'enemyAdjacent' },
     escape: { cost: 'action', target: 'none' },
     saveAgain: { cost: 'action', target: 'none' },
+    study: { cost: 'action', target: 'none' },
 };
