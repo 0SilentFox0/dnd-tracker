@@ -1,14 +1,13 @@
-import '@/components/systems/registry';
 import '@/lib/server/systems/registry';
 import { NewCharacterForm } from '@/components/characters/NewCharacterForm';
-import { systemUiOf } from '@/components/systems';
-import { SystemGate } from '@/components/systems/SystemGate';
+import { SystemDraftForm } from '@/components/systems/SystemDraftForm';
 import {
     CharacterType,
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 
 export default async function NewCharacterPage({
     params,
@@ -30,13 +29,13 @@ export default async function NewCharacterPage({
 
     const { system } = parseRules(campaign.rules);
 
-    const DraftForm = systemUiOf(system.key).DraftForm;
-
-    if (DraftForm) {
+    if (ruleSystemOf({ system }).creation) {
         return (
-            <SystemGate system={system}>
-                <DraftForm campaignId={id} dm={{ characterType }} />
-            </SystemGate>
+            <SystemDraftForm
+                system={system}
+                campaignId={id}
+                dm={{ characterType }}
+            />
         );
     }
 

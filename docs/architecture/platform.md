@@ -99,3 +99,16 @@ Themed surfaces use Tailwind tokens from `app/globals.css` (`bg-hud-page/surface
 ## Ігровий годинник, Ч10b
 
 `GAME_CLOCK_EVENT = 'game-clock'` з payload `GameClockEvent { campaignId, gameMinutes }` летить на `private-notify-<userId>` ДМа й усіх учасників (`publishGameClock` через `publishToUsers`, патерн `after()` з `notify.ts`). Клієнт — лише `useNotificationsSync`: `setQueryData(campaignKeys.clock(id))` без рефетчу й точкова інвалідація кешованих листів персонажів, де є прострочений запис (`hasExpiredSheetEffects`); `notificationKeys` не чіпаються. Маршрути: `GET/POST /api/campaigns/[id]/clock` (POST лише ДМ, `minutes` 1..43200), `GET /dm-requests`, `PATCH /dm-requests/[logId]` (сповіщення `dmRequest`/`dmAnswer`), `DELETE .../sheet-effects/[entryId]`. Міграція `20261230000000_game_clock_sheet_effects` лише додає колонки `campaigns.gameMinutes` і `characters.sheetEffects`.
+
+## Бандл: заміри й правила (2026-12-09)
+
+Метод: `NEXT_DIST_DIR=.next-build VERCEL=1 NODE_OPTIONS=--max-old-space-size=8192 pnpm exec next build`, далі для кожного `server/app/<route>/page_client-reference-manifest.js` береться `entryJSFiles` і сумується gzip чанків (разом із ~118 KB спільного). Суми «приписаних частин» з `next experimental-analyze` НЕ є first-load: вони рахують усі чанки маршруту, у тому числі ліниві (так з'явились хибні «wfrp 360 KB, fx 314 KB, grid/layout 87 KB, api-errors 51 KB» для списку юнітів; реально там wfrp ~19 KB, fx немає, `api-errors.ts` ≈ 9 KB gzip, `grid/layout.ts` ≈ 4 KB).
+
+Правило: сторінка не імпортує eager UI-корінь `@/components/systems/registry`; форму створення системи бере клієнтський `SystemDraftForm` під `SystemGate`, а наявність форми сервер вирішує через `ruleSystemOf(rules).creation`.
+
+| Роут | До | Після |
+|---|---|---|
+| `campaigns/[id]/character/new`, `character/draft` | 604 | 208 |
+| `campaigns/[id]/dm/characters/new` | 601 | 199 |
+| `dm/units` | 254 | 254 |
+| `dm/spells` | 255 | 253 |

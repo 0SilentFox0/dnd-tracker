@@ -1,9 +1,8 @@
 import { redirect } from 'next/navigation';
 
-import '@/components/systems/registry';
 import '@/lib/server/systems/registry';
 import { PlayerDraftForm } from '@/components/characters/player-draft/PlayerDraftForm';
-import { systemUiOf } from '@/components/systems';
+import { SystemDraftForm } from '@/components/systems/SystemDraftForm';
 import { SystemGate } from '@/components/systems/SystemGate';
 import type { GoalKind } from '@/lib/constants/characters';
 import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
@@ -13,6 +12,7 @@ import { findPendingDraft } from '@/lib/server/characters/core/find-player-chara
 import { validateAbilityScores } from '@/lib/utils/characters/generate';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { DraftInput } from '@/types/characters';
 
 export default async function PlayerDraftPage({
@@ -32,9 +32,7 @@ export default async function PlayerDraftPage({
 
     const rules = parseRules(campaign.rules);
 
-    const DraftForm = systemUiOf(rules.system.key).DraftForm;
-
-    if (DraftForm) {
+    if (ruleSystemOf(rules).creation) {
         const initialIdentity = {
             name: c.name,
             alignment: c.alignment ?? undefined,
@@ -47,13 +45,12 @@ export default async function PlayerDraftPage({
         };
 
         return (
-            <SystemGate system={rules.system}>
-                <DraftForm
-                    campaignId={id}
-                    characterId={c.id}
-                    initialIdentity={initialIdentity}
-                />
-            </SystemGate>
+            <SystemDraftForm
+                system={rules.system}
+                campaignId={id}
+                characterId={c.id}
+                initialIdentity={initialIdentity}
+            />
         );
     }
 

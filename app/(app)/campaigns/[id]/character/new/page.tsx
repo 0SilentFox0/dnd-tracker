@@ -1,13 +1,13 @@
 import { redirect } from 'next/navigation';
 
-import '@/components/systems/registry';
 import '@/lib/server/systems/registry';
 import { PlayerDraftForm } from '@/components/characters/player-draft/PlayerDraftForm';
-import { systemUiOf } from '@/components/systems';
+import { SystemDraftForm } from '@/components/systems/SystemDraftForm';
 import { SystemGate } from '@/components/systems/SystemGate';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { findPlayerCharacterId } from '@/lib/server/characters/core/find-player-character';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 
 export default async function NewPlayerCharacterPage({
     params,
@@ -28,14 +28,8 @@ export default async function NewPlayerCharacterPage({
 
     const { system } = parseRules(campaign.rules);
 
-    const DraftForm = systemUiOf(system.key).DraftForm;
-
-    if (DraftForm) {
-        return (
-            <SystemGate system={system}>
-                <DraftForm campaignId={id} />
-            </SystemGate>
-        );
+    if (ruleSystemOf({ system }).creation) {
+        return <SystemDraftForm system={system} campaignId={id} />;
     }
 
     return (
