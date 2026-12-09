@@ -20,8 +20,9 @@ import {
 vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: vi.fn(),
-        character: { update: vi.fn() },
+        character: { update: vi.fn(), findUnique: vi.fn() },
         feat: { findFirst: vi.fn() },
+        spell: { findMany: vi.fn() },
         career: { findFirst: vi.fn() },
     },
 }));
@@ -306,5 +307,83 @@ describe('undoAdvance', () => {
                 },
             },
         ]);
+    });
+});
+
+describe('spell purchase (SPELL-2)', () => {
+    const spellEntry = { ...entry, kind: 'spell', key: 'b', cost: 100 };
+
+    it('loads the lists of the known and the wanted spell and appends it to knownSpells', async () => {
+        lockWith({ experience: 500, characteristics: {} });
+        db.character.findUnique.mockResolvedValue({
+            knownSpells: ['a'],
+        } as never);
+        db.spell.findMany.mockResolvedValue([
+            { id: 'a', lists: ['School of Embers'] },
+            { id: 'b', lists: ['School of Embers'] },
+        ] as never);
+        vi.mocked(planPurchase).mockReturnValue({
+            ok: true,
+            next,
+            entry: spellEntry,
+        } as never);
+
+        const result = await advanceCharacter(gate(), {
+            kind: 'spell',
+            key: 'b',
+        });
+
+        expect(db.spell.findMany).toHaveBeenCalledWith({
+            where: { campaignId: 'camp', id: { in: ['a', 'b'] } },
+            select: { id: true, lists: true },
+        });
+
+        const req = vi.mocked(planPurchase).mock.calls[0]![0];
+
+        expect(req.spell).toMatchObject({
+            known: ['a'],
+            lists: { a: ['School of Embers'], b: ['School of Embers'] },
+        });
+        expect(db.character.update).toHaveBeenCalledWith({
+            where: { id: 'c1' },
+            data: { characteristics: next, knownSpells: ['a', 'b'] },
+        });
+        expect(result.knownSpells).toEqual(['a', 'b']);
+    });
+
+    it('maps FREE_PICK to 409', async () => {
+        lockWith({ experience: 500, characteristics: {} });
+        db.spell.findMany.mockResolvedValue([] as never);
+        vi.mocked(planPurchase).mockReturnValue({
+            ok: false,
+            error: 'FREE_PICK',
+        } as never);
+
+        await expect(
+            advanceCharacter(gate(), { kind: 'spell', key: 'b' })
+        ).rejects.toMatchObject({
+            message: WFRP_ERRORS.ADVANCE_SPELL_FREE,
+            status: 409,
+        });
+    });
+
+    it('undo takes the bought spell back out of knownSpells', async () => {
+        lockWith({ experience: 500, characteristics: {} });
+        db.character.findUnique.mockResolvedValue({
+            knownSpells: ['a', 'b'],
+        } as never);
+        vi.mocked(planUndo).mockReturnValue({
+            ok: true,
+            next,
+            entry: spellEntry,
+        } as never);
+
+        const result = await undoAdvance(gate());
+
+        expect(db.character.update).toHaveBeenCalledWith({
+            where: { id: 'c1' },
+            data: { characteristics: next, knownSpells: ['a'] },
+        });
+        expect(result.knownSpells).toEqual(['a']);
     });
 });

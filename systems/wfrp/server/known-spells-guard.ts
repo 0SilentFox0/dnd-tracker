@@ -1,6 +1,7 @@
 import { ContentError, prisma } from '@/lib/server/systems/kit';
 import { readSpellLists } from '@/lib/utils/battle/kit';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { boughtSpellsOf } from '@/systems/wfrp/rules/advancement/spell-purchase';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import {
     pickViolation,
@@ -39,6 +40,7 @@ export async function guardWfrpKnownSpells(input: {
             current,
             next,
             listsOf: (id) => lists.get(id) ?? [],
+            bought: boughtSpellsOf(c.ledger),
         })
     )
         throw new ContentError(WFRP_ERRORS.SPELL_PICK_LIMIT, 409);

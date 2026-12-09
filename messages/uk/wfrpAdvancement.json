@@ -17,6 +17,7 @@
     "rank": "Ранг {rank}/{max}",
     "rankOnly": "Ранг {rank}",
     "unknownTalent": "Невідомий талант",
+    "unknownSpell": "Невідоме заклинання",
     "noTalents": "У каталозі немає талантів із ціною в досвіді.",
     "ledgerEmpty": "Покупок ще не було.",
     "spent": "{cost} досвіду",

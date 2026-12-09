@@ -6,7 +6,14 @@ const mutate = vi.fn(() => Promise.resolve());
 
 let pending = false;
 
-const characteristics = vi.hoisted(() => ({ talents: {} as Record<string, number> }));
+const characteristics = vi.hoisted(() => ({
+    talents: {} as Record<string, number>,
+    aLists: [] as string[],
+}));
+
+vi.mock('@/systems/wfrp/hooks/useAdvance', () => ({
+    useAdvance: () => ({ buy: vi.fn(), isPending: false, error: null }),
+}));
 
 vi.mock('@/lib/hooks/feats', () => ({
     useFeats: () => ({
@@ -23,6 +30,7 @@ vi.mock('@/lib/hooks/feats', () => ({
                                 kind: 'wfrpSpellPick',
                                 spellLists: ['Cantrips'],
                                 count: 1,
+                                xp: 'petty',
                             },
                         ],
                     },
@@ -46,6 +54,9 @@ vi.mock('@/lib/hooks/spells', () => ({
                 id: 'a',
                 name: 'Aethyric Armour',
                 level: 0,
+                get lists() {
+                    return characteristics.aLists;
+                },
                 casting: { magic: {} },
             },
             { id: 'b', name: 'Bolt', level: 0, casting: { magic: {} } },
@@ -109,5 +120,21 @@ describe('KnownSpellsEditor', () => {
 
         view.unmount();
         characteristics.talents = {};
+    });
+
+    it('offers the priced XP select once the free picks are used', () => {
+        characteristics.talents = { 'minor-gift': 1 };
+        characteristics.aLists = ['Cantrips'];
+
+        const view = render(
+            <KnownSpellsEditor campaignId="c" characterId="h" isDM={false} />
+        );
+
+        expect(screen.getByText('wfrpMagic.ui.sheet.known.learn')).toBeTruthy();
+        expect(screen.queryByText('wfrpMagic.ui.sheet.known.choose')).toBeNull();
+
+        view.unmount();
+        characteristics.talents = {};
+        characteristics.aLists = [];
     });
 });

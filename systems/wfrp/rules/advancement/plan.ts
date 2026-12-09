@@ -12,6 +12,11 @@ import { type CareerCtx, careerPrice, inCareer, tickKey } from './career';
 import { advanceCost, advanceTarget, talentCost } from './cost';
 import type { AdvancementRules } from './rules';
 import {
+    boughtSpellsOf,
+    quoteSpell,
+    type SpellPurchaseCtx,
+} from './spell-purchase';
+import {
     advanceModFor,
     purchaseExcluded,
     type PurchaseMods,
@@ -19,7 +24,7 @@ import {
 } from './talent-mods';
 
 export type PurchaseRequest = {
-    kind: 'characteristic' | 'skill' | 'talent';
+    kind: 'characteristic' | 'skill' | 'talent' | 'spell';
     key: string;
 };
 
@@ -31,7 +36,8 @@ export type PurchaseError =
     | 'UNKNOWN_TALENT'
     | 'TALENT_NO_COST'
     | 'ADVANCE_OUT_OF_CAREER'
-    | 'EXCLUDED';
+    | 'EXCLUDED'
+    | 'FREE_PICK';
 
 export type PurchaseTalent = {
     id: string;
@@ -54,6 +60,8 @@ export type PurchaseInput = {
     talent?: PurchaseTalent;
     /** `purchaseModsOf` of the bought talents */
     mods?: PurchaseMods;
+    /** Spell picks, known spells and their lists, for `kind: 'spell'` */
+    spell?: SpellPurchaseCtx;
     career?: CareerCtx;
     now: string;
     id: string;
@@ -160,8 +168,52 @@ const withoutTraining = ({
     ...rest
 }: DowntimeState): DowntimeState => rest;
 
+function withEntry(c: Characteristics, entry: LedgerEntry): Characteristics {
+    const full = [...c.ledger, entry];
+
+    const dropped = full.slice(0, Math.max(0, full.length - LEDGER_MAX));
+
+    return {
+        ...c,
+        ledger: full.slice(dropped.length),
+        spentArchived:
+            c.spentArchived + dropped.reduce((sum, e) => sum + e.cost, 0),
+    };
+}
+
+function planSpell(input: PurchaseInput): PurchaseResult {
+    const { characteristics, request } = input;
+
+    const quote = input.spell
+        ? quoteSpell(
+              input.spell,
+              boughtSpellsOf(characteristics.ledger),
+              request.key
+          )
+        : ({ error: 'UNKNOWN_KEY' } as const);
+
+    if ('error' in quote) return { ok: false, error: quote.error };
+
+    if (input.available < quote.cost)
+        return { ok: false, error: 'INSUFFICIENT_XP' };
+
+    const entry: LedgerEntry = {
+        id: input.id,
+        at: input.now,
+        kind: 'spell',
+        key: request.key,
+        from: quote.from,
+        to: quote.from + 1,
+        cost: quote.cost,
+    };
+
+    return { ok: true, next: withEntry(characteristics, entry), entry };
+}
+
 export function planPurchase(input: PurchaseInput): PurchaseResult {
     const { characteristics, request, rules } = input;
+
+    if (request.kind === 'spell') return planSpell(input);
 
     const step = input.step ?? 1;
 
@@ -265,20 +317,5 @@ export function planPurchase(input: PurchaseInput): PurchaseResult {
             ? { ...ticked, downtime: withoutTraining(ticked.downtime) }
             : ticked;
 
-    const full = [...advanced.ledger, entry];
-
-    const dropped = full.slice(0, Math.max(0, full.length - LEDGER_MAX));
-
-    const spentArchived =
-        advanced.spentArchived + dropped.reduce((sum, e) => sum + e.cost, 0);
-
-    return {
-        ok: true,
-        next: {
-            ...advanced,
-            ledger: full.slice(dropped.length),
-            spentArchived,
-        },
-        entry,
-    };
+    return { ok: true, next: withEntry(advanced, entry), entry };
 }

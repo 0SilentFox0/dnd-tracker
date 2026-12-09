@@ -126,6 +126,7 @@
         "empty": "No spells assigned directly.",
         "pick": "{name} {chosen}/{count}",
         "choose": "Choose spell",
+        "learn": "Learn for XP",
         "outside": "Other",
         "remove": "Remove spell"
       }

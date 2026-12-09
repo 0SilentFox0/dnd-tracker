@@ -7,6 +7,7 @@ export const WFRP_ERRORS = {
     ADVANCE_MAX_RANK: 'wfrpErrors.advanceMaxRank',
     ADVANCE_NOT_SUPPORTED: 'wfrpErrors.advanceNotSupported',
     ADVANCE_OUT_OF_CAREER: 'wfrpErrors.advanceOutOfCareer',
+    ADVANCE_SPELL_FREE: 'wfrpErrors.advanceSpellFree',
     ADVANCE_UNKNOWN: 'wfrpErrors.advanceUnknown',
     ANIMOSITY_COMPELLED: 'wfrpErrors.animosityCompelled',
     BATTLE_CHANNEL_UNSUPPORTED: 'wfrpErrors.battleChannelUnsupported',

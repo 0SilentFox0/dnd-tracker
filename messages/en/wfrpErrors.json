@@ -7,6 +7,7 @@
   "advanceNotSupported": "Experience advancement is not available in this rule system",
   "advanceExcluded": "Magic Resistance and spellcasting (Channelling, spell lists) cannot be combined",
   "advanceOutOfCareer": "Outside the career only characteristics and basic skills can be advanced",
+  "advanceSpellFree": "A free pick of this talent is still unused — choose the spell without XP",
   "advanceUnknown": "Unknown advancement target",
   "spellPickLimit": "This spell is outside the talent's pool or its free picks are used up",
   "animosityCompelled": "Animosity: insult, provoke or attack {group} before ending the turn (the GM may release)",

@@ -18,10 +18,20 @@ export function useAdvance(campaignId: string, characterId: string) {
     const queryClient = useQueryClient();
 
     // the response already carries the new characteristics, so the detail query is patched instead of refetched
-    const applyDelta = ({ characteristics, experience }: AdvanceResult) =>
+    const applyDelta = ({
+        characteristics,
+        experience,
+        knownSpells,
+    }: AdvanceResult) =>
         queryClient.setQueryData<Character>(
             characterKeys.detail(campaignId, characterId),
-            (old) => old && { ...old, characteristics, experience }
+            (old) =>
+                old && {
+                    ...old,
+                    characteristics,
+                    experience,
+                    ...(knownSpells ? { knownSpells } : {}),
+                }
         );
 
     const mutation = useCrudMutation({

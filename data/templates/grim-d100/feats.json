@@ -1466,7 +1466,7 @@
     "slug": "lore-casting-embers",
     "name": "Lore Casting (Embers)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Embers.",
+    "description": "Learn one spell of your choice from the School of Embers; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1478,10 +1478,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Embers"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1491,7 +1493,7 @@
     "slug": "lore-casting-gloam",
     "name": "Lore Casting (Gloam)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Gloam.",
+    "description": "Learn one spell of your choice from the School of Gloam; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1503,10 +1505,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Gloam"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1516,7 +1520,7 @@
     "slug": "lore-casting-radiance",
     "name": "Lore Casting (Radiance)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Radiance.",
+    "description": "Learn one spell of your choice from the School of Radiance; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1528,10 +1532,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Radiance"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1541,7 +1547,7 @@
     "slug": "lore-casting-alloy",
     "name": "Lore Casting (Alloy)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Alloy.",
+    "description": "Learn one spell of your choice from the School of Alloy; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1553,10 +1559,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Alloy"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1566,7 +1574,7 @@
     "slug": "lore-casting-verdance",
     "name": "Lore Casting (Verdance)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Verdance.",
+    "description": "Learn one spell of your choice from the School of Verdance; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1578,10 +1586,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Verdance"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1591,7 +1601,7 @@
     "slug": "lore-casting-firmament",
     "name": "Lore Casting (Firmament)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Firmament.",
+    "description": "Learn one spell of your choice from the School of Firmament; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1603,10 +1613,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Firmament"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1616,7 +1628,7 @@
     "slug": "lore-casting-dusk",
     "name": "Lore Casting (Dusk)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Dusk.",
+    "description": "Learn one spell of your choice from the School of Dusk; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1628,10 +1640,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Dusk"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -1641,7 +1655,7 @@
     "slug": "lore-casting-wilds",
     "name": "Lore Casting (Wilds)",
     "type": "general",
-    "description": "Lets the hero cast spells from the School of Wilds.",
+    "description": "Learn one spell of your choice from the School of Wilds; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1653,10 +1667,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "School of Wilds"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -2315,7 +2331,7 @@
     "slug": "dark-weave-pact",
     "name": "Dark Weave (Pact)",
     "type": "general",
-    "description": "Lets the hero cast spells from the Pact Rites at a cost to the soul.",
+    "description": "Learn one spell of your choice from the Pact Rites at a cost to the soul; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -2327,10 +2343,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "Pact Rites"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }
@@ -2340,7 +2358,7 @@
     "slug": "dark-weave-grave",
     "name": "Dark Weave (Grave)",
     "type": "general",
-    "description": "Lets the hero cast spells from the Grave Rites at a cost to the soul.",
+    "description": "Learn one spell of your choice from the Grave Rites at a cost to the soul; learn more of them for XP.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -2352,10 +2370,12 @@
         },
         "effects": [
           {
-            "kind": "wfrpSpellList",
+            "kind": "wfrpSpellPick",
             "spellLists": [
               "Grave Rites"
-            ]
+            ],
+            "count": 1,
+            "xp": "arcane"
           }
         ]
       }

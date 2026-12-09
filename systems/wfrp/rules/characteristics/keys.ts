@@ -22,7 +22,7 @@ import {
 export type LedgerEntry = {
     id: string;
     at: string;
-    kind: 'characteristic' | 'skill' | 'talent';
+    kind: 'characteristic' | 'skill' | 'talent' | 'spell';
     key: string;
     from: number;
     to: number;
@@ -253,7 +253,12 @@ function readCareer(raw: unknown): CareerState | undefined {
     return { ...snapshot, ...(change ? { lastChange: change } : {}) };
 }
 
-const LEDGER_KINDS: readonly unknown[] = ['characteristic', 'skill', 'talent'];
+const LEDGER_KINDS: readonly unknown[] = [
+    'characteristic',
+    'skill',
+    'talent',
+    'spell',
+];
 
 const isLedgerEntry = (v: unknown): v is LedgerEntry =>
     isRecord(v) &&

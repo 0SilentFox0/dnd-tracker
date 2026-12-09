@@ -3,6 +3,11 @@
 import { useCharacter, useUpdateCharacter } from '@/lib/hooks/characters';
 import { useFeats } from '@/lib/hooks/feats';
 import { useSpells } from '@/lib/hooks/spells';
+import { useAdvance } from '@/systems/wfrp/hooks/useAdvance';
+import {
+    boughtSpellsOf,
+    quoteSpell,
+} from '@/systems/wfrp/rules/advancement/spell-purchase';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import {
     allocatePicks,
@@ -22,6 +27,8 @@ export interface PickView {
     chosen: string[];
     full: boolean;
     options: SpellOption[];
+    /** Spells learnable for XP once the free picks are used, priced in the label */
+    buyOptions: SpellOption[];
 }
 
 /** Known spells of a hero grouped by the talent picks that grant them; spells outside every pick are `outside` */
@@ -36,6 +43,8 @@ export function useKnownSpells(campaignId: string, characterId: string) {
         awaitInvalidation: true,
     });
 
+    const advance = useAdvance(campaignId, characterId);
+
     if (!character.data) return undefined;
 
     const known = (character.data.knownSpells as string[] | null) ?? [];
@@ -48,9 +57,25 @@ export function useKnownSpells(campaignId: string, characterId: string) {
 
     const listsOf = (id: string) => byId.get(id)?.lists ?? [];
 
-    const { talents } = readCharacteristics(character.data);
+    const { talents, ledger } = readCharacteristics(character.data);
 
     const picks = spellPicksOf(talents, featsById);
+
+    const ctx = {
+        picks,
+        known,
+        lists: Object.fromEntries(all.map((s) => [s.id, s.lists ?? []])),
+    };
+
+    const bought = boughtSpellsOf(ledger);
+
+    const priced = (id: string, name: string): SpellOption[] => {
+        const quote = quoteSpell(ctx, bought, id);
+
+        return 'error' in quote
+            ? []
+            : [{ value: id, label: `${name} · ${quote.cost} XP` }];
+    };
 
     const { chosen, outside } = allocatePicks(known, picks, listsOf);
 
@@ -63,6 +88,15 @@ export function useKnownSpells(campaignId: string, characterId: string) {
         options: all
             .filter((s) => !known.includes(s.id) && inPool(p, s.lists ?? []))
             .map((s) => ({ value: s.id, label: s.name })),
+        buyOptions:
+            p.xp && chosen[i].length >= p.count
+                ? all
+                      .filter(
+                          (s) =>
+                              !known.includes(s.id) && inPool(p, s.lists ?? [])
+                      )
+                      .flatMap((s) => priced(s.id, s.name))
+                : [],
     }));
 
     const save = (next: string[]) =>
@@ -78,6 +112,9 @@ export function useKnownSpells(campaignId: string, characterId: string) {
             .map((s) => ({ value: s.id, label: s.name })),
         add: (id: string) => id && save([...known, id]),
         remove: (id: string) => save(known.filter((k) => k !== id)),
-        isPending: update.isPending,
+        buy: (id: string) =>
+            id ? void advance.buy({ kind: 'spell', key: id }) : undefined,
+        error: advance.error,
+        isPending: update.isPending || advance.isPending,
     };
 }

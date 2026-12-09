@@ -81,6 +81,9 @@ export function AdvancementTab() {
                 <AdvanceLedger
                     ledger={c.ledger}
                     featsById={featsById}
+                    spellNames={
+                        new Map(sheet.spells.map((s) => [s.id, s.name]))
+                    }
                     isDM={sheet.viewer.isDM}
                     pending={advance.isPending}
                     onUndo={() => void advance.undo()}

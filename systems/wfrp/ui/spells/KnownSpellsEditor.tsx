@@ -121,6 +121,14 @@ export function KnownSpellsEditor({
                                 onPick={model.add}
                             />
                         )}
+                        {p.buyOptions.length > 0 && (
+                            <SpellSelect
+                                options={p.buyOptions}
+                                placeholder={t('learn')}
+                                disabled={isPending}
+                                onPick={model.buy}
+                            />
+                        )}
                     </div>
                     {p.chosen.length > 0 && (
                         <SpellChips
@@ -132,6 +140,11 @@ export function KnownSpellsEditor({
                     )}
                 </div>
             ))}
+            {model.error && (
+                <p role="alert" className="text-sm text-destructive">
+                    {model.error}
+                </p>
+            )}
             {model.known.length === 0 && !open ? (
                 <p className="text-sm text-hud-muted">{t('empty')}</p>
             ) : (

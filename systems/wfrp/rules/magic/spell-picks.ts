@@ -106,3 +106,24 @@ export function pickViolation(input: {
 
     return added.some((id) => outside.includes(id));
 }
+
+/** Known spells that fall in the pool of a pick (free picks, bought and manual alike) */
+export const poolKnown = (
+    pick: SpellPick,
+    known: readonly string[],
+    listsOf: (id: string) => readonly string[]
+): number => known.filter((id) => inPool(pick, listsOf(id))).length;
+
+/** XP for the next spell: Arcane p115 steps of 5, Petty p123 +50 each, Witch! p128 200 +100 each (counted past the free picks) */
+export function spellXpPrice(pick: SpellPick, poolSize: number): number | null {
+    if (pick.xp === 'arcane')
+        return 100 * Math.min(5, 1 + Math.floor(Math.max(0, poolSize - 1) / 5));
+
+    if (pick.xp === 'petty')
+        return 50 * Math.max(1, poolSize - pick.count + 1);
+
+    if (pick.xp === 'witch')
+        return 200 + 100 * Math.max(0, poolSize - pick.count);
+
+    return null;
+}

@@ -17,6 +17,7 @@
     "rank": "Rank {rank}/{max}",
     "rankOnly": "Rank {rank}",
     "unknownTalent": "Unknown talent",
+    "unknownSpell": "Unknown spell",
     "noTalents": "No talents with an XP cost in the catalog.",
     "ledgerEmpty": "No purchases yet.",
     "spent": "{cost} XP",

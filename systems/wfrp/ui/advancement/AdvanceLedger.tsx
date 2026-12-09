@@ -14,6 +14,7 @@ const LEDGER_SHOWN = 20;
 interface Props {
     ledger: LedgerEntry[];
     featsById: Map<string, FeatData>;
+    spellNames?: ReadonlyMap<string, string>;
     isDM: boolean;
     pending: boolean;
     onUndo: () => void;
@@ -22,6 +23,7 @@ interface Props {
 export function AdvanceLedger({
     ledger,
     featsById,
+    spellNames,
     isDM,
     pending,
     onUndo,
@@ -44,6 +46,9 @@ export function AdvanceLedger({
 
             return skillLabel(tg, key, spec);
         }
+
+        if (entry.kind === 'spell')
+            return spellNames?.get(entry.key) ?? t('unknownSpell');
 
         return featsById.get(entry.key)?.name ?? t('unknownTalent');
     };
