@@ -97,6 +97,10 @@ CSS у `components/hud/hud.css` (`.hud-form-wide`), сітка `head / rail / no
 - **Меню та вибір:** `HudFormMenu` — меню «⋯» (`header.menu`), пункт `tone: 'danger'` з `confirm` іде через `useConfirm`; `HudSegmented` — radiogroup із чіпів (roving-tabindex, `useRovingIndex`) для коротких enum-полів.
 - **Рамкова розкладка (`flat`):** `HudFormPage flat` прибирає орнамент і малює одну рамну панель — rail | поля | превʼю з вертикальними роздільниками від xl (`.hud-form-flat` у `hud.css`); вкладкам форми додається `tabStyles.content: 'hud-form-panel'`. Превʼю в колонці side — `components/common/entity/EntityPreviewCard` (орнаментна картка: портрет, eyebrow, назва, бейдж, тіло, футер) без доменних типів; доменні обгортки — `components/spells/form/preview/` (`SpellFormPreview` → `SpellPreviewCard`, відкладене значення форми) і `components/units/form/preview/UnitPreviewCard`. Форми закляття й юніта вже на `flat`; решта форм лишається на орнаментній розкладці з `FormPreviewPanel`.
 
+## Шар `rich-page` і профіль юніта
+
+`components/rich-page` — нейтральний редактор/рідер сторінки (`RichPageBook`, `RichPageEditor`, `RichPageGallery`, таблиці, `facts/FactsEditor`) без доменних типів; доменні шари (`components/world/location`, `components/units`) лише композують його. Сторінка юніта `/dm/units/[unitId]` (вʼю-модель `lib/utils/units/page-model.ts`, хук `useUnitPage`) показує профіль (lore, факти, галерея) через `rich-page`; редагується в `components/units/form/UnitProfileEditor` на `/edit` з `useUnitProfileDraft`.
+
 ## Утиліти `.ds-*`
 
 У `hud.css`: поверхні `ds-panel`/`ds-inset`/`ds-raised`, `ds-interactive` (transition), а також контейнерні сітки форм: `ds-fields` (авто-колонки від 15rem; `ds-fields--num` — від 7rem для числових), `ds-span` (на всю ширину сітки), `ds-list-grid` (1 колонка, 2 від ширини контейнера 52rem), `ds-setting-rows` (рядки налаштувань з роздільниками, перемикач/поле справа). Працюють від контейнера (`container-type` на main), а не від вʼюпорта. Тест — `components/hud/__tests__/ds-utilities.test.ts`.
