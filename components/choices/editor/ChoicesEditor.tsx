@@ -38,8 +38,7 @@ interface ChoicesEditorProps {
     issues?: ChoiceIssue[];
     saved?: ChoicesState;
     only?: { classId: string; level: number; multiclass?: boolean };
-    creation?: boolean;
-    createBackground?: { campaignId: string };
+    creation?: boolean | { createBackground?: { campaignId: string } };
 }
 
 export function ChoicesEditor({
@@ -50,8 +49,10 @@ export function ChoicesEditor({
     saved,
     only,
     creation = false,
-    createBackground,
 }: ChoicesEditorProps) {
+    const createBackground =
+        typeof creation === 'object' ? creation.createBackground : undefined;
+
     const t = useTranslations('choices');
 
     const [creatingBackground, setCreatingBackground] = useState(false);
@@ -349,7 +350,7 @@ export function ChoicesEditor({
                         );
 
                         const kitChoice =
-                            creation && !only && data.classes[0] === entry
+                            !!creation && !only && data.classes[0] === entry
                                 ? defs.find((c) => c.atCreation)
                                 : undefined;
 

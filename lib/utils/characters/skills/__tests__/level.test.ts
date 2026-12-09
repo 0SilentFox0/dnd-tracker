@@ -43,9 +43,20 @@ describe('proficientSkills', () => {
 describe('skillLevelsInput', () => {
     it('accepts legacy booleans and numbers and stores numbers', () =>
         expect(
-            skillLevelsInput.parse({ a: true, b: false, c: 0, d: 0.5, e: 2 })
-        ).toEqual({ a: 1, d: 0.5, e: 2 }));
+            skillLevelsInput.parse({
+                stealth: true,
+                arcana: false,
+                history: 0,
+                athletics: 0.5,
+                perception: 2,
+            })
+        ).toEqual({ stealth: 1, athletics: 0.5, perception: 2 }));
+
+    it('drops unknown keys instead of storing them', () =>
+        expect(skillLevelsInput.parse({ foo: true, stealth: 1 })).toEqual({
+            stealth: 1,
+        }));
 
     it('rejects other numbers', () =>
-        expect(skillLevelsInput.safeParse({ a: 3 }).success).toBe(false));
+        expect(skillLevelsInput.safeParse({ stealth: 3 }).success).toBe(false));
 });

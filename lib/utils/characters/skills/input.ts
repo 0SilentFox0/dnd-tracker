@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { type SkillLevel, skillLevelOf } from '@/lib/constants/skill-levels';
+import { type DndSkill, isDndSkill } from '@/lib/constants/skills';
 
 export const skillLevelsInput = z
     .record(
@@ -19,7 +20,7 @@ export const skillLevelsInput = z
                 Object.entries(rec).flatMap(([k, v]) => {
                     const level = skillLevelOf(v);
 
-                    return level === null ? [] : [[k, level]];
+                    return level === null || !isDndSkill(k) ? [] : [[k, level]];
                 })
-            ) as Record<string, SkillLevel>
+            ) as Partial<Record<DndSkill, SkillLevel>>
     );

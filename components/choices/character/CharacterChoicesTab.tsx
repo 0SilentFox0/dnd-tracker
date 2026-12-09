@@ -65,8 +65,11 @@ export function CharacterChoicesTab({
                     })),
             }}
             refs={refs}
-            creation={creation}
-            createBackground={canCreateBackground ? { campaignId } : undefined}
+            creation={
+                canCreateBackground
+                    ? { createBackground: { campaignId } }
+                    : creation
+            }
             hero={{
                 level: data.basicInfo.level,
                 scores,
