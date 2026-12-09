@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -7,21 +8,24 @@ import { AbilityScoresPicker } from './AbilityScoresPicker';
 import { DraftBasicSection } from './DraftBasicSection';
 import { DraftRegenerateBar } from './DraftRegenerateBar';
 import { DraftStorySection } from './DraftStorySection';
+import { DraftTabPane } from './DraftTabPane';
 
 import { SkillsLedger } from '@/components/characters/skills/SkillsLedger';
 import { ChoicesEditor } from '@/components/choices/editor/ChoicesEditor';
-import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
+import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { Button } from '@/components/ui/button';
 import {
     useArchetypeOptions,
     useChoiceRefs,
+    useDraftTabs,
     usePlayerDraftForm,
     useSkillLedger,
 } from '@/lib/hooks/characters';
 import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import type { DraftTabId } from '@/lib/utils/characters/draft-tabs';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { DraftInput } from '@/types/characters';
 
@@ -85,6 +89,85 @@ export function PlayerDraftForm({
               ? t('classRequired')
               : null;
 
+    const showChoices = (!!refs.race || choices.enabled) && refs.ready;
+
+    const showSkills = choices.enabled && refs.ready && !!skillView;
+
+    const nav = useDraftTabs({
+        available: { choices: showChoices, skills: showSkills },
+        flags: {
+            noRaces,
+            raceMissing: !values.race && !!submit.error,
+            classMissing: !!form.classes && !values.classId,
+            scoresInvalid: !scoreStatus.valid,
+            choicesIncomplete: submit.choiceIssues.length > 0,
+        },
+        submit: { error: submit.error, issues: submit.choiceIssues },
+    });
+
+    const pane = (id: DraftTabId, children: ReactNode) => ({
+        id,
+        label: t(`tabs.${id}`),
+        invalid: !!nav.errors[id],
+        hidden: !nav.ids.includes(id),
+        content: (
+            <DraftTabPane busy={busy} onSkip={skip} onNext={nav.next}>
+                {children}
+            </DraftTabPane>
+        ),
+    });
+
+    const tabs: HudTab<DraftTabId>[] = [
+        pane(
+            'basic',
+            <>
+                <DraftRegenerateBar
+                    form={form}
+                    generate={generate}
+                    ai={ai}
+                    busy={busy}
+                />
+                <DraftBasicSection
+                    draft={{ form, reveal, generate, ai }}
+                    options={{ races, archetypes, hasArchetype }}
+                />
+            </>
+        ),
+        pane(
+            'scores',
+            <AbilityScoresPicker
+                form={form}
+                scoreStatus={scoreStatus}
+                reveal={reveal}
+            />
+        ),
+        pane(
+            'choices',
+            showChoices && (
+                <ChoicesEditor
+                    state={choices}
+                    refs={refs}
+                    issues={submit.choiceIssues}
+                    hero={{
+                        level: 1,
+                        scores: {
+                            strength: values.strength,
+                            dexterity: values.dexterity,
+                            constitution: values.constitution,
+                            intelligence: values.intelligence,
+                            wisdom: values.wisdom,
+                            charisma: values.charisma,
+                        },
+                        skills: {},
+                        classMode: choices.enabled && !!values.classId,
+                    }}
+                />
+            )
+        ),
+        pane('skills', showSkills && skillView && <SkillsLedger view={skillView} />),
+        pane('story', <DraftStorySection form={form} reveal={reveal} />),
+    ];
+
     return (
         <HudFormPage
             header={{
@@ -95,6 +178,9 @@ export function PlayerDraftForm({
             <OnboardingHint id="player.draft" className="mb-3" />
             <HudForm
                 id="player-draft"
+                tabs={tabs}
+                tab={nav.tab}
+                onTabChange={nav.setTab}
                 error={submit.error ?? disabledReason}
                 onSubmit={(e) => {
                     e.preventDefault();
@@ -123,67 +209,6 @@ export function PlayerDraftForm({
                     </>
                 }
             >
-                <div className="relative">
-                    {busy && (
-                        <div
-                            aria-hidden
-                            className="absolute inset-0 z-20 cursor-pointer"
-                            onClick={reveal.skip}
-                        />
-                    )}
-
-                    <fieldset disabled={busy} className="min-w-0 border-0 p-0">
-                        <DraftRegenerateBar
-                            form={form}
-                            generate={generate}
-                            ai={ai}
-                            busy={busy}
-                        />
-
-                        <DraftBasicSection
-                            draft={{ form, reveal, generate, ai }}
-                            options={{ races, archetypes, hasArchetype }}
-                        />
-
-                        <HudSection title={t('sections.scores')}>
-                            <AbilityScoresPicker
-                                form={form}
-                                scoreStatus={scoreStatus}
-                                reveal={reveal}
-                            />
-                        </HudSection>
-
-                        {(refs.race || choices.enabled) && refs.ready && (
-                            <HudSection title={t('sections.choices')}>
-                                <ChoicesEditor
-                                    state={choices}
-                                    refs={refs}
-                                    issues={submit.choiceIssues}
-                                    hero={{
-                                        level: 1,
-                                        scores: {
-                                            strength: values.strength,
-                                            dexterity: values.dexterity,
-                                            constitution: values.constitution,
-                                            intelligence: values.intelligence,
-                                            wisdom: values.wisdom,
-                                            charisma: values.charisma,
-                                        },
-                                        skills: {},
-                                        classMode:
-                                            choices.enabled && !!values.classId,
-                                    }}
-                                />
-                            </HudSection>
-                        )}
-
-                        {choices.enabled && refs.ready && skillView && (
-                            <SkillsLedger view={skillView} />
-                        )}
-
-                        <DraftStorySection form={form} reveal={reveal} />
-                    </fieldset>
-                </div>
             </HudForm>
         </HudFormPage>
     );

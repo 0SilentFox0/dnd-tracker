@@ -16,7 +16,10 @@ vi.mock('@/lib/hooks/systems', () => ({
     useRuleSystem: () => ({ system: undefined }),
 }));
 vi.mock('@/lib/hooks/races', () => ({ useRaces: () => state.races }));
-vi.mock('@/lib/hooks/characters', () => ({
+vi.mock('@/lib/hooks/characters', async () => ({
+    ...(await vi.importActual<object>(
+        '@/lib/hooks/characters/useDraftTabs'
+    )),
     useAlignmentLabel: () => (value: string | null | undefined) => value ?? '',
     useArchetypeOptions: () => ({ options: [] }),
     useChoiceRefs: () => ({ ready: false }),
@@ -31,7 +34,12 @@ vi.mock('@/lib/hooks/characters', () => ({
         choices: { enabled: false },
         generate: {},
         ai: { available: false, avatar: { available: false } },
-        submit: { error: null, isPending: false, run: vi.fn() },
+        submit: {
+            error: null,
+            isPending: false,
+            run: vi.fn(),
+            choiceIssues: [],
+        },
         scoreStatus: { valid: true },
         reveal: {
             rolling: false,

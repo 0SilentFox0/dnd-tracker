@@ -33,7 +33,7 @@ export function DraftStorySection({
     const settled = reveal.settled.has('background');
 
     return (
-        <HudSection title={t('sections.story')}>
+        <HudSection>
             <div
                 data-settled={settled}
                 className="hud-roll-fade flex flex-col gap-3"

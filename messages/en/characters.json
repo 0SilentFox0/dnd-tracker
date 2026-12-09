@@ -166,12 +166,14 @@
     "regenBackstory": "Biography",
     "aiBackstory": "✨ Bring the backstory to life (AI)",
     "aiBackstoryPending": "Working...",
-    "sections": {
+    "tabs": {
       "basic": "Basics",
-      "scores": "Ability scores",
+      "scores": "Abilities",
       "choices": "Choices",
+      "skills": "Skills",
       "story": "Story"
     },
+    "next": "Next",
     "name": "Name *",
     "namePlaceholder": "Character name",
     "race": "Race *",

@@ -53,7 +53,7 @@ export function DraftBasicSection({
     const archetypeLabel = (v: string | number | undefined) => String(v ?? '');
 
     return (
-        <HudSection title={t('sections.basic')}>
+        <HudSection>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <RollingField
                     id="draft-name"

@@ -166,12 +166,14 @@
     "regenBackstory": "Біографія",
     "aiBackstory": "✨ Оживити передісторію (AI)",
     "aiBackstoryPending": "Оживлення...",
-    "sections": {
+    "tabs": {
       "basic": "Основне",
       "scores": "Характеристики",
-      "choices": "Вибори",
+      "choices": "Вибір",
+      "skills": "Навички",
       "story": "Історія"
     },
+    "next": "Далі",
     "name": "Ім'я *",
     "namePlaceholder": "Ім'я персонажа",
     "race": "Раса *",
