@@ -10,7 +10,10 @@ fakeModule('@/lib/db', () => ({
     prisma: { feat: { findMany: featFind }, spell: { findMany: spellFind } },
 }));
 
-import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import {
+    type Characteristics,
+    DEFAULT_CHARACTERISTICS,
+} from '@/systems/wfrp/rules/characteristics/keys';
 import { guardWfrpKnownSpells } from '@/systems/wfrp/server/known-spells-guard';
 
 const minorGift = {
@@ -31,7 +34,10 @@ const minorGift = {
     ],
 };
 
-const hero = { ...DEFAULT_CHARACTERISTICS, talents: { 'minor-gift': 1 } };
+const hero: Characteristics = {
+    ...DEFAULT_CHARACTERISTICS,
+    talents: { 'minor-gift': 1 },
+};
 
 const run = (current: string[], next: string[], characteristics = hero) =>
     guardWfrpKnownSpells({

@@ -6,6 +6,7 @@ import {
 } from '@/systems/wfrp/rules/characteristics/derive';
 import { isHelpless } from '@/systems/wfrp/rules/combat/attack-mods/helpless';
 import {
+    type DefenseKind,
     MOMENTUM_SL_BONUS,
     OUTNUMBERING_BONUS,
 } from '@/systems/wfrp/rules/combat/constants';
@@ -155,6 +156,22 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
 
     const feint = feintDefence(s);
 
+    const defenders: { kind: DefenseKind; target: number }[] = feint
+        ? [feint]
+        : [
+              {
+                  kind: 'parry',
+                  target:
+                      (defence?.parryTarget ??
+                          parryTargetOf(target, edition)) +
+                      selfTestMod(target, 'test', edition),
+              },
+              {
+                  kind: 'dodge',
+                  target: m.dodge + selfTestMod(target, 'test', edition),
+              },
+          ];
+
     return resolveOpposed({
         attackerTarget:
             attackerTargetOf(attacker, attack, edition, s.use?.target) +
@@ -165,18 +182,9 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
             isOutnumbering(attacker, target, participants, s.ctx.map)
                 ? OUTNUMBERING_BONUS
                 : 0),
-        defenderTargets: (feint ? [feint] : [
-            {
-                kind: 'parry',
-                target:
-                    (defence?.parryTarget ?? parryTargetOf(target, edition)) +
-                    selfTestMod(target, 'test', edition),
-            },
-            {
-                kind: 'dodge',
-                target: m.dodge + selfTestMod(target, 'test', edition),
-            },
-        ]).filter((d) => !isBeaten(target) || d.kind === 'dodge'),
+        defenderTargets: defenders.filter(
+            (d) => !isBeaten(target) || d.kind === 'dodge'
+        ),
         attackerSlOnSuccess: attackSl.onSuccess,
         attackerSlOnFail: attackSl.onFail,
         attackerSlMod:

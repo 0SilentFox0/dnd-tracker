@@ -32,16 +32,16 @@ import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
+type EndTest = { skill: string } | { characteristic: CharacteristicKey };
+
 const END_GROUPS: Partial<Record<string, readonly string[]>> = {
     poisoned: [WFRP_TEST_GROUPS.resistPoison],
 };
 
-const endTestOf = (test: string) =>
+const endTestOf = (test: string): EndTest =>
     (CHARACTERISTIC_KEYS as readonly string[]).includes(test)
         ? { characteristic: test as CharacteristicKey }
         : { skill: test };
-
-type EndTest = ReturnType<typeof endTestOf>;
 
 function endRefOf(
     p: BattleParticipant,
