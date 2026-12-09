@@ -19,7 +19,11 @@ describe('characteristics binding', () => {
         const { characteristics } = buildCharacterFormBindings(
             state,
             setFormData as never,
-            { toggleSavingThrow: () => {}, toggleSkill: () => {}, setSkillLevel: () => {} }
+            {
+                toggleSavingThrow: () => {},
+                toggleSkill: () => {},
+                setSkillLevel: () => {},
+            }
         );
 
         characteristics.update((prev) => ({ ...prev, fate: 3 }));

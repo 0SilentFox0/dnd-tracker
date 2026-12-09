@@ -25,9 +25,9 @@ describe('d20HalfProficiency', () => {
     it('is false without the flag, classes or a resolved class', () => {
         expect(d20HalfProficiency([entry()])).toBe(false);
         expect(d20HalfProficiency([])).toBe(false);
-        expect(d20HalfProficiency([{ class: null } as ResolvedClassEntry])).toBe(
-            false
-        );
+        expect(
+            d20HalfProficiency([{ class: null } as ResolvedClassEntry])
+        ).toBe(false);
     });
 });
 

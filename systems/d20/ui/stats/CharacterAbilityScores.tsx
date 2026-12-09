@@ -59,7 +59,9 @@ function AbilityMethods({
         validate: false,
     });
 
-    return <AbilityMethodPicker scores={scores} model={model} showCells={false} />;
+    return (
+        <AbilityMethodPicker scores={scores} model={model} showCells={false} />
+    );
 }
 
 export function CharacterAbilityScores({
@@ -72,7 +74,10 @@ export function CharacterAbilityScores({
     return (
         <div className="w-full space-y-4">
             {methods && (
-                <AbilityMethods abilityScores={abilityScores} config={methods} />
+                <AbilityMethods
+                    abilityScores={abilityScores}
+                    config={methods}
+                />
             )}
             <AbilityScoresGrid data={data} set={set} showModifier />
             {withPrimary && (

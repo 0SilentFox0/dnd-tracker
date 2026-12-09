@@ -44,7 +44,10 @@ const setup = (hideProgression = false) => {
             choices: { backgroundId: 'bg' },
         },
         abilityScores: { data: { strength: 10 } },
-        skills: { data: { skills: { stealth: 1 } }, handlers: { setSkillLevel } },
+        skills: {
+            data: { skills: { stealth: 1 } },
+            handlers: { setSkillLevel },
+        },
     };
 
     const state = {

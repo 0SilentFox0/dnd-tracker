@@ -116,7 +116,7 @@ export function AbilityMethodPicker({
                         </Button>
                     )}
                     {!showCells && (
-                        <span className="text-sm tabular-nums text-hud-muted">
+                        <span className="text-sm text-hud-muted tabular-nums">
                             {rolledOptions.join(' · ')}
                         </span>
                     )}
@@ -124,96 +124,97 @@ export function AbilityMethodPicker({
             )}
 
             {showCells && (
-            <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:grid-cols-3">
-                {ABILITY_KEYS.map((key) => {
-                    const spinning =
-                        reveal.rolling &&
-                        !reveal.settled.has(key) &&
-                        key in reveal.display;
+                <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:grid-cols-3">
+                    {ABILITY_KEYS.map((key) => {
+                        const spinning =
+                            reveal.rolling &&
+                            !reveal.settled.has(key) &&
+                            key in reveal.display;
 
-                    return (
-                        <div
-                            key={key}
-                            data-settled={reveal.settled.has(key)}
-                            data-rolling={spinning}
-                            className={CELL}
-                        >
-                            <Label
-                                variant="plain"
-                                htmlFor={`score-${key}`}
-                                className="text-sm"
+                        return (
+                            <div
+                                key={key}
+                                data-settled={reveal.settled.has(key)}
+                                data-rolling={spinning}
+                                className={CELL}
                             >
-                                {tg(`abilities.${key}.label`)}
-                            </Label>
-                            {spinning ? (
-                                <span
-                                    aria-hidden
-                                    className="hud-roll-display w-10 text-center text-base font-semibold tabular-nums"
+                                <Label
+                                    variant="plain"
+                                    htmlFor={`score-${key}`}
+                                    className="text-sm"
                                 >
-                                    {shown(key)}
-                                </span>
-                            ) : method === 'standard' || method === 'rolled' ? (
-                                <SelectField
-                                    id={`score-${key}`}
-                                    value={String(scores[key])}
-                                    onValueChange={(v) =>
-                                        setScore(key, Number(v))
-                                    }
-                                    triggerClassName="w-20 tabular-nums"
-                                    options={(method === 'rolled'
-                                        ? rolledOptions
-                                        : STANDARD_ARRAY
-                                    ).map((n) => ({
-                                        value: String(n),
-                                        label: String(n),
-                                    }))}
-                                />
-                            ) : (
-                                <div className="flex items-center gap-1">
-                                    <Button
-                                        type="button"
-                                        size="icon"
-                                        variant="outline"
-                                        aria-label={t('lessAria', {
-                                            ability: tg(
-                                                `abilities.${key}.label`
-                                            ),
-                                        })}
-                                        disabled={scores[key] <= MIN_SCORE}
-                                        onClick={() =>
-                                            setScore(key, scores[key] - 1)
-                                        }
+                                    {tg(`abilities.${key}.label`)}
+                                </Label>
+                                {spinning ? (
+                                    <span
+                                        aria-hidden
+                                        className="hud-roll-display w-10 text-center text-base font-semibold tabular-nums"
                                     >
-                                        -
-                                    </Button>
-                                    <output
+                                        {shown(key)}
+                                    </span>
+                                ) : method === 'standard' ||
+                                  method === 'rolled' ? (
+                                    <SelectField
                                         id={`score-${key}`}
-                                        className="w-7 text-center text-base font-semibold tabular-nums"
-                                    >
-                                        {scores[key]}
-                                    </output>
-                                    <Button
-                                        type="button"
-                                        size="icon"
-                                        variant="outline"
-                                        aria-label={t('moreAria', {
-                                            ability: tg(
-                                                `abilities.${key}.label`
-                                            ),
-                                        })}
-                                        disabled={scores[key] >= MAX_SCORE}
-                                        onClick={() =>
-                                            setScore(key, scores[key] + 1)
+                                        value={String(scores[key])}
+                                        onValueChange={(v) =>
+                                            setScore(key, Number(v))
                                         }
-                                    >
-                                        +
-                                    </Button>
-                                </div>
-                            )}
-                        </div>
-                    );
-                })}
-            </div>
+                                        triggerClassName="w-20 tabular-nums"
+                                        options={(method === 'rolled'
+                                            ? rolledOptions
+                                            : STANDARD_ARRAY
+                                        ).map((n) => ({
+                                            value: String(n),
+                                            label: String(n),
+                                        }))}
+                                    />
+                                ) : (
+                                    <div className="flex items-center gap-1">
+                                        <Button
+                                            type="button"
+                                            size="icon"
+                                            variant="outline"
+                                            aria-label={t('lessAria', {
+                                                ability: tg(
+                                                    `abilities.${key}.label`
+                                                ),
+                                            })}
+                                            disabled={scores[key] <= MIN_SCORE}
+                                            onClick={() =>
+                                                setScore(key, scores[key] - 1)
+                                            }
+                                        >
+                                            -
+                                        </Button>
+                                        <output
+                                            id={`score-${key}`}
+                                            className="w-7 text-center text-base font-semibold tabular-nums"
+                                        >
+                                            {scores[key]}
+                                        </output>
+                                        <Button
+                                            type="button"
+                                            size="icon"
+                                            variant="outline"
+                                            aria-label={t('moreAria', {
+                                                ability: tg(
+                                                    `abilities.${key}.label`
+                                                ),
+                                            })}
+                                            disabled={scores[key] >= MAX_SCORE}
+                                            onClick={() =>
+                                                setScore(key, scores[key] + 1)
+                                            }
+                                        >
+                                            +
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
             )}
         </div>
     );

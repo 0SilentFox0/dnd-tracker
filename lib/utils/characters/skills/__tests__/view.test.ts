@@ -44,10 +44,14 @@ const view = (
         level: 1,
         scores,
         state: {
-            backgroundId: over.backgroundId === undefined ? 'bg' : over.backgroundId,
+            backgroundId:
+                over.backgroundId === undefined ? 'bg' : over.backgroundId,
             raceChoices: {},
             feats: [],
-            classes: over.classData === null ? [] : [{ classId: 'c1', level: over.classLevel ?? 1 }],
+            classes:
+                over.classData === null
+                    ? []
+                    : [{ classId: 'c1', level: over.classLevel ?? 1 }],
         },
         refs: {
             race: null,
@@ -91,12 +95,12 @@ describe('skillLedgerView', () => {
             proficiencies: { armor: [], weapons: [], tools: [], half: true },
         });
 
-        expect(
-            rowOf(view({ classData, classLevel: 1 }), 'stealth').level
-        ).toBe(0);
-        expect(
-            rowOf(view({ classData, classLevel: 2 }), 'stealth').level
-        ).toBe(0.5);
+        expect(rowOf(view({ classData, classLevel: 1 }), 'stealth').level).toBe(
+            0
+        );
+        expect(rowOf(view({ classData, classLevel: 2 }), 'stealth').level).toBe(
+            0.5
+        );
     });
 
     it('survives no class and no background', () => {

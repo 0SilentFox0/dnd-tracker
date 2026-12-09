@@ -17,9 +17,7 @@ const setup = (classSaves: string[], saves: Record<string, boolean> = {}) => {
         classSaves,
     } as unknown as CharacterFormBindings['skills'];
 
-    render(
-        <CharacterSkillsSection skills={skills} />
-    );
+    render(<CharacterSkillsSection skills={skills} />);
 
     return toggleSavingThrow;
 };
@@ -36,7 +34,9 @@ describe('CharacterSkillsSection saves', () => {
 
         expect(box('strength').getAttribute('aria-checked')).toBe('true');
         expect(box('strength').hasAttribute('disabled')).toBe(true);
-        expect(screen.getByText('characters.form.sections.fromClass')).toBeTruthy();
+        expect(
+            screen.getByText('characters.form.sections.fromClass')
+        ).toBeTruthy();
     });
 
     it('lets a manual save be toggled', () => {

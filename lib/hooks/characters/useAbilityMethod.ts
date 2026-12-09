@@ -82,8 +82,7 @@ export function useAbilityMethod({
 
             if (next === 'rolled') {
                 if (!rollLocked) roll();
-            }
-            else if (next === 'pointBuy')
+            } else if (next === 'pointBuy')
                 setScores(
                     Object.fromEntries(
                         ABILITY_KEYS.map((k) => [k, 8])
@@ -112,9 +111,7 @@ export function useAbilityMethod({
     const status = useMemo(
         () => ({
             valid:
-                !validate ||
-                !method ||
-                validateAbilityScores(scores, method),
+                !validate || !method || validateAbilityScores(scores, method),
             spent: method === 'pointBuy' ? pointBuySpent(scores) : undefined,
         }),
         [validate, method, scores]

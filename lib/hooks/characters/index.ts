@@ -1,9 +1,6 @@
 export { characterKeys } from './keys';
 export { characterWriteKeys } from './keys';
-export {
-    type AbilityMethodModel,
-    useAbilityMethod,
-} from './useAbilityMethod';
+export { type AbilityMethodModel, useAbilityMethod } from './useAbilityMethod';
 export { useAlignmentLabel } from './useAlignmentLabel';
 export { useArcaneRecovery } from './useArcaneRecovery';
 export { useArchetypeOptions } from './useArchetypeOptions';

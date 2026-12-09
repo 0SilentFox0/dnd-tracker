@@ -27,9 +27,13 @@ describe('SkillsLedger', () => {
         render(<SkillsLedger view={view} />);
 
         expect(screen.getByText('gameTerms.dndSkills.perception')).toBeTruthy();
-        expect(screen.getByText('gameTerms.abilities.wisdom.short +2')).toBeTruthy();
+        expect(
+            screen.getByText('gameTerms.abilities.wisdom.short +2')
+        ).toBeTruthy();
         expect(screen.getByText('characters.skills.level.1')).toBeTruthy();
-        expect(screen.getByText('characters.skills.source.background')).toBeTruthy();
+        expect(
+            screen.getByText('characters.skills.source.background')
+        ).toBeTruthy();
         expect(screen.getByText('+4')).toBeTruthy();
         expect(screen.getByText(/characters.skills.budget.class/)).toBeTruthy();
     });

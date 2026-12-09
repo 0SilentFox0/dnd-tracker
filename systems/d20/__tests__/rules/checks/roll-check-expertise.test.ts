@@ -93,7 +93,10 @@ describe('checkBonus: half proficiency and manual expertise', () => {
 
     it('manual expertise level doubles proficiency', () => {
         expect(
-            bonus(withAbilities({ skillLevels: { stealth: 2 } }, ['stealth']), 'stealth')
+            bonus(
+                withAbilities({ skillLevels: { stealth: 2 } }, ['stealth']),
+                'stealth'
+            )
         ).toBe(6);
     });
 
@@ -105,6 +108,8 @@ describe('checkBonus: half proficiency and manual expertise', () => {
     });
 
     it('manual 0.5 gives half without the class flag', () => {
-        expect(bonus(withAbilities({ skillLevels: { arcana: 0.5 } }), 'arcana')).toBe(1);
+        expect(
+            bonus(withAbilities({ skillLevels: { arcana: 0.5 } }), 'arcana')
+        ).toBe(1);
     });
 });

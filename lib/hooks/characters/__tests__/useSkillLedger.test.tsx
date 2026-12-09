@@ -103,7 +103,9 @@ describe('useSkillLedger', () => {
 
     it('skips levels at or below the derived one so each click changes the row', () => {
         const { result } = renderHook(() => {
-            const [manual, setManual] = useState<Record<string, SkillLevel>>({});
+            const [manual, setManual] = useState<Record<string, SkillLevel>>(
+                {}
+            );
 
             return {
                 manual,

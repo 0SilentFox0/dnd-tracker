@@ -226,7 +226,10 @@ export function NewCharacterForm({
             content: (
                 <>
                     {Ui && !Ui.hideProgression && (
-                        <CharacterSkillsSection skills={skills} ledger={ledger} />
+                        <CharacterSkillsSection
+                            skills={skills}
+                            ledger={ledger}
+                        />
                     )}
                     <HudSection title={t('form.sections.personalAbility')}>
                         <CharacterAbilitiesSection

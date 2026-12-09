@@ -187,7 +187,12 @@ describe('classesResource half proficiency', () => {
             actor,
             existing,
             updateClassSchema.parse({
-                proficiencies: { armor: [], weapons: [], tools: [], half: false },
+                proficiencies: {
+                    armor: [],
+                    weapons: [],
+                    tools: [],
+                    half: false,
+                },
             })
         );
 

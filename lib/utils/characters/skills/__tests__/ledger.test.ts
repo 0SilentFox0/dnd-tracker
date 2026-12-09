@@ -46,7 +46,10 @@ describe('skillLedger', () => {
     });
 
     it('expertise on a proficient skill doubles', () => {
-        const r = row({ classPicked: ['perception'], expertise: ['perception'] });
+        const r = row({
+            classPicked: ['perception'],
+            expertise: ['perception'],
+        });
 
         expect(r.level).toBe(2);
         expect(r.bonus).toBe(6);
@@ -83,7 +86,10 @@ describe('skillLedger', () => {
     });
 
     it('does not list a manual source that is not above the derived level', () => {
-        const r = row({ background: ['perception'], manual: { perception: 1 } });
+        const r = row({
+            background: ['perception'],
+            manual: { perception: 1 },
+        });
 
         expect(r.sources).toEqual([{ kind: 'background' }]);
     });

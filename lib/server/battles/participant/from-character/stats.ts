@@ -17,7 +17,10 @@ import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { classSaves } from '@/lib/utils/characters/classes';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
-import { proficientSkills, readSkillLevels } from '@/lib/utils/characters/skills';
+import {
+    proficientSkills,
+    readSkillLevels,
+} from '@/lib/utils/characters/skills';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { isRecord } from '@/lib/utils/common/is-record';

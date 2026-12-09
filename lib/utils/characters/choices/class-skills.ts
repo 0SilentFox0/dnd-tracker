@@ -1,5 +1,5 @@
-import { type DndSkill, isDndSkill } from '@/lib/constants/skills';
 import { readSkillLevels } from '@/lib/constants/skill-levels';
+import { type DndSkill, isDndSkill } from '@/lib/constants/skills';
 import { choiceIssue } from '@/lib/utils/characters/choices/validate';
 import type { ChoiceIssue, Picks } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';

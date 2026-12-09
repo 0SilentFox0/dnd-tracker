@@ -9,9 +9,7 @@ import {
     recommendedScores,
 } from '@/lib/utils/characters/generate';
 
-const setup = (
-    extra: Partial<Parameters<typeof useAbilityMethod>[0]> = {}
-) =>
+const setup = (extra: Partial<Parameters<typeof useAbilityMethod>[0]> = {}) =>
     renderHook(() => {
         const [scores, setAll] = useState<AbilityScores>(recommendedScores([]));
 

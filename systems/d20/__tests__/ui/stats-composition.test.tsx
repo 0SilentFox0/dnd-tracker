@@ -18,7 +18,12 @@ vi.mock('@/systems/d20/ui/battle/SlotGrid', () => ({
     ),
 }));
 vi.mock('@/lib/hooks/classes', () => ({
-    useClassMode: () => ({ classes: [], enabled: false, byId: {}, pending: false }),
+    useClassMode: () => ({
+        classes: [],
+        enabled: false,
+        byId: {},
+        pending: false,
+    }),
 }));
 vi.mock('@/systems/d20/ui/stats/CharacterCombatParams', () => ({
     CharacterCombatParams: ({

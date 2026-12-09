@@ -19,7 +19,10 @@ import type {
     D20Mode,
 } from '@/lib/utils/battle/saves/types';
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
-import { applyD20RollMods, rollModsFor } from '@/systems/d20/rules/dice/roll-mods';
+import {
+    applyD20RollMods,
+    rollModsFor,
+} from '@/systems/d20/rules/dice/roll-mods';
 import type { BattleParticipant } from '@/types/battle';
 
 const covers = (
@@ -112,7 +115,9 @@ function bonusFrom(
 
     const manual = skill ? actor.abilities.skillLevels?.[skill] : undefined;
 
-    const half = !proficient && (manual === 0.5 || (!!skill && !!actor.abilities.halfProficiency));
+    const half =
+        !proficient &&
+        (manual === 0.5 || (!!skill && !!actor.abilities.halfProficiency));
 
     const expert = manual === 2 || (!!skill && listed('skillExpertise', skill));
 

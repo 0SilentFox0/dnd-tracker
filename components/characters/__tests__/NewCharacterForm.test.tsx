@@ -71,7 +71,11 @@ vi.mock('@/lib/hooks/characters', () => ({
     useSkillLedger: () => ({ view: null }),
     useCharacterForm: () => ({
         status: { isLoading: false, error: null },
-        formData: { basicInfo: { level: 1 }, abilityScores: {}, skills: { skills: {} } },
+        formData: {
+            basicInfo: { level: 1 },
+            abilityScores: {},
+            skills: { skills: {} },
+        },
         basicInfo: { data: state.basic, set },
         skills: { handlers: {} },
         abilities: {},

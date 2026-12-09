@@ -78,6 +78,8 @@ describe('PlayerDraftForm required selects', () => {
         render(<PlayerDraftForm campaignId="camp" />);
 
         expect(submit()?.disabled).toBe(true);
-        expect(screen.getAllByText('characters.draft.classRequired').length).toBeGreaterThan(0);
+        expect(
+            screen.getAllByText('characters.draft.classRequired').length
+        ).toBeGreaterThan(0);
     });
 });

@@ -4,13 +4,12 @@ import { Fragment, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ChoicePicker, type PickerContext } from '../picker/ChoicePicker';
+import { CustomBackgroundDialog } from '../picker/CustomBackgroundDialog';
 import {
     classPickerContext,
     issueFor,
     pickerBase,
 } from '../picker/picker-context';
-
-import { CustomBackgroundDialog } from '../picker/CustomBackgroundDialog';
 
 import { HudButton } from '@/components/hud';
 import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';

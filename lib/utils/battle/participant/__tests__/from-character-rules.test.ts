@@ -126,7 +126,10 @@ describe('createBattleParticipantFromCharacter: навички героя', () =
 
     it('manual half and expertise levels reach the snapshot', async () => {
         const p = await createBattleParticipantFromCharacter(
-            { ...character, skills: { stealth: 2, arcana: 0.5, athletics: 1 } } as never,
+            {
+                ...character,
+                skills: { stealth: 2, arcana: 0.5, athletics: 1 },
+            } as never,
             'b1',
             ParticipantSide.ALLY,
             undefined,

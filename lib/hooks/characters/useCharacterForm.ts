@@ -98,7 +98,9 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
                     ...prev.skills,
                     skills: {
                         ...prev.skills.skills,
-                        [skill]: skillLevelOf(prev.skills.skills[skill]) ? 0 : 1,
+                        [skill]: skillLevelOf(prev.skills.skills[skill])
+                            ? 0
+                            : 1,
                     },
                 },
             })),
@@ -177,7 +179,10 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
     const fromClass = useMemo(
         () =>
             classSaveKeys([
-                { class: (firstClassId && classesById?.[firstClassId]) || null },
+                {
+                    class:
+                        (firstClassId && classesById?.[firstClassId]) || null,
+                },
             ]),
         [firstClassId, classesById]
     );

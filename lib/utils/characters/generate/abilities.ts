@@ -37,8 +37,7 @@ export function rollAbilityArray(rng: () => number): AbilityRoll[] {
             () => Math.floor(rng() * 6) + 1
         ) as AbilityRoll['dice'];
 
-        const total =
-            dice.reduce((sum, d) => sum + d, 0) - Math.min(...dice);
+        const total = dice.reduce((sum, d) => sum + d, 0) - Math.min(...dice);
 
         return { dice, total };
     });
