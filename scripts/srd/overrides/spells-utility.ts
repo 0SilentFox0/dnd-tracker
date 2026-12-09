@@ -1190,20 +1190,56 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     duration: rounds(MINUTE * 6),
                 },
             ]),
-            levitate: effects(touch(60), [
-                marker('levitate', MINUTE),
-                note('The target floats up to 20 feet above the ground.'),
+            levitate: effects(
                 {
-                    kind: 'movementMode',
-                    mode: 'hover',
-                    duration: rounds(MINUTE),
+                    kind: 'template',
+                    shape: 'circle',
+                    size: 5,
+                    side: 'all',
+                    maxTargets: 1,
+                    exact: true,
+                    range: 60,
                 },
+                [
+                    marker('levitate', MINUTE),
+                    note('The target floats up to 20 feet above the ground.'),
+                    {
+                        kind: 'movementMode',
+                        mode: 'hover',
+                        duration: rounds(MINUTE),
+                    },
+                    {
+                        kind: 'movementMode',
+                        mode: 'climb',
+                        duration: rounds(MINUTE),
+                    },
+                    {
+                        kind: 'when',
+                        if: { type: 'actorIsEnemy' },
+                        then: [
+                            {
+                                kind: 'applyCondition',
+                                condition: 'immobilized',
+                                duration: rounds(MINUTE),
+                            },
+                        ],
+                    },
+                ],
                 {
-                    kind: 'movementMode',
-                    mode: 'climb',
-                    duration: rounds(MINUTE),
-                },
-            ]),
+                    kind: 'save',
+                    ability: 'constitution',
+                    onSuccess: 'none',
+                    saveModeIf: [
+                        {
+                            if: {
+                                type: 'not',
+                                condition: { type: 'actorIsEnemy' },
+                            },
+                            mode: 'autoFail',
+                        },
+                    ],
+                }
+            ),
             jump: effects(touch(), [
                 marker('jump', MINUTE),
                 {
@@ -1589,7 +1625,32 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 ...askAndSheet(10, 'minute'),
             ]),
             commune: utility(SELF, [askDm()]),
-            'contact-other-plane': utility(SELF, [askDm()]),
+            // no battle rest event: the day-long incapacity stands for "until a long rest"
+            'contact-other-plane': {
+                ...effects(
+                    SELF,
+                    [
+                        {
+                            kind: 'dealDamage',
+                            amount: { spellRoll: 100 },
+                            damageType: 'psychic',
+                        },
+                        {
+                            kind: 'applyCondition',
+                            condition: 'incapacitated',
+                            duration: rounds(ROUNDS_PER_DAY),
+                        },
+                        askDm(),
+                    ],
+                    {
+                        kind: 'save',
+                        ability: 'intelligence',
+                        dc: 15,
+                        onSuccess: 'none',
+                    }
+                ),
+                executionMode: 'utility',
+            },
             'commune-with-nature': utility(SELF, [askDm()]),
             'comprehend-languages': utility(SELF, [sheet(1, 'hour')]),
             contingency: utility(SELF, [sheet(10, 'day'), askDm()]),

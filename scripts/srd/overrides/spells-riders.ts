@@ -352,7 +352,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             saveModeIf: [
                 {
                     if: { type: 'targetCreatureType', types: ['plant'] },
-                    mode: 'disadvantage',
+                    mode: 'autoFail',
                 },
             ],
         },

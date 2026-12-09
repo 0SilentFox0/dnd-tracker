@@ -19,6 +19,7 @@ import {
     matchesCleanse,
     reduceExhaustion,
 } from '@/lib/utils/abilities/registry/effects/state/cleanse-filter';
+import { failedCureSaves } from '@/lib/utils/abilities/registry/effects/state/cure-save';
 import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
@@ -133,6 +134,10 @@ function applyConditionToTargets(
                     }),
                 }),
                 ...(effect.endsOn && { endsOn: effect.endsOn }),
+                ...(effect.cureSave &&
+                    saveDc !== undefined && {
+                        cureSave: { ability: effect.cureSave, dc: saveDc },
+                    }),
                 ...(effect.saveEnds?.tally && { saveTally: undefined }),
             };
 
@@ -324,15 +329,25 @@ export function applyCleanse(
 
     const filtered = hasCleanseFilter(effect);
 
-    return each(
+    const notes: LogLine[] = [];
+
+    const targeted = (e: ActiveEffect) =>
+        filtered
+            ? matchesCleanse(e, effect)
+            : e.type === 'debuff' ||
+              (!!effect.includeBuffs && e.type === 'buff') ||
+              (!!effect.includeConditions && e.type === 'condition');
+
+    const result = each(
         input,
         (p) => {
-            const { participant: stripped, removed } = removeEffects(p, (e) =>
-                filtered
-                    ? matchesCleanse(e, effect)
-                    : e.type === 'debuff' ||
-                      (!!effect.includeBuffs && e.type === 'buff') ||
-                      (!!effect.includeConditions && e.type === 'condition')
+            const gate = failedCureSaves(p, input, targeted);
+
+            notes.push(...gate.messages);
+
+            const { participant: stripped, removed } = removeEffects(
+                p,
+                (e) => targeted(e) && !gate.kept.has(e.id)
             );
 
             const cleaned = effect.exhaustion
@@ -365,6 +380,10 @@ export function applyCleanse(
                 }
             )
     );
+
+    return notes.length
+        ? { ...result, messages: [...result.messages, ...notes] }
+        : result;
 }
 
 export function describeGrantAction(e: Of<'grantAction'>): Segment[] {

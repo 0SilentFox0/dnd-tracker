@@ -10,6 +10,8 @@ import {
     flagSeg,
     listParams,
     plain,
+    SAVE_ABILITY_OPTIONS,
+    SAVE_TAG_OPTIONS,
     SKILL_OPTIONS,
 } from './flag-kit';
 import { EXTRA_FLAG_ROWS } from './flag-rows';
@@ -21,7 +23,6 @@ import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import type { FlagEffect, FlagKey } from '@/lib/utils/abilities/schema';
 import {
     CUNNING_ACTION_KEYS,
-    SAVE_SOURCE_TAGS,
     SENSE_FLAG_KEYS,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { SystemFlagKey } from '@/lib/utils/abilities/schema/system-flags';
@@ -37,10 +38,6 @@ const MELEE_RANGED = [
     { value: AttackType.MELEE },
     { value: AttackType.RANGED },
 ];
-
-const SAVE_TAG_OPTIONS = SAVE_SOURCE_TAGS.map((value) => ({ value }));
-
-const SAVE_ABILITY_OPTIONS = [{ value: 'all' }, ...ABILITY_OPTIONS];
 
 const SKILL_OR_ALL_OPTIONS = [{ value: 'all' }, ...SKILL_OPTIONS];
 
@@ -323,39 +320,6 @@ const BASE_FLAG_REGISTRY: {
         fields: [{ name: 'percent', input: 'number' }],
         defaults: { percent: 50 },
         describe: (e) => [flagSeg('banishSummons', { percent: e.percent })],
-    },
-    saveAdvantage: {
-        fields: [
-            {
-                name: 'abilities',
-                input: 'multiselect',
-                options: SAVE_ABILITY_OPTIONS,
-            },
-            { name: 'vsSpells', input: 'toggle', optional: true },
-            {
-                name: 'vsTags',
-                input: 'multiselect',
-                optional: true,
-                options: SAVE_TAG_OPTIONS,
-            },
-            { name: 'vsCreatureTypes', input: 'strings', optional: true },
-        ],
-        defaults: { abilities: 'all' },
-        describe: (e) => [
-            flagSeg('saveAdvantage', {
-                ...listParams('abilities', e.abilities),
-                vsSpells: e.vsSpells ? 'yes' : 'no',
-                hasTags: e.vsTags ? 'yes' : 'no',
-                ...(e.vsTags && {
-                    tags: {
-                        join: ', ',
-                        items: e.vsTags.map((k) => seg(`options.vsTags.${k}`)),
-                    },
-                }),
-                hasTypes: e.vsCreatureTypes ? 'yes' : 'no',
-                ...(e.vsCreatureTypes && { types: e.vsCreatureTypes.join(', ') }),
-            }),
-        ],
     },
     saveDisadvantage: {
         fields: [

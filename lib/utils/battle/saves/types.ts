@@ -17,6 +17,7 @@ export type SaveRollMode = D20Mode;
 export interface SaveSource {
     tags?: readonly SaveSourceTag[];
     creatureType?: string | null;
+    conditions?: readonly string[];
 }
 
 export interface SaveRollInput {
@@ -31,6 +32,7 @@ export interface SaveRollInput {
     source?: SaveSource;
     advantage?: boolean;
     disadvantage?: boolean;
+    autoFail?: boolean;
     rider?: RiderPicker;
     round?: number;
     map?: BattleMapConfig | null;

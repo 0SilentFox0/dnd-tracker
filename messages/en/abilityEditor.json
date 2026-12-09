@@ -79,6 +79,8 @@
     "abilities": "Abilities",
     "vsTags": "Only against these sources",
     "vsCreatureTypes": "Only against creature types",
+    "vsConditions": "Only against applied conditions",
+    "cureSave": "Removing the condition needs a saving throw",
     "vsSpells": "Only against spells",
     "whileTempHp": "Only while temp HP remain",
     "upcastDamage": "Damage per slot level above base",

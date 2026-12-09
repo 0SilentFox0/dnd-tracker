@@ -823,7 +823,19 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             resist('slashing'),
         ],
     },
-    'srd-2024_protection-from-poison': { spellEffects: [resist('poison')] },
+    'srd-2024_protection-from-poison': {
+        spellEffects: [
+            { kind: 'cleanse', conditions: ['poisoned'] },
+            {
+                kind: 'flag',
+                flag: 'saveAdvantage',
+                abilities: 'all',
+                vsConditions: ['poisoned'],
+                duration: rounds(HOUR),
+            },
+            resist('poison', 50, HOUR),
+        ],
+    },
     'srd-2024_enhance-ability': {
         spellEffects: [abilityChecks('checkAdvantage')],
     },

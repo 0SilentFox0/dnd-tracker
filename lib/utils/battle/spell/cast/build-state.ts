@@ -87,6 +87,7 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
             rng: input.rng,
         }),
         saveDc:
+            (def.resolution.kind === 'save' ? def.resolution.dc : undefined) ??
             params.grant?.dc ??
             spellSaveDc(
                 params.rules,

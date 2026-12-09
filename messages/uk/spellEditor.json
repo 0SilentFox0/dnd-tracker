@@ -123,7 +123,8 @@
     "saveModeRemove": "Прибрати",
     "saveModes": {
       "advantage": "Перевага",
-      "disadvantage": "Перешкода"
+      "disadvantage": "Перешкода",
+      "autoFail": "Автопровал"
     }
   },
   "effects": {

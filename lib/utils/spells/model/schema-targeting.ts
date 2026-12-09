@@ -106,7 +106,7 @@ export const SaveModeIfSchema = z
     .array(
         z.object({
             if: ConditionSchema,
-            mode: z.enum(['advantage', 'disadvantage']),
+            mode: z.enum(['advantage', 'disadvantage', 'autoFail']),
         })
     )
     .min(1)
@@ -126,6 +126,7 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
         kind: z.literal('save'),
         ability: z.enum(ABILITY_KEYS),
         orAbility: z.enum(ABILITY_KEYS).optional(),
+        dc: z.number().int().min(1).max(30).optional(),
         onSuccess: z.enum(['half', 'none']),
         tags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
         immunityAfterSave: z

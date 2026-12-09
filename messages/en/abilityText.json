@@ -22,6 +22,7 @@
     "morale": "📊 {ability}: {target} morale {delta}",
     "cleanse": "✨ {ability}: {conditions, select, true {debuffs and conditions} other {debuffs}} removed from {target}",
     "cleanseFiltered": "✨ {ability}: selected effects removed from {target}",
+    "cureSaveFailed": "🛡️ {target}: save {total} against DC {dc} — {effect} stays",
     "initialSave": "⚔️ {name}: {target} — {ability} save {total} vs DC {dc} — {success, select, true {success} other {failed}}",
     "removeMark": "🎯 {ability}: mark removed from {target}",
     "mark": "🎯 {ability}: {target} — mark{hasCount, select, true { ({count})} other {}}",

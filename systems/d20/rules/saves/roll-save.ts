@@ -48,9 +48,19 @@ const saveFlagEntries = (
 ): SaveFlagEntries => collectModifiers(ps, id, { flags: SAVE_FLAGS }).entries;
 
 function matchesSource(
-    flag: { vsTags?: readonly SaveSourceTag[]; vsCreatureTypes?: string[] },
+    flag: {
+        vsTags?: readonly SaveSourceTag[];
+        vsCreatureTypes?: string[];
+        vsConditions?: readonly string[];
+    },
     source?: SaveSource
 ): boolean {
+    if (
+        flag.vsConditions &&
+        !flag.vsConditions.some((c) => source?.conditions?.includes(c))
+    )
+        return false;
+
     if (flag.vsTags && !flag.vsTags.some((t) => source?.tags?.includes(t)))
         return false;
 
@@ -226,7 +236,7 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
               ? 'disadvantage'
               : 'normal';
 
-    const { autoFail } = sm;
+    const autoFail = sm.autoFail || !!input.autoFail;
 
     if (autoFail)
         return {

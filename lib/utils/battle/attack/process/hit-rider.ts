@@ -145,7 +145,7 @@ function riderSave(
         evaluateCondition(e.if, {
             owner,
             participants: flow.ps,
-            event: narrowEventTarget(null, owner.basicInfo.id, targetId),
+            event: narrowEventTarget(null, targetId),
             rules: flow.ctx.rules,
             map: flow.ctx.map,
         })
@@ -163,6 +163,7 @@ function riderSave(
         ...(modes.some((m) => m.mode === 'disadvantage') && {
             disadvantage: true,
         }),
+        ...(modes.some((m) => m.mode === 'autoFail') && { autoFail: true }),
     });
 
     flow.messages.push(

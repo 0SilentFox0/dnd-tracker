@@ -18,6 +18,7 @@ import {
 } from './effects-state';
 import { flagBase, ignoreDifficultTerrainFlag } from './flag-base';
 import { DAMAGE_FLAG_SCHEMAS } from './flags-damage';
+import { SAVE_FLAG_SCHEMAS } from './flags-save';
 import {
     ATTACK_KINDS,
     CONDITION_ENDS_ON,
@@ -315,18 +316,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
         flag: z.literal('banishSummons'),
         percent: z.number().int().min(1).max(100),
     }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('saveAdvantage'),
-        abilities: AbilitiesOrAll,
-        vsSpells: z.boolean().optional(),
-        vsTags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
-        vsCreatureTypes: z
-            .array(z.string().trim().min(1).max(60))
-            .min(1)
-            .max(20)
-            .optional(),
-    }),
+    ...SAVE_FLAG_SCHEMAS,
     z.object({
         ...flagBase,
         flag: z.literal('saveDisadvantage'),
@@ -509,6 +499,7 @@ const ApplyConditionSchema = z.object({
     percent: z.number().int().min(1).max(100).optional(),
     breakOnDamage: z.boolean().optional(),
     breakOnDamageFrom: z.literal('sourceSide').optional(),
+    cureSave: AbilityKeySchema.optional(),
     onlyIfAffected: z.boolean().optional(),
     escapeDc: z
         .union([z.literal(true), z.number().int().min(5).max(30)])

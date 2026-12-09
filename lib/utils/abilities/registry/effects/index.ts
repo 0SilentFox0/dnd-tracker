@@ -322,6 +322,8 @@ const BASE_EFFECT_REGISTRY: {
                     },
                 }),
                 allyHelp: e.endsOn?.includes('allyHelp') ? 'yes' : 'no',
+                hasCure: e.cureSave ? 'yes' : 'no',
+                ...(e.cureSave && { cure: seg(`options.abilities.${e.cureSave}`) }),
             }),
         ],
         apply: applyCondition,
