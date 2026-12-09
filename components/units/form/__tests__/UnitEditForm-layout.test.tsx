@@ -63,13 +63,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('UnitEditForm layout', () => {
-    it('puts delete in the more menu, submit outside the form, notes in the aside', async () => {
+    it('puts delete and submit in the actions bar outside the form, notes in the aside', async () => {
         renderWithConfirm(<UnitEditForm campaignId="c1" unitId="u1" />);
 
         const actions = document.querySelector('.hud-form-actions')!;
 
-        expect(actions).not.toContainElement(
-            screen.queryByRole('button', { name: 'common.actions.delete' })
+        expect(document.querySelector('form')).not.toContainElement(
+            actions as HTMLElement
         );
 
         const submit = actions.querySelector('button[type=submit]')!;
@@ -83,14 +83,8 @@ describe('UnitEditForm layout', () => {
 
         expect(aside).toHaveTextContent('Goblin source');
 
-        fireEvent.pointerDown(
-            screen.getByRole('button', { name: 'common.actions.more' }),
-            { button: 0, ctrlKey: false }
-        );
         fireEvent.click(
-            await screen.findByRole('menuitem', {
-                name: 'common.actions.delete',
-            })
+            screen.getByRole('button', { name: 'common.actions.delete' })
         );
         expect(remove).toHaveBeenCalledTimes(1);
     });
