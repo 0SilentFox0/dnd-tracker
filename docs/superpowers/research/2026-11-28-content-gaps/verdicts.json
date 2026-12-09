@@ -481,8 +481,10 @@
         "keys": []
       },
       "srd-2024_enthrall": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "ENTHRALL_FIGHTING_AUTOSUCCEED"
+        ]
       },
       "srd-2024_etherealness": {
         "verdict": "FULL",
