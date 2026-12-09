@@ -211,6 +211,40 @@ describe('background equipment and proficiencies', () => {
     });
 });
 
+describe('background fields coverage', () => {
+    const result = adaptCompendium({
+        _meta: { edition: 'one' },
+        feat: [{ ...base, name: 'Gift', category: 'O' }],
+        background: [
+            {
+                ...base,
+                name: 'Scholar',
+                skillProficiencies: [{ arcana: true, history: true }],
+                toolProficiencies: [{ "calligrapher's supplies": true }],
+                feats: [{ 'Gift|Test': true }],
+            },
+        ],
+    });
+
+    const entry = result.entries.find((e) => e.kind === 'backgrounds')!;
+
+    it('maps skills and tools into structured fields', () => {
+        expect(entry.body.skillProficiencies).toEqual(['arcana', 'history']);
+        expect(entry.body.toolProficiencies).toEqual([
+            "calligrapher's supplies",
+        ]);
+        expect(entry.notes).toBe('');
+    });
+
+    it('binds the origin feat through a ref to originFeatId', () => {
+        expect(entry.body.originFeatId).toBeNull();
+        expect(entry.refs).toEqual([
+            expect.objectContaining({ path: ['originFeatId'], kind: 'feat' }),
+        ]);
+        expect(createBackgroundSchema.safeParse(entry.body).success).toBe(true);
+    });
+});
+
 describe('feat prerequisites, resist and spells', () => {
     it('level and ability scores become structured prerequisites', () => {
         const entry = adapt('feat', {
