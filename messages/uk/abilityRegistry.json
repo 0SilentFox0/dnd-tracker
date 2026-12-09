@@ -1036,6 +1036,7 @@
       },
       "targetHasCondition": "ціль має стан «{condition}»",
       "targetCreatureType": "тип істоти цілі: {types}",
+      "creatureTypeOf": "{who}: тип істоти {types}",
       "targetRace": "раса цілі: {races}",
       "weaponTrait": "властивість зброї: {traits}",
       "targetDead": "ціль мертва",

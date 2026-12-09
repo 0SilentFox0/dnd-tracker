@@ -1273,6 +1273,31 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         resolution: { kind: 'auto' },
         spellEffects: [
             {
+                kind: 'grantAbility',
+                target: 'targets',
+                useCasterDc: true,
+                duration: rounds(10),
+                ability: {
+                    id: 'holy-aura-retribution',
+                    name: 'Holy Aura',
+                    trigger: { event: 'hit', role: 'target', attackKind: 'melee' },
+                    condition: {
+                        type: 'targetCreatureType',
+                        who: 'eventActor',
+                        types: ['fiend', 'undead'],
+                    },
+                    save: { ability: 'constitution', dc: 15 },
+                    effects: [
+                        {
+                            kind: 'applyCondition',
+                            condition: 'blinded',
+                            duration: rounds(1),
+                            target: 'eventActor',
+                        },
+                    ],
+                },
+            },
+            {
                 kind: 'flag',
                 flag: 'disadvantageForAttackers',
                 duration: rounds(10),

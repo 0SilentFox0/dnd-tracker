@@ -383,11 +383,12 @@ export function fireTrigger(
 
         const current = findParticipant(next, src.casterId) ?? owner;
 
+        // the creature in the zone stands as actor so `actorIsEnemy` splits foes from allies
         whenBranch(effect, {
             owner: current,
             targetId,
             participants: next,
-            event,
+            event: { ...event, actorId: targetId },
             ctx: { rules: ctx.rules, map: ctx.map, save },
         }).forEach((branch) => applyOne(branch, i));
     });

@@ -389,7 +389,8 @@
       "moveByOptions": {
         "action": "Дією",
         "bonusAction": "Бонусною дією",
-        "drift": "Дрейфує сама"
+        "drift": "Дрейфує сама",
+        "free": "Без витрати дії, раз за хід"
       },
       "barrier": "Бар'єр",
       "barrierBlocks": "Блокує",

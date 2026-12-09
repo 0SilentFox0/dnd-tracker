@@ -1,3 +1,4 @@
+import { describeCreatureType } from './condition-creature-type';
 import type { FieldMeta } from './fields';
 import { conditionKeysAll, conditionKeySegment } from './labels';
 
@@ -91,7 +92,9 @@ export const CONDITION_REGISTRY: Record<
         ],
     },
     targetHasCondition: { fields: [{ name: 'condition', input: 'text' }] },
-    targetCreatureType: { fields: [{ name: 'types', input: 'strings' }] },
+    targetCreatureType: {
+        fields: [{ name: 'types', input: 'strings' }, { ...WHO, optional: true }],
+    },
     targetRace: { fields: [{ name: 'races', input: 'strings' }] },
     weaponTrait: { fields: [{ name: 'traits', input: 'strings' }] },
     targetSize: {
@@ -221,11 +224,7 @@ export function describeCondition(c: Condition): Segment[] {
                 }),
             ];
         case 'targetCreatureType':
-            return [
-                seg('summary.conditions.targetCreatureType', {
-                    types: listParam(c.types),
-                }),
-            ];
+            return describeCreatureType(c);
         case 'weaponTrait':
             return [
                 seg('summary.conditions.weaponTrait', {
@@ -411,7 +410,7 @@ export function evaluateCondition(
                 (p) => findEffectMarker(p, c.condition) !== undefined
             );
         case 'targetCreatureType':
-            return subjects('eventTarget', ctx).some(
+            return subjects(c.who ?? 'eventTarget', ctx).some(
                 (p) =>
                     !!p.abilities.creatureType &&
                     c.types.some(

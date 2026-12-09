@@ -118,6 +118,36 @@ const strikeZone = (ability: 'dexterity'): ZoneTrigger => ({
     effects: [strike('slashing')],
 });
 
+const searing = (
+    result: 'fail' | 'success',
+    amount: string
+): NonRandomEffect => ({
+    kind: 'when',
+    if: {
+        type: 'all',
+        conditions: [
+            { type: 'actorIsEnemy' },
+            { type: 'saveResult', result },
+        ],
+    },
+    then: [{ kind: 'dealDamage', amount, damageType: 'radiant' }],
+});
+
+// foes: Dex save, 6d12 radiant (half = 3d12 on a success); allies heal 4d12 (the save roll is incidental)
+const celestialZone: ZoneTrigger = {
+    save: { ability: 'dexterity' },
+    saveHalf: true,
+    effects: [
+        searing('fail', '6d12'),
+        searing('success', '3d12'),
+        {
+            kind: 'when',
+            if: { type: 'not', condition: { type: 'actorIsEnemy' } },
+            then: [{ kind: 'heal', amount: '4d12' }],
+        },
+    ],
+};
+
 const abilityCheckCurse = (): NonRandomEffect => ({
     kind: 'flag',
     flag: 'checkDisadvantage',
@@ -598,6 +628,25 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_conjure-celestial': {
         dice: 4,
         dieSides: 12,
+        targeting: {
+            kind: 'template',
+            shape: 'circle',
+            size: 10,
+            side: 'all',
+            maxTargets: 20,
+            exact: true,
+            range: 90,
+            zone: {
+                rounds: SPELL_DURATION,
+                side: 'all',
+                light: 'bright',
+                onEnter: celestialZone,
+                onTurnEnd: celestialZone,
+                move: { feet: 30, by: 'free' },
+            },
+        },
+        resolution: { kind: 'auto' },
+        spellEffects: [],
     },
     'srd-2024_geas': {
         ...flat(),
@@ -854,37 +903,34 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
+    // the pack is a free-moving zone (30 ft once per turn); the Str-save advantage next to it is simplified to the caster alone
     'srd-2024_conjure-animals': {
+        dice: 3,
+        dieSides: 10,
         targeting: {
             kind: 'template',
             shape: 'circle',
-            size: 10,
+            size: 15,
             side: 'all',
-            maxTargets: 1,
+            maxTargets: 20,
             exact: true,
             range: 60,
+            zone: {
+                rounds: SPELL_DURATION,
+                side: 'enemies',
+                onEnter: strikeZone('dexterity'),
+                onTurnEnd: strikeZone('dexterity'),
+                move: { feet: 30, by: 'free' },
+            },
         },
         resolution: { kind: 'auto' },
         spellEffects: [
             {
-                kind: 'chooseOne',
-                options: ['Wolves', 'Serpents', 'Birds'].map(
-                    (form): SummonInlineEffect => ({
-                        kind: 'summonInline',
-                        name: `Spectral Pack (${form})`,
-                        size: 'large',
-                        ac: 10,
-                        hp: null,
-                        count: 1,
-                        aura: {
-                            radiusFeet: 10,
-                            side: 'enemies',
-                            onEnter: strikeZone('dexterity'),
-                            onTurnStart: strikeZone('dexterity'),
-                        },
-                        duration: rounds(SPELL_DURATION),
-                    })
-                ),
+                kind: 'flag',
+                flag: 'saveAdvantage',
+                abilities: ['strength'],
+                target: 'self',
+                duration: rounds(SPELL_DURATION),
             },
         ],
     },

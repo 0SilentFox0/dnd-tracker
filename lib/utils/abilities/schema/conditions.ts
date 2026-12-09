@@ -29,7 +29,7 @@ export type Condition =
     | { type: 'hpAtMost'; who: ConditionSubject; amount: number }
     | { type: 'attackKind'; kind: DamageKind }
     | { type: 'targetHasCondition'; condition: string }
-    | { type: 'targetCreatureType'; types: string[] }
+    | { type: 'targetCreatureType'; types: string[]; who?: ConditionSubject }
     | { type: 'targetRace'; races: string[] }
     | { type: 'weaponTrait'; traits: string[] }
     | {
@@ -96,6 +96,7 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
         z.object({
             type: z.literal('targetCreatureType'),
             types: z.array(z.string().trim().min(1).max(60)).min(1).max(50),
+            who: subject.optional(),
         }),
         z.object({
             type: z.literal('targetRace'),

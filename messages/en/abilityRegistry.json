@@ -1036,6 +1036,7 @@
       },
       "targetHasCondition": "target has condition \"{condition}\"",
       "targetCreatureType": "target creature type: {types}",
+      "creatureTypeOf": "{who}: creature type {types}",
       "targetRace": "target race: {races}",
       "weaponTrait": "weapon trait: {traits}",
       "targetDead": "target is dead",

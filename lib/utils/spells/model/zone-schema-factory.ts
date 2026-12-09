@@ -12,7 +12,7 @@ export const ZONE_TERRAIN = ['difficult', 'obscured', 'blocksSight'] as const;
 
 const ZoneMoveSchema = z.object({
     feet: z.number().int().min(5).max(120),
-    by: z.enum(['action', 'bonusAction', 'drift']),
+    by: z.enum(['action', 'bonusAction', 'drift', 'free']),
 });
 
 export const zoneSchema = <N extends z.ZodType>(rounds: N) =>

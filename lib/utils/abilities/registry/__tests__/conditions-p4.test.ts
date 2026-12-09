@@ -187,3 +187,30 @@ describe('regression', () => {
         );
     });
 });
+
+describe('targetCreatureType who', () => {
+    const t = withTarget((p) => {
+        p.abilities.creatureType = 'humanoid';
+    });
+
+    const foe = makeParticipant({ id: 'f', side: ParticipantSide.ENEMY });
+
+    foe.abilities.creatureType = 'Fiend';
+
+    const hit: AbilityEvent = {
+        type: 'action',
+        actorId: 'f',
+        abilityKey: '',
+        targetIds: ['o'],
+    };
+
+    it('reads the event actor when who is eventActor', () => {
+        const c = { ...ctx(t), event: hit, participants: [owner, t, foe] };
+
+        const on = (who?: 'eventActor') =>
+            ev({ type: 'targetCreatureType', types: ['fiend'], who }, c);
+
+        expect(on('eventActor')).toBe(true);
+        expect(on()).toBe(false);
+    });
+});

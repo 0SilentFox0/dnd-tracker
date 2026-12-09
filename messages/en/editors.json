@@ -389,7 +389,8 @@
       "moveByOptions": {
         "action": "Action",
         "bonusAction": "Bonus action",
-        "drift": "Drifts on its own"
+        "drift": "Drifts on its own",
+        "free": "Free, once per turn"
       },
       "barrier": "Barrier",
       "barrierBlocks": "Blocks",
