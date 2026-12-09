@@ -108,7 +108,6 @@ export function BattlePreparationView({
 
     return (
         <div className="relative flex flex-1 animate-in flex-col items-center justify-center space-y-12 p-6 text-center duration-1000 fade-in">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
 
             <div
                 data-tour="battle.arena"

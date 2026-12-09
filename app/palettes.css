@@ -138,4 +138,4 @@ html[data-palette="parchment"] {
 
 /* Preparation screen lets the page backdrop (body::after) show through */
 html[data-palette] body .battle-hud.battle-prep { background: transparent; }
-html[data-palette] body .battle-hud.battle-prep::before { background: none; }
+html[data-palette] body .battle-hud.battle-prep::before { background: radial-gradient(circle at center, transparent 0%, rgba(0, 0, 0, 0.4) 100%); }
