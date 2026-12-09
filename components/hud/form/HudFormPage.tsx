@@ -22,6 +22,7 @@ export function HudFormPage({
     actions,
     side,
     sidePreview = true,
+    flat = false,
     children,
     className,
 }: {
@@ -30,6 +31,7 @@ export function HudFormPage({
     actions?: ReactNode;
     side?: ReactNode;
     sidePreview?: boolean;
+    flat?: boolean;
     children: ReactNode;
     className?: string;
 }) {
@@ -41,7 +43,10 @@ export function HudFormPage({
         <div
             className={cn(
                 HUD_SURFACE,
-                'hud-form hud-form-page ornate mx-auto w-full sm:my-4 sm:rounded-xl sm:bg-hud-panel sm:p-6 sm:shadow-[var(--hud-sh)]',
+                'hud-form hud-form-page mx-auto w-full sm:my-4',
+                flat
+                    ? 'hud-form-flat sm:px-2'
+                    : 'ornate sm:rounded-xl sm:bg-hud-panel sm:p-6 sm:shadow-[var(--hud-sh)]',
                 wide
                     ? 'hud-form-wide min-h-dvh max-w-[75rem] sm:min-h-0'
                     : 'flex min-h-dvh max-w-3xl flex-col sm:min-h-0',
@@ -70,7 +75,7 @@ export function HudFormPage({
                         </span>
                     )}
                 </header>
-                <div className="orn" aria-hidden />
+                {!flat && <div className="orn" aria-hidden />}
             </div>
             <HudPortalClassProvider value={HUD_SURFACE}>
                 <div className={cn(wide ? 'hud-form-body' : 'contents')}>

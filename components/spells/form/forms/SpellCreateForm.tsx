@@ -78,6 +78,7 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
     return (
         <HudFormPage
             width="wide"
+            flat
             header={{
                 title: t('createTitle'),
                 aside: t('createAside'),

@@ -117,7 +117,7 @@ export function SpellFormBody({
                 {formData.executionMode === 'manual' && (
                     <p role="status">{t('spellEditor.body.manualNotice')}</p>
                 )}
-                <div className="mx-4 my-3">
+                <div className="hud-form-panel mb-4">
                     <Label htmlFor="spell-execution-mode">
                         {t('spellEditor.body.execution.label')}
                     </Label>
@@ -145,7 +145,7 @@ export function SpellFormBody({
                 onSubmit={submit.onSubmit}
                 tabs={tabs}
                 error={submit.error}
-                tabStyles={{ variant: 'rail' }}
+                tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
             />
         </>
     );

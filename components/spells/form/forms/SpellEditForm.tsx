@@ -125,6 +125,7 @@ export function SpellEditForm({
     return (
         <HudFormPage
             width="wide"
+            flat
             header={{
                 title: t('spellEditor.page.editTitleNamed', {
                     name: formData.name ?? '',
