@@ -1,14 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { PortraitDialog } from '@/components/character-profile/sheet/PortraitDialog';
-import { SheetBanner } from '@/components/character-profile/sheet/SheetBanner';
 import { CharacterAbilitiesSection } from '@/components/characters/abilities/CharacterAbilitiesSection';
 import { CharacterBasicInfo } from '@/components/characters/basic/CharacterBasicInfo';
+import { HeroLead } from '@/components/characters/basic/HeroLead';
 import {
     CHARACTER_FORM_TAB,
     type CharacterFormTabId,
@@ -78,8 +77,6 @@ export function NewCharacterForm({
     const Ui = systemUiOf(current.key, current.modules);
 
     const hasClasses = statColumnsOf(system).has('classes');
-
-    const [portraitOpen, setPortraitOpen] = useState(false);
 
     const refsRef = useRef<ChoiceRefsView | null>(null);
 
@@ -260,8 +257,6 @@ export function NewCharacterForm({
             : []),
     ];
 
-    const heroRace = races.find((r) => r.name === basicInfo.data.race);
-
     return (
         <HudFormPage
             width="wide"
@@ -269,15 +264,14 @@ export function NewCharacterForm({
                 title: t('form.title'),
                 aside: t('form.aside'),
                 lead: (
-                    <SheetBanner
+                    <HeroLead
                         hero={{
                             name: basicInfo.data.name,
-                            avatar: basicInfo.data.avatar || null,
-                            raceColor: heroRace?.color ?? null,
-                            raceIcon: heroRace?.icon ?? null,
+                            avatar: basicInfo.data.avatar || '',
                             race: basicInfo.data.race,
                         }}
-                        onPortrait={() => setPortraitOpen(true)}
+                        races={races}
+                        onAvatar={(value) => basicInfo.set('avatar', value)}
                     />
                 ),
             }}
@@ -303,13 +297,6 @@ export function NewCharacterForm({
                 onSubmit={handleSubmit}
                 error={error}
                 tabs={tabs}
-            />
-            <PortraitDialog
-                open={portraitOpen}
-                onOpenChange={setPortraitOpen}
-                value={basicInfo.data.avatar || ''}
-                onChange={(value) => basicInfo.set('avatar', value)}
-                name={basicInfo.data.name}
             />
         </HudFormPage>
     );

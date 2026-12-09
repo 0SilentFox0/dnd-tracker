@@ -10,6 +10,7 @@ import { DraftRegenerateBar } from './DraftRegenerateBar';
 import { DraftStorySection } from './DraftStorySection';
 import { DraftTabPane } from './DraftTabPane';
 
+import { HeroLead } from '@/components/characters/basic/HeroLead';
 import { SkillsLedger } from '@/components/characters/skills/SkillsLedger';
 import { ChoicesEditor } from '@/components/choices/editor/ChoicesEditor';
 import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
@@ -25,7 +26,10 @@ import {
 import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
-import type { DraftTabId } from '@/lib/utils/characters/draft-tabs';
+import {
+    draftTabAvailability,
+    type DraftTabId,
+} from '@/lib/utils/characters/draft-tabs';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { DraftInput } from '@/types/characters';
 
@@ -89,9 +93,13 @@ export function PlayerDraftForm({
               ? t('classRequired')
               : null;
 
-    const showChoices = (!!refs.race || choices.enabled) && refs.ready;
-
-    const showSkills = choices.enabled && refs.ready && !!skillView;
+    const { choices: showChoices, skills: showSkills } = draftTabAvailability({
+        refsReady: refs.ready,
+        raceChoices: refs.race?.choices?.length ?? 0,
+        classMode: choices.enabled,
+        classPicked: !!values.classId,
+        hasSkills: !!skillView,
+    });
 
     const nav = useDraftTabs({
         available: { choices: showChoices, skills: showSkills },
@@ -164,15 +172,51 @@ export function PlayerDraftForm({
                 />
             )
         ),
-        pane('skills', showSkills && skillView && <SkillsLedger view={skillView} />),
+        pane('skills', showSkills && skillView && <SkillsLedger view={skillView} hideBudget={['class']} />),
         pane('story', <DraftStorySection form={form} reveal={reveal} />),
     ];
 
+    const actions = (
+        <>
+            <Button
+                type="submit"
+                form="player-draft"
+                disabled={
+                    noRaces ||
+                    !scoreStatus.valid ||
+                    (!!form.classes && !values.classId) ||
+                    submit.isPending ||
+                    busy
+                }
+            >
+                {submit.isPending ? t('submitting') : t('submit')}
+            </Button>
+            <Button type="button" variant="outline" asChild>
+                <Link href={`/campaigns/${campaignId}/character`}>
+                    {tc('actions.cancel')}
+                </Link>
+            </Button>
+        </>
+    );
+
     return (
         <HudFormPage
+            width="wide"
+            actions={actions}
             header={{
                 title: characterId ? t('titleEdit') : t('titleNew'),
                 aside: t('aside'),
+                lead: (
+                    <HeroLead
+                        hero={{
+                            name: values.name,
+                            avatar: values.avatar ?? '',
+                            race: values.race,
+                        }}
+                        races={races}
+                        onAvatar={(value) => form.set('avatar', value)}
+                    />
+                ),
             }}
         >
             <OnboardingHint id="player.draft" className="mb-3" />
@@ -181,35 +225,13 @@ export function PlayerDraftForm({
                 tabs={tabs}
                 tab={nav.tab}
                 onTabChange={nav.setTab}
+                tabStyles={{ trigger: 'max-sm:px-1.5 max-sm:text-sm' }}
                 error={submit.error ?? disabledReason}
                 onSubmit={(e) => {
                     e.preventDefault();
                     submit.run(refs.ready ? refs : undefined);
                 }}
-                actions={
-                    <>
-                        <Button
-                            type="submit"
-                            form="player-draft"
-                            disabled={
-                                noRaces ||
-                                !scoreStatus.valid ||
-                                (!!form.classes && !values.classId) ||
-                                submit.isPending ||
-                                busy
-                            }
-                        >
-                            {submit.isPending ? t('submitting') : t('submit')}
-                        </Button>
-                        <Button type="button" variant="outline" asChild>
-                            <Link href={`/campaigns/${campaignId}/character`}>
-                                {tc('actions.cancel')}
-                            </Link>
-                        </Button>
-                    </>
-                }
-            >
-            </HudForm>
+            />
         </HudFormPage>
     );
 }

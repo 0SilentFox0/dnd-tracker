@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, type ReactNode, useRef } from 'react';
+import { Fragment, type ReactNode, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { SheetTabList } from './SheetTabList';
@@ -83,6 +83,25 @@ export function HudTabs<T extends string>({
     const dir = useTabDirection(order, value);
 
     const panels = useRef<HTMLDivElement>(null);
+
+    const list = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const el = list.current;
+
+        const active = el?.querySelector<HTMLElement>('[data-state="active"]');
+
+        if (!el || !active || el.scrollWidth <= el.clientWidth) return;
+
+        const pad = 24;
+
+        const over = active.offsetLeft + active.offsetWidth + pad - (el.scrollLeft + el.clientWidth);
+
+        const under = el.scrollLeft - (active.offsetLeft - pad);
+
+        if (over > 0) el.scrollLeft += over;
+        else if (under > 0) el.scrollLeft -= under;
+    }, [value]);
 
     useSmoothHeight(panels, sheet ? value : '');
 
@@ -170,7 +189,7 @@ export function HudTabs<T extends string>({
                             invalidLabel={t('ui.hasErrors')}
                         />
                     ) : (
-                        <TabsList className="hud-scroll-x flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none bg-transparent [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)] p-1.5 md:flex-wrap md:overflow-x-visible md:[mask-image:none]">
+                        <TabsList ref={list} className="hud-scroll-x flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none bg-transparent [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)] p-1.5 md:flex-wrap md:overflow-x-visible md:[mask-image:none]">
                             {shown.map((tab) => (
                                 <TabsTrigger
                                     key={tab.id}
