@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    proficientSkills,
-    readSkillLevels,
-    skillLevelOf,
-    skillLevelsInput,
-} from '../level';
+import { skillLevelsInput } from '../input';
+import { proficientSkills, readSkillLevels, skillLevelOf } from '../level';
 
 describe('skillLevelOf', () => {
     it('reads legacy booleans', () => {

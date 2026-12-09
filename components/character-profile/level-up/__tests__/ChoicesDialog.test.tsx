@@ -50,8 +50,8 @@ vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignRules: () => ({ data: { classes: { enabled: true } } }),
 }));
 vi.mock('@/components/choices/picker/ChoiceWizard', () => ({
-    ChoiceWizard: (p: { startAt?: string }) => (
-        <div data-testid="wizard">{p.startAt ?? 'none'}</div>
+    ChoiceWizard: (p: { options?: { startAt?: string } }) => (
+        <div data-testid="wizard">{p.options?.startAt ?? 'none'}</div>
     ),
 }));
 

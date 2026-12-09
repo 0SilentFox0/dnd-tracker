@@ -8,7 +8,6 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import {
     nextManualLevel,
-    readSkillLevels,
     type SkillLevel,
 } from '@/lib/utils/characters/skills';
 import {
@@ -47,7 +46,9 @@ export function useSkillLedger({
         (skill: string) =>
             setSkillLevel?.(
                 skill,
-                nextManualLevel(readSkillLevels(manual)[skill as never])
+                nextManualLevel(
+                    (manual as Record<string, unknown> | undefined)?.[skill]
+                )
             ),
         [manual, setSkillLevel]
     );

@@ -78,8 +78,7 @@ export default function ChoicesDialog({
                     characterId={characterId}
                     initial={state}
                     refs={refs}
-                    startAt={startAt}
-                    canCreateBackground={canCreateBackground}
+                    options={{ startAt, canCreateBackground }}
                     hero={hero}
                     actions={{ onClose: () => onOpenChange(false) }}
                 />

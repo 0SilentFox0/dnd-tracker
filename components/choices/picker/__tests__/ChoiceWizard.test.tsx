@@ -157,7 +157,7 @@ function Harness({
                 classMode: true,
             }}
             refs={wrefs}
-            startAt={startAt}
+            options={{ startAt }}
             actions={{ onClose }}
         />
     );
@@ -283,7 +283,7 @@ describe('ChoiceWizard', () => {
                 }}
                 hero={{ level: 3, scores, skills: {}, classMode: true }}
                 refs={wrefs}
-                startAt={`subclass:${sorcerer.id}`}
+                options={{ startAt: `subclass:${sorcerer.id}` }}
                 actions={{ onClose: () => {} }}
             />
         );
@@ -342,7 +342,7 @@ describe('background step', () => {
                 }}
                 hero={{ level: 1, scores, skills: {}, classMode: true }}
                 refs={brefs}
-                startAt="background"
+                options={{ startAt: 'background' }}
                 actions={{ onClose: () => {} }}
             />
         );
@@ -408,7 +408,7 @@ describe('background step', () => {
                 }}
                 hero={{ level: 1, scores, skills: {}, classMode: true }}
                 refs={brefs}
-                startAt="background"
+                options={{ startAt: 'background' }}
                 actions={{ onClose: () => {} }}
             />
         );

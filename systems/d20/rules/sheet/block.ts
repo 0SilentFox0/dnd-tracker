@@ -2,10 +2,10 @@ import { d20HalfProficiency } from './half-proficiency';
 import { abilityLines, armorTotal, checkBonus } from './lines';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
+import { readSkillLevels } from '@/lib/constants/skill-levels';
 import { DND_SKILL_META, DND_SKILLS } from '@/lib/constants/skills';
 import { hitDiceLabel } from '@/lib/utils/characters/classes';
 import { abilityLabel } from '@/lib/utils/characters/sheet/line-parts';
-import { readSkillLevels } from '@/lib/utils/characters/skills/level';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type { SheetBlock } from '@/lib/utils/rules/systems/types';
 
@@ -57,7 +57,11 @@ export const d20SheetBlock: SheetBlock = ({
             bonus: checkBonus(
                 scores[meta.ability],
                 proficient || half,
-                proficient ? (expertise ? prof * 2 : prof) : Math.floor(prof / 2)
+                proficient
+                    ? expertise
+                        ? prof * 2
+                        : prof
+                    : Math.floor(prof / 2)
             ),
             ...(expertise && { expertise: true as const }),
         };

@@ -19,13 +19,7 @@ export function SkillLevelControl({ level, onCycle }: SkillLevelControlProps) {
         return <span className="text-xs text-muted-foreground">{label}</span>;
 
     return (
-        <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onCycle}
-            className="h-6 px-1 text-xs"
-        >
+        <Button type="button" variant="ghost" size="sm" onClick={onCycle}>
             {label}
         </Button>
     );

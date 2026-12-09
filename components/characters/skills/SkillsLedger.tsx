@@ -54,7 +54,7 @@ export function SkillsLedger({ view, onCycle }: SkillsLedgerProps) {
                         {row.sources.map((s) => (
                             <span
                                 key={s.kind}
-                                className="text-[10px] uppercase text-muted-foreground"
+                                className="text-xs text-muted-foreground uppercase"
                             >
                                 {t(`source.${s.kind}`)}
                             </span>

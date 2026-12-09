@@ -28,8 +28,7 @@ interface ChoiceWizardProps {
     initial: ChoicesState;
     hero: ChoiceHero;
     refs: ChoiceRefsView;
-    startAt?: string;
-    canCreateBackground?: boolean;
+    options?: { startAt?: string; canCreateBackground?: boolean };
     actions: { onSaved?: (updated: Character) => void; onClose: () => void };
 }
 
@@ -54,10 +53,11 @@ export function ChoiceWizard({
     initial,
     hero,
     refs,
-    startAt,
-    canCreateBackground,
+    options,
     actions,
 }: ChoiceWizardProps) {
+    const { startAt, canCreateBackground } = options ?? {};
+
     const { onSaved, onClose } = actions;
 
     const t = useTranslations('choices');

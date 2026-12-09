@@ -9,10 +9,7 @@ import { skillPicksBySource } from './picked';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { DndSkill } from '@/lib/constants/skills';
-import {
-    visitPicks,
-    type WalkRefs,
-} from '@/lib/utils/characters/choices/walk';
+import { visitPicks, type WalkRefs } from '@/lib/utils/characters/choices/walk';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -68,7 +65,9 @@ export function skillLedgerView(i: SkillLedgerViewInput): SkillLedgerView {
     const classPicked = [...new Set([...manualClass, ...picks.class])];
 
     const manual = Object.fromEntries(
-        Object.entries(levels).filter(([s]) => !manualClass.includes(s as DndSkill))
+        Object.entries(levels).filter(
+            ([s]) => !manualClass.includes(s as DndSkill)
+        )
     );
 
     const proficiency =

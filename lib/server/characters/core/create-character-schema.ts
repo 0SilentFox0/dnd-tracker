@@ -16,7 +16,7 @@ import {
 } from '@/lib/schemas/choices';
 import { CharacterClassesSchema } from '@/lib/schemas/classes';
 import { SystemDataSchema } from '@/lib/schemas/common';
-import { skillLevelsInput } from '@/lib/utils/characters/skills';
+import { skillLevelsInput } from '@/lib/utils/characters/skills/input';
 
 export const createCharacterSchema = z.object({
     name: z.string().min(1).max(100),

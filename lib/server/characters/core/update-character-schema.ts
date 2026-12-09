@@ -9,7 +9,7 @@ import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
 import { BackgroundSelectionFields } from '@/lib/schemas/choices';
 import { CharacterClassesSchema } from '@/lib/schemas/classes';
 import { SystemDataSchema } from '@/lib/schemas/common';
-import { skillLevelsInput } from '@/lib/utils/characters/skills';
+import { skillLevelsInput } from '@/lib/utils/characters/skills/input';
 
 export const updateCharacterSchema = z.object({
     ...BackgroundSelectionFields,
