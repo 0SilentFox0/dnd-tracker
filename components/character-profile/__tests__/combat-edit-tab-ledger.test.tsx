@@ -73,7 +73,7 @@ describe('CombatEditTab skills ledger', () => {
 
         expect(mocks.useChoiceRefs).toHaveBeenCalledWith('c', 'elf');
 
-        const opts = mocks.useSkillLedger.mock.calls.at(-1)![0];
+        const opts = mocks.useSkillLedger.mock.calls.at(-1)?.[0];
 
         expect(opts).toMatchObject({
             campaignId: 'c',
