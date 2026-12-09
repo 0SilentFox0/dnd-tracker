@@ -7,7 +7,7 @@ const m = vi.hoisted(() => ({
     findUnit: vi.fn(),
     findProfile: vi.fn(),
     createProfile: vi.fn(),
-    updateMany: vi.fn(),
+    update: vi.fn(),
     findCampaign: vi.fn(),
     ownedPath: vi.fn(),
 }));
@@ -18,7 +18,7 @@ vi.mock('@/lib/db', () => ({
         unitProfile: {
             findUnique: m.findProfile,
             create: m.createProfile,
-            updateMany: m.updateMany,
+            update: m.update,
         },
         campaign: { findUnique: m.findCampaign },
     },
@@ -101,7 +101,7 @@ describe('unit profile handlers', () => {
     });
 
     it('returns 409 with the current version', async () => {
-        m.updateMany.mockResolvedValue({ count: 0 });
+        m.update.mockRejectedValue({ code: 'P2025' });
         m.findProfile.mockResolvedValue(row({ version: 4 }));
 
         const res = await call({ expectedVersion: 2, gallery: [] });
@@ -128,7 +128,7 @@ describe('unit profile handlers', () => {
     it('accepts a url already stored in the profile (copied)', async () => {
         m.ownedPath.mockReturnValue(false);
         m.findProfile.mockResolvedValue(row({ gallery: ['https://s/old.jpg'] }));
-        m.updateMany.mockResolvedValue({ count: 1 });
+        m.update.mockResolvedValue(row({ version: 2 }));
 
         const res = await call({
             expectedVersion: 1,
@@ -155,12 +155,18 @@ describe('unit profile handlers', () => {
         expect(JSON.stringify(await res.json())).toContain('profileTooLarge');
     });
 
-    it('lets a player read but not edit', async () => {
-        m.access.mockResolvedValue({ isDM: false, userId: 'p' });
+    it('rejects a non-DM on GET', async () => {
+        m.dm.mockResolvedValue(
+            NextResponse.json({ error: 'x' }, { status: 403 })
+        );
 
+        expect((await getUnitProfileHandler('c1', 'u1')).status).toBe(403);
+    });
+
+    it('lets the DM read with canEdit', async () => {
         const res = await getUnitProfileHandler('c1', 'u1');
 
         expect(res.status).toBe(200);
-        expect((await res.json()).canEdit).toBe(false);
+        expect((await res.json()).canEdit).toBe(true);
     });
 });

@@ -7,7 +7,7 @@ import { ProfileSectionHeader } from './ProfileSectionHeader';
 
 import { RichPageGallery } from '@/components/rich-page/RichPageGallery';
 import type { ImageUploadPort } from '@/components/rich-page/types';
-import { LOCATION_GALLERY_MAX } from '@/lib/constants/world';
+import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/unit-profile';
 
 export function UnitGalleryPanel({
     urls,
@@ -32,7 +32,7 @@ export function UnitGalleryPanel({
             <RichPageGallery
                 bare
                 urls={urls}
-                max={LOCATION_GALLERY_MAX}
+                max={UNIT_PROFILE_GALLERY_MAX}
                 image={editing ? edit?.image : undefined}
                 onChange={editing ? edit?.onChange : undefined}
             />

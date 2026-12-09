@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const m = vi.hoisted(() => ({
     findProfile: vi.fn(),
     createProfile: vi.fn(),
-    updateMany: vi.fn(),
+    update: vi.fn(),
     findCampaign: vi.fn(),
     findRelease: vi.fn(),
 }));
@@ -13,7 +13,7 @@ vi.mock('@/lib/db', () => ({
         unitProfile: {
             findUnique: m.findProfile,
             create: m.createProfile,
-            updateMany: m.updateMany,
+            update: m.update,
         },
         campaign: { findUnique: m.findCampaign },
         unitProfileRelease: { findFirst: m.findRelease },
@@ -78,18 +78,20 @@ describe('unit profile store', () => {
     });
 
     it('increments the version on a match and returns null on a stale one', async () => {
-        m.updateMany.mockResolvedValueOnce({ count: 1 });
-        m.findProfile.mockResolvedValue(row({ version: 2 }));
+        m.update.mockResolvedValueOnce(row({ version: 2 }));
 
         const saved = await saveUnitProfile('c1', 'u1', 1, { gallery: [] });
 
         expect(saved?.version).toBe(2);
-        expect(m.updateMany).toHaveBeenCalledWith({
-            where: { campaignId: 'c1', unitId: 'u1', version: 1 },
+        expect(m.update).toHaveBeenCalledWith({
+            where: {
+                campaignId_unitId: { campaignId: 'c1', unitId: 'u1' },
+                version: 1,
+            },
             data: expect.objectContaining({ version: { increment: 1 } }),
         });
 
-        m.updateMany.mockResolvedValueOnce({ count: 0 });
+        m.update.mockRejectedValueOnce({ code: 'P2025' });
 
         expect(await saveUnitProfile('c1', 'u1', 1, {})).toBeNull();
     });

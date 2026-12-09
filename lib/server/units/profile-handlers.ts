@@ -10,7 +10,7 @@ import {
 } from '@/lib/server/units/profile-store';
 import { ownedUnitProfilePath } from '@/lib/supabase/world-map-storage';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { withAccess, withDM } from '@/lib/utils/api/as-dm';
+import { withDM } from '@/lib/utils/api/as-dm';
 import { loadOwned } from '@/lib/utils/api/load-owned';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { richDocImageSrcs } from '@/lib/utils/scenario/rich-doc-images';
@@ -26,14 +26,14 @@ const ownedUnit = (campaignId: string, unitId: string) =>
     );
 
 export function getUnitProfileHandler(campaignId: string, unitId: string) {
-    return withAccess(campaignId, 'read unit profile', async (access) => {
+    return withDM(campaignId, 'read unit profile', async () => {
         const owned = await ownedUnit(campaignId, unitId);
 
         if (owned instanceof NextResponse) return owned;
 
         const body: UnitProfileResponse = {
             profile: await readUnitProfile(campaignId, unitId),
-            canEdit: access.isDM,
+            canEdit: true,
         };
 
         return NextResponse.json(body);

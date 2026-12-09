@@ -6,7 +6,7 @@ import { FactsEditor } from '@/components/rich-page/facts/FactsEditor';
 import { RichPageEditor } from '@/components/rich-page/RichPageEditor';
 import { RichPageGallery } from '@/components/rich-page/RichPageGallery';
 import { UnitProfileLoader } from '@/components/units/page/profile/UnitProfileLoader';
-import { LOCATION_GALLERY_MAX } from '@/lib/constants/world';
+import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/unit-profile';
 import { useUnitProfile } from '@/lib/hooks/units';
 
 export function UnitProfileEditor({
@@ -56,7 +56,7 @@ export function UnitProfileEditor({
                             <RichPageGallery
                                 bare
                                 urls={values.gallery}
-                                max={LOCATION_GALLERY_MAX}
+                                max={UNIT_PROFILE_GALLERY_MAX}
                                 image={image}
                                 onChange={(gallery) => update({ gallery })}
                             />

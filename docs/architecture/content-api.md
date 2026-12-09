@@ -383,5 +383,5 @@ Compendium orchestration — `adapt.ts`, nested class/optional feature resolutio
 
 ## Профіль юніта (`feat/unit-spell-inner-pages`, 2026-12-09)
 
-- `GET`/`PUT /api/campaigns/[id]/units/[unitId]/profile` (`lib/server/units/profile-{handlers,store,schema}.ts`): `lore` (RichDoc), `facts` (теги/поля/текст), `gallery`. Читання — будь-який учасник, запис — лише ДМ; `PUT` несе `expectedVersion`, при розбіжності — `409` з `currentVersion`; перший запис (`version 0`) створює рядок. Картинки перевіряються через `ownedUnitProfilePath`. Профіль видаляється разом із юнітом.
+- `GET`/`PUT /api/campaigns/[id]/units/[unitId]/profile` (`lib/server/units/profile-{handlers,store,schema}.ts`): `lore` (RichDoc), `facts` (теги/поля/текст), `gallery`. Читання й запис — лише ДМ (у `lore`/`facts` можуть бути секретні фрагменти); `PUT` несе `expectedVersion`, при розбіжності — `409` з `currentVersion`; перший запис (`version 0`) створює рядок. Картинки перевіряються через `ownedUnitProfilePath`. Профіль видаляється разом із юнітом.
 - **Ще НЕ реалізовано (Tasks 6–8 плану C відкладено власником):** профіль не входить у бандл/копіювання контенту, не публікується в `unit_profiles_base` (шарова кампанія читає лише `UnitProfileRelease`, поки його ніхто не пише), немає cron-прибирання сиріт файлів `unit-profile`.

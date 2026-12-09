@@ -115,10 +115,19 @@ export async function saveUnitProfile(
         }
     }
 
-    const { count } = await prisma.unitProfile.updateMany({
-        where: { campaignId, unitId, version: expectedVersion },
-        data: { ...toData(patch), version: { increment: 1 } },
-    });
+    try {
+        const row = await prisma.unitProfile.update({
+            where: {
+                campaignId_unitId: { campaignId, unitId },
+                version: expectedVersion,
+            },
+            data: { ...toData(patch), version: { increment: 1 } },
+        });
 
-    return count === 0 ? null : readUnitProfile(campaignId, unitId);
+        return toProfile(unitId, row, row.version);
+    } catch (e) {
+        if ((e as { code?: string }).code === 'P2025') return null;
+
+        throw e;
+    }
 }
