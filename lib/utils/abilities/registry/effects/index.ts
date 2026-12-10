@@ -39,11 +39,13 @@ import {
 } from './hp';
 import { applyDot, applyHot, describeDot, describeHot } from './hp-dot';
 import { applyLeaveMap, describeLeaveMap } from './leave-map';
+import { LEAVE_MAP_FIELDS } from './leave-map-fields';
 import { applyManeuver, describeManeuver } from './maneuver';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
 import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
 import { applyPush, describePush } from './push';
+import { DOT_FIELDS, PUSH_FIELDS } from './push-dot-fields';
 import { applyRandomOf, describeRandomOf, RANDOM_OF_FIELDS } from './random-of';
 import {
     applyCondition,
@@ -75,7 +77,6 @@ import type {
 } from './types';
 import { applyWhen } from './when';
 
-import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import type { Translator } from '@/lib/i18n/translator';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import type {
@@ -85,9 +86,7 @@ import type {
     EffectKind,
 } from '@/lib/utils/abilities/schema';
 import {
-    DOT_TICKS,
     FORCED_ACTIONS,
-    LEAVE_MAP_MODES,
     MANEUVERS,
     MOVEMENT_MODES,
     RESTRICTED_ACTION_KINDS,
@@ -231,19 +230,7 @@ const BASE_EFFECT_REGISTRY: {
     dot: {
         kind: 'dot',
         static: false,
-        fields: [
-            { ...AMOUNT, name: 'damagePerRound' },
-            { name: 'damageType', input: 'text' },
-            { name: 'linkedToCondition', input: 'toggle', optional: true },
-            {
-                name: 'tick',
-                input: 'select',
-                optional: true,
-                options: DOT_TICKS.map((value) => ({ value })),
-            },
-            TARGET_FIELD,
-            REQUIRED_DURATION,
-        ],
+        fields: DOT_FIELDS,
         describe: describeDot,
         apply: applyDot,
     },
@@ -278,6 +265,7 @@ const BASE_EFFECT_REGISTRY: {
             TARGET_FIELD,
             REQUIRED_DURATION,
             { name: 'affectsHeroes', input: 'toggle', optional: true },
+            { name: 'linkedToCondition', input: 'toggle', optional: true },
         ],
         describe: describeCharm,
         apply: applyCharm,
@@ -449,22 +437,7 @@ const BASE_EFFECT_REGISTRY: {
     push: {
         kind: 'push',
         static: false,
-        fields: [
-            { name: 'feet', input: 'number' },
-            { name: 'from', input: 'select', options: [{ value: 'caster' }] },
-            {
-                name: 'mode',
-                input: 'select',
-                optional: true,
-                options: [
-                    { value: 'away' },
-                    { value: 'toward' },
-                    { value: 'toCell' },
-                ],
-            },
-            { name: 'teleport', input: 'toggle', optional: true },
-            TARGET_FIELD,
-        ],
+        fields: PUSH_FIELDS,
         describe: describePush,
         apply: applyPush,
     },
@@ -487,34 +460,7 @@ const BASE_EFFECT_REGISTRY: {
     leaveMap: {
         kind: 'leaveMap',
         static: false,
-        fields: [
-            {
-                name: 'mode',
-                input: 'select',
-                options: LEAVE_MAP_MODES.map((value) => ({ value })),
-            },
-            {
-                name: 'escape.ability',
-                input: 'select',
-                optional: true,
-                options: ABILITY_KEYS.map((value) => ({ value })),
-            },
-            { name: 'escape.dc', input: 'number', optional: true },
-            {
-                ...AMOUNT,
-                name: 'dot.amount',
-                optional: true,
-                visibleWhen: (v) => v.mode === 'engulfed',
-            },
-            {
-                name: 'dot.damageType',
-                input: 'text',
-                optional: true,
-                visibleWhen: (v) => v.mode === 'engulfed',
-            },
-            TARGET_FIELD,
-            REQUIRED_DURATION,
-        ],
+        fields: LEAVE_MAP_FIELDS,
         describe: describeLeaveMap,
         apply: applyLeaveMap,
     },

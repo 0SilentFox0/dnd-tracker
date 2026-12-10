@@ -1,4 +1,5 @@
 import { immuneTo } from './each';
+import { linkAnchor } from './linked-condition';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
@@ -140,6 +141,15 @@ export function applyCharm(
         )
             continue;
 
+        const linkedTo = linkAnchor(
+            effect.linkedToCondition,
+            t,
+            ability.key,
+            input.ownerId
+        );
+
+        if (linkedTo === null) continue;
+
         const charmed = upsertTimedEffect(
             t,
             {
@@ -149,6 +159,7 @@ export function applyCharm(
                 type: 'condition',
                 rounds: roundsTotal,
                 stackable: false,
+                ...(linkedTo && { linkedTo }),
                 effects: [{ type: 'charm', value: 1 }],
                 charmOrigin: {
                     side: t.basicInfo.side,

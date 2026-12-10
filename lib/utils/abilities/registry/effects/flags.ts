@@ -174,6 +174,7 @@ const BASE_FLAG_REGISTRY: {
     castSpellOnHit: {
         fields: [
             { name: 'spellIds', input: 'spells' },
+            { name: 'chance', input: 'number', optional: true },
             {
                 name: 'attackKind',
                 input: 'select',
@@ -183,7 +184,10 @@ const BASE_FLAG_REGISTRY: {
         ],
         defaults: { spellIds: [] },
         describe: (e) => [
-            flagSeg('castSpellOnHit', { count: e.spellIds.length }),
+            flagSeg('castSpellOnHit', {
+                count: e.spellIds.length,
+                chance: e.chance ?? 100,
+            }),
         ],
     },
     spellTargeting: {

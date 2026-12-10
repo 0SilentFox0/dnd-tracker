@@ -63,4 +63,5 @@ export const LINKABLE_FLAGS = new Set<FlagKey>([
     'saveDisadvantage',
     'checkAdvantage',
     'checkDisadvantage',
+    'spellFailure',
 ]);

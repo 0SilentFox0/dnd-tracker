@@ -26,7 +26,13 @@
       "label": "Тимчасові HP"
     },
     "dot": {
-      "label": "Шкода щораунду (DOT)"
+      "label": "Шкода щораунду (DOT)",
+      "fields": {
+        "endCheck": {
+          "skill": "Навичка зупинки кровотечі",
+          "dc": "СЛ зупинки"
+        }
+      }
     },
     "hot": {
       "label": "Лікування щораунду (HOT)"
@@ -46,7 +52,13 @@
     "applyCondition": {
       "label": "Накласти стан",
       "fields": {
-        "percent": "Шанс, % (для втрати дії)"
+        "percent": "Шанс, % (для втрати дії)",
+        "breakable": {
+          "ac": "Руйнівний: КЗ",
+          "hp": "Руйнівний: HP",
+          "vulnerable": "Руйнівний: вразливий до",
+          "immune": "Руйнівний: імунний до"
+        }
       }
     },
     "grantAction": {
@@ -124,7 +136,8 @@
         "feet": "Футів (5–30)",
         "from": "Від",
         "mode": "Напрямок",
-        "teleport": "Телепорт"
+        "teleport": "Телепорт",
+        "landNear": "Приземлитися на найближчу вільну клітинку, якщо обрана зайнята"
       },
       "options": {
         "from": {
@@ -203,7 +216,15 @@
         },
         "dot": {
           "amount": "Шкода за раунд",
-          "damageType": "Тип шкоди"
+          "damageType": "Тип шкоди",
+          "tick": "Коли діє"
+        },
+        "conditions": "Стани проковтнутого",
+        "maxHeld": "Скільки істот тримає",
+        "regurgitate": {
+          "damage": "Вивергає при шкоді",
+          "dc": "СК Статури для виверження",
+          "feet": "Відстань виверження (фт)"
         }
       },
       "options": {
@@ -434,6 +455,9 @@
     "actorIsEnemy": {
       "label": "Виконавець події — ворог"
     },
+    "actorIsGrantSource": {
+      "label": "Автор події — той, хто дав це"
+    },
     "hasMark": {
       "label": "Має мітку",
       "fields": {
@@ -545,7 +569,8 @@
     "endsOn": {
       "allyHelp": "сусідній союзник допомагає",
       "ownAction": "носій витрачає дію, бонусну дію або реакцію",
-      "outOfSight": "носій поза зором джерела"
+      "outOfSight": "носій поза зором джерела",
+      "sourceDown": "джерело повалене"
     },
     "to": {
       "grantSource": "лише той, хто наклав заклинання"
@@ -887,7 +912,7 @@
     "effects": {
       "dealDamage": "шкода {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}{fall, select, yes { (падіння)} other {}}",
       "heal": "{revive, select, yes {воскресіння} other {лікування}} {amount}{pool, select, yes { (ділиться між цілями)} other {}}{upcast, plural, =0 {} other { +# за рівень комірки}}",
-      "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}{tick, select, turnEnd {, наприкінці ходу носія} failedSave {, при провалі рятунку від стану} sourceTurnStart {, на початку ходу джерела} other {}}",
+      "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}{tick, select, turnEnd {, наприкінці ходу носія} failedSave {, при провалі рятунку від стану} sourceTurnStart {, на початку ходу джерела} other {}}{hasEndCheck, select, yes {, зупиняється перевіркою {skill} СЛ {checkDc} (дія носія або істоти в межах 5 фт)} other {}}",
       "hot": "лікування {amount}/раунд × {rounds}",
       "hotTemp": "тимчасові HP {amount}/раунд × {rounds}",
       "maxHpReduce": "макс. HP −{amount}{fromDamage, select, yes { (на завдану шкоду)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
@@ -912,7 +937,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Статблок",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}{ownAction, select, yes {, закінчується, коли носій витрачає дію, бонусну дію або реакцію} other {}}{outOfSight, select, yes {, закінчується, коли носій не бачить джерела{hasMinFeet, select, yes { і віддалений на {minFeet} фт або більше} other {}}} other {}}{sightSave, select, yes {, кидок робиться лише поза зором джерела} other {}}{actionSave, select, yes {, повторюється дією} other {}}{hasCure, select, yes {, зняття вимагає рятівного кидка {cure}} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}{ownAction, select, yes {, закінчується, коли носій витрачає дію, бонусну дію або реакцію} other {}}{outOfSight, select, yes {, закінчується, коли носій не бачить джерела{hasMinFeet, select, yes { і віддалений на {minFeet} фт або більше} other {}}} other {}}{sightSave, select, yes {, кидок робиться лише поза зором джерела} other {}}{actionSave, select, yes {, повторюється дією} other {}}{triggerSave, select, yes {, кидок робиться лише при отриманні шкоди} other {}}{sourceDown, select, yes {, закінчується, коли джерело повалене} other {}}{hasBreakable, select, yes {, руйнівний (КЗ {breakAc}, HP {breakHp})} other {}}{hasCure, select, yes {, зняття вимагає рятівного кидка {cure}} other {}}",
       "restoreSpellSlotLevels": "відновлює слоти до {level}-го кола за бюджетом кіл на короткому відпочинку",
       "restoreSpellSlot": "+{count} слот{cast, select, yes { рівня витраченого слота (до {max})} other {}}",
       "drainSpellSlot": "−{count} слот заклинань",
@@ -964,8 +989,9 @@
       "leaveMap": {
         "banish": "вигнано з мапи × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}",
         "ethereal": "переходить в Ефірний план × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}",
-        "engulfed": "проковтнуто × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}{hasDot, select, yes {, {type} {amount}/раунд} other {}}"
+        "engulfed": "проковтнуто × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}{hasDot, select, yes {, {type} {amount}/раунд{tick, select, sourceTurnStart { на початку ходу ковтача} other {}}} other {}}{hasConditions, select, yes {, {conditions}} other {}}{hasMax, select, yes {, тримає до {maxHeld}} other {}}{hasRegurgitate, select, yes {, вивергає всіх, якщо за хід зсередини отримує {regDamage}+ шкоди (Статура СК {regDc}, {regFeet} фт)} other {}}"
       },
+      "tallyBanish": "вигнано з мапи",
       "emitLight": "світить яскраво на {bright} фт і тьмяно ще на {dim} фт"
     },
     "flags": {
@@ -979,9 +1005,9 @@
       "guaranteedHit": "гарантоване влучання",
       "resistance": "{mode, select, immune {імунітет: {type}} vuln {вразливість {type} {n}%} other {опір {type} {n}%}}{kind, select, ranged { (дальні атаки)} melee { (ближні атаки)} other {}}{hasSchool, select, yes { (заклинання школи {school})} other {}}",
       "spellAbsorb": "лікується на {percent}% шкоди від заклинань школи {school}",
-      "castSpellOnHit": "влучання накладає випадкове закляття (із {count})",
+      "castSpellOnHit": "{chance, plural, =100 {влучання накладає} other {влучання з шансом {chance}% накладає}} випадкове закляття (із {count})",
       "spellImmunity": "{hasIds, select, yes {імунітет до заклинань ({count})} other {імунітет до всіх заклинань}}{hasLevel, select, yes { рівня {level} і нижче} other {}}",
-      "spellFailure": "{somatic, select, yes {заклинання з соматичним компонентом} other {заклинання}} провалюються з шансом {percent}%",
+      "spellFailure": "{somatic, select, yes {заклинання з соматичним компонентом} other {{verbal, select, yes {заклинання з вербальним компонентом} other {заклинання}}}} провалюються з шансом {percent}%",
       "spellTargeting": "{scope, select, school {закляття школи {school}} ids {закляття ({count})} other {закляття}} — {mode, select, all {на всіх} other {по області (до {max} цілей)}}",
       "counterAttack": "відсіч{ranged, select, yes { (і на дальні)} other {}} +{percent}%",
       "thorns": "{damage} шкоди ({type}) тому, хто влучив по цілі{ranged, select, yes { (ближній або дальній бій)} other { у ближньому бою}}{tempHp, select, yes {, поки лишаються тимчасові HP} other {}}",
@@ -1068,6 +1094,7 @@
       "weaponTrait": "властивість зброї: {traits}",
       "targetDead": "ціль мертва",
       "actorIsEnemy": "виконавець події — ворог",
+      "actorIsGrantSource": "автор події — той, хто дав це",
       "initialSave": "цілі кидають рятівний кидок {ability} проти СК {dc}",
       "hasMark": "мітка «{markId}»{bySelf, select, yes { (лише моя)} other {}}: {who}",
       "armorWorn": "броня на мені: {categories}{shield, select, with { (зі щитом)} without { (без щита)} other {}}",
@@ -1153,7 +1180,7 @@
       "abilityMod": "модифікатор {ability} заклинача (мін. 1)",
       "hp": "{hp} HP",
       "acSpellDc": "= СК",
-      "summonInline": "викликає {count}× «{name}» ({hp}, КЗ {ac}) на {rounds}{multiattack, plural, =0 {} other {; мультиатака ×#}}{abilityCount, plural, =0 {} other {; здібностей: #}}{hasScaling, select, yes {; масштабується зі слотом} other {}}{hasUpcast, select, yes {; +1 за кожні {upcastEvery} кола слота} other {}}{hasAura, select, yes {; аура {auraRadius} фт{auraAttack, select, yes { (атака заклинанням)} other {}}} other {}}",
+      "summonInline": "викликає {count}× «{name}» ({hp}, КЗ {ac}) на {rounds}{multiattack, plural, =0 {} other {; мультиатака ×#}}{abilityCount, plural, =0 {} other {; здібностей: #}}{hasScaling, select, yes {; масштабується зі слотом} other {}}{hasUpcast, select, yes {; +{upcastCount} за кожні {upcastEvery} кола слота} other {}}{hasAura, select, yes {; аура {auraRadius} фт{auraAttack, select, yes { (атака заклинанням)} other {}}} other {}}",
       "transform": "перетворює ціль на {hasMenu, select, yes {одну з {count} форм} other {{picks, select, yes {обрану заклиначем форму ({type}, {capKind, select, fixed {CR до {cap}} casterLevel {CR до рівня заклинача} other {CR до CR або рівня цілі}})} other {форму юніта}}}}{perTarget, select, yes {, окремо для кожної цілі} other {}} на {rounds}; {tempHp, select, yes {форма дає тимчасові HP і закінчується, коли вони вичерпані} other {на 0 HP форми — відкат, надлишок шкоди переходить на звичайну форму}}",
       "phantom": "створює двійника цілі на боці кастера (ті ж характеристики й вміння, 1 HP); гине від першої шкоди",
       "interruptCast": "перериває закляття цілі, якщо вона провалила спас",
@@ -1193,6 +1220,7 @@
       "terrainSegments": "сегменти по {feet} фт (AC {ac}, {hp} HP{hasVulnerable, select, yes {, вразливість: {vulnerable}} other {}}{hasResistant, select, yes {, стійкість: {resistant}} other {}}{hasImmune, select, yes {, імунітет: {immune}} other {}})",
       "teleportSelfRange": "заклиначка телепортується до {feet} фт в обрану клітинку",
       "teleportSelfPassenger": "переносить сусіднього союзника",
+      "teleportSelfDepart": "сусідні вороги отримують {condition} при зникненні",
       "revealFog": "відкриває туман у радіусі {radius} фт на {rounds}",
       "remoteSensor": "око: {hasRadius, select, yes {радіус {radius} фт} other {радіус огляду туману}}, {rounds}{hasMove, select, yes {, рухається на {feet} фт {by, select, bonusAction {бонусною дією} other {дією}}} other {}}",
       "showTokens": "показує істот у радіусі {radius} фт на {rounds}",

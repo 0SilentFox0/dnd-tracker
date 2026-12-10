@@ -7,7 +7,9 @@ import {
     CHAR_STAT_KEYS,
     choiceEffectOk,
     giftSpellIssues,
+    grantChoiceAlly,
     grantMiscOk,
+    hostileChoiceOk,
     isRiderChoice,
     isSelfCleanse,
     onCritTakenOk,
@@ -256,10 +258,10 @@ function choiceIssues(rec: Record<string, unknown>, issues: string[]) {
         if (option.kind === 'summon') summonIssues(option, issues);
         else if (option.kind === 'transform') transformIssues(option, issues);
         else if (option.kind === 'grantAbility') grantIssues(option, issues);
-        else if (choiceEffectOk(option)) continue;
+        else if (choiceEffectOk(option) || hostileChoiceOk(option)) continue;
         else
             issues.push(
-                `chooseOne option "${String(option.kind)}" is not allowed (summon, transform, grantAbility, spell-roll heal, wfrpCleanse or wfrpAilment only)`
+                `chooseOne option "${String(option.kind)}" is not allowed (summon, transform, grantAbility, spell-roll heal or damage, wfrpBackfire, wfrpCleanse or wfrpAilment only)`
             );
     }
 }
@@ -347,6 +349,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
 interface EffectKinds {
     power: string | null;
     choiceAlly: boolean;
+    choiceHostile: boolean;
     summonAtTarget: boolean;
     riderChoice: boolean;
     supports: SupportEffect[];
@@ -374,6 +377,7 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
     const found: EffectKinds = {
         power: null,
         choiceAlly: false,
+        choiceHostile: false,
         summonAtTarget: false,
         riderChoice: false,
         supports: [],
@@ -415,7 +419,13 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
 
                 if (options.some((o) => o.kind === 'heal')) found.power ??= 'heal';
 
-                if (options.some(choiceEffectOk)) found.choiceAlly = true;
+                if (options.some(choiceEffectOk) || grantChoiceAlly(options))
+                    found.choiceAlly = true;
+
+                if (options.some((o) => o.kind === 'dealDamage')) {
+                    found.choiceHostile = true;
+                    found.power ??= 'dealDamage';
+                }
 
                 if (isRiderChoice(rec)) found.riderChoice = true;
             }
@@ -524,6 +534,8 @@ function targetingIssues(
                       ? true
                       : support === 'choice' && effect.riderChoice
                         ? kind === 'enemy'
+                      : support === 'choice' && effect.choiceHostile
+                        ? kind === 'enemy'
                       : support === 'choice' && effect.choiceAlly
                         ? kind === 'self' || kind === 'ally'
                         : support === 'fortune' ||
@@ -563,7 +575,9 @@ function targetingIssues(
             `targeting "${kind}"${typeof side === 'string' ? ` (${side})` : ''} does not fit a heal spell`
         );
 
-    if (!heals && !hostile)
+    const selfBlind = kind === 'self' && hasAttribute;
+
+    if (!heals && !hostile && !selfBlind)
         issues.push(
             `targeting "${kind}"${typeof side === 'string' ? ` (${side})` : ''} does not fit a harmful spell`
         );
@@ -729,12 +743,12 @@ export function spellIssues(row: Row): string[] {
     ).filter(
         (e) =>
             !(
-                row.executionMode === 'utility' &&
                 isRecord(e) &&
-                (['askDm', 'sheetEffect', 'worldTravel'].includes(
-                    String(e.kind)
-                ) ||
-                    BATTLE_MAP_KINDS.includes(String(e.kind)))
+                (BATTLE_MAP_KINDS.includes(String(e.kind)) ||
+                    (row.executionMode === 'utility' &&
+                        ['askDm', 'sheetEffect', 'worldTravel'].includes(
+                            String(e.kind)
+                        )))
             )
     );
 

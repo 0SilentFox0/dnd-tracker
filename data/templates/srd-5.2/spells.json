@@ -121,8 +121,20 @@
           "rounds": 99
         },
         "saveEnds": {
-          "ability": "wisdom"
-        }
+          "ability": "wisdom",
+          "when": "trigger"
+        },
+        "endsOn": [
+          "sourceDown"
+        ]
+      },
+      {
+        "kind": "charm",
+        "duration": {
+          "rounds": 99
+        },
+        "affectsHeroes": true,
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "grantAbility",
@@ -2346,6 +2358,8 @@
               "rounds": 14400
             },
             "upcastEvery": 1,
+            "upcastCount": 2,
+            "speed": 30,
             "attacks": [
               {
                 "name": "Shortsword",
@@ -2390,6 +2404,8 @@
               "rounds": 14400
             },
             "upcastEvery": 1,
+            "upcastCount": 2,
+            "speed": 20,
             "attacks": [
               {
                 "name": "Slam",
@@ -2483,6 +2499,7 @@
             "duration": {
               "rounds": 10
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Slam",
@@ -2509,6 +2526,7 @@
             "duration": {
               "rounds": 10
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Slam",
@@ -2535,6 +2553,7 @@
             "duration": {
               "rounds": 10
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Slam",
@@ -2559,6 +2578,7 @@
             "duration": {
               "rounds": 10
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Slam",
@@ -2904,6 +2924,7 @@
       {
         "kind": "summonInline",
         "name": "Arcane Hand",
+        "speed": 60,
         "size": "large",
         "ac": 20,
         "hp": 40,
@@ -3929,7 +3950,18 @@
         },
         "dot": {
           "amount": "6d6",
-          "damageType": "acid"
+          "damageType": "acid",
+          "tick": "sourceTurnStart"
+        },
+        "conditions": [
+          "blinded",
+          "restrained"
+        ],
+        "maxHeld": 1,
+        "regurgitate": {
+          "damage": 30,
+          "dc": 14,
+          "feet": 10
         }
       }
     ],
@@ -5624,7 +5656,10 @@
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "immunityAfterSave": {
+        "hours": 24
+      }
     },
     "spellEffects": [
       {
@@ -6432,6 +6467,7 @@
             "ability": "dexterity"
           },
           "saveHalf": true,
+          "upcastDice": 1,
           "effects": [
             {
               "kind": "when",
@@ -6499,6 +6535,7 @@
             "ability": "dexterity"
           },
           "saveHalf": true,
+          "upcastDice": 1,
           "effects": [
             {
               "kind": "when",
@@ -7841,6 +7878,7 @@
         "duration": {
           "rounds": 14400
         },
+        "speed": 30,
         "attacks": [
           {
             "name": "Claws",
@@ -9306,6 +9344,10 @@
         "condition": "charmed",
         "duration": {
           "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom",
+          "when": "trigger"
         }
       },
       {
@@ -9313,7 +9355,8 @@
         "duration": {
           "rounds": 10
         },
-        "affectsHeroes": true
+        "affectsHeroes": true,
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "grantAbility",
@@ -9386,6 +9429,10 @@
         "condition": "charmed",
         "duration": {
           "rounds": 600
+        },
+        "saveEnds": {
+          "ability": "wisdom",
+          "when": "trigger"
         }
       },
       {
@@ -9393,7 +9440,8 @@
         "duration": {
           "rounds": 600
         },
-        "affectsHeroes": true
+        "affectsHeroes": true,
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "grantAbility",
@@ -9472,6 +9520,10 @@
         "condition": "charmed",
         "duration": {
           "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom",
+          "when": "trigger"
         }
       },
       {
@@ -9479,7 +9531,8 @@
         "duration": {
           "rounds": 10
         },
-        "affectsHeroes": true
+        "affectsHeroes": true,
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "grantAbility",
@@ -10221,35 +10274,36 @@
       "range": 600
     },
     "resolution": {
-      "kind": "save",
-      "ability": "wisdom",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 1,
+          "unit": "day"
         },
-        "damageType": "psychic"
+        "modifiers": [
+          {
+            "kind": "flag",
+            "flag": "noRestBenefit"
+          }
+        ]
       },
       {
-        "kind": "flag",
-        "flag": "noRestBenefit",
-        "duration": {
-          "rounds": 14400
-        }
+        "kind": "askDm"
       },
       {
         "kind": "note",
-        "text": "The messenger delivers a message of up to ten words; on a failed save the target gains no benefit from its rest."
+        "text": "A Wisdom save (confirmed by the DM) decides it: on a failure the target gets no benefit from its rest and takes 3d6 psychic damage on waking."
       }
     ],
     "lists": [
       "Bard",
       "Warlock",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_dretch_fetid-cloud-1-day",
@@ -10279,6 +10333,31 @@
         "condition": "poisoned",
         "duration": {
           "rounds": 1
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 1
+        },
+        "linkedToCondition": "poisoned",
+        "markers": [
+          "action_or_bonus",
+          "no_reaction"
+        ],
+        "ability": {
+          "id": "fetid-cloud-limits",
+          "name": "Fetid Cloud",
+          "trigger": {
+            "event": "passive"
+          },
+          "effects": [
+            {
+              "kind": "note",
+              "text": "Action or Bonus Action, not both; no Reactions."
+            }
+          ]
         }
       }
     ],
@@ -10956,31 +11035,17 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "area",
-      "side": "enemy",
-      "maxTargets": 20,
-      "range": 60
+      "kind": "self"
     },
     "resolution": {
-      "kind": "save",
-      "ability": "wisdom",
-      "onSuccess": "none"
+      "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "modifyStat",
-        "stat": "checkBonus",
-        "skill": "perception",
-        "flat": -10,
-        "duration": {
-          "rounds": 10
-        }
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Warlock"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_erinyes_entangling-rope",
@@ -11016,7 +11081,17 @@
         "duration": {
           "rounds": 99
         },
-        "escapeDc": 16
+        "breakable": {
+          "ac": 20,
+          "hp": 90,
+          "immune": [
+            "poison",
+            "psychic"
+          ]
+        },
+        "endsOn": [
+          "sourceDown"
+        ]
       }
     ],
     "lists": []
@@ -11105,6 +11180,18 @@
         "condition": "restrained",
         "duration": {
           "rounds": 99
+        },
+        "breakable": {
+          "ac": 10,
+          "hp": 5,
+          "vulnerable": [
+            "fire"
+          ],
+          "immune": [
+            "bludgeoning",
+            "poison",
+            "psychic"
+          ]
         }
       }
     ],
@@ -11769,7 +11856,8 @@
         "count": 1,
         "duration": {
           "rounds": 14400
-        }
+        },
+        "speed": 30
       }
     ],
     "lists": [
@@ -11812,6 +11900,7 @@
         "duration": {
           "rounds": 14400
         },
+        "speed": 60,
         "attacks": [
           {
             "name": "Otherworldly Slam",
@@ -12421,6 +12510,7 @@
       {
         "kind": "summonInline",
         "name": "Flaming Sphere",
+        "speed": 30,
         "size": "medium",
         "ac": 10,
         "hp": null,
@@ -12604,7 +12694,8 @@
         "count": 1,
         "duration": {
           "rounds": 60
-        }
+        },
+        "speed": 30
       }
     ],
     "lists": [
@@ -13344,8 +13435,12 @@
         },
         "dot": {
           "amount": "3d6",
-          "damageType": "acid"
-        }
+          "damageType": "acid",
+          "tick": "sourceTurnStart"
+        },
+        "conditions": [
+          "restrained"
+        ]
       }
     ],
     "lists": []
@@ -13618,6 +13713,7 @@
             "duration": {
               "rounds": 100
             },
+            "speed": 40,
             "attacks": [
               {
                 "name": "Poison Jab",
@@ -13664,6 +13760,7 @@
             "duration": {
               "rounds": 100
             },
+            "speed": 40,
             "attacks": [
               {
                 "name": "Poison Jab",
@@ -13717,6 +13814,7 @@
             "duration": {
               "rounds": 100
             },
+            "speed": 40,
             "attacks": [
               {
                 "name": "Poison Jab",
@@ -13785,6 +13883,17 @@
         "condition": "restrained",
         "duration": {
           "rounds": 99
+        },
+        "breakable": {
+          "ac": 10,
+          "hp": 5,
+          "vulnerable": [
+            "fire"
+          ],
+          "immune": [
+            "poison",
+            "psychic"
+          ]
         }
       }
     ],
@@ -15009,12 +15118,21 @@
       "shape": "emanation",
       "size": 300,
       "side": "enemy",
-      "maxTargets": 20
+      "maxTargets": 20,
+      "filter": {
+        "creatureTypes": [
+          "humanoid",
+          "giant"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "immunityAfterSave": {
+        "hours": 24
+      }
     },
     "spellEffects": [
       {
@@ -15028,13 +15146,58 @@
         }
       },
       {
-        "kind": "applyCondition",
-        "condition": "incapacitated",
+        "kind": "grantAbility",
+        "target": "targets",
         "duration": {
           "rounds": 99
         },
-        "saveEnds": {
-          "ability": "wisdom"
+        "linkedToCondition": "charmed",
+        "markers": [
+          "skip_action",
+          "no_bonus_action",
+          "no_reaction"
+        ],
+        "ability": {
+          "id": "luring-song-approach",
+          "name": "Luring Song: approach",
+          "trigger": {
+            "event": "turnStart"
+          },
+          "effects": [
+            {
+              "kind": "forcedAction",
+              "action": "approach",
+              "target": "self"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 99
+        },
+        "ability": {
+          "id": "repeat-save-on-damage",
+          "name": "Repeat save on damage",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "target"
+          },
+          "condition": {
+            "type": "not",
+            "condition": {
+              "type": "actorIsGrantSource"
+            }
+          },
+          "effects": [
+            {
+              "kind": "repeatSave",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
         }
       }
     ],
@@ -15998,6 +16161,32 @@
         "damageType": "necrotic",
         "duration": {
           "rounds": 10
+        },
+        "endCheck": {
+          "skill": "medicine",
+          "dc": 17
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "ends-on-healed",
+          "name": "Closes when healed",
+          "trigger": {
+            "event": "healed",
+            "role": "target"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
         }
       }
     ],
@@ -16946,7 +17135,18 @@
         "duration": {
           "rounds": 99
         },
-        "linkedToCondition": true
+        "linkedToCondition": true,
+        "tick": "sourceTurnStart"
+      },
+      {
+        "kind": "flag",
+        "flag": "spellFailure",
+        "percent": 100,
+        "verbalOnly": true,
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": "grappled"
       }
     ],
     "lists": []
@@ -17182,17 +17382,41 @@
     "fixedDice": true,
     "concentration": false,
     "targeting": {
-      "kind": "area",
-      "side": "enemy",
-      "maxTargets": 20,
-      "range": 60
+      "kind": "enemy",
+      "range": 30,
+      "filter": {
+        "conditions": [
+          "grappledByCaster"
+        ],
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
       "ability": "dexterity",
-      "onSuccess": "half"
+      "onSuccess": "half",
+      "onSuccessEffects": [
+        {
+          "kind": "push",
+          "feet": 60,
+          "from": "caster",
+          "mode": "toCell",
+          "teleport": true,
+          "landNear": true
+        }
+      ]
     },
     "spellEffects": [
+      {
+        "kind": "push",
+        "feet": 60,
+        "from": "caster",
+        "mode": "toCell",
+        "teleport": true,
+        "landNear": true
+      },
       {
         "kind": "dealDamage",
         "amount": {
@@ -17292,6 +17516,15 @@
             "dot": {
               "amount": "7d6",
               "damageType": "acid"
+            },
+            "conditions": [
+              "restrained"
+            ],
+            "maxHeld": 4,
+            "regurgitate": {
+              "damage": 50,
+              "dc": 25,
+              "feet": 10
             }
           }
         ]
@@ -17371,14 +17604,14 @@
         "kind": "applyCondition",
         "condition": "charmed",
         "duration": {
-          "rounds": 99
+          "rounds": 600
         }
       },
       {
         "kind": "applyCondition",
         "condition": "poisoned",
         "duration": {
-          "rounds": 99
+          "rounds": 600
         }
       }
     ],
@@ -17581,19 +17814,11 @@
         }
       },
       {
-        "kind": "when",
-        "if": {
-          "type": "actorIsEnemy"
-        },
-        "then": [
-          {
-            "kind": "applyCondition",
-            "condition": "immobilized",
-            "duration": {
-              "rounds": 10
-            }
-          }
-        ]
+        "kind": "applyCondition",
+        "condition": "immobilized",
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": [
@@ -18060,7 +18285,8 @@
         "count": 1,
         "duration": {
           "rounds": 10
-        }
+        },
+        "speed": 30
       }
     ],
     "lists": [
@@ -19890,7 +20116,11 @@
         "condition": "frightened",
         "duration": {
           "rounds": 10
-        }
+        },
+        "endsOn": [
+          "outOfSight"
+        ],
+        "breakOnDamage": true
       }
     ],
     "lists": []
@@ -21013,7 +21243,16 @@
               "rounds": 2
             },
             "saveEnds": {
-              "ability": "wisdom"
+              "ability": "wisdom",
+              "tally": {
+                "successes": 1,
+                "failures": 1,
+                "onFail": [
+                  {
+                    "leaveMap": "banish"
+                  }
+                ]
+              }
             }
           }
         ]
@@ -21692,7 +21931,18 @@
         },
         "dot": {
           "amount": "5d6",
-          "damageType": "acid"
+          "damageType": "acid",
+          "tick": "sourceTurnStart"
+        },
+        "conditions": [
+          "blinded",
+          "restrained"
+        ],
+        "maxHeld": 3,
+        "regurgitate": {
+          "damage": 30,
+          "dc": 21,
+          "feet": 5
         }
       }
     ],
@@ -22161,7 +22411,18 @@
         },
         "dot": {
           "amount": "3d6",
-          "damageType": "acid"
+          "damageType": "acid",
+          "tick": "sourceTurnStart"
+        },
+        "conditions": [
+          "blinded",
+          "restrained"
+        ],
+        "maxHeld": 2,
+        "regurgitate": {
+          "damage": 30,
+          "dc": 15,
+          "feet": 5
         }
       },
       {
@@ -22172,8 +22433,10 @@
         },
         "dot": {
           "amount": "3d6",
-          "damageType": "fire"
-        }
+          "damageType": "fire",
+          "tick": "sourceTurnStart"
+        },
+        "maxHeld": 2
       }
     ],
     "lists": []
@@ -23439,7 +23702,11 @@
         "dot": {
           "amount": "3d6",
           "damageType": "lightning"
-        }
+        },
+        "conditions": [
+          "blinded",
+          "restrained"
+        ]
       }
     ],
     "lists": []
@@ -23882,8 +24149,10 @@
         "onEnter": {
           "effects": [
             {
-              "kind": "applyCondition",
-              "condition": "disable_spell_casting",
+              "kind": "flag",
+              "flag": "spellFailure",
+              "percent": 100,
+              "verbalOnly": true,
               "duration": {
                 "rounds": 1
               }
@@ -23909,8 +24178,10 @@
         "onTurnStart": {
           "effects": [
             {
-              "kind": "applyCondition",
-              "condition": "disable_spell_casting",
+              "kind": "flag",
+              "flag": "spellFailure",
+              "percent": 100,
+              "verbalOnly": true,
               "duration": {
                 "rounds": 1
               }
@@ -24086,7 +24357,8 @@
         "count": 1,
         "duration": {
           "rounds": 14400
-        }
+        },
+        "speed": 30
       },
       {
         "kind": "note",
@@ -25738,6 +26010,7 @@
             "duration": {
               "rounds": 600
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Rend",
@@ -25806,6 +26079,7 @@
             "duration": {
               "rounds": 600
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Rend",
@@ -25874,6 +26148,7 @@
             "duration": {
               "rounds": 600
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Rend",
@@ -25942,6 +26217,7 @@
             "duration": {
               "rounds": 600
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Rend",
@@ -26010,6 +26286,7 @@
             "duration": {
               "rounds": 600
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Rend",
@@ -26396,7 +26673,18 @@
         },
         "dot": {
           "amount": "16d6",
-          "damageType": "acid"
+          "damageType": "acid",
+          "tick": "sourceTurnStart"
+        },
+        "conditions": [
+          "blinded",
+          "restrained"
+        ],
+        "maxHeld": 6,
+        "regurgitate": {
+          "damage": 60,
+          "dc": 20,
+          "feet": 10
         }
       }
     ],
@@ -27368,7 +27656,8 @@
         "count": 1,
         "duration": {
           "rounds": 60
-        }
+        },
+        "speed": 15
       }
     ],
     "lists": [

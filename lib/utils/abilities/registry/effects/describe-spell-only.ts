@@ -1,3 +1,5 @@
+import { conditionKeySegment } from '../labels';
+
 import { describeTrigger } from '@/lib/utils/abilities/registry/triggers';
 import { castLabel } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
@@ -242,6 +244,7 @@ export function describeSpellOnly(
                     ),
                     hasUpcast: yn(effect.upcastEvery),
                     upcastEvery: effect.upcastEvery ?? 0,
+                    upcastCount: effect.upcastCount ?? 1,
                     hasAura: yn(effect.aura),
                     auraRadius: effect.aura?.radiusFeet ?? 0,
                     auraAttack: yn(
@@ -340,6 +343,13 @@ export function describeSpellOnly(
                     : seg('summary.spellOnly.teleportSelf'),
                 ...(effect.passenger
                     ? [seg('summary.spellOnly.teleportSelfPassenger')]
+                    : []),
+                ...(effect.departCondition
+                    ? [
+                          seg('summary.spellOnly.teleportSelfDepart', {
+                              condition: conditionKeySegment(effect.departCondition),
+                          }),
+                      ]
                     : []),
             ];
 

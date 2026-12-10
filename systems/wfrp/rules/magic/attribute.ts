@@ -7,6 +7,7 @@ import { conditionLevel } from '../conditions/levels';
 import { editionOf } from '../edition';
 import { applyWfrpArmourWear } from './armour-wear';
 import { entryReaches } from './attribute-tags';
+import { applyWfrpBackfire } from './backfire';
 import { applyWfrpBodyEffects } from './body-effects';
 import { applyWfrpCleanse } from './cleanse';
 import { withConditionRule } from './condition-rules';
@@ -267,6 +268,17 @@ export function wfrpLoreAttribute(
         participants = r.participants;
         messages.push(...r.messages);
     }
+
+    const backfired = applyWfrpBackfire(participants, cast?.effects ?? [], {
+        casterId: cast?.casterId,
+        sl: cast?.sl ?? 0,
+        round,
+        rules,
+        rng: cast?.rng,
+    });
+
+    participants = backfired.participants;
+    messages.push(...backfired.messages);
 
     const body = applyWfrpBodyEffects(participants, cast?.effects ?? [], {
         casterId: cast?.casterId,

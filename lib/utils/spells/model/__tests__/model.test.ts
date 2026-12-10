@@ -231,3 +231,18 @@ describe('readSpellDefinition', () => {
         ).toBeUndefined();
     });
 });
+
+describe('teleportSelf departCondition', () => {
+    const parse = (effect: unknown) =>
+        SpellDefinitionSchema.safeParse({ ...base, effects: [effect] }).success;
+
+    it('accepts an optional condition key and rejects an empty one', () => {
+        expect(parse({ kind: 'teleportSelf', feet: 30 })).toBe(true);
+        expect(
+            parse({ kind: 'teleportSelf', feet: 30, departCondition: 'surprised' })
+        ).toBe(true);
+        expect(
+            parse({ kind: 'teleportSelf', feet: 30, departCondition: '' })
+        ).toBe(false);
+    });
+});

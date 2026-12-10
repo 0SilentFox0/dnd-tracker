@@ -243,6 +243,13 @@ export const WfrpSlaySchema = z.strictObject({
     noRaise: z.literal(true).optional(),
 });
 
+/** The spell turns on its caster: the dice (+ the cast's SL) land as Wounds, no Toughness or armour */
+export const WfrpBackfireSchema = z.strictObject({
+    kind: z.literal('wfrpBackfire'),
+    damage: text(20),
+    plusSl: z.literal(true).optional(),
+});
+
 export const WfrpMartyrSchema = z.strictObject({ kind: z.literal('wfrpMartyr') });
 
 export const WfrpInvisibleSchema = z.strictObject({ kind: z.literal('wfrpInvisible') });
@@ -343,6 +350,7 @@ export const WfrpWeaponQualitySchema = z
         kind: z.literal('wfrpWeaponQuality'),
         appliesTo: z.enum(['melee', 'ranged', 'all', 'unarmed']),
         qualities: z.array(QualityRefSchema).min(1).max(8).optional(),
+        castSl: z.union([z.number().int().min(0).max(30), CastObjectSchema]).optional(),
         damage: z.union([z.string().min(1).max(60), CastObjectSchema]).optional(),
         damageMode: z.enum(['add', 'set']).optional(),
         ignoreAp: z.literal(true).optional(),
@@ -426,6 +434,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpCorruptionSchema,
     WfrpAilmentSchema,
     WfrpSlaySchema,
+    WfrpBackfireSchema,
     WfrpMartyrSchema,
     WfrpInvisibleSchema,
     WfrpAttackGateSchema,

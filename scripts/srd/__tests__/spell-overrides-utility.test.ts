@@ -30,6 +30,7 @@ describe('utility spell overrides', () => {
                     'remoteSensor',
                     'chooseOne',
                     'worldTravel',
+                    'note',
                 ]).toContain(e.kind);
 
             expect(SpellTargetingSchema.safeParse(o.targeting).success).toBe(

@@ -38,6 +38,7 @@ export function castHitSpell(input: HitSpellInput): {
         'castSpellOnHit'
     )
         .filter((f) => !f.attackKind || f.attackKind === input.attackKind)
+        .filter((f) => f.chance === undefined || rng() * 100 < f.chance)
         .flatMap((f) => f.spellIds);
 
     const spell =

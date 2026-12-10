@@ -18,7 +18,7 @@ export const wfrpHatredKill: AfterAttackHook = (ctx) => {
 
     if (!attacker || !defender) return null;
 
-    const groups = passionsOf(attacker).flatMap((x) =>
+    const groups = passionsOf(attacker, ctx.participants).flatMap((x) =>
         x.passion === 'hatred' && x.slAfterKill && x.group ? [x.group] : []
     );
 

@@ -14,6 +14,7 @@ import {
 } from './ability-effect-rows-mods';
 import {
     attackGate,
+    backfire,
     channelGain,
     cleanse,
     denyAdvantage,
@@ -340,6 +341,7 @@ const weaponQuality = {
                 options: options(['add', 'set']),
             },
             { name: 'qualities', input: 'strings', optional: true },
+            castNum('castSl', true),
             { name: 'ignoreAp', input: 'toggle', optional: true },
             { name: 'magical', input: 'toggle', optional: true },
             { name: 'onHit', input: 'text', optional: true },
@@ -445,6 +447,7 @@ export const WFRP_EFFECT_ROWS = [
     channelGain,
     denyAdvantage,
     slay,
+    backfire,
     martyr,
     invisible,
     attackGate,

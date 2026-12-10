@@ -2,10 +2,7 @@ import { z } from 'zod';
 
 import { AbilityTargetSchema, AmountSchema, DurationSchema, FlatSchema, FormulaSchema } from './common';
 import { ConditionSchema } from './conditions';
-import {
-    AnyConditionSchema,
-    ApplyConditionSchema,
-} from './effects-condition';
+import { AnyConditionSchema, ApplyConditionSchema } from './effects-condition';
 import {
     CleanseSchema,
     DealDamageSchema,
@@ -25,7 +22,6 @@ import {
     CUNNING_ACTION_KEYS,
     DAMAGE_FILTER_KINDS,
     FORCED_ACTIONS,
-    LEAVE_MAP_MODES,
     MANEUVERS,
     MOVEMENT_MODES,
     RESTRICTED_ACTION_KINDS,
@@ -36,7 +32,9 @@ import {
     statFlag,
     type StatKey,
 } from './kinds';
+import { LeaveMapSchema } from './leave-map';
 import { MODULE_EFFECT_SCHEMAS } from './module-effects';
+import { PushSchema } from './push';
 import { SummonSchema } from './summon';
 import { SYSTEM_EFFECT_SCHEMAS, type SystemEffect } from './system-effects';
 import { SYSTEM_FLAG_SCHEMAS } from './system-flags';
@@ -233,6 +231,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
         ...flagBase,
         flag: z.literal('castSpellOnHit'),
         spellIds: z.array(z.string().min(1)).min(1),
+        chance: z.number().int().min(1).max(100).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
     }),
     z.object({
@@ -407,6 +406,7 @@ const CharmSchema = z.object({
     kind: z.literal('charm'),
     duration: DurationSchema,
     affectsHeroes: z.boolean().optional(),
+    linkedToCondition: LinkedToConditionSchema.optional(),
     ...target,
 });
 
@@ -496,15 +496,6 @@ const MaxHpBoostSchema = z
 
 const HelpSchema = z.object({ kind: z.literal('help'), ...target });
 
-const PushSchema = z.object({
-    kind: z.literal('push'),
-    feet: z.number().int().min(5).max(60).multipleOf(5),
-    from: z.literal('caster'),
-    mode: z.enum(['away', 'toward', 'toCell']).optional(),
-    teleport: z.literal(true).optional(),
-    ...target,
-});
-
 const CopySpellBuffsSchema = z.object({
     kind: z.literal('copySpellBuffs'),
     ...target,
@@ -532,22 +523,6 @@ const MovementModeSchema = z.object({
     mode: z.enum(MOVEMENT_MODES),
     feet: z.number().int().min(5).max(300).multipleOf(5).optional(),
     ...timed,
-});
-
-const LeaveMapSchema = z.object({
-    kind: z.literal('leaveMap'),
-    mode: z.enum(LEAVE_MAP_MODES),
-    duration: DurationSchema,
-    escape: z
-        .object({
-            ability: AbilityKeySchema,
-            dc: z.number().int().min(5).max(30),
-        })
-        .optional(),
-    dot: z
-        .object({ amount: AmountSchema, damageType: z.string().min(1) })
-        .optional(),
-    ...target,
 });
 
 const EmitLightSchema = z.object({

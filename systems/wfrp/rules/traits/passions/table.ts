@@ -14,10 +14,14 @@ interface Passion {
     slAfterKill?: 2;
 }
 
-export const passionsOf = (p: BattleParticipant): Passion[] =>
+/** `ps` lets battle-wide aura flags (an ally's Hearth Cheer) block a Hatred of `p` */
+export const passionsOf = (
+    p: BattleParticipant,
+    ps: readonly BattleParticipant[] = [p]
+): Passion[] =>
     traitEffects(resolvedAbilitiesOf(p)).flatMap((e) =>
         e.kind === 'wfrpPassion' &&
-        (e.passion === 'frenzy' || !psychBlocked([p], p.basicInfo.id, e.passion))
+        (e.passion === 'frenzy' || !psychBlocked(ps, p.basicInfo.id, e.passion))
             ? [
                   {
                       passion: e.passion,

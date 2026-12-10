@@ -1,55 +1,25 @@
-import type { SpellRow } from '../lib/types';
 import { repeatSaveOnDamage } from './grants';
+import {
+    cond,
+    fearImmunity,
+    grappledBy,
+    ifSize,
+    type Override,
+    sizedTo,
+    strike,
+} from './monster-action-helpers';
+import { FEAR_CHARM_OVERRIDES } from './monster-actions-fear-charm';
+import { RESTRAINT_OVERRIDES } from './monster-actions-restraints';
+import { engulfed, SWALLOW_OVERRIDES } from './monster-actions-swallow';
+import { WOUND_OVERRIDES } from './monster-actions-wounds';
 
-import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
     SpellEffect,
-    SpellResolution,
     SpellTargetFilter,
     ZoneTrigger,
 } from '@/lib/utils/spells/model/schema';
 
-type SaveExtras = Pick<
-    Extract<SpellResolution, { kind: 'save' }>,
-    'immunityAfterSave' | 'saveModeIf'
->;
-
-/** `filter` and `resolution` are merged into the generated row, not replacing it. */
-export type Override = Pick<SpellRow, 'spellEffects'> &
-    Partial<Pick<SpellRow, 'dice' | 'dieSides' | 'targeting'>> & {
-        filter?: SpellTargetFilter;
-        resolution?: SaveExtras;
-    };
-
-const withFilter = (filter: SpellTargetFilter, o: Override): Override => ({
-    ...o,
-    filter: { ...o.filter, ...filter },
-});
-
-const sizedTo = (max: NonNullable<SpellTargetFilter['sizes']>['max']) =>
-    ({ sizes: { max } }) satisfies SpellTargetFilter;
-
-const grappledBy: SpellTargetFilter = { conditions: ['grappledByCaster'] };
-
-const fearImmunity: SaveExtras = { immunityAfterSave: { hours: 24 } };
-
-const ifSize = (
-    max: Exclude<
-        NonNullable<SpellTargetFilter['sizes']>['max'],
-        'belowCaster'
-    >,
-    then: SpellEffect[]
-): SpellEffect => ({
-    kind: 'when',
-    if: { type: 'targetSize', who: 'eventTarget', max },
-    then: then as NonRandomEffect[],
-});
-
-const strike = (damageType: string): NonRandomEffect => ({
-    kind: 'dealDamage',
-    amount: { spellRoll: 100 },
-    damageType,
-});
+export type { Override };
 
 const cloudOfInsects = (): Override => ({
     spellEffects: [
@@ -70,21 +40,6 @@ const extra = (amount: string, damageType: string): SpellEffect => ({
     damageType,
 });
 
-const cond = (
-    condition: string,
-    n = 99,
-    more: {
-        saveEnds?: 'strength' | 'wisdom' | 'constitution';
-        escape?: true | number;
-    } = {}
-): SpellEffect => ({
-    kind: 'applyCondition',
-    condition,
-    duration: { rounds: n },
-    ...(more.saveEnds && { saveEnds: { ability: more.saveEnds } }),
-    ...(more.escape && { escapeDc: more.escape }),
-});
-
 const grappleDc = (dc: number): SpellEffect =>
     cond('grappled', 99, { escape: dc });
 
@@ -93,13 +48,15 @@ const restrain = cond('restrained', 1);
 const dot = (
     damagePerRound: string,
     damageType: string,
-    linked = true
+    linked = true,
+    tick?: 'sourceTurnStart'
 ): SpellEffect => ({
     kind: 'dot',
     damagePerRound,
     damageType,
     duration: { rounds: linked ? 99 : 10 },
     ...(linked && { linkedToCondition: true as const }),
+    ...(tick && { tick }),
 });
 
 const push = (feet: number): SpellEffect => ({
@@ -114,29 +71,6 @@ const speed = (value: { percent: number } | { flat: number }): SpellEffect => ({
     ...value,
     duration: { rounds: 1 },
 });
-
-const swallow = (
-    max: 'large' | undefined,
-    ...dots: [string, string][]
-): Override =>
-    withFilter(
-        { ...grappledBy, ...(max && sizedTo(max)) },
-        { spellEffects: swallowed(...dots) }
-    );
-
-const engulfed = (
-    dotOf: [string, string],
-    escape?: { ability: 'strength'; dc: number }
-): SpellEffect => ({
-    kind: 'leaveMap',
-    mode: 'engulfed',
-    duration: { rounds: 99 },
-    ...(escape && { escape }),
-    dot: { amount: dotOf[0], damageType: dotOf[1] },
-});
-
-const swallowed = (...dots: [string, string][]): SpellEffect[] =>
-    dots.map((d) => engulfed(d));
 
 const banish = (rounds: number): SpellEffect => ({
     kind: 'leaveMap',
@@ -245,16 +179,16 @@ const sleepBreath: Override = {
 
 /** Riders of monster actions the generic save-action converter cannot read from the text. */
 export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
+    ...FEAR_CHARM_OVERRIDES,
+    ...SWALLOW_OVERRIDES,
+    ...RESTRAINT_OVERRIDES,
+    ...WOUND_OVERRIDES,
     'srd-2024_giant-ape_boulder-toss': {
         spellEffects: [strike('bludgeoning'), ifSize('large', [cond('prone')])],
     },
     'srd-2024_bulette_deadly-leap': {
         filter: sizedTo('large'),
         spellEffects: [strike('bludgeoning'), cond('prone')],
-    },
-    'srd-2024_ettercap_web-strand': {
-        filter: sizedTo('large'),
-        spellEffects: [cond('restrained')],
     },
     'srd-2024_glabrezu_pummel': {
         filter: grappledBy,
@@ -292,10 +226,6 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     'srd-2024_mummy_dreadful-glare': {
         resolution: fearImmunity,
         spellEffects: [cond('frightened', 1)],
-    },
-    'srd-2024_nalfeshnee_horror-nimbus-recharge-5-6': {
-        resolution: fearImmunity,
-        spellEffects: [strike('psychic'), cond('frightened', 10)],
     },
     'srd-2024_gladiator_shield-bash': {
         spellEffects: [
@@ -353,14 +283,18 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     },
     'srd-2024_aboleth_dominate-mind': {
         spellEffects: [
-            cond('charmed', 99, { saveEnds: 'wisdom' }),
+            cond('charmed', 99, {
+                saveEnds: 'wisdom',
+                saveWhen: 'trigger',
+                endsOn: 'sourceDown',
+            }),
+            {
+                kind: 'charm',
+                duration: { rounds: 99 },
+                affectsHeroes: true,
+                linkedToCondition: 'charmed',
+            },
             repeatSaveOnDamage(99),
-        ],
-    },
-    'srd-2024_harpy_luring-song': {
-        spellEffects: [
-            cond('charmed', 99, { saveEnds: 'wisdom' }),
-            cond('incapacitated', 99, { saveEnds: 'wisdom' }),
         ],
     },
     'srd-2024_swarm-of-ravens_cacophony': {
@@ -382,45 +316,28 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         ],
     },
     'srd-2024_invisible-stalker_vortex': {
-        spellEffects: [strike('thunder'), grappleDc(13), dot('2d6', 'thunder')],
+        spellEffects: [
+            strike('thunder'),
+            grappleDc(13),
+            dot('2d6', 'thunder', true, 'sourceTurnStart'),
+            {
+                kind: 'flag',
+                flag: 'spellFailure',
+                percent: 100,
+                verbalOnly: true,
+                duration: { rounds: 99 },
+                linkedToCondition: 'grappled',
+            },
+        ],
     },
     'srd-2024_water-elemental_whelm': {
         spellEffects: [
             strike('bludgeoning'),
             ifSize('large', [
                 engulfed(['2d8', 'bludgeoning'], {
-                    ability: 'strength',
-                    dc: 14,
+                    escape: { ability: 'strength', dc: 14 },
                 }),
             ]),
-        ],
-    },
-    'srd-2024_behir_swallow': swallow('large', ['6d6', 'acid']),
-    'srd-2024_purple-worm_swallow': swallow('large', ['5d6', 'acid']),
-    'srd-2024_tarrasque_swallow': swallow('large', ['16d6', 'acid']),
-    'srd-2024_remorhaz_swallow': swallow(
-        'large',
-        ['3d6', 'acid'],
-        ['3d6', 'fire']
-    ),
-    'srd-2024_kraken_swallow': {
-        filter: grappledBy,
-        spellEffects: [
-            strike('piercing'),
-            ifSize('large', [engulfed(['7d6', 'acid'])]),
-        ],
-    },
-    'srd-2024_gelatinous-cube_engulf': {
-        filter: sizedTo('large'),
-        spellEffects: [
-            strike('acid'),
-            engulfed(['3d6', 'acid'], { ability: 'strength', dc: 12 }),
-        ],
-    },
-    'srd-2024_shambling-mound_engulf': {
-        filter: sizedTo('medium'),
-        spellEffects: [
-            engulfed(['3d6', 'lightning'], { ability: 'strength', dc: 14 }),
         ],
     },
     'srd-2024_adult-gold-dragon_banish': goldBanish,
@@ -433,9 +350,6 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
                 { kind: 'push', feet: 30, from: 'caster', mode: 'toward' },
             ]),
         ],
-    },
-    'srd-2024_horned-devil_infernal-tail': {
-        spellEffects: [strike('necrotic'), dot('3d6', 'necrotic', false)],
     },
     'srd-2024_djinni_create-whirlwind': {
         targeting: {
@@ -482,9 +396,6 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         'large',
         grappleDc(14)
     ),
-    'srd-2024_erinyes_entangling-rope': {
-        spellEffects: [strike('force'), cond('restrained', 99, { escape: 16 })],
-    },
     'srd-2024_vampire_bite-bat-or-vampire-form-only': bite('3d8'),
     'srd-2024_vampire-spawn_bite': bite('3d6'),
     'srd-2024_incubus_nightmare-recharge-6': {

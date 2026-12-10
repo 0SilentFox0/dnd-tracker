@@ -19,6 +19,7 @@ import {
     upsertLabeled,
 } from '@/lib/utils/battle/kit';
 import { actionSaveEffects, standUpCost } from '@/systems/d20/rules/actions/availability';
+import { breakFreeTargets, runBreakFree } from '@/systems/d20/rules/actions/break-free';
 import {
     disengageEffect,
     dodgeEffect,
@@ -31,6 +32,7 @@ import {
 } from '@/systems/d20/rules/actions/grapple';
 import type { CoreActionKey } from '@/systems/d20/rules/actions/keys';
 import type { CoreActionBody } from '@/systems/d20/rules/actions/schema';
+import { runStanch, stanchTargets } from '@/systems/d20/rules/actions/stanch';
 import {
     studiableZones,
     studyDcOf,
@@ -396,6 +398,49 @@ const study: Handler<'study'> = ({
     };
 };
 
+const breakFree: Handler<'breakFree'> = (
+    { actor, spent, participants, rng, map, done },
+    body
+) => {
+    const ps = replaceParticipant(participants, spent);
+
+    const result = runBreakFree({
+        actor,
+        participants: ps,
+        targetId: body.targetId ?? breakFreeTargets(actor, ps, map)[0]?.basicInfo.id,
+        rng,
+    });
+
+    return {
+        participants: result.participants,
+        messages: done('🪢', spent, result.message).messages,
+    };
+};
+
+const stanch: Handler<'stanch'> = (
+    { actor, spent, participants, rules, rng, round, map, done },
+    body
+) => {
+    const ps = replaceParticipant(participants, spent);
+
+    const result = runStanch({
+        actor,
+        participants: ps,
+        targetId: body.targetId ?? stanchTargets(actor, ps, map)[0]?.basicInfo.id,
+        rules,
+        rng,
+        round,
+        map,
+    });
+
+    const [tail, ...rest] = result.messages;
+
+    return {
+        participants: result.participants,
+        messages: [...done('🩹', spent, tail).messages, ...rest],
+    };
+};
+
 const ready: Handler<'ready'> = ({ spent, round, done }) =>
     done('⏳', {
         ...spent,
@@ -427,4 +472,6 @@ export const CORE_ACTION_HANDLERS: { [K in CoreActionKey]: Handler<K> } = {
     escape: (ctx) => asResult(runEscape(grappleInput(ctx))),
     saveAgain,
     study,
+    breakFree,
+    stanch,
 };

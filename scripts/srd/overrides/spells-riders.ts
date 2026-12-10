@@ -170,10 +170,11 @@ const searing = (
     then: [{ kind: 'dealDamage', amount, damageType: 'radiant' }],
 });
 
-// foes: Dex save, 6d12 radiant (half = 3d12 on a success); allies heal 4d12 (the save roll is incidental)
+// foes: Dex save, 6d12 radiant (half = 3d12 on a success); allies heal 4d12 (the save roll is incidental); +1d12 per level above 7 on every dice string (the success half over-scales slightly)
 const celestialZone: ZoneTrigger = {
     save: { ability: 'dexterity' },
     saveHalf: true,
+    upcastDice: 1,
     effects: [
         searing('fail', '6d12'),
         searing('success', '3d12'),
@@ -605,6 +606,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'summonInline',
                 name: 'Arcane Hand',
+                speed: 60,
                 size: 'large',
                 ac: 20,
                 hp: 40,

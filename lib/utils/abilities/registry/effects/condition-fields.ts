@@ -62,6 +62,10 @@ export const APPLY_CONDITION_FIELDS: readonly FieldMeta[] = [
         optional: true,
         options: CONDITION_ENDS_ON.map((value) => ({ value })),
     },
+    { name: 'breakable.ac', input: 'number', optional: true },
+    { name: 'breakable.hp', input: 'number', optional: true },
+    { name: 'breakable.vulnerable', input: 'strings', optional: true },
+    { name: 'breakable.immune', input: 'strings', optional: true },
     {
         name: 'cureSave',
         input: 'select',

@@ -103,8 +103,8 @@ describe('part 7a condition data', () => {
             ).find((e) => e.kind === 'leaveMap')?.escape?.dc
         ).toBe(14);
         expect(
-            cond('srd-2024_erinyes_entangling-rope', 'restrained')?.escapeDc
-        ).toBe(16);
+            cond('srd-2024_erinyes_entangling-rope', 'restrained')?.breakable
+        ).toMatchObject({ ac: 20, hp: 90 });
     });
 
     it('caster-DC escape stays true on restraint spells', () => {

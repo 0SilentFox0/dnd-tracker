@@ -1,4 +1,5 @@
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { AttackType } from '@/lib/constants/battle';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/amount';
 import { auraKey } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { staticEffectStrength } from '@/lib/utils/abilities/engine/core/effect-strength';
@@ -127,7 +128,7 @@ function bakeOne(
     }
 }
 
-const bakesNow = (a: ResolvedAbility, p: BattleParticipant) =>
+export const bakesNow = (a: ResolvedAbility, p: BattleParticipant) =>
     a.trigger.event === 'passive' &&
     (!a.condition ||
         (isStaticCondition(a.condition) &&
@@ -136,6 +137,33 @@ const bakesNow = (a: ResolvedAbility, p: BattleParticipant) =>
                 event: null,
                 participants: [p],
             })));
+
+/** Only the ranged max-targets bonus is applied per attack kind; every other targets modifier is baked into the stat. */
+export const isKindScopedTargets = (e: ModifyStat) =>
+    e.stat === 'maxTargets' &&
+    e.attackKind === AttackType.RANGED &&
+    (e.target ?? 'self') === 'self';
+
+export function kindTargetsBonus(
+    p: BattleParticipant,
+    kind: string
+): number {
+    return (p.battleData.resolvedAbilities ?? [])
+        .filter((a) => bakesNow(a, p))
+        .flatMap((a) => a.effects)
+        .filter(
+            (e): e is ModifyStat =>
+                e.kind === 'modifyStat' &&
+                e.stat === 'maxTargets' &&
+                e.attackKind === kind &&
+                isKindScopedTargets(e)
+        )
+        .reduce(
+            (sum, e) =>
+                sum + (e.flat !== undefined ? resolveFlat(e.flat, p) : 0),
+            0
+        );
+}
 
 function bakedEffects(
     p: BattleParticipant
@@ -146,7 +174,9 @@ function bakedEffects(
             ability.effects
                 .filter(
                     (e): e is ModifyStat =>
-                        e.kind === 'modifyStat' && isBakedStat(e.stat)
+                        e.kind === 'modifyStat' &&
+                        isBakedStat(e.stat) &&
+                        !isKindScopedTargets(e)
                 )
                 .map((effect) => ({
                     ability,

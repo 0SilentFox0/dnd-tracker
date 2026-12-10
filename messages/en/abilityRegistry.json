@@ -26,7 +26,13 @@
       "label": "Temporary HP"
     },
     "dot": {
-      "label": "Damage per round (DOT)"
+      "label": "Damage per round (DOT)",
+      "fields": {
+        "endCheck": {
+          "skill": "Wound-stanching skill",
+          "dc": "Stanch DC"
+        }
+      }
     },
     "hot": {
       "label": "Healing per round (HOT)"
@@ -46,7 +52,13 @@
     "applyCondition": {
       "label": "Apply condition",
       "fields": {
-        "percent": "Chance, % (for lost action)"
+        "percent": "Chance, % (for lost action)",
+        "breakable": {
+          "ac": "Destructible: AC",
+          "hp": "Destructible: HP",
+          "vulnerable": "Destructible: vulnerable to",
+          "immune": "Destructible: immune to"
+        }
       }
     },
     "grantAction": {
@@ -124,7 +136,8 @@
         "feet": "Feet (5–30)",
         "from": "From",
         "mode": "Direction",
-        "teleport": "Teleport"
+        "teleport": "Teleport",
+        "landNear": "Land on the nearest free cell if the aimed one is taken"
       },
       "options": {
         "from": {
@@ -203,7 +216,15 @@
         },
         "dot": {
           "amount": "Damage per round",
-          "damageType": "Damage type"
+          "damageType": "Damage type",
+          "tick": "Ticks"
+        },
+        "conditions": "Conditions on the swallowed",
+        "maxHeld": "Max creatures held",
+        "regurgitate": {
+          "damage": "Regurgitates at damage",
+          "dc": "Regurgitate Con save DC",
+          "feet": "Regurgitate distance (ft)"
         }
       },
       "options": {
@@ -434,6 +455,9 @@
     "actorIsEnemy": {
       "label": "Event actor is an enemy"
     },
+    "actorIsGrantSource": {
+      "label": "Event actor is the one who granted this"
+    },
     "hasMark": {
       "label": "Has mark",
       "fields": {
@@ -545,7 +569,8 @@
     "endsOn": {
       "allyHelp": "an adjacent ally helps",
       "ownAction": "its bearer takes an action, bonus action or reaction",
-      "outOfSight": "its bearer is out of sight of the source"
+      "outOfSight": "its bearer is out of sight of the source",
+      "sourceDown": "its source is down"
     },
     "to": {
       "grantSource": "only the one who cast the spell"
@@ -887,7 +912,7 @@
     "effects": {
       "dealDamage": "damage {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}{fall, select, yes { (fall)} other {}}",
       "heal": "{revive, select, yes {revival} other {healing}} {amount}{pool, select, yes { (split among targets)} other {}}{upcast, plural, =0 {} other { +# per slot level}}",
-      "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}{tick, select, turnEnd {, at the end of the bearer turn} failedSave {, when the condition save fails} sourceTurnStart {, at the start of the source turn} other {}}",
+      "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}{tick, select, turnEnd {, at the end of the bearer turn} failedSave {, when the condition save fails} sourceTurnStart {, at the start of the source turn} other {}}{hasEndCheck, select, yes {, stanched by a DC {checkDc} {skill} check (an action by the bearer or a creature within 5 ft)} other {}}",
       "hot": "healing {amount}/round × {rounds}",
       "hotTemp": "temp HP {amount}/round × {rounds}",
       "maxHpReduce": "max HP −{amount}{fromDamage, select, yes { (by the damage dealt)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
@@ -912,7 +937,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Statblock",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, until damaged by the source side} other {, until damaged}}} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{escape, select, caster {, escape vs spell DC} fixed {, escape DC {escapeDc}} other {}}{hasTally, select, yes {, {successes} successes / {failures} failures{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, an adjacent ally can end it with an action} other {}}{ownAction, select, yes {, ends when the bearer uses an action, bonus action or reaction} other {}}{outOfSight, select, yes {, ends when the bearer cannot see the source{hasMinFeet, select, yes { and is {minFeet} ft or more away} other {}}} other {}}{sightSave, select, yes {, the save is rolled only out of sight of the source} other {}}{actionSave, select, yes {, repeated with an action} other {}}{hasCure, select, yes {, removing it needs a {cure} save} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, until damaged by the source side} other {, until damaged}}} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{escape, select, caster {, escape vs spell DC} fixed {, escape DC {escapeDc}} other {}}{hasTally, select, yes {, {successes} successes / {failures} failures{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, an adjacent ally can end it with an action} other {}}{ownAction, select, yes {, ends when the bearer uses an action, bonus action or reaction} other {}}{outOfSight, select, yes {, ends when the bearer cannot see the source{hasMinFeet, select, yes { and is {minFeet} ft or more away} other {}}} other {}}{sightSave, select, yes {, the save is rolled only out of sight of the source} other {}}{actionSave, select, yes {, repeated with an action} other {}}{triggerSave, select, yes {, the save is rolled only when it takes damage} other {}}{sourceDown, select, yes {, ends when the source is down} other {}}{hasBreakable, select, yes {, destructible (AC {breakAc}, HP {breakHp})} other {}}{hasCure, select, yes {, removing it needs a {cure} save} other {}}",
       "restoreSpellSlotLevels": "restores spell slots up to level {level} by level budget on a short rest",
       "restoreSpellSlot": "+{count} slot{cast, select, yes { of the cast slot's level (up to {max})} other {}}",
       "drainSpellSlot": "−{count} spell slot",
@@ -964,8 +989,9 @@
       "leaveMap": {
         "banish": "banished from the map × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
         "ethereal": "moves to the Ethereal Plane × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
-        "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round} other {}}"
+        "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round{tick, select, sourceTurnStart { at the start of the swallower turn} other {}}} other {}}{hasConditions, select, yes {, {conditions}} other {}}{hasMax, select, yes {, holds up to {maxHeld}} other {}}{hasRegurgitate, select, yes {, regurgitates all if it takes {regDamage}+ damage in a turn from inside (Con DC {regDc}, {regFeet} ft)} other {}}"
       },
+      "tallyBanish": "banished from the map",
       "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further"
     },
     "flags": {
@@ -979,9 +1005,9 @@
       "guaranteedHit": "guaranteed hit",
       "resistance": "{mode, select, immune {immunity: {type}} vuln {vulnerability {type} {n}%} other {resistance {type} {n}%}}{kind, select, ranged { (ranged attacks)} melee { (melee attacks)} other {}}{hasSchool, select, yes { (spells of school {school})} other {}}",
       "spellAbsorb": "heals for {percent}% of damage from spells of school {school}",
-      "castSpellOnHit": "a hit casts a random spell (of {count})",
+      "castSpellOnHit": "{chance, plural, =100 {a hit casts} other {a hit has a {chance}% chance to cast}} a random spell (of {count})",
       "spellImmunity": "{hasIds, select, yes {immunity to spells ({count})} other {immunity to all spells}}{hasLevel, select, yes { of level {level} or lower} other {}}",
-      "spellFailure": "{somatic, select, yes {spells with a somatic component} other {spells}} fail {percent}% of the time",
+      "spellFailure": "{somatic, select, yes {spells with a somatic component} other {{verbal, select, yes {spells with a verbal component} other {spells}}}} fail {percent}% of the time",
       "spellTargeting": "{scope, select, school {spells of school {school}} ids {spells ({count})} other {spells}} — {mode, select, all {on everyone} other {area (up to {max} targets)}}",
       "counterAttack": "retaliation{ranged, select, yes { (also vs ranged)} other {}} +{percent}%",
       "thorns": "{damage} {type} damage to a creature that hits this target{ranged, select, yes { (melee or ranged)} other { in melee}}{tempHp, select, yes { while temp HP remain} other {}}",
@@ -1068,6 +1094,7 @@
       "weaponTrait": "weapon trait: {traits}",
       "targetDead": "target is dead",
       "actorIsEnemy": "event actor is an enemy",
+      "actorIsGrantSource": "event actor is the one who granted this",
       "initialSave": "targets roll a {ability} save, DC {dc}",
       "hasMark": "mark \"{markId}\"{bySelf, select, yes { (mine only)} other {}}: {who}",
       "armorWorn": "armor worn: {categories}{shield, select, with { (with shield)} without { (no shield)} other {}}",
@@ -1153,7 +1180,7 @@
       "abilityMod": "the caster's {ability} modifier (min 1)",
       "hp": "{hp} HP",
       "acSpellDc": "= spell DC",
-      "summonInline": "summons {count}× “{name}” ({hp}, AC {ac}) for {rounds}{multiattack, plural, =0 {} other {; multiattack ×#}}{abilityCount, plural, =0 {} other {; # abilities}}{hasScaling, select, yes {; scales with the slot level} other {}}{hasUpcast, select, yes {; +1 per {upcastEvery} slot levels} other {}}{hasAura, select, yes {; aura {auraRadius} ft{auraAttack, select, yes { (spell attack)} other {}}} other {}}",
+      "summonInline": "summons {count}× “{name}” ({hp}, AC {ac}) for {rounds}{multiattack, plural, =0 {} other {; multiattack ×#}}{abilityCount, plural, =0 {} other {; # abilities}}{hasScaling, select, yes {; scales with the slot level} other {}}{hasUpcast, select, yes {; +{upcastCount} per {upcastEvery} slot levels} other {}}{hasAura, select, yes {; aura {auraRadius} ft{auraAttack, select, yes { (spell attack)} other {}}} other {}}",
       "transform": "transforms the target into {hasMenu, select, yes {one of {count} forms} other {{picks, select, yes {a {type} picked by the caster ({capKind, select, fixed {CR up to {cap}} casterLevel {CR up to the caster level} other {CR up to the target CR or level}})} other {a unit form}}}}{perTarget, select, yes {, chosen per target} other {}} for {rounds}; {tempHp, select, yes {the form grants temporary HP and reverts when they run out} other {at 0 HP of the form it reverts and excess damage carries over to the normal form}}",
       "phantom": "creates a double of the target on the caster's side (same stats and abilities, 1 HP); dies on the first damage",
       "interruptCast": "interrupts the target's spell being cast if it fails the save",
@@ -1193,6 +1220,7 @@
       "terrainSegments": "segments of {feet} ft (AC {ac}, {hp} HP{hasVulnerable, select, yes {, vulnerable: {vulnerable}} other {}}{hasResistant, select, yes {, resistant: {resistant}} other {}}{hasImmune, select, yes {, immune: {immune}} other {}})",
       "teleportSelfRange": "the caster teleports up to {feet} ft to the aimed cell",
       "teleportSelfPassenger": "carries an adjacent ally",
+      "teleportSelfDepart": "adjacent enemies gain {condition} as it leaves",
       "revealFog": "reveals fog within {radius} ft for {rounds}",
       "remoteSensor": "eye: {hasRadius, select, yes {radius {radius} ft} other {fog vision radius}}, {rounds}{hasMove, select, yes {, moves {feet} ft as {by, select, bonusAction {a bonus action} other {an action}}} other {}}",
       "showTokens": "shows creatures within {radius} ft for {rounds}",

@@ -34,10 +34,8 @@
         "keys": []
       },
       "srd-2024_animate-dead": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "UPCAST_SUMMON_COUNT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_animate-objects": {
         "verdict": "PARTIAL",
@@ -248,10 +246,9 @@
         "keys": []
       },
       "srd-2024_conjure-celestial": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "UPCAST_FIXED_DICE"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "simplified: the success branch over-scales (+1d12 per level instead of +0.5d12) and the heal omits the spellcasting modifier"
       },
       "srd-2024_conjure-elemental": {
         "verdict": "FULL",
@@ -435,10 +432,8 @@
         "keys": []
       },
       "srd-2024_dream": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REST_DENIAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_druidcraft": {
         "verdict": "NARRATIVE",
@@ -475,10 +470,9 @@
         "keys": []
       },
       "srd-2024_enthrall": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ENTHRALL_FIGHTING_AUTOSUCCEED"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": [],
+        "reason": "the -10 Perception applies only to creatures not fighting the caster; no condition tests the target side against the caster, so it stays narrative"
       },
       "srd-2024_etherealness": {
         "verdict": "FULL",
@@ -1037,10 +1031,9 @@
         "keys": []
       },
       "srd-2024_prismatic-spray": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PRISM_VIOLET_TRANSPORT"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "violet: the save is rolled at the end of the target turn, not at the start of the caster next turn"
       },
       "srd-2024_prismatic-wall": {
         "verdict": "PARTIAL",
@@ -1588,10 +1581,8 @@
         "keys": []
       },
       "srd-2024_pirate-captain_captains-charm": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-black-dragon_cloud-of-insects": {
         "verdict": "FULL",
@@ -1674,16 +1665,12 @@
         "keys": []
       },
       "srd-2024_aboleth_consume-memories": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARRATIVE_UTILITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_lamia_corrupting-touch": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_djinni_create-whirlwind": {
         "verdict": "PARTIAL",
@@ -1700,9 +1687,9 @@
         "keys": []
       },
       "srd-2024_aboleth_dominate-mind": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": [],
-        "note": "repeat save also at end of turn (saveEnds); SRD: only on damage"
+        "reason": "the 60 ft control range is not modelled; the charm ends when the aboleth dies"
       },
       "srd-2024_succubus_draining-kiss": {
         "verdict": "FULL",
@@ -1713,10 +1700,8 @@
         "keys": []
       },
       "srd-2024_mummy_dreadful-glare": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FEAR_INCOMPLETE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_gelatinous-cube_engulf": {
         "verdict": "FULL",
@@ -1727,22 +1712,17 @@
         "keys": []
       },
       "srd-2024_erinyes_entangling-rope": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONDITION_END_BY_OBJECT_OR_ACTION"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "the rope does not end when the erinyes uses Entangling Rope again or releases it as a Bonus Action"
       },
       "srd-2024_pirate_enthralling-panache": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_dretch_fetid-cloud-1-day": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CUSTOM_CONDITION_VARIANT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-brass-dragon_fire-breath": {
         "verdict": "FULL",
@@ -1807,8 +1787,9 @@
       "srd-2024_kraken_fling": {
         "verdict": "PARTIAL",
         "keys": [
-          "TARGET_SIZE_FILTER"
-        ]
+          "FLING_LANDING_SAVE"
+        ],
+        "reason": "creatures in the destination space do not make the same save; the target lands next to the kraken"
       },
       "srd-2024_adult-white-dragon_freezing-burst": {
         "verdict": "FULL",
@@ -1835,23 +1816,17 @@
         "keys": []
       },
       "srd-2024_ghost_horrific-visage": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FEAR_INCOMPLETE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_nalfeshnee_horror-nimbus-recharge-5-6": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FEAR_INCOMPLETE",
-          "CONDITION_END_BY_LOS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_horned-devil_infernal-tail": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONDITION_END_BY_OBJECT_OR_ACTION"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "the wound is necrotic damage over time (RAW: lost Hit Points, no type) and ends on any heal (RAW: only a spell)"
       },
       "srd-2024_wight_life-drain": {
         "verdict": "PARTIAL",
@@ -1904,20 +1879,17 @@
         "keys": []
       },
       "srd-2024_harpy_luring-song": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FORCED_BEHAVIOR"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "no repeat save before moving into damaging terrain"
       },
       "srd-2024_sphinx-of-lore_mind-rending-roar": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_cloaker_moan": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SAVE_SUCCESS_IMMUNITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_satyr_mockery": {
         "verdict": "FULL",
@@ -2056,34 +2028,24 @@
         "keys": []
       },
       "srd-2024_behir_swallow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REGURGITATE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_kraken_swallow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REGURGITATE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_purple-worm_swallow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REGURGITATE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_remorhaz_swallow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REGURGITATE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_tarrasque_swallow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REGURGITATE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_otyugh_tentacle-slam": {
         "verdict": "FULL",
@@ -2128,22 +2090,16 @@
         "keys": []
       },
       "srd-2024_invisible-stalker_vortex": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "VERBAL_CASTING_BLOCK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_giant-spider_web": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "BREAKABLE_RESTRAINT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ettercap_web-strand": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "BREAKABLE_RESTRAINT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_sphinx-of-lore_weight-of-years": {
         "verdict": "FULL",
@@ -2430,15 +2386,13 @@
         ]
       },
       "cold-verdict": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "COND"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "elemental-exhale": {
         "verdict": "PARTIAL",
         "keys": [
-          "COND"
+          "CAST_VARIANT"
         ]
       },
       "soil-vigour": {
@@ -2621,10 +2575,8 @@
         "keys": []
       },
       "draw-the-poison": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DISEASE_COST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "merciful-tears": {
         "verdict": "FULL",
@@ -2645,10 +2597,8 @@
         ]
       },
       "dark-door": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "vigour-of-the-dead": {
         "verdict": "NONE",
@@ -2841,15 +2791,13 @@
         "keys": []
       },
       "hearth-cheer": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PSY_AURA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "huntmaster-trail": {
         "verdict": "PARTIAL",
         "keys": [
-          "MAP_UTILITY"
+          "VS_MARK_BONUS"
         ]
       },
       "hush-field": {
@@ -2915,10 +2863,8 @@
         "keys": []
       },
       "prowler-sight": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SENSOR_SELF_BLIND"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "quick-mould": {
         "verdict": "FULL",
@@ -2933,10 +2879,8 @@
         "keys": []
       },
       "scout-sight": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SENSOR_SELF_BLIND"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "smelt-touch": {
         "verdict": "PARTIAL",
@@ -3085,10 +3029,8 @@
         "keys": []
       },
       "bone-binding": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "crawling-plague": {
         "verdict": "FULL",
@@ -3271,7 +3213,7 @@
       "pack-frenzy": {
         "verdict": "PARTIAL",
         "keys": [
-          "RT"
+          "FRENZY_FURY"
         ]
       },
       "claw-bloom": {
@@ -3313,10 +3255,8 @@
         "keys": []
       },
       "temper-bands": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "gloom-sight": {
         "verdict": "FULL",
@@ -4482,6 +4422,10 @@
         "verdict": "FULL",
         "keys": []
       },
+      "summon-chosen-elemental": {
+        "verdict": "FULL",
+        "keys": []
+      },
       "summon-fire-elemental": {
         "verdict": "FULL",
         "keys": []
@@ -4769,7 +4713,7 @@
         "keys": []
       },
       "personal-zehir": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "racial-mages-ultimate": {
@@ -4785,7 +4729,7 @@
         "keys": []
       },
       "compensation": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "racial-humans-basic": {
@@ -4853,7 +4797,7 @@
         "keys": []
       },
       "chosen-elemental": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "stunning-strike": {
@@ -4937,7 +4881,7 @@
         "keys": []
       },
       "double-shot": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "deaths-march": {

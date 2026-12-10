@@ -111,6 +111,7 @@ export function applyDot(
                         ...(fromSpell && { fromSpell: true }),
                         ...(effect.tick &&
                             effect.tick !== 'turnStart' && { tick: effect.tick }),
+                        ...(effect.endCheck && { endCheck: effect.endCheck }),
                         ...(effect.tick === 'sourceTurnStart' && {
                             studyDc: spellSaveDc(ctx.rules, owner),
                         }),
@@ -210,6 +211,11 @@ export const describeDot = (e: Of<'dot'>): Segment[] => [
         rounds: rounds(e),
         linked: e.linkedToCondition ? 'yes' : 'no',
         tick: e.tick ?? 'turnStart',
+        hasEndCheck: e.endCheck ? 'yes' : 'no',
+        ...(e.endCheck && {
+            skill: seg(`options.skills.${e.endCheck.skill}`),
+            checkDc: e.endCheck.dc,
+        }),
     }),
 ];
 

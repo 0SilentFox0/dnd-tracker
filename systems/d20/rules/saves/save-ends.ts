@@ -3,7 +3,7 @@ import { resolveSave } from './legendary';
 import { rollSave } from './roll-save';
 
 import { abilityRef, effectName } from '@/lib/utils/battle/common/terms';
-import { applyRollUses, cellFeetOf, findParticipant, PERMANENT_ROUNDS, removeEffects, replaceParticipant, type RollModUse, type Ruleset, seesFrightSource, textRef, withActiveEffects, withSelf } from '@/lib/utils/battle/kit';
+import { applyRollUses, cellFeetOf, findParticipant, PERMANENT_ROUNDS, removeEffects, replaceParticipant, type RollModUse, type Ruleset, seesFrightSource, textRef, upsertTimedEffect, withActiveEffects, withSelf } from '@/lib/utils/battle/kit';
 import type {
     EffectEndsResult,
     SaveEndsEntry,
@@ -151,7 +151,44 @@ function settleTally(
             ?.battleData.activeEffects.map((x) => x.id) ?? []
     );
 
-    for (const { condition, rounds } of tally.onFail ?? []) {
+    for (const fail of tally.onFail ?? []) {
+        if ('leaveMap' in fail) {
+            const target = findParticipant(ps, current.basicInfo.id);
+
+            if (!target) continue;
+
+            const rounds = fail.rounds ?? PERMANENT_ROUNDS;
+
+            ps = replaceParticipant(
+                ps,
+                upsertTimedEffect(
+                    target,
+                    {
+                        timedKey: `${e.abilityKey ?? e.id}:banish`,
+                        source: e.source,
+                        name: e.name,
+                        type: 'debuff',
+                        rounds,
+                        permanent: fail.rounds === undefined,
+                        stackable: false,
+                        offMap: { mode: 'banish' },
+                    },
+                    round
+                )
+            );
+
+            messages.push(
+                textRef('battleLog.saves.tallyBanished', {
+                    target: target.basicInfo.name,
+                    effect,
+                })
+            );
+
+            continue;
+        }
+
+        const { condition, rounds } = fail;
+
         const applied = D20_CONDITION_SET.apply(ps, current.basicInfo.id, {
             key: condition,
             rounds: rounds ?? PERMANENT_ROUNDS,
@@ -266,7 +303,7 @@ export function rollEffectEnds(
     };
 }
 
-/** Not rolled automatically at turn end: waits for the bearer's action, or for the bearer to lose sight of the source. */
+/** Not rolled at turn end: waits for the bearer's action, a damage trigger, or for the bearer to lose sight of the source. */
 function waitsOutsideTurnEnd(
     e: ActiveEffect,
     bearer: BattleParticipant,
@@ -276,7 +313,7 @@ function waitsOutsideTurnEnd(
 ): boolean {
     const save = e.saveEnds;
 
-    if (save?.by === 'action') return true;
+    if (save?.by === 'action' || save?.when === 'trigger') return true;
 
     if (save?.when !== 'noSightOfSource' || !map) return false;
 

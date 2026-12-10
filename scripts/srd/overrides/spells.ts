@@ -4,7 +4,6 @@ import { endsOnOwnAction, repeatSaveOnDamage } from './grants';
 import { SPELL_RIDER_OVERRIDES } from './spells-riders';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
-import { ROUNDS_PER_DAY } from '@/lib/constants/duration';
 import type { DndSkill } from '@/lib/constants/skills';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
@@ -139,6 +138,22 @@ const sizeShift = (
         ],
     },
 });
+
+const dominateEffects = (): SpellEffect[] => [
+    {
+        kind: 'applyCondition',
+        condition: 'charmed',
+        duration: rounds(SPELL_DURATION),
+        saveEnds: { ability: 'wisdom', when: 'trigger' },
+    },
+    {
+        kind: 'charm',
+        duration: rounds(SPELL_DURATION),
+        affectsHeroes: true,
+        linkedToCondition: 'charmed',
+    },
+    repeatSaveOnDamage(),
+];
 
 const resist = (
     damageType: string,
@@ -629,7 +644,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    // d8 per target: 1-5 damage rays, 6 restrains (3 saves, then petrified), 7 blinds; the 8 ("two rays") is approximated by a uniform pick over 1-7
+    // d8 per target: 1-5 damage rays, 6 restrains (3 saves, then petrified), 7 blinds (a failed save banishes for good); the 8 ("two rays") is approximated by a uniform pick over 1-7
     'srd-2024_prismatic-spray': {
         dice: 12,
         dieSides: 6,
@@ -664,7 +679,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                         kind: 'applyCondition',
                         condition: 'blinded',
                         duration: rounds(2),
-                        saveEnds: { ability: 'wisdom' },
+                        saveEnds: {
+                            ability: 'wisdom',
+                            tally: {
+                                successes: 1,
+                                failures: 1,
+                                onFail: [{ leaveMap: 'banish' }],
+                            },
+                        },
                     },
                 ],
             },
@@ -1760,6 +1782,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'summonInline',
                 name: 'Flaming Sphere',
+                speed: 30,
                 size: 'medium',
                 ac: 10,
                 hp: null,
@@ -2206,19 +2229,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             range: 60,
             filter: { creatureTypes: ['humanoid'] },
         },
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'charmed',
-                duration: rounds(SPELL_DURATION),
-            },
-            {
-                kind: 'charm',
-                duration: rounds(SPELL_DURATION),
-                affectsHeroes: true,
-            },
-            repeatSaveOnDamage(),
-        ],
+        spellEffects: dominateEffects(),
     },
     'srd-2024_dominate-beast': {
         resolution: FIGHTING_ADVANTAGE_SAVE,
@@ -2227,35 +2238,11 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             range: 60,
             filter: { creatureTypes: ['beast'] },
         },
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'charmed',
-                duration: rounds(SPELL_DURATION),
-            },
-            {
-                kind: 'charm',
-                duration: rounds(SPELL_DURATION),
-                affectsHeroes: true,
-            },
-            repeatSaveOnDamage(),
-        ],
+        spellEffects: dominateEffects(),
     },
     'srd-2024_dominate-monster': {
         resolution: FIGHTING_ADVANTAGE_SAVE,
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'charmed',
-                duration: rounds(SPELL_DURATION),
-            },
-            {
-                kind: 'charm',
-                duration: rounds(SPELL_DURATION),
-                affectsHeroes: true,
-            },
-            repeatSaveOnDamage(),
-        ],
+        spellEffects: dominateEffects(),
     },
     'srd-2024_animal-friendship': {
         targeting: {
@@ -2495,25 +2482,6 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                     ],
                 },
                 duration: rounds(SPELL_DURATION),
-            },
-        ],
-    },
-    'srd-2024_dream': {
-        targeting: { kind: 'enemy', range: 600 },
-        spellEffects: [
-            {
-                kind: 'dealDamage',
-                amount: { spellRoll: 100 },
-                damageType: 'psychic',
-            },
-            {
-                kind: 'flag',
-                flag: 'noRestBenefit',
-                duration: rounds(ROUNDS_PER_DAY),
-            },
-            {
-                kind: 'note',
-                text: 'The messenger delivers a message of up to ten words; on a failed save the target gains no benefit from its rest.',
             },
         ],
     },

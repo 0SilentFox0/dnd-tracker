@@ -225,7 +225,10 @@ function withOverride(spell: SpellRow): SpellRow {
         ...spell,
         ...override,
         ...(filter && {
-            targeting: { ...spell.targeting, filter } as SpellRow['targeting'],
+            targeting: {
+                ...(override.targeting ?? spell.targeting),
+                filter,
+            } as SpellRow['targeting'],
         }),
         ...(resolution && {
             resolution: {

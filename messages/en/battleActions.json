@@ -21,6 +21,8 @@
     "noBoundAlly": "This ally needs no help",
     "noAdjacentAlly": "No adjacent ally",
     "noAdjacentEnemy": "No adjacent enemy",
+    "noRestraint": "No adjacent restraint to break",
+    "noWound": "No adjacent wound to stanch",
     "reactionUsed": "Reaction already used",
     "cannotReact": "An incapacitated participant cannot react",
     "cannotAct": "An incapacitated participant cannot act",
@@ -45,7 +47,12 @@
     "hideSpotted": " — 🎲 Stealth {total} vs passive Perception {dc}, spotted",
     "hideHidden": " — 🎲 Stealth {total} vs passive Perception {dc}, hidden",
     "studySeen": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, you see through it",
-    "studyFooled": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, still convincing"
+    "studyFooled": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, still convincing",
+    "breakFreeMiss": " — 🪢 attack on the restraint holding {target} — {roll} vs AC {ac}, miss",
+    "breakFreeHit": " — 🪢 attack on the restraint holding {target} — {roll} vs AC {ac}, {damage} damage, {hp} HP left",
+    "breakFreeBroken": " — 🪢 attack on the restraint holding {target} — {roll} vs AC {ac}, {damage} damage, it is destroyed",
+    "stanchStopped": " — 🩹 “{effect}” on {target}: check {total} vs DC {dc}, the wound is stanched",
+    "stanchFailed": " — 🩹 “{effect}” on {target}: check {total} vs DC {dc}, the wound keeps bleeding"
   },
   "effects": {
     "hidden": "Hidden"

@@ -644,6 +644,25 @@ describe('conditionImmunity psychology keys', () => {
         expect(hatesTarget(dwarf(...base), goblin())).toBe(true);
     });
 
+    it("a caster's battle-wide aura blocks Hatred for allies and enemies alike", () => {
+        const aura = (target: string) => ({ ...immune('hatred'), target });
+
+        const caster = make('c', ParticipantSide.ALLY, [
+            aura('allAllies'),
+            aura('allEnemies'),
+        ]);
+
+        const ally = dwarf(passion('hatred', 'Goblin'));
+
+        const foe = make('e', ParticipantSide.ENEMY, [passion('hatred', 'Dwarf')]);
+
+        const all = [caster, ally, foe];
+
+        expect(passionsOf(ally)).toHaveLength(1);
+        expect(passionsOf(ally, all)).toEqual([]);
+        expect(passionsOf(foe, all)).toEqual([]);
+    });
+
     it('psychology blocks Fear but a frenzy stays', () => {
         const p = dwarf(passion('frenzy'), immune('psychology'));
 

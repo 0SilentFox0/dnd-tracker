@@ -153,6 +153,27 @@ export const slay = {
     defaults: {},
 } as const;
 
+export const backfire = {
+    kind: 'wfrpBackfire',
+    row: {
+        kind: 'wfrpBackfire',
+        static: false,
+        pickable: false,
+        fields: [
+            { name: 'damage', input: 'text' },
+            { name: 'plusSl', input: 'toggle', optional: true },
+        ],
+        describe: (e: Of<'wfrpBackfire'>): Segment[] => [
+            seg('summary.effects.wfrpBackfire', {
+                damage: e.damage,
+                plusSl: e.plusSl ? 'yes' : 'no',
+            }),
+        ],
+        apply,
+    },
+    defaults: { damage: '1d10', plusSl: true },
+} as const;
+
 export const martyr = {
     kind: 'wfrpMartyr',
     row: {

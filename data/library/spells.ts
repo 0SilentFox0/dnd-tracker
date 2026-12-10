@@ -1028,6 +1028,27 @@ export const SPELLS: LibrarySpell[] = [
         ]),
         raceModifiers: [],
     },
+    {
+        key: 'summon-chosen-elemental',
+        iconKey: 'call-of-the-beast',
+        name: 'Прикликання обраного елементаля',
+        school: PERSONAL,
+        level: 3,
+        description:
+            "Прикликає елементаля обраної стихії (вогонь, вода, повітря або земля); вибір робиться при кожному касті. Його здоров'я, шкода та атака зростають з рівнем заклинателя. Елементалем керує гравець.",
+        appearanceDescription:
+            "Друїд називає стихію, що відгукується сьогодні, і вона набуває форми з полум'я, хвилі, вихору чи каменю, ставши поруч із заклинателем.",
+        definition: def(0, SELF, [
+            {
+                kind: 'chooseOne',
+                options: ['fire', 'water', 'air', 'earth'].map((e) => ({
+                    kind: 'summon' as const,
+                    unitId: `neutral-${e}-elemental`,
+                })),
+            },
+        ]),
+        raceModifiers: [],
+    },
 
     // ── Спеціальні ─────────────────────────────────────────────────────────
     {

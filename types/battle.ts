@@ -104,6 +104,8 @@ export interface ActiveEffect {
         fromSpell?: boolean;
         tick?: 'turnEnd' | 'failedSave' | 'sourceTurnStart';
         studyDc?: number;
+        /** Ends the wound when the bearer or an adjacent ally passes this skill check with the `stanch` action */
+        endCheck?: { skill: string; dc: number };
     };
     hotHeal?: {
         healPerRound: number;
@@ -135,12 +137,19 @@ export interface ActiveEffect {
         ability: AbilityKey;
         dc: number;
         tally?: SaveTally;
-        when?: 'noSightOfSource';
+        when?: 'noSightOfSource' | 'trigger';
         by?: 'action';
     };
     cureSave?: { ability: AbilityKey; dc: number };
     saveTally?: { s: number; f: number };
-    endsOn?: ('allyHelp' | 'ownAction' | 'outOfSight')[];
+    endsOn?: ('allyHelp' | 'ownAction' | 'outOfSight' | 'sourceDown')[];
+    /** The bearer's restraint is a destructible object: attacked with `breakFree`, ends at 0 hp */
+    breakable?: {
+        ac: number;
+        hp: number;
+        vulnerable?: string[];
+        immune?: string[];
+    };
     endsMinFeet?: number;
     escapeDc?: number;
     linkedTo?: string;
@@ -171,6 +180,7 @@ export interface ActiveEffect {
         mode: 'banish' | 'ethereal' | 'engulfed';
         hostId?: string;
         escape?: { ability: AbilityKey; dc: number };
+        regurgitate?: { damage: number; dc: number; feet: number };
     };
 }
 
@@ -488,6 +498,8 @@ export interface BattleParticipantBattleData {
     airborne?: AirborneState;
     hazardHitRound?: number;
     damagedByTypes?: string[];
+    /** damage dealt to this swallower by creatures it holds since its last turn began */
+    swallowDamage?: number;
     damageReductionUsed?: true;
     pendingHits?: PendingHit[];
     zoneHits?: Record<string, number>;

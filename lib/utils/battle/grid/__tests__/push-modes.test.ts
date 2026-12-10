@@ -81,6 +81,23 @@ describe('forceMove', () => {
         expect(r).toEqual({ position: { x: 6, y: 3 }, steps: 0 });
     });
 
+    it('a teleport onto a taken cell lands on the nearest free one when asked to', () => {
+        const t = target(6);
+
+        const r = forceMove(testMap(10, 8), [caster, t], t, {
+            mode: 'toCell',
+            from: { x: 0, y: 3 },
+            to: { x: 0, y: 3 },
+            cells: 10,
+            teleport: true,
+            nearest: true,
+        });
+
+        expect(r.steps).toBeGreaterThan(0);
+        expect(r.position).not.toEqual({ x: 0, y: 3 });
+        expect(Math.abs(r.position.x) + Math.abs(r.position.y - 3)).toBeLessThanOrEqual(2);
+    });
+
     it('a barrier blocking enter stops the push at the edge', () => {
         const t = target(1);
 

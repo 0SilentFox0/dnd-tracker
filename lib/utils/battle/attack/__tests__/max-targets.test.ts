@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { attackMaxTargets, isCleave } from '../max-targets';
 
 import { AttackType } from '@/lib/constants/battle';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
+import { bakePassives } from '@/lib/utils/abilities/build/bake';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import type { BattleAttack } from '@/types/battle';
 
@@ -75,5 +80,59 @@ describe('attackMaxTargets', () => {
             )
         ).toBe(4);
         expect(isCleave({ ...bite, targetType: 'aoe' })).toBe(false);
+    });
+
+    describe('ranged-only +1 (attackKind, not baked)', () => {
+        const doubleShot = bakePassives(
+            makeParticipant({
+                id: 'a',
+                abilities: [
+                    resolved({
+                        trigger: { event: 'passive' },
+                        effects: [
+                            {
+                                kind: 'modifyStat',
+                                stat: 'maxTargets',
+                                flat: 1,
+                                attackKind: 'ranged',
+                            },
+                        ],
+                    }),
+                ],
+            })
+        );
+
+        it('is not baked into combatStats', () => {
+            expect(doubleShot.combatStats.maxTargets).toBe(
+                makeParticipant({ id: 'a' }).combatStats.maxTargets
+            );
+        });
+
+        it('adds +1 to a ranged attack without its own maxTargets', () => {
+            expect(attackMaxTargets(doubleShot, bow, ctx)).toBe(2);
+        });
+
+        it('keeps +1 when the attack has its own maxTargets', () => {
+            expect(
+                attackMaxTargets(doubleShot, { ...bow, maxTargets: 3 }, ctx)
+            ).toBe(4);
+        });
+
+        it('does not affect melee or aoe', () => {
+            expect(attackMaxTargets(doubleShot, bite, ctx)).toBe(1);
+            expect(
+                attackMaxTargets(
+                    doubleShot,
+                    { ...bow, targetType: 'aoe', maxTargets: 2 },
+                    ctx
+                )
+            ).toBe(2);
+        });
+
+        it('chain still hits one target', () => {
+            expect(
+                attackMaxTargets(doubleShot, bow, { ...ctx, chain: true })
+            ).toBe(1);
+        });
     });
 });

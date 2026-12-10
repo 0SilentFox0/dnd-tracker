@@ -24,6 +24,8 @@ export const ACTION_REASONS = [
     'noAdjacentAlly',
     'noBoundAlly',
     'noAdjacentEnemy',
+    'noRestraint',
+    'noWound',
     'reactionUsed',
     'cannotReact',
     'cannotAct',
