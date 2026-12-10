@@ -11,7 +11,7 @@ import {
     Mesh,
     MeshBasicMaterial,
     MeshStandardMaterial,
-    PCFSoftShadowMap,
+    PCFShadowMap,
     PerspectiveCamera,
     PlaneGeometry,
     PMREMGenerator,
@@ -35,7 +35,8 @@ import { faceBase } from './face-pose';
 import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
 import { clamp } from '@/lib/utils/common/clamp';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
-import { fbm, mulberry32 } from '@/lib/utils/dice-style/surface';
+import { mulberry32 } from '@/lib/utils/common/rng';
+import { fbm } from '@/lib/utils/dice-style/surface';
 import type { DieSides } from '@/types/battle-actions';
 import type { DiceStyle } from '@/types/dice-style';
 
@@ -285,7 +286,7 @@ export function createShowcase(
     renderer.toneMappingExposure = 1.05;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFSoftShadowMap;
+    renderer.shadowMap.type = PCFShadowMap;
     renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
     host.appendChild(renderer.domElement);
 

@@ -3,7 +3,7 @@ import {
     DirectionalLight,
     HemisphereLight,
     Mesh,
-    PCFSoftShadowMap,
+    PCFShadowMap,
     PerspectiveCamera,
     PlaneGeometry,
     PMREMGenerator,
@@ -30,7 +30,7 @@ function createBackend(host: HTMLElement): Backend {
     renderer.toneMappingExposure = 0.95;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFSoftShadowMap;
+    renderer.shadowMap.type = PCFShadowMap;
     renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
     host.appendChild(renderer.domElement);
 

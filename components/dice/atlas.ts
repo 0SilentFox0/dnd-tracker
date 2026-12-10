@@ -1,4 +1,5 @@
 import { contrastTextColor } from '@/lib/theme/contrast-text-color';
+import { mulberry32 } from '@/lib/utils/common/rng';
 import {
     crackPath,
     faceColor,
@@ -6,7 +7,6 @@ import {
     hashString,
     heightFieldCached,
     materialParams,
-    mulberry32,
     needsOutline,
     paintSurface,
     styleKey,
@@ -41,6 +41,18 @@ interface Profile {
     stars?: number;
     surface?: SurfaceKind;
 }
+
+const FLAT: Profile = {
+    frequency: 0,
+    octaves: 0,
+    contrast: 0,
+    albedoAlpha: 0,
+    speckles: 0,
+    cracks: 0,
+    scratches: 0,
+    edge: 0,
+    sheen: 0,
+};
 
 const PROFILES: Partial<Record<DiceMaterial, Profile>> = {
     stone: {
@@ -77,39 +89,19 @@ const PROFILES: Partial<Record<DiceMaterial, Profile>> = {
         sheen: 0.14,
     },
     wood: {
-        frequency: 0,
-        octaves: 0,
-        contrast: 0,
-        albedoAlpha: 0,
-        speckles: 0,
-        cracks: 0,
-        scratches: 0,
+        ...FLAT,
         edge: 0.22,
-        sheen: 0,
         surface: 'wood',
     },
     marble: {
-        frequency: 0,
-        octaves: 0,
-        contrast: 0,
-        albedoAlpha: 0,
-        speckles: 0,
-        cracks: 0,
-        scratches: 0,
+        ...FLAT,
         edge: 0.16,
         sheen: 0.1,
         surface: 'marble',
     },
     nebula: {
-        frequency: 0,
-        octaves: 0,
-        contrast: 0,
-        albedoAlpha: 0,
-        speckles: 0,
-        cracks: 0,
-        scratches: 0,
+        ...FLAT,
         edge: 0.34,
-        sheen: 0,
         stars: 46,
         surface: 'nebula',
     },

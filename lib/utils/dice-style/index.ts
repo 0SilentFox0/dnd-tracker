@@ -14,7 +14,8 @@ export {
     hashString,
     heightField,
     heightFieldCached,
-    mulberry32,
     paintSurface,
     type SurfaceKind,
 } from './surface';
+
+

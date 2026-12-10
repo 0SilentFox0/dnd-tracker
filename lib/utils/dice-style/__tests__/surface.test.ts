@@ -7,20 +7,13 @@ import {
     fieldCacheSize,
     hashString,
     heightField,
-    mulberry32,
     paintSurface,
     surfaceField,
 } from '../surface';
 
+import { mulberry32 } from '@/lib/utils/common/rng';
+
 describe('surface noise', () => {
-    it('mulberry32 is deterministic', () => {
-        const a = mulberry32(7);
-
-        const b = mulberry32(7);
-
-        expect([a(), a(), a()]).toEqual([b(), b(), b()]);
-    });
-
     it('hashString is stable and distinguishes inputs', () => {
         expect(hashString('20|stone')).toBe(hashString('20|stone'));
         expect(hashString('20|stone')).not.toBe(hashString('12|stone'));
