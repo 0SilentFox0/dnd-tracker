@@ -9,6 +9,7 @@ import {
     settingsOf,
     type TemplateDb,
 } from './bundle';
+import { exportSpellProfiles } from './spell-profiles';
 import { exportUnitProfiles } from './unit-profiles';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -74,6 +75,15 @@ async function build(
         );
 
         if (unitProfiles.length > 0) bundle.unitProfiles = unitProfiles;
+
+        const spellProfiles = await exportSpellProfiles(
+            db,
+            campaignId,
+            (bundle.spells as Rows).map((r) => r.id),
+            profiles
+        );
+
+        if (spellProfiles.length > 0) bundle.spellProfiles = spellProfiles;
     }
 
     if (withCompendium && db.compendiumEntry && db.compendiumSource && db.scenarioPage) {

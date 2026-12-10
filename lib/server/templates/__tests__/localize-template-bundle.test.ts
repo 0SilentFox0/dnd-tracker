@@ -493,6 +493,79 @@ it('localizes case-insensitive artifact bases while keeping unmatched fallback s
     ).toEqual(['Меч', 'AXE']);
 });
 
+describe('unit profiles', () => {
+    const para = (t: string) => ({
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: t }] }],
+    });
+
+    const profile = (unitId: string, t: string) => ({
+        unitId,
+        lore: para(t),
+        facts: { tags: ['Humanoid'], fields: [], text: para('Hide') },
+        gallery: ['g.png'],
+    });
+
+    const dictionary = dict(
+        entry('unitProfiles/mage/lore.content[0].content[0].text', 'Маг', 'Mage lore'),
+        entry('unitProfiles/mage/facts.tags[0]', 'Гуманоїд', 'Humanoid')
+    );
+
+    it('localizes profiles by unit slug and falls back to English per string', () => {
+        const bundle = emptyBundle();
+
+        bundle.units = [
+            { id: 'u1', slug: 'mage', name: 'Mage' },
+            { id: 'u2', slug: 'orc', name: 'Orc' },
+            { id: 'u3', name: 'Slugless' },
+        ];
+        bundle.unitProfiles = [
+            profile('u1', 'Mage lore'),
+            profile('u2', 'Orc lore'),
+            profile('u3', 'Mage lore'),
+        ];
+
+        const [mage, orc, slugless] = localizeTemplateBundle(bundle, dictionary)
+            .unitProfiles ?? [];
+
+        expect(mage.lore).toEqual(para('Маг'));
+        expect(mage.facts).toMatchObject({
+            tags: ['Гуманоїд'],
+            text: para('Hide'),
+        });
+        expect(mage.gallery).toEqual(['g.png']);
+        expect(orc).toEqual(profile('u2', 'Orc lore'));
+        expect(slugless).toEqual(profile('u3', 'Mage lore'));
+    });
+
+    it('localizes spell profiles by spell slug with the spellProfiles namespace', () => {
+        const bundle = emptyBundle();
+
+        bundle.spells = [{ id: 's1', slug: 'fireball', name: 'Fireball' }];
+        (bundle as unknown as Record<string, unknown>).spellProfiles = [
+            { ...profile('s1', 'Boom'), unitId: undefined, spellId: 's1' },
+        ];
+
+        const spellDict = dict(
+            entry('spellProfiles/fireball/lore.content[0].content[0].text', 'Бабах', 'Boom'),
+            entry('unitProfiles/fireball/facts.tags[0]', 'Не те', 'Humanoid')
+        );
+
+        const [out] = (
+            localizeTemplateBundle(bundle, spellDict) as unknown as {
+                spellProfiles: ReturnType<typeof profile>[];
+            }
+        ).spellProfiles;
+
+        expect(out.lore).toEqual(para('Бабах'));
+        expect(out.facts).toMatchObject({ tags: ['Humanoid'] });
+    });
+
+    it('leaves a bundle without profiles untouched', () => {
+        expect(localizeTemplateBundle(emptyBundle(), dictionary).unitProfiles).toBeUndefined();
+    });
+});
+
 describe('Grim bundle', () => {
     const grimTr = dict(
         entry('careers/archivist/name', 'Архіваріус', 'Archivist'),

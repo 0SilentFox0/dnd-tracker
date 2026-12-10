@@ -200,9 +200,15 @@ export const spellsResource = defineResource<
         await prisma.spell.deleteMany({
             where: { id: existing.id, campaignId: actor.campaignId },
         });
+        await prisma.spellProfile.deleteMany({
+            where: { campaignId: actor.campaignId, spellId: existing.id },
+        });
     },
     removeAll: async (actor) => {
         await detachRefs(prisma, actor.campaignId, 'spell', 'all');
+        await prisma.spellProfile.deleteMany({
+            where: { campaignId: actor.campaignId },
+        });
 
         return (
             await prisma.spell.deleteMany({

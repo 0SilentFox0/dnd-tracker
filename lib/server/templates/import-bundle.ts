@@ -15,6 +15,7 @@ import {
 import { CONTENT_ID_RE, newContentId } from './ids';
 import { collectKeysAndStrings, remapIds } from './remap-ids';
 import { dropTakenSlugs } from './slug-collisions';
+import { importSpellProfiles, spellProfilesOf } from './spell-profiles';
 import { importUnitProfiles, profilesOf } from './unit-profiles';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -385,6 +386,13 @@ export async function importBundle(
     await importUnitProfiles(
         tx,
         profilesOf(bundle, new Set(bundle.units.map((u) => u.id))),
+        targetCampaignId,
+        (id) => idMap.get(id) ?? id
+    );
+
+    await importSpellProfiles(
+        tx,
+        spellProfilesOf(bundle, new Set(bundle.spells.map((s) => s.id))),
         targetCampaignId,
         (id) => idMap.get(id) ?? id
     );

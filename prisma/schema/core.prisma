@@ -87,6 +87,7 @@ model Campaign {
   show                 CampaignShow?
   units                Unit[]
   unitProfiles         UnitProfile[]
+  spellProfiles        SpellProfile[]
   assistantIntents     AssistantIntent[]
   aiThreads            AiThread[]
   aiProposals          AiProposal[]
@@ -1232,6 +1233,38 @@ model UnitProfileRelease {
   @@id([sourceCampaignId, unitId, validFrom])
   @@index([sourceCampaignId, validFrom, validTo])
   @@map("unit_profiles_base")
+}
+
+model SpellProfile {
+  id         String   @id @default(cuid())
+  campaignId String
+  // public spell id: a base id in a layered campaign, so no FK to spells
+  spellId    String
+  lore       Json     @default("{\"type\":\"doc\",\"content\":[]}")
+  facts      Json     @default("{\"tags\":[],\"fields\":[],\"text\":{\"type\":\"doc\",\"content\":[]}}")
+  gallery    Json     @default("[]")
+  version    Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, spellId])
+  @@map("spell_profiles")
+}
+
+// published template profiles; not named SpellProfileBase: layeredModels() would treat SpellProfile as layered
+model SpellProfileRelease {
+  sourceCampaignId String
+  spellId          String
+  lore             Json
+  facts            Json
+  gallery          Json
+  validFrom        Int
+  validTo          Int?
+
+  @@id([sourceCampaignId, spellId, validFrom])
+  @@index([sourceCampaignId, validFrom, validTo])
+  @@map("spell_profiles_base")
 }
 
 model WorldLayer {

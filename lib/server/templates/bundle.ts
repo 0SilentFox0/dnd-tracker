@@ -3,6 +3,10 @@ import { z } from 'zod';
 
 import { CONTENT_ID_RE } from './ids';
 import {
+    type BundleSpellProfile,
+    bundleSpellProfileSchema,
+} from './spell-profiles';
+import {
     type BundleUnitProfile,
     bundleUnitProfileSchema,
 } from './unit-profiles';
@@ -188,6 +192,7 @@ export const BundleSchema = z.object({
     compendium: CompendiumBundleSchema.optional(),
     ...perTable(() => rowSchema),
     unitProfiles: z.array(bundleUnitProfileSchema).max(5000).optional(),
+    spellProfiles: z.array(bundleSpellProfileSchema).max(5000).optional(),
     classes: rowSchema.default([]),
     feats: rowSchema.default([]),
     careers: rowSchema.default([]),
@@ -206,6 +211,7 @@ export type Bundle = {
     credits?: string | null;
     compendium?: CompendiumBundle;
     unitProfiles?: BundleUnitProfile[];
+    spellProfiles?: BundleSpellProfile[];
 } & Record<BundleTable, Array<Record<string, unknown> & { id: string }>>;
 
 export function emptyBundle(): Bundle {
@@ -227,7 +233,11 @@ export type TemplateDb = Pick<Prisma.TransactionClient, Delegate | 'campaign'> &
     Partial<
         Pick<
             Prisma.TransactionClient,
-            'campaignContentHide' | 'unitProfile' | 'unitProfileRelease'
+            | 'campaignContentHide'
+            | 'unitProfile'
+            | 'unitProfileRelease'
+            | 'spellProfile'
+            | 'spellProfileRelease'
         >
     >;
 

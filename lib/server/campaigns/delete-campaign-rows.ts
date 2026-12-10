@@ -39,4 +39,8 @@ export async function deleteTemplateBaseRows(
     await tx.unitProfileRelease.deleteMany({
         where: { sourceCampaignId: { in: templateIds } },
     });
+
+    await tx.spellProfileRelease.deleteMany({
+        where: { sourceCampaignId: { in: templateIds } },
+    });
 }

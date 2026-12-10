@@ -346,4 +346,37 @@ describe('buildCopyPlan', () => {
 
         expect(plan.bundle.unitProfiles?.map((x) => x.unitId)).toEqual([U]);
     });
+
+    it('carries profiles of created spells and removeFromPlan drops them', async () => {
+        const S2 = id('i');
+
+        const src = source();
+
+        src.spells.push({ id: S2, name: 'Fog' });
+        src.spells.push({ id: id('j'), name: 'Wind' });
+
+        const p = (spellId: string) => ({
+            spellId,
+            lore: {},
+            facts: {},
+            gallery: [],
+        });
+
+        src.spellProfiles = [p(S), p(S2), p(id('j'))];
+
+        const plan = await buildCopyPlan({
+            source: src,
+            target: emptyBundle(),
+            targetActor: actor,
+            selected: [{ kind: 'spells', ids: [S, S2] }],
+        });
+
+        expect(plan.bundle.spellProfiles?.map((x) => x.spellId).sort()).toEqual(
+            [S, S2].sort()
+        );
+
+        removeFromPlan(plan, new Set([S2]));
+
+        expect(plan.bundle.spellProfiles?.map((x) => x.spellId)).toEqual([S]);
+    });
 });

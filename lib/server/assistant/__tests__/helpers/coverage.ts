@@ -1465,6 +1465,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/spells/[spellId]/profile',
+        methods: ['GET', 'PUT'],
+        task: 18,
+        adapter: 'ui-only spell profile',
+        state: 'handoff',
+    },
+    {
         route: 'campaigns/[id]/spells/refs',
         methods: ['GET'],
         task: 18,

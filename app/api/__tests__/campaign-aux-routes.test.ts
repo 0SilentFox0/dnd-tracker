@@ -29,6 +29,8 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
     ownedWorldMapPath: vi.fn(),
     ownedLocationPath: vi.fn(),
     ownedUnitProfilePath: vi.fn(),
+    createSpellProfileUploadTicket: vi.fn(),
+    ownedSpellProfilePath: vi.fn(),
     removeWorldMapFiles: vi.fn(),
 }));
 vi.mock('@/lib/server/assistant/proposals', () => ({
