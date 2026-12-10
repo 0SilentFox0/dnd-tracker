@@ -35,10 +35,15 @@ const baseCount = (
 ): number =>
     typeof count === 'number'
         ? count
-        : clamp(
-              abilityModOf(caster, count.ability),
-              SUMMON_COUNT_BOUNDS[0],
-              SUMMON_COUNT_BOUNDS[1]
+        : Math.max(
+              1,
+              Math.floor(
+                  clamp(
+                      abilityModOf(caster, count.ability),
+                      SUMMON_COUNT_BOUNDS[0],
+                      SUMMON_COUNT_BOUNDS[1]
+                  ) / (count.per ?? 1)
+              )
           );
 
 const isSummonInline = (e: SpellEffect): e is SummonInlineEffect =>

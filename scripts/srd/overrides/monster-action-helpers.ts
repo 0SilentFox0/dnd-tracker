@@ -17,6 +17,7 @@ export type Override = Pick<SpellRow, 'spellEffects'> &
     Partial<Pick<SpellRow, 'dice' | 'dieSides' | 'targeting'>> & {
         filter?: SpellTargetFilter;
         resolution?: SaveExtras;
+        autoResolve?: true;
     };
 
 type Breakable = NonNullable<

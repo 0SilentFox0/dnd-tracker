@@ -7,6 +7,7 @@ import { asLocation, hitLocation, sideOf } from '../combat/location';
 import { martyrRedirect } from '../combat/martyr';
 import {
     apAt,
+    nonMetalApAt,
     participantChars,
     participantStats,
 } from '../combat/participant';
@@ -19,6 +20,7 @@ import { wardRoll } from '../traits/size';
 import { hasTalent } from '../traits/talents';
 import { entryReaches } from './attribute-tags';
 import { channelGainUpdate } from './channel-gain';
+import { castVariantOf } from './variant';
 
 import type { SpellMagic } from '@/lib/utils/battle/kit';
 import { stepRow } from '@/lib/utils/battle/kit';
@@ -71,7 +73,13 @@ export const wfrpSpellPower: NonNullable<RuleSystemMagic['spellPower']> = (
             ? bonus(chars, magic.scale)
             : 0;
 
-    const total = listed + wpb + scaled + c.overcastDamage;
+    const variant = castVariantOf(c.spell.definition.effects);
+
+    const variantBonus = variant?.bonus ?? 0;
+
+    const total = variant?.noDamage
+        ? 0
+        : listed + wpb + scaled + c.overcastDamage + variantBonus;
 
     const wrath =
         magic.kind === 'miracle' && hasTalent(c.caster, 'holyHatred')
@@ -88,6 +96,14 @@ export const wfrpSpellPower: NonNullable<RuleSystemMagic['spellPower']> = (
                   stepRow(
                       textRef('battleWfrp.damage.steps.spellScale'),
                       signed(scaled)
+                  ),
+              ]
+            : []),
+        ...(variantBonus && !variant?.noDamage
+            ? [
+                  stepRow(
+                      textRef('battleWfrp.damage.steps.variant'),
+                      signed(variantBonus)
                   ),
               ]
             : []),
@@ -137,10 +153,14 @@ const isFireSpell = (
     ) ||
     spell.definition.effects.some((e) => e.damageType === 'fire');
 
-function ignoredOf(magic: SpellMagic | undefined) {
+function ignoredOf(
+    magic: SpellMagic | undefined,
+    variant?: ReturnType<typeof castVariantOf>
+) {
     return {
         tb: magic?.ignore === 'tbAp',
         ap: magic?.ignore === 'ap' || magic?.ignore === 'tbAp',
+        metal: magic?.ignore === 'metalAp' || variant?.ignore === 'metalAp',
     };
 }
 
@@ -222,7 +242,7 @@ export const wfrpSoakSpellDamage = (
 
     const location = asLocation(spot);
 
-    const ignored = ignoredOf(magic);
+    const ignored = ignoredOf(magic, castVariantOf(c.spell.definition.effects));
 
     const stats = participantStats(target);
 
@@ -233,7 +253,12 @@ export const wfrpSoakSpellDamage = (
         tb: ignored.tb ? 0 : (stats?.tb ?? 0) + soakBonus,
         ap: ignored.ap
             ? 0
-            : Math.max(apAt(stats, location), grantedApAt(target, location)),
+            : Math.max(
+                  ignored.metal
+                      ? nonMetalApAt(stats, location)
+                      : apAt(stats, location),
+                  grantedApAt(target, location)
+              ),
         extra: taggedBonus ? [{ key: 'tagged', value: taggedBonus }] : [],
     });
 

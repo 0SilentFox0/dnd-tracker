@@ -9,10 +9,14 @@ export function TextField({
     value,
     onChange,
     meta,
-}: FieldProps<string | string[] | undefined>) {
+}: FieldProps<string | unknown[] | undefined>) {
     const list = meta.input === 'strings';
 
-    const text = Array.isArray(value) ? value.join(', ') : (value ?? '');
+    const codec = meta.listCodec;
+
+    const text = Array.isArray(value)
+        ? value.map((v) => (codec ? codec.show(v) : v)).join(', ')
+        : (value ?? '');
 
     return (
         <Input
@@ -28,7 +32,15 @@ export function TextField({
                     .map((x) => x.trim())
                     .filter(Boolean);
 
-                onChange(items.length ? items : undefined);
+                const prev: readonly unknown[] = Array.isArray(value) ? value : [];
+
+                onChange(
+                    items.length
+                        ? codec
+                            ? items.map((x, i) => codec.parse(x, prev, i))
+                            : items
+                        : undefined
+                );
             }}
         />
     );

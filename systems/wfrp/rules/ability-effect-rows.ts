@@ -1,4 +1,11 @@
-import { apply, castNum, num, type Of, options } from './ability-effect-row-kit';
+import {
+    apply,
+    castNum,
+    num,
+    type Of,
+    options,
+    QUALITY_LIST_CODEC,
+} from './ability-effect-row-kit';
 import {
     ailment,
     armourWear,
@@ -15,6 +22,7 @@ import {
 import {
     attackGate,
     backfire,
+    castVariant,
     channelGain,
     cleanse,
     denyAdvantage,
@@ -173,6 +181,13 @@ const passion = {
                 visibleWhen: (v: Record<string, unknown>) =>
                     v.passion === 'hatred',
             },
+            {
+                name: 'fury',
+                input: 'toggle',
+                optional: true,
+                visibleWhen: (v: Record<string, unknown>) =>
+                    v.passion === 'frenzy',
+            },
         ],
         describe: (e: Of<'wfrpPassion'>): Segment[] => [
             seg('summary.effects.wfrpPassion', {
@@ -182,6 +197,7 @@ const passion = {
                 group: e.group ?? '',
                 hasGroup: e.group ? 'yes' : 'no',
                 kill: e.slAfterKill ? 'yes' : 'no',
+                fury: e.fury ? 'yes' : 'no',
             }),
         ],
         apply,
@@ -340,7 +356,12 @@ const weaponQuality = {
                 optional: true,
                 options: options(['add', 'set']),
             },
-            { name: 'qualities', input: 'strings', optional: true },
+            {
+                name: 'qualities',
+                input: 'strings',
+                optional: true,
+                listCodec: QUALITY_LIST_CODEC,
+            },
             castNum('castSl', true),
             { name: 'ignoreAp', input: 'toggle', optional: true },
             { name: 'magical', input: 'toggle', optional: true },
@@ -448,6 +469,7 @@ export const WFRP_EFFECT_ROWS = [
     denyAdvantage,
     slay,
     backfire,
+    castVariant,
     martyr,
     invisible,
     attackGate,

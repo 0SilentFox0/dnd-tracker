@@ -155,7 +155,7 @@ export function registerZone({
     };
 }
 
-const zoneIdOf = (
+export const zoneIdOf = (
     casterId: string | undefined,
     spell: CastableSpell,
     round: number,
@@ -266,6 +266,7 @@ interface TerrainEffectInput {
     concentrationOf?: TerrainDamage['concentrationOf'];
     dc?: number;
     cellFeet?: number;
+    castLevel?: number;
 }
 
 function createTerrainCells(
@@ -348,6 +349,7 @@ export function spellTerrainEffects(
         round,
         concentrationOf,
         dc,
+        castLevel,
     } = input;
 
     if (!map || effects.length === 0) return null;
@@ -435,6 +437,7 @@ export function spellTerrainEffects(
                             ...(seg.immune && { immune: seg.immune }),
                         },
                         ...(concentrationOf && { zoneId }),
+                        ...(concentrationOf && seg.remnant && { remnant: true as const }),
                         ...(cell.untilRound !== undefined && {
                             untilRound: cell.untilRound,
                         }),
@@ -444,14 +447,22 @@ export function spellTerrainEffects(
             );
         }
 
+        const remnant = effect.segment?.remnant;
+
+        const steps = Math.max(0, (castLevel ?? spell.level) - spell.level);
+
+        const remnantTrigger = upcastTrigger(remnant, steps);
+
+        const remnantTriggers = remnantTrigger ? { onEnter: remnantTrigger } : {};
+
         if (concentrationOf)
             next = withZone(next, zoneId, {
                 casterId: caster.basicInfo.id,
                 spellId: spell.id,
                 spellName: spell.name,
                 dc,
-                side: 'enemies',
-                triggers: {},
+                side: remnant ? 'all' : 'enemies',
+                triggers: remnantTriggers,
                 untilRound: cell.untilRound as number,
                 concentrationOf,
             });

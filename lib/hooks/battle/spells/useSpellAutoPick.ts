@@ -5,6 +5,7 @@ import type { BookSpell } from '@/types/spells';
 type BookView = {
     costUsed(s: BookSpell): boolean;
     noSlot(s: BookSpell): boolean;
+    verbalBlocked(s: BookSpell): boolean;
     grantLabel(s: BookSpell): unknown;
     slotLeft(level: number): number;
     slot: { options: unknown[] };
@@ -16,6 +17,7 @@ function castsWithoutChoice(s: BookSpell, view: BookView): boolean {
         s.executionMode !== 'manual' &&
         s.cost !== 'long' &&
         !view.costUsed(s) &&
+        !view.verbalBlocked(s) &&
         !(
             s.level > 0 &&
             !view.grantLabel(s) &&

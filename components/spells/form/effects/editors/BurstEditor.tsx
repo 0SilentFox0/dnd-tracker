@@ -24,6 +24,21 @@ export function BurstEditor({
             />
             <SpellOnlyField
                 owner={owner}
+                field={{
+                    name: 'centre',
+                    input: 'select',
+                    options: ['target', 'self', 'aim'],
+                    optional: true,
+                }}
+                onChange={onChange}
+            />
+            <SpellOnlyField
+                owner={owner}
+                field={{ name: 'excludeTargets', input: 'toggle' }}
+                onChange={onChange}
+            />
+            <SpellOnlyField
+                owner={owner}
                 field={{ name: 'dice', input: 'text' }}
                 onChange={onChange}
             />

@@ -388,31 +388,45 @@ const draconicSpirit = (damageType: string): SummonInlineEffect =>
         ],
     });
 
-const objectForm = (
-    size: SummonInlineEffect['size'],
-    ac: number,
-    hp: number,
-    attackBonus: number,
-    damageDice: string,
-    count: SummonInlineEffect['count'],
-    perLevel: string
-): SummonInlineEffect =>
-    unit(`Animated Object (${size})`, size, ac, hp, {
-        count,
-        speed: 30,
-        attacks: [
+const OBJECT_IMMUNITIES: NonNullable<SummonInlineEffect['abilities']> = [
+    {
+        id: 'object-immunities',
+        name: 'Immunities',
+        trigger: { event: 'passive' },
+        effects: [
+            { kind: 'flag', flag: 'resistance', damageType: 'poison', percent: 100 },
+            { kind: 'flag', flag: 'resistance', damageType: 'psychic', percent: 100 },
             {
-                name: 'Slam',
-                attackBonus,
-                damageDice,
-                damageType: 'force',
+                kind: 'flag',
+                flag: 'conditionImmunity',
+                conditions: [
+                    'charmed',
+                    'exhaustion',
+                    'frightened',
+                    'paralyzed',
+                    'poisoned',
+                ],
             },
         ],
-        multiattack: 2,
-        scaling: {
-            attacks: 'floor(slotLevel/2)',
-            damage: perLevel,
-        },
+    },
+];
+
+const objectForm = (
+    label: string,
+    size: SummonInlineEffect['size'],
+    hp: number,
+    damageDice: string,
+    per: 1 | 2 | 3,
+    scaling: string
+): SummonInlineEffect =>
+    unit(`Animated Object (${label})`, size, 15, hp, {
+        count: { ability: 'spellcasting', per },
+        speed: 30,
+        attacks: [
+            { name: 'Slam', attackBonus: 0, damageDice, damageType: 'force' },
+        ],
+        abilities: OBJECT_IMMUNITIES,
+        scaling: { attackBonus: 'spellAttack', damage: scaling },
     });
 
 const undeadForm = (
@@ -983,45 +997,33 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     kind: 'chooseOne',
                     options: [
                         objectForm(
-                            'tiny',
-                            18,
-                            20,
-                            8,
-                            '1d4+4',
-                            { ability: 'spellcasting' },
-                            'floor(2.5*(slotLevel-5))'
-                        ),
-                        objectForm(
-                            'small',
-                            16,
-                            25,
-                            6,
-                            '1d8+2',
-                            { ability: 'spellcasting' },
-                            'floor(2.5*(slotLevel-5))'
-                        ),
-                        objectForm(
+                            'Medium or smaller',
                             'medium',
-                            13,
-                            40,
-                            5,
-                            '2d6+1',
-                            { ability: 'spellcasting' },
+                            10,
+                            '1d4+3',
+                            1,
                             'floor(2.5*(slotLevel-5))'
                         ),
                         objectForm(
+                            'Large',
                             'large',
-                            10,
-                            50,
-                            6,
-                            '2d10+2',
+                            20,
+                            '2d6+3',
                             2,
-                            'floor(3.5*(slotLevel-5))'
+                            'spell_mod + floor(3.5*(slotLevel-5))'
+                        ),
+                        objectForm(
+                            'Huge',
+                            'huge',
+                            40,
+                            '2d12+3',
+                            3,
+                            'spell_mod + floor(6.5*(slotLevel-5))'
                         ),
                     ],
                 },
                 note(
-                    'The size sets the object stat block; Medium or smaller objects follow the spellcasting modifier (max 10), Large objects are fixed at two and Huge objects are not modelled.'
+                    'One object size per cast: the count is the spellcasting modifier divided by the size weight (1 / 2 / 3, minimum one).'
                 ),
             ]),
             'arcane-hand': effects(SELF, [
@@ -1521,14 +1523,22 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     [
                         {
                             kind: 'inputDice',
-                            label: 'Ceiling height (tens of feet)',
+                            label: 'Fall height, tens of feet (sky: 10)',
                             max: 10,
                         },
                         {
-                            kind: 'dealDamage',
-                            amount: { spellRoll: 100 },
-                            damageType: 'bludgeoning',
-                            fall: true,
+                            kind: 'chooseOne',
+                            options: [
+                                {
+                                    kind: 'dealDamage',
+                                    amount: { spellRoll: 100 },
+                                    damageType: 'bludgeoning',
+                                    fall: true,
+                                },
+                                note(
+                                    'Open sky: no ceiling to hit, the creatures just float up.'
+                                ),
+                            ],
                         },
                         cond('immobilized', MINUTE),
                         {
@@ -1542,7 +1552,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                                 effects: [
                                     {
                                         kind: 'dealDamage',
-                                        amount: '10d6',
+                                        amount: { spellRoll: 100 },
                                         damageType: 'bludgeoning',
                                         fall: true,
                                     },

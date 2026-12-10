@@ -308,15 +308,15 @@
 
 ---
 
-## Частина 12 — Дешеві перемоги (готово, чекає злиття в локальний main)
+## Частина 12 — Дешеві перемоги (готово, злито в локальний main 9176e7b60)
 
 Зроблено: ~20 малих примітивів (список — [abilities.md](../../architecture/abilities.md#дешеві-перемоги-ч12-покриття-здібностей)) і дані монстрів, HOMM та Grim. Метрика: SRD monsterActions 132/27/0/0 → **153/6/0/0** (96,2 %), SRD spells 274/50/0/16 → **278/45/0/17**, HOMM skills 116/2/2 → **120/0/0**, HOMM spells 54 → **55/55**, Grim spells 180/30/8/34 → **188/22/8/34**. Спека й план — `docs/archive/superpowers/{specs,plans}/2026-12-10-ability-coverage-p12-cheap-wins.md`, звіти — `docs/archive/superpowers/reports/2026-12-10-ability-coverage-p12/`.
 
-### Хвости після P12
+## Частина 13 — Хвости (готово на гілці `feat/ability-coverage-p13`, чекає злиття)
 
-- **Відкладені SRD-заклинання:** wall-of-ice, reverse-gravity, animate-objects.
-- **Відкладені Grim:** elemental-exhale (CAST_VARIANT), pack-frenzy (FRENZY_FURY), huntmaster-trail (VS_MARK_BONUS), cleansing-burn (SUSTAIN_CHANNEL).
-- **Kraken fling:** PARTIAL `FLING_LANDING_SAVE` (істоти в клітинці приземлення не кидають рятівку).
-- **Поза межами P12 (монстри):** djinni whirlwind, wight life-drain, ghost possession, solar teleport, centaur trample.
-- **Відкладені дрібниці рев'ю:** сторінка листа не показує бонус `kindTargetsBonus` для дальніх атак (build-sheet.ts:236); `regurgitate.feet` не жорсткий (лише нотатка в battle.md); редактор `spellFailure` за замовчуванням `somaticOnly: true` (з `verbalOnly` це «S і V»); конкретний ключ помилки для `verbalCastBlocked` і сіра кнопка V-заклять у книзі; `breakFree` без перешкоди кидка закутого атакуючого; `castSl` без поля в редакторі; conjure-celestial масштабує половину успіху як повну (+1d12 замість +0,5) і без модифікатора лікування.
-- **M/L-пункти, що лишаються:** двері й об'єкти, спорядження в бою, верхові тварини, одержимість, збережені заклинання (stored spells), пул Fortune, wild-shape, extended-тести й тести хвороб.
+Зроблено: відкладені SRD-заклинання, Grim-заклинання (elemental-exhale, pack-frenzy, huntmaster-trail, cleansing-burn), дрібниці рев'ю P12 і нові примітиви (список — [abilities.md](../../architecture/abilities.md#хвости-й-механіки-ч13-покриття-здібностей)). Метрика: SRD monsterActions **158/1**, SRD spells **281/42/0/17**, feats **20/0/1**, HOMM skills **120/0/0** (spells 55/55), Grim spells **192/18/8/34**, talents **210/4/3/28**.
+
+### Після P13
+
+- **M/L-підсистеми:** двері й об'єкти, спорядження в бою, верхові тварини, одержимість (зокрема ghost), збережені заклинання (stored spells), пул Fortune, wild-shape, extended-тести й тести хвороб.
+- **Застереження:** wall-of-ice (купол), elemental-exhale (Cold/дим), centaur (прямий шлях), wight rising, статблок animate-objects не звірений з PDF.

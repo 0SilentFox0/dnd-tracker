@@ -19,6 +19,7 @@ import {
     type spellWidening,
 } from '@/lib/utils/battle/flows';
 import { passengerCandidates } from '@/lib/utils/battle/spell/cast/move-self';
+import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/spell-failure';
 import {
     spellLimitBlock,
     spellLimitLine,
@@ -188,6 +189,12 @@ export function buildSpellBookView({
                       state.targetIds.includes(t.basicInfo.id)
                   )
                 : [],
+        verbalBlocked: (s: BookSpell) =>
+            !!caster &&
+            !free &&
+            verbalCastBlocked(caster, order, {
+                components: { v: !!s.componentFlags?.v },
+            }),
         limitBlock: (s: BookSpell) => {
             const block =
                 caster && !free

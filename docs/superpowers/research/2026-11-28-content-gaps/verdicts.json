@@ -38,10 +38,9 @@
         "keys": []
       },
       "srd-2024_animate-objects": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ANIMATED_OBJECT_STATS"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "stat block matches SRD 5.2.1 (AC 15, HP 10/20/40, speed 30, immunities, Slam 1d4+3 / 2d6+3+mod / 2d12+3+mod); simplifications: one object size per cast, upcast damage as an average, minimum count 1"
       },
       "srd-2024_antilife-shell": {
         "verdict": "PARTIAL",
@@ -247,8 +246,7 @@
       },
       "srd-2024_conjure-celestial": {
         "verdict": "FULL",
-        "keys": [],
-        "reason": "simplified: the success branch over-scales (+1d12 per level instead of +0.5d12) and the heal omits the spellcasting modifier"
+        "keys": []
       },
       "srd-2024_conjure-elemental": {
         "verdict": "FULL",
@@ -1033,7 +1031,7 @@
       "srd-2024_prismatic-spray": {
         "verdict": "FULL",
         "keys": [],
-        "reason": "violet: the save is rolled at the end of the target turn, not at the start of the caster next turn"
+        "reason": "ray 8 (two rays) is approximated by a uniform pick of rays 1-7"
       },
       "srd-2024_prismatic-wall": {
         "verdict": "PARTIAL",
@@ -1114,10 +1112,8 @@
         "keys": []
       },
       "srd-2024_reverse-gravity": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FALL_DAMAGE_BY_HEIGHT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_revivify": {
         "verdict": "FULL",
@@ -1407,10 +1403,9 @@
         "keys": []
       },
       "srd-2024_wall-of-ice": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "WALL_DESTROYED_ZONE"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "panels only: the dome/sphere form is not offered"
       },
       "srd-2024_wall-of-stone": {
         "verdict": "FULL",
@@ -1673,10 +1668,8 @@
         "keys": []
       },
       "srd-2024_djinni_create-whirlwind": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FORCED_MOVE_PULL_THROW"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_bulette_deadly-leap": {
         "verdict": "FULL",
@@ -1785,11 +1778,8 @@
         "keys": []
       },
       "srd-2024_kraken_fling": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FLING_LANDING_SAVE"
-        ],
-        "reason": "creatures in the destination space do not make the same save; the target lands next to the kraken"
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-white-dragon_freezing-burst": {
         "verdict": "FULL",
@@ -1829,10 +1819,9 @@
         "reason": "the wound is necrotic damage over time (RAW: lost Hit Points, no type) and ends on any heal (RAW: only a spell)"
       },
       "srd-2024_wight_life-drain": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ON_KILL_SUMMON"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "the zombie rising after 24 hours is out of combat; the DM adds it"
       },
       "srd-2024_adult-blue-dragon_lightning-breath": {
         "verdict": "FULL",
@@ -1950,10 +1939,8 @@
         "keys": []
       },
       "srd-2024_solar_radiant-teleport": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TELEPORT_THEN_AREA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-bronze-dragon_repulsion-breath": {
         "verdict": "FULL",
@@ -2080,10 +2067,9 @@
         "keys": []
       },
       "srd-2024_centaur-trooper_trampling-charge-recharge-5-6": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MOVE_PATH_AREA"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "the charge runs along a straight line (RAW: any path), ends at the line end"
       },
       "srd-2024_doppelganger_unsettling-visage": {
         "verdict": "FULL",
@@ -2390,10 +2376,9 @@
         "keys": []
       },
       "elemental-exhale": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CAST_VARIANT"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "Cold: no 'strikes last' and no +1 SL to defenders; Smoke: the cloud does not block sight"
       },
       "soil-vigour": {
         "verdict": "FULL",
@@ -2404,10 +2389,9 @@
         "keys": []
       },
       "cleansing-burn": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SUSTAIN_CHANNEL"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "sustaining is a Channelling action extending the zone by a round; the Endurance test every 30 minutes is out of combat"
       },
       "gentle-hands": {
         "verdict": "FULL",
@@ -2795,10 +2779,9 @@
         "keys": []
       },
       "huntmaster-trail": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "VS_MARK_BONUS"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "combat only: the +1 SL applies against the marked quarry; not losing the trail outside combat stays narrative"
       },
       "hush-field": {
         "verdict": "FULL",
@@ -3211,10 +3194,8 @@
         ]
       },
       "pack-frenzy": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FRENZY_FURY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "claw-bloom": {
         "verdict": "FULL",

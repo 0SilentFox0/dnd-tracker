@@ -31,10 +31,12 @@ import {
 import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
 import { spellMapEffects } from '@/lib/utils/battle/spell/map-effects';
 import { castingAbilityOf, spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { tagCastCarried } from '@/lib/utils/battle/spell/zone-carry';
 import { burnByCast } from '@/lib/utils/battle/spell/zone-dissipate';
 import {
     spellTerrainEffects,
     spellZoneHazard,
+    zoneIdOf,
 } from '@/lib/utils/battle/spell/zone-hazard';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { applyAbilitySummons } from '@/lib/utils/battle/summon/ability-summons';
@@ -371,6 +373,21 @@ async function finalizeCast(
         castLevel: plan.castLevel,
     });
 
+    const castZoneId = zoneIdOf(
+        caster.basicInfo.id,
+        spell,
+        ctx.scene.round,
+        result.concentration?.castId
+    );
+
+    if (zoneMap?.spellZones?.[castZoneId]?.move?.carry)
+        summoned.order = tagCastCarried(
+            summoned.order,
+            plan.order,
+            resolution.targetIds,
+            castZoneId
+        );
+
     const terrainMap = spellTerrainEffects({
         map: zoneMap ?? ctx.meta.map,
         effects: spell.definition.effects.filter(
@@ -385,6 +402,7 @@ async function finalizeCast(
         concentrationOf: result.concentration,
         dc,
         cellFeet: cellFeetOf(ctx.meta.rules),
+        castLevel: plan.castLevel,
     });
 
     const mapEffects = spellMapEffects({

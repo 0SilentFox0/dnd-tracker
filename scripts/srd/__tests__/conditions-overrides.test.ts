@@ -13,6 +13,7 @@ interface Effect {
     escape?: { dc: number };
     then?: Effect[];
     breakOnDamageFrom?: string;
+    breakable?: { ac: number; hp: number };
     endsOn?: string[];
     saveEnds?: {
         tally?: { successes: number; failures: number; onFail?: { condition: string }[] };
@@ -102,6 +103,7 @@ describe('part 7a condition data', () => {
                     ?.spellEffects ?? []
             ).find((e) => e.kind === 'leaveMap')?.escape?.dc
         ).toBe(14);
+
         expect(
             cond('srd-2024_erinyes_entangling-rope', 'restrained')?.breakable
         ).toMatchObject({ ac: 20, hp: 90 });

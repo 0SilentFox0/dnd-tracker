@@ -101,7 +101,9 @@ describe('11b-2 summon units and rows', () => {
     });
 
     it('bone-binding raises (wpb + sl) * (1 + floor(sl / 2)) bodies, frozen at cast', () => {
-        const [choice] = spell('bone-binding').spellEffects;
+        const [choice] = spell('bone-binding').spellEffects as unknown as {
+            options: Record<string, unknown>[];
+        }[];
 
         for (const option of choice.options) {
             const frozen = freezeCastValues(option, { wpb: 3, sl: 4 });

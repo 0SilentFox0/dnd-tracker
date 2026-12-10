@@ -164,6 +164,7 @@
       "continueCasting": "Continue casting",
       "fastForward": "DM: count the remaining time and finish",
       "cancelCasting": "Interrupt casting",
+      "verbalBlocked": "A verbal component is blocked for you",
       "limit": {
         "recharge": "Recharge {min}–6",
         "untilTurn": "Available again from the start of your turn",

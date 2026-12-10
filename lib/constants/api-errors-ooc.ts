@@ -17,4 +17,5 @@ export const OOC_API_ERRORS = {
     WORLD_LINK_FOREIGN: 'errors.worldLinkForeign',
     GRANT_MOVE_SPENT: 'errors.grantMoveSpent',
     GRANT_MOVE_SHORT: 'errors.grantMoveShort',
+    BATTLE_VERBAL_CAST_BLOCKED: 'errors.battleVerbalCastBlocked',
 } as const;

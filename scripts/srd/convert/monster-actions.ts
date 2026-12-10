@@ -218,7 +218,7 @@ export function saveAction(
 }
 
 function withOverride(spell: SpellRow): SpellRow {
-    const { filter, resolution, ...override } =
+    const { filter, resolution, autoResolve, ...override } =
         MONSTER_ACTION_OVERRIDES[spell.slug] ?? {};
 
     return {
@@ -230,6 +230,7 @@ function withOverride(spell: SpellRow): SpellRow {
                 filter,
             } as SpellRow['targeting'],
         }),
+        ...(autoResolve && { resolution: { kind: 'auto' } as SpellRow['resolution'] }),
         ...(resolution && {
             resolution: {
                 ...spell.resolution,

@@ -61,6 +61,21 @@ describe('formula variables', () => {
         ).toBe(1);
     });
 
+    it('spell_mod reads the owner casting ability modifier', () => {
+        const p = owner();
+
+        const caster: BattleParticipant = {
+            ...p,
+            abilities: {
+                ...p.abilities,
+                modifiers: { ...p.abilities.modifiers, wisdom: 4 },
+            },
+            spellcasting: { ...p.spellcasting, spellcastingAbility: 'wisdom' },
+        };
+
+        expect(resolveFlat({ formula: 'spell_mod' }, caster)).toBe(4);
+    });
+
     it('HOMM variables unchanged; prof does not touch other words', () => {
         expect(
             resolveFlat(
@@ -106,6 +121,7 @@ describe('formula variables', () => {
             'prof',
             's',
             'sb',
+            'spell_mod',
             'str_mod',
             'str_score',
             't',

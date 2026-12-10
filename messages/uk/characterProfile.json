@@ -91,6 +91,7 @@
     "score": "значення {n}",
     "state": "Стан",
     "exhaustionLevel": "Виснаження",
+    "targetsRanged": "дальні: {count}",
     "targetsHint": "Скільки різних цілей може вразити одна дія атаки."
   },
   "magic": {

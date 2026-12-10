@@ -150,7 +150,7 @@ export function createSpellMutation(
         )
             throw new BattleRuleError(
                 'action_rejected',
-                API_ERRORS.BATTLE_CASTER_CANNOT_CAST
+                API_ERRORS.BATTLE_VERBAL_CAST_BLOCKED
             );
 
         const chosen = chooseSlot(ctx, data, caster, spell, source);

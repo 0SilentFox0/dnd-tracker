@@ -158,7 +158,7 @@ function rangedOpposed(
     const dodgeBonus = wfrpTestBonus(
         s.ctx.participants,
         target.basicInfo.id,
-        DODGE_REF,
+        { ...DODGE_REF, opponentId: s.ctx.attacker.basicInfo.id },
         { map: s.ctx.map, rules: s.ctx.rules }
     );
 

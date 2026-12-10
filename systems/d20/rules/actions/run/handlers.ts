@@ -399,7 +399,7 @@ const study: Handler<'study'> = ({
 };
 
 const breakFree: Handler<'breakFree'> = (
-    { actor, spent, participants, rng, map, done },
+    { actor, spent, participants, rng, rules, map, done },
     body
 ) => {
     const ps = replaceParticipant(participants, spent);
@@ -409,6 +409,8 @@ const breakFree: Handler<'breakFree'> = (
         participants: ps,
         targetId: body.targetId ?? breakFreeTargets(actor, ps, map)[0]?.basicInfo.id,
         rng,
+        rules,
+        map,
     });
 
     return {

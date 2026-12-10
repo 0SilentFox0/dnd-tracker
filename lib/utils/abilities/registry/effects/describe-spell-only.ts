@@ -207,6 +207,7 @@ export function describeSpellOnly(
         case 'burst':
             return [
                 seg('summary.spellOnly.burst', {
+                    centre: effect.centre ?? 'target',
                     radius: effect.radiusFeet,
                     dice: effect.dice,
                     hasSave: yn(effect.trigger.save),
@@ -332,7 +333,7 @@ export function describeSpellOnly(
             return [seg('summary.spellOnly.askDm')];
 
         case 'moveSelf':
-            return [seg('summary.spellOnly.moveSelf')];
+            return [seg('summary.spellOnly.moveSelf', { to: effect.to })];
 
         case 'teleportSelf':
             return [

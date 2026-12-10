@@ -6,7 +6,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
-import { returnCell } from '@/lib/utils/battle/grid/return-cell';
+import { returnCell, returnCellWithin } from '@/lib/utils/battle/grid/return-cell';
 import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/off-map';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
@@ -43,7 +43,8 @@ export function dropOrphanedEngulf(
 export function settleReturns(
     before: BattleParticipant[],
     after: BattleParticipant[],
-    map: BattleMapConfig | null | undefined
+    map: BattleMapConfig | null | undefined,
+    cellFeet = 5
 ): { participants: BattleParticipant[]; messages: LogLine[] } {
     const messages: LogLine[] = [];
 
@@ -75,7 +76,18 @@ export function settleReturns(
         )
             continue;
 
-        const position = returnCell(map, next, now, anchor);
+        const reach = state?.regurgitate?.feet;
+
+        const position =
+            reach === undefined
+                ? returnCell(map, next, now, anchor)
+                : returnCellWithin(
+                      map,
+                      next,
+                      now,
+                      anchor,
+                      Math.max(1, Math.floor(reach / cellFeet))
+                  );
 
         next = next.map((p) =>
             p.basicInfo.id === now.basicInfo.id

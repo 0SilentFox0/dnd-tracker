@@ -82,6 +82,16 @@ export const dispelOp = (body: DispelBody): SystemOpBody => ({
     body,
 });
 
+export const sustainZoneOp = (body: {
+    participantId: string;
+    zoneId: string;
+    roll?: number;
+    serverRoll?: boolean;
+}): SystemOpBody => ({
+    action: 'sustain-zone',
+    body,
+});
+
 export const malignantOp = (
     participantId: string,
     on: boolean

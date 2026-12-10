@@ -135,6 +135,7 @@
     "cause": "Cause",
     "damageKinds": "Damage types",
     "minAmount": "Minimum damage",
+    "fromSpell": "Only healing from a spell",
     "ability": "Ability",
     "match": "Which effect",
     "on": "Trigger",

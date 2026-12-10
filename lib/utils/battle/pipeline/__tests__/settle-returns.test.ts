@@ -99,6 +99,30 @@ describe('settleReturns', () => {
         ).toBe(false);
     });
 
+    it('a regurgitated creature lands within the configured reach of the host', () => {
+        const host = placed('h', { at: { x: 5, y: 5 } });
+
+        const swallowed = withMarker(placed('s', { at: { x: 1, y: 1 } }), {
+            mode: 'engulfed',
+            hostId: 'h',
+            regurgitate: { damage: 30, dc: 14, feet: 10 },
+        });
+
+        const { participants } = settleReturns(
+            [host, swallowed],
+            [host, cleared(swallowed)],
+            map,
+            5
+        );
+
+        const pos = byId(participants, 's').battleData.position!;
+
+        expect(
+            Math.max(Math.abs(pos.x - 5), Math.abs(pos.y - 5))
+        ).toBeLessThanOrEqual(2);
+        expect(cellKey(pos)).not.toBe(cellKey({ x: 5, y: 5 }));
+    });
+
     it('host dies while engulfing: the swallowed creature lands next to the host, not at its stale origin', () => {
         const host = placed('h', { at: { x: 7, y: 7 } });
 

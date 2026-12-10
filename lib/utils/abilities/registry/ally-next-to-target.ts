@@ -6,7 +6,8 @@ import {
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { isAdjacent } from '@/lib/utils/battle/grid/occupancy';
 import type { AbilityEvent } from '@/types/abilities';
-import type { BattleMapConfig, BattleParticipant } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 export function allyNextToTarget({
     owner,

@@ -38,6 +38,7 @@ export const testMod = {
             castNum('rangeFt', true),
             { name: 'unitsSl', input: 'toggle', optional: true },
             { name: 'exceptSpec', input: 'strings', optional: true },
+            { name: 'vsMark', input: 'text', optional: true },
             {
                 name: 'when',
                 input: 'select',
@@ -60,6 +61,8 @@ export const testMod = {
                 unitsSl: e.unitsSl ? 'yes' : 'no',
                 hasExcept: e.exceptSpec ? 'yes' : 'no',
                 except: (e.exceptSpec ?? []).join(', '),
+                hasMark: e.vsMark ? 'yes' : 'no',
+                mark: e.vsMark ?? '',
                 hasWhen: e.when ? 'yes' : 'no',
                 when: e.when
                     ? seg(`summary.effects.wfrpSituations.${e.when}`)
