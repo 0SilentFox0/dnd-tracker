@@ -10,8 +10,8 @@ import {
 } from './monster-action-helpers';
 import { FEAR_CHARM_OVERRIDES } from './monster-actions-fear-charm';
 import { RESTRAINT_OVERRIDES } from './monster-actions-restraints';
-import { WOUND_OVERRIDES } from './monster-actions-wounds';
 import { engulfed, SWALLOW_OVERRIDES } from './monster-actions-swallow';
+import { WOUND_OVERRIDES } from './monster-actions-wounds';
 
 import type {
     SpellEffect,
@@ -48,13 +48,15 @@ const restrain = cond('restrained', 1);
 const dot = (
     damagePerRound: string,
     damageType: string,
-    linked = true
+    linked = true,
+    tick?: 'sourceTurnStart'
 ): SpellEffect => ({
     kind: 'dot',
     damagePerRound,
     damageType,
     duration: { rounds: linked ? 99 : 10 },
     ...(linked && { linkedToCondition: true as const }),
+    ...(tick && { tick }),
 });
 
 const push = (feet: number): SpellEffect => ({
@@ -281,7 +283,11 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     },
     'srd-2024_aboleth_dominate-mind': {
         spellEffects: [
-            cond('charmed', 99, { saveEnds: 'wisdom', saveWhen: 'trigger' }),
+            cond('charmed', 99, {
+                saveEnds: 'wisdom',
+                saveWhen: 'trigger',
+                endsOn: 'sourceDown',
+            }),
             {
                 kind: 'charm',
                 duration: { rounds: 99 },
@@ -313,10 +319,7 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         spellEffects: [
             strike('thunder'),
             grappleDc(13),
-            {
-                ...dot('2d6', 'thunder'),
-                tick: 'sourceTurnStart' as const,
-            },
+            dot('2d6', 'thunder', true, 'sourceTurnStart'),
             {
                 kind: 'flag',
                 flag: 'spellFailure',
@@ -332,8 +335,7 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
             strike('bludgeoning'),
             ifSize('large', [
                 engulfed(['2d8', 'bludgeoning'], {
-                    ability: 'strength',
-                    dc: 14,
+                    escape: { ability: 'strength', dc: 14 },
                 }),
             ]),
         ],

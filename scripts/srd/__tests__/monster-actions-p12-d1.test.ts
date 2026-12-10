@@ -143,6 +143,10 @@ describe('p12 D1 monster rows', () => {
         expect(lock).toBeDefined();
         expect(JSON.stringify(lock)).toContain('approach');
         expect(JSON.stringify(lock)).toContain('skip_action');
-        expect(fx(cast(ROWS.harpy, 20))).toEqual([]);
+        expect(
+            fx(cast(ROWS.harpy, 20)).some((e) =>
+                e.effects.some((m) => m.type === 'charmed')
+            )
+        ).toBe(false);
     });
 });

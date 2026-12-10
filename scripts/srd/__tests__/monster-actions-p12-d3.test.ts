@@ -68,12 +68,12 @@ describe('swallow rows carry regurgitate, capacity and conditions', () => {
         ]);
     });
 
-    it('acid and fire tick on the host turn; the remorhaz holds only on the first effect', () => {
+    it('acid and fire tick on the host turn; the remorhaz capacity applies to both', () => {
         const [acid, fire] = leaves('srd-2024_remorhaz_swallow');
 
         expect(acid.dot?.tick).toBe('sourceTurnStart');
         expect(fire.dot?.tick).toBe('sourceTurnStart');
-        expect(fire.maxHeld).toBeUndefined();
+        expect(fire.maxHeld).toBe(2);
         expect(leaves('srd-2024_gelatinous-cube_engulf')[0].dot?.tick).toBe(
             'sourceTurnStart'
         );

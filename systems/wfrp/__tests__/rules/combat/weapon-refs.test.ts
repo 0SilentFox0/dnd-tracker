@@ -6,6 +6,7 @@ import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { UNARMED_ID } from '@/systems/wfrp/rules/combat/extract-attacks';
 import {
     weaponDamageOf,
+    type WeaponQualityEffect,
     weaponRefsOf,
     withEffectQualities,
 } from '@/systems/wfrp/rules/combat/weapon-refs';
@@ -129,13 +130,13 @@ describe('weaponDamageOf', () => {
 });
 
 describe('spell-granted qualities gated by SL', () => {
-    const effect = (castSl?: number) =>
+    const effect = (castSl?: number): WeaponQualityEffect =>
         ({
             kind: 'wfrpWeaponQuality',
             appliesTo: 'all',
             qualities: [{ key: 'unbreakable' }, { key: 'damaging', minSl: 3 }],
             ...(castSl !== undefined && { castSl }),
-        }) as const;
+        }) as WeaponQualityEffect;
 
     it('adds the gated quality once the cast SL reaches minSl', () => {
         expect(withEffectQualities([], [effect(3)])).toEqual([

@@ -98,6 +98,7 @@ describe('p12 D2 aboleth dominate mind', () => {
             ability: 'wisdom',
             when: 'trigger',
         });
+        expect(charmed?.endsOn).toContain('sourceDown');
         expect(charm?.linkedTo).toBe(charmed?.id);
         expect(p.basicInfo.side).toBe(ParticipantSide.ALLY);
     });

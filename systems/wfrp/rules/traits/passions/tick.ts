@@ -206,7 +206,7 @@ export function wfrpFrenzyTurnStart(
         return endFrenzy(ps, id, ctx);
     }
 
-    if (!passionsOf(me).some((x) => x.passion === 'frenzy')) return none;
+    if (!passionsOf(me, ps).some((x) => x.passion === 'frenzy')) return none;
 
     return tryEnterFrenzy(ps, id, ctx) ?? none;
 }
@@ -244,7 +244,7 @@ export function wfrpPassionsJoin(
         )
             continue;
 
-        for (const { passion, group } of passionsOf(tester)) {
+        for (const { passion, group } of passionsOf(tester, ps)) {
             if (!group || passion === 'frenzy') continue;
 
             const key = `${passion}:${norm(group)}`;

@@ -48,7 +48,7 @@ describe('wfrpParticipantFields', () => {
             ).stats;
 
         expect(stats([ail('a', 'disease'), ail('b', 'festering'), ail('c', 'disease')]).diseases).toBe(2);
-        expect(stats([ail('b', 'festering')]).diseases).toBeUndefined();
+        expect(stats([ail('b', 'festering')]).diseases).toBe(0);
     });
 
     const mutation = (effects: unknown[]) => ({

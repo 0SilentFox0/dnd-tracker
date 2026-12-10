@@ -2178,7 +2178,6 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'summonInline',
                 name: 'Faithful Hound',
-                speed: 30,
                 size: 'medium',
                 ac: 10,
                 hp: null,

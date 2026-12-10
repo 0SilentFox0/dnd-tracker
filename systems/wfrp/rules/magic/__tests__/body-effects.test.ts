@@ -355,10 +355,16 @@ describe('caster-gated corruption, ailment counts and caster cost', () => {
     });
 
     it('a target without diseases queues no cure and the caster pays nothing', () => {
-        const r = run([target('t'), caster({ base: { fel: 40 } })], poison, { sl: 4, rng: rolls(9, 9, 9) });
+        const r = run([diseased(0), caster({ base: { fel: 40 } })], poison, { sl: 4, rng: rolls(9, 9, 9) });
 
         expect(wfrpState(get(r, 't')).pending?.ailments).toBeUndefined();
         expect(get(r, 'c').combatStats.currentHp).toBe(20);
+    });
+
+    it('a snapshot without the disease count (legacy) is not capped', () => {
+        const r = run([target('t'), caster({ base: { fel: 40 } })], poison, { sl: 4, rng: rolls(9, 9, 9) });
+
+        expect(wfrpState(get(r, 't')).pending?.ailments?.length).toBeGreaterThan(0);
     });
 
     it('the caster pays only for the diseases actually cured', () => {

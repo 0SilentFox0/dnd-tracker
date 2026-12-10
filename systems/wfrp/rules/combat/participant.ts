@@ -97,7 +97,7 @@ export function wfrpAbilitiesOf(
     const { downtime, ...folded } = foldCorruption(characteristics);
 
     const diseases =
-        downtime?.ailments.filter((a) => a.kind === 'disease').length ?? 0;
+        downtime?.ailments?.filter((a) => a.kind === 'disease').length ?? 0;
 
     const tier = asBurdenTier(gear?.burden);
 
@@ -115,7 +115,7 @@ export function wfrpAbilitiesOf(
                 ...(gear?.metalAp && { metalAp: { ...gear.metalAp } }),
                 ...(gear?.marks && { marks: gear.marks }),
                 ...castApOf(gear, editionOf(rules).magicModel === 'canon5e'),
-                ...(diseases > 0 && { diseases }),
+                diseases,
                 ...(tier !== 0 && { burden: tier }),
                 ...(gear?.load && {
                     load: {

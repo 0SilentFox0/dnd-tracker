@@ -247,7 +247,8 @@
       },
       "srd-2024_conjure-celestial": {
         "verdict": "FULL",
-        "keys": []
+        "keys": [],
+        "reason": "simplified: the success branch over-scales (+1d12 per level instead of +0.5d12) and the heal omits the spellcasting modifier"
       },
       "srd-2024_conjure-elemental": {
         "verdict": "FULL",
@@ -469,8 +470,9 @@
         "keys": []
       },
       "srd-2024_enthrall": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "NARRATIVE",
+        "keys": [],
+        "reason": "the -10 Perception applies only to creatures not fighting the caster; no condition tests the target side against the caster, so it stays narrative"
       },
       "srd-2024_etherealness": {
         "verdict": "FULL",
@@ -1030,7 +1032,8 @@
       },
       "srd-2024_prismatic-spray": {
         "verdict": "FULL",
-        "keys": []
+        "keys": [],
+        "reason": "violet: the save is rolled at the end of the target turn, not at the start of the caster next turn"
       },
       "srd-2024_prismatic-wall": {
         "verdict": "PARTIAL",
@@ -1685,7 +1688,8 @@
       },
       "srd-2024_aboleth_dominate-mind": {
         "verdict": "FULL",
-        "keys": []
+        "keys": [],
+        "reason": "the 60 ft control range is not modelled; the charm ends when the aboleth dies"
       },
       "srd-2024_succubus_draining-kiss": {
         "verdict": "FULL",
@@ -1709,7 +1713,8 @@
       },
       "srd-2024_erinyes_entangling-rope": {
         "verdict": "FULL",
-        "keys": []
+        "keys": [],
+        "reason": "the rope does not end when the erinyes uses Entangling Rope again or releases it as a Bonus Action"
       },
       "srd-2024_pirate_enthralling-panache": {
         "verdict": "FULL",
@@ -1780,8 +1785,11 @@
         "keys": []
       },
       "srd-2024_kraken_fling": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "FLING_LANDING_SAVE"
+        ],
+        "reason": "creatures in the destination space do not make the same save; the target lands next to the kraken"
       },
       "srd-2024_adult-white-dragon_freezing-burst": {
         "verdict": "FULL",
@@ -1817,7 +1825,8 @@
       },
       "srd-2024_horned-devil_infernal-tail": {
         "verdict": "FULL",
-        "keys": []
+        "keys": [],
+        "reason": "the wound is necrotic damage over time (RAW: lost Hit Points, no type) and ends on any heal (RAW: only a spell)"
       },
       "srd-2024_wight_life-drain": {
         "verdict": "PARTIAL",
@@ -1871,7 +1880,8 @@
       },
       "srd-2024_harpy_luring-song": {
         "verdict": "FULL",
-        "keys": []
+        "keys": [],
+        "reason": "no repeat save before moving into damaging terrain"
       },
       "srd-2024_sphinx-of-lore_mind-rending-roar": {
         "verdict": "FULL",

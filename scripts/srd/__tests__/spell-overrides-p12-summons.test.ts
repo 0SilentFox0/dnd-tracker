@@ -44,7 +44,6 @@ describe('p12 inline summon rows', () => {
             'find-familiar',
             'find-steed',
             'flaming-sphere',
-            'faithful-hound',
             'floating-disk',
             'giant-insect',
             'mage-hand',
@@ -65,7 +64,8 @@ describe('p12 inline summon rows', () => {
         }
     });
 
-    it('guardian-of-faith stays stationary', () => {
+    it('guardian-of-faith and faithful-hound stay stationary', () => {
         expect(inlineOf('guardian-of-faith').every((f) => !f.speed)).toBe(true);
+        expect(inlineOf('faithful-hound').every((f) => !f.speed)).toBe(true);
     });
 });

@@ -39,7 +39,8 @@ export const cond = (
         saveWhen?: 'trigger';
         escape?: true | number;
         breakable?: Breakable;
-        endsOn?: 'sourceDown';
+        endsOn?: 'sourceDown' | 'outOfSight';
+        breakOnDamage?: true;
     } = {}
 ): SpellEffect => ({
     kind: 'applyCondition',
@@ -54,6 +55,7 @@ export const cond = (
     ...(more.escape && { escapeDc: more.escape }),
     ...(more.breakable && { breakable: more.breakable }),
     ...(more.endsOn && { endsOn: [more.endsOn] }),
+    ...(more.breakOnDamage && { breakOnDamage: true }),
 });
 
 export const withFilter = (filter: SpellTargetFilter, o: Override): Override => ({

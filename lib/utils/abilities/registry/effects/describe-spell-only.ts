@@ -1,3 +1,5 @@
+import { conditionKeySegment } from '../labels';
+
 import { describeTrigger } from '@/lib/utils/abilities/registry/triggers';
 import { castLabel } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
@@ -345,7 +347,7 @@ export function describeSpellOnly(
                 ...(effect.departCondition
                     ? [
                           seg('summary.spellOnly.teleportSelfDepart', {
-                              condition: effect.departCondition,
+                              condition: conditionKeySegment(effect.departCondition),
                           }),
                       ]
                     : []),

@@ -9,6 +9,8 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
+import { freeFromGrappler } from '@/lib/utils/battle/conditions/grapple-links';
+import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { hazardHit, hazardUnder } from '@/lib/utils/battle/grid/hazard';
 import { isOnMap } from '@/lib/utils/battle/grid/occupancy';
@@ -127,10 +129,15 @@ export function applyPush(
 
         const current = findParticipant(ps, id) ?? target;
 
-        const moved = {
+        const flung = {
             ...current,
             battleData: { ...current.battleData, position },
         };
+
+        const moved =
+            owner && !isAdjacentOnMap(map, owner, flung)
+                ? freeFromGrappler(flung, input.ownerId)
+                : flung;
 
         ps = replaceParticipant(ps, moved);
         messages.push(

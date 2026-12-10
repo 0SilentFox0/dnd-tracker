@@ -24,7 +24,7 @@ describe('P12 HOMM skills', () => {
         expect(EffectSchema.safeParse(flag).success).toBe(true);
 
         const ids =
-            flag?.kind === 'flag' && 'spellIds' in flag ? flag.spellIds : [];
+            flag?.kind === 'flag' && 'spellIds' in flag ? (flag.spellIds ?? []) : [];
 
         expect(ids).toHaveLength(13);
 
@@ -80,7 +80,7 @@ describe('P12 HOMM skills', () => {
         expect(
             flag?.kind === 'flag' &&
                 'spellIds' in flag &&
-                flag.spellIds.includes('summon-chosen-elemental')
+                flag.spellIds?.includes('summon-chosen-elemental')
         ).toBe(true);
     });
 

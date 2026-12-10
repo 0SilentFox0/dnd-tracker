@@ -35,17 +35,23 @@ export const breakFreeTargets = (
 ): BattleParticipant[] =>
     selfOrAllyWith(actor, participants, map, (p) => !!breakableEffect(p));
 
-const bestAttack = (actor: BattleParticipant): BattleAttack => {
+type Web = NonNullable<ActiveEffect['breakable']>;
+
+const bestAttack = (actor: BattleParticipant, web: Web): BattleAttack => {
+    const worth = (a: BattleAttack) =>
+        (diceAverage(a.damageDice) + (a.damageBonus ?? 0)) *
+        (web.immune?.includes(a.damageType)
+            ? 0
+            : web.vulnerable?.includes(a.damageType)
+              ? 2
+              : 1);
+
     const attacks = actor.battleData.attacks.map((a) =>
         effectiveAttack(actor, a)
     );
 
     return attacks.reduce<BattleAttack>(
-        (best, a) =>
-            diceAverage(a.damageDice) + (a.damageBonus ?? 0) >
-            diceAverage(best.damageDice) + (best.damageBonus ?? 0)
-                ? a
-                : best,
+        (best, a) => (worth(a) > worth(best) ? a : best),
         attacks[0] ?? FISTS
     );
 };
@@ -70,7 +76,7 @@ export function runBreakFree(input: {
 
     if (!effect || !web) return { participants, message: textRef('battleActions.core.breakFreeMiss', { ...params, roll: 0, ac: 0 }) };
 
-    const attack = bestAttack(actor);
+    const attack = bestAttack(actor, web);
 
     const d20 = rollDie(20, rng);
 

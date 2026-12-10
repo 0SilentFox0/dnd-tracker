@@ -1,4 +1,5 @@
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { AttackType } from '@/lib/constants/battle';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/amount';
 import { auraKey } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { staticEffectStrength } from '@/lib/utils/abilities/engine/core/effect-strength';
@@ -137,15 +138,15 @@ export const bakesNow = (a: ResolvedAbility, p: BattleParticipant) =>
                 participants: [p],
             })));
 
+/** Only the ranged max-targets bonus is applied per attack kind; every other targets modifier is baked into the stat. */
 export const isKindScopedTargets = (e: ModifyStat) =>
-    (e.stat === 'maxTargets' || e.stat === 'minTargets') &&
-    e.attackKind !== undefined &&
+    e.stat === 'maxTargets' &&
+    e.attackKind === AttackType.RANGED &&
     (e.target ?? 'self') === 'self';
 
 export function kindTargetsBonus(
     p: BattleParticipant,
-    kind: string,
-    stat: 'maxTargets' | 'minTargets' = 'maxTargets'
+    kind: string
 ): number {
     return (p.battleData.resolvedAbilities ?? [])
         .filter((a) => bakesNow(a, p))
@@ -153,7 +154,7 @@ export function kindTargetsBonus(
         .filter(
             (e): e is ModifyStat =>
                 e.kind === 'modifyStat' &&
-                e.stat === stat &&
+                e.stat === 'maxTargets' &&
                 e.attackKind === kind &&
                 isKindScopedTargets(e)
         )

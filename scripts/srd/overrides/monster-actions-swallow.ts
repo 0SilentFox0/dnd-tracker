@@ -50,7 +50,7 @@ const swallow = ({ dots, ...rest }: Swallow): Override =>
         spellEffects: dots.map((dot, i) =>
             i === 0
                 ? engulfed(dot, { ...rest, conditions: BOTH, hostTick: true })
-                : engulfed(dot, { hostTick: true })
+                : engulfed(dot, { hostTick: true, maxHeld: rest.maxHeld })
         ),
     });
 

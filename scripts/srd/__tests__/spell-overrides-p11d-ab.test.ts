@@ -176,19 +176,9 @@ describe('p11d group A data', () => {
         });
     });
 
-    it('enthrall imposes -10 on Perception only when the target is not an enemy', () => {
-        expect(effectsOf('enthrall')).toContainEqual({
-            kind: 'when',
-            if: { type: 'not', condition: { type: 'actorIsEnemy' } },
-            then: [
-                expect.objectContaining({
-                    kind: 'modifyStat',
-                    stat: 'checkBonus',
-                    skill: 'perception',
-                    flat: -10,
-                }),
-            ],
-        });
+    it('enthrall is narrative: no battle effect', () => {
+        expect(get('enthrall').executionMode).toBe('utility');
+        expect(effectsOf('enthrall')).toEqual([]);
     });
 
     it('thaumaturgy offers Intimidation advantage', () => {

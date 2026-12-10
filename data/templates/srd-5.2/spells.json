@@ -123,7 +123,10 @@
         "saveEnds": {
           "ability": "wisdom",
           "when": "trigger"
-        }
+        },
+        "endsOn": [
+          "sourceDown"
+        ]
       },
       {
         "kind": "charm",
@@ -11032,42 +11035,17 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "area",
-      "side": "enemy",
-      "maxTargets": 20,
-      "range": 60
+      "kind": "self"
     },
     "resolution": {
-      "kind": "save",
-      "ability": "wisdom",
-      "onSuccess": "none"
+      "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "when",
-        "if": {
-          "type": "not",
-          "condition": {
-            "type": "actorIsEnemy"
-          }
-        },
-        "then": [
-          {
-            "kind": "modifyStat",
-            "stat": "checkBonus",
-            "skill": "perception",
-            "flat": -10,
-            "duration": {
-              "rounds": 10
-            }
-          }
-        ]
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Warlock"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_erinyes_entangling-rope",
@@ -11610,7 +11588,6 @@
       {
         "kind": "summonInline",
         "name": "Faithful Hound",
-        "speed": 30,
         "size": "medium",
         "ac": 10,
         "hp": null,
@@ -17837,19 +17814,11 @@
         }
       },
       {
-        "kind": "when",
-        "if": {
-          "type": "actorIsEnemy"
-        },
-        "then": [
-          {
-            "kind": "applyCondition",
-            "condition": "immobilized",
-            "duration": {
-              "rounds": 10
-            }
-          }
-        ]
+        "kind": "applyCondition",
+        "condition": "immobilized",
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": [
@@ -20148,10 +20117,10 @@
         "duration": {
           "rounds": 10
         },
-        "breakOnDamage": true,
         "endsOn": [
           "outOfSight"
-        ]
+        ],
+        "breakOnDamage": true
       }
     ],
     "lists": []
@@ -22466,7 +22435,8 @@
           "amount": "3d6",
           "damageType": "fire",
           "tick": "sourceTurnStart"
-        }
+        },
+        "maxHeld": 2
       }
     ],
     "lists": []
@@ -28656,6 +28626,10 @@
             "mode": "engulfed",
             "duration": {
               "rounds": 99
+            },
+            "escape": {
+              "ability": "strength",
+              "dc": 14
             },
             "dot": {
               "amount": "2d8",

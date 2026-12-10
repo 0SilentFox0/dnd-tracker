@@ -143,7 +143,11 @@ export function createSpellMutation(
             !!options.serverRolls
         );
 
-        if (!source.legendaryAbility && verbalCastBlocked(caster, order, spell))
+        if (
+            !source.legendaryAbility &&
+            !free &&
+            verbalCastBlocked(caster, order, spell)
+        )
             throw new BattleRuleError(
                 'action_rejected',
                 API_ERRORS.BATTLE_CASTER_CANNOT_CAST

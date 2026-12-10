@@ -494,6 +494,7 @@ const CONDITION_BASES: Record<Condition['type'], Condition> = {
     inLight: { type: 'inLight', who: 'eventTarget', level: 'darkness' },
     targetDead: { type: 'targetDead' },
     actorIsEnemy: { type: 'actorIsEnemy' },
+    actorIsGrantSource: { type: 'actorIsGrantSource' },
     hasMark: { type: 'hasMark', who: 'anyEnemy', markId: 'prey', bySelf: true },
     armorWorn: {
         type: 'armorWorn',

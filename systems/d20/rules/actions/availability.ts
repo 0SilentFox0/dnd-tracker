@@ -149,7 +149,13 @@ export function validateCoreAction(
             : !targets.some((t) => t.basicInfo.id === targetId)
     )
         return actionReason(
-            target === 'allyAdjacent' ? 'noAdjacentAlly' : 'noAdjacentEnemy'
+            target === 'breakable'
+                ? 'noRestraint'
+                : target === 'stanchable'
+                  ? 'noWound'
+                  : target === 'allyAdjacent'
+                    ? 'noAdjacentAlly'
+                    : 'noAdjacentEnemy'
         );
 
     if (key === 'freeAlly' && targetId !== undefined) {

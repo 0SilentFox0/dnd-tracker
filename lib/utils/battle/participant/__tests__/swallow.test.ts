@@ -171,6 +171,58 @@ describe('regurgitate', () => {
         );
     });
 
+    it('the damage window is a single turn: a sub-threshold counter is cleared at turn end', () => {
+        const first = turnEnd(hit(swallowAll(['a', 'b']), 'a', 20), 0);
+
+        expect(byId(first.participants, 'host').battleData.swallowDamage).toBe(
+            undefined
+        );
+
+        const second = turnEnd(hit(first.participants, 'b', 20), 0);
+
+        expect(heldBy(second.participants, 'host')).toHaveLength(2);
+    });
+
+    it('being swallowed ends the grapple the swallower held', () => {
+        const host = makeParticipant({ id: 'host', side: ParticipantSide.ENEMY });
+
+        const prey = makeParticipant({ id: 'a' });
+
+        const grabbed = applyEffect({
+            participants: [host, prey],
+            ability: resolved({ trigger: { event: 'action' }, effects: [] }),
+            effectIndex: 0,
+            ownerId: 'host',
+            effect: { kind: 'applyCondition', condition: 'grappled', duration: { rounds: 99 } },
+            targetIds: ['a'],
+            event: { type: 'action', actorId: 'host', abilityKey: 'k' },
+            ctx: { round: 1, rng: seq(0.5), rules: DEFAULT_RULES },
+        }).participants;
+
+        expect(
+            byId(grabbed, 'a').battleData.activeEffects.some((e) =>
+                carries(e, 'grappled')
+            )
+        ).toBe(true);
+
+        const swallowed = applyEffect({
+            participants: grabbed,
+            ability: resolved({ trigger: { event: 'action' }, effects: [SWALLOW] }),
+            effectIndex: 0,
+            ownerId: 'host',
+            effect: SWALLOW,
+            targetIds: ['a'],
+            event: { type: 'action', actorId: 'host', abilityKey: 'k' },
+            ctx: { round: 1, rng: seq(0.5), rules: DEFAULT_RULES },
+        }).participants;
+
+        expect(
+            byId(swallowed, 'a').battleData.activeEffects.some((e) =>
+                carries(e, 'grappled')
+            )
+        ).toBe(false);
+    });
+
     it('resets when the host turn begins', () => {
         const ps = hit(swallowAll(['a']), 'a', 25);
 

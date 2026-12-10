@@ -97,7 +97,10 @@ export function regurgitateAtTurnEnd(
             continue;
         }
 
-        if (amount < cfg.damage) continue;
+        if (amount < cfg.damage) {
+            ps = replaceParticipant(ps, withSwallowDamage(current, undefined));
+            continue;
+        }
 
         const res = savesOf(ctx.rules).roll({
             target: current,

@@ -167,7 +167,7 @@ function settleTally(
                     {
                         timedKey: `${e.abilityKey ?? e.id}:banish`,
                         source: e.source,
-                        name: effect,
+                        name: e.name,
                         type: 'debuff',
                         rounds,
                         permanent: fail.rounds === undefined,

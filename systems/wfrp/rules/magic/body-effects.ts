@@ -14,6 +14,7 @@ import {
     type Ruleset,
     textRef,
 } from '@/lib/utils/battle/kit';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import {
@@ -43,15 +44,18 @@ const BODY_SCHEMAS = [WfrpCritSchema, WfrpCorruptionSchema, WfrpAilmentSchema];
 const withPending = (p: BattleParticipant, add: WfrpPending): BattleParticipant =>
     withWfrpState(p, { pending: mergePending(wfrpState(p).pending ?? {}, add) });
 
-/** Diseases the participant had at battle start that no queued cure has claimed yet */
-const diseasesLeft = (p: BattleParticipant): number =>
-    Math.max(
-        0,
-        (participantStats(p)?.diseases ?? 0) -
-            (wfrpState(p).pending?.ailments ?? []).filter(
-                (a) => a.kind === 'disease' && a.op === 'cure'
-            ).length
-    );
+/** Diseases the participant had at battle start that no queued cure has claimed yet; a snapshot without the count (legacy) is not capped */
+const diseasesLeft = (p: BattleParticipant, requested: number): number => {
+    const known = participantStats(p)?.diseases;
+
+    if (known === undefined) return requested;
+
+    const claimed = (wfrpState(p).pending?.ailments ?? []).filter(
+        (a) => a.kind === 'disease' && a.op === 'cure'
+    ).length;
+
+    return clamp(known - claimed, 0, requested);
+};
 
 const bonusFor = (base: number, perSl: number | undefined, sl: number) =>
     base + (perSl ? Math.sign(base) * Math.floor(Math.max(0, sl) / perSl) : 0);
@@ -195,7 +199,7 @@ function applyOne(
             let left = e.op === 'cure' ? total - (ctx.itemsSpent ?? 0) : total;
 
             if (e.op === 'cure' && e.ailment === 'disease')
-                left = Math.min(left, diseasesLeft(target));
+                left = diseasesLeft(target, left);
 
             if (left <= 0) continue;
 

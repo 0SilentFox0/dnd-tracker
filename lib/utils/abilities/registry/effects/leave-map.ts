@@ -15,6 +15,7 @@ import {
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { durationOf, seg, type Segment } from '@/lib/utils/abilities/segments';
+import { freeFromGrappler } from '@/lib/utils/battle/conditions/grapple-links';
 import { heldBy } from '@/lib/utils/battle/participant/swallow';
 import { teleportBlocked } from '@/lib/utils/battle/spell/zone-teleport';
 import { durationRef } from '@/lib/utils/duration/format';
@@ -139,6 +140,11 @@ export function applyLeaveMap(
             }
         }
 
+        const held =
+            effect.mode === 'engulfed'
+                ? freeFromGrappler(target, input.ownerId)
+                : target;
+
         const dmg = effect.dot
             ? resolveAmount(effect.dot.amount, {
                   owner,
@@ -152,7 +158,7 @@ export function applyLeaveMap(
         ps = replaceParticipant(
             ps,
             upsertTimedEffect(
-                target,
+                held,
                 {
                     timedKey,
                     source: effectSource(owner, ability),

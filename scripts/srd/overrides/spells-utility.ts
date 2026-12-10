@@ -1289,15 +1289,9 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         duration: rounds(MINUTE),
                     },
                     {
-                        kind: 'when',
-                        if: { type: 'actorIsEnemy' },
-                        then: [
-                            {
-                                kind: 'applyCondition',
-                                condition: 'immobilized',
-                                duration: rounds(MINUTE),
-                            },
-                        ],
+                        kind: 'applyCondition',
+                        condition: 'immobilized',
+                        duration: rounds(MINUTE),
                     },
                 ],
                 {
@@ -1410,22 +1404,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ),
                 },
             ]),
-            // creatures being fought automatically succeed, so only a non-enemy target is debuffed
-            enthrall: hostileSave(area('enemy', 20, 60), 'wisdom', [
-                {
-                    kind: 'when',
-                    if: { type: 'not', condition: { type: 'actorIsEnemy' } },
-                    then: [
-                        {
-                            kind: 'modifyStat',
-                            stat: 'checkBonus',
-                            skill: 'perception',
-                            flat: -10,
-                            duration: rounds(MINUTE),
-                        },
-                    ],
-                },
-            ]),
+            enthrall: utility(),
             'calm-emotions': hostileSave(
                 {
                     kind: 'template',
