@@ -181,12 +181,11 @@ describe('TalentRows', () => {
     const props = {
         pricing: { rules: DEFAULT_ADVANCEMENT_RULES },
         available: 1000,
-        pending: false,
         price: (_feat: unknown, base: number) => ({
             cost: base,
             outOfCareer: null,
         }),
-        onBuy: vi.fn(),
+        buy: { pending: false, onBuy: vi.fn() },
         view: {
             query: '',
             setQuery: vi.fn(),
@@ -218,7 +217,7 @@ describe('TalentRows', () => {
         render(
             <TalentRows
                 {...props}
-                onBuy={onBuy}
+                buy={{ pending: false, onBuy }}
                 feats={[feat()]}
                 talents={{ f1: 1 }}
             />

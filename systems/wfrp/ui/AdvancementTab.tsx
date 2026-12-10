@@ -79,8 +79,10 @@ export function AdvancementTab() {
                         price('talent', feat.id, base, feat.abilities)
                     }
                     available={available}
-                    pending={advance.isPending}
-                    onBuy={(key) => void advance.buy({ kind: 'talent', key })}
+                    buy={{
+                        pending: advance.isPending,
+                        onBuy: (key) => void advance.buy({ kind: 'talent', key }),
+                    }}
                     view={view}
                 />
             </HudSection>

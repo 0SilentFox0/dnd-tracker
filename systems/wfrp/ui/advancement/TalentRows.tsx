@@ -17,9 +17,8 @@ interface Props {
     talents: Record<string, number>;
     pricing: { rules: AdvancementRules; flat?: boolean };
     available: number;
-    pending: boolean;
     price: (feat: FeatData, base: number) => AdvancePrice;
-    onBuy: (featId: string) => void;
+    buy: { pending: boolean; onBuy: (featId: string) => void };
     view: AdvanceView;
 }
 
@@ -28,9 +27,8 @@ export function TalentRows({
     talents,
     pricing,
     available,
-    pending,
     price,
-    onBuy,
+    buy,
     view,
 }: Props) {
     const t = useTranslations('wfrpAdvancement.ui');
@@ -91,8 +89,8 @@ export function TalentRows({
                                 (rank >= max ? t('maxRank') : t('noCost')),
                         }}
                         available={available}
-                        pending={pending}
-                        onBuy={() => onBuy(feat.id)}
+                        pending={buy.pending}
+                        onBuy={() => buy.onBuy(feat.id)}
                     />
                 );
             })}
