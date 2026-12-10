@@ -66,7 +66,7 @@ function TrackRow({
                     title={track.title}
                     className={cn(
                         'min-w-0 flex-1 truncate rounded-sm px-1.5 py-1 text-left hover:bg-white/10',
-                        current && 'bg-white/10 text-hud-ink'
+                        current && 'bg-hud-accent-fg/10 text-hud-accent-fg'
                     )}
                 >
                     {track.kind === 'youtube' ? '▶ ' : '♪ '}

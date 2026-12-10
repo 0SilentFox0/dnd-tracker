@@ -29,10 +29,18 @@ export function KpiTile({
               : delta > 0;
 
     return (
-        <div className="ds-panel flex min-w-0 flex-col gap-1 px-3 py-2.5">
-            <p className="truncate text-sm text-hud-muted">{label}</p>
+        <div className="ds-panel flex min-w-0 flex-col gap-0.5 px-3 py-2 transition-colors duration-200 hover:border-hud-accent/40">
+            <p className="truncate text-xs text-hud-muted">{label}</p>
             <div className="flex items-baseline justify-between gap-2">
-                <p className="text-3xl leading-none font-semibold text-hud-ink tabular-nums">
+                <p
+                    title={typeof value === 'string' ? value : undefined}
+                    className={cn(
+                        'min-w-0 truncate leading-none font-semibold text-hud-ink tabular-nums',
+                        typeof value === 'string' && value.length > 6
+                            ? 'text-base'
+                            : 'text-2xl'
+                    )}
+                >
                     {value}
                 </p>
                 {delta !== undefined && delta !== null && (

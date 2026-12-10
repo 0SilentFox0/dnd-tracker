@@ -108,6 +108,8 @@ Findings (checked 2026-11-24 against the public docs):
 
 ## Dashboard (`/admin/ops`)
 
+One-screen layout on `lg` (`app/(app)/admin/ops/ops-client.tsx`): status strip, chart groups as tabs (only the active group requests series) next to side tabs Limits / Alerts / Slow queries. Limit cards and provider cards without any possible source (`lib/ops/no-source.ts`: Pusher connections, Supabase egress, Upstash) show a reason instead of n/a.
+
 Owner-only tab of the admin panel ([admin.md](admin.md); `/ops` redirects to `/admin/ops`). Access is `isAdmin` (`OPS_ADMIN_EMAILS` or `PLATFORM_ADMIN_USER_IDS`, `lib/utils/api/admin-access.ts`; `isOpsAdmin` is an alias; the header shows an admin link to the same set). `app/(app)/admin/layout.tsx` and the page both call `assertAdmin` (`lib/server/admin/page-guard.ts`, `assertOpsAdmin` is an alias): layouts and pages render in parallel, so the page must not rely on the layout's `notFound()` before it reads data. A non-owner gets 404; `robots.ts` disallows `/admin`, the layout sets `noindex`. Namespace `ops` (`OPS_NAMESPACES` in `lib/i18n/core-namespaces.ts`), not part of any campaign scope.
 
 Read API (all `requirePlatformAdmin`, 404 for others, `privateJson`, `force-dynamic`):

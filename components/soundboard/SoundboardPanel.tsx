@@ -13,7 +13,13 @@ import { HudPanel } from '@/components/hud/page';
 import { SelectField } from '@/components/ui/select-field';
 import { useSoundboardKeys, useSoundboardPads } from '@/lib/hooks/soundboard';
 
-export function SoundboardPanel({ campaignId }: { campaignId: string }) {
+export function SoundboardPanel({
+    campaignId,
+    collapsible = true,
+}: {
+    campaignId: string;
+    collapsible?: boolean;
+}) {
     const t = useTranslations('soundboard');
 
     const presetName = usePresetName();
@@ -21,7 +27,11 @@ export function SoundboardPanel({ campaignId }: { campaignId: string }) {
     const { preset, presets, setPresetId, pads, play, preview } =
         useSoundboardPads(campaignId);
 
-    const [open, setOpen] = useState(false);
+    const [expanded, setExpanded] = useState(false);
+
+    const open = !collapsible || expanded;
+
+    const setOpen = setExpanded;
 
     const [replacing, setReplacing] = useState(false);
 
@@ -32,15 +42,22 @@ export function SoundboardPanel({ campaignId }: { campaignId: string }) {
     const Chevron = open ? ChevronUp : ChevronDown;
 
     return (
-        <HudPanel as="div" className="w-72 max-w-full">
-            <HudButton
-                className="flex w-full items-center justify-between text-sm text-hud-ink"
-                aria-expanded={open}
-                onClick={() => setOpen((v) => !v)}
-            >
-                <span className="hud-sc">{t('title')}</span>
-                <Chevron className="size-4" />
-            </HudButton>
+        <HudPanel
+            as="div"
+            className={collapsible ? 'w-72 max-w-full' : 'w-full'}
+        >
+            {collapsible ? (
+                <HudButton
+                    className="flex w-full items-center justify-between text-sm text-hud-ink"
+                    aria-expanded={open}
+                    onClick={() => setOpen((v) => !v)}
+                >
+                    <span className="hud-sc">{t('title')}</span>
+                    <Chevron className="size-4" />
+                </HudButton>
+            ) : (
+                <h3 className="hud-sc text-sm text-hud-ink">{t('title')}</h3>
+            )}
             {open && (
                 <div className="mt-2 flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-2">

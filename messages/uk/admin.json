@@ -6,7 +6,8 @@
     "users": "Користувачі",
     "security": "Безпека",
     "feedback": "Відгуки",
-    "ops": "Ops"
+    "ops": "Ops",
+    "back": "До застосунку"
   },
   "dataSince": "Дані з {date}",
   "common": {
@@ -42,6 +43,7 @@
       "revenueNotConnected": "Не підключено"
     },
     "charts": {
+      "tabs": "Графіки",
       "total": "Усього користувачів",
       "perDay": "за день",
       "growth": "Реєстрації та видалення",

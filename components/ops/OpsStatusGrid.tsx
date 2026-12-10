@@ -11,6 +11,7 @@ import {
 import { HudPanel } from '@/components/hud/page';
 import { HudPill } from '@/components/hud/page';
 import { PROVIDER_DASHBOARD_URLS } from '@/lib/ops/chart-groups';
+import { providerNoSource } from '@/lib/ops/no-source';
 import type { AlertStatus } from '@/lib/utils/ops/alert-state';
 import { splitAge } from '@/lib/utils/ops/format';
 import type { OpsSummary } from '@/types/ops';
@@ -75,6 +76,10 @@ export function OpsStatusGrid({ summary }: { summary: OpsSummary }) {
 
                     const Icon = STATE_ICON[state];
 
+                    const noSource = p.available
+                        ? null
+                        : providerNoSource(p.name, summary.limits);
+
                     return (
                         <li key={p.name}>
                             <HudPanel as="div" className="space-y-2">
@@ -91,7 +96,9 @@ export function OpsStatusGrid({ summary }: { summary: OpsSummary }) {
                                     <span>
                                         {p.available
                                             ? t(`state.${state}`)
-                                            : t('unavailable')}
+                                            : noSource
+                                              ? t(`noSource.${noSource}`)
+                                              : t('unavailable')}
                                     </span>
                                 </div>
                                 {!p.available && (

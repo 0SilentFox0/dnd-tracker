@@ -17,7 +17,7 @@ export function AudioPlayerPanel({
     view,
     children,
 }: {
-    view: { onCollapse?(): void; capped?: boolean };
+    view: { onCollapse?(): void; capped?: boolean; full?: boolean };
     children?: ReactNode;
 }) {
     const t = useTranslations('music');
@@ -28,7 +28,8 @@ export function AudioPlayerPanel({
         <section
             aria-label={t('player.label')}
             className={cn(
-                'w-56 rounded-lg border border-hud-rule bg-black/85 p-2 text-xs text-hud-bone shadow-lg',
+                'rounded-lg border border-hud-rule bg-gradient-to-b from-hud-panel-2 to-hud-panel p-3 text-xs text-hud-bone shadow-lg',
+                view.full ? 'w-full' : 'w-56',
                 view.capped &&
                     'max-h-[50dvh] min-h-0 overflow-y-auto overscroll-contain pt-0'
             )}

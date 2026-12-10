@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
     Activity,
+    ArrowLeft,
     LayoutDashboard,
     type LucideIcon,
     MessageSquareText,
@@ -13,6 +14,12 @@ import {
 } from 'lucide-react';
 
 import { HudChipTabs } from '@/components/hud/page';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
 const ITEMS: {
@@ -30,6 +37,49 @@ const ITEMS: {
 const isActive = (pathname: string, href: string) =>
     href === '/admin' ? pathname === href : pathname.startsWith(href);
 
+function RailLink({
+    href,
+    label,
+    icon: Icon,
+    active = false,
+}: {
+    href: string;
+    label: string;
+    icon: LucideIcon;
+    active?: boolean;
+}) {
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <Link
+                    href={href}
+                    aria-label={label}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                        'group relative flex size-10 items-center justify-center rounded-lg text-hud-muted transition-all duration-200 ease-out hover:bg-hud-panel-2 hover:text-hud-ink focus-visible:shadow-none focus-visible:ring-1 focus-visible:ring-hud-accent focus-visible:outline-none',
+                        active && 'bg-hud-panel-2 text-hud-accent-fg'
+                    )}
+                >
+                    <span
+                        aria-hidden
+                        className={cn(
+                            'absolute -left-2 h-5 w-0.5 origin-center rounded-full bg-hud-accent transition-transform duration-300 ease-out',
+                            active ? 'scale-y-100' : 'scale-y-0'
+                        )}
+                    />
+                    <Icon
+                        aria-hidden
+                        className="size-5 transition-transform duration-200 ease-out group-hover:scale-110"
+                    />
+                </Link>
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={8}>
+                {label}
+            </TooltipContent>
+        </Tooltip>
+    );
+}
+
 export function AdminNav() {
     const t = useTranslations('admin');
 
@@ -37,7 +87,7 @@ export function AdminNav() {
 
     return (
         <>
-            <div className="md:hidden">
+            <div className="px-3 pt-3 md:hidden">
                 <HudChipTabs
                     ariaLabel={t('tabs.label')}
                     items={ITEMS.map(({ key, href }) => ({
@@ -48,43 +98,29 @@ export function AdminNav() {
                     }))}
                 />
             </div>
-            <aside className="hidden w-56 shrink-0 md:block">
-                <div className="ds-panel sticky top-4 space-y-3 p-3">
-                    <p className="hud-sc px-1 text-hud-ink">{t('title')}</p>
-                    <div className="orn" aria-hidden />
+            <aside className="fixed inset-y-0 left-0 z-30 hidden w-14 flex-col items-center gap-1 border-r border-hud-line bg-hud-panel py-3 md:flex">
+                <TooltipProvider>
+                    <RailLink
+                        href="/campaigns"
+                        label={t('tabs.back')}
+                        icon={ArrowLeft}
+                    />
+                    <div className="orn my-1 w-8" aria-hidden />
                     <nav
                         aria-label={t('tabs.label')}
-                        className="flex flex-col gap-0.5"
+                        className="flex flex-col items-center gap-1"
                     >
-                        {ITEMS.map(({ key, href, icon: Icon }) => {
-                            const active = isActive(pathname, href);
-
-                            return (
-                                <Link
-                                    key={key}
-                                    href={href}
-                                    aria-current={active ? 'page' : undefined}
-                                    className={cn(
-                                        'flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm text-hud-muted transition-colors hover:bg-hud-panel-2 hover:text-hud-ink',
-                                        active &&
-                                            'bg-hud-panel-2 text-hud-ink shadow-[inset_2px_0_0_var(--hud-accent)]'
-                                    )}
-                                >
-                                    <Icon
-                                        aria-hidden
-                                        className={cn(
-                                            'size-4 shrink-0',
-                                            active && 'text-hud-accent-fg'
-                                        )}
-                                    />
-                                    <span className="truncate">
-                                        {t(`tabs.${key}`)}
-                                    </span>
-                                </Link>
-                            );
-                        })}
+                        {ITEMS.map(({ key, href, icon }) => (
+                            <RailLink
+                                key={key}
+                                href={href}
+                                label={t(`tabs.${key}`)}
+                                icon={icon}
+                                active={isActive(pathname, href)}
+                            />
+                        ))}
                     </nav>
-                </div>
+                </TooltipProvider>
             </aside>
         </>
     );

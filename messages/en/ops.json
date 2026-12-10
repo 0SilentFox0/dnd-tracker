@@ -30,6 +30,10 @@
       "seconds": "{value} s",
       "minutes": "{value} min",
       "hours": "{value} h"
+    },
+    "noSource": {
+      "noApi": "No usage API",
+      "notUsed": "Not used"
     }
   },
   "limits": {
@@ -58,6 +62,10 @@
       "ok": "OK",
       "warn": "Warning",
       "crit": "Critical"
+    },
+    "noSource": {
+      "noApi": "The provider has no API for this: see its dashboard",
+      "notUsed": "Not used in production"
     }
   },
   "ranges": {
@@ -174,5 +182,11 @@
       "off": "not configured"
     },
     "error": "Could not send the test notification"
+  },
+  "side": {
+    "label": "Sections",
+    "limits": "Limits",
+    "alerts": "Alerts",
+    "slow": "Slow queries"
   }
 }

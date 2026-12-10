@@ -7,14 +7,19 @@ interface OptionButtonProps {
     role: 'radio' | 'checkbox';
     checked: boolean;
     disabled?: boolean;
-    text: { title: ReactNode; meta?: ReactNode; note?: ReactNode };
+    text: {
+        title: ReactNode;
+        meta?: ReactNode;
+        note?: ReactNode;
+        icon?: ReactNode;
+    };
     onClick: () => void;
     variant?: 'battle' | 'form';
     className?: string;
 }
 
 const BATTLE =
-    'ds-interactive border border-white/15 px-2 py-1.5 text-left text-sm text-[var(--ink)] hover:border-hud-muted aria-checked:bg-hud-panel-2 aria-checked:text-hud-ink aria-checked:shadow-[inset_0_-2px_0_var(--hud-accent)]';
+    'ds-interactive border border-white/15 px-2 py-1.5 text-left text-sm text-[var(--ink)] hover:border-hud-accent focus-visible:border-hud-accent focus-visible:not-aria-checked:shadow-none focus-visible:outline-none aria-checked:bg-hud-panel-2 aria-checked:text-hud-ink aria-checked:shadow-[inset_0_-2px_0_var(--hud-accent)]';
 
 const VARIANTS = {
     battle: BATTLE,
@@ -25,7 +30,7 @@ export function OptionButton({
     role,
     checked,
     disabled,
-    text: { title, meta, note },
+    text: { title, meta, note, icon },
     onClick,
     variant = 'battle',
     className,
@@ -40,7 +45,10 @@ export function OptionButton({
             className={cn(VARIANTS[variant], DISABLED_CLASS, className)}
         >
             <span className="flex items-baseline justify-between gap-2">
-                <span className="font-medium">{title}</span>
+                <span className="flex min-w-0 items-center gap-1.5 font-medium">
+                    {icon}
+                    {title}
+                </span>
                 {meta !== undefined && (
                     <span className="text-xs text-[var(--hud-muted)]">
                         {meta}

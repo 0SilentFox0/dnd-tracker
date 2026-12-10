@@ -307,7 +307,8 @@
       "label": "Рівень {level}, {current} з {max}",
       "pactLabel": "Пактовий слот, рівень {level}, {current} з {max}",
       "recommended": "Рекомендовані закляття",
-      "recommendedTitle": "Рекомендовані · коло {level}"
+      "recommendedTitle": "Рекомендовані · коло {level}",
+      "recommendedHint": "Клік — обрати закляття (за потреби відкриється книга)"
     },
     "states": {
       "title": "Стани героя",

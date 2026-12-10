@@ -13,10 +13,12 @@ export function OpsTimeSeriesChart({
     chart,
     response,
     limits,
+    fill = false,
 }: {
     chart: ChartDef;
     response: OpsSeriesResponse | undefined;
     limits: OpsLimitRow[];
+    fill?: boolean;
 }) {
     const t = useTranslations('ops.charts');
 
@@ -59,6 +61,7 @@ export function OpsTimeSeriesChart({
         <ChartPanel
             title={title}
             empty={empty}
+            fill={fill}
             emptyText={response ? t('noData') : t('loading')}
         >
             <TimeSeriesChart
@@ -69,6 +72,7 @@ export function OpsTimeSeriesChart({
                 caption={t(`units.${chart.unit}`)}
                 options={{
                     kind: series.length === 1 ? 'area' : 'line',
+                    ...(fill && { height: 'fill' as const }),
                     limit:
                         limit === null
                             ? undefined
