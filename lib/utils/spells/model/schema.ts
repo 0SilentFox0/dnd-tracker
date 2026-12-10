@@ -7,7 +7,6 @@ import {
     TARGETING_BOUNDS,
     ZONE_MAX_ROUNDS,
 } from '@/lib/constants/spells';
-import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
 import { withCast } from '@/lib/utils/abilities/schema/cast-value';
 import {
     DurationSchema,
@@ -17,7 +16,6 @@ import {
     BASE_EFFECTS,
     NonRandomEffectSchema,
     RandomOfSchema,
-    SummonScalingSchema,
     WhenSchema,
 } from '@/lib/utils/abilities/schema/effects';
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
@@ -211,6 +209,7 @@ const CreateTerrainSchema = z.object({
             vulnerable: DamageTypeListSchema.optional(),
             resistant: DamageTypeListSchema.optional(),
             immune: DamageTypeListSchema.optional(),
+            remnant: ZoneTriggerSchema.optional(),
         })
         .optional(),
 }).refine(

@@ -2096,7 +2096,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         }),
         spellEffects: [strike('piercing')],
     },
-    // 10-ft panels carry AC 12 / 30 hp with SRD vulnerability and immunities; the frigid air left behind is not modelled
+    // 10-ft panels carry AC 12 / 30 hp with SRD vulnerability and immunities; a destroyed panel leaves frigid air (Con save, 5d6 cold, half on a success; +1d6 per level)
     'srd-2024_wall-of-ice': {
         targeting: {
             kind: 'template',
@@ -2120,6 +2120,34 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                     hp: { formula: '30' },
                     vulnerable: ['fire'],
                     immune: ['cold', 'poison', 'psychic'],
+                    remnant: {
+                        save: { ability: 'constitution' },
+                        upcastDice: 1,
+                        effects: [
+                            {
+                                kind: 'when',
+                                if: { type: 'saveResult', result: 'fail' },
+                                then: [
+                                    {
+                                        kind: 'dealDamage',
+                                        amount: '5d6',
+                                        damageType: 'cold',
+                                    },
+                                ],
+                            },
+                            {
+                                kind: 'when',
+                                if: { type: 'saveResult', result: 'success' },
+                                then: [
+                                    {
+                                        kind: 'dealDamage',
+                                        amount: { formula: 'floor(5d6/2)' },
+                                        damageType: 'cold',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
                 },
             },
         ],

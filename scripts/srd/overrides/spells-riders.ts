@@ -157,7 +157,7 @@ const strikeZone = (ability: 'dexterity'): ZoneTrigger => ({
 
 const searing = (
     result: 'fail' | 'success',
-    amount: string
+    amount: string | { formula: string }
 ): Extract<Effect, { kind: 'when' }> => ({
     kind: 'when',
     if: {
@@ -170,18 +170,18 @@ const searing = (
     then: [{ kind: 'dealDamage', amount, damageType: 'radiant' }],
 });
 
-// foes: Dex save, 6d12 radiant (half = 3d12 on a success); allies heal 4d12 (the save roll is incidental); +1d12 per level above 7 on every dice string (the success half over-scales slightly)
+// foes: Dex save, 6d12 radiant (exact half on a success); allies heal 4d12 + spellcasting modifier (the save roll is incidental); +1d12 per level above 7
 const celestialZone: ZoneTrigger = {
     save: { ability: 'dexterity' },
     saveHalf: true,
     upcastDice: 1,
     effects: [
         searing('fail', '6d12'),
-        searing('success', '3d12'),
+        searing('success', { formula: 'floor(6d12/2)' }),
         {
             kind: 'when',
             if: { type: 'not', condition: { type: 'actorIsEnemy' } },
-            then: [{ kind: 'heal', amount: '4d12' }],
+            then: [{ kind: 'heal', amount: { formula: '4d12 + spell_mod' } }],
         },
     ],
 };

@@ -263,6 +263,7 @@ export interface WallSegment {
     };
     zoneId?: string;
     untilRound?: number;
+    remnant?: true;
 }
 
 export interface TerrainDamage {

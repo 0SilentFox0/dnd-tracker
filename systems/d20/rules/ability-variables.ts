@@ -1,5 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
+import { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';
 import type { BattleParticipant } from '@/types/battle';
 
 const mod = (key: AbilityKey) => (p: BattleParticipant) =>
@@ -23,5 +24,6 @@ export const D20_ABILITY_VARIABLES: AbilityVariables = {
     // a feat's choice-bound ability is substituted at assembly; 0 without a binding choice
     chosen_mod: () => 0,
     chosen_score: () => 0,
+    spell_mod: (p) => abilityModOf(p, 'spellcasting'),
     prof: (p) => p.abilities.proficiencyBonus ?? 0,
 };

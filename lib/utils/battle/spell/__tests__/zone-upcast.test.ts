@@ -34,6 +34,23 @@ describe('zone trigger upcastDice', () => {
         expect(out?.effects[2]).toMatchObject({ amount: 7 });
     });
 
+    it('scales the first dice term of a formula amount; formulas without dice stay', () => {
+        const t: ZoneTrigger = {
+            upcastDice: 1,
+            effects: [
+                { kind: 'dealDamage', amount: { formula: 'floor(6d12/2)' }, damageType: 'radiant' },
+                { kind: 'heal', amount: { formula: '4d12 + spell_mod' } },
+                { kind: 'dealDamage', amount: { formula: 'spell_mod' }, damageType: 'fire' },
+            ],
+        };
+
+        const out = upcastTrigger(t, 2);
+
+        expect(out?.effects[0]).toMatchObject({ amount: { formula: 'floor(8d12/2)' } });
+        expect(out?.effects[1]).toMatchObject({ amount: { formula: '6d12 + spell_mod' } });
+        expect(out?.effects[2]).toMatchObject({ amount: { formula: 'spell_mod' } });
+    });
+
     it('leaves the trigger alone at the base level or without upcastDice', () => {
         expect(upcastTrigger(trigger, 0)).toBe(trigger);
 

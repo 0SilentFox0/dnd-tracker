@@ -385,6 +385,7 @@ async function finalizeCast(
         concentrationOf: result.concentration,
         dc,
         cellFeet: cellFeetOf(ctx.meta.rules),
+        castLevel: plan.castLevel,
     });
 
     const mapEffects = spellMapEffects({

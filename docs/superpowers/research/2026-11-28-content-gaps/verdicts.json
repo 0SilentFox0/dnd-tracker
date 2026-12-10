@@ -247,8 +247,7 @@
       },
       "srd-2024_conjure-celestial": {
         "verdict": "FULL",
-        "keys": [],
-        "reason": "simplified: the success branch over-scales (+1d12 per level instead of +0.5d12) and the heal omits the spellcasting modifier"
+        "keys": []
       },
       "srd-2024_conjure-elemental": {
         "verdict": "FULL",
@@ -1407,10 +1406,9 @@
         "keys": []
       },
       "srd-2024_wall-of-ice": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "WALL_DESTROYED_ZONE"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "panels only: the dome/sphere form is not offered"
       },
       "srd-2024_wall-of-stone": {
         "verdict": "FULL",

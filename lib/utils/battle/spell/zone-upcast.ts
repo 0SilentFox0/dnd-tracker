@@ -9,11 +9,28 @@ const bump = (amount: string, extra: number): string => {
     return m ? `${Number(m[1]) + extra}d${m[2]}${m[3]}` : amount;
 };
 
-const scaleLeaf = <E extends NonRandomEffect>(e: E, extra: number): E =>
-    (e.kind === 'dealDamage' || e.kind === 'heal') &&
-    typeof e.amount === 'string'
-        ? { ...e, amount: bump(e.amount, extra) }
-        : e;
+const FORMULA_DICE = /(\d+)d(\d+)/;
+
+const bumpFormula = (formula: string, extra: number): string =>
+    formula.replace(
+        FORMULA_DICE,
+        (_, n: string, d: string) => `${Number(n) + extra}d${d}`
+    );
+
+const scaleLeaf = <E extends NonRandomEffect>(e: E, extra: number): E => {
+    if (e.kind !== 'dealDamage' && e.kind !== 'heal') return e;
+
+    if (typeof e.amount === 'string')
+        return { ...e, amount: bump(e.amount, extra) };
+
+    if (typeof e.amount === 'object' && 'formula' in e.amount)
+        return {
+            ...e,
+            amount: { formula: bumpFormula(e.amount.formula, extra) },
+        };
+
+    return e;
+};
 
 const scaleEffect = (e: ZoneEffect, extra: number): ZoneEffect =>
     e.kind === 'when'
