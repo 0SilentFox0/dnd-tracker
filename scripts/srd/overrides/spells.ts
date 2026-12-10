@@ -1776,6 +1776,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'summonInline',
                 name: 'Flaming Sphere',
+                speed: 30,
                 size: 'medium',
                 ac: 10,
                 hp: null,
@@ -2171,6 +2172,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'summonInline',
                 name: 'Faithful Hound',
+                speed: 30,
                 size: 'medium',
                 ac: 10,
                 hp: null,
@@ -2475,25 +2477,6 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                     ],
                 },
                 duration: rounds(SPELL_DURATION),
-            },
-        ],
-    },
-    'srd-2024_dream': {
-        targeting: { kind: 'enemy', range: 600 },
-        spellEffects: [
-            {
-                kind: 'dealDamage',
-                amount: { spellRoll: 100 },
-                damageType: 'psychic',
-            },
-            {
-                kind: 'flag',
-                flag: 'noRestBenefit',
-                duration: rounds(ROUNDS_PER_DAY),
-            },
-            {
-                kind: 'note',
-                text: 'The messenger delivers a message of up to ten words; on a failed save the target gains no benefit from its rest.',
             },
         ],
     },

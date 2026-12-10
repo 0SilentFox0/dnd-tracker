@@ -63,7 +63,9 @@ export function inlineSummonRequests({
         const rounds = durationRounds(e.duration, caster, rng);
 
         const extra = e.upcastEvery
-            ? Math.floor(Math.max(0, castLevel - spell.level) / e.upcastEvery)
+            ? Math.floor(
+                  Math.max(0, castLevel - spell.level) / e.upcastEvery
+              ) * (e.upcastCount ?? 1)
             : 0;
 
         const zone: AnchoredZoneState | undefined = e.aura && {
@@ -106,6 +108,7 @@ export function inlineSummonRequests({
                 hp: e.hp,
                 ...(e.attacks && { attacks: e.attacks }),
                 ...(e.multiattack && { multiattack: e.multiattack }),
+                ...(e.speed && { speed: e.speed }),
                 ...(e.abilities && {
                     abilities: e.abilities.map((a) => withCasterDc(a, saveDc)),
                 }),

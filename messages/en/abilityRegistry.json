@@ -1179,7 +1179,7 @@
       "abilityMod": "the caster's {ability} modifier (min 1)",
       "hp": "{hp} HP",
       "acSpellDc": "= spell DC",
-      "summonInline": "summons {count}× “{name}” ({hp}, AC {ac}) for {rounds}{multiattack, plural, =0 {} other {; multiattack ×#}}{abilityCount, plural, =0 {} other {; # abilities}}{hasScaling, select, yes {; scales with the slot level} other {}}{hasUpcast, select, yes {; +1 per {upcastEvery} slot levels} other {}}{hasAura, select, yes {; aura {auraRadius} ft{auraAttack, select, yes { (spell attack)} other {}}} other {}}",
+      "summonInline": "summons {count}× “{name}” ({hp}, AC {ac}) for {rounds}{multiattack, plural, =0 {} other {; multiattack ×#}}{abilityCount, plural, =0 {} other {; # abilities}}{hasScaling, select, yes {; scales with the slot level} other {}}{hasUpcast, select, yes {; +{upcastCount} per {upcastEvery} slot levels} other {}}{hasAura, select, yes {; aura {auraRadius} ft{auraAttack, select, yes { (spell attack)} other {}}} other {}}",
       "transform": "transforms the target into {hasMenu, select, yes {one of {count} forms} other {{picks, select, yes {a {type} picked by the caster ({capKind, select, fixed {CR up to {cap}} casterLevel {CR up to the caster level} other {CR up to the target CR or level}})} other {a unit form}}}}{perTarget, select, yes {, chosen per target} other {}} for {rounds}; {tempHp, select, yes {the form grants temporary HP and reverts when they run out} other {at 0 HP of the form it reverts and excess damage carries over to the normal form}}",
       "phantom": "creates a double of the target on the caster's side (same stats and abilities, 1 HP); dies on the first damage",
       "interruptCast": "interrupts the target's spell being cast if it fails the save",

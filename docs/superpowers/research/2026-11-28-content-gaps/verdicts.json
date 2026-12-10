@@ -34,10 +34,8 @@
         "keys": []
       },
       "srd-2024_animate-dead": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "UPCAST_SUMMON_COUNT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_animate-objects": {
         "verdict": "PARTIAL",
@@ -435,10 +433,8 @@
         "keys": []
       },
       "srd-2024_dream": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REST_DENIAL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_druidcraft": {
         "verdict": "NARRATIVE",
@@ -475,10 +471,8 @@
         "keys": []
       },
       "srd-2024_enthrall": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ENTHRALL_FIGHTING_AUTOSUCCEED"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_etherealness": {
         "verdict": "FULL",

@@ -36,6 +36,7 @@ export interface InlineSummon {
         range?: string;
     }>;
     multiattack?: number;
+    speed?: number;
     abilities?: Ability[];
     zone?: AnchoredZoneState;
     zoneRounds?: number;

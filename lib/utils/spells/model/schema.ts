@@ -290,6 +290,8 @@ export const SummonInlineSchema = z.object({
         z.object({ ability: z.enum([...ABILITY_KEYS, 'spellcasting']) }),
     ]),
     upcastEvery: z.number().int().min(1).max(9).optional(),
+    upcastCount: z.number().int().min(1).max(4).optional(),
+    speed: z.number().int().min(0).max(120).multipleOf(5).optional(),
     attacks: z.array(InlineAttackSchema).max(6).optional(),
     multiattack: z.number().int().min(1).max(6).optional(),
     abilities: z.array(AbilitySchema).max(6).optional(),

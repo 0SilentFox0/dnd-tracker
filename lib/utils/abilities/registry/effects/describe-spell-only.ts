@@ -242,6 +242,7 @@ export function describeSpellOnly(
                     ),
                     hasUpcast: yn(effect.upcastEvery),
                     upcastEvery: effect.upcastEvery ?? 0,
+                    upcastCount: effect.upcastCount ?? 1,
                     hasAura: yn(effect.aura),
                     auraRadius: effect.aura?.radiusFeet ?? 0,
                     auraAttack: yn(

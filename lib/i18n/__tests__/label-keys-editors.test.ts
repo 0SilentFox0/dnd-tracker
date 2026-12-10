@@ -134,6 +134,8 @@ describe('spell effect editor T6.4 labels', () => {
         'hpItem',
         'count',
         'upcastEvery',
+        'upcastCount',
+        'speed',
         'duration',
         'attacks',
         'addAttack',

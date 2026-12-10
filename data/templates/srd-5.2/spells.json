@@ -2355,6 +2355,8 @@
               "rounds": 14400
             },
             "upcastEvery": 1,
+            "upcastCount": 2,
+            "speed": 30,
             "attacks": [
               {
                 "name": "Shortsword",
@@ -2399,6 +2401,8 @@
               "rounds": 14400
             },
             "upcastEvery": 1,
+            "upcastCount": 2,
+            "speed": 20,
             "attacks": [
               {
                 "name": "Slam",
@@ -2492,6 +2496,7 @@
             "duration": {
               "rounds": 10
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Slam",
@@ -2518,6 +2523,7 @@
             "duration": {
               "rounds": 10
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Slam",
@@ -2544,6 +2550,7 @@
             "duration": {
               "rounds": 10
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Slam",
@@ -2568,6 +2575,7 @@
             "duration": {
               "rounds": 10
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Slam",
@@ -2913,6 +2921,7 @@
       {
         "kind": "summonInline",
         "name": "Arcane Hand",
+        "speed": 60,
         "size": "large",
         "ac": 20,
         "hp": 40,
@@ -7864,6 +7873,7 @@
         "duration": {
           "rounds": 14400
         },
+        "speed": 30,
         "attacks": [
           {
             "name": "Claws",
@@ -10259,35 +10269,36 @@
       "range": 600
     },
     "resolution": {
-      "kind": "save",
-      "ability": "wisdom",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 1,
+          "unit": "day"
         },
-        "damageType": "psychic"
+        "modifiers": [
+          {
+            "kind": "flag",
+            "flag": "noRestBenefit"
+          }
+        ]
       },
       {
-        "kind": "flag",
-        "flag": "noRestBenefit",
-        "duration": {
-          "rounds": 14400
-        }
+        "kind": "askDm"
       },
       {
         "kind": "note",
-        "text": "The messenger delivers a message of up to ten words; on a failed save the target gains no benefit from its rest."
+        "text": "A Wisdom save (confirmed by the DM) decides it: on a failure the target gets no benefit from its rest and takes 3d6 psychic damage on waking."
       }
     ],
     "lists": [
       "Bard",
       "Warlock",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_dretch_fetid-cloud-1-day",
@@ -11031,13 +11042,24 @@
     },
     "spellEffects": [
       {
-        "kind": "modifyStat",
-        "stat": "checkBonus",
-        "skill": "perception",
-        "flat": -10,
-        "duration": {
-          "rounds": 10
-        }
+        "kind": "when",
+        "if": {
+          "type": "not",
+          "condition": {
+            "type": "actorIsEnemy"
+          }
+        },
+        "then": [
+          {
+            "kind": "modifyStat",
+            "stat": "checkBonus",
+            "skill": "perception",
+            "flat": -10,
+            "duration": {
+              "rounds": 10
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -11586,6 +11608,7 @@
       {
         "kind": "summonInline",
         "name": "Faithful Hound",
+        "speed": 30,
         "size": "medium",
         "ac": 10,
         "hp": null,
@@ -11854,7 +11877,8 @@
         "count": 1,
         "duration": {
           "rounds": 14400
-        }
+        },
+        "speed": 30
       }
     ],
     "lists": [
@@ -11897,6 +11921,7 @@
         "duration": {
           "rounds": 14400
         },
+        "speed": 60,
         "attacks": [
           {
             "name": "Otherworldly Slam",
@@ -12506,6 +12531,7 @@
       {
         "kind": "summonInline",
         "name": "Flaming Sphere",
+        "speed": 30,
         "size": "medium",
         "ac": 10,
         "hp": null,
@@ -12689,7 +12715,8 @@
         "count": 1,
         "duration": {
           "rounds": 60
-        }
+        },
+        "speed": 30
       }
     ],
     "lists": [
@@ -13707,6 +13734,7 @@
             "duration": {
               "rounds": 100
             },
+            "speed": 40,
             "attacks": [
               {
                 "name": "Poison Jab",
@@ -13753,6 +13781,7 @@
             "duration": {
               "rounds": 100
             },
+            "speed": 40,
             "attacks": [
               {
                 "name": "Poison Jab",
@@ -13806,6 +13835,7 @@
             "duration": {
               "rounds": 100
             },
+            "speed": 40,
             "attacks": [
               {
                 "name": "Poison Jab",
@@ -18284,7 +18314,8 @@
         "count": 1,
         "duration": {
           "rounds": 10
-        }
+        },
+        "speed": 30
       }
     ],
     "lists": [
@@ -24345,7 +24376,8 @@
         "count": 1,
         "duration": {
           "rounds": 14400
-        }
+        },
+        "speed": 30
       },
       {
         "kind": "note",
@@ -25997,6 +26029,7 @@
             "duration": {
               "rounds": 600
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Rend",
@@ -26065,6 +26098,7 @@
             "duration": {
               "rounds": 600
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Rend",
@@ -26133,6 +26167,7 @@
             "duration": {
               "rounds": 600
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Rend",
@@ -26201,6 +26236,7 @@
             "duration": {
               "rounds": 600
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Rend",
@@ -26269,6 +26305,7 @@
             "duration": {
               "rounds": 600
             },
+            "speed": 30,
             "attacks": [
               {
                 "name": "Rend",
@@ -27638,7 +27675,8 @@
         "count": 1,
         "duration": {
           "rounds": 60
-        }
+        },
+        "speed": 15
       }
     ],
     "lists": [

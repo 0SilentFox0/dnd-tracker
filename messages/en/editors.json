@@ -142,6 +142,8 @@
         "hpItem": "Object (no HP)",
         "count": "Count",
         "upcastEvery": "+1 per N levels",
+        "upcastCount": "Extra per step",
+        "speed": "Speed (ft)",
         "duration": "Duration (rounds)",
         "attacks": "Attacks (up to 6)",
         "addAttack": "+ attack",

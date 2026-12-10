@@ -176,15 +176,19 @@ describe('p11d group A data', () => {
         });
     });
 
-    it('enthrall imposes -10 on Perception checks', () => {
-        expect(effectsOf('enthrall')).toContainEqual(
-            expect.objectContaining({
-                kind: 'modifyStat',
-                stat: 'checkBonus',
-                skill: 'perception',
-                flat: -10,
-            })
-        );
+    it('enthrall imposes -10 on Perception only when the target is not an enemy', () => {
+        expect(effectsOf('enthrall')).toContainEqual({
+            kind: 'when',
+            if: { type: 'not', condition: { type: 'actorIsEnemy' } },
+            then: [
+                expect.objectContaining({
+                    kind: 'modifyStat',
+                    stat: 'checkBonus',
+                    skill: 'perception',
+                    flat: -10,
+                }),
+            ],
+        });
     });
 
     it('thaumaturgy offers Intimidation advantage', () => {
@@ -263,14 +267,16 @@ describe('p11d group A data', () => {
         });
     });
 
-    it('dream reaches any range and deals 3d6 psychic on a failed save', () => {
-        expect(get('dream').targeting).toMatchObject({ range: 600 });
-        expect(effectsOf('dream')).toContainEqual(
-            expect.objectContaining({
-                kind: 'dealDamage',
-                damageType: 'psychic',
-            })
-        );
+    it('dream is a utility cast: no-rest sheet flag plus askDm at any range', () => {
+        expect(get('dream')).toMatchObject({
+            executionMode: 'utility',
+            targeting: { range: 600 },
+        });
+        expect(kinds('dream')).toEqual(['sheetEffect', 'askDm', 'note']);
+        expect(effectsOf('dream')[0]).toMatchObject({
+            duration: { amount: 1, unit: 'day' },
+            modifiers: [{ kind: 'flag', flag: 'noRestBenefit' }],
+        });
     });
 
     it('magic-jar incapacitates the caster and grants Possess', () => {

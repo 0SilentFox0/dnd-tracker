@@ -555,3 +555,20 @@ describe('summonInline: статблок', () => {
         expect(m.combatStats.armorClass).toBe(14);
     });
 });
+
+describe('summonInline: speed', () => {
+    it('inlineUnitRow carries speed into the row and statblock, default 0', async () => {
+        const { inlineUnitRow } = await import(
+            '@/lib/utils/battle/summon/inline-summon'
+        );
+
+        const base = { name: 'Skeleton', size: 'medium' as const, ac: 13, hp: 13 };
+
+        const moving = inlineUnitRow({ ...base, speed: 30 }, 'u1', 'c1');
+
+        const still = inlineUnitRow(base, 'u2', 'c1');
+
+        expect(moving.speed).toBe(30);
+        expect(still.speed).toBe(0);
+    });
+});

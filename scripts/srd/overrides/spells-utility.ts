@@ -336,6 +336,7 @@ const DRACONIC_TYPES = ['acid', 'cold', 'fire', 'lightning', 'poison'] as const;
 
 const draconicSpirit = (damageType: string): SummonInlineEffect =>
     unit(`Draconic Spirit (${damageType})`, 'large', 14, 50, {
+        speed: 30,
         attacks: [
             {
                 name: 'Rend',
@@ -398,6 +399,7 @@ const objectForm = (
 ): SummonInlineEffect =>
     unit(`Animated Object (${size})`, size, ac, hp, {
         count,
+        speed: 30,
         attacks: [
             {
                 name: 'Slam',
@@ -417,11 +419,14 @@ const undeadForm = (
     name: string,
     ac: number,
     hp: number,
+    speed: number,
     attacks: NonNullable<SummonInlineEffect['attacks']>,
     abilities: NonNullable<SummonInlineEffect['abilities']> = []
 ): SummonInlineEffect =>
     unit(name, 'medium', ac, hp, {
         upcastEvery: 1,
+        upcastCount: 2,
+        speed,
         attacks,
         abilities: [
             {
@@ -446,6 +451,7 @@ const insectForm = (
     extra: NonNullable<SummonInlineEffect['attacks']> = []
 ): SummonInlineEffect =>
     unit(name, 'large', 15, 40, {
+        speed: 40,
         attacks: [
             {
                 name: 'Poison Jab',
@@ -890,9 +896,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
 
             // summons: stat blocks follow the SRD creature the spell conjures (count capped at 4)
-            'find-familiar': effects(SELF, [unit('Familiar', 'tiny', 12, 1)]),
+            'find-familiar': effects(SELF, [unit('Familiar', 'tiny', 12, 1, { speed: 30 })]),
             'find-steed': effects(SELF, [
                 unit('Otherworldly Steed', 'large', 12, 25, {
+                    speed: 60,
                     attacks: [
                         {
                             name: 'Otherworldly Slam',
@@ -907,7 +914,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 {
                     kind: 'chooseOne',
                     options: [
-                        undeadForm('Skeleton', 14, 13, [
+                        undeadForm('Skeleton', 14, 13, 30, [
                             {
                                 name: 'Shortsword',
                                 attackBonus: 5,
@@ -926,6 +933,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             'Zombie',
                             8,
                             15,
+                            20,
                             [
                                 {
                                     name: 'Slam',
@@ -959,6 +967,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             'create-undead': effects(SELF, [
                 unit('Ghoul', 'medium', 12, 22, {
                     count: 3,
+                    speed: 30,
                     attacks: [
                         {
                             name: 'Claws',
@@ -1017,6 +1026,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
             'arcane-hand': effects(SELF, [
                 unit('Arcane Hand', 'large', 18, 40, {
+                    speed: 60,
                     duration: rounds(MINUTE),
                     attacks: [
                         {
@@ -1083,16 +1093,19 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
             'unseen-servant': effects(SELF, [
                 unit('Unseen Servant', 'medium', 10, 1, {
+                    speed: 15,
                     duration: rounds(MINUTE * 6),
                 }),
             ]),
             'floating-disk': effects(SELF, [
                 unit('Floating Disk', 'medium', 10, null, {
+                    speed: 30,
                     duration: rounds(MINUTE * 6),
                 }),
             ]),
             'mage-hand': effects(SELF, [
                 unit('Spectral Hand', 'tiny', 10, null, {
+                    speed: 30,
                     duration: rounds(MINUTE),
                 }),
             ]),
@@ -1107,7 +1120,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 }),
             ]),
             simulacrum: effects(SELF, [
-                unit('Simulacrum', 'medium', 15, 40),
+                unit('Simulacrum', 'medium', 15, 40, { speed: 30 }),
                 note(
                     'A duplicate with half the creature hit points; the DM sets its stats and abilities.'
                 ),
@@ -1397,13 +1410,20 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ),
                 },
             ]),
+            // creatures being fought automatically succeed, so only a non-enemy target is debuffed
             enthrall: hostileSave(area('enemy', 20, 60), 'wisdom', [
                 {
-                    kind: 'modifyStat',
-                    stat: 'checkBonus',
-                    skill: 'perception',
-                    flat: -10,
-                    duration: rounds(MINUTE),
+                    kind: 'when',
+                    if: { type: 'not', condition: { type: 'actorIsEnemy' } },
+                    then: [
+                        {
+                            kind: 'modifyStat',
+                            stat: 'checkBonus',
+                            skill: 'perception',
+                            flat: -10,
+                            duration: rounds(MINUTE),
+                        },
+                    ],
                 },
             ]),
             'calm-emotions': hostileSave(
@@ -1836,6 +1856,13 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 ]
             ),
             'guards-and-wards': utility(SELF, [sheet(24, 'hour'), askDm()]),
+            dream: utility({ kind: 'enemy', range: 600 }, [
+                sheet(1, 'day', [{ kind: 'flag', flag: 'noRestBenefit' }]),
+                askDm(),
+                note(
+                    'A Wisdom save (confirmed by the DM) decides it: on a failure the target gets no benefit from its rest and takes 3d6 psychic damage on waking.'
+                ),
+            ]),
             'hallucinatory-terrain': utility(SELF, [sheet(1, 'day'), askDm()]),
             identify: utility(SELF, [askDm()]),
             'illusory-script': narrative(

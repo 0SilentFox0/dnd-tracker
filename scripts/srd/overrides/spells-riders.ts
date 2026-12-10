@@ -605,6 +605,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'summonInline',
                 name: 'Arcane Hand',
+                speed: 60,
                 size: 'large',
                 ac: 20,
                 hp: 40,
