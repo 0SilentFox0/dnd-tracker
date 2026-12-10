@@ -1005,7 +1005,7 @@
       "guaranteedHit": "гарантоване влучання",
       "resistance": "{mode, select, immune {імунітет: {type}} vuln {вразливість {type} {n}%} other {опір {type} {n}%}}{kind, select, ranged { (дальні атаки)} melee { (ближні атаки)} other {}}{hasSchool, select, yes { (заклинання школи {school})} other {}}",
       "spellAbsorb": "лікується на {percent}% шкоди від заклинань школи {school}",
-      "castSpellOnHit": "влучання накладає випадкове закляття (із {count})",
+      "castSpellOnHit": "{chance, plural, =100 {влучання накладає} other {влучання з шансом {chance}% накладає}} випадкове закляття (із {count})",
       "spellImmunity": "{hasIds, select, yes {імунітет до заклинань ({count})} other {імунітет до всіх заклинань}}{hasLevel, select, yes { рівня {level} і нижче} other {}}",
       "spellFailure": "{somatic, select, yes {заклинання з соматичним компонентом} other {{verbal, select, yes {заклинання з вербальним компонентом} other {заклинання}}}} провалюються з шансом {percent}%",
       "spellTargeting": "{scope, select, school {закляття школи {school}} ids {закляття ({count})} other {закляття}} — {mode, select, all {на всіх} other {по області (до {max} цілей)}}",

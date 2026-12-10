@@ -1005,7 +1005,7 @@
       "guaranteedHit": "guaranteed hit",
       "resistance": "{mode, select, immune {immunity: {type}} vuln {vulnerability {type} {n}%} other {resistance {type} {n}%}}{kind, select, ranged { (ranged attacks)} melee { (melee attacks)} other {}}{hasSchool, select, yes { (spells of school {school})} other {}}",
       "spellAbsorb": "heals for {percent}% of damage from spells of school {school}",
-      "castSpellOnHit": "a hit casts a random spell (of {count})",
+      "castSpellOnHit": "{chance, plural, =100 {a hit casts} other {a hit has a {chance}% chance to cast}} a random spell (of {count})",
       "spellImmunity": "{hasIds, select, yes {immunity to spells ({count})} other {immunity to all spells}}{hasLevel, select, yes { of level {level} or lower} other {}}",
       "spellFailure": "{somatic, select, yes {spells with a somatic component} other {{verbal, select, yes {spells with a verbal component} other {spells}}}} fail {percent}% of the time",
       "spellTargeting": "{scope, select, school {spells of school {school}} ids {spells ({count})} other {spells}} — {mode, select, all {on everyone} other {area (up to {max} targets)}}",

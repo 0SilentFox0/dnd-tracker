@@ -229,6 +229,7 @@
     "castSpellOnHit": {
       "label": "Закляття при влучанні",
       "fields": {
+        "chance": "Шанс, % (порожньо = кожне влучання)",
         "attackKind": "Лише атаки"
       },
       "options": {

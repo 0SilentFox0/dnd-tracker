@@ -127,7 +127,7 @@ function bakeOne(
     }
 }
 
-const bakesNow = (a: ResolvedAbility, p: BattleParticipant) =>
+export const bakesNow = (a: ResolvedAbility, p: BattleParticipant) =>
     a.trigger.event === 'passive' &&
     (!a.condition ||
         (isStaticCondition(a.condition) &&
@@ -136,6 +136,33 @@ const bakesNow = (a: ResolvedAbility, p: BattleParticipant) =>
                 event: null,
                 participants: [p],
             })));
+
+export const isKindScopedTargets = (e: ModifyStat) =>
+    (e.stat === 'maxTargets' || e.stat === 'minTargets') &&
+    e.attackKind !== undefined &&
+    (e.target ?? 'self') === 'self';
+
+export function kindTargetsBonus(
+    p: BattleParticipant,
+    kind: string,
+    stat: 'maxTargets' | 'minTargets' = 'maxTargets'
+): number {
+    return (p.battleData.resolvedAbilities ?? [])
+        .filter((a) => bakesNow(a, p))
+        .flatMap((a) => a.effects)
+        .filter(
+            (e): e is ModifyStat =>
+                e.kind === 'modifyStat' &&
+                e.stat === stat &&
+                e.attackKind === kind &&
+                isKindScopedTargets(e)
+        )
+        .reduce(
+            (sum, e) =>
+                sum + (e.flat !== undefined ? resolveFlat(e.flat, p) : 0),
+            0
+        );
+}
 
 function bakedEffects(
     p: BattleParticipant
@@ -146,7 +173,9 @@ function bakedEffects(
             ability.effects
                 .filter(
                     (e): e is ModifyStat =>
-                        e.kind === 'modifyStat' && isBakedStat(e.stat)
+                        e.kind === 'modifyStat' &&
+                        isBakedStat(e.stat) &&
+                        !isKindScopedTargets(e)
                 )
                 .map((effect) => ({
                     ability,

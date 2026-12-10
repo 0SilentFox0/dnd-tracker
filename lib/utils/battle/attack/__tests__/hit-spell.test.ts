@@ -27,14 +27,19 @@ const spellOf = (key: string): CastableSpell => {
     };
 };
 
-const mistress = (ids: string[]) =>
+const mistress = (ids: string[], chance?: number) =>
     makeParticipant({
         id: 'm',
         abilities: [
             resolved({
                 trigger: { event: 'passive' },
                 effects: [
-                    { kind: 'flag', flag: 'castSpellOnHit', spellIds: ids },
+                    {
+                        kind: 'flag',
+                        flag: 'castSpellOnHit',
+                        spellIds: ids,
+                        chance,
+                    },
                 ],
             }),
         ],
@@ -53,9 +58,10 @@ function run(
     ids: string[],
     keys: string[],
     target: ReturnType<typeof victim>,
-    rng = seq(0, 0.99)
+    rng = seq(0, 0.99),
+    chance?: number
 ) {
-    const attacker = mistress(ids);
+    const attacker = mistress(ids, chance);
 
     return castHitSpell({
         rules: DEFAULT_RULES,
@@ -107,6 +113,16 @@ describe('castHitSpell', () => {
         const r = run(['plague'], ['plague'], victim());
 
         expect(effectNames(r)).toContain('Чума');
+    });
+
+    it('chance: the proc roll gates the cast (first rng draw)', () => {
+        const miss = run(['frailty'], ['frailty'], victim(), seq(0.25), 25);
+
+        const hit = run(['frailty'], ['frailty'], victim(), seq(0.249, 0), 25);
+
+        expect(effectNames(miss)).toEqual([]);
+        expect(miss.messages).toEqual([]);
+        expect(effectNames(hit)).toContain('Немічність');
     });
 
     it('невідомий id заклинання пропускається', () => {

@@ -23,6 +23,7 @@ export const SPELL_FX_BY_NAME: Record<string, SpellFx> = {
         archetype: 'airsummon',
         element: 'lightning',
     },
+    'Прикликання обраного елементаля': { element: 'nature' },
     Аватар: { archetype: 'avatar', element: 'necrotic' },
     'Призив Фенікса': { archetype: 'phoenix', element: 'fire' },
     "Кам'яні шипи": { element: 'earth' },

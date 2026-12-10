@@ -4428,6 +4428,10 @@
         "verdict": "FULL",
         "keys": []
       },
+      "summon-chosen-elemental": {
+        "verdict": "FULL",
+        "keys": []
+      },
       "summon-fire-elemental": {
         "verdict": "FULL",
         "keys": []
@@ -4715,7 +4719,7 @@
         "keys": []
       },
       "personal-zehir": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "racial-mages-ultimate": {
@@ -4731,7 +4735,7 @@
         "keys": []
       },
       "compensation": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "racial-humans-basic": {
@@ -4799,7 +4803,7 @@
         "keys": []
       },
       "chosen-elemental": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "stunning-strike": {
@@ -4883,7 +4887,7 @@
         "keys": []
       },
       "double-shot": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "deaths-march": {

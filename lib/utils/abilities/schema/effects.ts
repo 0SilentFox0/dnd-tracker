@@ -234,6 +234,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
         ...flagBase,
         flag: z.literal('castSpellOnHit'),
         spellIds: z.array(z.string().min(1)).min(1),
+        chance: z.number().int().min(1).max(100).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
     }),
     z.object({

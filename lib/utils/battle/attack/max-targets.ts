@@ -1,4 +1,5 @@
 import { AttackType } from '@/lib/constants/battle';
+import { kindTargetsBonus } from '@/lib/utils/abilities/build/bake';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
@@ -28,6 +29,7 @@ export function attackMaxTargets(
 
     return Math.max(
         1,
-        attack.maxTargets ?? attacker.combatStats.maxTargets ?? 1
+        (attack.maxTargets ?? attacker.combatStats.maxTargets ?? 1) +
+            kindTargetsBonus(attacker, AttackType.RANGED)
     );
 }
