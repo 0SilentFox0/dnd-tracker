@@ -3,8 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Swords, Target } from 'lucide-react';
 
-import { SectionHeading } from './SectionHeading';
-
+import { SectionHeading } from '@/components/rich-page/profile/SectionHeading';
 import { signed } from '@/lib/utils/common/format';
 import type { UnitCardModel } from '@/lib/utils/units/card-model';
 
@@ -19,7 +18,7 @@ export function UnitActionsPanel({ card }: { card: UnitCardModel }) {
         <section className="space-y-3">
             <SectionHeading>{t('title')}</SectionHeading>
             {facts.multiattack && (
-                <p className="text-sm text-hud-muted">
+                <p className="text-base text-hud-muted">
                     {t('multiattack', { count: facts.multiattack })}
                 </p>
             )}
@@ -29,14 +28,14 @@ export function UnitActionsPanel({ card }: { card: UnitCardModel }) {
 
                     return (
                         <li key={i} className="min-w-0 space-y-0.5">
-                            <p className="flex items-center gap-2 text-base font-semibold text-hud-ink">
+                            <p className="flex items-center gap-2 text-lg font-semibold text-hud-ink">
                                 <Icon
                                     aria-hidden
                                     className="size-4 shrink-0 text-hud-muted"
                                 />
                                 <span className="min-w-0 break-words">{a.name}</span>
                             </p>
-                            <p className="hud-num text-sm break-words text-hud-muted">
+                            <p className="hud-num text-base break-words text-hud-muted">
                                 {t(a.kind)}
                                 {a.range ? ` · ${a.range}` : ''} ·{' '}
                                 {t('entry', {

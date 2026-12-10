@@ -5,5 +5,8 @@ export const spellKeys = {
         ['spells', campaignId, 'by-ids', idsKey] as const,
     detail: (campaignId: string, spellId: string) =>
         ['spell', campaignId, spellId] as const,
+    // own root, so spell detail invalidation does not refetch the profile
+    profile: (campaignId: string, spellId: string) =>
+        ['spell-profile', campaignId, spellId] as const,
     groups: (campaignId: string) => ['spell-groups', campaignId] as const,
 };

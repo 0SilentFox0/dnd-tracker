@@ -17,6 +17,7 @@ import { UnitPageTop } from '@/components/units/page/UnitPageTop';
 import { UnitTraitsPanel } from '@/components/units/page/UnitTraitsPanel';
 // deep import: the barrel would pull the ability schema and zod into the battle entry chunk
 import { useUnitPage } from '@/lib/hooks/units/useUnitPage';
+import { cn } from '@/lib/utils';
 
 export function UnitPageClient({
     campaignId,
@@ -37,7 +38,7 @@ export function UnitPageClient({
             >
                 {(unit) =>
                     model && (
-                        <article className={ORNATE_CARD_CLASS}>
+                        <article className={cn(ORNATE_CARD_CLASS, "min-[1900px]:[zoom:1.2] min-[2500px]:[zoom:1.4]")}>
                             <OrnateCorners />
                             <div className="relative grid gap-6 p-5 sm:p-7 md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]">
                                 <UnitPagePortrait card={model.card} />

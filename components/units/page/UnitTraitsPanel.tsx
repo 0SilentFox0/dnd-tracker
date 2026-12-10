@@ -2,16 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 
-import { SectionHeading } from './SectionHeading';
-
 import { AbilityFlow } from '@/components/abilities/flow/AbilityFlow';
+import { SectionHeading } from '@/components/rich-page/profile/SectionHeading';
 import type { UnitTraitLine } from '@/lib/utils/units/page-model';
 
 export function UnitTraitLineRow({ line }: { line: UnitTraitLine }) {
     return (
         <li className="min-w-0 space-y-1.5">
             {line.name && (
-                <p className="text-base font-semibold break-words text-hud-ink">
+                <p className="text-lg font-semibold break-words text-hud-ink">
                     {line.name}
                 </p>
             )}

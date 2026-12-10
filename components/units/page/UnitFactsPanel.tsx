@@ -80,7 +80,7 @@ export function UnitFactsPanel({ facts, cr }: FactsPanelProps) {
                     }
                 >
                     <dt className="hud-label">{label}</dt>
-                    <dd className="text-sm break-words text-hud-ink">{value}</dd>
+                    <dd className="text-base break-words text-hud-ink">{value}</dd>
                 </div>
             ))}
         </dl>

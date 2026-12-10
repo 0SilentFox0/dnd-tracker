@@ -153,6 +153,7 @@ export function SpellEditForm({
         >
             <SpellFormBody
                 campaignId={id}
+                spellId={spellId}
                 form={{ data: formData, set: setFormData }}
                 spellGroups={spellGroups}
                 submit={{

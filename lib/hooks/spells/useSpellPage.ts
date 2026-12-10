@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo } from 'react';
 
+import { useSpellProfile } from './useSpellProfile';
 import { useMoveSpellToGroup, useSpell, useSpellGroups } from './useSpells';
 
 // deep import: the units barrel imports the spells barrel (cycle)
@@ -11,6 +12,8 @@ import { spellFlowModel } from '@/lib/utils/spells/flow-model';
 
 export function useSpellPage(campaignId: string, spellId: string) {
     const query = useSpell(campaignId, spellId);
+
+    const profile = useSpellProfile(campaignId, spellId);
 
     const { data: groups = [] } = useSpellGroups(campaignId);
 
@@ -49,6 +52,7 @@ export function useSpellPage(campaignId: string, spellId: string) {
         groups,
         knownBy,
         hrefs,
+        profile,
         actions: { moveToGroup },
     };
 }

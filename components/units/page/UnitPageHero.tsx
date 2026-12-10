@@ -55,7 +55,7 @@ export function UnitPageHero({ model }: { model: UnitPageModel }) {
                         {card.name}
                     </h1>
                     {subtitle && (
-                        <p className="text-base break-words text-hud-muted">
+                        <p className="text-lg break-words text-hud-muted">
                             {subtitle}
                         </p>
                     )}
@@ -95,7 +95,7 @@ export function UnitPageHero({ model }: { model: UnitPageModel }) {
                         >
                             {a.score}
                         </span>
-                        <span className="hud-num text-sm text-hud-muted">
+                        <span className="hud-num text-base text-hud-muted">
                             {signed(a.mod)}
                         </span>
                     </li>

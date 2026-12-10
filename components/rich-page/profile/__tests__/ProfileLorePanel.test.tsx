@@ -3,7 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { UnitLorePanel } from '../UnitLorePanel';
+import { ProfileLorePanel } from '../ProfileLorePanel';
+import type { ProfileLabels } from '../types';
 
 import type { RichDoc } from '@/types/scenario';
 
@@ -17,40 +18,49 @@ afterEach(cleanup);
 
 const empty: RichDoc = { type: 'doc', content: [] };
 
+const labels: ProfileLabels = {
+    lore: 'Lore',
+    facts: 'Facts',
+    gallery: 'Gallery',
+    edit: 'Edit',
+    done: 'Done',
+    emptyLore: 'No lore',
+    emptyFacts: 'No facts',
+    tags: 'Tags',
+};
+
 const edit = {
     onChange: vi.fn(),
     image: { upload: vi.fn(), uploading: false },
 };
 
-const renderPanel = (props: Parameters<typeof UnitLorePanel>[0]) =>
+const renderPanel = (props: Parameters<typeof ProfileLorePanel>[0]) =>
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <UnitLorePanel {...props} />
+            <ProfileLorePanel {...props} />
         </QueryClientProvider>
     );
 
-describe('UnitLorePanel', () => {
+describe('ProfileLorePanel', () => {
     it('has no toggle without edit', () => {
-        renderPanel({ campaignId: 'c', lore: empty });
+        renderPanel({ campaignId: 'c', lore: empty, labels });
 
         expect(screen.queryByRole('button')).toBeNull();
-        expect(screen.getByText('units.view.profile.emptyLore')).toBeTruthy();
+        expect(screen.getByText('No lore')).toBeTruthy();
     });
 
     it('shows the placeholder and a toggle that opens the editor', () => {
-        renderPanel({ campaignId: 'c', lore: empty, edit });
+        renderPanel({ campaignId: 'c', lore: empty, labels, edit });
 
-        expect(screen.getByText('units.view.profile.emptyLore')).toBeTruthy();
+        expect(screen.getByText('No lore')).toBeTruthy();
 
-        fireEvent.click(
-            screen.getByRole('button', { name: 'units.view.profile.edit' })
-        );
+        fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
 
         expect(
             screen
-                .getByRole('button', { name: 'units.view.profile.done' })
+                .getByRole('button', { name: 'Done' })
                 .getAttribute('aria-pressed')
         ).toBe('true');
-        expect(screen.queryByText('units.view.profile.emptyLore')).toBeNull();
+        expect(screen.queryByText('No lore')).toBeNull();
     });
 });

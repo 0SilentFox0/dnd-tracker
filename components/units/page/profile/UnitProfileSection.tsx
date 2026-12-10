@@ -2,11 +2,10 @@
 
 import type { UseQueryResult } from '@tanstack/react-query';
 
-import { UnitGalleryPanel } from './UnitGalleryPanel';
-import { UnitLorePanel } from './UnitLorePanel';
-import { UnitProfileFacts } from './UnitProfileFacts';
-import { UnitProfileLoader } from './UnitProfileLoader';
+import { UnitProfileLoader, useUnitProfileLabels } from './UnitProfileLoader';
 
+import { ProfileSections } from '@/components/rich-page/profile/ProfileSections';
+import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/unit-profile';
 import type { UnitProfileResponse } from '@/types/unit-profile';
 
 export function UnitProfileSection({
@@ -18,48 +17,21 @@ export function UnitProfileSection({
     unitId: string;
     query: UseQueryResult<UnitProfileResponse>;
 }) {
+    const labels = useUnitProfileLabels();
+
     return (
         <UnitProfileLoader
             campaignId={campaignId}
             unitId={unitId}
             query={query}
         >
-            {({ values, image, update, canEdit }) => (
-                <>
-                    <UnitLorePanel
-                        campaignId={campaignId}
-                        lore={values.lore}
-                        edit={
-                            canEdit
-                                ? { image, onChange: (lore) => update({ lore }) }
-                                : undefined
-                        }
-                    />
-                    <UnitProfileFacts
-                        campaignId={campaignId}
-                        facts={values.facts}
-                        edit={
-                            canEdit
-                                ? {
-                                      image,
-                                      onChange: (facts) => update({ facts }),
-                                  }
-                                : undefined
-                        }
-                    />
-                    <UnitGalleryPanel
-                        urls={values.gallery}
-                        edit={
-                            canEdit
-                                ? {
-                                      image,
-                                      onChange: (gallery) =>
-                                          update({ gallery }),
-                                  }
-                                : undefined
-                        }
-                    />
-                </>
+            {(state) => (
+                <ProfileSections
+                    campaignId={campaignId}
+                    state={state}
+                    labels={labels}
+                    galleryMax={UNIT_PROFILE_GALLERY_MAX}
+                />
             )}
         </UnitProfileLoader>
     );

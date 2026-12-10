@@ -426,5 +426,9 @@
     },
     "loading": "Loading spell…",
     "notFound": "Spell not found"
+  },
+  "validation": {
+    "profileImage": "An image in the profile must be uploaded to this campaign's storage",
+    "profileTooLarge": "The profile text is too large"
   }
 }
