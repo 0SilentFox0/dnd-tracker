@@ -1,3 +1,5 @@
+// Do NOT run against a campaign linked with scripts/templates/link-campaign.ts (an origin campaign whose
+// createdFromId is the template): it would overwrite DM-written profiles; those get lore via source-sync.
 import { contentFiles, type Kind, parseKind, readBatch } from './content';
 
 import { prisma } from '@/lib/db';

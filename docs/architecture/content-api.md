@@ -224,6 +224,15 @@
 - **UI (3b)** — кнопка «Оновлення з шаблону» в налаштуваннях кампанії і «Оновлення з джерела» в банері шаблону (лише ДМ і лише з `createdFromId`) відкриває `SourceSyncDialog` (`components/campaigns/templates`): групи за scope, галочки за замовчуванням лише для `new`/`updated`, «Також буде додано» (транзитивні `requires`), підтвердження видалень і «Ігнорувати», після 409 — примітка й свіжий список. Шари: `lib/api/source-sync.ts` → `lib/hooks/campaigns/useSourceSync.ts` → чиста логіка `lib/utils/campaigns/source-sync.ts`. Diff запитується лише при відкритому діалозі.
 - Обмеження: персонажі, бої й сценарій не синхронізуються; у «Змінено: …» — назви колонок без перекладу; id наявних записів не змінюються; файли треків у Storage не видаляються; ключі JSON-об'єктів не перекладаються (як і в `importBundle`).
 
+## Прив'язка наявної кампанії до шаблону
+
+Для кампанії, з якої шаблон створено «Зберегти як шаблон» (випадок HOMM5 → `heroes-homm`) або яка не має `createdFromId`: `scripts/templates/link-campaign.ts <campaignId> <templateKey|templateId>`. Спочатку dry-run (типовий режим: звіт по видах — збіги за методом, неоднозначні, без пари, `requiresUnlinked`), потім `--apply` (одна транзакція; відмовляє, якщо `requiresUnlinked` не порожній, ціль не localhost без `--allow-remote`, шаблон має `baseSourceId`).
+
+- **Збіг** (один-до-одного, унікальний з обох боків, лише рядки без `sourceId`): `lineage` (`sourceId` рядка шаблону = id локального) → точна назва → локалізована назва (`localizedExport` з тим самим словником, що й sync) → `--map pairs.json` (`{ "<sourceId>": "<localId>" }`). `tracks` лише через `--kinds`; `--no-lineage` вимикає перший метод.
+- **Запис**: `sourceId` = id рядка шаблону, `sourceHash` = null; `createdFromId` = шаблон; `locale` (`--locale`, типово `uk`), якщо порожня (sync без неї бере `en`); `campaign_source_syncs` з baseline: збіги без запису (відмінності → `conflict`), рядки джерела без пари B=S (приховані; `--offer-new` — показати як `new`), `rules[k]='linked'`, `settings` = хеш джерела, профілі без baseline (порожній локальний профіль → `updated`, написаний ДМ → `conflict`, безпечне застосування його не чіпає). Цикл `template.createdFromId` → кампанія розривається (+ видаляється sync-рядок шаблону).
+- **Відкат**: перед записом пишеться `~/backups/link-<id>-<ts>.json` (`--backup` змінює шлях), `--rollback <файл>` повертає `sourceId`/`sourceHash`, `createdFromId`/`locale` і sync-рядки (створений видаляє, видалений відновлює); профілі, додані вже після sync, відкат не прибирає.
+- Після прив'язки «Оновлення з шаблону» показує багато `conflict` (різниця між кампанією й шаблоном) — це шум, але безпечний: нічого не перезаписується без вибору ДМ. `scripts/content/profiles/load.ts` на таку кампанію не запускати.
+
 ## Монстри й площі (етап 4f-5a)
 
 - `units.statblock` — тип/розмір/світогляд, чуття (дальності у футах), рух (`fly`, `swim`, `climb`, `burrow`, `hover`), мови, телепатія й `lairResistances`. `units.spellcasting` — характеристика, СК, бонус атаки та `spells [{ spellId, perBattle?, recharge?, castLevel?, dc?, attackBonus?, legendaryOnly? }]`. `recharge` має поріг 4/5/6; обмеження діють у межах бою.
