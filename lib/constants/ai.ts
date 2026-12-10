@@ -134,6 +134,7 @@ export const AI_LIMITS = {
     slimOutputChars: 2000,
     toolResultChars: 31_500,
     schemaToolChars: 23_000,
+    schemaContentChars: 9_700,
     toolResultJsonChars: 20_000,
     toolOutputBoundChars: 22_000,
     keptReadingChars: 60_000,

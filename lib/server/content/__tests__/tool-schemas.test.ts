@@ -9,10 +9,12 @@ import {
     STUB_DEFS,
 } from '@/lib/server/content/tool-schemas';
 
-const fits = (v: unknown) =>
-    expect(JSON.stringify(v).length).toBeLessThanOrEqual(
-        AI_LIMITS.schemaToolChars
-    );
+const fitsWithin = (v: unknown, max: number) =>
+    expect(JSON.stringify(v).length).toBeLessThanOrEqual(max);
+
+const fits = (v: unknown) => fitsWithin(v, AI_LIMITS.schemaToolChars);
+
+const fitsContent = (v: unknown) => fitsWithin(v, AI_LIMITS.schemaContentChars);
 
 const refsResolve = (v: Record<string, unknown>) => {
     const defs = (v.$defs ?? {}) as Record<string, unknown>;
@@ -30,11 +32,19 @@ describe('contentSchema', () => {
             for (const op of ['create', 'update'] as const) {
                 const s = contentSchema({ kind: kind as never, op });
 
-                fits(s);
+                fitsContent(s);
                 refsResolve(s);
             }
         }
     );
+
+    it('spells create stays below schemaContentChars', () => {
+        expect(
+            JSON.stringify(contentSchema({ kind: 'spells', op: 'create' }))
+                .length
+        ).toBeLessThan(AI_LIMITS.schemaContentChars);
+        expect(AI_LIMITS.schemaContentChars).toBeLessThanOrEqual(16_000);
+    });
 
     it('юніт: Ability — заглушка з підказкою', () => {
         const s = contentSchema({ kind: 'units' }) as {
@@ -59,7 +69,8 @@ describe('contentSchema', () => {
     it('abilities — вміщається, ефекти перелічені, а не вбудовані', () => {
         const s = contentSchema({ kind: 'abilities' });
 
-        fits(s);
+        fitsContent(s);
+        fitsWithin(s, 8000);
         refsResolve(s);
         expect(JSON.stringify(s)).toContain('modifyStat');
         expect(JSON.stringify(s)).not.toContain('"Effect.modifyStat":{"type"');
@@ -135,6 +146,21 @@ describe('contentSchema', () => {
                     def: 'Nope',
                     defs: STUB_DEFS.join(', '),
                 }),
+            })
+        );
+    });
+
+    it('def together with effectKind -> 400 invalid args', () => {
+        expect(() =>
+            contentSchema({
+                kind: 'abilities',
+                effectKind: 'flag',
+                def: 'Condition',
+            })
+        ).toThrow(
+            expect.objectContaining({
+                message: API_ERRORS.INVALID_BODY,
+                status: 400,
             })
         );
     });

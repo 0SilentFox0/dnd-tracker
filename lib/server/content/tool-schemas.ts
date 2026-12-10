@@ -138,6 +138,9 @@ function compute(input: {
     const { kind } = input;
 
     if (input.def !== undefined) {
+        if (input.effectKind !== undefined)
+            throw new ContentError(API_ERRORS.INVALID_BODY, 400);
+
         if (!STUB_DEFS.includes(input.def)) {
             throw new ContentError(
                 API_ERRORS.ASSISTANT_SCHEMA_DEF_UNKNOWN,
