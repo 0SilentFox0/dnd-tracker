@@ -23,7 +23,10 @@ const SWORD: BattleAttack = {
 const web = (over: Partial<NonNullable<ActiveEffect['breakable']>> = {}) =>
     makeEffect('web', {
         type: 'condition',
-        effects: [{ type: 'restrained', value: 1 }],
+        effects: [
+            { type: 'restrained', value: 1 },
+            { type: 'disadvantage_attack', value: 1 },
+        ],
         breakable: { ac: 10, hp: 5, vulnerable: ['fire'], immune: ['poison'], ...over },
     });
 

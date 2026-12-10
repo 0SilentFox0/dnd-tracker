@@ -274,6 +274,7 @@
         "qualities": "Якості",
         "ignoreAp": "Ігнорує AP",
         "magical": "Магічна",
+        "castSl": "SL касту (мін.)",
         "onHit": "На влучання (дані)"
       },
       "options": {

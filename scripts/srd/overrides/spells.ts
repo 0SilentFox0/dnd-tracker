@@ -2123,6 +2123,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                     immune: ['cold', 'poison', 'psychic'],
                     remnant: {
                         save: { ability: 'constitution' },
+                        saveHalf: true,
                         upcastDice: 1,
                         effects: [
                             {

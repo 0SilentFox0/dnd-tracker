@@ -14,6 +14,8 @@ import {
 } from '@/systems/wfrp/server/battle/sustain-zone-mutation';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
+const CANON_RULES = { ...WFRP_RULES, edition: { preset: 'canon5e' } } as typeof WFRP_RULES;
+
 const zone = (over: Record<string, unknown> = {}) => ({
     casterId: 'hero',
     spellId: 's',
@@ -39,7 +41,8 @@ const map = (zoneOver: Record<string, unknown> = {}) =>
 
 const ctx = (m: BattleMapConfig | null = map()) =>
     context({
-        meta: { ...context().meta, rules: WFRP_RULES, map: m },
+        scene: { ...context().scene, round: 2 },
+        meta: { ...context().meta, rules: CANON_RULES, map: m },
     });
 
 const body = (over: Record<string, unknown> = {}) => ({
@@ -47,6 +50,17 @@ const body = (over: Record<string, unknown> = {}) => ({
     zoneId: 'z1',
     roll: 1,
     ...over,
+});
+
+describe('sustainZoneMutation edition', () => {
+    it('refuses outside the canon magic model', () => {
+        expect(() =>
+            sustainZoneMutation(
+                context({ meta: { ...context().meta, rules: WFRP_RULES, map: map() } }),
+                body()
+            )
+        ).toThrow(WFRP_ERRORS.MOMENTUM_UNSUPPORTED);
+    });
 });
 
 describe('sustainedMap', () => {

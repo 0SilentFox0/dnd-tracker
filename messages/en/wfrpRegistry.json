@@ -274,6 +274,7 @@
         "qualities": "Qualities",
         "ignoreAp": "Ignores AP",
         "magical": "Magical",
+        "castSl": "Cast SL (min)",
         "onHit": "On hit (data)"
       },
       "options": {

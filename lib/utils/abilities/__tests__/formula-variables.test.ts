@@ -121,6 +121,7 @@ describe('formula variables', () => {
             'prof',
             's',
             'sb',
+            'spell_mod',
             'str_mod',
             'str_score',
             't',

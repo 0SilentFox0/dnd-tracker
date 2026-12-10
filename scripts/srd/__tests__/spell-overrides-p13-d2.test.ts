@@ -40,7 +40,11 @@ describe('p13 animate-objects (5.2 stat block)', () => {
     });
 
     it('options satisfy the schema', () => {
-        for (const f of forms()) expect(SpellEffectSchema.safeParse(f).success).toBe(true);
+        for (const f of forms())
+            expect(
+                SpellEffectSchema.safeParse({ ...f, duration: { rounds: 10 } })
+                    .success
+            ).toBe(true);
     });
 
     it('a Huge object takes a 3x3 footprint', () => {

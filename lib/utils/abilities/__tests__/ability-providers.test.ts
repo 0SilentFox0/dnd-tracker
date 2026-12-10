@@ -59,6 +59,7 @@ describe('ability variables by owner', () => {
             'int_score',
             'lost_hp_percent',
             'prof',
+            'spell_mod',
             'str_mod',
             'str_score',
             'wis_mod',

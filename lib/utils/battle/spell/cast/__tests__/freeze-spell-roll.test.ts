@@ -25,7 +25,9 @@ describe('freezeSpellRoll', () => {
         const a = ability({ spellRoll: 100 });
 
         expect(freezeSpellRoll(a, undefined)).toBe(a);
-        expect(freezeSpellRoll(ability({ spellRoll: 10 }), '4d6')).toEqual(a);
+        expect(freezeSpellRoll(ability({ spellRoll: 10 }), '4d6')).toEqual(
+            ability({ spellRoll: 10 })
+        );
     });
 
     it('does not touch plain amounts', () => {

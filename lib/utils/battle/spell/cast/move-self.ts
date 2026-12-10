@@ -1,7 +1,7 @@
 import { TARGETING_BOUNDS } from '@/lib/constants/spells';
 import { joinLines, textRef } from '@/lib/i18n/text-ref';
 import { cellsAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
-import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { gridOf, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import {
     cellDistance,
     cellsByRing,
@@ -166,11 +166,7 @@ export function moveToAimEnd(
         aim,
         rules
     )
-        .map((k) => {
-            const [x, y] = k.split(',').map(Number);
-
-            return { x, y };
-        })
+        .map(parseCellKey)
         .reduce<GridPoint | null>(
             (far, c) =>
                 !far ||

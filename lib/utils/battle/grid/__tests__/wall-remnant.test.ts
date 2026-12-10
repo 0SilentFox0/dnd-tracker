@@ -20,6 +20,7 @@ const spell = { id: 'ice', name: 'Ice', level: 6 } as unknown as CastableSpell;
 
 const remnant: ZoneTrigger = {
     save: { ability: 'constitution' },
+    saveHalf: true,
     upcastDice: 1,
     effects: [
         {
@@ -105,6 +106,20 @@ const mage = (): BattleParticipant => {
     return {
         ...base,
         basicInfo: { ...base.basicInfo, id: 'mage' },
+        battleData: {
+            ...base.battleData,
+            activeEffects: [
+                {
+                    id: 'conc',
+                    name: 'Ice',
+                    type: 'buff',
+                    duration: 10,
+                    appliedAt: { round: 1, timestamp: new Date(0) },
+                    effects: [],
+                    concentration: { castId: 'c1', spellName: 'Ice' },
+                },
+            ],
+        },
     };
 };
 
@@ -118,10 +133,12 @@ const foe = (): BattleParticipant => {
     };
 };
 
-const enter = (map: ReturnType<typeof cast>, dc: number, round = 2) => {
-    const [zoneId] = Object.keys(map.spellZones ?? {});
+const enter = (base: ReturnType<typeof cast>, dc: number, round = 2) => {
+    const [zoneId] = Object.keys(base.spellZones ?? {});
 
-    const zone = map.spellZones![zoneId];
+    const zone = { ...base.spellZones![zoneId], dc };
+
+    const map = { ...base, spellZones: { ...base.spellZones, [zoneId]: zone } };
 
     const out = fireZoneTrigger(
         [mage(), foe()],

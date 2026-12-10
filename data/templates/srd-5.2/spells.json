@@ -28441,6 +28441,7 @@
             "save": {
               "ability": "constitution"
             },
+            "saveHalf": true,
             "upcastDice": 1,
             "effects": [
               {
