@@ -242,7 +242,24 @@ export function zoneCasterTurnStart(
 
         map = shifted.map;
         fireAt(zoneId, shifted.uncovered, 'onExit', (z) => z.triggers.onExit);
-        fireAt(zoneId, shifted.covered, 'onEnter', (z) => z.triggers.onEnter);
+        const carried = new Set(
+            zone.move?.carry
+                ? ps
+                      .filter((p) =>
+                          p.battleData.activeEffects.some(
+                              (e) => e.carriedByZone === zoneId
+                          )
+                      )
+                      .map((p) => p.basicInfo.id)
+                : []
+        );
+
+        fireAt(
+            zoneId,
+            shifted.covered.filter((id) => !carried.has(id)),
+            'onEnter',
+            (z) => z.triggers.onEnter
+        );
     }
 
     return { participants: ps, map, messages };

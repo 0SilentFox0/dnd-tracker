@@ -26,6 +26,22 @@ export function tagCarried(
     });
 }
 
+/** Effects the cast itself put on creatures (not yet tagged) are carried by the zone it created */
+export function tagCastCarried(
+    after: BattleParticipant[],
+    before: BattleParticipant[],
+    targetIds: string[],
+    zoneId: string
+): BattleParticipant[] {
+    return targetIds.reduce((ps, id) => {
+        const prior = before.find((p) => p.basicInfo.id === id);
+
+        return prior
+            ? tagCarried(ps, id, prior.battleData.activeEffects, zoneId)
+            : ps;
+    }, after);
+}
+
 /** Bearers of a carrying zone's effects move by the same vector as the zone */
 export function carryParticipants(
     map: BattleMapConfig,

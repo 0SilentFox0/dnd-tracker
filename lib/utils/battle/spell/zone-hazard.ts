@@ -155,7 +155,7 @@ export function registerZone({
     };
 }
 
-const zoneIdOf = (
+export const zoneIdOf = (
     casterId: string | undefined,
     spell: CastableSpell,
     round: number,
