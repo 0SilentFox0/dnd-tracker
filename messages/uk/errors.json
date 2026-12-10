@@ -475,6 +475,7 @@
   "assistantExecutionPolicyUnavailable": "Політика виконання недоступна",
   "assistantNoteSelectionRequired": "Потрібен явний вибір приміток у застосунку",
   "assistantEffectKindUnknown": "Невідомий вид ефекту «{kind}». Допустимі: {kinds}",
+  "assistantSchemaDefUnknown": "Невідоме визначення схеми «{def}». Допустимі: {defs}",
   "itemTemplateNeedsBase": "Шаблон має містити '{base}'",
   "itemParameterDuplicate": "Параметр має бути унікальним",
   "itemSpellsNeedCharges": "Заклинання предмета потребують зарядів або ознаки витратного предмета",

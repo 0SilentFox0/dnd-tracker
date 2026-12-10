@@ -475,6 +475,7 @@
   "assistantExecutionPolicyUnavailable": "Execution policy unavailable",
   "assistantNoteSelectionRequired": "An explicit note selection in the app is required",
   "assistantEffectKindUnknown": "Unknown effect kind \"{kind}\". Allowed: {kinds}",
+  "assistantSchemaDefUnknown": "Unknown schema def \"{def}\". Allowed: {defs}",
   "itemTemplateNeedsBase": "The template must contain '{base}'",
   "itemParameterDuplicate": "The parameter must be unique",
   "itemSpellsNeedCharges": "Item spells need charges or the consumable flag",

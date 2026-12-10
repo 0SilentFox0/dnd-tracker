@@ -3,11 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { AI_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
-import { contentSchema, EFFECT_KINDS } from '@/lib/server/content/tool-schemas';
+import {
+    contentSchema,
+    EFFECT_KINDS,
+    STUB_DEFS,
+} from '@/lib/server/content/tool-schemas';
 
 const fits = (v: unknown) =>
     expect(JSON.stringify(v).length).toBeLessThanOrEqual(
-        AI_LIMITS.toolResultChars
+        AI_LIMITS.schemaToolChars
     );
 
 const refsResolve = (v: Record<string, unknown>) => {
@@ -87,6 +91,58 @@ describe('contentSchema', () => {
                 }),
             })
         );
+    });
+
+    it('spells create: heavy defs are stubs pointing to def', () => {
+        const s = contentSchema({ kind: 'spells', op: 'create' }) as {
+            $defs: Record<string, Record<string, unknown>>;
+        };
+
+        expect(s.$defs.SpellTargeting.description).toContain(
+            'def: "SpellTargeting"'
+        );
+        expect(s.$defs.SpellTargeting).not.toHaveProperty('properties');
+    });
+
+    it('def selector returns the real schema with other stubs kept', () => {
+        const s = contentSchema({ kind: 'spells', def: 'SpellTargeting' }) as {
+            description?: string;
+            $defs: Record<string, Record<string, unknown>>;
+        };
+
+        expect(s.description).toBeUndefined();
+        expect(JSON.stringify(s).length).toBeGreaterThan(5000);
+        fits(s);
+        refsResolve(s);
+
+        expect(s.$defs.Condition.description).toContain('def: "Condition"');
+        expect(s.$defs.Condition).not.toHaveProperty('properties');
+    });
+
+    it.each(STUB_DEFS)('def %s fits and resolves', (def) => {
+        const s = contentSchema({ kind: 'spells', def });
+
+        fits(s);
+        refsResolve(s);
+    });
+
+    it('unknown def -> 400 listing STUB_DEFS', () => {
+        expect(() => contentSchema({ kind: 'spells', def: 'Nope' })).toThrow(
+            expect.objectContaining({
+                message: API_ERRORS.ASSISTANT_SCHEMA_DEF_UNKNOWN,
+                status: 400,
+                params: expect.objectContaining({
+                    def: 'Nope',
+                    defs: STUB_DEFS.join(', '),
+                }),
+            })
+        );
+    });
+
+    it('abilities schema stays small', () => {
+        expect(
+            JSON.stringify(contentSchema({ kind: 'abilities' })).length
+        ).toBeLessThan(8000);
     });
 
     it('listFields оголошені для кожного ресурсу', () => {

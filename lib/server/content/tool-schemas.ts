@@ -34,9 +34,30 @@ const EFFECT_STOPS: Readonly<Record<string, string>> = {
     ),
 };
 
+export const STUB_DEFS: readonly string[] = [
+    'SpellTargeting',
+    'Condition',
+    'Trigger',
+    'ZoneTrigger',
+    'SpellTargetFilter',
+];
+
+const STUB_KIND: Readonly<Record<string, string>> = {
+    Condition: 'abilities',
+    Trigger: 'abilities',
+};
+
+const STUB_STOPS: Readonly<Record<string, string>> = Object.fromEntries(
+    STUB_DEFS.map((d) => [
+        d,
+        `Schema: content_schema(kind: "${STUB_KIND[d] ?? 'spells'}", def: "${d}")`,
+    ])
+);
+
 const STOPS: Readonly<Record<string, string>> = {
     Ability: 'Ability schema: content_schema(kind: "abilities")',
     ...EFFECT_STOPS,
+    ...STUB_STOPS,
 };
 
 const resources = Object.values(CONTENT_RESOURCES) as AnyContentResource[];
@@ -112,12 +133,28 @@ function compute(input: {
     kind: SchemaTarget;
     op?: 'create' | 'update';
     effectKind?: string;
+    def?: string;
 }): Schema {
     const { kind } = input;
 
+    if (input.def !== undefined) {
+        if (!STUB_DEFS.includes(input.def)) {
+            throw new ContentError(
+                API_ERRORS.ASSISTANT_SCHEMA_DEF_UNKNOWN,
+                400,
+                undefined,
+                { def: input.def, defs: STUB_DEFS.join(', ') }
+            );
+        }
+
+        const { [input.def]: _own, ...stops } = STOPS;
+
+        return build(input.def, stops);
+    }
+
     if (kind === 'abilities') {
         if (input.effectKind === undefined)
-            return build('Ability', EFFECT_STOPS);
+            return build('Ability', { ...EFFECT_STOPS, ...STUB_STOPS });
 
         if (!EFFECT_KINDS.includes(input.effectKind)) {
             throw new ContentError(
@@ -128,7 +165,7 @@ function compute(input: {
             );
         }
 
-        return build(`Effect.${input.effectKind}`, {});
+        return build(`Effect.${input.effectKind}`, STUB_STOPS);
     }
 
     if (kind === 'rules') return build('RulesetPatch', STOPS);
@@ -147,8 +184,9 @@ export function contentSchema(input: {
     kind: SchemaTarget;
     op?: 'create' | 'update';
     effectKind?: string;
+    def?: string;
 }): Schema {
-    const key = `${input.kind}|${input.op ?? ''}|${input.effectKind ?? ''}`;
+    const key = `${input.kind}|${input.op ?? ''}|${input.effectKind ?? ''}|${input.def ?? ''}`;
 
     let hit = memo.get(key);
 
