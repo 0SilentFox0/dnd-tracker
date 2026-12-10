@@ -52,7 +52,7 @@ export const ApplyConditionSchema = z.object({
         .object({
             ability: z.enum(ABILITY_KEYS),
             tally: SaveTallySchema.optional(),
-            when: z.literal('noSightOfSource').optional(),
+            when: z.enum(['noSightOfSource', 'trigger']).optional(),
             by: z.literal('action').optional(),
         })
         .optional(),

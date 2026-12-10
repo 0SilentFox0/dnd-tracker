@@ -407,6 +407,7 @@ const CharmSchema = z.object({
     kind: z.literal('charm'),
     duration: DurationSchema,
     affectsHeroes: z.boolean().optional(),
+    linkedToCondition: LinkedToConditionSchema.optional(),
     ...target,
 });
 

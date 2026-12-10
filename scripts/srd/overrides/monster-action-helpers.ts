@@ -32,12 +32,18 @@ export const cond = (
     n = 99,
     more: {
         saveEnds?: 'strength' | 'wisdom' | 'constitution';
+        saveWhen?: 'trigger';
         escape?: true | number;
     } = {}
 ): SpellEffect => ({
     kind: 'applyCondition',
     condition,
     duration: { rounds: n },
-    ...(more.saveEnds && { saveEnds: { ability: more.saveEnds } }),
+    ...(more.saveEnds && {
+        saveEnds: {
+            ability: more.saveEnds,
+            ...(more.saveWhen && { when: more.saveWhen }),
+        },
+    }),
     ...(more.escape && { escapeDc: more.escape }),
 });

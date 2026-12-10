@@ -322,7 +322,13 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     },
     'srd-2024_aboleth_dominate-mind': {
         spellEffects: [
-            cond('charmed', 99, { saveEnds: 'wisdom' }),
+            cond('charmed', 99, { saveEnds: 'wisdom', saveWhen: 'trigger' }),
+            {
+                kind: 'charm',
+                duration: { rounds: 99 },
+                affectsHeroes: true,
+                linkedToCondition: 'charmed',
+            },
             repeatSaveOnDamage(99),
         ],
     },

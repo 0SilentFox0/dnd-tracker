@@ -8,6 +8,7 @@ import {
     replaceParticipant,
     withActiveEffects,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
 import {
     type CustomConditionKey,
     isCustomConditionKey,
@@ -132,10 +133,22 @@ export function removeEffects(
 
     const restored = restoreMaxHp(stripped, removed);
 
+    const synced = removed.some((e) => carries(e, 'exhaustion'))
+        ? syncExhaustion(restored)
+        : restored;
+
+    const linkedCharm = removed.find((e) => e.charmOrigin && e.linkedTo);
+
     return {
-        participant: removed.some((e) => carries(e, 'exhaustion'))
-            ? syncExhaustion(restored)
-            : restored,
+        participant: linkedCharm
+            ? restoreCharm({
+                  ...synced,
+                  battleData: {
+                      ...synced.battleData,
+                      charmReturn: linkedCharm.charmOrigin,
+                  },
+              })
+            : synced,
         removed,
     };
 }

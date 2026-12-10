@@ -266,7 +266,7 @@ export function rollEffectEnds(
     };
 }
 
-/** Not rolled automatically at turn end: waits for the bearer's action, or for the bearer to lose sight of the source. */
+/** Not rolled at turn end: waits for the bearer's action, a damage trigger, or for the bearer to lose sight of the source. */
 function waitsOutsideTurnEnd(
     e: ActiveEffect,
     bearer: BattleParticipant,
@@ -276,7 +276,7 @@ function waitsOutsideTurnEnd(
 ): boolean {
     const save = e.saveEnds;
 
-    if (save?.by === 'action') return true;
+    if (save?.by === 'action' || save?.when === 'trigger') return true;
 
     if (save?.when !== 'noSightOfSource' || !map) return false;
 

@@ -140,6 +140,22 @@ const sizeShift = (
     },
 });
 
+const dominateEffects = (): SpellEffect[] => [
+    {
+        kind: 'applyCondition',
+        condition: 'charmed',
+        duration: rounds(SPELL_DURATION),
+        saveEnds: { ability: 'wisdom', when: 'trigger' },
+    },
+    {
+        kind: 'charm',
+        duration: rounds(SPELL_DURATION),
+        affectsHeroes: true,
+        linkedToCondition: 'charmed',
+    },
+    repeatSaveOnDamage(),
+];
+
 const resist = (
     damageType: string,
     percent = 50,
@@ -2206,19 +2222,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             range: 60,
             filter: { creatureTypes: ['humanoid'] },
         },
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'charmed',
-                duration: rounds(SPELL_DURATION),
-            },
-            {
-                kind: 'charm',
-                duration: rounds(SPELL_DURATION),
-                affectsHeroes: true,
-            },
-            repeatSaveOnDamage(),
-        ],
+        spellEffects: dominateEffects(),
     },
     'srd-2024_dominate-beast': {
         resolution: FIGHTING_ADVANTAGE_SAVE,
@@ -2227,35 +2231,11 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             range: 60,
             filter: { creatureTypes: ['beast'] },
         },
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'charmed',
-                duration: rounds(SPELL_DURATION),
-            },
-            {
-                kind: 'charm',
-                duration: rounds(SPELL_DURATION),
-                affectsHeroes: true,
-            },
-            repeatSaveOnDamage(),
-        ],
+        spellEffects: dominateEffects(),
     },
     'srd-2024_dominate-monster': {
         resolution: FIGHTING_ADVANTAGE_SAVE,
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'charmed',
-                duration: rounds(SPELL_DURATION),
-            },
-            {
-                kind: 'charm',
-                duration: rounds(SPELL_DURATION),
-                affectsHeroes: true,
-            },
-            repeatSaveOnDamage(),
-        ],
+        spellEffects: dominateEffects(),
     },
     'srd-2024_animal-friendship': {
         targeting: {

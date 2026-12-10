@@ -278,6 +278,7 @@ const BASE_EFFECT_REGISTRY: {
             TARGET_FIELD,
             REQUIRED_DURATION,
             { name: 'affectsHeroes', input: 'toggle', optional: true },
+            { name: 'linkedToCondition', input: 'toggle', optional: true },
         ],
         describe: describeCharm,
         apply: applyCharm,

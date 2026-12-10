@@ -135,7 +135,7 @@ export interface ActiveEffect {
         ability: AbilityKey;
         dc: number;
         tally?: SaveTally;
-        when?: 'noSightOfSource';
+        when?: 'noSightOfSource' | 'trigger';
         by?: 'action';
     };
     cureSave?: { ability: AbilityKey; dc: number };
