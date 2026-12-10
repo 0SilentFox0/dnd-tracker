@@ -87,10 +87,10 @@ export const dieSizePx = ({
 
 const FILL_MAX_W = 0.94;
 
-const FILL_MAX_H = 0.72;
+const FILL_MAX_H = 0.8;
 
 const fillDieSizePx = ({ width, height }: { width: number; height: number }) =>
-    clamp(0.3 * Math.min(width, height), 60, 240);
+    clamp(0.4 * Math.min(width, height), 60, 260);
 
 export function computeRig(
     grid: { cols: number; rows: number },

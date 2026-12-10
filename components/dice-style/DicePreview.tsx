@@ -21,7 +21,7 @@ export function DicePreview({ draft }: { draft: DiceStyle }) {
         <div
             role="img"
             aria-label={t('label')}
-            className="relative h-56 overflow-hidden rounded-xl border border-hud-line bg-[radial-gradient(ellipse_60%_70%_at_50%_55%,color-mix(in_srgb,var(--hud-accent)_30%,transparent),transparent_75%),radial-gradient(ellipse_90%_40%_at_50%_100%,color-mix(in_srgb,var(--hud-accent)_18%,transparent),transparent)] sm:h-72 lg:h-80"
+            className="relative h-64 overflow-hidden rounded-xl border border-hud-line bg-[radial-gradient(ellipse_60%_70%_at_50%_55%,color-mix(in_srgb,var(--hud-accent)_30%,transparent),transparent_75%),radial-gradient(ellipse_90%_40%_at_50%_100%,color-mix(in_srgb,var(--hud-accent)_18%,transparent),transparent)] sm:h-80 lg:h-[26rem]"
         >
             <DiceStage ref={stage} contained />
             <Button

@@ -109,7 +109,7 @@ function createBackend(host: HTMLElement): Backend {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 0.95;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFSoftShadowMap;
@@ -129,18 +129,18 @@ function createBackend(host: HTMLElement): Backend {
     room.dispose();
     pmrem.dispose();
     scene.environment = envMap;
-    scene.environmentIntensity = 0.7;
+    scene.environmentIntensity = 0.55;
 
     const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-    scene.add(new HemisphereLight(0xffe2b0, 0x2a1a10, 0.5));
+    scene.add(new HemisphereLight(0xffe2b0, 0x1a120a, 0.2));
 
     const rim = new DirectionalLight(0xff9f4a, 1.6);
 
     rim.position.set(5, 4, -7);
     scene.add(rim);
 
-    const sun = new DirectionalLight(0xffd9a0, 2.6);
+    const sun = new DirectionalLight(0xffd9a0, 1.8);
 
     sun.position.set(-4, 10, 5);
     sun.castShadow = true;
