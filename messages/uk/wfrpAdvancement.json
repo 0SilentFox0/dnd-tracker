@@ -23,7 +23,26 @@
     "spent": "{cost} досвіду",
     "newSkill": "Нова навичка",
     "spec": "Спеціалізація",
-    "outOfCareer": "Поза кар'єрою ×{multiplier}"
+    "outOfCareer": "Поза кар'єрою ×{multiplier}",
+    "search": "Пошук характеристик, навичок, талантів",
+    "filterLabel": "Фільтр",
+    "groupLabel": "Групувати навички",
+    "filters": {
+      "all": "Усі",
+      "affordable": "Доступні",
+      "inCareer": "У кар'єрі",
+      "bought": "Прокачані"
+    },
+    "groups": {
+      "kind": "Базові / просунуті",
+      "characteristic": "За характеристикою",
+      "none": "Без груп"
+    },
+    "kinds": {
+      "basic": "Базові навички",
+      "advanced": "Просунуті навички"
+    },
+    "noMatches": "Нічого не підходить під фільтри."
   },
   "career": {
     "title": "Кар'єра",

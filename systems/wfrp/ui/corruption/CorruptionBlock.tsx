@@ -27,16 +27,50 @@ export function CorruptionBlock() {
     if (!c) return null;
 
     return (
-        <HudSection title={t('title')}>
+        <HudSection
+            title={t('title')}
+            action={
+                sheet.viewer.isDM && !sheet.review.pending ? (
+                    <GrantCorruptionDialog
+                        campaignId={campaignId}
+                        characterId={characterId}
+                        name={sheet.identity.name}
+                    />
+                ) : undefined
+            }
+        >
             <div className="space-y-3">
-                <p className="flex flex-wrap items-center gap-2 text-sm text-hud-ink">
-                    {t('points', { points: c.points, threshold: c.threshold })}
+                <div className="flex items-center gap-3 text-sm text-hud-ink">
+                    <span
+                        role="progressbar"
+                        aria-label={t('points', {
+                            points: c.points,
+                            threshold: c.threshold,
+                        })}
+                        aria-valuemin={0}
+                        aria-valuemax={c.threshold}
+                        aria-valuenow={c.points}
+                        className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-hud-field shadow-[0_0_0_1px_var(--color-hud-line)]"
+                    >
+                        <span
+                            className="block h-full bg-hud-danger"
+                            style={{
+                                width: `${Math.min(100, (c.points / Math.max(1, c.threshold)) * 100)}%`,
+                            }}
+                        />
+                    </span>
+                    <span className="text-hud-muted tabular-nums">
+                        {t('points', {
+                            points: c.points,
+                            threshold: c.threshold,
+                        })}
+                    </span>
                     {c.points > c.threshold && (
                         <span className="rounded-sm border border-hud-danger px-1.5 text-xs text-hud-danger">
                             {t('overThreshold')}
                         </span>
                     )}
-                </p>
+                </div>
                 {c.soulLost && (
                     <p
                         role="status"
@@ -73,13 +107,6 @@ export function CorruptionBlock() {
                         campaignId={campaignId}
                         characterId={characterId}
                         pending={pending}
-                    />
-                )}
-                {sheet.viewer.isDM && !sheet.review.pending && (
-                    <GrantCorruptionDialog
-                        campaignId={campaignId}
-                        characterId={characterId}
-                        name={sheet.identity.name}
                     />
                 )}
             </div>

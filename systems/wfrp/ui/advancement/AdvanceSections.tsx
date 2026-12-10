@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { AdvanceRow, TILE_GRID } from './AdvanceRow';
 import { NewSkillPicker } from './NewSkillPicker';
+import type { AdvanceView } from './useAdvanceView';
 
 import { HudSection } from '@/components/hud/form';
 import { type AdvancePrice, useAdvance } from '@/systems/wfrp/hooks';
@@ -16,7 +17,7 @@ import {
     CHARACTERISTIC_KEYS,
     type readCharacteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
-import { skillAdvanceKey } from '@/systems/wfrp/rules/skills/catalog';
+import { skillAdvanceKey, skillDef } from '@/systems/wfrp/rules/skills/catalog';
 import { skillLabel } from '@/systems/wfrp/ui/skill-label';
 
 export interface AdvanceSectionsCtx {
@@ -31,6 +32,7 @@ export interface AdvanceSectionsCtx {
     buy: ReturnType<typeof useAdvance>['buy'];
     advancement: ReturnType<typeof advancementFor>;
     step: number;
+    view: AdvanceView;
 }
 
 export function AdvanceCharacteristics({ ctx }: { ctx: AdvanceSectionsCtx }) {
@@ -38,34 +40,54 @@ export function AdvanceCharacteristics({ ctx }: { ctx: AdvanceSectionsCtx }) {
 
     const tc = useTranslations('gameTerms.characteristics');
 
-    const { c, price, available, pending, buy, advancement, step } = ctx;
+    const { c, price, available, pending, buy, advancement, step, view } = ctx;
 
     return (
         <HudSection title={t('characteristics')}>
             <ul className={TILE_GRID}>
-                {CHARACTERISTIC_KEYS.map((key) => (
-                    <AdvanceRow
-                        key={key}
-                        label={tc(`${key}.label`)}
-                        value={value(c, key)}
-                        hint={t('advances', {
-                            count: Math.floor(c.advances[key] / step),
-                        })}
-                        price={price(
+                {CHARACTERISTIC_KEYS.map((key) => {
+                    const label = tc(`${key}.label`);
+
+                    const rowPrice = price(
+                        'characteristic',
+                        key,
+                        advanceCost(
                             'characteristic',
-                            key,
-                            advanceCost(
-                                'characteristic',
-                                c.advances[key],
-                                advancement,
-                                step
-                            )
-                        )}
-                        available={available}
-                        pending={pending}
-                        onBuy={() => void buy({ kind: 'characteristic', key })}
-                    />
-                ))}
+                            c.advances[key],
+                            advancement,
+                            step
+                        )
+                    );
+
+                    const count = Math.floor(c.advances[key] / step);
+
+                    if (
+                        !view.keep(
+                            {
+                                texts: [label, tc(`${key}.short`)],
+                                bought: count > 0,
+                                ...rowPrice,
+                            },
+                            available
+                        )
+                    )
+                        return null;
+
+                    return (
+                        <AdvanceRow
+                            key={key}
+                            label={label}
+                            value={value(c, key)}
+                            hint={t('advances', { count })}
+                            price={rowPrice}
+                            available={available}
+                            pending={pending}
+                            onBuy={() =>
+                                void buy({ kind: 'characteristic', key })
+                            }
+                        />
+                    );
+                })}
             </ul>
         </HudSection>
     );
@@ -82,7 +104,7 @@ export function AdvanceSkills({
 
     const tg = useTranslations('gameTerms');
 
-    const { c, price, available, pending, buy, advancement, step } = ctx;
+    const { c, price, available, pending, buy, advancement, step, view } = ctx;
 
     const skillCost = (key: string) =>
         price(
@@ -91,25 +113,89 @@ export function AdvanceSkills({
             advanceCost('skill', c.skillAdvances[key] ?? 0, advancement, step)
         );
 
+    const tc = useTranslations('gameTerms.characteristics');
+
+    const rows = skillRows
+        .map((s) => {
+            const key = skillAdvanceKey(s.key, s.spec);
+
+            const label = skillLabel(tg, s.key, s.spec);
+
+            const def = skillDef(s.key);
+
+            const rowPrice = skillCost(key);
+
+            const advances = c.skillAdvances[key] ?? 0;
+
+            return {
+                key,
+                label,
+                advances,
+                price: rowPrice,
+                kind: def?.kind ?? 'advanced',
+                characteristic: def?.characteristic ?? null,
+                texts: [label],
+                bought: advances > 0,
+                ...rowPrice,
+            };
+        })
+        .filter((r) => view.keep(r, available));
+
+    const groupOf = (r: (typeof rows)[number]) =>
+        view.group === 'kind'
+            ? { id: r.kind, title: t(`kinds.${r.kind}`) }
+            : view.group === 'characteristic' && r.characteristic
+              ? {
+                    id: r.characteristic,
+                    title: tc(`${r.characteristic}.label`),
+                }
+              : { id: '', title: '' };
+
+    const groups = new Map<string, { title: string; items: typeof rows }>();
+
+    for (const r of rows) {
+        const g = groupOf(r);
+
+        const entry = groups.get(g.id) ?? { title: g.title, items: [] };
+
+        entry.items.push(r);
+        groups.set(g.id, entry);
+    }
+
     return (
         <HudSection title={t('skills')}>
-            <ul className={TILE_GRID}>
-                {skillRows.map((s) => {
-                    const key = skillAdvanceKey(s.key, s.spec);
-
-                    return (
-                        <AdvanceRow
-                            key={key}
-                            label={skillLabel(tg, s.key, s.spec)}
-                            value={c.skillAdvances[key] ?? 0}
-                            price={skillCost(key)}
-                            available={available}
-                            pending={pending}
-                            onBuy={() => void buy({ kind: 'skill', key })}
-                        />
-                    );
-                })}
-            </ul>
+            <div className="space-y-4">
+                {rows.length === 0 && (
+                    <p className="text-sm text-hud-muted">{t('noMatches')}</p>
+                )}
+                {[...groups.entries()].map(([id, g]) => (
+                    <div key={id}>
+                        {g.title && (
+                            <h3 className="hud-label mb-1">
+                                {g.title}
+                                <span className="ml-2 tabular-nums">
+                                    {g.items.length}
+                                </span>
+                            </h3>
+                        )}
+                        <ul className={TILE_GRID}>
+                            {g.items.map((r) => (
+                                <AdvanceRow
+                                    key={r.key}
+                                    label={r.label}
+                                    value={r.advances}
+                                    price={r.price}
+                                    available={available}
+                                    pending={pending}
+                                    onBuy={() =>
+                                        void buy({ kind: 'skill', key: r.key })
+                                    }
+                                />
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </div>
             <NewSkillPicker
                 cost={(key) => skillCost(key).cost}
                 available={available}

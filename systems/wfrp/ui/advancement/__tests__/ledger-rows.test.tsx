@@ -187,6 +187,16 @@ describe('TalentRows', () => {
             outOfCareer: null,
         }),
         onBuy: vi.fn(),
+        view: {
+            query: '',
+            setQuery: vi.fn(),
+            filter: 'all' as const,
+            setFilter: vi.fn(),
+            group: 'none' as const,
+            setGroup: vi.fn(),
+            isNarrowed: false,
+            keep: () => true,
+        },
     };
 
     it('shows the empty message when nothing is purchasable', () => {

@@ -23,7 +23,26 @@
     "spent": "{cost} XP",
     "newSkill": "New skill",
     "spec": "Specialization",
-    "outOfCareer": "Out of career ×{multiplier}"
+    "outOfCareer": "Out of career ×{multiplier}",
+    "search": "Search characteristics, skills, talents",
+    "filterLabel": "Filter",
+    "groupLabel": "Group skills",
+    "filters": {
+      "all": "All",
+      "affordable": "Affordable",
+      "inCareer": "In career",
+      "bought": "Advanced"
+    },
+    "groups": {
+      "kind": "Basic / advanced",
+      "characteristic": "By characteristic",
+      "none": "No grouping"
+    },
+    "kinds": {
+      "basic": "Basic skills",
+      "advanced": "Advanced skills"
+    },
+    "noMatches": "Nothing matches the filters."
   },
   "career": {
     "title": "Career",

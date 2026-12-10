@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { AdvanceRow, TILE_GRID_TALENTS } from './AdvanceRow';
+import type { AdvanceView } from './useAdvanceView';
 
 import type { AdvancePrice } from '@/systems/wfrp/hooks';
 import {
@@ -19,6 +20,7 @@ interface Props {
     pending: boolean;
     price: (feat: FeatData, base: number) => AdvancePrice;
     onBuy: (featId: string) => void;
+    view: AdvanceView;
 }
 
 export function TalentRows({
@@ -29,6 +31,7 @@ export function TalentRows({
     pending,
     price,
     onBuy,
+    view,
 }: Props) {
     const t = useTranslations('wfrpAdvancement.ui');
 
@@ -61,6 +64,19 @@ export function TalentRows({
                               )
                           );
 
+                if (
+                    !view.keep(
+                        {
+                            texts: [feat.name, feat.description],
+                            cost: priced?.cost ?? null,
+                            outOfCareer: priced?.outOfCareer,
+                            bought: rank > 0,
+                        },
+                        available
+                    )
+                )
+                    return null;
+
                 return (
                     <AdvanceRow
                         key={feat.id}
@@ -80,15 +96,18 @@ export function TalentRows({
                     />
                 );
             })}
-            {orphans.map(([id, rank]) => (
-                <li
-                    key={id}
-                    className="ds-inset flex justify-between gap-2 rounded-xl p-2 text-sm text-hud-muted"
-                >
-                    <span>{t('unknownTalent')}</span>
-                    <b className="tabular-nums">{t('rankOnly', { rank })}</b>
-                </li>
-            ))}
+            {!view.isNarrowed &&
+                orphans.map(([id, rank]) => (
+                    <li
+                        key={id}
+                        className="ds-inset flex justify-between gap-2 rounded-xl p-2 text-sm text-hud-muted"
+                    >
+                        <span>{t('unknownTalent')}</span>
+                        <b className="tabular-nums">
+                            {t('rankOnly', { rank })}
+                        </b>
+                    </li>
+                ))}
         </ul>
     );
 }

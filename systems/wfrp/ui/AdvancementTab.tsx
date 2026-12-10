@@ -7,8 +7,10 @@ import {
     AdvanceCharacteristics,
     AdvanceSkills,
 } from './advancement/AdvanceSections';
+import { AdvanceToolbar } from './advancement/AdvanceToolbar';
 import { CareerPanel } from './advancement/CareerPanel';
 import { TalentRows } from './advancement/TalentRows';
+import { useAdvanceView } from './advancement/useAdvanceView';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { LoadingState } from '@/components/common/states';
@@ -25,6 +27,8 @@ export function AdvancementTab() {
 
     const pricing = useAdvancePricing(campaignId, characterId);
 
+    const view = useAdvanceView();
+
     if (!pricing) return <LoadingState />;
 
     const { c, feats, featsById, edition, advancement, price, available } =
@@ -38,6 +42,7 @@ export function AdvancementTab() {
         buy: advance.buy,
         advancement,
         step: edition.advanceStep,
+        view,
     };
 
     const skillRows = SHEET_SLOT.read(sheet.systemSlot)?.skills ?? [];
@@ -59,6 +64,7 @@ export function AdvancementTab() {
                     {advance.error}
                 </p>
             )}
+            <AdvanceToolbar view={view} />
             <AdvanceCharacteristics ctx={sections} />
             <AdvanceSkills ctx={sections} skillRows={skillRows} />
             <HudSection title={t('talents')}>
@@ -75,6 +81,7 @@ export function AdvancementTab() {
                     available={available}
                     pending={advance.isPending}
                     onBuy={(key) => void advance.buy({ kind: 'talent', key })}
+                    view={view}
                 />
             </HudSection>
             <HudSection title={t('ledger')}>
