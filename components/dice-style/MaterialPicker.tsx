@@ -22,6 +22,8 @@ export function MaterialPicker({
             value={value}
             onValueChange={onChange}
             options={DICE_MATERIALS.map((m) => ({ value: m, label: t(m) }))}
+            className="grid grid-cols-4 gap-1"
+            itemClassName="justify-center"
         />
     );
 }

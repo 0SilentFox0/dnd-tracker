@@ -27,7 +27,9 @@ describe('PresetGrid', () => {
             screen.queryByRole('button', { name: /presets\.custom/ })
         ).toBeNull();
         expect(
-            screen.getByText('diceStyle.presets.custom').closest('[aria-current]')
+            screen
+                .getByText('diceStyle.presets.custom')
+                .closest('[aria-current]')
         ).toBeNull();
     });
 
@@ -37,7 +39,9 @@ describe('PresetGrid', () => {
         render(<PresetGrid value={null} onPick={onPick} />);
 
         expect(
-            screen.getByText('diceStyle.presets.custom').closest('[aria-current]')
+            screen
+                .getByText('diceStyle.presets.custom')
+                .closest('[aria-current]')
         ).not.toBeNull();
 
         fireEvent.click(screen.getByRole('button', { name: /presets\.bone/ }));

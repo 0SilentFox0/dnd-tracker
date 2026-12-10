@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import { Upload } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { FileButton } from '@/components/ui/file-button';
@@ -34,39 +35,47 @@ export function DiceImageField({
     };
 
     return (
-        <div className="space-y-3">
-            <p className="text-sm text-hud-muted">{t('hint')}</p>
-            <div className="flex flex-wrap items-center gap-3">
-                {draft.imageUrl && (
-                    <Image
-                        src={toMediaUrl(draft.imageUrl)}
-                        unoptimized
-                        alt={t('alt')}
-                        width={64}
-                        height={64}
-                        className="size-16 rounded-lg object-cover"
-                    />
-                )}
-                <FileButton
-                    variant="outline"
-                    size="sm"
-                    accept={AVATAR_SOURCE_TYPES.join(',')}
-                    inputLabel={t('inputLabel')}
-                    disabled={pending}
-                    onFile={(file) => void onFile(file)}
-                >
-                    {draft.imageUrl ? t('replace') : t('upload')}
-                </FileButton>
-                {draft.imageUrl && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => actions.setImage(null)}
+        <div className="ds-panel space-y-4 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="min-w-40 flex-1 space-y-1">
+                    <h2 className="hud-sc text-2xl text-hud-ink">
+                        {t('title')}
+                    </h2>
+                    <p className="text-sm text-hud-muted">{t('hint')}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                    {draft.imageUrl && (
+                        <Image
+                            src={toMediaUrl(draft.imageUrl)}
+                            unoptimized
+                            alt={t('alt')}
+                            width={64}
+                            height={64}
+                            className="size-16 rounded-lg object-cover"
+                        />
+                    )}
+                    <FileButton
+                        variant="outline"
+                        accept={AVATAR_SOURCE_TYPES.join(',')}
+                        inputLabel={t('inputLabel')}
+                        disabled={pending}
+                        onFile={(file) => void onFile(file)}
+                        className="h-auto min-h-16 flex-col gap-1 border-dashed px-5 py-3"
                     >
-                        {t('remove')}
-                    </Button>
-                )}
+                        <Upload />
+                        {draft.imageUrl ? t('replace') : t('upload')}
+                    </FileButton>
+                    {draft.imageUrl && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => actions.setImage(null)}
+                        >
+                            {t('remove')}
+                        </Button>
+                    )}
+                </div>
             </div>
             {draft.imageUrl && (
                 <div className="flex items-center gap-3">

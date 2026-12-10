@@ -49,7 +49,15 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
 
     return (
         <HudFormPage
-            header={{ title: t('title'), aside: t('subtitle') }}
+            header={{
+                title: t('title'),
+                aside: (
+                    <span className="rounded-md border border-hud-line px-3 py-1.5">
+                        {t('subtitle')}
+                    </span>
+                ),
+            }}
+            className="max-w-[75rem]"
             actions={
                 <>
                     <Button
@@ -72,37 +80,39 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
                 </>
             }
         >
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <div className="space-y-6">
                 <DicePreview draft={draft} />
-                <div className="space-y-6">
-                    <HudSection title={t('presets.label')}>
-                        <PresetGrid
-                            value={draft.preset}
-                            onPick={actions.pickPreset}
-                        />
-                    </HudSection>
-                    <HudSection title={t('material.label')}>
-                        <MaterialPicker
-                            value={draft.material}
-                            onChange={actions.setMaterial}
-                        />
-                    </HudSection>
-                    <HudSection title={t('colors.title')}>
-                        <FaceColors draft={draft} actions={actions} />
-                    </HudSection>
-                    <HudSection title={t('image.title')}>
+                <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+                    <div className="space-y-6">
+                        <HudSection title={t('presets.label')}>
+                            <PresetGrid
+                                value={draft.preset}
+                                onPick={actions.pickPreset}
+                            />
+                        </HudSection>
+                        <HudSection title={t('material.label')}>
+                            <MaterialPicker
+                                value={draft.material}
+                                onChange={actions.setMaterial}
+                            />
+                        </HudSection>
+                    </div>
+                    <div className="space-y-6">
+                        <HudSection title={t('colors.title')}>
+                            <FaceColors draft={draft} actions={actions} />
+                        </HudSection>
                         <DiceImageField draft={draft} actions={actions} />
-                    </HudSection>
-                    {(saving.error || resetting.error) && (
-                        <p role="alert" className="text-sm text-destructive">
-                            {t(
-                                saving.error
-                                    ? 'actions.saveError'
-                                    : 'actions.resetError'
-                            )}
-                        </p>
-                    )}
+                    </div>
                 </div>
+                {(saving.error || resetting.error) && (
+                    <p role="alert" className="text-sm text-destructive">
+                        {t(
+                            saving.error
+                                ? 'actions.saveError'
+                                : 'actions.resetError'
+                        )}
+                    </p>
+                )}
             </div>
         </HudFormPage>
     );

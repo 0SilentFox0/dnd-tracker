@@ -32,9 +32,9 @@ describe('DiceStyleClient', () => {
     it('renders presets, material and colour inputs', () => {
         render(<DiceStyleClient />);
 
-        expect(screen.getAllByRole('button', { name: /presets\./ })).toHaveLength(
-            5
-        );
+        expect(
+            screen.getAllByRole('button', { name: /presets\./ })
+        ).toHaveLength(5);
         expect(screen.getAllByRole('radio')).toHaveLength(4);
         expect(screen.getAllByLabelText(/colors\.face/)).not.toHaveLength(0);
         expect(screen.getByLabelText('diceStyle.colors.ink')).toBeTruthy();
@@ -43,7 +43,9 @@ describe('DiceStyleClient', () => {
     it('marks a picked preset as pressed', () => {
         render(<DiceStyleClient />);
 
-        fireEvent.click(screen.getByRole('button', { name: /presets\.obsidian/ }));
+        fireEvent.click(
+            screen.getByRole('button', { name: /presets\.obsidian/ })
+        );
 
         expect(pressed(/presets\.obsidian/)).toBe('true');
         expect(pressed(/presets\.classic/)).toBe('false');
@@ -63,7 +65,9 @@ describe('DiceStyleClient', () => {
         });
 
         expect(
-            screen.getByText('diceStyle.presets.custom').closest('[aria-current]')
+            screen
+                .getByText('diceStyle.presets.custom')
+                .closest('[aria-current]')
         ).not.toBeNull();
         expect(saveButton).toHaveProperty('disabled', false);
 

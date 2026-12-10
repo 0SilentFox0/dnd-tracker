@@ -12,9 +12,10 @@ import type { DicePresetId } from '@/types/dice-style';
 const PRESET_IDS = Object.keys(DICE_PRESETS) as DicePresetId[];
 
 const CARD =
-    'ds-interactive flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-hud-line p-3 text-center text-hud-muted';
+    'ds-interactive flex min-h-32 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-hud-line bg-hud-inset p-3 text-center text-hud-muted';
 
-const CARD_ACTIVE = 'border-hud-accent text-hud-accent-fg';
+const CARD_ACTIVE =
+    'border-hud-accent text-hud-accent-fg ring-1 ring-hud-accent ring-offset-2 ring-offset-hud-panel';
 
 export function PresetGrid({
     value,
@@ -26,7 +27,7 @@ export function PresetGrid({
     const t = useTranslations('diceStyle');
 
     return (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {PRESET_IDS.map((id) => (
                 <HudButton
                     key={id}
@@ -48,7 +49,7 @@ export function PresetGrid({
                 aria-current={value === null || undefined}
                 className={cn(
                     CARD,
-                    'cursor-default justify-center border-dashed',
+                    'cursor-default border-dashed bg-transparent',
                     value === null && CARD_ACTIVE
                 )}
             >
