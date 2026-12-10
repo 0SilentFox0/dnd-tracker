@@ -41,6 +41,7 @@ import { applyDot, applyHot, describeDot, describeHot } from './hp-dot';
 import { applyLeaveMap, describeLeaveMap } from './leave-map';
 import { LEAVE_MAP_FIELDS } from './leave-map-fields';
 import { applyManeuver, describeManeuver } from './maneuver';
+import { DOT_FIELDS, PUSH_FIELDS } from './push-dot-fields';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
 import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
@@ -85,7 +86,6 @@ import type {
     EffectKind,
 } from '@/lib/utils/abilities/schema';
 import {
-    DOT_TICKS,
     FORCED_ACTIONS,
     MANEUVERS,
     MOVEMENT_MODES,
@@ -230,19 +230,7 @@ const BASE_EFFECT_REGISTRY: {
     dot: {
         kind: 'dot',
         static: false,
-        fields: [
-            { ...AMOUNT, name: 'damagePerRound' },
-            { name: 'damageType', input: 'text' },
-            { name: 'linkedToCondition', input: 'toggle', optional: true },
-            {
-                name: 'tick',
-                input: 'select',
-                optional: true,
-                options: DOT_TICKS.map((value) => ({ value })),
-            },
-            TARGET_FIELD,
-            REQUIRED_DURATION,
-        ],
+        fields: DOT_FIELDS,
         describe: describeDot,
         apply: applyDot,
     },
@@ -449,22 +437,7 @@ const BASE_EFFECT_REGISTRY: {
     push: {
         kind: 'push',
         static: false,
-        fields: [
-            { name: 'feet', input: 'number' },
-            { name: 'from', input: 'select', options: [{ value: 'caster' }] },
-            {
-                name: 'mode',
-                input: 'select',
-                optional: true,
-                options: [
-                    { value: 'away' },
-                    { value: 'toward' },
-                    { value: 'toCell' },
-                ],
-            },
-            { name: 'teleport', input: 'toggle', optional: true },
-            TARGET_FIELD,
-        ],
+        fields: PUSH_FIELDS,
         describe: describePush,
         apply: applyPush,
     },

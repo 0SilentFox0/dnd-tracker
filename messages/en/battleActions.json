@@ -48,7 +48,9 @@
     "studyFooled": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, still convincing",
     "breakFreeMiss": "🪢 {name}: attack on the restraint holding {target} — {roll} vs AC {ac}, miss",
     "breakFreeHit": "🪢 {name}: attack on the restraint holding {target} — {roll} vs AC {ac}, {damage} damage, {hp} HP left",
-    "breakFreeBroken": "🪢 {name}: attack on the restraint holding {target} — {roll} vs AC {ac}, {damage} damage, it is destroyed"
+    "breakFreeBroken": "🪢 {name}: attack on the restraint holding {target} — {roll} vs AC {ac}, {damage} damage, it is destroyed",
+    "stanchStopped": " — 🩹 “{effect}” on {target}: check {total} vs DC {dc}, the wound is stanched",
+    "stanchFailed": " — 🩹 “{effect}” on {target}: check {total} vs DC {dc}, the wound keeps bleeding"
   },
   "effects": {
     "hidden": "Hidden"

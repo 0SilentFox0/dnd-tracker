@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { DND_SKILLS } from '@/lib/constants/skills';
 import { AbilityTargetSchema, AmountSchema, DurationSchema } from './common';
 import {
     CONDITION_KEY_RE,
@@ -33,6 +34,12 @@ export const DotSchema = z.object({
     duration: DurationSchema,
     linkedToCondition: LinkedToConditionSchema.optional(),
     tick: z.enum(DOT_TICKS).optional(),
+    endCheck: z
+        .object({
+            skill: z.enum(DND_SKILLS),
+            dc: z.number().int().min(1).max(40),
+        })
+        .optional(),
     ...target,
 });
 

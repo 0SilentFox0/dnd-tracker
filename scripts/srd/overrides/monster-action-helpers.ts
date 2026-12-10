@@ -9,7 +9,7 @@ import type {
 
 export type SaveExtras = Pick<
     Extract<SpellResolution, { kind: 'save' }>,
-    'immunityAfterSave' | 'saveModeIf'
+    'immunityAfterSave' | 'saveModeIf' | 'onSuccessEffects'
 >;
 
 /** `filter` and `resolution` are merged into the generated row, not replacing it. */

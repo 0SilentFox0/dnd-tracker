@@ -73,7 +73,10 @@ export const FEAR_CHARM_OVERRIDES: Record<string, Override> = {
         spellEffects: [
             cond('charmed', 99, { saveEnds: 'wisdom' }),
             luringSongLock,
-            repeatSaveOnDamage(99),
+            repeatSaveOnDamage(99, {
+                type: 'not',
+                condition: { type: 'actorIsGrantSource' },
+            }),
         ],
     },
 };

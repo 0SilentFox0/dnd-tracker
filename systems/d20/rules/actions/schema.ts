@@ -23,7 +23,7 @@ export const coreActionSchema = z.discriminatedUnion('action', [
         targetId: id,
     }),
     z.object({
-        action: z.literal('breakFree'),
+        action: z.enum(['breakFree', 'stanch']),
         participantId: id,
         targetId: id.optional(),
     }),

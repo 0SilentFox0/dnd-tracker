@@ -15,7 +15,9 @@ export type ServerStrike = (input: ServerAttackInput) => {
 
 export type CoreActionDef = {
     cost: 'action' | 'bonusAction' | 'movement';
-    target: 'none' | 'allyAdjacent' | 'enemyAdjacent' | 'breakable';
+    target: 'none' | 'allyAdjacent' | 'enemyAdjacent'
+        | 'breakable'
+        | 'stanchable';
 };
 
 /** The wire shape of a core action; the system's own schema narrows `action` to its catalog */

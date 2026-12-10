@@ -48,6 +48,7 @@ function defaultFor(type: Condition['type']): Condition {
             return { type, who: 'eventTarget', level: 'darkness' };
         case 'targetDead':
         case 'actorIsEnemy':
+        case 'actorIsGrantSource':
         case 'allyAdjacent':
         case 'notMoved':
         case 'withThisItem':

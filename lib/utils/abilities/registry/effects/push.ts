@@ -112,6 +112,7 @@ export function applyPush(
             to: ctx.aim ?? eventCell,
             cells: effect.feet / cellFeet,
             teleport: effect.teleport,
+            nearest: effect.landNear,
             rules: ctx.rules,
         });
 

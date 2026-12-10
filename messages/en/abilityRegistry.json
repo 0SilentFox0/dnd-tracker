@@ -26,7 +26,13 @@
       "label": "Temporary HP"
     },
     "dot": {
-      "label": "Damage per round (DOT)"
+      "label": "Damage per round (DOT)",
+      "fields": {
+        "endCheck": {
+          "skill": "Wound-stanching skill",
+          "dc": "Stanch DC"
+        }
+      }
     },
     "hot": {
       "label": "Healing per round (HOT)"
@@ -130,7 +136,8 @@
         "feet": "Feet (5–30)",
         "from": "From",
         "mode": "Direction",
-        "teleport": "Teleport"
+        "teleport": "Teleport",
+        "landNear": "Land on the nearest free cell if the aimed one is taken"
       },
       "options": {
         "from": {
@@ -447,6 +454,9 @@
     },
     "actorIsEnemy": {
       "label": "Event actor is an enemy"
+    },
+    "actorIsGrantSource": {
+      "label": "Event actor is the one who granted this"
     },
     "hasMark": {
       "label": "Has mark",
@@ -902,7 +912,7 @@
     "effects": {
       "dealDamage": "damage {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}{fall, select, yes { (fall)} other {}}",
       "heal": "{revive, select, yes {revival} other {healing}} {amount}{pool, select, yes { (split among targets)} other {}}{upcast, plural, =0 {} other { +# per slot level}}",
-      "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}{tick, select, turnEnd {, at the end of the bearer turn} failedSave {, when the condition save fails} sourceTurnStart {, at the start of the source turn} other {}}",
+      "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}{tick, select, turnEnd {, at the end of the bearer turn} failedSave {, when the condition save fails} sourceTurnStart {, at the start of the source turn} other {}}{hasEndCheck, select, yes {, stanched by a DC {checkDc} {skill} check (an action by the bearer or a creature within 5 ft)} other {}}",
       "hot": "healing {amount}/round × {rounds}",
       "hotTemp": "temp HP {amount}/round × {rounds}",
       "maxHpReduce": "max HP −{amount}{fromDamage, select, yes { (by the damage dealt)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
@@ -1083,6 +1093,7 @@
       "weaponTrait": "weapon trait: {traits}",
       "targetDead": "target is dead",
       "actorIsEnemy": "event actor is an enemy",
+      "actorIsGrantSource": "event actor is the one who granted this",
       "initialSave": "targets roll a {ability} save, DC {dc}",
       "hasMark": "mark \"{markId}\"{bySelf, select, yes { (mine only)} other {}}: {who}",
       "armorWorn": "armor worn: {categories}{shield, select, with { (with shield)} without { (no shield)} other {}}",

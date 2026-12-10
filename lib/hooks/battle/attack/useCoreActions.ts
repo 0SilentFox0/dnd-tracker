@@ -32,6 +32,7 @@ function bodyFor(
             return { action: key, participantId, targetId, mode };
 
         case 'breakFree':
+        case 'stanch':
             return { action: key, participantId, ...(targetId && { targetId }) };
 
         case 'help':

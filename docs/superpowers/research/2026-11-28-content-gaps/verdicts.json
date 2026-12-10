@@ -1790,10 +1790,8 @@
         "keys": []
       },
       "srd-2024_kraken_fling": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TARGET_SIZE_FILTER"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-white-dragon_freezing-burst": {
         "verdict": "FULL",
@@ -1828,10 +1826,8 @@
         "keys": []
       },
       "srd-2024_horned-devil_infernal-tail": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONDITION_END_BY_OBJECT_OR_ACTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_wight_life-drain": {
         "verdict": "PARTIAL",

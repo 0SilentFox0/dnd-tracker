@@ -3,6 +3,7 @@ import { escapableEffect } from './grapple';
 import type { CoreActionKey } from './keys';
 import { CORE_ACTION_REGISTRY } from './registry';
 import { tooBigToHold } from './size-limit';
+import { stanchTargets } from './stanch';
 import { studiableZones, studyEffects } from './study';
 
 import type { CunningActionKey } from '@/lib/utils/abilities/schema/kinds';
@@ -75,6 +76,8 @@ function reachableTargets(
 
     if (target === 'breakable')
         return breakFreeTargets(actor, participants, map);
+
+    if (target === 'stanchable') return stanchTargets(actor, participants, map);
 
     const sideOk = (p: BattleParticipant) =>
         target === 'allyAdjacent'

@@ -44,6 +44,7 @@ export type Condition =
     | { type: 'inLight'; who: ConditionSubject; level: LightLevel }
     | { type: 'targetDead' }
     | { type: 'actorIsEnemy' }
+    | { type: 'actorIsGrantSource' }
     | {
           type: 'hasMark';
           who: ConditionSubject;
@@ -139,6 +140,7 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
         }),
         z.object({ type: z.literal('targetDead') }),
         z.object({ type: z.literal('actorIsEnemy') }),
+        z.object({ type: z.literal('actorIsGrantSource') }),
         z.object({
             type: z.literal('hasMark'),
             who: subject,

@@ -10,6 +10,7 @@ import {
 } from './monster-action-helpers';
 import { FEAR_CHARM_OVERRIDES } from './monster-actions-fear-charm';
 import { RESTRAINT_OVERRIDES } from './monster-actions-restraints';
+import { WOUND_OVERRIDES } from './monster-actions-wounds';
 import { engulfed, SWALLOW_OVERRIDES } from './monster-actions-swallow';
 
 import type {
@@ -179,6 +180,7 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     ...FEAR_CHARM_OVERRIDES,
     ...SWALLOW_OVERRIDES,
     ...RESTRAINT_OVERRIDES,
+    ...WOUND_OVERRIDES,
     'srd-2024_giant-ape_boulder-toss': {
         spellEffects: [strike('bludgeoning'), ifSize('large', [cond('prone')])],
     },
@@ -346,9 +348,6 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
                 { kind: 'push', feet: 30, from: 'caster', mode: 'toward' },
             ]),
         ],
-    },
-    'srd-2024_horned-devil_infernal-tail': {
-        spellEffects: [strike('necrotic'), dot('3d6', 'necrotic', false)],
     },
     'srd-2024_djinni_create-whirlwind': {
         targeting: {

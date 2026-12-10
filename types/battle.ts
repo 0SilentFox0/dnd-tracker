@@ -104,6 +104,8 @@ export interface ActiveEffect {
         fromSpell?: boolean;
         tick?: 'turnEnd' | 'failedSave' | 'sourceTurnStart';
         studyDc?: number;
+        /** Ends the wound when the bearer or an adjacent ally passes this skill check with the `stanch` action */
+        endCheck?: { skill: string; dc: number };
     };
     hotHeal?: {
         healPerRound: number;

@@ -100,7 +100,11 @@ export type CoreActionBody =
           participantId: string;
           targetId: string;
       }
-    | { action: 'breakFree'; participantId: string; targetId?: string }
+    | {
+          action: 'breakFree' | 'stanch';
+          participantId: string;
+          targetId?: string;
+      }
     | {
           action: 'shove';
           participantId: string;

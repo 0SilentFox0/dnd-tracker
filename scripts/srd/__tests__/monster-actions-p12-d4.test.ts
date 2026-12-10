@@ -51,3 +51,51 @@ describe('destructible restraints', () => {
                 expect(SpellEffectSchema.safeParse(e).success).toBe(true);
     });
 });
+
+describe('wound and fling rows', () => {
+    const effects = (slug: string) =>
+        (MONSTER_ACTION_OVERRIDES[slug].spellEffects ?? []) as Array<Record<string, unknown>>;
+
+    it('infernal tail: DC 17 Medicine stanch and a closes-on-heal grant', () => {
+        const list = effects('srd-2024_horned-devil_infernal-tail');
+
+        expect(list.find((e) => e.kind === 'dot')?.endCheck).toEqual({
+            skill: 'medicine',
+            dc: 17,
+        });
+        expect(JSON.stringify(list)).toContain('"event":"healed"');
+    });
+
+    it('kraken fling: grappled <= Large, 60 ft to a chosen cell, thrown even on a save', () => {
+        const row = MONSTER_ACTION_OVERRIDES['srd-2024_kraken_fling'];
+
+        expect(row.filter).toMatchObject({
+            conditions: ['grappledByCaster'],
+            sizes: { max: 'large' },
+        });
+        expect(effects('srd-2024_kraken_fling')[0]).toMatchObject({
+            kind: 'push',
+            feet: 60,
+            mode: 'toCell',
+            teleport: true,
+            landNear: true,
+        });
+        expect(row.resolution?.onSuccessEffects).toHaveLength(1);
+    });
+
+    it('harpy repeats the save only for damage from other sources', () => {
+        expect(
+            JSON.stringify(effects('srd-2024_harpy_luring-song'))
+        ).toContain('"actorIsGrantSource"');
+    });
+
+    it('every effect parses', () => {
+        for (const slug of [
+            'srd-2024_horned-devil_infernal-tail',
+            'srd-2024_kraken_fling',
+            'srd-2024_harpy_luring-song',
+        ])
+            for (const e of MONSTER_ACTION_OVERRIDES[slug].spellEffects ?? [])
+                expect(SpellEffectSchema.safeParse(e).success).toBe(true);
+    });
+});

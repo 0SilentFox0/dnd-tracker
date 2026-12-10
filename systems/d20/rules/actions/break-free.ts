@@ -1,15 +1,13 @@
+import { selfOrAllyWith } from './self-or-ally';
+
 import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
-import { isAdjacentInPlay } from '@/lib/utils/battle/grid/adjacency';
 import {
     findParticipant,
-    isActive,
-    isHostile,
     removeEffects,
     replaceParticipant,
     textRef,
     withActiveEffects,
 } from '@/lib/utils/battle/kit';
-import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import { diceAverage, rollDice, rollDie } from '@/lib/utils/common/dice';
 import type { ActiveEffect,BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -30,23 +28,12 @@ const FISTS: BattleAttack = {
 export const breakableEffect = (p: BattleParticipant): ActiveEffect | undefined =>
     p.battleData.activeEffects.find((e) => e.breakable);
 
-/** The actor itself and adjacent non-hostile creatures held by a destructible restraint. */
-export function breakFreeTargets(
+export const breakFreeTargets = (
     actor: BattleParticipant,
     participants: BattleParticipant[],
     map: BattleMapConfig | null | undefined
-): BattleParticipant[] {
-    return participants.filter(
-        (p) =>
-            !!breakableEffect(p) &&
-            !p.battleData.reserved &&
-            (p.basicInfo.id === actor.basicInfo.id ||
-                (isActive(p) &&
-                    !isHostile(map, actor, p) &&
-                    canInteract(actor, p) &&
-                    isAdjacentInPlay(map, actor, p)))
-    );
-}
+): BattleParticipant[] =>
+    selfOrAllyWith(actor, participants, map, (p) => !!breakableEffect(p));
 
 const bestAttack = (actor: BattleParticipant): BattleAttack => {
     const attacks = actor.battleData.attacks.map((a) =>

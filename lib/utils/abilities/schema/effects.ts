@@ -59,6 +59,7 @@ export {
     type StatKey,
     TIMED_STATS,
 } from './kinds';
+import { PushSchema } from './push';
 export { type SummonScaling, SummonScalingSchema } from './summon';
 
 const target = { target: AbilityTargetSchema.optional() };
@@ -496,15 +497,6 @@ const MaxHpBoostSchema = z
     );
 
 const HelpSchema = z.object({ kind: z.literal('help'), ...target });
-
-const PushSchema = z.object({
-    kind: z.literal('push'),
-    feet: z.number().int().min(5).max(60).multipleOf(5),
-    from: z.literal('caster'),
-    mode: z.enum(['away', 'toward', 'toCell']).optional(),
-    teleport: z.literal(true).optional(),
-    ...target,
-});
 
 const CopySpellBuffsSchema = z.object({
     kind: z.literal('copySpellBuffs'),

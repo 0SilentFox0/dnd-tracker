@@ -176,6 +176,7 @@ function runOwnerAbilities(
                 event,
                 participants: ps,
                 sourceId: ability.source.id,
+                grantSourceId: ability.grantedBy?.casterId,
                 adjacent: adjacencyOf(ctx.map),
                 ...lightContext(ability.condition, ps, ctx),
             })
@@ -209,6 +210,7 @@ function runOwnerAbilities(
                             event: perTargetEvent(event, id, ownerId),
                             participants: ps,
                             sourceId: ability.source.id,
+                            grantSourceId: ability.grantedBy?.casterId,
                             adjacent: adjacencyOf(ctx.map),
                             ...lightContext(ability.condition, ps, ctx),
                         })

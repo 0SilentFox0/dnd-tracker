@@ -1,8 +1,12 @@
 import { rounds, SPELL_DURATION } from './durations';
 
+import type { Condition } from '@/lib/utils/abilities/schema/conditions';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
-export const repeatSaveOnDamage = (n = SPELL_DURATION): SpellEffect => ({
+export const repeatSaveOnDamage = (
+    n = SPELL_DURATION,
+    condition?: Condition
+): SpellEffect => ({
     kind: 'grantAbility',
     target: 'targets',
     duration: rounds(n),
@@ -10,6 +14,7 @@ export const repeatSaveOnDamage = (n = SPELL_DURATION): SpellEffect => ({
         id: 'repeat-save-on-damage',
         name: 'Repeat save on damage',
         trigger: { event: 'damageTaken', role: 'target' },
+        ...(condition && { condition }),
         effects: [{ kind: 'repeatSave', target: 'self', match: 'grant' }],
     },
 });
@@ -33,6 +38,14 @@ const endsOn = (
         effects: [{ kind: 'endEffect', target: 'self', match: 'grant' }],
     },
 });
+
+export const endsOnHealed = (n: number): SpellEffect =>
+    endsOn(
+        'ends-on-healed',
+        'Closes when healed',
+        { event: 'healed', role: 'target' },
+        n
+    );
 
 export const endsOnOwnAction = (
     n: number,

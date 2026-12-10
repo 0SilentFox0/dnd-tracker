@@ -26,7 +26,13 @@
       "label": "Тимчасові HP"
     },
     "dot": {
-      "label": "Шкода щораунду (DOT)"
+      "label": "Шкода щораунду (DOT)",
+      "fields": {
+        "endCheck": {
+          "skill": "Навичка зупинки кровотечі",
+          "dc": "СЛ зупинки"
+        }
+      }
     },
     "hot": {
       "label": "Лікування щораунду (HOT)"
@@ -130,7 +136,8 @@
         "feet": "Футів (5–30)",
         "from": "Від",
         "mode": "Напрямок",
-        "teleport": "Телепорт"
+        "teleport": "Телепорт",
+        "landNear": "Приземлитися на найближчу вільну клітинку, якщо обрана зайнята"
       },
       "options": {
         "from": {
@@ -447,6 +454,9 @@
     },
     "actorIsEnemy": {
       "label": "Виконавець події — ворог"
+    },
+    "actorIsGrantSource": {
+      "label": "Автор події — той, хто дав це"
     },
     "hasMark": {
       "label": "Має мітку",
@@ -902,7 +912,7 @@
     "effects": {
       "dealDamage": "шкода {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}{fall, select, yes { (падіння)} other {}}",
       "heal": "{revive, select, yes {воскресіння} other {лікування}} {amount}{pool, select, yes { (ділиться між цілями)} other {}}{upcast, plural, =0 {} other { +# за рівень комірки}}",
-      "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}{tick, select, turnEnd {, наприкінці ходу носія} failedSave {, при провалі рятунку від стану} sourceTurnStart {, на початку ходу джерела} other {}}",
+      "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}{tick, select, turnEnd {, наприкінці ходу носія} failedSave {, при провалі рятунку від стану} sourceTurnStart {, на початку ходу джерела} other {}}{hasEndCheck, select, yes {, зупиняється перевіркою {skill} СЛ {checkDc} (дія носія або істоти в межах 5 фт)} other {}}",
       "hot": "лікування {amount}/раунд × {rounds}",
       "hotTemp": "тимчасові HP {amount}/раунд × {rounds}",
       "maxHpReduce": "макс. HP −{amount}{fromDamage, select, yes { (на завдану шкоду)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
@@ -1083,6 +1093,7 @@
       "weaponTrait": "властивість зброї: {traits}",
       "targetDead": "ціль мертва",
       "actorIsEnemy": "виконавець події — ворог",
+      "actorIsGrantSource": "автор події — той, хто дав це",
       "initialSave": "цілі кидають рятівний кидок {ability} проти СК {dc}",
       "hasMark": "мітка «{markId}»{bySelf, select, yes { (лише моя)} other {}}: {who}",
       "armorWorn": "броня на мені: {categories}{shield, select, with { (зі щитом)} without { (без щита)} other {}}",

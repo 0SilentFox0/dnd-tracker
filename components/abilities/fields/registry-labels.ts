@@ -13,6 +13,7 @@ const SET_PREFIX: Record<string, string> = {
     checkAbility: 'options.abilities',
     'escape.ability': 'options.abilities',
     'dot.tick': 'options.tick',
+    'endCheck.skill': 'options.skills',
     cureSave: 'options.abilities',
 };
 

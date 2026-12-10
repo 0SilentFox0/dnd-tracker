@@ -8,7 +8,7 @@ import {
     samePoint,
 } from './geometry';
 import { hexAwayStep } from './hex';
-import { canStand, footprintSizeOf } from './occupancy';
+import { canStand, footprintSizeOf, nearestStandable } from './occupancy';
 
 import { barrierStepper } from '@/lib/utils/battle/spell/zone-barrier';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -45,6 +45,8 @@ export interface ForceMoveOpts {
     to?: GridPoint;
     cells: number;
     teleport?: boolean;
+    /** A teleport onto a taken cell lands on the nearest free one instead of failing */
+    nearest?: boolean;
     rules?: Ruleset;
 }
 
@@ -65,12 +67,21 @@ export function forceMove(
 
         if (!to || samePoint(to, start)) return { position: start, steps: 0 };
 
-        const steps = cellDistance(start, to, grid);
+        const landing =
+            canStand(map, participants, target, to) || !opts.nearest
+                ? to
+                : nearestStandable(map, participants, target, to);
 
-        if (steps > opts.cells || !canStand(map, participants, target, to))
+        const steps = landing ? cellDistance(start, landing, grid) : 0;
+
+        if (
+            !landing ||
+            steps > opts.cells ||
+            !canStand(map, participants, target, landing)
+        )
             return { position: start, steps: 0 };
 
-        return { position: to, steps };
+        return { position: landing, steps };
     }
 
     const goal = opts.mode === 'toCell' ? opts.to : opts.from;

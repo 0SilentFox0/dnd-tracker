@@ -48,7 +48,9 @@
     "studyFooled": " — 🔍 «{spell}»: Розслідування {total} проти СЛ {dc}, ілюзія переконлива",
     "breakFreeMiss": "🪢 {name}: атака по путах, що тримають {target} — {roll} проти КЗ {ac}, промах",
     "breakFreeHit": "🪢 {name}: атака по путах, що тримають {target} — {roll} проти КЗ {ac}, {damage} шкоди, лишилось {hp} HP",
-    "breakFreeBroken": "🪢 {name}: атака по путах, що тримають {target} — {roll} проти КЗ {ac}, {damage} шкоди, пута зруйновано"
+    "breakFreeBroken": "🪢 {name}: атака по путах, що тримають {target} — {roll} проти КЗ {ac}, {damage} шкоди, пута зруйновано",
+    "stanchStopped": " — 🩹 «{effect}» на {target}: перевірка {total} проти СЛ {dc}, кровотечу зупинено",
+    "stanchFailed": " — 🩹 «{effect}» на {target}: перевірка {total} проти СЛ {dc}, кровотеча триває"
   },
   "effects": {
     "hidden": "Схований"

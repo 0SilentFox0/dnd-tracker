@@ -353,7 +353,8 @@
       "escape": "A contest against the grappler (or against a fixed DC): removes the grappled or restrained condition (web, constrict).",
       "saveAgain": "Repeat the saving throw against an effect that can only be ended by spending an action.",
       "study": "An Investigation check against the spell DC: on a success you see through the illusion within 60 ft.",
-      "breakFree": "Attack the web or rope that holds you or an adjacent ally: your best attack against its AC and hit points."
+      "breakFree": "Attack the web or rope that holds you or an adjacent ally: your best attack against its AC and hit points.",
+      "stanch": "A skill check against the wound's DC: on a success you or an adjacent ally stops the bleeding."
     }
   },
   "actions": {

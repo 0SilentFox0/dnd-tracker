@@ -15176,6 +15176,12 @@
             "event": "damageTaken",
             "role": "target"
           },
+          "condition": {
+            "type": "not",
+            "condition": {
+              "type": "actorIsGrantSource"
+            }
+          },
           "effects": [
             {
               "kind": "repeatSave",
@@ -16146,6 +16152,32 @@
         "damageType": "necrotic",
         "duration": {
           "rounds": 10
+        },
+        "endCheck": {
+          "skill": "medicine",
+          "dc": 17
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "ends-on-healed",
+          "name": "Closes when healed",
+          "trigger": {
+            "event": "healed",
+            "role": "target"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
         }
       }
     ],
@@ -17341,17 +17373,41 @@
     "fixedDice": true,
     "concentration": false,
     "targeting": {
-      "kind": "area",
-      "side": "enemy",
-      "maxTargets": 20,
-      "range": 60
+      "kind": "enemy",
+      "range": 30,
+      "filter": {
+        "conditions": [
+          "grappledByCaster"
+        ],
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
       "ability": "dexterity",
-      "onSuccess": "half"
+      "onSuccess": "half",
+      "onSuccessEffects": [
+        {
+          "kind": "push",
+          "feet": 60,
+          "from": "caster",
+          "mode": "toCell",
+          "teleport": true,
+          "landNear": true
+        }
+      ]
     },
     "spellEffects": [
+      {
+        "kind": "push",
+        "feet": 60,
+        "from": "caster",
+        "mode": "toCell",
+        "teleport": true,
+        "landNear": true
+      },
       {
         "kind": "dealDamage",
         "amount": {

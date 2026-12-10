@@ -20,6 +20,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { actionSaveEffects, standUpCost } from '@/systems/d20/rules/actions/availability';
 import { runBreakFree } from '@/systems/d20/rules/actions/break-free';
+import { runStanch } from '@/systems/d20/rules/actions/stanch';
 import {
     disengageEffect,
     dodgeEffect,
@@ -414,6 +415,26 @@ const breakFree: Handler<'breakFree'> = (
     };
 };
 
+const stanch: Handler<'stanch'> = (
+    { actor, spent, participants, rules, rng, round, map, done },
+    body
+) => {
+    const result = runStanch({
+        actor,
+        participants: replaceParticipant(participants, spent),
+        targetId: body.targetId,
+        rules,
+        rng,
+        round,
+        map,
+    });
+
+    return {
+        participants: result.participants,
+        messages: [...done('🩹', spent).messages, ...result.messages],
+    };
+};
+
 const ready: Handler<'ready'> = ({ spent, round, done }) =>
     done('⏳', {
         ...spent,
@@ -446,4 +467,5 @@ export const CORE_ACTION_HANDLERS: { [K in CoreActionKey]: Handler<K> } = {
     saveAgain,
     study,
     breakFree,
+    stanch,
 };
