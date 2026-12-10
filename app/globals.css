@@ -316,24 +316,24 @@
     background:
       radial-gradient(120% 90% at 50% 40%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.62) 100%),
       linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72)),
-      url("/bg/vey-strait-2k.webp") 62% center / cover no-repeat;
+      url("/bg/citadel-1672.webp") 68% center / cover no-repeat;
   }
   html[data-palette="parchment"] body::after {
-    background: url("/bg/vey-strait-2k.webp") 62% center / cover no-repeat;
+    background: url("/bg/citadel-1672.webp") 68% center / cover no-repeat;
     filter: sepia(0.7) saturate(0.6) brightness(1.15);
     mix-blend-mode: multiply;
     opacity: 0.16;
   }
-  @media (min-width: 1921px) {
+  @media (max-width: 900px) {
     html[data-palette="tavern"] body::after,
     body:has(.auth-legacy)::after {
       background-image:
         radial-gradient(120% 90% at 50% 40%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.62) 100%),
         linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72)),
-        url("/bg/vey-strait-4k.webp");
+        url("/bg/citadel-960.webp");
     }
     html[data-palette="parchment"] body::after {
-      background-image: url("/bg/vey-strait-4k.webp");
+      background-image: url("/bg/citadel-960.webp");
     }
   }
   main,

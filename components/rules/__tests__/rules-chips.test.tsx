@@ -25,7 +25,7 @@ describe('rules chips', () => {
         expect(screen.queryByText('Module 4')).toBeNull();
 
         fireEvent.click(
-            screen.getByRole('button', { name: /rules\.page\.more/ })
+            screen.getByRole('button', { name: /rulesBuilder\.page\.more/ })
         );
 
         expect(screen.getByText('Module 5')).toBeTruthy();
@@ -38,7 +38,7 @@ describe('rules chips', () => {
 
         fireEvent.click(
             screen.getByRole('button', {
-                name: 'rules.page.resetSection: label:morale',
+                name: 'rulesBuilder.page.resetSection: label:morale',
             })
         );
 
@@ -52,7 +52,7 @@ describe('rules chips', () => {
 
         expect(screen.queryByText('label:k7')).toBeNull();
         expect(
-            screen.getByRole('button', { name: /rules\.page\.more/ })
+            screen.getByRole('button', { name: /rulesBuilder\.page\.more/ })
         ).toBeTruthy();
     });
 

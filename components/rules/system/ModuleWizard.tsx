@@ -31,18 +31,22 @@ export function ModuleWizard({
     const isBusy = isDirty || modules.isPending;
 
     return (
-        <div className="mt-4 space-y-3">
-            <h3 className="text-sm font-medium">{t('system.modules.title')}</h3>
-            <p className="text-xs text-hud-muted">
+        <div className="mt-6 space-y-3">
+            <h3 className="hud-book text-2xl font-medium text-hud-ink">
+                {t('system.modules.title')}
+            </h3>
+            <p className="text-base text-hud-muted">
                 {t('system.wizard.step', {
                     current: step === 'modules' ? 1 : 2,
                     total: 2,
                 })}{' '}
                 {t(`system.wizard.${step}Title`)}
             </p>
-            <p className="text-xs text-hud-muted">{t('system.wizard.hint')}</p>
+            <p className="text-base text-hud-muted">
+                {t('system.wizard.hint')}
+            </p>
             {isDirty && (
-                <p className="text-xs text-hud-muted">
+                <p className="text-base text-hud-muted">
                     {t('system.modules.dirtyHint')}
                 </p>
             )}

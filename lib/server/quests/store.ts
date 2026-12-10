@@ -70,9 +70,24 @@ export async function readActiveQuestSummary(
             where,
             orderBy: [...QUEST_ORDER],
             take: 3,
-            select: { id: true, title: true },
+            select: {
+                id: true,
+                title: true,
+                description: true,
+                objectives: {
+                    where: isDM ? {} : { visible: true },
+                    select: { completed: true },
+                },
+            },
         }),
     ]);
 
-    return { count, items };
+    return {
+        count,
+        items: items.map(({ objectives, ...quest }) => ({
+            ...quest,
+            done: objectives.filter((o) => o.completed).length,
+            total: objectives.length,
+        })),
+    };
 }

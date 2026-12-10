@@ -43,3 +43,45 @@
 - Живий прогін: група → зміна → Save → перезавантаження; пошук; залежності (світ → «Out of combat»); гравець не бачить; немає сирих i18n-ключів.
 - Старий `RulesBook` ще в коді (не підключений до маршруту); видалити у фазі 3, коли редактори підрозділів переїдуть.
 - Пресети (дашборд і блок «Using Preset»): фаза 3.
+
+## Зафіксована розкладка (2b)
+
+Дашборд (`HudPage width="wide"`, max ≈ 112rem):
+```
+Campaign Rules                                  [🔍 Search rules…] [Presets ▾(disabled)]
+Configure the core mechanics of your campaign.
+[⚠ Unsaved changes: N ........................ Discard | Save Changes]   (лише коли є зміни)
+┌[art 6rem]┐ Combat              ┌[art]┐ Health & Survival   ┌[art]┐ Dice & Checks
+│  framed  │ Initiative, attacks │     │ …                   │     │ …
+└──────────┘        (8 rules) ›  └─────┘          (6 rules) › └─────┘        (7 rules) ›
+… 1 / 2 (md) / 3 (xl) колонки
+[⚙] Advanced · hint ......................................................... ›
+```
+Сторінка групи:
+```
+‹ Campaign Rules › Combat
+[⚔] Combat                                   ⚠ Unsaved: N  [↺ Discard] [💾 Save Changes]
+    Initiative, attacks, critical hits…
+┌menu 14rem┐ ┌portrait art (xl+)┐┌ panel: sections (RulesSection у рамці) ┐ ┌Effects 20rem┐
+│ ◆ Crits  │ │                  ││ title / desc                           │ │ ✓ item      │
+│   Init.  │ │                  ││ [rows in frames]                       │ │ – item      │
+│ Rule sys │ └──────────────────┘└────────────────────────────────────────┘ └─────────────┘
+│ Changes  │   ≥1280: 3 колонки; 1024–1279: Effects під центром; <1024: стек (меню-список)
+└──────────┘
+```
+Рішення: «Reset to Default» → «Discard» (дефолтів у моделі немає, `rules.reset` скидає чернетку); «Using Preset» → «Rule system: <назва> [Change]» (посилання на advanced?section=system), пресети у фазі 3; «Preview as Player»/Live Preview не робимо.
+
+## Підсумок 2b (2026-12-10)
+Зроблено:
+- Дашборд: шапка без панелі + пошук + Presets (disabled); картки з артом, що розчиняється праворуч, орнаментальна рамка `hud-frame` (золоті кутики, `components/hud/hud.css`); Advanced — вузький рядок; підказки груп `groups.<id>Hint`.
+- Сторінка групи: без арту (на прохання власника); 3 колонки (меню з іконками / панель / Effects), Save+Discard у шапці, статус незбережених змін, Changes Overview і картка «Rule system» у лівій колонці.
+- Панель: `NumberField` став рядком «назва+пояснення | поле»; підказки перемикачів у самому рядку; scoped CSS `.rules-panel` (serif замість small caps, більші шрифти, перемикачі праворуч, роздільники для обгорнутих стеків); ефекти критів — картки з описами й лічильником; ініціатива — сегменти; модулі системи — сітка карток.
+- i18n: ключі конструктора (`page`, `groups`, `builder`) винесено з `rules` у новий namespace `rulesBuilder` (лише `[id]/dm/rules`); бюджети `[id]` 30.2, `[id]/character` 68.8, `[id]/dm/rules` 44.6 знижено.
+- Фон додатку: `public/bg/citadel-{1672,960}.webp` (лендинг лишився на vey-strait).
+- Дашборд кампанії: `hud-frame` на всіх плитках; квести (арт, опис, ромби прогресу, кнопка журналу) і «остання сцена» (арт, мета-рядок) — `HudTileArt`.
+- Скелетони: fallback системного гейта DM-маршрутів тепер скелетон маршруту (`dm-path-skeleton.tsx`), скелетони правил вирівняні під реальну шапку (зсув лише від анімації появи).
+
+Відкрито:
+- Живий прогін субагентом: Save → reload, пошук, залежності, гравець не бачить, сирі ключі.
+- Фаза 3: пресети, master-toggle секцій, сегменти замість чекбоксів у решті редакторів, видалення `RulesBook`/`RulesSide`/`RulesRail`/`RulesForm`.
+- `docs/architecture/*` про конструктор і `docs/STATUS.md` — наприкінці гілки.

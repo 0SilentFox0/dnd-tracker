@@ -89,6 +89,7 @@ export function DashboardGroups({
 
         return (
             <HudTile
+                className="hud-frame"
                 key={s.key}
                 href={s.href(campaignId)}
                 icon={<Icon className="size-5" />}

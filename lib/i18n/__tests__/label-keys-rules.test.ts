@@ -18,7 +18,7 @@ describe('rules label registries have translations', () => {
         MECHANICS.flatMap((key) => [`${key}.label`, `${key}.description`])
     );
 
-    expectLabelKeys('rules', 'groups', [...RULE_GROUP_IDS]);
+    expectLabelKeys('rulesBuilder', 'groups', [...RULE_GROUP_IDS]);
 
     expectLabelKeys('rulesMorale', '', [
         'label',

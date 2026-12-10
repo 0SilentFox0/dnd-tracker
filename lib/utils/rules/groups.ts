@@ -13,7 +13,7 @@ export type RulesGroup = (typeof RULE_GROUP_IDS)[number];
 export interface RuleGroupMeta {
     id: RulesGroup;
     accent: string;
-    labelKey: `rules.groups.${RulesGroup}`;
+    labelKey: `rulesBuilder.groups.${RulesGroup}`;
 }
 
 const ACCENTS: Record<RulesGroup, string> = {
@@ -31,7 +31,7 @@ export const RULE_GROUPS: readonly RuleGroupMeta[] = RULE_GROUP_IDS.map(
     (id) => ({
         id,
         accent: ACCENTS[id],
-        labelKey: `rules.groups.${id}`,
+        labelKey: `rulesBuilder.groups.${id}`,
     })
 );
 

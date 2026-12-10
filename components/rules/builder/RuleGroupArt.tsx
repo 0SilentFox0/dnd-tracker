@@ -1,51 +1,37 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 
 import { cn } from '@/lib/utils';
 import { RULE_GROUPS, type RulesGroup } from '@/lib/utils/rules/groups';
 
+/** Group art bleeding from the card's left edge and dissolving into the card to the right */
 export function RuleGroupArt({
     group,
-    variant,
     className,
-    children,
 }: {
     group: RulesGroup;
-    variant: 'card' | 'banner';
     className?: string;
-    children?: ReactNode;
 }) {
     const accent = RULE_GROUPS.find((meta) => meta.id === group)?.accent;
 
-    const banner = variant === 'banner';
-
     return (
         <div
+            aria-hidden
             data-slot="rule-group-art"
             data-group={group}
             style={{ '--group-accent': accent } as CSSProperties}
             className={cn(
-                'relative isolate overflow-hidden bg-[radial-gradient(120%_120%_at_85%_0%,color-mix(in_srgb,var(--group-accent)_45%,transparent),transparent_65%)]',
-                banner ? 'min-h-28 sm:min-h-36' : 'aspect-[4/3]',
+                'pointer-events-none absolute inset-y-0 left-0 -z-10 overflow-hidden rounded-l-xl bg-[radial-gradient(120%_120%_at_30%_40%,color-mix(in_srgb,var(--group-accent)_40%,transparent),transparent_70%)] [mask-image:linear-gradient(to_right,#000_55%,transparent)]',
                 className
             )}
         >
             <Image
-                src={`/rules/groups/${group}${banner ? '-banner' : ''}.webp`}
+                src={`/rules/groups/${group}.webp`}
                 alt=""
                 fill
-                sizes={
-                    banner
-                        ? '(min-width: 1200px) 1200px, 100vw'
-                        : '(min-width: 1280px) 380px, (min-width: 640px) 50vw, 100vw'
-                }
-                className="-z-10 object-cover"
+                sizes="(min-width: 1280px) 260px, 45vw"
+                className="object-cover"
             />
-            <div
-                aria-hidden
-                className="absolute inset-0 -z-10 bg-gradient-to-t from-black/30 via-transparent to-transparent"
-            />
-            {children}
         </div>
     );
 }

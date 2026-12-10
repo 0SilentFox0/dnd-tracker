@@ -67,13 +67,19 @@ describe('RulesDashboard', () => {
         renderBuilder(<RulesDashboard />);
 
         const combat = screen.getByRole('link', {
-            name: /rules\.groups\.combat/,
+            name: /rulesBuilder\.groups\.combat/,
         });
 
         expect(combat).toHaveAttribute('href', '/campaigns/c1/dm/rules/combat');
         expect(
-            screen.getByRole('link', { name: /rules\.groups\.advanced/ })
+            screen.getByRole('link', { name: /rulesBuilder\.groups\.advanced/ })
         ).toBeTruthy();
+        expect(
+            within(combat).getByText('rulesBuilder.groups.combatHint')
+        ).toBeTruthy();
+        expect(
+            document.querySelector('[data-slot="rules-unsaved"]')
+        ).toBeNull();
     });
 
     it('search narrows to matching rules with links into their subgroup', () => {
@@ -102,37 +108,61 @@ describe('RulesDashboard', () => {
             target: { value: 'zzzzqqq' },
         });
 
-        expect(screen.getByText('rules.builder.noResults')).toBeTruthy();
+        expect(screen.getByText('rulesBuilder.builder.noResults')).toBeTruthy();
     });
 });
 
 describe('RuleGroupPage', () => {
-    it('shows the subgroup menu and the save bar only after a change; cancel reverts', () => {
+    it('enables save and discard only after a change; discard reverts', () => {
         renderBuilder(<RuleGroupPage group="survival" />);
 
         expect(
-            screen.getByRole('navigation', { name: 'rules.builder.menu' })
+            screen.getByRole('navigation', {
+                name: 'rulesBuilder.builder.menu',
+            })
         ).toBeTruthy();
-        expect(
-            screen.queryByRole('button', { name: 'common.actions.save' })
-        ).toBeNull();
+
+        const save = () =>
+            screen.getByRole('button', { name: 'common.actions.save' });
+
+        expect(save()).toBeDisabled();
 
         openMorale();
         fireEvent.click(
             screen.getByRole('switch', { name: 'rulesMorale.enabled' })
         );
 
+        expect(save()).toBeEnabled();
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'rulesBuilder.builder.unsaved'
+        );
         expect(
-            screen.getByRole('button', { name: 'common.actions.save' })
-        ).toBeTruthy();
+            document.querySelector('[data-slot="rules-changes"]')
+        ).not.toBeNull();
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'common.actions.cancel' })
+            screen.getByRole('button', { name: 'rulesBuilder.builder.discard' })
         );
 
+        expect(save()).toBeDisabled();
         expect(
-            screen.queryByRole('button', { name: 'common.actions.save' })
+            document.querySelector('[data-slot="rules-changes"]')
         ).toBeNull();
+    });
+
+    it('lists current on/off values of the subgroup in Effects', () => {
+        renderBuilder(<RuleGroupPage group="combat" />);
+
+        const effects = document.querySelector<HTMLElement>(
+            '[data-slot="rules-effects"]'
+        );
+
+        expect(effects).not.toBeNull();
+        expect(
+            within(effects as HTMLElement).getByText(
+                'rules.sections.criticals.doubleDice'
+            )
+        ).toBeTruthy();
     });
 
     it('save sends the changed section', async () => {

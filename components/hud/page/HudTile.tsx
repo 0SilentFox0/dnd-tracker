@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 
+import { cn } from '@/lib/utils';
+
 export function HudTile({
     href,
     icon,
@@ -8,6 +10,7 @@ export function HudTile({
     subtitle,
     compact,
     badge,
+    className,
 }: {
     href: string;
     icon?: ReactNode;
@@ -15,11 +18,15 @@ export function HudTile({
     subtitle?: ReactNode;
     compact?: boolean;
     badge?: ReactNode;
+    className?: string;
 }) {
     return (
         <Link
             href={href}
-            className={`flex min-w-0 items-center gap-3 rounded-lg bg-hud-panel ${compact ? 'p-2' : 'p-3'} ds-interactive shadow-[inset_0_0_0_1px_var(--color-hud-edge)] hover:bg-hud-panel-2 hover:shadow-[inset_0_0_0_1px_var(--color-hud-muted)]`}
+            className={cn(
+                `flex min-w-0 items-center gap-3 rounded-lg bg-hud-panel ${compact ? 'p-2' : 'p-3'} ds-interactive shadow-[inset_0_0_0_1px_var(--color-hud-edge)] hover:bg-hud-panel-2 hover:shadow-[inset_0_0_0_1px_var(--color-hud-muted)]`,
+                className
+            )}
         >
             {icon && (
                 <span

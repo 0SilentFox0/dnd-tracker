@@ -10,3 +10,4 @@ export { HudSheetHeading } from './HudSheetHeading';
 export { HudSplit, type HudSplitAside } from './HudSplit';
 export { HudStatChip } from './HudStatChip';
 export { HudTile } from './HudTile';
+export { HudTileArt } from './HudTileArt';

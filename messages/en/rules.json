@@ -1,34 +1,4 @@
 {
-  "page": {
-    "title": "Campaign rules",
-    "changed": "Changed",
-    "more": "+{count} more",
-    "changes": "Changes",
-    "noChanges": "No changes yet",
-    "resetSection": "Reset section",
-    "filter": "Filter sections",
-    "aside": {
-      "changed": "Changed sections"
-    }
-  },
-  "groups": {
-    "combat": "Combat",
-    "survival": "Health and survival",
-    "checks": "Dice and checks",
-    "magic": "Magic and abilities",
-    "heroes": "Heroes and progress",
-    "world": "World and rest",
-    "advanced": "Advanced"
-  },
-  "builder": {
-    "noResults": "No rules found",
-    "count": "Rules: {count}",
-    "changed": "Changed: {count}",
-    "menu": "Sections",
-    "unsaved": "Unsaved changes: {count}",
-    "needs": "“{rule}” needs this turned on:",
-    "subtitle": "Configure the core mechanics of your campaign."
-  },
   "form": {
     "hint": "Changes apply to new battles; a battle already in progress uses the rules fixed at its start",
     "saveFailed": "Could not save the rules"

@@ -32,7 +32,7 @@ export function SystemSection({
 
     return (
         <HudSection title={t('system.label')} className="px-4 py-3">
-            <p className="mb-3 text-sm text-hud-muted">
+            <p className="mb-3 text-base text-hud-muted">
                 {t('system.description')}
             </p>
             <div className="relative">
@@ -58,7 +58,7 @@ export function SystemSection({
                 )}
             </div>
             {locked && (
-                <p className="mt-2 text-xs text-hud-muted">
+                <p className="mt-2 text-base text-hud-muted">
                     {t('system.lockedHint')}
                 </p>
             )}

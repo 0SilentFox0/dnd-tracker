@@ -13,6 +13,7 @@ interface NumberFieldProps {
     decimal?: boolean;
 }
 
+/** A setting row: label and hint on the left, the input in the right column so inputs of all rows line up */
 export function NumberField({
     label,
     value,
@@ -25,27 +26,31 @@ export function NumberField({
     const id = useId();
 
     return (
-        <div className="@container">
-            <div className="ds-setting-row">
-                <div className="flex flex-col gap-1">
-                    <Label htmlFor={id} className="mb-0">
-                        {label}
-                    </Label>
-                    {description && (
-                        <p className="text-sm text-hud-muted">{description}</p>
-                    )}
-                </div>
-                <BoundedNumberInput
-                    id={id}
-                    value={value}
-                    min={range[0]}
-                    max={range[1]}
-                    onCommit={onCommit}
-                    disabled={disabled}
-                    decimal={decimal}
-                    className="w-28"
-                />
+        <div
+            data-slot="number-field"
+            className="flex items-center justify-between gap-4"
+        >
+            <div className="flex min-w-0 flex-col gap-1">
+                <Label htmlFor={id} className="mb-0">
+                    {label}
+                </Label>
+                {description && (
+                    <p id={`${id}-desc`} className="text-sm text-hud-muted">
+                        {description}
+                    </p>
+                )}
             </div>
+            <BoundedNumberInput
+                id={id}
+                value={value}
+                min={range[0]}
+                max={range[1]}
+                onCommit={onCommit}
+                disabled={disabled}
+                decimal={decimal}
+                aria-describedby={description ? `${id}-desc` : undefined}
+                className="w-24 shrink-0 text-center"
+            />
         </div>
     );
 }

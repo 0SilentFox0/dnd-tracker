@@ -156,9 +156,7 @@ describe('d20 rules sections', () => {
         const { form, set } = makeForm();
 
         render(<InitiativeSection form={form} />);
-        fireEvent.change(screen.getByRole('combobox'), {
-            target: { value: 'roll' },
-        });
+        fireEvent.click(screen.getAllByRole('radio')[1] as HTMLElement);
         expect(set).toHaveBeenLastCalledWith('initiative', {
             ...DEFAULT_RULES.initiative,
             mode: 'roll',

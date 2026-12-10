@@ -17,6 +17,8 @@ export function DependencyNotes({
 }) {
     const t = useTranslator('rules');
 
+    const tb = useTranslator('rulesBuilder');
+
     const { active, form, labelOf, hrefOf } = useRulesBuilder();
 
     const unmet = unmetDependencies(sectionKeys, active, form.data);
@@ -44,7 +46,7 @@ export function DependencyNotes({
 
                 return (
                     <li key={path}>
-                        {t('builder.needs', { rule: nameOf(path) })}{' '}
+                        {tb('builder.needs', { rule: nameOf(path) })}{' '}
                         <Link
                             href={hrefOf(group, subgroup)}
                             className="text-hud-ink underline underline-offset-2"

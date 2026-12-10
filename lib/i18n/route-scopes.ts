@@ -28,6 +28,7 @@ export const PACKS = {
     campaigns: ['campaigns'],
     dashboard: ['dashboard', 'campaigns'],
     rules: ['rules'],
+    rulesBuilder: ['rulesBuilder'],
     characterSheet: [
         'characters',
         'characterProfile',
@@ -225,7 +226,7 @@ export const ROUTE_SCOPES = {
     '[id]/dm/music': STORY,
     '[id]/dm/ai': ['ai'],
     '[id]/dm/assistant': ['ai'],
-    '[id]/dm/rules': ['rules', 'abilityDisplay'],
+    '[id]/dm/rules': ['rules', 'rulesBuilder', 'abilityDisplay'],
     '[id]/dm/print': CONSERVATIVE,
     '[id]/dm/system': [...CONSERVATIVE, 'reference'],
 } as const satisfies Record<string, readonly PackKey[]>;

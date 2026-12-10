@@ -47,6 +47,8 @@ export function RulesBook({
 }) {
     const t = useTranslator('rules');
 
+    const tb = useTranslator('rulesBuilder');
+
     const tc = useTranslator('common');
 
     const text = useMechanicText();
@@ -94,7 +96,7 @@ export function RulesBook({
     const dot = (
         <span
             role="img"
-            aria-label={t('page.changed')}
+            aria-label={tb('page.changed')}
             className="size-2 rounded-full bg-hud-accent"
         />
     );
@@ -104,7 +106,7 @@ export function RulesBook({
             inGroup.map((key) => ({
                 id: key,
                 label: labelOf(key),
-                group: t(`groups.${group}`),
+                group: tb(`groups.${group}`),
                 badge: dirty.has(key) ? dot : undefined,
                 hidden: search.isActive && !shown.has(key),
             }))
@@ -165,7 +167,7 @@ export function RulesBook({
                                 />
                             }
                             aside={{
-                                title: t('page.aside.changed'),
+                                title: tb('page.aside.changed'),
                                 width: 'sm',
                                 mobile: 'stack',
                                 content: (

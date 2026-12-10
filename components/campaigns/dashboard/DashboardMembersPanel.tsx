@@ -24,7 +24,7 @@ export function DashboardMembersPanel({
             className={`relative min-h-72 min-w-0 ${narrow ? 'lg:col-span-3' : 'lg:col-span-4'}`}
         >
             <HudPanel
-                className="flex h-full flex-col lg:absolute lg:inset-0"
+                className="hud-frame flex h-full flex-col lg:absolute lg:inset-0"
                 data-tour="dashboard.members"
             >
                 <div className="mb-2 flex items-baseline justify-between gap-2">

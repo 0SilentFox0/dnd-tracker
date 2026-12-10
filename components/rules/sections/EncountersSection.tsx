@@ -46,24 +46,22 @@ export function EncountersSection({ form }: { form: RulesFormState }) {
 
     return (
         <RulesSection mechanic="encounters">
-            <div className="space-y-3">
-                {toggles.map(({ id, label, checked, patch }) => (
-                    <SwitchField
-                        key={id}
-                        id={id}
-                        label={label}
-                        checked={checked}
-                        onCheckedChange={(v) => set(patch(v))}
-                    />
-                ))}
-                {has('encounters.autoXp') &&
-                    section.autoXp &&
-                    !form.data.outOfCombat.xp && (
-                        <p className="text-xs text-hud-muted">
-                            {label('autoXpHint')}
-                        </p>
-                    )}
-            </div>
+            {toggles.map(({ id, path, label: text, checked, patch }) => (
+                <SwitchField
+                    key={id}
+                    id={id}
+                    label={text}
+                    checked={checked}
+                    onCheckedChange={(v) => set(patch(v))}
+                    description={
+                        path === 'autoXp' &&
+                        section.autoXp &&
+                        !form.data.outOfCombat.xp
+                            ? label('autoXpHint')
+                            : undefined
+                    }
+                />
+            ))}
         </RulesSection>
     );
 }

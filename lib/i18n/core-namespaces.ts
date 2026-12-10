@@ -26,6 +26,7 @@ export const CAMPAIGN_NAMESPACES = [
     'abilityRegistry',
     'abilityEditor',
     'rules',
+    'rulesBuilder',
     'scenario',
     'scenarioGraph',
     'show',

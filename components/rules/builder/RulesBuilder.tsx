@@ -7,9 +7,9 @@ import { useMechanicText } from '../mechanic-text';
 import { RulesChangesContext } from '../RulesChanges';
 import { RulesPathsProvider } from '../RulesPaths';
 import { BuilderContext, type RulesBuilder } from './builder-context';
-import { RulesSaveBar } from './RulesSaveBar';
 
-import { ErrorState, LoadingState } from '@/components/common/states';
+import { ErrorState } from '@/components/common/states';
+import { RulesRouteSkeleton } from '@/components/rules/skeleton/RulesRouteSkeleton';
 import { systemUiOf } from '@/components/systems';
 import { type RulesFormState, useRulesForm } from '@/lib/hooks/campaigns';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -32,7 +32,7 @@ export function RulesBuilderProvider({
     if (rules.loadError)
         return <ErrorState error={rules.loadError} onRetry={rules.reload} />;
 
-    if (rules.isLoading || !rules.form) return <LoadingState />;
+    if (rules.isLoading || !rules.form) return <RulesRouteSkeleton />;
 
     return (
         <Loaded campaignId={campaignId} rules={rules} form={rules.form}>
@@ -115,7 +115,6 @@ function Loaded({
                     }}
                 >
                     {children}
-                    <RulesSaveBar />
                 </RulesPathsProvider>
             </RulesChangesContext.Provider>
         </BuilderContext.Provider>

@@ -1,0 +1,44 @@
+{
+  "page": {
+    "title": "Campaign rules",
+    "changed": "Changed",
+    "more": "+{count} more",
+    "changes": "Changes",
+    "noChanges": "No changes yet",
+    "resetSection": "Reset section",
+    "filter": "Search rules…",
+    "aside": {
+      "changed": "Changed sections"
+    }
+  },
+  "groups": {
+    "combat": "Combat",
+    "survival": "Health and survival",
+    "checks": "Dice and checks",
+    "magic": "Magic and abilities",
+    "heroes": "Heroes and progress",
+    "world": "World and rest",
+    "advanced": "Advanced",
+    "combatHint": "Initiative, attacks, critical hits and more.",
+    "survivalHint": "Conditions, death saves and morale.",
+    "checksHint": "Saving throws, formulas and DCs.",
+    "magicHint": "Spells, components and abilities.",
+    "heroesHint": "Levels, classes, items and progression.",
+    "worldHint": "Rest, encounters and life between battles.",
+    "advancedHint": "Rule system, default attacks and other settings."
+  },
+  "builder": {
+    "noResults": "No rules found",
+    "count": "{count, plural, one {# rule} other {# rules}}",
+    "changed": "Changed: {count}",
+    "menu": "Sections",
+    "unsaved": "Unsaved changes: {count}",
+    "needs": "“{rule}” needs this turned on:",
+    "subtitle": "Configure the core mechanics of your campaign.",
+    "discard": "Discard",
+    "presets": "Presets",
+    "ruleSystem": "Rule system",
+    "change": "Change",
+    "effects": "Effects"
+  }
+}

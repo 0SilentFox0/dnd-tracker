@@ -17,16 +17,16 @@ export function RulesSection({
 }) {
     const text = useMechanicText();
 
-    const t = useTranslations('rules.page');
+    const t = useTranslations('rulesBuilder.page');
 
     const changes = useRulesChanges();
 
     const changed = changes?.dirty.has(mechanic);
 
     return (
-        <section className="mt-5 first:mt-0">
+        <section className="mt-7 first:mt-0">
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="hud-sc text-2xl text-hud-ink">
+                <h2 className="hud-book text-2xl font-medium text-hud-ink">
                     {text(mechanic, 'label')}
                 </h2>
                 {changed && (
@@ -47,7 +47,9 @@ export function RulesSection({
             <p className="mb-3 text-sm text-hud-muted">
                 {text(mechanic, 'description')}
             </p>
-            <div className="ds-panel ds-setting-rows px-4">{children}</div>
+            <div className="ds-setting-rows rounded-lg border border-hud-accent/15 bg-hud-panel-2/40 px-4">
+                {children}
+            </div>
         </section>
     );
 }

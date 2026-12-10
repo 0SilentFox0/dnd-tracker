@@ -3,23 +3,27 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { ChevronDown } from 'lucide-react';
 
-import { RulesHeaderChips } from '../RulesChips';
 import { RulesTocFilter } from '../RulesTocFilter';
-import { useSystemChips } from '../useSystemChips';
 import { useRulesBuilder } from './builder-context';
+import {
+    RULES_FRAME_CLASS,
+    RULES_PAGE_CLASS,
+    RULES_TITLE_CLASS,
+} from './frame';
 import { GroupCard } from './GroupCard';
+import { RulesUnsavedStrip } from './RulesSaveBar';
 
-import { HudPage, HudPageHeader } from '@/components/hud/page';
+import { HudPage } from '@/components/hud/page';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { buildRulesIndex, searchRules } from '@/lib/utils/rules/search-index';
 
 export function RulesDashboard() {
-    const t = useTranslations('rules');
+    const t = useTranslations('rulesBuilder');
 
-    const { campaignId, form, active, views, labelOf, descriptionOf, hrefOf } =
-        useRulesBuilder();
-
-    const { chips } = useSystemChips(campaignId, form.data.system.key);
+    const { active, views, labelOf, descriptionOf, hrefOf } = useRulesBuilder();
 
     const [query, setQuery] = useState('');
 
@@ -38,16 +42,25 @@ export function RulesDashboard() {
         : null;
 
     return (
-        <HudPage width="page">
-            <HudPageHeader
-                title={t('page.title')}
-                actions={<RulesTocFilter value={query} onChange={setQuery} />}
-            >
-                <p className="text-sm text-hud-muted">
-                    {t('builder.subtitle')}
-                </p>
-                <RulesHeaderChips chips={chips} />
-            </HudPageHeader>
+        <HudPage width="wide" className={RULES_PAGE_CLASS}>
+            <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="min-w-0">
+                    <h1 className={cn(RULES_TITLE_CLASS, 'text-4xl')}>
+                        {t('page.title')}
+                    </h1>
+                    <p className="mt-1 text-lg text-hud-muted">
+                        {t('builder.subtitle')}
+                    </p>
+                </div>
+                <div className="flex items-center gap-3">
+                    <RulesTocFilter value={query} onChange={setQuery} />
+                    <Button type="button" variant="outline" disabled>
+                        {t('builder.presets')}
+                        <ChevronDown aria-hidden />
+                    </Button>
+                </div>
+            </header>
+            <RulesUnsavedStrip />
             {results ? (
                 results.length === 0 ? (
                     <p className="py-6 text-center text-hud-muted">
@@ -55,7 +68,10 @@ export function RulesDashboard() {
                     </p>
                 ) : (
                     <ul
-                        className="ds-panel divide-y divide-hud-edge"
+                        className={cn(
+                            RULES_FRAME_CLASS,
+                            'divide-y divide-hud-edge'
+                        )}
                         data-slot="rules-results"
                     >
                         {results.map((entry) => (
@@ -65,14 +81,19 @@ export function RulesDashboard() {
                                     className="block px-4 py-3 hover:bg-hud-panel-2"
                                 >
                                     <span className="flex flex-wrap items-baseline gap-x-3">
-                                        <span className="hud-sc text-base text-hud-ink">
+                                        <span
+                                            className={cn(
+                                                RULES_TITLE_CLASS,
+                                                'text-lg'
+                                            )}
+                                        >
                                             {entry.label}
                                         </span>
                                         <span className="text-xs text-hud-muted">
                                             {t(`groups.${entry.group}`)}
                                         </span>
                                     </span>
-                                    <span className="line-clamp-2 text-sm text-hud-muted">
+                                    <span className="line-clamp-2 text-base text-hud-muted">
                                         {entry.description}
                                     </span>
                                 </Link>

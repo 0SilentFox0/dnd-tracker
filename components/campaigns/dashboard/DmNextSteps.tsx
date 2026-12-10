@@ -30,6 +30,7 @@ export function DmNextSteps({
             <div className="grid flex-1 auto-rows-fr grid-cols-1 gap-2">
                 {sections.map(({ key, href, icon: Icon }) => (
                     <HudTile
+                        className="hud-frame"
                         key={key}
                         href={href(campaignId)}
                         icon={<Icon className="size-5" />}
@@ -38,6 +39,7 @@ export function DmNextSteps({
                     />
                 ))}
                 <HudTile
+                    className="hud-frame"
                     href={`/campaigns/${campaignId}/dm/compendium`}
                     icon={<Database className="size-5" />}
                     title={t('page.compendium.action')}

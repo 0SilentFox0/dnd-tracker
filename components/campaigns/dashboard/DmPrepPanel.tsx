@@ -28,7 +28,10 @@ export function DmPrepPanel({
         data.battles.length > 0;
 
     return (
-        <HudPanel className="flex flex-col" data-tour="dashboard.dm-prep">
+        <HudPanel
+            className="hud-frame flex flex-col"
+            data-tour="dashboard.dm-prep"
+        >
             <h2 className="hud-sc mb-3 text-sm tracking-[.06em] text-hud-ink">
                 {t('prep.title')}
             </h2>

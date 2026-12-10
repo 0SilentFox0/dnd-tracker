@@ -18,6 +18,23 @@ html[data-palette] body,
 .hud-title { font-family: var(--font-title), Georgia, serif; font-weight: 700; }
 .hud-body { font-family: var(--font-body), Georgia, serif; }
 .hud-sc.text-xs, .hud-title.text-xs { font-family: var(--font-body), Georgia, serif; font-weight: 600; }
+/* ornate tile frame (rules builder, campaign dashboard): gold hairline, inner rule, corner flourishes */
+:root { --hud-corners: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform=''%3E%3Cpath d='M1.5 21V9a7.5 7.5 0 0 1 7.5-7.5H21' fill='none' stroke='black' stroke-width='1.25'/%3E%3Cpath d='M7 3.6 9.4 6 7 8.4 4.6 6z'/%3E%3C/g%3E%3C/svg%3E") top left/22px 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate%2822 0%29 scale%28-1 1%29'%3E%3Cpath d='M1.5 21V9a7.5 7.5 0 0 1 7.5-7.5H21' fill='none' stroke='black' stroke-width='1.25'/%3E%3Cpath d='M7 3.6 9.4 6 7 8.4 4.6 6z'/%3E%3C/g%3E%3C/svg%3E") top right/22px 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate%280 22%29 scale%281 -1%29'%3E%3Cpath d='M1.5 21V9a7.5 7.5 0 0 1 7.5-7.5H21' fill='none' stroke='black' stroke-width='1.25'/%3E%3Cpath d='M7 3.6 9.4 6 7 8.4 4.6 6z'/%3E%3C/g%3E%3C/svg%3E") bottom left/22px 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate%2822 22%29 scale%28-1 -1%29'%3E%3Cpath d='M1.5 21V9a7.5 7.5 0 0 1 7.5-7.5H21' fill='none' stroke='black' stroke-width='1.25'/%3E%3Cpath d='M7 3.6 9.4 6 7 8.4 4.6 6z'/%3E%3C/g%3E%3C/svg%3E") bottom right/22px 22px no-repeat; }
+@layer components {
+  .hud-frame { position: relative; isolation: isolate; border: 1px solid color-mix(in srgb, var(--hud-accent) 30%, transparent); }
+  .hud-frame::before { content: ""; position: absolute; inset: 3px; z-index: 1; border: 1px solid color-mix(in srgb, var(--hud-accent) 12%, transparent); border-radius: inherit; pointer-events: none; }
+  .hud-frame::after { content: ""; position: absolute; inset: 1px; z-index: 1; pointer-events: none; background: color-mix(in srgb, var(--hud-accent) 80%, transparent); -webkit-mask: var(--hud-corners); mask: var(--hud-corners); }
+}
+/* rule builder panels: title-case serif instead of small caps, after the reference */
+.rules-panel .hud-sc { font-family: var(--font-hud-book), serif; font-weight: 500; }
+.rules-panel label.hud-sc { font-size: 1.125rem; line-height: 1.35; }
+.rules-panel .text-sm { font-size: 1rem; line-height: 1.45; }
+.rules-panel .text-xs { font-size: 0.9375rem; line-height: 1.4; }
+.rules-panel [data-slot="switch-field"] { flex-direction: row-reverse; justify-content: space-between; }
+/* editors that wrap their rows in a stack still get one row per field, divided like direct rows */
+.rules-panel .ds-setting-rows > div:not([data-slot]):not(.grid):has(> [data-slot="switch-field"], > [data-slot="number-field"]) { padding-block: 0; }
+.rules-panel .ds-setting-rows > div:not([data-slot]):not(.grid):has(> [data-slot="switch-field"], > [data-slot="number-field"]) > * { margin-block: 0; padding-block: 12px; }
+.rules-panel .ds-setting-rows > div:not([data-slot]):not(.grid):has(> [data-slot="switch-field"], > [data-slot="number-field"]) > * + * { border-top: 1px solid color-mix(in srgb, var(--hud-rule) 50%, transparent); }
 .hud-label { font-family: var(--font-body), Georgia, serif; font-size: var(--text-xs); line-height: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--color-hud-muted); }
 .hud-num { font-family: var(--font-num), "Arial Narrow", sans-serif; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
 .metal-iron { --m1: #5d5f63; --m2: #8a8d92; --mt: #eeeeee; }
@@ -153,6 +170,9 @@ html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pi
   outline-offset: 2px;
 }
 
+.shell-header-placeholder { height: var(--shell-header-h); border-bottom: 1px solid var(--hud-rule); background: color-mix(in srgb, var(--palette-page, #0d0a08) 80%, transparent); }
+/* the entry skeleton renders before the shell; once the shell header is mounted the placeholder must not add a second bar */
+body:has(.game-shell-header) .shell-header-placeholder { display: none; }
 :root { --shell-header-h: 57px; --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }
 
 /* wide monitors: widen the game shell, then scale it up (layout stays that of a 1800px screen) */
