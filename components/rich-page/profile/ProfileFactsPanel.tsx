@@ -1,28 +1,27 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
 
+import { FactsEditor } from '../facts/FactsEditor';
+import { RichPageBook } from '../RichPageBook';
+import { RichPageText } from '../RichPageText';
 import { ProfileSectionHeader } from './ProfileSectionHeader';
+import type { ProfileEdit, ProfileLabels } from './types';
 
 import { HudPill } from '@/components/hud/page';
-import { FactsEditor } from '@/components/rich-page/facts/FactsEditor';
-import { RichPageBook } from '@/components/rich-page/RichPageBook';
-import { RichPageText } from '@/components/rich-page/RichPageText';
-import type { ImageUploadPort } from '@/components/rich-page/types';
 import type { PageFacts } from '@/types/rich-page';
 
-export function UnitProfileFacts({
+export function ProfileFactsPanel({
     campaignId,
     facts,
+    labels,
     edit,
 }: {
     campaignId: string;
     facts: PageFacts;
-    edit?: { onChange: (facts: PageFacts) => void; image: ImageUploadPort };
+    labels: ProfileLabels;
+    edit?: ProfileEdit<PageFacts>;
 }) {
-    const t = useTranslations('units.view.profile');
-
     const [editing, setEditing] = useState(false);
 
     const empty =
@@ -35,9 +34,13 @@ export function UnitProfileFacts({
     return (
         <section className="space-y-3">
             <ProfileSectionHeader
-                title={t('facts')}
+                title={labels.facts}
                 editing={active}
-                onToggle={edit ? () => setEditing((v) => !v) : undefined}
+                toggle={
+                    edit
+                        ? { label: labels, onToggle: () => setEditing((v) => !v) }
+                        : undefined
+                }
             />
             {edit && editing ? (
                 <FactsEditor
@@ -47,34 +50,29 @@ export function UnitProfileFacts({
                     onChange={edit.onChange}
                 />
             ) : empty ? (
-                <p className="text-sm text-hud-muted">{t('emptyFacts')}</p>
+                <p className="text-lg text-hud-muted">{labels.emptyFacts}</p>
             ) : (
                 <div className="space-y-4">
                     {facts.tags.length ? (
                         <ul
-                            aria-label={t('tags')}
+                            aria-label={labels.tags}
                             className="flex flex-wrap gap-1.5"
                         >
-                            {facts.tags.map((tag) => (
-                                <li key={tag}>
+                            {facts.tags.map((tag, i) => (
+                                <li key={`${i}-${tag}`}>
                                     <HudPill tone="meta">{tag}</HudPill>
                                 </li>
                             ))}
                         </ul>
                     ) : null}
                     {facts.fields.length ? (
-                        <dl className="space-y-1.5 text-sm">
+                        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
                             {facts.fields.map((f, i) => (
-                                <div
-                                    key={i}
-                                    className="flex items-baseline gap-2"
-                                >
-                                    <dt className="text-hud-muted">{f.key}</dt>
-                                    <span
-                                        aria-hidden
-                                        className="flex-1 border-b border-dotted border-hud-faint-deco"
-                                    />
-                                    <dd className="text-right text-hud-ink">
+                                <div key={i} className="space-y-0.5">
+                                    <dt className="text-sm font-semibold uppercase tracking-wider text-hud-muted">
+                                        {f.key}
+                                    </dt>
+                                    <dd className="text-lg leading-snug text-hud-ink">
                                         {f.value}
                                     </dd>
                                 </div>

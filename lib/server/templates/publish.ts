@@ -8,6 +8,10 @@ import {
 } from './bundle';
 import { exportCampaign } from './export-campaign';
 import {
+    applySpellProfileRelease,
+    planSpellProfileRelease,
+} from './spell-profile-release';
+import {
     applyProfileRelease,
     planProfileRelease,
 } from './unit-profile-release';
@@ -48,13 +52,15 @@ interface VersionWindow {
 
 const profileWindowOf = async (
     db: object,
+    delegate: 'unitProfileRelease' | 'spellProfileRelease',
     templateId: string
 ): Promise<VersionWindow> =>
-    (await unsafeCast<{
-        unitProfileRelease?: {
-            aggregate(args: unknown): Promise<VersionWindow>;
-        };
-    }>(db).unitProfileRelease?.aggregate({
+    (await unsafeCast<
+        Record<
+            string,
+            { aggregate(args: unknown): Promise<VersionWindow> } | undefined
+        >
+    >(db)[delegate]?.aggregate({
         where: { sourceCampaignId: templateId },
         _max: { validFrom: true, validTo: true },
     })) ?? { _max: { validFrom: null, validTo: null } };
@@ -78,9 +84,13 @@ export async function latestPublishedVersion(
         )
     );
 
-    const profileWindow = await profileWindowOf(db, templateId);
+    const profileWindows = await Promise.all(
+        (['unitProfileRelease', 'spellProfileRelease'] as const).map((d) =>
+            profileWindowOf(db, d, templateId)
+        )
+    );
 
-    const versions = [...windows, profileWindow]
+    const versions = [...windows, ...profileWindows]
         .flatMap((w) => [w._max.validFrom, w._max.validTo])
         .filter((v): v is number => v != null);
 
@@ -148,6 +158,12 @@ export async function publishTemplateVersion(
         bundle.unitProfiles ?? []
     );
 
+    const spellProfilePlan = await planSpellProfileRelease(
+        db,
+        templateId,
+        bundle.spellProfiles ?? []
+    );
+
     for (const { t, slugFixes } of plans)
         for (const row of slugFixes)
             await baseDelegate(db, t).updateMany({
@@ -162,12 +178,15 @@ export async function publishTemplateVersion(
     const touched =
         plans.some((p) => p.inserts.length || p.closes.length) ||
         profilePlan.inserts.length > 0 ||
-        profilePlan.closes.length > 0;
+        profilePlan.closes.length > 0 ||
+        spellProfilePlan.inserts.length > 0 ||
+        spellProfilePlan.closes.length > 0;
 
     if (!touched) {
         const latest = Math.max(
             0,
             profilePlan.latest,
+            spellProfilePlan.latest,
             ...plans.map((p) => p.latest)
         );
 
@@ -219,6 +238,7 @@ export async function publishTemplateVersion(
     }
 
     await applyProfileRelease(db, templateId, profilePlan, version);
+    await applySpellProfileRelease(db, templateId, spellProfilePlan, version);
 
     return { version, added, changed, removed };
 }

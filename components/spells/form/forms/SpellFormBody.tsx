@@ -7,6 +7,7 @@ import {
     Ellipsis,
     Flame,
     Radio,
+    Scroll,
     SlidersHorizontal,
     Sparkles,
     Zap,
@@ -24,6 +25,7 @@ import { SpellFxFields } from '../fields/SpellFxFields';
 import type { SpellFormData } from '../spell-form-defaults';
 import { SPELL_FORM_TAB, type SpellFormTabId } from '../spell-form-tabs';
 import { SpellFormEffects } from './SpellFormEffects';
+import { SpellProfileEditor } from './SpellProfileEditor';
 
 import { HudForm, type HudTab } from '@/components/hud/form';
 import { systemUiOf } from '@/components/systems';
@@ -41,6 +43,7 @@ import type { IdName } from '@/types/common';
 
 export interface SpellFormBodyProps {
     campaignId: string;
+    spellId?: string;
     form: { data: SpellFormData; set: (data: SpellFormData) => void };
     spellGroups: IdName[];
     submit: {
@@ -52,6 +55,7 @@ export interface SpellFormBodyProps {
 
 export function SpellFormBody({
     campaignId,
+    spellId,
     form,
     spellGroups,
     submit,
@@ -227,6 +231,18 @@ export function SpellFormBody({
                     formData={formData}
                     setFormData={setFormData}
                 />
+            ),
+        },
+        {
+            id: SPELL_FORM_TAB.lore,
+            label: t('spellEditor.tabs.lore'),
+            icon: <Scroll />,
+            content: spellId ? (
+                <SpellProfileEditor campaignId={campaignId} spellId={spellId} />
+            ) : (
+                <p className="text-sm text-hud-muted">
+                    {t('spellEditor.profile.hint')}
+                </p>
             ),
         },
     ];

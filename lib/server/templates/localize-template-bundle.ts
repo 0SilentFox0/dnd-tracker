@@ -16,6 +16,11 @@ import {
     translateAt,
     translatedNames,
 } from '@/lib/utils/templates/i18n/overlay';
+import {
+    localizeProfile,
+    type ProfileKind,
+    type ProfileText,
+} from '@/lib/utils/templates/i18n/profile';
 
 const KIND_OF = Object.fromEntries(
     CONTENT_KINDS.map((kind) => [tableKey(kind), kind])
@@ -103,6 +108,13 @@ export function localizeRules(rules: unknown, tr: TranslationsV2): unknown {
         ? rules
         : { ...rules, tables };
 }
+
+type ProfileRow = ProfileText & Record<string, unknown>;
+
+const PROFILE_BUNDLES = [
+    ['unitProfiles', 'units', 'unitId'],
+    ['spellProfiles', 'spells', 'spellId'],
+] as const satisfies readonly (readonly [ProfileKind, string, string])[];
 
 const slugOf = (row: Record<string, unknown>): string | null =>
     typeof row.slug === 'string' && row.slug ? row.slug : null;
@@ -235,6 +247,26 @@ export function localizeTemplateBundle(
             (out as Record<string, unknown>)[table] = rows.map((row) =>
                 localize(row, maps)
             );
+    }
+
+    for (const [kind, table, idField] of PROFILE_BUNDLES) {
+        const profiles = (bundle as Record<string, unknown>)[kind] as
+            | ProfileRow[]
+            | undefined;
+
+        if (!profiles?.length) continue;
+
+        const slugById = new Map(
+            bundle[table].map((row) => [String(row.id), slugOf(row)])
+        );
+
+        (out as Record<string, unknown>)[kind] = profiles.map((profile) => {
+            const slug = slugById.get(String(profile[idField]));
+
+            return slug
+                ? localizeProfile(slug, profile, translations, kind)
+                : profile;
+        });
     }
 
     return { ...out, rules: localizeRules(bundle.rules, translations) };

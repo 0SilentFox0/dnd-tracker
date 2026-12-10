@@ -147,7 +147,7 @@ export const worldUploadRequestSchema = z.object({
         .min(1)
         .max(MAX_WORLD_MAP_BYTES, 'world.validation.fileTooLarge'),
     contentType: z.enum(WORLD_MAP_UPLOAD_TYPES),
-    kind: z.enum(['map', 'location', 'unitProfile']).default('map'),
+    kind: z.enum(['map', 'location', 'unitProfile', 'spellProfile']).default('map'),
 });
 
 export const worldDiscardUploadSchema = z.object({ imageUrl: urlField(2048) });

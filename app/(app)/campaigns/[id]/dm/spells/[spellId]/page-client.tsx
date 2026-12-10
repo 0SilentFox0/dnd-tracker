@@ -1,7 +1,8 @@
 'use client';
 
 import { QueryState } from '@/components/common/states';
-import { HudPage } from '@/components/hud/page';
+import { HudPage, HudPanel } from '@/components/hud/page';
+import { SpellProfileSection } from '@/components/spells/page/profile/SpellProfileSection';
 import { SpellDescription } from '@/components/spells/page/SpellDescription';
 import { SpellFlowPanel } from '@/components/spells/page/SpellFlowPanel';
 import { SpellKnownBy } from '@/components/spells/page/SpellKnownBy';
@@ -16,10 +17,8 @@ export function SpellPageClient({
     campaignId: string;
     spellId: string;
 }) {
-    const { query, card, flow, groups, knownBy, hrefs, actions } = useSpellPage(
-        campaignId,
-        spellId
-    );
+    const { query, card, flow, groups, knownBy, hrefs, profile, actions } =
+        useSpellPage(campaignId, spellId);
 
     return (
         <HudPage width="list">
@@ -40,6 +39,13 @@ export function SpellPageClient({
                                     campaignId={campaignId}
                                 />
                             </SpellPageHero>
+                            <HudPanel className="space-y-6">
+                                <SpellProfileSection
+                                    campaignId={campaignId}
+                                    spellId={spellId}
+                                    query={profile}
+                                />
+                            </HudPanel>
                             <SpellFlowPanel flow={flow} />
                             <SpellKnownBy units={knownBy} unitHref={hrefs.unit} />
                         </div>

@@ -30,6 +30,8 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
     ownedLocationPath: vi.fn(() => null),
     createUnitProfileUploadTicket: vi.fn(),
     ownedUnitProfilePath: vi.fn(() => null),
+    createSpellProfileUploadTicket: vi.fn(),
+    ownedSpellProfilePath: vi.fn(() => null),
     removeLocationFiles: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/db', () => {

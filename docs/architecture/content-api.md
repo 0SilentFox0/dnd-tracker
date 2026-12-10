@@ -383,5 +383,19 @@ Compendium orchestration — `adapt.ts`, nested class/optional feature resolutio
 
 ## Профіль юніта (`feat/unit-spell-inner-pages`, 2026-12-09)
 
+- `GET`/`PUT /api/campaigns/[id]/units/[unitId]/profile` (`lib/server/units/profile-{handlers,store,schema}.ts`): `lore` (RichDoc), `facts` (теги/поля/текст), `gallery`. Читання й запис — лише ДМ (у `lore`/`facts` можуть бути секретні фрагменти); `PUT` несе `expectedVersion`, при розбіжності — `409` з `currentVersion`; перший запис (`version 0`) створює рядок. Картинки перевіряються через `ownedUnitProfilePath`. Профіль видаляється разом із юнітом.
+- **Бандл і шаблони:** профіль їде в бандл (`unitProfiles`/`spellProfiles`), копіюється разом із контентом, публікується в `unit_profiles_base`/`spell_profiles_base` (вікна `validFrom/validTo`, `publishTemplateVersion` бампить версію й від змін лише профілів); cron прибирає сирітські файли (`profile-file-sweep.ts`). Міграції `20270104000000_unit_profiles`, `20270105000000_spell_profiles` (RLS) не застосовані до prod до пушу в `main`.
+- **Читання:** локальний рядок → (шарова кампанія) рядок релізу на її `baseVersion` → порожній профіль. Тому наявна шарова кампанія бачить лор, коли `source-sync` підніме `baseVersion`; наявна «плоска» копія — лише через новий клон.
+
+## Профіль заклинання (`feat/unit-spell-inner-pages`, 2026-12-10)
+
+- `GET`/`PUT /api/campaigns/[id]/spells/[spellId]/profile` (`lib/server/spells/profile-{handlers,store,schema,file-sweep}.ts`) — дзеркало профілю юніта, спільна схема в `lib/server/profiles/`; UI — `components/rich-page/profile/*` (спільний для юніта й заклинання), редактор `SpellProfileEditor`.
+- Таблиці `spell_profiles` (кампанія) і `spell_profiles_base` (реліз шаблону).
+
+## Контент профілів шаблонів
+
+- Джерело: `scripts/content/profiles/{units,spells}[/<template>]/batch-NN.json` (EN+UK, оригінальна проза, без дослівних копій з рулбуків); `build-pack.ts` збирає `data/templates/<t>/{unit,spell}-profiles.json` і словник `i18n/uk.json` (прибирає осиротілі ключі свого виду). Після збирання: `pnpm template i18n status <t> uk` → stale 0, orphan 0.
+- Звіряння: SRD — з SRD 5.2.1 PDF; grim-d100 — з `../wfrp-extract`; heroes-homm — з Fandom H5 (зупинено рішенням власника).
+- **Розмір:** розмір у statblock шаблону навмисний (small = 1 клітинка, medium = 4 — клітинки сітки, не D&D-розмір). Hero-заголовок сторінки показує розмір зі statblock, тому в `facts.tags` SRD-істот **розміру немає** (теги: тип, середовище, світогляд) — щоб не плутати. Statblock-розміри не «виправляти».
 - `GET`/`PUT /api/campaigns/[id]/units/[unitId]/profile` (`lib/server/units/profile-{handlers,store,schema}.ts`): `lore` (RichDoc), `facts` (теги/поля/текст), `gallery`. `GET` — будь-який учасник кампанії: гравцю повертаються `lore`/`facts.text` без секретних фрагментів (`stripSecrets`) і `canEdit: false`, ДМ — повний документ і `canEdit: true`; запис (`PUT`) — лише ДМ; `PUT` несе `expectedVersion`, при розбіжності — `409` з `currentVersion`; перший запис (`version 0`) створює рядок. Картинки перевіряються через `ownedUnitProfilePath`. Профіль видаляється разом із юнітом.
 - **Ще НЕ реалізовано (Tasks 6–8 плану C відкладено власником):** профіль не входить у бандл/копіювання контенту, не публікується в `unit_profiles_base` (шарова кампанія читає лише `UnitProfileRelease`, поки його ніхто не пише), немає cron-прибирання сиріт файлів `unit-profile`.

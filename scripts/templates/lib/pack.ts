@@ -1,8 +1,14 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { z } from 'zod';
 
 import { TemplateManifestSchema } from '@/lib/schemas/template-manifest';
+import {
+    unitProfileDocSchema,
+    unitProfileFactsSchema,
+} from '@/lib/server/units/profile-schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { ProfileKind } from '@/lib/utils/templates/i18n/profile';
 import type {
     PackKind,
     TemplateManifest,
@@ -55,12 +61,32 @@ export type PackRow = {
     extra?: Record<string, unknown>;
 } & Record<string, unknown>;
 
+export const PACK_PROFILE_FILES = {
+    unitProfiles: 'unit-profiles.json',
+    spellProfiles: 'spell-profiles.json',
+} as const satisfies Record<ProfileKind, string>;
+
+export const PACK_PROFILES_FILE = PACK_PROFILE_FILES.unitProfiles;
+
+export const PackProfilesSchema = z.array(
+    z.object({
+        slug: z.string().min(1),
+        lore: unitProfileDocSchema,
+        facts: unitProfileFactsSchema,
+    })
+);
+
+/** English base profile of a unit or spell, keyed by its slug. */
+export type PackProfile = z.infer<typeof PackProfilesSchema>[number];
+
 export interface Pack {
     manifest: TemplateManifest;
     rules: Ruleset;
     rows: Partial<Record<PackKind, PackRow[]>>;
     extras: Record<string, unknown>;
     icons: IconsFile;
+    profiles?: PackProfile[];
+    spellProfiles?: PackProfile[];
 }
 
 const readJsonIf = <T>(
@@ -110,11 +136,31 @@ export function readPack(
             `Pack "${key}" has no rules file ${manifest.rules.file}`
         );
 
+    const rawProfiles = readJsonIf<unknown>(key, PACK_PROFILES_FILE, dir);
+
+    const profiles =
+        rawProfiles === undefined
+            ? undefined
+            : PackProfilesSchema.parse(rawProfiles);
+
+    const rawSpellProfiles = readJsonIf<unknown>(
+        key,
+        PACK_PROFILE_FILES.spellProfiles,
+        dir
+    );
+
+    const spellProfiles =
+        rawSpellProfiles === undefined
+            ? undefined
+            : PackProfilesSchema.parse(rawSpellProfiles);
+
     return {
         manifest,
         rules: rules ?? ({} as Ruleset),
         rows,
         extras,
         icons: readJsonIf<IconsFile>(key, 'icons.json', dir) ?? {},
+        ...(profiles && { profiles }),
+        ...(spellProfiles && { spellProfiles }),
     };
 }

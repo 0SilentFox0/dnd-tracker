@@ -31,6 +31,7 @@ const db = vi.hoisted(() => ({
         update: vi.fn(),
         deleteMany: vi.fn(),
     },
+    spellProfile: { deleteMany: vi.fn() },
 }));
 
 const revalidateTag = vi.hoisted(() => vi.fn());

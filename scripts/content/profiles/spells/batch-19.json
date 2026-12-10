@@ -1,0 +1,2452 @@
+{
+  "Acid Breath (Young Copper Dragon)": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A copper wyrm rears back, and the air along a narrow lane tastes suddenly of vinegar and old pennies. What leaves its jaws is not a cloud but a lash: a thin, hissing ribbon of green-blue acid that cuts straight across the room and leaves the stone smoking behind it."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Use"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Copper dragons love riddles, pranks and long canyon ledges, and their breath suits the temperament: a precise stripe rather than a flood, aimed the way a jester aims a thrown pie. Canyon-dwellers say the cliffs of copper country are streaked with old green scars, one for every argument the wyrm won by shouting with its throat."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Young dragons are showoffs, and a young copper will often burn a line just to see who flinches."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The breath is narrow, which makes the positioning of the party the whole story."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Describe the ribbon scouring a clean stripe through the room, with furniture on either side untouched."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Metal gear pits and bubbles; let a shield or blade keep the mark long after the fight."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A wyrm that jokes while it breathes is still deadly; the wit is the warning."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Monster Action",
+          "Level 0",
+          "Line of acid",
+          "Young copper dragon"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Canyon lairs of copper dragons"
+          },
+          {
+            "key": "Taught by",
+            "value": "Hatchling mentors and clutch rivals"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Young copper dragons, drakes of the same line"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Vinegar sting, green hiss, scorched stone"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Etching rude words into a bandit fort wall"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"A narrow breath still reaches the back row.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Mark the line on the map before the roll so the table sees how close the ally behind a friend stood. Narrow shapes reward clever positioning and punish clumping."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Мідний змій підіймається на дибки, і повітря вздовж вузького проходу враз смакує оцтом і старими мідяками. З пащі виривається не хмара, а батіг: тонка шиплячою стрічка зелено-блакитної кислоти, що розрізає кімнату навпіл і лишає за собою димний камінь."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та застосування"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Мідні дракони люблять загадки, жарти й довгі уступи каньйонів, і дихання пасує до їхнього норову: точна смуга, а не потоп, націлена так, як блазень цілить пирогом. Мешканці каньйонів кажуть, що скелі мідного краю помережані старими зеленими шрамами, по одному за кожну суперечку, яку змій виграв горлом."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Молоді дракони люблять похизуватися, і юний мідний часто пускає смугу просто щоб побачити, хто здригнеться."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Дихання вузьке, тож уся історія залежить від розташування загону."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Опишіть, як стрічка вишкрібає чисту смугу в кімнаті, а меблі по боках лишаються цілими."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Метал роз'їдає й вкриває пухирями; нехай щит чи клинок довго зберігає слід."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Змій, що жартує під час дихання, не менш смертоносний; дотеп і є застереженням."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Дія монстра",
+          "0-й рівень",
+          "Лінія кислоти",
+          "Молодий мідний дракон"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Каньйонні лігва мідних драконів"
+          },
+          {
+            "key": "Навчають",
+            "value": "Наставники виводку й суперники з кладки"
+          },
+          {
+            "key": "Типові носії",
+            "value": "Молоді мідні дракони, дрейки їхнього роду"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Оцтове пекло, зелене шипіння, обпалений камінь"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Вирізати грубі слова на стіні розбійницького форту"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Вузьке дихання теж сягає заднього ряду»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Позначайте лінію на мапі до кидка, щоб стіл побачив, як близько стояв союзник позаду друга. Вузькі форми винагороджують розумне розташування й карають скупчення."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Fire Breath (Young Gold Dragon)": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The young gold dragon draws a slow breath that glows from within, like a furnace seen through a stained-glass window. Then comes the cone: not a ragged roar but a clean sheet of molten-bright flame, almost beautiful, spreading wide enough to take in a whole line of shields."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Use"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Gold dragons are the stern judges of their kind, and their fire is said to be honest: it does not smoulder or linger, it simply arrives. Temple chroniclers wrote of the gold flame as a sign of a verdict, and kings once pinned a golden scale beside their thrones to remind themselves of what a lie might cost."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A young gold has not learnt restraint yet; its breath is generous in a way that its elders would call careless."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The flame is a short, wide verdict, and it works best when the dragon has been given a reason."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Let the light be warm and almost welcoming for a heartbeat before the heat reaches the cone's edge."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Metal in the cone glows dull orange; characters in plate may feel the cost a round later."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A dragon that spares the innocent behind the cone has chosen its target deliberately; say so."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Monster Action",
+          "Level 0",
+          "Cone of fire",
+          "Young gold dragon"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Gold dragon courts and temple legends"
+          },
+          {
+            "key": "Taught by",
+            "value": "Elders who judge the young by their restraint"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Young gold dragons, wyrmling lines of the gold clutch"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Amber glow, steady roar, smell of hot coins"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Burning a tyrant's banner off its pole"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"Gold fire does not lie, but it does not forgive.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Give the dragon a motive the party can read: a stolen hoard, a broken oath, a sworn judgement. A fight that has a reason leaves room for talking afterwards."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Молодий золотий дракон робить повільний вдих, що світиться зсередини, мов піч, видна крізь вітраж. Потім приходить конус: не рваний рев, а чиста пелена розплавленого світла, майже прекрасна, достатньо широка, щоб охопити цілий ряд щитів."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та застосування"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Золоті дракони суворі судді свого племені, а їхній вогонь, кажуть, чесний: він не тліє й не лишається, він просто приходить. Храмові літописці вважали золоте полум'я знаком вироку, і королі колись кріпили золоту лусочку біля трону, щоб пам'ятати, чого може коштувати брехня."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Молодий золотий ще не навчився стриманості; його дихання щедре так, що старші назвали б його необачним."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Полум'я — короткий широкий вирок, і найкраще діє, коли у дракона є причина."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Нехай світло на мить буде теплим і майже привітним, перш ніж жар сягне краю конуса."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Метал у конусі тьмяно жевріє; персонажі в латах відчують ціну раундом пізніше."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Дракон, що пощадив невинних поза конусом, обрав ціль свідомо; скажіть про це."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Дія монстра",
+          "0-й рівень",
+          "Конус вогню",
+          "Молодий золотий дракон"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Дворі золотих драконів і храмові легенди"
+          },
+          {
+            "key": "Навчають",
+            "value": "Старійшини, що судять молодь за стриманістю"
+          },
+          {
+            "key": "Типові носії",
+            "value": "Молоді золоті дракони, дракончики золотої кладки"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Бурштинове сяйво, рівний рев, запах гарячих монет"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Спалити прапор тирана разом із держаком"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Золотий вогонь не бреше, але й не прощає»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Дайте дракону мотив, який загін зможе прочитати: викрадений скарб, зламана клятва, присяжний вирок. Бій із причиною лишає місце для розмови після нього."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Poison Breath (Young Green Dragon)": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A sour, sweetish smell arrives before the dragon does: rotting fruit, wet moss, the breath of a forest that has turned on its visitors. Then the green wyrm exhales a pale yellow-green fog that rolls across the ground in a cone, pooling in boots and settling in lungs."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Use"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Green dragons treat their forests as living property, and the poison is their way of making trespassers part of the soil. Foresters talk of rings of dead trees where a wyrm once fought, and of lumber crews who came home coughing and never quite stopped. Old herbalists know the cure for a mild dose; nobody knows the cure for the dragon."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Young greens are patient liars, and the gas is just one more charm they can offer a guest."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This is a breath that lingers in memory more than on the battlefield, and it rewards slow, sensory narration."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Describe birds falling silent a round before the cloud appears; a hunter might notice."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Characters struck may taste copper and green for hours; let one cough through a conversation."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A talkative dragon that waits for the party to catch their breath has planned the second breath."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Monster Action",
+          "Level 0",
+          "Cone of poison",
+          "Young green dragon"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Old-growth forests claimed by green wyrms"
+          },
+          {
+            "key": "Taught by",
+            "value": "Dragon mothers and scheming elder kin"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Young green dragons, venom-fond drakes"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Sweet rot, yellow-green fog, sudden silence of birds"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Poisoning a rival's well, just to watch the quarrel"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"If the woods smell sweet, hold your breath.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Let the cloud hang over the map for a round or two as dressing. Players who describe how they cover their mouths deserve a nod, even if the rules already decided the damage."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Кислий, солодкуватий запах приходить раніше за дракона: гниле плодове, мокрий мох, подих лісу, що обернувся проти гостей. Тоді зелений змій видихає блідо-жовтий туман, що котиться по землі конусом, збирається в чоботях і осідає в грудях."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та застосування"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Зелені дракони вважають ліси живою власністю, а отрута для них — спосіб зробити непроханих гостей частиною ґрунту. Лісники розповідають про кільця мертвих дерев там, де колись бився змій, і про артілі дроворубів, що вернулися з кашлем і так його й не позбулися. Старі травниці знають ліки від легкої дози; ліків від дракона не знає ніхто."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Молоді зелені — терплячі брехуни, і газ для них лише ще одна принада для гостя."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Це дихання довше живе в пам'яті, ніж на полі бою, і винагороджує повільну чуттєву оповідь."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Опишіть, як птахи вмовкають за раунд до появи хмари; мисливець міг би це помітити."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ті, кого зачепило, відчувають мідь і зелень на язику годинами; нехай хтось кашляє крізь розмову."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Говіркий дракон, що чекає, поки загін віддихається, вже спланував друге дихання."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Дія монстра",
+          "0-й рівень",
+          "Конус отрути",
+          "Молодий зелений дракон"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Праліси, захоплені зеленими зміями"
+          },
+          {
+            "key": "Навчають",
+            "value": "Матері-драконихи й підступні старші родичі"
+          },
+          {
+            "key": "Типові носії",
+            "value": "Молоді зелені дракони, охочі до отрути дрейки"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Солодка гнилизна, жовто-зелений туман, раптова тиша птахів"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Отруїти колодязь суперника, щоб побачити сварку"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Якщо ліс пахне солодко, затамуй подих»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Лишіть хмару на мапі на раунд-два як декорацію. Гравцям, що описують, як затуляють рот, дайте кивок, навіть якщо шкоду вже визначили правила."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Fire Breath (Young Red Dragon)": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The air bends first, shimmering like a road in midsummer, then the young red dragon opens its jaws and the world turns the colour of a forge. The cone that follows is thick, orange and violent, a living wall of flame that leaves behind a smell of hot iron and burnt hair."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Use"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Red dragons are the proud tyrants of the draconic world, and they treat their fire the way kings treat a decree. Mountain villages keep charred standing stones at the pass, put there by those who were taught what a single breath can do. Bards who sing of the red wyrm usually sing from a safe distance, and always about a hoard."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Even a young red believes the world was built around its hoard; the flame is simply how it explains that to others."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The breath is the dragon's argument, and it expects to win it in one round."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Scorched ground should look like a fan on the map: let the edge be ragged and the centre glass-smooth."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Scrolls, rope and cloaks catch; loose gear is a good consequence to remember after the fight."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A red dragon that cannot reach its enemy will breathe at the cover and gloat about the smoke."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Monster Action",
+          "Level 0",
+          "Cone of fire",
+          "Young red dragon"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Volcanic lairs and mountain strongholds"
+          },
+          {
+            "key": "Taught by",
+            "value": "Proud elder wyrms who judge by hoard size"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Young red dragons, kobold cults that worship them"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Heat shimmer, roar, smell of hot iron"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Melting a tollgate to avoid paying it"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"Red scales, red ground, nothing left to read.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Let the first breath be a statement and the second a choice. A dragon that hesitates over a surrendered treasure gives the table a way out."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Спершу вигинається повітря, мерехтить, мов дорога серед літа, тоді молодий червоний дракон розчахує пащу, і світ набуває кольору кузні. Конус, що йде далі, густий, помаранчевий і лютий, жива стіна полум'я, що лишає по собі запах гарячого заліза й паленого волосся."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та застосування"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Червоні дракони горді тирани драконячого світу, і свій вогонь вони трактують так, як королі трактують указ. Гірські села тримають обвуглені стоячі камені на перевалі, поставлені тими, кого навчили, на що здатне одне дихання. Барди, що співають про червоного змія, зазвичай співають із безпечної відстані й завжди про скарб."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Навіть юний червоний вірить, що світ збудовано довкола його скарбу; полум'я — лише спосіб пояснити це іншим."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Дихання — аргумент дракона, і він розраховує виграти суперечку за один раунд."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Випалена земля має виглядати віялом на мапі: нехай край буде рваним, а центр гладким, мов скло."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Сувої, мотузки й плащі займаються; розгублене спорядження — добрий наслідок для згадки після бою."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Червоний дракон, що не дістає ворога, дихатиме на укриття й глузуватиме з диму."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Дія монстра",
+          "0-й рівень",
+          "Конус вогню",
+          "Молодий червоний дракон"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Вулканічні лігва й гірські твердині"
+          },
+          {
+            "key": "Навчають",
+            "value": "Горді старі змії, що судять за розміром скарбу"
+          },
+          {
+            "key": "Типові носії",
+            "value": "Молоді червоні дракони, культи кобольдів, що їм поклоняються"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Марево жару, рев, запах гарячого заліза"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Розплавити мито-браму, щоб не платити"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Червона луска, червона земля, нічого читати»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Нехай перше дихання буде заявою, а друге вибором. Дракон, що вагається над скарбом, який йому віддають, дає столу вихід."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Cold Breath (Young Silver Dragon)": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The temperature falls a heartbeat before the breath comes. Then the young silver dragon exhales a glittering cone of frost, bright as a handful of tossed diamonds, and every surface it touches blooms with feathers of ice. It is a beautiful, ringing cold, the sound of a bell struck in winter."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Use"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Silver dragons love the company of mortals, and their breath, like the rest of them, carries a sense of ceremony. Mountain monasteries record the first silver visitors as bringers of snow in the right season, and children still leave a bowl of milk on the sill when the first frost falls. To be struck by this breath is to be reminded, rather rudely, that dragons are also weather."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Young silvers are curious about people and cross about being feared; the cold is how they say so."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This breath fits a dragon who wanted to be kind and will do the thing anyway."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Let breath and window glass freeze together; frost ferns on armour are a pretty reminder of the damage."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A silver dragon in humanlike form may breathe only when a friend is truly threatened."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Characters might wake the next morning with lace patterns of ice in their hair."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Monster Action",
+          "Level 0",
+          "Cone of frost",
+          "Young silver dragon"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Mountain peaks and monastery legends"
+          },
+          {
+            "key": "Taught by",
+            "value": "Silver elders who adopt human guises"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Young silver dragons, snow-born drakes"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Chime of ice, sparkling air, sudden still"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Freezing a river for a festival, then thawing it"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"A silver winter is a gentle one, until it is not.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Play the dragon as someone who regrets using the breath and does it anyway. The table will remember the apology more than the damage."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Температура падає за мить до дихання. Потім молодий срібний дракон видихає мерехтливий конус морозу, світлий, мов жменя кинутих діамантів, і кожна поверхня, якої він торкається, розцвітає пір'ям криги. Це гарний дзвінкий холод, звук дзвона, що вдарив узимку."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та застосування"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Срібні дракони люблять товариство смертних, і їхнє дихання, як і вони самі, має відтінок церемонії. Гірські монастирі записують перших срібних гостей як вісників снігу у слушну пору, і діти досі лишають миску молока на підвіконні, коли випадає перший іній. Потрапити під це дихання означає отримати досить грубе нагадування, що дракони теж погода."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Молоді срібні цікавляться людьми й ображаються, що їх бояться; холод — їхній спосіб це сказати."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Це дихання пасує дракону, який хотів бути добрим і все одно це робить."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Нехай подих і вікно змерзаються разом; морозні папороті на обладунку — гарне нагадування про шкоду."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Срібний дракон у людській подобі може дихати лише тоді, коли другові справді загрожує небезпека."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Наступного ранку персонажі можуть прокинутися з мереживом криги у волоссі."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Дія монстра",
+          "0-й рівень",
+          "Конус морозу",
+          "Молодий срібний дракон"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Гірські вершини й монастирські легенди"
+          },
+          {
+            "key": "Навчають",
+            "value": "Срібні старійшини, що беруть людську подобу"
+          },
+          {
+            "key": "Типові носії",
+            "value": "Молоді срібні дракони, народжені снігом дрейки"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Дзенькіт криги, іскристе повітря, раптовий спокій"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Заморозити річку на свято й розморозити назад"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Срібна зима м'яка, поки не перестане»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Грайте дракона як того, хто шкодує про дихання, але все одно його використовує. Стіл запам'ятає вибачення більше за шкоду."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Cold Breath (Young White Dragon)": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "There is no beauty in the white dragon's breath, only a roaring, blue-white gale of frozen needles that scours every surface it passes over. Skin goes numb, breath crystallizes in the throat, and the ground underfoot crackles like a dry log as the frost spreads outward."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Use"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "White dragons are the simplest of their kin, hunters of the far north who understand hunger and little else. The people of the frozen coast tell of settlements found in spring with the stew still on the table, every spoon capped with frost. They call the breath the long night, because it takes less than a heartbeat to arrive and a season to forget."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Where a silver might apologise for the cold, a young white wyrm simply feels it is owed."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A brutal, animal breath: the horror is how little thought sits behind it."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Let the cone leave a dusting of snow at its edge and bare, white stone at its heart."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Wet clothing is a consequence; describe the stiff, creaking cloaks that follow."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A white wyrm will often breathe, retreat into the blizzard and wait for the survivors to slow."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Monster Action",
+          "Level 0",
+          "Cone of frost",
+          "Young white dragon"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Frozen coast and glacier lairs"
+          },
+          {
+            "key": "Taught by",
+            "value": "Hunger, ambition and the long dark"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Young white dragons, ice-fang drakes"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Needle-sharp wind, creaking ice, blue-white glare"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Freezing a lake to walk across it, then eating what falls through"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"The north keeps what the cold takes.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Pair the breath with weather: a gust of snow, a sudden drop in light. Cold is easiest to feel when the whole scene starts to shiver."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "У диханні білого дракона немає краси, лише ревучий синювато-білий вихор замерзлих голок, що шкребе кожну поверхню на шляху. Шкіра німіє, подих кристалізується в горлі, а земля під ногами тріщить, мов суха колода, коли іній розповзається."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та застосування"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Білі дракони найпростіші з роду, мисливці далекої півночі, що знають голод і мало що ще. Мешканці замерзлого узбережжя розповідають про селища, знайдені навесні з юшкою на столі й інеєм на кожній ложці. Вони називають це дихання довгою ніччю, бо воно приходить за мить, а забувається цілу пору року."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Де срібний вибачився б за холод, там молодий білий змій просто вважає, що йому належить."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Брутальне, звіряче дихання: жах у тому, як мало думки за ним стоїть."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Нехай конус лишає присип снігу на краю й голий білий камінь у серці."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Мокрий одяг — наслідок; опишіть задубілі плащі, що рипіли далі."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Білий змій часто дихне, відступить у заметіль і чекатиме, поки вцілілі сповільняться."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Дія монстра",
+          "0-й рівень",
+          "Конус морозу",
+          "Молодий білий дракон"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Замерзле узбережжя й льодовикові лігва"
+          },
+          {
+            "key": "Навчають",
+            "value": "Голод, амбіція й довга темрява"
+          },
+          {
+            "key": "Типові носії",
+            "value": "Молоді білі дракони, крижанозубі дрейки"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Колючий вітер, скрип криги, синювато-біле сяйво"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Заморозити озеро, щоб перейти, і з'їсти тих, хто провалився"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Північ тримає те, що взяв холод»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Поєднуйте дихання з погодою: пориву снігу, різке потемніння світла. Холод легше відчути, коли вся сцена починає тремтіти."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Zone of Truth": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The ground within the circle seems to settle, as if a heavy coat had been shaken out and hung back on its hook. Voices carry more clearly, silences feel heavier, and a faint, steady warmth rests on the back of every neck. Nobody inside is forced to speak, but everybody can feel what an untruth would cost."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Use"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The zone belongs to the old courts of oath, where judges drew chalk rings on market-hall floors and asked witnesses to step inside. Priests of law-gods, bardic arbitrators and travelling magistrates all keep their own versions, each with its own gesture, a ring of salt or a line of pale flour. The art is gentler than interrogation and has never been a favourite of tyrants."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Clever speakers learn to answer the question that was asked, and nothing else; the zone teaches them humility if nothing else does."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This is a spell for scenes where the conversation is the combat."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Let characters notice small tells: a held breath, a careful pause, a witness who smiles too quickly."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A caster may choose the circle's edge so that a suspect lingers near it, just outside."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Guards who know the spell may force a suspect to walk through it in public."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Enchantment",
+          "Level 2",
+          "Zone",
+          "Oathkeeping"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Oath courts and market-hall tribunals"
+          },
+          {
+            "key": "Taught by",
+            "value": "Law-god temples, bardic arbitrators, wandering magistrates"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Clerics, paladins, bards, city judges"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Steady warmth, hush, a faint scent of chalk"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Settling a quarrel over a wedding dowry"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"Silence is a lie that wears a polite coat.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Prepare two questions for the NPC that have honest but embarrassing answers. The best scenes are the ones where the truth was never the villain's secret, just a bad day."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Земля всередині кола, здається, осідає, наче важке пальто струсили й повісили назад на гачок. Голоси лунають чіткіше, мовчання здається важчим, а рівне слабке тепло лягає на потилицю кожному. Нікого не змушують говорити, але кожен відчуває, чого коштувала б неправда."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та застосування"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Зона належить старим судам присяги, де судді креслили крейдяні кола на підлозі ринкових зал і просили свідків ступити всередину. Жерці богів закону, барди-посередники й мандрівні магістрати мають власні версії, кожна зі своїм жестом, колом солі чи смугою блідого борошна. Це мистецтво лагідніше за допит і ніколи не було улюбленим у тиранів."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Розумні промовці вчаться відповідати на те питання, що поставили, і ні на що більше; зона навчає їх смирення, якщо більше нічого не навчить."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Це закляття для сцен, де розмова і є боєм."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Нехай персонажі помітять дрібні ознаки: затриманий подих, обережна пауза, свідок, що надто швидко всміхається."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Чарівник може вибрати край кола так, щоб підозрюваний вештався біля нього, але ззовні."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Вартові, що знають закляття, можуть змусити підозрюваного пройти крізь нього привселюдно."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Зачарування",
+          "2-й рівень",
+          "Зона",
+          "Дотримання присяги"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Суди присяги й ринкові трибунали"
+          },
+          {
+            "key": "Навчають",
+            "value": "Храми богів закону, барди-посередники, мандрівні магістрати"
+          },
+          {
+            "key": "Типові носії",
+            "value": "Клірики, паладини, барди, міські судді"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Рівне тепло, тиша, ледь чутний запах крейди"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Владнати сварку через придане на весіллі"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Мовчання — брехня в чемному пальті»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Підготуйте для персонажа два питання з чесними, але ніяковими відповідями. Найкращі сцени ті, де правда не була таємницею лиходія, а лише поганим днем."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

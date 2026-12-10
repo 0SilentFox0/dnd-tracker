@@ -498,6 +498,33 @@ function dictionaryIssues(
     return [...mismatched, ...collisionIssues(pack, tr, locale)];
 }
 
+function profileIssues(pack: Pack): PackIssue[] {
+    const lists = [
+        ['unit-profiles', 'unit', pack.profiles, pack.rows.units],
+        ['spell-profiles', 'spell', pack.spellProfiles, pack.rows.spells],
+    ] as const;
+
+    return lists.flatMap(([label, noun, profiles, rows]) => {
+        const known = new Set((rows ?? []).map((row) => row.slug));
+
+        const seen = new Set<string>();
+
+        return (profiles ?? []).flatMap(({ slug }) => {
+            const issues: PackIssue[] = [];
+
+            if (!known.has(slug))
+                issues.push(error(`${label}: no ${noun} with slug "${slug}"`));
+
+            if (seen.has(slug))
+                issues.push(error(`${label}: duplicate slug "${slug}"`));
+
+            seen.add(slug);
+
+            return issues;
+        });
+    });
+}
+
 function translationIssues(pack: Pack, dir: string): PackIssue[] {
     const catalog = catalogOfPack(pack);
 
@@ -563,6 +590,7 @@ export function validatePack(
         ...jsonRefIssues(pack),
         ...schoolIssues(pack),
         ...iconPackIssues(pack),
+        ...profileIssues(pack),
         ...translationIssues(pack, dir),
         ...(hooks?.validatePack?.(pack) ?? []),
         ...(adapter?.validate?.(pack) ?? []),

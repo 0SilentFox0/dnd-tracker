@@ -3,8 +3,9 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 
-import { catalogOf, convertV1, hashText } from '../lib/i18n-convert';
+import { catalogOf, catalogOfPack, convertV1, hashText } from '../lib/i18n-convert';
 import { readTranslations, writeTranslations } from '../lib/i18n-store';
+import { readPack } from '../lib/pack';
 
 import { extractKeyed, statusOf } from '@/lib/utils/templates/i18n/keys';
 
@@ -123,5 +124,102 @@ describe('shipped dictionaries', () => {
             orphan: status.orphan.length,
         }).toEqual({ stale: 0, orphan: 0 });
         expect(status.missing.length).toBeLessThanOrEqual(676);
+    });
+});
+
+describe('catalog of a pack with unit profiles', () => {
+    const doc = (t: string) => ({
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: t }] }],
+    });
+
+    it('includes profile strings from unit-profiles.json and reads them as ordinary keys', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-profiles-'));
+
+        try {
+            const pack = path.join(dir, 'fixture-pack');
+
+            fs.cpSync(
+                path.join(__dirname, 'fixtures', 'fixture-pack'),
+                pack,
+                { recursive: true }
+            );
+            fs.writeFileSync(
+                path.join(pack, 'unit-profiles.json'),
+                JSON.stringify([
+                    {
+                        slug: 'owlbear',
+                        lore: doc('A hungry beast'),
+                        facts: { tags: ['Monstrosity'], fields: [], text: doc('Avoid') },
+                    },
+                ])
+            );
+
+            const catalog = catalogOf('fixture-pack', dir);
+
+            const keys = catalog.map((e) => e.key);
+
+            expect(keys).toContain('unitProfiles/owlbear/lore.content[0].content[0].text');
+            expect(keys).toContain('unitProfiles/owlbear/facts.tags[0]');
+
+            const tr = {
+                'unitProfiles/owlbear/facts.tags[0]': { text: 'Монстр', en: 'Monstrosity' },
+            };
+
+            const status = statusOf(catalog, tr);
+
+            expect(status.ok).toEqual(['unitProfiles/owlbear/facts.tags[0]']);
+            expect(status.orphan).toEqual([]);
+            expect(catalogOfPack({ ...readPack('fixture-pack', path.dirname(pack)), profiles: undefined }).map((e) => e.key)).not.toContain(
+                'unitProfiles/owlbear/facts.tags[0]'
+            );
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('includes profile strings from spell-profiles.json and reads them as ordinary keys', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-profiles-'));
+
+        try {
+            const pack = path.join(dir, 'fixture-pack');
+
+            fs.cpSync(
+                path.join(__dirname, 'fixtures', 'fixture-pack'),
+                pack,
+                { recursive: true }
+            );
+            fs.writeFileSync(
+                path.join(pack, 'spell-profiles.json'),
+                JSON.stringify([
+                    {
+                        slug: 'fireball',
+                        lore: doc('A bright streak'),
+                        facts: { tags: ['Evocation'], fields: [], text: doc('Avoid') },
+                    },
+                ])
+            );
+
+            const catalog = catalogOf('fixture-pack', dir);
+
+            const keys = catalog.map((e) => e.key);
+
+            expect(keys).toContain('spellProfiles/fireball/lore.content[0].content[0].text');
+            expect(keys).toContain('spellProfiles/fireball/facts.tags[0]');
+
+            const tr = {
+                'spellProfiles/fireball/facts.tags[0]': { text: 'Воплощення', en: 'Evocation' },
+            };
+
+            const status = statusOf(catalog, tr);
+
+            expect(status.ok).toEqual(['spellProfiles/fireball/facts.tags[0]']);
+            expect(status.orphan).toEqual([]);
+            expect(catalogOfPack({ ...readPack('fixture-pack', path.dirname(pack)), spellProfiles: undefined }).map((e) => e.key)).not.toContain(
+                'spellProfiles/fireball/facts.tags[0]'
+            );
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
     });
 });

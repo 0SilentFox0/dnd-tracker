@@ -7,6 +7,7 @@ export const SPELL_FORM_TAB = {
     element: 'element',
     aura: 'aura',
     extra: 'extra',
+    lore: 'lore',
 } as const;
 
 export type SpellFormTabId =

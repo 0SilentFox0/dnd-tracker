@@ -33,7 +33,7 @@ export function UnitPageTop({
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <Link
                 href={hrefs.list}
-                className="ds-interactive inline-flex items-center gap-1 rounded-lg py-1 pr-2 text-sm text-hud-muted"
+                className="ds-interactive inline-flex items-center gap-1 rounded-lg py-1 pr-2 text-base text-hud-muted"
             >
                 <ChevronLeft aria-hidden className="size-4" />
                 {t('back')}

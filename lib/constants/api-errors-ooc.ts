@@ -14,6 +14,7 @@ export const OOC_API_ERRORS = {
     RESOURCE_POOL_UNKNOWN: 'errors.resourcePoolUnknown',
     WORLD_LOCATION_CONFLICT: 'errors.worldLocationConflict',
     UNIT_PROFILE_CONFLICT: 'errors.unitProfileConflict',
+    SPELL_PROFILE_CONFLICT: 'errors.spellProfileConflict',
     WORLD_LINK_FOREIGN: 'errors.worldLinkForeign',
     GRANT_MOVE_SPENT: 'errors.grantMoveSpent',
     GRANT_MOVE_SHORT: 'errors.grantMoveShort',

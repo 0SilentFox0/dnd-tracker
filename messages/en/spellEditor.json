@@ -18,7 +18,8 @@
     "animation": "Animation",
     "element": "Element",
     "aura": "Aura",
-    "extra": "Extra"
+    "extra": "Extra",
+    "lore": "Lore"
   },
   "body": {
     "manualNotice": "Manual spell: use the description. Automatic casting is locked until the mechanics are configured.",
@@ -226,5 +227,17 @@
     "grappledByCaster": "Grappled by the caster",
     "movementFly": "Flying targets only",
     "requiresLineOfSight": "Requires line of sight"
+  },
+  "profile": {
+    "lore": "Lore",
+    "facts": "Facts",
+    "gallery": "Gallery",
+    "edit": "Edit",
+    "done": "Done",
+    "emptyLore": "No lore for this spell yet",
+    "emptyFacts": "No facts about this spell yet",
+    "tags": "Tags",
+    "loading": "Loading spell profile…",
+    "hint": "Lore, facts and gallery become available after the spell is saved"
   }
 }

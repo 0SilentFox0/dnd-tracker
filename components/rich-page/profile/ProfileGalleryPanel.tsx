@@ -1,23 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
 
+import { RichPageGallery } from '../RichPageGallery';
 import { ProfileSectionHeader } from './ProfileSectionHeader';
+import type { ProfileEdit, ProfileLabels } from './types';
 
-import { RichPageGallery } from '@/components/rich-page/RichPageGallery';
-import type { ImageUploadPort } from '@/components/rich-page/types';
-import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/unit-profile';
-
-export function UnitGalleryPanel({
+export function ProfileGalleryPanel({
     urls,
+    max,
+    labels,
     edit,
 }: {
     urls: string[];
-    edit?: { onChange: (urls: string[]) => void; image: ImageUploadPort };
+    max: number;
+    labels: ProfileLabels;
+    edit?: ProfileEdit<string[]>;
 }) {
-    const t = useTranslations('units.view.profile');
-
     const [editing, setEditing] = useState(false);
 
     if (!edit && !urls.length) return null;
@@ -25,14 +24,18 @@ export function UnitGalleryPanel({
     return (
         <section className="space-y-3">
             <ProfileSectionHeader
-                title={t('gallery')}
+                title={labels.gallery}
                 editing={Boolean(edit) && editing}
-                onToggle={edit ? () => setEditing((v) => !v) : undefined}
+                toggle={
+                    edit
+                        ? { label: labels, onToggle: () => setEditing((v) => !v) }
+                        : undefined
+                }
             />
             <RichPageGallery
                 bare
                 urls={urls}
-                max={UNIT_PROFILE_GALLERY_MAX}
+                max={max}
                 image={editing ? edit?.image : undefined}
                 onChange={editing ? edit?.onChange : undefined}
             />

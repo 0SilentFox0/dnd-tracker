@@ -1,3 +1,4 @@
+import { SPELL_PROFILE_UPLOAD_PREFIX } from '@/lib/constants/spell-profile';
 import { UNIT_PROFILE_UPLOAD_PREFIX } from '@/lib/constants/unit-profile';
 import {
     LOCATION_UPLOAD_PREFIX,
@@ -53,3 +54,17 @@ export const listUnitProfileFiles = (campaignId: string) =>
     worldMaps.list(unitProfileOwner(campaignId));
 export const removeUnitProfileObjects = (campaignId: string, names: string[]) =>
     worldMaps.removeNames(unitProfileOwner(campaignId), names);
+
+const spellProfileOwner = (campaignId: string) =>
+    `${campaignId}/${SPELL_PROFILE_UPLOAD_PREFIX}`;
+
+export const createSpellProfileUploadTicket = (
+    campaignId: string,
+    contentType: WorldUploadRequest['contentType']
+) => worldMaps.createTicket(spellProfileOwner(campaignId), contentType);
+export const ownedSpellProfilePath = (campaignId: string, url: string) =>
+    worldMaps.ownedPath(spellProfileOwner(campaignId), url);
+export const listSpellProfileFiles = (campaignId: string) =>
+    worldMaps.list(spellProfileOwner(campaignId));
+export const removeSpellProfileObjects = (campaignId: string, names: string[]) =>
+    worldMaps.removeNames(spellProfileOwner(campaignId), names);

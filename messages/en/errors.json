@@ -596,5 +596,6 @@
   "battleForcedApproach": "Under compulsion you can only move toward the source",
   "battleForcedFlee": "Under compulsion you can only move away from the source",
   "teleportOutOfRange": "The destination is beyond the spell's movement distance",
-  "passengerInvalid": "The passenger must be an adjacent ally"
+  "passengerInvalid": "The passenger must be an adjacent ally",
+  "spellProfileConflict": "The spell profile was changed in another tab — reload it"
 }

@@ -1,0 +1,5978 @@
+{
+ "Beastsense": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "A woodcutter lays two fingers on a companion's brow, murmurs the old words, and the world sharpens for the one touched. Every rustle in the undergrowth gains a direction, every smell an age and a temper. The sleeper beside the fire does not know why his eyes open a heartbeat before the wolf-step reaches the camp."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Taal's Longshanks and the priests of his Order of the Antler teach that a man is deaf and half-blind among trees by his own choice, and that the beasts merely lend back what he has forgotten. Hunters' widows pass the words to the young in Talabecland and the Reikland forests, always for a pinch of salt and a promise never to use them against an animal that has not first wronged the speaker."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The gift is a watchman that does not tire, and it is best played as a feeling rather than a roll: a prickle at the nape, a taste of iron on the wind."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The gift lasts for hours rather than minutes; a sleeper under the spell wakes before the ambush lands, as soon as any threat draws near. Describe the second of warning, then let the players decide what to do with it."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The heightened sense is chosen, not random; a keen nose in a charnel house is a curse as much as a gift."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Beastfolk and wardens notice the glint of borrowed senses in the eyes and tend to trust the bearer more, or much less."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Deep Wood",
+     "Level 1",
+     "Sense",
+     "Wakefulness"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Hunters' camps of the old forest"
+     },
+     {
+      "key": "Taught by",
+      "value": "Woodwives and forest-priests"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Scouts, trappers, nervous travellers"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Prickling skin, a sudden flare of smell, ears that twitch"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Using it to eavesdrop on a neighbour's bedchamber"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"The wood hears you long before you hear it.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Let the spell save the party once from an ambush, then make them pay for it with a night of unbearable sounds. Heightened senses should feel like a blessing with a bill attached."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Лісоруб кладе два пальці на чоло товариша, шепоче давні слова, і світ для доторкнутого стає гострішим. Кожен шерех у підліску набуває напрямку, кожен запах віку й норову. Сплячий біля багаття не знає, чому розплющує очі за мить до того, як вовчий крок досягає табору."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Довгоноги Таала та жерці його Ордену Рогу вчать, що людина глуха й напівсліпа серед дерев з власного вибору, а звірі лише позичають їй те, що вона забула. Мисливські вдови передають слова молоді в Талабекланді та рейкландських лісах, завжди за дрібку солі й обіцянку ніколи не вживати їх проти звіра, який перед тим не скривдив мовця."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Цей дар — вартовий, що не втомлюється, і краще грати його як відчуття, а не як кидок: мурашки на потилиці, присмак заліза у вітрі."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Дар триває години, а не хвилини; сплячий під його дією прокидається ще до того, як засідка впаде, щойно будь-яка загроза наблизиться. Опишіть мить попередження й дайте гравцям вирішити, що з нею робити."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Загострене чуття обирають, а не кидають; чутливий ніс у костомасі — така сама кара, як і дар."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Звіролюди й вартові помічають блиск позиченого чуття в очах і довіряють носієві або значно менше."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди глибокої пущі",
+     "1-й рівень",
+     "Чуття",
+     "Пильність"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Мисливські стоянки давньої пущі"
+     },
+     {
+      "key": "Навчають",
+      "value": "Лісові жінки й жерці пущі"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Розвідники, ловці, знервовані мандрівники"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Мурашки по шкірі, раптовий потік запахів, ворушіння вух"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Підслуховувати сусіда в його спальні"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Пуща чує тебе задовго до того, як ти чуєш її»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Нехай чари раз урятують групу від засідки, а потім змусять заплатити за це ніччю нестерпних звуків. Загострене чуття має бути даром, до якого додано рахунок."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Wild Ally": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "A whistle that is not quite a whistle, a handful of crushed acorns, and the crow on the gibbet turns its head. Somewhere out among the trunks a fox lifts its muzzle, a boar stops rooting. The caller does not command so much as ask in a tongue older than courtesy, and for a little while the answer is yes."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The rite was never invented; Taal's priests insist they learned it by watching bargains between hunters and the things they hunted, and that the wild answers only a petitioner who has spoken thanks for every beast taken. It is performed on the margin, where field meets wood, because the old ones say a beast must be called across a border to be honoured by it."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "What answers is whatever the wild chooses to send, and that is the heart of the spell: the table decides which animal appears and how much it minds being summoned."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Let the local fauna set the answer, as Taal sends what the surroundings would offer: a rat in a cellar, a heron at a pond, a wolf at the treeline. Place matters more than power, and the Reikland's own creatures are the likeliest to come."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The beast remembers who called it. A loyal stag may bring its kin later; a bullied bear may bring its grudge."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "City-folk who watch a fox sit obediently at a stranger's heel start whispering the word witch."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Deep Wood",
+     "Level 1",
+     "Summoning",
+     "Beasts"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Border-hedges between farm and forest"
+     },
+     {
+      "key": "Taught by",
+      "value": "Forest-priests, old trappers"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Wardens, huntsmen, lonely herders"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "A low whistle, the smell of crushed acorn, hush among birds"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Calling a hound to bite a rival's shoes"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"Ask the wood politely and it may even listen.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Roll for nothing; ask what is nearby and what it fears. A beast that arrives with its own reasons makes a better ally than one that merely fights."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Свист, що не зовсім свист, жменя розтертих жолудів, і ворона на шибениці повертає голову. Десь між стовбурами лис піднімає морду, вепр перестає ритися. Той, хто кличе, не наказує, а просить мовою старшою за ввічливість, і на короткий час відповідь — так."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Обряд ніхто не вигадував; жерці Таала твердять, що навчилися його, спостерігаючи за угодами між мисливцями та їхньою здобиччю, і що дика природа відповідає лише тому, хто подякував за кожного взятого звіра. Його звершують на межі, де поле зустрічається з лісом, бо старі кажуть, що звіра треба кликати через кордон, аби він міг пошанувати."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Відгукується те, що вирішить надіслати дика природа, і це серце чарів: стіл сам вирішує, яка тварина з'явиться і як її обурює прикликання."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Нехай відповідь визначає місцева фауна, адже Таал шле те, що пропонує довкілля: щура в підвалі, чаплю на ставку, вовка на узліссі. Місце важить більше за силу, а найімовірніше прийдуть створіння самого Рейкланду."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Звір пам'ятає, хто його кликав. Вірний олень може привести рідню пізніше, а побитий ведмідь — свою образу."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Містяни, що бачать, як лис слухняно сидить біля чужинця, починають шепотіти слово «відьма»."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди глибокої пущі",
+     "1-й рівень",
+     "Прикликання",
+     "Звірі"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Межові живоплоти між полем і лісом"
+     },
+     {
+      "key": "Навчають",
+      "value": "Жерці пущі, старі ловці"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Лісники, мисливці, самотні пастухи"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Тихий свист, запах розтертого жолудя, тиша серед птахів"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Покликати пса, щоб той погриз чужі черевики"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Попроси пущу ввічливо, і вона, може, навіть послухає»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Не кидайте нічого: спитайте, що поруч і чого воно боїться. Звір, що приходить зі своїми причинами, — кращий союзник, ніж той, що просто б'ється."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Stag Leap": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The wearer's legs go light and springy as willow wands. A ditch becomes a skip, a fallen trunk a half-thought, a fence a polite suggestion. Antler-coloured breath fogs the air for a moment, and then the caster is simply on the other side, as if the forest had folded the distance away."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Taal's Order of the Antler and the wandering Longshanks are said to have learned the leap from a white hart that kept escaping them. The cult teaches it to messengers and poachers alike, and every teacher adds the same warning: the stag who leaps must still land, and the forest remembers where each hoof comes down."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of motion, and the players will enjoy it most when the terrain gives them something worth jumping."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Reward a good plan: a gap across a ravine, a roof chase, a wall that guards run around instead of climbing."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The leap does not soften the landing; a fall from the wrong height still hurts when the spell ends mid-air."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Deer and hunters alike go still when they see a man vault a boulder in one bound, and then they either flee or give chase."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Deep Wood",
+     "Level 1",
+     "Movement",
+     "Leaping"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Forest messengers, poachers"
+     },
+     {
+      "key": "Taught by",
+      "value": "Woodwardens, old hunt-priests"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Couriers, scouts, desperate thieves"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Springy legs, a faint scent of antler velvet, hooves in the grass that are not there"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Vaulting the baron's garden wall for a wager"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"A stag leaps once for the dogs and once for pride.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Do not roll the leap; describe it. Save the tension for the moment the spell fades and the party finds itself on the wrong side of the gap."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Ноги носія стають легкими й пружними, мов лозини. Рів — це крок, повалений стовбур — легка думка, паркан — ввічлива пропозиція. На мить повітря каламутніє диханням кольору рогів, і ось чарівник уже по той бік, ніби пуща склала відстань удвічі."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Орден Рогу Таала та мандрівні Довгоноги, кажуть, навчилися стрибка від білого оленя, що раз у раз від них тікав. Культ вчить його і гінців, і браконьєрів, і кожен вчитель додає те саме застереження: олень, що стрибає, мусить таки приземлитися, а ліс пам'ятає, де впала кожна копита."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари руху, і гравцям вони найбільше до вподоби, коли місцевість дає їм щось варте стрибка."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Винагородьте добрий план: розколину через яр, гонитву дахами, мур, який вартові обходять, а не лізуть."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Стрибок не пом'якшує приземлення; падіння з невдалої висоти болить, якщо чари згаснуть у повітрі."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Олені й мисливці завмирають, коли бачать, як людина одним махом перестрибує валун, а тоді тікають або женуться."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди глибокої пущі",
+     "1-й рівень",
+     "Рух",
+     "Стрибок"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Лісові гінці, браконьєри"
+     },
+     {
+      "key": "Навчають",
+      "value": "Лісники, старі жерці полювання"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Кур'єри, розвідники, відчайдушні злодії"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Пружні ноги, легкий запах оленячого оксамиту, копита в траві, яких немає"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Перестрибнути садовий мур барона на парі"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Олень стрибає раз від собак, а раз від гордощів»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Не кидайте стрибок: опишіть його. Збережіть напругу для миті, коли чари згаснуть, а група опиниться не по той бік розколини."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Huntmaster Trail": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The caster presses a thumb to a bootprint, a snag of wool, a drop of blood, and the quarry's scent unspools through the mind like a thread on a spindle. Rain may wash the track, a river may swallow it, the quarry may double back through bracken, yet the thread holds. The hunter walks as if led by a faint, patient tug at the breastbone, until the trail ends at the first gate of a settlement."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Old wardens trace the rite to a time before law, when the hunt was the only courtroom the wood recognised. Taal's followers cast it for an animal they have already seen or a person they truly know, and swear the god lets no one lose such a trail save by sorcery or by the roofs of a town, where his hand grows weak."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of patience and pursuit; its best scenes are quiet, a dawn camp, a stream crossing, a moment of doubt in the thorn."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Let the chosen quarry be named aloud; the DM should remember who and why when the spell ends."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "A trail cannot be lost, but it can be misread. The fox may double back and the thread tell only where it has been, and it stops dead at a village gate."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Villagers will gladly feed a hunter who follows a wolf, and hide the pantry from one who follows a man."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Deep Wood",
+     "Level 1",
+     "Tracking",
+     "Pursuit"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Wardens of old royal forests"
+     },
+     {
+      "key": "Taught by",
+      "value": "Hunt-priests, bounty-hunters"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Trackers, sheriffs, vengeful kin"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "A faint tug at the breastbone, a metallic scent, quiet in the underbrush"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Running down a stray hound for a wager across three parishes"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"A trail forgotten is a trail owed.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Treat the quarry as a character, not a marker. Give them tricks, mercy and exhaustion so the chase has weight."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Ворожбит притискає великий палець до відбитка чобота, жмутика вовни, краплі крові, і запах здобичі розмотується в розумі, мов нитка з веретена. Дощ може змити слід, ріка поглинути його, здобич може завернути назад крізь папороть, а нитка тримається. Мисливець іде, ніби його веде ледь відчутний терплячий смик у грудях, аж доки слід не обривається біля першої брами поселення."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Старі охоронці виводять обряд із часів до закону, коли полювання було єдиним судом, який визнавав ліс. Послідовники Таала накликають його на звіра, якого вже бачили, чи на людину, яку справді знають, і клянуться, що бог не дозволяє втратити такий слід інакше як чарами чи дахами міста, де його рука слабшає."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари терпіння й переслідування; найкращі їхні сцени тихі: світанок у таборі, брід, мить сумніву в тернах."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Нехай здобич називають уголос; ведучий має пам'ятати, хто це й чому, коли чари скінчаться."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Слід не можна загубити, та його можна хибно прочитати. Лис може повернутися, і нитка покаже лише, де він побував, а біля воріт села вона обривається."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Селяни охоче нагодують мисливця за вовком і сховають комору від того, хто йде слідом за людиною."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди глибокої пущі",
+     "1-й рівень",
+     "Вистежування",
+     "Переслідування"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Лісники давніх королівських пущ"
+     },
+     {
+      "key": "Навчають",
+      "value": "Жерці полювання, мисливці за головами"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Вистежувачі, шерифи, мстива рідня"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Легкий смик за груди, металевий запах, тиша в підліску"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Вистежити загубленого собаку через три парафії заради парі"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Забутий слід — слід, що вимагає розплати»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Ставтеся до здобичі як до персонажа, а не позначки. Дайте їй хитрощі, милосердя і втому, щоб погоня мала вагу."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Snare Roots": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The ground at the caster's gesture remembers it is alive. Roots rise from the leaf-mould like the knuckles of a buried giant and wrap about ankles, wagon wheels, the hem of a cloak. Those caught cannot say how fast it happened; they only know that one moment they ran and the next the earth held them with a grip older than any fetter."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The rite belongs to the Deep Wood's war with those who came to clear it, and to the Longshanks who cleanse Taal's groves of corruption. Foresters tell that the first caster pressed her palm to a felled stump and asked the dead tree to remember its kin. Priests teach it at the roots of ancient oaks, never in a farmer's field, where the earth has been scolded too often."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It reshapes a battlefield in a breath, and players should feel the land turning on their foes."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Name what the roots look like: briar-thorned, white as bone, black with peat. Different soils offer different holds."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The area is wide and the grip firm, but bladed hands and fire still cut a root. Let clever use of terrain be rewarded."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Charcoal-burners and woodcutters who watch the roots rise will cross themselves and walk home by the long road."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Deep Wood",
+     "Level 1",
+     "Entangle",
+     "Area control"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Forest priests, outlaws in the greenwood"
+     },
+     {
+      "key": "Taught by",
+      "value": "Deep Wood hermits"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Wardens, fugitive bands"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Creaking wood, the smell of wet loam, root-tips sprouting from stones"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Tripping a rival's wedding carriage on the village green"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"The forest never forgets who felled its kin.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Do not play it as a mere net. Let the roots go for the one who ran first, the one with the torch, the one who bragged."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "За жестом чарівника земля згадує, що вона жива. З лісової підстилки підіймаються корені, мов кісточки зарослого велета, і обвивають щиколотки, колеса возів, поли плащів. Спіймані не скажуть, як швидко це сталося; вони знають лише, що мить тому бігли, а тепер земля тримає їх хваткою, старшою за будь-які пута."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Обряд належить війні Глибокої пущі з тими, хто прийшов її вирубувати, та Довгоногим, що очищають гаї Таала від скверни. Лісники кажуть, що перша ворожбитка притисла долоню до зрубаного пня й попросила мертве дерево згадати своїх. Жерці вчать його біля коренів старих дубів, ніколи на фермерському полі, де землю лаяли надто часто."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Він змінює поле бою за подих, і гравці мають відчути, як земля обертається проти їхніх ворогів."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Опишіть, які корені: терновані, білі, мов кістка, чорні від торфу. Різні ґрунти дають різну хватку."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Зона широка, а хватка міцна, але лезо й вогонь усе одно перерізають корінь. Винагородьте вмілу гру з місцевістю."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Вуглярі й лісоруби, що бачать, як піднімаються корені, хрестяться й ідуть додому довгою дорогою."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди глибокої пущі",
+     "1-й рівень",
+     "Пута",
+     "Контроль зони"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Жерці пущі, розбійники зеленого лісу"
+     },
+     {
+      "key": "Навчають",
+      "value": "Відлюдники глибокої пущі"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Лісники, втікачі"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Скрип дерева, запах вологої глини, паростки коренів із каменів"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Зачепити весільну карету супротивника на сільському майдані"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Пуща ніколи не забуває, хто вирубав її рідню»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Не грайте це як звичайну сітку. Нехай корені тягнуться до того, хто втік першим, до того, хто з смолоскипом, до того, хто хвалився."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Fang Gift": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Teeth lengthen, jaw thickens, and the caster's grin is no longer entirely human. A growl that began as a joke becomes a promise. The hands remain a man's hands, but the weapon in them feels lighter and the bite behind it feels older. Onlookers swear they hear a wolf breathe under the voice."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The Deep Wood's hunters do not call it a transformation; they call it borrowing, and Taal's followers, who wear hides instead of metal and shun gunpowder, consider the borrowed teeth far more honest than any sword. The first fang was lent by a she-wolf to a trapper who had spared her cubs, and every warden since has repaid the debt with a haunch left at a stone. Failure to do so, the old women warn, makes the gift permanent."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of tooth and fury, and the table should feel the shift in the character's body as much as in their attacks."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Describe the teeth, the breath, the stance. The physical change should unsettle allies as well as foes."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The bite and the strike are real natural weapons and count as magical, so they hurt creatures that mundane blades cannot, though the caster's own hands, not a sword, do the work."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Priests of the Scales will mutter that a fanged man is a man already half in the dock."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Deep Wood",
+     "Level 1",
+     "Bestial",
+     "Natural weapon"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Deep Wood wardens, outlaw bands"
+     },
+     {
+      "key": "Taught by",
+      "value": "Old huntsmen, wolf-wives"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Wardens, brigands, desperate guards"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Growling undertone, longer canines, scent of wet fur"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Frightening toll-keepers into waving a party through"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"Who borrows a fang owes a haunch.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Let allies react to the fangs. A grin that is too wide can win a fight and lose a friend in the same breath."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Зуби видовжуються, щелепа грубішає, і усмішка чарівника вже не зовсім людська. Рик, що почався як жарт, стає обіцянкою. Руки лишаються людськими, але зброя в них здається легшою, а укус за нею старшим. Глядачі присягаються, що чують, як під голосом дихає вовк."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Мисливці Глибокої пущі не називають цього перетворенням; вони кажуть «позичання», а послідовники Таала, що носять шкури замість металу й цураються пороху, вважають позичені зуби набагато чеснішими за будь-який меч. Перший ікол позичила вовчиця трапперові, що пошкодував її щенят, і кожен охоронець відтоді віддячує окостом, залишеним біля каменя. Хто цього не зробить, застерігають старі жінки, залишить дар назавжди."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари ікла й люті, і за столом зміну в тілі героя мають відчути не менше, ніж у його атаках."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Опишіть зуби, подих, постать. Фізична зміна має бентежити і своїх, і ворогів."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Укус і удар це справжня природна зброя, і вони вважаються магічними, тож ранять істот, яких звичайні клинки не беруть, хоч роботу виконують власні руки ворожбита, а не меч."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Жерці терезів бурмотітимуть, що людина з іклами вже напівстоїть на лаві підсудних."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди глибокої пущі",
+     "1-й рівень",
+     "Звіряче",
+     "Природна зброя"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Лісники глибокої пущі, розбійницькі ватаги"
+     },
+     {
+      "key": "Навчають",
+      "value": "Старі мисливці, вовчі жінки"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Лісники, розбійники, відчайдушні вартові"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Рик у голосі, довші ікла, запах мокрої шерсті"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Налякати митників, щоб ті пропустили групу"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Хто позичив ікло, винен стегно»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Нехай союзники реагують на ікла. Надто широка усмішка може виграти бій і втратити друга одним подихом."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Frost Pelt": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Breath thickens into silver smoke and the touched traveller feels the northern wind turn to a distant murmur. Fingers keep their feeling, lashes do not freeze, and the bite that should split lips only tickles. A faint scent of wet fur clings to the cloak, as if a great pale animal had pressed itself against the wearer's back."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The Winter Wolf's priests, the Howling Wolves of Middenland and Nordland, teach it to those who must cross high passes, and the price is humility: the wolf grants warmth only to those who admit the cold is stronger. Mountain families give a strip of fur to the caster in thanks, and sew it into the child's first winter coat."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of endurance and quiet courage, and its best use is as a story about weather rather than a bonus to a roll."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Let the cold still be real: frost on the beard, pale skies, a world that has gone silent. The spell protects the body, not the mood."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Those untouched by the rite shiver while the wearer walks easily, and this can start jealousy, or worship."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Fire, ice and sorcery of other kinds are not turned aside; the pelt answers only to weather and winter."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Winter Wolf",
+     "Level 1",
+     "Endurance",
+     "Cold ward"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Mountain villages, high-pass caravans"
+     },
+     {
+      "key": "Taught by",
+      "value": "Priests of the Winter Wolf"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Herders, couriers, northern mercenaries"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Silver breath, scent of wet fur, quiet ringing of frost"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Making a smug show of bare arms in a blizzard"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"The wolf is warm only for those who bow to the snow.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Do not let the spell trivialise travel. Use it to push the party further into the cold where something worse waits."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Подих густішає в срібний дим, і доторкнутий мандрівник відчуває, як північний вітер перетворюється на далекий шепіт. Пальці не втрачають чутливості, вії не замерзають, а укус, що мав би розтяти губи, лише лоскоче. На плащі лишається запах мокрої шерсті, ніби велика бліда тварина притислася до спини носія."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Жерці Зимового вовка, Виючі Вовки Міденланду й Норднланду, навчають його тих, кому треба перейти високі перевали, а ціна смирення: вовк дарує тепло лише тим, хто визнає, що холод сильніший. Гірські родини дарують ворожбитові смужку хутра на подяку й вшивають її в першу зимову одежину дитини."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари витривалості й тихої мужності, і найкраще вони служать історією про погоду, а не бонусом до кидка."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Нехай холод усе ж лишається справжнім: іній у бороді, бліде небо, світ, що замовк. Чари захищають тіло, а не настрій."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Ті, кого не торкнувся обряд, труситься, а носій іде легко, і це може викликати заздрість або шанування."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Вогонь, лід і чаклунство іншого роду не відводяться; хутро відповідає лише на погоду й зиму."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди зимового вовка",
+     "1-й рівень",
+     "Витривалість",
+     "Захист від холоду"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Гірські села, каравани високих перевалів"
+     },
+     {
+      "key": "Навчають",
+      "value": "Жерці зимового вовка"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Пастухи, кур'єри, північні найманці"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Срібний подих, запах мокрої шерсті, тихий дзвін інею"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Хизуватися оголеними руками у віхолу"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Вовк теплий лише для тих, хто вклонився снігу»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Не дозволяйте чарам знецінити подорож. Використайте їх, щоб загнати групу глибше в холод, де чекає щось гірше."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Cold Verdict": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "A single pale finger points, and the target feels the winter judge them. Wounds open that no armour could have stopped, as though the frost found the seam in the soul. The cast carries no flash, no thunder; only a silence so complete that bystanders hear their own hearts, and then a cry from someone who was not, apparently, as strong as they pretended."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The Winter Wolf's priests, who serve a god that despises weakness, cowardice and deceit, see it as a sentence, not an attack, and call its caster the Snow King's hand. The pack chooses to cull the weak and the faint-hearted, and so the spell bites hardest on those who have already broken. Those who cast it on the brave or the innocent find the verdict returned to its sender, and the wolf is a patient creditor."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a cold, moral spell: its drama lies in choosing the target."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Ask the player why this target deserves the verdict. If they have no reason, the table may decide the wolf does not agree."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "A hunter who flinches, a thief who begs, a captain who sends others forward: these suffer most. Describe their faces."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Armour offers no help, so use it against knights and tinkers alike, and let allies wonder how the spell chooses."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Winter Wolf",
+     "Level 1",
+     "Judgment",
+     "Cold wound"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Winter Wolf priests, hard captains"
+     },
+     {
+      "key": "Taught by",
+      "value": "Mountain wardens, clan-judges"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Executioners, border-lords, vengeful pack-leaders"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Silence, white breath, the faint smell of snow on iron"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Condemning a cook for burning the stew"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"The wolf does not hate; it only keeps the count.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Never roll it blind. A mistaken verdict is a better story than an accurate one, so let a misjudgement hurt the caster."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Один блідий палець вказує, і ціль відчуває, як її судить зима. Відкриваються рани, яких не зупинила б жодна броня, ніби мороз знайшов шов у самій душі. У чарів немає ні спалаху, ні грому, лише тиша, така повна, що присутні чують власні серця, а потім крик когось, хто, певно, був не таким сильним, як удавав."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Жерці Зимового вовка, що служать богові, який зневажає слабкість, боягузтво й облуду, бачать у ньому вирок, а не напад, і називають ворожбита рукою Снігового Короля. Зграя вирішує вибракувати слабких і малодушних, тож закляття кусає найсильніше тих, хто вже зламався. Хто накликає його на сміливого чи невинного, бачить, як вирок повертається до відправника, а вовк терплячий кредитор."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це холодні, моральні чари: драма в них у виборі цілі."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Спитайте гравця, чому ця ціль заслуговує вироку. Якщо причини немає, стіл може вирішити, що вовк не згоден."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Мисливець, що здригнувся, злодій, що благає, капітан, що шле інших уперед, страждають найбільше. Опишіть їхні обличчя."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Броня не допомагає, тож користуйтеся проти лицарів і ремісників порівну й дайте союзникам дивуватися, як чари обирають."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди зимового вовка",
+     "1-й рівень",
+     "Вирок",
+     "Холодна рана"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Жерці зимового вовка, суворі капітани"
+     },
+     {
+      "key": "Навчають",
+      "value": "Гірські лісники, суддівські кланів"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Кати, прикордонні пани, мстиві ватажки"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Тиша, білий подих, ледь чутний запах снігу на залізі"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Засудити куховара за пригорілу юшку"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Вовк не ненавидить, він лише веде лік»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Ніколи не кидайте наосліп. Хибний вирок — кращий сюжет, ніж точний, тож нехай помилка поранить самого чарівника."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Winter Glare": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The caster lifts their eyes, steel-blue and glinting, and the air around them dulls. Colours drain toward grey, the breath of every near creature steams in a sudden chill, and a long pale shape seems to loom behind the speaker's shoulders. Those who meet the gaze feel a hunger that is not theirs, and then the urge to run, to kneel, to beg."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The Winter Wolf's priests insist the glare is no spell at all, only the wolf looking through a human face. They teach it for the sieges and long winters when mercy is a luxury: a dread to hold the line, to break a rush, to keep warm men from becoming brave ones."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of presence, and its effect is felt in the room before any dice hit the table."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Describe the temperature falling and the shadows lengthening. Everyone, friend or foe, should feel something shift."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Allies who stand nearby also lose heart's fire, losing the edge they had earned in the fight; the spell does not discriminate between sides, so stand clear."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Pale-eyed priests may recognise the glare and bow, or draw steel, depending on their own faith."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Winter Wolf",
+     "Level 1",
+     "Fear",
+     "Presence"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Winter Wolf priests, siege veterans"
+     },
+     {
+      "key": "Taught by",
+      "value": "Northern war-chiefs"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Sentinels, hard captains, desperate defenders"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Falling temperature, pale grey light, a faint animal growl"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Staring down a tavern keeper over the price of ale"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"When the wolf looks, the fire remembers it is small.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Play the room, not the roll. Let silence settle and watch how each player decides to react."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Ворожбит підводить очі, сталево-блакитні, зі скляним блиском, і повітря довкола тьмяніє. Барви тікають до сірого, подих кожного поруч парує від раптового холоду, а за плечима промовця ніби виростає довга бліда постать. Ті, хто зустрів погляд, відчувають голод, що не їхній, а тоді бажання втекти, впасти навколішки, благати."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Жерці зимового вовка наполягають, що це не чари, а вовк, який дивиться крізь людське обличчя. Вони вчать цього для облог і довгих зим, коли милосердя — розкіш: жах, що тримає лінію, ламає натиск і не дає теплим людям стати сміливими."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари присутності, і їхній ефект відчувається в кімнаті ще до того, як кубики торкнуться столу."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Опишіть, як падає температура й подовжуються тіні. Усі, друзі чи вороги, мають відчути зсув."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Союзники поблизу теж втрачають жар серця, а з ним і перевагу, здобуту в бою; закляття не розрізняє сторін, тож відійдіть."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Блідоокі жерці можуть упізнати погляд і вклонитися або добути меч, залежно від власної віри."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди зимового вовка",
+     "1-й рівень",
+     "Страх",
+     "Присутність"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Жерці зимового вовка, ветерани облог"
+     },
+     {
+      "key": "Навчають",
+      "value": "Північні воєначальники"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Вартові, суворі капітани, відчайдушні захисники"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Падіння температури, бліде сіре світло, ледь чутне гарчання"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Перепонити корчмаря поглядом через ціну елю"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Коли вовк дивиться, вогонь згадує, що він малий»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Грайте кімнату, а не кидок. Нехай осяде тиша, і спостерігайте, як кожен гравець вирішує реагувати."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Pack Frenzy": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Mid-fight, the caster calls a name and the ally's eyes go bright and wolfish. Breath comes in short, hot bursts. Hands that were steady begin to shake with joy. The first blow they land breaks something that was not meant to break, and a second shadow seems to lunge beside them in a ring of howls only they can hear."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The wolf-priests of the north, the Howling Wolves, bind their warriors with a ritual naming: the pack gives you a name no mother chose. The frenzy is a loan from the pack, and every priest warns that the debt is always paid in the same coin, the part of you that wanted to come home. The old war-chiefs wear their frenzied dead in a necklace of teeth."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of passion and risk, and it makes a good ally into a terrifying one."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Describe the howl that only the ally hears, and the faces of enemies who see their hands tremble."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The ally acts with abandon, and the DM may remind the player that frenzy is rarely tactful: friends and furniture may be struck."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Priests of the Scales watch frenzy with frown and may demand the culprit be restrained."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Winter Wolf",
+     "Level 1",
+     "Frenzy",
+     "Boon"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Winter Wolf war-priests, northern warbands"
+     },
+     {
+      "key": "Taught by",
+      "value": "Berserker kin, shield-maidens"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Raiders, mercenaries, reckless champions"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Howls only one can hear, bright pupils, heat in the chest"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Starting a brawl at a wedding to win a bet"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"The pack gives you a name no mother chose.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Let the frenzied ally earn a moment of terrible beauty and a moment of shame. The spell should leave a scar on the story."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "У розпалі бою чарівник кличе ім'я, і очі союзника спалахують яскравими, вовчими. Дихання стає короткими гарячими поштовхами. Тверді руки починають тремтіти від радості. Перший удар ламає те, що не мало ламатися, а друга тінь ніби кидається поруч у колі виття, яке чує лише він."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Вовчі жерці півночі, Виючі Вовки, зв'язують своїх воїнів обрядовим іменуванням: зграя дає тобі ім'я, якого мати не обирала. Шал це позика від зграї, і кожен жрець застерігає, що борг завжди сплачується тією самою монетою, тією частиною тебе, що хотіла повернутися додому. Старі ватажки носять своїх загиблих у шалі як намисто з зубів."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари пристрасті й ризику, і вони перетворюють доброго союзника на страшного."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Опишіть виття, яке чує лише союзник, і обличчя ворогів, що бачать, як тремтять його руки."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Союзник діє нестримно, і ведучий може нагадати гравцеві, що шал рідко буває тактовним: можна зачепити друзів і меблі."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Жерці терезів дивляться на шал з осудом і можуть вимагати стримати винуватця."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди зимового вовка",
+     "1-й рівень",
+     "Шал",
+     "Дар"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Бойові жерці зимового вовка, північні ватаги"
+     },
+     {
+      "key": "Навчають",
+      "value": "Родини берсерків, щитоносиці"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Рейдери, найманці, нерозважні чемпіони"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Виття, яке чує лише один, яскраві зіниці, жар у грудях"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Влаштувати бійку на весіллі заради парі"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Зграя дає тобі ім'я, якого не обирала жодна мати»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Нехай шалений союзник заробить мить жахливої краси й мить сорому. Чари мають залишити шрам в історії."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Frostbite Bolt": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The edge of the axe grows pale, rimed with a skin of frost that crackles when the blade lifts. Where it lands, the cold goes deeper than the cut: blood slows to a crawl, the wound whitens, and the creature's strength drains like water through a split cask. The sound is not a clang but the cracking of a frozen river."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The Winter Wolf's axe-priests claim the rite grew from the legend of Blitzbeil, Ulric's ever-thirsty axe, and from smiths who quenched their blades in snow-melt and found the metal angry. The north tells that the first wielder was a woodsman who froze to death on a mountain and woke with a pale axe in his hand. Priests teach it only to those who have buried their own."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of weapon and winter, and it asks the player to feel the weight of the blow."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Describe frost creeping along the haft, ice in the wound, a stillness in the wounded flesh."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The bleeding stops but the chill bites, leaving the struck creature fatigued; mercy and cruelty live side by side in this spell. Nothing struck by the axe can be made to bleed again."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Frost-wolves and cold-bloods may laugh at the blow; remember the spell was made for warm things, not for the dead."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Winter Wolf",
+     "Level 1",
+     "Weapon rite",
+     "Frost"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Winter Wolf axe-priests, northern smiths"
+     },
+     {
+      "key": "Taught by",
+      "value": "Mountain woodsmen"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Axe-wielders, clan-guards, hardened veterans"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Crackling ice, pale rime on steel, breath that hangs"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Cutting firewood to the cheers of an audience"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"Cold iron closes the wound it makes.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Let the frost make the axe feel alive and slightly resentful. Cold things have long memories."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Лезо сокири блідне, вкривається плівкою паморозі, що тріщить, коли зброя піднімається. Там, куди вона влучила, холод проникає глибше за рану: кров сповільнюється, рана біліє, а сила істоти витікає, мов вода крізь розколоту діжку. Звук не дзвін, а тріск замерзлої ріки."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Сокирні жерці Зимового вовка твердять, що обряд виріс із легенди про Блітцбайль, невситиму сокиру Ульріка, та з ковалів, які гартували клинки у снігових водах і знаходили метал розлюченим. Північ розповідає, що першим володарем був лісоруб, який замерз на горі й прокинувся з блідою сокирою в руці. Жерці навчають його лише тих, хто поховав своїх."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари зброї й зими, і вони просять гравця відчути вагу удару."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Опишіть паморозь, що повзе по руків'ю, лід у рані, нерухомість поранених тканин."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Кровотеча припиняється, але холод кусає, лишаючи вражену істоту виснаженою; милосердя та жорстокість живуть у цьому закляття поруч. Те, що вразила сокира, більше не може кровоточити."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Морозні вовки й холоднокровні можуть сміятися з удару; пам'ятайте, чари створені для теплих істот, а не для мертвих."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди зимового вовка",
+     "1-й рівень",
+     "Обряд зброї",
+     "Мороз"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Сокирники-жерці зимового вовка, північні ковалі"
+     },
+     {
+      "key": "Навчають",
+      "value": "Гірські лісоруби"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Сокироносці, вартові кланів, загартовані ветерани"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Тріск льоду, бліда паморозь на сталі, подих, що висить"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Рубати дрова під оплески глядачів"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Холодне залізо стуляє рану, яку заподіяло»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Нехай мороз зробить сокиру живою й трохи образливою. Холодні речі мають довгу пам'ять."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Pack Howl": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The caster tilts their head back and a long note rises, thin and wild. Far off in the snow a shape stirs, pale as breath, and bounds toward the sound. It does not ask what is wanted. It arrives, shoulders heaving, and turns to face whatever the caller faces, eyes the colour of old ice."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Winter Wolf priests insist the howl is a letter, not a command: a message sent across the pack-lands that any white beast may answer. The one who comes is always one who owes or hopes to be owed. The north tells of howls that were answered by things larger than wolves, and no priest wants to discuss which they mean."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "What arrives is always a white wolf, a minor Divine Servant of the pack-lands, and the effect is as much dramatic as tactical."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The wolf comes pale and large, a creature of ice-coloured eyes and a bite that wounds the unseen. Let the terrain colour how it arrives: through snowdrift, out of treeline fog, along a frozen stream."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "It fights for the length of the howl, then dissolves into the hunting grounds of Ulric with a ghostly, blood-chilling cry. Treat it as an ally that remembers who called it."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Villagers who hear the howl bar doors and draw the children in; folk know what comes after a pale shape in the dark."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Winter Wolf",
+     "Level 1",
+     "Summoning",
+     "Beasts"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Winter Wolf priests, northern herders"
+     },
+     {
+      "key": "Taught by",
+      "value": "Pack-callers, mountain hermits"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Hunters, wardens, wanderers in snow"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "A single rising note, white shapes at the treeline, cold wind"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Calling wolves to the inn for a dare"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"A howl is a debt written on the wind.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make the arrival a scene. Let the beast take a moment to look at the caller before it decides whether to stay."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Чарівник закидає голову, і лунає довга нота, тонка й дика. Далеко в снігу ворушиться постать, бліда, мов подих, і мчить на звук. Вона не питає, чого хочуть. Вона прибуває, важко дихаючи, і повертається до того, до чого повернений кликач, очима кольору старого льоду."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Жерці зимового вовка наполягають, що виття — це лист, а не наказ: звістка, послана землями зграї, на яку може відповісти будь-який білий звір. Той, хто приходить, завжди або винен, або сподівається, що йому винні. Північ розповідає про виття, на яке відповідали істоти більші за вовків, і жоден жрець не хоче говорити, про які саме."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Приходить завжди білий вовк, малий божественний слуга земель зграї, і ефект дієвий не лише тактично, а й драматично."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Вовк приходить блідий і великий, зі льодово-кольоровими очима й укусом, що ранить невидиме. Нехай місцевість забарвлює його прихід: крізь замет, із тумана на узліссі, вздовж замерзлого струмка."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Він б'ється, доки триває виття, а тоді розчиняється в мисливських угіддях Ульріка зі примарним, кров холодним криком. Вважайте його союзником, що пам'ятає, хто його покликав."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Селяни, що чують виття, замикають двері й тягнуть дітей досередини; люди знають, що йде за блідою постаттю в темряві."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди зимового вовка",
+     "1-й рівень",
+     "Прикликання",
+     "Звірі"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Жерці зимового вовка, північні пастухи"
+     },
+     {
+      "key": "Навчають",
+      "value": "Кликачі зграї, гірські відлюдники"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Мисливці, лісники, блукальці в снігу"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Одна висока нота, білі постаті на узліссі, холодний вітер"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Кликати вовків до корчми заради парі"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Виття — це борг, написаний на вітрі»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Зробіть прибуття сценою. Нехай звір на мить придивиться до кликача, перш ніж вирішить, лишатися чи ні."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Even-Handed Blade": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The sword's edge shines like a polished scale-pan, perfectly balanced. Armour that should turn it fails to notice it; strikes that would glance simply open the seam. Yet the blade does not hate. It cuts any foe, and lays the guilty low, and the wielder feels the weight of every decision settle into the hilt."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The Rites of the Scales were first taught to magistrates who needed their enforcers to know the difference between a murderer and a poacher. Priests of the Scales bless the sword in a courtroom, never a battlefield, and say the blade will not be held by any hand that has taken a bribe that morning."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of justice with a sword in it, and its question is who the wielder thinks deserves to fall."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Describe the blade as faintly luminous, the hilt cool. The player should feel they are judging, not just fighting."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "A criminal struck may collapse rather than die; the DM may reward the wielder for choosing mercy, and a crime done to the fallen weighs on the wielder's own conscience."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Townsfolk who watch the sword at work either cheer for justice or fear that the scale may tip toward them."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Scales",
+     "Level 1",
+     "Weapon rite",
+     "Justice"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Scales magistrates, city guards"
+     },
+     {
+      "key": "Taught by",
+      "value": "Priests of the Scales, circuit judges"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Sheriffs, bailiffs, honest soldiers"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "A cool glow, a soft ring of metal, a smell of beeswax and parchment"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Dispatching a thief caught stealing apples without trial"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"Weigh the cut before you make it.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Ask the player to name the crime before each strike. A blade that demands a reason keeps the table honest."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Лезо меча сяє, мов відполірована шалька терезів, ідеально зрівноважена. Броня, що мала б її відбити, наче її не помічає; удари, що мали б ковзнути, просто розпорюють шов. Та клинок не ненавидить. Він ранить будь-якого ворога, а винного валить, і вояк відчуває вагу кожного рішення, що осідає в руків'ї."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Обряди терезів спершу навчали суддів, яким потрібно було, щоб їхні виконавці відрізняли вбивцю від браконьєра. Жерці терезів освячують меч у залі суду, ніколи на полі бою, і кажуть, що клинок не триматиме рука, яка того ранку взяла хабар."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари правосуддя з мечем у них, і їхнє питання: кого носій вважає гідним падіння."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Опишіть клинок як ледь сяйний, а руків'я прохолодне. Гравець має відчути, що він судить, а не лише б'ється."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Злочинець, якого вразили, може впасти, а не померти; Майстер може винагородити вояка за обране милосердя, а злочин, вчинений над поваленим, лягає тягарем на власне сумління вояка."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Містяни, що бачать меч у справі, або радіють правосуддю, або бояться, що терези хилитимуться до них."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди терезів",
+     "1-й рівень",
+     "Обряд зброї",
+     "Правосуддя"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Судді терезів, міські вартові"
+     },
+     {
+      "key": "Навчають",
+      "value": "Жерці терезів, виїзні судді"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Шерифи, пристави, чесні вояки"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Прохолодне сяйво, тихий дзвін металу, запах бджолиного воску й пергаменту"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Зарубати злодія за яблука без суду"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Зваж удар, перш ніж його завдати»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Просіть гравця назвати злочин перед кожним ударом. Клинок, що вимагає причини, тримає стіл у чесності."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Honest Tongue": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "A question is spoken, quiet and level, and the air in front of the target tightens like a held breath. Their mouth opens before they decide to speak. The answer that emerges is not the one they rehearsed; it is the plain one, the one beneath all the others, and it falls into the room like a coin on stone."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The Rites of the Scales claim truth is a weight and silence a counterweight, and a judge must sometimes tip the balance. Priests teach the spell for interrogations, oath-takings and honest bargaining. The more skilled magistrates insist it is rude to cast it on a friend, and cruel to cast it on a child."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of conversation, and its power is in the moment after the answer is given."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The target may resist with a steady heart, and the more composed they are, the more they can withhold, from a refusal to speak to a flat lie; describe the effort, the sweat, the hand pressed against the lips."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The question must be a plain one. A vague demand yields a vague truth, and a clever liar can talk around the edges."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Those who hear a truth they did not want may take it out on the questioner."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Scales",
+     "Level 1",
+     "Compulsion",
+     "Truth"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Magistrates, tax-collectors"
+     },
+     {
+      "key": "Taught by",
+      "value": "Priests of the Scales, guild arbiters"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Judges, investigators, anxious spouses"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "A held breath, a faint metallic taste, the tick of an invisible clock"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Questioning a lover about last night's whereabouts"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"A truth drawn out is a debt called in.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Let the answer cost something. A truth that changes the scene is worth more than a clue."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Лунає запитання, тихе й рівне, і повітря перед ціллю напинається, мов затримане дихання. Рот відкривається раніше, ніж вона вирішить говорити. Відповідь, що вихоплюється, не завчена; вона проста, та, що під усіма іншими, і падає в кімнату, мов монета на камінь."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Обряди терезів стверджують, що правда — це вага, а мовчання — противага, і суддя мусить іноді хилити терези. Жерці вчать цього для допитів, присяг і чесних торгів. Вправніші судді наполягають, що не слід застосовувати це на друга й жорстоко — на дитину."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари розмови, і їхня сила в миті після відповіді."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Ціль може опиратися твердим серцем, і що спокійніша вона, то більше може приховати, від відмови говорити до відвертої брехні; опишіть зусилля, піт, руку, притиснуту до вуст."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Питання має бути простим. Розмите вимагання дає розмиту правду, а хитрий брехун обійде краї."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Ті, хто почули небажану правду, можуть зігнати злість на допитувачеві."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди терезів",
+     "1-й рівень",
+     "Примус",
+     "Правда"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Судді, збирачі податків"
+     },
+     {
+      "key": "Навчають",
+      "value": "Жерці терезів, цехові арбітри"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Судді, слідчі, стривожені подружжя"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Затримане дихання, легкий металевий присмак, цокання невидимого годинника"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Допитувати коханого, де той був учора"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Витягнута правда — це покликаний борг»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Нехай відповідь чогось коштує. Правда, що змінює сцену, цінніша за підказку."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Unswayed Judge": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The caster's gaze goes level and clear, as if a window had been wiped. A painted door becomes only paint, a smiling face reveals the tension in the cheek, and a sweetly spoken promise sounds like what it is. Charm slides off the surface and illusion loses its footing. The judge sits very still, and everything lies a little less comfortably."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The Scales teach that a judge's first duty is to be hard to fool. The rite is old as the first court of law, whose founder is said to have been robbed by a clever liar. Priests give it to magistrates before any difficult trial, and the more devout refuse to cast it on themselves for fear of what they might see in the mirror."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of perception, and its best scenes are quiet: a conversation in which every sentence is weighed."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Let the player question what they see: the veil falls from a cheating gambler, the glamour slips from a spy."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Sharp eyes and sharp ears do not tell everything. The judge learns only whether the speaker believes what they say, not whether they are right, so a sincere liar walks past, and the truth revealed may be tragic rather than useful."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "A court that has a judge under this spell grows quiet, and the guilty look for the exits."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Scales",
+     "Level 1",
+     "Perception",
+     "Insight"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Circuit judges, border magistrates"
+     },
+     {
+      "key": "Taught by",
+      "value": "Priests of the Scales, merchants' arbiters"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Investigators, inquisitors, suspicious parents"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Clear light, a cool tone in the ear, a faint scent of paper"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Using it to cheat at cards against a friend"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"The eye sees less than the judge, and the judge less than the truth.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Give a real reveal: a lie, an illusion, a hidden motive. The spell is wasted if there is nothing to see."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Погляд чарівника стає рівним і ясним, ніби протерли вікно. Намальовані двері стають лише фарбою, усміхнене обличчя видає напруження щоки, а солодко мовлена обіцянка звучить такою, якою є. Чари ковзають по поверхні, і омана втрачає опору. Суддя сидить дуже нерухомо, і все лежить трохи незатишніше."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Терези вчать, що перший обов'язок судді — бути важким для обману. Обряд старий, як перший суд, засновника якого, кажуть, обікрав хитрий брехун. Жерці дають його суддям перед будь-яким важким процесом, а побожніші відмовляються кидати його на себе, боячись побачити в дзеркалі."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари сприйняття, і їхні найкращі сцени тихі: розмова, у якій зважено кожне речення."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Нехай гравець розпитує про побачене: покрив спадає з шахрая, омана сповзає зі шпигуна."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Гострі очі й гострі вуха не кажуть усього. Суддя дізнається лише, чи вірить мовець у свої слова, а не чи він правий, тож щирий брехун проходить повз, а викрита правда може бути трагічною, а не корисною."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Суд, де суддя під чарами, стихає, а винні шукають вихід."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди терезів",
+     "1-й рівень",
+     "Сприйняття",
+     "Проникливість"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Виїзні судді, прикордонні магістрати"
+     },
+     {
+      "key": "Навчають",
+      "value": "Жерці терезів, купецькі арбітри"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Слідчі, інквізитори, підозріливі батьки"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Ясне світло, прохолодний тон у вусі, ледь чутний запах паперу"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Обманювати в карти друга"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Око бачить менше за суддю, а суддя — менше за правду»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Дайте справжнє одкровення: брехню, ілюзію, прихований мотив. Чари змарновані, якщо нема що бачити."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Truth Bind": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "A thin silver thread seems to loop around the wrist of one who lies, no thicker than a hair but tight as a bowstring. The liar's arms go stiff, steps heavy, speech stuck in the throat. The bind does not choke or pinch; it only makes every falsehood feel as if the ground were taking the speaker down."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Magistrates of the Scalebearers use the bind in the courtroom, though they protest it is a last resort. The danger of the spell is that it requires an accusation: name a liar who is not, and Verena is displeased with the caster's lack of wisdom, and her wrath falls on the one who judged too fast. The old courts keep a tally of those who have mis-cast it, and the list is long."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of accusation and consequence, and it pivots on the caster's certainty."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Ask the player to say aloud what the suspect lied about. A weak accusation invites a bitter backlash."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Hold the suspect in the thread, but let them speak; a bound liar often says more than a free one."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Crowds watching the bind turn on whoever they believe is wrong, and the verdict may be theirs, not the court's."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Scales",
+     "Level 1",
+     "Restraint",
+     "Accusation"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Circuit courts, merchant guild tribunals"
+     },
+     {
+      "key": "Taught by",
+      "value": "Priests of the Scales, border judges"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Magistrates, bailiffs, relentless creditors"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "A silver thread of light, taut breath, a tick like a scale-pan swinging"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Binding a rival who merely exaggerated the size of his fish"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"The wrong finger points back.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make the accusation matter. A misjudged suspect should be a stain on the caster, not just a failed spell."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Тонка срібна нитка, здається, огортає зап'ясток того, хто бреше, не товща за волосину, але тугіша за тятиву. Руки брехуна кам'яніють, кроки тяжчають, мова застрягає в горлі. Пута не душать і не щемлять; вони лише змушують кожну неправду відчуватися так, ніби земля затягує мовця."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Судді Носіїв Терезів вживають пута в залі суду, хоч і запевняють, що це крайній засіб. Небезпека закляття в тому, що воно вимагає звинувачення: назви брехуна, який ним не є, і Верена невдоволена браком мудрості в ворожбита, а її гнів падає на того, хто судив надто швидко. Старі суди ведуть реєстр тих, хто невдало накликав його, і список довгий."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари звинувачення й наслідку, і вони обертаються на певності чарівника."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Попросіть гравця вголос сказати, у чому підозрюваний збрехав. Слабке звинувачення кличе гіркий відкат."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Тримайте підозрюваного в нитці, але дайте йому говорити; зв'язаний брехун часто каже більше за вільного."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Натовп, що спостерігає пута, повертається проти того, кого вважає винним, і вирок може бути їхнім, а не суду."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди терезів",
+     "1-й рівень",
+     "Утримання",
+     "Звинувачення"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Виїзні суди, трибунали купецьких гільдій"
+     },
+     {
+      "key": "Навчають",
+      "value": "Жерці терезів, прикордонні судді"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Судді, пристави, невблаганні кредитори"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Срібна нитка світла, напружений подих, цокіт, мов гойдання чаші терезів"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Зв'язати суперника, який лише прибрехав про розмір риби"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Хибний палець вказує назад»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Нехай звинувачення має вагу. Хибно оцінений підозрюваний має бути плямою на чарівникові, а не лише невдалими чарами."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Owl Counsel": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Two round, amber discs flicker behind the caster's eyes and the room turns to silver and shadow. Candles seem brighter, the corners of the room sharper, and words arrive in the mind like numbered pages. Thoughts come precise as a ledger; fear goes quiet. Those near say the speaker never blinks and tilts their head in a way no man should."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The Rites of the Scales borrow the owl because it sees what is hidden in the dark and weighs it without malice. The rite is taught to scribes and judges who must think quickly at night and to men who must be formidable when they wish. Priests warn that borrowed wisdom is easily mistaken for one's own, and the vanity it breeds is a quiet vice."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of clarity, vision and menace, and it should leave the caster a little less human."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Describe the way the wearer's gaze rests on others; weaker minds may flinch, while strong ones lean in."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The caster may ask the GM for the likeliest outcome of a decision they are about to make; the answer comes in a calm, level voice, and the unsettling stare makes others uneasy."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The mind is sharper but the heart is quieter; the DM may remind the player that coldness is not wisdom."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Scales",
+     "Level 1",
+     "Insight",
+     "Night sight"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Scribes of night courts, clerks of the Scales"
+     },
+     {
+      "key": "Taught by",
+      "value": "Priests of the Scales, hermit-scholars"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Judges, spymasters, midnight scribes"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "Amber glints, soft rustle of feathers, a feeling of being watched"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Unsettling a rival by never blinking through a long dinner"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"The owl sees much and says little.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Let the cold clarity colour how the character speaks. A player who goes quiet and precise is playing the spell right."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Два круглі бурштинові диски мерехтять за очима чарівника, і кімната стає срібною та тінистою. Свічки здаються яскравішими, кути кімнати чіткішими, а слова приходять у розум, мов пронумеровані сторінки. Думки точні, як облікова книга; страх стихає. Ті, хто поруч, кажуть, що мовець не кліпає й нахиляє голову так, як не слід людині."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Обряди терезів позичають сову, бо вона бачить приховане в темряві й зважує його без злоби. Обряд вчать писарів і суддів, що мусять швидко думати вночі, та тих, хто має бути грізним, коли схоче. Жерці застерігають, що позичену мудрість легко сплутати зі своєю, а марнославство, яке вона плодить, — тихий порок."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари ясності, зору й загрози, і вони мають залишити чарівника трохи менш людським."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Опишіть, як погляд носія спочиває на інших; слабші розуми здригаються, а сильні нахиляються ближче."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Ворожбит може спитати Майстра про найімовірніший наслідок рішення, яке ось-ось ухвалить; відповідь приходить спокійним рівним голосом, а тривожний погляд бентежить інших."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Розум гостріший, але серце тихіше; ведучий може нагадати гравцеві, що холодність не мудрість."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди терезів",
+     "1-й рівень",
+     "Проникливість",
+     "Нічний зір"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Писарі нічних судів, клерки терезів"
+     },
+     {
+      "key": "Навчають",
+      "value": "Жерці терезів, учені-відлюдники"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Судді, шпигуни, опівнічні писарі"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Бурштинові відблиски, тихий шерех пір'я, відчуття погляду"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Збентежити суперника, не кліпаючи за довгою вечерею"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Сова бачить багато й каже мало»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Нехай холодна ясність забарвлює мову персонажа. Гравець, що стає тихим і точним, грає ці чари правильно."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Witness Aura": {
+  "en": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Overview"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "A faint warmth gathers about the speaker, like the glow of a hearth in a cold hall. Words land softer and sink deeper. A claim that would sound doubtful from anyone else is heard as simple fact, and listeners lean in without quite knowing why. For a time the speaker is the one voice in the room that nobody wishes to doubt."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Origins and Tradition"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "The Scales teach that a true witness is a gift to justice, and the aura exists to make the honest heard. It was devised for the days when a peasant's word weighed less than a lord's, and the priests insist it works only on truths. A lie spoken in the aura curdles, and the old tales tell of liars who died under their own lights."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "At the Table"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "It is a spell of persuasion bound to honesty, and it rewards players who speak plainly."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "The aura makes true statements believed; it does not make false ones true. Let the player speak and the table decide."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Listeners feel the pull of belief, though that does not make them agree with the speaker's conclusions, and they may resent it later when they learn what they were made to accept."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "A lie told in the glow should cost the speaker dearly, whether in trust, voice or reputation."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Rites of the Scales",
+     "Level 1",
+     "Persuasion",
+     "Honesty"
+    ],
+    "fields": [
+     {
+      "key": "Origin",
+      "value": "Village witnesses, court clerks"
+     },
+     {
+      "key": "Taught by",
+      "value": "Priests of the Scales, guild advocates"
+     },
+     {
+      "key": "Typical practitioners",
+      "value": "Advocates, whistle-blowers, honest merchants"
+     },
+     {
+      "key": "Sensory signature",
+      "value": "A faint warmth, a hum like a held note, a calm among listeners"
+     },
+     {
+      "key": "Common misuse",
+      "value": "Using it to be believed about a lost wager"
+     },
+     {
+      "key": "Folk saying",
+      "value": "\"Truth needs no louder voice, only a steadier one.\""
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Give the player a speech to make. The best use is a moment where a plain truth changes the room's mind."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "uk": {
+   "lore": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Огляд"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Навколо мовця збирається ледь відчутне тепло, мов сяйво вогнища в холодному залі. Слова падають м'якше й глибше. Твердження, що з чиїхось уст звучало б сумнівно, сприймається як простий факт, і слухачі нахиляються ближче, не знаючи чому. Якийсь час мовець — єдиний голос у кімнаті, у якому ніхто не хоче сумніватися."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Походження та традиція"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Терези вчать, що правдивий свідок — дар правосуддю, а аура існує, щоб чесних почули. Її створили для часів, коли слово селянина важило менше за слово пана, і жерці наполягають, що вона діє лише на правду. Брехня в ауре скисає, а старі оповіді розповідають про брехунів, що вмерли під власним сяйвом."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 2
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "За столом"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Це чари переконання, прив'язані до чесності, і вони винагороджують гравців, що говорять просто."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Аура змушує вірити правдивим твердженням, а не робить хибні правдивими. Нехай гравець говорить, а стіл вирішує."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Слухачі відчувають тягу до віри, хоч це не змушує їх погоджуватися з висновками мовця, і вони можуть образитися пізніше, коли дізнаються, що їх змусили прийняти."
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Брехня, сказана в сяйві, має дорого коштувати мовцеві: у довірі, голосі чи репутації."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "facts": {
+    "tags": [
+     "Обряди терезів",
+     "1-й рівень",
+     "Переконання",
+     "Чесність"
+    ],
+    "fields": [
+     {
+      "key": "Походження",
+      "value": "Сільські свідки, судові клерки"
+     },
+     {
+      "key": "Навчають",
+      "value": "Жерці терезів, цехові захисники"
+     },
+     {
+      "key": "Типові практики",
+      "value": "Адвокати, викривачі, чесні купці"
+     },
+     {
+      "key": "Відчуття",
+      "value": "Легке тепло, гул, мов затримана нота, спокій серед слухачів"
+     },
+     {
+      "key": "Часте зловживання",
+      "value": "Використати, щоб повірили в програне парі"
+     },
+     {
+      "key": "Приказка",
+      "value": "«Правді не потрібен гучніший голос, лише стійкіший»"
+     }
+    ],
+    "text": {
+     "type": "doc",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Дайте гравцеві промову. Найкраще застосування — мить, коли проста правда змінює думку кімнати."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ }
+}

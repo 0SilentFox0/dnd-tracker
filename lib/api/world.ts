@@ -131,6 +131,12 @@ export const uploadUnitProfileImage = (
     uploadFailed: (message: string) => string
 ) => uploadWorldImage(campaignId, blob, uploadFailed, 'unitProfile');
 
+export const uploadSpellProfileImage = (
+    campaignId: string,
+    blob: Blob,
+    uploadFailed: (message: string) => string
+) => uploadWorldImage(campaignId, blob, uploadFailed, 'spellProfile');
+
 export const getLocationPage = (campaignId: string, markerId: string) =>
     campaignGet<LocationPageResponse>(
         campaignId,

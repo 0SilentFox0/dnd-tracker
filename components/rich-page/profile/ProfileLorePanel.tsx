@@ -1,37 +1,38 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
 
+import { LazyRichPageEditor as RichPageEditor } from '../LazyRichPageEditor';
+import { RichPageBook } from '../RichPageBook';
+import { RichPageText } from '../RichPageText';
 import { ProfileSectionHeader } from './ProfileSectionHeader';
+import type { ProfileEdit, ProfileLabels } from './types';
 
-import { LazyRichPageEditor as RichPageEditor } from '@/components/rich-page/LazyRichPageEditor';
-import { RichPageBook } from '@/components/rich-page/RichPageBook';
-import { RichPageText } from '@/components/rich-page/RichPageText';
-import type { ImageUploadPort } from '@/components/rich-page/types';
 import type { RichDoc } from '@/types/scenario';
 
-export function UnitLorePanel({
+export function ProfileLorePanel({
     campaignId,
     lore,
+    labels,
     edit,
 }: {
     campaignId: string;
     lore: RichDoc;
-    edit?: { onChange: (doc: RichDoc) => void; image: ImageUploadPort };
+    labels: ProfileLabels;
+    edit?: ProfileEdit<RichDoc>;
 }) {
-    const t = useTranslations('units.view.profile');
-
     const [editing, setEditing] = useState(false);
-
-    const active = Boolean(edit) && editing;
 
     return (
         <section className="space-y-3">
             <ProfileSectionHeader
-                title={t('lore')}
-                editing={active}
-                onToggle={edit ? () => setEditing((v) => !v) : undefined}
+                title={labels.lore}
+                editing={Boolean(edit) && editing}
+                toggle={
+                    edit
+                        ? { label: labels, onToggle: () => setEditing((v) => !v) }
+                        : undefined
+                }
             />
             {edit && editing ? (
                 <RichPageEditor
@@ -39,7 +40,7 @@ export function UnitLorePanel({
                     campaignId={campaignId}
                     doc={lore}
                     image={edit.image}
-                    label={t('lore')}
+                    label={labels.lore}
                     onChange={edit.onChange}
                 />
             ) : lore.content.length ? (
@@ -47,7 +48,7 @@ export function UnitLorePanel({
                     <RichPageText doc={lore} campaignId={campaignId} />
                 </RichPageBook>
             ) : (
-                <p className="text-sm text-hud-muted">{t('emptyLore')}</p>
+                <p className="text-base text-hud-muted">{labels.emptyLore}</p>
             )}
         </section>
     );

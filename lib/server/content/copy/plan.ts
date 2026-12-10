@@ -11,10 +11,8 @@ import {
     tableOfKind,
 } from '@/lib/server/templates/bundle';
 import { remapIds } from '@/lib/server/templates/remap-ids';
-import {
-    type BundleUnitProfile,
-    profilesOf,
-} from '@/lib/server/templates/unit-profiles';
+import { spellProfilesOf } from '@/lib/server/templates/spell-profiles';
+import { profilesOf } from '@/lib/server/templates/unit-profiles';
 import type { Actor } from '@/lib/utils/api/actor';
 
 export type CopyPlan = {
@@ -63,25 +61,32 @@ export function removeFromPlan(plan: CopyPlan, ids: Set<string>) {
         .filter(({ row }) => !ids.has(row.id))
         .map(({ table, row }) => ({ table, row: dropRefs(row, ids) }));
 
-    const profiles = plan.bundle.unitProfiles;
+    const { unitProfiles, spellProfiles } = plan.bundle;
 
     plan.bundle = emptyBundle();
 
     for (const { table, row } of plan.toCreate) plan.bundle[table].push(row);
 
-    withProfiles(plan, profiles);
+    withProfiles(plan, { unitProfiles, spellProfiles });
 }
 
 function withProfiles(
     plan: CopyPlan,
-    profiles: BundleUnitProfile[] | undefined
+    profiles: Pick<Bundle, 'unitProfiles' | 'spellProfiles'>
 ) {
-    const kept = profilesOf(
-        { unitProfiles: profiles } as Bundle,
+    const units = profilesOf(
+        profiles as Bundle,
         new Set(plan.bundle.units.map((u) => u.id))
     );
 
-    if (kept.length > 0) plan.bundle.unitProfiles = kept;
+    if (units.length > 0) plan.bundle.unitProfiles = units;
+
+    const spells = spellProfilesOf(
+        profiles as Bundle,
+        new Set(plan.bundle.spells.map((s) => s.id))
+    );
+
+    if (spells.length > 0) plan.bundle.spellProfiles = spells;
 }
 
 export async function buildCopyPlan(args: {
@@ -244,7 +249,7 @@ export async function buildCopyPlan(args: {
         }
     }
 
-    withProfiles(plan, source.unitProfiles);
+    withProfiles(plan, source);
 
     if (args.trackRoom !== undefined) {
         const over = plan.toCreate

@@ -7,6 +7,7 @@ import { cleanupStaleDemoCopies } from '@/lib/server/demo';
 import { sweepOrphanFeedbackImages } from '@/lib/server/feedback/sweep';
 import { cleanupReadNotifications } from '@/lib/server/notifications/cleanup';
 import { rollupAndPrune } from '@/lib/server/ops/rollup';
+import { sweepAllOrphanSpellProfileFiles } from '@/lib/server/spells/profile-file-sweep';
 import { sweepAllOrphanUnitProfileFiles } from '@/lib/server/units/profile-file-sweep';
 import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -51,6 +52,14 @@ export async function GET(request: Request) {
             }
         );
 
+        const spellProfileFiles = await sweepAllOrphanSpellProfileFiles().catch(
+            (err) => {
+                logger.warn('[spells] profile file sweep failed', {}, err);
+
+                return { spellProfileFilesDeleted: 0 };
+            }
+        );
+
         const feedbackImages = await sweepOrphanFeedbackImages().catch(
             (err) => {
                 logger.warn('[feedback] image sweep failed', {}, err);
@@ -71,6 +80,7 @@ export async function GET(request: Request) {
             demoCopiesDeleted: demoCopies.deleted,
             ...locationFiles,
             ...unitProfileFiles,
+            ...spellProfileFiles,
             ...feedbackImages,
         });
     } catch (error) {

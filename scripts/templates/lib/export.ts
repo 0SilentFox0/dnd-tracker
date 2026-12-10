@@ -1,7 +1,7 @@
 import { PACK_HOOKS, type PackRefs } from '../systems';
 import { iconColumnOf } from './icons-file';
 import { mapJsonRefs } from './json-refs';
-import type { IconsFile, Pack, PackRow } from './pack';
+import type { IconsFile, Pack, PackProfile, PackRow } from './pack';
 import { EXTRA_COLUMNS } from './row-columns';
 
 import '@/lib/utils/rules/systems/registry';
@@ -269,12 +269,37 @@ export function bundleToPack(
         },
     });
 
+    const profilesOf = (
+        kind: PackKind,
+        list: readonly { lore: unknown; facts: unknown }[] | undefined,
+        idField: string
+    ) =>
+        (list ?? [])
+            .flatMap((p) => {
+                const slug = slugOf(kind, String((p as Record<string, unknown>)[idField]));
+
+                return slug
+                    ? [{ slug, lore: p.lore, facts: p.facts } as PackProfile]
+                    : [];
+            })
+            .sort((a, b) => compareText(a.slug, b.slug));
+
+    const profiles = profilesOf('units', bundle.unitProfiles, 'unitId');
+
+    const spellProfiles = profilesOf(
+        'spells',
+        (bundle as { spellProfiles?: never[] }).spellProfiles,
+        'spellId'
+    );
+
     return {
         manifest: { ...manifest, counts },
         rules,
         rows,
         extras: {},
         icons,
+        ...(profiles.length > 0 && { profiles }),
+        ...(spellProfiles.length > 0 && { spellProfiles }),
     };
 }
 

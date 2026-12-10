@@ -1,32 +1,28 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-
-import { SectionHeading } from '../SectionHeading';
+import { SectionHeading } from './SectionHeading';
 
 import { HudButton } from '@/components/hud';
 
 export function ProfileSectionHeader({
     title,
     editing,
-    onToggle,
+    toggle,
 }: {
     title: string;
     editing: boolean;
-    onToggle?: () => void;
+    toggle?: { label: { edit: string; done: string }; onToggle: () => void };
 }) {
-    const t = useTranslations('units.view.profile');
-
     return (
         <SectionHeading
             aside={
-                onToggle ? (
+                toggle ? (
                     <HudButton
                         aria-pressed={editing}
-                        className="rounded-lg border border-hud-rule px-2 py-1 text-xs"
-                        onClick={onToggle}
+                        className="rounded-lg border border-hud-rule px-2 py-1 text-sm"
+                        onClick={toggle.onToggle}
                     >
-                        {editing ? t('done') : t('edit')}
+                        {editing ? toggle.label.done : toggle.label.edit}
                     </HudButton>
                 ) : undefined
             }

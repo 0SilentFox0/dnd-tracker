@@ -3,7 +3,11 @@
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { uploadLocationImage, uploadUnitProfileImage } from '@/lib/api/world';
+import {
+    uploadLocationImage,
+    uploadSpellProfileImage,
+    uploadUnitProfileImage,
+} from '@/lib/api/world';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     LOCATION_BANNER_MAX_EDGE_PX,
@@ -26,7 +30,7 @@ const LIMITS = {
 
 export function useLocationImageUpload(
     campaignId: string,
-    target: 'location' | 'unitProfile' = 'location'
+    target: 'location' | 'unitProfile' | 'spellProfile' = 'location'
 ) {
     const t = useTranslations();
 
@@ -56,7 +60,9 @@ export function useLocationImageUpload(
                 const send =
                     target === 'unitProfile'
                         ? uploadUnitProfileImage
-                        : uploadLocationImage;
+                        : target === 'spellProfile'
+                          ? uploadSpellProfileImage
+                          : uploadLocationImage;
 
                 return await send(campaignId, blob, (message) =>
                     t(API_ERRORS.IMAGE_UPLOAD_FAILED, { message })

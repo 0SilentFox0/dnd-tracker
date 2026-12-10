@@ -2,10 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 
-import { SectionHeading } from './SectionHeading';
-
 import { AbilityFlow } from '@/components/abilities/flow/AbilityFlow';
 import { HudPill } from '@/components/hud/page';
+import { SectionHeading } from '@/components/rich-page/profile/SectionHeading';
 import type { UnitPageModel } from '@/lib/utils/units/page-model';
 
 export function LegendaryPanel({
@@ -33,7 +32,7 @@ export function LegendaryPanel({
             <ul className="space-y-3">
                 {legendary.lines.map(line => (
                     <li key={line.id} className="min-w-0 space-y-1.5">
-                        <p className="flex flex-wrap items-center gap-2 text-base font-semibold text-hud-ink">
+                        <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-hud-ink">
                             <span className="min-w-0 break-words">{line.name}</span>
                             {line.legendaryCost !== null && (
                                 <HudPill tone="accent">
