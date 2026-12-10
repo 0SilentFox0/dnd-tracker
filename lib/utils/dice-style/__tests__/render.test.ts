@@ -79,7 +79,7 @@ describe('needsOutline', () => {
 describe('materialParams', () => {
     it('keeps plastic at the classic values', () => {
         expect(materialParams('plastic')).toMatchObject({
-            kind: 'standard',
+            kind: 'physical',
             roughness: 0.38,
             metalness: 0.12,
         });

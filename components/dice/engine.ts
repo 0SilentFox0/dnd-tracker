@@ -81,7 +81,8 @@ const gridOf = (slots: DieSlot[]) => ({
 
 export function createDiceEngine(
     host: HTMLElement,
-    makeBackend: (host: HTMLElement) => Backend
+    makeBackend: (host: HTMLElement) => Backend,
+    fill = false
 ): DiceEngine {
     const backend = makeBackend(host);
 
@@ -89,7 +90,7 @@ export function createDiceEngine(
 
     let grid = { cols: 1, rows: 1 };
 
-    let rig = computeRig(grid, { width: 1, height: 1 });
+    let rig = computeRig(grid, { width: 1, height: 1 }, fill);
 
     let startedAt = 0;
 
@@ -102,7 +103,7 @@ export function createDiceEngine(
 
         const h = host.clientHeight || 1;
 
-        rig = computeRig(grid, { width: w, height: h });
+        rig = computeRig(grid, { width: w, height: h }, fill);
         backend.resize(w, h, rig);
     }
 

@@ -9,7 +9,7 @@ export function normalizeHexColor(color: string): string {
     return /^#[\da-f]{6}$/.test(value) ? value : INVALID_COLOR_FALLBACK;
 }
 
-function luminance(hex: string): number {
+export function luminance(hex: string): number {
     const pairs = hex.slice(1).match(/[\da-f]{2}/g);
 
     const channels = pairs?.map((value) => parseInt(value, 16) / 255) ?? [

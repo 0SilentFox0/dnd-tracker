@@ -7,3 +7,10 @@ export {
     needsOutline,
     styleKey,
 } from './render';
+export {
+    crackPath,
+    emissiveStrength,
+    hashString,
+    heightField,
+    mulberry32,
+} from './surface';

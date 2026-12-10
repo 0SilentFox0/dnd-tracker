@@ -190,7 +190,7 @@ describe('DiceStage', () => {
             await ref.current?.play(spec);
         });
 
-        expect(h.createThreeDice).toHaveBeenCalledWith(layer);
+        expect(h.createThreeDice).toHaveBeenCalledWith(layer, false);
     });
 
     it('contained renders in place with the contained class', () => {

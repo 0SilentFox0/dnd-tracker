@@ -85,9 +85,17 @@ export const dieSizePx = ({
     height: number;
 }) => clamp(0.09 * Math.min(width, height), 44, 96);
 
+const FILL_MAX_W = 0.94;
+
+const FILL_MAX_H = 0.72;
+
+const fillDieSizePx = ({ width, height }: { width: number; height: number }) =>
+    clamp(0.3 * Math.min(width, height), 60, 240);
+
 export function computeRig(
     grid: { cols: number; rows: number },
-    { width, height }: { width: number; height: number }
+    { width, height }: { width: number; height: number },
+    fill = false
 ): Rig {
     const aspect = width / height;
 
@@ -98,9 +106,10 @@ export function computeRig(
     const t = Math.tan((FOV / 2) * (Math.PI / 180));
 
     const dist = Math.max(
-        needW / (t * aspect * GRID_MAX_W),
-        needH / (t * GRID_MAX_H),
-        (2 * DIE_RADIUS * height) / (2 * t * dieSizePx({ width, height }))
+        needW / (t * aspect * (fill ? FILL_MAX_W : GRID_MAX_W)),
+        needH / (t * (fill ? FILL_MAX_H : GRID_MAX_H)),
+        (2 * DIE_RADIUS * height) /
+            (2 * t * (fill ? fillDieSizePx : dieSizePx)({ width, height }))
     );
 
     const elevation = (76 * Math.PI) / 180;

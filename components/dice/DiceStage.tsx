@@ -54,7 +54,7 @@ export const DiceStage = forwardRef<
 
                 try {
                     const created = host.current
-                        ? await scene.createThreeDice(host.current)
+                        ? await scene.createThreeDice(host.current, contained)
                         : null;
 
                     if (created && queued.current.length) {
@@ -109,7 +109,7 @@ export const DiceStage = forwardRef<
                     else queued.current = [...new Set([...queued.current, ...urls])];
                 },
             };
-        }, []);
+        }, [contained]);
 
         useEffect(
             () => () => {

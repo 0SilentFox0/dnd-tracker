@@ -1,5 +1,5 @@
 import {
-    AmbientLight,
+    ACESFilmicToneMapping,
     BufferGeometry,
     CanvasTexture,
     DirectionalLight,
@@ -9,13 +9,23 @@ import {
     PCFSoftShadowMap,
     PerspectiveCamera,
     PlaneGeometry,
+    PMREMGenerator,
     Scene,
     ShadowMaterial,
     SRGBColorSpace,
+    type Texture,
     WebGLRenderer,
 } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-import { atlasGrid, atlasKey, drawAtlas, faceLabel } from './atlas';
+import {
+    type AtlasCanvases,
+    atlasGrid,
+    atlasKey,
+    createAtlasCanvases,
+    drawAtlas,
+    faceLabel,
+} from './atlas';
 import {
     type Backend,
     createDiceEngine,
@@ -23,7 +33,7 @@ import {
     type DieHandle,
 } from './engine';
 import { createImageCache } from './images';
-import { createDieMaterial } from './materials';
+import { createDieMaterial, type DieTextures } from './materials';
 import { createRefPool } from './ref-pool';
 
 import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
@@ -39,7 +49,7 @@ import type { DieSides } from '@/types/battle-actions';
 
 export { faceLabel };
 
-const MAX_IDLE_ATLASES = 18;
+const MAX_IDLE_ATLASES = 8;
 
 function buildMeshData(sides: DieSides, markValue: number) {
     const poly = getPolyhedron(sides);
@@ -98,6 +108,9 @@ function createBackend(host: HTMLElement): Backend {
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputColorSpace = SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFSoftShadowMap;
     renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
@@ -107,10 +120,27 @@ function createBackend(host: HTMLElement): Backend {
 
     const camera = new PerspectiveCamera(40, 1, 0.1, 100);
 
-    scene.add(new HemisphereLight(0xcdd6ff, 0x1a1428, 1.1));
-    scene.add(new AmbientLight(0xffffff, 0.25));
+    const pmrem = new PMREMGenerator(renderer);
 
-    const sun = new DirectionalLight(0xfff1dc, 2.2);
+    const room = new RoomEnvironment();
+
+    const envMap = pmrem.fromScene(room, 0.04).texture;
+
+    room.dispose();
+    pmrem.dispose();
+    scene.environment = envMap;
+    scene.environmentIntensity = 0.7;
+
+    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+    scene.add(new HemisphereLight(0xffe2b0, 0x2a1a10, 0.5));
+
+    const rim = new DirectionalLight(0xff9f4a, 1.6);
+
+    rim.position.set(5, 4, -7);
+    scene.add(rim);
+
+    const sun = new DirectionalLight(0xffd9a0, 2.6);
 
     sun.position.set(-4, 10, 5);
     sun.castShadow = true;
@@ -129,22 +159,31 @@ function createBackend(host: HTMLElement): Backend {
     scene.add(shadowPlane);
 
     interface AtlasEntry {
-        texture: CanvasTexture;
+        textures: DieTextures;
         redraw: (image: HTMLImageElement | null) => void;
         url: string | null;
     }
 
-    const atlases = createRefPool<AtlasEntry>(
-        (e) => e.texture.dispose(),
-        MAX_IDLE_ATLASES
-    );
+    const freeTextures = (e: AtlasEntry) =>
+        [e.textures.map, e.textures.bump, e.textures.rough, e.textures.emissive]
+            .filter((t): t is Texture => !!t)
+            .forEach((t) => t.dispose());
+
+    const atlases = createRefPool<AtlasEntry>(freeTextures, MAX_IDLE_ATLASES);
 
     const images = createImageCache((url) => {
         atlases.forEach((entry) => {
             if (entry.url !== url) return;
 
             entry.redraw(images.get(url));
-            entry.texture.needsUpdate = true;
+            [
+                entry.textures.map,
+                entry.textures.bump,
+                entry.textures.rough,
+                entry.textures.emissive,
+            ].forEach((t) => {
+                if (t) t.needsUpdate = true;
+            });
         });
     });
 
@@ -179,19 +218,40 @@ function createBackend(host: HTMLElement): Backend {
 
                 if (url) images.preload(url);
 
-                const canvas = document.createElement('canvas');
+                const canvases: AtlasCanvases = createAtlasCanvases(style);
 
                 const redraw = (image: HTMLImageElement | null) =>
-                    drawAtlas(canvas, { sides, tens, units, style, image });
+                    drawAtlas(canvases, { sides, tens, units, style, image });
 
                 redraw(url ? images.get(url) : null);
 
-                const texture = new CanvasTexture(canvas);
+                const make = (
+                    canvas: HTMLCanvasElement | null,
+                    srgb: boolean
+                ) => {
+                    if (!canvas) return null;
 
-                texture.colorSpace = SRGBColorSpace;
-                texture.anisotropy = 4;
+                    const texture = new CanvasTexture(canvas);
 
-                return { texture, redraw, url };
+                    if (srgb) texture.colorSpace = SRGBColorSpace;
+
+                    texture.anisotropy = maxAnisotropy;
+
+                    return texture;
+                };
+
+                const map = make(canvases.albedo, true) as CanvasTexture;
+
+                return {
+                    textures: {
+                        map,
+                        bump: make(canvases.bump, false),
+                        rough: make(canvases.rough, false),
+                        emissive: make(canvases.emissive, true),
+                    },
+                    redraw,
+                    url,
+                };
             });
 
             const data = buildMeshData(sides, value);
@@ -215,8 +275,9 @@ function createBackend(host: HTMLElement): Backend {
             const { material, settle } = createDieMaterial(
                 style,
                 sides,
-                entry.texture,
-                dropped
+                entry.textures,
+                dropped,
+                envMap
             );
 
             const mesh = new Mesh(geometry, material);
@@ -246,6 +307,7 @@ function createBackend(host: HTMLElement): Backend {
         render: () => renderer.render(scene, camera),
         dispose() {
             atlases.clear();
+            envMap.dispose();
             images.dispose();
             shadowGeometry.dispose();
             shadowMaterial.dispose();
@@ -256,5 +318,5 @@ function createBackend(host: HTMLElement): Backend {
     };
 }
 
-export const createThreeDice = (host: HTMLElement): DiceEngine =>
-    createDiceEngine(host, createBackend);
+export const createThreeDice = (host: HTMLElement, fill = false): DiceEngine =>
+    createDiceEngine(host, createBackend, fill);

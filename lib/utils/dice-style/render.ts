@@ -7,24 +7,56 @@ export interface MaterialParams {
     kind: 'standard' | 'physical';
     roughness: number;
     metalness: number;
+    envMapIntensity: number;
+    bumpScale: number;
     transparent?: boolean;
     opacity?: number;
     clearcoat?: number;
+    transmission?: number;
+    thickness?: number;
+    ior?: number;
     grain?: boolean;
+    roughnessMap?: boolean;
 }
 
 const MATERIALS: Record<DiceMaterial, MaterialParams> = {
-    plastic: { kind: 'standard', roughness: 0.38, metalness: 0.12 },
-    metal: { kind: 'standard', roughness: 0.22, metalness: 0.85 },
+    plastic: {
+        kind: 'physical',
+        roughness: 0.38,
+        metalness: 0.12,
+        envMapIntensity: 0.55,
+        bumpScale: 0.2,
+        clearcoat: 0.3,
+    },
+    metal: {
+        kind: 'standard',
+        roughness: 0.42,
+        metalness: 0.95,
+        envMapIntensity: 1.5,
+        bumpScale: 1.2,
+        roughnessMap: true,
+    },
     glass: {
         kind: 'physical',
         roughness: 0.05,
         metalness: 0,
+        envMapIntensity: 1.6,
+        bumpScale: 0.3,
         transparent: true,
         opacity: 0.78,
         clearcoat: 1,
+        transmission: 1,
+        thickness: 0.6,
+        ior: 1.5,
     },
-    stone: { kind: 'standard', roughness: 0.9, metalness: 0, grain: true },
+    stone: {
+        kind: 'standard',
+        roughness: 0.92,
+        metalness: 0,
+        envMapIntensity: 0.4,
+        bumpScale: 2.2,
+        grain: true,
+    },
 };
 
 export const materialParams = (material: DiceMaterial): MaterialParams =>

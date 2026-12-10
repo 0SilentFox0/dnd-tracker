@@ -7,7 +7,11 @@ import {
 } from 'three';
 
 import { DIM_NUMBERS } from '@/lib/utils/battle/fx/dice';
-import { faceColor, materialParams } from '@/lib/utils/dice-style';
+import {
+    emissiveStrength,
+    faceColor,
+    materialParams,
+} from '@/lib/utils/dice-style';
 import type { DieSides } from '@/types/battle-actions';
 import type { DiceStyle } from '@/types/dice-style';
 
@@ -15,11 +19,19 @@ const GOLD = 'vec3( 1.0, 0.78, 0.3 )';
 
 const DROPPED_DIM = 0.6;
 
+export interface DieTextures {
+    map: Texture;
+    bump: Texture | null;
+    rough: Texture | null;
+    emissive: Texture | null;
+}
+
 export function createDieMaterial(
     style: DiceStyle,
     sides: DieSides,
-    map: Texture,
-    dropped: boolean
+    textures: DieTextures,
+    dropped: boolean,
+    envMap: Texture | null
 ): { material: Material; settle: { value: number } } {
     const settle = { value: 0 };
 
@@ -29,10 +41,24 @@ export function createDieMaterial(
 
     const params = materialParams(style.material);
 
+    const glow = emissiveStrength(style.ink);
+
     const common = {
-        map,
+        map: textures.map,
         roughness: params.roughness,
         metalness: params.metalness,
+        envMap,
+        envMapIntensity: params.envMapIntensity,
+        ...(textures.bump && {
+            bumpMap: textures.bump,
+            bumpScale: params.bumpScale,
+        }),
+        ...(textures.rough && { roughnessMap: textures.rough }),
+        ...(textures.emissive && {
+            emissiveMap: textures.emissive,
+            emissive: new Color(0xffffff),
+            emissiveIntensity: glow,
+        }),
         ...(params.transparent !== undefined && {
             transparent: params.transparent,
         }),
@@ -44,6 +70,13 @@ export function createDieMaterial(
             ? new MeshPhysicalMaterial({
                   ...common,
                   clearcoat: params.clearcoat ?? 0,
+                  ...(params.transmission && {
+                      transmission: params.transmission,
+                      thickness: params.thickness ?? 0.5,
+                      ior: params.ior ?? 1.5,
+                      attenuationColor: new Color(faceColor(style, sides)),
+                      attenuationDistance: 1.1,
+                  }),
               })
             : new MeshStandardMaterial(common);
 
@@ -71,7 +104,7 @@ export function createDieMaterial(
             )
             .replace(
                 '#include <emissivemap_fragment>',
-                `#include <emissivemap_fragment>\ntotalEmissiveRadiance += mix( uBase, ${GOLD}, 0.35 ) * uSettle * vMark * 0.22 * ( 1.0 - uDropped );`
+                `#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - uSettle * ${DIM_NUMBERS.toFixed(2)} * ( 1.0 - vMark );\ntotalEmissiveRadiance += mix( uBase, ${GOLD}, 0.35 ) * uSettle * vMark * 0.22 * ( 1.0 - uDropped );`
             );
     };
 
