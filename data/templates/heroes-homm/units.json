@@ -8768,7 +8768,7 @@
       }
     ],
     "proficiencyBonus": 4,
-    "gridSize": 1,
+    "gridSize": 2,
     "morale": 1,
     "minTargets": 1,
     "maxTargets": 1,
@@ -8972,7 +8972,7 @@
       }
     ],
     "proficiencyBonus": 4,
-    "gridSize": 1,
+    "gridSize": 2,
     "morale": 1,
     "minTargets": 1,
     "maxTargets": 1,
@@ -9374,7 +9374,11 @@
     "maxTargets": 3,
     "multiattack": 1,
     "legendaryActions": 0,
-    "legendaryResistances": 0
+    "legendaryResistances": 0,
+    "knownSpells": [
+      "Plague",
+      "Forest Rebirth"
+    ]
   },
   {
     "slug": "necromancers-lich",
