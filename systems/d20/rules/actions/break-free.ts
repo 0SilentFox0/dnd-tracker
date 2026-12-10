@@ -9,7 +9,7 @@ import {
     withActiveEffects,
 } from '@/lib/utils/battle/kit';
 import { diceAverage, rollDice, rollDie } from '@/lib/utils/common/dice';
-import type { ActiveEffect,BattleAttack, BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
@@ -37,14 +37,17 @@ export const breakFreeTargets = (
 
 type Web = NonNullable<ActiveEffect['breakable']>;
 
+const damageFactor = (web: Web, damageType: string): number =>
+    web.immune?.includes(damageType)
+        ? 0
+        : web.vulnerable?.includes(damageType)
+          ? 2
+          : 1;
+
 const bestAttack = (actor: BattleParticipant, web: Web): BattleAttack => {
     const worth = (a: BattleAttack) =>
         (diceAverage(a.damageDice) + (a.damageBonus ?? 0)) *
-        (web.immune?.includes(a.damageType)
-            ? 0
-            : web.vulnerable?.includes(a.damageType)
-              ? 2
-              : 1);
+        damageFactor(web, a.damageType);
 
     const attacks = actor.battleData.attacks.map((a) =>
         effectiveAttack(actor, a)
@@ -92,13 +95,9 @@ export function runBreakFree(input: {
             }),
         };
 
-    const rolled = rollDice(attack.damageDice, rng) + (attack.damageBonus ?? 0);
-
-    const damage = web.immune?.includes(attack.damageType)
-        ? 0
-        : web.vulnerable?.includes(attack.damageType)
-          ? rolled * 2
-          : rolled;
+    const damage =
+        (rollDice(attack.damageDice, rng) + (attack.damageBonus ?? 0)) *
+        damageFactor(web, attack.damageType);
 
     const hp = web.hp - damage;
 
