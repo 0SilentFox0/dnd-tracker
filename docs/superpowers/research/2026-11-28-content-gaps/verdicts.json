@@ -40,7 +40,7 @@
       "srd-2024_animate-objects": {
         "verdict": "FULL",
         "keys": [],
-        "reason": "one object size per cast; the 5.2 stat block was written from memory and is not checked against the SRD text"
+        "reason": "stat block matches SRD 5.2.1 (AC 15, HP 10/20/40, speed 30, immunities, Slam 1d4+3 / 2d6+3+mod / 2d12+3+mod); simplifications: one object size per cast, upcast damage as an average, minimum count 1"
       },
       "srd-2024_antilife-shell": {
         "verdict": "PARTIAL",

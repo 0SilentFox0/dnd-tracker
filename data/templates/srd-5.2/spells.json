@@ -2489,12 +2489,74 @@
         "options": [
           {
             "kind": "summonInline",
-            "name": "Animated Object (tiny)",
-            "size": "tiny",
-            "ac": 18,
+            "name": "Animated Object (Medium or smaller)",
+            "size": "medium",
+            "ac": 15,
+            "hp": 10,
+            "count": {
+              "ability": "spellcasting",
+              "per": 1
+            },
+            "duration": {
+              "rounds": 10
+            },
+            "speed": 30,
+            "attacks": [
+              {
+                "name": "Slam",
+                "attackBonus": 0,
+                "damageDice": "1d4+3",
+                "damageType": "force"
+              }
+            ],
+            "abilities": [
+              {
+                "id": "object-immunities",
+                "name": "Immunities",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "poison",
+                    "percent": 100
+                  },
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "psychic",
+                    "percent": 100
+                  },
+                  {
+                    "kind": "flag",
+                    "flag": "conditionImmunity",
+                    "conditions": [
+                      "charmed",
+                      "exhaustion",
+                      "frightened",
+                      "paralyzed",
+                      "poisoned"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "scaling": {
+              "attackBonus": "spellAttack",
+              "damage": "floor(2.5*(slotLevel-5))"
+            }
+          },
+          {
+            "kind": "summonInline",
+            "name": "Animated Object (Large)",
+            "size": "large",
+            "ac": 15,
             "hp": 20,
             "count": {
-              "ability": "spellcasting"
+              "ability": "spellcasting",
+              "per": 2
             },
             "duration": {
               "rounds": 10
@@ -2503,52 +2565,59 @@
             "attacks": [
               {
                 "name": "Slam",
-                "attackBonus": 8,
-                "damageDice": "1d4+4",
+                "attackBonus": 0,
+                "damageDice": "2d6+3",
                 "damageType": "force"
               }
             ],
-            "multiattack": 2,
-            "scaling": {
-              "attacks": "floor(slotLevel/2)",
-              "damage": "floor(2.5*(slotLevel-5))"
-            }
-          },
-          {
-            "kind": "summonInline",
-            "name": "Animated Object (small)",
-            "size": "small",
-            "ac": 16,
-            "hp": 25,
-            "count": {
-              "ability": "spellcasting"
-            },
-            "duration": {
-              "rounds": 10
-            },
-            "speed": 30,
-            "attacks": [
+            "abilities": [
               {
-                "name": "Slam",
-                "attackBonus": 6,
-                "damageDice": "1d8+2",
-                "damageType": "force"
+                "id": "object-immunities",
+                "name": "Immunities",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "poison",
+                    "percent": 100
+                  },
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "psychic",
+                    "percent": 100
+                  },
+                  {
+                    "kind": "flag",
+                    "flag": "conditionImmunity",
+                    "conditions": [
+                      "charmed",
+                      "exhaustion",
+                      "frightened",
+                      "paralyzed",
+                      "poisoned"
+                    ]
+                  }
+                ]
               }
             ],
-            "multiattack": 2,
             "scaling": {
-              "attacks": "floor(slotLevel/2)",
-              "damage": "floor(2.5*(slotLevel-5))"
+              "attackBonus": "spellAttack",
+              "damage": "spell_mod + floor(3.5*(slotLevel-5))"
             }
           },
           {
             "kind": "summonInline",
-            "name": "Animated Object (medium)",
-            "size": "medium",
-            "ac": 13,
+            "name": "Animated Object (Huge)",
+            "size": "huge",
+            "ac": 15,
             "hp": 40,
             "count": {
-              "ability": "spellcasting"
+              "ability": "spellcasting",
+              "per": 3
             },
             "duration": {
               "rounds": 10
@@ -2557,47 +2626,55 @@
             "attacks": [
               {
                 "name": "Slam",
-                "attackBonus": 5,
-                "damageDice": "2d6+1",
+                "attackBonus": 0,
+                "damageDice": "2d12+3",
                 "damageType": "force"
               }
             ],
-            "multiattack": 2,
-            "scaling": {
-              "attacks": "floor(slotLevel/2)",
-              "damage": "floor(2.5*(slotLevel-5))"
-            }
-          },
-          {
-            "kind": "summonInline",
-            "name": "Animated Object (large)",
-            "size": "large",
-            "ac": 10,
-            "hp": 50,
-            "count": 2,
-            "duration": {
-              "rounds": 10
-            },
-            "speed": 30,
-            "attacks": [
+            "abilities": [
               {
-                "name": "Slam",
-                "attackBonus": 6,
-                "damageDice": "2d10+2",
-                "damageType": "force"
+                "id": "object-immunities",
+                "name": "Immunities",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "poison",
+                    "percent": 100
+                  },
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "psychic",
+                    "percent": 100
+                  },
+                  {
+                    "kind": "flag",
+                    "flag": "conditionImmunity",
+                    "conditions": [
+                      "charmed",
+                      "exhaustion",
+                      "frightened",
+                      "paralyzed",
+                      "poisoned"
+                    ]
+                  }
+                ]
               }
             ],
-            "multiattack": 2,
             "scaling": {
-              "attacks": "floor(slotLevel/2)",
-              "damage": "floor(3.5*(slotLevel-5))"
+              "attackBonus": "spellAttack",
+              "damage": "spell_mod + floor(6.5*(slotLevel-5))"
             }
           }
         ]
       },
       {
         "kind": "note",
-        "text": "The size sets the object stat block; Medium or smaller objects follow the spellcasting modifier (max 10), Large objects are fixed at two and Huge objects are not modelled."
+        "text": "One object size per cast: the count is the spellcasting modifier divided by the size weight (1 / 2 / 3, minimum one)."
       }
     ],
     "lists": [
@@ -5059,10 +5136,16 @@
     "fixedDice": true,
     "concentration": false,
     "targeting": {
-      "kind": "area",
+      "kind": "template",
+      "shape": "line",
+      "size": 50,
       "side": "enemy",
       "maxTargets": 20,
-      "range": 5
+      "filter": {
+        "sizes": {
+          "max": "medium"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -5083,6 +5166,10 @@
         "duration": {
           "rounds": 99
         }
+      },
+      {
+        "kind": "moveSelf",
+        "to": "aimEnd"
       }
     ],
     "lists": []
@@ -6508,7 +6595,9 @@
               "then": [
                 {
                   "kind": "dealDamage",
-                  "amount": "3d12",
+                  "amount": {
+                    "formula": "floor(6d12/2)"
+                  },
                   "damageType": "radiant"
                 }
               ]
@@ -6524,7 +6613,9 @@
               "then": [
                 {
                   "kind": "heal",
-                  "amount": "4d12"
+                  "amount": {
+                    "formula": "4d12 + spell_mod"
+                  }
                 }
               ]
             }
@@ -6576,7 +6667,9 @@
               "then": [
                 {
                   "kind": "dealDamage",
-                  "amount": "3d12",
+                  "amount": {
+                    "formula": "floor(6d12/2)"
+                  },
                   "damageType": "radiant"
                 }
               ]
@@ -6592,7 +6685,9 @@
               "then": [
                 {
                   "kind": "heal",
-                  "amount": "4d12"
+                  "amount": {
+                    "formula": "4d12 + spell_mod"
+                  }
                 }
               ]
             }
@@ -9239,7 +9334,8 @@
         "side": "enemies",
         "move": {
           "feet": 20,
-          "by": "drift"
+          "by": "drift",
+          "carry": true
         },
         "onEnter": {
           "save": {
@@ -17431,6 +17527,44 @@
         "duration": {
           "rounds": 99
         }
+      },
+      {
+        "kind": "burst",
+        "centre": "aim",
+        "excludeTargets": true,
+        "radiusFeet": 0,
+        "dice": "4d8",
+        "trigger": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "bludgeoning"
+            },
+            {
+              "kind": "when",
+              "if": {
+                "type": "saveResult",
+                "result": "fail"
+              },
+              "then": [
+                {
+                  "kind": "applyCondition",
+                  "condition": "prone",
+                  "duration": {
+                    "rounds": 99
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     ],
     "lists": []
@@ -21245,6 +21379,7 @@
             },
             "saveEnds": {
               "ability": "wisdom",
+              "when": "sourceTurnStart",
               "tally": {
                 "successes": 1,
                 "failures": 1,
@@ -22840,16 +22975,25 @@
     "spellEffects": [
       {
         "kind": "inputDice",
-        "label": "Ceiling height (tens of feet)",
+        "label": "Fall height, tens of feet (sky: 10)",
         "max": 10
       },
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "bludgeoning",
-        "fall": true
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "spellRoll": 100
+            },
+            "damageType": "bludgeoning",
+            "fall": true
+          },
+          {
+            "kind": "note",
+            "text": "Open sky: no ceiling to hit, the creatures just float up."
+          }
+        ]
       },
       {
         "kind": "applyCondition",
@@ -22873,7 +23017,9 @@
           "effects": [
             {
               "kind": "dealDamage",
-              "amount": "10d6",
+              "amount": {
+                "spellRoll": 100
+              },
               "damageType": "bludgeoning",
               "fall": true
             }
@@ -24666,24 +24812,37 @@
     "fixedDice": true,
     "concentration": false,
     "targeting": {
-      "kind": "template",
-      "shape": "emanation",
-      "size": 10,
-      "side": "enemy",
-      "maxTargets": 20
+      "kind": "self"
     },
     "resolution": {
-      "kind": "save",
-      "ability": "dexterity",
-      "onSuccess": "half"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "radiant"
+        "kind": "teleportSelf",
+        "feet": 60
+      },
+      {
+        "kind": "burst",
+        "centre": "self",
+        "excludeTargets": true,
+        "radiusFeet": 10,
+        "dice": "2d10",
+        "trigger": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "radiant"
+            }
+          ]
+        }
       }
     ],
     "lists": []
@@ -28277,7 +28436,45 @@
             "cold",
             "poison",
             "psychic"
-          ]
+          ],
+          "remnant": {
+            "save": {
+              "ability": "constitution"
+            },
+            "upcastDice": 1,
+            "effects": [
+              {
+                "kind": "when",
+                "if": {
+                  "type": "saveResult",
+                  "result": "fail"
+                },
+                "then": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": "5d6",
+                    "damageType": "cold"
+                  }
+                ]
+              },
+              {
+                "kind": "when",
+                "if": {
+                  "type": "saveResult",
+                  "result": "success"
+                },
+                "then": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "formula": "floor(5d6/2)"
+                    },
+                    "damageType": "cold"
+                  }
+                ]
+              }
+            ]
+          }
         }
       }
     ],

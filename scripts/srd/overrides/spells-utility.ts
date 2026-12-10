@@ -1523,7 +1523,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     [
                         {
                             kind: 'inputDice',
-                            label: 'Fall height (tens of feet): ceiling, or 10 for open sky',
+                            label: 'Fall height, tens of feet (sky: 10)',
                             max: 10,
                         },
                         {

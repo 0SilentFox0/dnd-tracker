@@ -422,6 +422,9 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
                 if (options.some(choiceEffectOk) || grantChoiceAlly(options))
                     found.choiceAlly = true;
 
+                if (options.some((o) => o.kind === 'wfrpCastVariant'))
+                    found.choiceHostile = true;
+
                 if (options.some((o) => o.kind === 'dealDamage')) {
                     found.choiceHostile = true;
                     found.power ??= 'dealDamage';
@@ -447,6 +450,13 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
 
             if (rider === 'heal' && rec.target !== 'self')
                 issues.push('heal rider must target "self"');
+
+            continue;
+        }
+
+        if (k === 'mark') {
+            if (typeof rec.markId !== 'string' || !isRecord(rec.duration))
+                issues.push('mark needs a markId and a duration');
 
             continue;
         }
@@ -535,7 +545,9 @@ function targetingIssues(
                       : support === 'choice' && effect.riderChoice
                         ? kind === 'enemy'
                       : support === 'choice' && effect.choiceHostile
-                        ? kind === 'enemy'
+                        ? kind === 'enemy' ||
+                          ((kind === 'area' || kind === 'template') &&
+                              side === 'enemy')
                       : support === 'choice' && effect.choiceAlly
                         ? kind === 'self' || kind === 'ally'
                         : support === 'fortune' ||
