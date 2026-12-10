@@ -156,4 +156,25 @@ describe('factorOneOf on built schemas', () => {
         ))
             expect(factored, id).toHaveProperty([id]);
     });
+
+    it('skips a component when X.Base already exists', () => {
+        const existing = obj({ z: { type: 'string' } });
+
+        const input = { X: { oneOf: members() }, 'X.Base': existing };
+
+        expect(factorOneOf(input)).toEqual(input);
+    });
+
+    it.each(['description', 'additionalProperties', 'minProperties'])(
+        'skips a component whose member carries %s',
+        (key) => {
+            const ms = members();
+
+            ms[1] = { ...ms[1], [key]: key === 'description' ? 'x' : 1 };
+
+            const input = { X: { oneOf: ms } };
+
+            expect(factorOneOf(input)).toEqual(input);
+        }
+    );
 });

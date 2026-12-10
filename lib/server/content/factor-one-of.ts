@@ -3,6 +3,8 @@ type Members = Array<{ properties: Schema; required?: unknown }>;
 
 const MIN_MEMBERS = 3;
 
+const FACTORABLE_KEYS = new Set(['type', 'properties', 'required']);
+
 const isPlainObjectMember = (m: unknown): m is Members[number] => {
     const s = m as Schema;
 
@@ -11,8 +13,7 @@ const isPlainObjectMember = (m: unknown): m is Members[number] => {
         s.type === 'object' &&
         !!s.properties &&
         typeof s.properties === 'object' &&
-        !('$ref' in s) &&
-        !('allOf' in s) &&
+        Object.keys(s).every((key) => FACTORABLE_KEYS.has(key)) &&
         !JSON.stringify(s).includes('"additionalProperties":false')
     );
 };
@@ -78,6 +79,8 @@ export function factorOneOf(
         const base: Schema = { type: 'object', properties: common };
 
         const baseId = `${id}.Base`;
+
+        if (baseId in schemas) continue;
 
         const factored = {
             ...schema,
