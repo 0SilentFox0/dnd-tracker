@@ -1,6 +1,7 @@
 import { DMUnitsPageClient } from './page-client';
 
 import { getCachedUnits } from '@/lib/cache/reference-data';
+import { RouteScope } from '@/lib/i18n/route-scope';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 
 export default async function DMUnitsPage({
@@ -13,9 +14,11 @@ export default async function DMUnitsPage({
     await requireCampaignMember(id);
 
     return (
-        <DMUnitsPageClient
-            campaignId={id}
-            initialUnits={await getCachedUnits(id)}
-        />
+        <RouteScope route="[id]/dm/units" campaignId={id}>
+            <DMUnitsPageClient
+                campaignId={id}
+                initialUnits={await getCachedUnits(id)}
+            />
+        </RouteScope>
     );
 }
