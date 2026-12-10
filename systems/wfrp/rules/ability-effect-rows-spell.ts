@@ -174,6 +174,37 @@ export const backfire = {
     defaults: { damage: '1d10', plusSl: true },
 } as const;
 
+export const castVariant = {
+    kind: 'wfrpCastVariant',
+    row: {
+        kind: 'wfrpCastVariant',
+        static: false,
+        pickable: false,
+        fields: [
+            num('bonus', true),
+            {
+                name: 'ignore',
+                input: 'select',
+                optional: true,
+                options: options(['metalAp']),
+            },
+            { name: 'noDamage', input: 'toggle', optional: true },
+            { name: 'attribute', input: 'text', optional: true },
+            { name: 'extra', input: 'text', optional: true },
+        ],
+        describe: (e: Of<'wfrpCastVariant'>): Segment[] => [
+            seg('summary.effects.wfrpCastVariant', {
+                hasBonus: e.bonus ? 'yes' : 'no',
+                bonus: e.bonus ?? 0,
+                metal: e.ignore ? 'yes' : 'no',
+                noDamage: e.noDamage ? 'yes' : 'no',
+            }),
+        ],
+        apply,
+    },
+    defaults: { bonus: 1 },
+} as const;
+
 export const martyr = {
     kind: 'wfrpMartyr',
     row: {

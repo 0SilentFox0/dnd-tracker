@@ -2379,10 +2379,9 @@
         "keys": []
       },
       "elemental-exhale": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CAST_VARIANT"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "Cold: no 'strikes last' and no +1 SL to defenders; Smoke: the cloud does not block sight"
       },
       "soil-vigour": {
         "verdict": "FULL",
@@ -3200,10 +3199,8 @@
         ]
       },
       "pack-frenzy": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FRENZY_FURY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "claw-bloom": {
         "verdict": "FULL",

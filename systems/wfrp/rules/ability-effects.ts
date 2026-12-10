@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { CastObjectSchema, withCast } from '@/lib/utils/battle/kit/schema-only';
+import { AttributeEntrySchema } from '@/lib/utils/spells/model/attribute-schema';
 import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { WFRP_TALENT_EFFECT_SCHEMAS } from '@/systems/wfrp/rules/ability-effects-talent';
@@ -60,12 +61,13 @@ const WfrpPsychologySchema = z.strictObject({
     ignoreImmunity: z.array(z.literal('undead')).min(1).max(1).optional(),
 });
 
-const WfrpPassionSchema = z
+export const WfrpPassionSchema = z
     .strictObject({
         kind: z.literal('wfrpPassion'),
         passion: z.enum(PASSION_KINDS),
         group: z.string().trim().min(1).max(PASSION_GROUP_MAX).optional(),
         slAfterKill: z.literal(2).optional(),
+        fury: z.literal(true).optional(),
     })
     .refine(
         (e) => GROUP_PASSIONS.includes(e.passion) === (e.group !== undefined),
@@ -77,6 +79,10 @@ const WfrpPassionSchema = z
     .refine((e) => e.slAfterKill === undefined || e.passion === 'hatred', {
         message: 'validation.invalid',
         path: ['slAfterKill'],
+    })
+    .refine((e) => e.fury === undefined || e.passion === 'frenzy', {
+        message: 'validation.invalid',
+        path: ['fury'],
     });
 
 const WfrpAttackSchema = z
@@ -310,6 +316,20 @@ export const WfrpSuffocateSchema = z.strictObject({
     kind: z.literal('wfrpSuffocate'),
 });
 
+const VariantExtraSchema = z.union([WfrpArmourWearSchema, WfrpSuffocateSchema]);
+
+/** A lore variant picked at cast (`chooseOne` option): flat damage bonus, extra conditions, ignored metal armour, no damage, extra effects */
+export const WfrpCastVariantSchema = z.strictObject({
+    kind: z.literal('wfrpCastVariant'),
+    bonus: small(1, 10).optional(),
+    attribute: opaque(
+        z.union([AttributeEntrySchema, z.array(AttributeEntrySchema).min(1).max(2)])
+    ).optional(),
+    ignore: word('metalAp').optional(),
+    noDamage: z.literal(true).optional(),
+    extra: opaque(z.array(VariantExtraSchema).min(1).max(2)).optional(),
+});
+
 export const WfrpChannelGainSchema = z.strictObject({
     kind: z.literal('wfrpChannelGain'),
     perWounds: z.number().int().min(1).max(6),
@@ -442,6 +462,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpOnCritTakenSchema,
     WfrpNoFortuneSchema,
     WfrpSuffocateSchema,
+    WfrpCastVariantSchema,
     WfrpChannelGainSchema,
     WfrpIgnoreConditionModsSchema,
     WfrpAdvantageDrainSchema,

@@ -15,6 +15,7 @@ import {
 import {
     attackGate,
     backfire,
+    castVariant,
     channelGain,
     cleanse,
     denyAdvantage,
@@ -173,6 +174,13 @@ const passion = {
                 visibleWhen: (v: Record<string, unknown>) =>
                     v.passion === 'hatred',
             },
+            {
+                name: 'fury',
+                input: 'toggle',
+                optional: true,
+                visibleWhen: (v: Record<string, unknown>) =>
+                    v.passion === 'frenzy',
+            },
         ],
         describe: (e: Of<'wfrpPassion'>): Segment[] => [
             seg('summary.effects.wfrpPassion', {
@@ -182,6 +190,7 @@ const passion = {
                 group: e.group ?? '',
                 hasGroup: e.group ? 'yes' : 'no',
                 kill: e.slAfterKill ? 'yes' : 'no',
+                fury: e.fury ? 'yes' : 'no',
             }),
         ],
         apply,
@@ -448,6 +457,7 @@ export const WFRP_EFFECT_ROWS = [
     denyAdvantage,
     slay,
     backfire,
+    castVariant,
     martyr,
     invisible,
     attackGate,

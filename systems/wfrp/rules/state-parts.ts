@@ -2,7 +2,7 @@ import { fortuneMax } from './characteristics/keys';
 import { expireFortune } from './magic/fortune-spell';
 import { isPendingEmpty, mergePending, pendingOf } from './magic/spell-state';
 import { sessionUsedOf, sessionUsedRecord } from './percentile/session-power';
-import { isFrenzied } from './traits/frenzy';
+import { hasFury, isFrenzied } from './traits/frenzy';
 import { editionOf } from './edition';
 import { PARTICIPANT_SLOT } from './slots';
 import { wfrpState, withWfrpState } from './state';
@@ -135,7 +135,9 @@ export const wfrpResetState: TurnStateReset = (p, scope) => {
               })
             : p;
 
-    return isFrenzied(cleared) ? withAttacksLeft(cleared, 1) : cleared;
+    return isFrenzied(cleared) && !hasFury(cleared)
+        ? withAttacksLeft(cleared, 1)
+        : cleared;
 };
 
 /** Same-hand and Charge blocks belong to the owner's turn: they must not leak into off-turn strikes (p164, p167) */

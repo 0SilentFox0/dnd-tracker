@@ -205,7 +205,8 @@
     "distractLose": "{name} не вдається відвернути увагу {target} (РУ {sl} проти {foeSl})",
     "inFightingWin": "{name} стискає дистанцію з {target} (РУ {sl} проти {foeSl}): зброя довша за Short вважається імпровізованою",
     "inFightingLose": "{name} не вдається стиснути дистанцію з {target} (РУ {sl} проти {foeSl})",
-    "inFightingLeave": "{name} витрачає Momentum і вирветься із захвату"
+    "inFightingLeave": "{name} витрачає Momentum і вирветься із захвату",
+    "suffocateLabel": "Задуха"
   },
   "passion": {
     "frenzy": "Шал",
@@ -432,7 +433,8 @@
       "spellScale": "Бонус закляття",
       "tagged": "Бонус проти цілей",
       "overcast": "Посилення",
-      "holyHatred": "Свята ненависть"
+      "holyHatred": "Свята ненависть",
+      "variant": "Варіант лору"
     },
     "total": "Усього шкоди"
   },

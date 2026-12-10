@@ -13,6 +13,7 @@ import {
     WfrpAttackGateSchema,
     WfrpBackfireSchema,
     WfrpCastModSchema,
+    WfrpCastVariantSchema,
     WfrpChannelGainSchema,
     WfrpCleanseSchema,
     WfrpCorruptionSchema,
@@ -310,12 +311,13 @@ export function teleportIssues(rec: Record<string, unknown>, issues: string[]) {
         issues.push('teleportSelf departCondition may only be "surprised"');
 }
 
-/** A caster-picked damage-or-backfire choice aimed at an enemy */
+/** A caster-picked damage, backfire or lore-variant choice aimed at an enemy */
 export const hostileChoiceOk = (o: Record<string, unknown>): boolean =>
     (o.kind === 'dealDamage' &&
         JSON.stringify(o.amount) === JSON.stringify({ spellRoll: 100 }) &&
         o.damageType === 'magic') ||
-    (o.kind === 'wfrpBackfire' && WfrpBackfireSchema.safeParse(o).success);
+    (o.kind === 'wfrpBackfire' && WfrpBackfireSchema.safeParse(o).success) ||
+    (o.kind === 'wfrpCastVariant' && WfrpCastVariantSchema.safeParse(o).success);
 
 /** A choice of grants handed to the target (an ally's weapon boon) */
 export const grantChoiceAlly = (options: Record<string, unknown>[]): boolean =>

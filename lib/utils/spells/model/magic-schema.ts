@@ -32,7 +32,7 @@ export const SpellMagicSchema = z.object({
     /** Damage is a magic missile: the caster's power bonus is added and the cast roll picks the hit location */
     missile: z.boolean().optional(),
     /** Armour (`ap`) or toughness and armour (`tbAp`) the damage ignores */
-    ignore: z.enum(['ap', 'tbAp']).optional(),
+    ignore: z.enum(['ap', 'tbAp', 'metalAp']).optional(),
     /** The cast roll's SL is added to the dice damage */
     slBonus: z.boolean().optional(),
     /** Characteristic whose bonus the flat damage or heal adds */

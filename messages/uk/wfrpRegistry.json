@@ -56,7 +56,8 @@
       "fields": {
         "passion": "Вид",
         "group": "Цільова група",
-        "slAfterKill": "SL після вбивства"
+        "slAfterKill": "SL після вбивства",
+        "fury": "Шал (Шал зграї)"
       },
       "options": {
         "passion": {
@@ -560,6 +561,21 @@
       "fields": {
         "add": "Додається до максимуму Удачі"
       }
+    },
+    "wfrpCastVariant": {
+      "label": "WFRP: Варіант закляття",
+      "fields": {
+        "bonus": "Бонус до шкоди",
+        "ignore": "Ігнорує",
+        "noDamage": "Без шкоди",
+        "attribute": "Стани (дані)",
+        "extra": "Додаткові ефекти (дані)"
+      },
+      "options": {
+        "ignore": {
+          "metalAp": "Металеву броню"
+        }
+      }
     }
   },
   "stats": {
@@ -629,7 +645,7 @@
       "wfrpWard": "Ward {value}+{vs, select, fire {, вогонь} magical {, магія} ranged {, дальні} both {, магія й дальні} other {}}",
       "wfrpSize": "Розмір: {size}",
       "wfrpPsychology": "{psychology} {value}",
-      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL після вбивства} other {}}",
+      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL після вбивства} other {}}{fury, select, yes {, шал, без вільної атаки} other {}}",
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, магічна} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
@@ -704,7 +720,8 @@
       "wfrpSpellPick": "Обери {count, plural, one {# заклинання} few {# заклинання} many {# заклинань} other {# заклинання}} зі списків: {lists}{hasXp, select, yes {; решта за XP} other {}}",
       "wfrpAdvanceMod": "Розвиток {skill}{inCareer, select, yes { як кар'єрної} other {}}{hasFlat, select, yes { за {flat} XP за крок} other {}}",
       "wfrpSessionPower": "Раз на сесію: {power, select, ignoreNegatives {ігнорувати негативні модифікатори} other {автоматичний успіх}}{hasTest, select, yes { у тесті {test}} other {}}",
-      "wfrpFortuneMax": "Максимум Удачі +{add}"
+      "wfrpFortuneMax": "Максимум Удачі +{add}",
+      "wfrpCastVariant": "Варіант лору{hasBonus, select, yes {: +{bonus} шкоди} other {}}{metal, select, yes {, ігнорує металеву броню} other {}}{noDamage, select, yes {, без шкоди} other {}}"
     }
   }
 }

@@ -56,7 +56,8 @@
       "fields": {
         "passion": "Kind",
         "group": "Target group",
-        "slAfterKill": "SL after a kill"
+        "slAfterKill": "SL after a kill",
+        "fury": "Fury (Pack Frenzy)"
       },
       "options": {
         "passion": {
@@ -560,6 +561,21 @@
       "fields": {
         "add": "Added to maximum Fortune"
       }
+    },
+    "wfrpCastVariant": {
+      "label": "WFRP: Cast variant",
+      "fields": {
+        "bonus": "Damage bonus",
+        "ignore": "Ignores",
+        "noDamage": "Deals no damage",
+        "attribute": "Conditions (data)",
+        "extra": "Extra effects (data)"
+      },
+      "options": {
+        "ignore": {
+          "metalAp": "Metal armour"
+        }
+      }
     }
   },
   "stats": {
@@ -629,7 +645,7 @@
       "wfrpWard": "Ward {value}+{vs, select, fire {, fire} magical {, magical} ranged {, ranged} both {, magical, ranged} other {}}",
       "wfrpSize": "Size: {size}",
       "wfrpPsychology": "{psychology} {value}",
-      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL after a kill} other {}}",
+      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL after a kill} other {}}{fury, select, yes {, fury, no free attack} other {}}",
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, magical} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
@@ -704,7 +720,8 @@
       "wfrpSpellPick": "Choose {count, plural, one {# spell} other {# spells}} from {lists}{hasXp, select, yes {; more for XP} other {}}",
       "wfrpAdvanceMod": "Advance {skill}{inCareer, select, yes { as in-career} other {}}{hasFlat, select, yes { for {flat} XP per step} other {}}",
       "wfrpSessionPower": "Once per session: {power, select, ignoreNegatives {ignore negative modifiers} other {automatic success}}{hasTest, select, yes { on a {test} test} other {}}",
-      "wfrpFortuneMax": "Maximum Fortune +{add}"
+      "wfrpFortuneMax": "Maximum Fortune +{add}",
+      "wfrpCastVariant": "Lore variant{hasBonus, select, yes {: +{bonus} damage} other {}}{metal, select, yes {, ignores metal armour} other {}}{noDamage, select, yes {, no damage} other {}}"
     }
   }
 }

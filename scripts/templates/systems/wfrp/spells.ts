@@ -261,7 +261,7 @@ function choiceIssues(rec: Record<string, unknown>, issues: string[]) {
         else if (choiceEffectOk(option) || hostileChoiceOk(option)) continue;
         else
             issues.push(
-                `chooseOne option "${String(option.kind)}" is not allowed (summon, transform, grantAbility, spell-roll heal or damage, wfrpBackfire, wfrpCleanse or wfrpAilment only)`
+                `chooseOne option "${String(option.kind)}" is not allowed (summon, transform, grantAbility, spell-roll heal or damage, wfrpBackfire, wfrpCastVariant, wfrpCleanse or wfrpAilment only)`
             );
     }
 }
