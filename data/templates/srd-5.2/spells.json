@@ -5624,7 +5624,10 @@
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "immunityAfterSave": {
+        "hours": 24
+      }
     },
     "spellEffects": [
       {
@@ -10279,6 +10282,31 @@
         "condition": "poisoned",
         "duration": {
           "rounds": 1
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 1
+        },
+        "linkedToCondition": "poisoned",
+        "markers": [
+          "action_or_bonus",
+          "no_reaction"
+        ],
+        "ability": {
+          "id": "fetid-cloud-limits",
+          "name": "Fetid Cloud",
+          "trigger": {
+            "event": "passive"
+          },
+          "effects": [
+            {
+              "kind": "note",
+              "text": "Action or Bonus Action, not both; no Reactions."
+            }
+          ]
         }
       }
     ],
@@ -15009,12 +15037,21 @@
       "shape": "emanation",
       "size": 300,
       "side": "enemy",
-      "maxTargets": 20
+      "maxTargets": 20,
+      "filter": {
+        "creatureTypes": [
+          "humanoid",
+          "giant"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "immunityAfterSave": {
+        "hours": 24
+      }
     },
     "spellEffects": [
       {
@@ -15028,13 +15065,52 @@
         }
       },
       {
-        "kind": "applyCondition",
-        "condition": "incapacitated",
+        "kind": "grantAbility",
+        "target": "targets",
         "duration": {
           "rounds": 99
         },
-        "saveEnds": {
-          "ability": "wisdom"
+        "linkedToCondition": "charmed",
+        "markers": [
+          "skip_action",
+          "no_bonus_action",
+          "no_reaction"
+        ],
+        "ability": {
+          "id": "luring-song-approach",
+          "name": "Luring Song: approach",
+          "trigger": {
+            "event": "turnStart"
+          },
+          "effects": [
+            {
+              "kind": "forcedAction",
+              "action": "approach",
+              "target": "self"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 99
+        },
+        "ability": {
+          "id": "repeat-save-on-damage",
+          "name": "Repeat save on damage",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "target"
+          },
+          "effects": [
+            {
+              "kind": "repeatSave",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
         }
       }
     ],
@@ -17371,14 +17447,14 @@
         "kind": "applyCondition",
         "condition": "charmed",
         "duration": {
-          "rounds": 99
+          "rounds": 600
         }
       },
       {
         "kind": "applyCondition",
         "condition": "poisoned",
         "duration": {
-          "rounds": 99
+          "rounds": 600
         }
       }
     ],
@@ -19890,7 +19966,11 @@
         "condition": "frightened",
         "duration": {
           "rounds": 10
-        }
+        },
+        "breakOnDamage": true,
+        "endsOn": [
+          "outOfSight"
+        ]
       }
     ],
     "lists": []

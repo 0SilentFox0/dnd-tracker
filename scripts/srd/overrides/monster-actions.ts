@@ -1,25 +1,20 @@
-import type { SpellRow } from '../lib/types';
 import { repeatSaveOnDamage } from './grants';
+import {
+    cond,
+    fearImmunity,
+    type Override,
+    strike,
+} from './monster-action-helpers';
+import { FEAR_CHARM_OVERRIDES } from './monster-actions-fear-charm';
 
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
     SpellEffect,
-    SpellResolution,
     SpellTargetFilter,
     ZoneTrigger,
 } from '@/lib/utils/spells/model/schema';
 
-type SaveExtras = Pick<
-    Extract<SpellResolution, { kind: 'save' }>,
-    'immunityAfterSave' | 'saveModeIf'
->;
-
-/** `filter` and `resolution` are merged into the generated row, not replacing it. */
-export type Override = Pick<SpellRow, 'spellEffects'> &
-    Partial<Pick<SpellRow, 'dice' | 'dieSides' | 'targeting'>> & {
-        filter?: SpellTargetFilter;
-        resolution?: SaveExtras;
-    };
+export type { Override };
 
 const withFilter = (filter: SpellTargetFilter, o: Override): Override => ({
     ...o,
@@ -31,8 +26,6 @@ const sizedTo = (max: NonNullable<SpellTargetFilter['sizes']>['max']) =>
 
 const grappledBy: SpellTargetFilter = { conditions: ['grappledByCaster'] };
 
-const fearImmunity: SaveExtras = { immunityAfterSave: { hours: 24 } };
-
 const ifSize = (
     max: Exclude<
         NonNullable<SpellTargetFilter['sizes']>['max'],
@@ -43,12 +36,6 @@ const ifSize = (
     kind: 'when',
     if: { type: 'targetSize', who: 'eventTarget', max },
     then: then as NonRandomEffect[],
-});
-
-const strike = (damageType: string): NonRandomEffect => ({
-    kind: 'dealDamage',
-    amount: { spellRoll: 100 },
-    damageType,
 });
 
 const cloudOfInsects = (): Override => ({
@@ -68,21 +55,6 @@ const extra = (amount: string, damageType: string): SpellEffect => ({
     kind: 'dealDamage',
     amount,
     damageType,
-});
-
-const cond = (
-    condition: string,
-    n = 99,
-    more: {
-        saveEnds?: 'strength' | 'wisdom' | 'constitution';
-        escape?: true | number;
-    } = {}
-): SpellEffect => ({
-    kind: 'applyCondition',
-    condition,
-    duration: { rounds: n },
-    ...(more.saveEnds && { saveEnds: { ability: more.saveEnds } }),
-    ...(more.escape && { escapeDc: more.escape }),
 });
 
 const grappleDc = (dc: number): SpellEffect =>
@@ -245,6 +217,7 @@ const sleepBreath: Override = {
 
 /** Riders of monster actions the generic save-action converter cannot read from the text. */
 export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
+    ...FEAR_CHARM_OVERRIDES,
     'srd-2024_giant-ape_boulder-toss': {
         spellEffects: [strike('bludgeoning'), ifSize('large', [cond('prone')])],
     },
@@ -292,10 +265,6 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     'srd-2024_mummy_dreadful-glare': {
         resolution: fearImmunity,
         spellEffects: [cond('frightened', 1)],
-    },
-    'srd-2024_nalfeshnee_horror-nimbus-recharge-5-6': {
-        resolution: fearImmunity,
-        spellEffects: [strike('psychic'), cond('frightened', 10)],
     },
     'srd-2024_gladiator_shield-bash': {
         spellEffects: [
@@ -355,12 +324,6 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         spellEffects: [
             cond('charmed', 99, { saveEnds: 'wisdom' }),
             repeatSaveOnDamage(99),
-        ],
-    },
-    'srd-2024_harpy_luring-song': {
-        spellEffects: [
-            cond('charmed', 99, { saveEnds: 'wisdom' }),
-            cond('incapacitated', 99, { saveEnds: 'wisdom' }),
         ],
     },
     'srd-2024_swarm-of-ravens_cacophony': {

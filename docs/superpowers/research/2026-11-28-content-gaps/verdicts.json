@@ -1588,10 +1588,8 @@
         "keys": []
       },
       "srd-2024_pirate-captain_captains-charm": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-black-dragon_cloud-of-insects": {
         "verdict": "FULL",
@@ -1674,16 +1672,12 @@
         "keys": []
       },
       "srd-2024_aboleth_consume-memories": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARRATIVE_UTILITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_lamia_corrupting-touch": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_djinni_create-whirlwind": {
         "verdict": "PARTIAL",
@@ -1713,10 +1707,8 @@
         "keys": []
       },
       "srd-2024_mummy_dreadful-glare": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FEAR_INCOMPLETE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_gelatinous-cube_engulf": {
         "verdict": "FULL",
@@ -1733,16 +1725,12 @@
         ]
       },
       "srd-2024_pirate_enthralling-panache": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_dretch_fetid-cloud-1-day": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CUSTOM_CONDITION_VARIANT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-brass-dragon_fire-breath": {
         "verdict": "FULL",
@@ -1835,17 +1823,12 @@
         "keys": []
       },
       "srd-2024_ghost_horrific-visage": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FEAR_INCOMPLETE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_nalfeshnee_horror-nimbus-recharge-5-6": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FEAR_INCOMPLETE",
-          "CONDITION_END_BY_LOS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_horned-devil_infernal-tail": {
         "verdict": "PARTIAL",
@@ -1904,20 +1887,16 @@
         "keys": []
       },
       "srd-2024_harpy_luring-song": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FORCED_BEHAVIOR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_sphinx-of-lore_mind-rending-roar": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_cloaker_moan": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SAVE_SUCCESS_IMMUNITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_satyr_mockery": {
         "verdict": "FULL",
