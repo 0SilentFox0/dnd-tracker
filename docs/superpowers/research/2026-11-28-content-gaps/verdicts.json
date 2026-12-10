@@ -2567,10 +2567,8 @@
         "keys": []
       },
       "draw-the-poison": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DISEASE_COST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "merciful-tears": {
         "verdict": "FULL",
@@ -2787,10 +2785,8 @@
         "keys": []
       },
       "hearth-cheer": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PSY_AURA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "huntmaster-trail": {
         "verdict": "PARTIAL",

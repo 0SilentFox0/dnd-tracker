@@ -37,6 +37,20 @@ describe('wfrpParticipantFields', () => {
         expect('downtime' in fields.characteristics).toBe(false);
     });
 
+    it('counts the sheet diseases into the snapshot stats', () => {
+        const ail = (id: string, kind: string) => ({ id, kind, daysLeft: 3, label: id });
+
+        const stats = (ailments: unknown[]) =>
+            (
+                PARTICIPANT_SLOT.read(
+                    wfrpParticipantFields({ characteristics: { downtime: { ailments } } })
+                ) as WfrpParticipantSlot
+            ).stats;
+
+        expect(stats([ail('a', 'disease'), ail('b', 'festering'), ail('c', 'disease')]).diseases).toBe(2);
+        expect(stats([ail('b', 'festering')]).diseases).toBeUndefined();
+    });
+
     const mutation = (effects: unknown[]) => ({
         id: 'm',
         at: '2026-01-01T00:00:00.000Z',

@@ -1,5 +1,5 @@
 import { healCritWounds } from '../combat/critical';
-import { participantChars } from '../combat/participant';
+import { participantChars, participantStats } from '../combat/participant';
 import { AILMENTS_MAX } from '../downtime/types';
 import { skillDef } from '../skills/catalog';
 import { wfrpState, withWfrpState } from '../state';
@@ -42,6 +42,16 @@ const BODY_SCHEMAS = [WfrpCritSchema, WfrpCorruptionSchema, WfrpAilmentSchema];
 
 const withPending = (p: BattleParticipant, add: WfrpPending): BattleParticipant =>
     withWfrpState(p, { pending: mergePending(wfrpState(p).pending ?? {}, add) });
+
+/** Diseases the participant had at battle start that no queued cure has claimed yet */
+const diseasesLeft = (p: BattleParticipant): number =>
+    Math.max(
+        0,
+        (participantStats(p)?.diseases ?? 0) -
+            (wfrpState(p).pending?.ailments ?? []).filter(
+                (a) => a.kind === 'disease' && a.op === 'cure'
+            ).length
+    );
 
 const bonusFor = (base: number, perSl: number | undefined, sl: number) =>
     base + (perSl ? Math.sign(base) * Math.floor(Math.max(0, sl) / perSl) : 0);
@@ -182,7 +192,10 @@ function applyOne(
 
             const total = e.count ? bonusFor(e.count, e.perSl, ctx.sl) : 1;
 
-            const left = e.op === 'cure' ? total - (ctx.itemsSpent ?? 0) : total;
+            let left = e.op === 'cure' ? total - (ctx.itemsSpent ?? 0) : total;
+
+            if (e.op === 'cure' && e.ailment === 'disease')
+                left = Math.min(left, diseasesLeft(target));
 
             if (left <= 0) continue;
 

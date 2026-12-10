@@ -2694,7 +2694,7 @@
   "spells/cloak-of-nothing/description": {"text":"Ви огортаєте торкнуту ціль тінню: невидима для звичайних відчуттів бонус Волі раундів, поки не зашумить чи не атакує.","en":"You wrap the touched target in shadow: invisible to mundane senses for Willpower bonus rounds, ending if they make noise or attack."},
   "spells/cloak-of-nothing/ingredients[=mirror-sliver].name": {"text":"Скалка дзеркальця","en":"Mirror Sliver"},
   "spells/hearth-cheer/ingredients[=dried-clover].name": {"text":"Сушена конюшина","en":"Dried Clover"},
-  "spells/hearth-cheer/description": {"text":"Довкола вас на кілька хвилин розливається дружнє тепло: тести Чарівності в зоні отримують +1 РУ, а ворожнеча й ненависть не діють.","en":"Friendly warmth fills the area around you for minutes: Fellowship tests there gain +1 SL, and hostility and hatred stop working on those inside."},
+  "spells/hearth-cheer/description": {"text":"Довкола вас на полі бою розливається дружнє тепло: тести Чарівності поруч отримують +1 РУ, а ворожнеча й ненависть не діють ні на кого.","en":"Friendly warmth fills the battlefield around you for the spell's duration: Fellowship tests near you gain +1 SL, and hostility and hatred stop working for everyone."},
   "spells/hearth-cheer/name": {"text":"Вогнищева радість","en":"Hearth Cheer"},
   "spells/fruitful-plea/ingredients[=wheat-ear-ribbon].name": {"text":"Стрічка з колоса","en":"Wheat Ear Ribbon"},
   "spells/fruitful-plea/description": {"text":"Прохання про плідність: упродовж дії торкнута ціль зачинає дитину, якщо це можливо за природою. Заклинання завершується, щойно спрацює.","en":"A plea for fertility: within the duration the touched target conceives a child, if biologically possible. The spell ends once it takes effect."},

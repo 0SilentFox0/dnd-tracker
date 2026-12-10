@@ -16,6 +16,7 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { upsertLabeled } from '@/lib/utils/battle/kit';
 import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
 import { critWoundsOf, healCritWounds, tickDeathTimer } from '@/systems/wfrp/rules/combat/critical';
+import { PARTICIPANT_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleParticipant } from '@/types/battle';
 
 const HIGH = () => 0.989;
@@ -281,6 +282,23 @@ describe('wfrpOnCritTaken', () => {
     });
 });
 
+const diseased = (n: number): BattleParticipant => {
+    const t = target('t');
+
+    const slot = PARTICIPANT_SLOT.read(t.abilities.system);
+
+    return {
+        ...t,
+        abilities: {
+            ...t.abilities,
+            system: PARTICIPANT_SLOT.write({
+                ...(slot as NonNullable<typeof slot>),
+                stats: { ...(slot as NonNullable<typeof slot>).stats, diseases: n },
+            }),
+        },
+    };
+};
+
 describe('caster-gated corruption, ailment counts and caster cost', () => {
     const gleam = {
         kind: 'wfrpCorruption',
@@ -318,12 +336,38 @@ describe('caster-gated corruption, ailment counts and caster cost', () => {
 
     it('ailment count grows per SL', () => {
         const r = run(
-            [target('t'), caster()],
+            [diseased(5), caster()],
             { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', count: 1, perSl: 2 },
             { sl: 4 }
         );
 
         expect(wfrpState(get(r, 't')).pending?.ailments).toHaveLength(3);
+    });
+
+    it('a disease cure is capped at the diseases the target has', () => {
+        const r = run(
+            [diseased(2), caster()],
+            { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', count: 1, perSl: 2 },
+            { sl: 4 }
+        );
+
+        expect(wfrpState(get(r, 't')).pending?.ailments).toHaveLength(2);
+    });
+
+    it('a target without diseases queues no cure and the caster pays nothing', () => {
+        const r = run([target('t'), caster({ base: { fel: 40 } })], poison, { sl: 4, rng: rolls(9, 9, 9) });
+
+        expect(wfrpState(get(r, 't')).pending?.ailments).toBeUndefined();
+        expect(get(r, 'c').combatStats.currentHp).toBe(20);
+    });
+
+    it('the caster pays only for the diseases actually cured', () => {
+        const c = caster({ base: { fel: 40 } });
+
+        const r = run([diseased(1), c], poison, { sl: 3, rng: rolls(7, 9) });
+
+        expect(wfrpState(get(r, 't')).pending?.ailments).toHaveLength(1);
+        expect(get(r, 'c').combatStats.currentHp).toBe(20 - 3);
     });
 
     const poison = {
@@ -344,7 +388,7 @@ describe('caster-gated corruption, ailment counts and caster cost', () => {
     it('the caster pays each removed item, roll minus Fellowship bonus', () => {
         const c = withWfrpState(caster({ base: { fel: 40 } }), {});
 
-        const r = run([target('t'), c], poison, { sl: 1, rng: rolls(7, 3) });
+        const r = run([diseased(2), c], poison, { sl: 1, rng: rolls(7, 3) });
 
         expect(get(r, 'c').combatStats.currentHp).toBe(20 - 3);
     });
@@ -358,11 +402,11 @@ describe('caster-gated corruption, ailment counts and caster cost', () => {
     it('a cure shares the spell budget with items a cleanse already removed', () => {
         const cure = { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', count: 1, perSl: 2 };
 
-        const spent = run([target('t'), caster()], cure, { sl: 0, itemsSpent: 1 });
+        const spent = run([diseased(5), caster()], cure, { sl: 0, itemsSpent: 1 });
 
         expect(wfrpState(get(spent, 't')).pending?.ailments).toBeUndefined();
 
-        const left = run([target('t'), caster()], cure, { sl: 2, itemsSpent: 1 });
+        const left = run([diseased(5), caster()], cure, { sl: 2, itemsSpent: 1 });
 
         expect(wfrpState(get(left, 't')).pending?.ailments).toHaveLength(1);
     });
