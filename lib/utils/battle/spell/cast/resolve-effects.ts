@@ -363,7 +363,8 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         if (teleported.message) flow.messages.push(teleported.message);
     }
 
-    lateBursts();
+    // a preview cannot place the burst around the post-teleport spot
+    if (!(teleport && params.dryRun)) lateBursts();
 
     if (
         spell.definition.resolution.kind === 'attack' &&

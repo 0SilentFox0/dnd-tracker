@@ -49,7 +49,7 @@ describe('Pack Frenzy fury', () => {
         const queue = [...rolls];
 
         return mitigateWfrpDamage({
-            attacker,
+            attacker: withStats(attacker, { sb: 0 }),
             target: withStats(make('t', ParticipantSide.ENEMY), { sb: 0, tb: 0 }),
             weapon: 4,
             amount: 5,

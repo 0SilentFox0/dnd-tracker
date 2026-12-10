@@ -16,7 +16,6 @@ import type { BattleParticipant } from '@/types/battle';
 
 export interface BuildCastStateInput {
     params: CastSpellParams;
-    source: CastSpellParams['spell'];
     phase: CastTestPhase;
     flow: ActionFlow;
     unhiddenCaster: BattleParticipant;

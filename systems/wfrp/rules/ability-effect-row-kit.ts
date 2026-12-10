@@ -24,8 +24,14 @@ export const apply = (input: { participants: unknown }) =>
 /** Quality refs are edited as a list of keys; a retyped known key keeps its value, condition and minSl. */
 export const QUALITY_LIST_CODEC: NonNullable<FieldMeta['listCodec']> = {
     show: (q) => (q as { key: string }).key,
-    parse: (token, previous) =>
-        previous.find((q) => (q as { key: string }).key === token) ?? {
-            key: token,
-        },
+    parse: (token, previous, index) => {
+        const keyOf = (q: unknown) => (q as { key: string }).key;
+
+        const same = previous[index];
+
+        return (
+            (same && keyOf(same) === token ? same : undefined) ??
+            previous.find((q) => keyOf(q) === token) ?? { key: token }
+        );
+    },
 };

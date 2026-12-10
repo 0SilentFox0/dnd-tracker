@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { isCanonDispel } from '../../rules/magic/dispel';
 import { sustainableZonesOf, wfrpSustainTest } from '../../rules/magic/sustain-zone';
 import { wfrpState } from '../../rules/state';
 
@@ -79,6 +80,12 @@ export function sustainZoneMutation(
     ctx: BattleMutationContext,
     body: SustainZoneBody
 ): MutationResult {
+    if (!isCanonDispel(ctx.meta.rules))
+        throw new BattleRuleError(
+            'invalid_target',
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
+        );
+
     const actor = requireActor(ctx, body.participantId, {
         missing: API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE,
         forbidden: API_ERRORS.FORBIDDEN,

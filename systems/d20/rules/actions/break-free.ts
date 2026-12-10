@@ -1,3 +1,4 @@
+import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 import { D20_MATH } from '../attack/roll';
 import { rollD20WithMode } from '../dice/roll-d20';
 import { selfOrAllyWith } from './self-or-ally';
@@ -111,9 +112,11 @@ export function runBreakFree(input: {
             }),
         };
 
+    const crit = d20 >= critThresholdOf(input.rules, participants, actor.basicInfo.id);
+
     const dice =
         rollDice(attack.damageDice, rng) +
-        (d20 === NAT_HIT ? rollDice(attack.damageDice, rng) : 0);
+        (crit ? rollDice(attack.damageDice, rng) : 0);
 
     const damage =
         (dice + (attack.damageBonus ?? 0)) * damageFactor(web, attack.damageType);

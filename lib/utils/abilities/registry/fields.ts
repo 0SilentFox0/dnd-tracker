@@ -31,7 +31,11 @@ export interface FieldMeta {
     /** For `strings` over structured items: how an item is shown and how a typed token maps back (reusing the previous item keeps its other fields). */
     listCodec?: {
         show: (item: unknown) => string;
-        parse: (token: string, previous: readonly unknown[]) => unknown;
+        parse: (
+            token: string,
+            previous: readonly unknown[],
+            index: number
+        ) => unknown;
     };
 }
 

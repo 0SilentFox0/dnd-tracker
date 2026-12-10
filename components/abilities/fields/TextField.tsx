@@ -37,7 +37,7 @@ export function TextField({
                 onChange(
                     items.length
                         ? codec
-                            ? items.map((x) => codec.parse(x, prev))
+                            ? items.map((x, i) => codec.parse(x, prev, i))
                             : items
                         : undefined
                 );
