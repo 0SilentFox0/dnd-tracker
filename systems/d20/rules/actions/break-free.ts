@@ -1,4 +1,3 @@
-import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 import { D20_MATH } from '../attack/roll';
 import { rollD20WithMode } from '../dice/roll-d20';
 import { selfOrAllyWith } from './self-or-ally';
@@ -7,6 +6,7 @@ import {
     forcedRollMode,
     rollModeReasonsOf,
 } from '@/lib/utils/battle/attack/bonus-math';
+import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 import {
     effectiveAttack,
     findParticipant,

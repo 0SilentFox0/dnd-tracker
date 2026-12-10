@@ -242,6 +242,7 @@ export function zoneCasterTurnStart(
 
         map = shifted.map;
         fireAt(zoneId, shifted.uncovered, 'onExit', (z) => z.triggers.onExit);
+
         const carried = new Set(
             zone.move?.carry
                 ? ps
