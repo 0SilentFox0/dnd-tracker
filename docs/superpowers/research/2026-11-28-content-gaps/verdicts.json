@@ -1671,10 +1671,8 @@
         "keys": []
       },
       "srd-2024_djinni_create-whirlwind": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FORCED_MOVE_PULL_THROW"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_bulette_deadly-leap": {
         "verdict": "FULL",
@@ -1783,11 +1781,8 @@
         "keys": []
       },
       "srd-2024_kraken_fling": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FLING_LANDING_SAVE"
-        ],
-        "reason": "creatures in the destination space do not make the same save; the target lands next to the kraken"
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-white-dragon_freezing-burst": {
         "verdict": "FULL",
@@ -1827,10 +1822,9 @@
         "reason": "the wound is necrotic damage over time (RAW: lost Hit Points, no type) and ends on any heal (RAW: only a spell)"
       },
       "srd-2024_wight_life-drain": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ON_KILL_SUMMON"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "the zombie rising after 24 hours is out of combat; the DM adds it"
       },
       "srd-2024_adult-blue-dragon_lightning-breath": {
         "verdict": "FULL",
@@ -1948,10 +1942,8 @@
         "keys": []
       },
       "srd-2024_solar_radiant-teleport": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TELEPORT_THEN_AREA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-bronze-dragon_repulsion-breath": {
         "verdict": "FULL",
@@ -2078,10 +2070,9 @@
         "keys": []
       },
       "srd-2024_centaur-trooper_trampling-charge-recharge-5-6": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MOVE_PATH_AREA"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "the charge runs along a straight line (RAW: any path), ends at the line end"
       },
       "srd-2024_doppelganger_unsettling-visage": {
         "verdict": "FULL",

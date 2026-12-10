@@ -267,8 +267,11 @@ export const grantSpellsOf = (
         effect.kind === 'grantSpell' ? [{ effect, index }] : []
     );
 
-export const hasMoveSelf = (effects: SpellEffect[]) =>
-    effects.some((e) => e.kind === 'moveSelf');
+export const moveSelfOf = (effects: SpellEffect[]) => {
+    const found = effects.find((e) => e.kind === 'moveSelf');
+
+    return found?.kind === 'moveSelf' ? found : undefined;
+};
 
 export const teleportSelfOf = (effects: SpellEffect[]) =>
     effects.find((e) => e.kind === 'teleportSelf');

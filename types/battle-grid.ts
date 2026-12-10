@@ -223,6 +223,7 @@ export interface SpellZoneRuntime {
         feet: number;
         by: 'action' | 'bonusAction' | 'drift' | 'free';
         steer?: true;
+        carry?: true;
     };
     steerDir?: { dx: number; dy: number };
     movedRound?: number;

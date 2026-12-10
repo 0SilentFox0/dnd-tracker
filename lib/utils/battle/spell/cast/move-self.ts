@@ -12,14 +12,18 @@ import {
     cellsOf,
     fits,
     isOnMap,
+    nearestStandable,
     occupiedBy,
 } from '@/lib/utils/battle/grid/occupancy';
+import { templateCells } from '@/lib/utils/battle/grid/template';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import {
     teleportBlocked,
     type TeleportGate,
 } from '@/lib/utils/battle/spell/zone-teleport';
+import type { Ruleset } from '@/lib/utils/rules';
+import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -115,6 +119,65 @@ export function moveAdjacent(
         message: textRef('battleLog.spellFx.moveSelf', {
             mover: mover.basicInfo.name,
             target: target.basicInfo.name,
+        }),
+    };
+}
+
+export function moveToAimEnd(
+    map: BattleMapConfig | null | undefined,
+    participants: BattleParticipant[],
+    moverId: string,
+    aim: GridPoint | undefined,
+    targeting: SpellTargeting,
+    rules: Ruleset
+): { participants: BattleParticipant[]; message: LogLine } {
+    const mover = participants.find((p) => p.basicInfo.id === moverId);
+
+    if (!mover) return { participants, message: '' };
+
+    const noCell = {
+        participants,
+        message: textRef('battleLog.spellFx.moveSelfNoCell', {
+            mover: mover.basicInfo.name,
+            target: '',
+        }),
+    };
+
+    if (!map || !aim || !isOnMap(mover) || targeting.kind !== 'template')
+        return noCell;
+
+    const grid = gridOf(map);
+
+    const origin = cellsOf(mover, grid);
+
+    const end = templateCells(map, targeting, origin, aim, rules)
+        .map((k) => {
+            const [x, y] = k.split(',').map(Number);
+
+            return { x, y };
+        })
+        .reduce<GridPoint | null>(
+            (far, c) =>
+                !far ||
+                footprintDistance(origin, [c], grid) >
+                    footprintDistance(origin, [far], grid)
+                    ? c
+                    : far,
+            null
+        );
+
+    const cell = end && nearestStandable(map, participants, mover, end);
+
+    if (!cell) return noCell;
+
+    return {
+        participants: participants.map((p) =>
+            p === mover
+                ? { ...p, battleData: { ...p.battleData, position: cell } }
+                : p
+        ),
+        message: textRef('battleLog.spellFx.teleport', {
+            mover: mover.basicInfo.name,
         }),
     };
 }

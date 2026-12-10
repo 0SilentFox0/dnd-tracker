@@ -19,6 +19,7 @@ import { applyGrantSpells } from '@/lib/utils/battle/spell/cast/grant-spell';
 import { applyHitRiders } from '@/lib/utils/battle/spell/cast/hit-rider';
 import {
     moveAdjacent,
+    moveToAimEnd,
     teleportTo,
 } from '@/lib/utils/battle/spell/cast/move-self';
 import { moveSummon } from '@/lib/utils/battle/spell/cast/move-summon';
@@ -32,9 +33,9 @@ import {
 } from '@/lib/utils/battle/spell/cast/projectiles';
 import {
     chosenSpellOnly,
-    hasMoveSelf,
     isPerTarget,
     isPoolHeal,
+    moveSelfOf,
     moveSummonOf,
     readsEventDamage,
     type SpellCastState,
@@ -260,10 +261,25 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         effects,
         casterId,
         centreId: targetIds[0],
+        targetIds,
         spell,
         saveDc: state.saveDc,
         upcastSteps,
     });
+
+    const lateBursts = () =>
+        applyBursts({
+            flow,
+            effects,
+            casterId,
+            centreId: targetIds[0],
+            targetIds,
+            aim: params.aim,
+            phase: 'late',
+            spell,
+            saveDc: state.saveDc,
+            upcastSteps,
+        });
 
     const summonMove = moveSummonOf(effects);
 
@@ -276,13 +292,25 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
             aim: params.aim,
         });
 
-    if (hasMoveSelf(effects) && targetIds[0]) {
-        const moved = moveAdjacent(
-            flow.ctx.map,
-            flow.ps,
-            casterId,
-            targetIds[0]
-        );
+    const moveSelf = moveSelfOf(effects);
+
+    if (moveSelf && (moveSelf.to === 'aimEnd' || targetIds[0])) {
+        const moved =
+            moveSelf.to === 'aimEnd'
+                ? moveToAimEnd(
+                      flow.ctx.map,
+                      flow.ps,
+                      casterId,
+                      params.aim,
+                      spell.definition.targeting,
+                      flow.ctx.rules
+                  )
+                : moveAdjacent(
+                      flow.ctx.map,
+                      flow.ps,
+                      casterId,
+                      targetIds[0]
+                  );
 
         flow.ps = moved.participants;
 
@@ -334,6 +362,8 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
 
         if (teleported.message) flow.messages.push(teleported.message);
     }
+
+    lateBursts();
 
     if (
         spell.definition.resolution.kind === 'attack' &&

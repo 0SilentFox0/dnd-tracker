@@ -113,7 +113,9 @@
         "radiusFeet": "Radius (feet)",
         "dice": "Damage dice",
         "upcastDice": "Extra dice per slot level",
-        "trigger": "Trigger on each creature"
+        "trigger": "Trigger on each creature",
+        "centre": "Centre",
+        "excludeTargets": "Spare the spell targets"
       },
       "moveSummon": {
         "feet": "Distance (feet)"
@@ -238,6 +240,9 @@
       },
       "worldTravel": {
         "companions": "Companions (up to)"
+      },
+      "moveSelf": {
+        "to": "Moves to"
       }
     },
     "options": {
@@ -351,6 +356,15 @@
         "embers": "fire",
         "crypt": "crypt",
         "clear": "clear sky"
+      },
+      "centre": {
+        "target": "The first target",
+        "self": "The caster (after moving)",
+        "aim": "The aimed cell (after the push)"
+      },
+      "to": {
+        "adjacentToTarget": "Next to the target",
+        "aimEnd": "End of the area"
       }
     },
     "hints": {
@@ -430,7 +444,8 @@
       "onMovePerFeet": "Every N ft moved",
       "onRound": "Round trigger",
       "onRoundNumber": "Round after casting",
-      "addOnRound": "+ round trigger"
+      "addOnRound": "+ round trigger",
+      "moveCarry": "Carries creatures it holds"
     }
   }
 }

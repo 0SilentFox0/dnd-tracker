@@ -363,7 +363,7 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
             zone: {
                 rounds: 10,
                 side: 'enemies',
-                move: { feet: 20, by: 'drift' },
+                move: { feet: 20, by: 'drift', carry: true },
                 onEnter: {
                     save: { ability: 'strength' },
                     effects: [

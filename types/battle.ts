@@ -133,6 +133,8 @@ export interface ActiveEffect {
     };
     permanent?: boolean;
     zone?: { ownerId: string; key: string };
+    /** Applied by a carrying zone: the bearer moves with it */
+    carriedByZone?: string;
     saveEnds?: {
         ability: AbilityKey;
         dc: number;

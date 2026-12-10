@@ -179,7 +179,7 @@ const DamageTypeListSchema = z
 
 const MoveSelfSchema = z.object({
     kind: z.literal('moveSelf'),
-    to: z.literal('adjacentToTarget'),
+    to: z.enum(['adjacentToTarget', 'aimEnd']),
 });
 
 const TeleportSelfSchema = z.object({
@@ -226,9 +226,11 @@ export const SuppressConditionsSchema = z.object({
 
 const BurstSchema = z.object({
     kind: z.literal('burst'),
-    radiusFeet: z.number().int().min(5).max(60),
+    radiusFeet: z.number().int().min(0).max(60),
     dice: z.string().regex(DICE_RE),
     upcastDice: z.number().int().min(1).max(10).optional(),
+    centre: z.enum(['target', 'self', 'aim']).optional(),
+    excludeTargets: z.literal(true).optional(),
     trigger: ZoneTriggerSchema,
 });
 

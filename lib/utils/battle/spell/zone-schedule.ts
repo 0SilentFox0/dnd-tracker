@@ -1,3 +1,4 @@
+import { carryParticipants } from './zone-carry';
 import { fireZoneTrigger } from './zone-fire';
 import { zonesAt } from './zone-triggers';
 
@@ -233,6 +234,9 @@ export function zoneCasterTurnStart(
             zone && caster ? driftTarget(zone, caster, rest.rules) : null;
 
         if (!map || !zone || !to) continue;
+
+        if (zone.move?.carry && zone.centre)
+            ps = carryParticipants(map, ps, zoneId, zone.centre, to);
 
         const shifted = shiftZone(map, zoneId, to, ps);
 

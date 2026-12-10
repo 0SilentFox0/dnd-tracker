@@ -21,6 +21,7 @@ import { removeSpellZones } from '@/lib/utils/battle/grid/terrain';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { hasTag } from '@/lib/utils/battle/spell/zone-barrier';
+import { tagCarried } from '@/lib/utils/battle/spell/zone-carry';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -396,6 +397,9 @@ export function fireTrigger(
     });
 
     if (src.anchorId) next = bindToAnchor(next, targetId, known, src);
+
+    if (src.zoneId && ctx.map?.spellZones?.[src.zoneId]?.move?.carry)
+        next = tagCarried(next, targetId, known, src.zoneId);
 
     const map = afterFire(ctx.map, src.zoneId);
 

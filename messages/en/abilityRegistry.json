@@ -1186,10 +1186,10 @@
       "interruptCast": "interrupts the target's spell being cast if it fails the save",
       "sheetEffect": "on the sheet for {amount} {unit, select, round {rounds} minute {min} hour {h} day {d} other {}}{rest, select, yes {; Short Rest benefits{heal, select, none {} other { and {heal} HP}}} other {}}",
       "askDm": "the DM answers in the log",
-      "moveSelf": "the caster moves next to the target",
+      "moveSelf": "{to, select, aimEnd {the caster moves to the end of the area} other {the caster moves next to the target}}",
       "teleportSelf": "the caster teleports to the aimed cell",
       "grantSpell": "the caster may cast one chosen spell of level {maxLevel} or lower without a slot or components within {rounds}",
-      "burst": "explodes around the target ({radius} ft, {dice}){hasSave, select, yes { — {ability} save} other {}}: {effects}",
+      "burst": "explodes around {centre, select, self {the caster} aim {the aimed cell} other {the target}} ({radius} ft, {dice}){hasSave, select, yes { — {ability} save} other {}}: {effects}",
       "moveSummon": "the caster moves their summon of this spell up to {feet} ft toward the aimed cell",
       "terrain": {
         "wall": "wall",

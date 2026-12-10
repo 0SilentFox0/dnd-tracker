@@ -141,6 +141,21 @@ export function ZoneExtrasEditor({
                             }
                         />
                     </div>
+                    <Toggle
+                        id={`${path}.move.carry`}
+                        checked={!!move.carry}
+                        label={z('moveCarry')}
+                        onChange={(on) => {
+                            const { carry: _c, ...rest } = move;
+
+                            onChange(
+                                setZoneMove(
+                                    zone,
+                                    on ? { ...rest, carry: true } : rest
+                                )
+                            );
+                        }}
+                    />
                 </div>
             )}
             <Toggle
