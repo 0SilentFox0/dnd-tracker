@@ -1718,10 +1718,8 @@
         "keys": []
       },
       "srd-2024_erinyes_entangling-rope": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONDITION_END_BY_OBJECT_OR_ACTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_pirate_enthralling-panache": {
         "verdict": "FULL",
@@ -2100,16 +2098,12 @@
         "keys": []
       },
       "srd-2024_giant-spider_web": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "BREAKABLE_RESTRAINT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ettercap_web-strand": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "BREAKABLE_RESTRAINT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_sphinx-of-lore_weight-of-years": {
         "verdict": "FULL",

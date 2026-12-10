@@ -140,7 +140,14 @@ export interface ActiveEffect {
     };
     cureSave?: { ability: AbilityKey; dc: number };
     saveTally?: { s: number; f: number };
-    endsOn?: ('allyHelp' | 'ownAction' | 'outOfSight')[];
+    endsOn?: ('allyHelp' | 'ownAction' | 'outOfSight' | 'sourceDown')[];
+    /** The bearer's restraint is a destructible object: attacked with `breakFree`, ends at 0 hp */
+    breakable?: {
+        ac: number;
+        hp: number;
+        vulnerable?: string[];
+        immune?: string[];
+    };
     endsMinFeet?: number;
     escapeDc?: number;
     linkedTo?: string;

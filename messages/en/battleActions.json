@@ -45,7 +45,10 @@
     "hideSpotted": " — 🎲 Stealth {total} vs passive Perception {dc}, spotted",
     "hideHidden": " — 🎲 Stealth {total} vs passive Perception {dc}, hidden",
     "studySeen": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, you see through it",
-    "studyFooled": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, still convincing"
+    "studyFooled": " — 🔍 “{spell}”: Investigation {total} vs DC {dc}, still convincing",
+    "breakFreeMiss": "🪢 {name}: attack on the restraint holding {target} — {roll} vs AC {ac}, miss",
+    "breakFreeHit": "🪢 {name}: attack on the restraint holding {target} — {roll} vs AC {ac}, {damage} damage, {hp} HP left",
+    "breakFreeBroken": "🪢 {name}: attack on the restraint holding {target} — {roll} vs AC {ac}, {damage} damage, it is destroyed"
   },
   "effects": {
     "hidden": "Hidden"

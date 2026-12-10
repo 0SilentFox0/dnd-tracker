@@ -138,6 +138,7 @@ function applyConditionToTargets(
                     }),
                 }),
                 ...(effect.endsOn && { endsOn: effect.endsOn }),
+                ...(effect.breakable && { breakable: effect.breakable }),
                 ...(effect.endsMinFeet && { endsMinFeet: effect.endsMinFeet }),
                 ...(effect.cureSave &&
                     saveDc !== undefined && {

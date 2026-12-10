@@ -44,7 +44,12 @@ export type CunningActionKey = (typeof CUNNING_ACTION_KEYS)[number];
 
 export type SaveSourceTag = (typeof SAVE_SOURCE_TAGS)[number];
 
-export const CONDITION_ENDS_ON = ['allyHelp', 'ownAction', 'outOfSight'] as const;
+export const CONDITION_ENDS_ON = [
+    'allyHelp',
+    'ownAction',
+    'outOfSight',
+    'sourceDown',
+] as const;
 
 export const SENSE_FLAG_KEYS = [
     ...MONSTER_SENSE_KEYS,

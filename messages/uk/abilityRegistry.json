@@ -46,7 +46,13 @@
     "applyCondition": {
       "label": "Накласти стан",
       "fields": {
-        "percent": "Шанс, % (для втрати дії)"
+        "percent": "Шанс, % (для втрати дії)",
+        "breakable": {
+          "ac": "Руйнівний: КЗ",
+          "hp": "Руйнівний: HP",
+          "vulnerable": "Руйнівний: вразливий до",
+          "immune": "Руйнівний: імунний до"
+        }
       }
     },
     "grantAction": {
@@ -553,7 +559,8 @@
     "endsOn": {
       "allyHelp": "сусідній союзник допомагає",
       "ownAction": "носій витрачає дію, бонусну дію або реакцію",
-      "outOfSight": "носій поза зором джерела"
+      "outOfSight": "носій поза зором джерела",
+      "sourceDown": "джерело повалене"
     },
     "to": {
       "grantSource": "лише той, хто наклав заклинання"
@@ -920,7 +927,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Статблок",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}{ownAction, select, yes {, закінчується, коли носій витрачає дію, бонусну дію або реакцію} other {}}{outOfSight, select, yes {, закінчується, коли носій не бачить джерела{hasMinFeet, select, yes { і віддалений на {minFeet} фт або більше} other {}}} other {}}{sightSave, select, yes {, кидок робиться лише поза зором джерела} other {}}{actionSave, select, yes {, повторюється дією} other {}}{triggerSave, select, yes {, кидок робиться лише при отриманні шкоди} other {}}{hasCure, select, yes {, зняття вимагає рятівного кидка {cure}} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}{ownAction, select, yes {, закінчується, коли носій витрачає дію, бонусну дію або реакцію} other {}}{outOfSight, select, yes {, закінчується, коли носій не бачить джерела{hasMinFeet, select, yes { і віддалений на {minFeet} фт або більше} other {}}} other {}}{sightSave, select, yes {, кидок робиться лише поза зором джерела} other {}}{actionSave, select, yes {, повторюється дією} other {}}{triggerSave, select, yes {, кидок робиться лише при отриманні шкоди} other {}}{sourceDown, select, yes {, закінчується, коли джерело повалене} other {}}{hasBreakable, select, yes {, руйнівний (КЗ {breakAc}, HP {breakHp})} other {}}{hasCure, select, yes {, зняття вимагає рятівного кидка {cure}} other {}}",
       "restoreSpellSlotLevels": "відновлює слоти до {level}-го кола за бюджетом кіл на короткому відпочинку",
       "restoreSpellSlot": "+{count} слот{cast, select, yes { рівня витраченого слота (до {max})} other {}}",
       "drainSpellSlot": "−{count} слот заклинань",

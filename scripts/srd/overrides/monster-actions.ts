@@ -9,6 +9,7 @@ import {
     strike,
 } from './monster-action-helpers';
 import { FEAR_CHARM_OVERRIDES } from './monster-actions-fear-charm';
+import { RESTRAINT_OVERRIDES } from './monster-actions-restraints';
 import { engulfed, SWALLOW_OVERRIDES } from './monster-actions-swallow';
 
 import type {
@@ -177,16 +178,13 @@ const sleepBreath: Override = {
 export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     ...FEAR_CHARM_OVERRIDES,
     ...SWALLOW_OVERRIDES,
+    ...RESTRAINT_OVERRIDES,
     'srd-2024_giant-ape_boulder-toss': {
         spellEffects: [strike('bludgeoning'), ifSize('large', [cond('prone')])],
     },
     'srd-2024_bulette_deadly-leap': {
         filter: sizedTo('large'),
         spellEffects: [strike('bludgeoning'), cond('prone')],
-    },
-    'srd-2024_ettercap_web-strand': {
-        filter: sizedTo('large'),
-        spellEffects: [cond('restrained')],
     },
     'srd-2024_glabrezu_pummel': {
         filter: grappledBy,
@@ -397,9 +395,6 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         'large',
         grappleDc(14)
     ),
-    'srd-2024_erinyes_entangling-rope': {
-        spellEffects: [strike('force'), cond('restrained', 99, { escape: 16 })],
-    },
     'srd-2024_vampire_bite-bat-or-vampire-form-only': bite('3d8'),
     'srd-2024_vampire-spawn_bite': bite('3d6'),
     'srd-2024_incubus_nightmare-recharge-6': {

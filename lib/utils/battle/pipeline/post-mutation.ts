@@ -15,6 +15,7 @@ import {
     dropOrphanedEngulf,
     settleReturns,
 } from '@/lib/utils/battle/participant/settle-returns';
+import { dropSourceDown } from '@/lib/utils/battle/participant/source-down';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { sweepOrphanedAnchored } from '@/lib/utils/battle/spell/anchored-zone';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
@@ -128,8 +129,10 @@ export function withPlacement(
     place: boolean,
     rules: Ruleset
 ): MutationResult {
-    const cleared = dropAbsentHelp(
-        dropOrphanedEngulf(clearFallenEffects(result.participants, rules))
+    const cleared = dropSourceDown(
+        dropAbsentHelp(
+            dropOrphanedEngulf(clearFallenEffects(result.participants, rules))
+        )
     );
 
     if (cleared !== result.participants)

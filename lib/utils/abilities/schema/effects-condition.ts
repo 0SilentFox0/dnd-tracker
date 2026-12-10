@@ -42,6 +42,15 @@ const SaveTallySchema = z.object({
 
 export type SaveTally = z.infer<typeof SaveTallySchema>;
 
+const DamageTypeListSchema = z.array(z.string().min(1).max(30)).max(12);
+
+const BreakableSchema = z.object({
+    ac: z.number().int().min(1).max(30),
+    hp: z.number().int().min(1).max(999),
+    vulnerable: DamageTypeListSchema.optional(),
+    immune: DamageTypeListSchema.optional(),
+});
+
 export const ApplyConditionSchema = z.object({
     kind: z.literal('applyCondition'),
     condition: z.union([AnyConditionSchema, CustomConditionKeySchema]),
@@ -64,7 +73,8 @@ export const ApplyConditionSchema = z.object({
     escapeDc: z
         .union([z.literal(true), z.number().int().min(5).max(30)])
         .optional(),
-    endsOn: z.array(z.enum(CONDITION_ENDS_ON)).min(1).max(1).optional(),
+    endsOn: z.array(z.enum(CONDITION_ENDS_ON)).min(1).max(2).optional(),
+    breakable: BreakableSchema.optional(),
     endsMinFeet: z.number().int().min(5).max(600).optional(),
     target: AbilityTargetSchema.optional(),
 });

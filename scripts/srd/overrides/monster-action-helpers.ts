@@ -19,6 +19,10 @@ export type Override = Pick<SpellRow, 'spellEffects'> &
         resolution?: SaveExtras;
     };
 
+type Breakable = NonNullable<
+    Extract<SpellEffect, { kind: 'applyCondition' }>['breakable']
+>;
+
 export const fearImmunity: SaveExtras = { immunityAfterSave: { hours: 24 } };
 
 export const strike = (damageType: string): NonRandomEffect => ({
@@ -34,6 +38,8 @@ export const cond = (
         saveEnds?: 'strength' | 'wisdom' | 'constitution';
         saveWhen?: 'trigger';
         escape?: true | number;
+        breakable?: Breakable;
+        endsOn?: 'sourceDown';
     } = {}
 ): SpellEffect => ({
     kind: 'applyCondition',
@@ -46,6 +52,8 @@ export const cond = (
         },
     }),
     ...(more.escape && { escapeDc: more.escape }),
+    ...(more.breakable && { breakable: more.breakable }),
+    ...(more.endsOn && { endsOn: [more.endsOn] }),
 });
 
 export const withFilter = (filter: SpellTargetFilter, o: Override): Override => ({

@@ -45,7 +45,10 @@
     "hideSpotted": " — 🎲 Скритність {total} проти пасивного Сприйняття {dc}, помічено",
     "hideHidden": " — 🎲 Скритність {total} проти пасивного Сприйняття {dc}, схований",
     "studySeen": " — 🔍 «{spell}»: Розслідування {total} проти СЛ {dc}, ви бачите крізь неї",
-    "studyFooled": " — 🔍 «{spell}»: Розслідування {total} проти СЛ {dc}, ілюзія переконлива"
+    "studyFooled": " — 🔍 «{spell}»: Розслідування {total} проти СЛ {dc}, ілюзія переконлива",
+    "breakFreeMiss": "🪢 {name}: атака по путах, що тримають {target} — {roll} проти КЗ {ac}, промах",
+    "breakFreeHit": "🪢 {name}: атака по путах, що тримають {target} — {roll} проти КЗ {ac}, {damage} шкоди, лишилось {hp} HP",
+    "breakFreeBroken": "🪢 {name}: атака по путах, що тримають {target} — {roll} проти КЗ {ac}, {damage} шкоди, пута зруйновано"
   },
   "effects": {
     "hidden": "Схований"

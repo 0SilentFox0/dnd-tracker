@@ -1,3 +1,4 @@
+import { breakFreeTargets } from './break-free';
 import { escapableEffect } from './grapple';
 import type { CoreActionKey } from './keys';
 import { CORE_ACTION_REGISTRY } from './registry';
@@ -71,6 +72,9 @@ function reachableTargets(
     const target = CORE_ACTION_REGISTRY[key].target;
 
     if (target === 'none') return [];
+
+    if (target === 'breakable')
+        return breakFreeTargets(actor, participants, map);
 
     const sideOk = (p: BattleParticipant) =>
         target === 'allyAdjacent'

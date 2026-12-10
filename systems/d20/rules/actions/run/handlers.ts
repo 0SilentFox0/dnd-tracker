@@ -19,6 +19,7 @@ import {
     upsertLabeled,
 } from '@/lib/utils/battle/kit';
 import { actionSaveEffects, standUpCost } from '@/systems/d20/rules/actions/availability';
+import { runBreakFree } from '@/systems/d20/rules/actions/break-free';
 import {
     disengageEffect,
     dodgeEffect,
@@ -396,6 +397,23 @@ const study: Handler<'study'> = ({
     };
 };
 
+const breakFree: Handler<'breakFree'> = (
+    { actor, spent, participants, rng, done },
+    body
+) => {
+    const result = runBreakFree({
+        actor,
+        participants: replaceParticipant(participants, spent),
+        targetId: body.targetId,
+        rng,
+    });
+
+    return {
+        participants: result.participants,
+        messages: [...done('🪢', spent).messages, result.message],
+    };
+};
+
 const ready: Handler<'ready'> = ({ spent, round, done }) =>
     done('⏳', {
         ...spent,
@@ -427,4 +445,5 @@ export const CORE_ACTION_HANDLERS: { [K in CoreActionKey]: Handler<K> } = {
     escape: (ctx) => asResult(runEscape(grappleInput(ctx))),
     saveAgain,
     study,
+    breakFree,
 };
