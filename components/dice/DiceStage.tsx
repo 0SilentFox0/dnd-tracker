@@ -13,16 +13,20 @@ import type { DiceEngine } from './engine';
 
 import { FX_LOAD_TIMEOUT_MS } from '@/components/fx/runtime/play';
 import type { DiceThrowSpec } from '@/lib/utils/battle/fx/dice';
+import type { DiceStyle } from '@/types/dice-style';
 
 export interface DiceStageHandle {
     play(spec: DiceThrowSpec): Promise<void>;
     cancel(): void;
+    preload(styles: readonly DiceStyle[]): void;
 }
 
 export const sceneLoader = { load: () => import('./scene') };
 
-export const DiceStage = forwardRef<DiceStageHandle, { overlay?: boolean }>(
-    function DiceStage({ overlay = false }, ref) {
+export const DiceStage = forwardRef<
+    DiceStageHandle,
+    { overlay?: boolean; contained?: boolean }
+>(function DiceStage({ overlay = false, contained = false }, ref) {
         const [mounted, setMounted] = useState(false);
 
         useEffect(() => setMounted(true), []);
@@ -32,6 +36,8 @@ export const DiceStage = forwardRef<DiceStageHandle, { overlay?: boolean }>(
         const engine = useRef<Promise<DiceEngine | null> | null>(null);
 
         const runs = useRef(0);
+
+        const queued = useRef<string[]>([]);
 
         useImperativeHandle(ref, () => {
             const load = async (): Promise<DiceEngine | null> => {
@@ -47,9 +53,16 @@ export const DiceStage = forwardRef<DiceStageHandle, { overlay?: boolean }>(
                 }
 
                 try {
-                    return host.current
+                    const created = host.current
                         ? await scene.createThreeDice(host.current)
                         : null;
+
+                    if (created && queued.current.length) {
+                        created.preload(queued.current);
+                        queued.current = [];
+                    }
+
+                    return created;
                 } catch (e) {
                     console.warn('dice stage', e);
 
@@ -83,6 +96,18 @@ export const DiceStage = forwardRef<DiceStageHandle, { overlay?: boolean }>(
                     runs.current++;
                     void engine.current?.then((e) => e?.cancel());
                 },
+                preload(styles) {
+                    const urls = [
+                        ...new Set(
+                            styles.flatMap((s) => (s.imageUrl ? [s.imageUrl] : []))
+                        ),
+                    ];
+
+                    if (!urls.length) return;
+
+                    if (engine.current) void engine.current.then((e) => e?.preload(urls));
+                    else queued.current.push(...urls);
+                },
             };
         }, []);
 
@@ -101,7 +126,11 @@ export const DiceStage = forwardRef<DiceStageHandle, { overlay?: boolean }>(
         const layer = (
             <div
                 ref={host}
-                className="fx-dice-layer fixed"
+                className={
+                    contained
+                        ? 'fx-dice-layer fx-dice-contained'
+                        : 'fx-dice-layer fixed'
+                }
                 style={overlay ? { zIndex: 70 } : undefined}
                 aria-hidden
             />

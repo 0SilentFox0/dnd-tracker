@@ -2,12 +2,10 @@ import {
     AmbientLight,
     BufferGeometry,
     CanvasTexture,
-    Color,
     DirectionalLight,
     Float32BufferAttribute,
     HemisphereLight,
     Mesh,
-    MeshStandardMaterial,
     PCFSoftShadowMap,
     PerspectiveCamera,
     PlaneGeometry,
@@ -17,17 +15,20 @@ import {
     WebGLRenderer,
 } from 'three';
 
+import { atlasGrid, atlasKey, drawAtlas, faceLabel } from './atlas';
 import {
     type Backend,
     createDiceEngine,
     type DiceEngine,
     type DieHandle,
 } from './engine';
+import { createImageCache } from './images';
+import { createDieMaterial } from './materials';
 
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
 import {
     cross,
     DIE_RADIUS,
-    DIM_NUMBERS,
     dot,
     getPolyhedron,
     len,
@@ -35,73 +36,7 @@ import {
 } from '@/lib/utils/battle/fx/dice';
 import type { DieSides } from '@/types/battle-actions';
 
-const CELL_PX = 128;
-
-const FACE_COLOR: Record<DieSides, string> = {
-    4: '#2f8f4e',
-    6: '#2f76b8',
-    8: '#b8512a',
-    10: '#7a3fc4',
-    12: '#b8922a',
-    20: '#5a46c8',
-};
-
-const FONT_PX: Record<DieSides, number> = {
-    4: 38,
-    6: 62,
-    8: 42,
-    10: 44,
-    12: 56,
-    20: 44,
-};
-
-const GOLD = 'vec3( 1.0, 0.78, 0.3 )';
-
-const DROPPED_DIM = 0.6;
-
-function atlasGrid(faceCount: number) {
-    const cols = Math.ceil(Math.sqrt(faceCount));
-
-    return { cols, rows: Math.ceil(faceCount / cols) };
-}
-
-export const faceLabel = (v: number, tens: boolean, units = false) =>
-    tens ? (v === 10 ? '00' : `${v}0`) : units && v === 10 ? '0' : String(v);
-
-function createAtlasCanvas(sides: DieSides, tens: boolean, units: boolean) {
-    const { cols, rows } = atlasGrid(sides);
-
-    const canvas = document.createElement('canvas');
-
-    canvas.width = cols * CELL_PX;
-    canvas.height = rows * CELL_PX;
-
-    const g = canvas.getContext('2d');
-
-    if (!g) throw new Error('2d context unavailable');
-
-    const size = FONT_PX[sides];
-
-    g.fillStyle = FACE_COLOR[sides];
-    g.fillRect(0, 0, canvas.width, canvas.height);
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.font = `800 ${size}px system-ui, sans-serif`;
-    g.fillStyle = '#fff';
-
-    for (let v = 1; v <= sides; v++) {
-        const cx = ((v - 1) % cols) * CELL_PX + CELL_PX / 2;
-
-        const cy = Math.floor((v - 1) / cols) * CELL_PX + CELL_PX / 2;
-
-        g.fillText(faceLabel(v, tens, units), cx, cy);
-
-        if (v === 6 || v === 9)
-            g.fillRect(cx - size * 0.28, cy + size * 0.46, size * 0.56, 3);
-    }
-
-    return canvas;
-}
+export { faceLabel };
 
 function buildMeshData(sides: DieSides, markValue: number) {
     const poly = getPolyhedron(sides);
@@ -155,50 +90,6 @@ function buildMeshData(sides: DieSides, markValue: number) {
     return { position, normal, uv, mark };
 }
 
-function dieMaterial(sides: DieSides, map: CanvasTexture, dropped: boolean) {
-    const settle = { value: 0 };
-
-    const drop = { value: dropped ? 1 : 0 };
-
-    const base = { value: new Color(FACE_COLOR[sides]) };
-
-    const material = new MeshStandardMaterial({
-        map,
-        roughness: 0.38,
-        metalness: 0.12,
-    });
-
-    material.onBeforeCompile = (shader) => {
-        shader.uniforms.uSettle = settle;
-        shader.uniforms.uBase = base;
-        shader.uniforms.uDropped = drop;
-        shader.vertexShader = shader.vertexShader
-            .replace(
-                '#include <common>',
-                '#include <common>\nattribute float faceMark;\nvarying float vMark;'
-            )
-            .replace(
-                '#include <begin_vertex>',
-                '#include <begin_vertex>\nvMark = faceMark;'
-            );
-        shader.fragmentShader = shader.fragmentShader
-            .replace(
-                '#include <common>',
-                '#include <common>\nuniform float uSettle;\nuniform vec3 uBase;\nuniform float uDropped;\nvarying float vMark;'
-            )
-            .replace(
-                '#include <map_fragment>',
-                `vec4 texel = texture2D( map, vMapUv );\ntexel.rgb = mix( texel.rgb, uBase, uSettle * ${DIM_NUMBERS.toFixed(2)} * ( 1.0 - vMark ) );\ndiffuseColor *= texel;\ndiffuseColor.rgb *= 1.0 - uSettle * uDropped * ${DROPPED_DIM.toFixed(2)};`
-            )
-            .replace(
-                '#include <emissivemap_fragment>',
-                `#include <emissivemap_fragment>\ntotalEmissiveRadiance += mix( uBase, ${GOLD}, 0.35 ) * uSettle * vMark * 0.22 * ( 1.0 - uDropped );`
-            );
-    };
-
-    return { material, settle };
-}
-
 function createBackend(host: HTMLElement): Backend {
     const renderer = new WebGLRenderer({ alpha: true, antialias: true });
 
@@ -234,7 +125,22 @@ function createBackend(host: HTMLElement): Backend {
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
-    const atlases = new Map<string, CanvasTexture>();
+    interface AtlasEntry {
+        texture: CanvasTexture;
+        redraw: (image: HTMLImageElement | null) => void;
+        url: string | null;
+    }
+
+    const atlases = new Map<string, AtlasEntry>();
+
+    const images = createImageCache((url) => {
+        atlases.forEach((entry) => {
+            if (entry.url !== url) return;
+
+            entry.redraw(images.get(url));
+            entry.texture.needsUpdate = true;
+        });
+    });
 
     return {
         resize(width, height, rig) {
@@ -258,18 +164,30 @@ function createBackend(host: HTMLElement): Backend {
             dropped = false,
             tens = false,
             units = false,
+            style = CLASSIC_DICE_STYLE,
         }): DieHandle {
-            const atlasKey = `${sides}${tens ? 't' : ''}${units ? 'u' : ''}`;
+            const key = atlasKey(sides, tens, units, style);
 
-            let atlas = atlases.get(atlasKey);
+            let entry = atlases.get(key);
 
-            if (!atlas) {
-                atlas = new CanvasTexture(
-                    createAtlasCanvas(sides, tens, units)
-                );
-                atlas.colorSpace = SRGBColorSpace;
-                atlas.anisotropy = 4;
-                atlases.set(atlasKey, atlas);
+            if (!entry) {
+                const url = style.imageUrl;
+
+                if (url) images.preload(url);
+
+                const canvas = document.createElement('canvas');
+
+                const redraw = (image: HTMLImageElement | null) =>
+                    drawAtlas(canvas, { sides, tens, units, style, image });
+
+                redraw(url ? images.get(url) : null);
+
+                const texture = new CanvasTexture(canvas);
+
+                texture.colorSpace = SRGBColorSpace;
+                texture.anisotropy = 4;
+                entry = { texture, redraw, url };
+                atlases.set(key, entry);
             }
 
             const data = buildMeshData(sides, value);
@@ -290,7 +208,12 @@ function createBackend(host: HTMLElement): Backend {
                 new Float32BufferAttribute(data.mark, 1)
             );
 
-            const { material, settle } = dieMaterial(sides, atlas, dropped);
+            const { material, settle } = createDieMaterial(
+                style,
+                sides,
+                entry.texture,
+                dropped
+            );
 
             const mesh = new Mesh(geometry, material);
 
@@ -312,10 +235,14 @@ function createBackend(host: HTMLElement): Backend {
                 },
             };
         },
+        preload(urls) {
+            urls.forEach((u) => images.preload(u));
+        },
         render: () => renderer.render(scene, camera),
         dispose() {
-            atlases.forEach((t) => t.dispose());
+            atlases.forEach((e) => e.texture.dispose());
             atlases.clear();
+            images.dispose();
             shadowGeometry.dispose();
             shadowMaterial.dispose();
             renderer.forceContextLoss();
