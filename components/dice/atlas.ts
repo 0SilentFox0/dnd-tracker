@@ -1,3 +1,5 @@
+import { PROFILES } from './atlas-profiles';
+
 import { contrastTextColor } from '@/lib/theme/contrast-text-color';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import {
@@ -10,10 +12,9 @@ import {
     needsOutline,
     paintSurface,
     styleKey,
-    type SurfaceKind,
 } from '@/lib/utils/dice-style';
 import type { DieSides } from '@/types/battle-actions';
-import type { DiceMaterial, DiceStyle } from '@/types/dice-style';
+import type { DiceStyle } from '@/types/dice-style';
 
 export const CELL_PX = 256;
 
@@ -26,85 +27,6 @@ const FONT_PX: Record<DieSides, number> = {
     10: 88,
     12: 112,
     20: 88,
-};
-
-interface Profile {
-    frequency: number;
-    octaves: number;
-    contrast: number;
-    albedoAlpha: number;
-    speckles: number;
-    cracks: number;
-    scratches: number;
-    edge: number;
-    sheen: number;
-    stars?: number;
-    surface?: SurfaceKind;
-}
-
-const FLAT: Profile = {
-    frequency: 0,
-    octaves: 0,
-    contrast: 0,
-    albedoAlpha: 0,
-    speckles: 0,
-    cracks: 0,
-    scratches: 0,
-    edge: 0,
-    sheen: 0,
-};
-
-const PROFILES: Partial<Record<DiceMaterial, Profile>> = {
-    stone: {
-        frequency: 16,
-        octaves: 5,
-        contrast: 1.6,
-        albedoAlpha: 0.9,
-        speckles: 480,
-        cracks: 0.7,
-        scratches: 0,
-        edge: 0.4,
-        sheen: 0,
-    },
-    metal: {
-        frequency: 28,
-        octaves: 4,
-        contrast: 0.8,
-        albedoAlpha: 0.3,
-        speckles: 0,
-        cracks: 0,
-        scratches: 16,
-        edge: 0.18,
-        sheen: 0.3,
-    },
-    glass: {
-        frequency: 10,
-        octaves: 3,
-        contrast: 0.35,
-        albedoAlpha: 0.12,
-        speckles: 0,
-        cracks: 0,
-        scratches: 0,
-        edge: 0,
-        sheen: 0.14,
-    },
-    wood: {
-        ...FLAT,
-        edge: 0.22,
-        surface: 'wood',
-    },
-    marble: {
-        ...FLAT,
-        edge: 0.16,
-        sheen: 0.1,
-        surface: 'marble',
-    },
-    nebula: {
-        ...FLAT,
-        edge: 0.34,
-        stars: 46,
-        surface: 'nebula',
-    },
 };
 
 export interface AtlasCanvases {
@@ -266,7 +188,13 @@ export function drawAtlas(
             tint.data.set(surface.rgba);
             bump.putImageData(tint, 0, 0);
             g.imageSmoothingEnabled = true;
-            g.drawImage(canvases.bump as HTMLCanvasElement, 0, 0, width, height);
+            g.drawImage(
+                canvases.bump as HTMLCanvasElement,
+                0,
+                0,
+                width,
+                height
+            );
         }
 
         const data = bump.createImageData(dev(auxW), dev(auxH));
@@ -285,7 +213,13 @@ export function drawAtlas(
             g.globalCompositeOperation = 'overlay';
             g.globalAlpha = profile.albedoAlpha;
             g.imageSmoothingEnabled = true;
-            g.drawImage(canvases.bump as HTMLCanvasElement, 0, 0, width, height);
+            g.drawImage(
+                canvases.bump as HTMLCanvasElement,
+                0,
+                0,
+                width,
+                height
+            );
             g.restore();
         }
 
@@ -295,7 +229,13 @@ export function drawAtlas(
             rough.save();
             rough.globalCompositeOperation = 'overlay';
             rough.globalAlpha = 0.9;
-            rough.drawImage(canvases.bump as HTMLCanvasElement, 0, 0, auxW, auxH);
+            rough.drawImage(
+                canvases.bump as HTMLCanvasElement,
+                0,
+                0,
+                auxW,
+                auxH
+            );
             rough.restore();
         }
     }
@@ -306,7 +246,12 @@ export function drawAtlas(
     }
 
     const inkGradient = (cy: number) => {
-        const gradient = g.createLinearGradient(0, cy - size / 2, 0, cy + size / 2);
+        const gradient = g.createLinearGradient(
+            0,
+            cy - size / 2,
+            0,
+            cy + size / 2
+        );
 
         gradient.addColorStop(0, shade(style.ink, 0.28));
         gradient.addColorStop(0.55, style.ink);
@@ -362,7 +307,9 @@ export function drawAtlas(
             for (let i = 0; i < profile.speckles; i++) {
                 const dark = rand() < 0.6;
 
-                g.fillStyle = dark ? 'rgba(0,0,0,0.3)' : 'rgba(255,240,210,0.16)';
+                g.fillStyle = dark
+                    ? 'rgba(0,0,0,0.3)'
+                    : 'rgba(255,240,210,0.16)';
                 g.fillRect(
                     x0 + rand() * CELL_PX,
                     y0 + rand() * CELL_PX,

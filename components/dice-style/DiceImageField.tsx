@@ -60,7 +60,7 @@ export function DiceImageField({
                         inputLabel={t('inputLabel')}
                         disabled={pending}
                         onFile={(file) => void onFile(file)}
-                        className="size-28 flex-col gap-1 rounded-md border-2 border-dashed border-hud-accent-2 bg-transparent text-base text-hud-accent-fg [&_svg]:size-6"
+                        className="size-28 flex-col gap-1 rounded-lg border-2 border-dashed border-hud-accent-2 bg-transparent text-base text-hud-accent-fg [&_svg]:size-6"
                     >
                         <Upload />
                         {draft.imageUrl ? t('replace') : t('upload')}

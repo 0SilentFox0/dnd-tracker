@@ -58,7 +58,7 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
                 ),
             }}
             options={{ flat: true }}
-            className="dice-page max-w-none sm:border sm:border-hud-accent-2/40 sm:p-12 [&>.hud-form-actions]:mt-8 [&>.hud-form-actions]:items-center [&>.hud-form-actions]:gap-6 [&>.hud-form-actions]:!p-0 [&>.hud-form-head]:mb-8 [&_h1]:!text-3xl [&_header]:!px-0 [&_header]:py-0"
+            className="dice-page max-w-none sm:border sm:border-hud-accent-2/40 sm:p-12 [&_h1]:!text-3xl [&_header]:!px-0 [&_header]:py-0 [&>.hud-form-actions]:mt-8 [&>.hud-form-actions]:items-center [&>.hud-form-actions]:gap-6 [&>.hud-form-actions]:!p-0 [&>.hud-form-head]:mb-8"
             actions={
                 <>
                     <Button
@@ -72,7 +72,8 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
                     </Button>
                     <Button
                         type="button"
-                        className="gold-inner hud-sc h-14 min-w-52 rounded-md bg-gradient-to-b from-hud-accent-fg to-hud-accent-2 text-xl disabled:opacity-40"
+                        size="lg"
+                        className="gold-inner hud-sc min-w-52 rounded-lg bg-gradient-to-b from-hud-accent-fg to-hud-accent-2 text-xl disabled:opacity-50"
                         disabled={!dirty || saving.isPending}
                         onClick={() => void onSave()}
                     >

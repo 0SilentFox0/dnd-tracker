@@ -105,6 +105,8 @@ const DICE_THREE_FILES = [
     'components/dice/die-factory.ts',
     'components/dice/face-pose.ts',
     'components/dice/showcase.ts',
+    'components/dice/showcase-stage.ts',
+    'components/dice/showcase-textures.ts',
     'components/dice/preset-render.ts',
 ];
 
