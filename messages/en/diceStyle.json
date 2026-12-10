@@ -1,0 +1,46 @@
+{
+  "title": "Dice",
+  "subtitle": "Your dice look the same to everyone in your campaigns.",
+  "preview": {
+    "label": "Preview",
+    "rollAgain": "Roll again"
+  },
+  "presets": {
+    "label": "Preset",
+    "classic": "Classic",
+    "dragon-gold": "Dragon gold",
+    "ice-crystal": "Ice crystal",
+    "obsidian": "Obsidian",
+    "bone": "Bone",
+    "custom": "Custom"
+  },
+  "material": {
+    "label": "Material",
+    "plastic": "Plastic",
+    "metal": "Metal",
+    "glass": "Glass",
+    "stone": "Stone"
+  },
+  "colors": {
+    "title": "Colors",
+    "face": "d{sides} face",
+    "ink": "Number color",
+    "sameForAll": "Same color for all dice"
+  },
+  "image": {
+    "title": "Image",
+    "hint": "A square picture drawn on the face that shows the result.",
+    "upload": "Upload",
+    "replace": "Replace",
+    "remove": "Remove",
+    "inputLabel": "Dice image file",
+    "opacity": "Image opacity",
+    "alt": "Dice image preview"
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "reset": "Reset to default",
+    "saveError": "Could not save the dice style"
+  }
+}

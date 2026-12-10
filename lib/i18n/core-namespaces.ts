@@ -64,6 +64,7 @@ const SITE_NAMESPACES = [
     'whatsNew',
     'help',
     'feedback',
+    'diceStyle',
     'quests',
     'ai',
     'assistant',

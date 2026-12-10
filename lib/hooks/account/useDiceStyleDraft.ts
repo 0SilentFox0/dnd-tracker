@@ -50,3 +50,5 @@ export function useDiceStyleDraft(initial: DiceStyle) {
 
     return { draft, dirty, actions };
 }
+
+export type DiceStyleDraftActions = ReturnType<typeof useDiceStyleDraft>['actions'];

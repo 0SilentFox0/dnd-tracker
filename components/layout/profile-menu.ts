@@ -1,6 +1,7 @@
 import {
     CircleHelp,
     Crown,
+    Dices,
     Globe,
     KeyRound,
     LogOut,
@@ -16,6 +17,7 @@ type ProfileMenuId =
     | 'feedback'
     | 'password'
     | 'preferences'
+    | 'dice'
     | 'soundLibrary'
     | 'aiKeys'
     | 'subscription'
@@ -35,6 +37,7 @@ export const PROFILE_MENU: readonly ProfileMenuEntry[] = [
         labelKey: 'preferences',
         href: '/settings/preferences',
     },
+    { id: 'dice', icon: Dices, labelKey: 'dice', href: '/settings/dice' },
     {
         id: 'password',
         icon: KeyRound,

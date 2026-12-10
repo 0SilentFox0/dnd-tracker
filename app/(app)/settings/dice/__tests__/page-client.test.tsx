@@ -1,0 +1,74 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { DiceStyleClient } from '../page-client';
+
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+
+const save = vi.fn(async () => undefined);
+
+vi.mock('@/components/dice/DiceStage', () => ({
+    DiceStage: () => <div data-testid="stage" />,
+}));
+vi.mock('@/lib/hooks/account', async (importActual) => ({
+    ...(await importActual<typeof import('@/lib/hooks/account')>()),
+    useDiceStyle: () => ({
+        style: CLASSIC_DICE_STYLE,
+        saved: null,
+        isLoading: false,
+    }),
+    useSaveDiceStyle: () => ({ save, isPending: false, error: null }),
+    useResetDiceStyle: () => ({ reset: vi.fn(), isPending: false }),
+    useDiceImageUpload: () => ({ upload: vi.fn(), pending: false }),
+}));
+
+afterEach(cleanup);
+
+const pressed = (name: RegExp) =>
+    screen.getByRole('button', { name }).getAttribute('aria-pressed');
+
+describe('DiceStyleClient', () => {
+    it('renders presets, material and colour inputs', () => {
+        render(<DiceStyleClient />);
+
+        expect(screen.getAllByRole('button', { name: /presets\./ })).toHaveLength(
+            6
+        );
+        expect(screen.getAllByRole('radio')).toHaveLength(4);
+        expect(screen.getAllByLabelText(/colors\.face/)).not.toHaveLength(0);
+        expect(screen.getByLabelText('diceStyle.colors.ink')).toBeTruthy();
+    });
+
+    it('marks a picked preset as pressed', () => {
+        render(<DiceStyleClient />);
+
+        fireEvent.click(screen.getByRole('button', { name: /presets\.obsidian/ }));
+
+        expect(pressed(/presets\.obsidian/)).toBe('true');
+        expect(pressed(/presets\.classic/)).toBe('false');
+    });
+
+    it('switches to Custom on a colour change, enables Save and saves the draft', () => {
+        render(<DiceStyleClient />);
+
+        const saveButton = screen.getByRole('button', {
+            name: 'diceStyle.actions.save',
+        });
+
+        expect(saveButton).toHaveProperty('disabled', true);
+
+        fireEvent.change(screen.getByLabelText('diceStyle.colors.ink'), {
+            target: { value: '#123456' },
+        });
+
+        expect(pressed(/presets\.custom/)).toBe('true');
+        expect(saveButton).toHaveProperty('disabled', false);
+
+        fireEvent.click(saveButton);
+
+        expect(save).toHaveBeenCalledWith(
+            expect.objectContaining({ preset: null, ink: '#123456' })
+        );
+    });
+});

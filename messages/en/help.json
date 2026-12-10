@@ -563,5 +563,30 @@
         "b1": "The reference is read-only: to pick a skill or spell for your hero, use the sheet."
       }
     }
+  },
+  "dice-style": {
+    "title": "Dice appearance",
+    "summary": "Choose how your 3D dice look.",
+    "sections": {
+      "s0": {
+        "heading": "What it is",
+        "b0": "Every player and DM can give their dice a look of their own. Other people in your campaigns see it when you roll in battle, on the show page or from your character sheet."
+      },
+      "s1": {
+        "heading": "How to change it",
+        "b0": "Open Profile → Dice. The live preview throws every die type in the style you are editing.",
+        "b1": {
+          "i0": "Pick a preset, or start from Classic.",
+          "i1": "Change the material and the colors; any manual edit switches the preset to Custom.",
+          "i2": "Optionally upload a square picture and set its opacity.",
+          "i3": "Press Save. \"Reset to default\" returns to Classic and removes the picture."
+        }
+      },
+      "s2": {
+        "heading": "Good to know",
+        "b0": "The picture is shown on the face with the result and cropped to a square. If a style cannot be loaded, the dice fall back to Classic and the roll is never delayed.",
+        "b1": "Open the dice settings"
+      }
+    }
   }
 }

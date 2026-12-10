@@ -6,6 +6,7 @@ describe('PROFILE_MENU', () => {
     it('has unique ids in the expected order', () => {
         expect(PROFILE_MENU.map((e) => e.id)).toEqual([
             'preferences',
+            'dice',
             'password',
             'aiKeys',
             'subscription',
