@@ -74,6 +74,18 @@ Decision (owner, 2026-12-10): kind shards are dropped (5.8 KB for high complexit
 - [ ] **Step 4:** Lower `route-budgets.ts` for the four routes (and any route sharing the changed layout chain) to measured + ~0.3 KB; run `scope-size.test.ts`; confirm savings >= 12 KB uk on the pilot, else report numbers (then add lever b/c only for routes that miss, measured the same way).
 - [ ] **Step 5:** Gates `pnpm cycles`, `pnpm exec tsc --noEmit`, `pnpm test:ratchets`; eslint on touched files; commit `perf(i18n): narrow edit-route scopes`.
 
+### Task 3b: Flag-subset schemas via `content_schema` (headroom option A, owner chose it)
+
+Spec: `docs/superpowers/specs/2026-12-10-effect-registry-budgets-headroom-options.md` option A. AI contract only; public OpenAPI and limits untouched except lowering.
+
+**Files:** `lib/server/content/tool-schemas.ts` (stub `Effect.flag` subsets the way `EFFECT_STOPS` stubs other unions; `content_schema(kind, effectKind:'flag', flag?)`), the `content_schema` tool definition/validation (400 with the list of known flags like `effectKind`), `lib/constants/ai.ts` (`schemaToolChars` lowered to measured + ~500), tests in `lib/server/content/__tests__/tool-schemas.test.ts`.
+
+**Interfaces:** Consumes existing `STOPS`/`EFFECT_STOPS`, `build`, `content_schema`. Produces `content_schema` returning one flag subset for a known `flag`, a stub (pointing at this call) for the unscoped flag union.
+
+- [ ] **Step 1:** Failing tests: (a) unscoped abilities/spells schema contains a stub for flag subsets, not the subsets; (b) every flag id in the registry resolves through `content_schema(..., flag)`; (c) unknown flag -> 400 listing known flags; (d) no single subset exceeds `schemaToolChars`; (e) a synthetic extra flag field in a fixture leaves the unscoped schema size unchanged.
+- [ ] **Step 2:** Implement; run `pnpm test:run lib/server/content/__tests__/tool-schemas.test.ts` plus the AI tool tests that import it (`pnpm test:related lib/server/content/tool-schemas.ts`).
+- [ ] **Step 3:** Lower `schemaToolChars`; update `docs/architecture/ai.md`; eslint touched files; `pnpm cycles`; commit `feat(ai): flag-subset schemas via content_schema`.
+
 ### Task 4: Live run (Sonnet browser agent, only if Task 3 was built)
 
 - [ ] **Step 1:** `pnpm build && pnpm start` in the worktree against the local DB (next start, not dev); use test accounts from the `reference-test-accounts` memory (DM account; never the main email for mail).
