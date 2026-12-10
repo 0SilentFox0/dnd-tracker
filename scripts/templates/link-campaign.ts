@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 // tsx scripts/templates/link-campaign.ts <campaignId> <templateKey|templateId> [--apply] [--locale uk]
-//   [--map pairs.json] [--offer-new] [--no-lineage] [--kinds a,b] [--allow-remote] [--backup file] | --rollback backup.json
+//   [--map pairs.json] [--offer-new] [--accept-new-requires] [--no-lineage] [--kinds a,b] [--allow-remote] [--backup file] | --rollback backup.json
 //   rollback is only safe before any sync ran after linking (it restores the saved baseline)
 import { readFileSync } from 'node:fs';
 
@@ -77,7 +77,7 @@ async function main(argv: string[]) {
         return;
     }
 
-    const problems = blockers(plan);
+    const problems = blockers(plan, argv.includes('--accept-new-requires'));
 
     if (problems.length) throw new Error(`refusing to apply: ${problems.join('; ')}`);
 

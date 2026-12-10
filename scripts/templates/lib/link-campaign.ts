@@ -272,10 +272,10 @@ export function formatPlan(plan: LinkPlan): string {
     return lines.join('\n');
 }
 
-export function blockers(plan: LinkPlan): string[] {
+export function blockers(plan: LinkPlan, acceptRequires = false): string[] {
     return [
         ...plan.errors,
-        ...(plan.requiresUnlinked.length
+        ...(plan.requiresUnlinked.length && !acceptRequires
             ? [`requiresUnlinked is not empty (${plan.requiresUnlinked.length})`]
             : []),
     ];
