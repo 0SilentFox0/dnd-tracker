@@ -16,9 +16,7 @@ export function useDiceStyle() {
         staleTime: Infinity,
     });
 
-    const saved = data ?? null;
-
-    return { style: saved ?? CLASSIC_DICE_STYLE, saved, isLoading };
+    return { style: data ?? CLASSIC_DICE_STYLE, isLoading };
 }
 
 export function useSaveDiceStyle() {

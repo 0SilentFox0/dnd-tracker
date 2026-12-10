@@ -25,10 +25,6 @@ export const diceStyleApi = {
             method: 'PUT',
             body: JSON.stringify({ url }),
         }),
-    removeImage: () =>
-        request<{ ok: true }>('/api/account/dice-style/image', {
-            method: 'DELETE',
-        }),
     campaign: (campaignId: string) =>
         request<CampaignDiceStyles>(
             `/api/campaigns/${campaignId}/dice-styles`,
