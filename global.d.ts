@@ -30,6 +30,7 @@ import type contentCopy from './messages/uk/contentCopy.json';
 import type contentImport from './messages/uk/contentImport.json';
 import type dashboard from './messages/uk/dashboard.json';
 import type demoTours from './messages/uk/demoTours.json';
+import type diceStyle from './messages/uk/diceStyle.json';
 import type editors from './messages/uk/editors.json';
 import type errors from './messages/uk/errors.json';
 import type feats from './messages/uk/feats.json';
@@ -117,6 +118,7 @@ declare module 'next-intl' {
             mapStamps: typeof mapStamps;
             worldLocation: typeof worldLocation;
             richPage: typeof richPage;
+            diceStyle: typeof diceStyle;
             // <systems:generated>
             battleD20: typeof import('./messages/uk/battleD20.json');
             battleMorale: typeof import('./messages/uk/battleMorale.json');

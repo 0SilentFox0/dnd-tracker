@@ -47,7 +47,7 @@ describe('diceThrowsOf', () => {
                             targetId: 't',
                             dice: [
                                 { sides: 20, value: 4 },
-                                { sides: 20, value: 18, rollerId: 'a', chosen: true },
+                                { sides: 20, value: 18, chosen: true },
                             ],
                         },
                     ],

@@ -5,12 +5,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { DICE_PREVIEW_DEBOUNCE_MS, useDicePreview } from '../useDicePreview';
 
 import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import type { DiceThrowSpec } from '@/lib/utils/battle/fx/dice/from-action';
 
 describe('useDicePreview', () => {
     it('throws on mount and debounces re-throws after draft changes', () => {
         vi.useFakeTimers();
 
-        const play = vi.fn(async () => undefined);
+        const play = vi.fn(async (_spec: DiceThrowSpec) => undefined);
 
         const stage = { current: { play, preload: vi.fn() } };
 
