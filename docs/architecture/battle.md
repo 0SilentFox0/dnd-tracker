@@ -628,7 +628,7 @@ Spell reducer/payload facade — `flows/spell-flow.ts` (guards — `spell-flow-g
 
 ## Вигляд кубиків у FX
 
-Кожен кубик у `DiceFxGroup` несе `rollerId` (хто кинув; для рятівних кидків заклинання - власники цілей), `styleDice` (`lib/utils/battle/fx/dice/style.ts`) підставляє `DiceStyle` через резолвер `useDiceStyleResolver` (`lib/hooks/battle/fx`) на основі `useCampaignDiceStyles` і `initiativeOrder` (учасник поза чергою або без стилю = Classic). Картинка вантажиться асинхронно, кидок її не чекає; збій картинки/CORS мовчки дає Classic-грані (`console.warn`). Рендер: `components/dice/{atlas,materials,images}.ts`.
+Кожен кубик у `DiceFxGroup` несе `rollerId` (хто кинув; для рятівних кидків заклинання - власники цілей), `styleDice` (`lib/utils/battle/fx/dice/style.ts`) підставляє `DiceStyle` через резолвер `useDiceStyleResolver` (`lib/hooks/battle/fx`) на основі `useCampaignDiceStyles` і `initiativeOrder` (учасник поза чергою або без стилю = Classic). Картинка вантажиться асинхронно, кидок її не чекає; збій картинки/CORS мовчки дає Classic-грані (`console.warn`). Рендер: `components/dice/{die-factory,atlas,materials,images}.ts` (той самий `die-factory`, що й вітрина в налаштуваннях; матеріали й пресети — [platform.md](platform.md#вигляд-кубиків-dice-style)). Підписи d% у атласі 0.74× розміру, щоб двозначні числа вміщалися на грані.
 
 ## Бойова частина Ч12 (покриття здібностей)
 

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16 App Router, React 19, TanStack Query, Prisma 6 (Postgres/Supabase), Supabase Storage, three.js 0.186, Zod, next-intl, Vitest.
 
-**Spec:** `docs/superpowers/specs/2026-12-10-dice-appearance-design.md`
+**Spec:** `docs/archive/superpowers/2026-12-10-dice-appearance-design.md`
 
 ## Global Constraints
 
