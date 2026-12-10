@@ -27,11 +27,20 @@ const SCENES = /^\/(world|battles\/[^/]+)$/;
 export default function Loading() {
     const path = usePathname().replace(/^\/campaigns\/[^/]+/, '');
 
-    if (path.startsWith('/dm')) return <DmRouteSkeleton path={path.slice(3) || '/'} />;
-
     if (SCENES.test(path)) return null;
 
     const Match = ROUTES.find(([re]) => re.test(path))?.[1];
 
-    return Match ? <Match /> : <CampaignDashboardSkeleton />;
+    return (
+        <>
+            <div aria-hidden className="shell-header-placeholder" />
+            {path.startsWith('/dm') ? (
+                <DmRouteSkeleton path={path.slice(3) || '/'} />
+            ) : Match ? (
+                <Match />
+            ) : (
+                <CampaignDashboardSkeleton />
+            )}
+        </>
+    );
 }

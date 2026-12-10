@@ -30,7 +30,7 @@ export function DmPartyCard({
         : 0;
 
     return (
-        <HudPanel data-tour="dashboard.party">
+        <HudPanel className="hud-frame" data-tour="dashboard.party">
             <HudSection
                 header={
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -74,7 +74,7 @@ export function DmPartyCard({
                             <HudCard
                                 asChild
                                 key={hero.id}
-                                className="grid min-w-0 gap-3 p-3.5 transition-colors hover:border-hud-muted hover:bg-hud-raised"
+                                className="hud-frame grid min-w-0 gap-3 p-3.5 transition-colors hover:bg-hud-raised"
                             >
                                 <Link
                                     href={`/campaigns/${campaignId}/dm/characters/${hero.id}`}

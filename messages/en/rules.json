@@ -1,27 +1,4 @@
 {
-  "page": {
-    "title": "Campaign rules",
-    "groups": {
-      "system": "System",
-      "combat": "Combat",
-      "characters": "Characters",
-      "world": "World",
-      "other": "Other"
-    },
-    "changed": "Changed",
-    "more": "+{count} more",
-    "changes": "Changes",
-    "noChanges": "No changes yet",
-    "resetSection": "Reset section",
-    "filter": "Filter sections",
-    "changedBadge": "changed",
-    "toc": "Contents",
-    "changeSystem": "Change",
-    "aside": {
-      "composition": "System",
-      "changed": "Changed sections"
-    }
-  },
   "form": {
     "hint": "Changes apply to new battles; a battle already in progress uses the rules fixed at its start",
     "saveFailed": "Could not save the rules"

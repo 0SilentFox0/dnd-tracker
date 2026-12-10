@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { SwitchField } from '@/components/ui/switch-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { cn } from '@/lib/utils';
 import type { ModuleToggle } from '@/lib/utils/rules/systems/catalog';
 
 const REASON_KEYS = {
@@ -24,7 +25,7 @@ export function ModuleStep({
     const tTerms = useTranslator('gameTerms');
 
     return (
-        <ul className="space-y-3">
+        <ul className="grid gap-2 @lg:grid-cols-2 @5xl:grid-cols-3">
             {toggles.map((toggle) => {
                 const name = tTerms(`module.${toggle.id}.name`);
 
@@ -39,7 +40,12 @@ export function ModuleStep({
                 return (
                     <li
                         key={toggle.id}
-                        className="border-hud-border rounded-lg border px-3 py-2"
+                        className={cn(
+                            'rounded-lg border px-3 py-2.5 transition-colors',
+                            toggle.active
+                                ? 'border-hud-accent/30 bg-hud-panel-2/40'
+                                : 'border-hud-edge'
+                        )}
                     >
                         <SwitchField
                             id={`rules-module-${toggle.id}`}
@@ -60,6 +66,7 @@ export function ModuleStep({
                             checked={toggle.active}
                             disabled={!toggle.available || isDisabled}
                             onCheckedChange={(on) => set(toggle.id, on)}
+                            className="items-start"
                         />
                     </li>
                 );

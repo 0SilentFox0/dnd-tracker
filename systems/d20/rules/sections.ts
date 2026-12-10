@@ -75,7 +75,7 @@ export const D20_SECTIONS: SectionsContribution = {
         },
         formulas: {
             owner: 'd20',
-            group: 'characters',
+            group: 'checks',
             mechanic: true,
             items: sectionItems('formulas'),
         },
@@ -92,7 +92,7 @@ export const D20_SECTIONS: SectionsContribution = {
         },
         saves: {
             owner: 'd20',
-            group: 'combat',
+            group: 'checks',
             mechanic: true,
             items: sectionItems('saves'),
         },
@@ -104,7 +104,7 @@ export const D20_SECTIONS: SectionsContribution = {
         },
         conditions: {
             owner: 'd20',
-            group: 'combat',
+            group: 'survival',
             mechanic: true,
             items: sectionItems('conditions'),
             patchExtras: {
@@ -124,13 +124,20 @@ export const D20_SECTIONS: SectionsContribution = {
         },
         classes: {
             owner: 'd20',
-            group: 'characters',
+            group: 'heroes',
             mechanic: true,
             items: sectionItems('classes'),
         },
     },
     extend: {
-        outOfCombat: sectionItems('outOfCombat', ['longRestHitDice']),
+        outOfCombat: Object.fromEntries(
+            Object.entries(sectionItems('outOfCombat', ['longRestHitDice'])).map(
+                ([key, item]) => [
+                    key,
+                    { ...item, dependsOn: [{ path: 'outOfCombat.persistResources' }] },
+                ]
+            )
+        ),
         encounters: sectionItems('encounters', ['edition', 'autoXp']),
         items: sectionItems('items', ['attunementLimit']),
     },

@@ -23,7 +23,7 @@ export function ChipRow<T>({
     render: (item: T) => ReactNode;
     className?: string;
 }) {
-    const t = useTranslations('rules.page');
+    const t = useTranslations('rulesBuilder.page');
 
     const [expanded, setExpanded] = useState(false);
 

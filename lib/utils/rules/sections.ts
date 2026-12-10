@@ -1,5 +1,7 @@
 import type { z } from 'zod';
 
+import type { RulesGroup } from './groups';
+
 import { isRecord } from '@/lib/utils/common/is-record';
 import { type Composition } from '@/lib/utils/rules/systems/catalog';
 import {
@@ -13,9 +15,16 @@ export interface RulesItem<T = unknown> {
     default: T;
     /** Old value of another shape → the current one; `undefined` means "cannot read it" */
     upgrade?(legacy: unknown): T | undefined;
+    /** The item only matters while every listed rule holds; paths are `section.item` */
+    dependsOn?: readonly RuleDependency[];
 }
 
-export type RulesGroup = 'system' | 'combat' | 'characters' | 'world';
+export interface RuleDependency {
+    path: string;
+    /** Required value of the rule; defaults to `true` */
+    equals?: unknown;
+}
+
 
 export interface RulesSection {
     /** Module id or "core" */
@@ -25,8 +34,10 @@ export interface RulesSection {
     refine?(value: Record<string, unknown>): boolean;
     refineMessage?: string;
     mechanic: boolean;
-    /** Table-of-contents group in the rule book; no group lands under "other" */
+    /** Dashboard group; a section without one lands under "advanced" */
     group?: RulesGroup;
+    /** Menu entry inside the group page; defaults to the section key */
+    subgroup?: string;
     /** Namespace holding `label` and `description` of the section when it is not core (`rules.mechanics.<name>`) */
     labels?: string;
     /** Last touch on the value the form sends (e.g. fill blanks) */

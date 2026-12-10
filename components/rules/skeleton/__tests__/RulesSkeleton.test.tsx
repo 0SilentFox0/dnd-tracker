@@ -10,7 +10,13 @@ it('mirrors the rules book: rail, sections, aside', () => {
     const { container } = render(<RulesSkeleton />);
 
     expect(screen.getByRole('status').getAttribute('aria-busy')).toBe('true');
-    expect(container.querySelectorAll('[data-slot="skeleton-rules-tab"]')).toHaveLength(8);
-    expect(container.querySelectorAll('[data-slot="skeleton-rules-section"]')).toHaveLength(2);
-    expect(container.querySelectorAll('[data-slot="skeleton-rules-aside"]')).toHaveLength(1);
+    expect(
+        container.querySelectorAll('[data-slot="skeleton-rules-tab"]')
+    ).toHaveLength(8);
+    expect(
+        container.querySelectorAll('[data-slot="skeleton-rules-section"]')
+    ).toHaveLength(2);
+    expect(
+        container.querySelectorAll('[data-slot="skeleton-rules-aside"]')
+    ).toHaveLength(1);
 });

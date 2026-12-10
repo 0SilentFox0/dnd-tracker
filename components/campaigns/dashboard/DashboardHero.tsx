@@ -49,7 +49,7 @@ export function DashboardHero({
         <>
             <HudPanel
                 as="div"
-                className="dashboard-hero"
+                className="dashboard-hero hud-frame"
                 data-tour="dashboard.header"
             >
                 <div className="dashboard-hero-art" aria-hidden="true">

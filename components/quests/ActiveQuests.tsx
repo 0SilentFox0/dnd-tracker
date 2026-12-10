@@ -1,9 +1,47 @@
 import Link from 'next/link';
 
-import { HudPanel } from '@/components/hud/page';
+import { HudPanel, HudTileArt } from '@/components/hud/page';
+import { Button } from '@/components/ui/button';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { readActiveQuestSummary } from '@/lib/server/quests/store';
+import { cn } from '@/lib/utils';
+
+const MAX_MARKS = 8;
+
+function ObjectiveMarks({
+    done,
+    total,
+    label,
+}: {
+    done: number;
+    total: number;
+    label: string;
+}) {
+    return (
+        <div className="flex items-center gap-2" role="img" aria-label={label}>
+            {total <= MAX_MARKS && (
+                <span aria-hidden className="flex items-center gap-1.5">
+                    {Array.from({ length: total }, (_, i) => (
+                        <span
+                            key={i}
+                            className={cn(
+                                'size-2.5 rotate-45 border border-hud-accent/70',
+                                i < done && 'bg-hud-accent'
+                            )}
+                        />
+                    ))}
+                </span>
+            )}
+            <span
+                aria-hidden
+                className="font-[family-name:var(--font-num)] text-sm text-hud-muted tabular-nums"
+            >
+                {`${done}/${total}`}
+            </span>
+        </div>
+    );
+}
 
 export async function ActiveQuests({
     campaignId,
@@ -17,32 +55,78 @@ export async function ActiveQuests({
         readActiveQuestSummary(campaignId, isDM),
     ]);
 
+    const [featured, ...rest] = items;
+
+    const journal = `/campaigns/${campaignId}/journal`;
+
+    const questHref = (id: string) =>
+        `${journal}?quest=${encodeURIComponent(id)}`;
+
     return (
-        <HudPanel className="space-y-3" data-tour="dashboard.quests">
+        <HudPanel
+            className="hud-frame flex flex-col gap-3 overflow-hidden"
+            data-tour="dashboard.quests"
+        >
+            <HudTileArt src="/dashboard/quest.webp" position="78% 45%" />
             <h2 className="hud-sc text-sm tracking-widest text-hud-ink">
                 {t('activeTitle')}{' '}
                 <span className="text-hud-muted">({count})</span>
             </h2>
-            {items.map((q) => (
-                <Link
-                    className="block rounded-sm border border-hud-line p-3 text-sm text-hud-ink hover:border-hud-muted"
-                    key={q.id}
-                    href={`/campaigns/${campaignId}/journal?quest=${encodeURIComponent(q.id)}`}
-                >
-                    {q.title}
-                </Link>
-            ))}
-            {!count && (
-                <p className="text-sm text-hud-muted">
+            {featured ? (
+                <div className="max-w-[68%] space-y-2">
+                    <h3 className="hud-book text-lg leading-snug font-medium text-hud-ink">
+                        <Link
+                            href={questHref(featured.id)}
+                            className="underline-offset-4 hover:underline"
+                        >
+                            {featured.title}
+                        </Link>
+                    </h3>
+                    {featured.description && (
+                        <p className="line-clamp-2 text-sm text-hud-bone">
+                            {featured.description}
+                        </p>
+                    )}
+                    {featured.total > 0 && (
+                        <ObjectiveMarks
+                            done={featured.done}
+                            total={featured.total}
+                            label={t('progress', {
+                                done: featured.done,
+                                total: featured.total,
+                            })}
+                        />
+                    )}
+                </div>
+            ) : (
+                <p className="max-w-[68%] text-sm text-hud-muted">
                     {t(isDM ? 'empty' : 'emptyPlayer')}
                 </p>
             )}
-            <Link
-                className="inline-flex min-h-10 items-center text-sm text-hud-accent-fg underline"
-                href={`/campaigns/${campaignId}/journal${isDM && !count ? '?create=1' : ''}`}
+            {rest.length > 0 && (
+                <ul className="max-w-[68%] space-y-1 text-sm">
+                    {rest.map((q) => (
+                        <li key={q.id}>
+                            <Link
+                                href={questHref(q.id)}
+                                className="block truncate text-hud-bone underline-offset-4 hover:text-hud-ink hover:underline"
+                            >
+                                {q.title}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="mt-auto self-start"
             >
-                {t(isDM && !count ? 'new' : 'open')}
-            </Link>
+                <Link href={`${journal}${isDM && !count ? '?create=1' : ''}`}>
+                    {t(isDM && !count ? 'new' : 'open')}
+                </Link>
+            </Button>
         </HudPanel>
     );
 }

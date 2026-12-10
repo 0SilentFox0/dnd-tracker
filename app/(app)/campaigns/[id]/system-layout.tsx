@@ -10,9 +10,11 @@ import { systemSelectionOfCampaign } from '@/lib/server/systems/campaign-system'
 export default async function SystemLayout({
     children,
     params,
+    fallback,
 }: {
     children: ReactNode;
     params: Promise<{ id: string }>;
+    fallback?: ReactNode;
 }) {
     const { id } = await params;
 
@@ -22,7 +24,9 @@ export default async function SystemLayout({
         <CampaignSystemGate
             campaignId={id}
             system={await systemSelectionOfCampaign(id)}
-            fallback={<SectionLoading label={t('loading.generic')} />}
+            fallback={
+                fallback ?? <SectionLoading label={t('loading.generic')} />
+            }
         >
             {children}
         </CampaignSystemGate>

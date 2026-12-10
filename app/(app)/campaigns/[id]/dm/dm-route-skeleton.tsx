@@ -23,6 +23,7 @@ import MusicLoading from '@/app/(app)/campaigns/[id]/dm/music/loading';
 import NpcHeroesLoading from '@/app/(app)/campaigns/[id]/dm/npc-heroes/loading';
 import RacesRaceidLoading from '@/app/(app)/campaigns/[id]/dm/races/[raceId]/loading';
 import RacesLoading from '@/app/(app)/campaigns/[id]/dm/races/loading';
+import RuleGroupLoading from '@/app/(app)/campaigns/[id]/dm/rules/[group]/loading';
 import RulesLoading from '@/app/(app)/campaigns/[id]/dm/rules/loading';
 import ScenarioPageidLoading from '@/app/(app)/campaigns/[id]/dm/scenario/[pageId]/loading';
 import ScenarioLoading from '@/app/(app)/campaigns/[id]/dm/scenario/loading';
@@ -80,6 +81,7 @@ const ROUTES: [RegExp, () => React.ReactNode][] = [
     [/^\/npc-heroes$/, NpcHeroesLoading],
     [/^\/races$/, RacesLoading],
     [/^\/rules$/, RulesLoading],
+    [/^\/rules\/[^/]+$/, RuleGroupLoading],
     [/^\/scenario$/, ScenarioLoading],
     [/^\/skills$/, SkillsLoading],
     [/^\/spell-groups$/, SpellGroupsLoading],

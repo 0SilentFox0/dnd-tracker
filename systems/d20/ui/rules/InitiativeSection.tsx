@@ -1,9 +1,8 @@
 import { useTranslations } from 'next-intl';
 
+import { HudSegmented } from '@/components/hud/HudSegmented';
 import { NumberField } from '@/components/rules/NumberField';
 import { RulesSection } from '@/components/rules/RulesSection';
-import { Label } from '@/components/ui/label';
-import { SelectField } from '@/components/ui/select-field';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 
 export function InitiativeSection({ form }: { form: RulesFormState }) {
@@ -13,22 +12,16 @@ export function InitiativeSection({ form }: { form: RulesFormState }) {
 
     return (
         <RulesSection mechanic="initiative">
-            <div className="mb-3 grid gap-1">
-                <Label
-                    variant="plain"
-                    htmlFor="rules-initiative-mode"
-                    className="text-sm"
-                >
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <span aria-hidden className="text-hud-ink">
                     {t('sections.initiative.mode')}
-                </Label>
-                <SelectField
+                </span>
+                <HudSegmented
                     id="rules-initiative-mode"
+                    label={t('sections.initiative.mode')}
                     value={i.mode}
                     onValueChange={(mode) =>
-                        form.set('initiative', {
-                            ...i,
-                            mode: mode as typeof i.mode,
-                        })
+                        form.set('initiative', { ...i, mode })
                     }
                     options={[
                         {
@@ -42,24 +35,22 @@ export function InitiativeSection({ form }: { form: RulesFormState }) {
                     ]}
                 />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-                <NumberField
-                    label={t('sections.initiative.min')}
-                    value={i.heroMin}
-                    range={[0, 50]}
-                    onCommit={(heroMin) =>
-                        form.set('initiative', { ...i, heroMin })
-                    }
-                />
-                <NumberField
-                    label={t('sections.initiative.max')}
-                    value={i.heroMax}
-                    range={[0, 50]}
-                    onCommit={(heroMax) =>
-                        form.set('initiative', { ...i, heroMax })
-                    }
-                />
-            </div>
+            <NumberField
+                label={t('sections.initiative.min')}
+                value={i.heroMin}
+                range={[0, 50]}
+                onCommit={(heroMin) =>
+                    form.set('initiative', { ...i, heroMin })
+                }
+            />
+            <NumberField
+                label={t('sections.initiative.max')}
+                value={i.heroMax}
+                range={[0, 50]}
+                onCommit={(heroMax) =>
+                    form.set('initiative', { ...i, heroMax })
+                }
+            />
         </RulesSection>
     );
 }

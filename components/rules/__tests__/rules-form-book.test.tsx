@@ -52,27 +52,27 @@ describe('RulesForm book layout', () => {
     it('lists the groups as table-of-contents headings', () => {
         render();
 
-        for (const group of ['system', 'combat', 'characters', 'world'])
-            expect(screen.getByText(`rules.page.groups.${group}`)).toBeTruthy();
-
-        expect(screen.queryByText('rules.page.groups.other')).toBeNull();
+        for (const group of ['combat', 'survival', 'checks', 'heroes', 'world'])
+            expect(
+                screen.getByText(`rulesBuilder.groups.${group}`)
+            ).toBeTruthy();
     });
 
     it('marks a changed section and resets it', () => {
         render();
 
         expect(
-            screen.queryByRole('img', { name: 'rules.page.changed' })
+            screen.queryByRole('img', { name: 'rulesBuilder.page.changed' })
         ).toBeNull();
 
         toggleMorale();
 
         expect(
-            screen.getAllByRole('img', { name: 'rules.page.changed' })
+            screen.getAllByRole('img', { name: 'rulesBuilder.page.changed' })
         ).toHaveLength(1);
 
         const resets = screen.getAllByRole('button', {
-            name: /^rules\.page\.resetSection/,
+            name: /^rulesBuilder\.page\.resetSection/,
         });
 
         expect(resets).toHaveLength(2);
@@ -80,7 +80,7 @@ describe('RulesForm book layout', () => {
         fireEvent.click(resets[0]);
 
         expect(
-            screen.queryByRole('img', { name: 'rules.page.changed' })
+            screen.queryByRole('img', { name: 'rulesBuilder.page.changed' })
         ).toBeNull();
         expect(
             screen.getByRole('switch', { name: 'rulesMorale.enabled' })

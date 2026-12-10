@@ -11,7 +11,7 @@ export function RulesTocFilter({
     value: string;
     onChange: (value: string) => void;
 }) {
-    const t = useTranslations('rules.page');
+    const t = useTranslations('rulesBuilder.page');
 
     return (
         <SearchInput
@@ -19,7 +19,7 @@ export function RulesTocFilter({
             onChange={onChange}
             label={t('filter')}
             placeholder={t('filter')}
-            className="w-44 sm:w-56"
+            className="w-full sm:w-72"
         />
     );
 }

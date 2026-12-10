@@ -26,6 +26,8 @@ export function RulesSide({
 }) {
     const t = useTranslations('rules');
 
+    const tb = useTranslations('rulesBuilder');
+
     const tc = useTranslations('common');
 
     const text = useMechanicText();
@@ -36,7 +38,7 @@ export function RulesSide({
     return (
         <div className="space-y-4">
             <section className="space-y-2">
-                <HudSectionTitle>{t('page.changes')}</HudSectionTitle>
+                <HudSectionTitle>{tb('page.changes')}</HudSectionTitle>
                 {changed.length > 0 ? (
                     <ChipRow
                         items={changed}
@@ -45,14 +47,14 @@ export function RulesSide({
                         render={(key) => (
                             <ChangedChip
                                 label={labelOf(key)}
-                                resetLabel={t('page.resetSection')}
+                                resetLabel={tb('page.resetSection')}
                                 onReset={() => reset(key)}
                             />
                         )}
                     />
                 ) : (
                     <p className="text-sm text-hud-muted">
-                        {t('page.noChanges')}
+                        {tb('page.noChanges')}
                     </p>
                 )}
             </section>

@@ -24,7 +24,7 @@ export function DashboardNotices({
     return (
         <>
             {state.isTemplate && (
-                <HudPanel className="flex flex-wrap items-start gap-2 border-hud-line">
+                <HudPanel className="hud-frame flex flex-wrap items-start gap-2">
                     <Info className="mt-0.5 size-4 shrink-0 text-hud-muted" />
                     <p className="min-w-0 flex-1 text-sm text-hud-bone">
                         {t('page.templateNotice')}

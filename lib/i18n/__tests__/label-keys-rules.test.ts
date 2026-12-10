@@ -3,6 +3,7 @@ import { describe } from 'vitest';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { MECHANIC_REGISTRY } from '@/lib/utils/rules';
+import { RULE_GROUP_IDS } from '@/lib/utils/rules/groups';
 
 const MODULE_OWNED = ['morale', 'heroScaling', 'deathSaves'];
 
@@ -16,6 +17,8 @@ describe('rules label registries have translations', () => {
         'mechanics',
         MECHANICS.flatMap((key) => [`${key}.label`, `${key}.description`])
     );
+
+    expectLabelKeys('rulesBuilder', 'groups', [...RULE_GROUP_IDS]);
 
     expectLabelKeys('rulesMorale', '', [
         'label',

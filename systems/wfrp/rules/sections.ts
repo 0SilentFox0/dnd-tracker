@@ -21,7 +21,7 @@ export const WFRP_SECTIONS: SectionsContribution = {
     sections: {
         advancement: {
             owner: 'wfrp',
-            group: 'characters',
+            group: 'heroes',
             mechanic: true,
             items: itemsFromShape(
                 AdvancementRulesSchema.shape,

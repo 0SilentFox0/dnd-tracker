@@ -19,8 +19,8 @@ describe('routeGraph', () => {
         expect(g.usesBase).toBe(true);
     });
 
-    it('sees the battleCommon read on dm/rules (known hole)', () => {
-        const g = routeGraph('app/(app)/campaigns/[id]/dm/rules/page.tsx');
+    it('sees the battleCommon read on dm/rules (known hole, group page)', () => {
+        const g = routeGraph('app/(app)/campaigns/[id]/dm/rules/[group]/page.tsx');
 
         expect(
             g.uses.some(

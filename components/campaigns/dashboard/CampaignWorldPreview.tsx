@@ -40,7 +40,7 @@ export function CampaignWorldPreview({
                     )}
                 </h2>
                 {worldMap ? (
-                    <div className="relative min-h-44 flex-1 overflow-hidden rounded-lg border border-hud-rule">
+                    <div className="hud-frame relative min-h-44 flex-1 overflow-hidden rounded-lg">
                         <OptimizedImage
                             src={worldMap.imageUrl}
                             alt=""

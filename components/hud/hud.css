@@ -25,6 +25,16 @@ html[data-palette] body,
   .hud-frame::before { content: ""; position: absolute; inset: 3px; z-index: 1; border: 1px solid color-mix(in srgb, var(--hud-accent) 12%, transparent); border-radius: inherit; pointer-events: none; }
   .hud-frame::after { content: ""; position: absolute; inset: 1px; z-index: 1; pointer-events: none; background: color-mix(in srgb, var(--hud-accent) 80%, transparent); -webkit-mask: var(--hud-corners); mask: var(--hud-corners); }
 }
+/* rule builder panels: title-case serif instead of small caps, after the reference */
+.rules-panel .hud-sc { font-family: var(--font-hud-book), serif; font-weight: 500; }
+.rules-panel label.hud-sc { font-size: 1.125rem; line-height: 1.35; }
+.rules-panel .text-sm { font-size: 1rem; line-height: 1.45; }
+.rules-panel .text-xs { font-size: 0.9375rem; line-height: 1.4; }
+.rules-panel [data-slot="switch-field"] { flex-direction: row-reverse; justify-content: space-between; }
+/* editors that wrap their rows in a stack still get one row per field, divided like direct rows */
+.rules-panel .ds-setting-rows > div:not([data-slot]):not(.grid):has(> [data-slot="switch-field"], > [data-slot="number-field"]) { padding-block: 0; }
+.rules-panel .ds-setting-rows > div:not([data-slot]):not(.grid):has(> [data-slot="switch-field"], > [data-slot="number-field"]) > * { margin-block: 0; padding-block: 12px; }
+.rules-panel .ds-setting-rows > div:not([data-slot]):not(.grid):has(> [data-slot="switch-field"], > [data-slot="number-field"]) > * + * { border-top: 1px solid color-mix(in srgb, var(--hud-rule) 50%, transparent); }
 .hud-label { font-family: var(--font-body), Georgia, serif; font-size: var(--text-xs); line-height: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--color-hud-muted); }
 .hud-num { font-family: var(--font-num), "Arial Narrow", sans-serif; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
 .metal-iron { --m1: #5d5f63; --m2: #8a8d92; --mt: #eeeeee; }
@@ -160,6 +170,9 @@ html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pi
   outline-offset: 2px;
 }
 
+.shell-header-placeholder { height: var(--shell-header-h); border-bottom: 1px solid var(--hud-rule); background: color-mix(in srgb, var(--palette-page, #0d0a08) 80%, transparent); }
+/* the entry skeleton renders before the shell; once the shell header is mounted the placeholder must not add a second bar */
+body:has(.game-shell-header) .shell-header-placeholder { display: none; }
 :root { --shell-header-h: 57px; --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }
 
 /* wide monitors: widen the game shell, then scale it up (layout stays that of a 1800px screen) */

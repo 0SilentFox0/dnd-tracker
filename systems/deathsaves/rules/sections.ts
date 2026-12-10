@@ -23,7 +23,7 @@ export const DEATHSAVES_SECTIONS: SectionsContribution = {
     sections: {
         deathSaves: {
             owner: 'deathsaves',
-            group: 'combat',
+            group: 'survival',
             mechanic: true,
             labels: 'rulesDeathSaves',
             items: itemsFromShape(

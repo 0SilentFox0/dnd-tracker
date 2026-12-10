@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl';
 
-import { HudSection } from '@/components/hud/form';
 import { NumberField } from '@/components/rules/NumberField';
 import { RulesSection } from '@/components/rules/RulesSection';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -14,6 +13,7 @@ import {
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
+import { cn } from '@/lib/utils';
 import { toggleItem } from '@/lib/utils/common/collections';
 
 type Criticals = RulesFormState['data']['criticals'];
@@ -45,34 +45,81 @@ function EffectList({
 
     const toggle = (id: string) => onChange(toggleItem(disabled, id));
 
+    const on = effects.filter((e) => !disabled.includes(String(e.id))).length;
+
     return (
-        <HudSection title={title}>
-            <div className="grid gap-2 sm:grid-cols-2">
+        <section className="mt-7" aria-labelledby={`${prefix}-title`}>
+            <div className="mb-2 flex items-baseline justify-between gap-3">
+                <h3
+                    id={`${prefix}-title`}
+                    className="hud-book text-2xl font-medium text-hud-ink"
+                >
+                    {title}
+                </h3>
+                <span className="font-[family-name:var(--font-num)] text-sm text-hud-muted tabular-nums">
+                    {`${on} / ${effects.length}`}
+                </span>
+            </div>
+            <ul
+                className={cn(
+                    'grid gap-2 @lg:grid-cols-2 @5xl:grid-cols-3',
+                    locked && 'opacity-60'
+                )}
+            >
                 {effects.map((effect) => {
                     const id = String(effect.id);
 
                     const htmlId = `${prefix}-${id}`;
 
+                    const checked = !disabled.includes(id);
+
+                    const base = `battleTerms.crits.attack.${kind}.${effect.id}`;
+
                     return (
-                        <div key={id} className="flex items-center gap-2">
-                            <Checkbox
-                                id={htmlId}
-                                checked={!disabled.includes(id)}
-                                disabled={locked}
-                                onCheckedChange={() => toggle(id)}
-                            />
-                            <Label htmlFor={htmlId}>
-                                {text(
-                                    dynamicTextRef(
-                                        `battleTerms.crits.attack.${kind}.${effect.id}.name`
-                                    )
+                        <li key={id}>
+                            <Label
+                                variant="plain"
+                                htmlFor={htmlId}
+                                className={cn(
+                                    'flex h-full cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors',
+                                    checked
+                                        ? 'border-hud-accent/30 bg-hud-panel-2/40'
+                                        : 'border-hud-edge',
+                                    locked && 'cursor-not-allowed'
                                 )}
+                            >
+                                <Checkbox
+                                    id={htmlId}
+                                    checked={checked}
+                                    disabled={locked}
+                                    onCheckedChange={() => toggle(id)}
+                                    className="mt-0.5"
+                                />
+                                <span className="min-w-0">
+                                    <span
+                                        className={cn(
+                                            'block text-lg leading-snug',
+                                            checked
+                                                ? 'text-hud-ink'
+                                                : 'text-hud-muted'
+                                        )}
+                                    >
+                                        {text(dynamicTextRef(`${base}.name`))}
+                                    </span>
+                                    <span className="block text-sm text-hud-muted">
+                                        {text(
+                                            dynamicTextRef(
+                                                `${base}.description`
+                                            )
+                                        )}
+                                    </span>
+                                </span>
                             </Label>
-                        </div>
+                        </li>
                     );
                 })}
-            </div>
-        </HudSection>
+            </ul>
+        </section>
     );
 }
 
@@ -89,30 +136,25 @@ export function CriticalsSection({ form }: { form: RulesFormState }) {
     return (
         <>
             <RulesSection mechanic="criticals">
-                <div className="grid gap-3 sm:grid-cols-2">
-                    <NumberField
-                        label={t('sections.criticals.critOn')}
-                        value={c.critOn}
-                        range={[2, 20]}
-                        onCommit={(critOn) => set({ critOn })}
-                    />
-                    <NumberField
-                        label={t('sections.criticals.fumbleOn')}
-                        value={c.fumbleOn}
-                        range={[0, 5]}
-                        description={t('sections.criticals.fumbleOnHint')}
-                        onCommit={(fumbleOn) => set({ fumbleOn })}
-                    />
-                </div>
+                <NumberField
+                    label={t('sections.criticals.critOn')}
+                    value={c.critOn}
+                    range={[2, 20]}
+                    onCommit={(critOn) => set({ critOn })}
+                />
+                <NumberField
+                    label={t('sections.criticals.fumbleOn')}
+                    value={c.fumbleOn}
+                    range={[0, 5]}
+                    description={t('sections.criticals.fumbleOnHint')}
+                    onCommit={(fumbleOn) => set({ fumbleOn })}
+                />
                 <SwitchField
                     id="rules-crit-effects"
                     label={t('sections.criticals.effects')}
                     checked={c.effects}
                     onCheckedChange={(effects) => set({ effects })}
-                    className="mt-3"
-                />
-                <p className="mt-2 text-xs text-hud-muted">
-                    {t('sections.criticals.effectsHint', {
+                    description={t('sections.criticals.effectsHint', {
                         name:
                             DOUBLE_DAMAGE_ID === undefined
                                 ? ''
@@ -122,17 +164,14 @@ export function CriticalsSection({ form }: { form: RulesFormState }) {
                                       )
                                   ),
                     })}
-                </p>
+                />
                 <SwitchField
                     id="rules-crit-double-dice"
                     label={t('sections.criticals.doubleDice')}
                     checked={c.doubleDice}
                     onCheckedChange={(doubleDice) => set({ doubleDice })}
-                    className="mt-3"
+                    description={t('sections.criticals.doubleDiceHint')}
                 />
-                <p className="mt-2 text-xs text-hud-muted">
-                    {t('sections.criticals.doubleDiceHint')}
-                </p>
             </RulesSection>
             <EffectList
                 title={t('sections.criticals.successTitle')}

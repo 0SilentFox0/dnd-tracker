@@ -11,12 +11,14 @@ const css = readFileSync(path.join(root, 'app/globals.css'), 'utf8');
 describe('shared background', () => {
     it('paints the picture under both palettes, parchment with sepia', () => {
         expect(css).toMatch(
-            /html\[data-palette\] body::after[\s\S]*?url\("\/bg\/vey-strait-2k\.webp"\)/
+            /html\[data-palette\] body::after[\s\S]*?url\("\/bg\/citadel-1672\.webp"\)/
         );
         expect(css).toMatch(
             /html\[data-palette="parchment"\] body::after[^}]*sepia\(/
         );
-        expect(css).toMatch(/\(min-width: 1921px\)/);
+        expect(css).toMatch(
+            /\(max-width: 900px\)[\s\S]*?url\("\/bg\/citadel-960\.webp"\)/
+        );
     });
 
     it('has no per-screen background rules', () => {

@@ -1,3 +1,6 @@
+import SystemLayout from '@/app/(app)/campaigns/[id]/system-layout';
+import { RulesBuilderProvider } from '@/components/rules/builder/RulesBuilder';
+import { RulesRouteSkeleton } from '@/components/rules/skeleton/RulesRouteSkeleton';
 import { RouteScope } from '@/lib/i18n/route-scope';
 
 export default async function Layout({
@@ -11,7 +14,11 @@ export default async function Layout({
 
     return (
         <RouteScope route="[id]/dm/rules" campaignId={id}>
-            {children}
+            <SystemLayout params={params} fallback={<RulesRouteSkeleton />}>
+                <RulesBuilderProvider campaignId={id}>
+                    {children}
+                </RulesBuilderProvider>
+            </SystemLayout>
         </RouteScope>
     );
 }

@@ -1,0 +1,214 @@
+// @vitest-environment happy-dom
+import {
+    cleanup,
+    fireEvent,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { RuleGroupPage } from '../RuleGroupPage';
+import { RulesBuilderProvider } from '../RulesBuilder';
+import { RulesDashboard } from '../RulesDashboard';
+
+import '@/components/systems/registry';
+import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
+import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+
+const save = vi.fn().mockResolvedValue(DEFAULT_RULES);
+
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+    usePathname: () => '/rules/survival',
+    useSearchParams: () => new URLSearchParams(),
+    notFound: () => {
+        throw new Error('notFound');
+    },
+}));
+vi.mock('@/lib/hooks/campaigns/useRemoveCustomCondition', () => ({
+    useRemoveCustomCondition: () => ({
+        remove: vi.fn(),
+        isPending: false,
+        usage: null,
+        closeUsage: vi.fn(),
+    }),
+}));
+vi.mock('@/lib/hooks/campaigns/useCampaignModules', () => ({
+    useCampaignModules: () => ({
+        toggles: [],
+        toggle: vi.fn(),
+        isPending: false,
+    }),
+}));
+vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
+    useCampaignRules: () => ({ data: DEFAULT_RULES, isLoading: false }),
+    useUpdateCampaignRules: () => ({ mutateAsync: save, isPending: false }),
+}));
+
+beforeEach(() => {
+    mockMatchMedia(false);
+    save.mockClear();
+});
+
+afterEach(cleanup);
+
+const renderBuilder = (ui: React.ReactNode) =>
+    renderWithConfirm(
+        <RulesBuilderProvider campaignId="c1">{ui}</RulesBuilderProvider>
+    );
+
+const openMorale = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'rulesMorale.label' }));
+
+describe('RulesDashboard', () => {
+    it('lists group cards linking to their pages and hides empty groups', () => {
+        renderBuilder(<RulesDashboard />);
+
+        const combat = screen.getByRole('link', {
+            name: /rulesBuilder\.groups\.combat/,
+        });
+
+        expect(combat).toHaveAttribute('href', '/campaigns/c1/dm/rules/combat');
+        expect(
+            screen.getByRole('link', { name: /rulesBuilder\.groups\.advanced/ })
+        ).toBeTruthy();
+        expect(
+            within(combat).getByText('rulesBuilder.groups.combatHint')
+        ).toBeTruthy();
+        expect(
+            document.querySelector('[data-slot="rules-unsaved"]')
+        ).toBeNull();
+    });
+
+    it('search narrows to matching rules with links into their subgroup', () => {
+        renderBuilder(<RulesDashboard />);
+
+        fireEvent.change(screen.getByRole('searchbox'), {
+            target: { value: 'morale' },
+        });
+
+        const results = document.querySelector<HTMLElement>(
+            '[data-slot="rules-results"]'
+        );
+
+        const links = within(results as HTMLElement).getAllByRole('link');
+
+        expect(links.length).toBeGreaterThan(0);
+        expect(links[0]?.getAttribute('href')).toContain(
+            '/campaigns/c1/dm/rules/survival?section='
+        );
+    });
+
+    it('says so when nothing matches', () => {
+        renderBuilder(<RulesDashboard />);
+
+        fireEvent.change(screen.getByRole('searchbox'), {
+            target: { value: 'zzzzqqq' },
+        });
+
+        expect(screen.getByText('rulesBuilder.builder.noResults')).toBeTruthy();
+    });
+});
+
+describe('RuleGroupPage', () => {
+    it('enables save and discard only after a change; discard reverts', () => {
+        renderBuilder(<RuleGroupPage group="survival" />);
+
+        expect(
+            screen.getByRole('navigation', {
+                name: 'rulesBuilder.builder.menu',
+            })
+        ).toBeTruthy();
+
+        const save = () =>
+            screen.getByRole('button', { name: 'common.actions.save' });
+
+        expect(save()).toBeDisabled();
+
+        openMorale();
+        fireEvent.click(
+            screen.getByRole('switch', { name: 'rulesMorale.enabled' })
+        );
+
+        expect(save()).toBeEnabled();
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'rulesBuilder.builder.unsaved'
+        );
+        expect(
+            document.querySelector('[data-slot="rules-changes"]')
+        ).not.toBeNull();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'rulesBuilder.builder.discard' })
+        );
+
+        expect(save()).toBeDisabled();
+        expect(
+            document.querySelector('[data-slot="rules-changes"]')
+        ).toBeNull();
+    });
+
+    it('lists current on/off values of the subgroup in Effects', () => {
+        renderBuilder(<RuleGroupPage group="combat" />);
+
+        const effects = document.querySelector<HTMLElement>(
+            '[data-slot="rules-effects"]'
+        );
+
+        expect(effects).not.toBeNull();
+        expect(
+            within(effects as HTMLElement).getByText(
+                'rules.sections.criticals.doubleDice'
+            )
+        ).toBeTruthy();
+    });
+
+    it('save sends the changed section', async () => {
+        renderBuilder(<RuleGroupPage group="survival" />);
+
+        openMorale();
+        fireEvent.click(
+            screen.getByRole('switch', { name: 'rulesMorale.enabled' })
+        );
+        fireEvent.click(
+            screen.getByRole('button', { name: 'common.actions.save' })
+        );
+
+        await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+        expect(save.mock.calls[0]?.[0]).toHaveProperty('morale');
+    });
+
+    it('notes an item that depends on a switched-off rule and links to it', () => {
+        renderBuilder(<RuleGroupPage group="world" />);
+
+        const notes = document.querySelector<HTMLElement>(
+            '[data-slot="rules-dependencies"]'
+        );
+
+        expect(notes).not.toBeNull();
+        expect(within(notes as HTMLElement).getByRole('link')).toHaveAttribute(
+            'href',
+            '/campaigns/c1/dm/rules/world?section=outOfCombat'
+        );
+
+        fireEvent.click(
+            screen.getByRole('switch', {
+                name: 'rules.sections.outOfCombat.persistResources',
+            })
+        );
+
+        expect(
+            document.querySelector('[data-slot="rules-dependencies"]')
+        ).toBeNull();
+    });
+
+    it('404s for a group the composition does not have', () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+        expect(() =>
+            renderBuilder(<RuleGroupPage group={'nope' as never} />)
+        ).toThrow('notFound');
+    });
+});

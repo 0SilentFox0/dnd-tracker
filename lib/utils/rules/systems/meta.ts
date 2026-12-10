@@ -30,6 +30,7 @@ export type PackKey =
     | 'campaigns'
     | 'dashboard'
     | 'rules'
+    | 'rulesBuilder'
     | 'characterSheet'
     | 'abilityDisplay'
     | 'abilityEditor'

@@ -52,7 +52,7 @@ export const HEROSCALING_SECTIONS: SectionsContribution = {
     sections: {
         heroScaling: {
             owner: 'heroscaling',
-            group: 'characters',
+            group: 'heroes',
             mechanic: true,
             labels: 'rulesHeroScaling',
             items: itemsFromShape(
