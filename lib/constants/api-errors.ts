@@ -601,6 +601,7 @@ export const API_ERRORS = {
 } as const;
 
 export type ApiErrorKey = (typeof API_ERRORS)[keyof typeof API_ERRORS];
+
 export type ErrorParams = Record<string, string | number>;
 export type ErrorIssue = {
     path: (string | number)[];

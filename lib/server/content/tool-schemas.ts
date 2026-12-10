@@ -54,10 +54,14 @@ const STUB_STOPS: Readonly<Record<string, string>> = Object.fromEntries(
     ])
 );
 
-const STOPS: Readonly<Record<string, string>> = {
-    Ability: 'Ability schema: content_schema(kind: "abilities")',
+const ABILITY_STOPS: Readonly<Record<string, string>> = {
     ...EFFECT_STOPS,
     ...STUB_STOPS,
+};
+
+const STOPS: Readonly<Record<string, string>> = {
+    Ability: 'Ability schema: content_schema(kind: "abilities")',
+    ...ABILITY_STOPS,
 };
 
 const resources = Object.values(CONTENT_RESOURCES) as AnyContentResource[];
@@ -157,7 +161,7 @@ function compute(input: {
 
     if (kind === 'abilities') {
         if (input.effectKind === undefined)
-            return build('Ability', { ...EFFECT_STOPS, ...STUB_STOPS });
+            return build('Ability', ABILITY_STOPS);
 
         if (!EFFECT_KINDS.includes(input.effectKind)) {
             throw new ContentError(

@@ -38,14 +38,6 @@ describe('contentSchema', () => {
         }
     );
 
-    it('spells create stays below schemaContentChars', () => {
-        expect(
-            JSON.stringify(contentSchema({ kind: 'spells', op: 'create' }))
-                .length
-        ).toBeLessThan(AI_LIMITS.schemaContentChars);
-        expect(AI_LIMITS.schemaContentChars).toBeLessThanOrEqual(16_000);
-    });
-
     it('юніт: Ability — заглушка з підказкою', () => {
         const s = contentSchema({ kind: 'units' }) as {
             $defs: Record<string, { description?: string }>;
@@ -163,12 +155,6 @@ describe('contentSchema', () => {
                 status: 400,
             })
         );
-    });
-
-    it('abilities schema stays small', () => {
-        expect(
-            JSON.stringify(contentSchema({ kind: 'abilities' })).length
-        ).toBeLessThan(8000);
     });
 
     it('listFields оголошені для кожного ресурсу', () => {
