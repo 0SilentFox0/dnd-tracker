@@ -372,6 +372,17 @@ it('read aliases use the same catalog without creating intents', async () => {
             'schema'
         )
     ).toMatchObject({ kind: 'result' });
+
+    const byDef = await dispatchContentAlias(
+        executor.dispatchAction,
+        caller,
+        'content_schema',
+        { kind: 'spells', def: 'Condition' },
+        'schema-def'
+    );
+
+    expect(byDef).toMatchObject({ kind: 'result' });
+    expect(JSON.stringify(byDef)).toContain('oneOf');
     expect(state.intents.size).toBe(0);
 });
 

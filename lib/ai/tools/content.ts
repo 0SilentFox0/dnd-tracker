@@ -24,12 +24,13 @@ export const contentSchemaTool = defineTool({
     name: 'content_schema',
     title: 'Content JSON schema',
     description:
-        'JSON schema of the create/update body for a content kind (or "abilities", "rules", "skill-tree"). Call before writing through assistant_action (content.<kind>.create / content.<kind>.update). For abilities: kind "abilities", and the schema of a specific effect comes from effectKind.',
+        'JSON schema of the create/update body for a content kind (or "abilities", "rules", "skill-tree"). Call before writing through assistant_action (content.<kind>.create / content.<kind>.update). For abilities: kind "abilities", and the schema of a specific effect comes from effectKind. Fields shown as stubs (Condition, Trigger, SpellTargeting, …) come from def (e.g. kind "spells", def "Condition").',
     scopes: ['content:read'],
     input: z.strictObject({
         kind: z.enum(SCHEMA_TARGETS),
         op: z.enum(['create', 'update']).optional(),
         effectKind: z.string().max(100).optional(),
+        def: z.string().max(100).optional(),
     }),
     handler: aliasHandler('content_schema'),
 });
