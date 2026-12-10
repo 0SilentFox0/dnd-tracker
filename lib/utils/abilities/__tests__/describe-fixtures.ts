@@ -286,6 +286,7 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpCorruption', delta: -1, perSl: 2 },
     { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', when: 'wounded' },
     { kind: 'wfrpSlay', ifZeroWounds: true, noRaise: true },
+    { kind: 'wfrpBackfire', damage: '1d10', plusSl: true },
     { kind: 'wfrpMartyr' },
     { kind: 'wfrpInvisible' },
     { kind: 'wfrpAttackGate', test: 'cool', difficulty: 'average' },

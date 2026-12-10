@@ -344,6 +344,13 @@
         "noRaise": "Note: cannot be raised as undead (not enforced)"
       }
     },
+    "wfrpBackfire": {
+      "label": "WFRP: Backfire",
+      "fields": {
+        "damage": "Damage dice",
+        "plusSl": "Plus the cast SL"
+      }
+    },
     "wfrpMartyr": {
       "label": "WFRP: Martyr",
       "fields": {}
@@ -639,6 +646,7 @@
       "wfrpCorruption": "Corruption {delta}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Cures} other {Inflicts}} {ailment, select, festering {a festering wound} other {a disease}}{wounded, select, yes { (wounded targets)} other {}}",
       "wfrpSlay": "Slays the target{zero, select, yes { if it is at 0 Wounds} other {}}{noRaise, select, yes { (note: cannot be raised as undead)} other {}}",
+      "wfrpBackfire": "The spell backfires: the caster loses {damage}{plusSl, select, yes { + SL} other {}} Wounds (no Toughness or armour)",
       "wfrpMartyr": "Damage dealt to the bearer is suffered by the caster, adding Fellowship Bonus to Toughness Bonus",
       "wfrpInvisible": "Invisible: enemies cannot choose the bearer as the target of an attack or spell; ends when the bearer attacks or casts",
       "wfrpAttackGate": "Enemies must pass a {test} test ({difficulty}) to attack or cast at the bearer; on failure the action is not spent and they choose another target",

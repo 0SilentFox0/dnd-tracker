@@ -342,6 +342,13 @@ export function describeSpellOnly(
                 ...(effect.passenger
                     ? [seg('summary.spellOnly.teleportSelfPassenger')]
                     : []),
+                ...(effect.departCondition
+                    ? [
+                          seg('summary.spellOnly.teleportSelfDepart', {
+                              condition: effect.departCondition,
+                          }),
+                      ]
+                    : []),
             ];
 
         case 'createTerrain':

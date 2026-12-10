@@ -179,6 +179,7 @@
     "critHealed": "{target}: {count, plural, one {# critical wound} other {# critical wounds}} healed",
     "stabilised": "{target} is stabilised",
     "pendingCorruption": "{target}: corruption {delta} to settle after the battle",
+    "backfire": "The spell backfires: {target} loses {amount} Wounds",
     "casterCost": "{target} loses {amount} Wounds paying for the spell",
     "slain": "{target} is slain",
     "corrosiveBlood": "{source} bleeds acid: {target} takes {amount} Wounds",

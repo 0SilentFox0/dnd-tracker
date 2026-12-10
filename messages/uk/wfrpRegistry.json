@@ -344,6 +344,13 @@
         "noRaise": "Примітка: не може бути піднята як нежить (не застосовується)"
       }
     },
+    "wfrpBackfire": {
+      "label": "WFRP: Відкат",
+      "fields": {
+        "damage": "Кубики шкоди",
+        "plusSl": "Плюс SL касту"
+      }
+    },
     "wfrpMartyr": {
       "label": "WFRP: Мученик",
       "fields": {}
@@ -639,6 +646,7 @@
       "wfrpCorruption": "Порча {delta}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Знімає} other {Накладає}} {ailment, select, festering {гнійну рану} other {хворобу}}{wounded, select, yes { (поранені цілі)} other {}}",
       "wfrpSlay": "Страчує ціль{zero, select, yes { на 0 Ран} other {}}{noRaise, select, yes { (примітка: не піднімається як нежить)} other {}}",
+      "wfrpBackfire": "Закляття б'є по кастеру: він втрачає {damage}{plusSl, select, yes { + SL} other {}} Ран (без Статури та броні)",
       "wfrpMartyr": "Шкоду, завдану носієві, отримує заклинач; до Бонусу Статури додається Бонус Чарівності",
       "wfrpInvisible": "Невидимість: вороги не можуть обрати носія ціллю атаки чи закляття; закінчується, коли носій атакує чи кастує",
       "wfrpAttackGate": "Вороги мають скласти тест {test} ({difficulty}), щоб атакувати чи кастувати на носія; провал не витрачає дію, і вони обирають іншу ціль",

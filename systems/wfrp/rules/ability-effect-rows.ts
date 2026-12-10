@@ -14,6 +14,7 @@ import {
 } from './ability-effect-rows-mods';
 import {
     attackGate,
+    backfire,
     channelGain,
     cleanse,
     denyAdvantage,
@@ -445,6 +446,7 @@ export const WFRP_EFFECT_ROWS = [
     channelGain,
     denyAdvantage,
     slay,
+    backfire,
     martyr,
     invisible,
     attackGate,

@@ -50,11 +50,20 @@ export function weaponEffectsOf(
     });
 }
 
+const grantedQualities = (e: WeaponQualityEffect): QualityRef[] =>
+    (e.qualities ?? []).flatMap(({ minSl, ...ref }) =>
+        minSl === undefined ||
+        (e.castSl !== undefined &&
+            (typeof e.castSl === 'number' ? e.castSl : 0) >= minSl)
+            ? [ref]
+            : []
+    );
+
 export function withEffectQualities(
     qualities: readonly QualityRef[],
     effects: readonly WeaponQualityEffect[]
 ): QualityRef[] {
-    const granted = effects.flatMap((e) => e.qualities ?? []);
+    const granted = effects.flatMap(grantedQualities);
 
     if (!granted.length) return [...qualities];
 

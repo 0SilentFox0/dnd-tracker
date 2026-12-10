@@ -127,6 +127,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpChannelGain',
     'wfrpDenyAdvantage',
     'wfrpSlay',
+    'wfrpBackfire',
     'wfrpMartyr',
     'wfrpInvisible',
     'wfrpAttackGate',

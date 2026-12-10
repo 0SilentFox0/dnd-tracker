@@ -179,6 +179,7 @@
     "critHealed": "{target}: вилікувано {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}",
     "stabilised": "{target} стабілізовано",
     "pendingCorruption": "{target}: порча {delta} — зарахувати після бою",
+    "backfire": "Закляття б'є по кастеру: {target} втрачає {amount, plural, one {# Рану} few {# Рани} many {# Ран} other {# Рани}}",
     "casterCost": "{target} втрачає {amount, plural, one {# Рану} few {# Рани} many {# Ран} other {# Рани}} як плату за закляття",
     "slain": "{target} знищено",
     "corrosiveBlood": "{source} стікає кислотою: {target} втрачає {amount} Wounds",

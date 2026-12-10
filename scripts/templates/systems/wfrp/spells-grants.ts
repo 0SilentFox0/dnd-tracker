@@ -11,6 +11,7 @@ import {
     WfrpAilmentSchema,
     WfrpArmourWearSchema,
     WfrpAttackGateSchema,
+    WfrpBackfireSchema,
     WfrpCastModSchema,
     WfrpChannelGainSchema,
     WfrpCleanseSchema,
@@ -65,8 +66,12 @@ function walk(value: unknown, allowed: boolean, issues: string[]) {
     if (Array.isArray(value))
         return value.forEach((v) => walk(v, allowed, issues));
 
-    if (isRecord(value))
-        for (const v of Object.values(value)) walk(v, allowed, issues);
+    if (isRecord(value)) {
+        const inGrant =
+            allowed || value.kind === 'grantAbility' || value.kind === 'anchoredZone';
+
+        for (const v of Object.values(value)) walk(v, inGrant, issues);
+    }
 }
 
 /** Fields outside a grant or zone that the cast freezes: a summon's count, a teleport's feet, a targeting's maxTargets */
@@ -289,13 +294,28 @@ export function giftSpellIssues(rec: Record<string, unknown>, issues: string[]) 
         issues.push('grantSpell needs maxLevel and a duration');
 }
 
-const TELEPORT_KEYS: readonly string[] = ['kind', 'feet'];
+const TELEPORT_KEYS: readonly string[] = ['kind', 'feet', 'departCondition'];
 
 export function teleportIssues(rec: Record<string, unknown>, issues: string[]) {
     for (const key of Object.keys(rec))
         if (!TELEPORT_KEYS.includes(key))
             issues.push(`teleportSelf field "${key}" is not used by Grim spells`);
+
+    if (rec.departCondition !== undefined && rec.departCondition !== 'surprised')
+        issues.push('teleportSelf departCondition may only be "surprised"');
 }
+
+/** A caster-picked damage-or-backfire choice aimed at an enemy */
+export const hostileChoiceOk = (o: Record<string, unknown>): boolean =>
+    (o.kind === 'dealDamage' &&
+        JSON.stringify(o.amount) === JSON.stringify({ spellRoll: 100 }) &&
+        o.damageType === 'magic') ||
+    (o.kind === 'wfrpBackfire' && WfrpBackfireSchema.safeParse(o).success);
+
+/** A choice of grants handed to the target (an ally's weapon boon) */
+export const grantChoiceAlly = (options: Record<string, unknown>[]): boolean =>
+    options.length > 0 &&
+    options.every((o) => o.kind === 'grantAbility' && o.target === 'targets');
 
 export function slPenaltyIssues(resolution: Record<string, unknown>, issues: string[]) {
     const v = resolution.slPenaltyPer;

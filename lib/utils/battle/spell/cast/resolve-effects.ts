@@ -6,6 +6,7 @@ import { runAutoReactions } from '@/lib/utils/battle/spell/auto-reaction';
 import { applyAnchoredZones } from '@/lib/utils/battle/spell/cast/anchored-zone';
 import type { SustainTag } from '@/lib/utils/battle/spell/cast/begin-sustain';
 import { applyBursts } from '@/lib/utils/battle/spell/cast/burst';
+import { applyDepartCondition } from '@/lib/utils/battle/spell/cast/depart-condition';
 import {
     applyPoolHeal,
     applyTo,
@@ -304,6 +305,9 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
             !isHostile(flow.ctx.map, caster, candidate)
                 ? candidate.basicInfo.id
                 : undefined;
+
+        if (teleport.departCondition)
+            applyDepartCondition(state, teleport.departCondition);
 
         const feet = castTeleportFeet(teleport, caster, state.castMargin ?? 0);
 

@@ -183,6 +183,7 @@ const TeleportSelfSchema = z.object({
         z.number().int().min(5).max(1000).multipleOf(5)
     ).optional(),
     passenger: z.literal(true).optional(),
+    departCondition: z.string().trim().min(1).max(40).optional(),
 });
 
 const CreateTerrainSchema = z.object({

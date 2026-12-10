@@ -1202,3 +1202,97 @@ describe('spellIssues p11b choices, clean bonus, fortune gate, armour wear', () 
         expect(spellIssues(base([cleanse], { kind: 'self' })).length).toBeGreaterThan(0);
     });
 });
+
+describe('spellIssues P12 T12 rows', () => {
+    const base: Row = {
+        name: 'Fixture Row',
+        level: 1,
+        cost: 'action',
+        description: 'A fixture spell with a choice of outcomes.',
+        casting: { magic: { cn: 6, kind: 'arcane', overcast: null } },
+        dice: 0,
+        lists: ['School of Embers'],
+    };
+
+    const ring = {
+        kind: 'template',
+        shape: 'circle',
+        size: 5,
+        side: 'all',
+        maxTargets: 20,
+        exact: true,
+        range: 60,
+    };
+
+    it('allows departCondition surprised on a teleport and nothing else', () => {
+        const row = (departCondition: string): Row => ({
+            ...base,
+            targeting: ring,
+            spellEffects: [{ kind: 'teleportSelf', feet: 30, departCondition }],
+        });
+
+        expect(spellIssues(row('surprised'))).toEqual([]);
+        expect(spellIssues(row('blinded')).join('\n')).toContain(
+            'departCondition may only be "surprised"'
+        );
+    });
+
+    it('accepts a damage-or-backfire choice on an enemy and rejects it on an ally', () => {
+        const row = (targeting: unknown): Row => ({
+            ...base,
+            dice: 1,
+            targeting,
+            spellEffects: [
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        { kind: 'dealDamage', amount: { spellRoll: 100 }, damageType: 'magic' },
+                        { kind: 'wfrpBackfire', damage: '1d10', plusSl: true },
+                    ],
+                },
+            ],
+        });
+
+        expect(spellIssues(row({ kind: 'enemy', range: 60 }))).toEqual([]);
+        expect(spellIssues(row({ kind: 'ally', range: 5 })).join('\n')).toContain(
+            'does not fit a choice spell'
+        );
+    });
+
+    it('accepts a choice of ally grants with an SL-gated quality', () => {
+        const grantOption = (extra: boolean) => ({
+            kind: 'grantAbility',
+            ability: {
+                id: 'grant',
+                name: 'Fixture Bands',
+                trigger: { event: 'passive' },
+                effects: [
+                    {
+                        kind: 'wfrpWeaponQuality',
+                        appliesTo: 'all',
+                        damage: { cast: 'wpb' },
+                        damageMode: 'add',
+                        qualities: [
+                            { key: 'unbreakable' },
+                            ...(extra ? [{ key: 'damaging', minSl: 3 }] : []),
+                        ],
+                        magical: true,
+                        castSl: { cast: 'sl' },
+                    },
+                ],
+            },
+            target: 'targets',
+            duration: { rounds: { formula: 'wpb' } },
+        });
+
+        const row: Row = {
+            ...base,
+            targeting: { kind: 'ally', range: 5 },
+            spellEffects: [
+                { kind: 'chooseOne', options: [grantOption(false), grantOption(true)] },
+            ],
+        };
+
+        expect(spellIssues(row)).toEqual([]);
+    });
+});

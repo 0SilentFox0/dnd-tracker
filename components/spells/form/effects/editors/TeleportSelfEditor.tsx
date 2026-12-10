@@ -24,6 +24,11 @@ export function TeleportSelfEditor({
                 field={{ name: 'feet', input: 'number', optional: true }}
                 onChange={onChange}
             />
+            <SpellOnlyField
+                owner={{ kind: 'teleportSelf', effect, path }}
+                field={{ name: 'departCondition', input: 'text', optional: true }}
+                onChange={onChange}
+            />
             <div className="col-span-6 flex items-center gap-2">
                 <Switch
                     id={`${path}.passenger`}

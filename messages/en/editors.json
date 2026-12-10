@@ -207,7 +207,8 @@
       },
       "teleportSelf": {
         "feet": "Max distance (feet)",
-        "passenger": "Carry adjacent ally"
+        "passenger": "Carry adjacent ally",
+        "departCondition": "Condition on adjacent enemies at departure"
       },
       "revealFog": {
         "radiusFeet": "Radius (ft)",

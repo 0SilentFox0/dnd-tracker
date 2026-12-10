@@ -2376,15 +2376,13 @@
         ]
       },
       "cold-verdict": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "COND"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "elemental-exhale": {
         "verdict": "PARTIAL",
         "keys": [
-          "COND"
+          "CAST_VARIANT"
         ]
       },
       "soil-vigour": {
@@ -2589,10 +2587,8 @@
         ]
       },
       "dark-door": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "vigour-of-the-dead": {
         "verdict": "NONE",
@@ -2791,7 +2787,7 @@
       "huntmaster-trail": {
         "verdict": "PARTIAL",
         "keys": [
-          "MAP_UTILITY"
+          "VS_MARK_BONUS"
         ]
       },
       "hush-field": {
@@ -3207,7 +3203,7 @@
       "pack-frenzy": {
         "verdict": "PARTIAL",
         "keys": [
-          "RT"
+          "FRENZY_FURY"
         ]
       },
       "claw-bloom": {
@@ -3249,10 +3245,8 @@
         "keys": []
       },
       "temper-bands": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "gloom-sight": {
         "verdict": "FULL",
