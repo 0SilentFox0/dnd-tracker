@@ -8,7 +8,13 @@ import { iconColumnOf, withIcons } from './icons-file';
 import { importOrder } from './import-order';
 import { JSON_REFS, mapJsonRefs, slugsToIds } from './json-refs';
 import { delegateFor } from './kind-delegate';
-import { type Pack, type PackRow, readPack, TEMPLATES_DIR } from './pack';
+import {
+    type Pack,
+    type PackProfile,
+    type PackRow,
+    readPack,
+    TEMPLATES_DIR,
+} from './pack';
 import { type OutsideRow, pruneRows, rowsOutsidePack } from './prune';
 import {
     clearableColumnsOf,
@@ -36,7 +42,9 @@ import {
 import { markContentDirty } from '@/lib/server/content/write-context';
 import { type PublishResult } from '@/lib/server/templates/publish';
 import { publishTemplate } from '@/lib/server/templates/publish-service';
+import { importSpellProfiles } from '@/lib/server/templates/spell-profiles';
 import { rowHash } from '@/lib/server/templates/sync/hash';
+import { importUnitProfiles } from '@/lib/server/templates/unit-profiles';
 import type { Actor } from '@/lib/utils/api/actor';
 import { isImportKind, nameKey } from '@/lib/utils/content/import';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
@@ -342,6 +350,88 @@ async function idsBySlug(
     return Object.fromEntries(entries);
 }
 
+async function loadGalleries(
+    kind: keyof typeof PROFILE_IMPORTS,
+    campaignId: string
+): Promise<{ id: string; gallery: string[] }[]> {
+    const where = { campaignId };
+
+    if (kind === 'unitProfiles')
+        return (
+            await prisma.unitProfile.findMany({
+                where,
+                select: { unitId: true, gallery: true },
+            })
+        ).map((r) => ({ id: r.unitId, gallery: r.gallery as string[] }));
+
+    return (
+        await prisma.spellProfile.findMany({
+            where,
+            select: { spellId: true, gallery: true },
+        })
+    ).map((r) => ({ id: r.spellId, gallery: r.gallery as string[] }));
+}
+
+const PROFILE_IMPORTS = {
+    unitProfiles: { table: 'units', label: 'unit-profiles', idField: 'unitId' },
+    spellProfiles: {
+        table: 'spells',
+        label: 'spell-profiles',
+        idField: 'spellId',
+    },
+} as const;
+
+/** Idempotent upsert of the English base profiles into the source campaign; an existing gallery is kept. */
+async function importProfiles(
+    kind: keyof typeof PROFILE_IMPORTS,
+    campaignId: string,
+    profiles: readonly PackProfile[],
+    idBySlug: Record<string, Record<string, string>>
+): Promise<void> {
+    const { table, label } = PROFILE_IMPORTS[kind];
+
+    const ids = idBySlug[table] ?? {};
+
+    const known = profiles.filter((p) => ids[p.slug]);
+
+    const missing = profiles.filter((p) => !ids[p.slug]);
+
+    if (missing.length > 0)
+        console.warn(
+            `${label}: ${missing.length} slug(s) without a ${table.slice(0, -1)}: ${missing.map((p) => p.slug).join(', ')}`
+        );
+
+    const galleries = new Map(
+        (await loadGalleries(kind, campaignId)).map((row) => [
+            row.id,
+            row.gallery,
+        ])
+    );
+
+    const rows = known.map((p) => ({
+        lore: p.lore,
+        facts: p.facts,
+        gallery: galleries.get(ids[p.slug]) ?? [],
+    }));
+
+    if (kind === 'unitProfiles')
+        await importUnitProfiles(
+            prisma,
+            rows.map((r, i) => ({ ...r, unitId: ids[known[i].slug] })),
+            campaignId,
+            (id) => id
+        );
+    else
+        await importSpellProfiles(
+            prisma,
+            rows.map((r, i) => ({ ...r, spellId: ids[known[i].slug] })),
+            campaignId,
+            (id) => id
+        );
+
+    console.info(`${label}: ${known.length} upserted`);
+}
+
 export async function importPack(
     key: string,
     opts: ImportPackOptions = {}
@@ -571,6 +661,21 @@ export async function importPack(
                 console.warn(
                     `${outside.length} row(s) outside the pack (pass --prune to delete): ${outside.map((row) => `${row.kind}/${row.slug}`).join(', ')}`
                 );
+
+            for (const kind of ['unitProfiles', 'spellProfiles'] as const) {
+                const list =
+                    kind === 'unitProfiles' ? pack.profiles : pack.spellProfiles;
+
+                if (!dryRun && !failed && list?.length)
+                    await importProfiles(
+                        kind,
+                        template.id,
+                        list,
+                        await idsBySlug(template.id, [
+                            PROFILE_IMPORTS[kind].table,
+                        ])
+                    );
+            }
 
             if (!dryRun && !failed)
                 await hooks?.afterImport?.({

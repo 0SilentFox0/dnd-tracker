@@ -1,0 +1,2102 @@
+{
+  "Fireball": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A bead of ember-coloured light leaves the caster's fingers, flies true, and then simply stops being a bead. What replaces it is a roaring sphere of flame that turns a battlefield into a lantern for one terrible heartbeat. Those who have seen it from a distance remember the silence first, then the wind rushing inward to feed the fire."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Tradition"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "No one agrees who first shaped the spell. Battle-mages of three nations each claim it, and each tells it differently. What is certain is that it spread through war colleges long before it reached any cloistered library, and that most schools still teach it as a lesson in restraint rather than power."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Old instructors drill one rule into every pupil: the flame does not care who stands in it."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Casting it is a short, theatrical act: a pinch of sulfur-dusted wax, a snap of the wrist, a word spoken like a dare. Veterans say the hardest part is choosing where to put it."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Cellars of stored lamp oil, grain dust or black powder make the spell far worse than the caster intended."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A fireball in a corridor behaves nothing like one in a field; let the walls matter."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Rival mages may leave scorch rings on city walls as signatures."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Evocation",
+          "Level 3",
+          "Area blast",
+          "Fire"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Disputed among war colleges"
+          },
+          {
+            "key": "Taught by",
+            "value": "Battle-mage academies, field regiments"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Wizards, sorcerers, hedge-warlocks"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Orange streak, thunderclap, smell of scorched stone"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Clearing taverns of rats, and tavern walls with them"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"Count the doors before you count the foes.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Describe the aftermath as vividly as the blast: blackened glass, curling parchment, a ring of untouched floor where something stood. It makes players think twice next time."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Жарина бурштинового світла злітає з пальців чарівника, летить рівно, а потім просто перестає бути жариною. Натомість розгортається ревуча куля полум'я, що на один страшний удар серця перетворює поле бою на ліхтар. Ті, хто бачив це здалеку, згадують спершу тишу, а тоді вітер, що рветься досередини, аби нагодувати вогонь."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та традиція"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Ніхто не знає, хто першим виплів це закляття. Бойові маги трьох королівств претендують на нього, і кожен розповідає по-своєму. Відомо лише, що воно ширилося військовими колегіями задовго до того, як потрапило до тихих монастирських бібліотек, і що в більшості шкіл його досі викладають як урок стриманості, а не сили."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Старі наставники вбивають учням у голови одне правило: полум'ю байдуже, хто в ньому стоїть."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Накладання — короткий і театральний акт: дрібка воску із сірчаним пилом, змах кисті, слово, кинуте мов виклик. Ветерани кажуть, що найважче — вибрати, куди його поставити."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Підвали з лампадною олією, борошняним пилом чи чорним порохом роблять закляття значно гіршим, ніж замислював чарівник."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Вогняна куля в коридорі поводиться зовсім не так, як у полі; нехай стіни мають значення."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Суперники-маги подекуди лишають обпалені кола на міських мурах замість підпису."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Втілення",
+          "3-й рівень",
+          "Вибух по площі",
+          "Вогонь"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Спірне між військовими колегіями"
+          },
+          {
+            "key": "Навчають",
+            "value": "Академії бойових магів, польові полки"
+          },
+          {
+            "key": "Типові чарівники",
+            "value": "Чародії, маги, мандрівні чаклуни"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Помаранчева смуга, грім, запах обпаленого каменю"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Виганяти з таверн щурів разом зі стінами"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Спершу полічи двері, а тоді ворогів»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Описуйте наслідки так само яскраво, як вибух: почорніле скло, скручений пергамент, коло нетронутої підлоги там, де щось стояло. Гравці двічі подумають наступного разу."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Cure Wounds": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A warm hand, a murmured word, and torn flesh remembers how it used to be. The spell has no spectacle to speak of: a soft glow under the palm, the smell of rain on hot stone, and a long exhale from the patient. Its quiet is part of its reputation."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Tradition"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Healers of every faith claim the spell, and each temple tells of a saint who knelt in a field of the fallen and found the words. Wandering clerics, forest druids and village herbalists all teach versions of it, each with its own gesture."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Almost every tradition insists on touch. A healer who works from across a room is thought to be showing off, or afraid."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "For a travelling party the spell is a small daily kindness, and it shapes how a campaign feels about danger."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A healer's hands remember every scar they have closed; let them mention one."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Patients sometimes wake with a strange calm, a dream of a green meadow, or an unexplained hunger."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Rural folk may offer bread and a bed for a single laying-on of hands."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Abjuration",
+          "Level 1",
+          "Touch",
+          "Healing"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Every temple and grove tells its own tale"
+          },
+          {
+            "key": "Taught by",
+            "value": "Temples, druid circles, hospices"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Clerics, paladins, druids, bards"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Warm glow, scent of rain and herbs"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Mending a friend who simply drank too much"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"A kind hand outlasts a sharp blade.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Use healing as a moment for roleplay: a whispered reassurance, a joke at the patient's expense, an old scar noticed. It binds the party more than numbers do."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Тепла долоня, тихо мовлене слово, і розідране тіло згадує, яким воно було. У цьому заклятті немає видовища: лагідне сяйво під рукою, запах дощу на гарячому камені й довгий видих пацієнта. Саме ця тиша і творить йому славу."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та традиція"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Цілителі всіх віросповідань вважають його своїм, і кожен храм розповідає про святого, що став навколішки серед полеглих і знайшов потрібні слова. Мандрівні клірики, лісові друїди й сільські травниці вчать власних його варіантів, кожен зі своїм жестом."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Майже кожна традиція вимагає дотику. Цілителя, що чаклує з іншого кінця кімнати, вважають або хвальком, або боягузом."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Для мандрівного загону це заклинання — щоденна маленька доброта, що визначає, як кампанія ставиться до небезпеки."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Руки цілителя пам'ятають кожен затягнутий шрам; нехай він згадає один."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Пацієнти іноді прокидаються зі дивним спокоєм, сном про зелений луг чи несподіваним голодом."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Селяни можуть запропонувати хліб і ночівлю за одне покладання рук."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Захист",
+          "1-й рівень",
+          "Дотик",
+          "Зцілення"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Кожен храм і гай має власну легенду"
+          },
+          {
+            "key": "Навчають",
+            "value": "Храми, кола друїдів, лікарні"
+          },
+          {
+            "key": "Типові чарівники",
+            "value": "Клірики, паладини, друїди, барди"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Тепле сяйво, запах дощу й трав"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Лікувати друга, що просто забагато випив"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Добра рука переживе гострий клинок»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Робіть зцілення миттю для рольової гри: пошепки сказане втішення, жарт на адресу пацієнта, помічений старий шрам. Це з'єднує загін міцніше за цифри."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Counterspell": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It is the sound of a lock turning in the air: a sharp, bright click, and a half-formed spell unravels into drifting sparks. To the caster being answered it feels like biting down on a coin. To everyone else it looks like a spell simply forgetting what it was for."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Tradition"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The art grew from duelling halls, where a mage who could only cast was a mage who could only lose. Early practitioners studied rivals' habits until they could guess the next word from the first syllable. Today academies teach it as a discipline of attention rather than strength."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Court mages regard it with something close to superstition: to be countered in public is a small death of reputation."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A counterspell is a reaction in every sense, a flash of recognition followed by a finger raised in time."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Let the countered caster's patron, rival or master hear about it later."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A mage who always counters first is easy to bait with a cheap spell."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Some magical wards are really a counterspell frozen in a stone, waiting to answer."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Abjuration",
+          "Level 3",
+          "Reaction",
+          "Spellcasters"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Duelling halls of old trade cities"
+          },
+          {
+            "key": "Taught by",
+            "value": "Wizard colleges, court mage guilds"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Wizards, sorcerers, warlocks"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Bright click, scent of cold iron, a brief dimming of light"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Silencing a bard's solo at a rival's wedding"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"The best answer is the one that never gets spoken.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Narrate the moment before the cast: the villain's lips beginning a word, the hero's eyes narrowing. A countered spell is better drama when everyone saw it coming."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Це звук замка, що повертається просто в повітрі: різкий яскравий клац, і напівстворене закляття розплітається дрейфуючими іскрами. Тому, кому відповіли, це здається, наче він розкусив монету. Для решти виглядає так, ніби закляття забуло, навіщо воно було."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та традиція"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Це мистецтво виросло з дуельних залів, де маг, що вмів лише чаклувати, вмів лише програвати. Перші практики вивчали звички суперників, доки не навчалися вгадувати слово за першим складом. Нині академії викладають його як дисципліну уваги, а не сили."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Придворні маги ставляться до нього майже забобонно: бути зупиненим на людях — це маленька смерть репутації."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Контрзаклинання — це реакція в усіх сенсах: спалах впізнавання, а за ним палець, піднятий вчасно."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Нехай покровитель, суперник чи наставник зупиненого дізнається про це пізніше."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Маг, що завжди відповідає першим, легко ловиться на дешеве заклинання."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Деякі чарівні обереги — то насправді контрзаклинання, застигле в камені й готове відповісти."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Захист",
+          "3-й рівень",
+          "Реакція",
+          "Заклиначі"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Дуельні зали давніх торгових міст"
+          },
+          {
+            "key": "Навчають",
+            "value": "Колегії магів, придворні гільдії чарівників"
+          },
+          {
+            "key": "Типові чарівники",
+            "value": "Маги, чародії, чаклуни"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Яскравий клац, запах холодного заліза, коротке потемніння світла"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Заглушити сольну пісню барда на весіллі суперника"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Найкраща відповідь — та, що так і не прозвучала»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Описуйте мить перед накладанням: губи лиходія вже вимовляють слово, очі героя звужуються. Зупинене закляття драматичніше, коли всі бачили, що воно наближається."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Find Familiar": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A curl of incense smoke, a name whispered into a circle of chalk, and something small and watchful steps out of nowhere as if it had always been there. It may arrive as an owl, a cat, a jittery weasel, a raven with an uncomfortably knowing eye. It is never quite an animal, and never quite not."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Tradition"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Hedge-witches were the first to draw the circle, long before wizard colleges adopted and polished it. In older tales the familiar is a loan from the hidden world, offered to anyone who asks politely and offers something fine to eat."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Scholars still argue whether the creature is summoned, borrowed or simply persuaded. The familiars themselves are not known to take sides."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A familiar changes a mage's habits. It becomes a pair of eyes, a courier, a source of unsolicited opinions in the form of a pointed look."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Give the familiar a signature habit: hoarding buttons, sulking at rain, bowing to nobility."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Villagers may trust the creature more than its master."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A familiar who vanishes into mist may later turn up with news, or with a rival."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Conjuration",
+          "Level 1",
+          "Ritual",
+          "Companion"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Hedge-witch circles of the old country"
+          },
+          {
+            "key": "Taught by",
+            "value": "Wizard colleges, village witches, wandering sages"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Wizards, warlocks, witches, scholars"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Incense smoke, faint chime, gleam in the creature's eyes"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Spying on neighbours, and sending the cat to steal fish"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"Mind the cat; it minds you back.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Play the familiar as a small character with its own temper. Players grow attached to a sulky owl faster than to any magic item."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Завиток ладанного диму, ім'я, прошепотіле в крейдяне коло, і щось мале й уважне виходить із нізвідки, мов було тут завжди. Воно може з'явитися совою, котом, нервовим тхором чи круком із занадто розумним оком. Це ніколи не зовсім звір і ніколи не зовсім не звір."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та традиція"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Першими коло накреслили відьми-травниці, задовго до того, як колегії магів перейняли й відшліфували його. У старих оповідях супутник — позика зі схованого світу, що її дають кожному, хто чемно попросить і запропонує щось смачне."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Вчені досі сперечаються, чи істоту прикликають, позичають, чи просто вмовляють. Самі супутники, як відомо, ні на чий бік не стають."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Супутник змінює звички мага. Він стає парою очей, гінцем і джерелом непроханих думок у вигляді красномовного погляду."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Дайте супутнику фірмову звичку: збирати ґудзики, дутися на дощ, кланятися шляхті."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Селяни можуть довіряти істоті більше, ніж її господарю."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Супутник, що зник у тумані, може згодом повернутися з новинами чи з суперником."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Прикликання",
+          "1-й рівень",
+          "Ритуал",
+          "Супутник"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Кола відьом-травниць старого краю"
+          },
+          {
+            "key": "Навчають",
+            "value": "Колегії магів, сільські відьми, мандрівні мудреці"
+          },
+          {
+            "key": "Типові чарівники",
+            "value": "Маги, чаклуни, відьми, вчені"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Ладанний дим, ледь чутний дзвін, блиск в очах істоти"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Шпигувати за сусідами й слати кота по рибу"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Пильнуй кота: він пильнує тебе»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Грайте супутника як маленького персонажа з характером. Гравці прив'язуються до похмурої сови швидше, ніж до будь-якого чарівного предмета."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Wish": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It is the final word of arcane study, a spell that does not so much work as ask reality to rewrite itself, and wait. The air itself seems to listen. Sages who have witnessed it say that for a breath, even the stars paused to see what would be asked."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Tradition"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "No college teaches it plainly. It is learned at the end of a long career, from cryptic notes, a dying master's bequest, or a dream no one admits to. Legends speak of genies, titans and forgotten gods who granted wishes long before mortals learned to shape one."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Every tale ends with a warning. The greatest wizards seldom spend the spell on anything grand."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A wish tests a table's imagination, and a DM's patience."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Reality honours the letter more readily than the intent; let clever wording matter."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Wishing too grandly can bring a cost: weariness, a vanished memory, an angry rival power."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "An NPC who whispers 'I would never use it' probably already has."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Conjuration",
+          "Level 9",
+          "Reality-bending",
+          "Legendary"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Said to be borrowed from genies and primordial beings"
+          },
+          {
+            "key": "Taught by",
+            "value": "Nobody openly; found in dying masters' bequests"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Archmages, ancient sorcerers, desperate fools"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Silence, held breath, a sense of being heard"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Asking for gold, then paying for it dearly"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"Be careful what you ask; it listens.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Let the wish matter long after the session. A well-chosen consequence returns in later chapters as a rumour, a debt or a quiet change in the world."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Це останнє слово таємничих студій: заклинання, що не стільки діє, скільки просить саму дійсність переписати себе й чекає. Здається, що повітря слухає. Мудреці, які це бачили, кажуть, що на мить навіть зорі завмерли, чекаючи на прохання."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та традиція"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Жодна колегія не викладає його відкрито. Його опановують наприкінці довгої кар'єри з незрозумілих нотаток, заповіту вмираючого наставника чи сну, в якому ніхто не зізнається. Легенди згадують джинів, титанів і забутих богів, що виконували бажання задовго до того, як смертні навчилися їх виплітати."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Кожна оповідь закінчується застережденням. Найвеличніші чарівники рідко витрачають його на щось грандіозне."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Бажання перевіряє уяву столу й терпіння майстра."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Дійсність охочіше дотримується букви, ніж наміру; нехай хитра формула має значення."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Надто гучне бажання може мати ціну: втому, втрачений спогад, розгніваного суперника."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Персонаж, що шепоче «я б ніколи цим не скористався», імовірно, вже скористався."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Прикликання",
+          "9-й рівень",
+          "Зміна дійсності",
+          "Легендарне"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Кажуть, позичене в джинів і первісних істот"
+          },
+          {
+            "key": "Навчають",
+            "value": "Ніхто відкрито; знаходять у спадку вмираючих наставників"
+          },
+          {
+            "key": "Типові чарівники",
+            "value": "Архімаги, прадавні чародії, відчайдухи"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Тиша, затамований подих, відчуття, що тебе почули"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Просити золото й дорого за нього платити"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Обережно з проханням: воно чує»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Нехай бажання відлунює довго після сесії. Добре обраний наслідок повертається в наступних розділах чутками, боргом чи тихою зміною світу."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Detect Magic": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "To the caster, the world briefly shows its seams: faint threads of colour curling off a ring, a door, a stranger's cloak. The sense is less sight than a hum at the edge of hearing, tuned to whatever is enchanted nearby. Skilled users learn to read its tone like a cook reads a simmering pot."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Origins and Tradition"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It is among the first spells every apprentice is taught, and the last they abandon. Scholars of Divination wrote its first formulae while cataloguing relics for royal treasuries. Customs officials, curio dealers and temple wardens still keep trained practitioners on staff."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Different schools favour different metaphors: smell, colour, or a ringing bell. All agree it never lies, only withholds detail."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "At the Table"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It is the most useful spell a table never writes down, because everyone assumes it is always already in use."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Let the sense of magic differ by school: abjuration hums, necromancy chills."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Warded rooms may be designed to drown the effect in false signals."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A suspicious shopkeeper may refuse to hold items near a known diviner."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Divination",
+          "Level 1",
+          "Ritual",
+          "Concentration"
+        ],
+        "fields": [
+          {
+            "key": "Origin",
+            "value": "Relic-cataloguing scholars of old treasuries"
+          },
+          {
+            "key": "Taught by",
+            "value": "Temple schools, scholars' guilds, wizard colleges"
+          },
+          {
+            "key": "Typical practitioners",
+            "value": "Wizards, clerics, bards, appraisers"
+          },
+          {
+            "key": "Sensory signature",
+            "value": "Hum at the edge of hearing, shimmering threads"
+          },
+          {
+            "key": "Common misuse",
+            "value": "Appraising a rival's wedding gifts"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"If it glows, ask who lit it.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Narrate what the magic feels like, not just that it is there. A cold, brittle aura and a warm humming one tell very different stories."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Для чарівника світ на мить показує свої шви: ледь помітні нитки кольору, що в'ються від каблучки, дверей чи плаща незнайомця. Це радше не зір, а гудіння на краю слуху, налаштоване на все зачароване поблизу. Умілі користувачі вчаться читати його тон, як кухар читає булькіт у каструлі."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Походження та традиція"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Це одне з перших заклять, яких навчають кожного учня, і останнє, яке вони залишають. Вчені-віщуни записали його перші формули, каталогізуючи реліквії для королівських скарбниць. Митники, торговці дивовижами й храмові наглядачі досі тримають в штаті навчених практиків."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Різні школи полюбляють різні образи: запах, колір чи дзвін. Усі погоджуються, що воно ніколи не бреше, лише приховує подробиці."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "За столом"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Це найкорисніше заклинання, яке стіл ніколи не записує, бо всі вважають, що воно вже завжди діє."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Нехай відчуття магії різниться залежно від школи: захист гуде, некромантія холодить."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Захищені кімнати можуть навмисно глушити ефект хибними сигналами."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Підозріливий крамар може не підпускати речі до відомого віщуна."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Віщування",
+          "1-й рівень",
+          "Ритуал",
+          "Зосередження"
+        ],
+        "fields": [
+          {
+            "key": "Походження",
+            "value": "Вчені, що каталогізували реліквії давніх скарбниць"
+          },
+          {
+            "key": "Навчають",
+            "value": "Храмові школи, гільдії вчених, колегії магів"
+          },
+          {
+            "key": "Типові чарівники",
+            "value": "Маги, клірики, барди, оцінювачі"
+          },
+          {
+            "key": "Відчуття",
+            "value": "Гудіння на краю слуху, мерехтливі нитки"
+          },
+          {
+            "key": "Часте зловживання",
+            "value": "Оцінювати весільні дарунки суперника"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Якщо світиться, спитай, хто запалив»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Описуйте, яка магія на дотик, а не лише те, що вона є. Холодна ламка аура й тепла гудяча розповідають зовсім різні історії."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

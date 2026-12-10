@@ -10,6 +10,7 @@ import {
     rulesKeyed,
     type TranslationsV2,
 } from '@/lib/utils/templates/i18n/keys';
+import { profileKeyed } from '@/lib/utils/templates/i18n/profile';
 
 export const hashText = (cls: TextClass, en: string) =>
     createHash('sha1').update(`${cls}\0${en}`).digest('hex').slice(0, 10);
@@ -21,6 +22,10 @@ export function catalogOfPack(pack: Pack): KeyedString[] {
     return [
         ...extractKeyed(rows, Object.keys(rows)),
         ...rulesKeyed(pack.rules),
+        ...(pack.profiles ?? []).flatMap((p) => profileKeyed(p.slug, p)),
+        ...(pack.spellProfiles ?? []).flatMap((p) =>
+            profileKeyed(p.slug, p, 'spellProfiles')
+        ),
     ];
 }
 

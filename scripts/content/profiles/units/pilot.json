@@ -1,0 +1,3482 @@
+{
+  "Goblin Warrior": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Goblins are small, wiry humanoids with sharp wits and sharper grudges. Individually timid, they become dangerous in numbers, where bravado spreads from one raider to the next like a spark through dry grass."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Habitat and Habits"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "They squat in ruins, abandoned mines and caves near trade roads, hoarding anything shiny or useful. A warren is ruled by whoever is loudest and cruelest, and loyalty lasts exactly as long as the loot does."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Goblins are scavengers first. They would rather steal a meal than hunt one and rather ambush a cart than fight a patrol."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Combat Tactics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A warrior strikes from cover, hits the weakest-looking target, and slips away when the odds turn. Retreat is not shame to a goblin; it is good sense."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Favors ambushes, tripwires and crude traps."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Disengages quickly and returns with reinforcements."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Flees when its leader falls."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Fey",
+          "Caves and ruins",
+          "Chaotic neutral"
+        ],
+        "fields": [
+          {
+            "key": "Habitat",
+            "value": "Caves, ruins, forest edges"
+          },
+          {
+            "key": "Diet",
+            "value": "Omnivore, scavenger"
+          },
+          {
+            "key": "Lifespan",
+            "value": "About 50 years"
+          },
+          {
+            "key": "Social structure",
+            "value": "Warrens led by a boss"
+          },
+          {
+            "key": "Treasure",
+            "value": "Pilfered trinkets and coins"
+          },
+          {
+            "key": "Folk saying",
+            "value": "\"Never fight fair, never fight alone.\""
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Let goblins run, hide and return. A skirmish that keeps escaping feels more menacing than a straight brawl."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Гобліни — дрібні жилаві гуманоїди з гострим розумом і ще гострішою пам'яттю на кривди. Поодинці вони полохливі, але в зграї стають небезпечними: сміливість перекидається від одного грабіжника до іншого, мов іскра по сухій траві."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Середовище та звички"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Вони оселяються в руїнах, покинутих копальнях і печерах поблизу торгових шляхів, звозячи туди все блискуче й корисне. Лігвом править той, хто найгучніший і найжорстокіший, а вірність триває рівно доти, доки є здобич."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Гобліни передусім падальники. Вони радше вкрадуть обід, ніж вполюють його, і радше нападуть на віз, ніж на загін вартових."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Тактика бою"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Воїн б'є із засідки, обирає найслабшу на вигляд ціль і зникає, щойно шанси падають. Відступ для гобліна не ганьба, а здоровий глузд."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Віддає перевагу засідкам, розтяжкам і грубим пасткам."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Швидко відходить і повертається з підмогою."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Тікає, коли падає ватажок."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Фея",
+          "Печери та руїни",
+          "Хаотично-нейтральний"
+        ],
+        "fields": [
+          {
+            "key": "Середовище",
+            "value": "Печери, руїни, узлісся"
+          },
+          {
+            "key": "Живлення",
+            "value": "Всеїдний, падальник"
+          },
+          {
+            "key": "Тривалість життя",
+            "value": "Близько 50 років"
+          },
+          {
+            "key": "Суспільний устрій",
+            "value": "Лігва на чолі з ватажком"
+          },
+          {
+            "key": "Скарби",
+            "value": "Поцуплені дрібнички й монети"
+          },
+          {
+            "key": "Приказка",
+            "value": "«Ніколи не бийся чесно й ніколи не бийся сам»"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Дозвольте гоблінам тікати, ховатися й повертатися. Сутичка, що постійно вислизає, лякає більше за відкриту бійку."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Owlbear": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The owlbear is a monstrous blend of feathered head and bear-like body, standing taller than a horse and twice as ill-tempered. Scholars still argue whether it was bred by some mad wizard or simply evolved from something worse."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Habitat and Habits"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It claims a stretch of forest or hill country as its own and defends it with savage jealousy. Tracks, shredded bark and scattered bones mark the borders of a territory."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Owlbears hunt at dusk and through the night, relying on keen senses to find prey that thinks itself hidden."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Combat Tactics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It charges without warning, seizes a victim in its claws and squeezes. Once locked in, it rarely lets go until one of them stops moving."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Rushes the nearest foe rather than the most dangerous one."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Fights to the death when guarding a nest or cubs."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Rarely pursues far beyond its territory."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Monstrosity",
+          "Forests and hills",
+          "Unaligned"
+        ],
+        "fields": [
+          {
+            "key": "Habitat",
+            "value": "Old forests, rocky hills"
+          },
+          {
+            "key": "Diet",
+            "value": "Carnivore"
+          },
+          {
+            "key": "Lifespan",
+            "value": "20 to 30 years"
+          },
+          {
+            "key": "Social structure",
+            "value": "Solitary, or a mated pair"
+          },
+          {
+            "key": "Treasure",
+            "value": "Whatever its victims carried"
+          },
+          {
+            "key": "Weak point in lore",
+            "value": "Avoids large fires and loud noise"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Telegraph the owlbear with claw marks and a hooting call so players feel clever for noticing, then let it hit hard."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Сововедмідь — жахливе поєднання пернатої голови й ведмежого тіла, вище за коня і вдвічі лютіше. Вчені досі сперечаються, чи його виплекав якийсь божевільний чародій, чи він просто виріс із чогось ще гіршого."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Середовище та звички"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він закріплює за собою ділянку лісу чи горбистої місцевості й боронить її з несамовитою заздрістю. Сліди пазурів, подерта кора й розкидані кістки позначають межі володінь."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Сововедмеді полюють у сутінках і вночі, а гострі чуття допомагають знаходити здобич, яка вважає себе схованою."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Тактика бою"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він кидається без попередження, хапає жертву кігтями й стискає. Вчепившись, рідко відпускає, доки хтось із них не припинить рухатися."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Атакує найближчого ворога, а не найнебезпечнішого."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Б'ється до смерті, захищаючи гніздо чи малят."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Рідко переслідує далеко за межі своєї території."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Потвора",
+          "Ліси та пагорби",
+          "Без світогляду"
+        ],
+        "fields": [
+          {
+            "key": "Середовище",
+            "value": "Старі ліси, скелясті пагорби"
+          },
+          {
+            "key": "Живлення",
+            "value": "М'ясоїд"
+          },
+          {
+            "key": "Тривалість життя",
+            "value": "20–30 років"
+          },
+          {
+            "key": "Суспільний устрій",
+            "value": "Самітник або пара"
+          },
+          {
+            "key": "Скарби",
+            "value": "Те, що мали при собі жертви"
+          },
+          {
+            "key": "Слабке місце за переказами",
+            "value": "Уникає великого вогню та гучного шуму"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Попередьте про сововедмедя слідами пазурів і совиним гукканням, щоб гравці відчули себе кмітливими, а тоді вдаріть по-справжньому."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Mimic": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A mimic is a patient ambush predator that has learned the most reliable lure in any dungeon: an ordinary-looking object. Chests, doors and stacks of books all fool the greedy and the careless."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Habitat and Habits"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It lurks in ruins, vaults and abandoned halls, sometimes for years, motionless and silent. Its body can harden into wood or stone and exude a sticky glue that holds anything that touches it."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A mimic seldom moves between hunting grounds. Instead it waits for explorers to bring supper to it."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Combat Tactics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It lets the first victim reach out, then strikes with pseudopods while the glue keeps the prey in place."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Stays perfectly still until touched."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Targets whoever is stuck to it."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Retreats into a false shape if badly hurt."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Monstrosity",
+          "Dungeons",
+          "Shapechanger"
+        ],
+        "fields": [
+          {
+            "key": "Habitat",
+            "value": "Dungeons, vaults, abandoned buildings"
+          },
+          {
+            "key": "Diet",
+            "value": "Carnivore, ambusher"
+          },
+          {
+            "key": "Lifespan",
+            "value": "Unknown; patient beyond reason"
+          },
+          {
+            "key": "Social structure",
+            "value": "Solitary"
+          },
+          {
+            "key": "Treasure",
+            "value": "Real coins left as bait"
+          },
+          {
+            "key": "Tell-tale sign",
+            "value": "Odd gloss, faint smell of wet resin"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hint at it first: a chest with no dust, scratches that lead to it. Players who inspect carefully should be rewarded."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Мімік — терплячий хижак із засідки, що засвоїв найнадійнішу принаду будь-якого підземелля: звичайний на вигляд предмет. Скрині, двері й стоси книг однаково дурять жадібних і необережних."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Середовище та звички"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він причаюється в руїнах, сховищах і покинутих залах, інколи роками, нерухомий і мовчазний. Його тіло здатне твердіти, наче дерево чи камінь, і виділяти липкий клей, що тримає все, до чого торкнулися."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Мімік рідко мандрує між мисливськими угіддями. Він просто чекає, поки дослідники самі принесуть йому вечерю."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Тактика бою"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він дає першій жертві простягнути руку, а тоді б'є псевдоподіями, поки клей не дозволяє здобичі вирватися."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Лишається цілком нерухомим, доки його не торкнуться."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Обирає ціль, що прилипла до нього."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ховається під фальшивою подобою, якщо сильно поранений."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Потвора",
+          "Підземелля",
+          "Перевертень"
+        ],
+        "fields": [
+          {
+            "key": "Середовище",
+            "value": "Підземелля, сховища, покинуті будівлі"
+          },
+          {
+            "key": "Живлення",
+            "value": "М'ясоїд, мисливець із засідки"
+          },
+          {
+            "key": "Тривалість життя",
+            "value": "Невідома; терпіння безмежне"
+          },
+          {
+            "key": "Суспільний устрій",
+            "value": "Самітник"
+          },
+          {
+            "key": "Скарби",
+            "value": "Справжні монети як принада"
+          },
+          {
+            "key": "Ознака",
+            "value": "Дивний полиск і запах вологої смоли"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Натякніть заздалегідь: скриня без пилу, подряпини, що ведуть до неї. Уважних гравців варто винагородити."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Giant Spider": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The giant spider is an ordinary hunter grown to a horse's size, with fangs that drip a paralyzing venom. It is patient, silent and very hungry."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Habitat and Habits"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Caves, dark forests and ruined towers are all fine homes, as long as there are corners to string with webs. Travelers often find the first sign of a lair as a trail of cocooned bundles, some of them still struggling."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Silk is both its home and its alarm system: any tremor tells the spider exactly where its dinner is."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Combat Tactics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It bites, retreats along its web and lets the venom do the work, then returns for the helpless."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Prefers to fight where webs slow its enemies."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Climbs walls and ceilings to avoid melee."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Wraps captured prey to eat later."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Beast",
+          "Caves and forests",
+          "Unaligned"
+        ],
+        "fields": [
+          {
+            "key": "Habitat",
+            "value": "Caves, dense forests, ruins"
+          },
+          {
+            "key": "Diet",
+            "value": "Carnivore"
+          },
+          {
+            "key": "Lifespan",
+            "value": "About 10 years"
+          },
+          {
+            "key": "Social structure",
+            "value": "Solitary; broods share a nest"
+          },
+          {
+            "key": "Treasure",
+            "value": "Hidden among old cocoons"
+          },
+          {
+            "key": "Weak point in lore",
+            "value": "Webs burn readily"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Describe the webs before the spider appears. A burning torch can matter as much as a sword here."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Гігантський павук — звичайний мисливець, що виріс до розмірів коня, із іклами, з яких капає паралізуюча отрута. Він терплячий, нечутний і дуже голодний."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Середовище та звички"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Печери, темні ліси й зруйновані вежі — усе підходить, аби були кути для павутиння. Перша ознака лігва — часто низка коконів, деякі з яких ще ворушаться."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Шовк для нього і дім, і сигналізація: найменша вібрація точно вказує, де вечеря."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Тактика бою"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він кусає, відступає павутиною й дає отруті зробити свою справу, а тоді повертається по безпорадних."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Воліє битися там, де павутиння сповільнює ворогів."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Лазить по стінах і стелі, щоб уникнути ближнього бою."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Обплутує здобич, щоб з'їсти пізніше."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Звір",
+          "Печери та ліси",
+          "Без світогляду"
+        ],
+        "fields": [
+          {
+            "key": "Середовище",
+            "value": "Печери, густі ліси, руїни"
+          },
+          {
+            "key": "Живлення",
+            "value": "М'ясоїд"
+          },
+          {
+            "key": "Тривалість життя",
+            "value": "Близько 10 років"
+          },
+          {
+            "key": "Суспільний устрій",
+            "value": "Самітник; виводок ділить гніздо"
+          },
+          {
+            "key": "Скарби",
+            "value": "Сховані серед старих коконів"
+          },
+          {
+            "key": "Слабке місце за переказами",
+            "value": "Павутиння добре горить"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Опишіть павутиння ще до появи павука. Палаючий смолоскип тут може важити не менше за меч."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Young Red Dragon": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A young red dragon is past the tender years of a wyrmling but far from its full terror. Proud, greedy and quick to take offense, it measures the world by how much of it can be burned or owned."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Habitat and Habits"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It nests in volcanic ridges, hot caverns and high mountain lairs, piling treasure into a bed it knows by touch down to the last coin. Even at this age it notices when a single piece goes missing."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Young reds hunt widely and terrorize neighboring settlements for tribute, testing how far their reputation will carry."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Combat Tactics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It opens with a fiery breath from above, then dives to rend whatever survives. Arrogance is its flaw: it will gloat before it finishes the job."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Attacks from the air whenever the terrain allows."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Targets the most visibly wealthy enemy first."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Retreats to heal rather than die over a bruised pride."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Dragon",
+          "Mountains and volcanoes",
+          "Chaotic evil"
+        ],
+        "fields": [
+          {
+            "key": "Habitat",
+            "value": "Volcanic mountains, hot caves"
+          },
+          {
+            "key": "Diet",
+            "value": "Carnivore; livestock and travelers"
+          },
+          {
+            "key": "Lifespan",
+            "value": "Centuries"
+          },
+          {
+            "key": "Social structure",
+            "value": "Solitary and territorial"
+          },
+          {
+            "key": "Treasure",
+            "value": "Hoards coins, gems and gleaming weapons"
+          },
+          {
+            "key": "Weak point in lore",
+            "value": "Vanity and greed"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Give it a voice. A dragon that taunts, bargains and boasts is more memorable than a bag of hit points."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Молодий червоний дракон уже минув ніжні роки дракончика, але до повної жаху величі йому далеко. Гордий, жадібний і прудкий на образу, він міряє світ тим, скільки з нього можна спалити чи привласнити."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Середовище та звички"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він гніздиться на вулканічних хребтах, у гарячих печерах і високогірних лігвах, складаючи скарби в постіль, яку знає навпомацки до останньої монети. Навіть у цьому віці він помічає, якщо зникла одна річ."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Молоді червоні дракони полюють широко й тероризують сусідні поселення, вимагаючи данину та перевіряючи, куди сягає їхня слава."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Тактика бою"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він починає з вогняного видиху згори, а тоді пікірує, щоб роздерти уцілілих. Його вада — пиха: він насолоджується тріумфом ще до завершення справи."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Атакує з повітря, коли дозволяє місцевість."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Першою ціллю обирає найпомітніше заможного ворога."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Відступає лікуватися, не помираючи через вражену гординю."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Дракон",
+          "Гори та вулкани",
+          "Хаотично-злий"
+        ],
+        "fields": [
+          {
+            "key": "Середовище",
+            "value": "Вулканічні гори, гарячі печери"
+          },
+          {
+            "key": "Живлення",
+            "value": "М'ясоїд; худоба й мандрівники"
+          },
+          {
+            "key": "Тривалість життя",
+            "value": "Століття"
+          },
+          {
+            "key": "Суспільний устрій",
+            "value": "Самітник, територіальний"
+          },
+          {
+            "key": "Скарби",
+            "value": "Збирає монети, самоцвіти й блискучу зброю"
+          },
+          {
+            "key": "Слабке місце за переказами",
+            "value": "Марнославство та жадібність"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Дайте йому голос. Дракон, що кепкує, торгується й вихваляється, запам'ятовується краще за мішок хітів."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Lich": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A lich is a spellcaster who refused death and paid for it with everything that once made them human. What remains is intellect without warmth, a mind that has outlived its reasons."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Habitat and Habits"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It dwells in a hidden sanctum of crypts, libraries and workshops, surrounded by loyal undead and clever wards. Its true life is bound to a hidden vessel, so destroying the body is only a delay."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Centuries of study leave a lich with schemes so long that its enemies may die of old age before noticing them."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Combat Tactics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It prepares. Defensive spells, minions and escape plans are ready long before intruders arrive."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Casts from range and lets undead hold the front line."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Targets spellcasters and healers first."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Returns to its vessel if destroyed, plotting revenge."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Undead",
+          "Crypts and sanctums",
+          "Evil"
+        ],
+        "fields": [
+          {
+            "key": "Habitat",
+            "value": "Hidden crypts, sunken libraries"
+          },
+          {
+            "key": "Diet",
+            "value": "None; sustained by dark magic"
+          },
+          {
+            "key": "Lifespan",
+            "value": "Unbounded, unless its vessel is destroyed"
+          },
+          {
+            "key": "Social structure",
+            "value": "Master of undead servants"
+          },
+          {
+            "key": "Treasure",
+            "value": "Spellbooks, relics and arcane tools"
+          },
+          {
+            "key": "Weak point in lore",
+            "value": "The hidden vessel"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Make finding the vessel a quest, not a footnote. Clues in the lich's own notes make a satisfying hunt."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Ліч — чарівник, що відмовився від смерті й заплатив за це всім, що колись робило його людиною. Лишився інтелект без тепла, розум, який пережив власні причини."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Середовище та звички"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він мешкає в прихованому святилищі з усипальниць, бібліотек і майстерень, оточений вірною нежиттю та хитрими захисними чарами. Справжнє життя ліча прив'язане до прихованої посудини, тож знищення тіла лише відстрочка."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Століття навчання лишають у лічі задуми такі довгі, що вороги можуть померти від старості, так і не помітивши їх."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Тактика бою"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він готується заздалегідь. Захисні закляття, слуги й плани втечі готові задовго до появи непроханих гостей."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Чаклує здалеку, а нежить тримає передню лінію."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Першими обирає чарівників і цілителів."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Повертається до посудини, якщо його знищено, і замишляє помсту."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Нежить",
+          "Усипальниці та святилища",
+          "Злий"
+        ],
+        "fields": [
+          {
+            "key": "Середовище",
+            "value": "Приховані усипальниці, затоплені бібліотеки"
+          },
+          {
+            "key": "Живлення",
+            "value": "Жодного; живиться темною магією"
+          },
+          {
+            "key": "Тривалість життя",
+            "value": "Безмежна, поки ціла посудина"
+          },
+          {
+            "key": "Суспільний устрій",
+            "value": "Володар слуг-нежиті"
+          },
+          {
+            "key": "Скарби",
+            "value": "Книги заклять, реліквії й чародійне приладдя"
+          },
+          {
+            "key": "Слабке місце за переказами",
+            "value": "Прихована посудина"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Зробіть пошуки посудини окремим завданням, а не примітку. Підказки в нотатках самого ліча дають приємне полювання."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Zombie": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A zombie is a corpse animated by dark magic, driven by a single command and no thought. It does not tire, fear or bargain."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Habitat and Habits"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Zombies stand guard at crypts, wander forgotten battlefields and fill the ranks of necromancers. They move slowly but never stop, and a crowd of them can wear down even a skilled fighter."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Left without orders, a zombie shuffles toward the nearest warm life it senses."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Combat Tactics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Its tactics are simple: advance and strike. Remarkably, it often keeps fighting after wounds that would fell anyone living."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Moves in a straight line toward the nearest foe."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Tough enough to survive a hit that should have ended it."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ignores pain, fear and morale."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Undead",
+          "Crypts and battlefields",
+          "Neutral evil"
+        ],
+        "fields": [
+          {
+            "key": "Habitat",
+            "value": "Graveyards, crypts, old battlefields"
+          },
+          {
+            "key": "Diet",
+            "value": "None"
+          },
+          {
+            "key": "Lifespan",
+            "value": "Until destroyed"
+          },
+          {
+            "key": "Social structure",
+            "value": "Obeys its creator or the nearest life"
+          },
+          {
+            "key": "Treasure",
+            "value": "Whatever it carried in life"
+          },
+          {
+            "key": "Weak point in lore",
+            "value": "Slow and easily kited"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Zombies work best in crowds and corridors. A choke point matters more than their numbers."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Зомбі — труп, оживлений темною магією, керований єдиним наказом без жодної думки. Він не втомлюється, не боїться й не торгується."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Середовище та звички"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Зомбі вартують усипальниці, блукають забутими полями битв і наповнюють лави некромантів. Вони рухаються повільно, але не зупиняються, і натовп таких здатний виснажити навіть вправного воїна."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Без наказів зомбі шкутильгає до найближчого тепла живої істоти, яке відчуває."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Тактика бою"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Його тактика проста: наступати й бити. Напрочуд часто він продовжує битися після ран, що повалили б будь-кого живого."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Рухається по прямій до найближчого ворога."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Достатньо живучий, щоб пережити удар, який мав би його добити."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Не зважає на біль, страх і мораль."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Нежить",
+          "Усипальниці та поля битв",
+          "Нейтрально-злий"
+        ],
+        "fields": [
+          {
+            "key": "Середовище",
+            "value": "Цвинтарі, усипальниці, старі поля битв"
+          },
+          {
+            "key": "Живлення",
+            "value": "Жодного"
+          },
+          {
+            "key": "Тривалість життя",
+            "value": "Доки його не знищать"
+          },
+          {
+            "key": "Суспільний устрій",
+            "value": "Слухається творця або найближчого живого"
+          },
+          {
+            "key": "Скарби",
+            "value": "Те, що мав при собі за життя"
+          },
+          {
+            "key": "Слабке місце за переказами",
+            "value": "Повільний, легко водити за собою"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Зомбі найкраще працюють у натовпі й коридорах. Вузьке місце важить більше за їхню кількість."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Gelatinous Cube": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The gelatinous cube is a quivering block of transparent slime that fills a dungeon corridor wall to wall. It has no malice, only appetite, and it digests anything organic that it touches."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Habitat and Habits"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It drifts along tunnels, cleaning them of refuse, bones and unwary adventurers. Skeletons, coins and bits of armor float inside its body, giving away what it has recently eaten."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Because it is almost perfectly clear, most victims notice it only when the leading edge touches them."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Combat Tactics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It engulfs, dissolves and moves on. There is no strategy, only a slow and steady push."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Sweeps through a corridor in a straight line."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Swallows creatures and digests them slowly."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Shrugs off many weapons, but fire and cold bother it."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Ooze",
+          "Dungeons and tunnels",
+          "Unaligned"
+        ],
+        "fields": [
+          {
+            "key": "Habitat",
+            "value": "Dungeon corridors, sewers, caves"
+          },
+          {
+            "key": "Diet",
+            "value": "Organic matter"
+          },
+          {
+            "key": "Lifespan",
+            "value": "Unknown"
+          },
+          {
+            "key": "Social structure",
+            "value": "Solitary"
+          },
+          {
+            "key": "Treasure",
+            "value": "Floating inside its body"
+          },
+          {
+            "key": "Tell-tale sign",
+            "value": "Spotless floors and polished stone"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Plant a clue: unusually clean corridor, dust missing in a straight line. Let players decide whether to retreat."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Желатиновий куб — тремтливий блок прозорого слизу, що заповнює коридор підземелля від стіни до стіни. У нього немає злості, лише апетит, і він перетравлює все органічне, чого торкається."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Середовище та звички"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він дрейфує тунелями, очищаючи їх від сміття, кісток і необережних шукачів пригод. Скелети, монети й уламки обладунків пливуть усередині його тіла, видаючи, що він з'їв нещодавно."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Оскільки він майже ідеально прозорий, більшість жертв помічають його лише тоді, коли передній край торкається їх."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Тактика бою"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Він поглинає, розчиняє й рухається далі. Жодної стратегії, лише повільний і невблаганний тиск."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Прокочується коридором по прямій."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ковтає істот і повільно їх перетравлює."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ігнорує багато видів зброї, але вогонь і холод йому дошкуляють."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Слиз",
+          "Підземелля та тунелі",
+          "Без світогляду"
+        ],
+        "fields": [
+          {
+            "key": "Середовище",
+            "value": "Коридори підземель, каналізація, печери"
+          },
+          {
+            "key": "Живлення",
+            "value": "Органічна речовина"
+          },
+          {
+            "key": "Тривалість життя",
+            "value": "Невідома"
+          },
+          {
+            "key": "Суспільний устрій",
+            "value": "Самітник"
+          },
+          {
+            "key": "Скарби",
+            "value": "Плавають усередині його тіла"
+          },
+          {
+            "key": "Ознака",
+            "value": "Бездоганно чиста підлога й відполірований камінь"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Залиште підказку: незвично чистий коридор, пилу немає вздовж прямої. Нехай гравці самі вирішують, чи відступати."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Blink Dog": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The blink dog is a clever, playful canine with an uncanny gift: it can vanish in a flicker and reappear a few paces away."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Habitat and Habits"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Packs roam grasslands, open forests and hill country. They have their own yips and barks, and a surprisingly strong sense of fairness, and they tend to help travelers in trouble."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Their hatred of anything that disrupts the natural flow of magic or the wild is well known."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Combat Tactics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A pack surrounds its foe, with members blinking in and out to snap at flanks, so no one can say where the next bite will come from."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Teleports short distances after each attack."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Works as a coordinated pack."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Breaks off if the fight turns hopeless."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Fey",
+          "Grasslands and woods",
+          "Lawful good"
+        ],
+        "fields": [
+          {
+            "key": "Habitat",
+            "value": "Grasslands, open woods, hills"
+          },
+          {
+            "key": "Diet",
+            "value": "Carnivore; small game"
+          },
+          {
+            "key": "Lifespan",
+            "value": "About 15 years"
+          },
+          {
+            "key": "Social structure",
+            "value": "Tight-knit packs"
+          },
+          {
+            "key": "Treasure",
+            "value": "None; they value company"
+          },
+          {
+            "key": "Folk belief",
+            "value": "Seeing one is a sign of luck"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Use blink dogs as an unexpected ally scene, then flip it: make the party earn trust before the pack helps."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Мерехтливий пес — розумний, грайливий собака з дивовижним даром: він зникає в мерехтінні й з'являється за кілька кроків."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Середовище та звички"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Зграї мандрують луками, рідкими лісами й пагорбами. Вони мають власну говірку з гавкоту й скавуління та напрочуд сильне почуття справедливості, а тому охоче допомагають мандрівникам у біді."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Відома їхня ворожість до всього, що порушує природний плин магії чи дикої природи."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Тактика бою"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Зграя оточує ворога, і мерехтливі пси то зникають, то з'являються, щоб ухопити за боки, тож ніхто не скаже, звідки буде наступний укус."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Телепортується на коротку відстань після кожної атаки."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Діє як злагоджена зграя."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Відступає, якщо бій стає безнадійним."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Фея",
+          "Луки та ліси",
+          "Законно-добрий"
+        ],
+        "fields": [
+          {
+            "key": "Середовище",
+            "value": "Луки, рідкі ліси, пагорби"
+          },
+          {
+            "key": "Живлення",
+            "value": "М'ясоїд; дрібна дичина"
+          },
+          {
+            "key": "Тривалість життя",
+            "value": "Близько 15 років"
+          },
+          {
+            "key": "Суспільний устрій",
+            "value": "Згуртовані зграї"
+          },
+          {
+            "key": "Скарби",
+            "value": "Жодних; цінують товариство"
+          },
+          {
+            "key": "Повір'я",
+            "value": "Зустріч із ним віщує удачу"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Зробіть мерехтливих псів несподіваними союзниками, а тоді переверніть: нехай партія заслужить довіру зграї."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Troll": {
+    "en": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Overview"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Trolls are tall, gangly brutes with long arms, mossy hides and an endless appetite. Their most feared trait is a flesh that knits itself shut almost as fast as it is torn."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Habitat and Habits"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "They lurk beneath bridges, in swamps and in craggy hills, taking tolls in meat rather than coin. A troll that has found a good hunting ground rarely leaves it."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Dull-witted and quick-tempered, it fights hard, but a clever foe can use its stubbornness against it."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Combat Tactics"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A troll tears into whatever it can reach, trusting its recovery to cover mistakes. Flame and acid are the answers old tales whisper."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Strikes with claws and teeth in a frenzy."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Regrows from wounds unless burned or dissolved."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Flees at the sight of fire it cannot ignore."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Giant",
+          "Swamps and hills",
+          "Chaotic evil"
+        ],
+        "fields": [
+          {
+            "key": "Habitat",
+            "value": "Swamps, bridges, rocky hills"
+          },
+          {
+            "key": "Diet",
+            "value": "Carnivore"
+          },
+          {
+            "key": "Lifespan",
+            "value": "Long, if left unburned"
+          },
+          {
+            "key": "Social structure",
+            "value": "Solitary or small clans"
+          },
+          {
+            "key": "Treasure",
+            "value": "Things dropped by earlier victims"
+          },
+          {
+            "key": "Weak point in lore",
+            "value": "Fire and acid"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Let players discover the weakness through clues, such as scorched bones and burned stumps around a lair."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "uk": {
+      "lore": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Огляд"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Тролі — високі, довгорукі велети з вкритою мохом шкірою та невситимим апетитом. Найстрашніша їхня риса — плоть, що зростається майже так само швидко, як її розривають."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Середовище та звички"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Вони причаюються під мостами, у болотах і на скелястих пагорбах, беручи мито не монетами, а м'ясом. Троль, що знайшов добре мисливське місце, рідко його покидає."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Тупуватий і запальний, він б'ється люто, але кмітливий ворог може обернути його впертість проти нього."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Тактика бою"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Троль рве все, до чого дістане, покладаючись на загоєння, що виправить його помилки. Вогонь і кислота — відповідь, яку шепочуть старі легенди."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Б'є кігтями й зубами в нестямі."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Відростає від ран, якщо його не спалити чи не розчинити."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Тікає від вогню, який не може загасити."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "facts": {
+        "tags": [
+          "Велетень",
+          "Болота та пагорби",
+          "Хаотично-злий"
+        ],
+        "fields": [
+          {
+            "key": "Середовище",
+            "value": "Болота, мости, скелясті пагорби"
+          },
+          {
+            "key": "Живлення",
+            "value": "М'ясоїд"
+          },
+          {
+            "key": "Тривалість життя",
+            "value": "Довга, якщо не спалити"
+          },
+          {
+            "key": "Суспільний устрій",
+            "value": "Самітник або малі клани"
+          },
+          {
+            "key": "Скарби",
+            "value": "Речі, що лишились від попередніх жертв"
+          },
+          {
+            "key": "Слабке місце за переказами",
+            "value": "Вогонь і кислота"
+          }
+        ],
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Нехай гравці самі відкриють слабке місце за підказками: обпалені кістки й обгорілі пеньки навколо лігва."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

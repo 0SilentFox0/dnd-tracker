@@ -10,7 +10,13 @@ import {
     type SlugMap,
 } from './export';
 import { writeIcons } from './icons-file';
-import { listPackKeys, packPath, readManifest, TEMPLATES_DIR } from './pack';
+import {
+    listPackKeys,
+    PACK_PROFILE_FILES,
+    packPath,
+    readManifest,
+    TEMPLATES_DIR,
+} from './pack';
 
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
@@ -115,6 +121,15 @@ export async function exportCommand(args: string[]): Promise<void> {
         for (const kind of kinds)
             write(packPath(key, `${kind}.json`), pack.rows[kind]);
         writeIcons(key, pack.icons);
+
+        if (pack.profiles)
+            write(packPath(key, PACK_PROFILE_FILES.unitProfiles), pack.profiles);
+
+        if (pack.spellProfiles)
+            write(
+                packPath(key, PACK_PROFILE_FILES.spellProfiles),
+                pack.spellProfiles
+            );
 
         console.info(`${key}: ${JSON.stringify(pack.manifest.counts)}`);
 

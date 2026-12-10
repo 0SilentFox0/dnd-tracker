@@ -185,9 +185,20 @@ describe('shared overlay compatibility', () => {
             ])
         );
 
-        const translations = JSON.parse(
-            fs.readFileSync(path.join(SRD_DATA_DIR, 'i18n', 'uk.json'), 'utf8')
-        ) as TranslationsV2;
+        const translations = Object.fromEntries(
+            Object.entries(
+                JSON.parse(
+                    fs.readFileSync(
+                        path.join(SRD_DATA_DIR, 'i18n', 'uk.json'),
+                        'utf8'
+                    )
+                ) as TranslationsV2
+            ).filter(
+                ([key]) =>
+                    !key.startsWith('unitProfiles/') &&
+                    !key.startsWith('spellProfiles/')
+            )
+        );
 
         expect(Object.keys(translations)).toHaveLength(9348);
         expect(
