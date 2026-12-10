@@ -414,7 +414,7 @@ export function drawAtlas(
 
         if (outline) {
             g.strokeStyle = strokeColor;
-            g.lineWidth = size * 0.08;
+            g.lineWidth = size * (image ? 0.12 : 0.08);
             g.strokeText(label, cx, cy);
         }
 

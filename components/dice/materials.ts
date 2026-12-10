@@ -6,7 +6,7 @@ import {
     type Texture,
 } from 'three';
 
-import { DIM_NUMBERS } from '@/lib/utils/battle/fx/dice';
+import { DIM_FACES, DIM_NUMBERS, MARK_LIFT } from '@/lib/utils/battle/fx/dice';
 import {
     faceColor,
     glowIntensity,
@@ -104,7 +104,11 @@ export function createDieMaterial(
             )
             .replace(
                 '#include <emissivemap_fragment>',
-                `#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - uSettle * ${DIM_NUMBERS.toFixed(2)} * ( 1.0 - vMark );\ntotalEmissiveRadiance += mix( uBase, ${GOLD}, 0.35 ) * uSettle * vMark * 0.22 * ( 1.0 - uDropped );`
+                `#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - uSettle * ${DIM_NUMBERS.toFixed(2)} * ( 1.0 - vMark );\ntotalEmissiveRadiance += mix( uBase, ${GOLD}, 0.35 ) * uSettle * vMark * ${MARK_LIFT.toFixed(2)} * ( 1.0 - uDropped );`
+            )
+            .replace(
+                '#include <dithering_fragment>',
+                `#include <dithering_fragment>\ngl_FragColor.rgb *= 1.0 - uSettle * ${DIM_FACES.toFixed(2)} * ( 1.0 - vMark );`
             );
     };
 

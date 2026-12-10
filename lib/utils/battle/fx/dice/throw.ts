@@ -62,6 +62,14 @@ export const FADE_MS = 250;
 
 export const DIM_NUMBERS = 0.82;
 
+export const DIM_FACES = 0.45;
+
+export const MARK_LIFT = 0.08;
+
+// Final-colour multiplier of a face once the die has settled: unmarked faces only ever darken, never brighten.
+export const settledFaceFactor = (settle: number, mark: number) =>
+    1 - clamp(settle, 0, 1) * DIM_FACES * (1 - clamp(mark, 0, 1));
+
 export interface Rig {
     pos: Vec3;
     target: Vec3;
@@ -73,7 +81,7 @@ export interface Rig {
     halfW: number;
 }
 
-const GRID_MAX_W = 0.6;
+const GRID_MAX_W = 0.8;
 
 const GRID_MAX_H = 0.5;
 
@@ -83,7 +91,7 @@ export const dieSizePx = ({
 }: {
     width: number;
     height: number;
-}) => clamp(0.09 * Math.min(width, height), 44, 96);
+}) => clamp(0.18 * Math.min(width, height), 88, 192);
 
 export function computeRig(
     grid: { cols: number; rows: number },

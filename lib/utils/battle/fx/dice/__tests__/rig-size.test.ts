@@ -5,6 +5,7 @@ import {
     DIE_RADIUS,
     layoutDice,
     project,
+    settledFaceFactor,
     slotPosition,
     type Vec3,
 } from '@/lib/utils/battle/fx/dice';
@@ -31,10 +32,10 @@ const dieDiameterPx = (cols: number, rows: number, w: number, h: number) => {
 };
 
 describe('computeRig size', () => {
-    it('широкий екран 2560×1300: кубик ≤ 96 px, сітка ≤ 60 % ширини', () => {
+    it('широкий екран 2560×1300: кубик ≤ 192 px, сітка ≤ 80 % ширини', () => {
         const { rig, d } = dieDiameterPx(6, 2, 2560, 1300);
 
-        expect(d).toBeLessThanOrEqual(96.5);
+        expect(d).toBeLessThanOrEqual(192.5);
 
         const { slots } = layoutDice([
             Array.from({ length: 12 }, () => ({ sides: 6 as const, value: 1 })),
@@ -45,12 +46,40 @@ describe('computeRig size', () => {
         );
 
         expect(Math.max(...xs) - Math.min(...xs) + d).toBeLessThanOrEqual(
-            0.6 * 2560 + 1
+            0.8 * 2560 + 1
         );
     });
 
-    it('телефон 390×844: кубик ≥ 40 px для малої сітки', () => {
-        expect(dieDiameterPx(2, 1, 390, 844).d).toBeGreaterThanOrEqual(40);
+    it('телефон 390×844: кубик ≥ 80 px для малої сітки', () => {
+        expect(dieDiameterPx(2, 1, 390, 844).d).toBeGreaterThanOrEqual(80);
+    });
+
+    it('телефон 390×844: сітка кубиків не виходить за ширину екрана', () => {
+        const { rig, d } = dieDiameterPx(3, 1, 390, 844);
+
+        const xs = [0, 1, 2].map(
+            (c) =>
+                project(
+                    rig,
+                    slotPosition(
+                        { sides: 6, value: 1, row: 0, col: c, rowLength: 3 },
+                        1
+                    ),
+                    390,
+                    844
+                )[0]
+        );
+
+        expect(Math.min(...xs) - d / 2).toBeGreaterThanOrEqual(0);
+        expect(Math.max(...xs) + d / 2).toBeLessThanOrEqual(390);
+    });
+
+    it('settledFaceFactor лише затемнює не-результатні грані', () => {
+        expect(settledFaceFactor(0, 0)).toBe(1);
+        expect(settledFaceFactor(1, 1)).toBe(1);
+        expect(settledFaceFactor(1, 0)).toBeLessThan(1);
+        expect(settledFaceFactor(0.5, 0)).toBeGreaterThan(settledFaceFactor(1, 0));
+        expect(settledFaceFactor(9, -3)).toBe(settledFaceFactor(1, 0));
     });
 
     it('два ряди не виходять за 50 % висоти', () => {
