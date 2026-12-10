@@ -22,8 +22,8 @@ export function MaterialPicker({
             value={value}
             onValueChange={onChange}
             options={DICE_MATERIALS.map((m) => ({ value: m, label: t(m) }))}
-            className="grid grid-cols-4 gap-1"
-            itemClassName="justify-center"
+            className="grid grid-cols-2 gap-y-1 rounded-lg border border-hud-line bg-hud-inset p-1 sm:grid-cols-4"
+            itemClassName="hud-sc h-12 justify-center rounded-md border-y-0 border-r-0 border-l border-hud-line bg-transparent text-base shadow-none odd:border-l-0 sm:odd:border-l sm:nth-[4n+1]:border-l-0 aria-checked:border-transparent aria-checked:bg-gradient-to-b aria-checked:from-hud-accent-fg aria-checked:to-hud-accent-2 aria-checked:text-hud-accent-ink"
         />
     );
 }

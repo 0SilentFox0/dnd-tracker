@@ -1,4 +1,10 @@
-import { DICE_PRESETS } from '@/lib/constants/dice-style';
+'use client';
+
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+
+import { CLASSIC_DICE_STYLE, DICE_PRESETS } from '@/lib/constants/dice-style';
+import { applyPreset } from '@/lib/utils/dice-style';
 import type { DicePresetId } from '@/types/dice-style';
 
 const FACETS: { points: string; face: '4' | '8' | '20'; shade: number }[] = [
@@ -16,6 +22,39 @@ const FACETS: { points: string; face: '4' | '8' | '20'; shade: number }[] = [
 
 export function PresetSwatch({ preset }: { preset: DicePresetId }) {
     const { faces, ink } = DICE_PRESETS[preset];
+
+    const [src, setSrc] = useState<string | null>(null);
+
+    useEffect(() => {
+        let alive = true;
+
+        void import('@/components/dice/preset-render')
+            .then(({ renderPresetD20 }) =>
+                renderPresetD20({
+                    ...applyPreset(preset, CLASSIC_DICE_STYLE),
+                    imageUrl: null,
+                })
+            )
+            .then((url) => alive && setSrc(url))
+            .catch(() => undefined);
+
+        return () => {
+            alive = false;
+        };
+    }, [preset]);
+
+    if (src)
+        return (
+            <Image
+                src={src}
+                alt=""
+                aria-hidden="true"
+                width={96}
+                height={96}
+                unoptimized
+                className="size-24"
+            />
+        );
 
     return (
         <svg viewBox="0 0 100 100" className="size-16" aria-hidden="true">

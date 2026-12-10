@@ -10,7 +10,20 @@ const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 
 export const diceStyleSchema: z.ZodType<DiceStyle> = z.object({
     preset: z
-        .enum(['classic', 'dragon-gold', 'ice-crystal', 'obsidian', 'bone'])
+        .enum([
+            'classic',
+            'dragon-gold',
+            'ice-crystal',
+            'obsidian',
+            'bone',
+            'mithril',
+            'ancient-bronze',
+            'blood-ruby',
+            'jade',
+            'druid-oak',
+            'arcane-nebula',
+            'infernal',
+        ])
         .nullable(),
     faces: z.object({
         '4': hex,
@@ -21,7 +34,15 @@ export const diceStyleSchema: z.ZodType<DiceStyle> = z.object({
         '20': hex,
     }),
     ink: hex,
-    material: z.enum(['plastic', 'metal', 'glass', 'stone']),
+    material: z.enum([
+        'plastic',
+        'metal',
+        'glass',
+        'stone',
+        'wood',
+        'marble',
+        'nebula',
+    ]),
     imageUrl: z.string().url().nullable(),
     imageOpacity: z
         .number()

@@ -12,6 +12,13 @@
     "ice-crystal": "Ice crystal",
     "obsidian": "Obsidian",
     "bone": "Bone",
+    "mithril": "Mithril",
+    "ancient-bronze": "Ancient bronze",
+    "blood-ruby": "Blood ruby",
+    "jade": "Jade",
+    "druid-oak": "Druid oak",
+    "arcane-nebula": "Arcane nebula",
+    "infernal": "Infernal",
     "custom": "Custom"
   },
   "material": {
@@ -19,7 +26,10 @@
     "plastic": "Plastic",
     "metal": "Metal",
     "glass": "Glass",
-    "stone": "Stone"
+    "stone": "Stone",
+    "wood": "Wood",
+    "marble": "Marble",
+    "nebula": "Nebula"
   },
   "colors": {
     "title": "Colors",

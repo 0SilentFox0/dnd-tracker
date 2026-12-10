@@ -28,14 +28,14 @@ export function FaceColors({
     };
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-6">
             <SwitchField
                 id="dice-same-color"
                 label={t('sameForAll')}
                 checked={same}
                 onCheckedChange={onSame}
             />
-            <div className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
                 {same ? (
                     <ColorInput
                         id="dice-all"

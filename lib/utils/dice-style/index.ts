@@ -2,6 +2,7 @@ export { diceOwnerResolver } from './owner';
 export { applyPreset } from './presets';
 export {
     faceColor,
+    glowIntensity,
     type MaterialParams,
     materialParams,
     needsOutline,
@@ -13,4 +14,6 @@ export {
     hashString,
     heightField,
     mulberry32,
+    paintSurface,
+    type SurfaceKind,
 } from './surface';

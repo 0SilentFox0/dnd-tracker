@@ -99,7 +99,14 @@ const AI_IN_ASSISTANT_PATTERN = {
 };
 
 const DICE_SCENE_FILE = 'components/dice/scene.ts';
-const DICE_THREE_FILES = [DICE_SCENE_FILE, 'components/dice/materials.ts'];
+const DICE_THREE_FILES = [
+    DICE_SCENE_FILE,
+    'components/dice/materials.ts',
+    'components/dice/die-factory.ts',
+    'components/dice/face-pose.ts',
+    'components/dice/showcase.ts',
+    'components/dice/preset-render.ts',
+];
 
 const MODE_IMPORT_PATTERN = {
     group: [

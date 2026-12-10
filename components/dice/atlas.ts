@@ -1,14 +1,16 @@
 import { contrastTextColor } from '@/lib/theme/contrast-text-color';
 import {
     crackPath,
-    emissiveStrength,
     faceColor,
+    glowIntensity,
     hashString,
     heightField,
     materialParams,
     mulberry32,
     needsOutline,
+    paintSurface,
     styleKey,
+    type SurfaceKind,
 } from '@/lib/utils/dice-style';
 import type { DieSides } from '@/types/battle-actions';
 import type { DiceMaterial, DiceStyle } from '@/types/dice-style';
@@ -36,6 +38,8 @@ interface Profile {
     scratches: number;
     edge: number;
     sheen: number;
+    stars?: number;
+    surface?: SurfaceKind;
 }
 
 const PROFILES: Partial<Record<DiceMaterial, Profile>> = {
@@ -72,6 +76,43 @@ const PROFILES: Partial<Record<DiceMaterial, Profile>> = {
         edge: 0,
         sheen: 0.14,
     },
+    wood: {
+        frequency: 0,
+        octaves: 0,
+        contrast: 0,
+        albedoAlpha: 0,
+        speckles: 0,
+        cracks: 0,
+        scratches: 0,
+        edge: 0.22,
+        sheen: 0,
+        surface: 'wood',
+    },
+    marble: {
+        frequency: 0,
+        octaves: 0,
+        contrast: 0,
+        albedoAlpha: 0,
+        speckles: 0,
+        cracks: 0,
+        scratches: 0,
+        edge: 0.16,
+        sheen: 0.1,
+        surface: 'marble',
+    },
+    nebula: {
+        frequency: 0,
+        octaves: 0,
+        contrast: 0,
+        albedoAlpha: 0,
+        speckles: 0,
+        cracks: 0,
+        scratches: 0,
+        edge: 0.34,
+        sheen: 0,
+        stars: 46,
+        surface: 'nebula',
+    },
 };
 
 export interface AtlasCanvases {
@@ -89,7 +130,7 @@ export function createAtlasCanvases(style: DiceStyle): AtlasCanvases {
         bump: style.material === 'plastic' ? null : make(),
         rough: materialParams(style.material).roughnessMap ? make() : null,
         emissive:
-            style.material !== 'plastic' && emissiveStrength(style.ink) > 0
+            style.material !== 'plastic' && glowIntensity(style) > 0
                 ? make()
                 : null,
     };
@@ -146,9 +187,12 @@ export function drawAtlas(
         units: boolean;
         style: DiceStyle;
         image: HTMLImageElement | null;
+        cellPx?: number;
     }
 ) {
-    const { sides, tens, units, style, image } = opts;
+    const { sides, tens, units, style, image, cellPx = CELL_PX } = opts;
+
+    const S = cellPx / CELL_PX;
 
     const { cols, rows } = atlasGrid(sides);
 
@@ -160,15 +204,25 @@ export function drawAtlas(
 
     const auxH = rows * AUX_PX;
 
+    const dev = (n: number) => Math.round(n * S);
+
     const k = AUX_PX / CELL_PX;
 
-    const g = context(canvases.albedo, width, height);
+    const scaled = (canvas: HTMLCanvasElement, w: number, h: number) => {
+        const c = context(canvas, dev(w), dev(h));
 
-    const bump = canvases.bump && context(canvases.bump, auxW, auxH);
+        c.scale(S, S);
 
-    const rough = canvases.rough && context(canvases.rough, auxW, auxH);
+        return c;
+    };
 
-    const glow = canvases.emissive && context(canvases.emissive, auxW, auxH);
+    const g = scaled(canvases.albedo, width, height);
+
+    const bump = canvases.bump && scaled(canvases.bump, auxW, auxH);
+
+    const rough = canvases.rough && scaled(canvases.rough, auxW, auxH);
+
+    const glow = canvases.emissive && scaled(canvases.emissive, auxW, auxH);
 
     const profile = PROFILES[style.material];
 
@@ -176,7 +230,7 @@ export function drawAtlas(
 
     const rand = mulberry32(hashString(`${sides}|${style.material}`));
 
-    const size = FONT_PX[sides];
+    const size = tens ? FONT_PX[sides] * 0.74 : FONT_PX[sides];
 
     const outline = needsOutline(style, sides);
 
@@ -193,14 +247,37 @@ export function drawAtlas(
     }
 
     if (profile && bump) {
-        const pixels = heightField(auxW, auxH, {
-            seed: hashString(`${sides}|${style.material}|h`),
-            frequency: profile.frequency,
-            octaves: profile.octaves,
-            contrast: profile.contrast,
-        });
+        const heightSeed = hashString(`${sides}|${style.material}|h`);
 
-        const data = bump.createImageData(auxW, auxH);
+        const surface = profile.surface
+            ? paintSurface(
+                  profile.surface,
+                  dev(auxW),
+                  dev(auxH),
+                  heightSeed,
+                  faceColor(style, sides)
+              )
+            : null;
+
+        const pixels =
+            surface?.height ??
+            heightField(dev(auxW), dev(auxH), {
+                seed: heightSeed,
+                frequency: profile.frequency,
+                octaves: profile.octaves,
+                contrast: profile.contrast,
+            });
+
+        if (surface) {
+            const tint = bump.createImageData(dev(auxW), dev(auxH));
+
+            tint.data.set(surface.rgba);
+            bump.putImageData(tint, 0, 0);
+            g.imageSmoothingEnabled = true;
+            g.drawImage(canvases.bump as HTMLCanvasElement, 0, 0, width, height);
+        }
+
+        const data = bump.createImageData(dev(auxW), dev(auxH));
 
         for (let i = 0; i < pixels.length; i++) {
             data.data[i * 4] = pixels[i];
@@ -211,12 +288,14 @@ export function drawAtlas(
 
         bump.putImageData(data, 0, 0);
 
-        g.save();
-        g.globalCompositeOperation = 'overlay';
-        g.globalAlpha = profile.albedoAlpha;
-        g.imageSmoothingEnabled = true;
-        g.drawImage(canvases.bump as HTMLCanvasElement, 0, 0, width, height);
-        g.restore();
+        if (profile.albedoAlpha) {
+            g.save();
+            g.globalCompositeOperation = 'overlay';
+            g.globalAlpha = profile.albedoAlpha;
+            g.imageSmoothingEnabled = true;
+            g.drawImage(canvases.bump as HTMLCanvasElement, 0, 0, width, height);
+            g.restore();
+        }
 
         if (rough) {
             rough.fillStyle = '#a0a0a0';
@@ -224,7 +303,7 @@ export function drawAtlas(
             rough.save();
             rough.globalCompositeOperation = 'overlay';
             rough.globalAlpha = 0.9;
-            rough.drawImage(canvases.bump as HTMLCanvasElement, 0, 0);
+            rough.drawImage(canvases.bump as HTMLCanvasElement, 0, 0, auxW, auxH);
             rough.restore();
         }
     }
@@ -298,6 +377,28 @@ export function drawAtlas(
                     1 + rand() * 2.5,
                     1 + rand() * 2.5
                 );
+            }
+
+            for (let i = 0; i < (profile.stars ?? 0); i++) {
+                const sx = x0 + rand() * CELL_PX;
+
+                const sy = y0 + rand() * CELL_PX;
+
+                const radius = 0.7 + rand() * rand() * 2.4;
+
+                const alpha = 0.5 + rand() * 0.5;
+
+                g.fillStyle = `rgba(235,240,255,${alpha})`;
+                g.beginPath();
+                g.arc(sx, sy, radius, 0, Math.PI * 2);
+                g.fill();
+
+                if (glow) {
+                    glow.fillStyle = `rgba(190,200,255,${alpha})`;
+                    glow.beginPath();
+                    glow.arc(sx * k, sy * k, radius * k + 0.4, 0, Math.PI * 2);
+                    glow.fill();
+                }
             }
 
             if (rand() < profile.cracks) {

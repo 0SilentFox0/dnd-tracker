@@ -8,8 +8,8 @@ import {
 
 import { DIM_NUMBERS } from '@/lib/utils/battle/fx/dice';
 import {
-    emissiveStrength,
     faceColor,
+    glowIntensity,
     materialParams,
 } from '@/lib/utils/dice-style';
 import type { DieSides } from '@/types/battle-actions';
@@ -41,7 +41,7 @@ export function createDieMaterial(
 
     const params = materialParams(style.material);
 
-    const glow = emissiveStrength(style.ink);
+    const glow = glowIntensity(style);
 
     const common = {
         map: textures.map,

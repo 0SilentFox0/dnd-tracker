@@ -26,7 +26,7 @@ describe('parseStoredDiceStyle', () => {
             parseStoredDiceStyle({ ...CLASSIC_DICE_STYLE, ink: '#zzz' })
         ).toBeNull();
         expect(
-            parseStoredDiceStyle({ ...CLASSIC_DICE_STYLE, material: 'wood' })
+            parseStoredDiceStyle({ ...CLASSIC_DICE_STYLE, material: 'bronze' })
         ).toBeNull();
         expect(
             parseStoredDiceStyle({ ...CLASSIC_DICE_STYLE, imageOpacity: 1.5 })

@@ -18,6 +18,13 @@ html[data-palette] body,
 .hud-title { font-family: var(--font-title), Georgia, serif; font-weight: 700; }
 .hud-body { font-family: var(--font-body), Georgia, serif; }
 .hud-sc.text-xs, .hud-title.text-xs { font-family: var(--font-body), Georgia, serif; font-weight: 600; }
+/* ornate tile frame (rules builder, campaign dashboard): gold hairline, inner rule, corner flourishes */
+:root { --hud-corners: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform=''%3E%3Cpath d='M1.5 21V9a7.5 7.5 0 0 1 7.5-7.5H21' fill='none' stroke='black' stroke-width='1.25'/%3E%3Cpath d='M7 3.6 9.4 6 7 8.4 4.6 6z'/%3E%3C/g%3E%3C/svg%3E") top left/22px 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate%2822 0%29 scale%28-1 1%29'%3E%3Cpath d='M1.5 21V9a7.5 7.5 0 0 1 7.5-7.5H21' fill='none' stroke='black' stroke-width='1.25'/%3E%3Cpath d='M7 3.6 9.4 6 7 8.4 4.6 6z'/%3E%3C/g%3E%3C/svg%3E") top right/22px 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate%280 22%29 scale%281 -1%29'%3E%3Cpath d='M1.5 21V9a7.5 7.5 0 0 1 7.5-7.5H21' fill='none' stroke='black' stroke-width='1.25'/%3E%3Cpath d='M7 3.6 9.4 6 7 8.4 4.6 6z'/%3E%3C/g%3E%3C/svg%3E") bottom left/22px 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate%2822 22%29 scale%28-1 -1%29'%3E%3Cpath d='M1.5 21V9a7.5 7.5 0 0 1 7.5-7.5H21' fill='none' stroke='black' stroke-width='1.25'/%3E%3Cpath d='M7 3.6 9.4 6 7 8.4 4.6 6z'/%3E%3C/g%3E%3C/svg%3E") bottom right/22px 22px no-repeat; }
+@layer components {
+  .hud-frame { position: relative; isolation: isolate; border: 1px solid color-mix(in srgb, var(--hud-accent) 30%, transparent); }
+  .hud-frame::before { content: ""; position: absolute; inset: 3px; z-index: 1; border: 1px solid color-mix(in srgb, var(--hud-accent) 12%, transparent); border-radius: inherit; pointer-events: none; }
+  .hud-frame::after { content: ""; position: absolute; inset: 1px; z-index: 1; pointer-events: none; background: color-mix(in srgb, var(--hud-accent) 80%, transparent); -webkit-mask: var(--hud-corners); mask: var(--hud-corners); }
+}
 .hud-label { font-family: var(--font-body), Georgia, serif; font-size: var(--text-xs); line-height: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--color-hud-muted); }
 .hud-num { font-family: var(--font-num), "Arial Narrow", sans-serif; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
 .metal-iron { --m1: #5d5f63; --m2: #8a8d92; --mt: #eeeeee; }
@@ -304,3 +311,11 @@ html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pi
   .hud-form-flat [data-slot="hud-tabs-list"][data-rail-from] { position: static; align-self: start; margin-bottom: 0; }
   .hud-form-flat [data-slot="hud-tabs-panels"] > [role="tabpanel"] { margin-top: 0; padding-top: 0; }
 }
+
+.dice-page.ornate::after { inset: 8px; background: color-mix(in srgb, var(--hud-accent) 80%, transparent); -webkit-mask: var(--hud-corners); mask: var(--hud-corners); }
+.gold-plaque { --notch: polygon(0 50%, 14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%);
+  position: relative; background: color-mix(in srgb, var(--hud-accent-2) 80%, transparent); clip-path: var(--notch); }
+.gold-plaque::before { content: ""; position: absolute; inset: 1px; background: var(--palette-inset); clip-path: var(--notch); }
+.gold-plaque > * { position: relative; }
+.gold-inner { position: relative; }
+.gold-inner::before { content: ""; position: absolute; inset: 4px; pointer-events: none; border: 1px solid color-mix(in srgb, var(--hud-accent-ink) 45%, transparent); border-radius: inherit; }

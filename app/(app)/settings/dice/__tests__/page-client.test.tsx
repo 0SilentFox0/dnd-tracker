@@ -34,8 +34,8 @@ describe('DiceStyleClient', () => {
 
         expect(
             screen.getAllByRole('button', { name: /presets\./ })
-        ).toHaveLength(5);
-        expect(screen.getAllByRole('radio')).toHaveLength(4);
+        ).toHaveLength(12);
+        expect(screen.getAllByRole('radio')).toHaveLength(7);
         expect(screen.getAllByLabelText(/colors\.face/)).not.toHaveLength(0);
         expect(screen.getByLabelText('diceStyle.colors.ink')).toBeTruthy();
     });

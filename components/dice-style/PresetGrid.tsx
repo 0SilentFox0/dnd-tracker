@@ -12,10 +12,10 @@ import type { DicePresetId } from '@/types/dice-style';
 const PRESET_IDS = Object.keys(DICE_PRESETS) as DicePresetId[];
 
 const CARD =
-    'ds-interactive flex min-h-32 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-hud-line bg-hud-inset p-3 text-center text-hud-muted';
+    'ds-interactive relative flex aspect-square min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-hud-line bg-hud-inset p-3 text-center text-hud-muted';
 
 const CARD_ACTIVE =
-    'border-hud-accent text-hud-accent-fg ring-1 ring-hud-accent ring-offset-2 ring-offset-hud-panel';
+    'hud-frame border-hud-accent text-hud-accent-fg shadow-[0_0_24px_color-mix(in_srgb,var(--hud-accent)_28%,transparent)]';
 
 export function PresetGrid({
     value,
@@ -27,7 +27,7 @@ export function PresetGrid({
     const t = useTranslations('diceStyle');
 
     return (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {PRESET_IDS.map((id) => (
                 <HudButton
                     key={id}
@@ -37,7 +37,7 @@ export function PresetGrid({
                     className={cn(CARD, value === id && CARD_ACTIVE)}
                 >
                     <PresetSwatch preset={id} />
-                    <span className="text-sm font-semibold">
+                    <span className="hud-body text-base font-semibold">
                         {t(`presets.${id}`)}
                     </span>
                     <span className="text-xs text-hud-faint">
@@ -53,7 +53,7 @@ export function PresetGrid({
                     value === null && CARD_ACTIVE
                 )}
             >
-                <span className="text-sm font-semibold">
+                <span className="hud-body text-base font-semibold">
                     {t('presets.custom')}
                 </span>
             </div>

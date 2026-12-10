@@ -71,7 +71,7 @@ describe('/api/account/dice-style', () => {
 
     it('PUT 400 with issues for an unknown material', async () => {
         const res = await PUT(
-            json('PUT', { ...CLASSIC_DICE_STYLE, material: 'wood' })
+            json('PUT', { ...CLASSIC_DICE_STYLE, material: 'bronze' })
         );
 
         expect(res.status).toBe(400);

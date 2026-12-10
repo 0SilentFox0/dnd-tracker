@@ -19,6 +19,9 @@ export const DICE_MATERIALS: readonly DiceMaterial[] = [
     'metal',
     'glass',
     'stone',
+    'wood',
+    'marble',
+    'nebula',
 ];
 
 export const DICE_IMAGE_OPACITY = { min: 0.2, max: 1, default: 0.6 } as const;
@@ -85,6 +88,90 @@ export const DICE_PRESETS: Record<
             '20': '#d3c09c',
         },
         ink: '#4a2e1a',
+        material: 'stone',
+    },
+    mithril: {
+        faces: {
+            '4': '#d3dce6',
+            '6': '#cbd5e0',
+            '8': '#c3cedb',
+            '10': '#bbc7d5',
+            '12': '#b3c0cf',
+            '20': '#abb9c9',
+        },
+        ink: '#0e1b3a',
+        material: 'metal',
+    },
+    'ancient-bronze': {
+        faces: {
+            '4': '#b57d3c',
+            '6': '#a97439',
+            '8': '#8f7a45',
+            '10': '#a2703a',
+            '12': '#7f7a4a',
+            '20': '#9a6a38',
+        },
+        ink: '#24140a',
+        material: 'metal',
+    },
+    'blood-ruby': {
+        faces: {
+            '4': '#a3112a',
+            '6': '#9c0f28',
+            '8': '#950d26',
+            '10': '#8e0c24',
+            '12': '#870b22',
+            '20': '#800a20',
+        },
+        ink: '#f3dc9a',
+        material: 'glass',
+    },
+    jade: {
+        faces: {
+            '4': '#27895f',
+            '6': '#25825a',
+            '8': '#227b55',
+            '10': '#207450',
+            '12': '#1e6d4b',
+            '20': '#1c6646',
+        },
+        ink: '#f5efd6',
+        material: 'marble',
+    },
+    'druid-oak': {
+        faces: {
+            '4': '#c08a52',
+            '6': '#bb854e',
+            '8': '#b6804a',
+            '10': '#b17b46',
+            '12': '#ad7643',
+            '20': '#a97640',
+        },
+        ink: '#1c2410',
+        material: 'wood',
+    },
+    'arcane-nebula': {
+        faces: {
+            '4': '#4a2390',
+            '6': '#442492',
+            '8': '#3e2594',
+            '10': '#382696',
+            '12': '#322898',
+            '20': '#2c2a9a',
+        },
+        ink: '#e6e9f5',
+        material: 'nebula',
+    },
+    infernal: {
+        faces: {
+            '4': '#1a0c0c',
+            '6': '#1d0d0d',
+            '8': '#200e0e',
+            '10': '#230f0f',
+            '12': '#261010',
+            '20': '#291111',
+        },
+        ink: '#ff7a2a',
         material: 'stone',
     },
 };

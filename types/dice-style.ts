@@ -1,13 +1,27 @@
 export type DiceFaceKey = '4' | '6' | '8' | '10' | '12' | '20';
 
-export type DiceMaterial = 'plastic' | 'metal' | 'glass' | 'stone';
+export type DiceMaterial = 
+    | 'plastic'
+    | 'metal'
+    | 'glass'
+    | 'stone'
+    | 'wood'
+    | 'marble'
+    | 'nebula';
 
 export type DicePresetId =
     | 'classic'
     | 'dragon-gold'
     | 'ice-crystal'
     | 'obsidian'
-    | 'bone';
+    | 'bone'
+    | 'mithril'
+    | 'ancient-bronze'
+    | 'blood-ruby'
+    | 'jade'
+    | 'druid-oak'
+    | 'arcane-nebula'
+    | 'infernal';
 
 export interface DiceStyle {
     preset: DicePresetId | null;

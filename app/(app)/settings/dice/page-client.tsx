@@ -52,17 +52,19 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
             header={{
                 title: t('title'),
                 aside: (
-                    <span className="rounded-md border border-hud-line px-3 py-1.5">
-                        {t('subtitle')}
+                    <span className="gold-plaque hud-body inline-block px-8 py-2 text-base text-hud-accent-fg">
+                        <span>{t('subtitle')}</span>
                     </span>
                 ),
             }}
-            className="max-w-[75rem]"
+            options={{ flat: true }}
+            className="dice-page max-w-none sm:border sm:border-hud-accent-2/40 sm:p-12 [&>.hud-form-actions]:mt-8 [&>.hud-form-actions]:items-center [&>.hud-form-actions]:gap-6 [&>.hud-form-actions]:!p-0 [&>.hud-form-head]:mb-8 [&_h1]:!text-3xl [&_header]:!px-0 [&_header]:py-0"
             actions={
                 <>
                     <Button
                         type="button"
                         variant="ghost"
+                        className="hud-body text-base text-hud-accent-fg"
                         disabled={resetting.isPending}
                         onClick={() => void onReset()}
                     >
@@ -70,6 +72,7 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
                     </Button>
                     <Button
                         type="button"
+                        className="gold-inner hud-sc h-14 min-w-52 rounded-md bg-gradient-to-b from-hud-accent-fg to-hud-accent-2 text-xl disabled:opacity-40"
                         disabled={!dirty || saving.isPending}
                         onClick={() => void onSave()}
                     >
@@ -80,9 +83,9 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
                 </>
             }
         >
-            <div className="space-y-6">
+            <div className="space-y-10">
                 <DicePreview draft={draft} />
-                <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+                <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[1.3fr_1fr]">
                     <div className="space-y-6">
                         <HudSection title={t('presets.label')}>
                             <PresetGrid
@@ -90,16 +93,16 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
                                 onPick={actions.pickPreset}
                             />
                         </HudSection>
+                    </div>
+                    <div className="space-y-6">
+                        <HudSection title={t('colors.title')}>
+                            <FaceColors draft={draft} actions={actions} />
+                        </HudSection>
                         <HudSection title={t('material.label')}>
                             <MaterialPicker
                                 value={draft.material}
                                 onChange={actions.setMaterial}
                             />
-                        </HudSection>
-                    </div>
-                    <div className="space-y-6">
-                        <HudSection title={t('colors.title')}>
-                            <FaceColors draft={draft} actions={actions} />
                         </HudSection>
                         <DiceImageField draft={draft} actions={actions} />
                     </div>

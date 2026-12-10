@@ -1,3 +1,5 @@
+import { emissiveStrength } from './surface';
+
 import { CLASSIC_DICE_STYLE, DICE_FACE_KEYS } from '@/lib/constants/dice-style';
 import { contrastRatio } from '@/lib/theme/contrast-text-color';
 import type { DieSides } from '@/types/battle-actions';
@@ -17,6 +19,7 @@ export interface MaterialParams {
     ior?: number;
     grain?: boolean;
     roughnessMap?: boolean;
+    emissiveMin?: number;
 }
 
 const MATERIALS: Record<DiceMaterial, MaterialParams> = {
@@ -57,10 +60,41 @@ const MATERIALS: Record<DiceMaterial, MaterialParams> = {
         bumpScale: 2.2,
         grain: true,
     },
+    wood: {
+        kind: 'physical',
+        roughness: 0.66,
+        metalness: 0,
+        envMapIntensity: 0.25,
+        bumpScale: 1.1,
+        clearcoat: 0.12,
+    },
+    marble: {
+        kind: 'physical',
+        roughness: 0.16,
+        metalness: 0,
+        envMapIntensity: 0.45,
+        bumpScale: 0.5,
+        clearcoat: 1,
+    },
+    nebula: {
+        kind: 'physical',
+        roughness: 0.22,
+        metalness: 0,
+        envMapIntensity: 0.6,
+        bumpScale: 0.4,
+        clearcoat: 1,
+        emissiveMin: 0.5,
+    },
 };
 
 export const materialParams = (material: DiceMaterial): MaterialParams =>
     MATERIALS[material];
+
+export const glowIntensity = (style: DiceStyle): number =>
+    Math.max(
+        emissiveStrength(style.ink),
+        MATERIALS[style.material].emissiveMin ?? 0
+    );
 
 export const faceColor = (style: DiceStyle, sides: DieSides): string =>
     style.faces[String(sides) as keyof DiceStyle['faces']];

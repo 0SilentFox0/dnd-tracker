@@ -12,6 +12,13 @@
     "ice-crystal": "Крижаний кристал",
     "obsidian": "Обсидіан",
     "bone": "Кістка",
+    "mithril": "Мітрил",
+    "ancient-bronze": "Давня бронза",
+    "blood-ruby": "Кривавий рубін",
+    "jade": "Нефрит",
+    "druid-oak": "Друїдський дуб",
+    "arcane-nebula": "Таємна туманність",
+    "infernal": "Пекельний",
     "custom": "Власні"
   },
   "material": {
@@ -19,7 +26,10 @@
     "plastic": "Пластик",
     "metal": "Метал",
     "glass": "Скло",
-    "stone": "Камінь"
+    "stone": "Камінь",
+    "wood": "Дерево",
+    "marble": "Мармур",
+    "nebula": "Туманність"
   },
   "colors": {
     "title": "Кольори",

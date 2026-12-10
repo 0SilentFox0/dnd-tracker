@@ -35,13 +35,13 @@ export function DiceImageField({
     };
 
     return (
-        <div className="ds-panel space-y-4 p-4">
+        <div className="hud-frame space-y-4 rounded-lg bg-hud-panel-2/40 p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-40 flex-1 space-y-1">
                     <h2 className="hud-sc text-2xl text-hud-ink">
                         {t('title')}
                     </h2>
-                    <p className="text-sm text-hud-muted">{t('hint')}</p>
+                    <p className="text-base text-hud-muted">{t('hint')}</p>
                 </div>
                 <div className="flex items-center gap-3">
                     {draft.imageUrl && (
@@ -60,7 +60,7 @@ export function DiceImageField({
                         inputLabel={t('inputLabel')}
                         disabled={pending}
                         onFile={(file) => void onFile(file)}
-                        className="h-auto min-h-16 flex-col gap-1 border-dashed px-5 py-3"
+                        className="size-28 flex-col gap-1 rounded-md border-2 border-dashed border-hud-accent-2 bg-transparent text-base text-hud-accent-fg [&_svg]:size-6"
                     >
                         <Upload />
                         {draft.imageUrl ? t('replace') : t('upload')}

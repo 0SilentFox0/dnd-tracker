@@ -88,7 +88,7 @@ export function AccountShell({
                     activeId={activeId}
                     ariaLabel={t('profile')}
                 />
-                <main className="mx-auto w-full max-w-[960px] min-w-0 flex-1 md:mx-0 max-sm:[&>.hud-form-page>.hud-form-actions]:!px-0 max-sm:[&>.hud-form-page>.hud-form-head>*]:!px-0">
+                <main className="mx-auto w-full max-w-[960px] min-w-0 has-[.dice-page]:max-w-none flex-1 md:mx-0 max-sm:[&>.hud-form-page>.hud-form-actions]:!px-0 max-sm:[&>.hud-form-page>.hud-form-head>*]:!px-0">
                     {children}
                 </main>
             </div>
