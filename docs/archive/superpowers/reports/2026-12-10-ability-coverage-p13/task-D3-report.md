@@ -1,0 +1,8 @@
+# D3 report (C1 kraken fling, C4 solar, C5 centaur, C2 djinni, C3 wight)
+- `burst`: `centre?: target|self|aim`, `excludeTargets?`, `radiusFeet` min 0. `applyBursts` has `phase` (`early` = target-centred, as before; `late` = self/aim, called from resolve-effects after push/teleport/moveSelf). 0 ft = creatures whose footprint contains the aimed cell.
+- `moveSelf.to` += `aimEnd` (`moveToAimEnd` in move-self.ts: farthest template cell from the caster, then `nearestStandable`). `hasMoveSelf` replaced by `moveSelfOf`.
+- `zone.move.carry`: effects applied by a carrying zone are tagged `carriedByZone` (zone-fire); drift (`zone-schedule`) and manual move (`zone-move`) shift tagged bearers by the zone vector (`zone-carry.ts`, `nearestStandable`). Effects applied at cast time (not by a zone trigger) are not tagged.
+- Data (overrides): kraken fling burst aim + excludeTargets (flung target does not take it twice); solar `self` + `autoResolve` (new Override flag -> resolution auto) + teleportSelf 60 + burst self 10 ft 2d10; centaur line 50 + Medium filter + `moveSelf aimEnd`; djinni `carry: true`. verdicts.json: all five FULL (centaur and wight with `reason`).
+- Editor/describe: burst `centre`/`excludeTargets`, moveSelf `to` select, zone `moveCarry` toggle, describe strings (en+uk).
+- Tests (not run): p13-d3-burst-centre, zone-carry, scripts/srd monster-actions-p13-d3.
+- NOT done: SRD template (data/templates/srd-5.2) not regenerated (same as D1/D2; controller). Solar self-cast with save-less resolution relies on grant DC for the burst. Moving zone by hand with carry is wired but untested.
