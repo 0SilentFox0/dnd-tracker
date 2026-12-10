@@ -93,10 +93,16 @@ describe('бібліотечна програмація рас 4/3/3/2/1', () =>
         );
 
     it('кожна раса бібліотеки має однакову програмацію', () => {
-        for (const race of RACES)
+        for (const race of RACES.filter((r) => r.key !== 'orcs'))
             expect(race.spellSlotProgression).toEqual(
                 RACES[0].spellSlotProgression
             );
+    });
+
+    it('орки не мають комірок закляттів', () => {
+        expect(
+            RACES.find((r) => r.key === 'orcs')?.spellSlotProgression
+        ).toEqual([]);
     });
 
     it.each([

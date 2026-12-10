@@ -1928,5 +1928,223 @@
         "id": "racial-necromancers-ultimate"
       }
     }
+  },
+  {
+    "slug": "orcs",
+    "race": "Orcs",
+    "skills": {
+      "mainSkills": [
+        {
+          "id": "leadership",
+          "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/leadership.webp",
+          "name": "Leadership",
+          "color": "#c9a227",
+          "levels": {
+            "basic": {
+              "circle1": [
+                {
+                  "id": "success"
+                }
+              ],
+              "circle2": [
+                {
+                  "id": "inspiration"
+                },
+                {
+                  "id": "vengeance"
+                }
+              ],
+              "circle3": [
+                {
+                  "id": "empathy"
+                },
+                {
+                  "id": "restoration"
+                },
+                {
+                  "id": "retribution"
+                }
+              ]
+            },
+            "expert": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "advanced": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            }
+          },
+          "levelSkillIds": {
+            "basic": "leadership-basic",
+            "expert": "leadership-expert",
+            "advanced": "leadership-advanced"
+          }
+        },
+        {
+          "id": "ranged",
+          "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/ranged.webp",
+          "name": "Ranged",
+          "color": "#3d7a3a",
+          "levels": {
+            "basic": {
+              "circle1": [
+                {
+                  "id": "double-shot"
+                }
+              ],
+              "circle2": [
+                {
+                  "id": "bullseye"
+                },
+                {
+                  "id": "arrow-cloud"
+                }
+              ],
+              "circle3": [
+                {
+                  "id": "crippling-shot"
+                },
+                {
+                  "id": "piercing-bolt"
+                },
+                {
+                  "id": "deflecting-arrow"
+                }
+              ]
+            },
+            "expert": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "advanced": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            }
+          },
+          "levelSkillIds": {
+            "basic": "ranged-basic",
+            "expert": "ranged-expert",
+            "advanced": "ranged-advanced"
+          }
+        },
+        {
+          "id": "attack",
+          "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/attack.webp",
+          "name": "Attack",
+          "color": "#b3312c",
+          "levels": {
+            "basic": {
+              "circle1": [
+                {
+                  "id": "reward"
+                }
+              ],
+              "circle2": [
+                {
+                  "id": "brutality"
+                },
+                {
+                  "id": "sequence"
+                }
+              ],
+              "circle3": [
+                {
+                  "id": "cleaving-strike"
+                },
+                {
+                  "id": "stunning-strike"
+                },
+                {
+                  "id": "armor-break"
+                }
+              ]
+            },
+            "expert": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "advanced": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            }
+          },
+          "levelSkillIds": {
+            "basic": "attack-basic",
+            "expert": "attack-expert",
+            "advanced": "attack-advanced"
+          }
+        },
+        {
+          "id": "defense",
+          "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/defense.webp",
+          "name": "Defense",
+          "color": "#4f6d8a",
+          "levels": {
+            "basic": {
+              "circle1": [
+                {
+                  "id": "readiness"
+                }
+              ],
+              "circle2": [
+                {
+                  "id": "last-stand"
+                },
+                {
+                  "id": "magic-ward"
+                }
+              ],
+              "circle3": [
+                {
+                  "id": "endurance"
+                },
+                {
+                  "id": "resilience"
+                },
+                {
+                  "id": "guardian"
+                }
+              ]
+            },
+            "expert": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "advanced": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            }
+          },
+          "levelSkillIds": {
+            "basic": "defense-basic",
+            "expert": "defense-expert",
+            "advanced": "defense-advanced"
+          }
+        },
+        {
+          "id": "racial",
+          "name": "Racial",
+          "color": "gainsboro",
+          "levels": {},
+          "levelSkillIds": {
+            "basic": "racial-orcs-basic",
+            "expert": "racial-orcs-expert",
+            "advanced": "racial-orcs-advanced"
+          }
+        }
+      ],
+      "ultimateSkill": {
+        "id": "racial-orcs-ultimate"
+      }
+    }
   }
 ]

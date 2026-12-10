@@ -4972,6 +4972,22 @@
       "thorns": {
         "verdict": "FULL",
         "keys": []
+      },
+      "racial-orcs-basic": {
+        "verdict": "FULL",
+        "keys": []
+      },
+      "racial-orcs-advanced": {
+        "verdict": "FULL",
+        "keys": []
+      },
+      "racial-orcs-expert": {
+        "verdict": "FULL",
+        "keys": []
+      },
+      "racial-orcs-ultimate": {
+        "verdict": "FULL",
+        "keys": []
       }
     }
   }

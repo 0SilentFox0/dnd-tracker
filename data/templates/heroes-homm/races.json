@@ -757,5 +757,89 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "orcs",
+    "name": "Orcs",
+    "color": "#4f7a32",
+    "availableSkills": [
+      "Leadership",
+      "Ranged",
+      "Attack",
+      "Defense"
+    ],
+    "passiveAbility": {
+      "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/race-flag-orcs.webp",
+      "name": "Blood Rage",
+      "description": "+2 to Strength, +1 to Constitution. Cannot cast spells. Immune to fear.",
+      "statModifiers": {
+        "strength": {
+          "bonus": true
+        },
+        "constitution": {
+          "bonus": true
+        }
+      },
+      "appearanceDescription": "The orc's blood runs hot and heavy, and every wound only fans it hotter. Spells glide off a mind with no room for formulas: where a mage sees runes, an orc sees only the next throat. Fear is for those with something to lose, and the horde has only the charge."
+    },
+    "spellSlotProgression": [],
+    "abilities": [
+      {
+        "id": "orcs-stats",
+        "name": "Orcs: Attributes",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "strength",
+            "flat": 2
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "constitution",
+            "flat": 1
+          }
+        ]
+      },
+      {
+        "id": "orcs-blood-rage",
+        "name": "Blood Rage",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "noSpellcasting"
+          },
+          {
+            "kind": "flag",
+            "flag": "conditionImmunity",
+            "conditions": [
+              "fear"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "orcs-fighting-style",
+        "name": "Fighting Style",
+        "description": "Melee damage +15%.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "percent": 15
+          }
+        ]
+      }
+    ]
   }
 ]

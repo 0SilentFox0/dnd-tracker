@@ -30,12 +30,12 @@ describe('skill icons map', () => {
         expect(Object.keys(BRANCH_ICONS)).toHaveLength(32);
     });
 
-    it('has 28 racial icons from H5 racial skills in the skill bucket', () => {
+    it('has 32 racial icons from H5 racial skills in the skill bucket', () => {
         const racial = Object.entries(SKILL_ICONS).filter(([k]) =>
             k.startsWith('racial-')
         );
 
-        expect(racial).toHaveLength(28);
+        expect(racial).toHaveLength(32);
 
         for (const [key, file] of racial) {
             expect(file).toMatch(

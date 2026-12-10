@@ -3125,6 +3125,1133 @@
     ]
   },
   {
+    "slug": "racial-orcs-advanced",
+    "name": "Warcries (Advanced)",
+    "description": "Bonus action, 2 times per battle, Rallying Roar: allies deal +12% damage for 2 rounds and the hero gains Rage I-II. Bonus action, once per 3 rounds, Dread Howl: the morale of all enemies -1, the hero gains Rage I. Blood Rage: every hero hit and every enemy killed by the army raises Rage one step (I, II, III); the steps fade after 5, 4 and 3 rounds. Rage I: army melee damage +6%. Rage II: army attack +1. Rage III: army damage +10%.",
+    "appearanceDescription": "A second cry answers the first, lower and more terrible, the howl of a beast that has scented its prey. Enemy shields tremble, and the horde surges forward with a red haze of rage already in its eyes.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-advanced.webp",
+    "mainSkillId": "Racial",
+    "abilities": [
+      {
+        "id": "orcs-warcry-rally-advanced",
+        "name": "Rallying Roar",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "limits": {
+          "perBattle": 2
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 12,
+            "target": "allAllies",
+            "duration": {
+              "rounds": 2
+            }
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 5
+            },
+            "target": "self",
+            "positive": true
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 4
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-warcry-howl-advanced",
+        "name": "Dread Howl",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "limits": {
+          "cooldownRounds": 3
+        },
+        "effects": [
+          {
+            "kind": "changeMorale",
+            "delta": -1,
+            "target": "allEnemies"
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 5
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-hit-3-advanced",
+        "name": "Rage III",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-2"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-3"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-3",
+            "duration": {
+              "rounds": 3
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-hit-2-advanced",
+        "name": "Rage II",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-1"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-2"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 4
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-hit-1-advanced",
+        "name": "Rage I",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "not",
+          "condition": {
+            "type": "hasMark",
+            "who": "self",
+            "markId": "rage-1"
+          }
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 5
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-kill-3-advanced",
+        "name": "Rage III",
+        "trigger": {
+          "event": "kill",
+          "role": "killerSide"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-2"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-3"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-3",
+            "duration": {
+              "rounds": 3
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-kill-2-advanced",
+        "name": "Rage II",
+        "trigger": {
+          "event": "kill",
+          "role": "killerSide"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-1"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-2"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 4
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-kill-1-advanced",
+        "name": "Rage I",
+        "trigger": {
+          "event": "kill",
+          "role": "killerSide"
+        },
+        "condition": {
+          "type": "not",
+          "condition": {
+            "type": "hasMark",
+            "who": "self",
+            "markId": "rage-1"
+          }
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 5
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-bonus-1-advanced",
+        "name": "Rage I: Savagery",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "hasMark",
+          "who": "self",
+          "markId": "rage-1"
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "percent": 6,
+            "target": "allAllies"
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-bonus-2-advanced",
+        "name": "Rage II: Bloodlust",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "hasMark",
+          "who": "self",
+          "markId": "rage-2"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "attackBonus",
+            "flat": 1,
+            "target": "allAllies"
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-bonus-3-advanced",
+        "name": "Rage III: Frenzy",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "hasMark",
+          "who": "self",
+          "markId": "rage-3"
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 10,
+            "target": "allAllies"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "racial-orcs-basic",
+    "name": "Warcries (Basic)",
+    "description": "Bonus action, 2 times per battle, Rallying Roar: allies deal +10% damage for 2 rounds and the hero gains Rage I. Blood Rage: every hero hit and every enemy killed by the army raises Rage one step (I, II, III); the steps fade after 4, 3 and 2 rounds. Rage I: army melee damage +5%. Rage II: army attack +1. Rage III: army damage +8%.",
+    "appearanceDescription": "The hero throws back his head and bellows, and the roar rolls across the field like a landslide in the mountains. The warriors behind him bare their teeth, blood pounds in their temples, and fear is forgotten.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp",
+    "mainSkillId": "Racial",
+    "abilities": [
+      {
+        "id": "orcs-warcry-rally-basic",
+        "name": "Rallying Roar",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "limits": {
+          "perBattle": 2
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 10,
+            "target": "allAllies",
+            "duration": {
+              "rounds": 2
+            }
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 4
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-hit-3-basic",
+        "name": "Rage III",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-2"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-3"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-3",
+            "duration": {
+              "rounds": 2
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-hit-2-basic",
+        "name": "Rage II",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-1"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-2"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 3
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-hit-1-basic",
+        "name": "Rage I",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "not",
+          "condition": {
+            "type": "hasMark",
+            "who": "self",
+            "markId": "rage-1"
+          }
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 4
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-kill-3-basic",
+        "name": "Rage III",
+        "trigger": {
+          "event": "kill",
+          "role": "killerSide"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-2"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-3"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-3",
+            "duration": {
+              "rounds": 2
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-kill-2-basic",
+        "name": "Rage II",
+        "trigger": {
+          "event": "kill",
+          "role": "killerSide"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-1"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-2"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 3
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-kill-1-basic",
+        "name": "Rage I",
+        "trigger": {
+          "event": "kill",
+          "role": "killerSide"
+        },
+        "condition": {
+          "type": "not",
+          "condition": {
+            "type": "hasMark",
+            "who": "self",
+            "markId": "rage-1"
+          }
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 4
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-bonus-1-basic",
+        "name": "Rage I: Savagery",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "hasMark",
+          "who": "self",
+          "markId": "rage-1"
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "percent": 5,
+            "target": "allAllies"
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-bonus-2-basic",
+        "name": "Rage II: Bloodlust",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "hasMark",
+          "who": "self",
+          "markId": "rage-2"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "attackBonus",
+            "flat": 1,
+            "target": "allAllies"
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-bonus-3-basic",
+        "name": "Rage III: Frenzy",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "hasMark",
+          "who": "self",
+          "markId": "rage-3"
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 8,
+            "target": "allAllies"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "racial-orcs-expert",
+    "name": "Warcries (Expert)",
+    "description": "Bonus action, 2 times per battle, Rallying Roar: allies deal +15% damage for 2 rounds and the hero gains Rage I-II. Bonus action, once per 3 rounds, Dread Howl: the morale of all enemies -2, the hero gains Rage I-II. Bonus action, 1 time per battle, Berserk Roar: the hero's melee damage +25% and resistance to all damage 15% for 3 rounds, the hero gains Rage I-III. Blood Rage: every hero hit and every enemy killed by the army raises Rage one step (I, II, III); the steps fade after 6, 5 and 4 rounds. Rage I: army melee damage +8%. Rage II: army attack +2. Rage III: army damage +12%.",
+    "appearanceDescription": "The hero's roar becomes the war-song of the whole horde. Veins stand out on his arms like ropes, his tusks gleam, and for a moment the entire army fights as one frenzied beast that feels no pain.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-expert.webp",
+    "mainSkillId": "Racial",
+    "abilities": [
+      {
+        "id": "orcs-warcry-rally-expert",
+        "name": "Rallying Roar",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "limits": {
+          "perBattle": 2
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 15,
+            "target": "allAllies",
+            "duration": {
+              "rounds": 2
+            }
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 6
+            },
+            "target": "self",
+            "positive": true
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 5
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-warcry-howl-expert",
+        "name": "Dread Howl",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "limits": {
+          "cooldownRounds": 3
+        },
+        "effects": [
+          {
+            "kind": "changeMorale",
+            "delta": -2,
+            "target": "allEnemies"
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 6
+            },
+            "target": "self",
+            "positive": true
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 5
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-warcry-berserk-expert",
+        "name": "Berserk Roar",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "limits": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "percent": 25,
+            "target": "self",
+            "duration": {
+              "rounds": 3
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "all",
+            "percent": 15,
+            "duration": {
+              "rounds": 3
+            }
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 6
+            },
+            "target": "self",
+            "positive": true
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 5
+            },
+            "target": "self",
+            "positive": true
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-3",
+            "duration": {
+              "rounds": 4
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-hit-3-expert",
+        "name": "Rage III",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-2"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-3"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-3",
+            "duration": {
+              "rounds": 4
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-hit-2-expert",
+        "name": "Rage II",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-1"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-2"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 5
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-hit-1-expert",
+        "name": "Rage I",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "not",
+          "condition": {
+            "type": "hasMark",
+            "who": "self",
+            "markId": "rage-1"
+          }
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 6
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-kill-3-expert",
+        "name": "Rage III",
+        "trigger": {
+          "event": "kill",
+          "role": "killerSide"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-2"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-3"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-3",
+            "duration": {
+              "rounds": 4
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-kill-2-expert",
+        "name": "Rage II",
+        "trigger": {
+          "event": "kill",
+          "role": "killerSide"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hasMark",
+              "who": "self",
+              "markId": "rage-1"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hasMark",
+                "who": "self",
+                "markId": "rage-2"
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 5
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-kill-1-expert",
+        "name": "Rage I",
+        "trigger": {
+          "event": "kill",
+          "role": "killerSide"
+        },
+        "condition": {
+          "type": "not",
+          "condition": {
+            "type": "hasMark",
+            "who": "self",
+            "markId": "rage-1"
+          }
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 6
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-bonus-1-expert",
+        "name": "Rage I: Savagery",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "hasMark",
+          "who": "self",
+          "markId": "rage-1"
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "percent": 8,
+            "target": "allAllies"
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-bonus-2-expert",
+        "name": "Rage II: Bloodlust",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "hasMark",
+          "who": "self",
+          "markId": "rage-2"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "attackBonus",
+            "flat": 2,
+            "target": "allAllies"
+          }
+        ]
+      },
+      {
+        "id": "orcs-rage-bonus-3-expert",
+        "name": "Rage III: Frenzy",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "hasMark",
+          "who": "self",
+          "markId": "rage-3"
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 12,
+            "target": "allAllies"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "racial-orcs-ultimate",
+    "name": "Absolute Rage",
+    "description": "At the start of battle the hero gains Rage I-II for 5 and 4 rounds. While Rage III is active, the whole army crits on 19-20 and deals +5% damage.",
+    "appearanceDescription": "When the horn sounds, the horde is already half-mad with rage. Every blow feeds the fire until the army stops seeing enemies and sees only targets, and even a graze finds the seam in the armor.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-ultimate.webp",
+    "mainSkillId": "Ultimate",
+    "abilities": [
+      {
+        "id": "orcs-absolute-rage",
+        "name": "Absolute Rage",
+        "trigger": {
+          "event": "battleStart"
+        },
+        "effects": [
+          {
+            "kind": "mark",
+            "markId": "rage-1",
+            "duration": {
+              "rounds": 5
+            },
+            "target": "self",
+            "positive": true
+          },
+          {
+            "kind": "mark",
+            "markId": "rage-2",
+            "duration": {
+              "rounds": 4
+            },
+            "target": "self",
+            "positive": true
+          }
+        ]
+      },
+      {
+        "id": "orcs-absolute-rage-frenzy",
+        "name": "Absolute Rage: Frenzy",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "hasMark",
+          "who": "self",
+          "markId": "rage-3"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "critThreshold",
+            "flat": -1,
+            "target": "allAllies"
+          },
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 5,
+            "target": "allAllies"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "slug": "ranged-advanced",
     "name": "Advanced Ranged",
     "description": "Ranged attack damage +20% (replaces Basic Ranged).",

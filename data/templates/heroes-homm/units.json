@@ -11100,5 +11100,2738 @@
         "attackPerTwoLevels": 1
       }
     }
+  },
+  {
+    "slug": "orcs-goblin",
+    "name": "Goblin",
+    "level": 1,
+    "raceId": "Orcs",
+    "initiative": 10,
+    "armorClass": 12,
+    "maxHp": 24,
+    "speed": 25,
+    "strength": 14,
+    "dexterity": 10,
+    "constitution": 10,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Cleaver",
+        "type": "melee",
+        "damageDice": "1d6",
+        "damageType": "slashing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +2 melee damage and +2 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-cowardice",
+        "name": "Cowardice",
+        "description": "When a hostile creature ends its turn within 5 ft of the unit, it can use its reaction to move away up to half its speed. (No game effect: applied by the DM.)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "When a hostile creature ends its turn within 5 ft of the unit, it can use its reaction to move away up to half its speed."
+          }
+        ]
+      },
+      {
+        "id": "unit-defector",
+        "name": "Defector",
+        "description": "Disadvantage on saving throws against being charmed or frightened. (No game effect: applied by the DM.)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Disadvantage on saving throws against being charmed or frightened."
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 2,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-goblin-trapper",
+    "name": "Goblin Trapper",
+    "level": 1,
+    "raceId": "Orcs",
+    "initiative": 10,
+    "armorClass": 12,
+    "maxHp": 30,
+    "speed": 25,
+    "strength": 14,
+    "dexterity": 10,
+    "constitution": 10,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Cleaver",
+        "type": "melee",
+        "damageDice": "1d6+1",
+        "damageType": "slashing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +2 melee damage and +2 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-cowardice",
+        "name": "Cowardice",
+        "description": "When a hostile creature ends its turn within 5 ft of the unit, it can use its reaction to move away up to half its speed. (No game effect: applied by the DM.)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "When a hostile creature ends its turn within 5 ft of the unit, it can use its reaction to move away up to half its speed."
+          }
+        ]
+      },
+      {
+        "id": "unit-ambush",
+        "name": "Ambush",
+        "description": "Bonus action: Hide.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "cunningAction",
+            "actions": [
+              "hide"
+            ]
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 2,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-goblin-witch-doctor",
+    "name": "Goblin Witch Doctor",
+    "level": 1,
+    "raceId": "Orcs",
+    "initiative": 9,
+    "armorClass": 12,
+    "maxHp": 29,
+    "speed": 25,
+    "strength": 14,
+    "dexterity": 10,
+    "constitution": 10,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Cleaver",
+        "type": "melee",
+        "damageDice": "1d6+1",
+        "damageType": "slashing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +2 melee damage and +2 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-cowardice",
+        "name": "Cowardice",
+        "description": "When a hostile creature ends its turn within 5 ft of the unit, it can use its reaction to move away up to half its speed. (No game effect: applied by the DM.)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "When a hostile creature ends its turn within 5 ft of the unit, it can use its reaction to move away up to half its speed."
+          }
+        ]
+      },
+      {
+        "id": "unit-spell-spoil",
+        "name": "Spell Spoiling",
+        "description": "Spell damage is reduced by 30%: the witch doctor spoils enemy magic.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "spell",
+            "percent": 30
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 2,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-centaur",
+    "name": "Centaur",
+    "level": 2,
+    "raceId": "Orcs",
+    "initiative": 11,
+    "armorClass": 12,
+    "maxHp": 34,
+    "speed": 40,
+    "strength": 10,
+    "dexterity": 14,
+    "constitution": 10,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Longbow",
+        "type": "ranged",
+        "damageDice": "1d8+1",
+        "damageType": "piercing",
+        "attackBonus": 0
+      },
+      {
+        "name": "Hooves",
+        "type": "melee",
+        "damageDice": "1d6+1",
+        "damageType": "bludgeoning",
+        "attackBonus": 2
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +2 melee damage and +2 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-maneuvering",
+        "name": "Maneuvering",
+        "description": "Moves away without provoking opportunity attacks (as a bonus-action Disengage).",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "cunningAction",
+            "actions": [
+              "disengage"
+            ]
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 2,
+    "gridSize": 2,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-centaur-nomad",
+    "name": "Centaur Nomad",
+    "level": 2,
+    "raceId": "Orcs",
+    "initiative": 12,
+    "armorClass": 13,
+    "maxHp": 40,
+    "speed": 40,
+    "strength": 10,
+    "dexterity": 16,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Longbow",
+        "type": "ranged",
+        "damageDice": "1d8+2",
+        "damageType": "piercing",
+        "attackBonus": 0
+      },
+      {
+        "name": "Hooves",
+        "type": "melee",
+        "damageDice": "1d6+1",
+        "damageType": "bludgeoning",
+        "attackBonus": 3
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +2 melee damage and +2 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-maneuvering",
+        "name": "Maneuvering",
+        "description": "Moves away without provoking opportunity attacks (as a bonus-action Disengage).",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "cunningAction",
+            "actions": [
+              "disengage"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-marksman",
+        "name": "Sharpshooter",
+        "description": "Ranged attacks have no disadvantage at any range up to the maximum. (No game effect: applied by the DM.)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Ranged attacks have no disadvantage at any range up to the maximum."
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 2,
+    "gridSize": 2,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-centaur-marauder",
+    "name": "Centaur Marauder",
+    "level": 2,
+    "raceId": "Orcs",
+    "initiative": 11,
+    "armorClass": 14,
+    "maxHp": 46,
+    "speed": 40,
+    "strength": 14,
+    "dexterity": 10,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Spear",
+        "type": "melee",
+        "damageDice": "2d6+2",
+        "damageType": "piercing",
+        "attackBonus": 0
+      },
+      {
+        "name": "Longbow",
+        "type": "ranged",
+        "damageDice": "1d6",
+        "damageType": "piercing",
+        "attackBonus": 2
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +2 melee damage and +2 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-maneuvering",
+        "name": "Maneuvering",
+        "description": "Moves away without provoking opportunity attacks (as a bonus-action Disengage).",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "cunningAction",
+            "actions": [
+              "disengage"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-knockdown",
+        "name": "Charge",
+        "description": "A hit has a 25% chance to knock the target prone for 1 round.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "limits": {
+          "chance": 25
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "eventTarget"
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 2,
+    "gridSize": 2,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-warrior",
+    "name": "Warrior",
+    "level": 3,
+    "raceId": "Orcs",
+    "initiative": 9,
+    "armorClass": 15,
+    "maxHp": 52,
+    "speed": 30,
+    "strength": 14,
+    "dexterity": 10,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Flail",
+        "type": "melee",
+        "damageDice": "2d8+1",
+        "damageType": "bludgeoning",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +2 melee damage and +2 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-ally-down-rage",
+        "name": "Rage (once per battle)",
+        "description": "When an ally dies, the unit attacks with advantage for 2 rounds.",
+        "trigger": {
+          "event": "kill",
+          "role": "victimSide"
+        },
+        "limits": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "advantage",
+            "attackKind": "all",
+            "duration": {
+              "rounds": 2
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-no-step-back",
+        "name": "Not One Step Back",
+        "description": "Advantage on saving throws against being charmed or frightened.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "saveAdvantage",
+            "abilities": "all",
+            "vsConditions": [
+              "charmed",
+              "frightened"
+            ]
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 3,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-mauler",
+    "name": "Mauler",
+    "level": 3,
+    "raceId": "Orcs",
+    "initiative": 9,
+    "armorClass": 14,
+    "maxHp": 64,
+    "speed": 30,
+    "strength": 16,
+    "dexterity": 10,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Flail",
+        "type": "melee",
+        "damageDice": "2d8+2",
+        "damageType": "bludgeoning",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +2 melee damage and +2 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-ally-down-rage",
+        "name": "Rage (once per battle)",
+        "description": "When an ally dies, the unit attacks with advantage for 2 rounds.",
+        "trigger": {
+          "event": "kill",
+          "role": "victimSide"
+        },
+        "limits": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "advantage",
+            "attackKind": "all",
+            "duration": {
+              "rounds": 2
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-no-step-back",
+        "name": "Not One Step Back",
+        "description": "Advantage on saving throws against being charmed or frightened.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "saveAdvantage",
+            "abilities": "all",
+            "vsConditions": [
+              "charmed",
+              "frightened"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-double-strike",
+        "name": "Assault",
+        "description": "After attacking, has a 30% chance of making another attack, once per turn.",
+        "trigger": {
+          "event": "attack",
+          "phase": "after",
+          "role": "attacker"
+        },
+        "limits": {
+          "chance": 30,
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "grantAction",
+            "extraActions": 1,
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 3,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-warmonger",
+    "name": "Warmonger",
+    "level": 3,
+    "raceId": "Orcs",
+    "initiative": 10,
+    "armorClass": 17,
+    "maxHp": 58,
+    "speed": 30,
+    "strength": 16,
+    "dexterity": 10,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Sword and Shield",
+        "type": "melee",
+        "damageDice": "2d6+2",
+        "damageType": "slashing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +2 melee damage and +2 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-ally-down-rage",
+        "name": "Rage (once per battle)",
+        "description": "When an ally dies, the unit attacks with advantage for 2 rounds.",
+        "trigger": {
+          "event": "kill",
+          "role": "victimSide"
+        },
+        "limits": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "advantage",
+            "attackKind": "all",
+            "duration": {
+              "rounds": 2
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-no-step-back",
+        "name": "Not One Step Back",
+        "description": "Advantage on saving throws against being charmed or frightened.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "saveAdvantage",
+            "abilities": "all",
+            "vsConditions": [
+              "charmed",
+              "frightened"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-knockdown",
+        "name": "Shield Bash",
+        "description": "A hit has a 25% chance to knock the target prone for 1 round.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "limits": {
+          "chance": 25
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-interception",
+        "name": "Interception",
+        "description": "Reaction: when an attack hits a nearby ally, that ally gains +2 AC against it.",
+        "trigger": {
+          "event": "reaction",
+          "on": "hitAgainst",
+          "whose": "ally",
+          "rangeFt": 5
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "target": "eventTarget"
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 3,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-shaman",
+    "name": "Shaman",
+    "level": 4,
+    "raceId": "Orcs",
+    "initiative": 10,
+    "armorClass": 15,
+    "maxHp": 65,
+    "speed": 30,
+    "strength": 14,
+    "dexterity": 10,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Ritual Dagger",
+        "type": "melee",
+        "damageDice": "1d4+1",
+        "damageType": "piercing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +2 melee damage and +2 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 2,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-extra-damage-psychic",
+        "name": "Ancestral Power",
+        "description": "A hit deals an additional 2d8 psychic damage.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": "2d8",
+            "damageType": "psychic",
+            "target": "eventTarget"
+          }
+        ]
+      }
+    ],
+    "knownSpells": [
+      "Haste",
+      "Slow"
+    ],
+    "proficiencyBonus": 3,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-sky-daughter",
+    "name": "Sky Daughter",
+    "level": 4,
+    "raceId": "Orcs",
+    "initiative": 11,
+    "armorClass": 15,
+    "maxHp": 88,
+    "speed": 30,
+    "strength": 16,
+    "dexterity": 10,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Ritual Dagger",
+        "type": "melee",
+        "damageDice": "1d4+2",
+        "damageType": "piercing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +3 melee damage and +3 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 3,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 3,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-extra-damage-psychic",
+        "name": "Ancestral Power",
+        "description": "A hit deals an additional 2d8 psychic damage.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": "2d8",
+            "damageType": "psychic",
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-sacrifice",
+        "name": "Sacrifice",
+        "description": "After reducing a creature to 0 HP on its turn, attacks with advantage until the end of its next turn.",
+        "trigger": {
+          "event": "kill",
+          "role": "killer"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "advantage",
+            "attackKind": "all",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-sky-wrath",
+        "name": "Wrath of the Sky",
+        "description": "Action, 3-round cooldown: lightning strikes up to three targets for 130% of the attack damage.",
+        "trigger": {
+          "event": "action"
+        },
+        "limits": {
+          "cooldownRounds": 3
+        },
+        "maxTargets": 3,
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "percentOf": "ownerAttack",
+              "value": 130
+            },
+            "damageType": "lightning",
+            "target": "eventTarget"
+          }
+        ]
+      }
+    ],
+    "knownSpells": [
+      "Haste",
+      "Slow"
+    ],
+    "proficiencyBonus": 3,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-earth-daughter",
+    "name": "Earth Daughter",
+    "level": 4,
+    "raceId": "Orcs",
+    "initiative": 10,
+    "armorClass": 15,
+    "maxHp": 84,
+    "speed": 30,
+    "strength": 16,
+    "dexterity": 10,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Ritual Dagger",
+        "type": "melee",
+        "damageDice": "1d4+2",
+        "damageType": "piercing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +3 melee damage and +3 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 3,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 3,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-extra-damage-psychic",
+        "name": "Ancestral Power",
+        "description": "A hit deals an additional 2d8 psychic damage.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": "2d8",
+            "damageType": "psychic",
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-sacrifice",
+        "name": "Sacrifice",
+        "description": "After reducing a creature to 0 HP on its turn, attacks with advantage until the end of its next turn.",
+        "trigger": {
+          "event": "kill",
+          "role": "killer"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "advantage",
+            "attackKind": "all",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-exhaust",
+        "name": "Exhaustion",
+        "description": "On a hit: the target's damage is reduced by 15% for 2 rounds.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": -15,
+            "duration": {
+              "rounds": 2
+            },
+            "target": "eventTarget"
+          }
+        ]
+      }
+    ],
+    "knownSpells": [
+      "Haste",
+      "Slow"
+    ],
+    "proficiencyBonus": 3,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-slayer",
+    "name": "Slayer",
+    "level": 5,
+    "raceId": "Orcs",
+    "initiative": 10,
+    "armorClass": 17,
+    "maxHp": 112,
+    "speed": 30,
+    "strength": 16,
+    "dexterity": 10,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Greatsword",
+        "type": "melee",
+        "damageDice": "3d6+7",
+        "damageType": "slashing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +3 melee damage and +3 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 3,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 3,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-commander-example",
+        "name": "Commander's Example",
+        "description": "Speed +30 ft in the first round.",
+        "trigger": {
+          "event": "battleStart"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "speed",
+            "flat": 30,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-martial-advantage",
+        "name": "Martial Advantage",
+        "description": "Once per turn: +2d6 damage if an ally is next to the target.",
+        "trigger": {
+          "event": "attack",
+          "phase": "before",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "allyAdjacent"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "roll": "2d6"
+          }
+        ]
+      },
+      {
+        "id": "unit-leadership",
+        "name": "Leadership",
+        "description": "Bonus action, once per battle: allies add 1d4 to attack rolls and saving throws for 3 rounds.",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "limits": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "attackBonus",
+            "roll": "1d4",
+            "duration": {
+              "rounds": 3
+            },
+            "target": "allAllies"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "savingThrow",
+            "roll": "1d4",
+            "duration": {
+              "rounds": 3
+            },
+            "target": "allAllies"
+          }
+        ]
+      },
+      {
+        "id": "unit-parry",
+        "name": "Parry",
+        "description": "Reaction: +3 AC against one melee attack.",
+        "trigger": {
+          "event": "reaction",
+          "on": "hitAgainst",
+          "attackKind": "melee"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 3
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 4,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-executioner",
+    "name": "Executioner",
+    "level": 5,
+    "raceId": "Orcs",
+    "initiative": 9,
+    "armorClass": 11,
+    "maxHp": 128,
+    "speed": 30,
+    "strength": 16,
+    "dexterity": 10,
+    "constitution": 16,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Axe",
+        "type": "melee",
+        "damageDice": "3d12+3",
+        "damageType": "slashing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +3 melee damage and +3 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 3,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 3,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-fear-aura",
+        "name": "Aura of Dread",
+        "description": "Aura: nearby enemies (the area is chosen at the start of the turn) get −1 to morale.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "morale",
+            "flat": -1,
+            "target": "nearbyEnemies"
+          }
+        ]
+      },
+      {
+        "id": "unit-frightening-strike",
+        "name": "Terrify",
+        "description": "Once per round: a hit forces the target to make a DC 16 Wisdom save or be frightened for 1 round.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "limits": {
+          "perRound": 1
+        },
+        "save": {
+          "ability": "wisdom",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-execution",
+        "name": "Execution",
+        "description": "+2d12 damage against frightened targets.",
+        "trigger": {
+          "event": "attack",
+          "phase": "before",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "targetHasCondition",
+          "condition": "frightened"
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "roll": "2d12"
+          }
+        ]
+      },
+      {
+        "id": "unit-fortitude",
+        "name": "Fortitude",
+        "description": "The first hit each turn is reduced by 6.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "damageReduction",
+            "amount": 6,
+            "perTurn": 1
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 4,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-chieftain",
+    "name": "Chieftain",
+    "level": 5,
+    "raceId": "Orcs",
+    "initiative": 11,
+    "armorClass": 17,
+    "maxHp": 140,
+    "speed": 30,
+    "strength": 18,
+    "dexterity": 10,
+    "constitution": 16,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Axe",
+        "type": "melee",
+        "damageDice": "3d10+6",
+        "damageType": "slashing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +3 melee damage and +3 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 3,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 3,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-commander-example",
+        "name": "Commander's Example",
+        "description": "Speed +30 ft in the first round.",
+        "trigger": {
+          "event": "battleStart"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "speed",
+            "flat": 30,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-martial-advantage",
+        "name": "Martial Advantage",
+        "description": "Once per turn: +2d6 damage if an ally is next to the target.",
+        "trigger": {
+          "event": "attack",
+          "phase": "before",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "allyAdjacent"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "roll": "2d6"
+          }
+        ]
+      },
+      {
+        "id": "unit-allies-aura-savingThrow",
+        "name": "Commander's Aura: Saves",
+        "description": "Aura: affects nearby allies (the area is chosen at the start of the turn).",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "savingThrow",
+            "flat": 2,
+            "target": "nearbyAllies"
+          }
+        ]
+      },
+      {
+        "id": "unit-allies-aura-checkBonus",
+        "name": "Commander's Aura: Checks",
+        "description": "Aura: affects nearby allies (the area is chosen at the start of the turn).",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "checkBonus",
+            "flat": 2,
+            "target": "nearbyAllies"
+          }
+        ]
+      },
+      {
+        "id": "unit-war-order",
+        "name": "Order",
+        "description": "Bonus action: an ally takes 3 psychic damage and adds 1d6 to attack rolls until the end of its next turn.",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": 3,
+            "damageType": "psychic",
+            "target": "eventTarget"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "attackBonus",
+            "roll": "1d6",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-parry",
+        "name": "Parry",
+        "description": "Reaction: +3 AC against one melee attack.",
+        "trigger": {
+          "event": "reaction",
+          "on": "hitAgainst",
+          "attackKind": "melee"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 3
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 4,
+    "gridSize": 1,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-wyvern",
+    "name": "Wyvern",
+    "level": 6,
+    "raceId": "Orcs",
+    "initiative": 12,
+    "armorClass": 16,
+    "maxHp": 165,
+    "speed": 60,
+    "strength": 18,
+    "dexterity": 10,
+    "constitution": 18,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Bite and Claws",
+        "type": "melee",
+        "damageDice": "3d10+10",
+        "damageType": "piercing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-regeneration",
+        "name": "Regeneration 6%",
+        "description": "At the start of its turn, restores 6% of its maximum HP.",
+        "trigger": {
+          "event": "turnStart"
+        },
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 6
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-grab",
+        "name": "Grab",
+        "description": "A hit has a 30% chance to grapple the target for 2 rounds (escape DC 16).",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "limits": {
+          "chance": 30
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "grappled",
+            "duration": {
+              "rounds": 2
+            },
+            "escapeDc": 16,
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-wing-buffet",
+        "name": "Wings",
+        "description": "Action, 3-round cooldown: enemies must pass a DC 16 Strength save or be knocked prone for 1 round.",
+        "trigger": {
+          "event": "action"
+        },
+        "limits": {
+          "cooldownRounds": 3
+        },
+        "save": {
+          "ability": "strength",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "allEnemies"
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 4,
+    "gridSize": 2,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-foul-wyvern",
+    "name": "Foul Wyvern",
+    "level": 6,
+    "raceId": "Orcs",
+    "initiative": 12,
+    "armorClass": 17,
+    "maxHp": 190,
+    "speed": 60,
+    "strength": 20,
+    "dexterity": 10,
+    "constitution": 18,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Venomous Bite and Claws",
+        "type": "melee",
+        "damageDice": "4d10+8",
+        "damageType": "piercing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-regeneration",
+        "name": "Regeneration 6%",
+        "description": "At the start of its turn, restores 6% of its maximum HP.",
+        "trigger": {
+          "event": "turnStart"
+        },
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 6
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-poison-immune",
+        "name": "Poison Immunity",
+        "description": "Immune to poison damage and the poisoned condition.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "poison",
+            "percent": 100
+          },
+          {
+            "kind": "flag",
+            "flag": "conditionImmunity",
+            "conditions": [
+              "poisoned"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-dot-poison",
+        "name": "Venomous Bite",
+        "description": "A hit deals 2d6 poison damage each round for 3 rounds.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "effects": [
+          {
+            "kind": "dot",
+            "damagePerRound": "2d6",
+            "damageType": "poison",
+            "duration": {
+              "rounds": 3
+            },
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-grab",
+        "name": "Grab",
+        "description": "A hit has a 30% chance to grapple the target for 2 rounds (escape DC 17).",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "limits": {
+          "chance": 30
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "grappled",
+            "duration": {
+              "rounds": 2
+            },
+            "escapeDc": 17,
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-wing-buffet",
+        "name": "Wings",
+        "description": "Action, 3-round cooldown: enemies must pass a DC 17 Strength save or be knocked prone for 1 round.",
+        "trigger": {
+          "event": "action"
+        },
+        "limits": {
+          "cooldownRounds": 3
+        },
+        "save": {
+          "ability": "strength",
+          "dc": 17
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "allEnemies"
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 4,
+    "gridSize": 2,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-paokai",
+    "name": "Paokai",
+    "level": 6,
+    "raceId": "Orcs",
+    "initiative": 11,
+    "armorClass": 17,
+    "maxHp": 182,
+    "speed": 60,
+    "strength": 20,
+    "dexterity": 10,
+    "constitution": 18,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Bite and Claws",
+        "type": "melee",
+        "damageDice": "4d10+8",
+        "damageType": "piercing",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-blindsight",
+        "name": "Blindsight",
+        "description": "Senses up to 120 ft without sight; immune to blindness.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "sense",
+            "sense": "blindsight",
+            "range": 120
+          },
+          {
+            "kind": "flag",
+            "flag": "conditionImmunity",
+            "conditions": [
+              "blinded"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-grab",
+        "name": "Grab",
+        "description": "A hit has a 30% chance to grapple the target for 2 rounds (escape DC 17).",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "limits": {
+          "chance": 30
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "grappled",
+            "duration": {
+              "rounds": 2
+            },
+            "escapeDc": 17,
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-wing-buffet",
+        "name": "Wings",
+        "description": "Action, 3-round cooldown: enemies must pass a DC 17 Strength save or be knocked prone for 1 round.",
+        "trigger": {
+          "event": "action"
+        },
+        "limits": {
+          "cooldownRounds": 3
+        },
+        "save": {
+          "ability": "strength",
+          "dc": 17
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "allEnemies"
+          }
+        ]
+      },
+      {
+        "id": "unit-corpse-feast",
+        "name": "Corpse Feast",
+        "description": "Action, once per battle: enemies must pass a DC 16 Wisdom save or be frightened for 2 rounds.",
+        "trigger": {
+          "event": "action"
+        },
+        "limits": {
+          "perBattle": 1
+        },
+        "save": {
+          "ability": "wisdom",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "rounds": 2
+            },
+            "target": "allEnemies"
+          }
+        ]
+      },
+      {
+        "id": "unit-lightning-breath",
+        "name": "Lightning Breath",
+        "description": "Action, 2-round cooldown: lightning strikes up to three targets for 150% of the attack damage.",
+        "trigger": {
+          "event": "action"
+        },
+        "limits": {
+          "cooldownRounds": 2
+        },
+        "maxTargets": 3,
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "percentOf": "ownerAttack",
+              "value": 150
+            },
+            "damageType": "lightning",
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-acute-hearing",
+        "name": "Acute Hearing",
+        "description": "Advantage on Perception checks that rely on hearing. (No game effect: applied by the DM.)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Advantage on Perception checks that rely on hearing."
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 4,
+    "gridSize": 2,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-cyclops",
+    "name": "Cyclops",
+    "level": 7,
+    "raceId": "Orcs",
+    "initiative": 8,
+    "armorClass": 14,
+    "maxHp": 205,
+    "speed": 40,
+    "strength": 20,
+    "dexterity": 10,
+    "constitution": 20,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Club",
+        "type": "melee",
+        "damageDice": "4d10+14",
+        "damageType": "bludgeoning",
+        "attackBonus": 0
+      },
+      {
+        "name": "Boulder",
+        "type": "ranged",
+        "damageDice": "4d10+10",
+        "damageType": "bludgeoning",
+        "attackBonus": 5
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +4 melee damage and +4 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 4,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 4,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-knockdown",
+        "name": "Club Smash",
+        "description": "A hit has a 25% chance to knock the target prone for 1 round.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "limits": {
+          "chance": 25
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-devour",
+        "name": "Devour",
+        "description": "Action, once per battle: eats an adjacent Small or smaller ally, restoring 20% of maximum HP.",
+        "trigger": {
+          "event": "action"
+        },
+        "condition": {
+          "type": "targetSize",
+          "who": "eventTarget",
+          "max": "small"
+        },
+        "limits": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": 9999,
+            "target": "eventTarget"
+          },
+          {
+            "kind": "heal",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 20
+            },
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 5,
+    "gridSize": 2,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-untamed-cyclops",
+    "name": "Untamed Cyclops",
+    "level": 7,
+    "raceId": "Orcs",
+    "initiative": 8,
+    "armorClass": 14,
+    "maxHp": 228,
+    "speed": 40,
+    "strength": 24,
+    "dexterity": 10,
+    "constitution": 20,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Club",
+        "type": "melee",
+        "damageDice": "4d10+14",
+        "damageType": "bludgeoning",
+        "attackBonus": 0
+      },
+      {
+        "name": "Boulder",
+        "type": "ranged",
+        "damageDice": "4d10+10",
+        "damageType": "bludgeoning",
+        "attackBonus": 7
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +5 melee damage and +5 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 5,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 5,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-knockdown",
+        "name": "Club Smash",
+        "description": "A hit has a 25% chance to knock the target prone for 1 round.",
+        "trigger": {
+          "event": "hit",
+          "role": "attacker"
+        },
+        "limits": {
+          "chance": 25
+        },
+        "effects": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-siege-monster",
+        "name": "Siege Monster",
+        "description": "Double damage to objects and structures. (No game effect: applied by the DM.)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Double damage to objects and structures."
+          }
+        ]
+      },
+      {
+        "id": "unit-blood-frenzy",
+        "name": "Blood Frenzy",
+        "description": "When an enemy hits the unit in melee, it strikes back (once per round) for 100% of its attack damage.",
+        "trigger": {
+          "event": "hit",
+          "role": "target",
+          "attackKind": "melee"
+        },
+        "limits": {
+          "perRound": 1
+        },
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "percentOf": "ownerAttack",
+              "value": 100
+            },
+            "target": "eventActor"
+          }
+        ]
+      },
+      {
+        "id": "unit-ground-slam",
+        "name": "Crushing Blow",
+        "description": "Action, 2-round cooldown: up to three targets take 60% of the attack damage and are knocked prone for 1 round.",
+        "trigger": {
+          "event": "action"
+        },
+        "limits": {
+          "cooldownRounds": 2
+        },
+        "maxTargets": 3,
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "percentOf": "ownerAttack",
+              "value": 60
+            },
+            "damageType": "bludgeoning",
+            "target": "eventTarget"
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 1
+            },
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-devour",
+        "name": "Devour",
+        "description": "Action, once per battle: eats an adjacent Small or smaller ally, restoring 25% of maximum HP.",
+        "trigger": {
+          "event": "action"
+        },
+        "condition": {
+          "type": "targetSize",
+          "who": "eventTarget",
+          "max": "small"
+        },
+        "limits": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": 9999,
+            "target": "eventTarget"
+          },
+          {
+            "kind": "heal",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 25
+            },
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 5,
+    "gridSize": 2,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
+  },
+  {
+    "slug": "orcs-bloodeyed-cyclops",
+    "name": "Bloodeyed Cyclops",
+    "level": 7,
+    "raceId": "Orcs",
+    "initiative": 8,
+    "armorClass": 14,
+    "maxHp": 222,
+    "speed": 40,
+    "strength": 24,
+    "dexterity": 10,
+    "constitution": 20,
+    "intelligence": 10,
+    "wisdom": 10,
+    "charisma": 10,
+    "attacks": [
+      {
+        "name": "Sweeping Strike",
+        "type": "melee",
+        "damageDice": "4d10+12",
+        "damageType": "bludgeoning",
+        "attackBonus": 0
+      }
+    ],
+    "abilities": [
+      {
+        "id": "unit-boiling-blood",
+        "name": "Boiling Blood",
+        "description": "After moving voluntarily on its turn: +5 melee damage and +5 AC for 1 round.",
+        "trigger": {
+          "event": "moved",
+          "cause": "voluntary"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "melee"
+            },
+            "flat": 5,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": 5,
+            "duration": {
+              "rounds": 1
+            },
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "id": "unit-bloody-eye",
+        "name": "Bloody Eye",
+        "description": "Action, 2-round cooldown: the target must pass a DC 17 Wisdom save or take 80% of the attack damage (psychic) and be unable to tell friend from foe for 2 rounds.",
+        "trigger": {
+          "event": "action"
+        },
+        "limits": {
+          "cooldownRounds": 2
+        },
+        "save": {
+          "ability": "wisdom",
+          "dc": 17
+        },
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "percentOf": "ownerAttack",
+              "value": 80
+            },
+            "damageType": "psychic",
+            "target": "eventTarget"
+          },
+          {
+            "kind": "berserk",
+            "damageBonusPercent": 0,
+            "duration": {
+              "rounds": 2
+            },
+            "affectsHeroes": true,
+            "target": "eventTarget"
+          }
+        ]
+      },
+      {
+        "id": "unit-devour",
+        "name": "Devour",
+        "description": "Action, once per battle: eats an adjacent Small or smaller ally, restoring 25% of maximum HP.",
+        "trigger": {
+          "event": "action"
+        },
+        "condition": {
+          "type": "targetSize",
+          "who": "eventTarget",
+          "max": "small"
+        },
+        "limits": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": 9999,
+            "target": "eventTarget"
+          },
+          {
+            "kind": "heal",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 25
+            },
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "proficiencyBonus": 5,
+    "gridSize": 2,
+    "morale": 1,
+    "minTargets": 1,
+    "maxTargets": 1,
+    "multiattack": 1,
+    "legendaryActions": 0,
+    "legendaryResistances": 0
   }
 ]

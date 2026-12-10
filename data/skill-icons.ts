@@ -47,6 +47,7 @@ const H5_RACIAL: Record<string, string> = {
     mages: 'Artificer',
     'dark-elves': 'IrresistibleMagic',
     dwarves: 'Runelore',
+    orcs: 'Warcries',
 };
 
 const RACIAL_ICONS: [string, string][] = Object.entries(H5_RACIAL).flatMap(
@@ -65,6 +66,7 @@ const RACE_FLAGS: Record<string, string> = {
     mages: 'H5Icon-Archmage.png',
     'dark-elves': 'H5Icon-ShadowMatriarch.png',
     dwarves: 'H5Icon-Defender.png',
+    orcs: 'H5Icon-Warlord.png',
 };
 
 export const SKILL_ICONS: Record<string, string> = {

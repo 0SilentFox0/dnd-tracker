@@ -28,13 +28,13 @@
   "counts": {
     "spell-groups": 4,
     "spells": 55,
-    "races": 7,
-    "units": 153,
+    "races": 8,
+    "units": 174,
     "main-skills": 11,
-    "skills": 120,
+    "skills": 124,
     "artifact-sets": 6,
     "artifacts": 20,
-    "skillTrees": 7,
+    "skillTrees": 8,
     "tracks": 97
   },
   "cover": {

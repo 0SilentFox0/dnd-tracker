@@ -801,6 +801,15 @@ describe('library content', () => {
             'necromancers-spectral-dragon',
             'neutral-death-avatar',
             'neutral-phoenix',
+            'orcs-bloodeyed-cyclops',
+            'orcs-centaur',
+            'orcs-centaur-marauder',
+            'orcs-centaur-nomad',
+            'orcs-cyclops',
+            'orcs-foul-wyvern',
+            'orcs-paokai',
+            'orcs-untamed-cyclops',
+            'orcs-wyvern',
         ]);
     });
 
@@ -827,6 +836,7 @@ describe('library content', () => {
                 mages: { intelligence: 2, wisdom: 1 },
                 'dark-elves': { dexterity: 2, charisma: 1 },
                 dwarves: { constitution: 2, strength: 1 },
+                orcs: { strength: 2, constitution: 1 },
             };
 
             for (const r of RACES) {
@@ -928,8 +938,8 @@ describe('library content', () => {
         );
     });
 
-    content('has 7 races with 4 skills each', () => {
-        expect(RACES).toHaveLength(7);
+    content('has 8 races with 4 skills each', () => {
+        expect(RACES).toHaveLength(8);
 
         for (const r of RACES) expect(raceSkills(r), r.key).toHaveLength(4);
     });
@@ -961,6 +971,7 @@ describe('library content', () => {
                 'leadership',
             ],
             'dark-elves': ['attack', 'defense', 'ranged', 'dark', 'chaos'],
+            orcs: ['leadership', 'ranged', 'attack', 'defense'],
         });
     });
 

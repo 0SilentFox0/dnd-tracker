@@ -62,7 +62,8 @@
     "elves": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-elves-basic.webp",
     "humans": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-humans-basic.webp",
     "mages": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-mages-basic.webp",
-    "necromancers": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-necromancers-basic.webp"
+    "necromancers": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-necromancers-basic.webp",
+    "orcs": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp"
   },
   "units": {
     "dark-elves-assassin": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/unit-icons/dark-elves-assassin.webp",
@@ -324,6 +325,10 @@
     "racial-necromancers-basic": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-necromancers-basic.webp",
     "racial-necromancers-expert": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-necromancers-expert.webp",
     "racial-necromancers-ultimate": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-necromancers-ultimate.webp",
+    "racial-orcs-advanced": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-advanced.webp",
+    "racial-orcs-basic": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp",
+    "racial-orcs-expert": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-expert.webp",
+    "racial-orcs-ultimate": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-ultimate.webp",
     "ranged-advanced": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/ranged-advanced.webp",
     "ranged-basic": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/ranged-basic.webp",
     "ranged-expert": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/ranged-expert.webp",

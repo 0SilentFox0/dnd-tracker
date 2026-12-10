@@ -1,3 +1,11 @@
+import { orcAbsoluteRageAbilities, orcParams, orcWarcryAbilities } from './orc-rage';
+import {
+    UK_ORC_NAMES,
+    UK_ORC_ULTIMATE_APPEARANCE,
+    UK_ORC_ULTIMATE_DESCRIPTION,
+    UK_ORC_WARCRY_APPEARANCE,
+    ukWarcriesDescription,
+} from './orc-rage-text';
 import { RACE_PASSIVES } from './race-passives';
 import type { LibraryRace, LibrarySkill } from './types';
 
@@ -516,6 +524,31 @@ const dwarves: LibraryRace = {
     }),
 };
 
+const orcs: LibraryRace = {
+    key: 'orcs',
+    passive: RACE_PASSIVES['orcs'],
+    branchKeys: ['leadership', 'ranged', 'attack', 'defense'],
+    spellSlotProgression: [],
+    name: 'Орки',
+    color: '#4f7a32',
+    iconKey: 'racial-orcs-basic',
+    description:
+        'Велика орда степів: гобліни, кентаври, орки й циклопи, що йдуть у бій під ревіння вождів. Расовий навик — Бойові клики, ультимейт — Абсолютна лють.',
+    appearanceDescription:
+        'Над табором орди здіймається дим багать і гуркіт барабанів. Зелена шкіра, шрами й іклаті усмішки: орки не вміють тримати стрій, зате вміють не відступати.',
+    levels: racialLevels('orcs', 'Бойові клики', (level, i) => ({
+        description: ukWarcriesDescription(orcParams(i)),
+        appearanceDescription: UK_ORC_WARCRY_APPEARANCE[i],
+        abilities: orcWarcryAbilities(level, i, UK_ORC_NAMES),
+    })),
+    ultimate: ultimate('orcs', {
+        name: 'Абсолютна лють',
+        description: UK_ORC_ULTIMATE_DESCRIPTION,
+        appearanceDescription: UK_ORC_ULTIMATE_APPEARANCE,
+        abilities: orcAbsoluteRageAbilities(UK_ORC_NAMES),
+    }),
+};
+
 export const RACES: LibraryRace[] = [
     humans,
     demons,
@@ -524,4 +557,5 @@ export const RACES: LibraryRace[] = [
     mages,
     darkElves,
     dwarves,
+    orcs,
 ];
