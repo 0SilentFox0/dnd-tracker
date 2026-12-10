@@ -1,0 +1,129 @@
+import { Prisma } from '@prisma/client';
+
+import 'server-only';
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import type { UserDiceImageContentType } from '@/lib/constants/dice-style';
+import { prisma } from '@/lib/db';
+import { userDiceImages } from '@/lib/supabase/user-dice-image-storage';
+import { parseStoredDiceStyle } from '@/lib/utils/dice-style';
+import type { Result } from '@/types/common';
+import type { CampaignDiceStyles, DiceStyle } from '@/types/dice-style';
+import type { SlideUploadTicket } from '@/types/show';
+
+const STALE_AFTER_MS = 10 * 60 * 1000;
+
+export async function getUserDiceStyle(
+    userId: string
+): Promise<DiceStyle | null> {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { diceStyle: true },
+    });
+
+    return parseStoredDiceStyle(user?.diceStyle);
+}
+
+export async function saveUserDiceStyle(
+    userId: string,
+    style: DiceStyle
+): Promise<Result<DiceStyle>> {
+    if (style.imageUrl !== null && !userDiceImages.ownedPath(userId, style.imageUrl))
+        return { ok: false, message: API_ERRORS.INVALID_BODY };
+
+    const result = await prisma.user.updateMany({
+        where: { id: userId },
+        data: { diceStyle: style as unknown as Prisma.InputJsonValue },
+    });
+
+    if (result.count !== 1) return { ok: false, message: API_ERRORS.NOT_FOUND };
+
+    return { ok: true, value: style };
+}
+
+export async function removeUserDiceImages(userId: string): Promise<void> {
+    try {
+        const files = await userDiceImages.list(userId);
+
+        await userDiceImages.removeNames(
+            userId,
+            files.map((f) => f.name)
+        );
+    } catch (e) {
+        console.warn('[user-dice-images] cleanup failed', e);
+    }
+}
+
+export async function clearUserDiceStyle(
+    userId: string
+): Promise<Result<{ ok: true }>> {
+    const result = await prisma.user.updateMany({
+        where: { id: userId },
+        data: { diceStyle: Prisma.DbNull },
+    });
+
+    if (result.count !== 1) return { ok: false, message: API_ERRORS.NOT_FOUND };
+
+    await removeUserDiceImages(userId);
+
+    return { ok: true, value: { ok: true } };
+}
+
+export const createUserDiceImageTicket = (
+    userId: string,
+    contentType: UserDiceImageContentType
+): Promise<Result<SlideUploadTicket>> =>
+    userDiceImages.createTicket(userId, contentType);
+
+export async function commitUserDiceImage(
+    userId: string,
+    url: string
+): Promise<Result<{ imageUrl: string }>> {
+    const path = userDiceImages.ownedPath(userId, url);
+
+    if (!path) return { ok: false, message: API_ERRORS.INVALID_BODY };
+
+    try {
+        const keep = path.slice(userId.length + 1);
+
+        const stale = (await userDiceImages.list(userId))
+            .filter((f) => f.name !== keep && Date.now() - f.createdAt > STALE_AFTER_MS)
+            .map((f) => f.name);
+
+        await userDiceImages.removeNames(userId, stale);
+    } catch (e) {
+        console.warn('[user-dice-images] stale cleanup failed', e);
+    }
+
+    return { ok: true, value: { imageUrl: url } };
+}
+
+export async function getCampaignDiceStyles(
+    campaignId: string
+): Promise<CampaignDiceStyles | null> {
+    const campaign = await prisma.campaign.findUnique({
+        where: { id: campaignId },
+        select: { dmUserId: true },
+    });
+
+    if (!campaign) return null;
+
+    const users = await prisma.user.findMany({
+        where: {
+            OR: [
+                { id: campaign.dmUserId },
+                { campaignMembers: { some: { campaignId } } },
+            ],
+        },
+        select: { id: true, diceStyle: true },
+    });
+
+    const styles: Record<string, DiceStyle> = {};
+
+    for (const u of users) {
+        const style = parseStoredDiceStyle(u.diceStyle);
+
+        if (style) styles[u.id] = style;
+    }
+
+    return { dmUserId: campaign.dmUserId, styles };
+}
