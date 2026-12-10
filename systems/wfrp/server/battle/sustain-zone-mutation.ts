@@ -32,7 +32,7 @@ export const sustainZoneSchema = z
     })
     .strict();
 
-export type SustainZoneBody = z.infer<typeof sustainZoneSchema>;
+type SustainZoneBody = z.infer<typeof sustainZoneSchema>;
 
 export function sustainedMap(
     map: BattleMapConfig,

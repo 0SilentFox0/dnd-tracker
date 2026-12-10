@@ -49,7 +49,7 @@ import { isBrokenWeapon, wornWeaponDamage } from './weapon-wear';
 import { AttackType } from '@/lib/constants/battle';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { attackKindOf, dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
-import { EXPLODE_SAFETY_CAP, rollDie } from '@/lib/utils/common/dice';
+import { EXPLODE_SAFETY_CAP, explodeRolls, rollDie } from '@/lib/utils/common/dice';
 import type {
     DamageCtx,
     DamageResult,
@@ -333,19 +333,13 @@ function baseDamage(
 
 const FURY_DIE = 10;
 
-/** d10 that rolls again on a 10 */
 const explodingD10 = (rng: MitigateCtx['rng']): number => {
-    let total = 0;
+    const first = rollDie(FURY_DIE, rng);
 
-    for (let i = 0; i < EXPLODE_SAFETY_CAP; i++) {
-        const roll = rollDie(FURY_DIE, rng);
-
-        total += roll;
-
-        if (roll !== FURY_DIE) break;
-    }
-
-    return total;
+    return explodeRolls([first], FURY_DIE, EXPLODE_SAFETY_CAP, rng).reduce(
+        (sum, r) => sum + r,
+        first
+    );
 };
 
 function frenzyDamage(attacker: BattleParticipant, ctx: MitigateCtx): number {

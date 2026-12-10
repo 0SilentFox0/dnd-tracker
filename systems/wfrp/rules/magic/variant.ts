@@ -16,7 +16,7 @@ import {
 } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 
-export type CastVariant = z.infer<typeof WfrpCastVariantSchema>;
+type CastVariant = z.infer<typeof WfrpCastVariantSchema>;
 
 export function castVariantOf(
     effects: readonly { kind: string }[] | undefined

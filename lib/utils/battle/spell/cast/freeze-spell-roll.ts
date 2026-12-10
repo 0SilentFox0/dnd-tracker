@@ -1,4 +1,4 @@
-const DICE = /^(\d+)d(\d+)$/;
+import { DICE_TERM_PATTERN } from '@/lib/utils/common/dice';
 
 const isRoll = (v: unknown): v is { spellRoll: number } =>
     typeof v === 'object' &&
@@ -7,7 +7,7 @@ const isRoll = (v: unknown): v is { spellRoll: number } =>
     typeof (v as { spellRoll?: unknown }).spellRoll === 'number';
 
 const scaled = (dice: string, percent: number): string | undefined => {
-    const m = DICE.exec(dice);
+    const m = DICE_TERM_PATTERN.exec(dice);
 
     const n = m ? Math.floor((Number(m[1]) * percent) / 100) : 0;
 
