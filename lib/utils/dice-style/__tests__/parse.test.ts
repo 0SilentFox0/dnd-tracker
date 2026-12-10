@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
-import { parseStoredDiceStyle } from '@/lib/utils/dice-style';
+import { parseStoredDiceStyle } from '@/lib/utils/dice-style/parse';
 
 describe('parseStoredDiceStyle', () => {
     it('roundtrips a valid style', () => {

@@ -96,6 +96,10 @@ Themed surfaces use Tailwind tokens from `app/globals.css` (`bg-hud-page/surface
 - It never fails closed on Vercel `preview`/`development` (`VERCEL_ENV`) or outside `NODE_ENV=production`.
 - IP limits (`lib/utils/api/ip-rate-limit.ts`) trust proxy headers on Vercel only; behind a self-hosted proxy set `TRUST_PROXY=1`, otherwise all clients share one `untrusted-proxy` bucket.
 
+## Вигляд кубиків (dice style)
+
+`users.dice_style` (JSONB, nullable; `null` = Classic) зберігає `DiceStyle` (пресет, кольори граней, чорнило, матеріал, картинка). Читання тільки через `parseStoredDiceStyle` (`lib/utils/dice-style/parse.ts`, імпортується лише з сервера: тягне zod, тож не експортується з барелю); старий/зіпсований JSON = Classic, не 500. Маршрути `/api/account/dice-style` (GET/PUT/DELETE) + `image/ticket` і `image` (підписаний тікет, публічний бакет `user-dice-images`, 256x256 WebP/JPEG, до 512 КБ, `cacheControl` рік; commit приймає лише URL у `<own userId>/`, старі файли чистяться, видалення акаунта й скидання теж). `GET /api/campaigns/[id]/dice-styles` віддає стилі ДМа й учасників (`CampaignDiceStyles`). Клієнт: `useDiceStyle`/`useDiceStyleDraft`/`useCampaignDiceStyles` у `lib/hooks/account`, UI в `/settings/dice`.
+
 ## Ігровий годинник, Ч10b
 
 `GAME_CLOCK_EVENT = 'game-clock'` з payload `GameClockEvent { campaignId, gameMinutes }` летить на `private-notify-<userId>` ДМа й усіх учасників (`publishGameClock` через `publishToUsers`, патерн `after()` з `notify.ts`). Клієнт — лише `useNotificationsSync`: `setQueryData(campaignKeys.clock(id))` без рефетчу й точкова інвалідація кешованих листів персонажів, де є прострочений запис (`hasExpiredSheetEffects`); `notificationKeys` не чіпаються. Маршрути: `GET/POST /api/campaigns/[id]/clock` (POST лише ДМ, `minutes` 1..43200), `GET /dm-requests`, `PATCH /dm-requests/[logId]` (сповіщення `dmRequest`/`dmAnswer`), `DELETE .../sheet-effects/[entryId]`. Міграція `20261230000000_game_clock_sheet_effects` лише додає колонки `campaigns.gameMinutes` і `characters.sheetEffects`.

@@ -5,10 +5,12 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { UserDiceImageContentType } from '@/lib/constants/dice-style';
 import { prisma } from '@/lib/db';
 import { userDiceImages } from '@/lib/supabase/user-dice-image-storage';
-import { parseStoredDiceStyle } from '@/lib/utils/dice-style';
+import { parseStoredDiceStyle } from '@/lib/utils/dice-style/parse';
 import type { Result } from '@/types/common';
 import type { CampaignDiceStyles, DiceStyle } from '@/types/dice-style';
 import type { SlideUploadTicket } from '@/types/show';
+
+const toJson = (style: DiceStyle): Prisma.InputJsonObject => ({ ...style });
 
 const STALE_AFTER_MS = 10 * 60 * 1000;
 
@@ -32,7 +34,7 @@ export async function saveUserDiceStyle(
 
     const result = await prisma.user.updateMany({
         where: { id: userId },
-        data: { diceStyle: style as unknown as Prisma.InputJsonValue },
+        data: { diceStyle: toJson(style) },
     });
 
     if (result.count !== 1) return { ok: false, message: API_ERRORS.NOT_FOUND };
