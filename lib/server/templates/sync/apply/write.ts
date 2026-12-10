@@ -276,7 +276,9 @@ export async function writeProfiles(
 
         const { scope, localId, data, seenVersion } = w;
 
-        const delegate = profileDelegate(db, scope) as unknown as ProfileDelegate;
+        const delegate: ProfileDelegate | undefined = profileDelegate(db, scope);
+
+        if (!delegate) throw new Error(`Missing ${scope} delegate`);
 
         const fk = { [profileFk(scope)]: localId };
 
@@ -311,13 +313,13 @@ export async function writeProfiles(
     return { skipped, warnings };
 }
 
-type ProfileDelegate = {
-    updateMany: (args: {
+interface ProfileDelegate {
+    updateMany(args: {
         where: Record<string, unknown>;
         data: Record<string, unknown>;
-    }) => Promise<{ count: number }>;
-    create: (args: { data: Record<string, unknown> }) => Promise<unknown>;
-};
+    }): Promise<{ count: number }>;
+    create(args: { data: Record<string, unknown> }): Promise<unknown>;
+}
 
 async function assertWritable(
     db: SyncDb,
