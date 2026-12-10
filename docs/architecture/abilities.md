@@ -375,3 +375,12 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 - **WFRP:** `wfrpBackfire {damage, plusSl}` (`magic/backfire.ts`, у `wfrpLoreAttribute`); `QualityRef.minSl` і `castSl` (`withEffectQualities`); `stats.diseases` у знімку (пишеться завжди, `undefined` = застарілий знімок, ліміту зняття немає; `body-effects.ts`).
 - **Дані й метрика:** рядки монстрів — `scripts/srd/overrides/monster-actions-{fear-charm,swallow,restraints,wounds}.ts`. `pnpm content:coverage`: SRD monsterActions 132/27/0/0 → **153/6/0/0** (96,2 %), SRD spells 274/50/0/16 → **278/45/0/17**, HOMM skills 116/2/2 → **120/0/0**, Grim spells 180/30/8/34 → **188/22/8/34**.
 
+### Хвости й механіки, Ч13 (покриття здібностей)
+
+- **Зони й рух:** `burst` має центр і пізню фазу (`centre`, `late`); `moveSelf.aimEnd` (ціль руху = кінець вектора); перенесення зони за кастером (`zone carry`); `zone.sustainable` + WFRP sustain-zone (підтримка зони каналом).
+- **WFRP:** `wfrpCastVariant` (варіанти касту, напр. elemental-exhale); `fury` (pack-frenzy); `wfrpTestMod.vsMark` / `opponentId` (huntmaster-trail); `segment.remnant` (залишок сегмента).
+- **Призов:** `summonInline` дозволяє Huge і `count.per` (кількість на рівень/інкремент).
+- **Закляття й кидки:** `spell_mod`; `freeze-spell-roll` (заморожений кидок закляття); `saveEnds.when: 'sourceTurnStart'`; `healed.fromSpell`; `breakFree` з крит/перешкодою кидка закутого атакуючого; `spellFailure` — `somaticOnly`/`verbalOnly` взаємовиключні.
+- **Метрика (`pnpm content:coverage`):** SRD monsterActions **158/1**, SRD spells **281/42/0/17**, feats **20/0/1**, HOMM skills **120/0/0**, HOMM spells **55/55**, Grim spells **192/18/8/34**, talents **210/4/3/28**.
+- **Лишилося:** wall-of-ice (купол), elemental-exhale (Cold/дим), centaur (прямий шлях), wight rising, animate-objects (статблок не звірений з PDF).
+
