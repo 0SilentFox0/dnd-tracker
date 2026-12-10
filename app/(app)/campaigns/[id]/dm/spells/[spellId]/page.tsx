@@ -1,5 +1,6 @@
 import { SpellPageClient } from './page-client';
 
+import { RouteScope } from '@/lib/i18n/route-scope';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 
 export default async function SpellPage({
@@ -11,5 +12,9 @@ export default async function SpellPage({
 
     await requireCampaignMember(id);
 
-    return <SpellPageClient campaignId={id} spellId={spellId} />;
+    return (
+        <RouteScope route="[id]/dm/spells/[spellId]" campaignId={id}>
+            <SpellPageClient campaignId={id} spellId={spellId} />
+        </RouteScope>
+    );
 }

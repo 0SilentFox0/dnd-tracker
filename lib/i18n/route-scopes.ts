@@ -106,6 +106,29 @@ const CONSERVATIVE = [
     'contentLibrary',
 ] as const;
 
+/** Edit/new form routes carry these packs for the system namespaces, but the core namespaces below have no reader in their subtree (audited) */
+const FORM_UNREAD = [
+    'characterProfile',
+    'rest',
+    'races',
+    'feats',
+    'backgrounds',
+    'skills',
+    'artifacts',
+    'contentImport',
+    'contentCopy',
+] as const satisfies readonly Namespace[];
+
+const SPELL_FORM = ['contentLibrary', ...EDITOR, 'richPage', 'scenarioTexts'] as const;
+
+const UNIT_FORM = [
+    'units',
+    'contentLibrary',
+    ...EDITOR,
+    'richPage',
+    'scenarioTexts',
+] as const;
+
 const STORY = ['story'] as const;
 
 const STORY_DASHBOARD = ['story', 'dashboard'] as const;
@@ -146,13 +169,13 @@ export const ROUTE_SCOPES = {
     '[id]/acquaintances': ['story'],
     '[id]/dm/spells': CONTENT_LIST,
     '[id]/dm/spells/[spellId]': [
-        'abilityDisplay',
+        ...CONTENT_LIST,
         'characterSheet',
         'richPage',
         'scenarioTexts',
     ],
-    '[id]/dm/spells/[spellId]/edit': ['abilityEditor', 'richPage', 'scenarioTexts'],
-    '[id]/dm/spells/new': [...EDITOR, 'richPage', 'scenarioTexts'],
+    '[id]/dm/spells/[spellId]/edit': SPELL_FORM,
+    '[id]/dm/spells/new': SPELL_FORM,
     '[id]/dm/spell-groups': CONTENT_LIST,
     '[id]/dm/races': CONTENT_EDIT,
     '[id]/dm/races/[raceId]': EDITOR,
@@ -183,15 +206,15 @@ export const ROUTE_SCOPES = {
         'contentLibrary',
     ],
     '[id]/dm/units': ['units', ...CONTENT_LIST],
-    '[id]/dm/units/new': ['units', ...EDITOR, 'richPage', 'scenarioTexts'],
+    '[id]/dm/units/new': UNIT_FORM,
     '[id]/dm/units/[unitId]': [
         'units',
-        'abilityDisplay',
+        ...CONTENT_LIST,
         'characterSheet',
         'richPage',
         'scenarioTexts',
     ],
-    '[id]/dm/units/[unitId]/edit': ['units', ...EDITOR, 'richPage', 'scenarioTexts'],
+    '[id]/dm/units/[unitId]/edit': UNIT_FORM,
     '[id]/dm/battles': ['battle', 'battlePlan', 'abilityDisplay'],
     '[id]/dm/maps': ['story'],
     '[id]/dm/maps/[mapId]': ['story', 'battle', 'abilityDisplay', 'mapStamps'],
@@ -208,6 +231,20 @@ export const ROUTE_SCOPES = {
 } as const satisfies Record<string, readonly PackKey[]>;
 
 export type RouteKey = keyof typeof ROUTE_SCOPES;
+
+/** A system's UnitStatsFields slot reads characterProfile through the sheet line keys */
+const UNIT_DROP = [
+    ...FORM_UNREAD.filter((ns) => ns !== 'characterProfile'),
+    'editors',
+] as const satisfies readonly Namespace[];
+
+/** Core namespaces left out of a route's packs (system namespaces of those packs still load) */
+const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
+    '[id]/dm/spells/[spellId]/edit': FORM_UNREAD,
+    '[id]/dm/spells/new': FORM_UNREAD,
+    '[id]/dm/units/[unitId]/edit': UNIT_DROP,
+    '[id]/dm/units/new': UNIT_DROP,
+};
 
 const ROUTE_SYSTEM_PAGE: Partial<Record<RouteKey, SystemScopeSlot>> = {
     '[id]/character': 'character',
@@ -231,9 +268,13 @@ export function routeNamespaces(
 
     const page = ROUTE_SYSTEM_PAGE[route];
 
+    const drop = new Set<Namespace>(ROUTE_CORE_DROP[route]);
+
     return [
         ...new Set<Namespace>([
-            ...packs.flatMap((pack) => PACKS[pack] as readonly Namespace[]),
+            ...packs
+                .flatMap((pack) => PACKS[pack] as readonly Namespace[])
+                .filter((ns) => !drop.has(ns)),
             ...packs.flatMap((pack) => systemPackScope(system, pack)),
             ...(packs.includes('battle') ? logScope(system) : []),
             ...(page ? systemScope(system, page) : []),

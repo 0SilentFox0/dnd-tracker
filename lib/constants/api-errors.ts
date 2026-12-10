@@ -497,6 +497,8 @@ export const API_ERRORS = {
         'errors.assistantExecutionPolicyUnavailable',
     ASSISTANT_NOTE_SELECTION_REQUIRED: 'errors.assistantNoteSelectionRequired',
     ASSISTANT_EFFECT_KIND_UNKNOWN: 'errors.assistantEffectKindUnknown',
+    ASSISTANT_FLAG_UNKNOWN: 'errors.assistantFlagUnknown',
+    ASSISTANT_SCHEMA_DEF_UNKNOWN: 'errors.assistantSchemaDefUnknown',
     TRACK_TITLE_TOO_LONG: 'validation.trackTitleTooLong',
     TRACK_DURATION_INVALID: 'validation.trackDurationInvalid',
     ITEM_TEMPLATE_NEEDS_BASE: 'errors.itemTemplateNeedsBase',
@@ -600,7 +602,6 @@ export const API_ERRORS = {
 } as const;
 
 export type ApiErrorKey = (typeof API_ERRORS)[keyof typeof API_ERRORS];
-
 export type ErrorParams = Record<string, string | number>;
 export type ErrorIssue = {
     path: (string | number)[];

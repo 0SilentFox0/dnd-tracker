@@ -39,6 +39,10 @@
 
 - **Дані системи в AI.** Проєкції героїв/юнітів/учасників і рядок промпту дає `SystemServer.ai` (`promptLine`, `heroSelect`, `party`, `hero`, `participantView`, `unitView`; wfrp — `systems/wfrp/server/ai.ts`), `party`/`reference`/`prompt`/`read-service` викликають хук і не знають ключів систем; d20 не має `ai`. Контракт — [rule-systems.md](rule-systems.md).
 
+## Бюджети схем `content_schema`
+
+`content_schema` віддає схему з заглушками для важких `$defs` (`STUB_DEFS`) і селектором `def` (реальна схема одного `$def`, інші лишаються заглушками). Два ліміти в `AI_LIMITS`: `schemaContentChars` (9 700, прості види й здібності) і `schemaToolChars` (15 750, `effectKind` / `flag` / `def` / `rules` / `skill-tree`). `toolResultChars` (31 500) не пов'язаний зі схемами: він обрізає результати будь-яких інструментів. Новий вид/поле не збільшує схеми простих видів (заглушки + `def`), але росте власний `effectKind`/`def`: `def:SpellTargeting` 15 247 при 15 750 (запас ≈503), `def:Condition` 10 209. Прапорці: `effectKind:"flag"` без `flag` — заглушка зі списком id (1 111), `flag:"<id>"` — підмножина одного прапорця (≤ 1 559); невідомий `flag` → 400 з переліком. Параметри `flag`/`def` є і в інструменті `content_schema`, і в assistant-дії.
+
 ## Читання великих сценаріїв і мікро NPC (`feat/ai-scenario-reading`)
 
 Спека: `docs/archive/superpowers/specs/2026-10-30-ai-scenario-reading-and-micro-npc-design.md`.

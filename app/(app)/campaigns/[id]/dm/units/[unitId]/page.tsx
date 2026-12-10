@@ -1,5 +1,6 @@
 import { UnitPageClient } from './page-client';
 
+import { RouteScope } from '@/lib/i18n/route-scope';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 
 export default async function UnitPage({
@@ -11,5 +12,9 @@ export default async function UnitPage({
 
     await requireCampaignMember(id);
 
-    return <UnitPageClient campaignId={id} unitId={unitId} />;
+    return (
+        <RouteScope route="[id]/dm/units/[unitId]" campaignId={id}>
+            <UnitPageClient campaignId={id} unitId={unitId} />
+        </RouteScope>
+    );
 }

@@ -71,6 +71,8 @@ export function createContentReadActions(): AssistantActionDef[] {
                 kind: z.enum(SCHEMA_TARGETS),
                 op: z.enum(['create', 'update']).optional(),
                 effectKind: z.string().optional(),
+                flag: z.string().max(100).optional(),
+                def: z.string().max(100).optional(),
             }),
             effect: 'read',
             execute: async (_caller, input) => ({

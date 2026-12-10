@@ -51,6 +51,7 @@ beforeEach(() => {
 it.each([
     ['content_kinds', {}, 'content.kinds'],
     ['content_schema', { kind: 'units' }, 'content.schema'],
+    ['content_schema', { kind: 'spells', def: 'Condition' }, 'content.schema'],
     ['content_list', { kind: 'units', offset: 50 }, 'content.units.list'],
     ['content_get', { kind: 'units', id: 'u' }, 'content.units.get'],
     ['get_rules', {}, 'rules.get'],
@@ -74,6 +75,21 @@ it.each([
         expect(JSON.stringify(output)).not.toContain('verified');
     }
 );
+it('content_schema passes def through to the action input', async () => {
+    await runTool(toolOf('content_schema'), ctx, {
+        kind: 'spells',
+        def: 'Condition',
+    });
+
+    expect(f.dispatch).toHaveBeenCalledWith(
+        ctx.caller,
+        expect.objectContaining({
+            actionId: 'content.schema',
+            input: { kind: 'spells', def: 'Condition' },
+        }),
+        undefined
+    );
+});
 it('missing caller cannot become a token actor', async () => {
     const out = JSON.parse(
         await runTool(
