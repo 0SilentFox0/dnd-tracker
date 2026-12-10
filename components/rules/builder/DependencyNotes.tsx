@@ -16,11 +16,7 @@ export function DependencyNotes({
 
     const { active, form, labelOf, hrefOf } = useRulesBuilder();
 
-    const unmet = unmetDependencies(
-        sectionKeys,
-        active,
-        form.data as unknown as Record<string, unknown>
-    );
+    const unmet = unmetDependencies(sectionKeys, active, form.data);
 
     if (unmet.length === 0) return null;
 

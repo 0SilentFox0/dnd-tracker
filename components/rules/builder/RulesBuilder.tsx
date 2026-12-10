@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useMemo } from 'react';
+import type { ReactNode } from 'react';
 
 import { CORE_EDITORS } from '../editors';
 import { useMechanicText } from '../mechanic-text';
@@ -67,18 +67,14 @@ function Loaded({
         ...ui.rulesSections,
     };
 
-    const keysId = (Object.keys(active) as MechanicKey[])
-        .filter((key) => active[key].mechanic && editors[key])
-        .join(',');
-
-    const views = useMemo(
-        () =>
-            buildGroupViews(
-                ['system', ...(keysId ? keysId.split(',') : [])],
-                active
+    const views = buildGroupViews(
+        [
+            'system',
+            ...(Object.keys(active) as MechanicKey[]).filter(
+                (key) => active[key].mechanic && editors[key]
             ),
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- `active` is determined by the composition behind keysId
-        [keysId]
+        ],
+        active
     );
 
     const labelOf = (key: string) =>

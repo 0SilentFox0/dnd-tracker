@@ -83,7 +83,7 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
                                 aria-current={isActive ? 'true' : undefined}
                                 onClick={() => setSection(sub.id)}
                                 className={cn(
-                                    'hud-sc h-10 justify-between rounded-lg px-3 text-left text-base text-hud-muted',
+                                    'hud-sc justify-between rounded-lg px-3 text-left text-base text-hud-muted',
                                     isActive &&
                                         'text-hud-ink shadow-[inset_2px_0_0_var(--hud-accent)]'
                                 )}

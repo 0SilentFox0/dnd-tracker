@@ -54,17 +54,19 @@ export interface UnmetDependency {
     needs: RuleDependency;
 }
 
-const valueAt = (data: Record<string, unknown>, path: string): unknown => {
+const valueAt = (data: object, path: string): unknown => {
     const [section = '', item = ''] = path.split('.');
 
-    return (data[section] as Record<string, unknown> | undefined)?.[item];
+    const bucket: unknown = Reflect.get(data, section);
+
+    return typeof bucket === 'object' && bucket ? Reflect.get(bucket, item) : undefined;
 };
 
 /** Items of the given sections whose `dependsOn` rules do not hold in `data`; a dependency on a missing section counts as unmet */
 export function unmetDependencies(
     sectionKeys: readonly string[],
     sections: SectionMap,
-    data: Record<string, unknown>
+    data: object
 ): UnmetDependency[] {
     return sectionKeys.flatMap((key) =>
         Object.entries(sections[key]?.items ?? {}).flatMap(([item, def]) =>

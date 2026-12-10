@@ -1,11 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
-
-import { GROUP_ICONS } from './group-icons';
+import Image from 'next/image';
 
 import { cn } from '@/lib/utils';
 import { RULE_GROUPS, type RulesGroup } from '@/lib/utils/rules/groups';
 
-/** Gradient placeholder until `public/rules/groups/<group>.webp` exists */
 export function RuleGroupArt({
     group,
     variant,
@@ -19,7 +17,7 @@ export function RuleGroupArt({
 }) {
     const accent = RULE_GROUPS.find((meta) => meta.id === group)?.accent;
 
-    const Icon = GROUP_ICONS[group];
+    const banner = variant === 'banner';
 
     return (
         <div
@@ -27,15 +25,21 @@ export function RuleGroupArt({
             data-group={group}
             style={{ '--group-accent': accent } as CSSProperties}
             className={cn(
-                'relative isolate overflow-hidden bg-[radial-gradient(120%_120%_at_85%_0%,color-mix(in_srgb,var(--group-accent)_45%,transparent),transparent_65%),linear-gradient(160deg,color-mix(in_srgb,var(--group-accent)_14%,transparent),transparent)]',
-                variant === 'banner' ? 'min-h-28 sm:min-h-36' : 'aspect-[4/3]',
+                'relative isolate overflow-hidden bg-[radial-gradient(120%_120%_at_85%_0%,color-mix(in_srgb,var(--group-accent)_45%,transparent),transparent_65%)]',
+                banner ? 'min-h-28 sm:min-h-36' : 'aspect-[4/3]',
                 className
             )}
         >
-            <Icon
+            <Image
+                src={`/rules/groups/${group}${banner ? '-banner' : ''}.webp`}
+                alt=""
+                fill
+                sizes={banner ? '(min-width: 1200px) 1200px, 100vw' : '(min-width: 1280px) 380px, (min-width: 640px) 50vw, 100vw'}
+                className="-z-10 object-cover"
+            />
+            <div
                 aria-hidden
-                className="absolute -right-4 -bottom-4 -z-10 size-28 text-[color-mix(in_srgb,var(--group-accent)_55%,transparent)] opacity-60 sm:size-36"
-                strokeWidth={1}
+                className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-transparent to-transparent"
             />
             {children}
         </div>
