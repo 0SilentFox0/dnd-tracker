@@ -85,3 +85,35 @@ Execution: Sonnet subagent-driven, point tests only in the foreground, one full 
 - B: OpenAPI ≤ ~228 000 chars and a single ceiling constant.
 - C: spike result recorded; if go, each listed editor route drops by the measured amount and a new kind in a rare group changes no core-route budget.
 - Adding a synthetic effect field in a test fixture does not change any of the three measurements.
+
+## Addendum 2026-12-10 (round 2): close open items, finish C0
+
+Status: draft for review. Supersedes the C0 gate of the spike report (5.7 KB < 8 KB stop); the owner asked to retry with combined levers and a harder target.
+
+### Goal
+- i18n: edit routes (`spells/[spellId]/edit`, `spells/new`, `units/[unitId]/edit`, `units/new`) drop >= 12 KB uk gzip. If the measured sum is lower, stop and report; no mechanism is built without a gain.
+- OpenAPI: try B.2 (dedupe inline `SpellEffect*` copies vs `Effect.*`), lower `OPENAPI_MAX_CHARS` to measured + ~0.5K.
+- Headroom: options document only (no code, no limit raise without an explicit owner yes; public OpenAPI contract unchanged without a yes).
+- p12: trial merge of `feat/ability-coverage-p12` and `main` in a temp worktree; conflicts in `tool-schemas.ts`/ceiling constants resolved by "ratchets only shrink".
+
+### Measured upper estimate (from the spike report)
+(a) kind shards ~5.7 KB; (b) route split of edit-only namespaces ~0 for edit routes (already only on edit/new); (c) trim/lazy `abilityRegistry.summary` non-kind part ~1.5-2 KB. Sum ~7-8 KB, below the target; a further lever must be found in Task 0 (candidates: parts of `characterSheet` 26 KB and `abilityDisplay` 19 KB not read by the spell/unit editors).
+
+### Design
+**Task 0 (measurement, no code kept).** Scratch script computes real route gzip (same method as `scope-size.test.ts`) for each lever and their combination, per edit route, uk and en; plus a reader audit of `characterSheet`/`abilityDisplay` keys used under the spells/units edit subtrees. Output: table lever -> KB per route.
+
+**Gate (owner).** Sum >= 12 KB uk: build the Task 6 mechanism from the plan (`KIND_TEXT_PATHS` manifest, `splitKindTexts`, `loadMessages(..., { lazyRareKinds })`, static `app/api/i18n/kind-texts/[locale]` route, `lib/api/i18n.ts` + `lib/hooks/i18n/`, `KindTextsScope`, `CORE_KINDS`), plus whichever extra lever Task 0 selects. Otherwise stop and report the numbers.
+
+**First-HTML rule (unchanged).** The server sends shards for kinds present in page data (recursive collector over `when`/`randomOf`/`chooseOne`/zone triggers); only the add-effect menu and unseen kinds load lazily; fallback is `abilityRegistry.unknownEffect`, never a raw key.
+
+### Constraints
+Core names no system/module; Cyrillic only in `messages/`; files <= 500 lines; ratchets only shrink; no `fetch`/`@/lib/api` in components.
+
+### Execution
+Sonnet subagent-driven, one dispatch per related group, never parallel; gates `pnpm cycles`, tsc, `pnpm test:ratchets`, one full `pnpm test:run` (known failing: `components/choices/editor/og.test.tsx`, also on main); one final Opus review; `/simplify` with 1 agent. Live run: Sonnet browser agent on `next start` (core-kind spell, rare-kind spell, add-effect menu; no raw keys; requests to `/api/i18n/kind-texts`); if no stage, say so, not "done". Finish: update `docs/architecture/{i18n,abilities,ai,content-api}.md` and `STATUS.md` honestly, `git mv` spec/plan to `docs/archive/superpowers/` in the merge commit, merge to local `main` via temp worktree, sync worktree on main. No push.
+
+### Success criteria
+- Task 0 table recorded; gate decision recorded.
+- If go: each edit route drops by the measured amount, budgets lowered, a new kind in a rare group changes no core-route budget.
+- OpenAPI B.2 result measured and ceiling lowered or "no gain" recorded.
+- Headroom options and p12 trial-merge result written down.
