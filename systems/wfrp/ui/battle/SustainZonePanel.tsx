@@ -21,7 +21,7 @@ export function SustainZonePanel({ hero }: HeroPanelProps) {
                     key={zone.zoneId}
                     type="button"
                     disabled={panel.isPending}
-                    className="h-9 w-full border border-white/25 px-2 text-left text-sm text-[var(--bone)] disabled:opacity-50"
+                    className="h-10 w-full border border-white/25 px-2 text-left text-sm text-[var(--bone)] disabled:opacity-50"
                     onClick={() => panel.sustain(zone)}
                 >
                     {t('zone', { spell: zone.spellName })}

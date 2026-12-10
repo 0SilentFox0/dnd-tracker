@@ -3,20 +3,18 @@ import { rollD20WithMode } from '../dice/roll-d20';
 import { selfOrAllyWith } from './self-or-ally';
 
 import {
-    forcedRollMode,
-    rollModeReasonsOf,
-} from '@/lib/utils/battle/attack/bonus-math';
-import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
-import {
+    critThresholdOf,
     effectiveAttack,
     findParticipant,
+    forcedRollMode,
     removeEffects,
     replaceParticipant,
+    rollModeReasonsOf,
+    type Ruleset,
     textRef,
     withActiveEffects,
 } from '@/lib/utils/battle/kit';
 import { diceAverage, rollDice } from '@/lib/utils/common/dice';
-import type { Ruleset } from '@/lib/utils/rules';
 import type { ActiveEffect, BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';

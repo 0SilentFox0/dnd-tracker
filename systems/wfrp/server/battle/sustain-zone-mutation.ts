@@ -5,20 +5,20 @@ import { sustainableZonesOf, wfrpSustainTest } from '../../rules/magic/sustain-z
 import { wfrpState } from '../../rules/state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { replaceTerrain } from '@/lib/utils/battle/grid';
 import {
+    applyMainActionUsed,
+    assertCanAct,
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
     lineText,
     logFields,
     type MutationResult,
+    newBattleAction,
     replaceParticipant,
+    replaceTerrain,
     requireActor,
 } from '@/lib/utils/battle/kit';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
-import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { BattleMapConfig } from '@/types/battle-grid';

@@ -1,6 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
-import { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';
+import { abilityModOf,type AbilityVariables } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 const mod = (key: AbilityKey) => (p: BattleParticipant) =>

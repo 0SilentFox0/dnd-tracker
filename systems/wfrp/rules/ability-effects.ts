@@ -1,8 +1,11 @@
 import { z } from 'zod';
 
-import { CastObjectSchema, withCast } from '@/lib/utils/battle/kit/schema-only';
-import { AttributeEntrySchema } from '@/lib/utils/spells/model/attribute-schema';
-import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
+import {
+    AttributeEntrySchema,
+    CastObjectSchema,
+    EntryRoundsSchema,
+    withCast,
+} from '@/lib/utils/battle/kit/schema-only';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { WFRP_TALENT_EFFECT_SCHEMAS } from '@/systems/wfrp/rules/ability-effects-talent';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
