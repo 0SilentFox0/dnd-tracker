@@ -43,6 +43,7 @@ import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/spell-failure';
 import { ingredientsGate } from '@/lib/utils/battle/spell/ingredients';
 import { resolveSpellSource } from '@/lib/utils/battle/spell/resolve-source';
 import { splitSaveRolls } from '@/lib/utils/battle/spell/save-rolls';
@@ -141,6 +142,12 @@ export function createSpellMutation(
             source,
             !!options.serverRolls
         );
+
+        if (!source.legendaryAbility && verbalCastBlocked(caster, order, spell))
+            throw new BattleRuleError(
+                'action_rejected',
+                API_ERRORS.BATTLE_CASTER_CANNOT_CAST
+            );
 
         const chosen = chooseSlot(ctx, data, caster, spell, source);
 

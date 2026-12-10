@@ -2106,10 +2106,8 @@
         "keys": []
       },
       "srd-2024_invisible-stalker_vortex": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "VERBAL_CASTING_BLOCK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_giant-spider_web": {
         "verdict": "PARTIAL",

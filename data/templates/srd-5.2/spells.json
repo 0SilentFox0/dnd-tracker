@@ -121,8 +121,17 @@
           "rounds": 99
         },
         "saveEnds": {
-          "ability": "wisdom"
+          "ability": "wisdom",
+          "when": "trigger"
         }
+      },
+      {
+        "kind": "charm",
+        "duration": {
+          "rounds": 99
+        },
+        "affectsHeroes": true,
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "grantAbility",
@@ -9309,6 +9318,10 @@
         "condition": "charmed",
         "duration": {
           "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom",
+          "when": "trigger"
         }
       },
       {
@@ -9316,7 +9329,8 @@
         "duration": {
           "rounds": 10
         },
-        "affectsHeroes": true
+        "affectsHeroes": true,
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "grantAbility",
@@ -9389,6 +9403,10 @@
         "condition": "charmed",
         "duration": {
           "rounds": 600
+        },
+        "saveEnds": {
+          "ability": "wisdom",
+          "when": "trigger"
         }
       },
       {
@@ -9396,7 +9414,8 @@
         "duration": {
           "rounds": 600
         },
-        "affectsHeroes": true
+        "affectsHeroes": true,
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "grantAbility",
@@ -9475,6 +9494,10 @@
         "condition": "charmed",
         "duration": {
           "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom",
+          "when": "trigger"
         }
       },
       {
@@ -9482,7 +9505,8 @@
         "duration": {
           "rounds": 10
         },
-        "affectsHeroes": true
+        "affectsHeroes": true,
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "grantAbility",
@@ -17022,7 +17046,18 @@
         "duration": {
           "rounds": 99
         },
-        "linkedToCondition": true
+        "linkedToCondition": true,
+        "tick": "sourceTurnStart"
+      },
+      {
+        "kind": "flag",
+        "flag": "spellFailure",
+        "percent": 100,
+        "verbalOnly": true,
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": "grappled"
       }
     ],
     "lists": []
@@ -23962,8 +23997,10 @@
         "onEnter": {
           "effects": [
             {
-              "kind": "applyCondition",
-              "condition": "disable_spell_casting",
+              "kind": "flag",
+              "flag": "spellFailure",
+              "percent": 100,
+              "verbalOnly": true,
               "duration": {
                 "rounds": 1
               }
@@ -23989,8 +24026,10 @@
         "onTurnStart": {
           "effects": [
             {
-              "kind": "applyCondition",
-              "condition": "disable_spell_casting",
+              "kind": "flag",
+              "flag": "spellFailure",
+              "percent": 100,
+              "verbalOnly": true,
               "duration": {
                 "rounds": 1
               }

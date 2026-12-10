@@ -981,7 +981,7 @@
       "spellAbsorb": "heals for {percent}% of damage from spells of school {school}",
       "castSpellOnHit": "a hit casts a random spell (of {count})",
       "spellImmunity": "{hasIds, select, yes {immunity to spells ({count})} other {immunity to all spells}}{hasLevel, select, yes { of level {level} or lower} other {}}",
-      "spellFailure": "{somatic, select, yes {spells with a somatic component} other {spells}} fail {percent}% of the time",
+      "spellFailure": "{somatic, select, yes {spells with a somatic component} other {{verbal, select, yes {spells with a verbal component} other {spells}}}} fail {percent}% of the time",
       "spellTargeting": "{scope, select, school {spells of school {school}} ids {spells ({count})} other {spells}} — {mode, select, all {on everyone} other {area (up to {max} targets)}}",
       "counterAttack": "retaliation{ranged, select, yes { (also vs ranged)} other {}} +{percent}%",
       "thorns": "{damage} {type} damage to a creature that hits this target{ranged, select, yes { (melee or ranged)} other { in melee}}{tempHp, select, yes { while temp HP remain} other {}}",

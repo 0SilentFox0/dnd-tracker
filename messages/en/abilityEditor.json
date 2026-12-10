@@ -85,6 +85,7 @@
     "cureSave": "Removing the condition needs a saving throw",
     "vsSpells": "Only against spells",
     "somaticOnly": "Only spells with a somatic component",
+    "verbalOnly": "Only spells with a verbal component",
     "whileTempHp": "Only while temp HP remain",
     "upcastDamage": "Damage per slot level above base",
     "reduce": "Reduces max HP instead",

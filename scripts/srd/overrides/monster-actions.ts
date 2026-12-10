@@ -351,7 +351,22 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         ],
     },
     'srd-2024_invisible-stalker_vortex': {
-        spellEffects: [strike('thunder'), grappleDc(13), dot('2d6', 'thunder')],
+        spellEffects: [
+            strike('thunder'),
+            grappleDc(13),
+            {
+                ...dot('2d6', 'thunder'),
+                tick: 'sourceTurnStart' as const,
+            },
+            {
+                kind: 'flag',
+                flag: 'spellFailure',
+                percent: 100,
+                verbalOnly: true,
+                duration: { rounds: 99 },
+                linkedToCondition: 'grappled',
+            },
+        ],
     },
     'srd-2024_water-elemental_whelm': {
         spellEffects: [

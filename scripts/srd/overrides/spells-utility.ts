@@ -229,7 +229,13 @@ const resist = (damageType: string): NonRandomEffect => ({
 
 const noCasting = {
     effects: [
-        cond('disable_spell_casting', 1),
+        {
+            kind: 'flag' as const,
+            flag: 'spellFailure' as const,
+            percent: 100,
+            verbalOnly: true as const,
+            duration: rounds(1),
+        },
         cond('deafened', 1),
         {
             kind: 'flag' as const,

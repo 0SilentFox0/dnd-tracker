@@ -15,6 +15,7 @@ export const SPELL_FLAG_SCHEMAS = [
         flag: z.literal('spellFailure'),
         percent: z.number().int().min(1).max(100),
         somaticOnly: z.literal(true).optional(),
+        verbalOnly: z.literal(true).optional(),
     }),
     z.object({
         ...flagBase,
