@@ -15,11 +15,13 @@ function IconButton({
     label,
     onClick,
     disabled,
+    primary = false,
     children,
 }: {
     label: string;
     onClick: () => void;
     disabled: boolean;
+    primary?: boolean;
     children: ReactNode;
 }) {
     return (
@@ -29,7 +31,12 @@ function IconButton({
             title={label}
             onClick={onClick}
             disabled={disabled}
-            className="rounded-sm border border-hud-rule hover:bg-white/10 disabled:opacity-50"
+            size={primary ? 'md' : 'sm'}
+            className={
+                primary
+                    ? 'rounded-full border border-hud-accent-fg/60 bg-hud-accent-fg/15 text-hud-accent-fg hover:bg-hud-accent-fg/25 disabled:opacity-50'
+                    : 'rounded-full border border-hud-rule hover:border-hud-accent-fg/60 hover:text-hud-accent-fg disabled:opacity-50'
+            }
         >
             {children}
         </HudIconButton>
@@ -55,7 +62,7 @@ export function DmAudioControls({ dm }: { dm: PlayerAudioDm }) {
         <div className="mt-2 border-t border-hud-rule pt-2">
             <div
                 data-tour="music.transport"
-                className="flex justify-center gap-1"
+                className="flex items-center justify-center gap-2"
             >
                 <IconButton
                     label={t('dm.prev')}
@@ -76,6 +83,7 @@ export function DmAudioControls({ dm }: { dm: PlayerAudioDm }) {
                         )
                     }
                     disabled={pending || (!hasTrack && empty)}
+                    primary
                 >
                     {playing ? (
                         <Pause className="size-4" />

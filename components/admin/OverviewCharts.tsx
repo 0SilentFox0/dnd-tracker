@@ -1,13 +1,11 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import {
-    ChartPanel,
-    type ChartSeries,
-    TimeSeriesChart,
-} from '@/components/admin/charts';
+import { type ChartSeries, TimeSeriesChart } from '@/components/admin/charts';
+import { HudSegmented } from '@/components/hud/HudSegmented';
+import { HudPanel } from '@/components/hud/page';
 import type { AdminOverview } from '@/types/admin';
 
 type SeriesKey = keyof Omit<AdminOverview['series'], 'days'>;
@@ -79,25 +77,47 @@ export function OverviewCharts({
         },
     ];
 
+    const [active, setActive] = useState(panels[0].id);
+
+    const p = panels.find((x) => x.id === active) ?? panels[0];
+
     return (
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-            {panels.map((p) => (
-                <ChartPanel
-                    key={p.id}
-                    title={p.title}
-                    empty={!has(p.list)}
-                    emptyText={t('noData')}
-                >
+        <HudPanel
+            as="div"
+            className="admin-chart flex h-full min-h-0 min-w-0 flex-col gap-3"
+        >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="hud-sc text-sm">{p.title}</h3>
+                <HudSegmented
+                    id="admin-chart-tabs"
+                    label={t('tabs')}
+                    value={active}
+                    onValueChange={setActive}
+                    options={panels.map((x) => ({
+                        value: x.id,
+                        label: x.title,
+                    }))}
+                />
+            </div>
+            <div
+                key={p.id}
+                className="min-h-64 flex-1 animate-in duration-300 fade-in-0 lg:min-h-0"
+            >
+                {has(p.list) ? (
                     <TimeSeriesChart
                         title={p.title}
                         times={times}
                         series={p.list}
-                        options={{ kind: p.kind }}
+                        options={{ kind: p.kind, height: 'fill' }}
                         format={format}
                         caption={t('perDay')}
                     />
-                </ChartPanel>
-            ))}
-        </div>
+                ) : (
+                    <p className="py-10 text-center text-sm text-hud-muted">
+                        {t('noData')}
+                    </p>
+                )}
+            </div>
+        </HudPanel>
     );
 }

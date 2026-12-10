@@ -1,0 +1,13 @@
+.hud-surface.admin-shell {
+    background: var(--palette-page);
+}
+
+.admin-shell .ds-panel {
+    background: var(--palette-panel-2);
+    border: 1px solid color-mix(in srgb, var(--hud-muted) 30%, transparent);
+}
+
+.admin-shell .ds-panel .ds-panel {
+    background: var(--palette-inset, var(--palette-page));
+    border-color: color-mix(in srgb, var(--hud-muted) 20%, transparent);
+}

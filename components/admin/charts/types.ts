@@ -13,7 +13,7 @@ export interface TimeSeriesChartProps {
     options?: {
         kind?: 'line' | 'area' | 'bars';
         limit?: { value: number; label: string };
-        height?: number;
+        height?: number | 'fill';
     };
 }
 

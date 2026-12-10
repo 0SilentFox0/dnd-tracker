@@ -10,7 +10,10 @@ export function SoundBlock() {
     return (
         <div className="flex w-full flex-col gap-2 [&>div]:w-full">
             <AudioDock placement="inline" />
-            <SoundboardPanel campaignId={battle.campaignId} />
+            <SoundboardPanel
+                campaignId={battle.campaignId}
+                collapsible={false}
+            />
         </div>
     );
 }

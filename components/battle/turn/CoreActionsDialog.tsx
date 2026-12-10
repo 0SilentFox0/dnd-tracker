@@ -2,6 +2,20 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import {
+    ArrowUpFromLine,
+    EyeOff,
+    Footprints,
+    Hand,
+    HandHelping,
+    HeartHandshake,
+    Hourglass,
+    LogOut,
+    type LucideIcon,
+    Shield,
+    Swords,
+    Wind,
+} from 'lucide-react';
 
 import { TargetRadioList } from '@/components/battle/hud/TargetRadioList';
 import { OptionButton } from '@/components/hud/OptionButton';
@@ -11,6 +25,20 @@ import { useCoreActions } from '@/lib/hooks/battle';
 import { useText } from '@/lib/i18n/use-text';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { BattleParticipant } from '@/types/battle';
+
+const ACTION_ICONS: Record<string, LucideIcon> = {
+    dash: Wind,
+    disengage: LogOut,
+    dodge: Shield,
+    help: HandHelping,
+    freeAlly: HeartHandshake,
+    hide: EyeOff,
+    ready: Hourglass,
+    standUp: ArrowUpFromLine,
+    grapple: Hand,
+    shove: Swords,
+    escape: Footprints,
+};
 
 const SHOVE_MODES = ['prone', 'push'] as const;
 
@@ -107,34 +135,44 @@ function CoreActionsBody({
                     role="radiogroup"
                     aria-label={t('action')}
                 >
-                    {items.map(({ key: k, cost, ok, reason }) => (
-                        <OptionButton
-                            key={k}
-                            role="radio"
-                            checked={key === k}
-                            disabled={!ok}
-                            onClick={() => choose(k)}
-                            text={{
-                                title: tActions(`coreActions.${k}`),
-                                meta:
-                                    cost === 'movement'
-                                        ? t('movement')
-                                        : tCost(cost),
-                                note: (
-                                    <>
-                                        {tDescription(
-                                            `coreActions.descriptions.${k}`
-                                        )}
-                                        {!ok && (
-                                            <span className="block text-hud-danger">
-                                                {reason && text(reason)}
-                                            </span>
-                                        )}
-                                    </>
-                                ),
-                            }}
-                        />
-                    ))}
+                    {items.map(({ key: k, cost, ok, reason }) => {
+                        const Icon = ACTION_ICONS[k];
+
+                        return (
+                            <OptionButton
+                                key={k}
+                                role="radio"
+                                checked={key === k}
+                                disabled={!ok}
+                                onClick={() => choose(k)}
+                                text={{
+                                    icon: Icon && (
+                                        <Icon
+                                            aria-hidden
+                                            className="size-4 shrink-0 text-hud-accent-fg"
+                                        />
+                                    ),
+                                    title: tActions(`coreActions.${k}`),
+                                    meta:
+                                        cost === 'movement'
+                                            ? t('movement')
+                                            : tCost(cost),
+                                    note: (
+                                        <>
+                                            {tDescription(
+                                                `coreActions.descriptions.${k}`
+                                            )}
+                                            {!ok && (
+                                                <span className="block text-hud-danger">
+                                                    {reason && text(reason)}
+                                                </span>
+                                            )}
+                                        </>
+                                    ),
+                                }}
+                            />
+                        );
+                    })}
                 </div>
                 {key === 'shove' && (
                     <div

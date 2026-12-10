@@ -6,7 +6,8 @@
     "users": "Users",
     "security": "Security",
     "feedback": "Feedback",
-    "ops": "Ops"
+    "ops": "Ops",
+    "back": "Back to app"
   },
   "dataSince": "Data since {date}",
   "common": {
@@ -42,6 +43,7 @@
       "revenueNotConnected": "Not connected"
     },
     "charts": {
+      "tabs": "Charts",
       "total": "Total users",
       "perDay": "per day",
       "growth": "Signups and deletions",

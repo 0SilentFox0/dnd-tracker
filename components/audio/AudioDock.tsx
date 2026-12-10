@@ -98,6 +98,7 @@ export function AudioDock({
                                 ? undefined
                                 : () => setChoice(false),
                             capped: strip,
+                            full: inline,
                         }}
                     >
                         {youtubeId && (

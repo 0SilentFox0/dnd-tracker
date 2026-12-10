@@ -127,9 +127,20 @@ export default function TimeSeriesChartView({
     const margin = { top: 8, right: 12, bottom: 0, left: 0 };
 
     return (
-        <div className="space-y-2">
+        <div
+            className={
+                height === 'fill'
+                    ? 'flex h-full min-h-0 flex-col gap-2'
+                    : 'space-y-2'
+            }
+        >
             <ChartLegend items={legend} caption={caption} />
-            <div role="img" aria-label={title} style={{ height }}>
+            <div
+                role="img"
+                aria-label={title}
+                className={height === 'fill' ? 'min-h-0 flex-1' : undefined}
+                style={height === 'fill' ? undefined : { height }}
+            >
                 <ResponsiveContainer width="100%" height="100%">
                     {kind === 'bars' ? (
                         <BarChart

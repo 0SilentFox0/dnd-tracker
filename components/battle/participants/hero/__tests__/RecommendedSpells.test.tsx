@@ -44,7 +44,7 @@ describe('RecommendedSpells', () => {
         expect(
             screen
                 .getByRole('button', { name: 'Shield' })
-                .hasAttribute('disabled')
+                .getAttribute('aria-disabled') === 'true'
         ).toBe(true);
 
         turn.isMyTurn = true;

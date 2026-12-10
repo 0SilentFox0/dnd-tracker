@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { BreakdownChart } from '@/components/admin/BreakdownChart';
+import { BreakdownTabs } from '@/components/admin/BreakdownTabs';
 import { CohortTable } from '@/components/admin/CohortTable';
 import { KpiTile } from '@/components/admin/KpiTile';
 import { OverviewCharts } from '@/components/admin/OverviewCharts';
@@ -25,7 +25,7 @@ export function OverviewClient() {
     const query = useAdminOverview(range);
 
     return (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-3 lg:h-full lg:min-h-[34rem]">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <HudSegmented
                     id="admin-range"
@@ -37,6 +37,11 @@ export function OverviewClient() {
                         label: t(`overview.range.${r}`),
                     }))}
                 />
+                {query.data?.dataSince && (
+                    <p className="min-w-0 flex-1 text-sm text-hud-muted">
+                        {t('dataSince', { date: query.data.dataSince })}
+                    </p>
+                )}
                 <HudButton
                     className="px-3 py-1.5 text-sm"
                     disabled={query.isFetching}
@@ -55,12 +60,7 @@ export function OverviewClient() {
 
                     return (
                         <>
-                            {data.dataSince && (
-                                <p className="text-sm text-hud-muted">
-                                    {t('dataSince', { date: data.dataSince })}
-                                </p>
-                            )}
-                            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+                            <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
                                 <KpiTile
                                     label={t('overview.tiles.usersTotal')}
                                     value={k.usersTotal}
@@ -133,21 +133,16 @@ export function OverviewClient() {
                                     )}
                                 />
                             </div>
-                            <OverviewCharts series={data.series} />
-                            <CohortTable cohorts={data.cohorts} />
-                            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                                <BreakdownChart
-                                    title={t('overview.breakdowns.locale')}
-                                    rows={data.breakdowns.locale}
-                                />
-                                <BreakdownChart
-                                    title={t('overview.breakdowns.system')}
-                                    rows={data.breakdowns.system}
-                                />
-                                <BreakdownChart
-                                    title={t('overview.breakdowns.country')}
-                                    rows={data.breakdowns.country}
-                                />
+                            <div className="grid gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-12">
+                                <div className="min-w-0 lg:col-span-7 lg:min-h-0">
+                                    <OverviewCharts series={data.series} />
+                                </div>
+                                <div className="grid min-w-0 gap-3 lg:col-span-5 lg:min-h-0 lg:grid-rows-2">
+                                    <CohortTable cohorts={data.cohorts} />
+                                    <BreakdownTabs
+                                        breakdowns={data.breakdowns}
+                                    />
+                                </div>
                             </div>
                         </>
                     );

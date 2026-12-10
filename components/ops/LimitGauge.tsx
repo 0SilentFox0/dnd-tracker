@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { CircleCheck, OctagonAlert, TriangleAlert } from 'lucide-react';
 
 import { HudPanel } from '@/components/hud/page';
+import { LIMIT_NO_SOURCE } from '@/lib/ops/no-source';
 import { formatValue } from '@/lib/utils/ops/format';
 import type ops from '@/messages/uk/ops.json';
 import type { OpsLimitRow } from '@/types/ops';
@@ -42,7 +43,11 @@ export function LimitGauge({ row }: { row: OpsLimitRow }) {
                 </span>
             </div>
             {percent === null || row.value === null || row.limit === null ? (
-                <p className="text-sm text-muted-foreground">{t('na')}</p>
+                <p className="text-sm text-muted-foreground">
+                    {row.value === null && LIMIT_NO_SOURCE[row.id]
+                        ? t(`noSource.${LIMIT_NO_SOURCE[row.id]}`)
+                        : t('na')}
+                </p>
             ) : (
                 <>
                     <div
