@@ -171,6 +171,7 @@ export interface ActiveEffect {
         mode: 'banish' | 'ethereal' | 'engulfed';
         hostId?: string;
         escape?: { ability: AbilityKey; dc: number };
+        regurgitate?: { damage: number; dc: number; feet: number };
     };
 }
 
@@ -488,6 +489,8 @@ export interface BattleParticipantBattleData {
     airborne?: AirborneState;
     hazardHitRound?: number;
     damagedByTypes?: string[];
+    /** damage dealt to this swallower by creatures it holds since its last turn began */
+    swallowDamage?: number;
     damageReductionUsed?: true;
     pendingHits?: PendingHit[];
     zoneHits?: Record<string, number>;

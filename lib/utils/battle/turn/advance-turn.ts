@@ -28,6 +28,7 @@ import {
     dropBattleFlag,
     reserveOf,
 } from '@/lib/utils/battle/participant/reserve';
+import { regurgitateAtTurnEnd } from '@/lib/utils/battle/participant/swallow';
 import {
     resetSceneState,
     sceneResetPatch,
@@ -196,6 +197,13 @@ function advanceFrom(
 
         if (endDots.messages.length > 0)
             actions.push(turnEndAction(ending, scene, endDots.messages));
+
+        const spat = regurgitateAtTurnEnd(order, tickCtx);
+
+        order = spat.participants;
+
+        if (spat.messages.length > 0)
+            actions.push(turnEndAction(ending, scene, spat.messages));
 
         const finished = finishTurnEffects(
             findParticipant(order, ending.basicInfo.id) ?? ending,

@@ -203,7 +203,15 @@
         },
         "dot": {
           "amount": "Шкода за раунд",
-          "damageType": "Тип шкоди"
+          "damageType": "Тип шкоди",
+          "tick": "Коли діє"
+        },
+        "conditions": "Стани проковтнутого",
+        "maxHeld": "Скільки істот тримає",
+        "regurgitate": {
+          "damage": "Вивергає при шкоді",
+          "dc": "СК Статури для виверження",
+          "feet": "Відстань виверження (фт)"
         }
       },
       "options": {
@@ -964,7 +972,7 @@
       "leaveMap": {
         "banish": "вигнано з мапи × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}",
         "ethereal": "переходить в Ефірний план × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}",
-        "engulfed": "проковтнуто × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}{hasDot, select, yes {, {type} {amount}/раунд} other {}}"
+        "engulfed": "проковтнуто × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}{hasDot, select, yes {, {type} {amount}/раунд{tick, select, sourceTurnStart { на початку ходу ковтача} other {}}} other {}}{hasConditions, select, yes {, {conditions}} other {}}{hasMax, select, yes {, тримає до {maxHeld}} other {}}{hasRegurgitate, select, yes {, вивергає всіх, якщо за хід зсередини отримує {regDamage}+ шкоди (Статура СК {regDc}, {regFeet} фт)} other {}}"
       },
       "emitLight": "світить яскраво на {bright} фт і тьмяно ще на {dim} фт"
     },

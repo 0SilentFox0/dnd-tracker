@@ -39,6 +39,7 @@ import {
 } from './hp';
 import { applyDot, applyHot, describeDot, describeHot } from './hp-dot';
 import { applyLeaveMap, describeLeaveMap } from './leave-map';
+import { LEAVE_MAP_FIELDS } from './leave-map-fields';
 import { applyManeuver, describeManeuver } from './maneuver';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
 import { describeMovementMode } from './movement-mode';
@@ -75,7 +76,6 @@ import type {
 } from './types';
 import { applyWhen } from './when';
 
-import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import type { Translator } from '@/lib/i18n/translator';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import type {
@@ -87,7 +87,6 @@ import type {
 import {
     DOT_TICKS,
     FORCED_ACTIONS,
-    LEAVE_MAP_MODES,
     MANEUVERS,
     MOVEMENT_MODES,
     RESTRICTED_ACTION_KINDS,
@@ -488,34 +487,7 @@ const BASE_EFFECT_REGISTRY: {
     leaveMap: {
         kind: 'leaveMap',
         static: false,
-        fields: [
-            {
-                name: 'mode',
-                input: 'select',
-                options: LEAVE_MAP_MODES.map((value) => ({ value })),
-            },
-            {
-                name: 'escape.ability',
-                input: 'select',
-                optional: true,
-                options: ABILITY_KEYS.map((value) => ({ value })),
-            },
-            { name: 'escape.dc', input: 'number', optional: true },
-            {
-                ...AMOUNT,
-                name: 'dot.amount',
-                optional: true,
-                visibleWhen: (v) => v.mode === 'engulfed',
-            },
-            {
-                name: 'dot.damageType',
-                input: 'text',
-                optional: true,
-                visibleWhen: (v) => v.mode === 'engulfed',
-            },
-            TARGET_FIELD,
-            REQUIRED_DURATION,
-        ],
+        fields: LEAVE_MAP_FIELDS,
         describe: describeLeaveMap,
         apply: applyLeaveMap,
     },

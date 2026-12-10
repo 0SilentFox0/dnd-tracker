@@ -203,7 +203,15 @@
         },
         "dot": {
           "amount": "Damage per round",
-          "damageType": "Damage type"
+          "damageType": "Damage type",
+          "tick": "Ticks"
+        },
+        "conditions": "Conditions on the swallowed",
+        "maxHeld": "Max creatures held",
+        "regurgitate": {
+          "damage": "Regurgitates at damage",
+          "dc": "Regurgitate Con save DC",
+          "feet": "Regurgitate distance (ft)"
         }
       },
       "options": {
@@ -964,7 +972,7 @@
       "leaveMap": {
         "banish": "banished from the map × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
         "ethereal": "moves to the Ethereal Plane × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
-        "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round} other {}}"
+        "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round{tick, select, sourceTurnStart { at the start of the swallower turn} other {}}} other {}}{hasConditions, select, yes {, {conditions}} other {}}{hasMax, select, yes {, holds up to {maxHeld}} other {}}{hasRegurgitate, select, yes {, regurgitates all if it takes {regDamage}+ damage in a turn from inside (Con DC {regDc}, {regFeet} ft)} other {}}"
       },
       "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further"
     },

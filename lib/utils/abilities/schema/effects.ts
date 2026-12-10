@@ -25,7 +25,6 @@ import {
     CUNNING_ACTION_KEYS,
     DAMAGE_FILTER_KINDS,
     FORCED_ACTIONS,
-    LEAVE_MAP_MODES,
     MANEUVERS,
     MOVEMENT_MODES,
     RESTRICTED_ACTION_KINDS,
@@ -36,6 +35,7 @@ import {
     statFlag,
     type StatKey,
 } from './kinds';
+import { LeaveMapSchema } from './leave-map';
 import { MODULE_EFFECT_SCHEMAS } from './module-effects';
 import { SummonSchema } from './summon';
 import { SYSTEM_EFFECT_SCHEMAS, type SystemEffect } from './system-effects';
@@ -533,22 +533,6 @@ const MovementModeSchema = z.object({
     mode: z.enum(MOVEMENT_MODES),
     feet: z.number().int().min(5).max(300).multipleOf(5).optional(),
     ...timed,
-});
-
-const LeaveMapSchema = z.object({
-    kind: z.literal('leaveMap'),
-    mode: z.enum(LEAVE_MAP_MODES),
-    duration: DurationSchema,
-    escape: z
-        .object({
-            ability: AbilityKeySchema,
-            dc: z.number().int().min(5).max(30),
-        })
-        .optional(),
-    dot: z
-        .object({ amount: AmountSchema, damageType: z.string().min(1) })
-        .optional(),
-    ...target,
 });
 
 const EmitLightSchema = z.object({

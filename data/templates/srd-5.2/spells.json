@@ -3938,7 +3938,18 @@
         },
         "dot": {
           "amount": "6d6",
-          "damageType": "acid"
+          "damageType": "acid",
+          "tick": "sourceTurnStart"
+        },
+        "conditions": [
+          "blinded",
+          "restrained"
+        ],
+        "maxHeld": 1,
+        "regurgitate": {
+          "damage": 30,
+          "dc": 14,
+          "feet": 10
         }
       }
     ],
@@ -13396,8 +13407,12 @@
         },
         "dot": {
           "amount": "3d6",
-          "damageType": "acid"
-        }
+          "damageType": "acid",
+          "tick": "sourceTurnStart"
+        },
+        "conditions": [
+          "restrained"
+        ]
       }
     ],
     "lists": []
@@ -17403,6 +17418,15 @@
             "dot": {
               "amount": "7d6",
               "damageType": "acid"
+            },
+            "conditions": [
+              "restrained"
+            ],
+            "maxHeld": 4,
+            "regurgitate": {
+              "damage": 50,
+              "dc": 25,
+              "feet": 10
             }
           }
         ]
@@ -21807,7 +21831,18 @@
         },
         "dot": {
           "amount": "5d6",
-          "damageType": "acid"
+          "damageType": "acid",
+          "tick": "sourceTurnStart"
+        },
+        "conditions": [
+          "blinded",
+          "restrained"
+        ],
+        "maxHeld": 3,
+        "regurgitate": {
+          "damage": 30,
+          "dc": 21,
+          "feet": 5
         }
       }
     ],
@@ -22276,7 +22311,18 @@
         },
         "dot": {
           "amount": "3d6",
-          "damageType": "acid"
+          "damageType": "acid",
+          "tick": "sourceTurnStart"
+        },
+        "conditions": [
+          "blinded",
+          "restrained"
+        ],
+        "maxHeld": 2,
+        "regurgitate": {
+          "damage": 30,
+          "dc": 15,
+          "feet": 5
         }
       },
       {
@@ -22287,7 +22333,8 @@
         },
         "dot": {
           "amount": "3d6",
-          "damageType": "fire"
+          "damageType": "fire",
+          "tick": "sourceTurnStart"
         }
       }
     ],
@@ -23554,7 +23601,11 @@
         "dot": {
           "amount": "3d6",
           "damageType": "lightning"
-        }
+        },
+        "conditions": [
+          "blinded",
+          "restrained"
+        ]
       }
     ],
     "lists": []
@@ -26515,7 +26566,18 @@
         },
         "dot": {
           "amount": "16d6",
-          "damageType": "acid"
+          "damageType": "acid",
+          "tick": "sourceTurnStart"
+        },
+        "conditions": [
+          "blinded",
+          "restrained"
+        ],
+        "maxHeld": 6,
+        "regurgitate": {
+          "damage": 60,
+          "dc": 20,
+          "feet": 10
         }
       }
     ],
@@ -28456,10 +28518,6 @@
             "mode": "engulfed",
             "duration": {
               "rounds": 99
-            },
-            "escape": {
-              "ability": "strength",
-              "dc": 14
             },
             "dot": {
               "amount": "2d8",

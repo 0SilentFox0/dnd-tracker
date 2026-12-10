@@ -2034,34 +2034,24 @@
         "keys": []
       },
       "srd-2024_behir_swallow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REGURGITATE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_kraken_swallow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REGURGITATE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_purple-worm_swallow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REGURGITATE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_remorhaz_swallow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REGURGITATE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_tarrasque_swallow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REGURGITATE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_otyugh_tentacle-slam": {
         "verdict": "FULL",
