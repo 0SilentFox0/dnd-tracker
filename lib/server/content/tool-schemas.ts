@@ -20,6 +20,8 @@ export const EFFECT_KINDS: readonly string[] = (
 
 type Schema = Record<string, unknown>;
 
+const FLAG_KIND = 'flag';
+
 const effectStub = `One of the effect kinds: ${EFFECT_KINDS.join(', ')}. Kind schema: content_schema(kind: "abilities", effectKind: "<kind>")`;
 
 const EFFECT_STOPS: Readonly<Record<string, string>> = {
@@ -29,7 +31,7 @@ const EFFECT_STOPS: Readonly<Record<string, string>> = {
     ...Object.fromEntries(
         EFFECT_KINDS.map((k) => [
             `Effect.${k}`,
-            `Effect kind "${k}". Schema: content_schema(kind: "abilities", effectKind: "${k}")`,
+            `Effect kind "${k}". Schema: content_schema(kind: "abilities", effectKind: "${k}"${k === FLAG_KIND ? ', flag: "<flag>"' : ''})`,
         ])
     ),
 };
@@ -109,12 +111,44 @@ function collectRefs(node: unknown, out: string[]): string[] {
     return out;
 }
 
-function build(root: string, stops: Readonly<Record<string, string>>): Schema {
+type FlagMember = { allOf?: Array<{ properties?: Record<string, Schema> }> };
+
+const flagOf = (m: FlagMember): string | undefined =>
+    m.allOf?.find((p) => p.properties?.flag)?.properties?.flag?.const as
+        | string
+        | undefined;
+
+let flagCache: Map<string, Schema> | undefined;
+
+function flagMembers(): Map<string, Schema> {
+    if (flagCache) return flagCache;
+
+    const members =
+        (components()[`Effect.${FLAG_KIND}`] as { oneOf?: FlagMember[] })
+            .oneOf ?? [];
+
+    return (flagCache = new Map(
+        members.flatMap((m): Array<[string, Schema]> => {
+            const id = flagOf(m);
+
+            return id === undefined ? [] : [[id, m as Schema]];
+        })
+    ));
+}
+
+export const flagIds = (): string[] => [...flagMembers().keys()];
+
+function build(
+    root: string | Schema,
+    stops: Readonly<Record<string, string>>
+): Schema {
     const all = components();
+
+    const rootSchema = typeof root === 'string' ? all[root] : root;
 
     const defs: Record<string, Schema> = {};
 
-    const queue = collectRefs(all[root], []);
+    const queue = collectRefs(rootSchema, []);
 
     for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
         if (id in defs) continue;
@@ -128,7 +162,30 @@ function build(root: string, stops: Readonly<Record<string, string>>): Schema {
         queue.push(...collectRefs(all[id], []));
     }
 
-    return { ...all[root], $defs: defs };
+    return { ...rootSchema, $defs: defs };
+}
+
+function flagSchema(flag: string | undefined): Schema {
+    const ids = flagIds();
+
+    if (flag === undefined) {
+        return {
+            description: `Effect kind "flag": one subset per flag. Schema: content_schema(kind: "abilities", effectKind: "flag", flag: "<flag>"). Flags: ${ids.join(', ')}`,
+        };
+    }
+
+    const member = flagMembers().get(flag);
+
+    if (!member) {
+        throw new ContentError(
+            API_ERRORS.ASSISTANT_FLAG_UNKNOWN,
+            400,
+            undefined,
+            { flag, flags: ids.join(', ') }
+        );
+    }
+
+    return build(member, STUB_STOPS);
 }
 
 const memo = new Map<string, Schema>();
@@ -137,9 +194,18 @@ function compute(input: {
     kind: SchemaTarget;
     op?: 'create' | 'update';
     effectKind?: string;
+    flag?: string;
     def?: string;
 }): Schema {
     const { kind } = input;
+
+    if (
+        input.flag !== undefined &&
+        (kind !== 'abilities' ||
+            input.effectKind !== FLAG_KIND ||
+            input.def !== undefined)
+    )
+        throw new ContentError(API_ERRORS.INVALID_BODY, 400);
 
     if (input.def !== undefined) {
         if (input.effectKind !== undefined)
@@ -172,6 +238,8 @@ function compute(input: {
             );
         }
 
+        if (input.effectKind === FLAG_KIND) return flagSchema(input.flag);
+
         return build(`Effect.${input.effectKind}`, STUB_STOPS);
     }
 
@@ -191,9 +259,10 @@ export function contentSchema(input: {
     kind: SchemaTarget;
     op?: 'create' | 'update';
     effectKind?: string;
+    flag?: string;
     def?: string;
 }): Schema {
-    const key = `${input.kind}|${input.op ?? ''}|${input.effectKind ?? ''}|${input.def ?? ''}`;
+    const key = `${input.kind}|${input.op ?? ''}|${input.effectKind ?? ''}|${input.flag ?? ''}|${input.def ?? ''}`;
 
     let hit = memo.get(key);
 

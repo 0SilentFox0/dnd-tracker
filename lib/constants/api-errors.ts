@@ -497,6 +497,7 @@ export const API_ERRORS = {
         'errors.assistantExecutionPolicyUnavailable',
     ASSISTANT_NOTE_SELECTION_REQUIRED: 'errors.assistantNoteSelectionRequired',
     ASSISTANT_EFFECT_KIND_UNKNOWN: 'errors.assistantEffectKindUnknown',
+    ASSISTANT_FLAG_UNKNOWN: 'errors.assistantFlagUnknown',
     ASSISTANT_SCHEMA_DEF_UNKNOWN: 'errors.assistantSchemaDefUnknown',
     TRACK_TITLE_TOO_LONG: 'validation.trackTitleTooLong',
     TRACK_DURATION_INVALID: 'validation.trackDurationInvalid',

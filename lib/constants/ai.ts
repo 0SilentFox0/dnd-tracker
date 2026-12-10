@@ -133,7 +133,7 @@ export const AI_LIMITS = {
     cancelPollMs: 2500,
     slimOutputChars: 2000,
     toolResultChars: 31_500,
-    schemaToolChars: 18_600,
+    schemaToolChars: 15_750,
     schemaContentChars: 9_700,
     toolResultJsonChars: 20_000,
     toolOutputBoundChars: 22_000,

@@ -6,6 +6,7 @@ import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import {
     contentSchema,
     EFFECT_KINDS,
+    flagIds,
     STUB_DEFS,
 } from '@/lib/server/content/tool-schemas';
 
@@ -155,6 +156,93 @@ describe('contentSchema', () => {
                 status: 400,
             })
         );
+    });
+
+    it('unscoped abilities and spells schemas carry no flag subsets', () => {
+        for (const kind of ['abilities', 'spells'] as const) {
+            const str = JSON.stringify(contentSchema({ kind }));
+
+            expect(str).not.toContain('vsCreatureTypes');
+            expect(str).not.toContain('"Effect.flag.Base"');
+        }
+    });
+
+    it('unscoped flag is a stub listing every flag and pointing at flag', () => {
+        const s = contentSchema({
+            kind: 'abilities',
+            effectKind: 'flag',
+        }) as { description: string };
+
+        expect(JSON.stringify(s).length).toBeLessThan(3000);
+        expect(s.description).toContain('flag: "<flag>"');
+
+        for (const id of flagIds()) expect(s.description).toContain(id);
+    });
+
+    it('flag ids are non-empty and unique', () => {
+        const ids = flagIds();
+
+        expect(ids.length).toBeGreaterThan(50);
+        expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it.each(flagIds())('flag %s resolves to its own small subset', (flag) => {
+        const s = contentSchema({
+            kind: 'abilities',
+            effectKind: 'flag',
+            flag,
+        });
+
+        fits(s);
+        fitsWithin(s, 2500);
+        refsResolve(s);
+        expect(JSON.stringify(s)).toContain(`"const":"${flag}"`);
+        expect(JSON.stringify(s)).not.toContain('"oneOf"');
+    });
+
+    it('subset of one flag omits other flags', () => {
+        const str = JSON.stringify(
+            contentSchema({
+                kind: 'abilities',
+                effectKind: 'flag',
+                flag: 'sense',
+            })
+        );
+
+        expect(str).not.toContain('"const":"advantage"');
+    });
+
+    it('unknown flag -> 400 listing known flags', () => {
+        expect(() =>
+            contentSchema({
+                kind: 'abilities',
+                effectKind: 'flag',
+                flag: 'nope',
+            })
+        ).toThrow(
+            expect.objectContaining({
+                message: API_ERRORS.ASSISTANT_FLAG_UNKNOWN,
+                status: 400,
+                params: expect.objectContaining({
+                    flag: 'nope',
+                    flags: flagIds().join(', '),
+                }),
+            })
+        );
+    });
+
+    it('flag without effectKind "flag" -> 400 invalid args', () => {
+        for (const input of [
+            { kind: 'abilities', flag: 'sense' },
+            { kind: 'abilities', effectKind: 'modifyStat', flag: 'sense' },
+            { kind: 'spells', effectKind: 'flag', flag: 'sense' },
+        ] as const)
+            expect(() => contentSchema(input)).toThrow(
+                expect.objectContaining({
+                    message: API_ERRORS.INVALID_BODY,
+                    status: 400,
+                })
+            );
     });
 
     it('listFields оголошені для кожного ресурсу', () => {
