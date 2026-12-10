@@ -132,7 +132,7 @@ export const AI_LIMITS = {
     imageGenerationMs: 110_000,
     cancelPollMs: 2500,
     slimOutputChars: 2000,
-    toolResultChars: 31_750, // P12 spell effect fields measured 31_733
+    toolResultChars: 31_900, // P13 spell effect fields; P12 measured 31_733
     toolResultJsonChars: 20_000,
     toolOutputBoundChars: 22_000,
     keptReadingChars: 60_000,
