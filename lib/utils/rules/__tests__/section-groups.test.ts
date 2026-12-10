@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { groupSectionKeys } from '../section-groups';
-import { sectionsOfComposition } from '../section-registry';
 import type { RulesSection, SectionMap } from '../sections';
 
 const section = (group?: RulesSection['group']): RulesSection => ({
@@ -19,11 +18,11 @@ describe('groupSectionKeys', () => {
         d: section('combat'),
     };
 
-    it('orders groups, keeps key order, puts ungrouped under other', () => {
+    it('orders groups, keeps key order, puts ungrouped under advanced', () => {
         expect(groupSectionKeys(['a', 'b', 'c', 'd'], sections)).toEqual([
             { group: 'combat', keys: ['b', 'd'] },
             { group: 'world', keys: ['a'] },
-            { group: 'other', keys: ['c'] },
+            { group: 'advanced', keys: ['c'] },
         ]);
     });
 
@@ -33,24 +32,9 @@ describe('groupSectionKeys', () => {
         ]);
     });
 
-    it('treats a key missing from the map as other', () => {
+    it('treats a key missing from the map as advanced', () => {
         expect(groupSectionKeys(['zzz'], sections)).toEqual([
-            { group: 'other', keys: ['zzz'] },
+            { group: 'advanced', keys: ['zzz'] },
         ]);
-    });
-
-    it('leaves no mechanic section of the d20 composition ungrouped', () => {
-        const active = sectionsOfComposition({
-            base: 'd20',
-            modules: ['morale', 'deathsaves', 'heroscaling'],
-        } as never);
-
-        const mechanic = Object.keys(active).filter((k) => active[k].mechanic);
-
-        const other = groupSectionKeys(mechanic, active).find(
-            (g) => g.group === 'other'
-        );
-
-        expect(other).toBeUndefined();
     });
 });

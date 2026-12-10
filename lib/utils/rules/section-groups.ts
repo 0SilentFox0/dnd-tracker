@@ -1,21 +1,20 @@
-import type { RulesGroup, SectionMap } from './sections';
+import { RULE_GROUP_IDS, type RulesGroup } from './groups';
+import type { RulesSection, SectionMap } from './sections';
 
-export type SectionGroupId = RulesGroup | 'other';
+export const FALLBACK_GROUP: RulesGroup = 'advanced';
 
-export const SECTION_GROUP_ORDER: readonly SectionGroupId[] = [
-    'system',
-    'combat',
-    'characters',
-    'world',
-    'other',
-];
+export const groupOf = (section: RulesSection | undefined): RulesGroup =>
+    section?.group ?? FALLBACK_GROUP;
+
+export const subgroupOf = (key: string, section: RulesSection | undefined) =>
+    section?.subgroup ?? key;
 
 export function groupSectionKeys(
     keys: readonly string[],
     sections: SectionMap
-): { group: SectionGroupId; keys: string[] }[] {
-    return SECTION_GROUP_ORDER.map((group) => ({
+): { group: RulesGroup; keys: string[] }[] {
+    return RULE_GROUP_IDS.map((group) => ({
         group,
-        keys: keys.filter((key) => (sections[key]?.group ?? 'other') === group),
+        keys: keys.filter((key) => groupOf(sections[key]) === group),
     })).filter(({ keys: inGroup }) => inGroup.length > 0);
 }

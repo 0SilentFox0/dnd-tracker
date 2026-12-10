@@ -32,13 +32,13 @@ export const CORE_SECTIONS: SectionsContribution = {
     sections: {
         system: {
             owner: 'core',
-            group: 'system',
+            group: 'advanced',
             mechanic: false,
             items: sectionItems('system', ['key']),
         },
         defaultAttacks: {
             owner: 'core',
-            group: 'combat',
+            group: 'advanced',
             mechanic: true,
             items: sectionItems('defaultAttacks', [
                 'meleeName',
@@ -48,7 +48,7 @@ export const CORE_SECTIONS: SectionsContribution = {
         },
         spellIngredients: {
             owner: 'core',
-            group: 'world',
+            group: 'magic',
             mechanic: true,
             items: sectionItems('spellIngredients', ['enabled', 'autoPay']),
         },
@@ -67,7 +67,7 @@ export const CORE_SECTIONS: SectionsContribution = {
         },
         items: {
             owner: 'core',
-            group: 'world',
+            group: 'heroes',
             mechanic: true,
             items: sectionItems('items', ['enabled']),
         },

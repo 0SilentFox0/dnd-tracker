@@ -1,13 +1,6 @@
 {
   "page": {
     "title": "Campaign rules",
-    "groups": {
-      "system": "System",
-      "combat": "Combat",
-      "characters": "Characters",
-      "world": "World",
-      "other": "Other"
-    },
     "changed": "Changed",
     "more": "+{count} more",
     "changes": "Changes",
@@ -21,6 +14,15 @@
       "composition": "System",
       "changed": "Changed sections"
     }
+  },
+  "groups": {
+    "combat": "Combat",
+    "survival": "Health and survival",
+    "checks": "Dice and checks",
+    "magic": "Magic and abilities",
+    "heroes": "Heroes and progress",
+    "world": "World and rest",
+    "advanced": "Advanced"
   },
   "form": {
     "hint": "Changes apply to new battles; a battle already in progress uses the rules fixed at its start",

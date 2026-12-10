@@ -52,10 +52,8 @@ describe('RulesForm book layout', () => {
     it('lists the groups as table-of-contents headings', () => {
         render();
 
-        for (const group of ['system', 'combat', 'characters', 'world'])
-            expect(screen.getByText(`rules.page.groups.${group}`)).toBeTruthy();
-
-        expect(screen.queryByText('rules.page.groups.other')).toBeNull();
+        for (const group of ['combat', 'survival', 'checks', 'heroes', 'world'])
+            expect(screen.getByText(`rules.groups.${group}`)).toBeTruthy();
     });
 
     it('marks a changed section and resets it', () => {

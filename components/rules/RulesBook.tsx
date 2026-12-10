@@ -124,7 +124,7 @@ export function RulesBook({
             inGroup.map((key) => ({
                 id: key,
                 label: labelOf(key),
-                group: t(`page.groups.${group}`),
+                group: t(`groups.${group}`),
                 badge: dirty.has(key) ? dot : undefined,
                 hidden: search.isActive && !shown.has(key),
             }))
