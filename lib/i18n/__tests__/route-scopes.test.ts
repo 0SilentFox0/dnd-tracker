@@ -60,9 +60,6 @@ const ROUTE_SCOPE_BASE_ONLY: { page: string; reason: string }[] = [
 const PACK =
     'pack granularity: the pack is shared by several routes and this one reads only part of it';
 
-const SPLIT =
-    'scope kept as it was when the list/view layout scope moved into its page (edit routes no longer inherit it); narrowing it is a separate change';
-
 /** Namespaces in a route scope that no page graph or system slot reads, each with the reason it stays. */
 const ROUTE_SCOPE_UNUSED_ALLOWED: {
     route: RouteKey;
@@ -108,26 +105,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
         route: '[id]/acquaintances',
         ns: ['scenario', 'scenarioGraph', 'show', 'world', 'music', 'maps', 'tileLabels', 'quests', 'rest', 'contentCopy'],
         reason: PACK,
-    },
-    {
-        route: '[id]/dm/spells',
-        ns: ['races', 'feats', 'backgrounds', 'skills', 'artifacts'],
-        reason: PACK,
-    },
-    {
-        route: '[id]/dm/spells',
-        ns: ['classes', 'choices', 'abilityRegistry', 'abilityText', 'battleTerms', 'battleCommon'],
-        reason: SPLIT,
-    },
-    {
-        route: '[id]/dm/spells/[spellId]',
-        ns: ['characterProfile', 'rest', 'races', 'feats', 'backgrounds', 'skills', 'artifacts'],
-        reason: PACK,
-    },
-    {
-        route: '[id]/dm/spells/[spellId]',
-        ns: ['classes', 'choices', 'contentImport', 'contentCopy', 'characters'],
-        reason: SPLIT,
     },
     {
         route: '[id]/dm/spell-groups',
@@ -230,29 +207,9 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
         reason: PACK,
     },
     {
-        route: '[id]/dm/units',
-        ns: ['races', 'feats', 'backgrounds', 'skills', 'artifacts', 'choices'],
-        reason: PACK,
-    },
-    {
-        route: '[id]/dm/units',
-        ns: ['spells', 'classes'],
-        reason: SPLIT,
-    },
-    {
         route: '[id]/dm/units/new',
         ns: ['choices'],
         reason: PACK,
-    },
-    {
-        route: '[id]/dm/units/[unitId]',
-        ns: ['rest', 'races', 'feats', 'backgrounds', 'skills', 'artifacts', 'choices'],
-        reason: PACK,
-    },
-    {
-        route: '[id]/dm/units/[unitId]',
-        ns: ['spells', 'classes', 'contentImport', 'contentCopy', 'characters', 'characterProfile', 'spellEditor'],
-        reason: SPLIT,
     },
     {
         route: '[id]/dm/units/[unitId]/edit',

@@ -239,7 +239,50 @@ const UNIT_DROP = [
 ] as const satisfies readonly Namespace[];
 
 /** Core namespaces left out of a route's packs (system namespaces of those packs still load) */
+const SPELL_LIST_DROP = [
+    'races',
+    'feats',
+    'backgrounds',
+    'skills',
+    'artifacts',
+    'classes',
+    'choices',
+    ...PACKS.abilityDisplay,
+] as const satisfies readonly Namespace[];
+
+const SPELL_VIEW_DROP = [
+    ...FORM_UNREAD,
+    'classes',
+    'choices',
+    'characters',
+] as const satisfies readonly Namespace[];
+
+const UNIT_LIST_DROP = [
+    'races',
+    'feats',
+    'backgrounds',
+    'skills',
+    'artifacts',
+    'choices',
+    'spells',
+    'classes',
+] as const satisfies readonly Namespace[];
+
+const UNIT_VIEW_DROP = [
+    ...UNIT_LIST_DROP,
+    'rest',
+    'contentImport',
+    'contentCopy',
+    'characters',
+    'characterProfile',
+    'spellEditor',
+] as const satisfies readonly Namespace[];
+
 const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
+    '[id]/dm/spells': SPELL_LIST_DROP,
+    '[id]/dm/spells/[spellId]': SPELL_VIEW_DROP,
+    '[id]/dm/units': UNIT_LIST_DROP,
+    '[id]/dm/units/[unitId]': UNIT_VIEW_DROP,
     '[id]/dm/spells/[spellId]/edit': FORM_UNREAD,
     '[id]/dm/spells/new': FORM_UNREAD,
     '[id]/dm/units/[unitId]/edit': UNIT_DROP,
