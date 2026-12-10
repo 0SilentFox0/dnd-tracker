@@ -14,6 +14,7 @@ export const SUMMON_INLINE_SIZES = [
     'small',
     'medium',
     'large',
+    'huge',
 ] as const;
 
 export const InlineAttackSchema = z.object({
@@ -32,7 +33,10 @@ export const SummonInlineSchema = z.object({
     hp: z.number().int().min(1).max(500).nullable(),
     count: z.union([
         z.number().int().min(1).max(4),
-        z.object({ ability: z.enum([...ABILITY_KEYS, 'spellcasting']) }),
+        z.object({
+            ability: z.enum([...ABILITY_KEYS, 'spellcasting']),
+            per: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+        }),
     ]),
     upcastEvery: z.number().int().min(1).max(9).optional(),
     upcastCount: z.number().int().min(1).max(4).optional(),

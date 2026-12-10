@@ -644,7 +644,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    // d8 per target: 1-5 damage rays, 6 restrains (3 saves, then petrified), 7 blinds (a failed save banishes for good); the 8 ("two rays") is approximated by a uniform pick over 1-7
+    // d8 per target: 1-5 damage rays, 6 restrains (3 saves, then petrified), 7 blinds (a failed save at the caster's next turn start banishes for good); the 8 ("two rays") is approximated by a uniform pick over 1-7
     'srd-2024_prismatic-spray': {
         dice: 12,
         dieSides: 6,
@@ -681,6 +681,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                         duration: rounds(2),
                         saveEnds: {
                             ability: 'wisdom',
+                            when: 'sourceTurnStart',
                             tally: {
                                 successes: 1,
                                 failures: 1,

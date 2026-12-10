@@ -313,7 +313,12 @@ function waitsOutsideTurnEnd(
 ): boolean {
     const save = e.saveEnds;
 
-    if (save?.by === 'action' || save?.when === 'trigger') return true;
+    if (
+        save?.by === 'action' ||
+        save?.when === 'trigger' ||
+        save?.when === 'sourceTurnStart'
+    )
+        return true;
 
     if (save?.when !== 'noSightOfSource' || !map) return false;
 

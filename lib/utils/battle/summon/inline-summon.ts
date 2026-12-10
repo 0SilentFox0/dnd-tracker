@@ -20,6 +20,7 @@ const GRID_SIZE: Record<InlineSummon['size'], number> = {
     small: 1,
     medium: 1,
     large: 2,
+    huge: 3,
 };
 
 export function inlineUnitRow(

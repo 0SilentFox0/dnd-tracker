@@ -1032,7 +1032,7 @@
       "srd-2024_prismatic-spray": {
         "verdict": "FULL",
         "keys": [],
-        "reason": "violet: the save is rolled at the end of the target turn, not at the start of the caster next turn"
+        "reason": "ray 8 (two rays) is approximated by a uniform pick of rays 1-7"
       },
       "srd-2024_prismatic-wall": {
         "verdict": "PARTIAL",

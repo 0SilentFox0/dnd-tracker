@@ -25,7 +25,7 @@ export interface AbilityRunContext {
 
 export interface InlineSummon {
     name: string;
-    size: 'tiny' | 'small' | 'medium' | 'large';
+    size: 'tiny' | 'small' | 'medium' | 'large' | 'huge';
     ac: number;
     hp: number | null;
     attacks?: Array<{

@@ -1,4 +1,5 @@
 import { tickSourceDots } from './dot-tick';
+import { rollSourceSaveEnds } from './source-saves';
 import { processStartOfTurn, type StartOfTurnResult } from './turn-start';
 
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
@@ -42,9 +43,19 @@ export function processTurnStart(
         rules,
     });
 
+    const saved = rollSourceSaveEnds(sourced.participants, id, {
+        round: currentRound,
+        rng,
+        rules,
+    });
+
     return {
         ...fresh,
-        participants: sourced.participants,
-        abilityMessages: [...turn.abilityMessages, ...sourced.messages],
+        participants: saved.participants,
+        abilityMessages: [
+            ...turn.abilityMessages,
+            ...sourced.messages,
+            ...saved.messages,
+        ],
     };
 }

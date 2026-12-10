@@ -289,7 +289,8 @@
         "tiny": "Tiny",
         "small": "Small",
         "medium": "Medium",
-        "large": "Large"
+        "large": "Large",
+        "huge": "Huge"
       },
       "aura": {
         "side": {

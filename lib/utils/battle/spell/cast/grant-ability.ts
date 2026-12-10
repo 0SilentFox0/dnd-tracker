@@ -17,6 +17,7 @@ import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { syncGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
+import { freezeSpellRoll } from '@/lib/utils/battle/spell/cast/freeze-spell-roll';
 import {
     grantAbilitiesOf,
     type Outcome,
@@ -36,6 +37,7 @@ interface GrantAbilityInput {
     round: number;
     optionIndex?: number;
     castSl?: number;
+    spellDice?: string;
 }
 
 export const withCasterDc = (a: Ability, dc: number | undefined): Ability =>
@@ -52,6 +54,7 @@ export function applyGrantAbilities({
     round,
     optionIndex,
     castSl,
+    spellDice,
 }: GrantAbilityInput): void {
     const affected = targetIds.filter((id) => {
         const o = outcomes?.get(id);
@@ -85,9 +88,12 @@ export function applyGrantAbilities({
             ? castFormulaContext(caster, castSl ?? 0)
             : undefined;
 
-        const frozenAbility = frozen
-            ? freezeCastValues(effect.ability, frozen)
-            : effect.ability;
+        const frozenAbility = freezeSpellRoll(
+            frozen
+                ? freezeCastValues(effect.ability, frozen)
+                : effect.ability,
+            spellDice
+        );
 
         const frozenModifiers =
             frozen && effect.modifiers

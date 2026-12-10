@@ -187,6 +187,7 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         round: params.currentRound,
         optionIndex: params.optionIndex,
         castSl: state.castMargin,
+        spellDice: spellDiceOf(state),
     });
 
     applyGrantLinkedDots(state, effects);
