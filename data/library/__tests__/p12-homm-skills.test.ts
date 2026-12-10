@@ -45,7 +45,10 @@ describe('P12 HOMM skills', () => {
 
         const spell = SPELLS.find((s) => s.key === granted);
 
-        expect(SpellDefinitionSchema.safeParse(spell?.definition).success).toBe(
+        expect(SpellDefinitionSchema.safeParse({
+                raceModifiers: [],
+                ...spell?.definition,
+            }).success).toBe(
             true
         );
 

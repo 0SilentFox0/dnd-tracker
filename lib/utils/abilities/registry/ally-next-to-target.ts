@@ -3,19 +3,22 @@ import {
     findParticipant,
     isActive,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { isAdjacent } from '@/lib/utils/battle/grid/occupancy';
 import type { AbilityEvent } from '@/types/abilities';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig, BattleParticipant } from '@/types/battle';
 
 export function allyNextToTarget({
     owner,
     event,
     participants,
-    adjacent = (a, b) => isAdjacent(a, b, 'square'), // no map injected: square fallback
+    map,
+    adjacent = (a, b) => isAdjacent(a, b, gridOf(map)),
 }: {
     owner: BattleParticipant;
     event: AbilityEvent | null;
     participants: BattleParticipant[];
+    map?: BattleMapConfig | null;
     adjacent?: (a: BattleParticipant, b: BattleParticipant) => boolean;
 }): boolean {
     const target = event

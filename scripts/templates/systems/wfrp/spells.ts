@@ -575,7 +575,9 @@ function targetingIssues(
             `targeting "${kind}"${typeof side === 'string' ? ` (${side})` : ''} does not fit a heal spell`
         );
 
-    if (!heals && !hostile)
+    const selfBlind = kind === 'self' && hasAttribute;
+
+    if (!heals && !hostile && !selfBlind)
         issues.push(
             `targeting "${kind}"${typeof side === 'string' ? ` (${side})` : ''} does not fit a harmful spell`
         );

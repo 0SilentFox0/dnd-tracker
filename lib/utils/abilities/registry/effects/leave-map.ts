@@ -71,7 +71,7 @@ function conditionBits(
         const input = set.effectInput(key, {
             timedKey: opts.timedKey,
             rounds: opts.rounds,
-            exhaustion: opts.ctx.rules.conditions.exhaustion,
+            exhaustion: '2014', // blinded/restrained never touch exhaustion
         });
 
         for (const m of input?.effects ?? [])

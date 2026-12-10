@@ -2693,6 +2693,7 @@
   "spells/cloak-of-nothing/name": {"text":"Плащ ніщо","en":"Cloak of Nothing"},
   "spells/cloak-of-nothing/description": {"text":"Ви огортаєте торкнуту ціль тінню: невидима для звичайних відчуттів бонус Волі раундів, поки не зашумить чи не атакує.","en":"You wrap the touched target in shadow: invisible to mundane senses for Willpower bonus rounds, ending if they make noise or attack."},
   "spells/cloak-of-nothing/ingredients[=mirror-sliver].name": {"text":"Скалка дзеркальця","en":"Mirror Sliver"},
+  "spells/hearth-cheer/spellEffects[0].ability.name": {"text":"Вогнищева радість","en":"Hearth Cheer"},
   "spells/hearth-cheer/ingredients[=dried-clover].name": {"text":"Сушена конюшина","en":"Dried Clover"},
   "spells/hearth-cheer/description": {"text":"Довкола вас на полі бою розливається дружнє тепло: тести Чарівності поруч отримують +1 РУ, а ворожнеча й ненависть не діють ні на кого.","en":"Friendly warmth fills the battlefield around you for the spell's duration: Fellowship tests near you gain +1 SL, and hostility and hatred stop working for everyone."},
   "spells/hearth-cheer/name": {"text":"Вогнищева радість","en":"Hearth Cheer"},

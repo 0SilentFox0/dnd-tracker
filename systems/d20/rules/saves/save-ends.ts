@@ -2,9 +2,8 @@ import { D20_CONDITION_SET } from '../conditions';
 import { resolveSave } from './legendary';
 import { rollSave } from './roll-save';
 
-import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { abilityRef, effectName } from '@/lib/utils/battle/common/terms';
-import { applyRollUses, cellFeetOf, findParticipant, PERMANENT_ROUNDS, removeEffects, replaceParticipant, type RollModUse, type Ruleset, seesFrightSource, textRef, withActiveEffects, withSelf } from '@/lib/utils/battle/kit';
+import { applyRollUses, cellFeetOf, findParticipant, PERMANENT_ROUNDS, removeEffects, replaceParticipant, type RollModUse, type Ruleset, seesFrightSource, textRef, upsertTimedEffect, withActiveEffects, withSelf } from '@/lib/utils/battle/kit';
 import type {
     EffectEndsResult,
     SaveEndsEntry,

@@ -2,9 +2,9 @@ import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import {
+    LEAVE_MAP_CONDITIONS,
     LEAVE_MAP_MODES,
 } from '@/lib/utils/abilities/schema/kinds';
-import { LEAVE_MAP_CONDITIONS } from '@/lib/utils/abilities/schema/leave-map';
 
 const engulfedOnly = (v: Record<string, unknown>) => v.mode === 'engulfed';
 

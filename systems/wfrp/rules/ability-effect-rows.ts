@@ -341,6 +341,7 @@ const weaponQuality = {
                 options: options(['add', 'set']),
             },
             { name: 'qualities', input: 'strings', optional: true },
+            castNum('castSl', true),
             { name: 'ignoreAp', input: 'toggle', optional: true },
             { name: 'magical', input: 'toggle', optional: true },
             { name: 'onHit', input: 'text', optional: true },

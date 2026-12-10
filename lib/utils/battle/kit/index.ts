@@ -40,6 +40,7 @@ export {
 } from '@/lib/utils/abilities/engine/core/usage';
 export type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
 export { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
+export { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 export {
     ABILITY_OPTIONS,
     flagSeg,
@@ -86,6 +87,7 @@ export {
     type LabeledEffectInput,
     upsertLabeled,
 } from '@/lib/utils/battle/actions/effects';
+export { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 export { attackSourceOf } from '@/lib/utils/battle/attack/source';
 export {
     hitModelHeroStats,
@@ -127,7 +129,10 @@ export {
     settleStatusChange,
 } from '@/lib/utils/battle/damage/consequences';
 export { stepRow } from '@/lib/utils/battle/damage/rows';
-export { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
+export {
+    isAdjacentInPlay,
+    isAdjacentOnMap,
+} from '@/lib/utils/battle/grid/adjacency';
 export { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 export {
     cellKey,
@@ -140,6 +145,7 @@ export { movementBudget } from '@/lib/utils/battle/grid/path';
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
 export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/granted-attacks';
+export { canInteract } from '@/lib/utils/battle/participant/off-map';
 export { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
 export { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 export type {

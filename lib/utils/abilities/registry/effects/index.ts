@@ -41,11 +41,11 @@ import { applyDot, applyHot, describeDot, describeHot } from './hp-dot';
 import { applyLeaveMap, describeLeaveMap } from './leave-map';
 import { LEAVE_MAP_FIELDS } from './leave-map-fields';
 import { applyManeuver, describeManeuver } from './maneuver';
-import { DOT_FIELDS, PUSH_FIELDS } from './push-dot-fields';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
 import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
 import { applyPush, describePush } from './push';
+import { DOT_FIELDS, PUSH_FIELDS } from './push-dot-fields';
 import { applyRandomOf, describeRandomOf, RANDOM_OF_FIELDS } from './random-of';
 import {
     applyCondition,

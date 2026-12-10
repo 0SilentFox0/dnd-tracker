@@ -1,7 +1,7 @@
 import { selfOrAllyWith } from './self-or-ally';
 
-import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import {
+    effectiveAttack,
     findParticipant,
     removeEffects,
     replaceParticipant,

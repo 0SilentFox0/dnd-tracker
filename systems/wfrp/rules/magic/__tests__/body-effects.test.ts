@@ -362,7 +362,23 @@ describe('caster-gated corruption, ailment counts and caster cost', () => {
     });
 
     it('a snapshot without the disease count (legacy) is not capped', () => {
-        const r = run([target('t'), caster({ base: { fel: 40 } })], poison, { sl: 4, rng: rolls(9, 9, 9) });
+        const legacy = diseased(0);
+
+        const slot = PARTICIPANT_SLOT.read(legacy.abilities.system) as NonNullable<
+            ReturnType<typeof PARTICIPANT_SLOT.read>
+        >;
+
+        const { diseases: _gone, ...stats } = slot.stats;
+
+        const t = {
+            ...legacy,
+            abilities: {
+                ...legacy.abilities,
+                system: PARTICIPANT_SLOT.write({ ...slot, stats }),
+            },
+        };
+
+        const r = run([t, caster({ base: { fel: 40 } })], poison, { sl: 4, rng: rolls(9, 9, 9) });
 
         expect(wfrpState(get(r, 't')).pending?.ailments?.length).toBeGreaterThan(0);
     });

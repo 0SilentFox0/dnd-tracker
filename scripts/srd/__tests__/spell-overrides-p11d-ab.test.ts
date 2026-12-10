@@ -298,11 +298,17 @@ describe('p11d group A data', () => {
     });
 
     it.each(['dominate-person', 'dominate-beast', 'dominate-monster'])(
-        '%s charms without saveEnds and the fighting target saves with advantage',
+        '%s charms with a damage-triggered saveEnds and the fighting target saves with advantage',
         (slug) => {
             const fx = effectsOf(slug);
 
-            expect(JSON.stringify(fx)).not.toContain('saveEnds');
+            expect(fx).toContainEqual(
+                expect.objectContaining({
+                    kind: 'applyCondition',
+                    condition: 'charmed',
+                    saveEnds: { ability: 'wisdom', when: 'trigger' },
+                })
+            );
             expect(fx).toContainEqual(
                 expect.objectContaining({
                     kind: 'charm',

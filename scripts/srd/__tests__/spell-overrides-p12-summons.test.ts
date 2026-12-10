@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { resolveSpellDuration } from '../overrides/durations';
 import { SPELL_OVERRIDES } from '../overrides/spells';
 
 import {
@@ -32,7 +33,7 @@ describe('p12 inline summon rows', () => {
         for (const f of forms) {
             expect(f.upcastEvery).toBe(1);
             expect(f.upcastCount).toBe(2);
-            expect(SpellEffectSchema.safeParse(f).success).toBe(true);
+            expect(SpellEffectSchema.safeParse(resolveSpellDuration(f, 100)).success).toBe(true);
         }
     });
 

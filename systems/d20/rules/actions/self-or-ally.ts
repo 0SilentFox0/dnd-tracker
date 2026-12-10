@@ -1,9 +1,9 @@
-import { isAdjacentInPlay } from '@/lib/utils/battle/grid/adjacency';
 import {
+    canInteract,
     isActive,
+    isAdjacentInPlay,
     isHostile,
 } from '@/lib/utils/battle/kit';
-import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

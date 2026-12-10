@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { DND_SKILLS } from '@/lib/constants/skills';
 import { AbilityTargetSchema, AmountSchema, DurationSchema } from './common';
 import {
     CONDITION_KEY_RE,
@@ -8,6 +7,8 @@ import {
     DICE_RE,
     DOT_TICKS,
 } from './kinds';
+
+import { DND_SKILLS } from '@/lib/constants/skills';
 
 const target = { target: AbilityTargetSchema.optional() };
 

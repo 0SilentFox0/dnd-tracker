@@ -105,6 +105,11 @@ export function castValueIssues(
     for (const e of effects) {
         if (!isRecord(e)) continue;
 
+        if (e.kind === 'chooseOne' && Array.isArray(e.options)) {
+            issues.push(...castValueIssues(e.options));
+            continue;
+        }
+
         if (typeof e.kind === 'string' && e.kind in CAST_FIELDS)
             walkFields(e, e.kind, issues);
         else

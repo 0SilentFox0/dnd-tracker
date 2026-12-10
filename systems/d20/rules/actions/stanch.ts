@@ -1,5 +1,7 @@
 import { selfOrAllyWith } from './self-or-ally';
 
+import type { DndSkill } from '@/lib/constants/skills';
+import type { Ruleset } from '@/lib/utils/battle/kit';
 import {
     applyRollUses,
     findParticipant,
@@ -7,12 +9,10 @@ import {
     replaceParticipant,
     textRef,
 } from '@/lib/utils/battle/kit';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { DndSkill } from '@/lib/constants/skills';
-import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { Ruleset } from '@/lib/utils/battle/kit';
-import type { LogLine } from '@/types/text';
 import { rollCheck } from '@/systems/d20/rules/checks/roll-check';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
+import type { LogLine } from '@/types/text';
 
 export const stanchableEffect = (p: BattleParticipant): ActiveEffect | undefined =>
     p.battleData.activeEffects.find((e) => e.dotDamage?.endCheck);

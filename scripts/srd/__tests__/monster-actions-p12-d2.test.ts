@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { resolveSpellDuration } from '../overrides/durations';
 import { MONSTER_ACTION_OVERRIDES } from '../overrides/monster-actions';
 import { SPELL_OVERRIDES } from '../overrides/spells';
 
@@ -126,7 +127,9 @@ describe('p12 D2 dominate spells', () => {
         const list = effectsOf(SPELL_OVERRIDES[slug]);
 
         for (const e of list)
-            expect(SpellEffectSchema.safeParse(e).success).toBe(true);
+            expect(
+                SpellEffectSchema.safeParse(resolveSpellDuration(e, 100)).success
+            ).toBe(true);
 
         expect(list).toContainEqual(
             expect.objectContaining({
@@ -153,13 +156,6 @@ describe('p12 D2 dominate spells', () => {
 });
 
 describe('p12 D3 verbal-only casting block data', () => {
-    const verbal = expect.objectContaining({
-        kind: 'flag',
-        flag: 'spellFailure',
-        percent: 100,
-        verbalOnly: true,
-    });
-
     it('vortex: linked verbal block and a source-turn damage tick', () => {
         const list = effectsOf(MONSTER_ACTION_OVERRIDES[VORTEX]);
 
@@ -167,7 +163,13 @@ describe('p12 D3 verbal-only casting block data', () => {
             expect(SpellEffectSchema.safeParse(e).success).toBe(true);
 
         expect(list).toContainEqual(
-            expect.objectContaining({ ...verbal, linkedToCondition: 'grappled' })
+            expect.objectContaining({
+                kind: 'flag',
+                flag: 'spellFailure',
+                percent: 100,
+                verbalOnly: true,
+                linkedToCondition: 'grappled',
+            })
         );
         expect(list).toContainEqual(
             expect.objectContaining({ kind: 'dot', tick: 'sourceTurnStart' })

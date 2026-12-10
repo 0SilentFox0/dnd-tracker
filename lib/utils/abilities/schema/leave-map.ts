@@ -1,11 +1,9 @@
 import { z } from 'zod';
 
 import { AbilityTargetSchema, AmountSchema, DurationSchema } from './common';
-import { LEAVE_MAP_MODES } from './kinds';
+import { LEAVE_MAP_CONDITIONS, LEAVE_MAP_MODES } from './kinds';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-
-export const LEAVE_MAP_CONDITIONS = ['blinded', 'restrained'] as const;
 
 export const LeaveMapSchema = z.object({
     kind: z.literal('leaveMap'),
