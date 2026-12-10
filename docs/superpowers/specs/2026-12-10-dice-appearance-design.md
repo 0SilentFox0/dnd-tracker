@@ -95,7 +95,7 @@ Thin routes (`parseBody`, `requireAuth`/`requireCampaignAccess`, `errorResponse`
   - Colours: 6 per-type pickers, "Number colour", and "Same colour for all".
   - Image: upload / replace / remove, opacity slider, `next/image` thumbnail.
   - "Save" and "Reset to default".
-- Hooks in `lib/hooks/account/dice-style/` (barrel `index.ts`, keys factory `diceStyleKeys`): `useDiceStyle`, `useSaveDiceStyle`, `useResetDiceStyle`, `useDiceStyleDraft` (preset ↔ custom logic), `useDiceImageUpload`, `useCampaignDiceStyles(campaignId)`. Components only render.
+- Hooks in `lib/hooks/account/` (existing barrel; keys added to `accountKeys`): `useDiceStyle`, `useSaveDiceStyle`, `useResetDiceStyle`, `useDiceStyleDraft` (preset ↔ custom logic), `useDiceImageUpload`, `useCampaignDiceStyles(campaignId)`. Components only render.
 - i18n namespace `diceStyle` in `messages/{uk,en}`; `whatsNew` entry `diceStyle` in `lib/onboarding/whats-new.ts` plus keys in both locales; a short help article "Dice appearance" (new screen rule in `docs/architecture/onboarding.md`).
 
 ## Wiring
