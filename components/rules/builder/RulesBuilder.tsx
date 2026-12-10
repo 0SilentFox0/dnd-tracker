@@ -90,7 +90,9 @@ function Loaded({
         dirty: new Set<string>(rules.dirtyKeys),
         labelOf,
         descriptionOf: (key) =>
-            key === 'system' ? t('system.description') : text(key, 'description'),
+            key === 'system'
+                ? t('system.description')
+                : text(key, 'description'),
         hrefOf: (group, subgroup) =>
             `/campaigns/${campaignId}/dm/rules/${group}${
                 subgroup ? `?section=${encodeURIComponent(subgroup)}` : ''
@@ -102,7 +104,8 @@ function Loaded({
             <RulesChangesContext.Provider
                 value={{
                     dirty: value.dirty,
-                    reset: (key) => rules.resetKey(key as keyof typeof form.data),
+                    reset: (key) =>
+                        rules.resetKey(key as keyof typeof form.data),
                 }}
             >
                 <RulesPathsProvider

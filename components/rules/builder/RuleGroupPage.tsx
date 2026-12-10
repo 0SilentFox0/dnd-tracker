@@ -32,8 +32,7 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
 
     if (!view) notFound();
 
-    const current =
-        subgroups.find((sub) => sub.id === section) ?? subgroups[0];
+    const current = subgroups.find((sub) => sub.id === section) ?? subgroups[0];
 
     const Icon = GROUP_ICONS[group];
 
@@ -100,7 +99,12 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
                         );
                     })}
                 </nav>
-                <div className={cn('min-w-0', section === null && 'max-lg:hidden')}>
+                <div
+                    className={cn(
+                        'min-w-0',
+                        section === null && 'max-lg:hidden'
+                    )}
+                >
                     {section !== null && (
                         <Button
                             type="button"

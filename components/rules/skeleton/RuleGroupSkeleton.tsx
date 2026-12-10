@@ -8,7 +8,10 @@ export function RuleGroupSkeleton() {
     return (
         <SkeletonPage label={t('form')} width="page">
             <Bone className="h-4 w-40" />
-            <Bone slot="skeleton-rules-banner" className="h-32 w-full rounded-xl" />
+            <Bone
+                slot="skeleton-rules-banner"
+                className="h-32 w-full rounded-xl"
+            />
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
                 <div className="space-y-1">
                     {Array.from({ length: 4 }, (_, i) => (

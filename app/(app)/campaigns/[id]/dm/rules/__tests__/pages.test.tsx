@@ -44,7 +44,9 @@ describe('/dm/rules', () => {
         ['system', '/campaigns/c1/dm/rules/advanced?section=system'],
         ['actions', '/campaigns/c1/dm/rules/combat?section=actions'],
     ])('redirects the old ?section=%s', async (section, target) => {
-        await expect(dashboard({ section })).rejects.toThrow(`redirect:${target}`);
+        await expect(dashboard({ section })).rejects.toThrow(
+            `redirect:${target}`
+        );
     });
 
     it('also understands ?tab= and ignores unknown sections', async () => {

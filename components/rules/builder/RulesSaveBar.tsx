@@ -78,7 +78,9 @@ export function RulesSaveBar() {
                         aria-expanded={open}
                         onClick={() => setOpen((v) => !v)}
                     >
-                        {t('builder.unsaved', { count: rules.dirtyKeys.length })}
+                        {t('builder.unsaved', {
+                            count: rules.dirtyKeys.length,
+                        })}
                     </Button>
                     <span className="ml-auto flex gap-2">
                         <Button

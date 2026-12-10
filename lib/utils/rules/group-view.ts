@@ -59,7 +59,9 @@ const valueAt = (data: object, path: string): unknown => {
 
     const bucket: unknown = Reflect.get(data, section);
 
-    return typeof bucket === 'object' && bucket ? Reflect.get(bucket, item) : undefined;
+    return typeof bucket === 'object' && bucket
+        ? Reflect.get(bucket, item)
+        : undefined;
 };
 
 /** Items of the given sections whose `dependsOn` rules do not hold in `data`; a dependency on a missing section counts as unmet */
@@ -71,7 +73,9 @@ export function unmetDependencies(
     return sectionKeys.flatMap((key) =>
         Object.entries(sections[key]?.items ?? {}).flatMap(([item, def]) =>
             (def.dependsOn ?? [])
-                .filter((dep) => valueAt(data, dep.path) !== (dep.equals ?? true))
+                .filter(
+                    (dep) => valueAt(data, dep.path) !== (dep.equals ?? true)
+                )
                 .map((needs) => ({ path: `${key}.${item}`, needs }))
         )
     );

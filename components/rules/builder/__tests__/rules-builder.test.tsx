@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RuleGroupPage } from '../RuleGroupPage';
@@ -60,7 +66,9 @@ describe('RulesDashboard', () => {
     it('lists group cards linking to their pages and hides empty groups', () => {
         renderBuilder(<RulesDashboard />);
 
-        const combat = screen.getByRole('link', { name: /rules\.groups\.combat/ });
+        const combat = screen.getByRole('link', {
+            name: /rules\.groups\.combat/,
+        });
 
         expect(combat).toHaveAttribute('href', '/campaigns/c1/dm/rules/combat');
         expect(
@@ -105,7 +113,9 @@ describe('RuleGroupPage', () => {
         expect(
             screen.getByRole('navigation', { name: 'rules.builder.menu' })
         ).toBeTruthy();
-        expect(screen.queryByRole('button', { name: 'common.actions.save' })).toBeNull();
+        expect(
+            screen.queryByRole('button', { name: 'common.actions.save' })
+        ).toBeNull();
 
         openMorale();
         fireEvent.click(
@@ -120,7 +130,9 @@ describe('RuleGroupPage', () => {
             screen.getByRole('button', { name: 'common.actions.cancel' })
         );
 
-        expect(screen.queryByRole('button', { name: 'common.actions.save' })).toBeNull();
+        expect(
+            screen.queryByRole('button', { name: 'common.actions.save' })
+        ).toBeNull();
     });
 
     it('save sends the changed section', async () => {
@@ -146,9 +158,10 @@ describe('RuleGroupPage', () => {
         );
 
         expect(notes).not.toBeNull();
-        expect(
-            within(notes as HTMLElement).getByRole('link')
-        ).toHaveAttribute('href', '/campaigns/c1/dm/rules/world?section=outOfCombat');
+        expect(within(notes as HTMLElement).getByRole('link')).toHaveAttribute(
+            'href',
+            '/campaigns/c1/dm/rules/world?section=outOfCombat'
+        );
 
         fireEvent.click(
             screen.getByRole('switch', {
@@ -156,7 +169,9 @@ describe('RuleGroupPage', () => {
             })
         );
 
-        expect(document.querySelector('[data-slot="rules-dependencies"]')).toBeNull();
+        expect(
+            document.querySelector('[data-slot="rules-dependencies"]')
+        ).toBeNull();
     });
 
     it('404s for a group the composition does not have', () => {

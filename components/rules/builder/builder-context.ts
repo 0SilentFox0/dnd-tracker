@@ -1,7 +1,7 @@
 import { type ComponentType, createContext, useContext } from 'react';
 
 import type { RulesSectionProps } from '@/components/systems/types';
-import type { RulesFormState,useRulesForm } from '@/lib/hooks/campaigns';
+import type { RulesFormState, useRulesForm } from '@/lib/hooks/campaigns';
 import type { GroupView } from '@/lib/utils/rules/group-view';
 import type { RulesGroup } from '@/lib/utils/rules/groups';
 import type { SectionMap } from '@/lib/utils/rules/sections';

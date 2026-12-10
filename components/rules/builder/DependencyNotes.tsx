@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { useRulesBuilder } from './builder-context';
 
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { sectionLocation, unmetDependencies } from '@/lib/utils/rules/group-view';
+import {
+    sectionLocation,
+    unmetDependencies,
+} from '@/lib/utils/rules/group-view';
 
 export function DependencyNotes({
     sectionKeys,

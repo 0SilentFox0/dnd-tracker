@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { buildGroupViews, sectionLocation, unmetDependencies } from '../group-view';
+import {
+    buildGroupViews,
+    sectionLocation,
+    unmetDependencies,
+} from '../group-view';
 import type { SectionMap } from '../sections';
 
 const item = (dependsOn?: { path: string; equals?: unknown }[]) => ({
@@ -11,7 +15,12 @@ const item = (dependsOn?: { path: string; equals?: unknown }[]) => ({
 });
 
 const sections: SectionMap = {
-    initiative: { owner: 'core', mechanic: true, group: 'combat', items: { mode: item() } },
+    initiative: {
+        owner: 'core',
+        mechanic: true,
+        group: 'combat',
+        items: { mode: item() },
+    },
     actions: {
         owner: 'core',
         mechanic: true,
@@ -37,13 +46,21 @@ describe('buildGroupViews', () => {
             sections
         );
 
-        expect(views.map((v) => v.group)).toEqual(['combat', 'world', 'advanced']);
+        expect(views.map((v) => v.group)).toEqual([
+            'combat',
+            'world',
+            'advanced',
+        ]);
         expect(views[0]).toEqual({
             group: 'combat',
             ruleCount: 3,
-            subgroups: [{ id: 'initiative', sectionKeys: ['initiative', 'actions'] }],
+            subgroups: [
+                { id: 'initiative', sectionKeys: ['initiative', 'actions'] },
+            ],
         });
-        expect(views[2]?.subgroups).toEqual([{ id: 'system', sectionKeys: ['system'] }]);
+        expect(views[2]?.subgroups).toEqual([
+            { id: 'system', sectionKeys: ['system'] },
+        ]);
     });
 
     it('skips empty groups', () => {
@@ -86,11 +103,18 @@ describe('unmetDependencies', () => {
             s: {
                 owner: 'core',
                 mechanic: true,
-                items: { x: item([{ path: 's.mode', equals: 'b' }]), mode: item() },
+                items: {
+                    x: item([{ path: 's.mode', equals: 'b' }]),
+                    mode: item(),
+                },
             },
         };
 
-        expect(unmetDependencies(['s'], map, { s: { mode: 'a' } })).toHaveLength(1);
-        expect(unmetDependencies(['s'], map, { s: { mode: 'b' } })).toHaveLength(0);
+        expect(
+            unmetDependencies(['s'], map, { s: { mode: 'a' } })
+        ).toHaveLength(1);
+        expect(
+            unmetDependencies(['s'], map, { s: { mode: 'b' } })
+        ).toHaveLength(0);
     });
 });

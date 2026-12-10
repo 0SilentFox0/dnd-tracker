@@ -26,7 +26,8 @@
     "changed": "Changed: {count}",
     "menu": "Sections",
     "unsaved": "Unsaved changes: {count}",
-    "needs": "“{rule}” needs this turned on:"
+    "needs": "“{rule}” needs this turned on:",
+    "subtitle": "Configure the core mechanics of your campaign."
   },
   "form": {
     "hint": "Changes apply to new battles; a battle already in progress uses the rules fixed at its start",

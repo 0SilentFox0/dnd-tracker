@@ -8,17 +8,15 @@ import { RulesHeaderChips } from '../RulesChips';
 import { RulesTocFilter } from '../RulesTocFilter';
 import { useSystemChips } from '../useSystemChips';
 import { useRulesBuilder } from './builder-context';
-import { GROUP_ICONS } from './group-icons';
-import { RuleGroupArt } from './RuleGroupArt';
+import { GroupCard } from './GroupCard';
 
-import { HudPage, HudPageHeader, HudPill } from '@/components/hud/page';
-import { sectionLocation } from '@/lib/utils/rules/group-view';
+import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { buildRulesIndex, searchRules } from '@/lib/utils/rules/search-index';
 
 export function RulesDashboard() {
     const t = useTranslations('rules');
 
-    const { campaignId, form, active, views, dirty, labelOf, descriptionOf, hrefOf } =
+    const { campaignId, form, active, views, labelOf, descriptionOf, hrefOf } =
         useRulesBuilder();
 
     const { chips } = useSystemChips(campaignId, form.data.system.key);
@@ -39,17 +37,15 @@ export function RulesDashboard() {
           )
         : null;
 
-    const changedIn = (group: string) =>
-        [...dirty].filter(
-            (key) => sectionLocation(key, active).group === group
-        ).length;
-
     return (
         <HudPage width="page">
             <HudPageHeader
                 title={t('page.title')}
                 actions={<RulesTocFilter value={query} onChange={setQuery} />}
             >
+                <p className="text-sm text-hud-muted">
+                    {t('builder.subtitle')}
+                </p>
                 <RulesHeaderChips chips={chips} />
             </HudPageHeader>
             {results ? (
@@ -58,7 +54,10 @@ export function RulesDashboard() {
                         {t('builder.noResults')}
                     </p>
                 ) : (
-                    <ul className="ds-panel divide-y divide-hud-edge" data-slot="rules-results">
+                    <ul
+                        className="ds-panel divide-y divide-hud-edge"
+                        data-slot="rules-results"
+                    >
                         {results.map((entry) => (
                             <li key={entry.key}>
                                 <Link
@@ -82,53 +81,22 @@ export function RulesDashboard() {
                     </ul>
                 )
             ) : (
-                <ul
-                    data-slot="rules-groups"
-                    className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
-                >
-                    {views.map(({ group, ruleCount }) => {
-                        const Icon = GROUP_ICONS[group];
-
-                        const changed = changedIn(group);
-
-                        return (
-                            <li key={group}>
-                                <Link
-                                    href={hrefOf(group)}
-                                    className="ds-interactive block overflow-hidden rounded-xl shadow-[inset_0_0_0_1px_var(--color-hud-edge)] hover:shadow-[inset_0_0_0_1px_var(--color-hud-muted)]"
-                                >
-                                    <RuleGroupArt group={group} variant="card" className="aspect-[16/9]">
-                                        <Icon
-                                            aria-hidden
-                                            className="absolute top-3 left-3 size-7 text-hud-ink"
-                                        />
-                                    </RuleGroupArt>
-                                    <span className="flex items-center justify-between gap-2 p-3">
-                                        <span className="min-w-0">
-                                            <span className="hud-sc block truncate text-lg text-hud-ink">
-                                                {t(`groups.${group}`)}
-                                            </span>
-                                            {ruleCount > 0 && (
-                                                <span className="text-xs text-hud-muted">
-                                                    {t('builder.count', {
-                                                        count: ruleCount,
-                                                    })}
-                                                </span>
-                                            )}
-                                        </span>
-                                        {changed > 0 && (
-                                            <HudPill>
-                                                {t('builder.changed', {
-                                                    count: changed,
-                                                })}
-                                            </HudPill>
-                                        )}
-                                    </span>
-                                </Link>
-                            </li>
-                        );
-                    })}
-                </ul>
+                <div className="space-y-4" data-slot="rules-groups">
+                    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                        {views
+                            .filter(({ group }) => group !== 'advanced')
+                            .map((view) => (
+                                <li key={view.group}>
+                                    <GroupCard view={view} />
+                                </li>
+                            ))}
+                    </ul>
+                    {views
+                        .filter(({ group }) => group === 'advanced')
+                        .map((view) => (
+                            <GroupCard key={view.group} view={view} wide />
+                        ))}
+                </div>
             )}
         </HudPage>
     );

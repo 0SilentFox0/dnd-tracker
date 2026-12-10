@@ -34,12 +34,16 @@ export function RuleGroupArt({
                 src={`/rules/groups/${group}${banner ? '-banner' : ''}.webp`}
                 alt=""
                 fill
-                sizes={banner ? '(min-width: 1200px) 1200px, 100vw' : '(min-width: 1280px) 380px, (min-width: 640px) 50vw, 100vw'}
+                sizes={
+                    banner
+                        ? '(min-width: 1200px) 1200px, 100vw'
+                        : '(min-width: 1280px) 380px, (min-width: 640px) 50vw, 100vw'
+                }
                 className="-z-10 object-cover"
             />
             <div
                 aria-hidden
-                className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-transparent to-transparent"
+                className="absolute inset-0 -z-10 bg-gradient-to-t from-black/30 via-transparent to-transparent"
             />
             {children}
         </div>
