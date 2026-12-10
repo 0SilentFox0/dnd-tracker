@@ -991,6 +991,7 @@
         "ethereal": "moves to the Ethereal Plane × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
         "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round{tick, select, sourceTurnStart { at the start of the swallower turn} other {}}} other {}}{hasConditions, select, yes {, {conditions}} other {}}{hasMax, select, yes {, holds up to {maxHeld}} other {}}{hasRegurgitate, select, yes {, regurgitates all if it takes {regDamage}+ damage in a turn from inside (Con DC {regDc}, {regFeet} ft)} other {}}"
       },
+      "tallyBanish": "banished from the map",
       "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further"
     },
     "flags": {

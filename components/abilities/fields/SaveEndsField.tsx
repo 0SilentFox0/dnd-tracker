@@ -121,58 +121,84 @@ export function SaveEndsField({
                             }
                         />
                     </div>
-                    {onFail.map((row, i) => (
-                        <div key={i} className="flex gap-2">
-                            <SelectField
-                                aria-label={te('saveTallyOnFail')}
-                                value={row.condition}
-                                options={conditionOptions}
-                                onValueChange={(condition) =>
-                                    setOnFail(
-                                        onFail.map((r, j) =>
-                                            j === i ? { ...r, condition } : r
+                    {onFail.map((row, i) =>
+                        'leaveMap' in row ? (
+                            <div key={i} className="flex items-center gap-2">
+                                <span className="flex-1 text-sm">
+                                    {tr('summary.effects.tallyBanish')}
+                                </span>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    aria-label={tc('remove')}
+                                    onClick={() =>
+                                        setOnFail(
+                                            onFail.filter((_, j) => j !== i)
                                         )
-                                    )
-                                }
-                            />
-                            <Input
-                                type="number"
-                                min={1}
-                                aria-label={te('saveTallyRounds')}
-                                placeholder={te('saveTallyRounds')}
-                                value={row.rounds ?? ''}
-                                onChange={(e) =>
-                                    setOnFail(
-                                        onFail.map((r, j) =>
-                                            j === i
-                                                ? {
-                                                      condition: r.condition,
-                                                      ...(num(
-                                                          e.target.value
-                                                      ) !== undefined && {
-                                                          rounds: num(
+                                    }
+                                >
+                                    ×
+                                </Button>
+                            </div>
+                        ) : (
+                            <div key={i} className="flex gap-2">
+                                <SelectField
+                                    aria-label={te('saveTallyOnFail')}
+                                    value={row.condition}
+                                    options={conditionOptions}
+                                    onValueChange={(condition) =>
+                                        setOnFail(
+                                            onFail.map((r, j) =>
+                                                j === i && 'condition' in r
+                                                    ? { ...r, condition }
+                                                    : r
+                                            )
+                                        )
+                                    }
+                                />
+                                <Input
+                                    type="number"
+                                    min={1}
+                                    aria-label={te('saveTallyRounds')}
+                                    placeholder={te('saveTallyRounds')}
+                                    value={row.rounds ?? ''}
+                                    onChange={(e) =>
+                                        setOnFail(
+                                            onFail.map((r, j) =>
+                                                j === i && 'condition' in r
+                                                    ? {
+                                                          condition:
+                                                              r.condition,
+                                                          ...(num(
                                                               e.target.value
-                                                          ),
-                                                      }),
-                                                  }
-                                                : r
+                                                          ) !== undefined && {
+                                                              rounds: num(
+                                                                  e.target.value
+                                                              ),
+                                                          }),
+                                                      }
+                                                    : r
+                                            )
                                         )
-                                    )
-                                }
-                            />
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                aria-label={tc('remove')}
-                                onClick={() =>
-                                    setOnFail(onFail.filter((_, j) => j !== i))
-                                }
-                            >
-                                ×
-                            </Button>
-                        </div>
-                    ))}
+                                    }
+                                />
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    aria-label={tc('remove')}
+                                    onClick={() =>
+                                        setOnFail(
+                                            onFail.filter((_, j) => j !== i)
+                                        )
+                                    }
+                                >
+                                    ×
+                                </Button>
+                            </div>
+                        )
+                    )}
                     {onFail.length < MAX_ON_FAIL && (
                         <Button
                             type="button"

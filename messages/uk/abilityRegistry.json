@@ -991,6 +991,7 @@
         "ethereal": "переходить в Ефірний план × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}",
         "engulfed": "проковтнуто × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}{hasDot, select, yes {, {type} {amount}/раунд{tick, select, sourceTurnStart { на початку ходу ковтача} other {}}} other {}}{hasConditions, select, yes {, {conditions}} other {}}{hasMax, select, yes {, тримає до {maxHeld}} other {}}{hasRegurgitate, select, yes {, вивергає всіх, якщо за хід зсередини отримує {regDamage}+ шкоди (Статура СК {regDc}, {regFeet} фт)} other {}}"
       },
+      "tallyBanish": "вигнано з мапи",
       "emitLight": "світить яскраво на {bright} фт і тьмяно ще на {dim} фт"
     },
     "flags": {

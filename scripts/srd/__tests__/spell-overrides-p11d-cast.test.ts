@@ -89,6 +89,13 @@ describe('p11d attack and cast data', () => {
         }>;
 
         expect(e).toMatchObject({ kind: 'randomOf', perTarget: true });
+        expect(e.options.at(-1)).toMatchObject({
+            condition: 'blinded',
+            saveEnds: {
+                ability: 'wisdom',
+                tally: { successes: 1, failures: 1, onFail: [{ leaveMap: 'banish' }] },
+            },
+        });
         expect(e.options.map((x) => x.damageType ?? x.condition)).toEqual([
             'fire',
             'acid',

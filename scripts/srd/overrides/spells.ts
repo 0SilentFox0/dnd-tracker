@@ -4,7 +4,6 @@ import { endsOnOwnAction, repeatSaveOnDamage } from './grants';
 import { SPELL_RIDER_OVERRIDES } from './spells-riders';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
-import { ROUNDS_PER_DAY } from '@/lib/constants/duration';
 import type { DndSkill } from '@/lib/constants/skills';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
@@ -645,7 +644,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    // d8 per target: 1-5 damage rays, 6 restrains (3 saves, then petrified), 7 blinds; the 8 ("two rays") is approximated by a uniform pick over 1-7
+    // d8 per target: 1-5 damage rays, 6 restrains (3 saves, then petrified), 7 blinds (a failed save banishes for good); the 8 ("two rays") is approximated by a uniform pick over 1-7
     'srd-2024_prismatic-spray': {
         dice: 12,
         dieSides: 6,
@@ -680,7 +679,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                         kind: 'applyCondition',
                         condition: 'blinded',
                         duration: rounds(2),
-                        saveEnds: { ability: 'wisdom' },
+                        saveEnds: {
+                            ability: 'wisdom',
+                            tally: {
+                                successes: 1,
+                                failures: 1,
+                                onFail: [{ leaveMap: 'banish' }],
+                            },
+                        },
                     },
                 ],
             },

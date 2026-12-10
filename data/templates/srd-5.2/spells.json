@@ -6464,6 +6464,7 @@
             "ability": "dexterity"
           },
           "saveHalf": true,
+          "upcastDice": 1,
           "effects": [
             {
               "kind": "when",
@@ -6531,6 +6532,7 @@
             "ability": "dexterity"
           },
           "saveHalf": true,
+          "upcastDice": 1,
           "effects": [
             {
               "kind": "when",
@@ -21272,7 +21274,16 @@
               "rounds": 2
             },
             "saveEnds": {
-              "ability": "wisdom"
+              "ability": "wisdom",
+              "tally": {
+                "successes": 1,
+                "failures": 1,
+                "onFail": [
+                  {
+                    "leaveMap": "banish"
+                  }
+                ]
+              }
             }
           }
         ]

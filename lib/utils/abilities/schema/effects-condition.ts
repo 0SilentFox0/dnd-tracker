@@ -18,23 +18,31 @@ export const CustomConditionKeySchema = z
     .regex(CUSTOM_CONDITION_KEY_RE)
     .refine((k): k is CustomConditionKey => true);
 
+const TallyRoundsSchema = z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_DURATION_ROUNDS)
+    .optional();
+
 const SaveTallySchema = z.object({
     successes: z.number().int().min(1).max(5),
     failures: z.number().int().min(1).max(5),
     onFail: z
         .array(
-            z.object({
-                condition: z.union([
-                    AnyConditionSchema,
-                    CustomConditionKeySchema,
-                ]),
-                rounds: z
-                    .number()
-                    .int()
-                    .min(1)
-                    .max(MAX_DURATION_ROUNDS)
-                    .optional(),
-            })
+            z.union([
+                z.object({
+                    condition: z.union([
+                        AnyConditionSchema,
+                        CustomConditionKeySchema,
+                    ]),
+                    rounds: TallyRoundsSchema,
+                }),
+                z.object({
+                    leaveMap: z.literal('banish'),
+                    rounds: TallyRoundsSchema,
+                }),
+            ])
         )
         .max(2)
         .optional(),

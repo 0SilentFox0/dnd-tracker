@@ -246,10 +246,8 @@
         "keys": []
       },
       "srd-2024_conjure-celestial": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "UPCAST_FIXED_DICE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_conjure-elemental": {
         "verdict": "FULL",
@@ -1031,10 +1029,8 @@
         "keys": []
       },
       "srd-2024_prismatic-spray": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PRISM_VIOLET_TRANSPORT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_prismatic-wall": {
         "verdict": "PARTIAL",

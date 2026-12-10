@@ -112,6 +112,41 @@ describe('save tally', () => {
         expect(stone?.duration).toBe(10);
     });
 
+    it('onFail leaveMap banishes the carrier permanently and keeps its source', () => {
+        const t = tally({ successes: 1, failures: 1, onFail: [{ leaveMap: 'banish' }] });
+
+        const r = ends(carrier(restrained(t)), LOSE);
+
+        const left = effects(r.participant);
+
+        expect(left.some((e) => e.id === 'hold')).toBe(false);
+
+        const away = left.find((e) => e.offMap?.mode === 'banish');
+
+        expect(away?.permanent).toBe(true);
+        expect(away?.source?.participantId).toBe('src');
+        expect(r.messages.length).toBeGreaterThan(0);
+    });
+
+    it('onFail leaveMap with rounds is timed', () => {
+        const t = tally({ failures: 1, onFail: [{ leaveMap: 'banish', rounds: 5 }] });
+
+        const r = ends(carrier(restrained(t)), LOSE);
+
+        const away = effects(r.participant).find((e) => e.offMap?.mode === 'banish');
+
+        expect(away?.permanent).toBeFalsy();
+        expect(away?.duration).toBe(5);
+    });
+
+    it('a success frees the carrier without banishing', () => {
+        const t = tally({ successes: 1, failures: 1, onFail: [{ leaveMap: 'banish' }] });
+
+        const r = ends(carrier(restrained(t)), WIN);
+
+        expect(effects(r.participant)).toEqual([]);
+    });
+
     it('mixed results advance both counters', () => {
         const r = ends(carrier(restrained(tally(), { s: 1, f: 1 })), WIN);
 

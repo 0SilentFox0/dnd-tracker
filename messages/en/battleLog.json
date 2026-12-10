@@ -235,6 +235,7 @@
     "tallyFreed": "{head} — freed from “{effect}” ({s}/{successes} successes)",
     "tallyProgress": "{head} — “{effect}”: {s}/{successes} successes, {f}/{failures} failures",
     "tallyFailed": "{head} — “{effect}” takes hold ({f}/{failures} failures)",
+    "tallyBanished": "🌀 {target} is banished from the battlefield by “{effect}”",
     "sightFreed": "{name} is out of sight of the source — “{effect}” ends"
   },
   "summon": {

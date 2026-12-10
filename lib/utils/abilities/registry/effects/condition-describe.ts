@@ -37,7 +37,9 @@ export function describeApplyCondition(
                 onFail: {
                     join: ', ',
                     items: (e.saveEnds.tally.onFail ?? []).map((f) =>
-                        conditionKeySegment(f.condition)
+                        'leaveMap' in f
+                            ? seg('summary.effects.tallyBanish')
+                            : conditionKeySegment(f.condition)
                     ),
                 },
             }),
