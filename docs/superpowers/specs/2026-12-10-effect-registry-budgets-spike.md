@@ -62,3 +62,52 @@ Standalone subtree gzip overstates the saving because the route gzip already sha
 Projected saving on the pilot leaf `[id]/dm/spells/[spellId]/edit` is 5.7 KB uk (4.5 KB en) < 8 KB. Even the theoretical upper bound (removing every kind- and flag-keyed subtree, zero core) is 9.0 KB uk, i.e. about 11 % of the route, and needs the server-side shard computation, recursive kind collection, lazy menu shard and a provider on every consumer. The view routes (`spells`, `[spellId]`) would save under 3 KB. Tasks 6-8 are not started; the other 3 non-kind-keyed parts (fields, options, triggers, conditions, summary text, about 17 KB) cannot be reached by kind sharding.
 
 Alternative worth a separate look (not measured here): route-level split of the edit-only namespaces, or trimming the `abilityRegistry.summary` text (8.8 KB), which is not kind-keyed.
+
+## Round 2 measurements (edit-route i18n, Task 0)
+
+Method as in section 3: each lever deletes subtrees from the loaded route messages and regzips the whole route (`gzipSync(JSON.stringify(trimWhatsNew(loadMessages)), {level: 9})`, namespaces = union of the layout chain). Baseline matches `route-budgets.ts` (spells edit 82.68 KB uk vs 82.7, spells new 82.32 vs 83.28, units edit 89.51 vs 89.6, units new 88.87 vs 88.9). Cells are `uk / en` KB saved. Each lever is alone; the COMBINED rows are one regzip of the union, not a sum. Scratch scripts deleted.
+
+Reader audit: static, over the client-reachable import graph of each page (`routeGraph` of `lib/i18n/test/route-namespaces.ts`, same one the scope tests use). A namespace is "unread" when no reachable client file calls `useTranslations/useTranslator('ns...')` or contains a literal/template key `ns.…`; a key is "unread" when no reader file of its namespace mentions it as a quoted token (conservative mode additionally treats any non-literal `t(x)` call or a dynamic `parent.${…}` access in a reader file as reading every child). The table uses the conservative mode; the literal-only mode (optimistic, misses data-driven keys) is below it.
+
+Table A, conservative audit:
+
+| lever | spells/[spellId]/edit | spells/new | units/[unitId]/edit | units/new |
+|---|---|---|---|---|
+| baseline (uk / en KB) | 82.7 / 66.1 | 82.3 / 65.8 | 89.5 / 71.3 | 88.9 / 71.0 |
+| a rare kinds/flags | 5.8 / 4.6 | 5.8 / 4.6 | 5.8 / 4.6 | 5.8 / 4.6 |
+| b hyp abilityEditor.fields/flags+editors.spellEffects (brief wording) | 7.4 / 5.9 | 7.3 / 5.8 | 7.7 / 6.0 | 7.4 / 5.8 |
+| b audit: unread abilityEditor/editors/spellEditor | 0.0 / 0.0 | 0.0 / 0.0 | 6.6 / 5.0 | 6.2 / 4.9 |
+| c hyp abilityRegistry.summary.conditions/triggers + options/triggers (brief wording) | 3.7 / 2.9 | 3.7 / 3.0 | 3.7 / 2.9 | 3.7 / 3.0 |
+| c audit: unread abilityRegistry (depth<=2) | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 |
+| d1 unread whole ns of characterSheet/abilityDisplay packs | 11.1 / 9.2 | 10.9 / 9.1 | 14.1 / 11.2 | 13.8 / 11.2 |
+| d2 unread top-level keys in characterSheet/abilityDisplay ns | 8.3 / 6.8 | 8.3 / 6.8 | 10.7 / 8.2 | 10.4 / 8.4 |
+| x unread whole contentLibrary-only ns (contentImport/contentCopy/compendium) | 3.4 / 2.8 | 3.4 / 2.8 | 3.4 / 2.8 | 3.4 / 2.8 |
+| S1 scope-only: d1 + x (whole unread namespaces, no key splitting) | 14.5 / 11.9 | 14.3 / 11.8 | 21.4 / 17.1 | 21.0 / 17.0 |
+| COMBINED audit-safe b+c+d (no kind sharding) | 20.1 / 16.4 | 19.8 / 16.3 | 28.8 / 23.1 | 28.4 / 23.1 |
+| COMBINED audit-safe a+b+c+d | 25.8 / 21.0 | 25.5 / 20.8 | 32.7 / 26.1 | 32.2 / 26.0 |
+| COMBINED upper bound (a + hyp b,c + all unread) | 37.5 / 30.5 | 37.1 / 30.2 | 42.6 / 34.1 | 42.1 / 33.8 |
+
+Table B, same rows with the literal-only audit (upper bound, dynamic keys not protected); only rows that differ:
+
+| lever | spells/[spellId]/edit | spells/new | units/[unitId]/edit | units/new |
+|---|---|---|---|---|
+| b audit: unread abilityEditor/editors/spellEditor | 1.6 / 1.3 | 1.6 / 1.4 | 8.2 / 6.4 | 7.9 / 6.4 |
+| c audit: unread abilityRegistry (depth<=2) | 2.4 / 2.0 | 2.4 / 2.2 | 2.4 / 2.0 | 2.5 / 2.3 |
+| d2 unread top-level keys in characterSheet/abilityDisplay ns | 8.4 / 6.9 | 8.4 / 7.0 | 10.8 / 8.4 | 10.6 / 8.5 |
+| COMBINED audit-safe b+c+d (no kind sharding) | 24.2 / 19.9 | 24.2 / 19.7 | 33.1 / 26.5 | 32.9 / 26.4 |
+| COMBINED audit-safe a+b+c+d | 30.0 / 24.4 | 29.7 / 24.1 | 37.0 / 29.6 | 36.5 / 29.3 |
+
+### What the levers turned out to be
+
+- (a) rare kinds/flags: 5.8 / 4.6 KB on every edit route (same as Gate 1), and it still needs the rejected server-side kind sharding. Not where the money is.
+- (b) brief wording (`abilityEditor.fields/flags`, `editors.spellEffects`) is 7.4 KB on the spell routes but is read there (`FieldRenderer`, `EffectCard`, every `components/spells/form/effects/**` editor), so it is not removable. The real (b) win is on the unit routes: the `editors` namespace (5.2 KB uk) has zero readers on `units/[unitId]/edit` (loaded there through the `abilityEditor` pack; the `units/new` namespace list does not include it) plus `spellEditor` partly: 6.6 / 5.0 KB conservative. Spell routes: about 0.
+- (c) brief wording (`summary.conditions/triggers`, `options`, `triggers`) is 3.7 KB, but conservative audit finds readers on all four routes (UnitTraits/Legendary/SpellFlowPanel via the shared summary text and the trigger/option pickers); literal-only audit finds just 2.4 KB of other unread `abilityRegistry` leaves (effects/triggers/options/targets/damageTypes entries). Treat (c) as 0 to 2.4 KB.
+- (d) is the real lever. The spell edit/new chain inherits `contentLibrary` (from `[id]/dm/spells`) and `characterSheet` (from `[spellId]`), and the unit chain `characterSheet` via EDITOR. In the reachable client graph these namespaces have no reader on the four routes: `characterProfile`, `rest`, `races`, `feats`, `backgrounds`, `skills`, `artifacts` (units routes also `editors`), plus `contentImport`, `contentCopy`. A grep of the quoted name finds only `route-scopes.ts`, `core-namespaces.ts` and `lib/constants/content-kinds.ts` (kind ids, not translator namespaces), and `dynamic` translator calls in the reachable files are only the two wrappers. Whole-namespace removal (S1, no key splitting, only a scope/layout-chain change): 14.5 / 11.9 KB on the spell edit pilot, 21.4 / 17.1 on unit edit. d2 (top-level keys unread in namespaces that are read only partly, e.g. `characters` read by `SpellMultiSelect` alone, `classes` by `columns.ts`, `choices` by schemas, most of `spells`, `battleCommon`) adds up to 8.3 KB uk on the pilot but needs those namespaces split.
+
+Caveats: the audit is static. Texts reached by keys that come from data or non-literal construction outside the reachable graph, and validation/issue keys the code only emits, can still be read at runtime (the scope tests exempt several such files). Before any removal each dropped namespace needs a route smoke (open edit/new for spells and units in uk and en, no raw keys) and the `route-scopes` "no unused namespaces" test is the natural guard. A d1 removal is a layout-chain/scope change (edit routes must stop inheriting `contentLibrary`/`characterSheet` packs), not a key-level change; it also touches the view route `[spellId]` only if its own scope is trimmed.
+
+### Verdict
+
+combined = 20.1 KB uk on the pilot route, gate 12 KB: PASS
+
+(Pilot `[id]/dm/spells/[spellId]/edit`, audit-safe b+c+d without kind sharding, conservative audit; 25.8 KB with lever a added; scope-only S1 without key splitting = 14.5 KB, also above 12. The pass comes from unread namespaces/keys (d), not from the kind/flag levers (a-c), which together with sharding are worth about 5.8 KB on the spell routes.)
