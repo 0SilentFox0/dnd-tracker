@@ -38,3 +38,11 @@ export function contrastTextColor(background: string): '#000000' | '#ffffff' {
 
     return contrastWithBlack >= contrastWithWhite ? '#000000' : '#ffffff';
 }
+
+export function contrastRatio(a: string, b: string): number {
+    const la = luminance(normalizeHexColor(a));
+
+    const lb = luminance(normalizeHexColor(b));
+
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
