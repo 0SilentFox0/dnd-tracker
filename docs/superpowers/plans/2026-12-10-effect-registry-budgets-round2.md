@@ -4,7 +4,7 @@
 
 **Goal:** Measure combined i18n levers and, only if the gate passes, cut edit-route i18n by >= 12 KB uk; try OpenAPI B.2; document headroom options; verify p12 compatibility; finish docs and local merge.
 
-**Architecture:** Task 0 is a throwaway measurement. A human gate decides whether Task 3 (mechanism) is built. Everything else is independent of the gate. Continues the Task 6 design of `2026-12-10-effect-registry-budgets.md` (manifest `KIND_TEXT_PATHS`, `splitKindTexts`, `loadMessages` opt, static `kind-texts` route, hook, scope component).
+**Architecture:** Task 0 is a throwaway measurement. A human gate decides whether Task 3 is built. Everything else is independent of the gate. Continues the Task 6 design of `2026-12-10-effect-registry-budgets.md` (manifest `KIND_TEXT_PATHS`, `splitKindTexts`, `loadMessages` opt, static `kind-texts` route, hook, scope component).
 
 **Tech Stack:** Next.js 16, next-intl, TanStack Query, Vitest, gzip via `node:zlib`.
 
@@ -23,10 +23,8 @@
 
 ## Review Focus
 
-- A rare kind sitting inside a nested effect (`when`/`randomOf`/`chooseOne`/zone trigger) of a spell: its text must be present in first HTML (recursive collector test).
-- Locale `en` where a key is missing: falls back to `uk`, never a raw key.
-- Unknown locale on `/api/i18n/kind-texts/[locale]` -> 404.
-- A newly added effect kind with no text in rare/core tree fails the coverage test.
+- A namespace read only via a runtime-built key or a validation-issue key: must still resolve on the four edit routes (no raw keys in uk and en).
+- A component imported lazily on an edit route that reads a dropped namespace.
 - Non-spells routes (battle, character sheet, units list) still load the full unsharded scope.
 
 ---
@@ -62,16 +60,19 @@
 - [ ] **Step 2:** Trial merge in a temp worktree (never the primary folder): `git worktree add ../dnd-tracker-trial-merge feat/effect-registry-budgets` (detached copy), `git merge --no-commit feat/ability-coverage-p12` and `git merge --no-commit main`; list conflicts in `lib/server/content/tool-schemas.ts`, `lib/constants/ai-errors.ts` (or the file holding AI errors), limit constants; run `pnpm cycles` and `tsc --noEmit` plus the `tool-schemas`/`openapi` tests there. Record the result and the resolution rule (ratchets only shrink) in the options doc; abort the merge and remove the temp worktree.
 - [ ] **Step 3:** Commit `docs: effect budget headroom options and p12 trial merge`.
 
-### Task 3: i18n mechanism (ONLY after the owner passes the Task 0 gate)
+### Task 3: Edit-route scope restructure (S1; owner chose it over kind shards after Task 0)
 
-Follow Task 6 of `2026-12-10-effect-registry-budgets.md` verbatim for: `lib/i18n/kind-texts.ts` (`KIND_TEXT_PATHS`, `splitKindTexts(messages, coreKinds): { core; rare }`), `loadMessages(locale, ns, { lazyRareKinds })`, `lazyRareKinds` prop on `RouteScope`/`ExtendLocaleScope` set only on the spells-subtree layouts, `app/api/i18n/kind-texts/[locale]/route.ts` (static params uk/en, immutable cache, 404 unknown locale, en falls back to uk), `lib/api/i18n.ts` `getKindTexts`, `lib/hooks/i18n/{index,keys,useKindTexts}.ts`, `components/common/KindTextsScope.tsx` (wraps in existing `ExtendMessages`), `lib/utils/abilities/needs-rare-kinds.ts`, `lib/constants/abilities/core-kinds.ts` + coverage test. Additions from this round:
-- recursive `collectKinds(effects): Set<string>` in `lib/utils/abilities/` (walks `when.then/else`, `randomOf`, `chooseOne.options`, zone triggers) used by the server layout to send shards for kinds in page data;
-- the extra levers (b)/(c)/(d) that Task 0 marked as measured wins, one commit each, with keys kept at their paths so `global.d.ts`/label-keys tests stay valid unless Task 0 says otherwise.
+Decision (owner, 2026-12-10): kind shards are dropped (5.8 KB for high complexity). Instead edit routes stop inheriting unread namespaces. Task 0 numbers (uk, pilot `spells/[spellId]/edit`): S1 = 14.5 KB, units edit 21.4 KB; the spike doc has per-namespace tables and reader audit.
 
-- [ ] **Step 1:** Failing tests listed in Task 6 Step 1 plus `collect-kinds.test.ts` (nested `when` > `chooseOne` > rare kind found; empty -> empty set).
-- [ ] **Step 2:** Implement mechanism group by group (pure utils -> loader -> route -> hook/scope -> layouts); after each group `pnpm test:run <touched tests>`, `pnpm exec eslint --fix <files>`, commit.
-- [ ] **Step 3:** Lower `lib/i18n/test/route-budgets.ts` for every affected route to measured + small headroom; `pnpm test:run lib/i18n/__tests__/scope-size.test.ts`.
-- [ ] **Step 4:** Gates: `pnpm cycles`, `pnpm exec tsc --noEmit`, `pnpm test:ratchets`.
+**Files:** `lib/i18n/route-scopes.ts` (PACKS/ROUTE_SCOPES for the four edit/new routes and their layout chain), `lib/i18n/test/route-budgets.ts`, tests in `lib/i18n/__tests__/{route-scopes,scope-size}.test.ts`, route smoke test file `lib/i18n/__tests__/edit-routes-keys.test.ts` (new).
+
+**Interfaces:** Consumes the Task 0 tables (namespaces with no readers: `characterProfile`, `rest`, `races`, `feats`, `backgrounds`, `skills`, `artifacts`, `contentImport`, `contentCopy`, plus `editors` on the unit routes). Produces lower budgets for `[id]/dm/spells/[spellId]/edit`, `[id]/dm/spells/new`, `[id]/dm/units/[unitId]/edit`, `[id]/dm/units/new`.
+
+- [ ] **Step 1:** Re-verify each candidate namespace with a fresh reader audit (static grep of `useTranslator('<ns>')`, `useTranslations`, `getTranslator`, key emitters in `lib/utils/**` and zod/validation issue keys that translate under that ns, plus runtime-built keys `` `ns.${...}` ``). Drop from the candidate list anything with any reader reachable from the four routes; list the final set in the commit message.
+- [ ] **Step 2:** Failing test `edit-routes-keys.test.ts`: for each of the four routes, load messages via the route's namespace set (same as `scope-size.test.ts`) and assert that every translator namespace imported by the route subtree components (collected by a scan of the subtree) is present; assert the removed namespaces are absent. Run: FAIL.
+- [ ] **Step 3:** Restructure the four routes' scopes (new narrower pack for the edit routes; other routes untouched, battle/character sheet/units list keep their packs). Run `pnpm test:run lib/i18n/__tests__/route-scopes.test.ts lib/i18n/__tests__/route-scopes-model.test.ts lib/i18n/__tests__/edit-routes-keys.test.ts`: PASS.
+- [ ] **Step 4:** Lower `route-budgets.ts` for the four routes (and any route sharing the changed layout chain) to measured + ~0.3 KB; run `scope-size.test.ts`; confirm savings >= 12 KB uk on the pilot, else report numbers (then add lever b/c only for routes that miss, measured the same way).
+- [ ] **Step 5:** Gates `pnpm cycles`, `pnpm exec tsc --noEmit`, `pnpm test:ratchets`; eslint on touched files; commit `perf(i18n): narrow edit-route scopes`.
 
 ### Task 4: Live run (Sonnet browser agent, only if Task 3 was built)
 
