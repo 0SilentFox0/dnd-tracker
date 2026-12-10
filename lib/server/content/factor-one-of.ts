@@ -70,6 +70,10 @@ export function factorOneOf(
         )
             continue;
 
+        const baseId = `${id}.Base`;
+
+        if (baseId in schemas) continue;
+
         const members = oneOf as Members;
 
         const common = commonProperties(members);
@@ -77,10 +81,6 @@ export function factorOneOf(
         if (!Object.keys(common).length) continue;
 
         const base: Schema = { type: 'object', properties: common };
-
-        const baseId = `${id}.Base`;
-
-        if (baseId in schemas) continue;
 
         const factored = {
             ...schema,
