@@ -62,6 +62,16 @@ export const optionLabel = (
               `${optionSetKey(field)}.${value}`
           );
 
+// stat labels of a module system live in its own namespace and are absent outside its composition
+const hasStatLabel = (
+    tr: Translator,
+    meta: FieldMeta | LocalizedFieldMeta,
+    value: string
+) =>
+    optionSetKey(meta.name) !== 'stats' ||
+    meta.optionsKeyPrefix !== undefined ||
+    tr.has(`stats.${value}`);
+
 export function localizeField(
     tr: Translator,
     te: Translator,
@@ -71,7 +81,7 @@ export function localizeField(
     return {
         ...meta,
         label: fieldLabel(tr, te, owner, meta.name),
-        options: meta.options?.map((o) => ({
+        options: meta.options?.filter((o) => hasStatLabel(tr, meta, o.value)).map((o) => ({
             value: o.value,
             label: optionLabel(
                 tr,

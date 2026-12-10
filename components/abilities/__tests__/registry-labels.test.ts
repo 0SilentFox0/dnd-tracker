@@ -26,3 +26,17 @@ describe('localizeField optionsKeyPrefix', () => {
         expect(field.options?.[0].label).toBe('Begging');
     });
 });
+
+describe('localizeField stat options', () => {
+    it('drops stats whose label is not loaded for the campaign composition', () => {
+        const tr = translator({ 'stats.armor': 'Armor' });
+
+        const field = localizeField(tr, translator({}), 'effects.modifyStat', {
+            name: 'stat',
+            input: 'select',
+            options: [{ value: 'armor' }, { value: 'wfrpWs' }],
+        });
+
+        expect(field.options?.map((o) => o.value)).toEqual(['armor']);
+    });
+});
