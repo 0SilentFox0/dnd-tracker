@@ -87,7 +87,7 @@ export const sourceDiffTool = defineTool({
     name: 'source_diff',
     title: 'Campaign source changes',
     description:
-        'What changed in the template (or campaign) this campaign was created from: items with scope (table, rules or settings), key, name, status (new | updated | conflict | deletedInSource | deletedLocally), changedFields, sourceHash, requires. To apply, pass scope, key, sourceHash and status to assistant_action (source.apply). Paged: scope narrows, offset/limit (default 20, up to 50) page through; total is the number of items, counts is per scope, nextOffset is where to continue (null = end).',
+        'What changed in the template (or campaign) this campaign was created from: items with scope (table, unitProfiles, spellProfiles, rules or settings), key, name, status (new | updated | conflict | deletedInSource | deletedLocally), changedFields, sourceHash, requires. To apply, pass scope, key, sourceHash and status to assistant_action (source.apply). Paged: scope narrows, offset/limit (default 20, up to 50) page through; total is the number of items, counts is per scope, nextOffset is where to continue (null = end).',
     scopes: ['content:read'],
     input: z.strictObject({
         scope: z.enum(SYNC_SCOPES).optional(),

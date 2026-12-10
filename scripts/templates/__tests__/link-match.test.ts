@@ -150,13 +150,32 @@ describe('linkBaseline', () => {
     it('second run only drops entries of newly linked rows', () => {
         const first = base();
 
-        const second = base({ existing: first, linked: new Set(['s1', 's2']) });
+        const second = base({
+            existing: first,
+            linked: new Set(['s1', 's2']),
+            newlyLinked: new Set(['s2']),
+        });
 
         expect(second.tables.units).toBeUndefined();
         expect(second.rules).toEqual(first.rules);
 
-        const same = base({ existing: first });
+        const same = base({ existing: first, newlyLinked: new Set() });
 
         expect(same).toEqual(first);
+    });
+
+    it('a re-run keeps baselines of earlier-linked rows written by later syncs', () => {
+        const synced = {
+            ...base(),
+            tables: { units: { s1: 'synced-hash', s2: 'later-hash' } },
+        };
+
+        const again = base({
+            existing: synced,
+            linked: new Set(['s1', 's2']),
+            newlyLinked: new Set(['s2']),
+        });
+
+        expect(again.tables.units).toEqual({ s1: 'synced-hash' });
     });
 });

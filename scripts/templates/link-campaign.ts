@@ -1,6 +1,7 @@
 #!/usr/bin/env tsx
 // tsx scripts/templates/link-campaign.ts <campaignId> <templateKey|templateId> [--apply] [--locale uk]
 //   [--map pairs.json] [--offer-new] [--no-lineage] [--kinds a,b] [--allow-remote] [--backup file] | --rollback backup.json
+//   rollback is only safe before any sync ran after linking (it restores the saved baseline)
 import { readFileSync } from 'node:fs';
 
 import { assertSeedTarget } from '../seed/seed-library-lib';

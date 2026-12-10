@@ -1,9 +1,11 @@
-// Do NOT run against a campaign linked with scripts/templates/link-campaign.ts (an origin campaign whose
-// createdFromId is the template): it would overwrite DM-written profiles; those get lore via source-sync.
+// Skips non-template campaigns created from the template (e.g. linked origin campaigns: DM profiles would be
+// overwritten, they get lore via source-sync) unless `--force` is passed.
 import { contentFiles, type Kind, parseKind, readBatch } from './content';
 
 import { prisma } from '@/lib/db';
 import type { ProfileText } from '@/lib/utils/templates/i18n/profile';
+
+const force = process.argv.includes('--force');
 
 async function targetsOf(template: string): Promise<{ en?: string; uk: string[] }> {
     const en = await prisma.campaign.findFirst({
@@ -15,10 +17,20 @@ async function targetsOf(template: string): Promise<{ en?: string; uk: string[] 
 
     const uk = await prisma.campaign.findMany({
         where: { createdFromId: en.id, locale: 'uk' },
-        select: { id: true },
+        select: { id: true, kind: true },
     });
 
-    return { en: en.id, uk: uk.map((c) => c.id) };
+    const skipped = uk.filter((c) => c.kind !== 'template' && !force);
+
+    if (skipped.length)
+        console.warn(
+            `skipping non-template campaigns created from ${template} (use --force): ${skipped.map((c) => c.id).join(', ')}`
+        );
+
+    return {
+        en: en.id,
+        uk: uk.filter((c) => !skipped.includes(c)).map((c) => c.id),
+    };
 }
 
 /** Public id of the entity in `campaignId` that mirrors the EN source row `sourceId`. */
@@ -99,8 +111,8 @@ async function main(kind: Kind, template: string) {
     console.log(`loaded ${done} ${kind} (${template})`, missing.length ? { missing } : '');
 }
 
-const [, , kindArg, templateArg] = process.argv;
+const [, , kindArg, templateArg] = process.argv.filter((a) => a !== '--force');
 
-if (!templateArg) throw new Error('Usage: load.ts <units|spells> <template>');
+if (!templateArg) throw new Error('Usage: load.ts <units|spells> <template> [--force]');
 
 main(parseKind(kindArg), templateArg).finally(() => prisma.$disconnect());

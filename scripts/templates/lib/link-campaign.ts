@@ -287,6 +287,7 @@ type Backup = {
         id: string;
         sourceId: string | null;
         sourceHash: string | null;
+        campaignId: string;
     }>;
     campaigns: Array<{
         id: string;
@@ -310,7 +311,12 @@ async function takeBackup(db: Db, plan: LinkPlan): Promise<Backup> {
     )) {
         const found = await delegateOf(db, tableDef(table)).findMany({
             where: { id: { in: ids!.map((p) => p.localId) } },
-            select: { id: true, sourceId: true, sourceHash: true },
+            select: {
+                id: true,
+                sourceId: true,
+                sourceHash: true,
+                campaignId: true,
+            },
         });
 
         for (const r of found)
@@ -319,6 +325,7 @@ async function takeBackup(db: Db, plan: LinkPlan): Promise<Backup> {
                 id: r.id as string,
                 sourceId: (r.sourceId as string | null) ?? null,
                 sourceHash: (r.sourceHash as string | null) ?? null,
+                campaignId: r.campaignId as string,
             });
     }
 
@@ -355,11 +362,24 @@ export async function applyLink(
 
     await prisma.$transaction(
         async (tx) => {
-            for (const p of plan.newPairs)
-                await delegateOf(tx, tableDef(p.table)).updateMany({
-                    where: { id: p.localId, campaignId: plan.campaignId },
+            for (const p of plan.newPairs) {
+                const { count } = await delegateOf(
+                    tx,
+                    tableDef(p.table)
+                ).updateMany({
+                    where: {
+                        id: p.localId,
+                        campaignId: plan.campaignId,
+                        sourceId: null,
+                    },
                     data: { sourceId: p.sourceId, sourceHash: null },
                 });
+
+                if (count !== 1)
+                    throw new Error(
+                        `${p.table} ${p.localId} changed since the plan (count ${count}); aborted`
+                    );
+            }
 
             await tx.campaign.update({
                 where: { id: plan.campaignId },
@@ -373,6 +393,7 @@ export async function applyLink(
                 tables: BUNDLE_TABLES,
                 sourceRows: plan.sourceRows,
                 linked: plan.linked,
+                newlyLinked: new Set(plan.newPairs.map((p) => p.sourceId)),
                 offerNew: opts.offerNew,
                 ruleKeys: plan.ruleKeys,
                 settingsHash: plan.settingsHash,
@@ -416,16 +437,23 @@ export async function applyLink(
     return { backupPath: opts.backupPath, rows: plan.newPairs.length };
 }
 
+/** Only safe before any sync ran after linking: it restores sourceId/sourceHash and the sync state from the backup, discarding later baselines. */
 export async function rollbackLink(prisma: PrismaClient, file: string) {
     const backup = JSON.parse(readFileSync(file, 'utf8')) as Backup;
 
     await prisma.$transaction(
         async (tx) => {
-            for (const r of backup.rows)
+            const own = new Set(backup.campaigns.map((c) => c.id));
+
+            for (const r of backup.rows) {
+                if (!own.has(r.campaignId))
+                    throw new Error(`backup row ${r.id} has a foreign campaign`);
+
                 await delegateOf(tx, tableDef(r.table)).updateMany({
-                    where: { id: r.id },
+                    where: { id: r.id, campaignId: r.campaignId },
                     data: { sourceId: r.sourceId, sourceHash: r.sourceHash },
                 });
+            }
 
             for (const c of backup.campaigns)
                 await tx.campaign.update({

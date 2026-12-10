@@ -197,7 +197,7 @@ export type SourceRef = {
     row: Record<string, unknown> & { id: string };
 };
 
-/** Source ids referenced by linked source rows that are not linked themselves. */
+/** Source ids referenced by linked source rows that are not linked themselves. Table rows only: profile lore/facts refs are not checked here, sync blocks such profile items itself via `requires`. */
 export function requiresUnlinked(
     sourceIndex: ReadonlyMap<string, SourceRef>,
     linked: ReadonlySet<string>
@@ -227,6 +227,8 @@ export function linkBaseline(input: {
     tables: ReadonlyArray<BundleTableDef>;
     sourceRows: (table: string) => Array<Record<string, unknown> & { id: string }>;
     linked: ReadonlySet<string>;
+    /** Pairs added by this run; with `existing` only these lose their entry, so baselines written by later syncs survive a re-run. */
+    newlyLinked?: ReadonlySet<string>;
     offerNew: boolean;
     ruleKeys: readonly string[];
     settingsHash: string;
@@ -242,11 +244,15 @@ export function linkBaseline(input: {
               settings: input.settingsHash,
           };
 
+    const dropped = input.existing
+        ? (input.newlyLinked ?? new Set<string>())
+        : input.linked;
+
     for (const t of input.tables) {
         const map = (state.tables[t.key] ??= {});
 
         for (const row of input.sourceRows(t.key)) {
-            if (input.linked.has(row.id)) delete map[row.id];
+            if (dropped.has(row.id)) delete map[row.id];
             else if (!input.existing && !input.offerNew)
                 map[row.id] = rowHash(row, t);
         }
