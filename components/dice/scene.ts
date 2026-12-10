@@ -24,6 +24,7 @@ import {
 } from './engine';
 import { createImageCache } from './images';
 import { createDieMaterial } from './materials';
+import { createRefPool } from './ref-pool';
 
 import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
 import {
@@ -37,6 +38,8 @@ import {
 import type { DieSides } from '@/types/battle-actions';
 
 export { faceLabel };
+
+const MAX_IDLE_ATLASES = 18;
 
 function buildMeshData(sides: DieSides, markValue: number) {
     const poly = getPolyhedron(sides);
@@ -131,7 +134,10 @@ function createBackend(host: HTMLElement): Backend {
         url: string | null;
     }
 
-    const atlases = new Map<string, AtlasEntry>();
+    const atlases = createRefPool<AtlasEntry>(
+        (e) => e.texture.dispose(),
+        MAX_IDLE_ATLASES
+    );
 
     const images = createImageCache((url) => {
         atlases.forEach((entry) => {
@@ -168,9 +174,7 @@ function createBackend(host: HTMLElement): Backend {
         }): DieHandle {
             const key = atlasKey(sides, tens, units, style);
 
-            let entry = atlases.get(key);
-
-            if (!entry) {
+            const entry = atlases.acquire(key, () => {
                 const url = style.imageUrl;
 
                 if (url) images.preload(url);
@@ -186,9 +190,9 @@ function createBackend(host: HTMLElement): Backend {
 
                 texture.colorSpace = SRGBColorSpace;
                 texture.anisotropy = 4;
-                entry = { texture, redraw, url };
-                atlases.set(key, entry);
-            }
+
+                return { texture, redraw, url };
+            });
 
             const data = buildMeshData(sides, value);
 
@@ -232,6 +236,7 @@ function createBackend(host: HTMLElement): Backend {
                     scene.remove(mesh);
                     geometry.dispose();
                     material.dispose();
+                    atlases.release(key);
                 },
             };
         },
@@ -240,7 +245,6 @@ function createBackend(host: HTMLElement): Backend {
         },
         render: () => renderer.render(scene, camera),
         dispose() {
-            atlases.forEach((e) => e.texture.dispose());
             atlases.clear();
             images.dispose();
             shadowGeometry.dispose();

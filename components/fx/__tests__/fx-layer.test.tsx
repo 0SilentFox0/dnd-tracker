@@ -250,6 +250,27 @@ describe('BattleFxLayer', () => {
         expect(h.diceCancel).not.toHaveBeenCalled();
     });
 
+    it('a re-render with a new style resolver mid-roll does not restart the throw', async () => {
+        h.current = {
+            key: 'act4:dice',
+            archetype: 'dice',
+            dice: { seed: 1, groups: [] },
+        } as typeof h.current;
+        h.dicePlay.mockReturnValue(new Promise(() => undefined));
+
+        const { rerender } = render(<BattleFxLayer />);
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(10);
+        });
+        rerender(<BattleFxLayer />);
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(10);
+        });
+        expect(h.dicePlay).toHaveBeenCalledTimes(1);
+        expect(h.diceCancel).not.toHaveBeenCalled();
+    });
+
     it('a dice throw that never lands is cancelled and the queue moves on', async () => {
         h.current = {
             key: 'd1',

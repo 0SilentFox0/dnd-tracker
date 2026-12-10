@@ -33,7 +33,9 @@ export function createDieMaterial(
         map,
         roughness: params.roughness,
         metalness: params.metalness,
-        transparent: params.transparent,
+        ...(params.transparent !== undefined && {
+            transparent: params.transparent,
+        }),
         opacity: params.opacity ?? 1,
     };
 

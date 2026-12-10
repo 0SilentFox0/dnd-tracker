@@ -1,3 +1,5 @@
+import { toMediaUrl } from '@/lib/utils/common/image-url';
+
 export function createImageCache(onLoad: (url: string) => void) {
     const images = new Map<string, HTMLImageElement | null>();
 
@@ -21,7 +23,7 @@ export function createImageCache(onLoad: (url: string) => void) {
             img.onerror = () => {
                 console.warn('dice image failed', url);
             };
-            img.src = url;
+            img.src = toMediaUrl(url);
         },
         dispose() {
             images.forEach((img) => {

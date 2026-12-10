@@ -69,12 +69,6 @@ describe('/api/account/dice-style', () => {
         expect(await res.json()).toEqual({ style: null });
     });
 
-    it('GET never 500s on a corrupt row (server parses it to null)', async () => {
-        vi.mocked(server.getUserDiceStyle).mockResolvedValue(null);
-
-        expect((await GET()).status).toBe(200);
-    });
-
     it('PUT 400 with issues for an unknown material', async () => {
         const res = await PUT(
             json('PUT', { ...CLASSIC_DICE_STYLE, material: 'wood' })

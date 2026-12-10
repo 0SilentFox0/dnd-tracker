@@ -41,6 +41,7 @@
     "save": "Save",
     "saving": "Saving…",
     "reset": "Reset to default",
-    "saveError": "Could not save the dice style"
+    "saveError": "Could not save the dice style",
+    "resetError": "Could not reset the dice style"
   }
 }

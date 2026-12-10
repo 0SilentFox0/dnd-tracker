@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import '@/components/fx/fx.css';
 import { DiceStage, type DiceStageHandle } from '@/components/dice/DiceStage';
@@ -61,7 +61,9 @@ export function BattleFxLayer({ fx }: { fx?: SystemFx }) {
 
     const { enabled } = useFxEnabled();
 
-    const { styled, styles } = useDiceStyleResolver();
+    const { styled: styledNow, styles } = useDiceStyleResolver();
+
+    const styled = useEffectEvent(styledNow);
 
     const labels = useFxBadgeLabels(fx);
 
@@ -119,7 +121,8 @@ export function BattleFxLayer({ fx }: { fx?: SystemFx }) {
             if (!current.dice) return;
 
             return withTimeout(
-                dice.current?.play(styled(current.dice, current.actorId)) ?? Promise.resolve(),
+                dice.current?.play(styled(current.dice, current.actorId)) ??
+                    Promise.resolve(),
                 DICE_BUDGET_MS,
                 () => dice.current?.cancel()
             );
@@ -158,7 +161,7 @@ export function BattleFxLayer({ fx }: { fx?: SystemFx }) {
             cancelled = true;
             window.clearTimeout(guard);
         };
-    }, [current, done, labels, styled]);
+    }, [current, done, labels]);
 
     return (
         <>

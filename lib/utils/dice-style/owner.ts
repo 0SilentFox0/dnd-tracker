@@ -7,7 +7,7 @@ export function diceOwnerResolver(
     styles: CampaignDiceStyles | null
 ): (participantId: string) => DiceStyle | undefined {
     return (participantId) => {
-        const p = participants.find((x) => x.id === participantId);
+        const p = participants.find((x) => x.basicInfo.id === participantId);
 
         if (!p || !styles) return undefined;
 

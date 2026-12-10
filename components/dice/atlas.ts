@@ -1,6 +1,10 @@
 import { contrastTextColor } from '@/lib/theme/contrast-text-color';
-import { faceColor, needsOutline, styleKey } from '@/lib/utils/dice-style';
-import { materialParams } from '@/lib/utils/dice-style';
+import {
+    faceColor,
+    materialParams,
+    needsOutline,
+    styleKey,
+} from '@/lib/utils/dice-style';
 import type { DieSides } from '@/types/battle-actions';
 import type { DiceStyle } from '@/types/dice-style';
 

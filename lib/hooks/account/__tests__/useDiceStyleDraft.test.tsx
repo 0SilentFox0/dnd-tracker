@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { CLASSIC_DICE_STYLE,DICE_PRESETS } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE, DICE_PRESETS } from '@/lib/constants/dice-style';
 import { useDiceStyleDraft } from '@/lib/hooks/account/useDiceStyleDraft';
 
 describe('useDiceStyleDraft', () => {

@@ -85,6 +85,30 @@ describe('saveUserDiceStyle', () => {
             data: { diceStyle: CLASSIC_DICE_STYLE },
         });
     });
+
+    it('keeps the saved image and removes every other object', async () => {
+        db.user.updateMany.mockResolvedValue({ count: 1 });
+        images.list.mockResolvedValue([
+            { name: 'keep.webp', createdAt: Date.now() },
+            { name: 'draft.webp', createdAt: Date.now() },
+        ]);
+
+        await saveUserDiceStyle('u1', {
+            ...CLASSIC_DICE_STYLE,
+            imageUrl: mine('keep.webp'),
+        });
+
+        expect(images.removeNames).toHaveBeenCalledWith('u1', ['draft.webp']);
+    });
+
+    it('removes all objects when the image was cleared', async () => {
+        db.user.updateMany.mockResolvedValue({ count: 1 });
+        images.list.mockResolvedValue([{ name: 'old.webp', createdAt: 0 }]);
+
+        await saveUserDiceStyle('u1', CLASSIC_DICE_STYLE);
+
+        expect(images.removeNames).toHaveBeenCalledWith('u1', ['old.webp']);
+    });
 });
 
 describe('clearUserDiceStyle', () => {
@@ -111,6 +135,7 @@ describe('commitUserDiceImage', () => {
     });
 
     it('removes only stale other objects', async () => {
+        db.user.findUnique.mockResolvedValue({ diceStyle: null });
         images.list.mockResolvedValue([
             { name: 'new.webp', createdAt: Date.now() },
             { name: 'old.webp', createdAt: Date.now() - 20 * 60 * 1000 },
@@ -121,6 +146,23 @@ describe('commitUserDiceImage', () => {
 
         expect(r).toEqual({ ok: true, value: { imageUrl: mine('new.webp') } });
         expect(images.removeNames).toHaveBeenCalledWith('u1', ['old.webp']);
+    });
+});
+
+describe('commitUserDiceImage with a saved style', () => {
+    it('never removes the image of the saved style', async () => {
+        db.user.findUnique.mockResolvedValue({
+            diceStyle: { ...CLASSIC_DICE_STYLE, imageUrl: mine('saved.webp') },
+        });
+        images.list.mockResolvedValue([
+            { name: 'new.webp', createdAt: Date.now() },
+            { name: 'saved.webp', createdAt: Date.now() - 60 * 60 * 1000 },
+            { name: 'junk.webp', createdAt: Date.now() - 60 * 60 * 1000 },
+        ]);
+
+        await commitUserDiceImage('u1', mine('new.webp'));
+
+        expect(images.removeNames).toHaveBeenCalledWith('u1', ['junk.webp']);
     });
 });
 

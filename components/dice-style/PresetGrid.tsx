@@ -44,9 +44,8 @@ export function PresetGrid({
                     </span>
                 </HudButton>
             ))}
-            <HudButton
-                type="button"
-                aria-pressed={value === null}
+            <div
+                aria-current={value === null || undefined}
                 className={cn(
                     CARD,
                     'cursor-default justify-center border-dashed',
@@ -56,7 +55,7 @@ export function PresetGrid({
                 <span className="text-sm font-semibold">
                     {t('presets.custom')}
                 </span>
-            </HudButton>
+            </div>
         </div>
     );
 }

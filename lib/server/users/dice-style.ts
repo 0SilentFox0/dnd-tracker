@@ -39,16 +39,27 @@ export async function saveUserDiceStyle(
 
     if (result.count !== 1) return { ok: false, message: API_ERRORS.NOT_FOUND };
 
+    await removeUserDiceImages(userId, savedImageName(userId, style.imageUrl));
+
     return { ok: true, value: style };
 }
 
-export async function removeUserDiceImages(userId: string): Promise<void> {
+const savedImageName = (userId: string, url: string | null) => {
+    const path = url ? userDiceImages.ownedPath(userId, url) : null;
+
+    return path ? path.slice(userId.length + 1) : null;
+};
+
+export async function removeUserDiceImages(
+    userId: string,
+    keep: string | null = null
+): Promise<void> {
     try {
         const files = await userDiceImages.list(userId);
 
         await userDiceImages.removeNames(
             userId,
-            files.map((f) => f.name)
+            files.map((f) => f.name).filter((name) => name !== keep)
         );
     } catch (e) {
         console.warn('[user-dice-images] cleanup failed', e);
@@ -85,10 +96,18 @@ export async function commitUserDiceImage(
     if (!path) return { ok: false, message: API_ERRORS.INVALID_BODY };
 
     try {
-        const keep = path.slice(userId.length + 1);
+        const user = await prisma.user.findUnique({
+            where: { id: userId },
+            select: { diceStyle: true },
+        });
+
+        const keep = new Set([
+            path.slice(userId.length + 1),
+            savedImageName(userId, parseStoredDiceStyle(user?.diceStyle)?.imageUrl ?? null),
+        ]);
 
         const stale = (await userDiceImages.list(userId))
-            .filter((f) => f.name !== keep && Date.now() - f.createdAt > STALE_AFTER_MS)
+            .filter((f) => !keep.has(f.name) && Date.now() - f.createdAt > STALE_AFTER_MS)
             .map((f) => f.name);
 
         await userDiceImages.removeNames(userId, stale);

@@ -15,7 +15,7 @@ const styleDm = { id: 'dm' } as unknown as DiceStyle;
 const player = (id: string, userId: string) => {
     const p = createMockParticipant();
 
-    return { ...p, id, basicInfo: { ...p.basicInfo, controlledBy: userId } };
+    return { ...p, basicInfo: { ...p.basicInfo, id, controlledBy: userId } };
 };
 
 const state = vi.hoisted(() => ({

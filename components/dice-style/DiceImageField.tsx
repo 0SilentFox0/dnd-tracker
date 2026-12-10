@@ -13,6 +13,7 @@ import {
     type DiceStyleDraftActions,
     useDiceImageUpload,
 } from '@/lib/hooks/account';
+import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { DiceStyle } from '@/types/dice-style';
 
 export function DiceImageField({
@@ -38,7 +39,8 @@ export function DiceImageField({
             <div className="flex flex-wrap items-center gap-3">
                 {draft.imageUrl && (
                     <Image
-                        src={draft.imageUrl}
+                        src={toMediaUrl(draft.imageUrl)}
+                        unoptimized
                         alt={t('alt')}
                         width={64}
                         height={64}

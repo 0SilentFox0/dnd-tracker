@@ -22,7 +22,7 @@ export function FaceColors({
             {DICE_FACE_KEYS.map((key) => (
                 <ColorInput
                     key={key}
-                id={`dice-face-${key}`}
+                    id={`dice-face-${key}`}
                     label={t('face', { sides: key })}
                     value={draft.faces[key]}
                     onChange={(hex) => actions.setFace(key, hex)}

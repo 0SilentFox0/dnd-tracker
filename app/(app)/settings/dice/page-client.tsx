@@ -39,8 +39,12 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
     };
 
     const onReset = async () => {
-        await resetting.reset();
-        actions.reset(CLASSIC_DICE_STYLE);
+        try {
+            await resetting.reset();
+            actions.reset(CLASSIC_DICE_STYLE);
+        } catch {
+            // surfaced through resetting.error
+        }
     };
 
     return (
@@ -89,9 +93,13 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
                     <HudSection title={t('image.title')}>
                         <DiceImageField draft={draft} actions={actions} />
                     </HudSection>
-                    {saving.error && (
+                    {(saving.error || resetting.error) && (
                         <p role="alert" className="text-sm text-destructive">
-                            {t('actions.saveError')}
+                            {t(
+                                saving.error
+                                    ? 'actions.saveError'
+                                    : 'actions.resetError'
+                            )}
                         </p>
                     )}
                 </div>

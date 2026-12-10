@@ -13,6 +13,7 @@ export function useDiceStyle() {
         queryKey: accountKeys.diceStyle,
         queryFn: async () => (await diceStyleApi.get()).style,
         retry: false,
+        staleTime: Infinity,
     });
 
     const saved = data ?? null;
@@ -50,5 +51,6 @@ export function useResetDiceStyle() {
             await mutation.mutateAsync();
         },
         isPending: mutation.isPending,
+        error: mutation.error ? mutation.error.message : null,
     };
 }

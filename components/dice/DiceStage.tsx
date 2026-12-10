@@ -106,7 +106,7 @@ export const DiceStage = forwardRef<
                     if (!urls.length) return;
 
                     if (engine.current) void engine.current.then((e) => e?.preload(urls));
-                    else queued.current.push(...urls);
+                    else queued.current = [...new Set([...queued.current, ...urls])];
                 },
             };
         }, []);

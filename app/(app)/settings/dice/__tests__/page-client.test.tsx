@@ -33,7 +33,7 @@ describe('DiceStyleClient', () => {
         render(<DiceStyleClient />);
 
         expect(screen.getAllByRole('button', { name: /presets\./ })).toHaveLength(
-            6
+            5
         );
         expect(screen.getAllByRole('radio')).toHaveLength(4);
         expect(screen.getAllByLabelText(/colors\.face/)).not.toHaveLength(0);
@@ -62,7 +62,9 @@ describe('DiceStyleClient', () => {
             target: { value: '#123456' },
         });
 
-        expect(pressed(/presets\.custom/)).toBe('true');
+        expect(
+            screen.getByText('diceStyle.presets.custom').closest('[aria-current]')
+        ).not.toBeNull();
         expect(saveButton).toHaveProperty('disabled', false);
 
         fireEvent.click(saveButton);
