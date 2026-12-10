@@ -111,10 +111,14 @@ function collectRefs(node: unknown, out: string[]): string[] {
     return out;
 }
 
-type FlagMember = { allOf?: Array<{ properties?: Record<string, Schema> }> };
+type FlagMember = {
+    properties?: Record<string, Schema>;
+    allOf?: Array<{ properties?: Record<string, Schema> }>;
+};
 
-const flagOf = (m: FlagMember): string | undefined =>
-    m.allOf?.find((p) => p.properties?.flag)?.properties?.flag?.const as
+export const flagOf = (m: FlagMember): string | undefined =>
+    (m.properties?.flag ??
+        m.allOf?.find((p) => p.properties?.flag)?.properties?.flag)?.const as
         | string
         | undefined;
 
@@ -211,7 +215,7 @@ function compute(input: {
         if (input.effectKind !== undefined)
             throw new ContentError(API_ERRORS.INVALID_BODY, 400);
 
-        if (!STUB_DEFS.includes(input.def)) {
+        if (!STUB_DEFS.includes(input.def) || !(input.def in components())) {
             throw new ContentError(
                 API_ERRORS.ASSISTANT_SCHEMA_DEF_UNKNOWN,
                 400,

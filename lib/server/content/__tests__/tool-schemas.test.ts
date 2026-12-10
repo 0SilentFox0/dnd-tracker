@@ -7,6 +7,7 @@ import {
     contentSchema,
     EFFECT_KINDS,
     flagIds,
+    flagOf,
     STUB_DEFS,
 } from '@/lib/server/content/tool-schemas';
 
@@ -128,6 +129,9 @@ describe('contentSchema', () => {
 
         fits(s);
         refsResolve(s);
+        expect(
+            s.properties ?? s.oneOf ?? s.anyOf ?? s.allOf
+        ).toBeDefined();
     });
 
     it('unknown def -> 400 listing STUB_DEFS', () => {
@@ -210,6 +214,14 @@ describe('contentSchema', () => {
         );
 
         expect(str).not.toContain('"const":"advantage"');
+    });
+
+    it('flagOf reads both plain and allOf member shapes', () => {
+        expect(flagOf({ properties: { flag: { const: 'x' } } })).toBe('x');
+        expect(
+            flagOf({ allOf: [{ properties: { flag: { const: 'y' } } }] })
+        ).toBe('y');
+        expect(flagOf({})).toBeUndefined();
     });
 
     it('unknown flag -> 400 listing known flags', () => {
