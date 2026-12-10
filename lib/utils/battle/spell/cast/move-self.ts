@@ -1,3 +1,4 @@
+import { TARGETING_BOUNDS } from '@/lib/constants/spells';
 import { joinLines, textRef } from '@/lib/i18n/text-ref';
 import { cellsAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
@@ -18,6 +19,7 @@ import {
 import { templateCells } from '@/lib/utils/battle/grid/template';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { canInteract } from '@/lib/utils/battle/participant/off-map';
+import { targetingNumber } from '@/lib/utils/battle/spell/targeting/values';
 import {
     teleportBlocked,
     type TeleportGate,
@@ -150,7 +152,20 @@ export function moveToAimEnd(
 
     const origin = cellsOf(mover, grid);
 
-    const end = templateCells(map, targeting, origin, aim, rules)
+    const end = templateCells(
+        map,
+        {
+            ...targeting,
+            size: targetingNumber(
+                targeting.size,
+                mover,
+                TARGETING_BOUNDS.size
+            ),
+        },
+        origin,
+        aim,
+        rules
+    )
         .map((k) => {
             const [x, y] = k.split(',').map(Number);
 

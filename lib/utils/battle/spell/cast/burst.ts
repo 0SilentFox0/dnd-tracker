@@ -57,10 +57,9 @@ export function applyBursts({
 
         if ((mode === 'target') !== (phase === 'early')) continue;
 
-        const centre = findParticipant(
-            flow.ps,
-            mode === 'self' ? casterId : centreId
-        );
+        const centreOf = mode === 'self' ? casterId : centreId;
+
+        const centre = centreOf ? findParticipant(flow.ps, centreOf) : undefined;
 
         if (mode === 'aim' ? !aim : !centre) continue;
 

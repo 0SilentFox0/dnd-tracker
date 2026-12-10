@@ -9,7 +9,7 @@ export function TextField({
     value,
     onChange,
     meta,
-}: FieldProps<string | string[] | undefined>) {
+}: FieldProps<string | unknown[] | undefined>) {
     const list = meta.input === 'strings';
 
     const codec = meta.listCodec;
@@ -32,7 +32,7 @@ export function TextField({
                     .map((x) => x.trim())
                     .filter(Boolean);
 
-                const prev = Array.isArray(value) ? value : [];
+                const prev: readonly unknown[] = Array.isArray(value) ? value : [];
 
                 onChange(
                     items.length

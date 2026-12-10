@@ -145,7 +145,7 @@ describe('wfrpCastVariant', () => {
     it('extras join the cast effects', () => {
         const list = withVariantExtras([
             { kind: 'wfrpCastVariant', noDamage: true, extra: [{ kind: 'wfrpSuffocate' }] },
-        ]);
+        ] as unknown as { kind: string }[]);
 
         expect(list.map((e) => e.kind)).toEqual(['wfrpCastVariant', 'wfrpSuffocate']);
     });

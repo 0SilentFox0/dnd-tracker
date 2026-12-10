@@ -11,7 +11,7 @@ describe('BATTLE_VERBAL_CAST_BLOCKED', () => {
         expect(API_ERRORS.BATTLE_VERBAL_CAST_BLOCKED).not.toBe(
             API_ERRORS.BATTLE_CASTER_CANNOT_CAST
         );
-        expect((en as Record<string, string>)[key]).toBeTruthy();
-        expect((uk as Record<string, string>)[key]).toBeTruthy();
+        expect((en as unknown as Record<string, string>)[key]).toBeTruthy();
+        expect((uk as unknown as Record<string, string>)[key]).toBeTruthy();
     });
 });
