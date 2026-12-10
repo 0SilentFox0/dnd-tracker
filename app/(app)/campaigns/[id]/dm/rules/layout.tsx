@@ -1,3 +1,4 @@
+import { RulesBuilderProvider } from '@/components/rules/builder/RulesBuilder';
 import { RouteScope } from '@/lib/i18n/route-scope';
 
 export default async function Layout({
@@ -11,7 +12,9 @@ export default async function Layout({
 
     return (
         <RouteScope route="[id]/dm/rules" campaignId={id}>
-            {children}
+            <RulesBuilderProvider campaignId={id}>
+                {children}
+            </RulesBuilderProvider>
         </RouteScope>
     );
 }

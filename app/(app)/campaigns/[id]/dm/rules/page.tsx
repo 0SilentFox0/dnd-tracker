@@ -1,18 +1,35 @@
-import { RulesForm } from '@/components/rules/RulesForm';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
+import { redirect } from 'next/navigation';
+
+import { RulesDashboard } from '@/components/rules/builder/RulesDashboard';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { sectionLocation } from '@/lib/utils/rules/group-view';
+import { ALL_SECTIONS } from '@/lib/utils/rules/section-registry';
+
+const first = (value: string | string[] | undefined) =>
+    Array.isArray(value) ? value[0] : value;
 
 export default async function DMRulesPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ id: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
     const { id } = await params;
 
     await requireCampaignDM(id);
 
-    const t = await getTranslator(await getRequestLocale(), 'rules');
+    const query = await searchParams;
 
-    return <RulesForm campaignId={id} title={t('page.title')} />;
+    const legacy = first(query.section) ?? first(query.tab);
+
+    if (legacy && (legacy === 'system' || legacy in ALL_SECTIONS)) {
+        const { group, subgroup } = sectionLocation(legacy, ALL_SECTIONS);
+
+        redirect(
+            `/campaigns/${id}/dm/rules/${group}?section=${encodeURIComponent(subgroup)}`
+        );
+    }
+
+    return <RulesDashboard />;
 }

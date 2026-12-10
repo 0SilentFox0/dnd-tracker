@@ -1,5 +1,5 @@
-import { RulesSkeleton } from '@/components/rules/skeleton/RulesSkeleton';
+import { RulesDashboardSkeleton } from '@/components/rules/skeleton/RulesDashboardSkeleton';
 
 export default function Loading() {
-    return <RulesSkeleton />;
+    return <RulesDashboardSkeleton />;
 }

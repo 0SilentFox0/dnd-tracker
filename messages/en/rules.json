@@ -7,11 +7,7 @@
     "noChanges": "No changes yet",
     "resetSection": "Reset section",
     "filter": "Filter sections",
-    "changedBadge": "changed",
-    "toc": "Contents",
-    "changeSystem": "Change",
     "aside": {
-      "composition": "System",
       "changed": "Changed sections"
     }
   },
@@ -23,6 +19,14 @@
     "heroes": "Heroes and progress",
     "world": "World and rest",
     "advanced": "Advanced"
+  },
+  "builder": {
+    "noResults": "No rules found",
+    "count": "Rules: {count}",
+    "changed": "Changed: {count}",
+    "menu": "Sections",
+    "unsaved": "Unsaved changes: {count}",
+    "needs": "“{rule}” needs this turned on:"
   },
   "form": {
     "hint": "Changes apply to new battles; a battle already in progress uses the rules fixed at its start",

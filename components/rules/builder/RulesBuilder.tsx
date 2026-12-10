@@ -1,0 +1,124 @@
+'use client';
+
+import { type ReactNode, useMemo } from 'react';
+
+import { CORE_EDITORS } from '../editors';
+import { useMechanicText } from '../mechanic-text';
+import { RulesChangesContext } from '../RulesChanges';
+import { RulesPathsProvider } from '../RulesPaths';
+import { BuilderContext, type RulesBuilder } from './builder-context';
+import { RulesSaveBar } from './RulesSaveBar';
+
+import { ErrorState, LoadingState } from '@/components/common/states';
+import { systemUiOf } from '@/components/systems';
+import { type RulesFormState, useRulesForm } from '@/lib/hooks/campaigns';
+import { useTranslator } from '@/lib/i18n/use-translator';
+import type { MechanicKey } from '@/lib/utils/rules';
+import { buildGroupViews } from '@/lib/utils/rules/group-view';
+import { sectionsOfComposition } from '@/lib/utils/rules/section-registry';
+import { rulePaths } from '@/lib/utils/rules/sections';
+import { composition } from '@/lib/utils/rules/systems/catalog';
+
+/** One draft for the dashboard and every group page: it lives in the layout, so navigating keeps unsaved changes */
+export function RulesBuilderProvider({
+    campaignId,
+    children,
+}: {
+    campaignId: string;
+    children: ReactNode;
+}) {
+    const rules = useRulesForm(campaignId);
+
+    if (rules.loadError)
+        return <ErrorState error={rules.loadError} onRetry={rules.reload} />;
+
+    if (rules.isLoading || !rules.form) return <LoadingState />;
+
+    return (
+        <Loaded campaignId={campaignId} rules={rules} form={rules.form}>
+            {children}
+        </Loaded>
+    );
+}
+
+function Loaded({
+    campaignId,
+    rules,
+    form,
+    children,
+}: {
+    campaignId: string;
+    rules: ReturnType<typeof useRulesForm>;
+    form: RulesFormState;
+    children: ReactNode;
+}) {
+    const t = useTranslator('rules');
+
+    const text = useMechanicText();
+
+    const { system } = form.data;
+
+    const ui = systemUiOf(system.key, system.modules);
+
+    const active = sectionsOfComposition(composition(system));
+
+    const editors: RulesBuilder['editors'] = {
+        ...CORE_EDITORS,
+        ...ui.rulesSections,
+    };
+
+    const keysId = (Object.keys(active) as MechanicKey[])
+        .filter((key) => active[key].mechanic && editors[key])
+        .join(',');
+
+    const views = useMemo(
+        () =>
+            buildGroupViews(
+                ['system', ...(keysId ? keysId.split(',') : [])],
+                active
+            ),
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `active` is determined by the composition behind keysId
+        [keysId]
+    );
+
+    const labelOf = (key: string) =>
+        key === 'system' ? t('system.label') : text(key, 'label');
+
+    const value: RulesBuilder = {
+        campaignId,
+        rules,
+        form,
+        active,
+        editors,
+        views,
+        dirty: new Set<string>(rules.dirtyKeys),
+        labelOf,
+        descriptionOf: (key) =>
+            key === 'system' ? t('system.description') : text(key, 'description'),
+        hrefOf: (group, subgroup) =>
+            `/campaigns/${campaignId}/dm/rules/${group}${
+                subgroup ? `?section=${encodeURIComponent(subgroup)}` : ''
+            }`,
+    };
+
+    return (
+        <BuilderContext.Provider value={value}>
+            <RulesChangesContext.Provider
+                value={{
+                    dirty: value.dirty,
+                    reset: (key) => rules.resetKey(key as keyof typeof form.data),
+                }}
+            >
+                <RulesPathsProvider
+                    value={{
+                        paths: new Set(rulePaths(active)),
+                        items: ui.rulesItems ?? {},
+                    }}
+                >
+                    {children}
+                    <RulesSaveBar />
+                </RulesPathsProvider>
+            </RulesChangesContext.Provider>
+        </BuilderContext.Provider>
+    );
+}

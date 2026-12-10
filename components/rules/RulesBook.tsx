@@ -1,40 +1,29 @@
 'use client';
 
-import {
-    type ComponentType,
-    type FormEvent,
-    type ReactNode,
-    useMemo,
-} from 'react';
+import { type FormEvent, type ReactNode, useMemo } from 'react';
 
-import { DefaultAttacksSection } from './sections/DefaultAttacksSection';
-import { EncountersSection } from './sections/EncountersSection';
-import { ItemsSection } from './sections/ItemsSection';
-import { OutOfCombatSection } from './sections/OutOfCombatSection';
-import { SpellIngredientsSection } from './sections/SpellIngredientsSection';
 import { SystemSection } from './sections/SystemSection';
+import { CORE_EDITORS } from './editors';
 import { useMechanicText } from './mechanic-text';
 import { RulesChangesContext } from './RulesChanges';
-import { RulesHeaderChips, type SystemChip } from './RulesChips';
+import { RulesHeaderChips } from './RulesChips';
 import { RulesPathsProvider } from './RulesPaths';
 import { RulesRail } from './RulesRail';
 import { RulesSide } from './RulesSide';
 import { RulesTocFilter } from './RulesTocFilter';
 import { useRulesSection } from './useRulesSection';
+import { useSystemChips } from './useSystemChips';
 
 import { useRevealInvalidTab } from '@/components/hud/form';
 import { HudPage, HudPageHeader, HudSplit } from '@/components/hud/page';
 import { systemUiOf } from '@/components/systems';
-import type { RulesSectionProps } from '@/components/systems/types';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
     type RulesFormState,
-    useCampaignModules,
     type useRulesForm,
 } from '@/lib/hooks/campaigns';
 import { useSearch } from '@/lib/hooks/common';
-import { ruleSystemLabelKey } from '@/lib/i18n/system-scope';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import type { MechanicKey } from '@/lib/utils/rules';
@@ -44,16 +33,6 @@ import { rulePaths } from '@/lib/utils/rules/sections';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 
 const FORM_ID = 'campaign-rules-form';
-
-const CORE_EDITORS: Partial<
-    Record<MechanicKey, ComponentType<RulesSectionProps>>
-> = {
-    defaultAttacks: DefaultAttacksSection,
-    outOfCombat: OutOfCombatSection,
-    encounters: EncountersSection,
-    items: ItemsSection,
-    spellIngredients: SpellIngredientsSection,
-} satisfies Partial<Record<MechanicKey, ComponentType<RulesSectionProps>>>;
 
 export function RulesBook({
     campaignId,
@@ -70,11 +49,12 @@ export function RulesBook({
 
     const tc = useTranslator('common');
 
-    const tTerms = useTranslator('gameTerms');
-
     const text = useMechanicText();
 
-    const modules = useCampaignModules(campaignId);
+    const { chips, modules } = useSystemChips(
+        campaignId,
+        form.data.system.key
+    );
 
     const { save, reset, isSaving, isDirty, systemLocked, dirtyKeys } = rules;
 
@@ -144,21 +124,6 @@ export function RulesBook({
             Section && <Section form={form} />
         );
     };
-
-    const chips: SystemChip[] = [
-        {
-            key: 'system',
-            label: tTerms(ruleSystemLabelKey(form.data.system.key)),
-            tone: 'accent',
-        },
-        ...modules.toggles
-            .filter((toggle) => toggle.active)
-            .map((toggle) => ({
-                key: toggle.id,
-                label: tTerms(`module.${toggle.id}.name`),
-                tone: 'meta' as const,
-            })),
-    ];
 
     const pathsValue = {
         paths: new Set(rulePaths(active)),
