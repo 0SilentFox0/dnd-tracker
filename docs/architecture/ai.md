@@ -41,7 +41,7 @@
 
 ## Бюджети схем `content_schema`
 
-`content_schema` віддає схему з заглушками для важких `$defs` (`STUB_DEFS`) і селектором `def` (реальна схема одного `$def`, інші лишаються заглушками). Два ліміти в `AI_LIMITS`: `schemaContentChars` (9 700, прості види й здібності) і `schemaToolChars` (18 600, `effectKind` / `def` / `rules` / `skill-tree`). `toolResultChars` (31 500) не пов'язаний зі схемами: він обрізає результати будь-яких інструментів. Новий ефект/поле не збільшує жоден з цих лімітів (заглушки + `def`).
+`content_schema` віддає схему з заглушками для важких `$defs` (`STUB_DEFS`) і селектором `def` (реальна схема одного `$def`, інші лишаються заглушками). Два ліміти в `AI_LIMITS`: `schemaContentChars` (9 700, прості види й здібності) і `schemaToolChars` (18 600, `effectKind` / `def` / `rules` / `skill-tree`). `toolResultChars` (31 500) не пов'язаний зі схемами: він обрізає результати будь-яких інструментів. Новий вид/поле не збільшує схеми простих видів (заглушки + `def`), але росте власний `effectKind`/`def`: `Effect.flag` 18 089 при 18 600 (запас ≈511), `def:SpellTargeting` 15 229, `def:Condition` 10 209.
 
 ## Читання великих сценаріїв і мікро NPC (`feat/ai-scenario-reading`)
 
