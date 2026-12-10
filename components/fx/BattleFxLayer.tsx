@@ -11,6 +11,7 @@ import { useFxBadgeLabels } from '@/components/fx/use-badge-labels';
 import {
     fireFxImpact,
     useBattleFxQueue,
+    useDiceStyleResolver,
     useFxEnabled,
 } from '@/lib/hooks/battle';
 import {
@@ -60,9 +61,13 @@ export function BattleFxLayer({ fx }: { fx?: SystemFx }) {
 
     const { enabled } = useFxEnabled();
 
+    const { styled, styles } = useDiceStyleResolver();
+
     const labels = useFxBadgeLabels(fx);
 
     const { current, queue, done, active } = useBattleFxQueue(enabled, fx);
+
+    useEffect(() => dice.current?.preload(styles), [styles]);
 
     // Signatures load the moment they are queued, so they are ready by their turn.
     useEffect(() => {
@@ -114,7 +119,7 @@ export function BattleFxLayer({ fx }: { fx?: SystemFx }) {
             if (!current.dice) return;
 
             return withTimeout(
-                dice.current?.play(current.dice) ?? Promise.resolve(),
+                dice.current?.play(styled(current.dice, current.actorId)) ?? Promise.resolve(),
                 DICE_BUDGET_MS,
                 () => dice.current?.cancel()
             );
@@ -153,7 +158,7 @@ export function BattleFxLayer({ fx }: { fx?: SystemFx }) {
             cancelled = true;
             window.clearTimeout(guard);
         };
-    }, [current, done, labels]);
+    }, [current, done, labels, styled]);
 
     return (
         <>

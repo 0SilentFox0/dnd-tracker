@@ -11,10 +11,12 @@ import { DiceStage, type DiceStageHandle } from '@/components/dice/DiceStage';
 import { type SheetRollRequest, systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { useDiceStyle } from '@/lib/hooks/account';
 import { useSheetRoll } from '@/lib/hooks/characters';
 import { prefersReducedMotion, useNotify } from '@/lib/hooks/common';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { cn } from '@/lib/utils';
+import { styleDice } from '@/lib/utils/battle/fx/dice';
 import { cryptoRandom } from '@/lib/utils/common/dice';
 import { signed } from '@/lib/utils/common/format';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
@@ -100,6 +102,10 @@ export function SheetRollDialog({
 
     const stage = useRef<DiceStageHandle>(null);
 
+    const { style: diceStyle } = useDiceStyle();
+
+    useEffect(() => stage.current?.preload([diceStyle]), [diceStyle]);
+
     const [useInspiration, setUseInspiration] = useState(false);
 
     const [difficulty, setDifficulty] = useState('challenging');
@@ -179,10 +185,16 @@ export function SheetRollDialog({
 
                 setRolling(true);
                 await Promise.race([
-                    stage.current?.play({
-                        seed: Math.floor(cryptoRandom() * 2 ** 31),
-                        groups,
-                    }),
+                    stage.current?.play(
+                        styleDice(
+                            {
+                                seed: Math.floor(cryptoRandom() * 2 ** 31),
+                                groups,
+                            },
+                            () => diceStyle,
+                            ''
+                        )
+                    ),
                     new Promise((resolve) => setTimeout(resolve, DICE_WAIT_MS)),
                 ]);
 

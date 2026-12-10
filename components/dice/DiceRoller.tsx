@@ -1,19 +1,20 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Dices, Minus, Plus } from 'lucide-react';
 
 import '@/components/fx/fx.css';
 import { DiceStage, type DiceStageHandle } from '@/components/dice/DiceStage';
 import { HudButton } from '@/components/hud';
+import { useDiceStyle } from '@/lib/hooks/account';
 import {
     ROLLER_MAX_COUNT,
     ROLLER_SIDES,
     useDiceRoller,
 } from '@/lib/hooks/common/useDiceRoller';
 import { cn } from '@/lib/utils';
-import type { DiceThrowSpec } from '@/lib/utils/battle/fx/dice';
+import { type DiceThrowSpec, styleDice } from '@/lib/utils/battle/fx/dice';
 
 const stepClass =
     'flex size-8 items-center justify-center rounded-full border border-hud-rule hover:bg-white/10 disabled:opacity-50';
@@ -25,9 +26,15 @@ export function DiceRoller() {
 
     const stage = useRef<DiceStageHandle>(null);
 
+    const { style } = useDiceStyle();
+
+    useEffect(() => stage.current?.preload([style]), [style]);
+
     const play = useCallback(
-        (spec: DiceThrowSpec) => stage.current?.play(spec) ?? Promise.resolve(),
-        []
+        (spec: DiceThrowSpec) =>
+            stage.current?.play(styleDice(spec, () => style, '')) ??
+            Promise.resolve(),
+        [style]
     );
 
     const { pick, result, isRolling, roll } = useDiceRoller(play);

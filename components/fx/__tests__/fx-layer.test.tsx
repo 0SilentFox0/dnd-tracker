@@ -36,6 +36,7 @@ vi.mock('@/components/dice/DiceStage', () => ({
         useImperativeHandle(ref, () => ({
             play: h.dicePlay,
             cancel: h.diceCancel,
+            preload: () => undefined,
         }));
 
         return null;
@@ -44,6 +45,7 @@ vi.mock('@/components/dice/DiceStage', () => ({
 vi.mock('@/lib/hooks/battle', () => ({
     fireFxImpact: h.fire,
     useFxEnabled: () => ({ enabled: true }),
+    useDiceStyleResolver: () => ({ styled: (s: unknown) => s, styles: [] }),
     useBattleFxQueue: () => ({
         current: h.current,
         queue: [h.current],

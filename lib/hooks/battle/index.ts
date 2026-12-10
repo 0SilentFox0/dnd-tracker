@@ -70,6 +70,7 @@ export { holdFxQueue } from './fx/fx-hold';
 export { fireFxImpact, onFxImpact } from './fx/fx-impact';
 export { useBattleAudioHost } from './fx/useBattleAudioHost';
 export { useBattleFxQueue } from './fx/useBattleFxQueue';
+export { useDiceStyleResolver } from './fx/useDiceStyleResolver';
 export { useFxEnabled } from './fx/useFxEnabled';
 export { useFxImpacts } from './fx/useFxImpacts';
 export { useHitChange, useHitFx } from './fx/useHitFx';
