@@ -13,6 +13,7 @@ import {
     UnitSpellGrantSchema,
     UnitStatblockSchema,
 } from '@/lib/schemas/units';
+import { factorOneOf } from '@/lib/server/content/factor-one-of';
 import { systemContentKinds } from '@/lib/server/systems/lookup';
 import {
     AbilitySchema,
@@ -155,7 +156,7 @@ export const inputJsonSchema = (schema: ZodType) =>
 
 export function toJsonSchemas(
     entries: ReadonlyArray<Entry>,
-    opts: { uriPrefix?: string } = {}
+    opts: { uriPrefix?: string; factor?: boolean } = {}
 ): Record<string, Record<string, unknown>> {
     const prefix = opts.uriPrefix ?? '#/components/schemas/';
 
@@ -171,7 +172,7 @@ export function toJsonSchemas(
         uri: (id) => `${prefix}${id}`,
     });
 
-    return Object.fromEntries(
+    const components = Object.fromEntries(
         Object.entries(schemas).map(([id, s]) => [
             id,
             id === 'AnyCondition'
@@ -182,4 +183,8 @@ export function toJsonSchemas(
                 : stripMeta(s),
         ])
     );
+
+    return opts.factor === false
+        ? components
+        : factorOneOf(components, { prefix });
 }
