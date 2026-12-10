@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 const RUNES = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗ';
 
 const GOLD = '#e0b659';
@@ -10,10 +12,12 @@ const MEDALLIONS = [
 ];
 
 export function RunicCircle() {
+    const pathId = `dv-rune-${useId()}`;
+
     return (
         <svg viewBox="0 0 600 600" fill="none" stroke={GOLD}>
             <defs>
-                <path id="dv-rune-path" d="M300 300 m-232 0 a232 232 0 1 1 464 0 a232 232 0 1 1 -464 0" />
+                <path id={pathId} d="M300 300 m-232 0 a232 232 0 1 1 464 0 a232 232 0 1 1 -464 0" />
             </defs>
             <circle cx="300" cy="300" r="286" strokeWidth="1.6" strokeOpacity="0.9" />
             <circle cx="300" cy="300" r="278" strokeWidth="0.7" strokeOpacity="0.6" />
@@ -39,7 +43,7 @@ export function RunicCircle() {
                     letterSpacing="6"
                     opacity="0.85"
                 >
-                    <textPath href="#dv-rune-path" startOffset="0">
+                    <textPath href={`#${pathId}`} startOffset="0">
                         {RUNES}
                     </textPath>
                 </text>

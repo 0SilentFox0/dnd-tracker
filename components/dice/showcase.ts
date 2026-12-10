@@ -273,6 +273,8 @@ export function createShowcase(
 ): Showcase {
     const reduced = !!opts.reducedMotion;
 
+    const slots = SLOTS.map((s) => ({ ...s }));
+
     let style = opts.style ?? CLASSIC_DICE_STYLE;
 
     const renderer = new WebGLRenderer({ alpha: true, antialias: true });
@@ -460,7 +462,9 @@ export function createShowcase(
     embers.frustumCulled = false;
     scene.add(embers);
 
-    const factory = createDieFactory(scene, envMap, 8, cellFor, 0);
+    const factory = createDieFactory(scene, envMap, 8, cellFor, 0, () => {
+        if (!disposed) frame(performance.now());
+    });
 
     interface Live {
         slot: Slot;
@@ -480,7 +484,7 @@ export function createShowcase(
 
     function build() {
         dice.forEach((d) => d.handle.dispose());
-        dice = SLOTS.map((slot) => {
+        dice = slots.map((slot) => {
             const base = faceBase(slot.sides, slot.value, toCam);
 
             return {
@@ -513,6 +517,9 @@ export function createShowcase(
 
     function layout(width: number, height: number) {
         aspect = width / Math.max(1, height);
+        renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio || 1, 2, 2048 / Math.max(1, width))
+        );
         renderer.setSize(width, height, false);
         camera.aspect = aspect;
 
@@ -539,6 +546,18 @@ export function createShowcase(
 
     const euler = new Vector3();
 
+    const spin = new Quaternion();
+
+    const axisQ = new Quaternion();
+
+    const out = new Quaternion();
+
+    const AX = new Vector3(1, 0, 0);
+
+    const AY = new Vector3(0, 1, 0);
+
+    const AZ = new Vector3(0, 0, 1);
+
     function pose(d: Live, t: number) {
         const { slot } = d;
 
@@ -554,7 +573,7 @@ export function createShowcase(
             const e = smooth(k);
 
             core = tmp.copy(d.from).slerp(d.base, e);
-            core = new Quaternion()
+            core = spin
                 .setFromAxisAngle(d.axis, Math.PI * 2 * d.turns * e)
                 .multiply(core);
             hop = Math.sin(Math.PI * k) * 0.9;
@@ -567,15 +586,11 @@ export function createShowcase(
             Math.sin(time * 0.4 + slot.phase * 1.7) * 0.32,
             Math.sin(time * 0.33 + slot.phase * 0.6) * 0.18
         );
-        wobble.setFromAxisAngle(new Vector3(1, 0, 0), euler.x);
-        wobble.premultiply(
-            new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), euler.y)
-        );
-        wobble.premultiply(
-            new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), euler.z)
-        );
+        wobble.setFromAxisAngle(AX, euler.x);
+        wobble.premultiply(axisQ.setFromAxisAngle(AY, euler.y));
+        wobble.premultiply(axisQ.setFromAxisAngle(AZ, euler.z));
 
-        const q = wobble.clone().multiply(core);
+        const q = out.copy(wobble).multiply(core);
 
         const hidden = slot.outer && !outerVisible;
 
@@ -679,9 +694,13 @@ export function createShowcase(
                 ).normalize();
                 d.turns = (i % 2 ? 1 : -1) * (1 + Math.floor(cryptoRandom() * 2));
                 d.rollAt = now + i * 45;
-                d.rolling = true;
+                d.rolling = !reduced;
+
+                if (reduced) d.from.copy(d.base);
             });
-            wake();
+
+            if (reduced) frame(now);
+            else wake();
         },
         setActive(on) {
             active = on;

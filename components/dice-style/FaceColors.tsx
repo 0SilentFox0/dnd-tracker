@@ -19,7 +19,18 @@ export function FaceColors({
 }) {
     const t = useTranslations('diceStyle.colors');
 
-    const [same, setSame] = useState(false);
+    const allEqual = DICE_FACE_KEYS.every(
+        (k) => draft.faces[k] === draft.faces['20']
+    );
+
+    const [same, setSame] = useState(allEqual);
+
+    const [seenPreset, setSeenPreset] = useState(draft.preset);
+
+    if (seenPreset !== draft.preset) {
+        setSeenPreset(draft.preset);
+        setSame(allEqual);
+    }
 
     const onSame = (on: boolean) => {
         setSame(on);

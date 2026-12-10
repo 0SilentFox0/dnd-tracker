@@ -4,9 +4,12 @@ import {
     crackPath,
     emissiveStrength,
     fbm,
+    fieldCacheSize,
     hashString,
     heightField,
     mulberry32,
+    paintSurface,
+    surfaceField,
 } from '../surface';
 
 describe('surface noise', () => {
@@ -54,5 +57,26 @@ describe('emissiveStrength', () => {
         expect(emissiveStrength('#ffffff')).toBeLessThanOrEqual(0.35);
         expect(emissiveStrength('#1a0f04')).toBe(0);
         expect(emissiveStrength('#4a2e1a')).toBe(0);
+    });
+});
+
+describe('surface field cache', () => {
+    it('returns the same field for the same key and tints per colour', () => {
+        const a = surfaceField('marble', 8, 8, 5);
+
+        expect(surfaceField('marble', 8, 8, 5)).toBe(a);
+
+        const red = paintSurface('marble', 8, 8, 5, '#ff0000');
+
+        const blue = paintSurface('marble', 8, 8, 5, '#0000ff');
+
+        expect(red.height).toBe(blue.height);
+        expect(red.rgba).not.toEqual(blue.rgba);
+    });
+
+    it('stays bounded', () => {
+        for (let seed = 0; seed < 100; seed++) surfaceField('wood', 4, 4, seed);
+
+        expect(fieldCacheSize()).toBeLessThanOrEqual(24);
     });
 });

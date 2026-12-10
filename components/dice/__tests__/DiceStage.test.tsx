@@ -190,17 +190,7 @@ describe('DiceStage', () => {
             await ref.current?.play(spec);
         });
 
-        expect(h.createThreeDice).toHaveBeenCalledWith(layer, false);
-    });
-
-    it('contained renders in place with the contained class', () => {
-        const { container } = render(<DiceStage contained />);
-
-        const layer = container.querySelector('.fx-dice-layer');
-
-        expect(layer?.classList.contains('fx-dice-contained')).toBe(true);
-        expect(document.body.querySelector('.fx-dice-layer')).toBe(layer);
-        expect(layer?.parentElement).toBe(container.firstElementChild?.parentElement);
+        expect(h.createThreeDice).toHaveBeenCalledWith(layer);
     });
 
     it('preload before the engine loads is forwarded after load', async () => {

@@ -4,7 +4,7 @@ import {
     faceColor,
     glowIntensity,
     hashString,
-    heightField,
+    heightFieldCached,
     materialParams,
     mulberry32,
     needsOutline,
@@ -261,7 +261,7 @@ export function drawAtlas(
 
         const pixels =
             surface?.height ??
-            heightField(dev(auxW), dev(auxH), {
+            heightFieldCached(dev(auxW), dev(auxH), {
                 seed: heightSeed,
                 frequency: profile.frequency,
                 octaves: profile.octaves,

@@ -113,7 +113,8 @@ export function createDieFactory(
     envMap: Texture,
     maxAnisotropy: number,
     cellFor: (sides: DieSides) => number = () => CELL_PX,
-    maxIdle = MAX_IDLE_ATLASES
+    maxIdle = MAX_IDLE_ATLASES,
+    onTexturesChanged?: () => void
 ) {
     const atlases = createRefPool<AtlasEntry>(freeTextures, maxIdle);
 
@@ -131,6 +132,7 @@ export function createDieFactory(
                 if (t) t.needsUpdate = true;
             });
         });
+        onTexturesChanged?.();
     });
 
     return {

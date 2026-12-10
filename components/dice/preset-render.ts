@@ -28,6 +28,8 @@ let chain: Promise<unknown> = Promise.resolve();
 
 let idleTimer = 0;
 
+let unsupported = false;
+
 let session: {
     render: (style: DiceStyle) => string;
     dispose: () => void;
@@ -128,9 +130,18 @@ export function renderPresetD20(style: DiceStyle): Promise<string> {
 
     if (hit) return hit;
 
-    const job = chain.then(() => {
+    const job = chain.then(async () => {
+        if (unsupported) throw new Error('webgl unavailable');
+
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
         window.clearTimeout(idleTimer);
-        session ??= createSession();
+
+        try {
+            session ??= createSession();
+        } catch (e) {
+            unsupported = true;
+            throw e;
+        }
 
         const url = session.render(style);
 

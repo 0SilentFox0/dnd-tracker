@@ -25,6 +25,7 @@ function createBackend(host: HTMLElement): Backend {
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
+    renderer.transmissionResolutionScale = 0.5;
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;
     renderer.outputColorSpace = SRGBColorSpace;
@@ -75,7 +76,7 @@ function createBackend(host: HTMLElement): Backend {
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
-    const factory = createDieFactory(scene, envMap, maxAnisotropy);
+    const factory = createDieFactory(scene, envMap, maxAnisotropy, () => BATTLE_CELL_PX);
 
     return {
         resize(width, height, rig) {
@@ -108,5 +109,7 @@ function createBackend(host: HTMLElement): Backend {
     };
 }
 
-export const createThreeDice = (host: HTMLElement, fill = false): DiceEngine =>
-    createDiceEngine(host, createBackend, fill);
+const BATTLE_CELL_PX = 192;
+
+export const createThreeDice = (host: HTMLElement): DiceEngine =>
+    createDiceEngine(host, createBackend);

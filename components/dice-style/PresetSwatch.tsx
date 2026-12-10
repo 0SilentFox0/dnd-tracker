@@ -7,6 +7,8 @@ import { CLASSIC_DICE_STYLE, DICE_PRESETS } from '@/lib/constants/dice-style';
 import { applyPreset } from '@/lib/utils/dice-style';
 import type { DicePresetId } from '@/types/dice-style';
 
+const SWATCH_DELAY_MS = 300;
+
 const FACETS: { points: string; face: '4' | '8' | '20'; shade: number }[] = [
     { points: '50,26 76,68 24,68', face: '20', shade: 0 },
     { points: '50,6 12,28 50,26', face: '8', shade: 0.12 },
@@ -28,18 +30,21 @@ export function PresetSwatch({ preset }: { preset: DicePresetId }) {
     useEffect(() => {
         let alive = true;
 
-        void import('@/components/dice/preset-render')
-            .then(({ renderPresetD20 }) =>
-                renderPresetD20({
-                    ...applyPreset(preset, CLASSIC_DICE_STYLE),
-                    imageUrl: null,
-                })
-            )
-            .then((url) => alive && setSrc(url))
-            .catch(() => undefined);
+        const timer = window.setTimeout(() => {
+            void import('@/components/dice/preset-render')
+                .then(({ renderPresetD20 }) =>
+                    renderPresetD20({
+                        ...applyPreset(preset, CLASSIC_DICE_STYLE),
+                        imageUrl: null,
+                    })
+                )
+                .then((url) => alive && setSrc(url))
+                .catch(() => undefined);
+        }, SWATCH_DELAY_MS);
 
         return () => {
             alive = false;
+            window.clearTimeout(timer);
         };
     }, [preset]);
 

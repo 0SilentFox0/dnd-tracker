@@ -25,8 +25,8 @@ export const sceneLoader = { load: () => import('./scene') };
 
 export const DiceStage = forwardRef<
     DiceStageHandle,
-    { overlay?: boolean; contained?: boolean }
->(function DiceStage({ overlay = false, contained = false }, ref) {
+    { overlay?: boolean }
+>(function DiceStage({ overlay = false }, ref) {
         const [mounted, setMounted] = useState(false);
 
         useEffect(() => setMounted(true), []);
@@ -54,7 +54,7 @@ export const DiceStage = forwardRef<
 
                 try {
                     const created = host.current
-                        ? await scene.createThreeDice(host.current, contained)
+                        ? await scene.createThreeDice(host.current)
                         : null;
 
                     if (created && queued.current.length) {
@@ -109,7 +109,7 @@ export const DiceStage = forwardRef<
                     else queued.current = [...new Set([...queued.current, ...urls])];
                 },
             };
-        }, [contained]);
+        }, []);
 
         useEffect(
             () => () => {
@@ -126,11 +126,7 @@ export const DiceStage = forwardRef<
         const layer = (
             <div
                 ref={host}
-                className={
-                    contained
-                        ? 'fx-dice-layer fx-dice-contained'
-                        : 'fx-dice-layer fixed'
-                }
+                className="fx-dice-layer fixed"
                 style={overlay ? { zIndex: 70 } : undefined}
                 aria-hidden
             />

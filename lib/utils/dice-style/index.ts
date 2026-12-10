@@ -13,6 +13,7 @@ export {
     emissiveStrength,
     hashString,
     heightField,
+    heightFieldCached,
     mulberry32,
     paintSurface,
     type SurfaceKind,
