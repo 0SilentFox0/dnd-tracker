@@ -4,6 +4,10 @@ import type { Bundle, TemplateDb } from './bundle';
 import { CONTENT_ID_RE } from './ids';
 
 import { SPELL_PROFILE_GALLERY_MAX } from '@/lib/constants/spell-profile';
+import {
+    bundleProfileFactsSchema,
+    bundleProfileLoreSchema,
+} from '@/lib/server/profiles/bundle-schema';
 import { jsonContentInput } from '@/lib/utils/common/json';
 
 export interface BundleSpellProfile {
@@ -15,8 +19,8 @@ export interface BundleSpellProfile {
 
 export const bundleSpellProfileSchema = z.object({
     spellId: z.string().regex(CONTENT_ID_RE),
-    lore: z.unknown(),
-    facts: z.unknown(),
+    lore: bundleProfileLoreSchema,
+    facts: bundleProfileFactsSchema,
     gallery: z.array(z.string().max(2048)).max(SPELL_PROFILE_GALLERY_MAX),
 });
 
