@@ -28,6 +28,11 @@ export interface FieldMeta {
     optionsKeyPrefix?: string;
     optional?: boolean;
     visibleWhen?: (value: Record<string, unknown>) => boolean;
+    /** For `strings` over structured items: how an item is shown and how a typed token maps back (reusing the previous item keeps its other fields). */
+    listCodec?: {
+        show: (item: unknown) => string;
+        parse: (token: string, previous: readonly unknown[]) => unknown;
+    };
 }
 
 export const TARGET_FIELD: FieldMeta = {

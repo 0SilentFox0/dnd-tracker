@@ -1071,6 +1071,7 @@
       "school": "школа {school}",
       "spellLevels": "рівні {levels}",
       "damageKinds": "типи шкоди: {kinds}",
+      "fromSpell": "від закляття",
       "minAmount": "шкода ≥ {n}",
       "rest": "{kind, select, short {короткий відпочинок} long {довгий відпочинок} other {відпочинок}}",
       "reactionAlly": "за союзника",

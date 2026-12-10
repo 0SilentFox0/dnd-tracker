@@ -351,6 +351,45 @@ describe('JSON row references', () => {
     });
 });
 
+describe('JSON row references inside chooseOne', () => {
+    it('remaps the unitId of every summon option both ways', () => {
+        const value = {
+            spellEffects: [
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        { kind: 'summon', unitId: 'u1' },
+                        { kind: 'summon', unitId: 'u2' },
+                    ],
+                },
+            ],
+        };
+
+        const slugged = mapJsonRefs(
+            value,
+            (_, id) => ({ u1: 'imp', u2: 'wolf' })[id] ?? id
+        );
+
+        expect(slugged).toEqual({
+            spellEffects: [
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        { kind: 'summon', unitId: 'imp' },
+                        { kind: 'summon', unitId: 'wolf' },
+                    ],
+                },
+            ],
+        });
+        expect(
+            mapJsonRefs(
+                slugged,
+                slugsToIds({ units: { imp: 'u1', wolf: 'u2' } })
+            )
+        ).toEqual(value);
+    });
+});
+
 describe('modulesMismatch', () => {
     const withModules = (modules?: string[]): TemplateManifest => ({
         ...manifest,

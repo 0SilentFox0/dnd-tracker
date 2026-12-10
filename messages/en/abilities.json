@@ -199,6 +199,7 @@
     "wfrpEffectEmpty": "Set at least one effect field",
     "downtimeModEmpty": "Set at least one of SL, unit die, coins or alternative skills",
     "downtimeModEarnOnly": "Coins and alternative skills apply to Earn only",
+    "spellFailureExclusive": "Somatic-only and verbal-only cannot both be set",
     "testModEmpty": "Set at least one of SL, advantage or difficulty steps",
     "forcedActionTurnStart": "Forced action works only with the turn start trigger",
     "sizeRange": "Set at least one size bound; min must not exceed max",

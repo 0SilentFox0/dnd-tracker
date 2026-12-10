@@ -15,6 +15,7 @@ import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
 import { buildRestBlock } from '@/lib/utils/characters/sheet/rest-block';
+import { targetsOf } from '@/lib/utils/characters/sheet/targets';
 import { signed } from '@/lib/utils/common/format';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -231,10 +232,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
         initiative: staticInitiative(p, [p], rules),
         speed: p.combatStats.speed,
         morale: p.combatStats.morale,
-        targets: {
-            min: p.combatStats.minTargets ?? 1,
-            max: p.combatStats.maxTargets ?? 1,
-        },
+        targets: targetsOf(p),
         immunities: input.immunities,
         languages: strings(c.languages),
         proficiencies: [

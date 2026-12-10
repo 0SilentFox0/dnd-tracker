@@ -1072,6 +1072,7 @@
       "spellLevels": "levels {levels}",
       "damageKinds": "damage types: {kinds}",
       "minAmount": "damage ≥ {n}",
+      "fromSpell": "from a spell",
       "reactionAlly": "for an ally",
       "rest": "{kind, select, short {short rest} long {long rest} other {rest}}",
       "rangeFt": "range ≤ {n} ft"

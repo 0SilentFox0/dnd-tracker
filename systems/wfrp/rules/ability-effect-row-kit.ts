@@ -20,3 +20,12 @@ export const options = (values: readonly string[]) =>
 
 export const apply = (input: { participants: unknown }) =>
     ({ participants: input.participants, messages: [] }) as never;
+
+/** Quality refs are edited as a list of keys; a retyped known key keeps its value, condition and minSl. */
+export const QUALITY_LIST_CODEC: NonNullable<FieldMeta['listCodec']> = {
+    show: (q) => (q as { key: string }).key,
+    parse: (token, previous) =>
+        previous.find((q) => (q as { key: string }).key === token) ?? {
+            key: token,
+        },
+};

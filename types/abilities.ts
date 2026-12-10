@@ -107,6 +107,7 @@ export type AbilityEvent =
           actorId: string | null;
           targetId: string;
           amount: number;
+          fromSpell?: true;
       }
     | {
           type: 'saveResolved';

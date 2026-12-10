@@ -5,6 +5,7 @@ import {
     dropDeadSensors,
     pruneExpiredMapEffects,
 } from '@/lib/utils/battle/fog/sensors';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { placeParticipants } from '@/lib/utils/battle/grid/placement';
 import { placeRevived } from '@/lib/utils/battle/grid/revive-placement';
 import { lineText } from '@/lib/utils/battle/log/lines';
@@ -156,7 +157,12 @@ export function withPlacement(
             ],
         };
 
-    const returned = settleReturns(scene.participants, result.participants, map);
+    const returned = settleReturns(
+        scene.participants,
+        result.participants,
+        map,
+        cellFeetOf(rules)
+    );
 
     if (returned.participants !== result.participants)
         result = {

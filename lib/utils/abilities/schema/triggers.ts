@@ -47,6 +47,7 @@ export const TriggerSchema = z.discriminatedUnion('event', [
     z.object({
         event: z.literal('healed'),
         role: z.enum(['target', 'healer']),
+        fromSpell: z.literal(true).optional(),
     }),
     z.object({
         event: z.literal('saveResolved'),

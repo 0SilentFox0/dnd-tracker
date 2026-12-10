@@ -16178,7 +16178,8 @@
           "name": "Closes when healed",
           "trigger": {
             "event": "healed",
-            "role": "target"
+            "role": "target",
+            "fromSpell": true
           },
           "effects": [
             {

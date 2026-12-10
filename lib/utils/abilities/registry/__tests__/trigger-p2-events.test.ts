@@ -94,6 +94,20 @@ describe('p2 event triggers', () => {
         expect(m({ event: 'healed', role: 'healer' }, e, b)).toBe(false);
     });
 
+    it('healed with fromSpell ignores healing that is not from a spell', () => {
+        const base: AbilityEvent = {
+            type: 'healed',
+            actorId: 'a',
+            targetId: 'b',
+            amount: 4,
+        };
+
+        const t: Trigger = { event: 'healed', role: 'target', fromSpell: true };
+
+        expect(m(t, base, b)).toBe(false);
+        expect(m(t, { ...base, fromSpell: true }, b)).toBe(true);
+    });
+
     it('saveResolved filters by result, role and ability', () => {
         const e: AbilityEvent = {
             type: 'saveResolved',

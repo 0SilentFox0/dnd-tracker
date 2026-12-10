@@ -202,10 +202,14 @@ export const TRIGGER_REGISTRY: { [E in TriggerEvent]: TriggerDefinition<E> } = {
                 input: 'select',
                 options: [{ value: 'target' }, { value: 'healer' }],
             },
+            { name: 'fromSpell', input: 'toggle', optional: true },
         ],
         matches: (t, e, o) =>
             e.type === 'healed' &&
+            (!t.fromSpell || !!e.fromSpell) &&
             (t.role === 'target' ? e.targetId : e.actorId) === id(o),
+        describe: (t) =>
+            t.fromSpell ? [seg('summary.triggers.fromSpell')] : [],
     },
     saveResolved: {
         event: 'saveResolved',

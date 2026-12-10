@@ -10,13 +10,18 @@ export const SPELL_FLAG_SCHEMAS = [
         maxLevel: z.number().int().min(0).max(9).optional(),
         upcastLevel: z.literal(true).optional(),
     }),
-    z.object({
-        ...linkableFlagBase,
-        flag: z.literal('spellFailure'),
-        percent: z.number().int().min(1).max(100),
-        somaticOnly: z.literal(true).optional(),
-        verbalOnly: z.literal(true).optional(),
-    }),
+    z
+        .object({
+            ...linkableFlagBase,
+            flag: z.literal('spellFailure'),
+            percent: z.number().int().min(1).max(100),
+            somaticOnly: z.literal(true).optional(),
+            verbalOnly: z.literal(true).optional(),
+        })
+        .refine((f) => !(f.somaticOnly && f.verbalOnly), {
+            message: 'abilities.validation.spellFailureExclusive',
+            path: ['verbalOnly'],
+        }),
     z.object({
         ...flagBase,
         flag: z.literal('revealed'),

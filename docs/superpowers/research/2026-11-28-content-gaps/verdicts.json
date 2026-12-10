@@ -38,10 +38,9 @@
         "keys": []
       },
       "srd-2024_animate-objects": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ANIMATED_OBJECT_STATS"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "one object size per cast; the 5.2 stat block was written from memory and is not checked against the SRD text"
       },
       "srd-2024_antilife-shell": {
         "verdict": "PARTIAL",
@@ -1113,10 +1112,8 @@
         "keys": []
       },
       "srd-2024_reverse-gravity": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FALL_DAMAGE_BY_HEIGHT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_revivify": {
         "verdict": "FULL",

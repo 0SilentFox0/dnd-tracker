@@ -1,4 +1,11 @@
-import { apply, castNum, num, type Of, options } from './ability-effect-row-kit';
+import {
+    apply,
+    castNum,
+    num,
+    type Of,
+    options,
+    QUALITY_LIST_CODEC,
+} from './ability-effect-row-kit';
 import {
     ailment,
     armourWear,
@@ -349,7 +356,12 @@ const weaponQuality = {
                 optional: true,
                 options: options(['add', 'set']),
             },
-            { name: 'qualities', input: 'strings', optional: true },
+            {
+                name: 'qualities',
+                input: 'strings',
+                optional: true,
+                listCodec: QUALITY_LIST_CODEC,
+            },
             castNum('castSl', true),
             { name: 'ignoreAp', input: 'toggle', optional: true },
             { name: 'magical', input: 'toggle', optional: true },

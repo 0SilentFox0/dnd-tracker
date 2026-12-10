@@ -43,7 +43,7 @@ export const endsOnHealed = (n: number): SpellEffect =>
     endsOn(
         'ends-on-healed',
         'Closes when healed',
-        { event: 'healed', role: 'target' },
+        { event: 'healed', role: 'target', fromSpell: true },
         n
     );
 

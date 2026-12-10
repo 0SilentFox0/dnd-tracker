@@ -438,6 +438,7 @@
   "battleUnknownOperation": "Невідома бойова операція",
   "battleUnreachable": "Туди не дійти: зайнято, закрито ворогами або не вистачає руху",
   "battleUsesExhausted": "Ліміт використань вичерпано",
+  "battleVerbalCastBlocked": "Кастер не може говорити, тож заклинання з вербальним компонентом заблоковані",
   "battleVersionRequired": "Потрібна версія бою",
   "characterAccessDenied": "Доступ заборонено",
   "characterAvatarEditorOnly": "Аватар із файлу або зовнішнього URL додайте у редакторі персонажа",

@@ -1,5 +1,11 @@
+import { D20_MATH } from '../attack/roll';
+import { rollD20WithMode } from '../dice/roll-d20';
 import { selfOrAllyWith } from './self-or-ally';
 
+import {
+    forcedRollMode,
+    rollModeReasonsOf,
+} from '@/lib/utils/battle/attack/bonus-math';
 import {
     effectiveAttack,
     findParticipant,
@@ -8,7 +14,8 @@ import {
     textRef,
     withActiveEffects,
 } from '@/lib/utils/battle/kit';
-import { diceAverage, rollDice, rollDie } from '@/lib/utils/common/dice';
+import { diceAverage, rollDice } from '@/lib/utils/common/dice';
+import type { Ruleset } from '@/lib/utils/rules';
 import type { ActiveEffect, BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -64,6 +71,8 @@ export function runBreakFree(input: {
     participants: BattleParticipant[];
     targetId?: string;
     rng: () => number;
+    rules: Ruleset;
+    map?: BattleMapConfig | null;
 }): { participants: BattleParticipant[]; message: LogLine } {
     const { actor, participants, rng } = input;
 
@@ -81,7 +90,14 @@ export function runBreakFree(input: {
 
     const attack = bestAttack(actor, web);
 
-    const d20 = rollDie(20, rng);
+    const { mode } = forcedRollMode(
+        rollModeReasonsOf(D20_MATH, actor, attack, participants, {
+            rules: input.rules,
+            map: input.map,
+        })
+    );
+
+    const d20 = rollD20WithMode(mode, rng).roll;
 
     const roll = d20 + attack.attackBonus;
 
@@ -95,9 +111,12 @@ export function runBreakFree(input: {
             }),
         };
 
+    const dice =
+        rollDice(attack.damageDice, rng) +
+        (d20 === NAT_HIT ? rollDice(attack.damageDice, rng) : 0);
+
     const damage =
-        (rollDice(attack.damageDice, rng) + (attack.damageBonus ?? 0)) *
-        damageFactor(web, attack.damageType);
+        (dice + (attack.damageBonus ?? 0)) * damageFactor(web, attack.damageType);
 
     const hp = web.hp - damage;
 

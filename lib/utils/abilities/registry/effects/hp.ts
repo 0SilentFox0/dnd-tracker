@@ -291,6 +291,7 @@ export function applyHeal(
                 actorId: input.ownerId,
                 targetId: id,
                 amount: hp - before,
+                fromSpell: input.event.type === 'spellCast',
             });
 
         if (ev) events.push(ev);
