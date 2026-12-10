@@ -1,4 +1,8 @@
 {
+  "2026-12-10-dice-style": {
+    "title": "Your own dice",
+    "body": "Pick a dice look in Profile → Dice: a preset, material, colors or your own picture. Everyone in your campaigns sees your dice when you roll."
+  },
   "2026-12-09-character-creation-5e": {
     "title": "5e character creation: rolls, class saves, skills ledger",
     "body": "Ability scores can be rolled (4d6, drop lowest), the chosen class's saving throws are preselected, and the skills block shows where each proficiency comes from: race, class, background. The DM can set a skill level by hand (half proficiency, proficiency, expertise) and create a custom background right in the wizard. Bards add half their proficiency bonus to unproficient skills."

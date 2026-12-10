@@ -100,7 +100,8 @@ export function computeRig(
     const dist = Math.max(
         needW / (t * aspect * GRID_MAX_W),
         needH / (t * GRID_MAX_H),
-        (2 * DIE_RADIUS * height) / (2 * t * dieSizePx({ width, height }))
+        (2 * DIE_RADIUS * height) /
+            (2 * t * dieSizePx({ width, height }))
     );
 
     const elevation = (76 * Math.PI) / 180;

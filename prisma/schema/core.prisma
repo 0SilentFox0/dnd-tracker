@@ -17,6 +17,7 @@ model User {
   locale              String?
   timeZone            String?              @map("time_zone")
   palette             String?
+  diceStyle           Json?                @map("dice_style")
   createdAt           DateTime             @default(now())
   campaignMembers     CampaignMember[]
   dmCampaigns         Campaign[]           @relation("DMCampaigns")

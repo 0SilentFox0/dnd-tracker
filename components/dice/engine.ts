@@ -20,10 +20,12 @@ import {
     type Vec3,
 } from '@/lib/utils/battle/fx/dice';
 import type { DieSides } from '@/types/battle-actions';
+import type { DiceStyle } from '@/types/dice-style';
 
 export interface DiceEngine {
     roll(spec: DiceThrowSpec): Promise<void>;
     cancel(): void;
+    preload(urls: string[]): void;
     dispose(): void;
 }
 
@@ -49,7 +51,9 @@ export interface Backend {
         dropped?: boolean;
         tens?: boolean;
         units?: boolean;
+        style?: DiceStyle;
     }) => DieHandle;
+    preload: (urls: string[]) => void;
     render: () => void;
     dispose: () => void;
 }
@@ -205,6 +209,7 @@ export function createDiceEngine(
             });
         },
         cancel: stop,
+        preload: (urls) => backend.preload(urls),
         dispose() {
             stop();
             observer.disconnect();

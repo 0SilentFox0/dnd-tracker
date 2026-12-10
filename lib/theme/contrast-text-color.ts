@@ -9,7 +9,7 @@ export function normalizeHexColor(color: string): string {
     return /^#[\da-f]{6}$/.test(value) ? value : INVALID_COLOR_FALLBACK;
 }
 
-function luminance(hex: string): number {
+export function luminance(hex: string): number {
     const pairs = hex.slice(1).match(/[\da-f]{2}/g);
 
     const channels = pairs?.map((value) => parseInt(value, 16) / 255) ?? [
@@ -37,4 +37,12 @@ export function contrastTextColor(background: string): '#000000' | '#ffffff' {
     const contrastWithWhite = 1.05 / (relativeLuminance + 0.05);
 
     return contrastWithBlack >= contrastWithWhite ? '#000000' : '#ffffff';
+}
+
+export function contrastRatio(a: string, b: string): number {
+    const la = luminance(normalizeHexColor(a));
+
+    const lb = luminance(normalizeHexColor(b));
+
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }

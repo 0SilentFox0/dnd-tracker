@@ -36,6 +36,7 @@ vi.mock('@/components/dice/DiceStage', () => ({
         useImperativeHandle(ref, () => ({
             play: h.dicePlay,
             cancel: h.diceCancel,
+            preload: () => undefined,
         }));
 
         return null;
@@ -44,6 +45,7 @@ vi.mock('@/components/dice/DiceStage', () => ({
 vi.mock('@/lib/hooks/battle', () => ({
     fireFxImpact: h.fire,
     useFxEnabled: () => ({ enabled: true }),
+    useDiceStyleResolver: () => ({ styled: (s: unknown) => s, styles: [] }),
     useBattleFxQueue: () => ({
         current: h.current,
         queue: [h.current],
@@ -245,6 +247,27 @@ describe('BattleFxLayer', () => {
             await vi.advanceTimersByTimeAsync(0);
         });
         expect(h.done).toHaveBeenCalledWith('d1');
+        expect(h.diceCancel).not.toHaveBeenCalled();
+    });
+
+    it('a re-render with a new style resolver mid-roll does not restart the throw', async () => {
+        h.current = {
+            key: 'act4:dice',
+            archetype: 'dice',
+            dice: { seed: 1, groups: [] },
+        } as typeof h.current;
+        h.dicePlay.mockReturnValue(new Promise(() => undefined));
+
+        const { rerender } = render(<BattleFxLayer />);
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(10);
+        });
+        rerender(<BattleFxLayer />);
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(10);
+        });
+        expect(h.dicePlay).toHaveBeenCalledTimes(1);
         expect(h.diceCancel).not.toHaveBeenCalled();
     });
 

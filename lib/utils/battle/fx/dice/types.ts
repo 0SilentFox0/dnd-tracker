@@ -1,4 +1,5 @@
 import type { DieSides } from '@/types/battle-actions';
+import type { DiceStyle } from '@/types/dice-style';
 
 export interface DieFx {
     sides: DieSides;
@@ -7,4 +8,6 @@ export interface DieFx {
     dropped?: boolean;
     tens?: boolean;
     units?: boolean;
+    rollerId?: string;
+    style?: DiceStyle;
 }

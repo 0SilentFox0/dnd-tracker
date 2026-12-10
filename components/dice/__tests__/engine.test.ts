@@ -28,6 +28,7 @@ function fakeBackend() {
         resize: vi.fn(),
         render: vi.fn(),
         dispose: vi.fn(),
+        preload: vi.fn(),
         createDie: vi.fn(() => {
             const h = { setPose: vi.fn(), dispose: vi.fn() };
 

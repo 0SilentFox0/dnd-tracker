@@ -142,8 +142,8 @@ const MISS = {
 };
 
 const THROWS = [
-    { seed: 0, groups: [[{ sides: 20, value: 15 }]] },
-    { seed: 2, groups: [[{ sides: 8, value: 5 }]] },
+    { seed: 0, groups: [[{ sides: 20, value: 15, rollerId: 'p1' }]] },
+    { seed: 2, groups: [[{ sides: 8, value: 5, rollerId: 'p1' }]] },
 ];
 
 const CAST = {

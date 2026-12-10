@@ -28,6 +28,10 @@ const h = vi.hoisted(() => ({
     },
 }));
 
+vi.mock('@/lib/hooks/account', async (orig) => ({
+    ...(await orig<object>()),
+    useDiceStyle: () => ({ style: {}, saved: null, isLoading: false }),
+}));
 vi.mock('@/lib/hooks/characters', async (orig) => ({
     ...(await orig<object>()),
     useSheetRoll: () => h.roll,

@@ -99,6 +99,16 @@ const AI_IN_ASSISTANT_PATTERN = {
 };
 
 const DICE_SCENE_FILE = 'components/dice/scene.ts';
+const DICE_THREE_FILES = [
+    DICE_SCENE_FILE,
+    'components/dice/materials.ts',
+    'components/dice/die-factory.ts',
+    'components/dice/face-pose.ts',
+    'components/dice/showcase.ts',
+    'components/dice/showcase-stage.ts',
+    'components/dice/showcase-textures.ts',
+    'components/dice/preset-render.ts',
+];
 
 const MODE_IMPORT_PATTERN = {
     group: [
@@ -481,7 +491,7 @@ const eslintConfig = defineConfig([
     },
     {
         files: ['**/*.{ts,tsx,js,jsx}'],
-        ignores: [DICE_SCENE_FILE],
+        ignores: DICE_THREE_FILES,
         rules: {
             'no-restricted-imports': [
                 'error',
@@ -903,7 +913,7 @@ const eslintConfig = defineConfig([
         rules: { 'raw-controls/no-raw-control': 'error' },
     },
     {
-        files: [DICE_SCENE_FILE],
+        files: DICE_THREE_FILES,
         rules: {
             'no-restricted-imports': [
                 'error',

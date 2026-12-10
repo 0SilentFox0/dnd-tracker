@@ -626,6 +626,10 @@ Spell reducer/payload facade — `flows/spell-flow.ts` (guards — `spell-flow-g
 - **Study:** d20 core-дія (`systems/d20/rules/actions/{study,run/handlers}.ts`), кидає Investigation проти `zone.dc` для кожної ілюзорної зони в межах 60 фт і проти `studyDc` ефектів на собі; успіх додає глядача в `seenThroughBy` або знімає ефект (мутація повертає `map`). Реакції й нових маршрутів немає. Сенсор дистанційного зору крізь ілюзію не бачить; зона, що дрейфує на істоту, її не «навчає».
 - **Тики:** `dot.tick: 'sourceTurnStart'` — див. [abilities.md](abilities.md).
 
+## Вигляд кубиків у FX
+
+Кожен кубик у `DiceFxGroup` несе `rollerId` (хто кинув; для рятівних кидків заклинання - власники цілей), `styleDice` (`lib/utils/battle/fx/dice/style.ts`) підставляє `DiceStyle` через резолвер `useDiceStyleResolver` (`lib/hooks/battle/fx`) на основі `useCampaignDiceStyles` і `initiativeOrder` (учасник поза чергою або без стилю = Classic). Картинка вантажиться асинхронно, кидок її не чекає; збій картинки/CORS мовчки дає Classic-грані (`console.warn`). Рендер: `components/dice/{die-factory,atlas,materials,images}.ts` (той самий `die-factory`, що й вітрина в налаштуваннях; матеріали й пресети — [platform.md](platform.md#вигляд-кубиків-dice-style)). Підписи d% у атласі 0.74× розміру, щоб двозначні числа вміщалися на грані.
+
 ## Бойова частина Ч12 (покриття здібностей)
 
 - **Поза мапою:** `leaveMap` (schema `abilities/schema/leave-map.ts`) отримав `regurgitate {damage, dc, feet}`, `conditions` (blinded/restrained на час утримання), `maxHeld` і `dot.tick: 'sourceTurnStart'`. Лічильник `battleData.swallowDamage` на господарі (`participant/swallow.ts`): росте на `damageTaken` лише від утримуваного з `regurgitate`, скидається на старті ходу господаря й очищається на кінці кожного ходу; на кінці ходу при досягненні порога господар кидає Con, провал викидає всіх Prone поруч (`settleReturns` шукає клітинку в межах `regurgitate.feet`, інакше — найближчу вільну). `freeFromGrappler` (`grapple-links.ts`) знімає захват проковтнутого, а також захват пушера при відльоті `push` не в сусідню клітинку.

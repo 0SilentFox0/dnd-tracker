@@ -1,3 +1,4 @@
+import { USER_DICE_IMAGES_BUCKET } from '@/lib/constants/dice-style';
 import { BATTLE_MUSIC_BUCKET } from '@/lib/constants/music';
 import { USER_AVATARS_BUCKET } from '@/lib/constants/profile';
 import { SCENE_SLIDES_BUCKET } from '@/lib/constants/show';
@@ -11,7 +12,11 @@ export type StoragePlan = { bucket: string; paths: string[] }[];
 
 // Owner-prefixed buckets only. Icon buckets are immutable and compendium-media is
 // hash-addressed and shared between campaigns, so neither is ever touched.
-const USER_BUCKETS = [USER_AVATARS_BUCKET, SOUNDBOARD_BUCKET];
+const USER_BUCKETS = [
+    USER_AVATARS_BUCKET,
+    USER_DICE_IMAGES_BUCKET,
+    SOUNDBOARD_BUCKET,
+];
 
 const CAMPAIGN_BUCKETS = [
     AVATARS_BUCKET,

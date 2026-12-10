@@ -16,6 +16,7 @@ const toDie = (group: DiceRollGroup) => {
     return group.dice.map((d) => ({
         sides: d.sides,
         value: d.value,
+        rollerId: group.rollerId,
         ...(d.chosen && { chosen: true }),
         ...(pick && !d.chosen && { dropped: true }),
     }));
@@ -49,7 +50,12 @@ export function diceThrowsOf(action: BattleAction): DiceThrowSpec[] {
         ? [
               {
                   seed: PERCENTILE_SEED_BASE + action.actionIndex,
-                  groups: [systemDice],
+                  groups: [
+                      systemDice.map((d) => ({
+                          ...d,
+                          rollerId: action.actorId,
+                      })),
+                  ],
               },
           ]
         : [];

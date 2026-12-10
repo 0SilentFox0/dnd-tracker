@@ -1290,6 +1290,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'handoff',
     },
     {
+        route: 'campaigns/[id]/dice-styles',
+        methods: ['GET'],
+        task: 18,
+        adapter: 'ui-only dice styles',
+        state: 'handoff',
+    },
+    {
         route: 'campaigns/[id]/dm-requests',
         methods: ['GET'],
         task: 9,
