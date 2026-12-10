@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { bumpContentVersion } from '@/lib/server/campaigns/version';
 import { updateUnitProfileSchema } from '@/lib/server/units/profile-schema';
 import {
     readUnitProfile,
@@ -57,7 +58,7 @@ export function putUnitProfileHandler(
     campaignId: string,
     unitId: string
 ) {
-    return withDM(campaignId, 'save unit profile', async () => {
+    return withDM(campaignId, 'save unit profile', async ({ campaign }) => {
         const owned = await ownedUnit(campaignId, unitId);
 
         if (owned instanceof NextResponse) return owned;
@@ -107,6 +108,9 @@ export function putUnitProfileHandler(
                     unitId
                 ),
             });
+
+        if (campaign.kind === 'template')
+            await bumpContentVersion(prisma, campaignId);
 
         const response: UnitProfileResponse = { profile: saved, canEdit: true };
 

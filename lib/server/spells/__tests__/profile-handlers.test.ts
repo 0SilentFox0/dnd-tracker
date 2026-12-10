@@ -9,6 +9,7 @@ const m = vi.hoisted(() => ({
     createProfile: vi.fn(),
     update: vi.fn(),
     findCampaign: vi.fn(),
+    bump: vi.fn(),
     ownedPath: vi.fn(),
 }));
 
@@ -22,6 +23,9 @@ vi.mock('@/lib/db', () => ({
         },
         campaign: { findUnique: m.findCampaign },
     },
+}));
+vi.mock('@/lib/server/campaigns/version', () => ({
+    bumpContentVersion: m.bump,
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: m.access,
@@ -59,7 +63,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 describe('spell profile handlers', () => {
     beforeEach(() => {
         vi.resetAllMocks();
-        m.dm.mockResolvedValue({ isDM: true, userId: 'u' });
+        m.dm.mockResolvedValue({
+            isDM: true,
+            userId: 'u',
+            campaign: { kind: 'campaign' },
+        });
         m.access.mockResolvedValue({ isDM: true, userId: 'u' });
         m.findSpell.mockResolvedValue({ campaignId: 'c1' });
         m.findProfile.mockResolvedValue(null);
@@ -136,6 +144,24 @@ describe('spell profile handlers', () => {
         });
 
         expect(res.status).toBe(200);
+    });
+
+    it('bumps contentVersion only when saving into a template', async () => {
+        m.update.mockResolvedValue(row({ version: 2 }));
+
+        await call({ expectedVersion: 1, gallery: [] });
+
+        expect(m.bump).not.toHaveBeenCalled();
+
+        m.dm.mockResolvedValue({
+            isDM: true,
+            userId: 'u',
+            campaign: { kind: 'template' },
+        });
+
+        await call({ expectedVersion: 1, gallery: [] });
+
+        expect(m.bump).toHaveBeenCalledWith(expect.anything(), 'c1');
     });
 
     it('returns 400 profileTooLarge for an oversized lore', async () => {

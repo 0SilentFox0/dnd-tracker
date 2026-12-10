@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { bumpContentVersion } from '@/lib/server/campaigns/version';
 import { updateSpellProfileSchema } from '@/lib/server/spells/profile-schema';
 import {
     readSpellProfile,
@@ -45,7 +46,7 @@ export function putSpellProfileHandler(
     campaignId: string,
     spellId: string
 ) {
-    return withDM(campaignId, 'save spell profile', async () => {
+    return withDM(campaignId, 'save spell profile', async ({ campaign }) => {
         const owned = await ownedSpell(campaignId, spellId);
 
         if (owned instanceof NextResponse) return owned;
@@ -95,6 +96,9 @@ export function putSpellProfileHandler(
                     spellId
                 ),
             });
+
+        if (campaign.kind === 'template')
+            await bumpContentVersion(prisma, campaignId);
 
         const response: SpellProfileResponse = { profile: saved, canEdit: true };
 
