@@ -64,6 +64,36 @@ describe('spellIssues', () => {
         }
     );
 
+    it('accepts a map effect on a native row with a self attribute', () => {
+        const sight: Row = {
+            name: 'Fixture Eye',
+            level: 1,
+            cost: 'action',
+            description: 'A spectral eye the caster steers while blind.',
+            casting: {
+                magic: {
+                    cn: 0,
+                    kind: 'miracle',
+                    overcast: null,
+                    attribute: {
+                        condition: 'blinded',
+                        levels: 1,
+                        rounds: { formula: 'fb' },
+                        lock: true,
+                    },
+                },
+            },
+            targeting: { kind: 'self' },
+            dice: 0,
+            spellEffects: [
+                { kind: 'remoteSensor', rounds: { formula: 'fb' }, at: 'caster' },
+            ],
+            lists: ['Rites of the Banner'],
+        };
+
+        expect(spellIssues(sight)).toEqual([]);
+    });
+
     it('accepts a dice damage row', () => {
         expect(spellIssues(emberDart)).toEqual([]);
     });

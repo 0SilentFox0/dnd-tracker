@@ -729,12 +729,12 @@ export function spellIssues(row: Row): string[] {
     ).filter(
         (e) =>
             !(
-                row.executionMode === 'utility' &&
                 isRecord(e) &&
-                (['askDm', 'sheetEffect', 'worldTravel'].includes(
-                    String(e.kind)
-                ) ||
-                    BATTLE_MAP_KINDS.includes(String(e.kind)))
+                (BATTLE_MAP_KINDS.includes(String(e.kind)) ||
+                    (row.executionMode === 'utility' &&
+                        ['askDm', 'sheetEffect', 'worldTravel'].includes(
+                            String(e.kind)
+                        )))
             )
     );
 

@@ -2861,10 +2861,8 @@
         "keys": []
       },
       "prowler-sight": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SENSOR_SELF_BLIND"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "quick-mould": {
         "verdict": "FULL",
@@ -2879,10 +2877,8 @@
         "keys": []
       },
       "scout-sight": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SENSOR_SELF_BLIND"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "smelt-touch": {
         "verdict": "PARTIAL",
@@ -3031,10 +3027,8 @@
         "keys": []
       },
       "bone-binding": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "crawling-plague": {
         "verdict": "FULL",
