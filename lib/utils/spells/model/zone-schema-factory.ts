@@ -50,6 +50,7 @@ export const zoneSchema = <N extends z.ZodType>(rounds: N) =>
             blocksTeleport: ZoneTeleportSchema.optional(),
             blocksSpells: ZoneSpellBlockSchema.optional(),
             hidden: z.literal(true).optional(),
+            sustainable: z.literal(true).optional(),
             consumeOnFire: z.literal(true).optional(),
             suppress: z.literal('magic').optional(),
             gas: z.literal(true).optional(),

@@ -85,6 +85,10 @@ const DispelPanel = dynamic(() =>
     import('./battle/DispelPanel').then((m) => m.DispelPanel)
 );
 
+const SustainZonePanel = dynamic(() =>
+    import('./battle/SustainZonePanel').then((m) => m.SustainZonePanel)
+);
+
 const PsychologyPanel = dynamic(() =>
     import('./battle/PsychologyPanel').then((m) => m.PsychologyPanel)
 );
@@ -105,7 +109,12 @@ const battle: SystemBattleUi = {
     ChannelLabel,
     ConditionTestPanel,
     ConditionsDialog: SystemConditionsDialog,
-    heroPanels: [MomentumPanel, PsychologyPanel, DispelPanel],
+    heroPanels: [
+        MomentumPanel,
+        PsychologyPanel,
+        DispelPanel,
+        SustainZonePanel,
+    ],
     dialogs: [FateReactionDialog],
     notices: [FateWaitingNotice],
 };

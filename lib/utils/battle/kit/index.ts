@@ -40,6 +40,7 @@ export {
 } from '@/lib/utils/abilities/engine/core/usage';
 export type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
 export { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
+export { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
 export { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 export {
     ABILITY_OPTIONS,

@@ -3,6 +3,7 @@ import type { SpellZoneRuntime } from '@/types/battle-grid';
 
 const FLAG_KEYS = [
     'hidden',
+    'sustainable',
     'consumeOnFire',
     'suppress',
     'gas',

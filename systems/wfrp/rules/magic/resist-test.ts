@@ -93,6 +93,7 @@ export function wfrpResistTest(ctx: ResistTestCtx): ResistTestResult {
         {
             ...resolved.ref,
             groups: [WFRP_TEST_GROUPS.resistMagic],
+            opponentId: ctx.caster.basicInfo.id,
             ...(resolved.skill === 'cool' && {
                 situations: ['resistInfluence'],
             }),

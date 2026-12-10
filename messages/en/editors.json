@@ -438,6 +438,7 @@
       "barrierTags": "Tags (comma-separated)",
       "hidden": "Hidden until triggered",
       "consumeOnFire": "Disappears after triggering",
+      "sustainable": "Caster can sustain it with an action",
       "suppress": "Suppresses magic",
       "onTurnEnd": "On turn end trigger",
       "onMove": "Trigger per distance moved",

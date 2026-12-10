@@ -302,6 +302,7 @@ export const WfrpTestModSchema = z
         when: z.string().refine(isSituation).optional(),
         unitsSl: z.literal(true).optional(),
         exceptSpec: z.array(z.string().min(1).max(40)).min(1).max(4).optional(),
+        vsMark: z.string().min(1).max(40).optional(),
     })
     .refine(
         (e) =>

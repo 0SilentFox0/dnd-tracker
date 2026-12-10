@@ -2392,10 +2392,9 @@
         "keys": []
       },
       "cleansing-burn": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SUSTAIN_CHANNEL"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "sustaining is a Channelling action extending the zone by a round; the Endurance test every 30 minutes is out of combat"
       },
       "gentle-hands": {
         "verdict": "FULL",
@@ -2783,10 +2782,9 @@
         "keys": []
       },
       "huntmaster-trail": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "VS_MARK_BONUS"
-        ]
+        "verdict": "FULL",
+        "keys": [],
+        "reason": "combat only: the +1 SL applies against the marked quarry; not losing the trail outside combat stays narrative"
       },
       "hush-field": {
         "verdict": "FULL",

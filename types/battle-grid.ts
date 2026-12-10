@@ -243,6 +243,7 @@ export interface SpellZoneRuntime {
     };
     blocksSpells?: { maxLevel?: number };
     hidden?: true;
+    sustainable?: true;
     consumeOnFire?: true;
     suppress?: 'magic';
     gas?: true;

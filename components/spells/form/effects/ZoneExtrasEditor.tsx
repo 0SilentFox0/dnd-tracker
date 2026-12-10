@@ -257,6 +257,16 @@ export function ZoneExtrasEditor({
                 }
             />
             <Toggle
+                id={`${path}.sustainable`}
+                checked={!!zone.sustainable}
+                label={z('sustainable')}
+                onChange={(on) =>
+                    onChange(
+                        patchZone(zone, { sustainable: on ? true : undefined })
+                    )
+                }
+            />
+            <Toggle
                 id={`${path}.suppress`}
                 checked={zone.suppress === 'magic'}
                 label={z('suppress')}

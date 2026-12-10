@@ -68,6 +68,7 @@
   "secondAttackUnavailable": "The second attack is unavailable",
   "skillUntrained": "The skill is untrained, so the test is not possible",
   "speciesProfileNotReady": "This species has no creation profile yet",
+  "sustainNoZone": "There is no zone you can sustain",
   "systemDraftInvalid": "The hero creation choices are invalid",
   "noFortune": "The hero has no Fortune",
   "powerUsed": "This power was already used this session",

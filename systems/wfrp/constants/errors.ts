@@ -36,6 +36,7 @@ export const WFRP_ERRORS = {
     DISENGAGE_REQUIRED: 'wfrpErrors.disengageRequired',
     DISENGAGE_SKILL_MISSING: 'wfrpErrors.disengageSkillMissing',
     DISENGAGE_SURROUNDED: 'wfrpErrors.disengageSurrounded',
+    SUSTAIN_NO_ZONE: 'wfrpErrors.sustainNoZone',
     DISPEL_NO_TARGET: 'wfrpErrors.dispelNoTarget',
     DISPEL_OUT_OF_RANGE: 'wfrpErrors.dispelOutOfRange',
     DOWNTIME_DAYS_INVALID: 'wfrpErrors.downtimeDaysInvalid',
