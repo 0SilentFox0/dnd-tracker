@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { saveBumpingVersion } from '@/lib/server/profiles/save-bumping';
 import { updateUnitProfileSchema } from '@/lib/server/units/profile-schema';
 import {
     readUnitProfile,
@@ -93,11 +94,8 @@ export function putUnitProfileHandler(
                 return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
         }
 
-        const saved = await saveUnitProfile(
-            campaignId,
-            unitId,
-            expectedVersion,
-            patch
+        const saved = await saveBumpingVersion(campaignId, () =>
+            saveUnitProfile(campaignId, unitId, expectedVersion, patch)
         );
 
         if (!saved)

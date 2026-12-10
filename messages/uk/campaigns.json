@@ -169,6 +169,8 @@
       "backgrounds": "Передісторії",
       "units": "Юніти",
       "spells": "Заклинання",
+      "unitProfiles": "Профілі юнітів",
+      "spellProfiles": "Профілі заклинань",
       "mainSkills": "Основні скіли",
       "skills": "Скіли",
       "skillTrees": "Дерева прокачки",
@@ -230,6 +232,7 @@
     "settingsName": "Налаштування кампанії"
   },
   "sync": {
+    "profileSkipped": "Профіль {name} пропущено: він посилається на контент, не пов'язаний із цією кампанією",
     "compendiumNotSynced": "Матеріали ДМ компедіуму не входять у scopes source-sync; оновіть їх повторним JSON-імпортом або вручну"
   },
   "joinLink": {

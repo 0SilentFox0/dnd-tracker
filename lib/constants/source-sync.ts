@@ -5,14 +5,18 @@ import {
 
 export { SYNC_TABLE_SCOPES };
 
+export const SYNC_PROFILE_SCOPES = ['unitProfiles', 'spellProfiles'] as const;
+
+export type SyncProfileScope = (typeof SYNC_PROFILE_SCOPES)[number];
+
+type SyncScope = SyncTableScope | SyncProfileScope | 'rules' | 'settings';
+
 export const SYNC_SCOPES = [
     ...SYNC_TABLE_SCOPES,
+    ...SYNC_PROFILE_SCOPES,
     'rules',
     'settings',
-] as unknown as readonly [
-    SyncTableScope | 'rules' | 'settings',
-    ...Array<SyncTableScope | 'rules' | 'settings'>,
-];
+] as unknown as readonly [SyncScope, ...SyncScope[]];
 
 export const SYNC_STATUSES = [
     'new',

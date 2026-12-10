@@ -64,6 +64,10 @@ function ctx(
             settings: emptyBundle().settings,
             rules: HOMM_RULES,
             rows: local,
+            profiles: {
+                unitProfiles: new Map(),
+                spellProfiles: new Map(),
+            },
         },
         baseline: baselineFromBundle(base, tables),
         ignored,

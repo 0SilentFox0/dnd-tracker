@@ -1,7 +1,10 @@
+import type { SyncProfileScope } from '@/lib/constants/source-sync';
 import type { Bundle, BundleTable } from '@/lib/server/templates/bundle';
 import type { SourceSyncScope, SourceSyncStatus } from '@/types/campaigns';
 
-export type TableHashes = Partial<Record<BundleTable, Record<string, string>>>;
+export type TableHashes = Partial<
+    Record<BundleTable | SyncProfileScope, Record<string, string>>
+>;
 
 export type SyncState = {
     tables: TableHashes;
@@ -17,6 +20,13 @@ export type LocalRow = {
     sourceHash?: string | null;
 };
 
+export type LocalProfile = {
+    lore: unknown;
+    facts: unknown;
+    gallery: unknown;
+    version: number;
+};
+
 export interface SyncContext {
     campaignId: string;
     templateOverlay?: boolean;
@@ -27,6 +37,7 @@ export interface SyncContext {
         rules: unknown;
         credits?: string | null;
         rows: LocalRow[];
+        profiles: Record<SyncProfileScope, Map<string, LocalProfile>>;
     };
     baseline: SyncState;
     ignored: SyncState;

@@ -9,11 +9,14 @@ const m = vi.hoisted(() => ({
     createProfile: vi.fn(),
     update: vi.fn(),
     findCampaign: vi.fn(),
+    bump: vi.fn(),
+    tx: { tag: 'tx' },
     ownedPath: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
     prisma: {
+        $transaction: (cb: (tx: unknown) => unknown) => cb(m.tx),
         unit: { findFirst: m.findUnit },
         unitProfile: {
             findUnique: m.findProfile,
@@ -22,6 +25,9 @@ vi.mock('@/lib/db', () => ({
         },
         campaign: { findUnique: m.findCampaign },
     },
+}));
+vi.mock('@/lib/server/campaigns/version', () => ({
+    bumpContentVersion: m.bump,
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: m.access,
@@ -59,7 +65,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 describe('unit profile handlers', () => {
     beforeEach(() => {
         vi.resetAllMocks();
-        m.dm.mockResolvedValue({ isDM: true, userId: 'u' });
+        m.dm.mockResolvedValue({
+            isDM: true,
+            userId: 'u',
+            campaign: { kind: 'campaign' },
+        });
         m.access.mockResolvedValue({ isDM: true, userId: 'u' });
         m.findUnit.mockResolvedValue({ campaignId: 'c1' });
         m.findProfile.mockResolvedValue(null);
@@ -136,6 +146,44 @@ describe('unit profile handlers', () => {
         });
 
         expect(res.status).toBe(200);
+    });
+
+    it('bumps contentVersion inside the save transaction for any campaign', async () => {
+        m.update.mockResolvedValue(row({ version: 2 }));
+
+        await call({ expectedVersion: 1, gallery: [] });
+
+        expect(m.bump).toHaveBeenCalledWith(m.tx, 'c1');
+
+        m.bump.mockClear();
+        m.dm.mockResolvedValue({
+            isDM: true,
+            userId: 'u',
+            campaign: { kind: 'template' },
+        });
+
+        await call({ expectedVersion: 1, gallery: [] });
+
+        expect(m.bump).toHaveBeenCalledWith(m.tx, 'c1');
+    });
+
+    it('does not bump on a version conflict', async () => {
+        m.update.mockRejectedValue({ code: 'P2025' });
+
+        await call({ expectedVersion: 1, gallery: [] });
+
+        expect(m.bump).not.toHaveBeenCalled();
+    });
+
+    it('a failing bump fails the request (the transaction rolls the save back)', async () => {
+        m.update.mockResolvedValue(row({ version: 2 }));
+        m.bump.mockRejectedValue(new Error('boom'));
+
+        const res = await call({ expectedVersion: 1, gallery: [] }).catch(
+            (e) => e
+        );
+
+        expect(res instanceof Error || (res as Response).status >= 500).toBe(true);
     });
 
     it('returns 400 profileTooLarge for an oversized lore', async () => {

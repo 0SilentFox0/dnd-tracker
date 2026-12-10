@@ -500,9 +500,15 @@ describe('source access', () => {
 });
 
 describe('sync scopes', () => {
-    it('SYNC_SCOPES = bundle tables + rules + settings', () => {
+    it('SYNC_SCOPES = bundle tables + profiles + rules + settings', () => {
         expect([...SYNC_SCOPES].sort()).toEqual(
-            [...BUNDLE_TABLES.map((t) => t.key), 'rules', 'settings'].sort()
+            [
+                ...BUNDLE_TABLES.map((t) => t.key),
+                'unitProfiles',
+                'spellProfiles',
+                'rules',
+                'settings',
+            ].sort()
         );
     });
 });

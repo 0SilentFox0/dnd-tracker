@@ -23,6 +23,7 @@ import {
     pendingKey,
     tableOf,
 } from '@/lib/server/templates/sync/layered';
+import { isProfileScope } from '@/lib/server/templates/sync/profiles';
 import {
     createRefChecker,
     danglingWarnings,
@@ -84,6 +85,14 @@ export async function previewLayeredSelection(
     };
 }
 
+/** Layered campaigns read profiles from the base release, so profile scopes sent by a client are ignored rather than 409. */
+export const withoutProfileScopes = (
+    body: SourceSyncApplyInput
+): SourceSyncApplyInput => ({
+    apply: body.apply.filter((r) => !isProfileScope(r.scope)),
+    ignore: body.ignore.filter((r) => !isProfileScope(r.scope)),
+});
+
 export async function applyLayered(
     db: LayeredDb,
     campaignId: string,
@@ -111,7 +120,7 @@ export async function applyLayered(
                       })),
                   ignore: [],
               }
-            : body;
+            : withoutProfileScopes(body);
 
     const { items, ignored } = sourceSelection(all, refs);
 

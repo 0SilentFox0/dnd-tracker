@@ -6,7 +6,10 @@ import { clearBundleCache } from '@/lib/server/templates/bundle-cache';
 import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { importBundle } from '@/lib/server/templates/import-bundle';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
-import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
+import {
+    baselineFromBundle,
+    profileBaseline,
+} from '@/lib/server/templates/sync/hash';
 
 type Row = Record<string, unknown>;
 
@@ -27,6 +30,8 @@ export function createFakeSyncDb() {
         ...BUNDLE_TABLES.map((t) => [t.delegate, [] as Row[]] as const),
         ['character', []],
         ['characterInventory', []],
+        ['unitProfile', []],
+        ['spellProfile', []],
     ]);
 
     const campaigns: Row[] = [];
@@ -312,6 +317,81 @@ export function createFakeSyncDb() {
         };
     }
 
+    for (const [delegate, fk] of [
+        ['unitProfile', 'unitId'],
+        ['spellProfile', 'spellId'],
+    ] as const) {
+        const rows = store.get(delegate)!;
+
+        const find = (where: Row) =>
+            rows.find(
+                (r) =>
+                    r.campaignId === where.campaignId && r[fk] === where[fk]
+            );
+
+        db[delegate] = {
+            findMany: async ({
+                where,
+            }: {
+                where: { campaignId: string; [k: string]: unknown };
+            }) =>
+                rows
+                    .filter(
+                        (r) =>
+                            r.campaignId === where.campaignId &&
+                            (!where[fk] ||
+                                (where[fk] as { in: string[] }).in.includes(
+                                    r[fk] as string
+                                ))
+                    )
+                    .map(copy),
+            create: async ({ data }: { data: Row }) => {
+                if (find(data))
+                    throw Object.assign(new Error('unique'), {
+                        code: 'P2002',
+                    });
+
+                clearBundleCache();
+                rows.push({ version: 1, ...copy(data) });
+            },
+            upsert: async ({
+                create,
+                update,
+            }: {
+                create: Row;
+                update: Row;
+            }) => {
+                clearBundleCache();
+
+                const row = find(create);
+
+                if (row) Object.assign(row, copy(update));
+                else rows.push({ version: 1, ...copy(create) });
+            },
+            updateMany: async ({
+                where,
+                data,
+            }: {
+                where: Row & { version: number };
+                data: Row & { version: { increment: number } };
+            }) => {
+                const row = find(where);
+
+                if (!row || row.version !== where.version) return { count: 0 };
+
+                clearBundleCache();
+
+                const { version, ...rest } = data;
+
+                Object.assign(row, copy(rest), {
+                    version: where.version + version.increment,
+                });
+
+                return { count: 1 };
+            },
+        };
+    }
+
     for (const t of BUNDLE_TABLES)
         db[layeredModels()[t.model].base] = {
             aggregate: async ({
@@ -404,10 +484,10 @@ export async function clone(f: FakeSyncDb, sourceId: string, targetId: string) {
         create: {
             campaignId: targetId,
             sourceCampaignId: sourceId,
-            baseline: baselineFromBundle(
-                bundle,
-                hashes
-            ) as Prisma.InputJsonObject,
+            baseline: baselineFromBundle(bundle, {
+                ...hashes,
+                ...profileBaseline(bundle),
+            }) as Prisma.InputJsonObject,
         },
         update: {},
     });

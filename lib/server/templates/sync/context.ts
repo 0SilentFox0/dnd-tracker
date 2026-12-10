@@ -120,7 +120,7 @@ export async function loadSyncContext(
           )
         : null;
 
-    const [sourceBundle, rows, state] = await Promise.all([
+    const [sourceBundle, rows, profiles, state] = await Promise.all([
         translations
             ? localizedExport(
                   db,
@@ -130,6 +130,7 @@ export async function loadSyncContext(
               )
             : cachedExport(db, source.id, source.contentVersion),
         loadTargetRows(db, campaignId),
+        loadTargetProfiles(db, campaignId),
         db.campaignSourceSync.findUnique({ where: { campaignId } }),
     ]);
 
@@ -155,10 +156,38 @@ export async function loadSyncContext(
             rules: campaign.rules,
             credits: campaign.credits ?? null,
             rows,
+            profiles,
         },
         baseline,
         ignored,
         syncedAt: state?.syncedAt ?? null,
+    };
+}
+
+async function loadTargetProfiles(
+    db: TemplateDb,
+    campaignId: string
+): Promise<SyncContext['target']['profiles']> {
+    const select = { lore: true, facts: true, gallery: true, version: true };
+
+    const [units, spells] = await Promise.all([
+        db.unitProfile?.findMany({
+            where: { campaignId },
+            select: { unitId: true, ...select },
+        }),
+        db.spellProfile?.findMany({
+            where: { campaignId },
+            select: { spellId: true, ...select },
+        }),
+    ]);
+
+    return {
+        unitProfiles: new Map(
+            (units ?? []).map(({ unitId, ...p }) => [unitId, p])
+        ),
+        spellProfiles: new Map(
+            (spells ?? []).map(({ spellId, ...p }) => [spellId, p])
+        ),
     };
 }
 

@@ -1,5 +1,10 @@
 import { needsBlockedDependency } from './apply/graph';
-import { saveState, writeCampaign, writeTables } from './apply/write';
+import {
+    saveState,
+    writeCampaign,
+    writeProfiles,
+    writeTables,
+} from './apply/write';
 
 import { SYNC_DEFAULT_ON } from '@/lib/constants/source-sync';
 import type { SourceSyncApplyInput } from '@/lib/schemas/source-sync';
@@ -14,6 +19,7 @@ import {
     applyLayered,
     previewLayeredSelection,
 } from '@/lib/server/templates/sync/layered-apply';
+import { isProfileScope, profileSides } from '@/lib/server/templates/sync/profiles';
 import { keyOf, sourceSelection } from '@/lib/server/templates/sync/selection';
 import {
     type SyncContext,
@@ -30,6 +36,39 @@ async function loadClassified(
     const ctx = await loadSyncContext(db, campaignId, access);
 
     return { ctx, all: new Map(classify(ctx).map((i) => [keyOf(i), i])) };
+}
+
+function previewSides(
+    ctx: SyncContext,
+    index: ReturnType<typeof indexOf>,
+    item: SyncItem
+) {
+    if (isProfileScope(item.scope))
+        return profileSides(ctx, item.scope, item.key);
+
+    const before = item.localId
+        ? (index.localById.get(item.localId)?.row ?? null)
+        : item.scope === 'rules'
+          ? parseRules(ctx.target.rules)[
+                item.key as keyof ReturnType<typeof parseRules>
+            ]
+          : item.scope === 'settings'
+            ? ctx.target.settings
+            : null;
+
+    const after =
+        item.status === 'deletedInSource'
+            ? null
+            : (index.sourceIndex.get(item.key)?.row ??
+              (item.scope === 'rules'
+                  ? parseRules(ctx.sourceBundle.rules)[
+                        item.key as keyof ReturnType<typeof parseRules>
+                    ]
+                  : item.scope === 'settings'
+                    ? ctx.sourceBundle.settings
+                    : null));
+
+    return { before, after };
 }
 
 export async function previewSourceSelection(
@@ -59,26 +98,7 @@ export async function previewSourceSelection(
         sourceId: ctx.source.id,
         items: items.map((item) => ({
             ...item,
-            before: item.localId
-                ? (index.localById.get(item.localId)?.row ?? null)
-                : item.scope === 'rules'
-                  ? parseRules(ctx.target.rules)[
-                        item.key as keyof ReturnType<typeof parseRules>
-                    ]
-                  : item.scope === 'settings'
-                    ? ctx.target.settings
-                    : null,
-            after:
-                item.status === 'deletedInSource'
-                    ? null
-                    : (index.sourceIndex.get(item.key)?.row ??
-                      (item.scope === 'rules'
-                          ? parseRules(ctx.sourceBundle.rules)[
-                                item.key as keyof ReturnType<typeof parseRules>
-                            ]
-                          : item.scope === 'settings'
-                            ? ctx.sourceBundle.settings
-                            : null)),
+            ...previewSides(ctx, index, item),
         })),
         ignored,
         autoAdded,
@@ -97,14 +117,26 @@ async function applySelection(
 ): Promise<SourceApplyResult> {
     const { selected, autoAdded, items, ignored } = sourceSelection(all, body);
 
-    const warnings = await writeTables(db, ctx, selected);
+    const tableItems = new Map(
+        [...selected].filter(([, i]) => !isProfileScope(i.scope))
+    );
 
-    await writeCampaign(db, ctx, items);
+    const { warnings, map } = await writeTables(db, ctx, tableItems);
 
-    await saveState(db, ctx, items, ignored);
+    const profiles = await writeProfiles(db, ctx, selected, map);
+
+    warnings.push(...profiles.warnings);
+
+    const written = items.filter(
+        (i) => !profiles.skipped.has(`${i.scope}:${i.key}`)
+    );
+
+    await writeCampaign(db, ctx, written);
+
+    await saveState(db, ctx, written, ignored);
 
     return {
-        applied: items.length,
+        applied: written.length,
         ignored: ignored.length,
         autoAdded: autoAdded.map(({ scope, key, name }) => ({
             scope,
