@@ -53,6 +53,11 @@ import {
     TEMPLATE_SHAPES,
 } from '@/lib/utils/spells/model/schema-targeting';
 import {
+    InlineAttackSchema,
+    SUMMON_INLINE_SIZES,
+    SummonInlineSchema,
+} from '@/lib/utils/spells/model/summon-inline-schema';
+import {
     ATTACK_TARGET_ISSUE,
     attackNeedsEnemy,
     MAP_ANCHOR_ISSUE,
@@ -68,6 +73,8 @@ import {
     ZoneTriggerSchema,
 } from '@/lib/utils/spells/model/zone-schema';
 import { ZONE_TERRAIN } from '@/lib/utils/spells/model/zone-schema-factory';
+
+export { SUMMON_INLINE_SIZES, SummonInlineSchema };
 
 export const SPELL_COSTS = [
     'action',
@@ -226,21 +233,6 @@ const BurstSchema = z.object({
     trigger: ZoneTriggerSchema,
 });
 
-export const SUMMON_INLINE_SIZES = [
-    'tiny',
-    'small',
-    'medium',
-    'large',
-] as const;
-
-const InlineAttackSchema = z.object({
-    name: z.string().trim().min(1).max(60),
-    attackBonus: z.number().int().min(-5).max(20),
-    damageDice: z.string().regex(DICE_RE),
-    damageType: z.string().trim().min(1).max(30),
-    range: z.string().trim().min(1).max(20).optional(),
-});
-
 export const NaturalWeaponSchema = z
     .object({
         kind: z.literal('naturalWeapon'),
@@ -279,34 +271,6 @@ export const WeaponOverrideSchema = z
         consumeOnUse: z.literal(true).optional(),
     })
     .strict();
-
-export const SummonInlineSchema = z.object({
-    kind: z.literal('summonInline'),
-    name: z.string().trim().min(1).max(60),
-    size: z.enum(SUMMON_INLINE_SIZES),
-    ac: z.union([z.number().int().min(1).max(30), z.literal('spellDc')]),
-    hp: z.number().int().min(1).max(500).nullable(),
-    count: z.union([
-        z.number().int().min(1).max(4),
-        z.object({ ability: z.enum([...ABILITY_KEYS, 'spellcasting']) }),
-    ]),
-    upcastEvery: z.number().int().min(1).max(9).optional(),
-    upcastCount: z.number().int().min(1).max(4).optional(),
-    speed: z.number().int().min(0).max(120).multipleOf(5).optional(),
-    attacks: z.array(InlineAttackSchema).max(6).optional(),
-    multiattack: z.number().int().min(1).max(6).optional(),
-    abilities: z.array(AbilitySchema).max(6).optional(),
-    scaling: SummonScalingSchema.optional(),
-    aura: z
-        .object({
-            radiusFeet: z.number().int().min(5).max(60),
-            side: z.enum(['enemies', 'allies', 'all']),
-            onEnter: ZoneTriggerSchema.optional(),
-            onTurnStart: ZoneTriggerSchema.optional(),
-        })
-        .optional(),
-    duration: DurationSchema,
-});
 
 export const TransformSchema = z
     .object({
