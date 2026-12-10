@@ -10,11 +10,13 @@ const m = vi.hoisted(() => ({
     update: vi.fn(),
     findCampaign: vi.fn(),
     bump: vi.fn(),
+    tx: { tag: 'tx' },
     ownedPath: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
     prisma: {
+        $transaction: (cb: (tx: unknown) => unknown) => cb(m.tx),
         spell: { findFirst: m.findSpell },
         spellProfile: {
             findUnique: m.findProfile,
@@ -146,13 +148,14 @@ describe('spell profile handlers', () => {
         expect(res.status).toBe(200);
     });
 
-    it('bumps contentVersion only when saving into a template', async () => {
+    it('bumps contentVersion inside the save transaction for any campaign', async () => {
         m.update.mockResolvedValue(row({ version: 2 }));
 
         await call({ expectedVersion: 1, gallery: [] });
 
-        expect(m.bump).not.toHaveBeenCalled();
+        expect(m.bump).toHaveBeenCalledWith(m.tx, 'c1');
 
+        m.bump.mockClear();
         m.dm.mockResolvedValue({
             isDM: true,
             userId: 'u',
@@ -161,7 +164,26 @@ describe('spell profile handlers', () => {
 
         await call({ expectedVersion: 1, gallery: [] });
 
-        expect(m.bump).toHaveBeenCalledWith(expect.anything(), 'c1');
+        expect(m.bump).toHaveBeenCalledWith(m.tx, 'c1');
+    });
+
+    it('does not bump on a version conflict', async () => {
+        m.update.mockRejectedValue({ code: 'P2025' });
+
+        await call({ expectedVersion: 1, gallery: [] });
+
+        expect(m.bump).not.toHaveBeenCalled();
+    });
+
+    it('a failing bump fails the request (the transaction rolls the save back)', async () => {
+        m.update.mockResolvedValue(row({ version: 2 }));
+        m.bump.mockRejectedValue(new Error('boom'));
+
+        const res = await call({ expectedVersion: 1, gallery: [] }).catch(
+            (e) => e
+        );
+
+        expect(res instanceof Error || (res as Response).status >= 500).toBe(true);
     });
 
     it('returns 400 profileTooLarge for an oversized lore', async () => {

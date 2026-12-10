@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { bumpContentVersion } from '@/lib/server/campaigns/version';
+import { saveBumpingVersion } from '@/lib/server/profiles/save-bumping';
 import { updateUnitProfileSchema } from '@/lib/server/units/profile-schema';
 import {
     readUnitProfile,
@@ -58,7 +58,7 @@ export function putUnitProfileHandler(
     campaignId: string,
     unitId: string
 ) {
-    return withDM(campaignId, 'save unit profile', async ({ campaign }) => {
+    return withDM(campaignId, 'save unit profile', async () => {
         const owned = await ownedUnit(campaignId, unitId);
 
         if (owned instanceof NextResponse) return owned;
@@ -94,11 +94,8 @@ export function putUnitProfileHandler(
                 return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
         }
 
-        const saved = await saveUnitProfile(
-            campaignId,
-            unitId,
-            expectedVersion,
-            patch
+        const saved = await saveBumpingVersion(campaignId, () =>
+            saveUnitProfile(campaignId, unitId, expectedVersion, patch)
         );
 
         if (!saved)
@@ -108,9 +105,6 @@ export function putUnitProfileHandler(
                     unitId
                 ),
             });
-
-        if (campaign.kind === 'template')
-            await bumpContentVersion(prisma, campaignId);
 
         const response: UnitProfileResponse = { profile: saved, canEdit: true };
 
