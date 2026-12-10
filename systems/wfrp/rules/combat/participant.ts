@@ -43,6 +43,8 @@ export interface WfrpParticipantStats {
     metalAp?: Record<HitLocation, number>;
     /** AP of the armour pieces with a book mark per location (canon gear, p306) */
     marks?: Partial<Record<ArmourMark, Record<HitLocation, number>>>;
+    /** Diseases on the sheet at battle start; caps how many a cure can queue */
+    diseases?: number;
 }
 
 const NO_ARMOR = Object.fromEntries(LOCATIONS.map((l) => [l, 0])) as Record<
@@ -86,13 +88,16 @@ function castApOf(
     };
 }
 
-// The XP ledger and downtime are private and unused in battle; corruption is folded into base values.
+// The XP ledger is private and unused in battle, downtime only leaves as a disease count; corruption is folded into base values.
 export function wfrpAbilitiesOf(
     characteristics: Characteristics,
     gear?: WfrpGear,
     rules?: Ruleset
 ): { system: SystemSlot } {
-    const { downtime: _downtime, ...folded } = foldCorruption(characteristics);
+    const { downtime, ...folded } = foldCorruption(characteristics);
+
+    const diseases =
+        downtime?.ailments?.filter((a) => a.kind === 'disease').length ?? 0;
 
     const tier = asBurdenTier(gear?.burden);
 
@@ -110,6 +115,7 @@ export function wfrpAbilitiesOf(
                 ...(gear?.metalAp && { metalAp: { ...gear.metalAp } }),
                 ...(gear?.marks && { marks: gear.marks }),
                 ...castApOf(gear, editionOf(rules).magicModel === 'canon5e'),
+                diseases,
                 ...(tier !== 0 && { burden: tier }),
                 ...(gear?.load && {
                     load: {

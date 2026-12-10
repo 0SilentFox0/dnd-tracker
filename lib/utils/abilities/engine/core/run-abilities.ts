@@ -31,6 +31,7 @@ import { triggerMatches } from '@/lib/utils/abilities/registry/triggers';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
+import { trackSwallowDamage } from '@/lib/utils/battle/participant/swallow';
 import { emittersFor } from '@/lib/utils/battle/vision/emitters';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
@@ -175,6 +176,7 @@ function runOwnerAbilities(
                 event,
                 participants: ps,
                 sourceId: ability.source.id,
+                grantSourceId: ability.grantedBy?.casterId,
                 adjacent: adjacencyOf(ctx.map),
                 ...lightContext(ability.condition, ps, ctx),
             })
@@ -208,6 +210,7 @@ function runOwnerAbilities(
                             event: perTargetEvent(event, id, ownerId),
                             participants: ps,
                             sourceId: ability.source.id,
+                            grantSourceId: ability.grantedBy?.casterId,
                             adjacent: adjacencyOf(ctx.map),
                             ...lightContext(ability.condition, ps, ctx),
                         })
@@ -358,7 +361,10 @@ export function runAbilities(
     event: AbilityEvent,
     ctx: AbilityRunContext
 ): AbilityRunResult {
-    const ended = applyEventEnds(applyUsageResets(participants, event), event);
+    const ended = applyEventEnds(
+        applyUsageResets(trackSwallowDamage(participants, event), event),
+        event
+    );
 
     const state = newState(ended.participants);
 

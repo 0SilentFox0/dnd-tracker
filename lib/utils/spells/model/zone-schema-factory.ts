@@ -17,6 +17,7 @@ const ZoneMoveSchema = z.object({
     feet: z.number().int().min(5).max(120),
     by: z.enum(['action', 'bonusAction', 'drift', 'free']),
     steer: z.literal(true).optional(),
+    carry: z.literal(true).optional(),
 });
 
 export const zoneSchema = <N extends z.ZodType>(rounds: N) =>
@@ -49,6 +50,7 @@ export const zoneSchema = <N extends z.ZodType>(rounds: N) =>
             blocksTeleport: ZoneTeleportSchema.optional(),
             blocksSpells: ZoneSpellBlockSchema.optional(),
             hidden: z.literal(true).optional(),
+            sustainable: z.literal(true).optional(),
             consumeOnFire: z.literal(true).optional(),
             suppress: z.literal('magic').optional(),
             gas: z.literal(true).optional(),

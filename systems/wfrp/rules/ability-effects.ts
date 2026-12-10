@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
-import { CastObjectSchema, withCast } from '@/lib/utils/battle/kit/schema-only';
-import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
+import {
+    AttributeEntrySchema,
+    CastObjectSchema,
+    EntryRoundsSchema,
+    withCast,
+} from '@/lib/utils/battle/kit/schema-only';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { WFRP_TALENT_EFFECT_SCHEMAS } from '@/systems/wfrp/rules/ability-effects-talent';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
@@ -60,12 +64,13 @@ const WfrpPsychologySchema = z.strictObject({
     ignoreImmunity: z.array(z.literal('undead')).min(1).max(1).optional(),
 });
 
-const WfrpPassionSchema = z
+export const WfrpPassionSchema = z
     .strictObject({
         kind: z.literal('wfrpPassion'),
         passion: z.enum(PASSION_KINDS),
         group: z.string().trim().min(1).max(PASSION_GROUP_MAX).optional(),
         slAfterKill: z.literal(2).optional(),
+        fury: z.literal(true).optional(),
     })
     .refine(
         (e) => GROUP_PASSIONS.includes(e.passion) === (e.group !== undefined),
@@ -77,6 +82,10 @@ const WfrpPassionSchema = z
     .refine((e) => e.slAfterKill === undefined || e.passion === 'hatred', {
         message: 'validation.invalid',
         path: ['slAfterKill'],
+    })
+    .refine((e) => e.fury === undefined || e.passion === 'frenzy', {
+        message: 'validation.invalid',
+        path: ['fury'],
     });
 
 const WfrpAttackSchema = z
@@ -243,6 +252,13 @@ export const WfrpSlaySchema = z.strictObject({
     noRaise: z.literal(true).optional(),
 });
 
+/** The spell turns on its caster: the dice (+ the cast's SL) land as Wounds, no Toughness or armour */
+export const WfrpBackfireSchema = z.strictObject({
+    kind: z.literal('wfrpBackfire'),
+    damage: text(20),
+    plusSl: z.literal(true).optional(),
+});
+
 export const WfrpMartyrSchema = z.strictObject({ kind: z.literal('wfrpMartyr') });
 
 export const WfrpInvisibleSchema = z.strictObject({ kind: z.literal('wfrpInvisible') });
@@ -289,6 +305,7 @@ export const WfrpTestModSchema = z
         when: z.string().refine(isSituation).optional(),
         unitsSl: z.literal(true).optional(),
         exceptSpec: z.array(z.string().min(1).max(40)).min(1).max(4).optional(),
+        vsMark: z.string().min(1).max(40).optional(),
     })
     .refine(
         (e) =>
@@ -301,6 +318,20 @@ export const WfrpTestModSchema = z
 
 export const WfrpSuffocateSchema = z.strictObject({
     kind: z.literal('wfrpSuffocate'),
+});
+
+const VariantExtraSchema = z.union([WfrpArmourWearSchema, WfrpSuffocateSchema]);
+
+/** A lore variant picked at cast (`chooseOne` option): flat damage bonus, extra conditions, ignored metal armour, no damage, extra effects */
+export const WfrpCastVariantSchema = z.strictObject({
+    kind: z.literal('wfrpCastVariant'),
+    bonus: small(1, 10).optional(),
+    attribute: opaque(
+        z.union([AttributeEntrySchema, z.array(AttributeEntrySchema).min(1).max(2)])
+    ).optional(),
+    ignore: word('metalAp').optional(),
+    noDamage: z.literal(true).optional(),
+    extra: opaque(z.array(VariantExtraSchema).min(1).max(2)).optional(),
 });
 
 export const WfrpChannelGainSchema = z.strictObject({
@@ -343,6 +374,7 @@ export const WfrpWeaponQualitySchema = z
         kind: z.literal('wfrpWeaponQuality'),
         appliesTo: z.enum(['melee', 'ranged', 'all', 'unarmed']),
         qualities: z.array(QualityRefSchema).min(1).max(8).optional(),
+        castSl: z.union([z.number().int().min(0).max(30), CastObjectSchema]).optional(),
         damage: z.union([z.string().min(1).max(60), CastObjectSchema]).optional(),
         damageMode: z.enum(['add', 'set']).optional(),
         ignoreAp: z.literal(true).optional(),
@@ -426,6 +458,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpCorruptionSchema,
     WfrpAilmentSchema,
     WfrpSlaySchema,
+    WfrpBackfireSchema,
     WfrpMartyrSchema,
     WfrpInvisibleSchema,
     WfrpAttackGateSchema,
@@ -433,6 +466,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpOnCritTakenSchema,
     WfrpNoFortuneSchema,
     WfrpSuffocateSchema,
+    WfrpCastVariantSchema,
     WfrpChannelGainSchema,
     WfrpIgnoreConditionModsSchema,
     WfrpAdvantageDrainSchema,

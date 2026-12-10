@@ -1,7 +1,9 @@
+import { breakFreeTargets } from './break-free';
 import { escapableEffect } from './grapple';
 import type { CoreActionKey } from './keys';
 import { CORE_ACTION_REGISTRY } from './registry';
 import { tooBigToHold } from './size-limit';
+import { stanchTargets } from './stanch';
 import { studiableZones, studyEffects } from './study';
 
 import type { CunningActionKey } from '@/lib/utils/abilities/schema/kinds';
@@ -71,6 +73,11 @@ function reachableTargets(
     const target = CORE_ACTION_REGISTRY[key].target;
 
     if (target === 'none') return [];
+
+    if (target === 'breakable')
+        return breakFreeTargets(actor, participants, map);
+
+    if (target === 'stanchable') return stanchTargets(actor, participants, map);
 
     const sideOk = (p: BattleParticipant) =>
         target === 'allyAdjacent'
@@ -142,7 +149,13 @@ export function validateCoreAction(
             : !targets.some((t) => t.basicInfo.id === targetId)
     )
         return actionReason(
-            target === 'allyAdjacent' ? 'noAdjacentAlly' : 'noAdjacentEnemy'
+            target === 'breakable'
+                ? 'noRestraint'
+                : target === 'stanchable'
+                  ? 'noWound'
+                  : target === 'allyAdjacent'
+                    ? 'noAdjacentAlly'
+                    : 'noAdjacentEnemy'
         );
 
     if (key === 'freeAlly' && targetId !== undefined) {

@@ -120,6 +120,7 @@ export function SpellBook({ book }: { book: Book }) {
                                 (!view.slot.options.length &&
                                     view.slotLeft(selected.level) === 0))) ||
                         view.costUsed(selected) ||
+                        view.verbalBlocked(selected) ||
                         !!limitLine
                     }
                     onClick={
@@ -139,6 +140,11 @@ export function SpellBook({ book }: { book: Book }) {
                 {limitLine && (
                     <p className="text-xs text-muted-foreground">
                         {text(limitLine)}
+                    </p>
+                )}
+                {view.verbalBlocked(selected) && (
+                    <p className="text-xs text-muted-foreground">
+                        {tw('verbalBlocked')}
                     </p>
                 )}
                 {selected.executionMode !== 'manual' &&

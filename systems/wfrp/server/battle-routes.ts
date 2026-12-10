@@ -227,6 +227,25 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             return { schema: dispelSchema, mutate: dispelMutation };
         },
     },
+    'sustain-zone': {
+        settings: {
+            access: 'member',
+            blockedByMode: true,
+            rateLimitScope: 'attack',
+            missing: WFRP_ERRORS.BATTLE_CHANNEL_UNSUPPORTED,
+        },
+        serverDice: {
+            placeholder: { serverRoll: true },
+            roll: () => ({ serverRoll: true }),
+        },
+        load: async () => {
+            const { sustainZoneMutation, sustainZoneSchema } = await import(
+                '@/systems/wfrp/server/battle/sustain-zone-mutation'
+            );
+
+            return { schema: sustainZoneSchema, mutate: sustainZoneMutation };
+        },
+    },
     frenzy: {
         settings: {
             access: 'member',

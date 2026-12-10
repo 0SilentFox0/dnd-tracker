@@ -179,6 +179,7 @@
     "critHealed": "{target}: вилікувано {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}",
     "stabilised": "{target} стабілізовано",
     "pendingCorruption": "{target}: порча {delta} — зарахувати після бою",
+    "backfire": "Закляття б'є по кастеру: {target} втрачає {amount, plural, one {# Рану} few {# Рани} many {# Ран} other {# Рани}}",
     "casterCost": "{target} втрачає {amount, plural, one {# Рану} few {# Рани} many {# Ран} other {# Рани}} як плату за закляття",
     "slain": "{target} знищено",
     "corrosiveBlood": "{source} стікає кислотою: {target} втрачає {amount} Wounds",
@@ -204,7 +205,8 @@
     "distractLose": "{name} не вдається відвернути увагу {target} (РУ {sl} проти {foeSl})",
     "inFightingWin": "{name} стискає дистанцію з {target} (РУ {sl} проти {foeSl}): зброя довша за Short вважається імпровізованою",
     "inFightingLose": "{name} не вдається стиснути дистанцію з {target} (РУ {sl} проти {foeSl})",
-    "inFightingLeave": "{name} витрачає Momentum і вирветься із захвату"
+    "inFightingLeave": "{name} витрачає Momentum і вирветься із захвату",
+    "suffocateLabel": "Задуха"
   },
   "passion": {
     "frenzy": "Шал",
@@ -431,7 +433,8 @@
       "spellScale": "Бонус закляття",
       "tagged": "Бонус проти цілей",
       "overcast": "Посилення",
-      "holyHatred": "Свята ненависть"
+      "holyHatred": "Свята ненависть",
+      "variant": "Варіант лору"
     },
     "total": "Усього шкоди"
   },

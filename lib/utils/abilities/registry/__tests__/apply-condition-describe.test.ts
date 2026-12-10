@@ -65,6 +65,18 @@ describe('applyCondition describe', () => {
         });
     });
 
+    it('tally onFail banish is described', () => {
+        const p = params({
+            saveEnds: {
+                ability: 'wisdom',
+                tally: { successes: 1, failures: 1, onFail: [{ leaveMap: 'banish' }] },
+            },
+        });
+
+        expect(p).toMatchObject({ hasOnFail: 'yes' });
+        expect(JSON.stringify(p.onFail)).toContain('summary.effects.tallyBanish');
+    });
+
     it('sourceSide and allyHelp', () => {
         expect(
             params({

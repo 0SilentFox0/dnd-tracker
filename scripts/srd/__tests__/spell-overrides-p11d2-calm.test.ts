@@ -185,10 +185,12 @@ describe('p11d2 animate-objects (ability-based count)', () => {
         } as never)[0].count;
     };
 
-    it('uses the spellcasting modifier, clamped to 1..10; Large stays at two', () => {
+    it('uses the spellcasting modifier clamped to 1..10, divided by the size weight (minimum one)', () => {
         expect(summon(4)).toBe(4);
         expect(summon(0)).toBe(1);
         expect(summon(12)).toBe(10);
-        expect(summon(4, 3)).toBe(2);
+        expect(summon(5, 1)).toBe(2);
+        expect(summon(1, 2)).toBe(1);
+        expect(summon(7, 2)).toBe(2);
     });
 });

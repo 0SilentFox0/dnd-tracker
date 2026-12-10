@@ -218,15 +218,19 @@ export function saveAction(
 }
 
 function withOverride(spell: SpellRow): SpellRow {
-    const { filter, resolution, ...override } =
+    const { filter, resolution, autoResolve, ...override } =
         MONSTER_ACTION_OVERRIDES[spell.slug] ?? {};
 
     return {
         ...spell,
         ...override,
         ...(filter && {
-            targeting: { ...spell.targeting, filter } as SpellRow['targeting'],
+            targeting: {
+                ...(override.targeting ?? spell.targeting),
+                filter,
+            } as SpellRow['targeting'],
         }),
+        ...(autoResolve && { resolution: { kind: 'auto' } as SpellRow['resolution'] }),
         ...(resolution && {
             resolution: {
                 ...spell.resolution,

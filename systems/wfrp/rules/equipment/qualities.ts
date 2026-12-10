@@ -85,6 +85,8 @@ export type QualityRef = {
     location?: HitLocation;
     /** Inflict (Entangled) only: Strength the hold is broken against (p305); 'wielder' = the attacker's own Strength (Garrote) */
     strength?: number | 'wielder';
+    /** Spell-granted qualities only: applies when the cast's SL reaches this */
+    minSl?: number;
 };
 
 export const qualityValue = (

@@ -15,8 +15,12 @@ import {
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { durationOf, seg, type Segment } from '@/lib/utils/abilities/segments';
+import { freeFromGrappler } from '@/lib/utils/battle/conditions/grapple-links';
+import { heldBy } from '@/lib/utils/battle/participant/swallow';
 import { teleportBlocked } from '@/lib/utils/battle/spell/zone-teleport';
 import { durationRef } from '@/lib/utils/duration/format';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { ActiveEffect } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 type LeaveMapEffect = Extract<Effect, { kind: 'leaveMap' }>;
@@ -30,12 +34,54 @@ export const describeLeaveMap = (e: LeaveMapEffect): Segment[] => [
             dc: e.escape.dc,
         }),
         hasDot: e.dot ? 'yes' : 'no',
+        hasConditions: e.conditions ? 'yes' : 'no',
+        hasMax: e.maxHeld ? 'yes' : 'no',
+        hasRegurgitate: e.regurgitate ? 'yes' : 'no',
+        ...(e.conditions && {
+            conditions: {
+                join: ', ',
+                items: e.conditions.map((c) => seg(`options.conditions.${c}`)),
+            },
+        }),
+        ...(e.maxHeld && { maxHeld: e.maxHeld }),
+        ...(e.regurgitate && {
+            regDamage: e.regurgitate.damage,
+            regDc: e.regurgitate.dc,
+            regFeet: e.regurgitate.feet,
+        }),
+        tick: e.dot?.tick ?? 'turnStart',
         ...(e.dot && {
             amount: amountSegment(e.dot.amount),
             type: damageTypeSegment(e.dot.damageType),
         }),
     }),
 ];
+
+function conditionBits(
+    keys: readonly string[],
+    opts: { ctx: EffectApplyInput<LeaveMapEffect>['ctx']; timedKey: string; rounds: number }
+): Pick<ActiveEffect, 'effects'> & Pick<ActiveEffect, 'abilityEffects'> {
+    const set = ruleSystemOf(opts.ctx.rules).conditionSet;
+
+    const effects: ActiveEffect['effects'] = [];
+
+    const flags: NonNullable<ActiveEffect['abilityEffects']> = [];
+
+    for (const key of keys) {
+        const input = set.effectInput(key, {
+            timedKey: opts.timedKey,
+            rounds: opts.rounds,
+            exhaustion: '2014', // blinded/restrained never touch exhaustion
+        });
+
+        for (const m of input?.effects ?? [])
+            if (!effects.some((x) => x.type === m.type)) effects.push(m);
+
+        flags.push(...(input?.abilityEffects ?? []));
+    }
+
+    return { effects, abilityEffects: flags.length ? flags : undefined };
+}
 
 export function applyLeaveMap(
     input: EffectApplyInput<LeaveMapEffect>
@@ -59,6 +105,23 @@ export function applyLeaveMap(
 
         if (id === input.ownerId && effect.mode === 'engulfed') continue;
 
+        const timedKey = `${ability.key}#${input.effectIndex}@${input.ownerId}`;
+
+        if (
+            effect.mode === 'engulfed' &&
+            effect.maxHeld !== undefined &&
+            heldBy(ps, input.ownerId).filter((p) => p.basicInfo.id !== id)
+                .length >= effect.maxHeld
+        ) {
+            messages.push(
+                textRef('abilityText.log.leaveMap.full', {
+                    ability: ability.name,
+                    target: target.basicInfo.name,
+                })
+            );
+            continue;
+        }
+
         if (effect.mode !== 'engulfed') {
             const ward = teleportBlocked(
                 ctx.map,
@@ -77,6 +140,11 @@ export function applyLeaveMap(
             }
         }
 
+        const held =
+            effect.mode === 'engulfed'
+                ? freeFromGrappler(target, input.ownerId)
+                : target;
+
         const dmg = effect.dot
             ? resolveAmount(effect.dot.amount, {
                   owner,
@@ -90,20 +158,31 @@ export function applyLeaveMap(
         ps = replaceParticipant(
             ps,
             upsertTimedEffect(
-                target,
+                held,
                 {
-                    timedKey: `${ability.key}#${input.effectIndex}@${input.ownerId}`,
+                    timedKey,
                     source: effectSource(owner, ability),
                     name: ability.name,
                     type: 'debuff',
                     rounds: roundsTotal,
                     stackable: false,
+                    ...(effect.mode === 'engulfed' &&
+                        effect.conditions &&
+                        conditionBits(effect.conditions, {
+                            ctx,
+                            timedKey,
+                            rounds: roundsTotal,
+                        })),
                     offMap: {
                         mode: effect.mode,
                         ...(effect.mode === 'engulfed' && {
                             hostId: input.ownerId,
                         }),
                         ...(effect.escape && { escape: effect.escape }),
+                        ...(effect.mode === 'engulfed' &&
+                            effect.regurgitate && {
+                                regurgitate: effect.regurgitate,
+                            }),
                     },
                     ...(effect.dot &&
                         dmg > 0 && {
@@ -113,6 +192,7 @@ export function applyLeaveMap(
                                     dice: effect.dot.amount,
                                 }),
                                 damageType: effect.dot.damageType,
+                                ...(effect.dot.tick && { tick: effect.dot.tick }),
                             },
                         }),
                 },

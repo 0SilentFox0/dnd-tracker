@@ -42,6 +42,7 @@ export const ZoneTriggerSchema = z.object({
     pull: z.literal('centre').optional(),
     attack: z.literal('spell').optional(),
     saveHalf: z.literal(true).optional(),
+    upcastDice: z.number().int().min(1).max(4).optional(),
 });
 
 export const AnchoredZoneSchema = z.object({

@@ -18,6 +18,8 @@
     "resistTestUnknown": "{name} cannot make the resist test {test}: unknown test or difficulty",
     "ingredientAverts": "{name} burns an ingredient and the miscast of {spell} fizzles out",
     "ingredientLowers": "{name} burns an ingredient and the miscast of {spell} is weakened to a minor one",
+    "sustainSuccess": "{name} sustains {spell}: {roll} / {target}, SL {sl}",
+    "sustainFail": "{name} loses hold of {spell}: {roll} / {target}, SL {sl}",
     "dispelSuccess": "{name} dispels {spell} of {caster}: SL {sl}, the spell has no effect",
     "dispelFail": "{name} fails to dispel {spell} of {caster}: {roll}, SL {sl}",
     "dispelUnstoppable": "{spell} of {caster} is an Unstoppable Force and cannot be dispelled",
@@ -85,6 +87,10 @@
       "title": "Dispel",
       "persistent": "Unravel {spell} of {caster}",
       "pending": "Rolling..."
+    },
+    "sustain": {
+      "title": "Sustain",
+      "zone": "Sustain {spell}"
     },
     "malignant": {
       "on": "Malignant Influence",

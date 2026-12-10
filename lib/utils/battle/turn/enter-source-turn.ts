@@ -1,7 +1,9 @@
 import { tickSourceDots } from './dot-tick';
+import { rollSourceSaveEnds } from './source-saves';
 import { processStartOfTurn, type StartOfTurnResult } from './turn-start';
 
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import { resetSwallowDamage } from '@/lib/utils/battle/participant/swallow';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -24,18 +26,36 @@ export function processTurnStart(
         rules
     );
 
-    const sourced = tickSourceDots(turn.participants, participant.basicInfo.id, {
+    const id = participant.basicInfo.id;
+
+    const fresh = {
+        ...turn,
+        participant: resetSwallowDamage(turn.participant),
+        participants: turn.participants.map((p) =>
+            p.basicInfo.id === id ? resetSwallowDamage(p) : p
+        ),
+    };
+
+    const sourced = tickSourceDots(fresh.participants, id, {
         round: currentRound,
         rng,
         map: turn.map ?? map,
         rules,
     });
 
-    if (sourced.participants === turn.participants) return turn;
+    const saved = rollSourceSaveEnds(sourced.participants, id, {
+        round: currentRound,
+        rng,
+        rules,
+    });
 
     return {
-        ...turn,
-        participants: sourced.participants,
-        abilityMessages: [...turn.abilityMessages, ...sourced.messages],
+        ...fresh,
+        participants: saved.participants,
+        abilityMessages: [
+            ...turn.abilityMessages,
+            ...sourced.messages,
+            ...saved.messages,
+        ],
     };
 }

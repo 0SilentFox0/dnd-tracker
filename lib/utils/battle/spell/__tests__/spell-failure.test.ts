@@ -4,6 +4,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { castSpell } from '@/lib/utils/battle/spell';
+import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/spell-failure';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
@@ -147,5 +148,55 @@ describe('spellFailure flag', () => {
 
         expect(r.success).toBe(true);
         expect(spy.n).toBe(0);
+    });
+});
+
+describe('spellFailure verbalOnly', () => {
+    const muted = (): BattleParticipant => {
+        const c = grantPassive(makeParticipant({ id: 'c' }), [
+            {
+                kind: 'flag',
+                flag: 'spellFailure',
+                percent: 100,
+                verbalOnly: true,
+            },
+        ]);
+
+        return {
+            ...c,
+            spellcasting: {
+                ...c.spellcasting,
+                spellSlots: { '1': { max: 2, current: 2 } },
+            },
+        };
+    };
+
+    const quiet = (): CastableSpell => ({
+        ...bolt(true),
+        components: { v: false, s: true, m: false },
+    });
+
+    it('a verbal spell is blocked up front, a somatic-only one is allowed', () => {
+        const c = muted();
+
+        expect(verbalCastBlocked(c, [c], bolt(true))).toBe(true);
+        expect(verbalCastBlocked(c, [c], quiet())).toBe(false);
+    });
+
+    it('a partial chance is rolled, not rejected up front', () => {
+        const c = grantPassive(makeParticipant({ id: 'c' }), [
+            { kind: 'flag', flag: 'spellFailure', percent: 50, verbalOnly: true },
+        ]);
+
+        expect(verbalCastBlocked(c, [c], bolt(true))).toBe(false);
+    });
+
+    it('a somatic-only spell goes through; a verbal one that slips past fails after the cost', () => {
+        expect(cast(muted(), quiet(), 0.1).hp).toBe(30);
+
+        const out = cast(muted(), bolt(true), 0.1);
+
+        expect(out.hp).toBe(40);
+        expect(out.c.spellcasting.spellSlots['1'].current).toBe(1);
     });
 });

@@ -10,6 +10,7 @@ import { situationMatches } from './test-groups';
 import {
     castValueOr,
     collectModifiers,
+    countMarks,
     feetBetween,
     type Ruleset,
 } from '@/lib/utils/battle/kit';
@@ -26,6 +27,7 @@ export interface WfrpTestRef {
     characteristic: CharacteristicKey;
     groups?: readonly string[];
     situations?: readonly string[];
+    opponentId?: string;
 }
 
 export interface WfrpTestBonus {
@@ -127,6 +129,16 @@ export function wfrpTestBonus(
             !testKeyMatches(effect.test, ref) ||
             !situationMatches(effect.when, ref) ||
             (ref.spec !== undefined && effect.exceptSpec?.includes(ref.spec))
+        )
+            continue;
+
+        if (
+            effect.vsMark !== undefined &&
+            countMarks(
+                ps.find((p) => p.basicInfo.id === ref.opponentId),
+                effect.vsMark,
+                e.ownerId ?? ''
+            ) === 0
         )
             continue;
 

@@ -12,6 +12,7 @@ import { HudSheetHeading } from '@/components/hud/page';
 import { systemUiOf } from '@/components/systems';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCampaignSystem } from '@/lib/hooks/systems';
+import { targetsLabel } from '@/lib/utils/characters/sheet/targets';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 
 export function CombatTab() {
@@ -84,11 +85,9 @@ export function CombatTab() {
                     <CombatRow
                         label={t('targets')}
                         hint={t('targetsHint')}
-                        value={
-                            sheet.targets.min === sheet.targets.max
-                                ? String(sheet.targets.max)
-                                : `${sheet.targets.min}–${sheet.targets.max}`
-                        }
+                        value={targetsLabel(sheet.targets, (count) =>
+                            t('targetsRanged', { count })
+                        )}
                     />
                 )}
                 {sheet.immunities.length > 0 && (

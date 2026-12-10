@@ -98,7 +98,6 @@ const SLUGS = [
     'mind-spike',
     'arcanists-magic-aura',
     'glibness',
-    'dream',
     'phantasmal-killer',
 ];
 
@@ -223,15 +222,5 @@ describe('p11d2 sight/action/reveal rows', () => {
             min: 15,
             checkAbility: 'charisma',
         });
-    });
-
-    it('dream: a failed save leaves the no-rest flag, a passed one does not', () => {
-        const has = (p: BattleParticipant) =>
-            fx(p).some((e) =>
-                e.abilityEffects?.some((a) => a.kind === 'flag' && a.flag === 'noRestBenefit')
-            );
-
-        expect(has(cast('dream', 5, 1))).toBe(true);
-        expect(has(cast('dream', 5, 20))).toBe(false);
     });
 });

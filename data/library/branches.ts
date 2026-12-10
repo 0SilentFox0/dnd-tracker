@@ -12,6 +12,22 @@ const NATURE = 'Природа';
 
 const AREA_TARGETS = 3;
 
+const COMPENSATION_SPELLS = [
+    'weakness',
+    'slow',
+    'frailty',
+    'plague',
+    'confusion',
+    'suffering',
+    'sorrow',
+    'eldritch-arrow',
+    'ice-bolt',
+    'lightning-bolt',
+    'roots',
+    'thorny-vines',
+    'moonbeam',
+];
+
 const LEVEL_KEYS = ['basic', 'advanced', 'expert'] as const;
 
 function ability(
@@ -1232,14 +1248,16 @@ const dark: LibraryBranch = {
             name: 'Компенсація',
             iconKey: 'compensation',
             description:
-                'Під час атаки іноді спрацьовує випадкове закляття 1–3 рівня. Рушій не кастує випадкових заклять — ефект відіграє DM.',
+                'Влучання іноді (25 %) накладає на ціль випадкове закляття 1–3 рівня будь-якої школи (одноцільове, проти ворога; рятівні кидки — як у закляття).',
             appearanceDescription:
                 'Мана в жилах мага неспокійна й час від часу виривається сама, без дозволу. Ніхто — навіть він — не знає, яким закляттям вона спалахне цього разу.',
             abilities: [
                 passive('compensation', 'Компенсація', [
                     {
-                        kind: 'note',
-                        text: 'Атака може викликати випадкове закляття 1–3 рівня — відіграє DM.',
+                        kind: 'flag',
+                        flag: 'castSpellOnHit',
+                        spellIds: COMPENSATION_SPELLS,
+                        chance: 25,
                     },
                 ]),
             ],
@@ -1695,15 +1713,16 @@ const nature: LibraryBranch = {
             key: 'chosen-elemental',
             name: 'Обраний елементаль',
             iconKey: 'chosen-elemental',
+            grantedSpellKey: 'summon-chosen-elemental',
             description:
-                'Дає закляття призиву обраного елементаля (у бібліотеці його немає — DM додає закляття вручну).',
+                'Дає закляття «Прикликання обраного елементаля»: стихія обирається при кожному касті.',
             appearanceDescription:
                 "Друїд укладає договір з однією зі стихій, і вона відтепер приходить на його поклик у звичній подобі. Хтось чує в ній тріск полум'я, хтось — шум прибою.",
             abilities: [
                 passive('chosen-elemental', 'Обраний елементаль', [
                     {
                         kind: 'note',
-                        text: 'Закляття призиву обраного елементаля додає DM.',
+                        text: 'Дає закляття «Прикликання обраного елементаля».',
                     },
                 ]),
             ],
@@ -1741,6 +1760,7 @@ const nature: LibraryBranch = {
                             'summon-water-elemental',
                             'summon-air-elemental',
                             'summon-earth-elemental',
+                            'summon-chosen-elemental',
                         ],
                     },
                 ]),

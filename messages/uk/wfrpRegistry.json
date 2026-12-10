@@ -56,7 +56,8 @@
       "fields": {
         "passion": "Вид",
         "group": "Цільова група",
-        "slAfterKill": "SL після вбивства"
+        "slAfterKill": "SL після вбивства",
+        "fury": "Шал (Шал зграї)"
       },
       "options": {
         "passion": {
@@ -165,6 +166,7 @@
         "rangeFt": "Аура (фт)",
         "unitsSl": "Кістка одиниць як SL",
         "exceptSpec": "Крім спеціалізацій",
+        "vsMark": "Лише проти істоти з моєю міткою (id мітки)",
         "when": "Лише коли (обставина)"
       },
       "options": {
@@ -272,6 +274,7 @@
         "qualities": "Якості",
         "ignoreAp": "Ігнорує AP",
         "magical": "Магічна",
+        "castSl": "SL касту (мін.)",
         "onHit": "На влучання (дані)"
       },
       "options": {
@@ -342,6 +345,13 @@
       "fields": {
         "ifZeroWounds": "Лише ціль на 0 Ран",
         "noRaise": "Примітка: не може бути піднята як нежить (не застосовується)"
+      }
+    },
+    "wfrpBackfire": {
+      "label": "WFRP: Відкат",
+      "fields": {
+        "damage": "Кубики шкоди",
+        "plusSl": "Плюс SL касту"
       }
     },
     "wfrpMartyr": {
@@ -553,6 +563,21 @@
       "fields": {
         "add": "Додається до максимуму Удачі"
       }
+    },
+    "wfrpCastVariant": {
+      "label": "WFRP: Варіант закляття",
+      "fields": {
+        "bonus": "Бонус до шкоди",
+        "ignore": "Ігнорує",
+        "noDamage": "Без шкоди",
+        "attribute": "Стани (дані)",
+        "extra": "Додаткові ефекти (дані)"
+      },
+      "options": {
+        "ignore": {
+          "metalAp": "Металеву броню"
+        }
+      }
     }
   },
   "stats": {
@@ -622,12 +647,12 @@
       "wfrpWard": "Ward {value}+{vs, select, fire {, вогонь} magical {, магія} ranged {, дальні} both {, магія й дальні} other {}}",
       "wfrpSize": "Розмір: {size}",
       "wfrpPsychology": "{psychology} {value}",
-      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL після вбивства} other {}}",
+      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL після вбивства} other {}}{fury, select, yes {, шал, без вільної атаки} other {}}",
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, магічна} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Регенерація",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasExcept, select, yes {, крім {except}} other {}}{hasWhen, select, yes {, коли {when}} other {}}",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasExcept, select, yes {, крім {except}} other {}}{hasMark, select, yes {, проти мітки {mark}} other {}}{hasWhen, select, yes {, коли {when}} other {}}",
       "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}{hasRange, select, yes {, у радіусі {range} фт} other {}}",
       "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}{zero, select, yes {, лише за 0} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
@@ -639,6 +664,7 @@
       "wfrpCorruption": "Порча {delta}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Знімає} other {Накладає}} {ailment, select, festering {гнійну рану} other {хворобу}}{wounded, select, yes { (поранені цілі)} other {}}",
       "wfrpSlay": "Страчує ціль{zero, select, yes { на 0 Ран} other {}}{noRaise, select, yes { (примітка: не піднімається як нежить)} other {}}",
+      "wfrpBackfire": "Закляття б'є по кастеру: він втрачає {damage}{plusSl, select, yes { + SL} other {}} Ран (без Статури та броні)",
       "wfrpMartyr": "Шкоду, завдану носієві, отримує заклинач; до Бонусу Статури додається Бонус Чарівності",
       "wfrpInvisible": "Невидимість: вороги не можуть обрати носія ціллю атаки чи закляття; закінчується, коли носій атакує чи кастує",
       "wfrpAttackGate": "Вороги мають скласти тест {test} ({difficulty}), щоб атакувати чи кастувати на носія; провал не витрачає дію, і вони обирають іншу ціль",
@@ -696,7 +722,8 @@
       "wfrpSpellPick": "Обери {count, plural, one {# заклинання} few {# заклинання} many {# заклинань} other {# заклинання}} зі списків: {lists}{hasXp, select, yes {; решта за XP} other {}}",
       "wfrpAdvanceMod": "Розвиток {skill}{inCareer, select, yes { як кар'єрної} other {}}{hasFlat, select, yes { за {flat} XP за крок} other {}}",
       "wfrpSessionPower": "Раз на сесію: {power, select, ignoreNegatives {ігнорувати негативні модифікатори} other {автоматичний успіх}}{hasTest, select, yes { у тесті {test}} other {}}",
-      "wfrpFortuneMax": "Максимум Удачі +{add}"
+      "wfrpFortuneMax": "Максимум Удачі +{add}",
+      "wfrpCastVariant": "Варіант лору{hasBonus, select, yes {: +{bonus} шкоди} other {}}{metal, select, yes {, ігнорує металеву броню} other {}}{noDamage, select, yes {, без шкоди} other {}}"
     }
   }
 }

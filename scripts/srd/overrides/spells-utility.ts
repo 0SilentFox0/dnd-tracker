@@ -229,7 +229,13 @@ const resist = (damageType: string): NonRandomEffect => ({
 
 const noCasting = {
     effects: [
-        cond('disable_spell_casting', 1),
+        {
+            kind: 'flag' as const,
+            flag: 'spellFailure' as const,
+            percent: 100,
+            verbalOnly: true as const,
+            duration: rounds(1),
+        },
         cond('deafened', 1),
         {
             kind: 'flag' as const,
@@ -330,6 +336,7 @@ const DRACONIC_TYPES = ['acid', 'cold', 'fire', 'lightning', 'poison'] as const;
 
 const draconicSpirit = (damageType: string): SummonInlineEffect =>
     unit(`Draconic Spirit (${damageType})`, 'large', 14, 50, {
+        speed: 30,
         attacks: [
             {
                 name: 'Rend',
@@ -381,41 +388,59 @@ const draconicSpirit = (damageType: string): SummonInlineEffect =>
         ],
     });
 
-const objectForm = (
-    size: SummonInlineEffect['size'],
-    ac: number,
-    hp: number,
-    attackBonus: number,
-    damageDice: string,
-    count: SummonInlineEffect['count'],
-    perLevel: string
-): SummonInlineEffect =>
-    unit(`Animated Object (${size})`, size, ac, hp, {
-        count,
-        attacks: [
+const OBJECT_IMMUNITIES: NonNullable<SummonInlineEffect['abilities']> = [
+    {
+        id: 'object-immunities',
+        name: 'Immunities',
+        trigger: { event: 'passive' },
+        effects: [
+            { kind: 'flag', flag: 'resistance', damageType: 'poison', percent: 100 },
+            { kind: 'flag', flag: 'resistance', damageType: 'psychic', percent: 100 },
             {
-                name: 'Slam',
-                attackBonus,
-                damageDice,
-                damageType: 'force',
+                kind: 'flag',
+                flag: 'conditionImmunity',
+                conditions: [
+                    'charmed',
+                    'exhaustion',
+                    'frightened',
+                    'paralyzed',
+                    'poisoned',
+                ],
             },
         ],
-        multiattack: 2,
-        scaling: {
-            attacks: 'floor(slotLevel/2)',
-            damage: perLevel,
-        },
+    },
+];
+
+const objectForm = (
+    label: string,
+    size: SummonInlineEffect['size'],
+    hp: number,
+    damageDice: string,
+    per: 1 | 2 | 3,
+    scaling: string
+): SummonInlineEffect =>
+    unit(`Animated Object (${label})`, size, 15, hp, {
+        count: { ability: 'spellcasting', per },
+        speed: 30,
+        attacks: [
+            { name: 'Slam', attackBonus: 0, damageDice, damageType: 'force' },
+        ],
+        abilities: OBJECT_IMMUNITIES,
+        scaling: { attackBonus: 'spellAttack', damage: scaling },
     });
 
 const undeadForm = (
     name: string,
     ac: number,
     hp: number,
+    speed: number,
     attacks: NonNullable<SummonInlineEffect['attacks']>,
     abilities: NonNullable<SummonInlineEffect['abilities']> = []
 ): SummonInlineEffect =>
     unit(name, 'medium', ac, hp, {
         upcastEvery: 1,
+        upcastCount: 2,
+        speed,
         attacks,
         abilities: [
             {
@@ -440,6 +465,7 @@ const insectForm = (
     extra: NonNullable<SummonInlineEffect['attacks']> = []
 ): SummonInlineEffect =>
     unit(name, 'large', 15, 40, {
+        speed: 40,
         attacks: [
             {
                 name: 'Poison Jab',
@@ -884,9 +910,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
 
             // summons: stat blocks follow the SRD creature the spell conjures (count capped at 4)
-            'find-familiar': effects(SELF, [unit('Familiar', 'tiny', 12, 1)]),
+            'find-familiar': effects(SELF, [unit('Familiar', 'tiny', 12, 1, { speed: 30 })]),
             'find-steed': effects(SELF, [
                 unit('Otherworldly Steed', 'large', 12, 25, {
+                    speed: 60,
                     attacks: [
                         {
                             name: 'Otherworldly Slam',
@@ -901,7 +928,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 {
                     kind: 'chooseOne',
                     options: [
-                        undeadForm('Skeleton', 14, 13, [
+                        undeadForm('Skeleton', 14, 13, 30, [
                             {
                                 name: 'Shortsword',
                                 attackBonus: 5,
@@ -920,6 +947,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             'Zombie',
                             8,
                             15,
+                            20,
                             [
                                 {
                                     name: 'Slam',
@@ -953,6 +981,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             'create-undead': effects(SELF, [
                 unit('Ghoul', 'medium', 12, 22, {
                     count: 3,
+                    speed: 30,
                     attacks: [
                         {
                             name: 'Claws',
@@ -968,49 +997,38 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     kind: 'chooseOne',
                     options: [
                         objectForm(
-                            'tiny',
-                            18,
-                            20,
-                            8,
-                            '1d4+4',
-                            { ability: 'spellcasting' },
-                            'floor(2.5*(slotLevel-5))'
-                        ),
-                        objectForm(
-                            'small',
-                            16,
-                            25,
-                            6,
-                            '1d8+2',
-                            { ability: 'spellcasting' },
-                            'floor(2.5*(slotLevel-5))'
-                        ),
-                        objectForm(
+                            'Medium or smaller',
                             'medium',
-                            13,
-                            40,
-                            5,
-                            '2d6+1',
-                            { ability: 'spellcasting' },
+                            10,
+                            '1d4+3',
+                            1,
                             'floor(2.5*(slotLevel-5))'
                         ),
                         objectForm(
+                            'Large',
                             'large',
-                            10,
-                            50,
-                            6,
-                            '2d10+2',
+                            20,
+                            '2d6+3',
                             2,
-                            'floor(3.5*(slotLevel-5))'
+                            'spell_mod + floor(3.5*(slotLevel-5))'
+                        ),
+                        objectForm(
+                            'Huge',
+                            'huge',
+                            40,
+                            '2d12+3',
+                            3,
+                            'spell_mod + floor(6.5*(slotLevel-5))'
                         ),
                     ],
                 },
                 note(
-                    'The size sets the object stat block; Medium or smaller objects follow the spellcasting modifier (max 10), Large objects are fixed at two and Huge objects are not modelled.'
+                    'One object size per cast: the count is the spellcasting modifier divided by the size weight (1 / 2 / 3, minimum one).'
                 ),
             ]),
             'arcane-hand': effects(SELF, [
                 unit('Arcane Hand', 'large', 18, 40, {
+                    speed: 60,
                     duration: rounds(MINUTE),
                     attacks: [
                         {
@@ -1077,16 +1095,19 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
             'unseen-servant': effects(SELF, [
                 unit('Unseen Servant', 'medium', 10, 1, {
+                    speed: 15,
                     duration: rounds(MINUTE * 6),
                 }),
             ]),
             'floating-disk': effects(SELF, [
                 unit('Floating Disk', 'medium', 10, null, {
+                    speed: 30,
                     duration: rounds(MINUTE * 6),
                 }),
             ]),
             'mage-hand': effects(SELF, [
                 unit('Spectral Hand', 'tiny', 10, null, {
+                    speed: 30,
                     duration: rounds(MINUTE),
                 }),
             ]),
@@ -1101,7 +1122,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 }),
             ]),
             simulacrum: effects(SELF, [
-                unit('Simulacrum', 'medium', 15, 40),
+                unit('Simulacrum', 'medium', 15, 40, { speed: 30 }),
                 note(
                     'A duplicate with half the creature hit points; the DM sets its stats and abilities.'
                 ),
@@ -1270,15 +1291,9 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         duration: rounds(MINUTE),
                     },
                     {
-                        kind: 'when',
-                        if: { type: 'actorIsEnemy' },
-                        then: [
-                            {
-                                kind: 'applyCondition',
-                                condition: 'immobilized',
-                                duration: rounds(MINUTE),
-                            },
-                        ],
+                        kind: 'applyCondition',
+                        condition: 'immobilized',
+                        duration: rounds(MINUTE),
                     },
                 ],
                 {
@@ -1391,15 +1406,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ),
                 },
             ]),
-            enthrall: hostileSave(area('enemy', 20, 60), 'wisdom', [
-                {
-                    kind: 'modifyStat',
-                    stat: 'checkBonus',
-                    skill: 'perception',
-                    flat: -10,
-                    duration: rounds(MINUTE),
-                },
-            ]),
+            enthrall: utility(),
             'calm-emotions': hostileSave(
                 {
                     kind: 'template',
@@ -1516,14 +1523,22 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     [
                         {
                             kind: 'inputDice',
-                            label: 'Ceiling height (tens of feet)',
+                            label: 'Fall height, tens of feet (sky: 10)',
                             max: 10,
                         },
                         {
-                            kind: 'dealDamage',
-                            amount: { spellRoll: 100 },
-                            damageType: 'bludgeoning',
-                            fall: true,
+                            kind: 'chooseOne',
+                            options: [
+                                {
+                                    kind: 'dealDamage',
+                                    amount: { spellRoll: 100 },
+                                    damageType: 'bludgeoning',
+                                    fall: true,
+                                },
+                                note(
+                                    'Open sky: no ceiling to hit, the creatures just float up.'
+                                ),
+                            ],
                         },
                         cond('immobilized', MINUTE),
                         {
@@ -1537,7 +1552,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                                 effects: [
                                     {
                                         kind: 'dealDamage',
-                                        amount: '10d6',
+                                        amount: { spellRoll: 100 },
                                         damageType: 'bludgeoning',
                                         fall: true,
                                     },
@@ -1830,6 +1845,13 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 ]
             ),
             'guards-and-wards': utility(SELF, [sheet(24, 'hour'), askDm()]),
+            dream: utility({ kind: 'enemy', range: 600 }, [
+                sheet(1, 'day', [{ kind: 'flag', flag: 'noRestBenefit' }]),
+                askDm(),
+                note(
+                    'A Wisdom save (confirmed by the DM) decides it: on a failure the target gets no benefit from its rest and takes 3d6 psychic damage on waking.'
+                ),
+            ]),
             'hallucinatory-terrain': utility(SELF, [sheet(1, 'day'), askDm()]),
             identify: utility(SELF, [askDm()]),
             'illusory-script': narrative(

@@ -1,3 +1,4 @@
+import { allyNextToTarget } from './ally-next-to-target';
 import {
     describeCreatureType,
     describeHasCondition,
@@ -30,7 +31,7 @@ import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { armorWornMatches } from '@/lib/utils/artifacts/worn-armor';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { cellsOf, isAdjacent } from '@/lib/utils/battle/grid/occupancy';
+import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { creatureTypeIn, creatureTypeOf } from '@/lib/utils/battle/participant/creature-type';
 import {
     participantSize,
@@ -49,6 +50,8 @@ export interface ConditionContext {
     event: AbilityEvent | null;
     participants: BattleParticipant[];
     sourceId?: string;
+    /** Who granted the evaluated ability to its owner; read by `actorIsGrantSource` */
+    grantSourceId?: string;
     /** Inject `adjacencyOf(map)`: grid/edges imports the ability engine, so conditions cannot import it back. */
     adjacent?: (a: BattleParticipant, b: BattleParticipant) => boolean;
     rules?: Pick<Ruleset, 'system'>;
@@ -144,6 +147,7 @@ export const CONDITION_REGISTRY: Record<
     },
     targetDead: { fields: [] },
     actorIsEnemy: { fields: [] },
+    actorIsGrantSource: { fields: [] },
     hasMark: {
         fields: [
             WHO,
@@ -366,29 +370,6 @@ function hitTraitsOf(e: AbilityEvent | null): readonly string[] {
     return e?.type === 'hit' ? (e.attackTraits ?? []) : [];
 }
 
-function allyNextToTarget({
-    owner,
-    event,
-    participants,
-    adjacent = (a, b) => isAdjacent(a, b, 'square'), // no map injected: square fallback
-}: ConditionContext): boolean {
-    const target = event
-        ? eventTargetIds(event)
-              .map((id) => findParticipant(participants, id))
-              .find((p) => !!p)
-        : undefined;
-
-    if (!target) return false;
-
-    return participants.some(
-        (p) =>
-            p.basicInfo.id !== owner.basicInfo.id &&
-            p.basicInfo.side === owner.basicInfo.side &&
-            isActive(p) &&
-            adjacent(p, target)
-    );
-}
-
 export function evaluateCondition(
     c: Condition,
     ctx: ConditionContext
@@ -479,6 +460,10 @@ export function evaluateCondition(
         case 'actorIsEnemy':
             return subjects('eventActor', ctx).some(
                 (p) => p.basicInfo.side !== ctx.owner.basicInfo.side
+            );
+        case 'actorIsGrantSource':
+            return subjects('eventActor', ctx).some(
+                (p) => p.basicInfo.id === ctx.grantSourceId
             );
         case 'hasMark':
             return subjects(c.who, ctx).some((p) =>

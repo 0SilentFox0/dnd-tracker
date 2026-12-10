@@ -438,6 +438,7 @@
   "battleUnknownOperation": "Unknown battle operation",
   "battleUnreachable": "Cannot get there: occupied, blocked by enemies or not enough movement",
   "battleUsesExhausted": "Use limit exhausted",
+  "battleVerbalCastBlocked": "The caster cannot speak, so spells with a verbal component are blocked",
   "battleVersionRequired": "Battle version is required",
   "characterAccessDenied": "Access denied",
   "characterAvatarEditorOnly": "Add an avatar from a file or an external URL in the character editor",

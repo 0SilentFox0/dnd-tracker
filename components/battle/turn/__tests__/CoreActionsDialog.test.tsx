@@ -157,7 +157,7 @@ describe('CoreActionsDialog', () => {
         );
 
         expect(row('Підвестися').disabled).toBe(false);
-        expect(row('Вирватися').disabled).toBe(true);
+        expect(row('^Вирватися(?! з)').disabled).toBe(true);
         expect(screen.getByText('Вас ніщо не тримає')).toBeTruthy();
     });
 
@@ -176,7 +176,7 @@ describe('CoreActionsDialog', () => {
                 }).participants[0]
         );
 
-        expect(row('Вирватися').disabled).toBe(false);
+        expect(row('^Вирватися(?! з)').disabled).toBe(false);
     });
 });
 

@@ -18,6 +18,8 @@
     "resistTestUnknown": "{name} не може зробити тест опору {test}: невідомий тест або складність",
     "ingredientAverts": "{name} палить інгредієнт, і збій магії «{spell}» згасає",
     "ingredientLowers": "{name} палить інгредієнт, і збій магії «{spell}» слабшає до малого",
+    "sustainSuccess": "{name} підтримує {spell}: {roll} / {target}, SL {sl}",
+    "sustainFail": "{name} втрачає контроль над {spell}: {roll} / {target}, SL {sl}",
     "dispelSuccess": "{name} розвіює {spell} ({caster}): SL {sl}, закляття не діє",
     "dispelFail": "{name} не вдається розвіяти {spell} ({caster}): {roll}, SL {sl}",
     "dispelUnstoppable": "{spell} ({caster}) — Нестримна сила, його не можна розвіяти",
@@ -85,6 +87,10 @@
       "title": "Розсіяти",
       "persistent": "Розплести {spell} від {caster}",
       "pending": "Кидок..."
+    },
+    "sustain": {
+      "title": "Підтримка",
+      "zone": "Підтримати {spell}"
     },
     "malignant": {
       "on": "Зловісний вплив",

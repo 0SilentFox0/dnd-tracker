@@ -1,3 +1,4 @@
+import { carryParticipants } from './zone-carry';
 import { fireZoneTrigger } from './zone-fire';
 import { shiftZone } from './zone-schedule';
 
@@ -99,6 +100,9 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
               : applyBonusActionUsed(actor);
 
     let ps = replaceParticipant(input.participants, spent);
+
+    if (zone.move.carry && zone.centre)
+        ps = carryParticipants(map, ps, zoneId, zone.centre, to);
 
     const shifted = shiftZone(map, zoneId, to, ps);
 

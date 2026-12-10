@@ -35,10 +35,15 @@ const baseCount = (
 ): number =>
     typeof count === 'number'
         ? count
-        : clamp(
-              abilityModOf(caster, count.ability),
-              SUMMON_COUNT_BOUNDS[0],
-              SUMMON_COUNT_BOUNDS[1]
+        : Math.max(
+              1,
+              Math.floor(
+                  clamp(
+                      abilityModOf(caster, count.ability),
+                      SUMMON_COUNT_BOUNDS[0],
+                      SUMMON_COUNT_BOUNDS[1]
+                  ) / (count.per ?? 1)
+              )
           );
 
 const isSummonInline = (e: SpellEffect): e is SummonInlineEffect =>
@@ -63,7 +68,9 @@ export function inlineSummonRequests({
         const rounds = durationRounds(e.duration, caster, rng);
 
         const extra = e.upcastEvery
-            ? Math.floor(Math.max(0, castLevel - spell.level) / e.upcastEvery)
+            ? Math.floor(
+                  Math.max(0, castLevel - spell.level) / e.upcastEvery
+              ) * (e.upcastCount ?? 1)
             : 0;
 
         const zone: AnchoredZoneState | undefined = e.aura && {
@@ -106,6 +113,7 @@ export function inlineSummonRequests({
                 hp: e.hp,
                 ...(e.attacks && { attacks: e.attacks }),
                 ...(e.multiattack && { multiattack: e.multiattack }),
+                ...(e.speed && { speed: e.speed }),
                 ...(e.abilities && {
                     abilities: e.abilities.map((a) => withCasterDc(a, saveDc)),
                 }),

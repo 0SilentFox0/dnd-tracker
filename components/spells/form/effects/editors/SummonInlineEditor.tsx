@@ -96,6 +96,16 @@ export function SummonInlineEditor({
             />
             <SpellOnlyField
                 owner={owner}
+                field={{ name: 'upcastCount', input: 'number' }}
+                onChange={onChange}
+            />
+            <SpellOnlyField
+                owner={owner}
+                field={{ name: 'speed', input: 'number' }}
+                onChange={onChange}
+            />
+            <SpellOnlyField
+                owner={owner}
                 field={{ name: 'duration', input: 'duration' }}
                 onChange={onChange}
             />

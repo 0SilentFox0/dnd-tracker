@@ -141,6 +141,21 @@ export function ZoneExtrasEditor({
                             }
                         />
                     </div>
+                    <Toggle
+                        id={`${path}.move.carry`}
+                        checked={!!move.carry}
+                        label={z('moveCarry')}
+                        onChange={(on) => {
+                            const { carry: _c, ...rest } = move;
+
+                            onChange(
+                                setZoneMove(
+                                    zone,
+                                    on ? { ...rest, carry: true } : rest
+                                )
+                            );
+                        }}
+                    />
                 </div>
             )}
             <Toggle
@@ -238,6 +253,16 @@ export function ZoneExtrasEditor({
                         patchZone(zone, {
                             consumeOnFire: on ? true : undefined,
                         })
+                    )
+                }
+            />
+            <Toggle
+                id={`${path}.sustainable`}
+                checked={!!zone.sustainable}
+                label={z('sustainable')}
+                onChange={(on) =>
+                    onChange(
+                        patchZone(zone, { sustainable: on ? true : undefined })
                     )
                 }
             />

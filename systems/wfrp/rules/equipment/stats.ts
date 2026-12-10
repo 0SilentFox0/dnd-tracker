@@ -23,6 +23,7 @@ export const QualityRefSchema: z.ZodType<QualityRef> = z
         strength: z
             .union([z.number().int().min(1).max(100), z.literal('wielder')])
             .optional(),
+        minSl: z.number().int().min(1).max(20).optional(),
     })
     .refine(
         (r) => QUALITY_REGISTRY[r.key].hasValue === (r.value !== undefined),

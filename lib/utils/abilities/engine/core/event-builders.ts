@@ -26,6 +26,7 @@ export function healedEvent(a: {
     actorId: string | null;
     targetId: string;
     amount: number;
+    fromSpell?: boolean;
 }): AbilityEvent | null {
     if (a.amount <= 0) return null;
 
@@ -34,6 +35,7 @@ export function healedEvent(a: {
         actorId: a.actorId,
         targetId: a.targetId,
         amount: a.amount,
+        ...(a.fromSpell && { fromSpell: true as const }),
     };
 }
 

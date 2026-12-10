@@ -343,10 +343,11 @@
   {
     "slug": "chosen-elemental",
     "name": "Chosen Elemental",
-    "description": "Grants the spell to summon the chosen elemental (it is not in the library; the DM adds the spell manually).",
+    "description": "Grants the spell \"Summon Chosen Elemental\": the element is chosen on each cast.",
     "appearanceDescription": "The druid makes a pact with one of the elements, and from then on it answers his call in its familiar form. Some hear in it the crackle of flames, others the rush of the surf.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/chosen-elemental.webp",
     "mainSkillId": "Nature",
+    "grantedSpellId": "Summon Chosen Elemental",
     "abilities": [
       {
         "id": "chosen-elemental",
@@ -357,7 +358,7 @@
         "effects": [
           {
             "kind": "note",
-            "text": "The DM adds the spell to summon the chosen elemental."
+            "text": "Grants the spell \"Summon Chosen Elemental\"."
           }
         ]
       }
@@ -402,7 +403,7 @@
   {
     "slug": "compensation",
     "name": "Compensation",
-    "description": "During an attack, a random level 1–3 spell sometimes triggers. The engine does not cast random spells; the DM plays out the effect.",
+    "description": "A hit sometimes (25%) casts a random level 1–3 single-target enemy spell of any school on the target (saving throws as for the spell).",
     "appearanceDescription": "The mana in the mage's veins is restless and now and then bursts out on its own, without permission. No one, not even he, knows which spell it will flare into this time.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/compensation.webp",
     "mainSkillId": "Darkness",
@@ -415,8 +416,24 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "An attack may trigger a random level 1–3 spell; the DM plays it out."
+            "kind": "flag",
+            "flag": "castSpellOnHit",
+            "spellIds": [
+              "weakness",
+              "slow",
+              "frailty",
+              "plague",
+              "confusion",
+              "suffering",
+              "sorrow",
+              "eldritch-arrow",
+              "ice-bolt",
+              "lightning-bolt",
+              "roots",
+              "thorny-vines",
+              "moonbeam"
+            ],
+            "chance": 25
           }
         ]
       }
@@ -869,7 +886,8 @@
               "summon-fire-elemental",
               "summon-water-elemental",
               "summon-air-elemental",
-              "summon-earth-elemental"
+              "summon-earth-elemental",
+              "summon-chosen-elemental"
             ]
           }
         ]
@@ -2053,7 +2071,7 @@
   {
     "slug": "personal-zehir",
     "name": "Zehir: Student of All Schools",
-    "description": "The first spell of each school (Light, Darkness, Chaos, Nature) in a battle grants +15% spell damage until the end of the battle; school bonuses stack (up to +60%). From level 4: +2 3rd-level slots and +1 4th-level slot. Can learn spells of all schools (the DM unlocks them in the tree).",
+    "description": "The first spell of each school (Light, Darkness, Chaos, Nature) in a battle grants +15% spell damage until the end of the battle; school bonuses stack (up to +60%). From level 4: +2 3rd-level slots and +1 4th-level slot. Spells of other schools are added to the hero's known spells by the DM.",
     "appearanceDescription": "Four spheres circle around him: gold, black, fiery and green. Each flares when Zehir first draws power from it. The more spheres awaken, the brighter his gaze burns and the heavier his spells hum.",
     "mainSkillId": "Personal",
     "abilities": [
@@ -2187,19 +2205,6 @@
             "spellLevels": [
               4
             ]
-          }
-        ]
-      },
-      {
-        "id": "zehir-all-schools",
-        "name": "Student of All Schools",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Can learn spells of all schools; the DM unlocks them in the skill tree."
           }
         ]
       }

@@ -315,7 +315,7 @@ export interface CharacterSheet {
     initiative: number;
     speed: number;
     morale: number;
-    targets: { min: number; max: number };
+    targets: { min: number; max: number; rangedMax?: number };
     immunities: string[];
     languages: string[];
     proficiencies: string[];

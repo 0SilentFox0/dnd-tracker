@@ -31,6 +31,10 @@ function bodyFor(
         case 'shove':
             return { action: key, participantId, targetId, mode };
 
+        case 'breakFree':
+        case 'stanch':
+            return { action: key, participantId, ...(targetId && { targetId }) };
+
         case 'help':
         case 'grapple':
             return { action: key, participantId, targetId };

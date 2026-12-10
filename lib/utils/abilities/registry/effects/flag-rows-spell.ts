@@ -27,13 +27,25 @@ export const SPELL_FLAG_ROWS: {
     spellFailure: {
         fields: [
             { name: 'percent', input: 'number' },
-            { name: 'somaticOnly', input: 'toggle', optional: true },
+            {
+                name: 'somaticOnly',
+                input: 'toggle',
+                optional: true,
+                visibleWhen: (v) => !v.verbalOnly,
+            },
+            {
+                name: 'verbalOnly',
+                input: 'toggle',
+                optional: true,
+                visibleWhen: (v) => !v.somaticOnly,
+            },
         ],
-        defaults: { percent: 25, somaticOnly: true },
+        defaults: { percent: 25 },
         describe: (e) => [
             flagSeg('spellFailure', {
                 percent: e.percent,
                 somatic: e.somaticOnly ? 'yes' : 'no',
+                verbal: e.verbalOnly ? 'yes' : 'no',
             }),
         ],
     },

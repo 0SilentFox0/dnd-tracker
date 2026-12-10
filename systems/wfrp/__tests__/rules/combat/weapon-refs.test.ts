@@ -6,7 +6,9 @@ import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { UNARMED_ID } from '@/systems/wfrp/rules/combat/extract-attacks';
 import {
     weaponDamageOf,
+    type WeaponQualityEffect,
     weaponRefsOf,
+    withEffectQualities,
 } from '@/systems/wfrp/rules/combat/weapon-refs';
 import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapon-use';
 import { wearWeapon } from '@/systems/wfrp/rules/combat/weapon-wear';
@@ -124,5 +126,27 @@ describe('weaponDamageOf', () => {
             weapon: 6,
             ignoreAp: false,
         });
+    });
+});
+
+describe('spell-granted qualities gated by SL', () => {
+    const effect = (castSl?: number): WeaponQualityEffect =>
+        ({
+            kind: 'wfrpWeaponQuality',
+            appliesTo: 'all',
+            qualities: [{ key: 'unbreakable' }, { key: 'damaging', minSl: 3 }],
+            ...(castSl !== undefined && { castSl }),
+        }) as WeaponQualityEffect;
+
+    it('adds the gated quality once the cast SL reaches minSl', () => {
+        expect(withEffectQualities([], [effect(3)])).toEqual([
+            { key: 'unbreakable' },
+            { key: 'damaging' },
+        ]);
+    });
+
+    it('drops the gated quality below minSl or without a frozen SL', () => {
+        expect(withEffectQualities([], [effect(2)])).toEqual([{ key: 'unbreakable' }]);
+        expect(withEffectQualities([], [effect()])).toEqual([{ key: 'unbreakable' }]);
     });
 });

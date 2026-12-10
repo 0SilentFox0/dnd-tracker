@@ -25,7 +25,7 @@ export interface AbilityRunContext {
 
 export interface InlineSummon {
     name: string;
-    size: 'tiny' | 'small' | 'medium' | 'large';
+    size: 'tiny' | 'small' | 'medium' | 'large' | 'huge';
     ac: number;
     hp: number | null;
     attacks?: Array<{
@@ -36,6 +36,7 @@ export interface InlineSummon {
         range?: string;
     }>;
     multiattack?: number;
+    speed?: number;
     abilities?: Ability[];
     zone?: AnchoredZoneState;
     zoneRounds?: number;

@@ -91,6 +91,7 @@
     "score": "score {n}",
     "state": "State",
     "exhaustionLevel": "Exhaustion",
+    "targetsRanged": "ranged: {count}",
     "targetsHint": "How many different targets one attack action can hit."
   },
   "magic": {

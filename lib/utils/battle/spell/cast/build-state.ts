@@ -16,7 +16,6 @@ import type { BattleParticipant } from '@/types/battle';
 
 export interface BuildCastStateInput {
     params: CastSpellParams;
-    source: CastSpellParams['spell'];
     phase: CastTestPhase;
     flow: ActionFlow;
     unhiddenCaster: BattleParticipant;
@@ -28,7 +27,7 @@ export interface BuildCastStateInput {
 }
 
 export function buildCastState(input: BuildCastStateInput): SpellCastState {
-    const { params, source, phase, flow, readyCaster, chosenLevel } = input;
+    const { params, phase, flow, readyCaster, chosenLevel } = input;
 
     const { spell, targetIds, castLevel, extensionDamage } = phase;
 
@@ -82,7 +81,7 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
             extra: input.actionModifiers[readyCaster.basicInfo.id],
             addAbilityMod: def.addAbilityMod,
             damageBonus: (def.damageBonus ?? 0) + extensionDamage || undefined,
-            spell: source,
+            spell,
             overcastDamage: extensionDamage,
             rng: input.rng,
         }),

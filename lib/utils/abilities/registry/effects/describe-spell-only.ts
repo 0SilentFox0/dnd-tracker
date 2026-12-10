@@ -1,3 +1,5 @@
+import { conditionKeySegment } from '../labels';
+
 import { describeTrigger } from '@/lib/utils/abilities/registry/triggers';
 import { castLabel } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
@@ -205,6 +207,7 @@ export function describeSpellOnly(
         case 'burst':
             return [
                 seg('summary.spellOnly.burst', {
+                    centre: effect.centre ?? 'target',
                     radius: effect.radiusFeet,
                     dice: effect.dice,
                     hasSave: yn(effect.trigger.save),
@@ -242,6 +245,7 @@ export function describeSpellOnly(
                     ),
                     hasUpcast: yn(effect.upcastEvery),
                     upcastEvery: effect.upcastEvery ?? 0,
+                    upcastCount: effect.upcastCount ?? 1,
                     hasAura: yn(effect.aura),
                     auraRadius: effect.aura?.radiusFeet ?? 0,
                     auraAttack: yn(
@@ -329,7 +333,7 @@ export function describeSpellOnly(
             return [seg('summary.spellOnly.askDm')];
 
         case 'moveSelf':
-            return [seg('summary.spellOnly.moveSelf')];
+            return [seg('summary.spellOnly.moveSelf', { to: effect.to })];
 
         case 'teleportSelf':
             return [
@@ -340,6 +344,13 @@ export function describeSpellOnly(
                     : seg('summary.spellOnly.teleportSelf'),
                 ...(effect.passenger
                     ? [seg('summary.spellOnly.teleportSelfPassenger')]
+                    : []),
+                ...(effect.departCondition
+                    ? [
+                          seg('summary.spellOnly.teleportSelfDepart', {
+                              condition: conditionKeySegment(effect.departCondition),
+                          }),
+                      ]
                     : []),
             ];
 

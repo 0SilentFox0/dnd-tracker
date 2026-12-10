@@ -176,15 +176,9 @@ describe('p11d group A data', () => {
         });
     });
 
-    it('enthrall imposes -10 on Perception checks', () => {
-        expect(effectsOf('enthrall')).toContainEqual(
-            expect.objectContaining({
-                kind: 'modifyStat',
-                stat: 'checkBonus',
-                skill: 'perception',
-                flat: -10,
-            })
-        );
+    it('enthrall is narrative: no battle effect', () => {
+        expect(get('enthrall').executionMode).toBe('utility');
+        expect(effectsOf('enthrall')).toEqual([]);
     });
 
     it('thaumaturgy offers Intimidation advantage', () => {
@@ -263,14 +257,16 @@ describe('p11d group A data', () => {
         });
     });
 
-    it('dream reaches any range and deals 3d6 psychic on a failed save', () => {
-        expect(get('dream').targeting).toMatchObject({ range: 600 });
-        expect(effectsOf('dream')).toContainEqual(
-            expect.objectContaining({
-                kind: 'dealDamage',
-                damageType: 'psychic',
-            })
-        );
+    it('dream is a utility cast: no-rest sheet flag plus askDm at any range', () => {
+        expect(get('dream')).toMatchObject({
+            executionMode: 'utility',
+            targeting: { range: 600 },
+        });
+        expect(kinds('dream')).toEqual(['sheetEffect', 'askDm', 'note']);
+        expect(effectsOf('dream')[0]).toMatchObject({
+            duration: { amount: 1, unit: 'day' },
+            modifiers: [{ kind: 'flag', flag: 'noRestBenefit' }],
+        });
     });
 
     it('magic-jar incapacitates the caster and grants Possess', () => {
@@ -302,11 +298,17 @@ describe('p11d group A data', () => {
     });
 
     it.each(['dominate-person', 'dominate-beast', 'dominate-monster'])(
-        '%s charms without saveEnds and the fighting target saves with advantage',
+        '%s charms with a damage-triggered saveEnds and the fighting target saves with advantage',
         (slug) => {
             const fx = effectsOf(slug);
 
-            expect(JSON.stringify(fx)).not.toContain('saveEnds');
+            expect(fx).toContainEqual(
+                expect.objectContaining({
+                    kind: 'applyCondition',
+                    condition: 'charmed',
+                    saveEnds: { ability: 'wisdom', when: 'trigger' },
+                })
+            );
             expect(fx).toContainEqual(
                 expect.objectContaining({
                     kind: 'charm',

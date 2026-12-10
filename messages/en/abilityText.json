@@ -55,7 +55,8 @@
     "leaveMap": {
       "banish": "🌀 {ability}: {target} is banished from the battlefield ({rounds})",
       "ethereal": "👻 {ability}: {target} slips into the Ethereal Plane ({rounds})",
-      "engulfed": "🫧 {ability}: {target} is swallowed ({rounds})"
+      "engulfed": "🫧 {ability}: {target} is swallowed ({rounds})",
+      "full": "🫧 {ability}: {target} cannot be swallowed, no room left"
     }
   },
   "derived": {

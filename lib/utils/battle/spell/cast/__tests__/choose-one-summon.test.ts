@@ -46,6 +46,36 @@ describe('chooseOne with summon and transform options', () => {
         expect(r[0].count).toBe(2);
     });
 
+    it('multiplies the upcast step by upcastCount and passes speed', () => {
+        const effects = chosenSpellOnly(
+            [{ ...minion('Skeleton', 1), upcastCount: 2, speed: 30 }],
+            undefined
+        );
+
+        const [r] = inlineSummonRequests({
+            effects,
+            caster: makeParticipant({ id: 'c' }),
+            rules: DEFAULT_RULES,
+            spell: { id: 'ad', name: 'Animate Dead', level: 3 },
+            castLevel: 5,
+            saveDc: 14,
+            round: 1,
+            castId: 'x',
+        });
+
+        expect(r.count).toBe(5);
+        expect(r.inline?.speed).toBe(30);
+    });
+
+    it('rejects a speed that is not a multiple of 5', () => {
+        const bad = SpellEffectSchema.safeParse({
+            ...minion('Skeleton', 1),
+            speed: 33,
+        });
+
+        expect(bad.success).toBe(false);
+    });
+
     it('keeps top-level spell-only effects next to the chosen option', () => {
         const top = { kind: 'phantom' as const };
 

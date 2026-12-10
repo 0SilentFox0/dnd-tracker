@@ -13,9 +13,10 @@ import {
 } from '../equipment/quality-effects';
 import { reverseRoll } from '../percentile';
 import { ATTACK_SLOT } from '../slots';
+import { wfrpState } from '../state';
 import { breathDamage } from '../traits/breath';
 import { BREATH_CONDITION } from '../traits/constants';
-import { FRENZY_DAMAGE_BONUS, isFrenzied } from '../traits/frenzy';
+import { FRENZY_DAMAGE_BONUS, hasFury, isFrenzied } from '../traits/frenzy';
 import { grantedApAt } from '../traits/granted-armour';
 import { withFireWounds } from '../traits/regeneration';
 import {
@@ -47,7 +48,8 @@ import { isBrokenWeapon, wornWeaponDamage } from './weapon-wear';
 
 import { AttackType } from '@/lib/constants/battle';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { attackKindOf,dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
+import { attackKindOf, dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
+import { EXPLODE_SAFETY_CAP, explodeRolls, rollDie } from '@/lib/utils/common/dice';
 import type {
     DamageCtx,
     DamageResult,
@@ -294,11 +296,7 @@ function baseDamage(
                   effectDamage.weapon + appliedSb + margin
               );
 
-    const frenzyBonus =
-        isFrenzied(attacker) &&
-        attackKindOf(ctx.attack.type) === AttackType.MELEE
-            ? FRENZY_DAMAGE_BONUS
-            : 0;
+    const frenzyBonus = frenzyDamage(attacker, ctx);
 
     const base = computeWfrpDamage({
         weapon: breath
@@ -331,6 +329,29 @@ function baseDamage(
     if (base.total !== raw) steps.push(step('minimum', base.total - raw));
 
     return { base, steps, refs, effect, breath, stats };
+}
+
+const FURY_DIE = 10;
+
+const explodingD10 = (rng: MitigateCtx['rng']): number => {
+    const first = rollDie(FURY_DIE, rng);
+
+    return explodeRolls([first], FURY_DIE, EXPLODE_SAFETY_CAP, rng).reduce(
+        (sum, r) => sum + r,
+        first
+    );
+};
+
+function frenzyDamage(attacker: BattleParticipant, ctx: MitigateCtx): number {
+    if (
+        !isFrenzied(attacker) ||
+        attackKindOf(ctx.attack.type) !== AttackType.MELEE
+    )
+        return 0;
+
+    if (!hasFury(attacker)) return FRENZY_DAMAGE_BONUS;
+
+    return wfrpState(attacker).meleeHit === true ? 0 : explodingD10(ctx.rng);
 }
 
 export function mitigateWfrpDamage(

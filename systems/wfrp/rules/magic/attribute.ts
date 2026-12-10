@@ -7,6 +7,7 @@ import { conditionLevel } from '../conditions/levels';
 import { editionOf } from '../edition';
 import { applyWfrpArmourWear } from './armour-wear';
 import { entryReaches } from './attribute-tags';
+import { applyWfrpBackfire } from './backfire';
 import { applyWfrpBodyEffects } from './body-effects';
 import { applyWfrpCleanse } from './cleanse';
 import { withConditionRule } from './condition-rules';
@@ -14,6 +15,12 @@ import { applyDisarmMarker, DISARM_CONDITION } from './disarm-marker';
 import { wfrpResistTest } from './resist-test';
 import { applyWfrpSlay } from './slay';
 import type { WfrpConditionRule } from './spell-state';
+import {
+    applyVariantSuffocate,
+    castVariantOf,
+    variantAttributes,
+    withVariantExtras,
+} from './variant';
 
 import {
     type AttributeEntry,
@@ -108,7 +115,12 @@ export function wfrpLoreAttribute(
         map?: BattleMapConfig | null;
     }
 ): SystemConditionResult {
-    const entries = attributesOf(magic).filter(
+    const castEffects = withVariantExtras(cast?.effects);
+
+    const entries = [
+        ...attributesOf(magic),
+        ...variantAttributes(castVariantOf(cast?.effects)),
+    ].filter(
         (e) =>
             isWfrpConditionKey(e.condition) &&
             (!e.ifState || isWfrpConditionKey(e.ifState.swap))
@@ -225,7 +237,7 @@ export function wfrpLoreAttribute(
 
     const slain = applyWfrpSlay(
         participants,
-        cast?.effects ?? [],
+        castEffects,
         targetIds,
         rules
     );
@@ -235,7 +247,7 @@ export function wfrpLoreAttribute(
 
     let itemsSpent = 0;
 
-    for (const e of cast?.effects ?? []) {
+    for (const e of castEffects) {
         const parsed = WfrpCleanseSchema.safeParse(e);
 
         if (!parsed.success) continue;
@@ -254,7 +266,7 @@ export function wfrpLoreAttribute(
         messages.push(...r.messages);
     }
 
-    for (const e of cast?.effects ?? []) {
+    for (const e of castEffects) {
         const parsed = WfrpArmourWearSchema.safeParse(e);
 
         if (!parsed.success) continue;
@@ -268,7 +280,27 @@ export function wfrpLoreAttribute(
         messages.push(...r.messages);
     }
 
-    const body = applyWfrpBodyEffects(participants, cast?.effects ?? [], {
+    const smoked = applyVariantSuffocate(participants, castEffects, {
+        casterId: cast?.casterId,
+        targetIds,
+        round,
+    });
+
+    participants = smoked.participants;
+    messages.push(...smoked.messages);
+
+    const backfired = applyWfrpBackfire(participants, castEffects, {
+        casterId: cast?.casterId,
+        sl: cast?.sl ?? 0,
+        round,
+        rules,
+        rng: cast?.rng,
+    });
+
+    participants = backfired.participants;
+    messages.push(...backfired.messages);
+
+    const body = applyWfrpBodyEffects(participants, castEffects, {
         casterId: cast?.casterId,
         targetIds,
         woundedIds: cast?.woundedIds,

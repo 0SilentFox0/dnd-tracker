@@ -138,12 +138,13 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
             spec: ATTACK_SLOT.read(defence.weapon.system)?.group,
         }),
         characteristic: 'ws',
+        opponentId: attacker.basicInfo.id,
     }, geo);
 
     const dodgeBonus = wfrpTestBonus(
         participants,
         target.basicInfo.id,
-        DODGE_REF,
+        { ...DODGE_REF, opponentId: attacker.basicInfo.id },
         geo
     );
 

@@ -56,7 +56,8 @@
       "fields": {
         "passion": "Kind",
         "group": "Target group",
-        "slAfterKill": "SL after a kill"
+        "slAfterKill": "SL after a kill",
+        "fury": "Fury (Pack Frenzy)"
       },
       "options": {
         "passion": {
@@ -165,6 +166,7 @@
         "rangeFt": "Aura (ft)",
         "unitsSl": "Unit die as SL",
         "exceptSpec": "Except specialisations",
+        "vsMark": "Only vs creature with my mark (mark id)",
         "when": "Only when (situation)"
       },
       "options": {
@@ -272,6 +274,7 @@
         "qualities": "Qualities",
         "ignoreAp": "Ignores AP",
         "magical": "Magical",
+        "castSl": "Cast SL (min)",
         "onHit": "On hit (data)"
       },
       "options": {
@@ -342,6 +345,13 @@
       "fields": {
         "ifZeroWounds": "Only a target at 0 Wounds",
         "noRaise": "Note: cannot be raised as undead (not enforced)"
+      }
+    },
+    "wfrpBackfire": {
+      "label": "WFRP: Backfire",
+      "fields": {
+        "damage": "Damage dice",
+        "plusSl": "Plus the cast SL"
       }
     },
     "wfrpMartyr": {
@@ -553,6 +563,21 @@
       "fields": {
         "add": "Added to maximum Fortune"
       }
+    },
+    "wfrpCastVariant": {
+      "label": "WFRP: Cast variant",
+      "fields": {
+        "bonus": "Damage bonus",
+        "ignore": "Ignores",
+        "noDamage": "Deals no damage",
+        "attribute": "Conditions (data)",
+        "extra": "Extra effects (data)"
+      },
+      "options": {
+        "ignore": {
+          "metalAp": "Metal armour"
+        }
+      }
     }
   },
   "stats": {
@@ -622,12 +647,12 @@
       "wfrpWard": "Ward {value}+{vs, select, fire {, fire} magical {, magical} ranged {, ranged} both {, magical, ranged} other {}}",
       "wfrpSize": "Size: {size}",
       "wfrpPsychology": "{psychology} {value}",
-      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL after a kill} other {}}",
+      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL after a kill} other {}}{fury, select, yes {, fury, no free attack} other {}}",
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, magical} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Regenerate",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}{who, select, allAllies {, allies} allEnemies {, enemies} other {}}{hasRange, select, yes { within {range} ft} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasExcept, select, yes {, except {except}} other {}}{hasWhen, select, yes {, when {when}} other {}}",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}{who, select, allAllies {, allies} allEnemies {, enemies} other {}}{hasRange, select, yes { within {range} ft} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasExcept, select, yes {, except {except}} other {}}{hasMark, select, yes {, against mark {mark}} other {}}{hasWhen, select, yes {, when {when}} other {}}",
       "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}{hasRange, select, yes {, within {range} ft} other {}}",
       "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}{zero, select, yes {, only at 0} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
@@ -639,6 +664,7 @@
       "wfrpCorruption": "Corruption {delta}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Cures} other {Inflicts}} {ailment, select, festering {a festering wound} other {a disease}}{wounded, select, yes { (wounded targets)} other {}}",
       "wfrpSlay": "Slays the target{zero, select, yes { if it is at 0 Wounds} other {}}{noRaise, select, yes { (note: cannot be raised as undead)} other {}}",
+      "wfrpBackfire": "The spell backfires: the caster loses {damage}{plusSl, select, yes { + SL} other {}} Wounds (no Toughness or armour)",
       "wfrpMartyr": "Damage dealt to the bearer is suffered by the caster, adding Fellowship Bonus to Toughness Bonus",
       "wfrpInvisible": "Invisible: enemies cannot choose the bearer as the target of an attack or spell; ends when the bearer attacks or casts",
       "wfrpAttackGate": "Enemies must pass a {test} test ({difficulty}) to attack or cast at the bearer; on failure the action is not spent and they choose another target",
@@ -696,7 +722,8 @@
       "wfrpSpellPick": "Choose {count, plural, one {# spell} other {# spells}} from {lists}{hasXp, select, yes {; more for XP} other {}}",
       "wfrpAdvanceMod": "Advance {skill}{inCareer, select, yes { as in-career} other {}}{hasFlat, select, yes { for {flat} XP per step} other {}}",
       "wfrpSessionPower": "Once per session: {power, select, ignoreNegatives {ignore negative modifiers} other {automatic success}}{hasTest, select, yes { on a {test} test} other {}}",
-      "wfrpFortuneMax": "Maximum Fortune +{add}"
+      "wfrpFortuneMax": "Maximum Fortune +{add}",
+      "wfrpCastVariant": "Lore variant{hasBonus, select, yes {: +{bonus} damage} other {}}{metal, select, yes {, ignores metal armour} other {}}{noDamage, select, yes {, no damage} other {}}"
     }
   }
 }

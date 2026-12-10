@@ -24,7 +24,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
-function freezeSpellRoll(effect: Effect, roll: number): Effect {
+function freezeRolledSpellBonus(effect: Effect, roll: number): Effect {
     if (
         effect.kind !== 'damageBonus' ||
         typeof effect.flat !== 'object' ||
@@ -99,7 +99,7 @@ function runEffect(
 
     const effect = scaleUpcast(
         freezeSummonCount(
-            freezeSpellRoll(source, roll),
+            freezeRolledSpellBonus(source, roll),
             state.caster,
             state.castMargin ?? 0
         ),

@@ -12,6 +12,8 @@ export const CORE_ACTION_KEYS = [
     'escape',
     'saveAgain',
     'study',
+    'breakFree',
+    'stanch',
 ] as const;
 
 export type CoreActionKey = (typeof CORE_ACTION_KEYS)[number];

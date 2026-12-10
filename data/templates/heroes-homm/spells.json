@@ -1695,6 +1695,51 @@
     }
   },
   {
+    "slug": "summon-chosen-elemental",
+    "name": "Summon Chosen Elemental",
+    "level": 3,
+    "groupId": "Nature",
+    "description": "Summons an elemental of the chosen element (fire, water, air or earth); the choice is made on each cast. Its health, damage and attack grow with the caster's level. The elemental is controlled by the player.",
+    "appearanceDescription": "The druid names the element that answers him today, and it takes shape from flame, wave, gale or stone, stepping to the caster's side.",
+    "cost": "action",
+    "dice": 0,
+    "concentration": false,
+    "ritual": false,
+    "stackable": false,
+    "targeting": {
+      "kind": "self"
+    },
+    "resolution": {
+      "kind": "auto"
+    },
+    "spellEffects": [
+      {
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "summon",
+            "unitId": "neutral-fire-elemental"
+          },
+          {
+            "kind": "summon",
+            "unitId": "neutral-water-elemental"
+          },
+          {
+            "kind": "summon",
+            "unitId": "neutral-air-elemental"
+          },
+          {
+            "kind": "summon",
+            "unitId": "neutral-earth-elemental"
+          }
+        ]
+      }
+    ],
+    "fx": {
+      "element": "nature"
+    }
+  },
+  {
     "slug": "summon-earth-elemental",
     "name": "Summon Earth Elemental",
     "level": 3,

@@ -133,7 +133,7 @@ function slBonusOf(
     const auraSl = wfrpTestBonus(
         withSelf(participants, attacker),
         attacker.basicInfo.id,
-        attackTestRef(attack),
+        { ...attackTestRef(attack), opponentId: target.basicInfo.id },
         { map: ctx.map, rules: ctx.rules }
     ).sl;
 

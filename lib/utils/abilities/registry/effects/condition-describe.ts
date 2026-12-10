@@ -37,16 +37,25 @@ export function describeApplyCondition(
                 onFail: {
                     join: ', ',
                     items: (e.saveEnds.tally.onFail ?? []).map((f) =>
-                        conditionKeySegment(f.condition)
+                        'leaveMap' in f
+                            ? seg('summary.effects.tallyBanish')
+                            : conditionKeySegment(f.condition)
                     ),
                 },
             }),
             allyHelp: e.endsOn?.includes('allyHelp') ? 'yes' : 'no',
             ownAction: e.endsOn?.includes('ownAction') ? 'yes' : 'no',
             outOfSight: e.endsOn?.includes('outOfSight') ? 'yes' : 'no',
+            sourceDown: e.endsOn?.includes('sourceDown') ? 'yes' : 'no',
+            hasBreakable: e.breakable ? 'yes' : 'no',
+            ...(e.breakable && {
+                breakAc: e.breakable.ac,
+                breakHp: e.breakable.hp,
+            }),
             hasMinFeet: e.endsMinFeet ? 'yes' : 'no',
             minFeet: e.endsMinFeet ?? 0,
-            sightSave: e.saveEnds?.when ? 'yes' : 'no',
+            sightSave: e.saveEnds?.when === 'noSightOfSource' ? 'yes' : 'no',
+            triggerSave: e.saveEnds?.when === 'trigger' ? 'yes' : 'no',
             actionSave: e.saveEnds?.by ? 'yes' : 'no',
             hasCure: e.cureSave ? 'yes' : 'no',
             ...(e.cureSave && { cure: seg(`options.abilities.${e.cureSave}`) }),

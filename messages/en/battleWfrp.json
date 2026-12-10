@@ -179,6 +179,7 @@
     "critHealed": "{target}: {count, plural, one {# critical wound} other {# critical wounds}} healed",
     "stabilised": "{target} is stabilised",
     "pendingCorruption": "{target}: corruption {delta} to settle after the battle",
+    "backfire": "The spell backfires: {target} loses {amount} Wounds",
     "casterCost": "{target} loses {amount} Wounds paying for the spell",
     "slain": "{target} is slain",
     "corrosiveBlood": "{source} bleeds acid: {target} takes {amount} Wounds",
@@ -204,7 +205,8 @@
     "distractLose": "{name} fails to distract {target} (SL {sl} against {foeSl})",
     "inFightingWin": "{name} closes in on {target} (SL {sl} against {foeSl}): weapons longer than Short count as Improvised",
     "inFightingLose": "{name} fails to close in on {target} (SL {sl} against {foeSl})",
-    "inFightingLeave": "{name} spends Momentum and breaks free of the grip"
+    "inFightingLeave": "{name} spends Momentum and breaks free of the grip",
+    "suffocateLabel": "Suffocating"
   },
   "passion": {
     "frenzy": "Frenzy",
@@ -431,7 +433,8 @@
       "spellScale": "Spell bonus",
       "tagged": "Bonus against the tagged",
       "overcast": "Overcast",
-      "holyHatred": "Holy hatred"
+      "holyHatred": "Holy hatred",
+      "variant": "Lore variant"
     },
     "total": "Total damage"
   },

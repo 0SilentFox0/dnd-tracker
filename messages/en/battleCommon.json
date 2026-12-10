@@ -74,7 +74,9 @@
     "shove": "Shove",
     "escape": "Escape",
     "saveAgain": "Shake it off",
-    "study": "Study an illusion"
+    "study": "Study an illusion",
+    "breakFree": "Break free",
+    "stanch": "Stanch a wound"
   },
   "cunningStrike": {
     "poison": "Poison",

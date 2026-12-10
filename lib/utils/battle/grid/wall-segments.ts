@@ -54,7 +54,19 @@ export function applySegmentDamage(
 function withoutSegment(map: BattleMapConfig, id: string): BattleMapConfig {
     const terrain = { ...map.terrain };
 
-    for (const k of map.wallSegments?.[id]?.cells ?? []) delete terrain[k];
+    const seg = map.wallSegments?.[id];
+
+    for (const k of seg?.cells ?? [])
+        if (seg?.remnant && seg.zoneId)
+            terrain[k] = {
+                kind: 'hazard',
+                label: terrain[k]?.label,
+                zoneId: seg.zoneId,
+                ...(seg.untilRound !== undefined && {
+                    untilRound: seg.untilRound,
+                }),
+            };
+        else delete terrain[k];
 
     return replaceTerrain(map, terrain);
 }

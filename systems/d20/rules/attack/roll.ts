@@ -25,7 +25,7 @@ import { rollDie } from '@/lib/utils/common/dice';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-const D20_MATH: AttackMathSystem = {
+export const D20_MATH: AttackMathSystem = {
     abilityOf: (p, attack, participants = [p]) =>
         d20AttackAbility(p, attack, participants),
     proficiencyBonus: D20_PROFICIENCY.bonus,

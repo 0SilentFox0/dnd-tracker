@@ -12,6 +12,8 @@ const SET_PREFIX: Record<string, string> = {
     skill: 'options.skills',
     checkAbility: 'options.abilities',
     'escape.ability': 'options.abilities',
+    'dot.tick': 'options.tick',
+    'endCheck.skill': 'options.skills',
     cureSave: 'options.abilities',
 };
 

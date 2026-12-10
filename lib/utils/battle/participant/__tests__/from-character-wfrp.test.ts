@@ -240,6 +240,7 @@ describe('participant: WFRP characteristics', () => {
             ag: 30,
             tb: 3,
             ap: { head: 0, arm: 0, body: 0, leg: 0 },
+            diseases: 0,
         });
         expect(slotChars(p.abilities.system)?.move).toBe(5);
     });

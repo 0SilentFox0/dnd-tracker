@@ -223,6 +223,7 @@ export interface SpellZoneRuntime {
         feet: number;
         by: 'action' | 'bonusAction' | 'drift' | 'free';
         steer?: true;
+        carry?: true;
     };
     steerDir?: { dx: number; dy: number };
     movedRound?: number;
@@ -242,6 +243,7 @@ export interface SpellZoneRuntime {
     };
     blocksSpells?: { maxLevel?: number };
     hidden?: true;
+    sustainable?: true;
     consumeOnFire?: true;
     suppress?: 'magic';
     gas?: true;
@@ -263,6 +265,7 @@ export interface WallSegment {
     };
     zoneId?: string;
     untilRound?: number;
+    remnant?: true;
 }
 
 export interface TerrainDamage {

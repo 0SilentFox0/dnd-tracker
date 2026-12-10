@@ -1,3 +1,4 @@
+import { carryParticipants } from './zone-carry';
 import { fireZoneTrigger } from './zone-fire';
 import { zonesAt } from './zone-triggers';
 
@@ -234,11 +235,32 @@ export function zoneCasterTurnStart(
 
         if (!map || !zone || !to) continue;
 
+        if (zone.move?.carry && zone.centre)
+            ps = carryParticipants(map, ps, zoneId, zone.centre, to);
+
         const shifted = shiftZone(map, zoneId, to, ps);
 
         map = shifted.map;
         fireAt(zoneId, shifted.uncovered, 'onExit', (z) => z.triggers.onExit);
-        fireAt(zoneId, shifted.covered, 'onEnter', (z) => z.triggers.onEnter);
+
+        const carried = new Set(
+            zone.move?.carry
+                ? ps
+                      .filter((p) =>
+                          p.battleData.activeEffects.some(
+                              (e) => e.carriedByZone === zoneId
+                          )
+                      )
+                      .map((p) => p.basicInfo.id)
+                : []
+        );
+
+        fireAt(
+            zoneId,
+            shifted.covered.filter((id) => !carried.has(id)),
+            'onEnter',
+            (z) => z.triggers.onEnter
+        );
     }
 
     return { participants: ps, map, messages };

@@ -7,7 +7,6 @@ import {
     TARGETING_BOUNDS,
     ZONE_MAX_ROUNDS,
 } from '@/lib/constants/spells';
-import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
 import { withCast } from '@/lib/utils/abilities/schema/cast-value';
 import {
     DurationSchema,
@@ -17,7 +16,6 @@ import {
     BASE_EFFECTS,
     NonRandomEffectSchema,
     RandomOfSchema,
-    SummonScalingSchema,
     WhenSchema,
 } from '@/lib/utils/abilities/schema/effects';
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
@@ -53,6 +51,11 @@ import {
     TEMPLATE_SHAPES,
 } from '@/lib/utils/spells/model/schema-targeting';
 import {
+    InlineAttackSchema,
+    SUMMON_INLINE_SIZES,
+    SummonInlineSchema,
+} from '@/lib/utils/spells/model/summon-inline-schema';
+import {
     ATTACK_TARGET_ISSUE,
     attackNeedsEnemy,
     MAP_ANCHOR_ISSUE,
@@ -68,6 +71,8 @@ import {
     ZoneTriggerSchema,
 } from '@/lib/utils/spells/model/zone-schema';
 import { ZONE_TERRAIN } from '@/lib/utils/spells/model/zone-schema-factory';
+
+export { SUMMON_INLINE_SIZES, SummonInlineSchema };
 
 export const SPELL_COSTS = [
     'action',
@@ -174,7 +179,7 @@ const DamageTypeListSchema = z
 
 const MoveSelfSchema = z.object({
     kind: z.literal('moveSelf'),
-    to: z.literal('adjacentToTarget'),
+    to: z.enum(['adjacentToTarget', 'aimEnd']),
 });
 
 const TeleportSelfSchema = z.object({
@@ -183,6 +188,7 @@ const TeleportSelfSchema = z.object({
         z.number().int().min(5).max(1000).multipleOf(5)
     ).optional(),
     passenger: z.literal(true).optional(),
+    departCondition: z.string().trim().min(1).max(40).optional(),
 });
 
 const CreateTerrainSchema = z.object({
@@ -203,6 +209,7 @@ const CreateTerrainSchema = z.object({
             vulnerable: DamageTypeListSchema.optional(),
             resistant: DamageTypeListSchema.optional(),
             immune: DamageTypeListSchema.optional(),
+            remnant: ZoneTriggerSchema.optional(),
         })
         .optional(),
 }).refine(
@@ -219,25 +226,12 @@ export const SuppressConditionsSchema = z.object({
 
 const BurstSchema = z.object({
     kind: z.literal('burst'),
-    radiusFeet: z.number().int().min(5).max(60),
+    radiusFeet: z.number().int().min(0).max(60),
     dice: z.string().regex(DICE_RE),
     upcastDice: z.number().int().min(1).max(10).optional(),
+    centre: z.enum(['target', 'self', 'aim']).optional(),
+    excludeTargets: z.literal(true).optional(),
     trigger: ZoneTriggerSchema,
-});
-
-export const SUMMON_INLINE_SIZES = [
-    'tiny',
-    'small',
-    'medium',
-    'large',
-] as const;
-
-const InlineAttackSchema = z.object({
-    name: z.string().trim().min(1).max(60),
-    attackBonus: z.number().int().min(-5).max(20),
-    damageDice: z.string().regex(DICE_RE),
-    damageType: z.string().trim().min(1).max(30),
-    range: z.string().trim().min(1).max(20).optional(),
 });
 
 export const NaturalWeaponSchema = z
@@ -278,32 +272,6 @@ export const WeaponOverrideSchema = z
         consumeOnUse: z.literal(true).optional(),
     })
     .strict();
-
-export const SummonInlineSchema = z.object({
-    kind: z.literal('summonInline'),
-    name: z.string().trim().min(1).max(60),
-    size: z.enum(SUMMON_INLINE_SIZES),
-    ac: z.union([z.number().int().min(1).max(30), z.literal('spellDc')]),
-    hp: z.number().int().min(1).max(500).nullable(),
-    count: z.union([
-        z.number().int().min(1).max(4),
-        z.object({ ability: z.enum([...ABILITY_KEYS, 'spellcasting']) }),
-    ]),
-    upcastEvery: z.number().int().min(1).max(9).optional(),
-    attacks: z.array(InlineAttackSchema).max(6).optional(),
-    multiattack: z.number().int().min(1).max(6).optional(),
-    abilities: z.array(AbilitySchema).max(6).optional(),
-    scaling: SummonScalingSchema.optional(),
-    aura: z
-        .object({
-            radiusFeet: z.number().int().min(5).max(60),
-            side: z.enum(['enemies', 'allies', 'all']),
-            onEnter: ZoneTriggerSchema.optional(),
-            onTurnStart: ZoneTriggerSchema.optional(),
-        })
-        .optional(),
-    duration: DurationSchema,
-});
 
 export const TransformSchema = z
     .object({

@@ -170,7 +170,9 @@
     "effectsEndedCap": "Ефекти завершилися: {names}",
     "extraTurn": "{name} отримує додатковий хід",
     "hotTemp": "{name}: тимчасові HP до {heal} від {effect}",
-    "returned": "↩️ {name} повертається на поле бою"
+    "returned": "↩️ {name} повертається на поле бою",
+    "regurgitated": "🤮 {name} вивергає всіх проковтнутих (Статура {total} проти СК {dc})",
+    "keptDown": "🫧 {name} утримує здобич (Статура {total} проти СК {dc})"
   },
   "round": {
     "start": "🔁 Початок Раунду {round}"
@@ -233,6 +235,7 @@
     "tallyFreed": "{head} — звільнено від «{effect}» ({s}/{successes} успіхів)",
     "tallyProgress": "{head} — «{effect}»: {s}/{successes} успіхів, {f}/{failures} провалів",
     "tallyFailed": "{head} — «{effect}» закріплюється ({f}/{failures} провалів)",
+    "tallyBanished": "🌀 {target} вигнано з поля бою: «{effect}»",
     "sightFreed": "{name} поза зором джерела — «{effect}» закінчується"
   },
   "summon": {

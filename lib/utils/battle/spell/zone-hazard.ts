@@ -18,6 +18,7 @@ import {
 } from '@/lib/utils/battle/grid/wall-segments';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import { zoneFlagsOf } from '@/lib/utils/battle/spell/zone-flags';
+import { upcastTrigger } from '@/lib/utils/battle/spell/zone-upcast';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { expandDice } from '@/lib/utils/common/dice';
 import type {
@@ -95,6 +96,7 @@ interface RegisterZoneInput {
     round: number;
     untilRound?: number;
     concentrationOf?: TerrainDamage['concentrationOf'];
+    castLevel?: number;
 }
 
 export function registerZone({
@@ -108,7 +110,13 @@ export function registerZone({
     round,
     untilRound,
     concentrationOf,
+    castLevel,
 }: RegisterZoneInput): SpellZoneRuntime {
+    const steps = Math.max(0, (castLevel ?? spell.level) - spell.level);
+
+    const up = <T extends NonNullable<SpellZone['onEnter']>>(t: T) =>
+        upcastTrigger(t, steps);
+
     return {
         casterId,
         spellId: spell.id,
@@ -118,9 +126,9 @@ export function registerZone({
         ...(dice && { dice }),
         ...(centre && { centre }),
         triggers: {
-            ...(zone.onEnter && { onEnter: zone.onEnter }),
-            ...(zone.onTurnStart && { onTurnStart: zone.onTurnStart }),
-            ...(zone.onExit && { onExit: zone.onExit }),
+            ...(zone.onEnter && { onEnter: up(zone.onEnter) }),
+            ...(zone.onTurnStart && { onTurnStart: up(zone.onTurnStart) }),
+            ...(zone.onExit && { onExit: up(zone.onExit) }),
         },
         ...(untilRound !== undefined && { untilRound }),
         ...(concentrationOf && { concentrationOf }),
@@ -134,9 +142,11 @@ export function registerZone({
                 castRound: round,
             }),
         ...(zone.move && { move: zone.move }),
-        ...(zone.onTurnEnd && { onTurnEnd: zone.onTurnEnd }),
-        ...(zone.onRound && { onRound: zone.onRound }),
-        ...(zone.onMove && { onMove: zone.onMove }),
+        ...(zone.onTurnEnd && { onTurnEnd: up(zone.onTurnEnd) }),
+        ...(zone.onRound && {
+            onRound: zone.onRound.map((t) => upcastTrigger(t, steps) ?? t),
+        }),
+        ...(zone.onMove && { onMove: up(zone.onMove) }),
         ...(zone.barrier && { barrier: zone.barrier }),
         ...(zone.blocksMissiles && { blocksMissiles: zone.blocksMissiles }),
         ...(zone.blocksTeleport && { blocksTeleport: zone.blocksTeleport }),
@@ -145,7 +155,7 @@ export function registerZone({
     };
 }
 
-const zoneIdOf = (
+export const zoneIdOf = (
     casterId: string | undefined,
     spell: CastableSpell,
     round: number,
@@ -239,6 +249,7 @@ export function spellZoneHazard({
             round,
             untilRound,
             concentrationOf,
+            castLevel,
         })
     );
 }
@@ -255,6 +266,7 @@ interface TerrainEffectInput {
     concentrationOf?: TerrainDamage['concentrationOf'];
     dc?: number;
     cellFeet?: number;
+    castLevel?: number;
 }
 
 function createTerrainCells(
@@ -337,6 +349,7 @@ export function spellTerrainEffects(
         round,
         concentrationOf,
         dc,
+        castLevel,
     } = input;
 
     if (!map || effects.length === 0) return null;
@@ -424,6 +437,7 @@ export function spellTerrainEffects(
                             ...(seg.immune && { immune: seg.immune }),
                         },
                         ...(concentrationOf && { zoneId }),
+                        ...(concentrationOf && seg.remnant && { remnant: true as const }),
                         ...(cell.untilRound !== undefined && {
                             untilRound: cell.untilRound,
                         }),
@@ -433,14 +447,22 @@ export function spellTerrainEffects(
             );
         }
 
+        const remnant = effect.segment?.remnant;
+
+        const steps = Math.max(0, (castLevel ?? spell.level) - spell.level);
+
+        const remnantTrigger = upcastTrigger(remnant, steps);
+
+        const remnantTriggers = remnantTrigger ? { onEnter: remnantTrigger } : {};
+
         if (concentrationOf)
             next = withZone(next, zoneId, {
                 casterId: caster.basicInfo.id,
                 spellId: spell.id,
                 spellName: spell.name,
                 dc,
-                side: 'enemies',
-                triggers: {},
+                side: remnant ? 'all' : 'enemies',
+                triggers: remnantTriggers,
                 untilRound: cell.untilRound as number,
                 concentrationOf,
             });
