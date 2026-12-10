@@ -1,5 +1,5 @@
 {
-    "lib/constants/api-errors.ts": 633,
+    "lib/constants/api-errors.ts": 634,
     "lib/db/layer/read.ts": 511,
     "lib/schemas/battles.ts": 734,
     "lib/server/battles/mutations/move/move-mutation.ts": 532,
