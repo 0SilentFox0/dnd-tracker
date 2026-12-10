@@ -47,7 +47,7 @@ describe('diceThrowsOf', () => {
                             targetId: 't',
                             dice: [
                                 { sides: 20, value: 4 },
-                                { sides: 20, value: 18, chosen: true },
+                                { sides: 20, value: 18, rollerId: 'a', chosen: true },
                             ],
                         },
                     ],
@@ -60,12 +60,12 @@ describe('diceThrowsOf', () => {
                 seed: 42,
                 groups: [
                     [
-                        { sides: 20, value: 4, dropped: true },
-                        { sides: 20, value: 18, chosen: true },
+                        { sides: 20, value: 4, rollerId: 'a', dropped: true },
+                        { sides: 20, value: 18, rollerId: 'a', chosen: true },
                     ],
                 ],
             },
-            { seed: 44, groups: [[{ sides: 8, value: 5 }]] },
+            { seed: 44, groups: [[{ sides: 8, value: 5, rollerId: 'a' }]] },
         ]);
     });
 
@@ -95,7 +95,7 @@ describe('diceThrowsOf', () => {
         );
 
         expect(save.groups.map((g) => g.length)).toEqual([6]);
-        expect(damage.groups).toEqual([[{ sides: 6, value: 3 }]]);
+        expect(damage.groups).toEqual([[{ sides: 6, value: 3, rollerId: 'a' }]]);
     });
 
     it('мораль; без diceRolls, скасована або порожня — нічого', () => {
@@ -115,7 +115,7 @@ describe('diceThrowsOf', () => {
                     },
                 })
             )[0].groups
-        ).toEqual([[{ sides: 10, value: 9 }]]);
+        ).toEqual([[{ sides: 10, value: 9, rollerId: 'a' }]]);
         expect(diceThrowsOf(action({ actionDetails: {} }))).toEqual([]);
         expect(
             diceThrowsOf(
@@ -158,9 +158,9 @@ describe('diceThrowsOf', () => {
         expect(specs).toHaveLength(1);
         expect(specs[0].groups).toEqual([
             [
-                { sides: 20, value: 1 },
-                { sides: 20, value: 2 },
-                { sides: 20, value: 3 },
+                { sides: 20, value: 1, rollerId: 'p0' },
+                { sides: 20, value: 2, rollerId: 'p1' },
+                { sides: 20, value: 3, rollerId: 'p2' },
             ],
         ]);
         expect(diceThrowsOf(ev(15))[0].groups[0]).toHaveLength(
@@ -209,7 +209,9 @@ describe('percentileDice', () => {
         );
 
         expect(specs).toHaveLength(1);
-        expect(specs[0].groups[0]).toEqual(percentileDice(45));
+        expect(specs[0].groups[0]).toEqual(
+            percentileDice(45).map((d) => ({ ...d, rollerId: 'a' }))
+        );
     });
 
     it('P9: лише каст або чужий ключ — без кидка d100', () => {
