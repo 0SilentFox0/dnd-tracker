@@ -47,3 +47,29 @@ export const baselineFromBundle = (
     rules: rulesHashes(bundle.rules),
     settings: settingsHash(bundle.settings),
 });
+
+export const profileHash = (p: {
+    lore: unknown;
+    facts: unknown;
+    gallery: unknown;
+}): string => hashJson({ lore: p.lore, facts: p.facts, gallery: p.gallery });
+
+const EMPTY_DOC = { type: 'doc', content: [] };
+
+export const EMPTY_PROFILE = {
+    lore: EMPTY_DOC,
+    facts: { tags: [], fields: [], text: EMPTY_DOC },
+    gallery: [],
+};
+
+export const EMPTY_PROFILE_HASH = profileHash(EMPTY_PROFILE);
+
+/** Baseline for a fresh clone, whose profile rows are copies of the source ones. */
+export const profileBaseline = (bundle: Bundle): TableHashes => ({
+    unitProfiles: Object.fromEntries(
+        (bundle.unitProfiles ?? []).map((p) => [p.unitId, profileHash(p)])
+    ),
+    spellProfiles: Object.fromEntries(
+        (bundle.spellProfiles ?? []).map((p) => [p.spellId, profileHash(p)])
+    ),
+});

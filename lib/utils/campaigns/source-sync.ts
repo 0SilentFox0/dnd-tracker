@@ -1,5 +1,6 @@
 import {
     SYNC_DEFAULT_ON,
+    SYNC_PROFILE_SCOPES,
     SYNC_TABLE_SCOPES,
 } from '@/lib/constants/source-sync';
 import type { Translator } from '@/lib/i18n/translator';
@@ -19,6 +20,7 @@ const SCOPE_ORDER: readonly SourceSyncScope[] = [
     'rules',
     'settings',
     ...SYNC_TABLE_SCOPES,
+    ...SYNC_PROFILE_SCOPES,
 ];
 
 export function groupItems(items: SourceDiffItem[]) {

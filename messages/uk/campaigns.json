@@ -169,6 +169,8 @@
       "backgrounds": "Передісторії",
       "units": "Юніти",
       "spells": "Заклинання",
+      "unitProfiles": "Профілі юнітів",
+      "spellProfiles": "Профілі заклинань",
       "mainSkills": "Основні скіли",
       "skills": "Скіли",
       "skillTrees": "Дерева прокачки",

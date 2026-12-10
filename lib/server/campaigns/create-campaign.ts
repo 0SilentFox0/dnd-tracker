@@ -20,7 +20,10 @@ import {
     type PreparedCampaignSource,
     type PreparedLayer,
 } from '@/lib/server/templates/prepare-source';
-import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
+import {
+    baselineFromBundle,
+    profileBaseline,
+} from '@/lib/server/templates/sync/hash';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { canReadSource } from '@/lib/utils/api/is-dm';
 import {
@@ -168,10 +171,10 @@ export async function createCampaignFromBundle(
                                 campaignId: campaign.id,
                                 sourceCampaignId: input.createdFromId,
                                 sourceVersion: input.sourceVersion ?? null,
-                                baseline: baselineFromBundle(
-                                    bundle,
-                                    hashes
-                                ) as Prisma.InputJsonObject,
+                                baseline: baselineFromBundle(bundle, {
+                                    ...hashes,
+                                    ...profileBaseline(bundle),
+                                }) as Prisma.InputJsonObject,
                             },
                         });
                     }

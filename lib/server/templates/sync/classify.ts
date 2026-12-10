@@ -9,11 +9,19 @@ import {
     remapIds,
 } from '@/lib/server/templates/remap-ids';
 import {
+    EMPTY_PROFILE,
+    EMPTY_PROFILE_HASH,
     mechanicKeysOf,
+    profileHash,
     rowHash,
     settingsHash,
 } from '@/lib/server/templates/sync/hash';
 import { indexOf, type SyncIndex } from '@/lib/server/templates/sync/index';
+import {
+    PROFILE_KINDS,
+    profileContent,
+    profileScopes,
+} from '@/lib/server/templates/sync/profiles';
 import { getEntry } from '@/lib/server/templates/sync/state';
 import {
     IGNORED_DELETED,
@@ -87,6 +95,7 @@ export function classify(
         ...BUNDLE_TABLES.flatMap((t) => classifyTable(ctx, t, index)),
         ...classifyRules(ctx, ruleLabel),
         ...classifySettings(ctx),
+        ...classifyProfiles(ctx, index),
     ];
 }
 
@@ -177,6 +186,61 @@ function classifyTable(
     }
 
     return out;
+}
+
+const PROFILE_FIELDS = ['lore', 'facts', 'gallery'] as const;
+
+export function classifyProfiles(
+    ctx: SyncContext,
+    index: SyncIndex
+): SyncItem[] {
+    return profileScopes.flatMap((scope) => {
+        const kind = PROFILE_KINDS[scope];
+
+        const base = ctx.baseline.tables[scope] ?? {};
+
+        return kind.sourceProfiles(ctx).flatMap((src): SyncItem[] => {
+            const unit = index.sourceIndex.get(src.id);
+
+            const localUnitId = index.sourceToLocal.get(src.id);
+
+            if (!localUnitId || unit?.table !== kind.table) return [];
+
+            const s = profileHash(src);
+
+            if (s === EMPTY_PROFILE_HASH) return [];
+
+            const local = ctx.target.profiles[scope].get(localUnitId);
+
+            const inSource = local
+                ? remapIds(profileContent(local), index.localToSource)
+                : EMPTY_PROFILE;
+
+            const l = profileHash(inSource);
+
+            if (s === l) return [];
+
+            const b = base[src.id];
+
+            const status =
+                b === undefined && l === EMPTY_PROFILE_HASH
+                    ? 'updated'
+                    : pairStatus(s, b, l);
+
+            if (!status) return [];
+
+            return [
+                item(ctx, {
+                    scope,
+                    key: src.id,
+                    name: rowName(unit.row),
+                    status,
+                    changedFields: changed(src as Record<string, unknown>, inSource, PROFILE_FIELDS),
+                    sourceHash: s,
+                }),
+            ];
+        });
+    });
 }
 
 function classifyRules(
