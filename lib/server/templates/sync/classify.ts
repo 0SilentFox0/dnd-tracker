@@ -237,6 +237,18 @@ export function classifyProfiles(
                     status,
                     changedFields: changed(src as Record<string, unknown>, inSource, PROFILE_FIELDS),
                     sourceHash: s,
+                    requires: [...collectKeysAndStrings(src)]
+                        .filter(
+                            (v) =>
+                                v !== src.id &&
+                                index.sourceIndex.has(v) &&
+                                !index.sourceToLocal.has(v)
+                        )
+                        .map((v) => ({
+                            scope: index.sourceIndex.get(v)!.table,
+                            key: v,
+                            name: rowName(index.sourceIndex.get(v)!.row),
+                        })),
                 }),
             ];
         });

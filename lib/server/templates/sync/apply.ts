@@ -123,14 +123,20 @@ async function applySelection(
 
     const { warnings, map } = await writeTables(db, ctx, tableItems);
 
-    await writeProfiles(db, ctx, selected, map);
+    const profiles = await writeProfiles(db, ctx, selected, map);
 
-    await writeCampaign(db, ctx, items);
+    warnings.push(...profiles.warnings);
 
-    await saveState(db, ctx, items, ignored);
+    const written = items.filter(
+        (i) => !profiles.skipped.has(`${i.scope}:${i.key}`)
+    );
+
+    await writeCampaign(db, ctx, written);
+
+    await saveState(db, ctx, written, ignored);
 
     return {
-        applied: items.length,
+        applied: written.length,
         ignored: ignored.length,
         autoAdded: autoAdded.map(({ scope, key, name }) => ({
             scope,

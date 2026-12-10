@@ -199,11 +199,17 @@ export async function writeProfiles(
     ctx: SyncContext,
     selected: Map<string, SyncItem>,
     map: Map<string, string>
-) {
+): Promise<{ skipped: Set<string>; warnings: string[] }> {
     const index = indexOf(ctx);
+
+    const skipped = new Set<string>();
+
+    const warnings: string[] = [];
 
     const writes: Array<{
         scope: SyncProfileScope;
+        key: string;
+        name: string;
         localId: string;
         data: Record<string, unknown>;
         seenVersion: number | null;
@@ -235,6 +241,8 @@ export async function writeProfiles(
 
             writes.push({
                 scope,
+                key: i.key,
+                name: i.name,
                 localId,
                 data: remapIds(profileContent(src), map),
                 seenVersion: explicit
@@ -244,17 +252,30 @@ export async function writeProfiles(
         }
     }
 
-    if (writes.length === 0) return;
+    if (writes.length === 0) return { skipped, warnings };
 
-    await assertWritable(
+    const bad = await unwritableProfiles(
         db,
         ctx,
-        writes.map((w) => w.data),
+        writes,
         index.sourceIds,
         new Set(map.values())
     );
 
-    for (const { scope, localId, data, seenVersion } of writes) {
+    if (bad.size > 0) {
+        const t = await getTranslator(await localeOrRequest(), 'campaigns');
+
+        for (const w of bad) {
+            skipped.add(`${w.scope}:${w.key}`);
+            warnings.push(t('sync.profileSkipped', { name: w.name }));
+        }
+    }
+
+    for (const w of writes) {
+        if (bad.has(w)) continue;
+
+        const { scope, localId, data, seenVersion } = w;
+
         const delegate = profileDelegate(db, scope) as unknown as ProfileDelegate;
 
         const fk = { [profileFk(scope)]: localId };
@@ -286,6 +307,8 @@ export async function writeProfiles(
             throw e;
         }
     }
+
+    return { skipped, warnings };
 }
 
 type ProfileDelegate = {
@@ -322,6 +345,33 @@ async function assertWritable(
 
     if (foreign.length > 0)
         throw new ContentError(API_ERRORS.SOURCE_FOREIGN_IDS, 422);
+}
+
+// one bad profile (dangling source id or another campaign's entity) is skipped, never fails the apply
+async function unwritableProfiles<W extends { data: Record<string, unknown> }>(
+    db: SyncDb,
+    ctx: SyncContext,
+    writes: W[],
+    sourceIds: Set<string>,
+    newIds: Set<string>
+): Promise<Set<W>> {
+    const own = new Set([...indexOf(ctx).localById.keys(), ...newIds]);
+
+    const foreign = new Set(
+        await findForeignContentIds(
+            db,
+            collectKeysAndStrings(writes.map((w) => w.data)),
+            own
+        )
+    );
+
+    return new Set(
+        writes.filter((w) =>
+            [...collectKeysAndStrings(w.data)].some(
+                (s) => sourceIds.has(s) || foreign.has(s)
+            )
+        )
+    );
 }
 
 export async function writeCampaign(

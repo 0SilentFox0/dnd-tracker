@@ -187,6 +187,9 @@ describe('apply profiles', () => {
     const localUnit = () =>
         f.store.get('unit')!.find((r) => r.campaignId === TGT)!;
 
+    const localSpell = () =>
+        f.store.get('spell')!.find((r) => r.campaignId === TGT)!;
+
     it('update increments the version and writes the baseline', async () => {
         setSource('unitProfile', UNIT, doc('Old'));
         await clone(f, SRC, TGT);
@@ -305,32 +308,82 @@ describe('apply profiles', () => {
         ]);
     });
 
-    it('a source id of an unlinked row inside lore → leak error', async () => {
+    const linkTo = (target: string) => ({
+        type: 'doc',
+        content: [
+            {
+                type: 'paragraph',
+                content: [
+                    {
+                        type: 'text',
+                        text: 'x',
+                        marks: [{ type: 'link', attrs: { href: target } }],
+                    },
+                ],
+            },
+        ],
+    });
+
+    it('a profile mentioning an unlinked row requires it (explicit apply brings it)', async () => {
         await clone(f, SRC, TGT);
         f.addRow('unit', { id: UNIT2, campaignId: SRC, name: 'Knight' });
-        setSource('unitProfile', UNIT, {
-            type: 'doc',
-            content: [
-                {
-                    type: 'paragraph',
-                    content: [
-                        {
-                            type: 'text',
-                            text: 'x',
-                            marks: [{ type: 'link', attrs: { href: UNIT2 } }],
-                        },
-                    ],
-                },
-            ],
-        });
+        setSource('unitProfile', UNIT, linkTo(UNIT2));
 
         const [item] = await items();
 
-        const err = await applySourceChanges(f.db, TGT, {
-            apply: [ref(item)],
-            ignore: [],
-        }).catch((e) => e);
+        expect(item.requires.map((r) => r.key)).toEqual([UNIT2]);
 
-        expect((err as ContentError).status).toBe(422);
+        await applySourceChanges(f.db, TGT, { apply: [ref(item)], ignore: [] });
+
+        expect(profiles('unitProfile', TGT)).toHaveLength(1);
+    });
+
+    it('safe apply: an ignored dependency blocks only that profile', async () => {
+        await clone(f, SRC, TGT);
+        f.addRow('unit', { id: UNIT2, campaignId: SRC, name: 'Knight' });
+        setSource('unitProfile', UNIT, linkTo(UNIT2));
+        setSource('spellProfile', SPELL, doc('Lore'));
+
+        const ctx = await loadSyncContext(f.db, TGT);
+
+        const knight = classify(ctx).find((i) => i.key === UNIT2)!;
+
+        await applySourceChanges(f.db, TGT, {
+            apply: [],
+            ignore: [ref(knight)],
+        });
+
+        await applySafeSourceChanges(f.db, TGT);
+
+        expect(profiles('unitProfile', TGT)).toEqual([]);
+        expect(profiles('spellProfile', TGT)).toHaveLength(1);
+    });
+
+    it('a profile that still leaks is skipped with a warning, the rest applies', async () => {
+        await clone(f, SRC, TGT);
+        f.addRow('unit', { id: UNIT2, campaignId: SRC, name: 'Knight' });
+        setSource('unitProfile', UNIT, linkTo(UNIT2));
+        setSource('spellProfile', SPELL, doc('Lore'));
+
+        const ctx = await loadSyncContext(f.db, TGT);
+
+        const all = classify(ctx).filter((i) => i.scope.endsWith('Profiles'));
+
+        const unitItem = all.find((i) => i.scope === 'unitProfiles')!;
+
+        const res = await writeProfiles(
+            f.db,
+            ctx,
+            new Map(all.map((i) => [`${i.scope}:${i.key}`, i])),
+            new Map([
+                [UNIT, localUnit().id as string],
+                [SPELL, localSpell().id as string],
+            ])
+        );
+
+        expect([...res.skipped]).toEqual([`unitProfiles:${unitItem.key}`]);
+        expect(res.warnings).toHaveLength(1);
+        expect(profiles('unitProfile', TGT)).toEqual([]);
+        expect(profiles('spellProfile', TGT)).toHaveLength(1);
     });
 });
