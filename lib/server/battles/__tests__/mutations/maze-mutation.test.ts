@@ -133,8 +133,22 @@ describe('DM maze route', () => {
             wall: 'x',
             zones: [{ rect: { x: 0, y: 0, w: 3, h: 3 }, floor: 2 }],
             lights: [
-                { x: 1, y: 1, radius: 5, color: '#fff', intensity: 1, flicker: 0 },
-                { x: 6, y: 6, radius: 5, color: '#fff', intensity: 1, flicker: 0 },
+                {
+                    x: 1,
+                    y: 1,
+                    radius: 5,
+                    color: '#fff',
+                    intensity: 1,
+                    flicker: 0,
+                },
+                {
+                    x: 7,
+                    y: 7,
+                    radius: 5,
+                    color: '#fff',
+                    intensity: 1,
+                    flicker: 0,
+                },
             ],
         };
 
@@ -143,18 +157,48 @@ describe('DM maze route', () => {
             difficulty: 'medium',
             ...features,
             exit: null,
-            size: 6,
+            size: 7,
         });
 
         const map = out.scene?.map as BattleMapConfig;
 
-        expect([map.cols, map.rows]).toEqual([6, 6]);
+        expect([map.cols, map.rows]).toEqual([7, 7]);
         expect(map.maze?.look?.lights).toHaveLength(1);
         expect(map.maze?.look?.zones).toHaveLength(1);
         out.participants.forEach((p) => {
-            expect(p.battleData.position?.x).toBeLessThan(6);
-            expect(p.battleData.position?.y).toBeLessThan(6);
+            expect(p.battleData.position?.x).toBeLessThan(7);
+            expect(p.battleData.position?.y).toBeLessThan(7);
         });
+    });
+
+    it('generate з size: ворог поза новими межами → відмова; герої не стають в одну клітинку', () => {
+        expectRejected(
+            () =>
+                mazeMutation(ctx(), {
+                    op: 'generate',
+                    difficulty: 'medium',
+                    ...features,
+                    exit: null,
+                    size: 6,
+                }),
+            MAZE_TEXTS.cellOutside
+        );
+
+        const out = mazeMutation(ctx({}, {}), {
+            op: 'generate',
+            difficulty: 'medium',
+            ...features,
+            exit: null,
+            size: 7,
+        });
+
+        const heroCells = out.participants
+            .filter((p) => p.basicInfo.id !== 'goblin')
+            .map(
+                (p) => `${p.battleData.position?.x}:${p.battleData.position?.y}`
+            );
+
+        expect(new Set(heroCells).size).toBe(heroCells.length);
     });
 
     it('generate: герой без крайньої позиції → розкидується на край; вихід не на краю → відмова; після moved → відмова', () => {

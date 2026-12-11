@@ -38,3 +38,7 @@ Egress (статичні WebP, дельти світла), ліміт bake 8192p
 ## Етап 6: світло, canSee, darkvision (реалізація)
 - Вид світла: `MazeLook.lights` + авто-світло емісивної підлоги; розсіяне світло — наявне `map.ambientLight`. Деталі та межі — `docs/architecture/map-modes.md#світло-і-видимість-maze-етап-6`.
 - Перевикористано: `lightAt`/`LightEmitter`/`sightEnvOf`/`hasSenseOf` (`vision/{light,sight}.ts`, darkvision = наявний `sense`-прапор), `modes/maze/{vision,sight}.ts` (`lineClear`, `seesParticipant`), хуки `sees`/`targetHiddenText`/`aimHiddenText`/`walls` (`modes/engine.ts`), `edgeSegment`, `paint-light.ts#rgba`, `ticker`, `useFogQuality`, `reach-check`, `assertAbilityTargets`. Нове: `canSee`, `senseRangeOf`, `visibilityPolygon`, `mazeLightSources/mazeLitCells`, хук `lights?`, `LightingCanvas`/`paintLighting`, інструмент `light`.
+
+## Хвости (закриття епіку)
+- Кнопка «Динамічне світло» (`map-light` darkness ↔ null), категорії в `FloorMaterialPicker`, `size` у `generate` (`maze-resize.ts`), `participants` у хуках `sees`/`targetHiddenText`, тест save/load `look`+`ambientLight`.
+- Відомі межі: `resized` не обрізає `map.terrain`; вимкнення світла скидає `dim`; `seesTargetLit` будує сцену світла на кожен виклик (квадратично від учасників на мапах зі світлом).

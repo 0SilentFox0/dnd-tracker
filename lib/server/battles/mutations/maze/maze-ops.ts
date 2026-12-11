@@ -34,7 +34,10 @@ import {
     expandIllusionGroups,
     mazeOpEvent,
 } from '@/lib/utils/battle/modes/maze/illusion';
-import { blockedWithShape, shapeCells } from '@/lib/utils/battle/modes/maze/shape';
+import {
+    blockedWithShape,
+    shapeCells,
+} from '@/lib/utils/battle/modes/maze/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type {
     BattleMutationContext,
@@ -190,7 +193,7 @@ const generate: OpHandler<'generate'> = (base, env, body) => {
     if (current.maze.moved) rejectAction(MAZE_TEXTS.alreadyMoved);
 
     const fit =
-        body.size && body.size !== env.map.cols
+        body.size && (body.size !== env.map.cols || body.size !== env.map.rows)
             ? resized(env.map, body.size, base.participants)
             : null;
 
@@ -213,12 +216,14 @@ const generate: OpHandler<'generate'> = (base, env, body) => {
 
     const { heroes, heroIds, scatter } = heroStarts(ctx, grid, rnd);
 
-    const edgeHeroes = heroes.every(
-        (h) =>
-            h.battleData.position &&
-            isEdgeCell(grid, h.battleData.position) &&
-            inShape(grid, h.battleData.position)
-    );
+    const edgeHeroes =
+        !fit &&
+        heroes.every(
+            (h) =>
+                h.battleData.position &&
+                isEdgeCell(grid, h.battleData.position) &&
+                inShape(grid, h.battleData.position)
+        );
 
     const participants = edgeHeroes
         ? ctx.participants
@@ -252,7 +257,9 @@ const generate: OpHandler<'generate'> = (base, env, body) => {
             dark: current.maze.dark,
             marks: {},
             ...(current.maze.look && {
-                look: fit ? fitLook(current.maze.look, fit.map.cols) : current.maze.look,
+                look: fit
+                    ? fitLook(current.maze.look, fit.map.cols)
+                    : current.maze.look,
             }),
         },
         text: MAZE_TEXTS.ops.generate,

@@ -7,7 +7,10 @@ import { UNIT, unitOf } from '@/lib/utils/battle/grid';
 import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
 import { modeLights, modeWalls } from '@/lib/utils/battle/modes/engine';
 import { visibilityPolygon } from '@/lib/utils/battle/vision/polygon';
-import { type LitLight,paintLighting } from '@/lib/utils/canvas/map-light/paint-lighting';
+import {
+    type LitLight,
+    paintLighting,
+} from '@/lib/utils/canvas/map-light/paint-lighting';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -69,7 +72,16 @@ export function LightingCanvas({ map, css }: Props) {
         const k = pxW / unitOf(map.cols);
 
         const draw = (phase: number) =>
-            paintLighting({ ctx, width: pxW, height: pxH, k, unitsPerCell: UNIT, level, lit, phase });
+            paintLighting({
+                ctx,
+                width: pxW,
+                height: pxH,
+                k,
+                unitsPerCell: UNIT,
+                level,
+                lit,
+                phase,
+            });
 
         draw(0);
 
@@ -81,7 +93,7 @@ export function LightingCanvas({ map, css }: Props) {
         );
     }, [lit, level, flickers, pxW, pxH, map.cols]);
 
-    if (level === 'bright' || lit.length === 0) return null;
+    if (level === 'bright') return null;
 
     return (
         <canvas
@@ -90,7 +102,7 @@ export function LightingCanvas({ map, css }: Props) {
             data-map-lighting=""
             width={pxW}
             height={pxH}
-            className="pointer-events-none absolute left-0 top-0"
+            className="pointer-events-none absolute top-0 left-0"
             style={{ width: css.width, height: css.height }}
         />
     );
