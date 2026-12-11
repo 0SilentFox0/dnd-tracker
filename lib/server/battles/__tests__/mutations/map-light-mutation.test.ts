@@ -38,6 +38,8 @@ describe('map-light schema', () => {
             );
 
         expect(mapLightSchema.safeParse({}).success).toBe(false);
+        expect(mapLightSchema.safeParse({ opacity: 0.3 }).success).toBe(true);
+        expect(mapLightSchema.safeParse({ opacity: 1.5 }).success).toBe(false);
         expect(mapLightSchema.safeParse({ ambientLight: 'gloom' }).success).toBe(
             false
         );
@@ -63,6 +65,18 @@ describe('map-light mutation', () => {
 
         expect(out.scene?.map).toEqual(map);
         expect(out.scene?.map).not.toHaveProperty('ambientLight');
+    });
+
+    it('opacity writes map.opacity and leaves ambientLight alone', () => {
+        const out = mapLightMutation(ctx({ ...map, ambientLight: 'dim' }), {
+            opacity: 0.6,
+        });
+
+        expect(out.scene?.map).toEqual({
+            ...map,
+            ambientLight: 'dim',
+            opacity: 0.6,
+        });
     });
 
     it('rejects a battle without a map', () => {

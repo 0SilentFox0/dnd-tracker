@@ -357,7 +357,7 @@ export interface PathPreview {
 }
 
 export interface BattleMapView {
-    camera?: { follow: boolean; selfId: string | null };
+    camera?: { follow: boolean; selfId: string | null; isDM?: boolean };
     selectedId?: string | null;
     currentId?: string | null;
     marks?: Map<string, BattleMapMark | number>;

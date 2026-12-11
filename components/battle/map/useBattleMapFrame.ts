@@ -2,8 +2,10 @@ import { useMemo } from 'react';
 
 import {
     cameraBounds,
+    containZoom,
     focusCellPx,
     type Frame,
+    lockedZoom,
     needsCamera,
 } from '@/lib/utils/battle/camera';
 import {
@@ -30,8 +32,14 @@ export function useBattleMapFrame(
     map: BattleMapConfig,
     avail: { width: number; height: number },
     phone: boolean,
-    grid: GridKind
+    grid: GridKind,
+    view: { isDM: boolean; lockCells: number | null } = {
+        isDM: false,
+        lockCells: null,
+    }
 ) {
+    const { lockCells } = view;
+
     const { cols, rows } = map;
 
     const edge = phone ? PHONE_EDGE_PAD : MAP_EDGE_PAD;
@@ -68,7 +76,7 @@ export function useBattleMapFrame(
         [inner, win, phone, grid]
     );
 
-    const cameraMode = needsCamera(fit);
+    const cameraMode = needsCamera(fit) || lockCells !== null;
 
     const fitAll = useMemo(
         () =>
@@ -136,10 +144,29 @@ export function useBattleMapFrame(
             phone ? PHONE_FOCUS_CELL_PX : MIN_TAP_CELL_PX
         );
 
+        const content = { width: fitAll.width, height: fitAll.height };
+
+        if (lockCells !== null) {
+            const zoom = lockedZoom(avail, fitCell, lockCells);
+
+            return {
+                avail,
+                content,
+                bounds: { min: zoom, max: zoom },
+                focusZoom: zoom,
+                pad: edge,
+            };
+        }
+
         return {
             avail,
-            content: { width: fitAll.width, height: fitAll.height },
-            bounds: cameraBounds(fitCell, focusPx),
+            content,
+            bounds: view.isDM
+                ? {
+                      ...cameraBounds(fitCell, focusPx),
+                      min: Math.min(1, containZoom(avail, content, edge)),
+                  }
+                : cameraBounds(fitCell, focusPx),
             focusZoom: Math.max(1, focusPx / fitCell),
             pad: edge,
             snapPx: focusPx,
@@ -155,6 +182,8 @@ export function useBattleMapFrame(
         fitAll.height,
         fitCell,
         edge,
+        lockCells,
+        view.isDM,
     ]);
 
     return {

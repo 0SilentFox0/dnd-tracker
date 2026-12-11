@@ -37,3 +37,43 @@ describe('useBattleMapFrame pxPerUnit', () => {
         expect(pxPerUnit * UNIT).toBeCloseTo(renderedFit.width / map.cols, 5);
     });
 });
+
+describe('useBattleMapFrame zoom bounds', () => {
+    const big = { cols: 40, rows: 40 } as BattleMapConfig;
+
+    const avail = { width: 900, height: 700 };
+
+    it('lets the DM zoom out until the whole map is visible', () => {
+        const { result } = renderHook(() =>
+            useBattleMapFrame(big, avail, false, 'square', {
+                isDM: true,
+                lockCells: null,
+            })
+        );
+
+        expect(result.current.cameraMode).toBe(true);
+        expect(result.current.frame?.bounds.min).toBeLessThan(1);
+    });
+
+    it('keeps the minimum at 1 for players without a window', () => {
+        const { result } = renderHook(() =>
+            useBattleMapFrame(big, avail, false, 'square')
+        );
+
+        expect(result.current.frame?.bounds.min).toBe(1);
+    });
+
+    it('fixes zoom and forces camera mode for a player window', () => {
+        const { result } = renderHook(() =>
+            useBattleMapFrame(big, avail, false, 'square', {
+                isDM: false,
+                lockCells: 20,
+            })
+        );
+
+        const bounds = result.current.frame?.bounds;
+
+        expect(result.current.cameraMode).toBe(true);
+        expect(bounds?.min).toBe(bounds?.max);
+    });
+});

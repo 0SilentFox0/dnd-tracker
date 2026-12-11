@@ -4,12 +4,14 @@ import {
     cameraBounds,
     centerOn,
     clampCamera,
+    containZoom,
     easeCamera,
     fitAllCamera,
     focusCellPx,
     focusZoomOf,
     type Frame,
     inComfort,
+    lockedZoom,
     needsCamera,
     panBy,
     tapZoom,
@@ -243,6 +245,27 @@ describe('clampCamera with horizontal pad', () => {
         expect(clampCamera({ zoom: 1, x: 500, y: 0 }, frame).x).toBe(116);
         expect(clampCamera({ zoom: 1, x: -500, y: 0 }, frame).x).toBe(
             1232 - 100 - 1200 - 16
+        );
+    });
+});
+
+describe('containZoom / lockedZoom', () => {
+    it('fits cover content inside the window and never returns 1 or more for it', () => {
+        expect(
+            containZoom(
+                { width: 900, height: 700 },
+                { width: 1200, height: 1200 }
+            )
+        ).toBeCloseTo(0.583, 3);
+        expect(
+            containZoom({ width: 900, height: 700 }, { width: 300, height: 300 })
+        ).toBeGreaterThan(1);
+    });
+
+    it('locks zoom so the short side shows the given number of cells', () => {
+        expect(lockedZoom({ width: 900, height: 700 }, 20, 20)).toBeCloseTo(
+            1.75,
+            5
         );
     });
 });

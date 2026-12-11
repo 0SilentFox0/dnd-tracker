@@ -200,6 +200,8 @@ export const MAZE_LIMITS = {
     emissiveLights: 48,
 } as const;
 
+export const MAZE_PLAYER_WINDOW = 20;
+
 export const MAZE_LIGHT_PRESETS = {
     torch: { radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0.7 },
     lantern: { radius: 7, color: '#ffe9a8', intensity: 0.85, flicker: 0.15 },

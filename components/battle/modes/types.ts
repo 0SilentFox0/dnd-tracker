@@ -26,5 +26,7 @@ export interface MapModeUi {
     ParticipantMark?: ComponentType<{ className?: string }>;
     SceneProvider?: ComponentType<{ children: ReactNode }>;
     artScene?: (map: BattleMapConfig) => MapArtScene | null;
+    /** players see a fixed square window of this many cells, camera locked on their hero */
+    playerWindow?: number;
     hidesTerrain: boolean;
 }

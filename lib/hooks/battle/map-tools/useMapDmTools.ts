@@ -36,6 +36,7 @@ export function useMapDmTools({
     const lightTool = useMapLightTool({
         isDM,
         current: map?.ambientLight,
+        gridOpacity: map?.opacity,
         mutation: actions.mapLight,
     });
 

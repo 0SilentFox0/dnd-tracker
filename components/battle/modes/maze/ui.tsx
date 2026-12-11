@@ -19,6 +19,7 @@ import {
 } from './view/MazeViewProvider';
 
 import { ToggleRow } from '@/components/battle/setup/form/ToggleRow';
+import { MAZE_PLAYER_WINDOW } from '@/lib/constants/battle';
 import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
 import { mazeToArtScene,type MazeView } from '@/lib/utils/battle/modes/maze';
 
@@ -84,5 +85,6 @@ export const MAZE_UI: MapModeUi = {
         </MazeViewProvider>
     ),
     artScene: (map) => (map.maze?.look ? mazeToArtScene(map, { frame: true }) : null),
+    playerWindow: MAZE_PLAYER_WINDOW,
     hidesTerrain: true,
 };

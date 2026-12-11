@@ -24,6 +24,7 @@ interface Params {
     grid: GridKind;
     phone: boolean;
     rotated: boolean;
+    locked?: boolean;
 }
 
 export function useBattleMapCamera({
@@ -40,6 +41,7 @@ export function useBattleMapCamera({
     grid,
     phone,
     rotated,
+    locked = false,
 }: Params) {
     const cameraTarget = followTarget(
         view?.currentId ?? null,
@@ -52,6 +54,8 @@ export function useBattleMapCamera({
         participants,
         grid
     );
+
+    const followed = locked ? (selfTarget ?? cameraTarget) : cameraTarget;
 
     const overview = useMemo(() => {
         if (phone) return null;
@@ -72,16 +76,17 @@ export function useBattleMapCamera({
         modeKey: cameraMode,
         frame,
         containerRef,
-        panLocked: drawing || !!modeTools?.panLocked,
+        panLocked: locked || drawing || !!modeTools?.panLocked,
+        gestures: !locked,
         wheelScrolls: !cameraMode && scrolls,
         follow: {
             currentId: view?.currentId ?? null,
             target:
-                cameraMode && cameraTarget
+                cameraMode && followed
                     ? {
                           point: cellPointPx(
-                              cameraTarget.anchor,
-                              cameraTarget.size,
+                              followed.anchor,
+                              followed.size,
                               win,
                               pxPerUnit,
                               rotated,
@@ -102,7 +107,7 @@ export function useBattleMapCamera({
                           ),
                       }
                     : null,
-            enabled: cameraMode && (view?.camera?.follow ?? false),
+            enabled: cameraMode && (locked || (view?.camera?.follow ?? false)),
             overview,
         },
     });

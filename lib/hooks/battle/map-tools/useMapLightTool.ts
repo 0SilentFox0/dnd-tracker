@@ -7,18 +7,22 @@ import type { MapLightData } from '@/types/api';
 
 export interface MapLightTool {
     current: LightLevel;
+    gridOpacity: number;
     pending: boolean;
     choose(level: LightLevel): void;
+    setGridOpacity(opacity: number): void;
 }
 
 export function useMapLightTool(args: {
     isDM: boolean;
     current: LightLevel | undefined;
+    gridOpacity?: number;
     mutation: { mutate(data: MapLightData): void; isPending: boolean };
 }): MapLightTool | null {
     const {
         isDM,
         current = 'bright',
+        gridOpacity = 0.3,
         mutation: { mutate, isPending },
     } = args;
 
@@ -30,9 +34,22 @@ export function useMapLightTool(args: {
         [current, mutate]
     );
 
+    const setGridOpacity = useCallback(
+        (opacity: number) => {
+            if (opacity !== gridOpacity) mutate({ opacity });
+        },
+        [gridOpacity, mutate]
+    );
+
     const tool = useMemo(
-        () => ({ current, pending: isPending, choose }),
-        [current, isPending, choose]
+        () => ({
+            current,
+            gridOpacity,
+            pending: isPending,
+            choose,
+            setGridOpacity,
+        }),
+        [current, gridOpacity, isPending, choose, setGridOpacity]
     );
 
     return isDM ? tool : null;
