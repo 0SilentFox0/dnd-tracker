@@ -1,46 +1,20 @@
 import {
     ORC_ABSOLUTE,
-    ORC_BERSERK,
     type OrcLevelParams,
     type OrcNames,
 } from './orc-rage';
 
-const ROMAN = ['I', 'II', 'III'] as const;
-
-const upTo = (n: number) => (n === 1 ? 'Лють I' : `Лють I–${ROMAN[n - 1]}`);
-
 export const UK_ORC_NAMES: OrcNames = {
     rung: ['Лють I', 'Лють II', 'Лють III'],
     bonus: ['Лють I: Дикість', 'Лють II: Жага крові', 'Лють III: Шаленство'],
-    rally: 'Згуртувальний рев',
-    howl: 'Жахливе виття',
-    berserk: 'Рев берсерка',
     absoluteStart: 'Абсолютна лють',
     absoluteFrenzy: 'Абсолютна лють: шаленство',
 };
 
-export function ukWarcriesDescription(p: OrcLevelParams): string {
-    const parts = [
-        `Бонусна дія, 2 рази за бій — Згуртувальний рев: союзники завдають +${p.rallyPercent} % шкоди на 2 раунди, герой отримує ${upTo(p.rallyRungs)}.`,
-    ];
-
-    if (p.hasHowl)
-        parts.push(
-            `Бонусна дія, раз на 3 раунди — Жахливе виття: мораль усіх ворогів ${p.howlMorale}, герой отримує ${upTo(p.howlRungs)}.`
-        );
-
-    if (p.hasBerserk)
-        parts.push(
-            `Бонусна дія, 1 раз за бій — Рев берсерка: ближня шкода героя +${ORC_BERSERK.melee} % і опір усій шкоді ${ORC_BERSERK.resistance} % на ${ORC_BERSERK.rounds} раунди, герой отримує ${upTo(3)}.`
-        );
-
+export function ukRageDescription(p: OrcLevelParams): string {
     const [r1, r2, r3] = p.rungRounds;
 
-    parts.push(
-        `Кривава лють: кожне влучання героя і кожен убитий армією ворог піднімає лють на один ступінь (I, II, III); ступені гаснуть через ${r1}, ${r2} і ${r3} раунди. Лють I: ближня шкода армії +${p.meleeBonus} %. Лють II: атака армії +${p.attackBonus}. Лють III: шкода армії +${p.allBonus} %.`
-    );
-
-    return parts.join(' ');
+    return `Кривава лють: кожне влучання героя і кожен убитий армією ворог піднімає лють на один ступінь (I, II, III); ступені гаснуть через ${r1}, ${r2} і ${r3} раунди. Лють I: ближня шкода армії +${p.meleeBonus} %. Лють II: атака армії +${p.attackBonus}. Лють III: шкода армії +${p.allBonus} %.`;
 }
 
 export const UK_ORC_ULTIMATE_DESCRIPTION = `На початку бою герой отримує Лють I–II на ${ORC_ABSOLUTE.markRounds[0]} і ${ORC_ABSOLUTE.markRounds[1]} раунди. Поки діє Лють III, уся армія вражає критично на 19–20 і завдає +${ORC_ABSOLUTE.damage} % шкоди.`;

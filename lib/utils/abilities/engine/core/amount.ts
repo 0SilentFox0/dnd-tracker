@@ -68,7 +68,7 @@ export function resolveAmount(
                         amount.formula,
                         input.maximize ? 'max' : input.rng
                     ),
-                    formulaContext(input.owner)
+                    formulaContext(input.owner, input.participants)
                 )
             )
         );
@@ -77,7 +77,15 @@ export function resolveAmount(
         const percent =
             typeof amount.spellRoll === 'number'
                 ? amount.spellRoll
-                : clamp(resolveFlat(amount.spellRoll, input.owner), 0, 500);
+                : clamp(
+                      resolveFlat(
+                          amount.spellRoll,
+                          input.owner,
+                          input.participants
+                      ),
+                      0,
+                      500
+                  );
 
         return Math.floor(((input.spellRoll ?? 0) * percent) / 100);
     }

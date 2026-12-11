@@ -12,6 +12,7 @@ import {
     getP,
 } from '@/lib/utils/battle/common/action-flow';
 import { baseFor, casterIdOf, dealSpellDamage } from '@/lib/utils/battle/spell/cast/deal-damage';
+import { freezeCasterFormulas } from '@/lib/utils/battle/spell/cast/freeze-caster-formulas';
 import { outcomeFor } from '@/lib/utils/battle/spell/cast/outcome';
 import {
     isDamageEffect,
@@ -99,7 +100,11 @@ function runEffect(
 
     const effect = scaleUpcast(
         freezeSummonCount(
-            freezeRolledSpellBonus(source, roll),
+            freezeCasterFormulas(
+                freezeRolledSpellBonus(source, roll),
+                getP(flow, casterIdOf(state)),
+                flow.ps
+            ),
             state.caster,
             state.castMargin ?? 0
         ),

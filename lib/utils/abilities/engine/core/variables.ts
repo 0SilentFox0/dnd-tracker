@@ -1,3 +1,5 @@
+import { BATTLE_VARIABLES } from './battle-variables';
+
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import { ownedIn } from '@/lib/utils/abilities/registry/owned';
 import { SYSTEM_ABILITY_VARIABLES } from '@/lib/utils/abilities/registry/system-variables';
@@ -5,7 +7,7 @@ import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import type { BattleParticipant } from '@/types/battle';
 
 export type AbilityVariables = Readonly<
-    Record<string, (p: BattleParticipant) => number>
+    Record<string, (p: BattleParticipant, ps?: BattleParticipant[]) => number>
 >;
 
 const CORE_VARIABLES: AbilityVariables = {
@@ -15,10 +17,11 @@ const CORE_VARIABLES: AbilityVariables = {
     lost_hp_percent: ({ combatStats: { maxHp, currentHp } }) =>
         maxHp > 0 ? ((maxHp - currentHp) / maxHp) * 100 : 0,
     cells_moved: (p) => p.battleData.movementUsed ?? 0,
+    ...BATTLE_VARIABLES,
 };
 
 function merge(lists: readonly AbilityVariables[]): AbilityVariables {
-    const out: Record<string, (p: BattleParticipant) => number> = {};
+    const out: Record<string, AbilityVariables[string]> = {};
 
     for (const list of lists) {
         for (const [name, read] of Object.entries(list)) {
@@ -33,10 +36,8 @@ function merge(lists: readonly AbilityVariables[]): AbilityVariables {
 }
 
 /** Every variable any module provides; stored formulas of an inactive module still evaluate. */
-export const ABILITY_VARIABLES: Record<
-    string,
-    (p: BattleParticipant) => number
-> = {};
+export const ABILITY_VARIABLES: Record<string, AbilityVariables[string]> =
+    {};
 
 export const FORMULA_VARIABLE_NAMES: string[] = [];
 

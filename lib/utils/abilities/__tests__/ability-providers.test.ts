@@ -44,6 +44,7 @@ const input = {
 describe('ability variables by owner', () => {
     it('d20 owns *_mod and prof, morale owns morale', () => {
         expect(variableNamesOf(BARE).sort()).toEqual([
+            'allies_on_field',
             'cells_moved',
             'cha_mod',
             'cha_score',
@@ -62,6 +63,7 @@ describe('ability variables by owner', () => {
             'spell_mod',
             'str_mod',
             'str_score',
+            'warcry_power',
             'wis_mod',
             'wis_score',
         ]);

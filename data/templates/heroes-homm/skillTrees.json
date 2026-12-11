@@ -2131,6 +2131,55 @@
           }
         },
         {
+          "id": "warcries",
+          "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/leadership.webp",
+          "name": "Warcries",
+          "color": "#7a5a2a",
+          "levels": {
+            "basic": {
+              "circle1": [
+                {
+                  "id": "hordes-anger"
+                }
+              ],
+              "circle2": [
+                {
+                  "id": "battlecry"
+                },
+                {
+                  "id": "fear-my-roar"
+                }
+              ],
+              "circle3": [
+                {
+                  "id": "call-of-blood"
+                },
+                {
+                  "id": "rallying-cry"
+                },
+                {
+                  "id": "word-of-the-chief"
+                }
+              ]
+            },
+            "expert": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "advanced": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            }
+          },
+          "levelSkillIds": {
+            "basic": "warcries-basic",
+            "expert": "warcries-expert",
+            "advanced": "warcries-advanced"
+          }
+        },
+        {
           "id": "racial",
           "name": "Racial",
           "color": "gainsboro",

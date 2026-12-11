@@ -63,11 +63,15 @@ const hit: AbilityEvent = {
 };
 
 describe('orcs racial skills', () => {
-    it('are four schema-valid skills with a cast ban on the race', () => {
+    it('are four schema-valid skills and the race keeps casting open', () => {
         expect(orcs?.levels).toHaveLength(3);
-        expect(orcs?.passive.trait.some((a) =>
-            a.effects.some((e) => e.kind === 'flag' && e.flag === 'noSpellcasting')
-        )).toBe(true);
+        expect(
+            orcs?.passive.trait.some((a) =>
+                a.effects.some(
+                    (e) => e.kind === 'flag' && e.flag === 'noSpellcasting'
+                )
+            )
+        ).toBe(false);
 
         for (const skill of [...(orcs?.levels ?? []), ultimate])
             for (const a of skill?.abilities ?? [])

@@ -93,6 +93,7 @@ describe('formula variables', () => {
         expect([...FORMULA_VARIABLES].sort()).toEqual([
             'ag',
             'agb',
+            'allies_on_field',
             'bs',
             'bsb',
             'cells_moved',
@@ -126,6 +127,7 @@ describe('formula variables', () => {
             'str_score',
             't',
             'tb',
+            'warcry_power',
             'wis_mod',
             'wis_score',
             'wp',

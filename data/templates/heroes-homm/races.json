@@ -759,12 +759,13 @@
       "Leadership",
       "Ranged",
       "Attack",
-      "Defense"
+      "Defense",
+      "Warcries"
     ],
     "passiveAbility": {
       "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/race-flag-orcs.webp",
       "name": "Blood Rage",
-      "description": "+2 to Strength, +1 to Constitution. Cannot cast spells. Immune to fear.",
+      "description": "+2 to Strength, +1 to Constitution. Warcries instead of spells. Immune to fear.",
       "statModifiers": {
         "strength": {
           "bonus": true
@@ -803,10 +804,6 @@
           "event": "passive"
         },
         "effects": [
-          {
-            "kind": "flag",
-            "flag": "noSpellcasting"
-          },
           {
             "kind": "flag",
             "flag": "conditionImmunity",

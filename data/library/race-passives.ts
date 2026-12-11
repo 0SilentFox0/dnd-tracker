@@ -275,7 +275,7 @@ export const RACE_PASSIVES: Record<string, LibraryRacePassive> = {
         iconKey: 'race-flag-orcs',
         name: 'Кривава лють',
         description:
-            '+2 до Сили, +1 до Статури. Не вміє чаклувати. Імунітет до страху.',
+            '+2 до Сили, +1 до Статури. Замість заклинань — кличі. Імунітет до страху.',
         appearanceDescription:
             'Кров орка тече гаряче й важко, і кожна рана лише розпалює її дужче. Чари ковзають по розуму, де немає місця для формул: там, де маг бачить руни, орк бачить лише наступну горлянку. Страх — для тих, кому є що втрачати, а в орди є тільки атака.',
         stats: { strength: 2, constitution: 1 },
@@ -285,7 +285,6 @@ export const RACE_PASSIVES: Record<string, LibraryRacePassive> = {
                 name: 'Кривава лють',
                 trigger: { event: 'passive' },
                 effects: [
-                    { kind: 'flag', flag: 'noSpellcasting' },
                     {
                         kind: 'flag',
                         flag: 'conditionImmunity',

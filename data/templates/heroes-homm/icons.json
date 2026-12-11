@@ -2,8 +2,10 @@
   "spells": {
     "armageddon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/armageddon.webp",
     "avatar": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/avatar.webp",
+    "battlecry": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/righteous-might.webp",
     "berserk": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/berserk.webp",
     "blindness": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/blindness.webp",
+    "call-of-blood": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/vampirism.webp",
     "call-of-the-beast": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/call-of-the-beast.webp",
     "chain-lightning": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/chain-lightning.webp",
     "circle-of-winter": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/circle-of-winter.webp",
@@ -18,6 +20,7 @@
     "entangle": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/entangle.webp",
     "eternal-light": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/eternal-light.webp",
     "evasion": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/evasion.webp",
+    "fear-my-roar": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/suffering.webp",
     "fire-wall": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/fire-wall.webp",
     "fireball": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/fireball.webp",
     "forest-rebirth": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/forest-rebirth.webp",
@@ -26,6 +29,7 @@
     "haste": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/haste.webp",
     "healing-wave": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/healing-wave.webp",
     "healing-word": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/healing-word.webp",
+    "hordes-anger": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/armageddon.webp",
     "ice-bolt": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/ice-bolt.webp",
     "implosion": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/implosion.webp",
     "lightning-bolt": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/lightning-bolt.webp",
@@ -35,6 +39,7 @@
     "nature-storm": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/nature-storm.webp",
     "plague": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/plague.webp",
     "puppet-master": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/puppet-master.webp",
+    "rallying-cry": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/divine-strength.webp",
     "regeneration": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/regeneration.webp",
     "resurrection": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/resurrection.webp",
     "righteous-might": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/righteous-might.webp",
@@ -53,7 +58,8 @@
     "vampirism": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/vampirism.webp",
     "wasp-swarm": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/wasp-swarm.webp",
     "weakness": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/weakness.webp",
-    "word-of-light": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/word-of-light.webp"
+    "word-of-light": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/word-of-light.webp",
+    "word-of-the-chief": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/spell-icons/haste.webp"
   },
   "races": {
     "dark-elves": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-dark-elves-basic.webp",
@@ -249,7 +255,8 @@
     "leadership": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/leadership.webp",
     "light": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/light.webp",
     "nature": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/nature.webp",
-    "ranged": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/ranged.webp"
+    "ranged": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/ranged.webp",
+    "warcries": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/leadership.webp"
   },
   "skills": {
     "armor-break": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/armor-break.webp",
@@ -258,9 +265,11 @@
     "attack-basic": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/attack-basic.webp",
     "attack-expert": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/attack-expert.webp",
     "banish": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/banish.webp",
+    "battlecry": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/retribution.webp",
     "benediction": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/benediction.webp",
     "brutality": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/brutality.webp",
     "bullseye": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/bullseye.webp",
+    "call-of-blood": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/vengeance.webp",
     "call-of-the-beast": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/call-of-the-beast.webp",
     "chaos-advanced": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/chaos-advanced.webp",
     "chaos-basic": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/chaos-basic.webp",
@@ -285,6 +294,7 @@
     "endurance": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/endurance.webp",
     "eternal-light": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/eternal-light.webp",
     "eternal-warriors": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/eternal-warriors.webp",
+    "fear-my-roar": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/deaths-march.webp",
     "fire-attack": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/fire-attack.webp",
     "force-arrow": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/force-arrow.webp",
     "forest-lord": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/forest-lord.webp",
@@ -292,6 +302,7 @@
     "granting-blessing": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/granting-blessing.webp",
     "granting-protection": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/granting-protection.webp",
     "guardian": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/guardian.webp",
+    "hordes-anger": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/brutality.webp",
     "infernal-power": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/infernal-power.webp",
     "inspiration": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/inspiration.webp",
     "last-stand": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/last-stand.webp",
@@ -350,6 +361,7 @@
     "racial-orcs-basic": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp",
     "racial-orcs-expert": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-expert.webp",
     "racial-orcs-ultimate": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-ultimate.webp",
+    "rallying-cry": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/inspiration.webp",
     "ranged-advanced": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/ranged-advanced.webp",
     "ranged-basic": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/ranged-basic.webp",
     "ranged-expert": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/ranged-expert.webp",
@@ -365,6 +377,10 @@
     "thorn-armor": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/thorn-armor.webp",
     "thorns": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/thorns.webp",
     "vengeance": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/vengeance.webp",
+    "warcries-advanced": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-advanced.webp",
+    "warcries-basic": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp",
+    "warcries-expert": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-expert.webp",
+    "word-of-the-chief": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/success.webp",
     "zeal": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/zeal.webp"
   },
   "artifact-sets": {

@@ -7,14 +7,21 @@ import type { BattleParticipant } from '@/types/battle';
 
 export const FORMULA_VARIABLES: readonly string[] = FORMULA_VARIABLE_NAMES;
 
-export const formulaContext = (p: BattleParticipant): Record<string, number> =>
+export const formulaContext = (
+    p: BattleParticipant,
+    ps?: BattleParticipant[]
+): Record<string, number> =>
     Object.fromEntries(
-        Object.entries(ABILITY_VARIABLES).map(([name, read]) => [name, read(p)])
+        Object.entries(ABILITY_VARIABLES).map(([name, read]) => [
+            name,
+            read(p, ps),
+        ])
     );
 
 export function resolveFlat(
     flat: Flat | { spellRoll: number },
-    owner: BattleParticipant
+    owner: BattleParticipant,
+    participants?: BattleParticipant[]
 ): number {
     if (typeof flat === 'number') return flat;
 
@@ -22,7 +29,7 @@ export function resolveFlat(
         ? Math.floor(
               evaluateFormula(
                   expandDice(flat.formula, 'average'),
-                  formulaContext(owner)
+                  formulaContext(owner, participants)
               )
           )
         : 0;

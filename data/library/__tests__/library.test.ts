@@ -813,8 +813,8 @@ describe('library content', () => {
         ]);
     });
 
-    content('has 8 branches with 3 levels and 3/2/1 slots', () => {
-        expect(BRANCHES).toHaveLength(8);
+    content('has 9 branches with 3 levels and 3/2/1 slots', () => {
+        expect(BRANCHES).toHaveLength(9);
 
         for (const b of BRANCHES) {
             expect(b.levels, b.key).toHaveLength(3);
@@ -971,7 +971,7 @@ describe('library content', () => {
                 'leadership',
             ],
             'dark-elves': ['attack', 'defense', 'ranged', 'dark', 'chaos'],
-            orcs: ['leadership', 'ranged', 'attack', 'defense'],
+            orcs: ['leadership', 'ranged', 'attack', 'defense', 'warcries'],
         });
     });
 

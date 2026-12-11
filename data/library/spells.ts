@@ -1,4 +1,5 @@
 import type { LibrarySpell } from './types';
+import { WARCRY_SPELLS } from './warcry-spells';
 
 import type { Effect } from '@/lib/utils/abilities/schema';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
@@ -1066,4 +1067,5 @@ export const SPELLS: LibrarySpell[] = [
         ]),
         raceModifiers: [],
     },
+    ...WARCRY_SPELLS,
 ];

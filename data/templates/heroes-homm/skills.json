@@ -166,6 +166,30 @@
     ]
   },
   {
+    "slug": "battlecry",
+    "name": "Battlecry",
+    "description": "Unlocks the spell \"Battlecry\": allies strike truer and cross the field faster.",
+    "appearanceDescription": "A sword strikes a shield, and hundreds of throats take up the clang. The horde surges forward like one enormous body.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/retribution.webp",
+    "mainSkillId": "Warcries",
+    "grantedSpellId": "Battlecry",
+    "abilities": [
+      {
+        "id": "battlecry",
+        "name": "Battlecry",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Grants the spell \"Battlecry\"."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "slug": "benediction",
     "name": "Benediction",
     "description": "Light spells up to level 4 affect all allies.",
@@ -242,6 +266,30 @@
           {
             "kind": "flag",
             "flag": "guaranteedHit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "call-of-blood",
+    "name": "Call of Blood",
+    "description": "Unlocks the spell \"Call of Blood\": Rage I for several rounds.",
+    "appearanceDescription": "The hero slices his palm on a tusk and smears the blood across his face. The smell of iron fills the camp, and drums begin to pound nearby.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/vengeance.webp",
+    "mainSkillId": "Warcries",
+    "grantedSpellId": "Call of Blood",
+    "abilities": [
+      {
+        "id": "call-of-blood",
+        "name": "Call of Blood",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Grants the spell \"Call of Blood\"."
           }
         ]
       }
@@ -895,6 +943,30 @@
     ]
   },
   {
+    "slug": "fear-my-roar",
+    "name": "Fear My Roar",
+    "description": "Unlocks the spell \"Fear My Roar\": an enemy flees and loses initiative.",
+    "appearanceDescription": "The roar tears out of the throat in a low rumble that makes steel ring. The enemy who met the hero's eyes runs without looking back.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/deaths-march.webp",
+    "mainSkillId": "Warcries",
+    "grantedSpellId": "Fear My Roar",
+    "abilities": [
+      {
+        "id": "fear-my-roar",
+        "name": "Fear My Roar",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Grants the spell \"Fear My Roar\"."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "slug": "fire-attack",
     "name": "Fire Attack",
     "description": "Each of your attack hits additionally deals fire damage equal to 15% of your attack's average damage.",
@@ -1093,6 +1165,30 @@
               "rounds": 1
             },
             "target": "eventTarget"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "hordes-anger",
+    "name": "Horde's Anger",
+    "description": "Unlocks the spell \"Horde's Anger\": magical damage to an enemy based on the number of allies on the field.",
+    "appearanceDescription": "Every voice of the army merges into one, and that sound has weight. The enemy is pressed to the ground by an invisible palm as wide as the whole horde.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/brutality.webp",
+    "mainSkillId": "Warcries",
+    "grantedSpellId": "Horde's Anger",
+    "abilities": [
+      {
+        "id": "hordes-anger",
+        "name": "Horde's Anger",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Grants the spell \"Horde's Anger\"."
           }
         ]
       }
@@ -3237,79 +3333,12 @@
   },
   {
     "slug": "racial-orcs-advanced",
-    "name": "Warcries (Advanced)",
-    "description": "Bonus action, 2 times per battle, Rallying Roar: allies deal +12% damage for 2 rounds and the hero gains Rage I-II. Bonus action, once per 3 rounds, Dread Howl: the morale of all enemies -1, the hero gains Rage I. Blood Rage: every hero hit and every enemy killed by the army raises Rage one step (I, II, III); the steps fade after 5, 4 and 3 rounds. Rage I: army melee damage +6%. Rage II: army attack +1. Rage III: army damage +10%.",
+    "name": "Horde Rage (Advanced)",
+    "description": "Blood Rage: every hero hit and every enemy killed by the army raises Rage one step (I, II, III); the steps fade after 5, 4 and 3 rounds. Rage I: army melee damage +6%. Rage II: army attack +1. Rage III: army damage +10%.",
     "appearanceDescription": "A second cry answers the first, lower and more terrible, the howl of a beast that has scented its prey. Enemy shields tremble, and the horde surges forward with a red haze of rage already in its eyes.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-advanced.webp",
     "mainSkillId": "Racial",
     "abilities": [
-      {
-        "id": "orcs-warcry-rally-advanced",
-        "name": "Rallying Roar",
-        "trigger": {
-          "event": "bonusAction"
-        },
-        "limits": {
-          "perBattle": 2
-        },
-        "effects": [
-          {
-            "kind": "damageBonus",
-            "filter": {
-              "kind": "all"
-            },
-            "percent": 12,
-            "target": "allAllies",
-            "duration": {
-              "rounds": 2
-            }
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-1",
-            "duration": {
-              "rounds": 5
-            },
-            "target": "self",
-            "positive": true
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-2",
-            "duration": {
-              "rounds": 4
-            },
-            "target": "self",
-            "positive": true
-          }
-        ]
-      },
-      {
-        "id": "orcs-warcry-howl-advanced",
-        "name": "Dread Howl",
-        "trigger": {
-          "event": "bonusAction"
-        },
-        "limits": {
-          "cooldownRounds": 2
-        },
-        "effects": [
-          {
-            "kind": "changeMorale",
-            "delta": -1,
-            "target": "allEnemies"
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-1",
-            "duration": {
-              "rounds": 5
-            },
-            "target": "self",
-            "positive": true
-          }
-        ]
-      },
       {
         "id": "orcs-rage-hit-3-advanced",
         "name": "Rage III",
@@ -3580,44 +3609,12 @@
   },
   {
     "slug": "racial-orcs-basic",
-    "name": "Warcries (Basic)",
-    "description": "Bonus action, 2 times per battle, Rallying Roar: allies deal +10% damage for 2 rounds and the hero gains Rage I. Blood Rage: every hero hit and every enemy killed by the army raises Rage one step (I, II, III); the steps fade after 4, 3 and 2 rounds. Rage I: army melee damage +5%. Rage II: army attack +1. Rage III: army damage +8%.",
+    "name": "Horde Rage (Basic)",
+    "description": "Blood Rage: every hero hit and every enemy killed by the army raises Rage one step (I, II, III); the steps fade after 4, 3 and 2 rounds. Rage I: army melee damage +5%. Rage II: army attack +1. Rage III: army damage +8%.",
     "appearanceDescription": "The hero throws back his head and bellows, and the roar rolls across the field like a landslide in the mountains. The warriors behind him bare their teeth, blood pounds in their temples, and fear is forgotten.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp",
     "mainSkillId": "Racial",
     "abilities": [
-      {
-        "id": "orcs-warcry-rally-basic",
-        "name": "Rallying Roar",
-        "trigger": {
-          "event": "bonusAction"
-        },
-        "limits": {
-          "perBattle": 2
-        },
-        "effects": [
-          {
-            "kind": "damageBonus",
-            "filter": {
-              "kind": "all"
-            },
-            "percent": 10,
-            "target": "allAllies",
-            "duration": {
-              "rounds": 2
-            }
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-1",
-            "duration": {
-              "rounds": 4
-            },
-            "target": "self",
-            "positive": true
-          }
-        ]
-      },
       {
         "id": "orcs-rage-hit-3-basic",
         "name": "Rage III",
@@ -3888,147 +3885,12 @@
   },
   {
     "slug": "racial-orcs-expert",
-    "name": "Warcries (Expert)",
-    "description": "Bonus action, 2 times per battle, Rallying Roar: allies deal +15% damage for 2 rounds and the hero gains Rage I-II. Bonus action, once per 3 rounds, Dread Howl: the morale of all enemies -2, the hero gains Rage I-II. Bonus action, 1 time per battle, Berserk Roar: the hero's melee damage +25% and resistance to all damage 15% for 3 rounds, the hero gains Rage I-III. Blood Rage: every hero hit and every enemy killed by the army raises Rage one step (I, II, III); the steps fade after 6, 5 and 4 rounds. Rage I: army melee damage +8%. Rage II: army attack +2. Rage III: army damage +12%.",
+    "name": "Horde Rage (Expert)",
+    "description": "Blood Rage: every hero hit and every enemy killed by the army raises Rage one step (I, II, III); the steps fade after 6, 5 and 4 rounds. Rage I: army melee damage +8%. Rage II: army attack +2. Rage III: army damage +12%.",
     "appearanceDescription": "The hero's roar becomes the war-song of the whole horde. Veins stand out on his arms like ropes, his tusks gleam, and for a moment the entire army fights as one frenzied beast that feels no pain.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-expert.webp",
     "mainSkillId": "Racial",
     "abilities": [
-      {
-        "id": "orcs-warcry-rally-expert",
-        "name": "Rallying Roar",
-        "trigger": {
-          "event": "bonusAction"
-        },
-        "limits": {
-          "perBattle": 2
-        },
-        "effects": [
-          {
-            "kind": "damageBonus",
-            "filter": {
-              "kind": "all"
-            },
-            "percent": 15,
-            "target": "allAllies",
-            "duration": {
-              "rounds": 2
-            }
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-1",
-            "duration": {
-              "rounds": 6
-            },
-            "target": "self",
-            "positive": true
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-2",
-            "duration": {
-              "rounds": 5
-            },
-            "target": "self",
-            "positive": true
-          }
-        ]
-      },
-      {
-        "id": "orcs-warcry-howl-expert",
-        "name": "Dread Howl",
-        "trigger": {
-          "event": "bonusAction"
-        },
-        "limits": {
-          "cooldownRounds": 2
-        },
-        "effects": [
-          {
-            "kind": "changeMorale",
-            "delta": -2,
-            "target": "allEnemies"
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-1",
-            "duration": {
-              "rounds": 6
-            },
-            "target": "self",
-            "positive": true
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-2",
-            "duration": {
-              "rounds": 5
-            },
-            "target": "self",
-            "positive": true
-          }
-        ]
-      },
-      {
-        "id": "orcs-warcry-berserk-expert",
-        "name": "Berserk Roar",
-        "trigger": {
-          "event": "bonusAction"
-        },
-        "limits": {
-          "perBattle": 1
-        },
-        "effects": [
-          {
-            "kind": "damageBonus",
-            "filter": {
-              "kind": "melee"
-            },
-            "percent": 25,
-            "target": "self",
-            "duration": {
-              "rounds": 3
-            }
-          },
-          {
-            "kind": "flag",
-            "flag": "resistance",
-            "damageType": "all",
-            "percent": 15,
-            "duration": {
-              "rounds": 3
-            }
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-1",
-            "duration": {
-              "rounds": 6
-            },
-            "target": "self",
-            "positive": true
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-2",
-            "duration": {
-              "rounds": 5
-            },
-            "target": "self",
-            "positive": true
-          },
-          {
-            "kind": "mark",
-            "markId": "rage-3",
-            "duration": {
-              "rounds": 4
-            },
-            "target": "self",
-            "positive": true
-          }
-        ]
-      },
       {
         "id": "orcs-rage-hit-3-expert",
         "name": "Rage III",
@@ -4357,6 +4219,30 @@
             },
             "percent": 5,
             "target": "allAllies"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "rallying-cry",
+    "name": "Rallying Cry",
+    "description": "Unlocks the spell \"Rallying Cry\": a damage and morale bonus for all allies.",
+    "appearanceDescription": "The hero raises his weapon and bellows his clan name. The roar rolls down the ranks, and even the most weary warriors straighten their backs.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/inspiration.webp",
+    "mainSkillId": "Warcries",
+    "grantedSpellId": "Rallying Cry",
+    "abilities": [
+      {
+        "id": "rallying-cry",
+        "name": "Rallying Cry",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Grants the spell \"Rallying Cry\"."
           }
         ]
       }
@@ -4844,6 +4730,99 @@
           {
             "kind": "changeMorale",
             "delta": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "warcries-advanced",
+    "name": "Advanced Warcries",
+    "description": "Warcry power: level 2 (replaces Basic Warcries). Opens no new spells.",
+    "appearanceDescription": "The hero's voice gains depth, and the troops learn to recognize it even through the din of battle. The warcries roll across the field longer and strike truer.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-advanced.webp",
+    "mainSkillId": "Warcries",
+    "abilities": [
+      {
+        "id": "warcries-advanced",
+        "name": "Advanced Warcries",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Warcry power: level 2."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "warcries-basic",
+    "name": "Basic Warcries",
+    "description": "Warcry power: level 1. Opens no new spells; each warcry is learned from its own branch skill.",
+    "appearanceDescription": "A young war leader learns to hold his voice on the edge between a rasp and a roar. The first warcries come out ragged, but already make the nearest warriors clench their teeth.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp",
+    "mainSkillId": "Warcries",
+    "abilities": [
+      {
+        "id": "warcries-basic",
+        "name": "Basic Warcries",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Warcry power: level 1."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "warcries-expert",
+    "name": "Expert Warcries",
+    "description": "Warcry power: level 3 (replaces Advanced Warcries). Opens no new spells.",
+    "appearanceDescription": "When such a chief roars, the steppe listens. His warcry becomes a storm: enemy lines tremble before the horde even breaks into a run.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-expert.webp",
+    "mainSkillId": "Warcries",
+    "abilities": [
+      {
+        "id": "warcries-expert",
+        "name": "Expert Warcries",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Warcry power: level 3."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "word-of-the-chief",
+    "name": "Word of the Chief",
+    "description": "Unlocks the spell \"Word of the Chief\": the hero strikes an ally, who charges into battle with an extra attack.",
+    "appearanceDescription": "The chief barks an order and slaps a warrior on the shoulder so hard that he staggers. But another light already burns in his eyes.",
+    "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/success.webp",
+    "mainSkillId": "Warcries",
+    "grantedSpellId": "Word of the Chief",
+    "abilities": [
+      {
+        "id": "word-of-the-chief",
+        "name": "Word of the Chief",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Grants the spell \"Word of the Chief\"."
           }
         ]
       }

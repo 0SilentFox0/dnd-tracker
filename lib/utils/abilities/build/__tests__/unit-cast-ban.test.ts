@@ -5,10 +5,19 @@ import { collectCharacterAbilities, collectUnitAbilities } from '../collect';
 import { RACE_PASSIVES } from '@/data/library/race-passives';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 
+// Orc heroes may cast now, so the ban is exercised on a race that still carries it.
 const orcs = {
     id: 'orcs',
     name: 'Orcs',
-    abilities: RACE_PASSIVES.orcs.trait,
+    abilities: [
+        ...RACE_PASSIVES.orcs.trait,
+        {
+            id: 'cast-ban',
+            name: 'Ban',
+            trigger: { event: 'passive' as const },
+            effects: [{ kind: 'flag' as const, flag: 'noSpellcasting' as const }],
+        },
+    ],
 };
 
 const flagsOf = (abilities: { effects: { kind: string; flag?: string }[] }[]) =>
@@ -24,6 +33,12 @@ describe('race casting ban', () => {
 
         expect(flags).not.toContain('noSpellcasting');
         expect(flags).toContain('conditionImmunity');
+    });
+
+    it('orc heroes carry no ban of their own', () => {
+        expect(
+            flagsOf(RACE_PASSIVES.orcs.trait)
+        ).not.toContain('noSpellcasting');
     });
 
     it('still applies to heroes of the race', () => {

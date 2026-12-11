@@ -7,9 +7,6 @@ const RUNGS = [3, 2, 1] as const;
 export interface OrcNames {
     rung: readonly [string, string, string];
     bonus: readonly [string, string, string];
-    rally: string;
-    howl: string;
-    berserk: string;
     absoluteStart: string;
     absoluteFrenzy: string;
 }
@@ -19,12 +16,6 @@ export interface OrcLevelParams {
     meleeBonus: number;
     attackBonus: number;
     allBonus: number;
-    rallyPercent: number;
-    rallyRungs: number;
-    howlMorale: number;
-    howlRungs: number;
-    hasHowl: boolean;
-    hasBerserk: boolean;
 }
 
 // Each rung fades on its own clock, so a lower rung can expire while a higher one is still up.
@@ -34,40 +25,20 @@ const LEVELS: readonly OrcLevelParams[] = [
         meleeBonus: 5,
         attackBonus: 1,
         allBonus: 8,
-        rallyPercent: 10,
-        rallyRungs: 1,
-        howlMorale: 0,
-        howlRungs: 0,
-        hasHowl: false,
-        hasBerserk: false,
     },
     {
         rungRounds: [5, 4, 3],
         meleeBonus: 6,
         attackBonus: 1,
         allBonus: 10,
-        rallyPercent: 12,
-        rallyRungs: 2,
-        howlMorale: -1,
-        howlRungs: 1,
-        hasHowl: true,
-        hasBerserk: false,
     },
     {
         rungRounds: [6, 5, 4],
         meleeBonus: 8,
         attackBonus: 2,
         allBonus: 12,
-        rallyPercent: 15,
-        rallyRungs: 2,
-        howlMorale: -2,
-        howlRungs: 2,
-        hasHowl: true,
-        hasBerserk: true,
     },
 ];
-
-export const ORC_BERSERK = { melee: 25, resistance: 15, rounds: 3 } as const;
 
 export const ORC_ABSOLUTE = {
     crit: -1,
@@ -91,7 +62,7 @@ const rungCondition = (n: Rung): Condition =>
               conditions: [has(n - 1), { type: 'not', condition: has(n) }],
           };
 
-const rageMark = (n: number, rounds: number): Effect => ({
+export const rageMark = (n: number, rounds: number | { formula: string }): Effect => ({
     kind: 'mark',
     markId: `rage-${n}`,
     duration: { rounds },
@@ -164,75 +135,7 @@ function thresholds(
     ];
 }
 
-function warcries(
-    level: string,
-    p: OrcLevelParams,
-    names: OrcNames
-): Ability[] {
-    const out: Ability[] = [
-        {
-            id: `orcs-warcry-rally-${level}`,
-            name: names.rally,
-            trigger: { event: 'bonusAction' },
-            limits: { perBattle: 2 },
-            effects: [
-                {
-                    kind: 'damageBonus',
-                    filter: { kind: 'all' },
-                    percent: p.rallyPercent,
-                    target: 'allAllies',
-                    duration: { rounds: 2 },
-                },
-                ...rageMarks(p.rallyRungs, p.rungRounds),
-            ],
-        },
-    ];
-
-    if (p.hasHowl)
-        out.push({
-            id: `orcs-warcry-howl-${level}`,
-            name: names.howl,
-            trigger: { event: 'bonusAction' },
-            limits: { cooldownRounds: 2 },
-            effects: [
-                {
-                    kind: 'changeMorale',
-                    delta: p.howlMorale,
-                    target: 'allEnemies',
-                },
-                ...rageMarks(p.howlRungs, p.rungRounds),
-            ],
-        });
-
-    if (p.hasBerserk)
-        out.push({
-            id: `orcs-warcry-berserk-${level}`,
-            name: names.berserk,
-            trigger: { event: 'bonusAction' },
-            limits: { perBattle: 1 },
-            effects: [
-                {
-                    kind: 'damageBonus',
-                    filter: { kind: 'melee' },
-                    percent: ORC_BERSERK.melee,
-                    target: 'self',
-                    duration: { rounds: ORC_BERSERK.rounds },
-                },
-                {
-                    kind: 'flag',
-                    flag: 'resistance',
-                    damageType: 'all',
-                    percent: ORC_BERSERK.resistance,
-                    duration: { rounds: ORC_BERSERK.rounds },
-                },
-                ...rageMarks(3, p.rungRounds),
-            ],
-        });
-
-    return out;
-}
-
-export function orcWarcryAbilities(
+export function orcRageAbilities(
     level: string,
     i: number,
     names: OrcNames
@@ -240,7 +143,6 @@ export function orcWarcryAbilities(
     const p = orcParams(i);
 
     return [
-        ...warcries(level, p, names),
         ...ladder('hit', level, p, names),
         ...ladder('kill', level, p, names),
         ...thresholds(level, p, names),

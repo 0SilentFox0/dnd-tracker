@@ -57,6 +57,84 @@
     }
   },
   {
+    "slug": "battlecry",
+    "name": "Battlecry",
+    "level": 0,
+    "description": "Orc heroes only, learned from a skill of the Warcries branch. Bonus action, once per battle: all allies gain +2 / +3 / +4 to attack rolls and +5 ft speed (+10 ft at branch level 3) for 1 round; the hero gains Rage I-III.",
+    "appearanceDescription": "The hero strikes his sword against his shield, and hundreds of throats take up the clang. The horde surges forward like one enormous body, and the wind at its back feels like the regiment's own breath.",
+    "cost": "bonusAction",
+    "dice": 0,
+    "concentration": false,
+    "ritual": false,
+    "stackable": false,
+    "casting": {
+      "limits": {
+        "perBattle": 1
+      }
+    },
+    "targeting": {
+      "kind": "allAllies"
+    },
+    "resolution": {
+      "kind": "auto"
+    },
+    "spellEffects": [
+      {
+        "kind": "modifyStat",
+        "stat": "attackBonus",
+        "flat": {
+          "formula": "1 + warcry_power"
+        },
+        "duration": {
+          "rounds": 1
+        }
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "flat": {
+          "formula": "5 + 5 * floor(warcry_power / 3)"
+        },
+        "duration": {
+          "rounds": 1
+        }
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-1",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 3"
+          }
+        },
+        "target": "self",
+        "positive": true
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-2",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 2"
+          }
+        },
+        "target": "self",
+        "positive": true
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-3",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 1"
+          }
+        },
+        "target": "self",
+        "positive": true
+      }
+    ]
+  },
+  {
     "slug": "berserk",
     "name": "Berserk",
     "level": 4,
@@ -140,6 +218,42 @@
       "element": "necrotic",
       "archetype": "blindfold"
     }
+  },
+  {
+    "slug": "call-of-blood",
+    "name": "Call of Blood",
+    "level": 0,
+    "description": "Orc heroes only, learned from a skill of the Warcries branch. Bonus action, once per 2 rounds: the hero gains Rage I for 4 / 5 / 6 rounds (by branch level). No other effects.",
+    "appearanceDescription": "The orc slices his palm on a tusk and smears the blood across his face. The smell of iron fills the camp, and everyone nearby feels drums begin to pound in their temples.",
+    "cost": "bonusAction",
+    "dice": 0,
+    "concentration": false,
+    "ritual": false,
+    "stackable": false,
+    "casting": {
+      "limits": {
+        "cooldownRounds": 2
+      }
+    },
+    "targeting": {
+      "kind": "self"
+    },
+    "resolution": {
+      "kind": "auto"
+    },
+    "spellEffects": [
+      {
+        "kind": "mark",
+        "markId": "rage-1",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 3"
+          }
+        },
+        "target": "self",
+        "positive": true
+      }
+    ]
   },
   {
     "slug": "call-of-the-beast",
@@ -666,6 +780,87 @@
     }
   },
   {
+    "slug": "fear-my-roar",
+    "name": "Fear My Roar",
+    "level": 0,
+    "description": "Orc heroes only, learned from a skill of the Warcries branch. Bonus action, once per 3 rounds: the enemy makes a Wisdom saving throw; on a failure it flees from the hero and loses 3 / 4 / 5 initiative for 2 rounds (by branch level). The hero gains Rage I-II.",
+    "appearanceDescription": "The roar tears out of the hero's throat in a low, bestial rumble that makes steel ring on baldrics. The enemy who looked him in the eye suddenly remembers where he left his home, and runs.",
+    "cost": "bonusAction",
+    "dice": 0,
+    "concentration": false,
+    "ritual": false,
+    "stackable": false,
+    "casting": {
+      "limits": {
+        "cooldownRounds": 3
+      }
+    },
+    "targeting": {
+      "kind": "enemy",
+      "range": 60
+    },
+    "resolution": {
+      "kind": "save",
+      "ability": "wisdom",
+      "onSuccess": "none"
+    },
+    "spellEffects": [
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 1
+        },
+        "ability": {
+          "id": "fear-my-roar-flee",
+          "name": "Fear My Roar",
+          "trigger": {
+            "event": "turnStart"
+          },
+          "effects": [
+            {
+              "kind": "forcedAction",
+              "action": "flee",
+              "target": "self"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "initiative",
+        "flat": {
+          "formula": "0 - 2 - warcry_power"
+        },
+        "duration": {
+          "rounds": 2
+        }
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-1",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 3"
+          }
+        },
+        "target": "self",
+        "positive": true
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-2",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 2"
+          }
+        },
+        "target": "self",
+        "positive": true
+      }
+    ]
+  },
+  {
     "slug": "fire-wall",
     "name": "Fire Wall",
     "level": 3,
@@ -955,6 +1150,72 @@
       "element": "nature",
       "archetype": "healword"
     }
+  },
+  {
+    "slug": "hordes-anger",
+    "name": "Horde's Anger",
+    "level": 0,
+    "description": "Orc heroes only, learned from a skill of the Warcries branch. Bonus action, once per battle: the enemy takes magical damage equal to the number of living allies of the hero on the field, multiplied by 2 / 3 / 4 (by branch level). The hero gains Rage I-III.",
+    "appearanceDescription": "Every voice of the horde merges into one, and that sound has weight. The enemy the hero points at is pressed to the ground by an invisible palm as wide as the whole army.",
+    "cost": "bonusAction",
+    "dice": 0,
+    "concentration": false,
+    "ritual": false,
+    "stackable": false,
+    "casting": {
+      "limits": {
+        "perBattle": 1
+      }
+    },
+    "targeting": {
+      "kind": "enemy",
+      "range": 120
+    },
+    "resolution": {
+      "kind": "auto"
+    },
+    "spellEffects": [
+      {
+        "kind": "dealDamage",
+        "amount": {
+          "formula": "allies_on_field * (1 + warcry_power)"
+        },
+        "damageType": "force"
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-1",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 3"
+          }
+        },
+        "target": "self",
+        "positive": true
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-2",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 2"
+          }
+        },
+        "target": "self",
+        "positive": true
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-3",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 1"
+          }
+        },
+        "target": "self",
+        "positive": true
+      }
+    ]
   },
   {
     "slug": "ice-bolt",
@@ -1304,6 +1565,64 @@
       "element": "arcane",
       "archetype": "puppet"
     }
+  },
+  {
+    "slug": "rallying-cry",
+    "name": "Rallying Cry",
+    "level": 0,
+    "description": "Orc heroes only, learned from a skill of the Warcries branch. Bonus action, 2 times per battle: all allies deal +10 / +13 / +16% damage (by branch level) and gain +1 morale (+2 at level 3) for 2 rounds; the hero gains Rage I.",
+    "appearanceDescription": "The hero raises his weapon and bellows his clan name. The roar rolls down the ranks, and weary warriors straighten up as if slapped on the back with hot iron.",
+    "cost": "bonusAction",
+    "dice": 0,
+    "concentration": false,
+    "ritual": false,
+    "stackable": false,
+    "casting": {
+      "limits": {
+        "perBattle": 2
+      }
+    },
+    "targeting": {
+      "kind": "allAllies"
+    },
+    "resolution": {
+      "kind": "auto"
+    },
+    "spellEffects": [
+      {
+        "kind": "damageBonus",
+        "filter": {
+          "kind": "all"
+        },
+        "percent": {
+          "formula": "7 + 3 * warcry_power"
+        },
+        "duration": {
+          "rounds": 2
+        }
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "morale",
+        "flat": {
+          "formula": "1 + floor(warcry_power / 3)"
+        },
+        "duration": {
+          "rounds": 2
+        }
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-1",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 3"
+          }
+        },
+        "target": "self",
+        "positive": true
+      }
+    ]
   },
   {
     "slug": "regeneration",
@@ -2065,5 +2384,79 @@
       "element": "radiant",
       "archetype": "holyword"
     }
+  },
+  {
+    "slug": "word-of-the-chief",
+    "name": "Word of the Chief",
+    "level": 0,
+    "description": "Orc heroes only, learned from a skill of the Warcries branch. Bonus action, once per 2 rounds: the hero strikes an ally ((1d6 + 1 per 3 hero levels) x 90 / 80 / 70% by branch level), and the ally gains an extra attack and +2 / +4 / +6 initiative for 2 rounds. The hero gains Rage I-II.",
+    "appearanceDescription": "The chief barks an order and slaps a warrior on the shoulder so hard that he staggers. But another light already burns in the warrior's eyes: he spins around and throws himself into the fight a breath ahead of the rest.",
+    "cost": "bonusAction",
+    "dice": 1,
+    "concentration": false,
+    "ritual": false,
+    "stackable": false,
+    "casting": {
+      "limits": {
+        "cooldownRounds": 2
+      }
+    },
+    "targeting": {
+      "kind": "ally",
+      "range": 60
+    },
+    "resolution": {
+      "kind": "auto"
+    },
+    "spellEffects": [
+      {
+        "kind": "dealDamage",
+        "amount": {
+          "spellRoll": {
+            "formula": "100 - 10 * warcry_power"
+          }
+        },
+        "damageType": "bludgeoning"
+      },
+      {
+        "kind": "grantAction",
+        "extraActions": 1,
+        "only": [
+          "attack1"
+        ]
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "initiative",
+        "flat": {
+          "formula": "2 * warcry_power"
+        },
+        "duration": {
+          "rounds": 2
+        }
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-1",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 3"
+          }
+        },
+        "target": "self",
+        "positive": true
+      },
+      {
+        "kind": "mark",
+        "markId": "rage-2",
+        "duration": {
+          "rounds": {
+            "formula": "warcry_power + 2"
+          }
+        },
+        "target": "self",
+        "positive": true
+      }
+    ]
   }
 ]

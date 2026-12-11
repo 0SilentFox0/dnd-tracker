@@ -79,5 +79,12 @@
     "color": "#b3261e",
     "isEnableInSkillTree": false,
     "role": "ultimate"
+  },
+  {
+    "slug": "warcries",
+    "name": "Warcries",
+    "color": "#7a5a2a",
+    "isEnableInSkillTree": false,
+    "role": "leadership"
   }
 ]
