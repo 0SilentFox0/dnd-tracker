@@ -27,6 +27,8 @@ export interface FieldMeta {
     options?: readonly { value: string }[];
     optionsKeyPrefix?: string;
     optional?: boolean;
+    /** Shared `abilityEditor.fields.*` label to reuse when the field name has none of its own. */
+    labelKey?: string;
     visibleWhen?: (value: Record<string, unknown>) => boolean;
     /** For `strings` over structured items: how an item is shown and how a typed token maps back (reusing the previous item keeps its other fields). */
     listCodec?: {

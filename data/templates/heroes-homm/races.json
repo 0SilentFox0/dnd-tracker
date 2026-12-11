@@ -823,7 +823,7 @@
           {
             "kind": "flag",
             "flag": "noSpellcasting",
-            "maxLevel": 0
+            "allowOwnUpToLevel": 0
           }
         ]
       },

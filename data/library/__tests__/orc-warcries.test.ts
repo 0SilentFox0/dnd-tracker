@@ -5,6 +5,8 @@ import { RACES } from '../races';
 import { SPELLS } from '../spells';
 import { WARCRY_SPELLS } from '../warcry-spells';
 
+import skillRows from '@/data/templates/heroes-homm/skills.json';
+import spellRows from '@/data/templates/heroes-homm/spells.json';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
@@ -255,5 +257,35 @@ describe('warcry spells', () => {
         );
 
         expect(by(more, 'foe').combatStats.currentHp).toBe(500 - 5 * 2);
+    });
+});
+
+describe('level-0 spells are warcries only', () => {
+    it('every level-0 library spell is granted by a Warcries skill', () => {
+        const granted = new Set(
+            warcries?.slots.flat().map((sk) => sk.grantedSpellKey)
+        );
+
+        const cantrips = SPELLS.filter((sp) => sp.level === 0).map(
+            (sp) => sp.key
+        );
+
+        expect(cantrips.length).toBeGreaterThan(0);
+        expect(cantrips.filter((k) => !granted.has(k))).toEqual([]);
+    });
+
+    it('every level-0 spell of the template is granted by a Warcries skill', () => {
+        const granted = new Set(
+            skillRows
+                .filter((sk) => sk.mainSkillId === 'Warcries')
+                .map((sk) => (sk as { grantedSpellId?: string }).grantedSpellId)
+        );
+
+        const cantrips = spellRows
+            .filter((sp) => sp.level === 0)
+            .map((sp) => sp.name);
+
+        expect(cantrips.length).toBeGreaterThan(0);
+        expect(cantrips.filter((n) => !granted.has(n))).toEqual([]);
     });
 });

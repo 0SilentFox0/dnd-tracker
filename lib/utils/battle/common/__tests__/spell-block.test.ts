@@ -44,7 +44,7 @@ describe('assertMayCast', () => {
     });
 });
 
-describe('noSpellcasting with maxLevel', () => {
+describe('noSpellcasting with allowOwnUpToLevel', () => {
     const limited = (): BattleParticipant => {
         const p = makeParticipant({ id: 'orc' });
 
@@ -58,7 +58,7 @@ describe('noSpellcasting with maxLevel', () => {
                             {
                                 kind: 'flag',
                                 flag: 'noSpellcasting',
-                                maxLevel: 0,
+                                allowOwnUpToLevel: 0,
                             },
                         ] as StaticEffect[],
                     }),

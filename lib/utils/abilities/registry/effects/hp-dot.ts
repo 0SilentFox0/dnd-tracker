@@ -22,7 +22,7 @@ import type { Effect, Rounds } from '@/lib/utils/abilities/schema';
 import { durationOf, seg, type Segment } from '@/lib/utils/abilities/segments';
 import { hasImmunity } from '@/lib/utils/battle/resistance';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
-import { weakenValue } from '@/lib/utils/battle/spell/weaken';
+import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
 import { durationRef } from '@/lib/utils/duration/format';
 import type { LogLine } from '@/types/text';
 
@@ -78,7 +78,7 @@ export function applyDot(
 
         if (rolled <= 0) continue;
 
-        const dmg = input.weaken ? weakenValue(rolled, input.weaken) : rolled;
+        const dmg = input.weaken ? weakenedAmount(rolled, input.weaken) : rolled;
 
         const linkedTo = linkAnchor(
             effect.linkedToCondition,
@@ -170,7 +170,7 @@ export function applyHot(
 
         if (rolled <= 0) continue;
 
-        const heal = input.weaken ? weakenValue(rolled, input.weaken) : rolled;
+        const heal = input.weaken ? weakenedAmount(rolled, input.weaken) : rolled;
 
         ps = replaceParticipant(
             ps,

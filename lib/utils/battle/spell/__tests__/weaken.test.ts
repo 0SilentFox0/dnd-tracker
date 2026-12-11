@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
+    weakenedAmount,
     weakenedDamageCut,
-    weakenedHeal,
     weakenEffect,
     weakenValue,
 } from '@/lib/utils/battle/spell/weaken';
@@ -35,12 +35,13 @@ describe('weakenedDamageCut', () => {
     });
 });
 
-describe('weakenedHeal', () => {
+describe('weakenedAmount', () => {
     it('truncates the cut and keeps at least 1 of a heal that exists', () => {
-        expect(weakenedHeal(24, 30)).toBe(17);
-        expect(weakenedHeal(7, 10)).toBe(7);
-        expect(weakenedHeal(1, 30)).toBe(1);
-        expect(weakenedHeal(0, 30)).toBe(0);
+        expect(weakenedAmount(24, 30)).toBe(17);
+        expect(weakenedAmount(7, 10)).toBe(7);
+        expect(weakenedAmount(1, 30)).toBe(1);
+        expect(weakenedAmount(9, 30)).toBe(7);
+        expect(weakenedAmount(0, 30)).toBe(0);
     });
 });
 

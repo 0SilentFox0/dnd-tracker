@@ -3,13 +3,13 @@ import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { restoreMaxHp } from '@/lib/utils/battle/conditions/query';
 import { applyResistance } from '@/lib/utils/battle/resistance';
-import { weakenValue } from '@/lib/utils/battle/spell/weaken';
+import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
 import { rollDice } from '@/lib/utils/common/dice';
 import { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 const weakenTick = (damage: number, percent: number | undefined) =>
-    percent ? weakenValue(damage, percent) : damage;
+    percent ? weakenedAmount(damage, percent) : damage;
 
 export function applyDOTEffects(
     participant: BattleParticipant,

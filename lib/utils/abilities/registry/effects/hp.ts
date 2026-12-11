@@ -42,7 +42,7 @@ import {
     applyResistance,
     markPerTurnSpent,
 } from '@/lib/utils/battle/resistance';
-import { weakenedHeal } from '@/lib/utils/battle/spell/weaken';
+import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
 import { addActiveEffect } from '@/lib/utils/battle/turn/effects';
 import { forgoDice } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -207,6 +207,12 @@ export function applyHeal(
 
     const shares = effect.pool ? healPoolShares(input, owner) : null;
 
+    // eventDamage is already cut by suppression
+    const fromEventDamage =
+        typeof effect.amount === 'object' &&
+        'percentOf' in effect.amount &&
+        effect.amount.percentOf === 'eventDamage';
+
     const label =
         owner && !input.targetIds.every((id) => id === owner.basicInfo.id)
             ? `${ability.name} (${owner.basicInfo.name})`
@@ -251,7 +257,10 @@ export function applyHeal(
                   rules: ctx.rules,
               });
 
-        const amount = input.weaken ? weakenedHeal(rolled, input.weaken) : rolled;
+        const amount =
+            input.weaken && !fromEventDamage
+                ? weakenedAmount(rolled, input.weaken)
+                : rolled;
 
         const before = Math.max(0, t.combatStats.currentHp);
 

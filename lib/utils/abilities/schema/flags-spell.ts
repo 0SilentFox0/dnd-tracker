@@ -36,7 +36,7 @@ export const SPELL_FLAG_SCHEMAS = [
         ...flagBase,
         flag: z.literal('noSpellcasting'),
         // own spells up to this level stay castable; granted ones stay banned
-        maxLevel: z.number().int().min(0).max(9).optional(),
+        allowOwnUpToLevel: z.number().int().min(0).max(9).optional(),
     }),
     z.object({ ...flagBase, flag: z.literal('noRestBenefit') }),
     z.object({ ...flagBase, flag: z.literal('noFallDamage') }),

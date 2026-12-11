@@ -77,7 +77,9 @@ export function effectSummary(e: ActiveEffect, t: Translator): LogLine[] {
         ...(e.dotDamage
             ? [
                   textRef('battle.view.effects.dot', {
-                      damage: e.dotDamage.dice ?? e.dotDamage.damagePerRound,
+                      damage: e.dotDamage.dice
+                          ? `${e.dotDamage.dice}${e.dotDamage.weakenPercent ? ` −${e.dotDamage.weakenPercent}%` : ''}`
+                          : e.dotDamage.damagePerRound,
                       type: e.dotDamage.damageType,
                   }),
               ]

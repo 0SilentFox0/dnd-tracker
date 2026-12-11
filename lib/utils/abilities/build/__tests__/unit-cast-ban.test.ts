@@ -32,7 +32,7 @@ describe('race casting ban', () => {
         ).toContainEqual({
             kind: 'flag',
             flag: 'noSpellcasting',
-            maxLevel: 0,
+            allowOwnUpToLevel: 0,
         });
     });
 

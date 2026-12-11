@@ -117,7 +117,10 @@ export function assertAbilityTargets(
     }
 
     if (!rules.requiresDead && owner) {
-        const aimed = targets.length ? targets : [owner];
+        const selfAimed =
+            ability.targetSide === 'allyOrSelf' || ability.targetSide === 'any';
+
+        const aimed = targets.length || !selfAimed ? targets : [owner];
 
         if (aimed.some((t) => t && !targetConditionMet(ability, owner, t)))
             throw new BattleRuleError(

@@ -388,7 +388,14 @@ const BASE_FLAG_REGISTRY: {
     critImmunity: plain('critImmunity'),
     passesWalls: plain('passesWalls'),
     noSpellcasting: {
-        fields: [{ name: 'maxLevel', input: 'number', optional: true }],
+        fields: [
+            {
+                name: 'allowOwnUpToLevel',
+                input: 'number',
+                optional: true,
+                labelKey: 'maxLevel',
+            },
+        ],
         defaults: {},
         describe: () => [flagSeg('noSpellcasting')],
     },

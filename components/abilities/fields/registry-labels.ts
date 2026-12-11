@@ -36,13 +36,14 @@ export const fieldLabel = (
     tr: Translator,
     te: Translator,
     owner: string,
-    name: string
+    name: string,
+    labelKey = name
 ) =>
     pick(
         ownerTranslator(tr, te, owner),
         `${owner}.fields.${name}`,
         te,
-        `fields.${name}`
+        `fields.${labelKey}`
     );
 
 export const optionLabel = (
@@ -80,7 +81,7 @@ export function localizeField(
 ): LocalizedFieldMeta {
     return {
         ...meta,
-        label: fieldLabel(tr, te, owner, meta.name),
+        label: fieldLabel(tr, te, owner, meta.name, meta.labelKey),
         options: meta.options?.filter((o) => hasStatLabel(tr, meta, o.value)).map((o) => ({
             value: o.value,
             label: optionLabel(

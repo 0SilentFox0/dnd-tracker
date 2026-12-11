@@ -127,6 +127,28 @@ describe('assertAbilityTargets with a bloodless-target condition', () => {
         ).toThrow(expect.objectContaining({ code: 'invalid_target' }));
     });
 
+    it('does not reject a bloodless owner for an untargeted ability', () => {
+        const undeadHero = typed(owner.basicInfo.id, 'undead');
+
+        const untargeted = {
+            ...bloodless,
+            targetSide: undefined,
+            effects: [
+                {
+                    kind: 'dealDamage',
+                    amount: { percentOf: 'maxHp', value: 10 },
+                    target: 'self',
+                },
+            ],
+        } as ResolvedAbility;
+
+        expect(
+            assertAbilityTargets(untargeted, [undeadHero], [], {
+                owner: undeadHero,
+            })
+        ).toEqual([]);
+    });
+
     it('rejects a bloodless owner paying with no explicit target', () => {
         const undeadHero = typed(owner.basicInfo.id, 'undead');
 

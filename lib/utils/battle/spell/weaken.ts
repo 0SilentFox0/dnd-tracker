@@ -20,8 +20,8 @@ export const weakenValue = (value: number, percent: number): number =>
 export const weakenedDamageCut = (sum: number, percent: number): number =>
     Math.max(0, Math.trunc((sum * percent) / 100));
 
-/** Healing lost to suppression: truncated like dice damage, but a heal that exists keeps at least 1. */
-export const weakenedHeal = (amount: number, percent: number): number =>
+/** Heal amount or periodic tick after suppression: truncated like dice damage, but a positive amount keeps at least 1. */
+export const weakenedAmount = (amount: number, percent: number): number =>
     amount <= 0 ? amount : Math.max(1, amount - weakenedDamageCut(amount, percent));
 
 type Timed = { duration?: { rounds: unknown } };
@@ -40,7 +40,7 @@ function shortened<T extends Timed>(effect: T, percent: number): T {
 /**
  * A suppressed caster's buff or debuff gets weaker: numeric strength and duration shrink by `percent`.
  * Effects without a number only lose duration. Healing and periodic ticks are cut where they are applied
- * (`weakenedHeal`, `weakenValue` on `EffectApplyInput.weaken`); direct damage is cut in `computeSpellPower`.
+ * (`weakenedAmount` on `EffectApplyInput.weaken`); direct damage is cut in `computeSpellPower`.
  */
 export function weakenEffect(effect: Effect, percent: number): Effect {
     if (percent <= 0) return effect;

@@ -158,7 +158,14 @@ export function useBattleSpellLibrary(
 
     return useMemo(() => {
         const availableSpells = free
-            ? ((libraryData ?? []) as BookSpell[])
+            ? ((libraryData ?? []) as BookSpell[]).filter(
+                  (s) =>
+                      !caster ||
+                      !castBanned(caster, order, {
+                          level: s.level,
+                          granted: false,
+                      })
+              )
             : specialSpellId
               ? (knownData ?? []).filter((s) => s.id === specialSpellId)
               : knownBy(knownData, caster, live, order);

@@ -94,7 +94,7 @@ describe('ability editor labels have translations', () => {
                 for (const f of fields) {
                     expect(
                         has(ownTree, `${owner}.fields.${f.name}`) ||
-                            has(editor, `fields.${f.name}`),
+                            has(editor, `fields.${f.labelKey ?? f.name}`),
                         `${owner} field ${f.name}`
                     ).toBe(true);
 

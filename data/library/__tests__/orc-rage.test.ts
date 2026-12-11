@@ -71,7 +71,7 @@ describe('orcs racial skills', () => {
                     (e) => e.kind === 'flag' && e.flag === 'noSpellcasting'
                 )
             )
-        ).toEqual([{ kind: 'flag', flag: 'noSpellcasting', maxLevel: 0 }]);
+        ).toEqual([{ kind: 'flag', flag: 'noSpellcasting', allowOwnUpToLevel: 0 }]);
 
         for (const skill of [...(orcs?.levels ?? []), ultimate])
             for (const a of skill?.abilities ?? [])

@@ -9,7 +9,7 @@ export interface CastSource {
     granted: boolean;
 }
 
-/** `noSpellcasting` with `maxLevel` leaves the caster's own spells of that level or lower; granted ones (items, scrolls, abilities) stay banned. */
+/** `noSpellcasting` with `allowOwnUpToLevel` leaves the caster's own spells of that level or lower; granted ones (items, scrolls, abilities) stay banned. */
 export function castBanned(
     caster: BattleParticipant,
     participants: BattleParticipant[],
@@ -21,8 +21,8 @@ export function castBanned(
         'noSpellcasting'
     ).some(
         (f) =>
-            f.maxLevel === undefined ||
-            (!!cast && (cast.granted || cast.level > f.maxLevel))
+            f.allowOwnUpToLevel === undefined ||
+            (!!cast && (cast.granted || cast.level > f.allowOwnUpToLevel))
     );
 }
 

@@ -17,7 +17,7 @@ import { syncMapAuras } from '@/lib/utils/abilities/engine/effects/map-auras';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';
-import { weakenValue } from '@/lib/utils/battle/spell/weaken';
+import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilitySource, ResolvedAbility } from '@/types/abilities';
@@ -563,7 +563,7 @@ describe('suppression marks and the school match', () => {
 
         expect(free?.dotDamage?.damagePerRound).toBeGreaterThan(1);
         expect(hit?.dotDamage?.damagePerRound).toBe(
-            weakenValue(free?.dotDamage?.damagePerRound ?? 0, 30)
+            weakenedAmount(free?.dotDamage?.damagePerRound ?? 0, 30)
         );
         expect(hit?.duration).toBe(free?.duration);
     });

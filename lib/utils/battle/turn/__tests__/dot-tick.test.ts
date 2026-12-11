@@ -116,6 +116,6 @@ describe('weakened dice ticks', () => {
 
     it('a rerolled tick is cut by the stored percent', () => {
         expect(diceDot()).toBe(28);
-        expect(diceDot(30)).toBe(40 - 8);
+        expect(diceDot(30)).toBe(40 - 9);
     });
 });

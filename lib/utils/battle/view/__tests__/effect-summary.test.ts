@@ -72,6 +72,23 @@ describe('effectSummary', () => {
         ]);
     });
 
+    it('DoT з кістками показує знижку приглушення', async () => {
+        const e = makeEffect('burn', {
+            description: 'Горить',
+            duration: 1,
+            dotDamage: {
+                damagePerRound: 4,
+                dice: '2d6',
+                damageType: 'fire',
+                weakenPercent: 30,
+            },
+        });
+
+        expect(
+            effectSummary(e, await tPromise).map((l) => textOf(l))[1]
+        ).toBe('2d6 −30% шкоди (fire) щораунду');
+    });
+
     it('ефекти одного вміння з однаковою тривалістю зливаються в один запис', () => {
         const source = {
             participantId: 'i',

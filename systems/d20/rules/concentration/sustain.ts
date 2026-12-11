@@ -281,7 +281,7 @@ export function dropBarredConcentration(
         if (
             !hasConcentration(p) ||
             findFlags(next, p.basicInfo.id, 'noSpellcasting').every(
-                (f) => f.maxLevel !== undefined
+                (f) => f.allowOwnUpToLevel !== undefined
             )
         )
             continue;
