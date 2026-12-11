@@ -62,6 +62,10 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
 
     const pxH = Math.max(1, Math.ceil(css.height * scale));
 
+    const pxSizeRef = useRef({ w: pxW, h: pxH });
+
+    pxSizeRef.current = { w: pxW, h: pxH };
+
     useEffect(() => () => onLive(false), [onLive]);
 
     useEffect(() => {
@@ -127,11 +131,20 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
             });
         }
 
-        renderer.resize(pxW, pxH);
+        renderer.resize(pxSizeRef.current.w, pxSizeRef.current.h);
         renderer.setLayers(layers);
         renderer.frame(STATIC_T, grid);
         onLive(layers.length === groups.length);
-    }, [canvas, generation, groups, assets, map, pxW, pxH, onLive, grid]);
+    }, [canvas, generation, groups, assets, map, onLive, grid]);
+
+    useEffect(() => {
+        const renderer = rendererRef.current;
+
+        if (!renderer) return;
+
+        renderer.resize(pxW, pxH);
+        renderer.frame(STATIC_T, grid);
+    }, [canvas, generation, pxW, pxH, grid]);
 
     useEffect(() => {
         if (mode !== 'live') return;

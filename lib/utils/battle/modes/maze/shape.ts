@@ -1,4 +1,8 @@
-import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import {
+    cellKey,
+    orthoNeighbors,
+    parseCellKey,
+} from '@/lib/utils/battle/grid/geometry';
 import type { BattleMapConfig, MazeShape } from '@/types/battle-grid';
 
 type Inside = (nx: number, ny: number) => boolean;
@@ -9,7 +13,10 @@ const SHAPES: Record<MazeShape, Inside | null> = {
     diamond: (nx, ny) => Math.abs(nx) + Math.abs(ny) <= 1,
 };
 
-function largestComponent(cells: Set<string>): Set<string> {
+function largestComponent(
+    cells: Set<string>,
+    grid: { cols: number; rows: number }
+): Set<string> {
     const seen = new Set<string>();
 
     let best: string[] = [];
@@ -22,15 +29,11 @@ function largestComponent(cells: Set<string>): Set<string> {
         seen.add(start);
 
         for (let i = 0; i < comp.length; i++) {
-            const [x, y] = comp[i].split(':').map(Number);
-
-            for (const [dx, dy] of [
-                [1, 0],
-                [-1, 0],
-                [0, 1],
-                [0, -1],
-            ]) {
-                const k = `${x + dx}:${y + dy}`;
+            for (const n of orthoNeighbors(
+                grid,
+                parseCellKey(comp[i])
+            )) {
+                const k = cellKey(n);
 
                 if (!cells.has(k) || seen.has(k)) continue;
 
@@ -73,7 +76,7 @@ export function shapeCells(
             if (test((x - cx) / (cols / 2), (y - cy) / (rows / 2)))
                 cells.add(cellKey({ x, y }));
 
-    const out = largestComponent(cells);
+    const out = largestComponent(cells, { cols, rows });
 
     cache.set(id, out);
 

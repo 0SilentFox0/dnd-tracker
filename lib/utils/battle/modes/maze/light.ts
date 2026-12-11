@@ -14,9 +14,9 @@ const EMISSIVE_COLOR = '#ff6a1f';
 
 const EMISSIVE_INTENSITY = 0.7;
 
-/** Lamps from `look.lights` plus one auto light per sampled emissive floor cell (lava). */
 const sourceCache = new WeakMap<MazeConfig, MazeLight[]>();
 
+/** Lamps from `look.lights` plus one auto light per sampled emissive floor cell (lava). */
 export function mazeLightSources(grid: MazeGrid): MazeLight[] {
     const cached = sourceCache.get(grid.maze);
 
