@@ -181,7 +181,8 @@
       "exit": "Exit",
       "exitRandom": "Random",
       "exitPick": "Pick on the map",
-      "shape": "Shape"
+      "shape": "Shape",
+      "size": "Size"
     },
     "difficulty": {
       "easy": "Easy",

@@ -187,6 +187,8 @@ export const EDGE_WALL_WIDTH = 10;
 export const MAZE_SHAPES = ['square', 'circle', 'diamond'] as const;
 
 export const MAZE_LIMITS = {
+    minSide: 8,
+    maxSide: 40,
     wallEdgesPerOp: 400,
     fogCellsPerOp: 400,
     teleportPairs: 10,

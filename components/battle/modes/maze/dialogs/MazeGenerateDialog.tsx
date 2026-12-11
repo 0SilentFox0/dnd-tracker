@@ -6,9 +6,10 @@ import { useTranslations } from 'next-intl';
 import { DEFAULT_MAZE_COUNTS, MazeCountsFields } from './MazeCountsFields';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
+import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { MAZE_DIFFICULTIES, MAZE_SHAPES } from '@/lib/constants/battle';
+import { MAZE_DIFFICULTIES, MAZE_LIMITS, MAZE_SHAPES } from '@/lib/constants/battle';
 import type { MazeGenerateInput } from '@/lib/hooks/battle/modes/maze';
 import type { MazeDifficulty, MazeShape } from '@/types/battle-grid';
 
@@ -17,6 +18,7 @@ interface Props {
     onOpenChange: (open: boolean) => void;
     difficulty: MazeDifficulty;
     shape: MazeShape;
+    size: number;
     onSubmit: (input: MazeGenerateInput) => void;
 }
 
@@ -33,6 +35,7 @@ export function MazeGenerateDialog({
     onOpenChange,
     difficulty: initial,
     shape: initialShape,
+    size: initialSize,
     onSubmit,
 }: Props) {
     const t = useTranslations('battleDm.maze');
@@ -44,18 +47,24 @@ export function MazeGenerateDialog({
         label: t(`difficulty.${value}`),
     }));
 
-    const exitOptions: { value: MazeGenerateInput['exit']; label: string }[] = [
-        { value: 'random', label: t('generate.exitRandom') },
-        { value: 'pick', label: t('generate.exitPick') },
-    ];
-
     const [difficulty, setDifficulty] = useState(initial);
 
     const [shape, setShape] = useState(initialShape);
 
+    const [size, setSize] = useState(initialSize);
+
     const [counts, setCounts] = useState(DEFAULT_MAZE_COUNTS);
 
     const [exit, setExit] = useState<MazeGenerateInput['exit']>('random');
+
+    const resizing = size !== initialSize;
+
+    const exitOptions: { value: MazeGenerateInput['exit']; label: string }[] = [
+        { value: 'random', label: t('generate.exitRandom') },
+        ...(resizing
+            ? []
+            : [{ value: 'pick' as const, label: t('generate.exitPick') }]),
+    ];
 
     const presetOptions = [
         { value: 'short', label: t('generate.presets.short') },
@@ -76,7 +85,13 @@ export function MazeGenerateDialog({
     };
 
     const submit = () => {
-        onSubmit({ difficulty, ...counts, exit, shape });
+        onSubmit({
+            difficulty,
+            ...counts,
+            exit: resizing ? 'random' : exit,
+            shape,
+            ...(resizing && { size }),
+        });
         onOpenChange(false);
     };
 
@@ -120,6 +135,16 @@ export function MazeGenerateDialog({
                         value,
                         label: t(`shapes.${value}`),
                     }))}
+                />
+            </div>
+            <div className="space-y-1.5">
+                <Label htmlFor="maze-size">{t('generate.size')}</Label>
+                <BoundedNumberInput
+                    id="maze-size"
+                    value={size}
+                    min={MAZE_LIMITS.minSide}
+                    max={MAZE_LIMITS.maxSide}
+                    onCommit={setSize}
                 />
             </div>
             <MazeCountsFields value={counts} onChange={setCounts} />

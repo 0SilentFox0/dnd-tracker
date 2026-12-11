@@ -117,6 +117,7 @@ export const mazeActionSchema = z.discriminatedUnion('op', [
         ...mazeFeatureCounts,
         exit: mapCellSchema.nullable(),
         shape: mazeShapeSchema.optional(),
+        size: z.number().int().min(MAZE_LIMITS.minSide).max(MAZE_LIMITS.maxSide).optional(),
     }),
     z.object({ op: z.literal('look'), look: mazeLookSchema.nullable() }),
     z.object({

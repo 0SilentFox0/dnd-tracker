@@ -127,6 +127,36 @@ describe('DM maze route', () => {
         expect(out.participants[2].battleData.dormant).toBeUndefined();
     });
 
+    it('generate з size: карта змінює розмір, look обрізається, вороги не виходять за межі', () => {
+        const look = {
+            floor: 1,
+            wall: 'x',
+            zones: [{ rect: { x: 0, y: 0, w: 3, h: 3 }, floor: 2 }],
+            lights: [
+                { x: 1, y: 1, radius: 5, color: '#fff', intensity: 1, flicker: 0 },
+                { x: 6, y: 6, radius: 5, color: '#fff', intensity: 1, flicker: 0 },
+            ],
+        };
+
+        const out = mazeMutation(ctx({ look }), {
+            op: 'generate',
+            difficulty: 'medium',
+            ...features,
+            exit: null,
+            size: 6,
+        });
+
+        const map = out.scene?.map as BattleMapConfig;
+
+        expect([map.cols, map.rows]).toEqual([6, 6]);
+        expect(map.maze?.look?.lights).toHaveLength(1);
+        expect(map.maze?.look?.zones).toHaveLength(1);
+        out.participants.forEach((p) => {
+            expect(p.battleData.position?.x).toBeLessThan(6);
+            expect(p.battleData.position?.y).toBeLessThan(6);
+        });
+    });
+
     it('generate: герой без крайньої позиції → розкидується на край; вихід не на краю → відмова; після moved → відмова', () => {
         const inner = ctx(
             {},

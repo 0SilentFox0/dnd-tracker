@@ -26,6 +26,7 @@ export interface MazeGenerateInput {
     fogPatches: number;
     exit: 'random' | 'pick';
     shape?: MazeShape;
+    size?: number;
 }
 
 export interface MazeToolStateValue {

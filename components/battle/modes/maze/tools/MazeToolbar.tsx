@@ -11,6 +11,7 @@ import { MazeReshuffleDialog } from '../dialogs/MazeReshuffleDialog';
 import { HudButton } from '@/components/hud';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
+import { MAZE_LIMITS } from '@/lib/constants/battle';
 import { useBattleSceneData } from '@/lib/hooks/battle';
 import { type MazeTool, type MazeTools } from '@/lib/hooks/battle/modes/maze';
 import { cn } from '@/lib/utils';
@@ -158,6 +159,7 @@ export function MazeToolbar({
                     onOpenChange={close}
                     difficulty={battle.map?.maze?.difficulty ?? 'medium'}
                     shape={battle.map?.maze?.shape ?? 'square'}
+                    size={battle.map?.cols ?? MAZE_LIMITS.minSide}
                     onSubmit={actions.generate}
                 />
             )}
