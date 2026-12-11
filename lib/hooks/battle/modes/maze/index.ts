@@ -1,5 +1,12 @@
+export { type MazeCellStroke, useMazeCellStroke } from './useMazeCellStroke';
 export { useMazeDarkAutoSkip } from './useMazeDarkAutoSkip';
 export { type MazeEdgeStroke, useMazeEdgeStroke } from './useMazeEdgeStroke';
+export {
+    type MazeLightParams,
+    type MazeLightPresetId,
+    type MazeLookTools,
+    useMazeLook,
+} from './useMazeLook';
 export { useMazePlaceUnit } from './useMazePlaceUnit';
 export {
     type MazeEditing,
@@ -13,6 +20,7 @@ export {
     useMazeTools,
 } from './useMazeTools';
 export {
+    type MazeBrush,
     MazeToolStateContext,
     useMazeToolState,
     useMazeToolStateValue,

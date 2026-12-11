@@ -261,6 +261,8 @@
 .maze-mark { filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9)); }
 .maze-edge-hit { fill: transparent; cursor: crosshair; }
 .maze-edge-hit:hover { fill: var(--maze-edit-hover); }
+.maze-cell-hit { fill: transparent; cursor: crosshair; }
+.maze-cell-hit:hover { fill: var(--maze-edit-hover); }
 .maze-edge-pending { fill: var(--maze-edit-pending); }
 .maze-picked { fill: var(--maze-picked-fill); stroke: var(--maze-picked-edge); stroke-width: 3px; }
 

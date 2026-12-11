@@ -7,6 +7,7 @@ import { MazeDarkScreen } from './layers/MazeDarkScreen';
 import { MazeFeaturesLayer } from './layers/MazeFeaturesLayer';
 import { MazeFogOfWar } from './layers/MazeFogOfWar';
 import { MazeWallsLayer } from './layers/MazeWallsLayer';
+import { MazeCellPainter } from './tools/MazeCellPainter';
 import { MazeEdgeEditor } from './tools/MazeEdgeEditor';
 import { MazeMarkPicker } from './tools/MazeMarkPicker';
 import { MazeEditPalette, MazeToolbar } from './tools/MazeToolbar';
@@ -57,6 +58,13 @@ export const MAZE_UI: MapModeUi = {
                 {tools?.editing && (
                     <MazeEdgeEditor map={map} editing={tools.editing} />
                 )}
+                {tools?.editing?.tool === 'paint' &&
+                    tools.editing.brush === 'cell' && (
+                        <MazeCellPainter
+                            map={map}
+                            stroke={tools.editing.cells}
+                        />
+                    )}
             </>
         );
     },

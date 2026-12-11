@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 
 import { MazeGenerateDialog } from '../dialogs/MazeGenerateDialog';
 import { MazeIllusionDialog } from '../dialogs/MazeIllusionDialog';
-import { MazeLookDialog } from '../dialogs/MazeLookDialog';
 import { MazeReshuffleDialog } from '../dialogs/MazeReshuffleDialog';
+import { MazeLookPanel } from './MazeLookPanel';
 
 import { HudButton } from '@/components/hud';
 import { Label } from '@/components/ui/label';
@@ -25,6 +25,8 @@ const EDIT_TOOLS = [
 
 const isEditTool = (tool: MazeTool) =>
     (EDIT_TOOLS as readonly MazeTool[]).includes(tool);
+
+const isLookTool = (tool: MazeTool) => tool === 'paint' || tool === 'light';
 
 const NO_HERO = 'none';
 
@@ -70,7 +72,7 @@ export function MazeToolbar({
     const t = useTranslations('battleDm.maze');
 
     const [dialog, setDialog] = useState<
-        'generate' | 'reshuffle' | 'illusion' | 'look' | null
+        'generate' | 'reshuffle' | 'illusion' | null
     >(null);
 
     const { battle } = useBattleSceneData();
@@ -83,6 +85,8 @@ export function MazeToolbar({
     } = tools;
 
     const editing = isEditTool(tool);
+
+    const looking = isLookTool(tool);
 
     const close = (open: boolean) => !open && setDialog(null);
 
@@ -110,7 +114,11 @@ export function MazeToolbar({
             >
                 {t('toolbar.illusion')}
             </ToolButton>
-            <ToolButton tall={tall} onClick={() => setDialog('look')}>
+            <ToolButton
+                tall={tall}
+                active={looking}
+                onClick={() => actions.setTool(looking ? 'none' : 'paint')}
+            >
                 {t('toolbar.look')}
             </ToolButton>
             <ToolButton tall={tall} active={dark} onClick={actions.toggleDark}>
@@ -170,9 +178,6 @@ export function MazeToolbar({
                     onSubmit={actions.reshuffle}
                 />
             )}
-            {dialog === 'look' && (
-                <MazeLookDialog open onOpenChange={close} tools={tools} />
-            )}
             {dialog === 'illusion' && (
                 <MazeIllusionDialog
                     open
@@ -193,8 +198,6 @@ const HINT_TOOLS = [
     'exit',
     'teleport',
     'fog',
-    'zone',
-    'light',
     'placeUnit',
 ] as const;
 
@@ -210,6 +213,8 @@ export function MazeEditPalette({ tools }: { tools: MazeTools }) {
     } = tools;
 
     if (tool === 'none') return null;
+
+    if (isLookTool(tool)) return <MazeLookPanel tools={tools} />;
 
     const hint = awaitingExit
         ? t('hints.awaitingExit')

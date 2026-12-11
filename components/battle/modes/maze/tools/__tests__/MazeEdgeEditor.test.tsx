@@ -21,6 +21,13 @@ function editor(over: Partial<MazeEditing> = {}) {
         tool: 'walls',
         stroke,
         picked: null,
+        cells: {
+            begin: vi.fn(),
+            enter: vi.fn(),
+            end: vi.fn(),
+            pending: new Map(),
+        },
+        brush: 'cell',
         ...over,
     };
 

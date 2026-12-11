@@ -8,6 +8,7 @@ import { useMazeTools } from '../useMazeTools';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
+import { lookFloorGrid } from '@/lib/utils/battle/modes/maze/look-paint';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type { MazeConfig } from '@/types/battle-grid';
 
@@ -97,10 +98,11 @@ describe('useMazeTools', () => {
         });
     });
 
-    it('зона — два кути дають look із нормалізованим прямокутником', () => {
+    it('зона — два кути дають look із paint лише в прямокутнику', () => {
         const { tools, mutate } = setup();
 
-        act(() => tools().actions.paintZone(7));
+        act(() => tools().look.setBrush('zone'));
+        act(() => tools().look.pickFloor(7));
         act(() => tools().actions.clickCell({ x: 4, y: 3 }));
 
         expect(mutate).not.toHaveBeenCalled();
@@ -109,13 +111,47 @@ describe('useMazeTools', () => {
 
         const { look } = mutate.mock.calls[0][0];
 
-        expect(look.zones).toEqual([
-            { rect: { x: 2, y: 1, w: 3, h: 3 }, floor: 7 },
-        ]);
-        expect(tools().state.tool).toBe('none');
+        const at = lookFloorGrid(look);
+
+        expect(at(2, 1)).toBe(7);
+        expect(at(4, 3)).toBe(7);
+        expect(at(5, 3)).not.toBe(7);
+        expect(look.zones).toBeUndefined();
+        expect(tools().state.tool).toBe('paint');
     });
 
-    it('paintAll скидає зони, resetLook шле look: null', () => {
+    it('«Усе»: вибір підлоги одразу шле look без paint і зон', () => {
+        const { tools, mutate } = setup({
+            look: { floor: 1, wall: 'stone', paint: { '0:0': 'r1:AA' } },
+        });
+
+        act(() => tools().look.setBrush('all'));
+        act(() => tools().look.pickFloor(7));
+
+        expect(mutate.mock.calls[0][0].look).toEqual({
+            floor: 7,
+            wall: 'stone',
+            zones: [],
+        });
+    });
+
+    it('штрих клітинками шле один look на штрих', () => {
+        const { tools, mutate } = setup();
+
+        act(() => tools().look.pickFloor(7));
+        act(() => tools().look.stroke.begin({ x: 1, y: 1 }));
+        act(() => tools().look.stroke.enter({ x: 2, y: 1 }));
+        act(() => tools().look.stroke.end());
+
+        expect(mutate).toHaveBeenCalledTimes(1);
+
+        const at = lookFloorGrid(mutate.mock.calls[0][0].look);
+
+        expect([at(1, 1), at(2, 1), at(3, 1)]).toEqual([7, 7, at(3, 1)]);
+        expect(at(3, 1)).not.toBe(7);
+    });
+
+    it('pickWall скидає зони, reset шле look: null', () => {
         const { tools, mutate } = setup({
             look: {
                 floor: 1,
@@ -124,16 +160,37 @@ describe('useMazeTools', () => {
             },
         });
 
-        act(() => tools().actions.paintAll({ wall: 'brick' }));
+        act(() => tools().look.pickWall('brick'));
 
         expect(mutate.mock.calls[0][0]).toEqual({
             op: 'look',
             look: { floor: 1, wall: 'brick', zones: [] },
         });
 
-        act(() => tools().actions.resetLook());
+        act(() => tools().look.reset());
 
         expect(mutate.mock.calls[1][0]).toEqual({ op: 'look', look: null });
+    });
+
+    it('світло: пресет вмикає інструмент, радіус і колір правлять лампу, клік ставить і прибирає', () => {
+        const { tools, mutate } = setup();
+
+        act(() => tools().look.light.selectPreset('lantern'));
+        act(() => tools().look.light.set({ radius: 3, color: '#112233' }));
+
+        expect(tools().state.tool).toBe('light');
+        expect(tools().look.light.preset).toBe('lantern');
+
+        act(() => tools().actions.clickCell({ x: 2, y: 2 }));
+
+        expect(mutate.mock.calls[0][0].look.lights).toEqual([
+            expect.objectContaining({
+                x: 2,
+                y: 2,
+                radius: 3,
+                color: '#112233',
+            }),
+        ]);
     });
 
     it('телепорт — два кліки дають один запит із парою', () => {
@@ -273,6 +330,7 @@ describe('useMazeTools', () => {
             isDM: true,
             map: { ...mazeMap({}, 8, 6), ambientLight: 'darkness' },
         });
+
         const { result } = renderHook(() => useMazeTools(), {
             wrapper: scene.wrapper,
         });

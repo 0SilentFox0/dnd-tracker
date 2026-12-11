@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, useState } from 'react';
 
+import { DEFAULT_MAZE_LOOK } from '@/lib/utils/battle/modes/maze/look';
 import type { AddParticipantData } from '@/types/battle-actions';
 import type {
     GridPoint,
@@ -16,9 +17,16 @@ export type MazeTool =
     | 'exit'
     | 'teleport'
     | 'fog'
-    | 'zone'
+    | 'paint'
     | 'light'
     | 'placeUnit';
+
+export type MazeBrush = 'cell' | 'zone' | 'all';
+
+export interface MazePaintState {
+    brush: MazeBrush;
+    floor: number;
+}
 
 export interface MazeGenerateInput {
     difficulty: MazeDifficulty;
@@ -34,7 +42,7 @@ export interface MazeToolStateValue {
     pendingUnit: AddParticipantData | null;
     pendingGenerate: Omit<MazeGenerateInput, 'exit'> | null;
     teleportFrom: GridPoint | null;
-    pendingZoneFloor: number | null;
+    paint: MazePaintState;
     zoneFrom: GridPoint | null;
     pendingLight: Omit<MazeLight, 'x' | 'y'> | null;
 }
@@ -49,7 +57,7 @@ export const IDLE_MAZE_TOOL: MazeToolStateValue = {
     pendingUnit: null,
     pendingGenerate: null,
     teleportFrom: null,
-    pendingZoneFloor: null,
+    paint: { brush: 'cell', floor: DEFAULT_MAZE_LOOK.floor },
     zoneFrom: null,
     pendingLight: null,
 };
