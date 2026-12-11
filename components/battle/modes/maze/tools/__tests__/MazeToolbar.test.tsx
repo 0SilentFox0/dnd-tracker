@@ -248,6 +248,7 @@ function ToolbarWithAsHero() {
             reshuffle: vi.fn(),
             paintAll: vi.fn(),
             paintZone: vi.fn(),
+            placeLight: vi.fn(),
             resetLook: vi.fn(),
         },
         editing: null,

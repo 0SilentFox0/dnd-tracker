@@ -35,6 +35,7 @@ import type {
     IllusionGroup,
     IllusionPair,
     MazeConfig,
+    MazeLight,
     MazeLook,
 } from '@/types/battle-grid';
 
@@ -69,6 +70,7 @@ export interface MazeToolsActions {
     scatterStarts(): void;
     paintAll(patch: Partial<Pick<MazeLook, 'floor' | 'wall'>>): void;
     paintZone(floor: number): void;
+    placeLight(preset: Omit<MazeLight, 'x' | 'y'>): void;
     resetLook(): void;
 }
 
@@ -218,6 +220,28 @@ export function useMazeTools(): MazeTools | null {
                     });
                     setTool('none');
                 },
+                light: () => {
+                    const preset = state.pendingLight;
+
+                    if (!preset) return;
+
+                    const lights = lookOf(maze).lights ?? [];
+
+                    const without = lights.filter((l) => !samePoint(l, p));
+
+                    send({
+                        op: 'look',
+                        look: {
+                            ...lookOf(maze),
+                            lights:
+                                without.length < lights.length
+                                    ? without
+                                    : [...lights, { ...preset, ...p }].slice(
+                                          -MAZE_LIMITS.lookLights
+                                      ),
+                        },
+                    });
+                },
                 placeUnit: () => {
                     if (state.pendingUnit)
                         addParticipant({ ...state.pendingUnit, position: p });
@@ -259,6 +283,12 @@ export function useMazeTools(): MazeTools | null {
     const paintZone = useCallback(
         (floor: number) =>
             patch({ ...IDLE_MAZE_TOOL, tool: 'zone', pendingZoneFloor: floor }),
+        [patch]
+    );
+
+    const placeLight = useCallback<MazeToolsActions['placeLight']>(
+        (preset) =>
+            patch({ ...IDLE_MAZE_TOOL, tool: 'light', pendingLight: preset }),
         [patch]
     );
 
@@ -353,6 +383,7 @@ export function useMazeTools(): MazeTools | null {
             scatterStarts,
             paintAll,
             paintZone,
+            placeLight,
             resetLook,
         }),
         [
@@ -364,6 +395,7 @@ export function useMazeTools(): MazeTools | null {
             scatterStarts,
             paintAll,
             paintZone,
+            placeLight,
             resetLook,
         ]
     );

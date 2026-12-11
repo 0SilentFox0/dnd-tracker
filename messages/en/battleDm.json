@@ -136,7 +136,8 @@
       "fog": "Clicking toggles fog in the cell",
       "placeUnit": "Click a cell for the unit",
       "awaitingExit": "Click an edge cell for the new maze's exit",
-      "zone": "Two opposite corners of the zone"
+      "zone": "Two opposite corners of the zone",
+      "light": "Click a cell to place or remove a lamp"
     },
     "palette": "{hint} · Esc to exit",
     "toolbar": {
@@ -220,7 +221,13 @@
       "wall": "Walls",
       "applyAll": "Whole maze",
       "applyZone": "Zone",
-      "reset": "Reset"
+      "reset": "Reset",
+      "lights": "Lights",
+      "light": {
+        "torch": "Torch",
+        "lantern": "Lantern",
+        "moonbeam": "Moonbeam"
+      }
     }
   },
   "initiative": {

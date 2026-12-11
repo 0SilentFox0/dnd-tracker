@@ -185,6 +185,7 @@ const HINT_TOOLS = [
     'teleport',
     'fog',
     'zone',
+    'light',
     'placeUnit',
 ] as const;
 

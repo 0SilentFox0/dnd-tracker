@@ -3,7 +3,12 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 
 import type { AddParticipantData } from '@/types/battle-actions';
-import type { GridPoint, MazeDifficulty, MazeShape } from '@/types/battle-grid';
+import type {
+    GridPoint,
+    MazeDifficulty,
+    MazeLight,
+    MazeShape,
+} from '@/types/battle-grid';
 
 export type MazeTool =
     | 'none'
@@ -12,6 +17,7 @@ export type MazeTool =
     | 'teleport'
     | 'fog'
     | 'zone'
+    | 'light'
     | 'placeUnit';
 
 export interface MazeGenerateInput {
@@ -29,6 +35,7 @@ export interface MazeToolStateValue {
     teleportFrom: GridPoint | null;
     pendingZoneFloor: number | null;
     zoneFrom: GridPoint | null;
+    pendingLight: Omit<MazeLight, 'x' | 'y'> | null;
 }
 
 export interface MazeToolState {
@@ -43,6 +50,7 @@ export const IDLE_MAZE_TOOL: MazeToolStateValue = {
     teleportFrom: null,
     pendingZoneFloor: null,
     zoneFrom: null,
+    pendingLight: null,
 };
 
 export const MazeToolStateContext = createContext<MazeToolState | null>(null);

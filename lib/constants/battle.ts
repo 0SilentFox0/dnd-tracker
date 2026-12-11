@@ -198,5 +198,11 @@ export const MAZE_LIMITS = {
     emissiveLights: 48,
 } as const;
 
+export const MAZE_LIGHT_PRESETS = {
+    torch: { radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0.7 },
+    lantern: { radius: 7, color: '#ffe9a8', intensity: 0.85, flicker: 0.15 },
+    moonbeam: { radius: 9, color: '#a8c8ff', intensity: 0.7, flicker: 0 },
+} as const;
+
 export const BATTLE_SELECT_TRIGGER_CLASS =
     'min-w-40 border border-white/20 px-2 text-[var(--ink)] shadow-none data-[size=default]:h-10 dark:bg-black/30';
