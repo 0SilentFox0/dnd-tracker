@@ -236,6 +236,7 @@ function unitAbilities(
     rules: Ruleset,
     monster: boolean,
     statblock: UnitStatblock,
+    creatureType: string | undefined,
     traits?: UnitTraits
 ): BattleParticipant['abilities'] {
     const saveProficiencies = monster
@@ -264,7 +265,7 @@ function unitAbilities(
                 ? traits.fields
                 : ruleSystemOf(rules).combat.participantFields?.(unit, undefined, rules)
         ),
-        ...(statblock.creatureType && { creatureType: statblock.creatureType }),
+        ...(creatureType && { creatureType }),
         ...(statblock.size && { size: statblock.size }),
         ...(saveProficiencies.length > 0 && { saveProficiencies }),
     };
@@ -338,6 +339,9 @@ export async function createBattleParticipantFromUnit(
 
     const statblock = monster ? ((unit.statblock ?? {}) as UnitStatblock) : {};
 
+    const creatureType = ((unit.statblock ?? {}) as UnitStatblock)
+        .creatureType;
+
     const { spellcasting, pools } = monsterSpellcasting(unit, monster);
 
     const resolvedAbilities = [
@@ -370,7 +374,15 @@ export async function createBattleParticipantFromUnit(
             controlledBy: CONTROLLED_BY_DM,
             ...(xp !== null && { xp }),
         },
-        abilities: unitAbilities(unit, race, rules, monster, statblock, traits),
+        abilities: unitAbilities(
+            unit,
+            race,
+            rules,
+            monster,
+            statblock,
+            creatureType,
+            traits
+        ),
         combatStats: unitCombatStats(unit, rules),
         spellcasting,
         battleData: unitBattleData(

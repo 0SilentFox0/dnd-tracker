@@ -15,10 +15,12 @@ import {
     splitParticipant,
 } from '@/lib/utils/battle/store/split-participant';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
+import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { lairStateOf } from '@/systems/lair/rules/state';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import type { ResolvedAbility } from '@/types/abilities';
 
 const homm = (over: Partial<UnitFromPrisma> = {}) =>
     ({
@@ -155,7 +157,7 @@ describe('createBattleParticipantFromUnit: HOMM без змін', () => {
         ).toBe(0);
     });
 
-    it('HOMM ignores populated monster-only fields and retains universal slots', async () => {
+    it('HOMM ignores populated monster-only fields and retains universal slots (only creatureType carries over)', async () => {
         const p = await build(
             homm({
                 ...HOMM_DEFAULTS,
@@ -180,7 +182,7 @@ describe('createBattleParticipantFromUnit: HOMM без змін', () => {
         });
         expect(p.spellcasting.grants).toBeUndefined();
         expect(p.battleData.pools).toBeUndefined();
-        expect(p.abilities.creatureType).toBeUndefined();
+        expect(p.abilities.creatureType).toBe('dragon');
         expect(p.battleData.senses).toBeUndefined();
     });
 
@@ -436,4 +438,87 @@ it('snapshots lair resistance baseline even without legendary actions', async ()
 
     expect(lairStateOf(p)).toEqual({ active: false, baseResistances: 2 });
     expect(p.battleData.lairResistances).toBe(4);
+});
+
+describe('creatureType in the unit snapshot', () => {
+    const buildAlly = (u: UnitFromPrisma) =>
+        createBattleParticipantFromUnit(
+            u,
+            'b1',
+            ParticipantSide.ALLY,
+            1,
+            {},
+            DEFAULT_RULES
+        );
+
+    const bloodless = {
+        key: 'k',
+        name: 'Sacrifice',
+        trigger: { event: 'bonusAction' },
+        targetSide: 'allyOrSelf',
+        condition: {
+            type: 'not',
+            condition: {
+                type: 'targetCreatureType',
+                types: ['undead', 'construct', 'elemental'],
+                who: 'eventTarget',
+            },
+        },
+        effects: [
+            {
+                kind: 'dealDamage',
+                amount: { percentOf: 'maxHp', value: 10 },
+                target: 'eventTarget',
+            },
+        ],
+        source: { type: 'skill', id: 's', name: 'S' },
+    } as ResolvedAbility;
+
+    it.each(['undead', 'construct', 'elemental'])(
+        'a non-monster unit with statblock.creatureType %s is rejected as a payer',
+        async (creatureType) => {
+            const owner = await buildAlly(homm({ id: 'hero' }));
+
+            const ally = await buildAlly(
+                homm({ id: 'ally', statblock: { creatureType } as never })
+            );
+
+            expect(ally.abilities.creatureType).toBe(creatureType);
+            expect(() =>
+                assertAbilityTargets(
+                    bloodless,
+                    [owner, ally],
+                    [ally.basicInfo.id],
+                    { owner }
+                )
+            ).toThrow(expect.objectContaining({ code: 'invalid_target' }));
+        }
+    );
+
+    it('copies nothing else from the statblock of a non-monster unit', async () => {
+        const p = await buildAlly(
+            homm({
+                statblock: {
+                    creatureType: 'undead',
+                    senses: { darkvision: 60 },
+                } as never,
+            })
+        );
+
+        expect(p.abilities.creatureType).toBe('undead');
+        expect(p.battleData.senses).toBeUndefined();
+    });
+
+    it('a unit without a type (snapshot from before the fix) is accepted without a crash', async () => {
+        const owner = await buildAlly(homm({ id: 'hero' }));
+
+        const ally = await buildAlly(homm({ id: 'ally' }));
+
+        expect(ally.abilities.creatureType).toBeUndefined();
+        expect(
+            assertAbilityTargets(bloodless, [owner, ally], [ally.basicInfo.id], {
+                owner,
+            })
+        ).toEqual([ally.basicInfo.id]);
+    });
 });
