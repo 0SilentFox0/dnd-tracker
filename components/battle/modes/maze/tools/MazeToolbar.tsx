@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
-    Eye,
     Flag,
     Flashlight,
     Lightbulb,
@@ -14,17 +13,15 @@ import {
     Shuffle,
     Sparkles,
     VenetianMask,
-    X,
 } from 'lucide-react';
 
 import { MazeGenerateDialog } from '../dialogs/MazeGenerateDialog';
 import { MazeIllusionDialog } from '../dialogs/MazeIllusionDialog';
 import { MazeReshuffleDialog } from '../dialogs/MazeReshuffleDialog';
 import { MazeLookPanel } from './MazeLookPanel';
+import { MazeViewerMenu } from './MazeViewerMenu';
 
 import { HudButton, HudIconButton } from '@/components/hud';
-import { Label } from '@/components/ui/label';
-import { SelectField } from '@/components/ui/select-field';
 import { MAZE_LIMITS } from '@/lib/constants/battle';
 import { useBattleSceneData } from '@/lib/hooks/battle';
 import { type MazeTool, type MazeTools } from '@/lib/hooks/battle/modes/maze';
@@ -41,8 +38,6 @@ const isEditTool = (tool: MazeTool) =>
     (EDIT_TOOLS as readonly MazeTool[]).includes(tool);
 
 const isLookTool = (tool: MazeTool) => tool === 'paint' || tool === 'light';
-
-const NO_HERO = 'none';
 
 function ToolButton({
     active,
@@ -192,31 +187,7 @@ export function MazeToolbar({ tools }: { tools: MazeTools; tall?: boolean }) {
                 </>
             )}
             <Divider />
-            <Label
-                variant="plain"
-                className="flex shrink-0 flex-col items-center gap-0.5 text-hud-muted"
-                title={t('toolbar.asHero')}
-            >
-                <Eye aria-hidden className="size-4" />
-                <SelectField
-                    aria-label={t('toolbar.asHero')}
-                    value={asHero.id ?? NO_HERO}
-                    onValueChange={(v) => asHero.set(v === NO_HERO ? null : v)}
-                    options={[
-                        { value: NO_HERO, label: t('toolbar.asHeroOff') },
-                        ...heroes.map((h) => ({ value: h.id, label: h.name })),
-                    ]}
-                    className="h-8 w-20 px-1.5 text-xs"
-                />
-            </Label>
-            {/* leaving the player view must not depend on whether the list fits under the trigger */}
-            {asHero.id && (
-                <ToolButton
-                    icon={X}
-                    label={t('toolbar.asHeroExitLabel')}
-                    onClick={() => asHero.set(null)}
-                />
-            )}
+            <MazeViewerMenu asHero={asHero} heroes={heroes} />
             {dialog === 'generate' && (
                 <MazeGenerateDialog
                     open

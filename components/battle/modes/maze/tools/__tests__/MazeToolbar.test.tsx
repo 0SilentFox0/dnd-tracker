@@ -315,7 +315,7 @@ function ToolbarWithAsHero() {
 }
 
 describe('«Очима гравця» завжди можна вимкнути', () => {
-    it('після вибору героя є кнопка «Вимкнути», що повертає погляд ДМ', () => {
+    it('після вибору героя меню ока має «Вимкнено», що повертає погляд ДМ', () => {
         const s = fakeScene({
             isDM: true,
             map: mazeMap({ exit: { x: 7, y: 0 } }),
@@ -329,16 +329,11 @@ describe('«Очима гравця» завжди можна вимкнути',
 
         render(<ToolbarWithAsHero />, { wrapper: Wrapper });
 
-        expect(
-            screen.queryByRole('button', { name: 'Вимкнути «Очима гравця»' })
-        ).toBeNull();
-
         fireEvent.click(screen.getByText('pick'));
         expect(screen.getByTestId('as-hero').textContent).toBe('me');
 
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Вимкнути «Очима гравця»' })
-        );
+        fireEvent.click(screen.getByRole('button', { name: 'Очима гравця' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Вимкнено' }));
         expect(screen.getByTestId('as-hero').textContent).toBe('off');
     });
 });

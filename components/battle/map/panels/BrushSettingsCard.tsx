@@ -149,7 +149,7 @@ export function BrushSettingsCard({
             className={
                 phone
                     ? 'pointer-events-auto relative z-20 flex w-full flex-col gap-1.5'
-                    : 'pointer-events-auto absolute top-14 left-[3.75rem] z-20 flex max-w-[min(420px,calc(100%-5rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
+                    : 'pointer-events-auto absolute top-14 left-[4.5rem] z-20 flex max-w-[min(420px,calc(100%-5.5rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             }
         >
             <HudButton

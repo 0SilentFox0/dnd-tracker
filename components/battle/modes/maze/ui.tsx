@@ -7,6 +7,7 @@ import type { MapModeUi } from '../types';
 import { MazeDarkScreen } from './layers/MazeDarkScreen';
 import { MazeFeaturesLayer } from './layers/MazeFeaturesLayer';
 import { MazeFogOfWar } from './layers/MazeFogOfWar';
+import { MazeLampMarkers } from './layers/MazeLampMarkers';
 import { MazeWallsLayer } from './layers/MazeWallsLayer';
 import { MazeSetupPanel } from './setup/MazeSetupPanel';
 import { MazeCellPainter } from './tools/MazeCellPainter';
@@ -64,6 +65,9 @@ export const MAZE_UI: MapModeUi = {
                 <MazeFogOfWar map={map} view={maze} />
                 <MazePartyVision view={maze} />
                 <MazeWallsLayer map={map} view={maze} />
+                {tools?.editing && (
+                    <MazeLampMarkers tools={tools} rotated={rotated} />
+                )}
                 {tools?.editing && (
                     <MazeEdgeEditor map={map} editing={tools.editing} />
                 )}
