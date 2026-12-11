@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { allReachExit, mazeDistances } from '../connectivity';
 import { generateMaze } from '../generate';
 import { mazeGridOf } from '../grid';
-import { MAZE_SHAPES, shapeCells, shapeOutside } from '../shape';
+import { shapeCells, shapeOutside } from '../shape';
 import { edgeCells } from '../walls';
 
+import { MAZE_SHAPES } from '@/lib/constants/battle';
 import { cellKey, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import type { BattleMapConfig, MazeShape } from '@/types/battle-grid';
 

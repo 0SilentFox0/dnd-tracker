@@ -2,6 +2,7 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import {
     type MAZE_DIFFICULTIES,
     type MAZE_MARK_SYMBOLS,
+    type MAZE_SHAPES,
 } from '@/lib/constants/battle';
 import type { LightLevel } from '@/lib/constants/battle-light';
 import type { WEATHER_KINDS } from '@/lib/constants/battle-weather';
@@ -46,7 +47,7 @@ export interface IllusionGroup {
     heroes: Array<{ id: string; disguise: IllusionDisguise }>;
 }
 
-export type MazeShape = 'square' | 'circle' | 'diamond';
+export type MazeShape = (typeof MAZE_SHAPES)[number];
 
 export interface MazeLookZone {
     rect: { x: number; y: number; w: number; h: number };

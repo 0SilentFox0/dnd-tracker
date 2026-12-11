@@ -1,0 +1,70 @@
+import { z } from 'zod';
+
+import { MAZE_LIMITS, MAZE_SHAPES } from '@/lib/constants/battle';
+import {
+    isFloorCode,
+    WALL_MATERIALS,
+} from '@/lib/constants/map-art/materials';
+
+export const mazeShapeSchema = z.enum(MAZE_SHAPES);
+
+const wallIds = new Set(WALL_MATERIALS.map((m) => m.id));
+
+export const mazeLookSchema = z.object({
+    floor: z.number().int().refine(isFloorCode),
+    wall: z.string().refine((id) => wallIds.has(id)),
+    zones: z
+        .array(
+            z.object({
+                rect: z.object({
+                    x: z.number().int().min(0).max(59),
+                    y: z.number().int().min(0).max(59),
+                    w: z.number().int().min(1).max(60),
+                    h: z.number().int().min(1).max(60),
+                }),
+                floor: z.number().int().refine(isFloorCode),
+            })
+        )
+        .max(MAZE_LIMITS.lookZones)
+        .optional(),
+});
+
+const illusionDisguiseSchema = z.object({
+    name: z.string().trim().min(1).max(60),
+    avatar: z.string().max(500).optional(),
+    unitId: z.string().max(64).optional(),
+});
+
+const illusionPairSchema = z
+    .object({
+        a: z.string().min(1).max(64),
+        b: z.string().min(1).max(64),
+        aSees: illusionDisguiseSchema,
+        bSees: illusionDisguiseSchema,
+    })
+    .refine((p) => p.a !== p.b, {
+        message: 'battleSetup.validation.illusionDuplicate',
+    });
+
+export const illusionPairsSchema = z.array(illusionPairSchema).max(8);
+
+const illusionGroupSchema = z.object({
+    heroes: z
+        .array(
+            z.object({
+                id: z.string().min(1).max(64),
+                disguise: illusionDisguiseSchema,
+            })
+        )
+        .min(2)
+        .max(20)
+        .superRefine((heroes, ctx) => {
+            if (new Set(heroes.map((h) => h.id)).size !== heroes.length)
+                ctx.addIssue({
+                    code: 'custom',
+                    message: 'battleSetup.validation.illusionDuplicate',
+                });
+        }),
+});
+
+export const illusionGroupsSchema = z.array(illusionGroupSchema).max(8);

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { MazeGenerateDialog } from '../dialogs/MazeGenerateDialog';
 import { MazeIllusionDialog } from '../dialogs/MazeIllusionDialog';
+import { MazeLookDialog } from '../dialogs/MazeLookDialog';
 import { MazeReshuffleDialog } from '../dialogs/MazeReshuffleDialog';
 
 import { HudButton } from '@/components/hud';
@@ -68,7 +69,7 @@ export function MazeToolbar({
     const t = useTranslations('battleDm.maze');
 
     const [dialog, setDialog] = useState<
-        'generate' | 'reshuffle' | 'illusion' | null
+        'generate' | 'reshuffle' | 'illusion' | 'look' | null
     >(null);
 
     const { battle } = useBattleSceneData();
@@ -108,6 +109,9 @@ export function MazeToolbar({
             >
                 {t('toolbar.illusion')}
             </ToolButton>
+            <ToolButton tall={tall} onClick={() => setDialog('look')}>
+                {t('toolbar.look')}
+            </ToolButton>
             <ToolButton tall={tall} active={dark} onClick={actions.toggleDark}>
                 {t('toolbar.dark')}
             </ToolButton>
@@ -146,6 +150,7 @@ export function MazeToolbar({
                     open
                     onOpenChange={close}
                     difficulty={battle.map?.maze?.difficulty ?? 'medium'}
+                    shape={battle.map?.maze?.shape ?? 'square'}
                     onSubmit={actions.generate}
                 />
             )}
@@ -155,6 +160,9 @@ export function MazeToolbar({
                     onOpenChange={close}
                     onSubmit={actions.reshuffle}
                 />
+            )}
+            {dialog === 'look' && (
+                <MazeLookDialog open onOpenChange={close} tools={tools} />
             )}
             {dialog === 'illusion' && (
                 <MazeIllusionDialog
@@ -171,7 +179,14 @@ export function MazeToolbar({
     );
 }
 
-const HINT_TOOLS = ['walls', 'exit', 'teleport', 'fog', 'placeUnit'] as const;
+const HINT_TOOLS = [
+    'walls',
+    'exit',
+    'teleport',
+    'fog',
+    'zone',
+    'placeUnit',
+] as const;
 
 const hasHint = (tool: MazeTool): tool is (typeof HINT_TOOLS)[number] =>
     (HINT_TOOLS as readonly MazeTool[]).includes(tool);

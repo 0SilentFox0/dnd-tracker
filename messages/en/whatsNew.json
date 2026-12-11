@@ -1,4 +1,8 @@
 {
+  "2026-12-11-maze-textures": {
+    "title": "Textured mazes",
+    "body": "Pick a maze shape (square, circle, diamond) and give the floor and walls textures, for the whole maze or a drawn zone: Maze → Look."
+  },
   "2026-12-10-dice-style": {
     "title": "Your own dice",
     "body": "Pick a dice look in Profile → Dice: a preset, material, colors or your own picture. Everyone in your campaigns sees your dice when you roll."

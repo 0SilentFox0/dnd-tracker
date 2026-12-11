@@ -15,6 +15,7 @@ import {
     featureKeys,
     generateMaze,
     type GridSize,
+    inShape,
     inwardFacing,
     isEdgeCell,
     mazeAwareness,
@@ -32,6 +33,7 @@ import {
     expandIllusionGroups,
     mazeOpEvent,
 } from '@/lib/utils/battle/modes/maze/illusion';
+import { blockedWithShape, shapeCells } from '@/lib/utils/battle/modes/maze/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type {
     BattleMutationContext,
@@ -184,14 +186,26 @@ function heroStarts(
 const generate: OpHandler<'generate'> = (ctx, { map, grid: current }, body) => {
     if (current.maze.moved) rejectAction(MAZE_TEXTS.alreadyMoved);
 
-    const grid = { ...current, maze: { ...current.maze, exit: body.exit } };
+    const shape = body.shape ?? current.maze.shape;
+
+    const inside = shapeCells(shape, map.cols, map.rows);
+
+    const grid: MazeGrid = {
+        cols: map.cols,
+        rows: map.rows,
+        ...(inside ? { inside } : {}),
+        maze: { ...current.maze, shape, exit: body.exit },
+    };
 
     const rnd = mulberry32(seedOf(ctx));
 
     const { heroes, heroIds, scatter } = heroStarts(ctx, grid, rnd);
 
     const edgeHeroes = heroes.every(
-        (h) => h.battleData.position && isEdgeCell(grid, h.battleData.position)
+        (h) =>
+            h.battleData.position &&
+            isEdgeCell(grid, h.battleData.position) &&
+            inShape(grid, h.battleData.position)
     );
 
     const participants = edgeHeroes
@@ -200,7 +214,7 @@ const generate: OpHandler<'generate'> = (ctx, { map, grid: current }, body) => {
 
     const generated = generateMaze({
         grid,
-        shape: current.maze.shape,
+        shape,
         difficulty: body.difficulty,
         teleportPairs: body.teleportPairs,
         fogPatches: body.fogPatches,
@@ -216,10 +230,17 @@ const generate: OpHandler<'generate'> = (ctx, { map, grid: current }, body) => {
 
     if ('error' in generated) return rejectAction(generated.error);
 
+    const blocked = blockedWithShape(map, shape);
+
     return finish({
         ctx,
-        map,
-        maze: { ...generated, dark: current.maze.dark, marks: {} },
+        map: { ...map, blocked },
+        maze: {
+            ...generated,
+            dark: current.maze.dark,
+            marks: {},
+            ...(current.maze.look && { look: current.maze.look }),
+        },
         text: MAZE_TEXTS.ops.generate,
         extra: { participants },
     });
@@ -410,6 +431,20 @@ const illusion: OpHandler<'illusion'> = (ctx, { map, grid }, body) => {
     });
 };
 
+const look: OpHandler<'look'> = (ctx, { map, grid }, body) => {
+    const zones = body.look?.zones ?? [];
+
+    for (const { rect } of zones)
+        if (rect.x + rect.w > map.cols || rect.y + rect.h > map.rows)
+            rejectAction(MAZE_TEXTS.zoneOutside);
+
+    const maze: MazeConfig = { ...grid.maze, look: body.look ?? undefined };
+
+    if (!body.look) delete maze.look;
+
+    return edited(ctx, map, maze);
+};
+
 const scatterStarts: OpHandler<'scatterStarts'> = (ctx, { map, grid }) => {
     if (grid.maze.moved) rejectAction(MAZE_TEXTS.alreadyMoved);
 
@@ -435,5 +470,6 @@ export const MAZE_OPS: { [K in MazeActionData['op']]: OpHandler<K> } = {
     fog,
     dark,
     illusion,
+    look,
     scatterStarts,
 };

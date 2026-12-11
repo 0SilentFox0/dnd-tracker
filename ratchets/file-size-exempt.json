@@ -1,7 +1,7 @@
 {
     "lib/constants/api-errors.ts": 634,
     "lib/db/layer/read.ts": 511,
-    "lib/schemas/battles.ts": 734,
+    "lib/schemas/battles.ts": 706,
     "lib/server/battles/mutations/move/move-mutation.ts": 532,
     "lib/server/battles/operations.ts": 639,
     "lib/server/battles/record-service.ts": 579,

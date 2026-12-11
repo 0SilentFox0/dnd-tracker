@@ -93,8 +93,7 @@ function MapStageImpl({
 
     const modeScene = useMemo(
         () => (art ? null : (ui?.artScene?.(map) ?? null)),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [art, ui, map.maze, map.cols, map.rows]
+        [art, ui, map]
     );
 
     const stageArt = useMemo<ArtPreviewState | null>(

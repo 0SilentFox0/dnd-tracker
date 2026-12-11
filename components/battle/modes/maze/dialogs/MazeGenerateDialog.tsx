@@ -8,14 +8,15 @@ import { DEFAULT_MAZE_COUNTS, MazeCountsFields } from './MazeCountsFields';
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { MAZE_DIFFICULTIES } from '@/lib/constants/battle';
+import { MAZE_DIFFICULTIES, MAZE_SHAPES } from '@/lib/constants/battle';
 import type { MazeGenerateInput } from '@/lib/hooks/battle/modes/maze';
-import type { MazeDifficulty } from '@/types/battle-grid';
+import type { MazeDifficulty, MazeShape } from '@/types/battle-grid';
 
 interface Props {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     difficulty: MazeDifficulty;
+    shape: MazeShape;
     onSubmit: (input: MazeGenerateInput) => void;
 }
 
@@ -31,6 +32,7 @@ export function MazeGenerateDialog({
     open,
     onOpenChange,
     difficulty: initial,
+    shape: initialShape,
     onSubmit,
 }: Props) {
     const t = useTranslations('battleDm.maze');
@@ -48,6 +50,8 @@ export function MazeGenerateDialog({
     ];
 
     const [difficulty, setDifficulty] = useState(initial);
+
+    const [shape, setShape] = useState(initialShape);
 
     const [counts, setCounts] = useState(DEFAULT_MAZE_COUNTS);
 
@@ -72,7 +76,7 @@ export function MazeGenerateDialog({
     };
 
     const submit = () => {
-        onSubmit({ difficulty, ...counts, exit });
+        onSubmit({ difficulty, ...counts, exit, shape });
         onOpenChange(false);
     };
 
@@ -105,6 +109,17 @@ export function MazeGenerateDialog({
                     value={difficulty}
                     onValueChange={(v) => setDifficulty(v as MazeDifficulty)}
                     options={difficultyOptions}
+                />
+            </div>
+            <div className="space-y-1.5">
+                <Label>{t('generate.shape')}</Label>
+                <SelectField
+                    value={shape}
+                    onValueChange={(v) => setShape(v as MazeShape)}
+                    options={MAZE_SHAPES.map((value) => ({
+                        value,
+                        label: t(`shapes.${value}`),
+                    }))}
                 />
             </div>
             <MazeCountsFields value={counts} onChange={setCounts} />

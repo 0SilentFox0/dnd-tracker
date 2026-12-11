@@ -18,6 +18,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { type MazeTools, useMazeView } from '@/lib/hooks/battle/modes/maze';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import { DEFAULT_MAZE_LOOK } from '@/lib/utils/battle/modes/maze/look';
 import type { MazeConfig } from '@/types/battle-grid';
 
 vi.mock('@/components/battle/use-system-battle-ui', () => ({
@@ -118,7 +119,22 @@ describe('MazeToolbar', () => {
                 teleportPairs: 1,
                 fogPatches: 2,
                 exit: null,
+                shape: 'square',
             },
+            undefined
+        );
+    });
+
+    it('«Вигляд»: застосувати до всього шле look з порожніми зонами', () => {
+        const { getByRole, mutate } = panel();
+
+        fireEvent.click(getByRole('button', { name: 'Вигляд' }));
+        fireEvent.click(
+            getByRole('button', { name: 'Весь лабіринт' })
+        );
+
+        expect(mutate).toHaveBeenCalledWith(
+            { op: 'look', look: { ...DEFAULT_MAZE_LOOK, zones: [] } },
             undefined
         );
     });
@@ -220,6 +236,7 @@ function ToolbarWithAsHero() {
             tool: 'none',
             dark: false,
             awaitingExit: false,
+            zoneFrom: null,
             heroes: [{ id: 'me', name: 'Фрейда' }],
         },
         actions: {
@@ -229,10 +246,14 @@ function ToolbarWithAsHero() {
             scatterStarts: vi.fn(),
             generate: vi.fn(),
             reshuffle: vi.fn(),
+            paintAll: vi.fn(),
+            paintZone: vi.fn(),
+            resetLook: vi.fn(),
         },
         editing: null,
         asHero,
         illusion: { pairs: [], groups: [], set: vi.fn(), clear: vi.fn() },
+        look: DEFAULT_MAZE_LOOK,
     };
 
     return (

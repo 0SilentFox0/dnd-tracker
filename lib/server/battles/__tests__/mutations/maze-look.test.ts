@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest';
+
+import { context, goblin, hero } from './fixtures';
+
+import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
+import { mazeActionSchema, mazeSchema } from '@/lib/schemas/battles';
+import { mazeMutation } from '@/lib/server/battles/mutations/maze/maze-mutation';
+import {
+    at,
+    expectRejected,
+    mazeMap,
+    withMap,
+} from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
+import { shapeOutside } from '@/lib/utils/battle/modes/maze/shape';
+import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
+import type { BattleMapConfig, MazeLook } from '@/types/battle-grid';
+
+const ctx = (over: Parameters<typeof mazeMap>[0] = {}, cols = 8) =>
+    withMap(
+        context({
+            participants: [at(hero, { x: 0, y: 2 }), at(goblin, { x: 3, y: 3 })],
+            isDM: true,
+        }),
+        mazeMap({ exit: { x: cols - 1, y: 0 }, ...over }, cols)
+    );
+
+const look: MazeLook = {
+    floor: DEFAULT_ART.floor,
+    wall: 'brick',
+    zones: [{ rect: { x: 1, y: 1, w: 2, h: 2 }, floor: DEFAULT_ART.floor }],
+};
+
+describe('maze look op', () => {
+    it('writes look into the maze and nothing else, without events', () => {
+        const out = mazeMutation(ctx(), { op: 'look', look });
+
+        expect(out.scene?.map?.maze?.look).toEqual(look);
+        expect(out.events).toEqual([]);
+    });
+
+    it('null resets look and drops the key', () => {
+        const out = mazeMutation(ctx({ look }), { op: 'look', look: null });
+
+        expect(out.scene?.map?.maze).not.toHaveProperty('look');
+    });
+
+    it('rejects a zone that leaves the map', () => {
+        expectRejected(
+            () =>
+                mazeMutation(ctx(), {
+                    op: 'look',
+                    look: {
+                        ...look,
+                        zones: [{ rect: { x: 7, y: 7, w: 2, h: 1 }, floor: look.floor }],
+                    },
+                }),
+            MAZE_TEXTS.zoneOutside
+        );
+    });
+
+    it('schema: unknown floor code, unknown wall id and too many zones are rejected', () => {
+        const parse = (l: unknown) =>
+            mazeActionSchema.safeParse({ op: 'look', look: l }).success;
+
+        expect(parse(look)).toBe(true);
+        expect(parse({ ...look, floor: 999999 })).toBe(false);
+        expect(parse({ ...look, wall: 'nope' })).toBe(false);
+        expect(
+            parse({
+                ...look,
+                zones: Array.from({ length: 13 }, () => (look.zones ?? [])[0]),
+            })
+        ).toBe(false);
+    });
+
+    it('mazeSchema keeps shape and look', () => {
+        const parsed = mazeSchema.parse({
+            ...mazeMap().maze,
+            shape: 'circle',
+            look,
+        });
+
+        expect(parsed.shape).toBe('circle');
+        expect(parsed.look).toEqual(look);
+    });
+});
+
+describe('maze generate with shape', () => {
+    const body = {
+        op: 'generate',
+        difficulty: 'medium',
+        teleportPairs: 0,
+        fogPatches: 0,
+        exit: null,
+    } as const;
+
+    it('puts cells outside the shape into map.blocked and keeps look', () => {
+        const out = mazeMutation(ctx({ look }, 12), { ...body, shape: 'circle' });
+
+        const map = out.scene?.map;
+
+        expect(map?.maze?.shape).toBe('circle');
+        expect(map?.maze?.look).toEqual(look);
+        expect([...(map?.blocked ?? [])].sort()).toEqual(
+            shapeOutside('circle', 12, 12).sort()
+        );
+    });
+
+    it('switching back to square clears the shape blocked cells but keeps others', () => {
+        const round = mazeMutation(ctx({}, 12), { ...body, shape: 'circle' });
+
+        const roundMap = round.scene!.map!;
+
+        const next = mazeMutation(
+            withMap(ctx({}, 12), { ...roundMap, blocked: [...roundMap.blocked ?? [], '5:5'] }),
+            { ...body, shape: 'square' }
+        );
+
+        expect(next.scene?.map?.blocked).toEqual(['5:5']);
+        expect(next.scene?.map?.maze).not.toHaveProperty('shape');
+    });
+});

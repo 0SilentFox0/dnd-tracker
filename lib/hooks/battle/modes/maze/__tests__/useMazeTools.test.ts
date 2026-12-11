@@ -97,6 +97,45 @@ describe('useMazeTools', () => {
         });
     });
 
+    it('зона — два кути дають look із нормалізованим прямокутником', () => {
+        const { tools, mutate } = setup();
+
+        act(() => tools().actions.paintZone(7));
+        act(() => tools().actions.clickCell({ x: 4, y: 3 }));
+
+        expect(mutate).not.toHaveBeenCalled();
+
+        act(() => tools().actions.clickCell({ x: 2, y: 1 }));
+
+        const { look } = mutate.mock.calls[0][0];
+
+        expect(look.zones).toEqual([
+            { rect: { x: 2, y: 1, w: 3, h: 3 }, floor: 7 },
+        ]);
+        expect(tools().state.tool).toBe('none');
+    });
+
+    it('paintAll скидає зони, resetLook шле look: null', () => {
+        const { tools, mutate } = setup({
+            look: {
+                floor: 1,
+                wall: 'stone',
+                zones: [{ rect: { x: 0, y: 0, w: 1, h: 1 }, floor: 2 }],
+            },
+        });
+
+        act(() => tools().actions.paintAll({ wall: 'brick' }));
+
+        expect(mutate.mock.calls[0][0]).toEqual({
+            op: 'look',
+            look: { floor: 1, wall: 'brick', zones: [] },
+        });
+
+        act(() => tools().actions.resetLook());
+
+        expect(mutate.mock.calls[1][0]).toEqual({ op: 'look', look: null });
+    });
+
     it('телепорт — два кліки дають один запит із парою', () => {
         const { tools, mutate } = setup();
 

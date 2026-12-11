@@ -12,14 +12,18 @@ import {
 } from './useMazeToolState';
 import { type MazeAsHero, useMazeView } from './useMazeView';
 
-import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
+import {
+    MAZE_LIMITS,
+    ParticipantSide,
+    ParticipantSourceType,
+} from '@/lib/constants/battle';
 import {
     useBattleSceneActions,
     useBattleSceneData,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useEscape, useNotify } from '@/lib/hooks/common';
 import { cellKey, samePoint } from '@/lib/utils/battle/grid';
-import { isEdgeCell } from '@/lib/utils/battle/modes/maze';
+import { isEdgeCell, lookOf } from '@/lib/utils/battle/modes/maze';
 import {
     illusionGroups,
     illusionPairs,
@@ -31,6 +35,7 @@ import type {
     IllusionGroup,
     IllusionPair,
     MazeConfig,
+    MazeLook,
 } from '@/types/battle-grid';
 
 export type { MazeEdgeStroke, MazeGenerateInput, MazeTool };
@@ -48,6 +53,7 @@ export interface MazeToolsState {
     dark: boolean;
     canGenerate: boolean;
     awaitingExit: boolean;
+    zoneFrom: GridPoint | null;
     heroes: { id: string; name: string }[];
 }
 
@@ -61,6 +67,9 @@ export interface MazeToolsActions {
     ): void;
     toggleDark(): void;
     scatterStarts(): void;
+    paintAll(patch: Partial<Pick<MazeLook, 'floor' | 'wall'>>): void;
+    paintZone(floor: number): void;
+    resetLook(): void;
 }
 
 export interface MazeTools {
@@ -69,6 +78,7 @@ export interface MazeTools {
     editing: MazeEditing | null;
     asHero: MazeAsHero;
     illusion: MazeIllusion;
+    look: MazeLook;
 }
 
 export interface MazeIllusion {
@@ -170,6 +180,44 @@ export function useMazeTools(): MazeTools | null {
                         on: !maze.fog.includes(key),
                     });
                 },
+                zone: () => {
+                    const floor = state.pendingZoneFloor;
+
+                    if (floor === null) return;
+
+                    const from = state.zoneFrom;
+
+                    if (!from) {
+                        patch({ zoneFrom: p });
+
+                        return;
+                    }
+
+                    const x = Math.min(from.x, p.x);
+
+                    const y = Math.min(from.y, p.y);
+
+                    const zone = {
+                        rect: {
+                            x,
+                            y,
+                            w: Math.abs(from.x - p.x) + 1,
+                            h: Math.abs(from.y - p.y) + 1,
+                        },
+                        floor,
+                    };
+
+                    send({
+                        op: 'look',
+                        look: {
+                            ...lookOf(maze),
+                            zones: [...(lookOf(maze).zones ?? []), zone].slice(
+                                -MAZE_LIMITS.lookZones
+                            ),
+                        },
+                    });
+                    setTool('none');
+                },
                 placeUnit: () => {
                     if (state.pendingUnit)
                         addParticipant({ ...state.pendingUnit, position: p });
@@ -198,6 +246,24 @@ export function useMazeTools(): MazeTools | null {
 
     const reshuffle = useCallback<MazeToolsActions['reshuffle']>(
         (mode, opts) => send({ op: 'reshuffle', mode, ...opts }),
+        [send]
+    );
+
+    const look = useMemo(() => lookOf(maze ?? {}), [maze]);
+
+    const paintAll = useCallback<MazeToolsActions['paintAll']>(
+        (next) => send({ op: 'look', look: { ...look, ...next, zones: [] } }),
+        [send, look]
+    );
+
+    const paintZone = useCallback(
+        (floor: number) =>
+            patch({ ...IDLE_MAZE_TOOL, tool: 'zone', pendingZoneFloor: floor }),
+        [patch]
+    );
+
+    const resetLook = useCallback(
+        () => send({ op: 'look', look: null }),
         [send]
     );
 
@@ -253,8 +319,12 @@ export function useMazeTools(): MazeTools | null {
         () =>
             tool === 'none'
                 ? null
-                : { tool, stroke, picked: state.teleportFrom },
-        [tool, stroke, state.teleportFrom]
+                : {
+                      tool,
+                      stroke,
+                      picked: state.teleportFrom ?? state.zoneFrom,
+                  },
+        [tool, stroke, state.teleportFrom, state.zoneFrom]
     );
 
     const canGenerate = !maze?.moved;
@@ -262,8 +332,15 @@ export function useMazeTools(): MazeTools | null {
     const awaitingExit = state.pendingGenerate !== null;
 
     const toolsState = useMemo(
-        () => ({ tool, dark, canGenerate, awaitingExit, heroes }),
-        [tool, dark, canGenerate, awaitingExit, heroes]
+        () => ({
+            tool,
+            dark,
+            canGenerate,
+            awaitingExit,
+            zoneFrom: state.zoneFrom,
+            heroes,
+        }),
+        [tool, dark, canGenerate, awaitingExit, state.zoneFrom, heroes]
     );
 
     const toolsActions = useMemo(
@@ -274,8 +351,21 @@ export function useMazeTools(): MazeTools | null {
             reshuffle,
             toggleDark,
             scatterStarts,
+            paintAll,
+            paintZone,
+            resetLook,
         }),
-        [setTool, clickCell, generate, reshuffle, toggleDark, scatterStarts]
+        [
+            setTool,
+            clickCell,
+            generate,
+            reshuffle,
+            toggleDark,
+            scatterStarts,
+            paintAll,
+            paintZone,
+            resetLook,
+        ]
     );
 
     const tools = useMemo(
@@ -285,8 +375,9 @@ export function useMazeTools(): MazeTools | null {
             editing,
             asHero,
             illusion,
+            look,
         }),
-        [toolsState, toolsActions, editing, asHero, illusion]
+        [toolsState, toolsActions, editing, asHero, illusion, look]
     );
 
     return enabled ? tools : null;

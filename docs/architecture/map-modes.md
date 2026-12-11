@@ -14,6 +14,13 @@ The first mode: pure geometry/vision/generator, server wake-up in `afterMutation
 
 **Підміна (illusion swap):** `MazeConfig.illusionSwap.pairs` — пари героїв, які бачать один одного ворогами під масками (`aSees`/`bSees`). Операція ДМ `op:"illusion"` замінює весь список (порожній = «Повернути союзників»); `areHostile` повертає `true` для пари; `pruneIllusion` в `afterSettle` (після перемоги) знімає пару, коли хтось помер/покинув мапу або бій не ACTIVE (DM-подія); `onReset` очищає. Маска — клієнтська: `view.disguiseOf` + `maskMazeScene`/`maskMazeFxAction`/`maskBattleBy` (`illusion-mask.ts`); ДМ бачить справжні особи й позначку маски (`view.maskedIds`, `ParticipantRow`). Деталі межі — [battle.md](battle.md#підміна-в-лабіринті-ishostile).
 
+### Вигляд і форма (maze)
+
+- **Форма:** `MazeConfig.shape` (`MAZE_SHAPES` у `lib/constants/battle.ts`, маска — `modes/maze/shape.ts`); op `generate` приймає `shape`, а `blockedWithShape` переписує клітинки поза формою в `map.blocked` (старі клітинки форми знімаються, чужі `blocked` лишаються). `look` переживає перегенерацію.
+- **Вигляд:** `MazeConfig.look = { floor, wall, zones? }` (`floor` — код із `FLOOR_MATERIALS`, `wall` — id із `WALL_MATERIALS`, зони — прямокутники в межах мапи, ≤ `MAZE_LIMITS.lookZones`); op `look` (лише ДМ, у спільному маршруті `maze`, `edited` — без події й знімка), `look: null` скидає до типового. Відповідь — мапа в дельті, не повна сцена.
+- **Рендер:** `MapModeUi.artScene` → `mazeToArtScene(map, { frame: true })` → `ArtCanvas`; без `look` лабіринт виглядає як раніше (SVG-стіни). Запечена картинка свідомо не використовується: вона віддала б клієнту всю схему лабіринту.
+- **UI:** `MazeLookDialog` (переюз `FloorMaterialPicker`/`WallMaterialPicker` редактора Art), інструмент `zone` у `useMazeTools` (два кліки — кути зони).
+
 ## Spell terrain (P4)
 
 Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they live in `map.terrain` / `map.spellZones` and are read by `grid/*` and `spell/zone-*`. Map modes neither import nor change them; the maze never fires zone triggers.

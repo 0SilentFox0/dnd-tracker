@@ -184,11 +184,14 @@ export const MAP_EDGES_PER_OP = 400;
 
 export const EDGE_WALL_WIDTH = 10;
 
+export const MAZE_SHAPES = ['square', 'circle', 'diamond'] as const;
+
 export const MAZE_LIMITS = {
     wallEdgesPerOp: 400,
     fogCellsPerOp: 400,
     teleportPairs: 10,
     fogPatches: 20,
+    lookZones: 12,
 } as const;
 
 export const BATTLE_SELECT_TRIGGER_CLASS =

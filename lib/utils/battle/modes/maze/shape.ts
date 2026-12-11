@@ -1,5 +1,5 @@
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
-import type { MazeShape } from '@/types/battle-grid';
+import type { BattleMapConfig, MazeShape } from '@/types/battle-grid';
 
 type Inside = (nx: number, ny: number) => boolean;
 
@@ -8,8 +8,6 @@ const SHAPES: Record<MazeShape, Inside | null> = {
     circle: (nx, ny) => nx * nx + ny * ny <= 1,
     diamond: (nx, ny) => Math.abs(nx) + Math.abs(ny) <= 1,
 };
-
-export const MAZE_SHAPES = Object.keys(SHAPES) as MazeShape[];
 
 function largestComponent(cells: Set<string>): Set<string> {
     const seen = new Set<string>();
@@ -98,4 +96,20 @@ export function shapeOutside(
             if (!inside.has(cellKey({ x, y }))) out.push(cellKey({ x, y }));
 
     return out;
+}
+
+export function blockedWithShape(
+    map: Pick<BattleMapConfig, 'cols' | 'rows' | 'blocked' | 'maze'>,
+    shape: MazeShape | undefined
+): string[] | undefined {
+    const { cols, rows } = map;
+
+    const old = new Set(shapeOutside(map.maze?.shape, cols, rows));
+
+    const next = new Set([
+        ...(map.blocked ?? []).filter((key) => !old.has(key)),
+        ...shapeOutside(shape, cols, rows),
+    ]);
+
+    return next.size ? [...next] : undefined;
 }
