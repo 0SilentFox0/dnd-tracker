@@ -3,7 +3,10 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
-import { suppressionOf } from '@/lib/utils/abilities/engine/effects/suppression';
+import {
+    type Suppression,
+    suppressionOf,
+} from '@/lib/utils/abilities/engine/effects/suppression';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {
     archetypeRef,
@@ -54,6 +57,8 @@ export function computeSpellPower(input: {
     spell?: SpellPowerSource;
     overcastDamage?: number;
     rng?: Rng;
+    /** `undefined` reads the caster's marks, `null` means a cast that already decided not to weaken */
+    suppression?: Suppression | null;
 }): SpellPower {
     const { caster, rolls } = input;
 
@@ -99,11 +104,10 @@ export function computeSpellPower(input: {
             );
     }
 
-    const suppression = suppressionOf(
-        caster,
-        input.participants,
-        input.groupId
-    );
+    const suppression =
+        input.suppression === undefined
+            ? suppressionOf(caster, input.participants, input.groupId)
+            : input.suppression;
 
     const cut = suppression ? weakenedDamageCut(sum, suppression.percent) : 0;
 

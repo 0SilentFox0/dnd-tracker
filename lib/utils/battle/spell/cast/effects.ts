@@ -1,7 +1,6 @@
 import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells';
 import { castValueOr } from '@/lib/utils/abilities/engine/core/cast-values';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
-import { suppressionOf } from '@/lib/utils/abilities/engine/effects/suppression';
 import { conditionReadsSave } from '@/lib/utils/abilities/registry/conditions';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { pickWeighted } from '@/lib/utils/abilities/registry/effects/forced';
@@ -22,6 +21,7 @@ import {
     type SpellCastState,
     usesRoll,
 } from '@/lib/utils/battle/spell/cast/state';
+import { weakerOf } from '@/lib/utils/battle/spell/cast/suppression-roll';
 import { weakenEffect } from '@/lib/utils/battle/spell/weaken';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
@@ -102,7 +102,7 @@ function runEffect(
 
     const caster = getP(flow, casterIdOf(state));
 
-    const suppression = suppressionOf(caster, flow.ps, state.spell.groupId);
+    const suppression = weakerOf(state.suppressionRoll);
 
     const upcast = scaleUpcast(
         freezeSummonCount(

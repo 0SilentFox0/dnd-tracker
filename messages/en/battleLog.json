@@ -325,7 +325,8 @@
     "ingredientsSpent": "🧪 {name}: ingredients spent — {list}",
     "serverSaves": "🎲 saving throws rolled by the server: {names}",
     "saveImmunity": "🛡️ {target}: immune to {spell} from this caster",
-    "saveCrit": "🎯 {target}: {effect} — {flavor}"
+    "saveCrit": "🎯 {target}: {effect} — {flavor}",
+    "suppressed": "🔇 {name}: suppression — {mode, select, slot {an extra spell slot is burned} other {“{spell}” is weakened by {percent}%}}"
   },
   "ability": {
     "noEffect": "{name}: nothing happened"

@@ -325,7 +325,8 @@
     "ingredientsSpent": "🧪 {name}: витрачено інгредієнти — {list}",
     "serverSaves": "🎲 рятівні кидки кинув сервер: {names}",
     "saveImmunity": "🛡️ {target}: імунітет до {spell} від цього заклинача",
-    "saveCrit": "🎯 {target}: {effect} — {flavor}"
+    "saveCrit": "🎯 {target}: {effect} — {flavor}",
+    "suppressed": "🔇 {name}: приглушення — {mode, select, slot {спалено додатковий слот} other {«{spell}» слабшає на {percent} %}}"
   },
   "ability": {
     "noEffect": "{name}: не спрацювало"

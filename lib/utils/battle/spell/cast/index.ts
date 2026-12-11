@@ -104,7 +104,7 @@ function runCast(params: CastSpellParams, spell: ChosenSpell): CastSpellResult {
 
     if (unpayable) return unpayable;
 
-    const state = buildCastState({ ...init, params, phase });
+    const state = buildCastState({ ...init, params, phase, cost });
 
     return completeCast({
         state,

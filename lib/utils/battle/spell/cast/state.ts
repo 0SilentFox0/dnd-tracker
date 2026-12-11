@@ -1,5 +1,6 @@
 import type { AttackType } from '@/lib/constants/battle';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
+import type { Suppression } from '@/lib/utils/abilities/engine/effects/suppression';
 import {
     type Amount,
     type Effect,
@@ -51,6 +52,11 @@ export interface Outcome {
     save?: { success: boolean; margin: number };
 }
 
+export interface SuppressionRoll {
+    fired: 'weaker' | 'slot';
+    suppression: Suppression;
+}
+
 export interface SpellCastState {
     flow: ActionFlow;
     spell: ChosenSpell;
@@ -70,6 +76,8 @@ export interface SpellCastState {
     ability: ResolvedAbility;
     grant?: SpellGrant;
     power: SpellPower;
+    /** The coin of an orc suppression aura over this cast; absent when the caster is not suppressed */
+    suppressionRoll?: SuppressionRoll;
     saveDc: number | undefined;
     attackBonus?: number;
     extensionDamage: number;

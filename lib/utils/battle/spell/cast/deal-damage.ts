@@ -34,6 +34,7 @@ import {
     isDamageEffect,
     type SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
+import { weakerOf } from '@/lib/utils/battle/spell/cast/suppression-roll';
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';
 import { objectsNear } from '@/lib/utils/battle/summon/objects-near';
 import { rollDice } from '@/lib/utils/common/dice';
@@ -387,6 +388,7 @@ function distanceDamage(
             (state.spell.definition.damageBonus ?? 0) + state.extensionDamage ||
             undefined,
         rng: state.rng,
+        suppression: weakerOf(state.suppressionRoll),
     }).damage;
 }
 
@@ -404,6 +406,7 @@ function maxedHeal(state: SpellCastState): number {
         damageBonus:
             (spell.definition.damageBonus ?? 0) + state.extensionDamage ||
             undefined,
+        suppression: null,
     }).heal;
 }
 

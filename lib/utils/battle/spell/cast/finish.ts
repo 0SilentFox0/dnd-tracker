@@ -92,6 +92,12 @@ export function spendCastCost(
             };
     }
 
+    if (cost.resource && state.suppressionRoll?.fired === 'slot')
+        caster = cost.resource.spend(caster, {
+            level: state.spell.level,
+            slotKey: cost.slotKey,
+        });
+
     const poolKey = cost.grant?.pool;
 
     if (!cost.isDMCast && poolKey && (cost.grant?.cost ?? 1) > 0) {

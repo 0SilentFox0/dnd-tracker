@@ -1,11 +1,16 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
+import type { CastCost } from '@/lib/utils/battle/spell/cast/pay-cost';
 import type { CastTestPhase } from '@/lib/utils/battle/spell/cast/prepare-cast-test';
 import {
     abilityOf,
     type SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
+import {
+    rollSuppression,
+    weakerOf,
+} from '@/lib/utils/battle/spell/cast/suppression-roll';
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';
 import { castingAbilityOf, spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
@@ -24,6 +29,7 @@ export interface BuildCastStateInput {
     chosenLevel: number;
     actionModifiers: SpellCastState['actionModifiers'];
     rng: Rng;
+    cost: Pick<CastCost, 'resource' | 'slotKey'>;
 }
 
 export function buildCastState(input: BuildCastStateInput): SpellCastState {
@@ -59,6 +65,25 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
 
     const allRolls = [...clientRolls, ...exploded];
 
+    const suppressionRoll = rollSuppression({
+        caster: readyCaster,
+        participants: flow.ps,
+        groupId: spell.groupId,
+        level: spell.level,
+        cost: input.cost,
+        rng: input.rng,
+    });
+
+    if (suppressionRoll)
+        flow.messages.push(
+            textRef('battleLog.spell.suppressed', {
+                name: readyCaster.basicInfo.name,
+                spell: spell.name,
+                percent: suppressionRoll.suppression.percent,
+                mode: suppressionRoll.fired,
+            })
+        );
+
     const leveled = castLevel !== chosenLevel;
 
     return {
@@ -72,6 +97,7 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
         chosenCastLevel: leveled ? castLevel : params.castLevel,
         ability: abilityOf(spell),
         grant: params.grant,
+        ...(suppressionRoll && { suppressionRoll }),
         power: computeSpellPower({
             caster: readyCaster,
             rules: params.rules,
@@ -84,6 +110,7 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
             spell,
             overcastDamage: extensionDamage,
             rng: input.rng,
+            suppression: weakerOf(suppressionRoll),
         }),
         saveDc:
             (def.resolution.kind === 'save' ? def.resolution.dc : undefined) ??

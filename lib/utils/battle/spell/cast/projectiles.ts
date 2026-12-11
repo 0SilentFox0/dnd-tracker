@@ -6,6 +6,7 @@ import {
     readsEventDamage,
     type SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
+import { weakerOf } from '@/lib/utils/battle/spell/cast/suppression-roll';
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';
 
 export function projectileShots(
@@ -57,6 +58,7 @@ export function runProjectiles(
             spell,
             overcastDamage: state.extensionDamage,
             rng: state.rng,
+            suppression: weakerOf(state.suppressionRoll),
         });
         state.attackRolls =
             shots.indexOf(id) === index ? saved.attackRolls : [];

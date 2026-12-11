@@ -4611,7 +4611,7 @@
   {
     "slug": "suppression-chaos-advanced",
     "name": "Advanced Chaos Suppression",
-    "description": "Aura: enemies within 3 cells casting Chaos school spells are weakened by 20% (replaces Basic Suppression): dice damage is cut by 20%, and the strength and duration of the buffs and debuffs the spell applies are cut by 20%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Chaos school spells are suppressed by 20% (replaces Basic Suppression). Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 20%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "The silence around the hero thickens, and foreign formulas stumble mid-word, leaving only a taste of ash on the tongue. Flames and lightning settle limply to the ground without ever gaining strength.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-advanced.webp",
     "mainSkillId": "Chaos Suppression",
@@ -4642,7 +4642,7 @@
   {
     "slug": "suppression-chaos-basic",
     "name": "Basic Chaos Suppression",
-    "description": "Aura: enemies within 3 cells casting Chaos school spells are weakened by 10%: dice damage is cut by 10%, and the strength and duration of the buffs and debuffs the spell applies are cut by 10%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Chaos school spells are suppressed by 10%. Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 10%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "The shaman is only learning to muffle foreign whispers: a few steps around him, spell words are harder to speak than usual. Flames and lightning settle limply to the ground without ever gaining strength.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp",
     "mainSkillId": "Chaos Suppression",
@@ -4673,7 +4673,7 @@
   {
     "slug": "suppression-chaos-expert",
     "name": "Expert Chaos Suppression",
-    "description": "Aura: enemies within 3 cells casting Chaos school spells are weakened by 30% (replaces Advanced Suppression): dice damage is cut by 30%, and the strength and duration of the buffs and debuffs the spell applies are cut by 30%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Chaos school spells are suppressed by 30% (replaces Advanced Suppression). Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 30%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "A mute void forms around the hero, where magic is not born but dies the moment it touches the air. Flames and lightning settle limply to the ground without ever gaining strength.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-expert.webp",
     "mainSkillId": "Chaos Suppression",
@@ -4704,7 +4704,7 @@
   {
     "slug": "suppression-dark-advanced",
     "name": "Advanced Dark Suppression",
-    "description": "Aura: enemies within 3 cells casting Darkness school spells are weakened by 20% (replaces Basic Suppression): dice damage is cut by 20%, and the strength and duration of the buffs and debuffs the spell applies are cut by 20%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Darkness school spells are suppressed by 20% (replaces Basic Suppression). Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 20%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "The silence around the hero thickens, and foreign formulas stumble mid-word, leaving only a taste of ash on the tongue. Shadows crawl away from the hero like frightened dogs, and curses fade without finding a target.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-advanced.webp",
     "mainSkillId": "Dark Suppression",
@@ -4735,7 +4735,7 @@
   {
     "slug": "suppression-dark-basic",
     "name": "Basic Dark Suppression",
-    "description": "Aura: enemies within 3 cells casting Darkness school spells are weakened by 10%: dice damage is cut by 10%, and the strength and duration of the buffs and debuffs the spell applies are cut by 10%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Darkness school spells are suppressed by 10%. Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 10%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "The shaman is only learning to muffle foreign whispers: a few steps around him, spell words are harder to speak than usual. Shadows crawl away from the hero like frightened dogs, and curses fade without finding a target.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp",
     "mainSkillId": "Dark Suppression",
@@ -4766,7 +4766,7 @@
   {
     "slug": "suppression-dark-expert",
     "name": "Expert Dark Suppression",
-    "description": "Aura: enemies within 3 cells casting Darkness school spells are weakened by 30% (replaces Advanced Suppression): dice damage is cut by 30%, and the strength and duration of the buffs and debuffs the spell applies are cut by 30%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Darkness school spells are suppressed by 30% (replaces Advanced Suppression). Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 30%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "A mute void forms around the hero, where magic is not born but dies the moment it touches the air. Shadows crawl away from the hero like frightened dogs, and curses fade without finding a target.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-expert.webp",
     "mainSkillId": "Dark Suppression",
@@ -4797,7 +4797,7 @@
   {
     "slug": "suppression-light-advanced",
     "name": "Advanced Light Suppression",
-    "description": "Aura: enemies within 3 cells casting Light school spells are weakened by 20% (replaces Basic Suppression): dice damage is cut by 20%, and the strength and duration of the buffs and debuffs the spell applies are cut by 20%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Light school spells are suppressed by 20% (replaces Basic Suppression). Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 20%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "The silence around the hero thickens, and foreign formulas stumble mid-word, leaving only a taste of ash on the tongue. Golden rays fade before they reach the enemy, and blessings crumble into dust.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-advanced.webp",
     "mainSkillId": "Light Suppression",
@@ -4828,7 +4828,7 @@
   {
     "slug": "suppression-light-basic",
     "name": "Basic Light Suppression",
-    "description": "Aura: enemies within 3 cells casting Light school spells are weakened by 10%: dice damage is cut by 10%, and the strength and duration of the buffs and debuffs the spell applies are cut by 10%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Light school spells are suppressed by 10%. Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 10%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "The shaman is only learning to muffle foreign whispers: a few steps around him, spell words are harder to speak than usual. Golden rays fade before they reach the enemy, and blessings crumble into dust.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp",
     "mainSkillId": "Light Suppression",
@@ -4859,7 +4859,7 @@
   {
     "slug": "suppression-light-expert",
     "name": "Expert Light Suppression",
-    "description": "Aura: enemies within 3 cells casting Light school spells are weakened by 30% (replaces Advanced Suppression): dice damage is cut by 30%, and the strength and duration of the buffs and debuffs the spell applies are cut by 30%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Light school spells are suppressed by 30% (replaces Advanced Suppression). Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 30%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "A mute void forms around the hero, where magic is not born but dies the moment it touches the air. Golden rays fade before they reach the enemy, and blessings crumble into dust.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-expert.webp",
     "mainSkillId": "Light Suppression",
@@ -4890,7 +4890,7 @@
   {
     "slug": "suppression-nature-advanced",
     "name": "Advanced Nature Suppression",
-    "description": "Aura: enemies within 3 cells casting Nature school spells are weakened by 20% (replaces Basic Suppression): dice damage is cut by 20%, and the strength and duration of the buffs and debuffs the spell applies are cut by 20%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Nature school spells are suppressed by 20% (replaces Basic Suppression). Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 20%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "The silence around the hero thickens, and foreign formulas stumble mid-word, leaving only a taste of ash on the tongue. Roots wither before they break free of the soil, and swarms scatter as soon as they near the hero.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-advanced.webp",
     "mainSkillId": "Nature Suppression",
@@ -4921,7 +4921,7 @@
   {
     "slug": "suppression-nature-basic",
     "name": "Basic Nature Suppression",
-    "description": "Aura: enemies within 3 cells casting Nature school spells are weakened by 10%: dice damage is cut by 10%, and the strength and duration of the buffs and debuffs the spell applies are cut by 10%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Nature school spells are suppressed by 10%. Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 10%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "The shaman is only learning to muffle foreign whispers: a few steps around him, spell words are harder to speak than usual. Roots wither before they break free of the soil, and swarms scatter as soon as they near the hero.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-basic.webp",
     "mainSkillId": "Nature Suppression",
@@ -4952,7 +4952,7 @@
   {
     "slug": "suppression-nature-expert",
     "name": "Expert Nature Suppression",
-    "description": "Aura: enemies within 3 cells casting Nature school spells are weakened by 30% (replaces Advanced Suppression): dice damage is cut by 30%, and the strength and duration of the buffs and debuffs the spell applies are cut by 30%. Healing, damage over time and flat damage without dice are not reduced.",
+    "description": "Aura: enemies within 3 cells casting Nature school spells are suppressed by 30% (replaces Advanced Suppression). Each such cast flips a coin: heads weakens the spell (dice damage and the strength and duration of its buffs and debuffs are cut by 30%), tails burns one extra spell slot of the same level (with no spare slot, or for a cast that spends no slots, the spell is weakened instead). Healing, damage over time and flat damage without dice are not reduced.",
     "appearanceDescription": "A mute void forms around the hero, where magic is not born but dies the moment it touches the air. Roots wither before they break free of the soil, and swarms scatter as soon as they near the hero.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/racial-orcs-expert.webp",
     "mainSkillId": "Nature Suppression",
