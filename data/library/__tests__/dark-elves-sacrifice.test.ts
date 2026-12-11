@@ -77,7 +77,14 @@ describe('dark elves Blood Sacrifice', () => {
             expect(a?.stackable).toBe(true);
             expect(a?.maxStacks).toBeUndefined();
             expect(a?.limits).toBeUndefined();
-            expect(a?.condition).toBeUndefined();
+            expect(a?.condition).toEqual({
+                type: 'not',
+                condition: {
+                    type: 'targetCreatureType',
+                    types: ['undead', 'construct', 'elemental'],
+                    who: 'eventTarget',
+                },
+            });
             expect(JSON.stringify(a)).not.toContain('killIfHpAtMost');
         }
     });
@@ -106,6 +113,26 @@ describe('dark elves Blood Sacrifice', () => {
         expect(ps[1].combatStats.currentHp).toBe(45);
         expect(ps[0].combatStats.currentHp).toBe(100);
         expect(bonus(ps, 'melee')).toBe(30);
+    });
+
+    it('a payer without blood does not fire the ability, a living one does', () => {
+        const typed = (id: string, creatureType: string) => {
+            const p = makeParticipant({ id, hp: 50, maxHp: 50 });
+
+            return { ...p, abilities: { ...p.abilities, creatureType } };
+        };
+
+        for (const type of ['undead', 'construct', 'elemental']) {
+            const ps = use([hero(0), typed('bone', type)], ['bone']);
+
+            expect(ps[1].combatStats.currentHp, type).toBe(50);
+            expect(bonus(ps, 'melee'), type).toBe(0);
+        }
+
+        const ps = use([hero(0), typed('knight', 'humanoid')], ['knight']);
+
+        expect(ps[1].combatStats.currentHp).toBe(45);
+        expect(bonus(ps, 'melee')).toBe(10);
     });
 
     it('every use is an independent stack of 3 rounds, summing to n times the bonus', () => {

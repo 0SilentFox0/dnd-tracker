@@ -377,6 +377,40 @@ describe('targetSide', () => {
         );
     });
 
+    it('picker leaves out bloodless creatures when the condition says so', () => {
+        const typed = (id: string, creatureType: string) =>
+            createMockParticipant({
+                basicInfo: { ...me.basicInfo, id },
+                abilities: { ...me.abilities, creatureType },
+            });
+
+        const sacrifice = {
+            ...damage('allyOrSelf'),
+            condition: {
+                type: 'not',
+                condition: {
+                    type: 'targetCreatureType',
+                    types: ['undead', 'construct', 'elemental'],
+                    who: 'eventTarget',
+                },
+            },
+        } as ResolvedAbility;
+
+        const allies = [
+            me,
+            typed('skeleton', 'undead'),
+            typed('golem', 'construct'),
+            typed('spirit', 'elemental'),
+            typed('knight', 'humanoid'),
+        ];
+
+        expect(
+            bonusTargetCandidates(sacrifice, allies, [foe], me)
+                .map((p) => p.basicInfo.id)
+                .sort()
+        ).toEqual([me.basicInfo.id, 'knight'].sort());
+    });
+
     it('has no effect on an ability that aims at nobody', () => {
         expect(
             bonusTargetSide(

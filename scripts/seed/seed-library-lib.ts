@@ -191,6 +191,16 @@ export function remapSummonUnits<T>(
     return out as T;
 }
 
+const CREATURE_TYPE_BY_ABILITY: Record<string, string> = {
+    'unit-undead': 'undead',
+    'unit-construct': 'construct',
+    'unit-elemental': 'elemental',
+};
+
+/** Creature type for the unit statblock, read off the type-marker ability (undead/construct/elemental). */
+export const unitCreatureType = (abilities: Ability[]): string | undefined =>
+    abilities.map((a) => CREATURE_TYPE_BY_ABILITY[a.id]).find(Boolean);
+
 export const unitAbilities = (unit: LibraryUnit) => [
     ...unit.abilities,
     ...(unit.flying ? [flavor('Літає')] : []),
@@ -202,6 +212,8 @@ export function unitRow(
     races: ReadonlyMap<string, string>
 ): Omit<Prisma.UnitUncheckedCreateInput, 'campaignId'> {
     const scores = abilityScores(unit);
+
+    const creatureType = unitCreatureType(unit.abilities);
 
     const weaponBonus = (type: string) =>
         unit.attackBonus -
@@ -242,6 +254,7 @@ export function unitRow(
         levelScaling: unit.levelScaling
             ? { ...unit.levelScaling }
             : Prisma.DbNull,
+        ...(creatureType && { statblock: { creatureType } }),
     });
 }
 

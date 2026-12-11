@@ -93,6 +93,8 @@ const SACRIFICE_BONUS = [10, 20, 30];
 
 const SACRIFICE_ROUNDS = 3;
 
+const BLOODLESS_TYPES = ['undead', 'construct', 'elemental'];
+
 const RUNE_ARMOR = [10, 15, 20];
 
 const humans: LibraryRace = {
@@ -396,7 +398,7 @@ const darkElves: LibraryRace = {
         'Криваве жертвоприношення',
         (level, i) => ({
             description:
-                `Бонусна дія: герой або обраний союзник жертвує ${SACRIFICE_COST_PERCENT} % свого максимуму HP, а герой на ${SACRIFICE_ROUNDS} раунди отримує +${SACRIFICE_BONUS[i]} % до магічної та фізичної шкоди. Без перезарядки; кожне використання додає окремий бонус зі своїм строком.`,
+                `Бонусна дія: герой або обраний союзник із кров'ю (не нежить, не механізм і не елементаль) жертвує ${SACRIFICE_COST_PERCENT} % свого максимуму HP, а герой на ${SACRIFICE_ROUNDS} раунди отримує +${SACRIFICE_BONUS[i]} % до магічної та фізичної шкоди. Без перезарядки; кожне використання додає окремий бонус зі своїм строком.`,
             appearanceDescription: [
                 'Темний ельф проводить лезом по передпліччю й шепоче ім’я, яке не варто вимовляти вголос. Кров стікає на землю, а клинки та пальці, що плетуть закляття, тьмяно спалахують фіалковим.',
                 'Кривава мітка на грудях темного ельфа пульсує в такт серцю. Чим глибший поріз, тим голодніша тінь за його плечима, і тим охочіше вона підштовхує його руку.',
@@ -409,6 +411,14 @@ const darkElves: LibraryRace = {
                     trigger: { event: 'bonusAction' },
                     targetSide: 'allyOrSelf',
                     stackable: true,
+                    condition: {
+                        type: 'not',
+                        condition: {
+                            type: 'targetCreatureType',
+                            types: BLOODLESS_TYPES,
+                            who: 'eventTarget',
+                        },
+                    },
                     effects: [
                         {
                             kind: 'dealDamage',

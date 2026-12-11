@@ -1,5 +1,6 @@
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import type { Condition } from '@/lib/utils/abilities/schema';
+import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
 const isSelfHp = (c: Condition): boolean =>
@@ -54,4 +55,35 @@ export function selfHpConditionMet(
         !hp ||
         evaluateCondition(hp, { owner, event: null, participants: [owner] })
     );
+}
+
+const isTypeLeaf = (c: Condition): boolean =>
+    c.type === 'targetCreatureType' && (c.who ?? 'eventTarget') === 'eventTarget';
+
+/** False when the chosen target fails the creature-type part of a button ability's condition (e.g. no blood: undead, constructs). */
+export function targetConditionMet(
+    ability: {
+        key: string;
+        condition?: Condition;
+        trigger: { event: string };
+    },
+    owner: BattleParticipant,
+    target: BattleParticipant
+): boolean {
+    const typed = known(ability.condition, isTypeLeaf);
+
+    if (!typed) return true;
+
+    const event: AbilityEvent = {
+        type: ability.trigger.event === 'action' ? 'action' : 'bonusAction',
+        actorId: owner.basicInfo.id,
+        abilityKey: ability.key,
+        targetIds: [target.basicInfo.id],
+    };
+
+    return evaluateCondition(typed, {
+        owner,
+        event,
+        participants: [owner, target],
+    });
 }

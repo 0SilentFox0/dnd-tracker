@@ -2376,7 +2376,7 @@
   {
     "slug": "racial-dark-elves-advanced",
     "name": "Blood Sacrifice (Advanced)",
-    "description": "Bonus action: the hero or a chosen ally sacrifices 10% of their max HP, and the hero deals +20% magic and physical damage for 3 rounds. No cooldown; each use adds a separate bonus with its own duration.",
+    "description": "Bonus action: the hero or a chosen ally with blood (not undead, constructs or elementals) sacrifices 10% of their max HP, and the hero deals +20% magic and physical damage for 3 rounds. No cooldown; each use adds a separate bonus with its own duration.",
     "appearanceDescription": "The blood mark on the dark elf's chest pulses in time with his heart. The deeper the cut, the hungrier the shadow behind his shoulders, and the more eagerly it guides his hand.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/dark-elves-elemental-vision.webp",
     "mainSkillId": "Racial",
@@ -2389,6 +2389,18 @@
         },
         "targetSide": "allyOrSelf",
         "stackable": true,
+        "condition": {
+          "type": "not",
+          "condition": {
+            "type": "targetCreatureType",
+            "types": [
+              "undead",
+              "construct",
+              "elemental"
+            ],
+            "who": "eventTarget"
+          }
+        },
         "effects": [
           {
             "kind": "dealDamage",
@@ -2416,7 +2428,7 @@
   {
     "slug": "racial-dark-elves-basic",
     "name": "Blood Sacrifice (Basic)",
-    "description": "Bonus action: the hero or a chosen ally sacrifices 10% of their max HP, and the hero deals +10% magic and physical damage for 3 rounds. No cooldown; each use adds a separate bonus with its own duration.",
+    "description": "Bonus action: the hero or a chosen ally with blood (not undead, constructs or elementals) sacrifices 10% of their max HP, and the hero deals +10% magic and physical damage for 3 rounds. No cooldown; each use adds a separate bonus with its own duration.",
     "appearanceDescription": "The dark elf draws a blade along his forearm and whispers a name better left unspoken. Blood drips to the ground, and the blades and the fingers weaving spells flare with a dim violet glow.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/dark-elves-dark-ritual.webp",
     "mainSkillId": "Racial",
@@ -2429,6 +2441,18 @@
         },
         "targetSide": "allyOrSelf",
         "stackable": true,
+        "condition": {
+          "type": "not",
+          "condition": {
+            "type": "targetCreatureType",
+            "types": [
+              "undead",
+              "construct",
+              "elemental"
+            ],
+            "who": "eventTarget"
+          }
+        },
         "effects": [
           {
             "kind": "dealDamage",
@@ -2456,7 +2480,7 @@
   {
     "slug": "racial-dark-elves-expert",
     "name": "Blood Sacrifice (Expert)",
-    "description": "Bonus action: the hero or a chosen ally sacrifices 10% of their max HP, and the hero deals +30% magic and physical damage for 3 rounds. No cooldown; each use adds a separate bonus with its own duration.",
+    "description": "Bonus action: the hero or a chosen ally with blood (not undead, constructs or elementals) sacrifices 10% of their max HP, and the hero deals +30% magic and physical damage for 3 rounds. No cooldown; each use adds a separate bonus with its own duration.",
     "appearanceDescription": "The dark elf reopens an ancient wound, and blood crawls over his armor in a pattern of ritual runes. Everything he touches, steel or spell, strikes as if his own blood were ordering the world to part.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/dark-elves-rage-of-the-elements.webp",
     "mainSkillId": "Racial",
@@ -2469,6 +2493,18 @@
         },
         "targetSide": "allyOrSelf",
         "stackable": true,
+        "condition": {
+          "type": "not",
+          "condition": {
+            "type": "targetCreatureType",
+            "types": [
+              "undead",
+              "construct",
+              "elemental"
+            ],
+            "who": "eventTarget"
+          }
+        },
         "effects": [
           {
             "kind": "dealDamage",

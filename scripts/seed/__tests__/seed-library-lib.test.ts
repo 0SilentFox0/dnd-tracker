@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildLibrary } from '@/data/library/build';
 import type { LibraryUnit } from '@/data/library/types';
-import { falloff, raiseOnKill } from '@/data/library/unit-abilities';
+import { falloff, raiseOnKill, undead } from '@/data/library/unit-abilities';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import {
     unitRowStats,
@@ -344,6 +344,19 @@ describe('seed-library-lib', () => {
             abilities: [falloff('Залп')],
             spellKeys: ['fireball', 'slow'],
         };
+
+        it('writes the creature type of an undead unit into the statblock', () => {
+            const plain = unitRow(base, maps, races);
+
+            const bones = unitRow(
+                { ...base, abilities: [undead()] },
+                maps,
+                races
+            );
+
+            expect(plain.statblock).toBeUndefined();
+            expect(bones.statblock).toEqual({ creatureType: 'undead' });
+        });
 
         it('maps stats, attacks, spells and race', () => {
             const row = withStoredColumns(unitRow(base, maps, races));

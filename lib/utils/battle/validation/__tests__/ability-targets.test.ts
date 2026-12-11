@@ -74,3 +74,66 @@ describe('assertAbilityTargets with targetSide allyOrSelf', () => {
         );
     });
 });
+
+describe('assertAbilityTargets with a bloodless-target condition', () => {
+    const bloodless = {
+        ...ability('allyOrSelf'),
+        condition: {
+            type: 'not',
+            condition: {
+                type: 'targetCreatureType',
+                types: ['undead', 'construct', 'elemental'],
+                who: 'eventTarget',
+            },
+        },
+    } as ResolvedAbility;
+
+    const typed = (id: string, creatureType?: string) =>
+        withId(id, {
+            abilities: { ...owner.abilities, creatureType },
+        } as Partial<BattleParticipant>);
+
+    const ps = [
+        owner,
+        typed('skeleton', 'undead'),
+        typed('golem', 'construct'),
+        typed('spirit', 'Elemental'),
+        typed('knight', 'humanoid'),
+        typed('untyped'),
+    ];
+
+    const run = (id: string, who: BattleParticipant = owner) =>
+        assertAbilityTargets(bloodless, ps, [id], { owner: who });
+
+    it.each(['skeleton', 'golem', 'spirit'])('rejects %s as payer', (id) => {
+        expect(() => run(id)).toThrow(
+            expect.objectContaining({ code: 'invalid_target' })
+        );
+    });
+
+    it.each(['knight', 'untyped'])('accepts %s as payer', (id) => {
+        expect(run(id)).toEqual([id]);
+    });
+
+    it('accepts the hero himself and rejects a bloodless hero paying himself', () => {
+        expect(run(owner.basicInfo.id)).toEqual([owner.basicInfo.id]);
+
+        const undeadHero = typed(owner.basicInfo.id, 'undead');
+
+        expect(() =>
+            assertAbilityTargets(bloodless, [undeadHero], [owner.basicInfo.id], {
+                owner: undeadHero,
+            })
+        ).toThrow(expect.objectContaining({ code: 'invalid_target' }));
+    });
+
+    it('rejects a bloodless owner paying with no explicit target', () => {
+        const undeadHero = typed(owner.basicInfo.id, 'undead');
+
+        expect(() =>
+            assertAbilityTargets(bloodless, [undeadHero], [], {
+                owner: undeadHero,
+            })
+        ).toThrow(expect.objectContaining({ code: 'invalid_target' }));
+    });
+});

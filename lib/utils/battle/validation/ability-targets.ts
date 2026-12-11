@@ -5,6 +5,7 @@ import {
     isActive,
     isAirborne,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { targetConditionMet } from '@/lib/utils/abilities/registry/condition-known-at-use';
 import {
     deadTargetRules,
     isEligibleDeadTarget,
@@ -113,6 +114,16 @@ export function assertAbilityTargets(
                     API_ERRORS.ABILITY_TARGET_INVALID
                 );
         }
+    }
+
+    if (!rules.requiresDead && owner) {
+        const aimed = targets.length ? targets : [owner];
+
+        if (aimed.some((t) => t && !targetConditionMet(ability, owner, t)))
+            throw new BattleRuleError(
+                'invalid_target',
+                API_ERRORS.ABILITY_TARGET_INVALID
+            );
     }
 
     return targetIds;

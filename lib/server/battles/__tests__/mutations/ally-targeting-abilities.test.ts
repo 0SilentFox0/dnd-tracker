@@ -78,6 +78,11 @@ const unit = (id: string, hp: number, maxHp: number) => {
     return { ...p, combatStats: { ...p.combatStats, maxHp, currentHp: hp } };
 };
 
+const typed = (p: BattleParticipant, creatureType: string): BattleParticipant => ({
+    ...p,
+    abilities: { ...p.abilities, creatureType },
+});
+
 const stacksOf = (ps: BattleParticipant[]) =>
     byId(ps, 'hero').battleData.activeEffects.filter((e) =>
         e.abilityKey?.startsWith(sacrifice.key)
@@ -205,6 +210,47 @@ describe('Blood Sacrifice (allyOrSelf, stackable, self or ally pays)', () => {
                 ['mate']
             )
         ).rejects.toThrow(expect.objectContaining({ code: 'invalid_target' }));
+    });
+
+    it.each(['undead', 'construct', 'elemental'])(
+        'rejects a %s ally as the payer and spends nothing',
+        async (creatureType) => {
+            const bloodless = typed(unit('bones', 30, 30), creatureType);
+
+            await expect(
+                use([heroOf(), bloodless, foe], sacrifice, ['bones'])
+            ).rejects.toThrow(
+                expect.objectContaining({ code: 'invalid_target' })
+            );
+        }
+    );
+
+    it('accepts a living summoned creature and another player hero as payers', async () => {
+        const wolf = typed(unit('wolf', 40, 40), 'beast');
+
+        const out = await use(
+            [heroOf(), wolf, mate({ maxHp: 60, currentHp: 60 }), foe],
+            sacrifice,
+            ['wolf']
+        );
+
+        expect(byId(out.participants, 'wolf').combatStats.currentHp).toBe(36);
+
+        const other = await use(
+            [heroOf(), wolf, mate({ maxHp: 60, currentHp: 60 }), foe],
+            sacrifice,
+            ['mate']
+        );
+
+        expect(byId(other.participants, 'mate').combatStats.currentHp).toBe(54);
+    });
+
+    it('a bloodless hero cannot pay himself either', async () => {
+        const undeadHero = typed(heroOf(), 'undead');
+
+        await expect(use([undeadHero, foe], sacrifice, ['hero'])).rejects.toThrow(
+            expect.objectContaining({ code: 'invalid_target' })
+        );
     });
 
     it('a plain ally-side ability still excludes the hero himself', async () => {

@@ -13,7 +13,10 @@ import {
     withinCountLimits,
 } from '@/lib/utils/abilities/engine/core/usage';
 import { HARMFUL_FLAGS } from '@/lib/utils/abilities/engine/effects/harmful-flags';
-import { selfHpConditionMet } from '@/lib/utils/abilities/registry/condition-known-at-use';
+import {
+    selfHpConditionMet,
+    targetConditionMet,
+} from '@/lib/utils/abilities/registry/condition-known-at-use';
 import {
     deadTargetRules,
     isEligibleDeadTarget,
@@ -406,7 +409,12 @@ export function bonusTargetCandidates(
                 ? enemies
                 : allies;
 
-    const pool = sided.filter((p) => isUp(p) && !isAirborne(p));
+    const pool = sided.filter(
+        (p) =>
+            isUp(p) &&
+            !isAirborne(p) &&
+            (!owner || targetConditionMet(a, owner, p))
+    );
 
     return (a.targetSide &&
         a.targetSide !== 'any' &&
