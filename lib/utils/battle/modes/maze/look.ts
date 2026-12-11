@@ -29,6 +29,8 @@ export const DEFAULT_MAZE_LOOK: MazeLook = {
     wall: DEFAULT_ART.wall,
 };
 
+export const MAZE_WALL_THICKNESS = 0.125;
+
 export const lookOf = (maze: { look?: MazeLook }): MazeLook =>
     maze.look ?? DEFAULT_MAZE_LOOK;
 
@@ -38,7 +40,9 @@ export function mazeToArtScene(
 ): MapArtScene {
     const { maze, cols, rows } = map;
 
-    const scene: MapArtScene = { ...emptyScene(), hardEdges: true };
+    const scene: MapArtScene = { ...emptyScene(), hardEdges: true,
+        wallThickness: MAZE_WALL_THICKNESS,
+    };
 
     if (!maze) return scene;
 

@@ -62,6 +62,8 @@ export interface MapArtScene {
     stamps: MapArtStamp[];
     /** skip the jagged texture bleed between differing floor materials */
     hardEdges?: boolean;
+    /** wall thickness in cells; defaults to 0.25 */
+    wallThickness?: number;
 }
 
 export interface MapArtRecord {

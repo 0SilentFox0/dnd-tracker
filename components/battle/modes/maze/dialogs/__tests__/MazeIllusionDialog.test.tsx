@@ -90,10 +90,28 @@ async function addDisguise(
 }
 
 describe('MazeIllusionDialog', () => {
+    it('opens with one empty group and does not duplicate it on rerender', () => {
+        setup();
+
+        expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
+    });
+
+    it('does not add a group when saved groups exist', () => {
+        setup([
+            {
+                heroes: [
+                    { id: 'h1', disguise: { name: 'Орк', unitId: 'u1' } },
+                    { id: 'h2', disguise: { name: 'Ельф', unitId: 'u2' } },
+                ],
+            },
+        ]);
+
+        expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
+    });
+
     it('creates one group of three heroes with a disguise per hero', async () => {
         const { onApply } = setup();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Додати 1' }));
         await addHero(1, 1, 'Аліса');
         fireEvent.click(screen.getByRole('button', { name: 'Додати (1)' }));
         await addHero(1, 2, 'Боб');
@@ -132,7 +150,6 @@ describe('MazeIllusionDialog', () => {
     it('allows the same hero in different overlapping groups', async () => {
         const { onApply } = setup();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Додати 1' }));
         await addHero(1, 1, 'Аліса');
         fireEvent.click(screen.getByRole('button', { name: 'Додати (1)' }));
         await addHero(1, 2, 'Боб');

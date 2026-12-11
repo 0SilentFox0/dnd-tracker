@@ -37,6 +37,10 @@ describe('mazeToArtScene', () => {
         expect(scene.walls['1:1:e']).toBe(DEFAULT_MAZE_LOOK.wall);
     });
 
+    it('halves the wall thickness for mazes', () => {
+        expect(mazeToArtScene(mapOf({})).wallThickness).toBe(0.125);
+    });
+
     it('applies the floor, wall material and zones (last zone wins)', () => {
         const scene = mazeToArtScene(
             mapOf({

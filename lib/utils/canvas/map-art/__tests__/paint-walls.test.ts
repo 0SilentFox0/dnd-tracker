@@ -47,10 +47,16 @@ const CELL = 64;
 
 const t = 0.25 * CELL;
 
-function paint(walls: Record<string, string>, extra: Partial<PaintInput> = {}) {
+function paint(
+    walls: Record<string, string>,
+    extra: Partial<PaintInput> = {},
+    wallThickness?: number
+) {
     const ctx = context();
 
     const scene = emptyScene();
+
+    if (wallThickness) scene.wallThickness = wallThickness;
 
     scene.walls = walls;
 
@@ -69,6 +75,13 @@ describe('paintWalls', () => {
         expect(ctx.joins.every((j) => j === 'round')).toBe(true);
         expect(ctx.widths).toContain(t);
         expect(ctx.rotate).not.toHaveBeenCalled();
+    });
+
+    it('uses the scene wall thickness when set', () => {
+        const ctx = paint(L, {}, 0.125);
+
+        expect(ctx.widths).toContain(0.125 * CELL);
+        expect(ctx.widths).not.toContain(t);
     });
 
     it('draws no square patch at a corner', () => {

@@ -5,6 +5,9 @@ import { type WallRun, wallRuns } from '@/lib/utils/battle/map-art/wall-runs';
 
 export const WALL_THICKNESS = 0.25;
 
+export const wallThicknessOf = (scene: { wallThickness?: number }): number =>
+    scene.wallThickness ?? WALL_THICKNESS;
+
 const BEVEL_LIGHT = 'rgba(255,255,255,0.32)';
 
 const BEVEL_DARK = 'rgba(0,0,0,0.38)';
@@ -109,7 +112,7 @@ export function paintWalls(env: PaintEnv): void {
 
     const { runs: allRuns, joints } = wallRuns(scene, grid);
 
-    const t = WALL_THICKNESS * cellPx;
+    const t = wallThicknessOf(scene) * cellPx;
 
     const pad = cellPx + t;
 
