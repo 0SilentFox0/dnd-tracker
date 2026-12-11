@@ -258,6 +258,7 @@ export const AbilitySchema = z
         stackable: z.boolean().optional(),
         maxStacks: z.number().int().min(1).optional(),
         maxTargets: z.number().int().min(1).optional(),
+        targetSide: z.enum(['enemy', 'ally', 'any']).optional(),
         params: AbilityParamsSchema.optional(),
         save: z
             .object({
@@ -327,6 +328,19 @@ export const AbilitySchema = z
             ctx.addIssue({
                 code: 'custom',
                 path: ['maxTargets'],
+                message: 'abilities.validation.maxTargetsTrigger',
+            });
+        }
+
+        if (
+            a.targetSide !== undefined &&
+            a.trigger.event !== 'bonusAction' &&
+            a.trigger.event !== 'action' &&
+            a.trigger.event !== 'rest'
+        ) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['targetSide'],
                 message: 'abilities.validation.maxTargetsTrigger',
             });
         }

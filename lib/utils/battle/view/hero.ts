@@ -13,6 +13,7 @@ import {
     withinCountLimits,
 } from '@/lib/utils/abilities/engine/core/usage';
 import { HARMFUL_FLAGS } from '@/lib/utils/abilities/engine/effects/harmful-flags';
+import { selfHpConditionMet } from '@/lib/utils/abilities/registry/condition-known-at-use';
 import {
     deadTargetRules,
     isEligibleDeadTarget,
@@ -276,7 +277,9 @@ const isManeuver = (a: ResolvedAbility) =>
 
 const HOSTILE = new Set(['dealDamage', 'dot', 'applyCondition']);
 
-export function bonusTargetSide(a: ResolvedAbility): ParticipantSide | null {
+export type AbilityTargetSide = ParticipantSide | 'any';
+
+export function bonusTargetSide(a: ResolvedAbility): AbilityTargetSide | null {
     if (isManeuver(a)) return ParticipantSide.ENEMY;
 
     const aimed = a.effects.filter(
@@ -284,6 +287,8 @@ export function bonusTargetSide(a: ResolvedAbility): ParticipantSide | null {
     );
 
     if (aimed.length === 0) return null;
+
+    if (a.targetSide) return a.targetSide;
 
     const hostile = aimed.some(
         (e) =>
@@ -331,7 +336,8 @@ export function abilityOptions(
                 a.trigger.event === trigger &&
                 !a.limits?.legendaryCost &&
                 !a.limits?.lair &&
-                withinCountLimits(p, a)
+                withinCountLimits(p, a) &&
+                selfHpConditionMet(a, p)
         )
         .map((ability) => {
             const ref = ability.limits?.pool;
@@ -385,19 +391,24 @@ export function bonusTargetCandidates(
 
     const selfId = owner?.basicInfo.id;
 
-    const wantEnemy = bonusTargetSide(a) === ParticipantSide.ENEMY;
+    const side = bonusTargetSide(a);
 
-    const sided = owner
-        ? [...allies, ...enemies].filter(
-              (p) => isHostile(map, owner, p) === wantEnemy
-          )
-        : wantEnemy
-          ? enemies
-          : allies;
+    const wantEnemy = side === ParticipantSide.ENEMY;
+
+    const sided =
+        side === 'any'
+            ? [...allies, ...enemies]
+            : owner
+              ? [...allies, ...enemies].filter(
+                    (p) => isHostile(map, owner, p) === wantEnemy
+                )
+              : wantEnemy
+                ? enemies
+                : allies;
 
     const pool = sided.filter((p) => isUp(p) && !isAirborne(p));
 
-    return a.effects.some((e) => e.kind === 'guard')
+    return a.targetSide || a.effects.some((e) => e.kind === 'guard')
         ? pool.filter((p) => p.basicInfo.id !== selfId)
         : pool;
 }

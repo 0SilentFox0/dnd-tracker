@@ -2280,7 +2280,7 @@
   {
     "slug": "racial-dark-elves-advanced",
     "name": "Blood Sacrifice (Advanced)",
-    "description": "Bonus action, once every 3 rounds: the hero sacrifices 10% of max HP (unavailable if the hero is below 11% HP) and deals +20% magic and physical damage for 3 rounds.",
+    "description": "Bonus action, once every 3 rounds: the hero sacrifices 10% of max HP (unavailable if the hero is below 11% HP) and deals +20% magic and physical damage for 3 rounds. Offering: bonus action, once every 3 rounds — the hero sacrifices an ally, who dies at once, and the hero deals +35% magic and physical damage for 3 rounds.",
     "appearanceDescription": "The blood mark on the dark elf's chest pulses in time with his heart. The deeper the cut, the hungrier the shadow behind his shoulders, and the more eagerly it guides his hand.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/dark-elves-elemental-vision.webp",
     "mainSkillId": "Racial",
@@ -2314,6 +2314,39 @@
               "kind": "all"
             },
             "percent": 20,
+            "target": "self",
+            "duration": {
+              "rounds": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "dark-elves-blood-offering-advanced",
+        "name": "Blood Sacrifice: Offering (Advanced)",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "limits": {
+          "cooldownRounds": 2
+        },
+        "targetSide": "ally",
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 100
+            },
+            "killIfHpAtMost": 10000,
+            "target": "eventTarget"
+          },
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 35,
             "target": "self",
             "duration": {
               "rounds": 3
@@ -2372,7 +2405,7 @@
   {
     "slug": "racial-dark-elves-expert",
     "name": "Blood Sacrifice (Expert)",
-    "description": "Bonus action, once every 3 rounds: the hero sacrifices 10% of max HP (unavailable if the hero is below 11% HP) and deals +25% magic and physical damage for 4 rounds.",
+    "description": "Bonus action, once every 3 rounds: the hero sacrifices 10% of max HP (unavailable if the hero is below 11% HP) and deals +25% magic and physical damage for 4 rounds. Offering: bonus action, once every 3 rounds — the hero sacrifices an ally, who dies at once, and the hero deals +45% magic and physical damage for 4 rounds.",
     "appearanceDescription": "The dark elf reopens an ancient wound, and blood crawls over his armor in a pattern of ritual runes. Everything he touches, steel or spell, strikes as if his own blood were ordering the world to part.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/dark-elves-rage-of-the-elements.webp",
     "mainSkillId": "Racial",
@@ -2406,6 +2439,39 @@
               "kind": "all"
             },
             "percent": 25,
+            "target": "self",
+            "duration": {
+              "rounds": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "dark-elves-blood-offering-expert",
+        "name": "Blood Sacrifice: Offering (Expert)",
+        "trigger": {
+          "event": "bonusAction"
+        },
+        "limits": {
+          "cooldownRounds": 2
+        },
+        "targetSide": "ally",
+        "effects": [
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 100
+            },
+            "killIfHpAtMost": 10000,
+            "target": "eventTarget"
+          },
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 45,
             "target": "self",
             "duration": {
               "rounds": 4

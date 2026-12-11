@@ -290,7 +290,8 @@ export function changeTriggerEvent(
 ): Ability {
     const trigger = newTrigger(event);
 
-    const { limits, maxTargets, stackable, maxStacks, ...rest } = ability;
+    const { limits, maxTargets, targetSide, stackable, maxStacks, ...rest } =
+        ability;
 
     const button = event === 'bonusAction' || event === 'action';
 
@@ -302,6 +303,7 @@ export function changeTriggerEvent(
             stackable &&
             maxStacks !== undefined && { maxStacks }),
         ...(button && maxTargets !== undefined && { maxTargets }),
+        ...(button && targetSide !== undefined && { targetSide }),
         trigger,
         effects: ability.effects.map((e) => fitToTrigger(e, trigger)),
     };

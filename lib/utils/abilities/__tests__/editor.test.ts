@@ -212,6 +212,29 @@ describe('editor helpers', () => {
         expect(AbilitySchema.safeParse(passive).success).toBe(true);
     });
 
+    it('changeTriggerEvent: targetSide живе лише на бонусній дії та дії', () => {
+        const a = {
+            id: 'a',
+            name: 'Т',
+            trigger: { event: 'bonusAction' },
+            targetSide: 'ally',
+            effects: [
+                {
+                    kind: 'dealDamage',
+                    amount: 5,
+                    target: 'eventTarget',
+                },
+            ],
+        } as Ability;
+
+        expect(changeTriggerEvent(a, 'action').targetSide).toBe('ally');
+
+        const hit = changeTriggerEvent(a, 'hit');
+
+        expect(hit).not.toHaveProperty('targetSide');
+        expect(AbilitySchema.safeParse(hit).success).toBe(true);
+    });
+
     it("setAtPath: очищення останнього вкладеного поля прибирає порожній об'єкт-предок", () => {
         const e = { kind: 'dealDamage', delayIfBeyond: { feet: 30 } };
 

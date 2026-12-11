@@ -80,6 +80,48 @@ describe('dark elves Blood Sacrifice', () => {
         expect(use([hero(0, 40)])[0].combatStats.currentHp).toBe(30);
     });
 
+    it('only the advanced and expert levels carry the ally offering', () => {
+        expect(sacrifice(0)?.abilities).toHaveLength(1);
+
+        for (const i of [1, 2]) {
+            const offering = sacrifice(i)?.abilities[1];
+
+            expect(offering?.targetSide).toBe('ally');
+            expect(offering?.id).toContain('blood-offering');
+        }
+    });
+
+    it.each([
+        [1, 35],
+        [2, 45],
+    ])(
+        'level %i offering kills the chosen ally at once and grants %i percent, stronger than the sacrifice',
+        (i, percent) => {
+            const offeringKey = `skill:${sacrifice(i)?.key}:dark-elves-blood-offering-${i === 1 ? 'advanced' : 'expert'}`;
+
+            const mate = makeParticipant({ id: 'mate', hp: 30, maxHp: 30 });
+
+            const ps = runAbilities(
+                [hero(i), mate],
+                {
+                    type: 'bonusAction',
+                    actorId: 'hero',
+                    abilityKey: offeringKey,
+                    targetIds: ['mate'],
+                },
+                { rules: DEFAULT_RULES, round: 1, rng: () => 0 }
+            ).participants;
+
+            expect(ps[1].combatStats.currentHp).toBe(0);
+            expect(ps[0].combatStats.currentHp).toBe(100);
+
+            for (const kind of ['melee', 'ranged', 'magic'] as const)
+                expect(bonus(ps, kind)).toBe(percent);
+
+            expect(percent).toBeGreaterThan(bonus(use([hero(i)]), 'melee'));
+        }
+    );
+
     it('the racial fighting style no longer penalises spells', () => {
         const style = elves?.passive.trait.find(
             (a) => a.id === 'dark-elves-fighting-style'

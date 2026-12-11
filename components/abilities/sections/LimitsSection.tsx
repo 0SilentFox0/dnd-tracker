@@ -26,6 +26,8 @@ const LIMIT_FIELD_NAMES = [
     'chance',
 ] as const;
 
+const TARGET_SIDES = ['enemy', 'ally', 'any'] as const;
+
 export function LimitsSection({
     ability,
     path,
@@ -33,6 +35,8 @@ export function LimitsSection({
     state,
 }: AbilitySectionProps) {
     const t = useTranslations('abilities.limits');
+
+    const ts = useTranslations('spellEditor');
 
     const { classColumns: columns, itemCharges } = useAbilityEditor();
 
@@ -64,7 +68,7 @@ export function LimitsSection({
         ability.trigger.event === 'action';
 
     const setTop = (
-        name: 'stackable' | 'maxStacks' | 'maxTargets',
+        name: 'stackable' | 'maxStacks' | 'maxTargets' | 'targetSide',
         v: unknown
     ) => {
         const next = patchDefined(
@@ -340,6 +344,23 @@ export function LimitsSection({
                         path={`${path}.maxTargets`}
                         value={ability.maxTargets}
                         onChange={(v) => setTop('maxTargets', v)}
+                    />
+                )}
+                {isButton && (
+                    <FieldRenderer
+                        meta={{
+                            name: 'targetSide',
+                            label: ts('power.side'),
+                            input: 'select',
+                            optional: true,
+                            options: TARGET_SIDES.map((value) => ({
+                                value,
+                                label: value === 'any' ? ts('basic.reactionOn.any') : ts(`power.sides.${value}`),
+                            })),
+                        }}
+                        path={`${path}.targetSide`}
+                        value={ability.targetSide}
+                        onChange={(v) => setTop('targetSide', v)}
                     />
                 )}
                 {ability.trigger.event === 'action' && (

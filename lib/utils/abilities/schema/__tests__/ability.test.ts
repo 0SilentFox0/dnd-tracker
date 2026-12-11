@@ -250,3 +250,33 @@ describe('rest trigger', () => {
         ).toContain(msg);
     });
 });
+
+describe('targetSide', () => {
+    const offering = {
+        id: 'o',
+        name: 'O',
+        trigger: { event: 'bonusAction' as const },
+        targetSide: 'ally' as const,
+        effects: [
+            { kind: 'dealDamage', amount: 5, target: 'eventTarget' },
+        ],
+    };
+
+    const messages = (a: unknown) => {
+        const r = AbilitySchema.safeParse(a);
+
+        return r.success ? [] : r.error.issues.map((i) => i.message);
+    };
+
+    it('accepts ally, enemy and any on a button ability aimed at the event target', () => {
+        for (const targetSide of ['ally', 'enemy', 'any'])
+            expect(messages({ ...offering, targetSide })).toEqual([]);
+    });
+
+    it('rejects an unknown side and a non-button trigger', () => {
+        expect(messages({ ...offering, targetSide: 'self' })).not.toEqual([]);
+        expect(
+            messages({ ...offering, trigger: { event: 'turnStart' } })
+        ).toContain('abilities.validation.maxTargetsTrigger');
+    });
+});

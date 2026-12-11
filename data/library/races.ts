@@ -97,6 +97,8 @@ const SACRIFICE_ROUNDS = [2, 3, 4];
 
 const SACRIFICE_PERIOD = 3;
 
+const OFFERING_BONUS = [0, 35, 45];
+
 const RUNE_ARMOR = [10, 15, 20];
 
 const humans: LibraryRace = {
@@ -383,6 +385,29 @@ const mages: LibraryRace = {
     }),
 };
 
+const bloodOffering = (level: Level, i: number): Ability => ({
+    id: `dark-elves-blood-offering-${level}`,
+    name: `Криваве жертвоприношення: підношення (${LEVEL_NAMES[level]})`,
+    trigger: { event: 'bonusAction' },
+    limits: { cooldownRounds: SACRIFICE_PERIOD - 1 },
+    targetSide: 'ally',
+    effects: [
+        {
+            kind: 'dealDamage',
+            amount: { percentOf: 'maxHp', value: 100 },
+            killIfHpAtMost: 10000,
+            target: 'eventTarget',
+        },
+        {
+            kind: 'damageBonus',
+            filter: { kind: 'all' },
+            percent: OFFERING_BONUS[i],
+            target: 'self',
+            duration: { rounds: SACRIFICE_ROUNDS[i] },
+        },
+    ],
+});
+
 const darkElves: LibraryRace = {
     key: 'dark-elves',
     passive: RACE_PASSIVES['dark-elves'],
@@ -399,7 +424,11 @@ const darkElves: LibraryRace = {
         'dark-elves',
         'Криваве жертвоприношення',
         (level, i) => ({
-            description: `Бонусна дія, раз на ${SACRIFICE_PERIOD} раунди: герой жертвує ${SACRIFICE_COST_PERCENT} % свого максимуму HP (недоступно, якщо HP героя нижче ${SACRIFICE_MIN_HP_PERCENT} %) і на ${SACRIFICE_ROUNDS[i]} раунди отримує +${SACRIFICE_BONUS[i]} % до магічної та фізичної шкоди.`,
+            description:
+                `Бонусна дія, раз на ${SACRIFICE_PERIOD} раунди: герой жертвує ${SACRIFICE_COST_PERCENT} % свого максимуму HP (недоступно, якщо HP героя нижче ${SACRIFICE_MIN_HP_PERCENT} %) і на ${SACRIFICE_ROUNDS[i]} раунди отримує +${SACRIFICE_BONUS[i]} % до магічної та фізичної шкоди.` +
+                (OFFERING_BONUS[i]
+                    ? ` Підношення: бонусна дія, раз на ${SACRIFICE_PERIOD} раунди — герой приносить у жертву союзника, той гине одразу, а герой на ${SACRIFICE_ROUNDS[i]} раунди отримує +${OFFERING_BONUS[i]} % до магічної та фізичної шкоди.`
+                    : ''),
             appearanceDescription: [
                 'Темний ельф проводить лезом по передпліччю й шепоче ім’я, яке не варто вимовляти вголос. Кров стікає на землю, а клинки та пальці, що плетуть закляття, тьмяно спалахують фіалковим.',
                 'Кривава мітка на грудях темного ельфа пульсує в такт серцю. Чим глибший поріз, тим голодніша тінь за його плечима, і тим охочіше вона підштовхує його руку.',
@@ -434,6 +463,7 @@ const darkElves: LibraryRace = {
                         },
                     ],
                 },
+                ...(OFFERING_BONUS[i] ? [bloodOffering(level, i)] : []),
             ],
         })
     ),

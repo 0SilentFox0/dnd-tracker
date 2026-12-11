@@ -7,6 +7,7 @@ import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import {
     abilityCharges,
     abilityOptions,
+    bonusTargetCandidates,
     bonusTargetSide,
     canCastBonusSpell,
     lastAction,
@@ -323,5 +324,82 @@ describe('canCastBonusSpell', () => {
         expect(canCastBonusSpell(hero(1), [{ level: 1, cost: 'action' }])).toBe(
             false
         );
+    });
+});
+
+describe('targetSide', () => {
+    const damage = (targetSide?: 'enemy' | 'ally' | 'any') =>
+        ability({
+            ...(targetSide && { targetSide }),
+            effects: [
+                {
+                    kind: 'dealDamage',
+                    amount: { percentOf: 'maxHp', value: 100 },
+                    target: 'eventTarget',
+                },
+            ] as ResolvedAbility['effects'],
+        });
+
+    const me = createMockParticipant();
+
+    const mate = createMockParticipant({
+        basicInfo: { ...me.basicInfo, id: 'mate' },
+    });
+
+    const foe = createMockParticipant({
+        basicInfo: { ...me.basicInfo, id: 'foe', side: ParticipantSide.ENEMY },
+    });
+
+    const ids = (a: ResolvedAbility) =>
+        bonusTargetCandidates(a, [me, mate], [foe], me).map(
+            (p) => p.basicInfo.id
+        );
+
+    it('overrides the hostile guess of a damaging effect', () => {
+        expect(bonusTargetSide(damage())).toBe('enemy');
+        expect(bonusTargetSide(damage('ally'))).toBe('ally');
+        expect(bonusTargetSide(damage('any'))).toBe('any');
+        expect(ids(damage())).toEqual(['foe']);
+    });
+
+    it('ally offers only other allies, any offers both sides, never the hero', () => {
+        expect(ids(damage('ally'))).toEqual(['mate']);
+        expect(ids(damage('any')).sort()).toEqual(['foe', 'mate']);
+        expect(ids(damage('enemy'))).toEqual(['foe']);
+    });
+
+    it('has no effect on an ability that aims at nobody', () => {
+        expect(
+            bonusTargetSide(
+                ability({
+                    targetSide: 'ally',
+                    effects: [
+                        { kind: 'heal', amount: '1d4' },
+                    ] as ResolvedAbility['effects'],
+                })
+            )
+        ).toBeNull();
+    });
+
+    it('abilityOptions hides an ability whose self-HP gate fails', () => {
+        const gated = ability({
+            key: 'gated',
+            condition: { type: 'hpAbove', who: 'self', percent: 50 },
+        });
+
+        const withHp = (currentHp: number) => ({
+            ...me,
+            combatStats: { ...me.combatStats, currentHp, maxHp: 20 },
+            battleData: { ...me.battleData, resolvedAbilities: [gated] },
+        });
+
+        expect(
+            abilityOptions(withHp(9), 'bonusAction', 1).map((o) => o.ability.key)
+        ).toEqual([]);
+        expect(
+            abilityOptions(withHp(10), 'bonusAction', 1).map(
+                (o) => o.ability.key
+            )
+        ).toEqual(['gated']);
     });
 });

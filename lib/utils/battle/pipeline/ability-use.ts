@@ -13,7 +13,10 @@ import {
     poolAffordable,
     withinCountLimits,
 } from '@/lib/utils/abilities/engine/core/usage';
-import { conditionKnownAtUse } from '@/lib/utils/abilities/registry/condition-known-at-use';
+import {
+    conditionKnownAtUse,
+    conditionReadsSelfHp,
+} from '@/lib/utils/abilities/registry/condition-known-at-use';
 import {
     conditionRequiresStill,
     evaluateCondition,
@@ -178,7 +181,9 @@ export async function runAbilityUse(
 
     if (
         knownCondition &&
-        (conditionRequiresStill(knownCondition) || emitters) &&
+        (conditionRequiresStill(knownCondition) ||
+            conditionReadsSelfHp(knownCondition) ||
+            emitters) &&
         !evaluateCondition(knownCondition, {
             owner: participant,
             event: null,

@@ -91,6 +91,26 @@ export function assertAbilityTargets(
         );
     }
 
+    if (!rules.requiresDead && owner && ability.targetSide) {
+        for (const t of targets) {
+            if (!t) continue;
+
+            const wrongSide =
+                (ability.targetSide === 'enemy' && !isHostile(map, owner, t)) ||
+                (ability.targetSide === 'ally' && isHostile(map, owner, t));
+
+            if (
+                wrongSide ||
+                !isActive(t) ||
+                t.basicInfo.id === owner.basicInfo.id
+            )
+                throw new BattleRuleError(
+                    'invalid_target',
+                    API_ERRORS.ABILITY_TARGET_INVALID
+                );
+        }
+    }
+
     return targetIds;
 }
 
