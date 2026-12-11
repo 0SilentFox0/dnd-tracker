@@ -70,13 +70,18 @@ const orc = (
 
     return {
         ...p,
-        combatStats: { ...p.combatStats, armorClass: u.ac, speed: u.speed ?? 30 },
+        combatStats: {
+            ...p.combatStats,
+            armorClass: u.ac,
+            speed: u.speed ?? 30,
+        },
         battleData: {
             ...p.battleData,
             attacks: u.attacks.map((a, i) => ({
                 id: `atk${i}`,
                 name: a.name,
-                type: a.type === 'ranged' ? AttackType.RANGED : AttackType.MELEE,
+                type:
+                    a.type === 'ranged' ? AttackType.RANGED : AttackType.MELEE,
                 attackBonus: u.attackBonus,
                 damageDice: a.dice,
                 damageType: a.damageType,
@@ -161,8 +166,9 @@ describe('orc units: data', () => {
     });
 
     it('pack rows carry the library abilities (only name, description and note text differ)', () => {
-        const rows = (packRows as Array<{ slug: string; abilities?: Ability[] }>)
-            .filter((r) => r.slug.startsWith('orcs-'));
+        const rows = (
+            packRows as Array<{ slug: string; abilities?: Ability[] }>
+        ).filter((r) => r.slug.startsWith('orcs-'));
 
         expect(rows.map((r) => r.slug)).toEqual(ORC_UNITS.map((u) => u.key));
 
@@ -183,9 +189,10 @@ describe('orc units: data', () => {
             );
 
             for (const a of row?.abilities ?? [])
-                expect(AbilitySchema.safeParse(a).success, `${u.key}/${a.id}`).toBe(
-                    true
-                );
+                expect(
+                    AbilitySchema.safeParse(a).success,
+                    `${u.key}/${a.id}`
+                ).toBe(true);
         }
     });
 });
@@ -241,7 +248,12 @@ describe('Boiling Blood', () => {
 
         expect(melee(run(ps, moved('o', true)).participants, 'o')).toBe(0);
         expect(melee(run(ps, hit('o', 'foe')).participants, 'o')).toBe(0);
-        expect(melee(run(ps, { type: 'turnStart', actorId: 'o' }).participants, 'o')).toBe(0);
+        expect(
+            melee(
+                run(ps, { type: 'turnStart', actorId: 'o' }).participants,
+                'o'
+            )
+        ).toBe(0);
     });
 
     it('only the mover benefits: another unit moving does nothing', () => {
@@ -266,7 +278,10 @@ describe('Boiling Blood', () => {
         expect(second.fired).toHaveLength(0);
         expect(melee(second.participants, 'o')).toBe(2);
 
-        ps = run(second.participants, { type: 'turnStart', actorId: 'o' }).participants;
+        ps = run(second.participants, {
+            type: 'turnStart',
+            actorId: 'o',
+        }).participants;
 
         const third = run(ps, moved('o'));
 
@@ -275,7 +290,10 @@ describe('Boiling Blood', () => {
     });
 
     it('the timed effects last 1 round', () => {
-        const out = run([orc('orcs-goblin', 'o'), foe()], moved('o')).participants;
+        const out = run(
+            [orc('orcs-goblin', 'o'), foe()],
+            moved('o')
+        ).participants;
 
         const effects = get(out, 'o').battleData.activeEffects;
 
@@ -325,7 +343,7 @@ describe('Boiling Blood in a real move and turn cycle', () => {
         expect(melee(still.participants, 'hero')).toBe(0);
     });
 
-    it('lasts through the unit\'s next turn (book: until its start) and is gone once that turn ends', () => {
+    it("lasts through the unit's next turn (book: until its start) and is gone once that turn ends", () => {
         const walked = moveMutation(start(), {
             participantId: 'hero',
             to: { x: 3, y: 2 },
@@ -341,10 +359,18 @@ describe('Boiling Blood in a real move and turn cycle', () => {
             ctx = {
                 ...ctx,
                 participants: out.participants,
-                scene: { ...ctx.scene, ...out.scene },
+                scene: {
+                    ...ctx.scene,
+                    ...out.scene,
+                    sceneState: out.scene?.sceneState ?? undefined,
+                },
             };
 
-            return { round: ctx.scene.round, turn: ctx.scene.turnIndex, bonus: present(ctx.participants) };
+            return {
+                round: ctx.scene.round,
+                turn: ctx.scene.turnIndex,
+                bonus: present(ctx.participants),
+            };
         };
 
         const trail = [step(), step(), step(), step()];
@@ -449,28 +475,41 @@ describe('Knockdown (Charge, Shield Bash, Club Smash)', () => {
         ).toEqual(KNOCKERS);
     });
 
-    it.each(KNOCKERS)('%s: a melee hit knocks prone for 1 round with a 25% chance', (key) => {
-        const ps = [orc(key, 'o'), foe()];
+    it.each(KNOCKERS)(
+        '%s: a melee hit knocks prone for 1 round with a 25% chance',
+        (key) => {
+            const ps = [orc(key, 'o'), foe()];
 
-        const knocked = run(ps, hit('o', 'foe'), { rng: seq(0.24) });
+            const knocked = run(ps, hit('o', 'foe'), { rng: seq(0.24) });
 
-        expect(hasCondition(get(knocked.participants, 'foe'), 'prone')).toBe(true);
-        expect(
-            get(knocked.participants, 'foe').battleData.activeEffects[0].duration
-        ).toBe(1);
+            expect(
+                hasCondition(get(knocked.participants, 'foe'), 'prone')
+            ).toBe(true);
+            expect(
+                get(knocked.participants, 'foe').battleData.activeEffects[0]
+                    .duration
+            ).toBe(1);
 
-        const missed = run(ps, hit('o', 'foe'), { rng: seq(0.25) });
+            const missed = run(ps, hit('o', 'foe'), { rng: seq(0.25) });
 
-        expect(hasCondition(get(missed.participants, 'foe'), 'prone')).toBe(false);
-    });
+            expect(hasCondition(get(missed.participants, 'foe'), 'prone')).toBe(
+                false
+            );
+        }
+    );
 
-    it.each(['orcs-centaur-marauder', 'orcs-cyclops', 'orcs-untamed-cyclops'])('%s: a ranged hit (bow, boulder) never knocks prone', (key) => {
-        const out = run([orc(key, 'o'), foe()], hit('o', 'foe', 'ranged'), {
-            rng: seq(0),
-        });
+    it.each(['orcs-centaur-marauder', 'orcs-cyclops', 'orcs-untamed-cyclops'])(
+        '%s: a ranged hit (bow, boulder) never knocks prone',
+        (key) => {
+            const out = run([orc(key, 'o'), foe()], hit('o', 'foe', 'ranged'), {
+                rng: seq(0),
+            });
 
-        expect(hasCondition(get(out.participants, 'foe'), 'prone')).toBe(false);
-    });
+            expect(hasCondition(get(out.participants, 'foe'), 'prone')).toBe(
+                false
+            );
+        }
+    );
 
     it('a hit taken by the unit or an ally of it does not knock anyone', () => {
         const ps = [orc('orcs-warmonger', 'o'), foe()];
@@ -502,7 +541,9 @@ describe('Knockdown in a real attack', () => {
     it('a spear hit can knock the target prone, a bow hit never does', async () => {
         const spear = await swing('atk0', [3, 4], seq(0.1));
 
-        expect(hasCondition(get(spear.participants, 'foe'), 'prone')).toBe(true);
+        expect(hasCondition(get(spear.participants, 'foe'), 'prone')).toBe(
+            true
+        );
 
         const bow = await swing('atk1', [4], seq(0.1));
 
@@ -534,11 +575,16 @@ describe('Assault (double strike, mauler)', () => {
             rng: seq(0.29),
         });
 
-        expect(get(lucky.participants, 'o').actionFlags.hasUsedAction).toBe(false);
+        expect(get(lucky.participants, 'o').actionFlags.hasUsedAction).toBe(
+            false
+        );
 
         const spentAgain = lucky.participants.map((p) =>
             p.basicInfo.id === 'o'
-                ? { ...p, actionFlags: { ...p.actionFlags, hasUsedAction: true } }
+                ? {
+                      ...p,
+                      actionFlags: { ...p.actionFlags, hasUsedAction: true },
+                  }
                 : p
         );
 
@@ -558,8 +604,12 @@ describe('Assault (double strike, mauler)', () => {
     it('does not fire on 30%+ rolls or before the attack', () => {
         const ps = [spent(), foe()];
 
-        expect(run(ps, attacked('after'), { rng: seq(0.3) }).fired).toHaveLength(0);
-        expect(run(ps, attacked('before'), { rng: seq(0) }).fired).toHaveLength(0);
+        expect(
+            run(ps, attacked('after'), { rng: seq(0.3) }).fired
+        ).toHaveLength(0);
+        expect(run(ps, attacked('before'), { rng: seq(0) }).fired).toHaveLength(
+            0
+        );
     });
 });
 
@@ -597,17 +647,32 @@ const avgOf = (ps: BattleParticipant[], id: string) =>
 describe('Ancestral Power (shaman, sky and earth daughters)', () => {
     const SHAMANS = ['orcs-shaman', 'orcs-sky-daughter', 'orcs-earth-daughter'];
 
-    it.each(SHAMANS)('%s: a hit adds 2d8 psychic damage on the target', (key) => {
-        const ps = [orc(key, 'o'), foe()];
+    it.each(SHAMANS)(
+        '%s: a hit adds 2d8 psychic damage on the target',
+        (key) => {
+            const ps = [orc(key, 'o'), foe()];
 
-        expect(hpOf(run(ps, hit('o', 'foe'), { rng: seq(0) }).participants, 'foe')).toBe(198);
-        expect(hpOf(run(ps, hit('o', 'foe'), { rng: seq(0.999) }).participants, 'foe')).toBe(184);
-    });
+            expect(
+                hpOf(
+                    run(ps, hit('o', 'foe'), { rng: seq(0) }).participants,
+                    'foe'
+                )
+            ).toBe(198);
+            expect(
+                hpOf(
+                    run(ps, hit('o', 'foe'), { rng: seq(0.999) }).participants,
+                    'foe'
+                )
+            ).toBe(184);
+        }
+    );
 
     it('hits taken by the unit do not trigger it', () => {
         const ps = [orc('orcs-shaman', 'o'), foe()];
 
-        expect(hpOf(run(ps, hit('foe', 'o'), { rng: seq(0) }).participants, 'foe')).toBe(200);
+        expect(
+            hpOf(run(ps, hit('foe', 'o'), { rng: seq(0) }).participants, 'foe')
+        ).toBe(200);
     });
 });
 
@@ -623,12 +688,18 @@ describe('Sacrifice (sky and earth daughters)', () => {
 
         const out = run(ps, killed('o', 'foe')).participants;
 
-        expect(collectModifiers(out, 'o', { flag: 'advantage' }).flags).toHaveLength(1);
+        expect(
+            collectModifiers(out, 'o', { flag: 'advantage' }).flags
+        ).toHaveLength(1);
         expect(get(out, 'o').battleData.activeEffects[0].duration).toBe(1);
     });
 
     it('an ally or an enemy killing something does not trigger it', () => {
-        const ps = [orc('orcs-sky-daughter', 'o'), orc('orcs-warrior', 'w'), foe()];
+        const ps = [
+            orc('orcs-sky-daughter', 'o'),
+            orc('orcs-warrior', 'w'),
+            foe(),
+        ];
 
         expect(run(ps, killed('w', 'foe')).fired).toHaveLength(0);
         expect(run(ps, killed('foe', 'w')).fired).toHaveLength(0);
@@ -638,9 +709,17 @@ describe('Sacrifice (sky and earth daughters)', () => {
 describe('Wrath of the Sky (sky daughter)', () => {
     const foes = ['f1', 'f2', 'f3', 'f4'].map((id) => foe(id));
 
-    const cast = (ids: string[], round = 1, ps = [orc('orcs-sky-daughter', 'sky'), ...foes]) =>
+    const cast = (
+        ids: string[],
+        round = 1,
+        ps = [orc('orcs-sky-daughter', 'sky'), ...foes]
+    ) =>
         abilityActionMutation(
-            context({ participants: ps, scene: { ...context().scene, round }, rng: seq(0) }),
+            context({
+                participants: ps,
+                scene: { ...context().scene, round },
+                rng: seq(0),
+            }),
             {
                 participantId: 'sky',
                 abilityKey: keyOf('sky', 'unit-sky-wrath'),
@@ -693,46 +772,55 @@ describe('Exhaustion (earth daughter)', () => {
 
         const out = run(ps, hit('o', 'foe')).participants;
 
-        expect(collectModifiers(out, 'foe', { damage: { kind: 'melee' } }).percent).toBe(-15);
-        expect(collectModifiers(out, 'foe', { damage: { kind: 'ranged' } }).percent).toBe(-15);
-        expect(collectModifiers(out, 'o', { damage: { kind: 'melee' } }).percent).toBe(0);
+        expect(
+            collectModifiers(out, 'foe', { damage: { kind: 'melee' } }).percent
+        ).toBe(-15);
+        expect(
+            collectModifiers(out, 'foe', { damage: { kind: 'ranged' } }).percent
+        ).toBe(-15);
+        expect(
+            collectModifiers(out, 'o', { damage: { kind: 'melee' } }).percent
+        ).toBe(0);
         expect(get(out, 'foe').battleData.activeEffects[0].duration).toBe(2);
     });
 });
 
 describe("Commander's Example (slayer, chieftain)", () => {
-    it.each(['orcs-slayer', 'orcs-chieftain'])('%s: +30 ft speed in the first round only', (key) => {
-        const ps = [orc(key, 'o'), foe()];
+    it.each(['orcs-slayer', 'orcs-chieftain'])(
+        '%s: +30 ft speed in the first round only',
+        (key) => {
+            const ps = [orc(key, 'o'), foe()];
 
-        const out = run(ps, { type: 'battleStart' }).participants;
+            const out = run(ps, { type: 'battleStart' }).participants;
 
-        expect(statWithModifiers(out, 'o', 'speed', 30)).toBe(60);
-        expect(statWithModifiers(out, 'foe', 'speed', 30)).toBe(30);
-        expect(get(out, 'o').battleData.activeEffects[0].duration).toBe(1);
+            expect(statWithModifiers(out, 'o', 'speed', 30)).toBe(60);
+            expect(statWithModifiers(out, 'foe', 'speed', 30)).toBe(30);
+            expect(get(out, 'o').battleData.activeEffects[0].duration).toBe(1);
 
-        const next = countDownRoundEffects(get(out, 'o'));
+            const next = countDownRoundEffects(get(out, 'o'));
 
-        expect(
-            statWithModifiers(
-                out.map((p) => (p.basicInfo.id === 'o' ? next : p)),
-                'o',
-                'speed',
-                30
-            )
-        ).toBe(30);
-    });
+            expect(
+                statWithModifiers(
+                    out.map((p) => (p.basicInfo.id === 'o' ? next : p)),
+                    'o',
+                    'speed',
+                    30
+                )
+            ).toBe(30);
+        }
+    );
 });
 
 describe("Commander's Example over real turns", () => {
     it('the +30 ft is there for the whole first round and gone when round 2 starts', () => {
-        const started = run(
-            [orc('orcs-slayer', 'hero'), foe('gob')],
-            { type: 'battleStart' }
-        ).participants;
+        const started = run([orc('orcs-slayer', 'hero'), foe('gob')], {
+            type: 'battleStart',
+        }).participants;
 
         let ctx = { ...context({ participants: started }) };
 
-        const speed = () => statWithModifiers(ctx.participants, 'hero', 'speed', 30);
+        const speed = () =>
+            statWithModifiers(ctx.participants, 'hero', 'speed', 30);
 
         const trail: Array<[number, number, number]> = [[1, 0, speed()]];
 
@@ -742,7 +830,11 @@ describe("Commander's Example over real turns", () => {
             ctx = {
                 ...ctx,
                 participants: out.participants,
-                scene: { ...ctx.scene, ...out.scene },
+                scene: {
+                    ...ctx.scene,
+                    ...out.scene,
+                    sceneState: out.scene?.sceneState ?? undefined,
+                },
             };
             trail.push([ctx.scene.round, ctx.scene.turnIndex, speed()]);
         }
@@ -765,7 +857,12 @@ describe('Martial Advantage (slayer, chieftain)', () => {
         attackKind: 'melee',
     };
 
-    const map: BattleMapConfig = { cols: 10, rows: 5, background: null, opacity: 0.3 };
+    const map: BattleMapConfig = {
+        cols: 10,
+        rows: 5,
+        background: null,
+        opacity: 0.3,
+    };
 
     const at = (p: BattleParticipant, x: number, y: number) => ({
         ...p,
@@ -796,7 +893,11 @@ describe('Martial Advantage (slayer, chieftain)', () => {
     });
 
     it('nothing when no ally is next to the target, or only the enemy is', () => {
-        const alone = [at(orc('orcs-slayer', 'o'), 0, 0), at(orc('orcs-warrior', 'w'), 8, 4), at(foe(), 4, 0)];
+        const alone = [
+            at(orc('orcs-slayer', 'o'), 0, 0),
+            at(orc('orcs-warrior', 'w'), 8, 4),
+            at(foe(), 4, 0),
+        ];
 
         expect(rolls(fire(alone))).toEqual([]);
     });
@@ -814,12 +915,16 @@ describe('Martial Advantage (slayer, chieftain)', () => {
 
         expect(rolls(second)).toEqual([]);
 
-        const reset = runAbilities(first.participants, { type: 'turnStart', actorId: 'o' }, {
-            rules: DEFAULT_RULES,
-            round: 2,
-            rng: seq(0),
-            map,
-        });
+        const reset = runAbilities(
+            first.participants,
+            { type: 'turnStart', actorId: 'o' },
+            {
+                rules: DEFAULT_RULES,
+                round: 2,
+                rng: seq(0),
+                map,
+            }
+        );
 
         expect(rolls(fire(reset.participants))).toEqual(['2d6']);
     });
@@ -833,21 +938,32 @@ describe('Leadership (slayer)', () => {
     ];
 
     it('gives every ally +1d4 to attacks and saves for 3 rounds, once per battle', () => {
-        const out = act(squad(), 'o', 'unit-leadership', [], { type: 'bonusAction' });
+        const out = act(squad(), 'o', 'unit-leadership', [], {
+            type: 'bonusAction',
+        });
 
         for (const id of ['o', 'w']) {
             expect(
-                collectModifiers(out.participants, id, { stat: 'attackBonus' }).rolls.map((r) => r.dice)
+                collectModifiers(out.participants, id, {
+                    stat: 'attackBonus',
+                }).rolls.map((r) => r.dice)
             ).toEqual(['1d4']);
             expect(
-                collectModifiers(out.participants, id, { stat: 'savingThrow' }).rolls.map((r) => r.dice)
+                collectModifiers(out.participants, id, {
+                    stat: 'savingThrow',
+                }).rolls.map((r) => r.dice)
             ).toEqual(['1d4']);
         }
 
         expect(
-            collectModifiers(out.participants, 'foe', { stat: 'attackBonus' }).rolls
+            collectModifiers(out.participants, 'foe', { stat: 'attackBonus' })
+                .rolls
         ).toHaveLength(0);
-        expect(get(out.participants, 'w').battleData.activeEffects.map((e) => e.duration)).toEqual([3, 3]);
+        expect(
+            get(out.participants, 'w').battleData.activeEffects.map(
+                (e) => e.duration
+            )
+        ).toEqual([3, 3]);
 
         const again = act(out.participants, 'o', 'unit-leadership', [], {
             type: 'bonusAction',
@@ -867,15 +983,22 @@ describe('Order (chieftain)', () => {
         });
 
     it('an ally adds 1d6 to its attacks until the end of its next turn; the picker offers allies only', async () => {
-        const ps = [orc('orcs-chieftain', 'o'), orc('orcs-warrior', 'w'), foe()];
+        const ps = [
+            orc('orcs-chieftain', 'o'),
+            orc('orcs-warrior', 'w'),
+            foe(),
+        ];
 
         const out = await order(ps, 'w');
 
         expect(
-            collectModifiers(out.participants, 'w', { stat: 'attackBonus' }).rolls.map((r) => r.dice)
+            collectModifiers(out.participants, 'w', {
+                stat: 'attackBonus',
+            }).rolls.map((r) => r.dice)
         ).toEqual(['1d6']);
         expect(
-            collectModifiers(out.participants, 'o', { stat: 'attackBonus' }).rolls
+            collectModifiers(out.participants, 'o', { stat: 'attackBonus' })
+                .rolls
         ).toHaveLength(0);
 
         const ability = get(ps, 'o').battleData.resolvedAbilities.find(
@@ -908,23 +1031,27 @@ describe('Parry (slayer, chieftain)', () => {
         attackKind,
     });
 
-    const armorBonus = (
-        r: ReturnType<typeof run>,
-        id: string
-    ): number =>
+    const armorBonus = (r: ReturnType<typeof run>, id: string): number =>
         (r.actionModifiers[id] ?? []).reduce(
-            (n, e) => n + (e.kind === 'modifyStat' && e.stat === 'armor' ? (e.flat as number) : 0),
+            (n, e) =>
+                n +
+                (e.kind === 'modifyStat' && e.stat === 'armor'
+                    ? (e.flat as number)
+                    : 0),
             0
         );
 
-    it.each(['orcs-slayer', 'orcs-chieftain'])('%s: +3 AC against one melee hit, only for this attack', (key) => {
-        const ps = [orc(key, 'o'), foe()];
+    it.each(['orcs-slayer', 'orcs-chieftain'])(
+        '%s: +3 AC against one melee hit, only for this attack',
+        (key) => {
+            const ps = [orc(key, 'o'), foe()];
 
-        const r = run(ps, attacked('melee'));
+            const r = run(ps, attacked('melee'));
 
-        expect(armorBonus(r, 'o')).toBe(3);
-        expect(armor(r.participants, 'o')).toBe(14);
-    });
+            expect(armorBonus(r, 'o')).toBe(3);
+            expect(armor(r.participants, 'o')).toBe(14);
+        }
+    );
 
     it('does not answer ranged attacks or attacks on someone else', () => {
         const ps = [orc('orcs-slayer', 'o'), orc('orcs-warrior', 'w'), foe()];
@@ -938,14 +1065,21 @@ describe('Parry (slayer, chieftain)', () => {
 
         const offer = (targetId: string, attackKind: AttackType) =>
             reactionOffers({
-                info: { on: 'hitAgainst', attackerId: 'foe', targetId, attackKind },
+                info: {
+                    on: 'hitAgainst',
+                    attackerId: 'foe',
+                    targetId,
+                    attackKind,
+                },
                 participants: ps,
                 spells: new Map(),
                 rules: DEFAULT_RULES,
                 map: null,
                 round: 1,
                 dmUserId: null,
-            }).flatMap((o) => o.options.map((x) => `${o.reactorId}:${x.label}`));
+            }).flatMap((o) =>
+                o.options.map((x) => `${o.reactorId}:${x.label}`)
+            );
 
         expect(offer('o', AttackType.MELEE)).toEqual(['o:Парирування']);
         expect(offer('o', AttackType.RANGED)).toEqual([]);
@@ -954,7 +1088,12 @@ describe('Parry (slayer, chieftain)', () => {
 });
 
 describe('Interception (warmonger)', () => {
-    const map: BattleMapConfig = { cols: 12, rows: 5, background: null, opacity: 0.3 };
+    const map: BattleMapConfig = {
+        cols: 12,
+        rows: 5,
+        background: null,
+        opacity: 0.3,
+    };
 
     const at = (p: BattleParticipant, x: number) => ({
         ...p,
@@ -1001,7 +1140,9 @@ describe('Interception (warmonger)', () => {
             attackKind: 'melee',
         });
 
-        expect(r.actionModifiers.w).toMatchObject([{ kind: 'modifyStat', stat: 'armor', flat: 2 }]);
+        expect(r.actionModifiers.w).toMatchObject([
+            { kind: 'modifyStat', stat: 'armor', flat: 2 },
+        ]);
         expect(r.actionModifiers.m).toBeUndefined();
         expect(armor(r.participants, 'w')).toBe(14);
     });
@@ -1025,18 +1166,34 @@ describe('Aura of Dread (executioner)', () => {
 
 describe("Commander's Aura (chieftain)", () => {
     it('gives nearby allies +2 to saving throws and to ability checks', () => {
-        const ps = [orc('orcs-chieftain', 'c'), orc('orcs-warrior', 'a'), orc('orcs-goblin', 'far'), foe()];
+        const ps = [
+            orc('orcs-chieftain', 'c'),
+            orc('orcs-warrior', 'a'),
+            orc('orcs-goblin', 'far'),
+            foe(),
+        ];
 
         let zoned = ps;
 
         for (const aura of areaAuras(get(ps, 'c')))
             zoned = applyAuraZone(zoned, get(zoned, 'c'), aura, ['a'], 1);
 
-        expect(areaAuras(get(ps, 'c')).map((a) => a.target)).toEqual(['nearbyAllies', 'nearbyAllies']);
-        expect(collectModifiers(zoned, 'a', { stat: 'savingThrow' }).flat).toBe(2);
-        expect(collectModifiers(zoned, 'a', { stat: 'checkBonus' }).flat).toBe(2);
-        expect(collectModifiers(zoned, 'far', { stat: 'savingThrow' }).flat).toBe(0);
-        expect(collectModifiers(zoned, 'foe', { stat: 'savingThrow' }).flat).toBe(0);
+        expect(areaAuras(get(ps, 'c')).map((a) => a.target)).toEqual([
+            'nearbyAllies',
+            'nearbyAllies',
+        ]);
+        expect(collectModifiers(zoned, 'a', { stat: 'savingThrow' }).flat).toBe(
+            2
+        );
+        expect(collectModifiers(zoned, 'a', { stat: 'checkBonus' }).flat).toBe(
+            2
+        );
+        expect(
+            collectModifiers(zoned, 'far', { stat: 'savingThrow' }).flat
+        ).toBe(0);
+        expect(
+            collectModifiers(zoned, 'foe', { stat: 'savingThrow' }).flat
+        ).toBe(0);
     });
 });
 
@@ -1049,14 +1206,18 @@ describe('Terrify and Execution (executioner)', () => {
 
         const failed = swing(ps, seq(0));
 
-        expect(hasCondition(get(failed.participants, 'foe'), 'frightened')).toBe(true);
+        expect(
+            hasCondition(get(failed.participants, 'foe'), 'frightened')
+        ).toBe(true);
         expect(
             get(failed.participants, 'foe').battleData.activeEffects[0].duration
         ).toBe(1);
 
         const saved = swing(ps, seq(0.99));
 
-        expect(hasCondition(get(saved.participants, 'foe'), 'frightened')).toBe(false);
+        expect(hasCondition(get(saved.participants, 'foe'), 'frightened')).toBe(
+            false
+        );
     });
 
     it('once per round', () => {
@@ -1067,7 +1228,11 @@ describe('Terrify and Execution (executioner)', () => {
         expect(swing(first.participants, seq(0)).fired).toHaveLength(0);
         expect(swing(first.participants, seq(0), 2).fired).toHaveLength(0);
 
-        const next = run(first.participants, { type: 'roundStart' }, { round: 2 });
+        const next = run(
+            first.participants,
+            { type: 'roundStart' },
+            { round: 2 }
+        );
 
         expect(swing(next.participants, seq(0), 2).fired).toHaveLength(1);
     });
@@ -1099,7 +1264,9 @@ describe('Fortitude (executioner)', () => {
 
         const target = get(ps, 'k');
 
-        const first = applyResistance(target, 20, 'slashing', { participants: ps });
+        const first = applyResistance(target, 20, 'slashing', {
+            participants: ps,
+        });
 
         expect(first.finalDamage).toBe(14);
         expect(first.perTurnSpent).toBe(true);
@@ -1110,60 +1277,99 @@ describe('Fortitude (executioner)', () => {
         });
 
         expect(second.finalDamage).toBe(20);
-        expect(applyResistance(target, 4, 'slashing', { participants: ps }).finalDamage).toBe(0);
+        expect(
+            applyResistance(target, 4, 'slashing', { participants: ps })
+                .finalDamage
+        ).toBe(0);
     });
 });
 
 describe('Regeneration 6% (wyverns)', () => {
     const wyverns = ['orcs-wyvern', 'orcs-foul-wyvern'];
 
-    it.each(wyverns)('%s: restores 6% of max HP at the start of its own turn, capped at max', (key) => {
-        const max = unitOf(key).hp;
+    it.each(wyverns)(
+        '%s: restores 6% of max HP at the start of its own turn, capped at max',
+        (key) => {
+            const max = unitOf(key).hp;
 
-        const ps = [orc(key, 'w', { hp: 50 }), foe()];
+            const ps = [orc(key, 'w', { hp: 50 }), foe()];
 
-        const out = run(ps, { type: 'turnStart', actorId: 'w' }).participants;
+            const out = run(ps, {
+                type: 'turnStart',
+                actorId: 'w',
+            }).participants;
 
-        expect(hpOf(out, 'w')).toBe(50 + Math.floor((max * 6) / 100));
+            expect(hpOf(out, 'w')).toBe(50 + Math.floor((max * 6) / 100));
 
-        const full = run([orc(key, 'w'), foe()], { type: 'turnStart', actorId: 'w' }).participants;
+            const full = run([orc(key, 'w'), foe()], {
+                type: 'turnStart',
+                actorId: 'w',
+            }).participants;
 
-        expect(hpOf(full, 'w')).toBe(max);
-    });
+            expect(hpOf(full, 'w')).toBe(max);
+        }
+    );
 
     it("does not heal on another unit's turn or after death", () => {
         const ps = [orc('orcs-wyvern', 'w', { hp: 50 }), foe()];
 
-        expect(hpOf(run(ps, { type: 'turnStart', actorId: 'foe' }).participants, 'w')).toBe(50);
+        expect(
+            hpOf(
+                run(ps, { type: 'turnStart', actorId: 'foe' }).participants,
+                'w'
+            )
+        ).toBe(50);
 
         const dead = [
             {
                 ...orc('orcs-wyvern', 'w', { hp: 0 }),
-                combatStats: { ...orc('orcs-wyvern', 'w').combatStats, currentHp: 0, status: 'dead' as const },
+                combatStats: {
+                    ...orc('orcs-wyvern', 'w').combatStats,
+                    currentHp: 0,
+                    status: 'dead' as const,
+                },
             },
             foe(),
         ];
 
-        expect(hpOf(run(dead, { type: 'turnStart', actorId: 'w' }).participants, 'w')).toBe(0);
+        expect(
+            hpOf(
+                run(dead, { type: 'turnStart', actorId: 'w' }).participants,
+                'w'
+            )
+        ).toBe(0);
     });
 });
 
 describe('Grab (wyverns, paokai)', () => {
-    it.each(['orcs-wyvern', 'orcs-foul-wyvern', 'orcs-paokai'])('%s: a hit has a 30% chance to grapple for 2 rounds with the escape DC', (key) => {
-        const ps = [orc(key, 'w'), foe()];
+    it.each(['orcs-wyvern', 'orcs-foul-wyvern', 'orcs-paokai'])(
+        '%s: a hit has a 30% chance to grapple for 2 rounds with the escape DC',
+        (key) => {
+            const ps = [orc(key, 'w'), foe()];
 
-        const grabbed = run(ps, hit('w', 'foe'), { rng: seq(0.29) });
+            const grabbed = run(ps, hit('w', 'foe'), { rng: seq(0.29) });
 
-        const effect = get(grabbed.participants, 'foe').battleData.activeEffects.find(
-            (e) => e.effects[0]?.type === 'grappled'
-        );
+            const effect = get(
+                grabbed.participants,
+                'foe'
+            ).battleData.activeEffects.find(
+                (e) => e.effects[0]?.type === 'grappled'
+            );
 
-        expect(effect?.duration).toBe(2);
-        expect(effect?.escapeDc).toBe(key === 'orcs-wyvern' ? 16 : 17);
-        expect(
-            hasCondition(get(run(ps, hit('w', 'foe'), { rng: seq(0.3) }).participants, 'foe'), 'grappled')
-        ).toBe(false);
-    });
+            expect(effect?.duration).toBe(2);
+            expect(effect?.escapeDc).toBe(key === 'orcs-wyvern' ? 16 : 17);
+            expect(
+                hasCondition(
+                    get(
+                        run(ps, hit('w', 'foe'), { rng: seq(0.3) })
+                            .participants,
+                        'foe'
+                    ),
+                    'grappled'
+                )
+            ).toBe(false);
+        }
+    );
 });
 
 describe('Wings (wyverns, paokai)', () => {
@@ -1178,19 +1384,34 @@ describe('Wings (wyverns, paokai)', () => {
         ['orcs-wyvern', 16],
         ['orcs-foul-wyvern', 17],
         ['orcs-paokai', 17],
-    ])('%s: every enemy that fails the DC %i Strength save is knocked prone for 1 round', (key) => {
-        const out = act(squad(key), 'w', 'unit-wing-buffet', [], { rng: seq(0) });
+    ])(
+        '%s: every enemy that fails the DC %i Strength save is knocked prone for 1 round',
+        (key) => {
+            const out = act(squad(key), 'w', 'unit-wing-buffet', [], {
+                rng: seq(0),
+            });
 
-        for (const id of ['f1', 'f2'])
-            expect(hasCondition(get(out.participants, id), 'prone')).toBe(true);
+            for (const id of ['f1', 'f2'])
+                expect(hasCondition(get(out.participants, id), 'prone')).toBe(
+                    true
+                );
 
-        expect(hasCondition(get(out.participants, 'ally'), 'prone')).toBe(false);
-        expect(get(out.participants, 'f1').battleData.activeEffects[0].duration).toBe(1);
+            expect(hasCondition(get(out.participants, 'ally'), 'prone')).toBe(
+                false
+            );
+            expect(
+                get(out.participants, 'f1').battleData.activeEffects[0].duration
+            ).toBe(1);
 
-        const saved = act(squad(key), 'w', 'unit-wing-buffet', [], { rng: seq(0.99) });
+            const saved = act(squad(key), 'w', 'unit-wing-buffet', [], {
+                rng: seq(0.99),
+            });
 
-        expect(hasCondition(get(saved.participants, 'f1'), 'prone')).toBe(false);
-    });
+            expect(hasCondition(get(saved.participants, 'f1'), 'prone')).toBe(
+                false
+            );
+        }
+    );
 
     it('is usable from the action bar with no target picked', async () => {
         const out = await abilityActionMutation(
@@ -1205,10 +1426,18 @@ describe('Wings (wyverns, paokai)', () => {
     });
 
     it('has a 3-round cooldown', () => {
-        const out = act(squad('orcs-wyvern'), 'w', 'unit-wing-buffet', [], { rng: seq(0) });
+        const out = act(squad('orcs-wyvern'), 'w', 'unit-wing-buffet', [], {
+            rng: seq(0),
+        });
 
-        expect(act(out.participants, 'w', 'unit-wing-buffet', [], { round: 3 }).fired).toHaveLength(0);
-        expect(act(out.participants, 'w', 'unit-wing-buffet', [], { round: 5 }).fired).toHaveLength(1);
+        expect(
+            act(out.participants, 'w', 'unit-wing-buffet', [], { round: 3 })
+                .fired
+        ).toHaveLength(0);
+        expect(
+            act(out.participants, 'w', 'unit-wing-buffet', [], { round: 5 })
+                .fired
+        ).toHaveLength(1);
     });
 });
 
@@ -1238,8 +1467,15 @@ describe('Poison immunity and Venomous Bite (foul wyvern)', () => {
     it('takes no poison damage and cannot be poisoned; a plain wyvern can', () => {
         const foul = [orc('orcs-foul-wyvern', 'w'), poisoner()];
 
-        expect(applyResistance(get(foul, 'w'), 30, 'poison', { participants: foul }).finalDamage).toBe(0);
-        expect(applyResistance(get(foul, 'w'), 30, 'fire', { participants: foul }).finalDamage).toBe(30);
+        expect(
+            applyResistance(get(foul, 'w'), 30, 'poison', {
+                participants: foul,
+            }).finalDamage
+        ).toBe(0);
+        expect(
+            applyResistance(get(foul, 'w'), 30, 'fire', { participants: foul })
+                .finalDamage
+        ).toBe(30);
 
         const bitten = run(foul, hit('snake', 'w')).participants;
 
@@ -1248,14 +1484,22 @@ describe('Poison immunity and Venomous Bite (foul wyvern)', () => {
         const plain = [orc('orcs-wyvern', 'w'), poisoner()];
 
         expect(
-            hasCondition(get(run(plain, hit('snake', 'w')).participants, 'w'), 'poisoned')
+            hasCondition(
+                get(run(plain, hit('snake', 'w')).participants, 'w'),
+                'poisoned'
+            )
         ).toBe(true);
     });
 
     it('a hit leaves a 2d6 poison damage-over-time for 3 rounds', () => {
-        const out = run([orc('orcs-foul-wyvern', 'w'), foe()], hit('w', 'foe')).participants;
+        const out = run(
+            [orc('orcs-foul-wyvern', 'w'), foe()],
+            hit('w', 'foe')
+        ).participants;
 
-        const dot = get(out, 'foe').battleData.activeEffects.find((e) => e.dotDamage);
+        const dot = get(out, 'foe').battleData.activeEffects.find(
+            (e) => e.dotDamage
+        );
 
         expect(dot?.dotDamage).toMatchObject({ damageType: 'poison' });
         expect(dot?.dotDamage?.dice).toBe('2d6');
@@ -1289,15 +1533,22 @@ describe('Blindsight (paokai)', () => {
     it('senses 120 ft without sight and cannot be blinded; a wyvern can', () => {
         const ps = [orc('orcs-paokai', 'p'), blinder()];
 
-        expect(collectModifiers(ps, 'p', { flag: 'sense' }).flags).toMatchObject([
-            { sense: 'blindsight', range: 120 },
-        ]);
         expect(
-            hasCondition(get(run(ps, hit('b', 'p')).participants, 'p'), 'blinded')
+            collectModifiers(ps, 'p', { flag: 'sense' }).flags
+        ).toMatchObject([{ sense: 'blindsight', range: 120 }]);
+        expect(
+            hasCondition(
+                get(run(ps, hit('b', 'p')).participants, 'p'),
+                'blinded'
+            )
         ).toBe(false);
         expect(
             hasCondition(
-                get(run([orc('orcs-wyvern', 'p'), blinder()], hit('b', 'p')).participants, 'p'),
+                get(
+                    run([orc('orcs-wyvern', 'p'), blinder()], hit('b', 'p'))
+                        .participants,
+                    'p'
+                ),
                 'blinded'
             )
         ).toBe(true);
@@ -1305,23 +1556,41 @@ describe('Blindsight (paokai)', () => {
 });
 
 describe('Corpse Feast (paokai)', () => {
-    const squad = () => [orc('orcs-paokai', 'p'), foe('f1'), foe('f2'), orc('orcs-goblin', 'g')];
+    const squad = () => [
+        orc('orcs-paokai', 'p'),
+        foe('f1'),
+        foe('f2'),
+        orc('orcs-goblin', 'g'),
+    ];
 
     it('enemies failing the DC 16 Wisdom save are frightened for 2 rounds, once per battle', () => {
         const out = act(squad(), 'p', 'unit-corpse-feast', [], { rng: seq(0) });
 
         for (const id of ['f1', 'f2']) {
-            expect(hasCondition(get(out.participants, id), 'frightened')).toBe(true);
-            expect(get(out.participants, id).battleData.activeEffects[0].duration).toBe(2);
+            expect(hasCondition(get(out.participants, id), 'frightened')).toBe(
+                true
+            );
+            expect(
+                get(out.participants, id).battleData.activeEffects[0].duration
+            ).toBe(2);
         }
 
-        expect(hasCondition(get(out.participants, 'g'), 'frightened')).toBe(false);
+        expect(hasCondition(get(out.participants, 'g'), 'frightened')).toBe(
+            false
+        );
 
-        const saved = act(squad(), 'p', 'unit-corpse-feast', [], { rng: seq(0.99) });
+        const saved = act(squad(), 'p', 'unit-corpse-feast', [], {
+            rng: seq(0.99),
+        });
 
-        expect(hasCondition(get(saved.participants, 'f1'), 'frightened')).toBe(false);
+        expect(hasCondition(get(saved.participants, 'f1'), 'frightened')).toBe(
+            false
+        );
         expect(
-            act(out.participants, 'p', 'unit-corpse-feast', [], { round: 9, rng: seq(0) }).fired
+            act(out.participants, 'p', 'unit-corpse-feast', [], {
+                round: 9,
+                rng: seq(0),
+            }).fired
         ).toHaveLength(0);
     });
 });
@@ -1329,18 +1598,17 @@ describe('Corpse Feast (paokai)', () => {
 describe('Area actions: Lightning Breath, Crushing Blow', () => {
     const foes = ['f1', 'f2', 'f3', 'f4'].map((id) => foe(id));
 
-    const cast = (
-        key: string,
-        abilityId: string,
-        ids: string[],
-        round = 1
-    ) => {
+    const cast = (key: string, abilityId: string, ids: string[], round = 1) => {
         const ps = [orc(key, 'o'), ...foes];
 
         return {
             ps,
             out: abilityActionMutation(
-                context({ participants: ps, scene: { ...context().scene, round }, rng: seq(0) }),
+                context({
+                    participants: ps,
+                    scene: { ...context().scene, round },
+                    rng: seq(0),
+                }),
                 {
                     participantId: 'o',
                     abilityKey: keyOf('o', abilityId),
@@ -1351,7 +1619,11 @@ describe('Area actions: Lightning Breath, Crushing Blow', () => {
     };
 
     it('Lightning Breath hits up to 3 targets for 150% of the attack; a 4th target is rejected', async () => {
-        const { ps, out } = cast('orcs-paokai', 'unit-lightning-breath', ['f1', 'f2', 'f3']);
+        const { ps, out } = cast('orcs-paokai', 'unit-lightning-breath', [
+            'f1',
+            'f2',
+            'f3',
+        ]);
 
         const done = await out;
 
@@ -1365,12 +1637,21 @@ describe('Area actions: Lightning Breath, Crushing Blow', () => {
         expect(hpOf(done.participants, 'f4')).toBe(200);
 
         await expect(
-            cast('orcs-paokai', 'unit-lightning-breath', ['f1', 'f2', 'f3', 'f4']).out
+            cast('orcs-paokai', 'unit-lightning-breath', [
+                'f1',
+                'f2',
+                'f3',
+                'f4',
+            ]).out
         ).rejects.toThrow(expect.objectContaining({ code: 'invalid_target' }));
     });
 
     it('Crushing Blow deals 60% of the attack to up to 3 targets and knocks them prone for 1 round', async () => {
-        const { ps, out } = cast('orcs-untamed-cyclops', 'unit-ground-slam', ['f1', 'f2', 'f3']);
+        const { ps, out } = cast('orcs-untamed-cyclops', 'unit-ground-slam', [
+            'f1',
+            'f2',
+            'f3',
+        ]);
 
         const done = await out;
 
@@ -1378,13 +1659,20 @@ describe('Area actions: Lightning Breath, Crushing Blow', () => {
 
         for (const id of ['f1', 'f2', 'f3']) {
             expect(hpOf(done.participants, id)).toBe(200 - dmg);
-            expect(hasCondition(get(done.participants, id), 'prone')).toBe(true);
+            expect(hasCondition(get(done.participants, id), 'prone')).toBe(
+                true
+            );
         }
 
         expect(hasCondition(get(done.participants, 'f4'), 'prone')).toBe(false);
 
         await expect(
-            cast('orcs-untamed-cyclops', 'unit-ground-slam', ['f1', 'f2', 'f3', 'f4']).out
+            cast('orcs-untamed-cyclops', 'unit-ground-slam', [
+                'f1',
+                'f2',
+                'f3',
+                'f4',
+            ]).out
         ).rejects.toThrow(expect.objectContaining({ code: 'invalid_target' }));
     });
 
@@ -1396,7 +1684,9 @@ describe('Area actions: Lightning Breath, Crushing Blow', () => {
 
         const o = get((await out).participants, 'o');
 
-        const ability = o.battleData.resolvedAbilities.find((a) => a.id === abilityId);
+        const ability = o.battleData.resolvedAbilities.find(
+            (a) => a.id === abilityId
+        );
 
         if (!ability) throw new Error(abilityId);
 
@@ -1421,7 +1711,8 @@ describe('Blood Frenzy (untamed cyclops)', () => {
         expect(hpOf(second.participants, 'foe')).toBe(200 - dmg);
 
         const next = run(
-            run(second.participants, { type: 'roundStart' }, { round: 2 }).participants,
+            run(second.participants, { type: 'roundStart' }, { round: 2 })
+                .participants,
             hit('foe', 'c', 'melee'),
             { round: 2 }
         );
@@ -1432,7 +1723,9 @@ describe('Blood Frenzy (untamed cyclops)', () => {
     it('ignores ranged hits', () => {
         const ps = [orc('orcs-untamed-cyclops', 'c'), foe()];
 
-        expect(hpOf(run(ps, hit('foe', 'c', 'ranged')).participants, 'foe')).toBe(200);
+        expect(
+            hpOf(run(ps, hit('foe', 'c', 'ranged')).participants, 'foe')
+        ).toBe(200);
     });
 });
 
@@ -1447,7 +1740,10 @@ describe('Bloody Eye (bloodeyed cyclops)', () => {
         expect(dmg).toBeGreaterThan(0);
         expect(hpOf(out.participants, 'foe')).toBe(200 - dmg);
 
-        const effect = get(out.participants, 'foe').battleData.activeEffects.find((e) =>
+        const effect = get(
+            out.participants,
+            'foe'
+        ).battleData.activeEffects.find((e) =>
             e.effects.some((m) => m.type === 'berserk')
         );
 
@@ -1455,7 +1751,11 @@ describe('Bloody Eye (bloodeyed cyclops)', () => {
     });
 
     it('can be aimed at an enemy from the action bar, not at an ally', async () => {
-        const ps = [orc('orcs-bloodeyed-cyclops', 'c'), orc('orcs-warrior', 'w'), foe()];
+        const ps = [
+            orc('orcs-bloodeyed-cyclops', 'c'),
+            orc('orcs-warrior', 'w'),
+            foe(),
+        ];
 
         const cast = (targetId: string) =>
             abilityActionMutation(context({ participants: ps, rng: seq(0) }), {
@@ -1473,7 +1773,9 @@ describe('Bloody Eye (bloodeyed cyclops)', () => {
     it('a passed save does nothing (the book halves the damage; the data does not)', () => {
         const ps = [orc('orcs-bloodeyed-cyclops', 'c'), foe()];
 
-        const out = act(ps, 'c', 'unit-bloody-eye', ['foe'], { rng: seq(0.99) });
+        const out = act(ps, 'c', 'unit-bloody-eye', ['foe'], {
+            rng: seq(0.99),
+        });
 
         expect(hpOf(out.participants, 'foe')).toBe(200);
         expect(hasMarker(get(out.participants, 'foe'), 'berserk')).toBe(false);
@@ -1487,18 +1789,30 @@ describe('Spell Spoiling (goblin witch doctor)', () => {
         const target = get(ps, 'd');
 
         expect(
-            applyResistance(target, 100, 'fire', { participants: ps, fromSpell: true }).finalDamage
+            applyResistance(target, 100, 'fire', {
+                participants: ps,
+                fromSpell: true,
+            }).finalDamage
         ).toBe(70);
-        expect(applyResistance(target, 100, 'fire', { participants: ps }).finalDamage).toBe(100);
+        expect(
+            applyResistance(target, 100, 'fire', { participants: ps })
+                .finalDamage
+        ).toBe(100);
     });
 });
 
 describe('Maneuvering (centaurs) and Ambush (trapper)', () => {
     it('centaurs may Disengage as a bonus action but not Hide', () => {
-        for (const key of ['orcs-centaur', 'orcs-centaur-nomad', 'orcs-centaur-marauder']) {
+        for (const key of [
+            'orcs-centaur',
+            'orcs-centaur-nomad',
+            'orcs-centaur-marauder',
+        ]) {
             const ps = [orc(key, 'c'), foe()];
 
-            expect(coreActionCost('disengage', get(ps, 'c'), ps)).toBe('bonusAction');
+            expect(coreActionCost('disengage', get(ps, 'c'), ps)).toBe(
+                'bonusAction'
+            );
             expect(coreActionCost('hide', get(ps, 'c'), ps)).toBe('action');
             expect(coreActionCost('dash', get(ps, 'c'), ps)).toBe('action');
         }
@@ -1524,14 +1838,23 @@ describe('Devour (cyclopes)', () => {
 
         return {
             ...g,
-            combatStats: { ...g.combatStats, currentHp: 0, status: 'dead' as const },
+            combatStats: {
+                ...g.combatStats,
+                currentHp: 0,
+                status: 'dead' as const,
+            },
         };
     };
 
     const eat = (key: string, targetId: string, ps?: BattleParticipant[]) =>
         abilityActionMutation(
             context({
-                participants: ps ?? [orc(key, 'c', { hp: 10 }), fallen('g'), orc('orcs-goblin', 'alive'), foe()],
+                participants: ps ?? [
+                    orc(key, 'c', { hp: 10 }),
+                    fallen('g'),
+                    orc('orcs-goblin', 'alive'),
+                    foe(),
+                ],
                 rng: seq(0),
             }),
             {
@@ -1541,14 +1864,24 @@ describe('Devour (cyclopes)', () => {
             }
         );
 
-    it.each(CYCLOPES)('%s: eating a fallen creature restores %i% of max HP', async (key, pct) => {
-        const done = await eat(key, 'g');
+    it.each(CYCLOPES)(
+        '%s: eating a fallen creature restores %i% of max HP',
+        async (key, pct) => {
+            const done = await eat(key, 'g');
 
-        expect(hpOf(done.participants, 'c')).toBe(10 + Math.floor((unitOf(key).hp * pct) / 100));
-    });
+            expect(hpOf(done.participants, 'c')).toBe(
+                10 + Math.floor((unitOf(key).hp * pct) / 100)
+            );
+        }
+    );
 
     it('the target picker offers fallen creatures only', () => {
-        const ps = [orc('orcs-cyclops', 'c'), fallen('g'), orc('orcs-goblin', 'alive'), foe()];
+        const ps = [
+            orc('orcs-cyclops', 'c'),
+            fallen('g'),
+            orc('orcs-goblin', 'alive'),
+            foe(),
+        ];
 
         const ability = get(ps, 'c').battleData.resolvedAbilities.find(
             (a) => a.id === 'unit-devour'
