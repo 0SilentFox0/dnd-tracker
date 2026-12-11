@@ -362,9 +362,11 @@ describe('targetSide', () => {
         expect(ids(damage())).toEqual(['foe']);
     });
 
-    it('ally offers only other allies, any offers both sides, never the hero', () => {
+    it('ally offers only other allies, any offers both sides and the hero too', () => {
         expect(ids(damage('ally'))).toEqual(['mate']);
-        expect(ids(damage('any')).sort()).toEqual(['foe', 'mate']);
+        expect(ids(damage('any')).sort()).toEqual(
+            [me.basicInfo.id, 'foe', 'mate'].sort()
+        );
         expect(ids(damage('enemy'))).toEqual(['foe']);
     });
 

@@ -7,12 +7,19 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import { type Ruleset } from '@/lib/utils/rules';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 
 const expert = RACES.find((r) => r.key === 'dark-elves')?.levels[2];
 
-const [sacrifice, offering] = (expert?.abilities ?? []).map((a) =>
+const [sacrifice] = (expert?.abilities ?? []).map((a) =>
     resolved(a, { id: 'racial-dark-elves-expert' })
+);
+
+const allyOnly = resolved(
+    { ...expert?.abilities[0], id: 'ally-only', targetSide: 'ally' } as never,
+    { id: 'test' }
 );
 
 const heroOf = (hp = 100): BattleParticipant => {
@@ -23,7 +30,7 @@ const heroOf = (hp = 100): BattleParticipant => {
         combatStats: { ...base.combatStats, maxHp: 100, currentHp: hp },
         battleData: {
             ...base.battleData,
-            resolvedAbilities: [sacrifice, offering],
+            resolvedAbilities: [sacrifice, allyOnly],
         },
     };
 };
@@ -39,12 +46,24 @@ const foe = participant('foe', {
     controlledBy: 'dm',
 });
 
+const D20: Ruleset = {
+    ...DEFAULT_RULES,
+    system: { key: 'dnd5e' },
+    deathSaves: { ...DEFAULT_RULES.deathSaves, enabled: true },
+};
+
+const sceneOf = (ps: BattleParticipant[]) => {
+    const base = context({ participants: ps });
+
+    return { ...base, meta: { ...base.meta, rules: D20 } };
+};
+
 const use = (
     ps: BattleParticipant[],
-    ability: typeof offering,
+    ability: typeof sacrifice,
     targetIds: string[] = []
 ) =>
-    bonusActionMutation(context({ participants: ps }), {
+    bonusActionMutation(sceneOf(ps), {
         participantId: 'hero',
         abilityKey: ability.key,
         targetParticipantIds: targetIds,
@@ -53,41 +72,126 @@ const use = (
 const byId = (ps: BattleParticipant[], id: string) =>
     ps.find((p) => p.basicInfo.id === id) as BattleParticipant;
 
-describe('blood offering (ally-targeting ability)', () => {
-    it('is an ally-side ability that kills the chosen ally at once and buffs the hero', async () => {
-        expect(offering.targetSide).toBe('ally');
+const unit = (id: string, hp: number, maxHp: number) => {
+    const p = participant(id, { sourceType: 'unit', controlledBy: 'dm' });
 
-        const out = await use([heroOf(), mate(), foe], offering, ['mate']);
+    return { ...p, combatStats: { ...p.combatStats, maxHp, currentHp: hp } };
+};
 
-        expect(isActive(byId(out.participants, 'mate'))).toBe(false);
-        expect(byId(out.participants, 'mate').combatStats.currentHp).toBe(0);
-        expect(byId(out.participants, 'hero').combatStats.currentHp).toBe(100);
-        expect(
-            byId(out.participants, 'hero').battleData.activeEffects
-        ).toHaveLength(1);
+const stacksOf = (ps: BattleParticipant[]) =>
+    byId(ps, 'hero').battleData.activeEffects.filter((e) =>
+        e.abilityKey?.startsWith(sacrifice.key)
+    );
+
+describe('Blood Sacrifice (any-side, stackable, self or ally pays)', () => {
+    it('the hero can pay himself: loses 10% of max HP, gets one stack, spends the bonus action', async () => {
+        expect(sacrifice.targetSide).toBe('any');
+
+        const out = await use([heroOf(), foe], sacrifice, ['hero']);
+
+        expect(byId(out.participants, 'hero').combatStats.currentHp).toBe(90);
+        expect(stacksOf(out.participants)).toHaveLength(1);
         expect(
             byId(out.participants, 'hero').actionFlags.hasUsedBonusAction
         ).toBe(true);
     });
 
-    it('temp HP does not save the victim', async () => {
+    it('a chosen ally pays 10% of its own max HP and the hero keeps his HP', async () => {
         const out = await use(
-            [heroOf(), mate({ tempHp: 50, currentHp: 1 }), foe],
-            offering,
+            [heroOf(), mate({ maxHp: 60, currentHp: 60 }), foe],
+            sacrifice,
             ['mate']
         );
 
-        expect(isActive(byId(out.participants, 'mate'))).toBe(false);
+        expect(byId(out.participants, 'mate').combatStats.currentHp).toBe(54);
+        expect(byId(out.participants, 'hero').combatStats.currentHp).toBe(100);
+        expect(stacksOf(out.participants)).toHaveLength(1);
     });
 
-    it.each([
-        ['an enemy', ['foe']],
-        ['the hero itself', ['hero']],
-        ['nobody', []],
-    ])('rejects %s as the target', async (_n, ids) => {
+    it('two uses on consecutive turns stack, with no cooldown', async () => {
+        const first = await use([heroOf(), mate(), foe], sacrifice, ['mate']);
+
+        const reset = first.participants.map((p) => ({
+            ...p,
+            actionFlags: { ...p.actionFlags, hasUsedBonusAction: false },
+        }));
+
+        const second = await use(
+            reset,
+            sacrifice,
+            ['hero']
+        );
+
+        expect(stacksOf(second.participants)).toHaveLength(2);
+        expect(byId(second.participants, 'hero').combatStats.currentHp).toBe(90);
+    });
+
+    it('a character paying down to 0 HP goes to death saves, not dead', async () => {
+        const out = await use(
+            [heroOf(), mate({ currentHp: 2, maxHp: 20 }), foe],
+            sacrifice,
+            ['mate']
+        );
+
+        const m = byId(out.participants, 'mate');
+
+        expect(m.combatStats.currentHp).toBe(0);
+        expect(m.combatStats.status).toBe('unconscious');
+        expect(m.battleData.dying).toBe(true);
+        expect(stacksOf(out.participants)).toHaveLength(1);
+    });
+
+    it('a unit paying down to 0 HP dies by the normal rule', async () => {
+        const out = await use(
+            [heroOf(), unit('gob-ally', 1, 30), foe],
+            sacrifice,
+            ['gob-ally']
+        );
+
+        const u = byId(out.participants, 'gob-ally');
+
+        expect(u.combatStats.currentHp).toBe(0);
+        expect(u.combatStats.status).toBe('dead');
+    });
+
+    it('the hero paying himself to 0 HP goes to death saves', async () => {
+        const out = await use([heroOf(10), foe], sacrifice, ['hero']);
+
+        const h = byId(out.participants, 'hero');
+
+        expect(h.combatStats.currentHp).toBe(0);
+        expect(h.combatStats.status).toBe('unconscious');
+        expect(h.battleData.dying).toBe(true);
+    });
+
+    it('has no self-HP gate: usable at 1 HP', async () => {
+        const out = await use([heroOf(1), foe], sacrifice, ['hero']);
+
+        expect(byId(out.participants, 'hero').combatStats.currentHp).toBe(0);
+    });
+
+    it('temp HP absorbs the cost first', async () => {
+        const out = await use(
+            [heroOf(), mate({ tempHp: 50, currentHp: 20, maxHp: 20 }), foe],
+            sacrifice,
+            ['mate']
+        );
+
+        expect(byId(out.participants, 'mate').combatStats.currentHp).toBe(20);
+        expect(isActive(byId(out.participants, 'mate'))).toBe(true);
+    });
+
+    it('rejects an empty target', async () => {
         await expect(
-            use([heroOf(), mate(), foe], offering, ids)
+            use([heroOf(), mate(), foe], sacrifice, [])
         ).rejects.toThrow(expect.objectContaining({ code: 'invalid_target' }));
+    });
+
+    it('under targetSide any an enemy is a legal payer too (open owner decision)', async () => {
+        const out = await use([heroOf(), mate(), foe], sacrifice, ['foe']);
+
+        expect(byId(out.participants, 'foe').combatStats.currentHp).toBe(18);
+        expect(stacksOf(out.participants)).toHaveLength(1);
     });
 
     it('rejects an ally that is already down', async () => {
@@ -98,29 +202,24 @@ describe('blood offering (ally-targeting ability)', () => {
                     mate({ currentHp: 0, status: 'dead' } as never),
                     foe,
                 ],
-                offering,
+                sacrifice,
                 ['mate']
             )
         ).rejects.toThrow(expect.objectContaining({ code: 'invalid_target' }));
     });
+
+    it('a plain ally-side ability still excludes the hero himself', async () => {
+        await expect(
+            use([heroOf(), mate(), foe], allyOnly, ['hero'])
+        ).rejects.toThrow(expect.objectContaining({ code: 'invalid_target' }));
+
+        await expect(
+            use([heroOf(), mate(), foe], allyOnly, ['mate'])
+        ).resolves.toBeDefined();
+    });
 });
 
 describe('use-time self HP gate', () => {
-    it('Blood Sacrifice below 11% HP is rejected and spends nothing', async () => {
-        await expect(use([heroOf(10), foe], sacrifice)).rejects.toThrow(
-            expect.objectContaining({ code: 'action_rejected' })
-        );
-    });
-
-    it('Blood Sacrifice at 11% HP still works', async () => {
-        const out = await use([heroOf(11), foe], sacrifice);
-
-        expect(byId(out.participants, 'hero').combatStats.currentHp).toBe(1);
-        expect(
-            byId(out.participants, 'hero').actionFlags.hasUsedBonusAction
-        ).toBe(true);
-    });
-
     it('only the self-HP part of a mixed condition is judged at use time', async () => {
         const mixed = resolved({
             id: 'mixed',

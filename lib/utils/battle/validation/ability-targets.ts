@@ -102,7 +102,8 @@ export function assertAbilityTargets(
             if (
                 wrongSide ||
                 !isActive(t) ||
-                t.basicInfo.id === owner.basicInfo.id
+                (ability.targetSide !== 'any' &&
+                    t.basicInfo.id === owner.basicInfo.id)
             )
                 throw new BattleRuleError(
                     'invalid_target',

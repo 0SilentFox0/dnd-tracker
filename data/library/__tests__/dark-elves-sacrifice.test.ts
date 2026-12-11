@@ -9,6 +9,8 @@ import {
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
+import { armEffects } from '@/lib/utils/battle/turn/effects';
+import { finishTurnEffects } from '@/lib/utils/battle/turn/end-turn-cleanup';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const elves = RACES.find((r) => r.key === 'dark-elves');
@@ -25,16 +27,28 @@ const hero = (i: number, hp = 100) =>
         ),
     });
 
-const use = (ps: ReturnType<typeof hero>[]) =>
+const use = (ps: ReturnType<typeof hero>[], targetIds: string[], round = 1) =>
     runAbilities(
         ps,
         {
             type: 'bonusAction',
             actorId: 'hero',
             abilityKey: ps[0].battleData.resolvedAbilities[0].key,
+            targetIds,
         },
-        { rules: DEFAULT_RULES, round: 1, rng: () => 0 }
+        { rules: DEFAULT_RULES, round, rng: () => 0 }
     ).participants;
+
+const turnStart = (p: ReturnType<typeof hero>) => ({
+    ...p,
+    battleData: {
+        ...p.battleData,
+        activeEffects: armEffects(p.battleData.activeEffects),
+    },
+});
+
+const turnEnd = (p: ReturnType<typeof hero>) =>
+    finishTurnEffects(p).participant;
 
 const bonus = (
     ps: ReturnType<typeof hero>[],
@@ -52,14 +66,30 @@ describe('dark elves Blood Sacrifice', () => {
             }
     });
 
+    it('is one bonus-action button per level, any side, stackable, no cooldown and no HP gate', () => {
+        for (let i = 0; i < 3; i += 1) {
+            expect(sacrifice(i)?.abilities).toHaveLength(1);
+
+            const a = sacrifice(i)?.abilities[0];
+
+            expect(a?.id).toMatch(/^dark-elves-blood-sacrifice-/);
+            expect(a?.targetSide).toBe('any');
+            expect(a?.stackable).toBe(true);
+            expect(a?.maxStacks).toBeUndefined();
+            expect(a?.limits).toBeUndefined();
+            expect(a?.condition).toBeUndefined();
+            expect(JSON.stringify(a)).not.toContain('killIfHpAtMost');
+        }
+    });
+
     it.each([
-        [0, 15],
+        [0, 10],
         [1, 20],
-        [2, 25],
+        [2, 30],
     ])(
-        'level %i: costs 10 percent of max HP and grants %i percent to every damage kind',
+        'level %i: the hero pays 10 percent of max HP and gains %i percent to every damage kind',
         (i, percent) => {
-            const ps = use([hero(i)]);
+            const ps = use([hero(i)], ['hero']);
 
             expect(ps[0].combatStats.currentHp).toBe(90);
 
@@ -68,59 +98,68 @@ describe('dark elves Blood Sacrifice', () => {
         }
     );
 
-    it('does nothing below 11% HP, so it cannot kill the hero', () => {
-        const ps = use([hero(2, 10)]);
+    it('a chosen ally pays 10 percent of the ally max HP, the hero keeps his HP and still gains the bonus', () => {
+        const mate = makeParticipant({ id: 'mate', hp: 50, maxHp: 50 });
 
-        expect(ps[0].combatStats.currentHp).toBe(10);
-        expect(bonus(ps, 'magic')).toBe(0);
-        expect(use([hero(2, 11)])[0].combatStats.currentHp).toBe(1);
+        const ps = use([hero(2), mate], ['mate']);
+
+        expect(ps[1].combatStats.currentHp).toBe(45);
+        expect(ps[0].combatStats.currentHp).toBe(100);
+        expect(bonus(ps, 'melee')).toBe(30);
     });
 
-    it('the cost is a flat 10% of max HP regardless of current HP', () => {
-        expect(use([hero(0, 40)])[0].combatStats.currentHp).toBe(30);
-    });
+    it('every use is an independent stack of 3 rounds, summing to n times the bonus', () => {
+        let ps = [hero(2)];
 
-    it('only the advanced and expert levels carry the ally offering', () => {
-        expect(sacrifice(0)?.abilities).toHaveLength(1);
+        for (let n = 1; n <= 3; n += 1) {
+            ps = use(ps, ['hero'], n);
 
-        for (const i of [1, 2]) {
-            const offering = sacrifice(i)?.abilities[1];
-
-            expect(offering?.targetSide).toBe('ally');
-            expect(offering?.id).toContain('blood-offering');
+            expect(bonus(ps, 'magic')).toBe(30 * n);
+            expect(bonus(ps, 'melee')).toBe(30 * n);
         }
+
+        const stacks = ps[0].battleData.activeEffects;
+
+        expect(stacks).toHaveLength(3);
+        expect(new Set(stacks.map((e) => e.id)).size).toBe(3);
+        expect(stacks.every((e) => e.duration === 3)).toBe(true);
+        expect(ps[0].combatStats.currentHp).toBe(70);
     });
 
-    it.each([
-        [1, 35],
-        [2, 45],
-    ])(
-        'level %i offering kills the chosen ally at once and grants %i percent, stronger than the sacrifice',
-        (i, percent) => {
-            const offeringKey = `skill:${sacrifice(i)?.key}:dark-elves-blood-offering-${i === 1 ? 'advanced' : 'expert'}`;
+    it('each stack expires after its own 3 rounds', () => {
+        const left = (p: ReturnType<typeof hero>) =>
+            p.battleData.activeEffects.map((e) => e.duration).sort();
 
-            const mate = makeParticipant({ id: 'mate', hp: 30, maxHp: 30 });
+        let ps = use([hero(0)], ['hero'], 1);
 
-            const ps = runAbilities(
-                [hero(i), mate],
-                {
-                    type: 'bonusAction',
-                    actorId: 'hero',
-                    abilityKey: offeringKey,
-                    targetIds: ['mate'],
-                },
-                { rules: DEFAULT_RULES, round: 1, rng: () => 0 }
-            ).participants;
+        ps = [turnEnd(ps[0])];
+        expect(left(ps[0])).toEqual([3]);
 
-            expect(ps[1].combatStats.currentHp).toBe(0);
-            expect(ps[0].combatStats.currentHp).toBe(100);
+        ps = [turnStart(ps[0])];
+        ps = use(ps, ['hero'], 2);
+        ps = [turnEnd(ps[0])];
+        expect(left(ps[0])).toEqual([2, 3]);
+        expect(bonus(ps, 'melee')).toBe(20);
 
-            for (const kind of ['melee', 'ranged', 'magic'] as const)
-                expect(bonus(ps, kind)).toBe(percent);
+        ps = [turnEnd(turnStart(ps[0]))];
+        expect(left(ps[0])).toEqual([1, 2]);
 
-            expect(percent).toBeGreaterThan(bonus(use([hero(i)]), 'melee'));
-        }
-    );
+        ps = [turnEnd(turnStart(ps[0]))];
+        expect(left(ps[0])).toEqual([1]);
+        expect(bonus(ps, 'melee')).toBe(10);
+
+        ps = [turnEnd(turnStart(ps[0]))];
+        expect(left(ps[0])).toEqual([]);
+        expect(bonus(ps, 'melee')).toBe(0);
+    });
+
+    it('the stack bonus at expert reaches +90 percent after three uses', () => {
+        let ps = [hero(2)];
+
+        for (let n = 1; n <= 3; n += 1) ps = use(ps, ['hero'], n);
+
+        expect(bonus(ps, 'melee')).toBe(90);
+    });
 
     it('the racial fighting style no longer penalises spells', () => {
         const style = elves?.passive.trait.find(

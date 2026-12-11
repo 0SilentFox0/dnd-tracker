@@ -43,7 +43,7 @@ function known(
 export const conditionKnownAtUse = (c?: Condition): Condition | undefined =>
     known(c, isStateLeaf);
 
-/** False when a use-time self-HP condition (e.g. a sacrifice gated on HP) fails, so the action must not be offered or spent. */
+/** False when a use-time self-HP condition (an HP-gated ability) fails, so the action must not be offered or spent. */
 export function selfHpConditionMet(
     ability: { condition?: Condition },
     owner: BattleParticipant

@@ -89,15 +89,9 @@ const ARCANE_SLOTS = [1, 2, 3];
 
 const SACRIFICE_COST_PERCENT = 10;
 
-const SACRIFICE_MIN_HP_PERCENT = SACRIFICE_COST_PERCENT + 1;
+const SACRIFICE_BONUS = [10, 20, 30];
 
-const SACRIFICE_BONUS = [15, 20, 25];
-
-const SACRIFICE_ROUNDS = [2, 3, 4];
-
-const SACRIFICE_PERIOD = 3;
-
-const OFFERING_BONUS = [0, 35, 45];
+const SACRIFICE_ROUNDS = 3;
 
 const RUNE_ARMOR = [10, 15, 20];
 
@@ -385,29 +379,6 @@ const mages: LibraryRace = {
     }),
 };
 
-const bloodOffering = (level: Level, i: number): Ability => ({
-    id: `dark-elves-blood-offering-${level}`,
-    name: `Криваве жертвоприношення: підношення (${LEVEL_NAMES[level]})`,
-    trigger: { event: 'bonusAction' },
-    limits: { cooldownRounds: SACRIFICE_PERIOD - 1 },
-    targetSide: 'ally',
-    effects: [
-        {
-            kind: 'dealDamage',
-            amount: { percentOf: 'maxHp', value: 100 },
-            killIfHpAtMost: 10000,
-            target: 'eventTarget',
-        },
-        {
-            kind: 'damageBonus',
-            filter: { kind: 'all' },
-            percent: OFFERING_BONUS[i],
-            target: 'self',
-            duration: { rounds: SACRIFICE_ROUNDS[i] },
-        },
-    ],
-});
-
 const darkElves: LibraryRace = {
     key: 'dark-elves',
     passive: RACE_PASSIVES['dark-elves'],
@@ -425,10 +396,7 @@ const darkElves: LibraryRace = {
         'Криваве жертвоприношення',
         (level, i) => ({
             description:
-                `Бонусна дія, раз на ${SACRIFICE_PERIOD} раунди: герой жертвує ${SACRIFICE_COST_PERCENT} % свого максимуму HP (недоступно, якщо HP героя нижче ${SACRIFICE_MIN_HP_PERCENT} %) і на ${SACRIFICE_ROUNDS[i]} раунди отримує +${SACRIFICE_BONUS[i]} % до магічної та фізичної шкоди.` +
-                (OFFERING_BONUS[i]
-                    ? ` Підношення: бонусна дія, раз на ${SACRIFICE_PERIOD} раунди — герой приносить у жертву союзника, той гине одразу, а герой на ${SACRIFICE_ROUNDS[i]} раунди отримує +${OFFERING_BONUS[i]} % до магічної та фізичної шкоди.`
-                    : ''),
+                `Бонусна дія: герой або обраний союзник жертвує ${SACRIFICE_COST_PERCENT} % свого максимуму HP, а герой на ${SACRIFICE_ROUNDS} раунди отримує +${SACRIFICE_BONUS[i]} % до магічної та фізичної шкоди. Без перезарядки; кожне використання додає окремий бонус зі своїм строком.`,
             appearanceDescription: [
                 'Темний ельф проводить лезом по передпліччю й шепоче ім’я, яке не варто вимовляти вголос. Кров стікає на землю, а клинки та пальці, що плетуть закляття, тьмяно спалахують фіалковим.',
                 'Кривава мітка на грудях темного ельфа пульсує в такт серцю. Чим глибший поріз, тим голодніша тінь за його плечима, і тим охочіше вона підштовхує його руку.',
@@ -439,12 +407,8 @@ const darkElves: LibraryRace = {
                     id: `dark-elves-blood-sacrifice-${level}`,
                     name: `Криваве жертвоприношення (${LEVEL_NAMES[level]})`,
                     trigger: { event: 'bonusAction' },
-                    limits: { cooldownRounds: SACRIFICE_PERIOD - 1 },
-                    condition: {
-                        type: 'hpAbove',
-                        who: 'self',
-                        percent: SACRIFICE_MIN_HP_PERCENT,
-                    },
+                    targetSide: 'any',
+                    stackable: true,
                     effects: [
                         {
                             kind: 'dealDamage',
@@ -452,18 +416,17 @@ const darkElves: LibraryRace = {
                                 percentOf: 'maxHp',
                                 value: SACRIFICE_COST_PERCENT,
                             },
-                            target: 'self',
+                            target: 'eventTarget',
                         },
                         {
                             kind: 'damageBonus',
                             filter: { kind: 'all' },
                             percent: SACRIFICE_BONUS[i],
                             target: 'self',
-                            duration: { rounds: SACRIFICE_ROUNDS[i] },
+                            duration: { rounds: SACRIFICE_ROUNDS },
                         },
                     ],
                 },
-                ...(OFFERING_BONUS[i] ? [bloodOffering(level, i)] : []),
             ],
         })
     ),

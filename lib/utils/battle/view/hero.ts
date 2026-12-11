@@ -408,7 +408,8 @@ export function bonusTargetCandidates(
 
     const pool = sided.filter((p) => isUp(p) && !isAirborne(p));
 
-    return a.targetSide || a.effects.some((e) => e.kind === 'guard')
+    return (a.targetSide && a.targetSide !== 'any') ||
+        a.effects.some((e) => e.kind === 'guard')
         ? pool.filter((p) => p.basicInfo.id !== selfId)
         : pool;
 }
