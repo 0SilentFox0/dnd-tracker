@@ -22,6 +22,7 @@ import type { Effect, Rounds } from '@/lib/utils/abilities/schema';
 import { durationOf, seg, type Segment } from '@/lib/utils/abilities/segments';
 import { hasImmunity } from '@/lib/utils/battle/resistance';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { weakenValue } from '@/lib/utils/battle/spell/weaken';
 import { durationRef } from '@/lib/utils/duration/format';
 import type { LogLine } from '@/types/text';
 
@@ -65,7 +66,7 @@ export function applyDot(
             continue;
         }
 
-        const dmg = resolveAmount(effect.damagePerRound, {
+        const rolled = resolveAmount(effect.damagePerRound, {
             owner,
             target: t,
             eventDamage: eventDamage(input.event),
@@ -75,7 +76,9 @@ export function applyDot(
             rules: ctx.rules,
         });
 
-        if (dmg <= 0) continue;
+        if (rolled <= 0) continue;
+
+        const dmg = input.weaken ? weakenValue(rolled, input.weaken) : rolled;
 
         const linkedTo = linkAnchor(
             effect.linkedToCondition,
@@ -107,6 +110,7 @@ export function applyDot(
                         ...(typeof effect.damagePerRound === 'string' && {
                             dice: effect.damagePerRound,
                         }),
+                        ...(input.weaken && { weakenPercent: input.weaken }),
                         damageType: effect.damageType,
                         ...(fromSpell && { fromSpell: true }),
                         ...(effect.tick &&
@@ -154,7 +158,7 @@ export function applyHot(
 
         if (!t || !isActive(t)) continue;
 
-        const heal = resolveAmount(effect.healPerRound, {
+        const rolled = resolveAmount(effect.healPerRound, {
             owner,
             target: t,
             eventDamage: eventDamage(input.event),
@@ -164,7 +168,9 @@ export function applyHot(
             rules: ctx.rules,
         });
 
-        if (heal <= 0) continue;
+        if (rolled <= 0) continue;
+
+        const heal = input.weaken ? weakenValue(rolled, input.weaken) : rolled;
 
         ps = replaceParticipant(
             ps,

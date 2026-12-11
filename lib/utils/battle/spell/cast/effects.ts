@@ -146,6 +146,7 @@ function runEffect(
         targetIds: ids,
         event,
         ctx: flow.ctx,
+        weaken: suppression?.percent,
     });
 
     flow.ps = r.participants;

@@ -96,3 +96,26 @@ describe('dot tick timing', () => {
         expect(applyDOTEffects(hero, [hero]).newHp).toBe(33);
     });
 });
+
+describe('weakened dice ticks', () => {
+    const diceDot = (weakenPercent?: number) =>
+        applyDOTEffects(
+            withEffects([
+                dot(undefined, {
+                    dotDamage: {
+                        damagePerRound: 5,
+                        dice: '2d6',
+                        damageType: 'acid',
+                        ...(weakenPercent && { weakenPercent }),
+                    },
+                }),
+            ])[0],
+            [],
+            () => 0.99
+        ).newHp;
+
+    it('a rerolled tick is cut by the stored percent', () => {
+        expect(diceDot()).toBe(28);
+        expect(diceDot(30)).toBe(40 - 8);
+    });
+});

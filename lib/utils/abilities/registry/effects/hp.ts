@@ -42,6 +42,7 @@ import {
     applyResistance,
     markPerTurnSpent,
 } from '@/lib/utils/battle/resistance';
+import { weakenedHeal } from '@/lib/utils/battle/spell/weaken';
 import { addActiveEffect } from '@/lib/utils/battle/turn/effects';
 import { forgoDice } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -237,7 +238,7 @@ export function applyHeal(
             continue;
         }
 
-        const amount = shares
+        const rolled = shares
             ? (shares.get(id) ?? 0)
             : resolveAmount(effect.amount, {
                   owner,
@@ -249,6 +250,8 @@ export function applyHeal(
                   participants: input.participants,
                   rules: ctx.rules,
               });
+
+        const amount = input.weaken ? weakenedHeal(rolled, input.weaken) : rolled;
 
         const before = Math.max(0, t.combatStats.currentHp);
 

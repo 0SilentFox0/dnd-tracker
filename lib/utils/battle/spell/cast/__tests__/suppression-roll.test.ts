@@ -35,7 +35,11 @@ const spellOf = (key: string, over: Partial<CastableSpell> = {}) => {
 
 const orc = () => makeParticipant({ id: 'orc' });
 
-const mage = (slots: number, marked = true): BattleParticipant => {
+const mage = (
+    slots: number,
+    marked = true,
+    marks: number[] = [30]
+): BattleParticipant => {
     const p = makeParticipant({ id: 'mage', side: ParticipantSide.ENEMY });
 
     return {
@@ -48,18 +52,20 @@ const mage = (slots: number, marked = true): BattleParticipant => {
             ...p.battleData,
             activeEffects: marked
                 ? [
-                      makeEffect('mark', {
-                          zone: { ownerId: 'orc', key: 'k' },
-                          abilityEffects: [],
-                          effects: [
-                              {
-                                  type: 'magicSuppression',
-                                  value: 30,
-                                  isPercentage: true,
-                                  damageType: CHAOS,
-                              },
-                          ],
-                      }),
+                      ...marks.map((value, i) =>
+                          makeEffect(`mark${i}`, {
+                              zone: { ownerId: 'orc', key: `k${i}` },
+                              abilityEffects: [],
+                              effects: [
+                                  {
+                                      type: 'magicSuppression',
+                                      value,
+                                      isPercentage: true,
+                                      damageType: CHAOS,
+                                  },
+                              ],
+                          })
+                      ),
                   ]
                 : [],
         },
@@ -189,5 +195,149 @@ describe('suppression coin', () => {
 
         for (const seed of [1, 2, 3, 4, 5])
             expect(run(seed)).toEqual(run(seed));
+    });
+});
+
+describe('suppression weakens healing and periodic effects', () => {
+    const custom = (
+        effects: CastableSpell['definition']['effects'],
+        targeting: CastableSpell['definition']['targeting'],
+        groupId = CHAOS
+    ) =>
+        spellOf('eldritch-arrow', {
+            groupId,
+            definition: {
+                ...spellOf('eldritch-arrow').definition,
+                targeting,
+                effects,
+            },
+        });
+
+    const castOn = (
+        caster: BattleParticipant,
+        spell: CastableSpell,
+        side: ParticipantSide,
+        rng: () => number
+    ) => {
+        const target = {
+            ...makeParticipant({ id: 'target', hp: 100, maxHp: 500, side }),
+        };
+
+        const r = castSpell({
+            rules: DEFAULT_RULES,
+            caster,
+            spell,
+            targetIds: ['target'],
+            allParticipants: [caster, orc(), target],
+            currentRound: 1,
+            battleId: 'b',
+            diceRolls: [6, 6, 6, 6],
+            rng,
+        });
+
+        expect(r.success, 'cast failed').toBe(true);
+
+        const updated = r.allParticipantsUpdated.find(
+            (p) => p.basicInfo.id === 'target'
+        );
+
+        if (!updated) throw new Error('target');
+
+        return updated;
+    };
+
+    const healSpell = (groupId = CHAOS) =>
+        custom(
+            [{ kind: 'heal', amount: { spellRoll: 100 } }],
+            { kind: 'ally', range: 60 },
+            groupId
+        );
+
+    const healed = (
+        caster: BattleParticipant,
+        rng: () => number,
+        groupId = CHAOS
+    ) =>
+        castOn(caster, healSpell(groupId), ParticipantSide.ENEMY, rng).combatStats
+            .currentHp - 100;
+
+    it('heads: the suppressed caster heals less (dice truncated, never below the cut)', () => {
+        const free = healed(mage(2, false), TAILS);
+
+        expect(free).toBeGreaterThan(0);
+        expect(healed(mage(2), HEADS)).toBe(free - Math.trunc((free * 30) / 100));
+    });
+
+    it('tails burns a slot instead and the heal is full', () => {
+        expect(healed(mage(2), TAILS)).toBe(healed(mage(2, false), TAILS));
+    });
+
+    it('a heal of another school or from an unmarked caster is untouched', () => {
+        const free = healed(mage(2, false), HEADS);
+
+        expect(healed(mage(2), HEADS, 'Світло')).toBe(free);
+        expect(healed(mage(2, false), HEADS)).toBe(free);
+    });
+
+    it('several marks do not stack: the strongest one cuts', () => {
+        const free = healed(mage(2, false), TAILS);
+
+        expect(healed(mage(2, true, [10, 30]), HEADS)).toBe(
+            free - Math.trunc((free * 30) / 100)
+        );
+    });
+
+    const dotOn = (amount: number | string, caster: BattleParticipant) =>
+        castOn(
+            caster,
+            custom(
+                [
+                    {
+                        kind: 'dot',
+                        damagePerRound: amount,
+                        damageType: 'poison',
+                        duration: { rounds: 3 },
+                    },
+                ],
+                { kind: 'enemy', range: 60 }
+            ),
+            ParticipantSide.ALLY,
+            HEADS
+        ).battleData.activeEffects.find((e) => e.dotDamage)?.dotDamage;
+
+    it('a damage-over-time tick is cut once, when applied', () => {
+        expect(dotOn(10, mage(2, false))).toMatchObject({ damagePerRound: 10 });
+        expect(dotOn(10, mage(2))).toMatchObject({ damagePerRound: 7 });
+        expect(dotOn(1, mage(2))).toMatchObject({ damagePerRound: 1 });
+    });
+
+    it('a rerolled dice tick keeps its dice and carries the cut percent', () => {
+        expect(dotOn('1d8', mage(2))).toMatchObject({
+            dice: '1d8',
+            weakenPercent: 30,
+        });
+        expect(dotOn('1d8', mage(2, false))?.weakenPercent).toBeUndefined();
+    });
+
+    it('a heal-over-time tick is cut once, when applied', () => {
+        const hot = (caster: BattleParticipant) =>
+            castOn(
+                caster,
+                custom(
+                    [
+                        {
+                            kind: 'hot',
+                            healPerRound: 10,
+                            duration: { rounds: 3 },
+                        },
+                    ],
+                    { kind: 'ally', range: 60 }
+                ),
+                ParticipantSide.ENEMY,
+                HEADS
+            ).battleData.activeEffects.find((e) => e.hotHeal)?.hotHeal;
+
+        expect(hot(mage(2, false))).toMatchObject({ healPerRound: 10 });
+        expect(hot(mage(2))).toMatchObject({ healPerRound: 7 });
     });
 });

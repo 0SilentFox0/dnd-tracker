@@ -100,6 +100,8 @@ export interface ActiveEffect {
     dotDamage?: {
         damagePerRound: number;
         dice?: string;
+        /** Suppression cut taken when applied; rerolled dice ticks are cut by it too */
+        weakenPercent?: number;
         damageType: string;
         fromSpell?: boolean;
         tick?: 'turnEnd' | 'failedSave' | 'sourceTurnStart';

@@ -17,6 +17,7 @@ import { syncMapAuras } from '@/lib/utils/abilities/engine/effects/map-auras';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';
+import { weakenValue } from '@/lib/utils/battle/spell/weaken';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilitySource, ResolvedAbility } from '@/types/abilities';
@@ -531,18 +532,24 @@ describe('suppression marks and the school match', () => {
         expect(buffOf(ps)?.duration).toBe(3);
     });
 
-    it('leaves healing untouched', () => {
+    it('weakens healing of the suppressed school and leaves another school alone', () => {
         const heal = (orcs: BattleParticipant[]) =>
             cast('healing-word', orcs, ['friend'], [friend()]).find(
                 (p) => p.basicInfo.id === 'friend'
-            )?.combatStats.currentHp;
+            )?.combatStats.currentHp ?? 0;
 
-        expect(heal([orcWith(abilitiesOf('light', 2), 5)])).toBe(
-            heal([orcWith([], 5)])
+        const free = heal([orcWith([], 5)]);
+
+        expect(heal([orcWith(abilitiesOf('light', 2), 5)])).toBe(free);
+
+        const healed = free - 10;
+
+        expect(heal([orcWith(abilitiesOf('nature', 2), 5)]) - 10).toBe(
+            healed - Math.trunc((healed * 30) / 100)
         );
     });
 
-    it('leaves damage over time untouched', () => {
+    it('cuts the damage-over-time tick once and keeps its duration', () => {
         const dot = (orcs: BattleParticipant[]) =>
             cast('plague', orcs, ['target'], [
                 makeParticipant({ id: 'target', hp: 500, maxHp: 500 }),
@@ -554,7 +561,10 @@ describe('suppression marks and the school match', () => {
 
         const free = dot([orcWith([], 5)]);
 
-        expect(hit?.dotDamage).toEqual(free?.dotDamage);
+        expect(free?.dotDamage?.damagePerRound).toBeGreaterThan(1);
+        expect(hit?.dotDamage?.damagePerRound).toBe(
+            weakenValue(free?.dotDamage?.damagePerRound ?? 0, 30)
+        );
         expect(hit?.duration).toBe(free?.duration);
     });
 });

@@ -25,6 +25,8 @@ export interface EffectApplyInput<E extends AnyEffect = Effect> {
     targetIds: string[];
     event: AbilityEvent;
     ctx: AbilityRunContext;
+    /** Percent a suppressed caster's spell loses: heals and periodic ticks shrink once, when applied */
+    weaken?: number;
 }
 
 export interface EffectApplyResult {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
     weakenedDamageCut,
+    weakenedHeal,
     weakenEffect,
     weakenValue,
 } from '@/lib/utils/battle/spell/weaken';
@@ -31,6 +32,15 @@ describe('weakenedDamageCut', () => {
         expect(weakenedDamageCut(18, 10)).toBe(1);
         expect(weakenedDamageCut(18, 20)).toBe(3);
         expect(weakenedDamageCut(18, 30)).toBe(5);
+    });
+});
+
+describe('weakenedHeal', () => {
+    it('truncates the cut and keeps at least 1 of a heal that exists', () => {
+        expect(weakenedHeal(24, 30)).toBe(17);
+        expect(weakenedHeal(7, 10)).toBe(7);
+        expect(weakenedHeal(1, 30)).toBe(1);
+        expect(weakenedHeal(0, 30)).toBe(0);
     });
 });
 
@@ -95,7 +105,7 @@ describe('weakenEffect', () => {
         ).toMatchObject({ condition: 'stunned', duration: { rounds: 2 } });
     });
 
-    it('leaves healing, damage over time and direct damage untouched', () => {
+    it('leaves healing, ticks and direct damage to their own appliers', () => {
         const untouched: Effect[] = [
             { kind: 'heal', amount: 10 },
             { kind: 'tempHp', amount: 10 },
