@@ -106,6 +106,7 @@
   "abilityTargetRequired": "Оберіть ціль для цього вміння",
   "abilityTargetInvalid": "Недопустима ціль для цього вміння",
   "targetAirborne": "Ціль у повітрі — її не можна обрати",
+  "targetNotVisible": "Ви не бачите цілі",
   "bonusTargetMustBeDead": "Ціль має бути мертвою",
   "spellTooManyTargets": "Забагато цілей для цього закляття",
   "slotTooLow": "Слот нижчого кола, ніж заклинання",

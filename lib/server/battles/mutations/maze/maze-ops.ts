@@ -438,6 +438,10 @@ const look: OpHandler<'look'> = (ctx, { map, grid }, body) => {
         if (rect.x + rect.w > map.cols || rect.y + rect.h > map.rows)
             rejectAction(MAZE_TEXTS.zoneOutside);
 
+    for (const l of body.look?.lights ?? [])
+        if (l.x >= map.cols || l.y >= map.rows)
+            rejectAction(MAZE_TEXTS.zoneOutside);
+
     const maze: MazeConfig = { ...grid.maze, look: body.look ?? undefined };
 
     if (!body.look) delete maze.look;

@@ -192,6 +192,10 @@ export const MAZE_LIMITS = {
     teleportPairs: 10,
     fogPatches: 20,
     lookZones: 12,
+    lookLights: 24,
+    lightRadius: 12,
+    emissiveLightRadius: 2,
+    emissiveLights: 48,
 } as const;
 
 export const BATTLE_SELECT_TRIGGER_CLASS =

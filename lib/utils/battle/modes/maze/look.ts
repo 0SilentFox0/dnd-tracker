@@ -31,7 +31,7 @@ export const DEFAULT_MAZE_LOOK: MazeLook = {
 export const lookOf = (maze: { look?: MazeLook }): MazeLook =>
     maze.look ?? DEFAULT_MAZE_LOOK;
 
-function floorAt(look: MazeLook, x: number, y: number): number {
+export function floorAt(look: MazeLook, x: number, y: number): number {
     const zones = look.zones ?? [];
 
     for (let i = zones.length - 1; i >= 0; i--) {

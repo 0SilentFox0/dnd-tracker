@@ -27,6 +27,19 @@ export const mazeLookSchema = z.object({
         )
         .max(MAZE_LIMITS.lookZones)
         .optional(),
+    lights: z
+        .array(
+            z.object({
+                x: z.number().int().min(0).max(59),
+                y: z.number().int().min(0).max(59),
+                radius: z.number().min(1).max(MAZE_LIMITS.lightRadius),
+                color: z.string().regex(/^#[0-9a-f]{6}$/i),
+                intensity: z.number().min(0).max(1),
+                flicker: z.number().min(0).max(1),
+            })
+        )
+        .max(MAZE_LIMITS.lookLights)
+        .optional(),
 });
 
 const illusionDisguiseSchema = z.object({

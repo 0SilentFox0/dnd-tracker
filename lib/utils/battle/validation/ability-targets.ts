@@ -9,7 +9,7 @@ import {
     deadTargetRules,
     isEligibleDeadTarget,
 } from '@/lib/utils/abilities/target-rules';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { isHostile, modeTargetHiddenText } from '@/lib/utils/battle/modes/engine';
 import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
@@ -51,6 +51,16 @@ export function assertAbilityTargets(
 
     if (owner && targets.some((t) => t && !canInteract(owner, t)))
         throw new BattleRuleError('invalid_target', REJECT.targetOffMap);
+
+    if (
+        owner &&
+        map &&
+        targets.some((t) => t && modeTargetHiddenText(map, owner, [t]))
+    )
+        throw new BattleRuleError(
+            'invalid_target',
+            API_ERRORS.TARGET_NOT_VISIBLE
+        );
 
     if (targets.length === 0 && needsBonusTarget(ability, onMap)) {
         throw new BattleRuleError(

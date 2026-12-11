@@ -54,10 +54,20 @@ export interface MazeLookZone {
     floor: number;
 }
 
+export interface MazeLight {
+    x: number;
+    y: number;
+    radius: number;
+    color: string;
+    intensity: number;
+    flicker: number;
+}
+
 export interface MazeLook {
     floor: number;
     wall: string;
     zones?: MazeLookZone[];
+    lights?: MazeLight[];
 }
 
 export interface MazeConfig {

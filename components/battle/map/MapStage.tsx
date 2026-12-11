@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 
 import { ArtCanvas } from './art/ArtCanvas';
 import { ArtLightsLayer } from './art/ArtLightsLayer';
+import { LightingCanvas } from './art/LightingCanvas';
 import { DoorMenu } from './edges/DoorMenu';
 import { EdgeEditor } from './edges/EdgeEditor';
 import { FogWindowContext } from './fog/fog-window-context';
@@ -34,6 +35,7 @@ import {
     cellsOf,
     gridMetrics,
     gridOf,
+    mapPixelSize,
     showsBackground,
     unitOf,
 } from '@/lib/utils/battle/grid';
@@ -317,6 +319,10 @@ function MapStageImpl({
                 <HazardTags map={map} round={round} cellPx={cellPx} />
             )}
             <SegmentBars map={map} cellPx={cellPx} />
+            <LightingCanvas
+                map={map}
+                css={mapPixelSize(map, cellPx, grid)}
+            />
             {fog && (
                 <FogWindowContext.Provider value={gridWindow}>
                     <MapFogLayer map={map} cellPx={cellPx} {...fog} />

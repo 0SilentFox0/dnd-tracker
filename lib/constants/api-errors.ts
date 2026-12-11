@@ -113,6 +113,7 @@ export const API_ERRORS = {
     ABILITY_TARGET_REQUIRED: 'errors.abilityTargetRequired',
     ABILITY_TARGET_INVALID: 'errors.abilityTargetInvalid',
     TARGET_AIRBORNE: 'errors.targetAirborne',
+    TARGET_NOT_VISIBLE: 'errors.targetNotVisible',
     BONUS_TARGET_MUST_BE_DEAD: 'errors.bonusTargetMustBeDead',
     SPELL_TOO_MANY_TARGETS: 'errors.spellTooManyTargets',
     SLOT_TOO_LOW: 'errors.slotTooLow',

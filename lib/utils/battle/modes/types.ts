@@ -6,7 +6,7 @@ import type {
 } from '@/lib/utils/battle/store/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridKind, GridPoint, MazeLight } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 export interface ModeView {
@@ -115,6 +115,7 @@ export interface ModeEngineHooks<C> {
         neighbour: BattleParticipant;
     }): boolean;
     walls?(args: { config: C; map: BattleMapConfig }): readonly string[];
+    lights?(args: { config: C; map: BattleMapConfig }): readonly MazeLight[];
     lineBlocked?(args: {
         config: C;
         map: BattleMapConfig;

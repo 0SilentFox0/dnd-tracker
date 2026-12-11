@@ -8,6 +8,7 @@ import {
     maskParticipantBy,
     maskQueueBy,
 } from './illusion-mask';
+import { mazeLitCells } from './light';
 import { isMazeHero, isPlaced } from './status';
 import {
     seesParticipant,
@@ -33,9 +34,11 @@ import {
     filterQueueByView,
     type QueueEntry,
 } from '@/lib/utils/battle/view/queue';
+import { canSee } from '@/lib/utils/battle/vision/can-see';
+import { sightEnvOf } from '@/lib/utils/battle/vision/sight';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
 export type MazeRole = 'dm' | 'player' | 'spectator';
 
@@ -173,13 +176,28 @@ export function deriveMazeView({
 
     const visibleIds = new Set(own.map(idOf));
 
+    const litCells = mazeLitCells(grid);
+
+    const litScene = {
+        ...sightEnvOf(map, participants),
+        staticLit: (c: GridPoint) => litCells.has(cellKey(c)),
+    };
+
     for (const p of participants) {
         if (visibleIds.has(idOf(p)) || !isPlaced(p) || isEscaped(p)) continue;
 
+        const at = p.battleData.position;
+
         if (
-            viewers.some((v) =>
-                seesParticipant(grid, cells, v.position, p.battleData.position)
-            )
+            own.some((o) => {
+                const v = viewpointOf(o);
+
+                return (
+                    !!v &&
+                    seesParticipant(grid, cells, v.position, at) &&
+                    canSee(o, at, litScene)
+                );
+            })
         )
             visibleIds.add(idOf(p));
     }
