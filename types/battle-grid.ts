@@ -48,8 +48,20 @@ export interface IllusionGroup {
 
 export type MazeShape = 'square' | 'circle' | 'diamond';
 
+export interface MazeLookZone {
+    rect: { x: number; y: number; w: number; h: number };
+    floor: number;
+}
+
+export interface MazeLook {
+    floor: number;
+    wall: string;
+    zones?: MazeLookZone[];
+}
+
 export interface MazeConfig {
     shape?: MazeShape;
+    look?: MazeLook;
     walls: string[];
     exit: GridPoint | null;
     difficulty: MazeDifficulty;
