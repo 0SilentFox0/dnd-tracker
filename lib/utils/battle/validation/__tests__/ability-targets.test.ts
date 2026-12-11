@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+
+import { ParticipantSide } from '@/lib/constants/battle';
+import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
+import type { ResolvedAbility } from '@/types/abilities';
+import type { BattleParticipant } from '@/types/battle';
+
+const ability = (targetSide: 'allyOrSelf' | 'ally'): ResolvedAbility =>
+    ({
+        key: 'k',
+        name: 'Sacrifice',
+        trigger: { event: 'bonusAction' },
+        targetSide,
+        effects: [
+            {
+                kind: 'dealDamage',
+                amount: { percentOf: 'maxHp', value: 10 },
+                target: 'eventTarget',
+            },
+        ],
+        source: { type: 'skill', id: 's', name: 'S' },
+    }) as ResolvedAbility;
+
+const owner = createMockParticipant();
+
+const withId = (
+    id: string,
+    over: Partial<BattleParticipant> = {}
+): BattleParticipant =>
+    createMockParticipant({
+        basicInfo: { ...owner.basicInfo, id },
+        ...over,
+    });
+
+const mate = withId('mate');
+
+const foe = createMockParticipant({
+    basicInfo: { ...owner.basicInfo, id: 'foe', side: ParticipantSide.ENEMY },
+});
+
+const dead = withId('dead', {
+    combatStats: { ...owner.combatStats, currentHp: 0, status: 'dead' },
+} as Partial<BattleParticipant>);
+
+const all = [owner, mate, foe, dead];
+
+const check = (a: ResolvedAbility, id: string) =>
+    assertAbilityTargets(a, all, [id], { owner });
+
+describe('assertAbilityTargets with targetSide allyOrSelf', () => {
+    const a = ability('allyOrSelf');
+
+    it('accepts the owner and an ally', () => {
+        expect(check(a, owner.basicInfo.id)).toEqual([owner.basicInfo.id]);
+        expect(check(a, 'mate')).toEqual(['mate']);
+    });
+
+    it('rejects an enemy', () => {
+        expect(() => check(a, 'foe')).toThrow(
+            expect.objectContaining({ code: 'invalid_target' })
+        );
+    });
+
+    it('rejects an inactive ally', () => {
+        expect(() => check(a, 'dead')).toThrow(
+            expect.objectContaining({ code: 'invalid_target' })
+        );
+    });
+
+    it('plain ally still rejects the owner', () => {
+        expect(() => check(ability('ally'), owner.basicInfo.id)).toThrow(
+            expect.objectContaining({ code: 'invalid_target' })
+        );
+    });
+});

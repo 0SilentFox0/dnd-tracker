@@ -97,12 +97,15 @@ export function assertAbilityTargets(
 
             const wrongSide =
                 (ability.targetSide === 'enemy' && !isHostile(map, owner, t)) ||
-                (ability.targetSide === 'ally' && isHostile(map, owner, t));
+                ((ability.targetSide === 'ally' ||
+                    ability.targetSide === 'allyOrSelf') &&
+                    isHostile(map, owner, t));
 
             if (
                 wrongSide ||
                 !isActive(t) ||
                 (ability.targetSide !== 'any' &&
+                    ability.targetSide !== 'allyOrSelf' &&
                     t.basicInfo.id === owner.basicInfo.id)
             )
                 throw new BattleRuleError(

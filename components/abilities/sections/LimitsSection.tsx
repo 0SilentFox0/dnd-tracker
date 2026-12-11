@@ -26,7 +26,7 @@ const LIMIT_FIELD_NAMES = [
     'chance',
 ] as const;
 
-const TARGET_SIDES = ['enemy', 'ally', 'any'] as const;
+const TARGET_SIDES = ['enemy', 'ally', 'any', 'allyOrSelf'] as const;
 
 export function LimitsSection({
     ability,
@@ -37,6 +37,15 @@ export function LimitsSection({
     const t = useTranslations('abilities.limits');
 
     const ts = useTranslations('spellEditor');
+
+    const sideLabel = (side: (typeof TARGET_SIDES)[number]) => {
+        if (side === 'any') return ts('basic.reactionOn.any');
+
+        if (side === 'allyOrSelf')
+            return `${ts('basic.reactionOn.self')} / ${ts('power.sides.ally')}`;
+
+        return ts(`power.sides.${side}`);
+    };
 
     const { classColumns: columns, itemCharges } = useAbilityEditor();
 
@@ -355,7 +364,7 @@ export function LimitsSection({
                             optional: true,
                             options: TARGET_SIDES.map((value) => ({
                                 value,
-                                label: value === 'any' ? ts('basic.reactionOn.any') : ts(`power.sides.${value}`),
+                                label: sideLabel(value),
                             })),
                         }}
                         path={`${path}.targetSide`}

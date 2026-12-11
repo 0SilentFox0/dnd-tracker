@@ -217,7 +217,7 @@ describe('editor helpers', () => {
             id: 'a',
             name: 'Т',
             trigger: { event: 'bonusAction' },
-            targetSide: 'ally',
+            targetSide: 'allyOrSelf',
             effects: [
                 {
                     kind: 'dealDamage',
@@ -227,7 +227,7 @@ describe('editor helpers', () => {
             ],
         } as Ability;
 
-        expect(changeTriggerEvent(a, 'action').targetSide).toBe('ally');
+        expect(changeTriggerEvent(a, 'action').targetSide).toBe('allyOrSelf');
 
         const hit = changeTriggerEvent(a, 'hit');
 

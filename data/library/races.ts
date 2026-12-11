@@ -407,7 +407,7 @@ const darkElves: LibraryRace = {
                     id: `dark-elves-blood-sacrifice-${level}`,
                     name: `Криваве жертвоприношення (${LEVEL_NAMES[level]})`,
                     trigger: { event: 'bonusAction' },
-                    targetSide: 'any',
+                    targetSide: 'allyOrSelf',
                     stackable: true,
                     effects: [
                         {

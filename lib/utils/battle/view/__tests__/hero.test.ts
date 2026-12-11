@@ -328,7 +328,7 @@ describe('canCastBonusSpell', () => {
 });
 
 describe('targetSide', () => {
-    const damage = (targetSide?: 'enemy' | 'ally' | 'any') =>
+    const damage = (targetSide?: 'enemy' | 'ally' | 'any' | 'allyOrSelf') =>
         ability({
             ...(targetSide && { targetSide }),
             effects: [
@@ -368,6 +368,13 @@ describe('targetSide', () => {
             [me.basicInfo.id, 'foe', 'mate'].sort()
         );
         expect(ids(damage('enemy'))).toEqual(['foe']);
+    });
+
+    it('allyOrSelf offers the hero and allies, never an enemy', () => {
+        expect(bonusTargetSide(damage('allyOrSelf'))).toBe('allyOrSelf');
+        expect(ids(damage('allyOrSelf')).sort()).toEqual(
+            [me.basicInfo.id, 'mate'].sort()
+        );
     });
 
     it('has no effect on an ability that aims at nobody', () => {

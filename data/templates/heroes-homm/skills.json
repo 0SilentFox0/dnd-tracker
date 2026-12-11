@@ -2387,7 +2387,7 @@
         "trigger": {
           "event": "bonusAction"
         },
-        "targetSide": "any",
+        "targetSide": "allyOrSelf",
         "stackable": true,
         "effects": [
           {
@@ -2427,7 +2427,7 @@
         "trigger": {
           "event": "bonusAction"
         },
-        "targetSide": "any",
+        "targetSide": "allyOrSelf",
         "stackable": true,
         "effects": [
           {
@@ -2467,7 +2467,7 @@
         "trigger": {
           "event": "bonusAction"
         },
-        "targetSide": "any",
+        "targetSide": "allyOrSelf",
         "stackable": true,
         "effects": [
           {

@@ -277,7 +277,7 @@ const isManeuver = (a: ResolvedAbility) =>
 
 const HOSTILE = new Set(['dealDamage', 'dot', 'applyCondition']);
 
-export type AbilityTargetSide = ParticipantSide | 'any';
+export type AbilityTargetSide = ParticipantSide | 'any' | 'allyOrSelf';
 
 export function bonusTargetSide(a: ResolvedAbility): AbilityTargetSide | null {
     if (isManeuver(a)) return ParticipantSide.ENEMY;
@@ -408,7 +408,9 @@ export function bonusTargetCandidates(
 
     const pool = sided.filter((p) => isUp(p) && !isAirborne(p));
 
-    return (a.targetSide && a.targetSide !== 'any') ||
+    return (a.targetSide &&
+        a.targetSide !== 'any' &&
+        a.targetSide !== 'allyOrSelf') ||
         a.effects.some((e) => e.kind === 'guard')
         ? pool.filter((p) => p.basicInfo.id !== selfId)
         : pool;

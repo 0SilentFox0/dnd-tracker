@@ -66,14 +66,14 @@ describe('dark elves Blood Sacrifice', () => {
             }
     });
 
-    it('is one bonus-action button per level, any side, stackable, no cooldown and no HP gate', () => {
+    it('is one bonus-action button per level, ally-or-self side, stackable, no cooldown and no HP gate', () => {
         for (let i = 0; i < 3; i += 1) {
             expect(sacrifice(i)?.abilities).toHaveLength(1);
 
             const a = sacrifice(i)?.abilities[0];
 
             expect(a?.id).toMatch(/^dark-elves-blood-sacrifice-/);
-            expect(a?.targetSide).toBe('any');
+            expect(a?.targetSide).toBe('allyOrSelf');
             expect(a?.stackable).toBe(true);
             expect(a?.maxStacks).toBeUndefined();
             expect(a?.limits).toBeUndefined();

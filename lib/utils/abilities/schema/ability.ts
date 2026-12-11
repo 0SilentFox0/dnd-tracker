@@ -258,7 +258,7 @@ export const AbilitySchema = z
         stackable: z.boolean().optional(),
         maxStacks: z.number().int().min(1).optional(),
         maxTargets: z.number().int().min(1).optional(),
-        targetSide: z.enum(['enemy', 'ally', 'any']).optional(),
+        targetSide: z.enum(['enemy', 'ally', 'any', 'allyOrSelf']).optional(),
         params: AbilityParamsSchema.optional(),
         save: z
             .object({

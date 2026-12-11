@@ -268,8 +268,8 @@ describe('targetSide', () => {
         return r.success ? [] : r.error.issues.map((i) => i.message);
     };
 
-    it('accepts ally, enemy and any on a button ability aimed at the event target', () => {
-        for (const targetSide of ['ally', 'enemy', 'any'])
+    it('accepts ally, enemy, any and allyOrSelf on a button ability aimed at the event target', () => {
+        for (const targetSide of ['ally', 'enemy', 'any', 'allyOrSelf'])
             expect(messages({ ...offering, targetSide })).toEqual([]);
     });
 

@@ -83,9 +83,9 @@ const stacksOf = (ps: BattleParticipant[]) =>
         e.abilityKey?.startsWith(sacrifice.key)
     );
 
-describe('Blood Sacrifice (any-side, stackable, self or ally pays)', () => {
+describe('Blood Sacrifice (allyOrSelf, stackable, self or ally pays)', () => {
     it('the hero can pay himself: loses 10% of max HP, gets one stack, spends the bonus action', async () => {
-        expect(sacrifice.targetSide).toBe('any');
+        expect(sacrifice.targetSide).toBe('allyOrSelf');
 
         const out = await use([heroOf(), foe], sacrifice, ['hero']);
 
@@ -187,11 +187,10 @@ describe('Blood Sacrifice (any-side, stackable, self or ally pays)', () => {
         ).rejects.toThrow(expect.objectContaining({ code: 'invalid_target' }));
     });
 
-    it('under targetSide any an enemy is a legal payer too (open owner decision)', async () => {
-        const out = await use([heroOf(), mate(), foe], sacrifice, ['foe']);
-
-        expect(byId(out.participants, 'foe').combatStats.currentHp).toBe(18);
-        expect(stacksOf(out.participants)).toHaveLength(1);
+    it('rejects an enemy as the payer', async () => {
+        await expect(
+            use([heroOf(), mate(), foe], sacrifice, ['foe'])
+        ).rejects.toThrow(expect.objectContaining({ code: 'invalid_target' }));
     });
 
     it('rejects an ally that is already down', async () => {
