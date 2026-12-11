@@ -39,6 +39,7 @@ import {
     showsBackground,
     unitOf,
 } from '@/lib/utils/battle/grid';
+import { wallThicknessOf } from '@/lib/utils/canvas/map-art/paint-walls';
 
 const ArtStampsLayer = dynamic(
     () => import('./art/ArtStampsLayer').then((m) => m.ArtStampsLayer),
@@ -266,6 +267,7 @@ function MapStageImpl({
                         pxPerUnit={pxPerUnit}
                         rotated={rotated}
                         showLock={doorsTool?.showLock ?? doorLocks ?? false}
+                        thickness={wallThicknessOf(stageArt?.scene ?? {})}
                         onPress={doorPress}
                     />
                 )}
