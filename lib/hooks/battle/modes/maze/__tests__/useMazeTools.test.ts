@@ -260,6 +260,30 @@ describe('useMazeTools', () => {
         expect(tools().state.tool).toBe('none');
     });
 
+    it('«Динамічне світло» вмикає darkness і вимикає назад через map-light', () => {
+        const off = setup();
+
+        expect(off.tools().state.dynamicLight).toBe(false);
+        act(() => off.tools().actions.toggleDynamicLight());
+        expect(off.scene.value.actions.mapLight.mutate).toHaveBeenCalledWith({
+            ambientLight: 'darkness',
+        });
+
+        const scene = fakeScene({
+            isDM: true,
+            map: { ...mazeMap({}, 8, 6), ambientLight: 'darkness' },
+        });
+        const { result } = renderHook(() => useMazeTools(), {
+            wrapper: scene.wrapper,
+        });
+
+        expect(result.current?.state.dynamicLight).toBe(true);
+        act(() => result.current?.actions.toggleDynamicLight());
+        expect(scene.value.actions.mapLight.mutate).toHaveBeenCalledWith({
+            ambientLight: null,
+        });
+    });
+
     it('світло/темрява, розкидати старти, перетасувати', () => {
         const { tools, mutate } = setup({ dark: true });
 

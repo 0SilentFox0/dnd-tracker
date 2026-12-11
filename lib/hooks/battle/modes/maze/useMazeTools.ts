@@ -52,6 +52,7 @@ export type MazeReshuffleMode = 'walls' | 'scatter' | 'tunnel';
 export interface MazeToolsState {
     tool: MazeTool;
     dark: boolean;
+    dynamicLight: boolean;
     canGenerate: boolean;
     awaitingExit: boolean;
     zoneFrom: GridPoint | null;
@@ -67,6 +68,7 @@ export interface MazeToolsActions {
         opts: { teleportPairs: number; fogPatches: number }
     ): void;
     toggleDark(): void;
+    toggleDynamicLight(): void;
     scatterStarts(): void;
     paintAll(patch: Partial<Pick<MazeLook, 'floor' | 'wall'>>): void;
     paintZone(floor: number): void;
@@ -115,6 +117,8 @@ export function useMazeTools(): MazeTools | null {
     const { mutate } = actions.maze;
 
     const { mutate: addParticipant } = actions.addParticipant;
+
+    const { mutate: setAmbientLight } = actions.mapLight;
 
     const send = useCallback(
         (data: MazeActionData, onSettled?: () => void) =>
@@ -304,6 +308,13 @@ export function useMazeTools(): MazeTools | null {
         [send, dark]
     );
 
+    const dynamicLight = battle.map?.ambientLight === 'darkness';
+
+    const toggleDynamicLight = useCallback(
+        () => setAmbientLight({ ambientLight: dynamicLight ? null : 'darkness' }),
+        [setAmbientLight, dynamicLight]
+    );
+
     const scatterStarts = useCallback(
         () => send({ op: 'scatterStarts' }),
         [send]
@@ -365,12 +376,13 @@ export function useMazeTools(): MazeTools | null {
         () => ({
             tool,
             dark,
+            dynamicLight,
             canGenerate,
             awaitingExit,
             zoneFrom: state.zoneFrom,
             heroes,
         }),
-        [tool, dark, canGenerate, awaitingExit, state.zoneFrom, heroes]
+        [tool, dark, dynamicLight, canGenerate, awaitingExit, state.zoneFrom, heroes]
     );
 
     const toolsActions = useMemo(
@@ -380,6 +392,7 @@ export function useMazeTools(): MazeTools | null {
             generate,
             reshuffle,
             toggleDark,
+            toggleDynamicLight,
             scatterStarts,
             paintAll,
             paintZone,
@@ -392,6 +405,7 @@ export function useMazeTools(): MazeTools | null {
             generate,
             reshuffle,
             toggleDark,
+            toggleDynamicLight,
             scatterStarts,
             paintAll,
             paintZone,

@@ -75,7 +75,7 @@ export function MazeToolbar({
     const { battle } = useBattleSceneData();
 
     const {
-        state: { canGenerate, tool, dark, heroes },
+        state: { canGenerate, tool, dark, dynamicLight, heroes },
         actions,
         asHero,
         illusion,
@@ -114,6 +114,13 @@ export function MazeToolbar({
             </ToolButton>
             <ToolButton tall={tall} active={dark} onClick={actions.toggleDark}>
                 {t('toolbar.dark')}
+            </ToolButton>
+            <ToolButton
+                tall={tall}
+                active={dynamicLight}
+                onClick={actions.toggleDynamicLight}
+            >
+                {t('toolbar.dynamicLight')}
             </ToolButton>
             {canGenerate && (
                 <ToolButton tall={tall} onClick={actions.scatterStarts}>

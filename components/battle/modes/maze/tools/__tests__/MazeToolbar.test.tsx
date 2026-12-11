@@ -89,6 +89,28 @@ describe('MazeToolbar', () => {
         expect(queryByRole('button', { name: 'Розкидати старти' })).toBeNull();
     });
 
+    it('«Динамічне світло» шле map-light darkness, а при darkness — скидає', () => {
+        const scene = fakeScene({ isDM: true, map: mazeMap({}) });
+
+        const Wrapper = scene.wrapper;
+
+        const { getByRole } = render(
+            <Wrapper>
+                <TooltipProvider>
+                    <BattleMapPanel phone={false} />
+                </TooltipProvider>
+            </Wrapper>
+        );
+
+        const button = getByRole('button', { name: 'Динамічне світло' });
+
+        expect(button.getAttribute('aria-pressed')).toBe('false');
+        fireEvent.click(button);
+        expect(scene.value.actions.mapLight.mutate).toHaveBeenCalledWith({
+            ambientLight: 'darkness',
+        });
+    });
+
     it('«Підміна» відкриває діалог підміни союзників', () => {
         const { getByRole } = panel();
 
@@ -235,6 +257,7 @@ function ToolbarWithAsHero() {
             canGenerate: false,
             tool: 'none',
             dark: false,
+            dynamicLight: false,
             awaitingExit: false,
             zoneFrom: null,
             heroes: [{ id: 'me', name: 'Фрейда' }],
@@ -243,6 +266,7 @@ function ToolbarWithAsHero() {
             setTool: vi.fn(),
             clickCell: vi.fn(),
             toggleDark: vi.fn(),
+            toggleDynamicLight: vi.fn(),
             scatterStarts: vi.fn(),
             generate: vi.fn(),
             reshuffle: vi.fn(),

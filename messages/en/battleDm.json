@@ -151,7 +151,8 @@
       "asHeroExitLabel": "Turn off \"Through a player's eyes\"",
       "asHeroExit": "Turn off",
       "illusion": "Swap",
-      "look": "Look"
+      "look": "Look",
+      "dynamicLight": "Dynamic light"
     },
     "darkScreen": "Darkness",
     "marks": {
