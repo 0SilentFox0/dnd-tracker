@@ -32,6 +32,14 @@ The first mode: pure geometry/vision/generator, server wake-up in `afterMutation
 - **Рендер:** хук `lights?` у `ModeEngineHooks` (`modeLights`), `LightingCanvas` (під токенами, над `SegmentBars`): полігон видимості кожного світла (`vision/polygon.ts`, кутовий sweep по `modeWalls`) кешується по `[lights, walls]`, `paintLighting` малює завісу темряви з отворами + кольорове сяйво; мерехтіння лише при `useFogQuality() === 'live'` (ticker 20 fps), інакше один кадр.
 - **UI:** інструмент `light` у `useMazeTools` (клік ставить/прибирає лампу), пресети `MAZE_LIGHT_PRESETS` у `MazeLookDialog`.
 
+### Раунд 2 (maze, пакети a/b1/b2/c)
+
+- **Камера:** ДМ-зум не обмежений 100%; гравцю — фіксоване вікно навколо героя (`lib/constants/battle.ts`, `useMapCamera`/`camera.ts`); прозорість сітки — через `map-light`-мутацію (`MapLightPicker`).
+- **Вигляд = плитка:** `MazeLook.paint` — RLE-чанки підлоги (`look-paint.ts`: `lookFloorGrid` кешований по обʼєкту `look`, `paintCells`/`paintRect`/`fitPaint`); пріоритет paint > zones > `floor`. Валідація — `maze-look-op.ts` (op `look`), обрізання при зміні розміру — `fitLook`.
+- **UI:** бічна панель `MazeLookPanel` (пензель клітинка/зона/усе, `MazeTexturePalette`, `MazeCellPainter`, розділ світла) замість модалки; логіка в `useMazeLook`/`useMazeCellStroke`; світло — через `tools.look.light`.
+- **Стіни:** скруглені кути, малювання `beginPath` (не `Path2D`) у `paint-walls.ts`.
+- **Setup:** тип карти «Лабіринт» — `MazeSetupPanel` + `mazeSetupMap` (`modes/maze/setup.ts`, чиста; лампи `scatterMazeLights`), `useMazeSetup`; core бачить лише шви `ModeSection`/`QuickStartTile`/`MapQuickStart` (quickStart-плитка), без `setSize`.
+
 ## Spell terrain (P4)
 
 Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they live in `map.terrain` / `map.spellZones` and are read by `grid/*` and `spell/zone-*`. Map modes neither import nor change them; the maze never fires zone triggers.

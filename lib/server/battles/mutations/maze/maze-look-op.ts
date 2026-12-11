@@ -1,8 +1,7 @@
 import { edited, type OpHandler } from './maze-op-types';
 
 import { isFloorCode } from '@/lib/constants/map-art/materials';
-import { CHUNK_SIDE } from '@/lib/utils/battle/map-storage/chunk-key';
-import { parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
+import { CHUNK_SIDE, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import { rejectAction } from '@/lib/utils/battle/store';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
@@ -14,7 +13,7 @@ function assertPaint(paint: Record<string, string>, cols: number, rows: number):
 
         if (!at) return rejectAction(MAZE_TEXTS.zoneOutside);
 
-        if ( at.cx * CHUNK_SIDE >= cols || at.cy * CHUNK_SIDE >= rows)
+        if (at.cx * CHUNK_SIDE >= cols || at.cy * CHUNK_SIDE >= rows)
             rejectAction(MAZE_TEXTS.zoneOutside);
 
         let cells: Uint16Array;

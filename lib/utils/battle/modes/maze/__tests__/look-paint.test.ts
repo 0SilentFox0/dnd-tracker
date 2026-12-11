@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { floorAt } from '../floor-at';
 import { fitPaint, lookFloorGrid, paintCells, paintRect } from '../look-paint';
 
 import { FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
@@ -9,6 +8,8 @@ import type { MazeLook } from '@/types/battle-grid';
 const [A, B] = [FLOOR_MATERIALS[0].code, FLOOR_MATERIALS[1].code];
 
 const base: MazeLook = { floor: A, wall: 'stone' };
+
+const floorAt = (l: MazeLook, x: number, y: number) => lookFloorGrid(l)(x, y);
 
 const dims = { cols: 40, rows: 40 };
 

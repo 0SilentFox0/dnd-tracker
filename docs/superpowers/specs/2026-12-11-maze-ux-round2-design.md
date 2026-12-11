@@ -122,3 +122,7 @@
 2. **(b)** — два кроки одним імплементером: (b1) модель `paint` + сервер + `look-paint` + `paint-walls`; (b2) панель/пензель/світло + видалення діалогу. b2 залежить від b1.
 3. **(c)** — після b (палітра); не змінює серверних мутацій.
 Після кожного пакета: `pnpm cycles`, `pnpm exec tsc --noEmit` (один раз), eslint по змінених файлах, `pnpm test:related <files>`; наприкінці — `pnpm test:ratchets`, `vitest --changed=main '--project=!ratchets'`, `/simplify` (1 агент), Opus review, docs (`map-modes.md`: розділ «Вигляд» — `paint`, панель, `playerWindow`, setup), живий прогін.
+
+## Статус реалізації
+
+Реалізовано пакети (a), (b1), (b2), (c) + simplify. Відхилення від спеку: скруглені кути малюються через `beginPath` замість `Path2D`; світло в панелі йде через `tools.look.light`; у setup використано quickStart-плитку (`QuickStartTile`); `setSize` не додавався; у (c) нових i18n-ключів 0 (бюджет uk `[id]/battles` не збільшено). Не злито, не запушено; чекає живої перевірки й Opus review.

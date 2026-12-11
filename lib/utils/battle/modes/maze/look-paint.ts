@@ -1,5 +1,5 @@
 import { decodeFloors, encodeFloors, type FloorChunks } from '@/lib/utils/battle/map-art/floors';
-import { CHUNK_CELLS, CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
+import { CHUNK_CELLS, CHUNK_SIDE, chunkKey, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import type { GridPoint, MazeLook } from '@/types/battle-grid';
 
 interface Dims {
@@ -100,7 +100,11 @@ export function fitPaint(
     const chunks = decodeFloors(paint);
 
     for (const [key, cells] of Object.entries(chunks)) {
-        const [cx, cy] = key.split(':').map(Number);
+        const at = parseChunkKey(key);
+
+        if (!at) continue;
+
+        const { cx, cy } = at;
 
         for (let i = 0; i < cells.length; i++) {
             const x = cx * CHUNK_SIDE + (i % CHUNK_SIDE);
