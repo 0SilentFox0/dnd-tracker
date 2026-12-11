@@ -5,7 +5,10 @@ import { lineClear } from './vision';
 import { MAZE_LIMITS } from '@/lib/constants/battle';
 import { EMISSIVE_FLOOR_CODES } from '@/lib/constants/map-art/emissive-floors';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
-import type { GridPoint, MazeConfig, MazeLight } from '@/types/battle-grid';
+import type { CanSeeScene } from '@/lib/utils/battle/vision/can-see';
+import { sightEnvOf } from '@/lib/utils/battle/vision/sight';
+import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig, GridPoint, MazeConfig, MazeLight } from '@/types/battle-grid';
 
 const EMISSIVE_COLOR = '#ff6a1f';
 
@@ -87,4 +90,17 @@ export function mazeLitCells(grid: MazeGrid): ReadonlySet<string> {
     litCache.set(grid.maze, lit);
 
     return lit;
+}
+
+export function mazeLitScene(
+    map: BattleMapConfig | null | undefined,
+    grid: MazeGrid,
+    participants: BattleParticipant[]
+): CanSeeScene {
+    const lit = mazeLitCells(grid);
+
+    return {
+        ...sightEnvOf(map, participants),
+        staticLit: (c) => lit.has(cellKey(c)),
+    };
 }

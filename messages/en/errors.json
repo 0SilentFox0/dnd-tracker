@@ -106,7 +106,6 @@
   "abilityTargetRequired": "Choose a target for this ability",
   "abilityTargetInvalid": "Invalid target for this ability",
   "targetAirborne": "The target is airborne — it cannot be chosen",
-  "targetNotVisible": "You cannot see the target",
   "bonusTargetMustBeDead": "The target must be dead",
   "spellTooManyTargets": "Too many targets for this spell",
   "slotTooLow": "Slot level is lower than the spell",

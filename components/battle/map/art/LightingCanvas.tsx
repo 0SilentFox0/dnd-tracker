@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 import { useFogQuality } from '@/lib/hooks/common';
-import { UNIT } from '@/lib/utils/battle/grid';
+import { UNIT, unitOf } from '@/lib/utils/battle/grid';
 import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
 import { modeLights, modeWalls } from '@/lib/utils/battle/modes/engine';
 import { visibilityPolygon } from '@/lib/utils/battle/vision/polygon';
@@ -41,9 +41,9 @@ export function LightingCanvas({ map, css }: Props) {
         return lights.map((light) => ({
             light,
             polygon: visibilityPolygon(
-                { x: (light.x + 0.5) * UNIT, y: (light.y + 0.5) * UNIT },
+                { x: unitOf(light.x + 0.5), y: unitOf(light.y + 0.5) },
                 segments,
-                light.radius * UNIT
+                unitOf(light.radius)
             ),
         }));
     }, [lights, walls]);
@@ -66,7 +66,7 @@ export function LightingCanvas({ map, css }: Props) {
 
         if (!canvas || !ctx) return;
 
-        const k = pxW / (map.cols * UNIT);
+        const k = pxW / unitOf(map.cols);
 
         const draw = (phase: number) =>
             paintLighting({ ctx, width: pxW, height: pxH, k, unitsPerCell: UNIT, level, lit, phase });

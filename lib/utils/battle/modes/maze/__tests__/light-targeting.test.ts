@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { mazeMap } from './fixtures';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -150,7 +149,7 @@ describe('light-aware targeting in a maze', () => {
                 owner: hero,
                 map: dark,
             })
-        ).toThrow(API_ERRORS.TARGET_NOT_VISIBLE);
+        ).toThrow('battleActions.maze.targetOutOfSight');
 
         expect(() =>
             assertAbilityTargets(single, [hero, foe], ['f'], {

@@ -1,7 +1,7 @@
 import { lightAt } from './light';
 import { senseRangeOf,type SightEnv } from './sight';
 
-import { cellDistance,cellKey } from '@/lib/utils/battle/grid/geometry';
+import { cellDistance, cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
 
@@ -29,7 +29,7 @@ export function canSee(
 
     if (!from) return false;
 
-    const reach = cellDistance(from, cell);
+    const reach = cellDistance(from, cell, gridOf(scene.map));
 
     if (reach === 0) return true;
 

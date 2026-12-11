@@ -47,7 +47,10 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
         [map]
     );
 
-    const grid: [number, number] = [mask.width / FLOOR_MASK_PX, mask.height / FLOOR_MASK_PX];
+    const grid = useMemo<[number, number]>(
+        () => [mask.width / FLOOR_MASK_PX, mask.height / FLOOR_MASK_PX],
+        [mask]
+    );
 
     const side = Math.max(css.width, css.height);
 
@@ -128,8 +131,7 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
         renderer.setLayers(layers);
         renderer.frame(STATIC_T, grid);
         onLive(layers.length === groups.length);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [canvas, generation, groups, assets, map, pxW, pxH, onLive]);
+    }, [canvas, generation, groups, assets, map, pxW, pxH, onLive, grid]);
 
     useEffect(() => {
         if (mode !== 'live') return;
@@ -140,8 +142,7 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
             (now) => rendererRef.current?.frame(STATIC_T + (now - t0) / 1000, grid),
             { fps: FPS }
         );
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [canvas, generation, mode, mask]);
+    }, [canvas, generation, mode, grid]);
 
     return (
         <canvas

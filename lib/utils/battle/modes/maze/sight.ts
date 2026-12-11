@@ -1,11 +1,10 @@
 import { type MazeGrid, mazeGridOf } from './grid';
-import { mazeLitCells } from './light';
+import { mazeLitScene } from './light';
 import { mazeVision, seesParticipant, viewpointOf } from './vision';
 import { canStep, wallSet } from './walls';
 
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { canSee } from '@/lib/utils/battle/vision/can-see';
-import { sightEnvOf } from '@/lib/utils/battle/vision/sight';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
@@ -67,12 +66,9 @@ export function seesTargetLit(
 
     if (!grid || !at) return true;
 
-    const lit = mazeLitCells(grid);
-
     return canSee(viewer, at, {
-        ...sightEnvOf(map, [viewer, target]),
+        ...mazeLitScene(map, grid, [viewer, target]),
         inView: () => seesTarget(grid, viewer, target),
-        staticLit: (c) => lit.has(cellKey(c)),
     });
 }
 
