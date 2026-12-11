@@ -66,7 +66,7 @@ function defaultCreateCanvas(w: number, h: number): BakeCanvas {
 
 const DEFAULT_DEPS: BakeDeps = { createCanvas: defaultCreateCanvas, now: () => Date.now() };
 
-function layerFactory(): NonNullable<PaintInput['createLayer']> {
+export function layerFactory(): NonNullable<PaintInput['createLayer']> {
     return (w, h) => {
         if (typeof OffscreenCanvas !== 'undefined') {
             const canvas = new OffscreenCanvas(w, h);

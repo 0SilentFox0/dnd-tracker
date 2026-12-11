@@ -194,6 +194,7 @@ export const MAZE_LIMITS = {
     teleportPairs: 10,
     fogPatches: 20,
     lookZones: 12,
+    lookPaintChunks: 9,
     lookLights: 24,
     lightRadius: 12,
     emissiveLightRadius: 2,

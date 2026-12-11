@@ -31,6 +31,7 @@ function recorder() {
         'beginPath',
         'moveTo',
         'lineTo',
+        'arc',
         'closePath',
         'clip',
         'fill',

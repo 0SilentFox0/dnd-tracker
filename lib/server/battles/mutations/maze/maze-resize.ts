@@ -1,5 +1,6 @@
 import { inBounds, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { mazeHeroes, onMazeField } from '@/lib/utils/battle/modes/maze';
+import { fitPaint } from '@/lib/utils/battle/modes/maze/look-paint';
 import { shapeOutside } from '@/lib/utils/battle/modes/maze/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import { rejectAction } from '@/lib/utils/battle/store';
@@ -43,11 +44,19 @@ export function resized(
     };
 }
 
-export const fitLook = (look: MazeConfig['look'], size: number) =>
-    look && {
-        ...look,
+export function fitLook(look: MazeConfig['look'], size: number) {
+    if (!look) return look;
+
+    const { paint: _paint, ...rest } = look;
+
+    const paint = fitPaint(look.paint, size);
+
+    return {
+        ...rest,
+        ...(paint && { paint }),
         zones: look.zones?.filter(
             (z) => z.rect.x + z.rect.w <= size && z.rect.y + z.rect.h <= size
         ),
         lights: look.lights?.filter((l) => l.x < size && l.y < size),
     };
+}

@@ -11,6 +11,7 @@ import {
     mazeMap,
     withMap,
 } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
+import { paintCells } from '@/lib/utils/battle/modes/maze/look-paint';
 import { shapeOutside } from '@/lib/utils/battle/modes/maze/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type { BattleMapConfig, MazeLook } from '@/types/battle-grid';
@@ -146,5 +147,50 @@ describe('maze generate with shape', () => {
         const bad = { ...look, lights: [{ x: 0, y: 0, radius: 99, color: 'red', intensity: 1, flicker: 0 }] };
 
         expect(mazeActionSchema.safeParse({ op: 'look', look: bad }).success).toBe(false);
+    });
+});
+
+describe('maze look paint', () => {
+    const floor = look.floor;
+
+    const painted = (cells: { x: number; y: number }[], cols = 8) =>
+        paintCells({ floor, wall: 'brick' }, cells, floor, { cols, rows: cols });
+
+    it('stores paint and keeps legacy zones', () => {
+        const withPaint = { ...painted([{ x: 1, y: 1 }]), zones: look.zones };
+
+        const out = mazeMutation(ctx(), { op: 'look', look: withPaint });
+
+        expect(out.scene?.map?.maze?.look).toEqual(withPaint);
+    });
+
+    it('rejects broken base64, unknown code and a chunk outside the map', () => {
+        const ok = painted([{ x: 1, y: 1 }]);
+
+        const send = (paint: Record<string, string>) =>
+            mazeMutation(ctx(), { op: 'look', look: { floor, wall: 'brick', paint } });
+
+        expectRejected(() => send({ '0:0': 'r1:!!!!' }), MAZE_TEXTS.zoneOutside);
+        expectRejected(
+            () => send({ '0:0': paintCells({ floor, wall: 'brick' }, [{ x: 0, y: 0 }], 65535, { cols: 8, rows: 8 }).paint!['0:0'] }),
+            MAZE_TEXTS.zoneOutside
+        );
+        expectRejected(() => send({ '3:3': ok.paint!['0:0'] }), MAZE_TEXTS.zoneOutside);
+        expectRejected(
+            () => send({ '0:0': painted([{ x: 12, y: 1 }], 16).paint!['0:0'] }),
+            MAZE_TEXTS.zoneOutside
+        );
+    });
+
+    it('schema rejects more than 9 chunks', () => {
+        const chunk = painted([{ x: 1, y: 1 }]).paint!['0:0'];
+
+        const paint = Object.fromEntries(
+            Array.from({ length: 10 }, (_, i) => [`${i}:0`, chunk])
+        );
+
+        expect(
+            mazeActionSchema.safeParse({ op: 'look', look: { floor, wall: 'brick', paint } }).success
+        ).toBe(false);
     });
 });

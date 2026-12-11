@@ -1,5 +1,5 @@
-import { floorAt } from './floor-at';
 import { mazeCells,type MazeGrid } from './grid';
+import { lookFloorGrid } from './look-paint';
 import { lineClear } from './vision';
 
 import { MAZE_LIMITS } from '@/lib/constants/battle';
@@ -32,10 +32,10 @@ export function mazeLightSources(grid: MazeGrid): MazeLight[] {
 function computeSources(grid: MazeGrid): MazeLight[] {
     const { look } = grid.maze;
 
-    const emissive = look
-        ? mazeCells(grid).filter((c) =>
-              EMISSIVE_FLOOR_CODES.has(floorAt(look, c.x, c.y))
-          )
+    const floorAt = look && lookFloorGrid(look);
+
+    const emissive = floorAt
+        ? mazeCells(grid).filter((c) => EMISSIVE_FLOOR_CODES.has(floorAt(c.x, c.y)))
         : [];
 
     const stride = Math.max(1, Math.ceil(emissive.length / MAZE_LIMITS.emissiveLights));

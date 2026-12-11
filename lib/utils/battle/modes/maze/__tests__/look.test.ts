@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_MAZE_LOOK, lookOf, mazeToArtScene } from '../look';
+import { paintCells } from '../look-paint';
 
 import { deriveMechanics } from '@/lib/utils/battle/map-art';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
@@ -89,5 +90,14 @@ describe('mazeToArtScene', () => {
         expect(new Set(Object.values(scene.walls))).toEqual(
             new Set([DEFAULT_MAZE_LOOK.wall])
         );
+    });
+
+    it('reads paint over the floor', () => {
+        const look = paintCells(DEFAULT_MAZE_LOOK, [{ x: 17, y: 2 }], 7, { cols: 20, rows: 20 });
+
+        const scene = mazeToArtScene(mapOf({ look }, 20, 20));
+
+        expect(cellCode(scene, 17, 2)).toBe(7);
+        expect(cellCode(scene, 16, 2)).toBe(DEFAULT_MAZE_LOOK.floor);
     });
 });

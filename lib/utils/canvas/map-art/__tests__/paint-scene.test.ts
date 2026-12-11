@@ -16,6 +16,7 @@ function context() {
         beginPath: vi.fn(),
         moveTo: vi.fn(),
         lineTo: vi.fn(),
+        arc: vi.fn(),
         closePath: vi.fn(),
         clip: vi.fn(),
         fill: vi.fn(),
@@ -63,7 +64,7 @@ describe('paintScene', () => {
         expect(ctx.fill).toHaveBeenCalled();
     });
 
-    it('draws an L wall rotated along each segment', () => {
+    it('draws an L wall as one stroked path', () => {
         const ctx = context();
 
         const scene = emptyScene();
@@ -72,8 +73,7 @@ describe('paintScene', () => {
 
         paint(ctx, scene);
 
-        expect(ctx.rotate.mock.calls.length).toBeGreaterThanOrEqual(2);
-        expect(ctx.fillRect.mock.calls.length).toBeGreaterThanOrEqual(2);
+        expect(ctx.stroke).toHaveBeenCalled();
     });
 
     it('leaves a door as a bare gap and sprites a window', () => {

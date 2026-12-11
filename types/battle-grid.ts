@@ -67,6 +67,7 @@ export interface MazeLook {
     floor: number;
     wall: string;
     zones?: MazeLookZone[];
+    paint?: Record<string, string>;
     lights?: MazeLight[];
 }
 

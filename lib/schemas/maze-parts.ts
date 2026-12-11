@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { MAZE_LIMITS, MAZE_SHAPES } from '@/lib/constants/battle';
+import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import {
     isFloorCode,
     WALL_MATERIALS,
@@ -36,6 +37,13 @@ export const mazeLookSchema = z.object({
             })
         )
         .max(MAZE_LIMITS.lookZones)
+        .optional(),
+    paint: z
+        .record(
+            z.string().regex(/^\d+:\d+$/),
+            z.string().max(MAP_ART_LIMITS.floorChunkChars).startsWith('r1:')
+        )
+        .refine((r) => Object.keys(r).length <= MAZE_LIMITS.lookPaintChunks)
         .optional(),
     lights: z
         .array(

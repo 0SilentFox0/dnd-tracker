@@ -1,4 +1,4 @@
-import { floorAt } from './floor-at';
+import { lookFloorGrid } from './look-paint';
 import { shapeCells } from './shape';
 
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
@@ -48,6 +48,8 @@ export function mazeToArtScene(
 
     const chunks: FloorChunks = {};
 
+    const floorAt = lookFloorGrid(look);
+
     for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
             if (inside && !inside.has(cellKey({ x, y }))) {
@@ -62,11 +64,7 @@ export function mazeToArtScene(
 
             const chunk = (chunks[key] ??= new Uint16Array(CHUNK_CELLS));
 
-            chunk[(y % CHUNK_SIDE) * CHUNK_SIDE + (x % CHUNK_SIDE)] = floorAt(
-                look,
-                x,
-                y
-            );
+            chunk[(y % CHUNK_SIDE) * CHUNK_SIDE + (x % CHUNK_SIDE)] = floorAt(x, y);
         }
     }
 

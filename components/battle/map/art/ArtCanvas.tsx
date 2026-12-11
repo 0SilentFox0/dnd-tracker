@@ -11,6 +11,7 @@ import { bakePixelSize } from '@/lib/utils/battle/map-art/bake-size';
 import { dirtyChunks } from '@/lib/utils/battle/map-art/dirty';
 import { parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { animatedFloorGroups, floorAnimationMode } from '@/lib/utils/canvas/map-art/animated-cells';
+import { layerFactory } from '@/lib/utils/canvas/map-art/bake';
 import {
     type ArtAssets,
     artTextureUrls,
@@ -82,6 +83,8 @@ export const ArtCanvas = memo(function ArtCanvas({ map, art, cellPx }: Props) {
         };
     }, [textureKey]);
 
+    const createLayer = useMemo(() => layerFactory(), []);
+
     useEffect(() => {
         const canvas = canvasRef.current;
 
@@ -94,7 +97,15 @@ export const ArtCanvas = memo(function ArtCanvas({ map, art, cellPx }: Props) {
 
             const size = bakePixelSize(map, px);
 
-            const base = { scene, map, cellPx: px, seed: mapId, assets, skipAnimated };
+            const base = {
+                scene,
+                map,
+                cellPx: px,
+                seed: mapId,
+                assets,
+                skipAnimated,
+                createLayer,
+            };
 
             const dirty =
                 prev &&
@@ -134,7 +145,7 @@ export const ArtCanvas = memo(function ArtCanvas({ map, art, cellPx }: Props) {
 
         return () => cancelAnimationFrame(frame);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [scene, revision, px, assets, mapId, map.cols, map.rows, map.gridType, skipAnimated]);
+    }, [scene, revision, px, assets, mapId, map.cols, map.rows, map.gridType, skipAnimated, createLayer]);
 
     return (
         <>

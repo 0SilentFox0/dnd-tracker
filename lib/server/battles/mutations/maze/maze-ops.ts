@@ -1,3 +1,5 @@
+import { look } from './maze-look-op';
+import { edited, type OpHandler } from './maze-op-types';
 import { fitLook, resized } from './maze-resize';
 import { tunnelMutation } from './maze-tunnel';
 
@@ -54,17 +56,6 @@ import type {
 } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
-export interface MazeEnv {
-    map: BattleMapConfig;
-    grid: MazeGrid;
-}
-
-type OpHandler<K extends MazeActionData['op']> = (
-    ctx: BattleMutationContext,
-    env: MazeEnv,
-    body: Extract<MazeActionData, { op: K }>
-) => MutationResult;
-
 const positionsOf = (participants: BattleParticipant[]): GridPoint[] =>
     participants.filter(onMazeField).map((p) => p.battleData.position);
 
@@ -111,20 +102,6 @@ function finish({
             mazeOpEvent(ctx.scene.round, text, kind),
             ...(extra.events ?? []),
         ],
-    };
-}
-
-// frequent DM brush edits: no event and no snapshot (a rollback to the previous action reverts them too)
-function edited(
-    ctx: BattleMutationContext,
-    map: BattleMapConfig,
-    maze: MazeConfig
-): MutationResult {
-    return {
-        participants: ctx.participants,
-        pending: ctx.pending,
-        scene: { map: { ...map, maze } },
-        events: [],
     };
 }
 
@@ -450,24 +427,6 @@ const illusion: OpHandler<'illusion'> = (ctx, { map, grid }, body) => {
         },
         text,
     });
-};
-
-const look: OpHandler<'look'> = (ctx, { map, grid }, body) => {
-    const zones = body.look?.zones ?? [];
-
-    for (const { rect } of zones)
-        if (rect.x + rect.w > map.cols || rect.y + rect.h > map.rows)
-            rejectAction(MAZE_TEXTS.zoneOutside);
-
-    for (const l of body.look?.lights ?? [])
-        if (l.x >= map.cols || l.y >= map.rows)
-            rejectAction(MAZE_TEXTS.zoneOutside);
-
-    const maze: MazeConfig = { ...grid.maze, look: body.look ?? undefined };
-
-    if (!body.look) delete maze.look;
-
-    return edited(ctx, map, maze);
 };
 
 const scatterStarts: OpHandler<'scatterStarts'> = (ctx, { map, grid }) => {

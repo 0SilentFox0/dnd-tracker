@@ -4,6 +4,7 @@ import { battleMapSchema, mazeActionSchema, mazeSchema } from '../battles';
 
 import { WALL_MATERIALS } from '@/lib/constants/map-art/materials';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
+import { paintCells } from '@/lib/utils/battle/modes/maze/look-paint';
 
 const valid = {
     ...emptyMaze('hard'),
@@ -212,5 +213,22 @@ describe('look survives a save/load of the battle map', () => {
 
         expect(loaded.maze?.look).toEqual(look);
         expect(loaded.ambientLight).toBe('darkness');
+    });
+
+    it('paint survives the round trip', () => {
+        const look = {
+            floor: 1,
+            wall: WALL_MATERIALS[0].id,
+            paint: paintCells({ floor: 1, wall: WALL_MATERIALS[0].id }, [{ x: 2, y: 2 }], 1, {
+                cols: 10,
+                rows: 10,
+            }).paint,
+        };
+
+        const map = { cols: 10, rows: 10, background: null, opacity: 0.3, maze: { ...emptyMaze(), look } };
+
+        const loaded = battleMapSchema.parse(JSON.parse(JSON.stringify(battleMapSchema.parse(map))));
+
+        expect(loaded.maze?.look?.paint).toEqual(look.paint);
     });
 });
