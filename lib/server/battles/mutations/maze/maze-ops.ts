@@ -1,3 +1,4 @@
+import { fitLook, resized } from './maze-resize';
 import { tunnelMutation } from './maze-tunnel';
 
 import {
@@ -33,11 +34,7 @@ import {
     expandIllusionGroups,
     mazeOpEvent,
 } from '@/lib/utils/battle/modes/maze/illusion';
-import {
-    blockedWithShape,
-    shapeCells,
-    shapeOutside,
-} from '@/lib/utils/battle/modes/maze/shape';
+import { blockedWithShape, shapeCells } from '@/lib/utils/battle/modes/maze/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type {
     BattleMutationContext,
@@ -186,55 +183,6 @@ function heroStarts(
 
     return { heroes, heroIds, scatter };
 }
-
-function resized(
-    map: BattleMapConfig,
-    size: number,
-    participants: BattleParticipant[]
-) {
-    const next = { cols: size, rows: size };
-
-    const oldShape = new Set(
-        shapeOutside(map.maze?.shape, map.cols, map.rows)
-    );
-
-    const inside = (key: string) => inBounds(next, parseCellKey(key));
-
-    const clamp = (p: GridPoint): GridPoint => ({
-        x: Math.min(p.x, size - 1),
-        y: Math.min(p.y, size - 1),
-    });
-
-    return {
-        map: {
-            ...map,
-            ...next,
-            blocked: (map.blocked ?? []).filter(
-                (key) => !oldShape.has(key) && inside(key)
-            ),
-        },
-        participants: participants.map((p) =>
-            onMazeField(p)
-                ? {
-                      ...p,
-                      battleData: {
-                          ...p.battleData,
-                          position: clamp(p.battleData.position),
-                      },
-                  }
-                : p
-        ),
-    };
-}
-
-const fitLook = (look: MazeConfig['look'], size: number) =>
-    look && {
-        ...look,
-        zones: look.zones?.filter(
-            (z) => z.rect.x + z.rect.w <= size && z.rect.y + z.rect.h <= size
-        ),
-        lights: look.lights?.filter((l) => l.x < size && l.y < size),
-    };
 
 const generate: OpHandler<'generate'> = (base, env, body) => {
     const { grid: current } = env;

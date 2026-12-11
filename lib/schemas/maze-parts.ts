@@ -8,6 +8,16 @@ import {
 
 export const mazeShapeSchema = z.enum(MAZE_SHAPES);
 
+export const mazeGenerateLayout = {
+    shape: mazeShapeSchema.optional(),
+    size: z
+        .number()
+        .int()
+        .min(MAZE_LIMITS.minSide)
+        .max(MAZE_LIMITS.maxSide)
+        .optional(),
+};
+
 const wallIds = new Set(WALL_MATERIALS.map((m) => m.id));
 
 export const mazeLookSchema = z.object({

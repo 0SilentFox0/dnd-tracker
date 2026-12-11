@@ -6,7 +6,6 @@ import {
     MAZE_DIFFICULTIES,
     MAZE_LIMITS,
     MAZE_MARK_SYMBOLS,
-    MAZE_SHAPES,
     ParticipantSide,
     ParticipantSourceType,
     TURN_TIMER_RANGE,
@@ -21,6 +20,7 @@ import { hexColorSchema } from '@/lib/schemas/common';
 import {
     illusionGroupsSchema,
     illusionPairsSchema,
+    mazeGenerateLayout,
     mazeLookSchema,
     mazeShapeSchema,
 } from '@/lib/schemas/maze-parts';
@@ -116,8 +116,7 @@ export const mazeActionSchema = z.discriminatedUnion('op', [
         difficulty: mazeDifficultySchema,
         ...mazeFeatureCounts,
         exit: mapCellSchema.nullable(),
-        shape: mazeShapeSchema.optional(),
-        size: z.number().int().min(MAZE_LIMITS.minSide).max(MAZE_LIMITS.maxSide).optional(),
+        ...mazeGenerateLayout,
     }),
     z.object({ op: z.literal('look'), look: mazeLookSchema.nullable() }),
     z.object({
