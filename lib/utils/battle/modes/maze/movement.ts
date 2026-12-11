@@ -1,12 +1,13 @@
 import { directionOf, inwardFacing } from './direction';
 import { featureKeys, teleportPartner } from './features';
-import type { MazeGrid } from './grid';
+import { inShape, type MazeGrid } from './grid';
 import { canStep, isEdgeCell, wallSet } from './walls';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     cellKey,
     cellsByDistance,
+    inBounds,
     mapCentre,
     neighbors,
     samePoint,
@@ -149,20 +150,30 @@ export function applyMazeMove(
 
 export function placeMazeParticipants(
     grid: MazeGrid,
-    participants: BattleParticipant[]
+    participants: BattleParticipant[],
+    opts: { all?: boolean } = {}
 ): BattleParticipant[] {
-    const sized = participants.map((p) =>
-        (p.combatStats.gridSize ?? 1) > 1
-            ? { ...p, combatStats: { ...p.combatStats, gridSize: 1 } }
-            : p
-    );
+    const usable = (c: GridPoint) => inBounds(grid, c) && inShape(grid, c);
+
+    const sized = participants.map((p) => {
+        const small =
+            (p.combatStats.gridSize ?? 1) > 1
+                ? { ...p, combatStats: { ...p.combatStats, gridSize: 1 } }
+                : p;
+
+        const at = small.battleData.position;
+
+        return at && (opts.all || !usable(at))
+            ? { ...small, battleData: { ...small.battleData, position: undefined } }
+            : small;
+    });
 
     const taken = occupiedBy(sized, () => true, 'square');
 
     const reserved = featureKeys(grid.maze);
 
     const cells = cellsByDistance(grid, mapCentre(grid)).filter(
-        (c) => !reserved.has(cellKey(c))
+        (c) => usable(c) && !reserved.has(cellKey(c))
     );
 
     const edge = cells.filter((c) => isEdgeCell(grid, c));

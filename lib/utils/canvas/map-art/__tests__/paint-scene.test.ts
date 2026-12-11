@@ -176,4 +176,28 @@ describe('chunkPixelRect', () => {
         expect(painted.fill).toHaveBeenCalled();
         expect(skipped.fill).not.toHaveBeenCalled();
     });
+    it('skips the texture bleed between different materials when hardEdges is set', () => {
+        const lava = FLOOR_MATERIALS.find((m) => m.key === 'floor-lava004')!.code;
+
+        const cells = new Uint16Array(256);
+
+        cells[0] = DEFAULT_ART.floor;
+        cells[1] = lava === DEFAULT_ART.floor ? lava + 1 : lava;
+
+        const sceneOf = (hardEdges: boolean) => ({
+            ...emptyScene(),
+            floors: encodeFloors({ '0:0': cells }),
+            hardEdges,
+        });
+
+        const soft = context();
+
+        paint(soft, sceneOf(false), { skipAnimated: true });
+
+        const hard = context();
+
+        paint(hard, sceneOf(true), { skipAnimated: true });
+
+        expect(soft.fill.mock.calls.length).toBeGreaterThan(hard.fill.mock.calls.length);
+    });
 });

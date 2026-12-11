@@ -60,6 +60,8 @@ export interface MapArtScene {
     lights: MapArtLight[];
     ambient: { tint: string; darkness: number };
     stamps: MapArtStamp[];
+    /** skip the jagged texture bleed between differing floor materials */
+    hardEdges?: boolean;
 }
 
 export interface MapArtRecord {

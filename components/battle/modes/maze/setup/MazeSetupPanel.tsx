@@ -9,6 +9,7 @@ import {
     type MazeTextureTarget,
 } from '../tools/MazeTexturePalette';
 
+import { ToggleRow } from '@/components/battle/setup/form/ToggleRow';
 import { RangeRow } from '@/components/battle/setup/map/shared/RangeRow';
 import { HudSegmented } from '@/components/hud';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,9 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 
 const TARGETS = ['floor', 'wall'] as const;
 
-const LAMP_PRESETS = Object.keys(MAZE_LIGHT_PRESETS) as (keyof typeof MAZE_LIGHT_PRESETS)[];
+const LAMP_PRESETS = Object.keys(
+    MAZE_LIGHT_PRESETS
+) as (keyof typeof MAZE_LIGHT_PRESETS)[];
 
 const MAX_LAMPS = 8;
 
@@ -36,10 +39,8 @@ export function MazeSetupPanel({
 
     const text = useText();
 
-    const { form, setForm, look, setLook, generate, error } = useMazeSetup({
-        map,
-        onChange,
-    });
+    const { form, setForm, look, setLook, generate, setPlaceAll, error } =
+        useMazeSetup({ map, onChange });
 
     const [target, setTarget] = useState<MazeTextureTarget>('floor');
 
@@ -87,6 +88,12 @@ export function MazeSetupPanel({
                     }
                 />
             </div>
+            <ToggleRow
+                id="maze-place-all"
+                label={t('setup.placeAll')}
+                checked={!!form.placeAll}
+                onChange={setPlaceAll}
+            />
             <Button type="button" onClick={generate}>
                 {t('generate.submit')}
             </Button>
@@ -108,9 +115,15 @@ export function MazeSetupPanel({
                 />
                 <MazeTexturePalette
                     target={target}
-                    selected={target === 'floor' ? String(look.floor) : look.wall}
+                    selected={
+                        target === 'floor' ? String(look.floor) : look.wall
+                    }
                     onSelect={(id) =>
-                        setLook(target === 'floor' ? { floor: Number(id) } : { wall: id })
+                        setLook(
+                            target === 'floor'
+                                ? { floor: Number(id) }
+                                : { wall: id }
+                        )
                     }
                 />
             </div>

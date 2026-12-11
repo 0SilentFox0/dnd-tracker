@@ -10,9 +10,18 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 
 afterEach(cleanup);
 
-const MAP = { cols: 12, rows: 8, background: DEFAULT_MAP_BACKGROUND } as BattleMapConfig;
+const MAP = {
+    cols: 12,
+    rows: 8,
+    background: DEFAULT_MAP_BACKGROUND,
+} as BattleMapConfig;
 
-const PLAIN = { cols: 12, rows: 8, background: null, plainGrid: true } as BattleMapConfig;
+const PLAIN = {
+    cols: 12,
+    rows: 8,
+    background: null,
+    plainGrid: true,
+} as BattleMapConfig;
 
 describe('MazeSetupPanel', () => {
     it('never auto-generates over a map with a background', () => {
@@ -22,7 +31,9 @@ describe('MazeSetupPanel', () => {
 
         expect(onChange).not.toHaveBeenCalled();
 
-        fireEvent.click(screen.getByRole('button', { name: /generate\.submit/ }));
+        fireEvent.click(
+            screen.getByRole('button', { name: /generate\.submit/ })
+        );
 
         expect(onChange).toHaveBeenCalledTimes(1);
     });
@@ -39,7 +50,9 @@ describe('MazeSetupPanel', () => {
             cols: 20,
         });
 
-        fireEvent.click(screen.getByRole('button', { name: /generate\.submit/ }));
+        fireEvent.click(
+            screen.getByRole('button', { name: /generate\.submit/ })
+        );
 
         expect(onChange).toHaveBeenCalledTimes(2);
     });
@@ -49,11 +62,33 @@ describe('MazeSetupPanel', () => {
 
         const generated = {
             ...MAP,
-            maze: { walls: ['0,0|0,1'], exit: null, difficulty: 'medium', teleports: [], fog: [], marks: {}, dark: false },
+            maze: {
+                walls: ['0,0|0,1'],
+                exit: null,
+                difficulty: 'medium',
+                teleports: [],
+                fog: [],
+                marks: {},
+                dark: false,
+            },
         } as unknown as BattleMapConfig;
 
         render(<MazeSetupPanel map={generated} onChange={onChange} />);
 
         expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('keeps placeAll through the toggle and regeneration', () => {
+        const onChange = vi.fn();
+
+        render(<MazeSetupPanel map={PLAIN} onChange={onChange} />);
+
+        onChange.mockClear();
+        fireEvent.click(screen.getByRole('switch'));
+        fireEvent.click(
+            screen.getByRole('button', { name: /generate\.submit/ })
+        );
+
+        expect(onChange.mock.calls.at(-1)![0].maze.placeAll).toBe(true);
     });
 });

@@ -38,7 +38,7 @@ export function mazeToArtScene(
 ): MapArtScene {
     const { maze, cols, rows } = map;
 
-    const scene = emptyScene();
+    const scene: MapArtScene = { ...emptyScene(), hardEdges: true };
 
     if (!maze) return scene;
 

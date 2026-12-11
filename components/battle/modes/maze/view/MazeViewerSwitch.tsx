@@ -5,11 +5,17 @@ import { useTranslations } from 'next-intl';
 
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { BattleSceneDataContext, useBattleSceneData } from '@/lib/hooks/battle';
+import {
+    BattleSceneDataContext,
+    useBattleScene,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { useMazeView } from '@/lib/hooks/battle/modes/maze';
 import { mazeViewHeroes } from '@/lib/utils/battle/modes/maze';
 
-/** Player view only: picks whose fog and vision are projected. */
+const OFF = '__off__';
+
+/** Player view only: picks whose fog and vision are projected; the DM can leave the view. */
 export function MazeViewerSwitch() {
     const readOnly = useContext(BattleSceneDataContext)?.viewer.readOnly;
 
@@ -19,15 +25,21 @@ export function MazeViewerSwitch() {
 function Switch() {
     const t = useTranslations('battle.topBar');
 
+    const tMaze = useTranslations('battleDm.maze.toolbar');
+
     const { battle } = useBattleSceneData();
+
+    const { playerView } = useBattleScene();
 
     const { view, asHero } = useMazeView();
 
     const heroes = mazeViewHeroes(battle.initiativeOrder ?? []);
 
-    if (heroes.length < 2) return null;
+    const canLeave = playerView.enabled;
 
-    const current = [...(view?.ownIds ?? [])][0] ?? heroes[0].basicInfo.id;
+    if (heroes.length < 2 && !canLeave) return null;
+
+    const current = [...(view?.ownIds ?? [])][0] ?? heroes[0]?.basicInfo.id;
 
     return (
         <Label
@@ -36,12 +48,19 @@ function Switch() {
         >
             {t('playerViewHero')}
             <SelectField
-                value={current}
-                onValueChange={asHero.set}
-                options={heroes.map((p) => ({
-                    value: p.basicInfo.id,
-                    label: p.basicInfo.name,
-                }))}
+                value={current ?? ''}
+                onValueChange={(id) =>
+                    id === OFF ? playerView.toggle() : asHero.set(id)
+                }
+                options={[
+                    ...(canLeave
+                        ? [{ value: OFF, label: tMaze('asHeroOff') }]
+                        : []),
+                    ...heroes.map((p) => ({
+                        value: p.basicInfo.id,
+                        label: p.basicInfo.name,
+                    })),
+                ]}
                 className="h-7 w-36 px-2 text-xs"
             />
         </Label>

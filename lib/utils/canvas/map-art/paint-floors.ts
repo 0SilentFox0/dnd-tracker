@@ -256,6 +256,8 @@ export function paintFloors(env: PaintEnv): void {
     const chunks = decodeFloors(env.scene.floors);
 
     paintRegions(env, chunks);
-    paintSoftEdges(env, chunks);
+
+    if (!env.scene.hardEdges) paintSoftEdges(env, chunks);
+
     paintBlocked(env);
 }

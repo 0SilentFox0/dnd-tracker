@@ -6,10 +6,12 @@ import {
     mazeReachable,
     placeMazeParticipants,
 } from '../movement';
+import { shapeCells } from '../shape';
 import { mazeGrid } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { byId, placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint, MazeConfig } from '@/types/battle-grid';
 
@@ -274,6 +276,38 @@ describe('applyMazeMove', () => {
 });
 
 describe('placeMazeParticipants', () => {
+    const circle = () => {
+        const inside = shapeCells('circle', 12, 12)!;
+
+        return { ...mk({ shape: 'circle' }, 12, 12), inside };
+    };
+
+    it('keeps everyone on shape cells and re-places those left outside', () => {
+        const grid = circle();
+
+        const out = placeMazeParticipants(grid, [
+            placed('stray', { side: ParticipantSide.ALLY, at: { x: 0, y: 0 } }),
+            placed('fresh', { side: ParticipantSide.ENEMY }),
+            placed('ok', { at: { x: 6, y: 6 } }),
+        ]);
+
+        for (const p of out)
+            expect(
+                grid.inside.has(cellKey(p.battleData.position as GridPoint))
+            ).toBe(true);
+        expect(byId(out, 'ok').battleData.position).toEqual({ x: 6, y: 6 });
+    });
+
+    it('all: true re-places even valid positions', () => {
+        const out = placeMazeParticipants(
+            mk(),
+            [placed('a', { side: ParticipantSide.ALLY, at: { x: 4, y: 4 } })],
+            { all: true }
+        );
+
+        expect(byId(out, 'a').battleData.position).not.toEqual({ x: 4, y: 4 });
+    });
+
     it('2x2 ворог отримує gridSize 1, інші без змін', () => {
         const big = placed('big', { size: 2 });
 

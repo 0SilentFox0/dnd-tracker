@@ -17,7 +17,19 @@ afterEach(cleanup);
 function Panel() {
     const tools = useMazeTools();
 
-    return tools && <MazeLookPanel tools={tools} />;
+    return (
+        tools && (
+            <>
+                <button
+                    type="button"
+                    onClick={() => tools.actions.setTool('light')}
+                >
+                    go-light
+                </button>
+                <MazeLookPanel tools={tools} />
+            </>
+        )
+    );
 }
 
 function setup() {
@@ -80,8 +92,23 @@ describe('MazeLookPanel', () => {
         expect(mutate.mock.calls[0][0].look.wall).not.toBe('stone');
     });
 
+    it('пресети світла лише в режимі «Світло», а текстур там немає', () => {
+        const { getByRole, queryByRole, container } = setup();
+
+        expect(queryByRole('button', { name: 'Ліхтар' })).toBeNull();
+
+        fireEvent.click(getByRole('button', { name: 'go-light' }));
+
+        expect(getByRole('button', { name: 'Ліхтар' })).toBeTruthy();
+        expect(
+            container.querySelector('button[aria-pressed][title]')
+        ).toBeNull();
+    });
+
     it('пресет світла вмикає інструмент: кнопка стає натиснутою', () => {
         const { getByRole } = setup();
+
+        fireEvent.click(getByRole('button', { name: 'go-light' }));
 
         fireEvent.click(getByRole('button', { name: 'Ліхтар' }));
 

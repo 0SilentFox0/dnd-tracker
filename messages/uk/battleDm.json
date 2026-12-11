@@ -148,10 +148,12 @@
       "asHero": "Очима гравця",
       "asHeroOff": "Вимкнено",
       "asHeroExitLabel": "Вимкнути «Очима гравця»",
-      "asHeroExit": "Вимкнути",
       "illusion": "Підміна",
       "look": "Вигляд",
       "dynamicLight": "Динамічне світло"
+    },
+    "setup": {
+      "placeAll": "Розмістити всіх"
     },
     "darkScreen": "Темрява",
     "marks": {

@@ -42,8 +42,11 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
         afterSettle: ({ map, scene, result }) =>
             pruneIllusion(result.scene?.map ?? map, scene, result),
         blockedText: (maze) => (maze.dark ? API_ERRORS.MAZE_DARK : null),
-        placeAll: ({ map, config, participants }) =>
-            placeMazeParticipants({ ...map, maze: config }, participants),
+        placeAll: ({ map, config, participants }) => {
+            const grid = mazeGridOf({ ...map, maze: config });
+
+            return grid ? placeMazeParticipants(grid, participants) : participants;
+        },
         placeOne: ({ map, config, participants, mover, to }) => {
             const grid = { ...map, maze: config };
 

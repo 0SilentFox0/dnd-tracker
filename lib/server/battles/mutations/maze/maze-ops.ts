@@ -27,6 +27,7 @@ import {
     mulberry32,
     onMazeField,
     parseEdgeKey,
+    placeMazeParticipants,
     reshuffleMaze,
     type Rng,
     scatterFreeStarts,
@@ -202,9 +203,12 @@ const generate: OpHandler<'generate'> = (base, env, body) => {
                 inShape(grid, h.battleData.position)
         );
 
-    const participants = edgeHeroes
-        ? ctx.participants
-        : withPositions(ctx.participants, scatter(), grid);
+    const participants = placeMazeParticipants(
+        grid,
+        edgeHeroes
+            ? ctx.participants
+            : withPositions(ctx.participants, scatter(), grid)
+    );
 
     const generated = generateMaze({
         grid,

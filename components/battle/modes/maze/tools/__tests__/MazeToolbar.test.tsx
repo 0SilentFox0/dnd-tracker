@@ -153,13 +153,38 @@ describe('MazeToolbar', () => {
 
         expect(queryByRole('dialog')).toBeNull();
         expect(
-            container.ownerDocument.querySelector('[data-slot="maze-look-panel"]')
+            container.ownerDocument.querySelector(
+                '[data-slot="maze-look-panel"]'
+            )
         ).not.toBeNull();
 
         fireEvent.keyDown(window, { key: 'Escape' });
 
         expect(
-            container.ownerDocument.querySelector('[data-slot="maze-look-panel"]')
+            container.ownerDocument.querySelector(
+                '[data-slot="maze-look-panel"]'
+            )
+        ).toBeNull();
+    });
+
+    it('«Світло» — окремий інструмент: вмикає панель світла, повторний клік вимикає', () => {
+        const { getByRole, container } = panel();
+
+        const light = getByRole('button', { name: 'Світло' });
+
+        fireEvent.click(light);
+
+        expect(
+            getByRole('button', { name: 'Світло' }).getAttribute('aria-pressed')
+        ).toBe('true');
+        expect(getByRole('button', { name: 'Ліхтар' })).toBeTruthy();
+
+        fireEvent.click(getByRole('button', { name: 'Світло' }));
+
+        expect(
+            container.ownerDocument.querySelector(
+                '[data-slot="maze-look-panel"]'
+            )
         ).toBeNull();
     });
 

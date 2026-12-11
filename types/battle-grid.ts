@@ -82,6 +82,8 @@ export interface MazeConfig {
     marks: Record<string, MazeMark>;
     dark: boolean;
     moved?: boolean;
+    /** re-place every participant inside the maze on start, ignoring earlier positions */
+    placeAll?: boolean;
     illusionSwap?: { pairs?: IllusionPair[]; groups?: IllusionGroup[] };
 }
 

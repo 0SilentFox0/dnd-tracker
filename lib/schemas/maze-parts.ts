@@ -109,3 +109,14 @@ const illusionGroupSchema = z.object({
 });
 
 export const illusionGroupsSchema = z.array(illusionGroupSchema).max(8);
+
+export const mazeStateFlags = {
+    moved: z.boolean().optional(),
+    placeAll: z.boolean().optional(),
+    illusionSwap: z
+        .object({
+            pairs: illusionPairsSchema.optional(),
+            groups: illusionGroupsSchema.optional(),
+        })
+        .optional(),
+};

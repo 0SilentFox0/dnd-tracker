@@ -23,6 +23,7 @@ import {
     mazeGenerateLayout,
     mazeLookSchema,
     mazeShapeSchema,
+    mazeStateFlags,
 } from '@/lib/schemas/maze-parts';
 import { STRIKE_RIDER_EFFECTS } from '@/lib/utils/abilities/schema';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
@@ -94,13 +95,7 @@ export const mazeSchema = z.object({
             'battleSetup.validation.tooManyMarks'
         ),
     dark: z.boolean(),
-    moved: z.boolean().optional(),
-    illusionSwap: z
-        .object({
-            pairs: illusionPairsSchema.optional(),
-            groups: illusionGroupsSchema.optional(),
-        })
-        .optional(),
+    ...mazeStateFlags,
 });
 
 const mazeFeatureCounts = {

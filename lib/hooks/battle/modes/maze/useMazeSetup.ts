@@ -22,6 +22,7 @@ export const DEFAULT_MAZE_SETUP: MazeSetupForm = {
     teleportPairs: 1,
     fogPatches: 2,
     lamps: { preset: 'torch', count: 4 },
+    placeAll: false,
 };
 
 const randomSeed = () => parseInt(crypto.randomUUID().slice(0, 8), 16);
@@ -62,5 +63,15 @@ export function useMazeSetup({
         [map, look, onChange]
     );
 
-    return { form, setForm, look, setLook, generate, error };
+    const setPlaceAll = useCallback(
+        (placeAll: boolean) => {
+            setForm((f) => ({ ...f, placeAll }));
+
+            if (map.maze)
+                onChange({ ...map, maze: { ...map.maze, placeAll } });
+        },
+        [map, onChange]
+    );
+
+    return { form, setForm, look, setLook, generate, setPlaceAll, error };
 }

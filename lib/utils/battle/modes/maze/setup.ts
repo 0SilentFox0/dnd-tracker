@@ -25,6 +25,7 @@ export interface MazeSetupInput {
     fogPatches: number;
     look: MazeLook;
     lamps: { preset: keyof typeof MAZE_LIGHT_PRESETS; count: number };
+    placeAll?: boolean;
 }
 
 const lampCount = (count: number) => clamp(count, 0, MAZE_LIMITS.lookLights);
@@ -89,6 +90,7 @@ export function mazeSetupMap(
     const maze: MazeConfig = {
         ...generated,
         look: { ...input.look, lights, paint: undefined, zones: [] },
+        ...(input.placeAll && { placeAll: true }),
     };
 
     return {

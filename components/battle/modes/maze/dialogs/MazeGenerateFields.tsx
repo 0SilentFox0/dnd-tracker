@@ -43,12 +43,23 @@ export function MazeGenerateFields({
         if (preset) onChange(preset);
     };
 
+    const activePreset =
+        (Object.keys(PRESETS) as (keyof typeof PRESETS)[]).find((key) => {
+            const p = PRESETS[key];
+
+            return (
+                p.difficulty === value.difficulty &&
+                p.teleportPairs === value.teleportPairs &&
+                p.fogPatches === value.fogPatches
+            );
+        }) ?? '';
+
     return (
         <>
             <div className="space-y-1.5">
                 <Label>{t('generate.preset')}</Label>
                 <SelectField
-                    value=""
+                    value={activePreset}
                     onValueChange={applyPreset}
                     placeholder={t('generate.choosePreset')}
                     options={presetOptions}
