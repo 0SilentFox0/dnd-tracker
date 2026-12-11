@@ -14,6 +14,7 @@ import { RACE_PASSIVES } from './race-passives';
 import type { LibraryRace, LibrarySkill } from './types';
 
 import type { Ability } from '@/lib/utils/abilities/schema';
+import { NO_SPELL_SLOTS } from '@/lib/utils/spells/spell-slots';
 
 /** Максимум слотів рівнів магії 1–5; відкриваються за кривою заклинача 5e (див. calculateSpellSlotsForLevel). */
 const STANDARD_SLOTS = [
@@ -569,7 +570,7 @@ const orcs: LibraryRace = {
         'suppression-chaos',
         'suppression-nature',
     ],
-    spellSlotProgression: [],
+    spellSlotProgression: NO_SPELL_SLOTS,
     name: 'Орки',
     color: '#4f7a32',
     iconKey: 'racial-orcs-basic',

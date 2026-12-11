@@ -71,6 +71,16 @@ export function hasSpellSlotProgression(
     return Array.isArray(progression) && progression.some((p) => p.slots > 0);
 }
 
+/** A level-0 row marks a race that has no spell slots at all; without it an all-zero progression means "unset" (generic curve). */
+export const NO_SPELL_SLOTS: SpellSlotProgression[] = [{ level: 0, slots: 0 }];
+
+export const hasNoSpellSlots = (
+    progression: SpellSlotProgression[] | null | undefined
+): boolean =>
+    Array.isArray(progression) &&
+    progression.some((p) => p.level === 0) &&
+    !progression.some((p) => p.slots > 0);
+
 export function fullSpellSlots(
     level: number,
     progression: SpellSlotProgression[] | null | undefined,
@@ -101,7 +111,9 @@ export function calculateSpellSlotsForLevel(
     if (level < 1) return slots;
 
     if (!hasSpellSlotProgression(spellSlotProgression)) {
-        return calculateCharacterSpellSlots(level);
+        return hasNoSpellSlots(spellSlotProgression)
+            ? slots
+            : calculateCharacterSpellSlots(level);
     }
 
     const curve =

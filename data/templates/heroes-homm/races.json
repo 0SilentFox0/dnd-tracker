@@ -780,7 +780,12 @@
       },
       "appearanceDescription": "The orc's blood runs hot and heavy, and every wound only fans it hotter. Spells glide off a mind with no room for formulas: where a mage sees runes, an orc sees only the next throat. Fear is for those with something to lose, and the horde has only the charge."
     },
-    "spellSlotProgression": [],
+    "spellSlotProgression": [
+      {
+        "level": 0,
+        "slots": 0
+      }
+    ],
     "abilities": [
       {
         "id": "orcs-stats",

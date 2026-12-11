@@ -28,6 +28,26 @@ describe('SlotGrid', () => {
         expect(screen.queryByLabelText(/^VI коло/)).toBeNull();
     });
 
+    it('renders nothing for a caster without any slots', () => {
+        const { container } = render(<SlotGrid participant={caster({})} />);
+
+        expect(container).toBeEmptyDOMElement();
+        expect(screen.queryByLabelText(/коло/)).toBeNull();
+    });
+
+    it('renders nothing when every level is zero and there is no pact slot', () => {
+        const { container } = render(
+            <SlotGrid
+                participant={caster({
+                    '1': { max: 0, current: 0 },
+                    '2': { max: 0, current: 0 },
+                })}
+            />
+        );
+
+        expect(container).toBeEmptyDOMElement();
+    });
+
     it('adds levels above 5 only when the caster has slots there', () => {
         render(
             <SlotGrid

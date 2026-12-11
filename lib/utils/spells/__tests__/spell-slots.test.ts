@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
     calculateCharacterSpellSlots,
+    calculateSpellSlotGain,
     calculateSpellSlotsForLevel,
     fullSpellSlots,
+    hasNoSpellSlots,
     hasSpellSlotProgression,
+    NO_SPELL_SLOTS,
 } from '../spell-slots';
 
 import { RACES } from '@/data/library/races';
@@ -99,10 +102,10 @@ describe('бібліотечна програмація рас 4/3/3/2/1', () =>
             );
     });
 
-    it('орки не мають комірок закляттів', () => {
+    it('орки явно позначені як раса без комірок закляттів', () => {
         expect(
             RACES.find((r) => r.key === 'orcs')?.spellSlotProgression
-        ).toEqual([]);
+        ).toEqual(NO_SPELL_SLOTS);
     });
 
     it.each([
@@ -149,5 +152,38 @@ describe('calculateSpellSlotsForLevel: крайні випадки', () => {
             '2': { max: 3, current: 3 },
             '3': { max: 2, current: 2 },
         });
+    });
+});
+
+describe('NO_SPELL_SLOTS (explicit "no slots", unlike an unset progression)', () => {
+    it('is told apart from unset, empty and all-zero form defaults', () => {
+        const zeros = [1, 2, 3, 4, 5].map((level) => ({ level, slots: 0 }));
+
+        expect(hasNoSpellSlots(NO_SPELL_SLOTS)).toBe(true);
+        expect(hasNoSpellSlots(zeros)).toBe(false);
+        expect(hasNoSpellSlots([])).toBe(false);
+        expect(hasNoSpellSlots(null)).toBe(false);
+        expect(hasNoSpellSlots([...NO_SPELL_SLOTS, { level: 1, slots: 2 }])).toBe(
+            false
+        );
+    });
+
+    it.each([1, 5, 9, 20])('gives no slots at level %i', (level) => {
+        expect(
+            Object.values(
+                calculateSpellSlotsForLevel(level, 20, NO_SPELL_SLOTS)
+            ).every((v) => v.max === 0)
+        ).toBe(true);
+        expect(fullSpellSlots(level, NO_SPELL_SLOTS)).toEqual({});
+    });
+
+    it('a level-up gains no slots', () => {
+        expect(calculateSpellSlotGain(1, 9, 20, NO_SPELL_SLOTS)).toEqual({});
+    });
+
+    it('real slots in the progression win over the marker', () => {
+        expect(
+            fullSpellSlots(1, [...NO_SPELL_SLOTS, { level: 1, slots: 2 }])
+        ).toEqual({ '1': { max: 2, current: 2 } });
     });
 });

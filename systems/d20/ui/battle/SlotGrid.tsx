@@ -21,6 +21,8 @@ export function SlotGrid({ participant }: { participant: BattleParticipant }) {
 
     const pact = pactSlot(participant);
 
+    if (!pact && levels.every((l) => l.max === 0)) return null;
+
     return (
         <div className="mt-3">
             <div

@@ -28,7 +28,7 @@ const passiveAbilitySchema = z
 const spellSlotProgressionSchema = z
     .array(
         z.object({
-            level: z.number().min(1).max(5),
+            level: z.number().min(0).max(5),
             slots: z.number().min(0),
         })
     )

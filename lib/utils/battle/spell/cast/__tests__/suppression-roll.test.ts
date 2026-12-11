@@ -148,6 +148,24 @@ describe('suppression coin', () => {
         expect(r.modes).toEqual(['weaker']);
     });
 
+    it('tails for a caster with no slot resource at all (no-slot race) weakens a level-0 spell', () => {
+        const spell = spellOf('eldritch-arrow', { level: 0 });
+
+        const noSlots = (marked: boolean): BattleParticipant => {
+            const p = mage(0, marked);
+
+            return { ...p, spellcasting: { ...p.spellcasting, spellSlots: {} } };
+        };
+
+        const base = cast(noSlots(false), TAILS, { spell });
+
+        const r = cast(noSlots(true), TAILS, { spell });
+
+        expect(r.damage).toBeLessThan(base.damage);
+        expect(r.slots).toBe(0);
+        expect(r.modes).toEqual(['weaker']);
+    });
+
     it('tails on a cast that has no slot resource (DM cast) weakens the spell', () => {
         const r = cast(mage(2), TAILS, { isDMCast: true });
 
