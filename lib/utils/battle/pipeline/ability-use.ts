@@ -15,7 +15,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/usage';
 import {
     conditionKnownAtUse,
-    conditionReadsSelfHp,
+    selfHpConditionMet,
 } from '@/lib/utils/abilities/registry/condition-known-at-use';
 import {
     conditionRequiresStill,
@@ -179,11 +179,9 @@ export async function runAbilityUse(
         ctx.meta.map
     );
 
-    if (
-        knownCondition &&
-        (conditionRequiresStill(knownCondition) ||
-            conditionReadsSelfHp(knownCondition) ||
-            emitters) &&
+    const stateUnmet =
+        !!knownCondition &&
+        (conditionRequiresStill(knownCondition) || !!emitters) &&
         !evaluateCondition(knownCondition, {
             owner: participant,
             event: null,
@@ -194,8 +192,9 @@ export async function runAbilityUse(
                 rules: ctx.meta.rules,
                 emitters,
             }),
-        })
-    )
+        });
+
+    if (stateUnmet || !selfHpConditionMet(ability, participant))
         throw new BattleRuleError(
             'action_rejected',
             API_ERRORS.BATTLE_ABILITY_CONDITION_UNMET

@@ -43,9 +43,6 @@ function known(
 export const conditionKnownAtUse = (c?: Condition): Condition | undefined =>
     known(c, isStateLeaf);
 
-export const conditionReadsSelfHp = (c?: Condition): boolean =>
-    !!c && !!known(c, isSelfHp);
-
 /** False when a use-time self-HP condition (e.g. a sacrifice gated on HP) fails, so the action must not be offered or spent. */
 export function selfHpConditionMet(
     ability: { condition?: Condition },

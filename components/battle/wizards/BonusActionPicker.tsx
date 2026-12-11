@@ -9,7 +9,6 @@ import { TargetButton } from '@/components/battle/wizards/TargetButton';
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HUD_SURFACE, HudButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { ParticipantSide } from '@/lib/constants/battle';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import {
     useAbilityPicker,
@@ -21,6 +20,7 @@ import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { canOffHandAttack } from '@/lib/utils/battle/attack/off-hand';
+import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { BattleParticipant } from '@/types/battle';
 
 export function BonusActionPicker({
@@ -55,7 +55,7 @@ export function BonusActionPicker({
 
     const abilityText = useAbilityText();
 
-    const { ability, side, max, candidates, picked } = aiming;
+    const { ability, max, candidates, picked } = aiming;
 
     const changeOpen = (o: boolean) => {
         if (!o) reset();
@@ -199,7 +199,7 @@ export function BonusActionPicker({
                                 disabled={isPending}
                                 onClick={() => aiming.choose(t.basicInfo.id)}
                                 trailing={
-                                    side === ParticipantSide.ENEMY ? (
+                                    isHostile(battle.map, participant, t) ? (
                                         <HealthLabel participant={t} />
                                     ) : (
                                         <span className="ml-auto text-sm text-hud-text">

@@ -278,5 +278,8 @@ describe('targetSide', () => {
         expect(
             messages({ ...offering, trigger: { event: 'turnStart' } })
         ).toContain('abilities.validation.maxTargetsTrigger');
+        expect(messages({ ...offering, trigger: { event: 'rest' } })).toContain(
+            'abilities.validation.maxTargetsTrigger'
+        );
     });
 });

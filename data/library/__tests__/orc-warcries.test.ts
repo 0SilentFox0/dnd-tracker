@@ -20,6 +20,7 @@ import { countMarks, markKey } from '@/lib/utils/abilities/engine/effects/marks'
 import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { spellDice } from '@/lib/utils/spells/model/dice';
 import type { BattleParticipant } from '@/types/battle';
 
 const warcries = BRANCHES.find((b) => b.key === 'warcries');
@@ -119,7 +120,7 @@ describe('warcries branch', () => {
         expect(WARCRY_SPELLS.every((s) => s.level === 0)).toBe(true);
     });
 
-    it('is open to orcs and orcs keep casting open', () => {
+    it('is open to orcs', () => {
         const orcs = RACES.find((r) => r.key === 'orcs');
 
         expect(orcs?.branchKeys).toContain('warcries');
@@ -164,8 +165,6 @@ describe('warcry spells', () => {
                 [ally('a'), ally('b'), foe()]
             );
 
-            const h = hero(power);
-
             for (const id of ['a', 'b']) {
                 expect(
                     collectModifiers(ps, id, { damage: { kind: 'melee' } })
@@ -177,7 +176,6 @@ describe('warcry spells', () => {
             }
 
             expect(countMarks(by(ps, 'hero'), 'rage-1', 'hero')).toBe(1);
-            expect(h).toBeDefined();
         }
     });
 
@@ -202,7 +200,7 @@ describe('warcry spells', () => {
         }
     });
 
-    it('Fear My Roar: a failed Wisdom save sends the enemy fleeing and costs initiative, a saved one does nothing', () => {
+    it('Fear My Roar: a failed Wisdom save sends the enemy fleeing and costs initiative, a saved one does nothing to it (the hero still gains Rage II)', () => {
         const failed = cast('fear-my-roar', hero(2), ['foe'], [foe()], {
             saveRoll: 1,
         });
@@ -217,6 +215,14 @@ describe('warcry spells', () => {
 
         expect(turnStartAction(saved, 'foe')).toBeUndefined();
         expect(statWithModifiers(saved, 'foe', 'initiative', 0)).toBe(0);
+        expect(countMarks(by(saved, 'hero'), 'rage-2', 'hero')).toBe(1);
+    });
+
+    it('Word of the Chief rolls 1 die + 1 per 3 hero levels, as its text says', () => {
+        const dice = (level: number) =>
+            spellDice({ kind: 'hero', level }, { dice: 1 }, () => null).count;
+
+        expect([1, 3, 6, 9].map(dice)).toEqual([1, 2, 3, 4]);
     });
 
     it('Word of the Chief hurts the ally, grants an extra attack and initiative', () => {

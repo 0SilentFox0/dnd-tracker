@@ -210,6 +210,34 @@ describe('orc magic suppression branches', () => {
         }
     });
 
+    it('template race availableSkills names every library branchKey', () => {
+        const dir = path.join(process.cwd(), 'data/templates/heroes-homm');
+
+        const read = (f: string) =>
+            JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+
+        const names = new Map<string, string>(
+            read('main-skills.json').map((m: { slug: string; name: string }) => [
+                m.slug,
+                m.name,
+            ])
+        );
+
+        const templateRaces = read('races.json') as {
+            slug: string;
+            availableSkills: string[];
+        }[];
+
+        for (const race of RACES) {
+            const tpl = templateRaces.find((r) => r.slug === race.key);
+
+            for (const key of race.branchKeys)
+                expect(tpl?.availableSkills, `${race.key}/${key}`).toContain(
+                    names.get(key)
+                );
+        }
+    });
+
     it('only the highest learned level of a school counts (no stacking)', () => {
         const picked = pickHighestPerLine(
             [0, 1, 2].map((i) => ({

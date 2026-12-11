@@ -335,8 +335,7 @@ export const AbilitySchema = z
         if (
             a.targetSide !== undefined &&
             a.trigger.event !== 'bonusAction' &&
-            a.trigger.event !== 'action' &&
-            a.trigger.event !== 'rest'
+            a.trigger.event !== 'action'
         ) {
             ctx.addIssue({
                 code: 'custom',

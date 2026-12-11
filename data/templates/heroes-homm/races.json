@@ -760,7 +760,11 @@
       "Ranged",
       "Attack",
       "Defense",
-      "Warcries"
+      "Warcries",
+      "Light Suppression",
+      "Dark Suppression",
+      "Chaos Suppression",
+      "Nature Suppression"
     ],
     "passiveAbility": {
       "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/race-flag-orcs.webp",

@@ -120,4 +120,42 @@ describe('use-time self HP gate', () => {
             byId(out.participants, 'hero').actionFlags.hasUsedBonusAction
         ).toBe(true);
     });
+
+    it('only the self-HP part of a mixed condition is judged at use time', async () => {
+        const mixed = resolved({
+            id: 'mixed',
+            trigger: { event: 'bonusAction' },
+            condition: {
+                type: 'all',
+                conditions: [
+                    { type: 'hpAbove', who: 'self', percent: 50 },
+                    { type: 'inLight', who: 'self', level: 'bright' },
+                ],
+            },
+            effects: [{ kind: 'dealDamage', amount: 1, target: 'self' }],
+        } as never);
+
+        const withMixed = (hp: number) => ({
+            ...heroOf(hp),
+            battleData: {
+                ...heroOf(hp).battleData,
+                resolvedAbilities: [mixed],
+            },
+        });
+
+        const run = (hp: number) =>
+            bonusActionMutation(
+                context({ participants: [withMixed(hp), foe] }),
+                {
+                    participantId: 'hero',
+                    abilityKey: mixed.key,
+                    targetParticipantIds: [],
+                }
+            );
+
+        await expect(run(80)).resolves.toBeDefined();
+        await expect(run(40)).rejects.toThrow(
+            expect.objectContaining({ code: 'action_rejected' })
+        );
+    });
 });
