@@ -8,6 +8,7 @@ import {
     useSpells,
     useSpellsByIds,
 } from '@/lib/hooks/spells';
+import { castBanned } from '@/lib/utils/battle/common/spell-block';
 import { inlineSpellTiles } from '@/lib/utils/battle/flows';
 import { isGrantLive } from '@/lib/utils/battle/spell/inline-grant';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
@@ -46,18 +47,33 @@ export function useBattleSpellIds(): string[] {
 const knownBy = (
     spells: BookSpell[] | undefined,
     who: BattleParticipant | null,
-    live: (g: SpellGrant) => boolean
+    live: (g: SpellGrant) => boolean,
+    order: BattleParticipant[]
 ) => {
-    const ids = new Set([
-        ...(who?.spellcasting.knownSpells ?? []),
-        ...(who?.spellcasting.grants ?? [])
+    const granted = new Set(
+        (who?.spellcasting.grants ?? [])
             .filter((g) => !g.inline)
-            .map((g) => g.spellId),
-    ]);
+            .map((g) => g.spellId)
+    );
+
+    const ids = new Set([...(who?.spellcasting.knownSpells ?? []), ...granted]);
+
+    const banned = (s: BookSpell, isGranted: boolean) =>
+        !!who && castBanned(who, order, { level: s.level, granted: isGranted });
+
+    const tiles = inlineSpellTiles(who, spells ?? [], live);
 
     return [
-        ...(spells ?? []).filter((s) => ids.has(s.id)),
-        ...inlineSpellTiles(who, spells ?? [], live),
+        ...(spells ?? []).filter(
+            (s) =>
+                ids.has(s.id) &&
+                !banned(
+                    s,
+                    granted.has(s.id) &&
+                        !who?.spellcasting.knownSpells.includes(s.id)
+                )
+        ),
+        ...tiles.filter((s) => !banned(s, true)),
     ];
 };
 
@@ -94,13 +110,17 @@ export function useSpellsWithCost(
 
     const live = useGrantLiveness();
 
+    const { battle } = useBattleSceneData();
+
+    const order = battle.initiativeOrder;
+
     return useMemo(() => {
-        const bonus = knownBy(known.data, hero, live).filter(
+        const bonus = knownBy(known.data, hero, live, order).filter(
             (s) => s.cost === cost
         );
 
         return bonus.length ? bonus : BONUS_NONE;
-    }, [known.data, hero, cost, live]);
+    }, [known.data, hero, cost, live, order]);
 }
 
 export const useBonusSpells = (hero: BattleParticipant) =>
@@ -118,7 +138,9 @@ export function useBattleSpellLibrary(
         reactionsOnly?: boolean;
     }
 ): BookSpell[] {
-    const { campaignId } = useBattleSceneData();
+    const { campaignId, battle } = useBattleSceneData();
+
+    const order = battle.initiativeOrder;
 
     const { isOpen, free, specialSpellId, reactionsOnly } = options;
 
@@ -139,7 +161,7 @@ export function useBattleSpellLibrary(
             ? ((libraryData ?? []) as BookSpell[])
             : specialSpellId
               ? (knownData ?? []).filter((s) => s.id === specialSpellId)
-              : knownBy(knownData, caster, live);
+              : knownBy(knownData, caster, live, order);
 
         return reactionsOnly
             ? availableSpells.filter((s) => s.cost === 'reaction')
@@ -152,5 +174,6 @@ export function useBattleSpellLibrary(
         caster,
         reactionsOnly,
         live,
+        order,
     ]);
 }

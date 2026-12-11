@@ -4,18 +4,34 @@ import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleParticipant } from '@/types/battle';
 
+export interface CastSource {
+    level: number;
+    granted: boolean;
+}
+
+/** `noSpellcasting` with `maxLevel` leaves the caster's own spells of that level or lower; granted ones (items, scrolls, abilities) stay banned. */
+export function castBanned(
+    caster: BattleParticipant,
+    participants: BattleParticipant[],
+    cast?: CastSource
+): boolean {
+    return findFlags(
+        withSelf(participants, caster),
+        caster.basicInfo.id,
+        'noSpellcasting'
+    ).some(
+        (f) =>
+            f.maxLevel === undefined ||
+            (!!cast && (cast.granted || cast.level > f.maxLevel))
+    );
+}
+
 export function assertMayCast(
     caster: BattleParticipant,
-    participants: BattleParticipant[]
+    participants: BattleParticipant[],
+    cast?: CastSource
 ): void {
-    const blocked =
-        findFlags(
-            withSelf(participants, caster),
-            caster.basicInfo.id,
-            'noSpellcasting'
-        ).length > 0;
-
-    if (blocked)
+    if (castBanned(caster, participants, cast))
         throw new BattleRuleError('action_rejected', REJECT.cannotCast, {
             name: caster.basicInfo.name,
         });

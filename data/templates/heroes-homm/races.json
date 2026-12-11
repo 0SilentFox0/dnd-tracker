@@ -814,6 +814,11 @@
             "conditions": [
               "fear"
             ]
+          },
+          {
+            "kind": "flag",
+            "flag": "noSpellcasting",
+            "maxLevel": 0
           }
         ]
       },

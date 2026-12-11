@@ -134,6 +134,11 @@ export function createSpellMutation(
 
         const { free, grant } = source;
 
+        assertMayCast(caster, order, {
+            level: spell.level,
+            granted: !!grant || !!source.legendaryAbility,
+        });
+
         const system = await assertCasterMayCast(
             ctx,
             data,

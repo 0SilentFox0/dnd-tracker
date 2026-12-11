@@ -280,7 +280,9 @@ export function dropBarredConcentration(
     for (const p of ps) {
         if (
             !hasConcentration(p) ||
-            findFlags(next, p.basicInfo.id, 'noSpellcasting').length === 0
+            findFlags(next, p.basicInfo.id, 'noSpellcasting').every(
+                (f) => f.maxLevel !== undefined
+            )
         )
             continue;
 

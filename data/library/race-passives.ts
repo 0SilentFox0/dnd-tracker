@@ -290,6 +290,7 @@ export const RACE_PASSIVES: Record<string, LibraryRacePassive> = {
                         flag: 'conditionImmunity',
                         conditions: ['fear'],
                     },
+                    { kind: 'flag', flag: 'noSpellcasting', maxLevel: 0 },
                 ],
             },
             {

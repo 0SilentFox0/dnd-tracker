@@ -11,7 +11,7 @@
     "lib/utils/abilities/engine/core/collect-modifiers.ts": 519,
     "lib/utils/abilities/registry/conditions.ts": 565,
     "lib/utils/abilities/registry/effects/index.ts": 600,
-    "lib/utils/abilities/schema/effects.ts": 632,
+    "lib/utils/abilities/schema/effects.ts": 631,
     "lib/utils/battle/attack-phase/run-attack-phase.ts": 550,
     "lib/utils/battle/attack/process/run.ts": 592,
     "lib/utils/battle/balance/fair.ts": 587,

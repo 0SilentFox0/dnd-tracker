@@ -32,6 +32,12 @@ export const SPELL_FLAG_SCHEMAS = [
         flag: z.literal('creatureTypeAs'),
         type: z.string().trim().min(1).max(40),
     }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('noSpellcasting'),
+        // own spells up to this level stay castable; granted ones stay banned
+        maxLevel: z.number().int().min(0).max(9).optional(),
+    }),
     z.object({ ...flagBase, flag: z.literal('noRestBenefit') }),
     z.object({ ...flagBase, flag: z.literal('noFallDamage') }),
 ] as const;

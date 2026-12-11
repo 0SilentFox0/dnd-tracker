@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { assertMayCast } from '../spell-block';
+import { assertMayCast, castBanned } from '../spell-block';
 
 import {
     makeEffect,
@@ -41,6 +41,82 @@ describe('assertMayCast', () => {
         expect(() => assertMayCast(p, [p])).toThrow(
             expect.objectContaining({ code: 'action_rejected' })
         );
+    });
+});
+
+describe('noSpellcasting with maxLevel', () => {
+    const limited = (): BattleParticipant => {
+        const p = makeParticipant({ id: 'orc' });
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                activeEffects: [
+                    makeEffect('passive', {
+                        abilityEffects: [
+                            {
+                                kind: 'flag',
+                                flag: 'noSpellcasting',
+                                maxLevel: 0,
+                            },
+                        ] as StaticEffect[],
+                    }),
+                ],
+            },
+        };
+    };
+
+    it('lets an own level-0 spell through', () => {
+        const p = limited();
+
+        expect(() =>
+            assertMayCast(p, [p], { level: 0, granted: false })
+        ).not.toThrow();
+    });
+
+    it.each([
+        ['an ordinary spell', { level: 1, granted: false }],
+        ['a higher spell', { level: 3, granted: false }],
+        ['a granted cantrip (artifact, scroll, ability)', { level: 0, granted: true }],
+    ])('rejects %s', (_, cast) => {
+        const p = limited();
+
+        expect(() => assertMayCast(p, [p], cast)).toThrow(
+            expect.objectContaining({ code: 'action_rejected' })
+        );
+    });
+
+    it('without spell info only a total ban counts', () => {
+        const p = limited();
+
+        expect(castBanned(p, [p])).toBe(false);
+        expect(castBanned(raging(), [raging()])).toBe(true);
+    });
+
+    it('a total ban still wins over the exception', () => {
+        const p = limited();
+
+        const both = {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                activeEffects: [
+                    ...p.battleData.activeEffects,
+                    ...raging().battleData.activeEffects,
+                ],
+            },
+        };
+
+        expect(
+            castBanned(both, [both], { level: 0, granted: false })
+        ).toBe(true);
+    });
+
+    it('a caster without the flag is unaffected', () => {
+        const p = makeParticipant({ id: 'c' });
+
+        expect(castBanned(p, [p], { level: 5, granted: true })).toBe(false);
     });
 });
 

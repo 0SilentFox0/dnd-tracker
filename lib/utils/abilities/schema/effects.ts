@@ -335,7 +335,6 @@ const FlagSchema = z.discriminatedUnion('flag', [
     z.object({ ...flagBase, flag: z.literal('critImmunity') }),
     z.object({ ...flagBase, flag: z.literal('passesWalls') }),
     ignoreDifficultTerrainFlag,
-    z.object({ ...flagBase, flag: z.literal('noSpellcasting') }),
     z.object({
         ...flagBase,
         flag: z.literal('conditionImmunity'),
