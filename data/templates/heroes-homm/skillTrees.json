@@ -2180,6 +2180,118 @@
           }
         },
         {
+          "id": "suppression-light",
+          "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/defense.webp",
+          "name": "Light Suppression",
+          "color": "#e8c547",
+          "levels": {
+            "basic": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "expert": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "advanced": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            }
+          },
+          "levelSkillIds": {
+            "basic": "suppression-light-basic",
+            "advanced": "suppression-light-advanced",
+            "expert": "suppression-light-expert"
+          }
+        },
+        {
+          "id": "suppression-dark",
+          "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/defense.webp",
+          "name": "Dark Suppression",
+          "color": "#5b3a7a",
+          "levels": {
+            "basic": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "expert": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "advanced": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            }
+          },
+          "levelSkillIds": {
+            "basic": "suppression-dark-basic",
+            "advanced": "suppression-dark-advanced",
+            "expert": "suppression-dark-expert"
+          }
+        },
+        {
+          "id": "suppression-chaos",
+          "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/defense.webp",
+          "name": "Chaos Suppression",
+          "color": "#d4561e",
+          "levels": {
+            "basic": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "expert": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "advanced": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            }
+          },
+          "levelSkillIds": {
+            "basic": "suppression-chaos-basic",
+            "advanced": "suppression-chaos-advanced",
+            "expert": "suppression-chaos-expert"
+          }
+        },
+        {
+          "id": "suppression-nature",
+          "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/defense.webp",
+          "name": "Nature Suppression",
+          "color": "#6b8e23",
+          "levels": {
+            "basic": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "expert": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            },
+            "advanced": {
+              "circle1": [],
+              "circle2": [],
+              "circle3": []
+            }
+          },
+          "levelSkillIds": {
+            "basic": "suppression-nature-basic",
+            "advanced": "suppression-nature-advanced",
+            "expert": "suppression-nature-expert"
+          }
+        },
+        {
           "id": "racial",
           "name": "Racial",
           "color": "gainsboro",

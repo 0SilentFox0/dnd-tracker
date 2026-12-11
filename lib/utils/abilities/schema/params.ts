@@ -27,6 +27,7 @@ export const AbilityParamsSchema = z
     .object({
         cunningStrike: CunningStrikeParamsSchema.optional(),
         sneakAttack: z.literal(true).optional(),
+        auraRadius: z.number().int().min(1).max(6).optional(),
         weaponMastery: z
             .array(z.string().regex(WEAPON_MASTERY_PARAM_RE))
             .min(1)

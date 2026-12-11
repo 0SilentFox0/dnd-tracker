@@ -86,5 +86,33 @@
     "color": "#7a5a2a",
     "isEnableInSkillTree": false,
     "role": "leadership"
+  },
+  {
+    "slug": "suppression-light",
+    "name": "Light Suppression",
+    "color": "#e8c547",
+    "isEnableInSkillTree": false,
+    "role": "defense"
+  },
+  {
+    "slug": "suppression-dark",
+    "name": "Dark Suppression",
+    "color": "#5b3a7a",
+    "isEnableInSkillTree": false,
+    "role": "defense"
+  },
+  {
+    "slug": "suppression-chaos",
+    "name": "Chaos Suppression",
+    "color": "#d4561e",
+    "isEnableInSkillTree": false,
+    "role": "defense"
+  },
+  {
+    "slug": "suppression-nature",
+    "name": "Nature Suppression",
+    "color": "#6b8e23",
+    "isEnableInSkillTree": false,
+    "role": "defense"
   }
 ]

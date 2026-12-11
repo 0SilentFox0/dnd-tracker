@@ -585,7 +585,17 @@ const dwarves: LibraryRace = {
 const orcs: LibraryRace = {
     key: 'orcs',
     passive: RACE_PASSIVES['orcs'],
-    branchKeys: ['leadership', 'ranged', 'attack', 'defense', 'warcries'],
+    branchKeys: [
+        'leadership',
+        'ranged',
+        'attack',
+        'defense',
+        'warcries',
+        'suppression-light',
+        'suppression-dark',
+        'suppression-chaos',
+        'suppression-nature',
+    ],
     spellSlotProgression: [],
     name: 'Орки',
     color: '#4f7a32',

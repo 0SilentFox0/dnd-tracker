@@ -1,3 +1,4 @@
+import { SUPPRESSION_BRANCHES } from './suppression-branches';
 import type { LibraryBranch, LibrarySkill } from './types';
 
 import type { Ability } from '@/lib/utils/abilities/schema';
@@ -1916,6 +1917,7 @@ export const BRANCHES: LibraryBranch[] = [
     chaos,
     nature,
     warcries,
+    ...SUPPRESSION_BRANCHES,
 ];
 
 export const REFERENCED_SPELL_KEYS = [

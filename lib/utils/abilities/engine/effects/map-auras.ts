@@ -40,11 +40,13 @@ export function syncMapAuras(
 
             const effect = auraZoneEffect(owner, aura, round);
 
+            const radius = aura.ability.params?.auraRadius ?? AURA_RADIUS_CELLS;
+
             for (const m of zoneCandidates(participants, owner, aura.target)) {
                 if (
                     !isOnMap(m) ||
                     footprintDistance(ownerCells, cellsOf(m, grid), grid) >
-                        AURA_RADIUS_CELLS
+                        radius
                 )
                     continue;
 

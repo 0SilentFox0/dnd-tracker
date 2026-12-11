@@ -813,15 +813,15 @@ describe('library content', () => {
         ]);
     });
 
-    content('has 9 branches with 3 levels and 3/2/1 slots', () => {
-        expect(BRANCHES).toHaveLength(9);
+    content('has 13 branches with 3 levels; suppression ones have no circles', () => {
+        expect(BRANCHES).toHaveLength(13);
 
         for (const b of BRANCHES) {
             expect(b.levels, b.key).toHaveLength(3);
             expect(
                 b.slots.map((s) => s.length),
                 b.key
-            ).toEqual([3, 2, 1]);
+            ).toEqual(b.key.startsWith('suppression-') ? [0, 0, 0] : [3, 2, 1]);
         }
     });
 
@@ -971,7 +971,17 @@ describe('library content', () => {
                 'leadership',
             ],
             'dark-elves': ['attack', 'defense', 'ranged', 'dark', 'chaos'],
-            orcs: ['leadership', 'ranged', 'attack', 'defense', 'warcries'],
+            orcs: [
+                'leadership',
+                'ranged',
+                'attack',
+                'defense',
+                'warcries',
+                'suppression-light',
+                'suppression-dark',
+                'suppression-chaos',
+                'suppression-nature',
+            ],
         });
     });
 
