@@ -21,7 +21,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "The goblin is the smallest and least trusted soldier of the Great Horde. Quick with a cleaver and quicker with an excuse, he fights only while the odds are comfortable and bolts the moment they are not."
+                "text": "The goblin is the smallest and least trusted soldier of the Great Horde. Quick with a cleaver and quicker with an excuse, he fights only when cornered with no way out, and at the first real threat to his own skin he bolts."
               }
             ]
           },
@@ -195,7 +195,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Гоблін — найменший і найменш надійний воїн Великої орди. Швидкий із тесаком і ще швидший із виправданням, він б'ється, лише поки шанси зручні, і тікає, щойно вони погіршуються."
+                "text": "Гоблін — найменший і найменш надійний воїн Великої орди. Швидкий із тесаком і ще швидший із виправданням, він б'ється, лише коли його загнали в кут і не лишили виходу, а за найменшої загрози власній шкурі тікає."
               }
             ]
           },
@@ -371,7 +371,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "The trapper believes himself a great warrior, though his real talent is dirty tricks. Smeared in mud and hung with a necklace of teeth pulled from every foe he has beaten, he prefers the fight to be over before the enemy sees him."
+                "text": "The trapper believes himself a great warrior, though his real talent is dirty tricks, ideally with lethal results. Before every fight he smears himself in mud and puts on a necklace of teeth pulled from the jaws of every foe he has beaten, and he would rather the fight were over before the enemy sees him."
               }
             ]
           },
@@ -392,7 +392,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Trappers roam ahead of the horde and turn the roads into snares: pits, tripwires and rigged branches placed where an army must pass. A good ambush is the only battle they truly enjoy."
+                "text": "Trappers love setting traps on the battlefield, and they roam ahead of the horde to turn the roads into snares: pits, tripwires and rigged branches placed where an army must pass. A good ambush is the only battle they truly enjoy."
               }
             ]
           },
@@ -401,7 +401,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "They keep their teeth necklaces as proof of rank. Among goblins a long necklace earns more respect than a sharp blade."
+                "text": "They count each tooth as a kill and keep the whole necklace as proof of rank. Among goblins a long necklace earns more respect than a sharp blade."
               }
             ]
           },
@@ -545,7 +545,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Траппер вважає себе великим воїном, хоч насправді його талант — брудні трюки. Обмазаний багном і обвішаний намистом із зубів кожного переможеного ворога, він воліє, щоб бій закінчився раніше, ніж ворог його побачить."
+                "text": "Траппер вважає себе великим воїном, хоч насправді його талант — брудні трюки, бажано зі смертельними наслідками для ворога. Перед кожним боєм він обмазується багном і начіпляє намисто із зубів, видертих із пащі кожного переможеного ворога, і воліє, щоб бій закінчився раніше, ніж ворог його побачить."
               }
             ]
           },
@@ -566,7 +566,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Трапери блукають попереду орди й перетворюють дороги на пастки: ями, розтяжки й підпиляні гілки там, де мусить пройти військо. Добра засідка — єдиний бій, який вони справді люблять."
+                "text": "Трапери обожнюють розставляти пастки на полі бою й блукають попереду орди, перетворюючи дороги на тенета: ями, розтяжки й підпиляні гілки там, де мусить пройти військо. Добра засідка — єдиний бій, який вони справді люблять."
               }
             ]
           },
@@ -575,7 +575,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Намисто із зубів вони зберігають як доказ рангу. Серед гоблінів довге намисто шанують більше, ніж гострий клинок."
+                "text": "Кожен зуб вони лічать за вбивство, а все намисто зберігають як доказ рангу. Серед гоблінів довге намисто шанують більше, ніж гострий клинок."
               }
             ]
           },
@@ -721,7 +721,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Goblin witch doctors are the respected elders of their tribes, wise from long years and louder with a drum than anyone has a right to be. They have a special hatred for spellcasters, for nothing sours a witch doctor like a spell that works."
+                "text": "Goblin witch doctors are held in great respect in their tribes, famed for their huge intellect and long experience of life, and louder with a drum than anyone has a right to be. They make life miserable for anyone who tries to use magic against them, for nothing is more irksome to a witch doctor than a spell that fails or does something other than it should."
               }
             ]
           },
@@ -895,7 +895,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Гоблінські знахарі — шановані старійшини своїх племен: мудрі за довгі роки й гучніші з бубном, ніж будь-кому годиться. Вони особливо ненавидять заклиначів, бо ніщо так не псує знахареві настрій, як заклинання, що спрацювало."
+                "text": "Гоблінські знахарі користуються у своїх племенах великою повагою: славні величезним розумом і життєвим досвідом, вони гучніші з бубном, ніж будь-кому годиться. Вони виснажують усякого, хто спробує обернути проти них магію, адже для знахаря немає нічого прикрішого, ніж бачити, що заклинання не діє або діє не так, як мало б."
               }
             ]
           },
@@ -1071,7 +1071,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Centaurs are the light cavalry of the orc host: quick, mobile and armed with plain bows. Led well, they become a serious force, harrying the enemy from beyond reach and falling back before anyone can close."
+                "text": "Centaurs are the light cavalry of the orc host: quick, mobile and armed with light bows. Led well, they become a serious force, harrying the enemy from beyond reach and falling back before anyone can close."
               }
             ]
           },
@@ -1245,7 +1245,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Кентаври — легка кавалерія орочого війська: швидкі, рухливі й озброєні простими луками. Під добрим проводом вони стають серйозною силою: осипають ворога стрілами з-за межі досяжності й відходять, перш ніж хтось устигне зімкнутися."
+                "text": "Кентаври — легка кавалерія орочого війська: швидкі, рухливі й озброєні легкими луками. Під добрим проводом вони стають серйозною силою: осипають ворога стрілами з-за межі досяжності й відходять, перш ніж хтось устигне зімкнутися."
               }
             ]
           },
@@ -1771,7 +1771,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Marauders are the orcs' heavy riders. They shoot worse than other centaurs, but nothing on four legs hits harder in melee. Their craving for trophies drives them into the thickest fighting to take as many enemy skulls as they can."
+                "text": "Marauders are the heavy cavalry of the orc army. They shoot worse than other centaurs, but nothing on four legs hits harder in melee. Their craving for trophies drives them into the thickest fighting to take as many enemy skulls as they can."
               }
             ]
           },
@@ -1792,7 +1792,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Marauders ride at the front of raiding bands and hang their kills from their spear shafts. A marauder with few skulls feels ashamed and a marauder with many feels invincible."
+                "text": "Marauders ride at the front of raiding bands and hang their skulls from their spear shafts. A marauder with few skulls feels ashamed and a marauder with many feels invincible."
               }
             ]
           },
@@ -1945,7 +1945,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Мародери — важкі вершники орків. Стріляють гірше за інших кентаврів, але в ближньому бою ніхто на чотирьох ногах не б'є сильніше. Жага трофеїв гонить їх у найгустіше бойовисько по якомога більше ворожих черепів."
+                "text": "Мародери — важка кавалерія орочого війська. Стріляють гірше за інших кентаврів, але в ближньому бою ніхто на чотирьох ногах не б'є сильніше. Жага трофеїв гонить їх у найгустіше бойовисько по якомога більше ворожих черепів."
               }
             ]
           },
@@ -1966,7 +1966,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Мародери їдуть попереду загонів-нападників і вішають здобич на держак списа. Мародер із малою кількістю черепів почувається присоромленим, а з великою — невразливим."
+                "text": "Мародери їдуть попереду загонів-нападників і вішають черепи на держак списа. Мародер із малою кількістю черепів почувається присоромленим, а з великою — невразливим."
               }
             ]
           },
@@ -2471,7 +2471,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "The mauler lives for the crush of battle, where a soldier lands one blow and he lands two. Fast, mace-armed and hungry for blood, he turns any field into a slaughter, and facing him is a tiring, thankless task."
+                "text": "The mauler is a born warrior who lives for the crush of battle, where enemy blood runs like a river; where a soldier lands one blow, he lands two. Fast, mace-armed and hungry for blood, he turns any field into a slaughter, and facing him is a tiring, thankless task."
               }
             ]
           },
@@ -2645,7 +2645,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Боєць живе заради тисняви битви, де солдат завдає один удар, а він — два. Швидкий, озброєний булавою й жадібний до крові, він перетворює будь-яке поле на різню, а битися з ним — виснажливо й невдячно."
+                "text": "Боєць — прирождений воїн, що живе заради тисняви битви, де ворожа кров ллється рікою; там, де солдат завдає один удар, він завдає два. Швидкий, озброєний булавою й жадібний до крові, він перетворює будь-яке поле на різню, а битися з ним — виснажливо й невдячно."
               }
             ]
           },
@@ -3171,7 +3171,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "The shaman is the orc clan's seer and keeper of rites. Graceful to look at and terrible once the dagger is drawn, she is feared by hardened warriors, and chieftains travel far to hear her counsel."
+                "text": "The shaman is the orc clan's seer and keeper of rites. Beautiful to look at, but only until the ritual dagger comes out, she holds a privileged place among the orcs: hardened warriors respect and fear her, and chieftains from every land seek her counsel."
               }
             ]
           },
@@ -3345,7 +3345,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Шаманка — провісниця й хранителька обрядів орочого клану. Граціозна на вигляд і страшна, щойно блисне кинджал, вона лякає навіть загартованих воїнів, а вожді їдуть здалеку по її пораду."
+                "text": "Шаманка — провісниця й хранителька обрядів орочого клану. Гарна на вигляд, але лише доки не дістане ритуальний кинджал, вона посідає серед орків привілейоване місце: навіть загартовані воїни шанують і бояться її, а вожді всіх країв просять її поради."
               }
             ]
           },
@@ -3521,7 +3521,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Daughters of the Sky are shamans who have learned to call down the wrath of the heavens. Their sacrificial rites feed their power, and a well-fed storm answers the dagger's call."
+                "text": "Daughters of the Sky are shamans who have learned to call down the wrath of the heavens. Their sacrificial rites feed their power, and a well-fed storm answers the dagger's call. Like every orc shaman, she is respected and feared even by the hardest warriors."
               }
             ]
           },
@@ -3695,7 +3695,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Дочки неба — шаманки, що навчилися закликати гнів небес. Їхні жертовні обряди підживлюють силу, а ситий грім відповідає на поклик кинджала."
+                "text": "Дочки неба — шаманки, що навчилися закликати гнів небес. Їхні жертовні обряди підживлюють силу, а ситий грім відповідає на поклик кинджала. Як і кожну орочу шаманку, її шанують і бояться навіть найзагартованіші воїни."
               }
             ]
           },
@@ -4221,7 +4221,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Slayers command the orc rank and file and fight at their head. Cutting a road with a heavy double-edged sword, a slayer leads by being first into the fight, and his rage spreads to the troops behind him."
+                "text": "Slayers are the clenched fist of the orc army, commanding the rank and file and fighting at their head. Cutting a road with a heavy double-edged sword, a slayer leads by being first into the fight, and his rage spreads to the troops behind him."
               }
             ]
           },
@@ -4395,7 +4395,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Убивці командують рядовими орками й б'ються на їхньому чолі. Прорубуючи шлях важким обосічним мечем, убивця веде за собою, першим кидаючись у бій, а його лють передається воїнам позаду."
+                "text": "Убивці — стиснутий кулак орочого війська: вони командують рядовими орками й б'ються на їхньому чолі. Прорубуючи шлях важким обосічним мечем, убивця веде за собою, першим кидаючись у бій, а його лють передається воїнам позаду."
               }
             ]
           },
@@ -4571,7 +4571,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Executioners hold that rage is the purest obedience, and so they scorn both danger and armor. Fearless and bare-chested, they wait where the fighting is thickest and strike down anyone who stands before them, drunk on the smell of blood."
+                "text": "Executioners hold that rage is the purest obedience, and so they scorn both danger and armor. Fearless and bare-chested, they are always found where the fighting is thickest, and they do not care whom they fight: drunk on the smell of blood, they strike down anyone who dares to challenge them."
               }
             ]
           },
@@ -4665,7 +4665,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Shrugs off the first hit each turn, since he wears no armor."
+                        "text": "Shrugs off the first hit each turn through sheer toughness."
                       }
                     ]
                   }
@@ -4745,7 +4745,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Кати вважають, що лють — найчистіша слухняність, тож зневажають і небезпеку, і броню. Безстрашні й оголені до пояса, вони чекають там, де бій найгустіший, і рубають кожного, хто стане перед ними, п'яні від запаху крові."
+                "text": "Кати вважають, що лють — найчистіша слухняність, тож зневажають і небезпеку, і броню. Безстрашні й оголені до пояса, їх завжди можна зустріти там, де бій найгустіший, і їм байдуже, з ким битися: п'яні від запаху крові, вони рубають кожного, хто насмілиться кинути їм виклик."
               }
             ]
           },
@@ -4839,7 +4839,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Не зважає на перший удар за хід, бо броні не носить."
+                        "text": "Не зважає на перший удар за хід завдяки неабиякій витривалості."
                       }
                     ]
                   }
@@ -4951,7 +4951,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "He is seen riding at the head of the horde, where the banners are thickest and the voices loudest."
+                "text": "He is seen marching at the head of the horde, where the banners are thickest and the voices loudest."
               }
             ]
           },
@@ -5292,7 +5292,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Wyverns nest on rocky ledges above the steppe and circle for hours on warm air. The orcs feed them and ride herd on them from a distance, learning to read their moods."
+                "text": "Wyverns nest on rocky ledges above the steppe and circle for hours on warm air. Orcs dislike them for their foul temper, yet they feed them and herd them from a distance, learning to read their moods."
               }
             ]
           },
@@ -5466,7 +5466,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Віверни гніздяться на скелястих уступах над степом і годинами кружляють на теплому повітрі. Орки годують їх і пасуть здалеку, вчачись читати їхній настрій."
+                "text": "Віверни гніздяться на скелястих уступах над степом і годинами кружляють на теплому повітрі. Орки недолюблюють їх за лихий норов, проте годують і пасуть здалеку, навчаючись читати їхній настрій."
               }
             ]
           },
@@ -5642,7 +5642,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "The foul wyverns are bred in secret pits behind shamans' tents, where only the keepers dare approach. They are fattened on carrion and bitter herbs until their blood turns sour."
+                "text": "Foul wyverns are raised from found hatchlings in secret pits behind the shamans' tents, where only the keepers dare approach. They are fattened on carrion and bitter herbs until their blood turns sour."
               }
             ]
           },
@@ -5816,7 +5816,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Темних віверн розводять у таємних ямах за наметами шаманок, куди наважуються підходити лише наглядачі. Їх відгодовують падлом і гіркими травами, доки кров не скисне."
+                "text": "Темних віверн ростять зі знайдених дитинчат у таємних ямах за наметами шаманок, куди наважуються підходити лише наглядачі. Їх відгодовують падлом і гіркими травами, доки кров не скисне."
               }
             ]
           },
@@ -6427,7 +6427,7 @@
       },
       "facts": {
         "tags": [
-          "Giant",
+          "Monstrosity",
           "Tier 7",
           "Stronghold",
           "Brute and thrower"
@@ -6601,7 +6601,7 @@
       },
       "facts": {
         "tags": [
-          "Велетень",
+          "Потвора",
           "Рівень 7",
           "Цитадель",
           "Силач і метальник"
@@ -6777,7 +6777,7 @@
       },
       "facts": {
         "tags": [
-          "Giant",
+          "Monstrosity",
           "Tier 7",
           "Stronghold",
           "Siege brute"
@@ -6951,7 +6951,7 @@
       },
       "facts": {
         "tags": [
-          "Велетень",
+          "Потвора",
           "Рівень 7",
           "Цитадель",
           "Облоговий велетень"
@@ -7101,7 +7101,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Gaze needs a few rounds to recharge."
+                        "text": "Gaze needs a couple of rounds to recharge."
                       }
                     ]
                   }
@@ -7115,7 +7115,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Eats a small ally to restore a fifth of his health."
+                        "text": "Eats a small ally to restore a quarter of his health."
                       }
                     ]
                   }
@@ -7127,7 +7127,7 @@
       },
       "facts": {
         "tags": [
-          "Giant",
+          "Monstrosity",
           "Tier 7",
           "Stronghold",
           "Gaze controller"
@@ -7275,7 +7275,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Погляду потрібно кілька раундів, щоб відновитися."
+                        "text": "Погляду потрібна пара раундів, щоб відновитися."
                       }
                     ]
                   }
@@ -7289,7 +7289,7 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Їсть малого союзника, відновлюючи п'яту частину здоров'я."
+                        "text": "Їсть малого союзника, відновлюючи чверть здоров'я."
                       }
                     ]
                   }
@@ -7301,7 +7301,7 @@
       },
       "facts": {
         "tags": [
-          "Велетень",
+          "Потвора",
           "Рівень 7",
           "Цитадель",
           "Контролер поглядом"

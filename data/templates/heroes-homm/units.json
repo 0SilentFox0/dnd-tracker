@@ -11374,7 +11374,7 @@
       {
         "id": "unit-spell-spoil",
         "name": "Spell Spoiling",
-        "description": "Spell damage is reduced by 30%: the witch doctor spoils enemy magic.",
+        "description": "Takes 30% less damage from spells: the witch doctor spoils enemy magic.",
         "trigger": {
           "event": "passive"
         },
@@ -11683,10 +11683,11 @@
       {
         "id": "unit-knockdown",
         "name": "Charge",
-        "description": "A hit has a 25% chance to knock the target prone for 1 round.",
+        "description": "A melee hit has a 25% chance to knock the target prone for 1 round.",
         "trigger": {
           "event": "hit",
-          "role": "attacker"
+          "role": "attacker",
+          "attackKind": "melee"
         },
         "limits": {
           "chance": 25
@@ -12059,10 +12060,11 @@
       {
         "id": "unit-knockdown",
         "name": "Shield Bash",
-        "description": "A hit has a 25% chance to knock the target prone for 1 round.",
+        "description": "A melee hit has a 25% chance to knock the target prone for 1 round.",
         "trigger": {
           "event": "hit",
-          "role": "attacker"
+          "role": "attacker",
+          "attackKind": "melee"
         },
         "limits": {
           "chance": 25
@@ -12911,17 +12913,11 @@
       {
         "id": "unit-war-order",
         "name": "Order",
-        "description": "Bonus action: an ally takes 3 psychic damage and adds 1d6 to attack rolls until the end of its next turn.",
+        "description": "Bonus action: an ally adds 1d6 to attack rolls until the end of its next turn.",
         "trigger": {
           "event": "bonusAction"
         },
         "effects": [
-          {
-            "kind": "dealDamage",
-            "amount": 3,
-            "damageType": "psychic",
-            "target": "eventTarget"
-          },
           {
             "kind": "modifyStat",
             "stat": "attackBonus",
@@ -13442,10 +13438,11 @@
       {
         "id": "unit-knockdown",
         "name": "Club Smash",
-        "description": "A hit has a 25% chance to knock the target prone for 1 round.",
+        "description": "A melee hit has a 25% chance to knock the target prone for 1 round.",
         "trigger": {
           "event": "hit",
-          "role": "attacker"
+          "role": "attacker",
+          "attackKind": "melee"
         },
         "limits": {
           "chance": 25
@@ -13464,24 +13461,17 @@
       {
         "id": "unit-devour",
         "name": "Devour",
-        "description": "Action, once per battle: eats an adjacent Small or smaller ally, restoring 20% of maximum HP.",
+        "description": "Action, once per battle: devours a fallen creature next to it, restoring 20% of maximum HP.",
         "trigger": {
           "event": "action"
         },
         "condition": {
-          "type": "targetSize",
-          "who": "eventTarget",
-          "max": "small"
+          "type": "targetDead"
         },
         "limits": {
           "perBattle": 1
         },
         "effects": [
-          {
-            "kind": "dealDamage",
-            "amount": 9999,
-            "target": "eventTarget"
-          },
           {
             "kind": "heal",
             "amount": {
@@ -13571,10 +13561,11 @@
       {
         "id": "unit-knockdown",
         "name": "Club Smash",
-        "description": "A hit has a 25% chance to knock the target prone for 1 round.",
+        "description": "A melee hit has a 25% chance to knock the target prone for 1 round.",
         "trigger": {
           "event": "hit",
-          "role": "attacker"
+          "role": "attacker",
+          "attackKind": "melee"
         },
         "limits": {
           "chance": 25
@@ -13661,24 +13652,17 @@
       {
         "id": "unit-devour",
         "name": "Devour",
-        "description": "Action, once per battle: eats an adjacent Small or smaller ally, restoring 25% of maximum HP.",
+        "description": "Action, once per battle: devours a fallen creature next to it, restoring 25% of maximum HP.",
         "trigger": {
           "event": "action"
         },
         "condition": {
-          "type": "targetSize",
-          "who": "eventTarget",
-          "max": "small"
+          "type": "targetDead"
         },
         "limits": {
           "perBattle": 1
         },
         "effects": [
-          {
-            "kind": "dealDamage",
-            "amount": 9999,
-            "target": "eventTarget"
-          },
           {
             "kind": "heal",
             "amount": {
@@ -13796,24 +13780,17 @@
       {
         "id": "unit-devour",
         "name": "Devour",
-        "description": "Action, once per battle: eats an adjacent Small or smaller ally, restoring 25% of maximum HP.",
+        "description": "Action, once per battle: devours a fallen creature next to it, restoring 25% of maximum HP.",
         "trigger": {
           "event": "action"
         },
         "condition": {
-          "type": "targetSize",
-          "who": "eventTarget",
-          "max": "small"
+          "type": "targetDead"
         },
         "limits": {
           "perBattle": 1
         },
         "effects": [
-          {
-            "kind": "dealDamage",
-            "amount": 9999,
-            "target": "eventTarget"
-          },
           {
             "kind": "heal",
             "amount": {

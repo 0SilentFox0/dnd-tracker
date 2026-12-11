@@ -73,8 +73,8 @@ export const noStepBack = (): Ability => ({
 export const knockdown = (name: string, chance: number): Ability => ({
     id: 'unit-knockdown',
     name,
-    description: `Влучання з шансом ${chance} % збиває ціль з ніг на 1 раунд.`,
-    trigger: onHit,
+    description: `Влучання в ближньому бою з шансом ${chance} % збиває ціль з ніг на 1 раунд.`,
+    trigger: { ...onHit, attackKind: 'melee' },
     limits: { chance },
     effects: [
         {
@@ -108,7 +108,7 @@ export const ambushHide = (): Ability => ({
 export const spellSpoil = (percent: number): Ability => ({
     id: 'unit-spell-spoil',
     name: 'Псування магії',
-    description: `Шкода від заклять зменшена на ${percent} %: чаклун псує чужу магію.`,
+    description: `Отримує на ${percent} % менше шкоди від заклять: чаклун псує чужу магію.`,
     trigger: passive,
     effects: [
         { kind: 'flag', flag: 'resistance', damageType: 'spell', percent },
@@ -189,19 +189,14 @@ export const leadership = (): Ability => ({
     ],
 });
 
+/** The book also deals 3 psychic damage to the ordered ally; a damaging effect on `eventTarget` makes the ability enemy-only, so it is dropped. */
 export const warOrder = (): Ability => ({
     id: 'unit-war-order',
     name: 'Наказ',
     description:
-        'Бонусна дія: союзник отримує 3 психічної шкоди й додає 1d6 до атаки до кінця наступного ходу.',
+        'Бонусна дія: союзник додає 1d6 до кидків атаки до кінця наступного ходу.',
     trigger: { event: 'bonusAction' },
     effects: [
-        {
-            kind: 'dealDamage',
-            amount: 3,
-            damageType: 'psychic',
-            target: 'eventTarget',
-        },
         {
             kind: 'modifyStat',
             stat: 'attackBonus',
@@ -430,15 +425,15 @@ export const groundSlam = (): Ability => ({
     ],
 });
 
+/** The book eats a living Small ally; ability targeting treats damage on `eventTarget` as hostile, so it eats a fallen creature instead. */
 export const devour = (healPercent: number): Ability => ({
     id: 'unit-devour',
     name: 'Пожирання',
-    description: `Дія, раз за бій: з’їдає союзника Малого розміру або меншого поруч, відновлюючи ${healPercent} % максимального HP.`,
+    description: `Дія, раз за бій: пожирає полеглу істоту поруч, відновлюючи ${healPercent} % максимального HP.`,
     trigger: { event: 'action' },
-    condition: { type: 'targetSize', who: 'eventTarget', max: 'small' },
+    condition: { type: 'targetDead' },
     limits: { perBattle: 1 },
     effects: [
-        { kind: 'dealDamage', amount: 9999, target: 'eventTarget' },
         {
             kind: 'heal',
             amount: { percentOf: 'maxHp', value: healPercent },

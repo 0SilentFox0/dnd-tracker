@@ -22,7 +22,9 @@ describe('skill icons map', () => {
             ...Object.values(SKILL_ICONS),
             ...Object.values(BRANCH_ICONS),
         ]) {
-            expect(file).toMatch(/^H5(Icon-)?[A-Za-z]+\.(png|PNG)$/);
+            expect(file).toMatch(
+                /^(H5(Icon-)?[A-Za-z]+|Chieftain icon)\.(png|PNG)$/
+            );
         }
     });
 
