@@ -1,12 +1,14 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Grid2x2 } from 'lucide-react';
 
 import type { MapModeUi } from '../types';
 import { MazeDarkScreen } from './layers/MazeDarkScreen';
 import { MazeFeaturesLayer } from './layers/MazeFeaturesLayer';
 import { MazeFogOfWar } from './layers/MazeFogOfWar';
 import { MazeWallsLayer } from './layers/MazeWallsLayer';
+import { MazeSetupPanel } from './setup/MazeSetupPanel';
 import { MazeCellPainter } from './tools/MazeCellPainter';
 import { MazeEdgeEditor } from './tools/MazeEdgeEditor';
 import { MazeMarkPicker } from './tools/MazeMarkPicker';
@@ -19,6 +21,7 @@ import {
     MazeViewProvider,
 } from './view/MazeViewProvider';
 
+import { QuickStartTile } from '@/components/battle/setup/form/QuickStartTile';
 import { ToggleRow } from '@/components/battle/setup/form/ToggleRow';
 import { MAZE_PLAYER_WINDOW } from '@/lib/constants/battle';
 import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
@@ -41,6 +44,12 @@ function MazeSetupToggle({
             onChange={onChange}
         />
     );
+}
+
+function MazeQuickStart({ onPick }: { onPick: () => void }) {
+    const t = useTranslations('battleDm.maze');
+
+    return <QuickStartTile icon={Grid2x2} label={t('title')} onClick={onPick} />;
 }
 
 export const MAZE_UI: MapModeUi = {
@@ -87,6 +96,8 @@ export const MAZE_UI: MapModeUi = {
     ParticipantMark: MazeParticipantMark,
     TurnControls: MazeMarkPicker,
     SetupToggle: MazeSetupToggle,
+    SetupPanel: MazeSetupPanel,
+    quickStart: MazeQuickStart,
     SceneProvider: ({ children }) => (
         <MazeViewProvider>
             <MazeToolStateProvider>{children}</MazeToolStateProvider>

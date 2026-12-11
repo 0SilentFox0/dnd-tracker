@@ -24,14 +24,23 @@ export function ModeSection({ editor }: { editor: BattleMapEditor }) {
     return (
         <div className="space-y-3">
             {modeEntries().map(
-                ([key, { SetupToggle }]) =>
+                ([key, { SetupToggle, SetupPanel }]) =>
                     SetupToggle &&
                     modeSupported(key) && (
-                        <SetupToggle
-                            key={key}
-                            checked={mode === key}
-                            onChange={(on) => editor.actions.setMode(key, on)}
-                        />
+                        <div key={key} className="space-y-3">
+                            <SetupToggle
+                                checked={mode === key}
+                                onChange={(on) =>
+                                    editor.actions.setMode(key, on)
+                                }
+                            />
+                            {mode === key && SetupPanel && (
+                                <SetupPanel
+                                    map={editor.state.map}
+                                    onChange={editor.actions.replaceMap}
+                                />
+                            )}
+                        </div>
                     )
             )}
         </div>

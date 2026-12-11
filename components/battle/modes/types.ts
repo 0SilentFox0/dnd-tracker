@@ -23,6 +23,11 @@ export interface MapModeUi {
         checked: boolean;
         onChange: (on: boolean) => void;
     }>;
+    SetupPanel?: ComponentType<{
+        map: BattleMapConfig;
+        onChange: (next: BattleMapConfig) => void;
+    }>;
+    quickStart?: ComponentType<{ onPick: () => void }>;
     ParticipantMark?: ComponentType<{ className?: string }>;
     SceneProvider?: ComponentType<{ children: ReactNode }>;
     artScene?: (map: BattleMapConfig) => MapArtScene | null;

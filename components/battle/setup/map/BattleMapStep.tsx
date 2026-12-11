@@ -132,7 +132,11 @@ function OwnMap({
     const quickStart = (action: MapQuickStartAction) => {
         setStarted(true);
 
-        if (action === 'grid') editor.actions.startPlainGrid();
+        if (typeof action === 'object') {
+            editor.actions.startPlainGrid();
+            editor.actions.setMode(action.mode, true);
+            select('mode');
+        } else if (action === 'grid') editor.actions.startPlainGrid();
         else select('background');
     };
 

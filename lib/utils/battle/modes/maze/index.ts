@@ -12,6 +12,7 @@ export * from './movement';
 export * from './placement';
 export * from './rng';
 export * from './scatter';
+export * from './setup';
 export * from './sight';
 export * from './start';
 export * from './status';

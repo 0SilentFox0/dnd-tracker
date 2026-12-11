@@ -176,6 +176,8 @@ export function useBattleMapEditor(
         []
     );
 
+    const replaceMap = useCallback((next: BattleMapConfig) => setMap(next), []);
+
     const applyArt = useCallback(
         (patch: ArtMapPatch) =>
             setMap((m) => ({
@@ -286,6 +288,7 @@ export function useBattleMapEditor(
             replaceMapFromImport,
             applyArt,
             startPlainGrid,
+            replaceMap,
             setBrush,
             setMode,
             setGridType,

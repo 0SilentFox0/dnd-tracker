@@ -9,6 +9,11 @@ export {
 } from './useMazeLook';
 export { useMazePlaceUnit } from './useMazePlaceUnit';
 export {
+    DEFAULT_MAZE_SETUP,
+    type MazeSetupForm,
+    useMazeSetup,
+} from './useMazeSetup';
+export {
     type MazeEditing,
     type MazeGenerateInput,
     type MazeIllusion,
