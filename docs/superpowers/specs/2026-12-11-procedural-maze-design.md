@@ -34,3 +34,7 @@ Egress (статичні WebP, дельти світла), ліміт bake 8192p
 - Режим: `floorAnimationMode(useFogQuality(), hasGroups)` → `live` (30 fps, `ticker`) | `still` (один кадр: reduced-motion, фонова вкладка, слабкий пристрій) | `static` (`flat`, немає WebGL2/втрачено контекст: `skipAnimated=false`, статична текстура).
 - Перевикористано: `useFogQuality`, `lib/utils/canvas/ticker` (rAF з fps), патерн `HazardFxCanvas`/`hazard-fx/renderer.ts` (webgl2 canvas, context lost/restored), `loadArtAssets` (емісивна карта додана в `artTextureUrls`), `cellPoints` з `paint-floors`, `bakePixelSize`. Нове: `animation` у матеріалі, шейдер потоку, маска клітинок.
 
+
+## Етап 6: світло, canSee, darkvision (реалізація)
+- Вид світла: `MazeLook.lights` + авто-світло емісивної підлоги; розсіяне світло — наявне `map.ambientLight`. Деталі та межі — `docs/architecture/map-modes.md#світло-і-видимість-maze-етап-6`.
+- Перевикористано: `lightAt`/`LightEmitter`/`sightEnvOf`/`hasSenseOf` (`vision/{light,sight}.ts`, darkvision = наявний `sense`-прапор), `modes/maze/{vision,sight}.ts` (`lineClear`, `seesParticipant`), хуки `sees`/`targetHiddenText`/`aimHiddenText`/`walls` (`modes/engine.ts`), `edgeSegment`, `paint-light.ts#rgba`, `ticker`, `useFogQuality`, `reach-check`, `assertAbilityTargets`. Нове: `canSee`, `senseRangeOf`, `visibilityPolygon`, `mazeLightSources/mazeLitCells`, хук `lights?`, `LightingCanvas`/`paintLighting`, інструмент `light`, `TARGET_NOT_VISIBLE`.

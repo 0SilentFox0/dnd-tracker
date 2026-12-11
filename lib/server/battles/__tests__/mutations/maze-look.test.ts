@@ -119,4 +119,32 @@ describe('maze generate with shape', () => {
         expect(next.scene?.map?.blocked).toEqual(['5:5']);
         expect(next.scene?.map?.maze).not.toHaveProperty('shape');
     });
+
+    it('stores lights and rejects one outside the map', () => {
+        const light = {
+            x: 1,
+            y: 1,
+            radius: 4,
+            color: '#ffb347',
+            intensity: 0.9,
+            flicker: 0.5,
+        };
+
+        const out = mazeMutation(ctx(), { op: 'look', look: { ...look, lights: [light] } });
+
+        expect(out.scene?.map?.maze?.look?.lights).toEqual([light]);
+
+        expectRejected(() =>
+            mazeMutation(ctx(), {
+                op: 'look',
+                look: { ...look, lights: [{ ...light, x: 40 }] },
+            })
+        );
+    });
+
+    it('schema bounds light radius and colour', () => {
+        const bad = { ...look, lights: [{ x: 0, y: 0, radius: 99, color: 'red', intensity: 1, flicker: 0 }] };
+
+        expect(mazeActionSchema.safeParse({ op: 'look', look: bad }).success).toBe(false);
+    });
 });
