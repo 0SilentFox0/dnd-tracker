@@ -269,4 +269,21 @@ describe('useMapCamera', () => {
         act(() => el.dispatchEvent(event));
         expect(event.defaultPrevented).toBe(false);
     });
+
+    it('gestures: false ignores wheel zoom but still focuses on self', () => {
+        const { result, el } = setup({ gestures: false });
+
+        const before = result.current.camera;
+
+        expect(before.zoom).toBeGreaterThan(1);
+        act(() =>
+            el.dispatchEvent(
+                wheelEvent({ deltaY: -100, ctrlKey: true, cancelable: true })
+            )
+        );
+        expect(result.current.camera.zoom).toBe(before.zoom);
+        expect(result.current.camera.x + self.point.x * before.zoom).toBeCloseTo(
+            200
+        );
+    });
 });

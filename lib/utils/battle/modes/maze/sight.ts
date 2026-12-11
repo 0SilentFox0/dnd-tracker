@@ -1,8 +1,10 @@
 import { type MazeGrid, mazeGridOf } from './grid';
+import { mazeLitScene } from './light';
 import { mazeVision, seesParticipant, viewpointOf } from './vision';
 import { canStep, wallSet } from './walls';
 
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import { canSee } from '@/lib/utils/battle/vision/can-see';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
@@ -52,14 +54,35 @@ export function mazeAimHidden(
     return !!grid && !seesCell(grid, caster, aim);
 }
 
-export function mazeTargetHidden(
+/** Geometry plus light: a lit-or-darkvision check on top of cone and walls. */
+export function seesTargetLit(
     map: BattleMapConfig | null | undefined,
-    caster: BattleParticipant,
-    targets: BattleParticipant[]
+    viewer: BattleParticipant,
+    target: BattleParticipant,
+    participants?: BattleParticipant[]
 ): boolean {
     const grid = mazeGridOf(map);
 
-    return !!grid && targets.some((t) => !seesTarget(grid, caster, t));
+    const at = target.battleData.position;
+
+    if (!grid || !at) return true;
+
+    return canSee(viewer, at, {
+        ...mazeLitScene(map, grid, participants ?? [viewer, target]),
+        inView: () => seesTarget(grid, viewer, target),
+    });
+}
+
+export function mazeTargetHidden(
+    map: BattleMapConfig | null | undefined,
+    caster: BattleParticipant,
+    targets: BattleParticipant[],
+    participants?: BattleParticipant[]
+): boolean {
+    return (
+        !!mazeGridOf(map) &&
+        targets.some((t) => !seesTargetLit(map, caster, t, participants))
+    );
 }
 
 export function mazeLineBlocked(grid: MazeGrid, line: GridPoint[]): boolean {

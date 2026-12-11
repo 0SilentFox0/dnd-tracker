@@ -4,6 +4,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MapQuickStart } from '../MapQuickStart';
 
+vi.mock('@/components/battle/modes', () => ({
+    MAP_MODE_UI: {
+        maze: {
+            quickStart: ({ onPick }: { onPick: () => void }) => (
+                <button type="button" onClick={onPick}>
+                    maze-tile
+                </button>
+            ),
+        },
+    },
+}));
+
 vi.mock('next-intl', () => ({
     useTranslations: (ns?: string) => (key: string) => `${ns}.${key}`,
 }));
@@ -23,5 +35,15 @@ describe('MapQuickStart', () => {
         );
 
         expect(onPick).toHaveBeenCalledWith(key);
+    });
+
+    it('reports a mode tile', () => {
+        const onPick = vi.fn();
+
+        render(<MapQuickStart onPick={onPick} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'maze-tile' }));
+
+        expect(onPick).toHaveBeenCalledWith({ mode: 'maze' });
     });
 });

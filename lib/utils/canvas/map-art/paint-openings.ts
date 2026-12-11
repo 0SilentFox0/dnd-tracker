@@ -1,12 +1,12 @@
 import { openingSprite, type PaintEnv,touches } from './assets';
-import { WALL_THICKNESS } from './paint-walls';
+import { wallThicknessOf } from './paint-walls';
 
 import { edgeOnGrid, edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
 
 export function paintOpenings(env: PaintEnv): void {
     const { ctx, scene, grid, k, cellPx, clip, assets } = env;
 
-    const t = WALL_THICKNESS * cellPx;
+    const t = wallThicknessOf(scene) * cellPx;
 
     for (const [key, opening] of Object.entries(scene.openings)) {
         if (opening.kind === 'door' || !edgeOnGrid(grid, key)) continue;

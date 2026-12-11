@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
@@ -294,6 +294,12 @@ describe('artifact transfer API', () => {
 });
 
 describe('PATCH inventory — унікальність артефакта', () => {
+    beforeAll(async () => {
+        await import(
+            '@/app/api/campaigns/[id]/characters/[characterId]/inventory/route'
+        );
+    }, 60_000);
+
     const row = (equipped: Record<string, string>) => ({
         characterId: 'a',
         gold: 5,

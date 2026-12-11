@@ -21,7 +21,7 @@ export const MazeWallsLayer = memo(function MazeWallsLayer({
 }: Props) {
     const walls = map.maze?.walls;
 
-    if (!walls) return null;
+    if (!walls || map.maze?.look) return null;
 
     const shown = view ? walls.filter(view.showWalls) : walls;
 

@@ -1,5 +1,8 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { applyAmbientLight } from '@/lib/utils/battle/map-ops/scene-ops';
+import {
+    applyAmbientLight,
+    applyGridOpacity,
+} from '@/lib/utils/battle/map-ops/scene-ops';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -16,12 +19,20 @@ export function mapLightMutation(
     if (!map)
         throw new BattleRuleError('action_rejected', API_ERRORS.BATTLE_NO_MAP);
 
+    const lit =
+        body.ambientLight === undefined
+            ? map
+            : applyAmbientLight(map, body.ambientLight);
+
     return {
         participants: ctx.participants,
         pending: ctx.pending,
         events: [],
         scene: {
-            map: applyAmbientLight(map, body.ambientLight),
+            map:
+                body.opacity === undefined
+                    ? lit
+                    : applyGridOpacity(lit, body.opacity),
         },
     };
 }

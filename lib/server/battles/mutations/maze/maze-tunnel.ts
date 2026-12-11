@@ -1,4 +1,4 @@
-import type { MazeEnv } from './maze-ops';
+import type { MazeEnv } from './maze-op-types';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';

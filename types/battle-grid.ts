@@ -2,6 +2,7 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import {
     type MAZE_DIFFICULTIES,
     type MAZE_MARK_SYMBOLS,
+    type MAZE_SHAPES,
 } from '@/lib/constants/battle';
 import type { LightLevel } from '@/lib/constants/battle-light';
 import type { WEATHER_KINDS } from '@/lib/constants/battle-weather';
@@ -46,7 +47,33 @@ export interface IllusionGroup {
     heroes: Array<{ id: string; disguise: IllusionDisguise }>;
 }
 
+export type MazeShape = (typeof MAZE_SHAPES)[number];
+
+export interface MazeLookZone {
+    rect: { x: number; y: number; w: number; h: number };
+    floor: number;
+}
+
+export interface MazeLight {
+    x: number;
+    y: number;
+    radius: number;
+    color: string;
+    intensity: number;
+    flicker: number;
+}
+
+export interface MazeLook {
+    floor: number;
+    wall: string;
+    zones?: MazeLookZone[];
+    paint?: Record<string, string>;
+    lights?: MazeLight[];
+}
+
 export interface MazeConfig {
+    shape?: MazeShape;
+    look?: MazeLook;
     walls: string[];
     exit: GridPoint | null;
     difficulty: MazeDifficulty;
@@ -55,6 +82,8 @@ export interface MazeConfig {
     marks: Record<string, MazeMark>;
     dark: boolean;
     moved?: boolean;
+    /** re-place every participant inside the maze on start, ignoring earlier positions */
+    placeAll?: boolean;
     illusionSwap?: { pairs?: IllusionPair[]; groups?: IllusionGroup[] };
 }
 
@@ -331,7 +360,7 @@ export interface PathPreview {
 }
 
 export interface BattleMapView {
-    camera?: { follow: boolean; selfId: string | null };
+    camera?: { follow: boolean; selfId: string | null; isDM?: boolean };
     selectedId?: string | null;
     currentId?: string | null;
     marks?: Map<string, BattleMapMark | number>;

@@ -1,8 +1,7 @@
-import type { GridSize } from './grid';
+import { type GridSize, inShape, mazeCells } from './grid';
 import { pick, randInt, type Rng, shuffled } from './rng';
 
 import {
-    allCells,
     cellDistance,
     cellKey,
     neighbors,
@@ -49,7 +48,7 @@ export function placeTeleports(
 
     const pairs: [GridPoint, GridPoint][] = [];
 
-    const cells = allCells(grid);
+    const cells = mazeCells(grid);
 
     for (let i = 0; i < count; i++) {
         const free = cells.filter((c) => !taken.has(cellKey(c)));
@@ -89,7 +88,8 @@ function growPatch(
     while (patch.length < size) {
         const options = patch.flatMap((p) =>
             orthoNeighbors(grid, p).filter(
-                (n) => !inPatch.has(cellKey(n)) && !blocked(n)
+                (n) =>
+                    inShape(grid, n) && !inPatch.has(cellKey(n)) && !blocked(n)
             )
         );
 
@@ -113,6 +113,7 @@ export function placeFog(
     const fog = new Set<string>();
 
     const blocked = (p: GridPoint) =>
+        !inShape(grid, p) ||
         exclude.has(cellKey(p)) ||
         fog.has(cellKey(p)) ||
         neighbors(p).some((n) => fog.has(cellKey(n)));

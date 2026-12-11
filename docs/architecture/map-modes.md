@@ -14,6 +14,32 @@ The first mode: pure geometry/vision/generator, server wake-up in `afterMutation
 
 **Підміна (illusion swap):** `MazeConfig.illusionSwap.pairs` — пари героїв, які бачать один одного ворогами під масками (`aSees`/`bSees`). Операція ДМ `op:"illusion"` замінює весь список (порожній = «Повернути союзників»); `areHostile` повертає `true` для пари; `pruneIllusion` в `afterSettle` (після перемоги) знімає пару, коли хтось помер/покинув мапу або бій не ACTIVE (DM-подія); `onReset` очищає. Маска — клієнтська: `view.disguiseOf` + `maskMazeScene`/`maskMazeFxAction`/`maskBattleBy` (`illusion-mask.ts`); ДМ бачить справжні особи й позначку маски (`view.maskedIds`, `ParticipantRow`). Деталі межі — [battle.md](battle.md#підміна-в-лабіринті-ishostile).
 
+### Вигляд і форма (maze)
+
+- **Форма:** `MazeConfig.shape` (`MAZE_SHAPES` у `lib/constants/battle.ts`, маска — `modes/maze/shape.ts`); op `generate` приймає `shape`, а `blockedWithShape` переписує клітинки поза формою в `map.blocked` (старі клітинки форми знімаються, чужі `blocked` лишаються). `look` переживає перегенерацію.
+- **Вигляд:** `MazeConfig.look = { floor, wall, zones? }` (`floor` — код із `FLOOR_MATERIALS`, `wall` — id із `WALL_MATERIALS`, зони — прямокутники в межах мапи, ≤ `MAZE_LIMITS.lookZones`); op `look` (лише ДМ, у спільному маршруті `maze`, `edited` — без події й знімка), `look: null` скидає до типового. Відповідь — мапа в дельті, не повна сцена.
+- **Рендер:** `MapModeUi.artScene` → `mazeToArtScene(map, { frame: true })` → `ArtCanvas`; без `look` лабіринт виглядає як раніше (SVG-стіни). Запечена картинка свідомо не використовується: вона віддала б клієнту всю схему лабіринту.
+- **UI:** `MazeLookDialog` (переюз `FloorMaterialPicker`/`WallMaterialPicker` редактора Art; пікер підлоги має категорії Усі/Текстури/Ґрунт/Стіни), інструмент `zone` у `useMazeTools` (два кліки — кути зони).
+- **Розмір:** `generate` приймає `size` (квадрат `MAZE_LIMITS.minSide..maxSide`, лише до першого кроку); `maze-resize.ts` міняє `cols/rows`, перераховує `blocked`, обрізає зони/лампи `look`, відхиляє зміну, якщо ворог опиняється поза межами, а героїв завжди розкидає по краях заново. Із новим розміром вихід лише випадковий. `look` (разом з `lights`) і `ambientLight` переживають збереження бою (тест у `maze-schema.test.ts`).
+
+### Світло і видимість (maze, етап 6)
+
+- **Джерела:** `MazeLook.lights` (`x,y` клітинка, `radius` у клітинках, `color`, `intensity`, `flicker`; ≤ `MAZE_LIMITS.lookLights`) + авто-світло від емісивної підлоги (клітинки з `FloorMaterial.animation`, вибірка ≤ `emissiveLights`, радіус `emissiveLightRadius`) — `modes/maze/light.ts` (`mazeLightSources`, `mazeLitCells`: радіус + `lineClear` по стінах, кеш за обʼєктом `MazeConfig`). Розсіяне світло — наявне `map.ambientLight` (інструмент ДМ «світло карти»): `bright` = ніде темно, лампи важать лише при `dim`/`darkness`.
+- **`canSee(viewer, cell, scene)`** (`lib/utils/battle/vision/can-see.ts`, чиста): геометрія режиму (`inView`) → сусідня клітинка завжди відчутна → `lightAt` (ambient + зони + світло учасників) або `staticLit` режиму → `sense`-прапори `blindsight/truesight/darkvision` через `senseRangeOf` (`vision/sight.ts`, наявні abilities/`collectModifiers`; магічна темрява — лише blindsight/truesight). Ядро не знає режиму: геометрію й статичне світло передає режим.
+- **Підключення:** maze `sees`/`targetHiddenText` → `seesTargetLit` (`modes/maze/sight.ts`), тож одноцільові цілі перевіряються там, де вже була перевірка конуса/стін: `attackReachError` (`reach-check`), `spell/targeting/resolve`, `flows/spell-pick`, плюс `assertAbilityTargets` (кидає текст режиму `targetOutOfSight` через `ruleErrorOf`, без нового ключа) для здібностей і легендарних дій. `aimHiddenText` (області) світло не враховує — приціл у темряву дозволений. `deriveMazeView` ховає токени, яких не видно за світлом.
+- **Світло учасників:** `sees`/`targetHiddenText` (`modeSees`, `modeTargetHiddenText`) приймають необовʼязковий `participants`; усі шляхи, де список є (атака, заклинання, здібності, легендарні дії, `useSpellBookTargets`), його передають, тож `emitLight` інших учасників (смолоскип-заклинання) освітлює ціль. Без списку — лише viewer/target. `deriveMazeView` бачить усіх.
+- **«Динамічне світло»:** кнопка в `MazeToolbar` перемикає `map.ambientLight` `darkness` ↔ скинуто (наявна мутація `map-light`, без нового серверного шляху); `LightingCanvas` малює завісу темряви і без ламп. Вимкнення ставить `null`, тож попереднє `dim` не відновлюється.
+- **Рендер:** хук `lights?` у `ModeEngineHooks` (`modeLights`), `LightingCanvas` (під токенами, над `SegmentBars`): полігон видимості кожного світла (`vision/polygon.ts`, кутовий sweep по `modeWalls`) кешується по `[lights, walls]`, `paintLighting` малює завісу темряви з отворами + кольорове сяйво; мерехтіння лише при `useFogQuality() === 'live'` (ticker 20 fps), інакше один кадр.
+- **UI:** інструмент `light` у `useMazeTools` (клік ставить/прибирає лампу), пресети `MAZE_LIGHT_PRESETS` у `MazeLookDialog`.
+
+### Раунд 2 (maze, пакети a/b1/b2/c)
+
+- **Камера:** ДМ-зум не обмежений 100%; гравцю — фіксоване вікно навколо героя (`lib/constants/battle.ts`, `useMapCamera`/`camera.ts`); прозорість сітки — через `map-light`-мутацію (`MapLightPicker`).
+- **Вигляд = плитка:** `MazeLook.paint` — RLE-чанки підлоги (`look-paint.ts`: `lookFloorGrid` кешований по обʼєкту `look`, `paintCells`/`paintRect`/`fitPaint`); пріоритет paint > zones > `floor`. Валідація — `maze-look-op.ts` (op `look`), обрізання при зміні розміру — `fitLook`.
+- **UI:** бічна панель `MazeLookPanel` (пензель клітинка/зона/усе, `MazeTexturePalette`, `MazeCellPainter`, розділ світла) замість модалки; логіка в `useMazeLook`/`useMazeCellStroke`; світло — через `tools.look.light`.
+- **Стіни:** скруглені кути, малювання `beginPath` (не `Path2D`) у `paint-walls.ts`.
+- **Setup:** тип карти «Лабіринт» — `MazeSetupPanel` + `mazeSetupMap` (`modes/maze/setup.ts`, чиста; лампи `scatterMazeLights`), `useMazeSetup`; core бачить лише шви `ModeSection`/`QuickStartTile`/`MapQuickStart` (quickStart-плитка), без `setSize`.
+
 ## Spell terrain (P4)
 
 Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they live in `map.terrain` / `map.spellZones` and are read by `grid/*` and `spell/zone-*`. Map modes neither import nor change them; the maze never fires zone triggers.

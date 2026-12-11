@@ -19,6 +19,7 @@ export const MAZE_TEXTS = {
     walledIn: 'battleActions.maze.walledIn',
     edgeOutside: 'battleActions.maze.edgeOutside',
     cellOutside: 'battleActions.maze.cellOutside',
+    zoneOutside: 'battleActions.maze.zoneOutside',
     teleportBlocked: 'battleActions.maze.teleportBlocked',
     teleportMissing: 'battleActions.maze.teleportMissing',
     enemiesGone: textRef('battleActions.maze.enemiesGone'),

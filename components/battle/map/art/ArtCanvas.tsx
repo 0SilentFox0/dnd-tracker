@@ -3,11 +3,15 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { ArtPreviewState } from '../battle-map-types';
+import { AnimatedFloorCanvas } from './AnimatedFloorCanvas';
 
+import { useFogQuality } from '@/lib/hooks/common';
 import { gridOf, mapPixelSize, mapSize, UNIT } from '@/lib/utils/battle/grid';
 import { bakePixelSize } from '@/lib/utils/battle/map-art/bake-size';
 import { dirtyChunks } from '@/lib/utils/battle/map-art/dirty';
 import { parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
+import { animatedFloorGroups, floorAnimationMode } from '@/lib/utils/canvas/map-art/animated-cells';
+import { layerFactory } from '@/lib/utils/canvas/map-art/bake';
 import {
     type ArtAssets,
     artTextureUrls,
@@ -31,11 +35,24 @@ export const ArtCanvas = memo(function ArtCanvas({ map, art, cellPx }: Props) {
 
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
-    const painted = useRef<{ scene: MapArtScene; px: number; assets: ArtAssets } | null>(
-        null
-    );
+    const painted = useRef<{
+        scene: MapArtScene;
+        px: number;
+        assets: ArtAssets;
+        skip: boolean;
+    } | null>(null);
 
     const [assets, setAssets] = useState<ArtAssets | null>(null);
+
+    const [floorLive, setFloorLive] = useState(false);
+
+    const quality = useFogQuality();
+
+    const groups = useMemo(() => animatedFloorGroups(scene, map), [scene, map]);
+
+    const mode = floorAnimationMode(quality, groups.length > 0);
+
+    const skipAnimated = mode !== 'static' && floorLive;
 
     const grid = gridOf(map);
 
@@ -66,6 +83,8 @@ export const ArtCanvas = memo(function ArtCanvas({ map, art, cellPx }: Props) {
         };
     }, [textureKey]);
 
+    const createLayer = useMemo(() => layerFactory(), []);
+
     useEffect(() => {
         const canvas = canvasRef.current;
 
@@ -78,10 +97,21 @@ export const ArtCanvas = memo(function ArtCanvas({ map, art, cellPx }: Props) {
 
             const size = bakePixelSize(map, px);
 
-            const base = { scene, map, cellPx: px, seed: mapId, assets };
+            const base = {
+                scene,
+                map,
+                cellPx: px,
+                seed: mapId,
+                assets,
+                skipAnimated,
+                createLayer,
+            };
 
             const dirty =
-                prev && prev.px === px && prev.assets === assets
+                prev &&
+                prev.px === px &&
+                prev.assets === assets &&
+                prev.skip === skipAnimated
                     ? dirtyChunks(prev.scene, scene, grid)
                     : 'all';
 
@@ -110,19 +140,31 @@ export const ArtCanvas = memo(function ArtCanvas({ map, art, cellPx }: Props) {
                 }
             }
 
-            painted.current = { scene, px, assets };
+            painted.current = { scene, px, assets, skip: skipAnimated };
         });
 
         return () => cancelAnimationFrame(frame);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [scene, revision, px, assets, mapId, map.cols, map.rows, map.gridType]);
+    }, [scene, revision, px, assets, mapId, map.cols, map.rows, map.gridType, skipAnimated, createLayer]);
 
     return (
-        <canvas
-            ref={canvasRef}
-            data-art-canvas
-            className="pointer-events-none absolute left-0 top-0"
-            style={{ width: css.width, height: css.height }}
-        />
+        <>
+            {mode !== 'static' && assets && (
+                <AnimatedFloorCanvas
+                    map={map}
+                    groups={groups}
+                    assets={assets}
+                    mode={mode}
+                    css={css}
+                    onLive={setFloorLive}
+                />
+            )}
+            <canvas
+                ref={canvasRef}
+                data-art-canvas
+                className="pointer-events-none absolute left-0 top-0"
+                style={{ width: css.width, height: css.height }}
+            />
+        </>
     );
 });

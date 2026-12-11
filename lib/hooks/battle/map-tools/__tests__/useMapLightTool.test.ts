@@ -4,13 +4,18 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { useMapLightTool } from '../useMapLightTool';
 
-const run = (isDM: boolean, current?: 'dim' | 'darkness') => {
+const run = (
+    isDM: boolean,
+    current?: 'dim' | 'darkness',
+    gridOpacity?: number
+) => {
     const mutate = vi.fn();
 
     const { result } = renderHook(() =>
         useMapLightTool({
             isDM,
             current,
+            gridOpacity,
             mutation: { mutate, isPending: false },
         })
     );
@@ -36,5 +41,14 @@ describe('useMapLightTool', () => {
         expect(mutate).toHaveBeenLastCalledWith({ ambientLight: null });
         tool?.choose('darkness');
         expect(mutate).toHaveBeenLastCalledWith({ ambientLight: 'darkness' });
+    });
+
+    it('sends grid opacity only when it changes', () => {
+        const { tool, mutate } = run(true, undefined, 0.3);
+
+        tool?.setGridOpacity(0.3);
+        expect(mutate).not.toHaveBeenCalled();
+        tool?.setGridOpacity(0.5);
+        expect(mutate).toHaveBeenCalledWith({ opacity: 0.5 });
     });
 });

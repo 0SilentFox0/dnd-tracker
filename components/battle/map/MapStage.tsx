@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 
 import { ArtCanvas } from './art/ArtCanvas';
 import { ArtLightsLayer } from './art/ArtLightsLayer';
+import { LightingCanvas } from './art/LightingCanvas';
 import { DoorMenu } from './edges/DoorMenu';
 import { EdgeEditor } from './edges/EdgeEditor';
 import { FogWindowContext } from './fog/fog-window-context';
@@ -24,6 +25,7 @@ import { MapEffectsLayer } from './tiles/MapEffectsLayer';
 import { TileCanvas } from './tiles/TileCanvas';
 import { RangedHint } from './tokens/RangedHint';
 import { useMapStageTokens } from './tokens/useMapStageTokens';
+import type { ArtPreviewState } from './battle-map-types';
 import type { MapStageProps } from './map-stage-types';
 
 import { modeUiOf } from '@/components/battle/modes';
@@ -33,9 +35,11 @@ import {
     cellsOf,
     gridMetrics,
     gridOf,
+    mapPixelSize,
     showsBackground,
     unitOf,
 } from '@/lib/utils/battle/grid';
+import { wallThicknessOf } from '@/lib/utils/canvas/map-art/paint-walls';
 
 const ArtStampsLayer = dynamic(
     () => import('./art/ArtStampsLayer').then((m) => m.ArtStampsLayer),
@@ -89,6 +93,20 @@ function MapStageImpl({
     const [fxLive, setFxLive] = useState(false);
 
     const ui = modeUiOf(map);
+
+    const modeScene = useMemo(
+        () => (art ? null : (ui?.artScene?.(map) ?? null)),
+        [art, ui, map]
+    );
+
+    const stageArt = useMemo<ArtPreviewState | null>(
+        () =>
+            art ??
+            (modeScene
+                ? { mapId: 'mode', scene: modeScene, revision: 0 }
+                : null),
+        [art, modeScene]
+    );
 
     const grid = gridOf(map);
 
@@ -194,8 +212,10 @@ function MapStageImpl({
             }}
         >
             <div data-map-bleed-source className="contents">
-                {art && <ArtCanvas map={map} art={art} cellPx={cellPx} />}
-                {!art && showsBackground(map, showDefaultBackground) && (
+                {stageArt && (
+                    <ArtCanvas map={map} art={stageArt} cellPx={cellPx} />
+                )}
+                {!stageArt && showsBackground(map, showDefaultBackground) && (
                     <MapBackground
                         map={map}
                         cellPx={cellPx}
@@ -247,6 +267,7 @@ function MapStageImpl({
                         pxPerUnit={pxPerUnit}
                         rotated={rotated}
                         showLock={doorsTool?.showLock ?? doorLocks ?? false}
+                        thickness={wallThicknessOf(stageArt?.scene ?? {})}
                         onPress={doorPress}
                     />
                 )}
@@ -300,6 +321,10 @@ function MapStageImpl({
                 <HazardTags map={map} round={round} cellPx={cellPx} />
             )}
             <SegmentBars map={map} cellPx={cellPx} />
+            <LightingCanvas
+                map={map}
+                css={mapPixelSize(map, cellPx, grid)}
+            />
             {fog && (
                 <FogWindowContext.Provider value={gridWindow}>
                     <MapFogLayer map={map} cellPx={cellPx} {...fog} />

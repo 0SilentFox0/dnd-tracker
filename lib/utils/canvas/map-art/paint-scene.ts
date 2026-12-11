@@ -58,7 +58,7 @@ function clipTo(ctx: ArtCtx, r: PixelRect): void {
 }
 
 export function paintScene(ctx: ArtCtx, input: PaintInput): void {
-    const { scene, map, cellPx, seed, assets, clip, createLayer } = input;
+    const { scene, map, cellPx, seed, assets, clip, createLayer, skipAnimated } = input;
 
     const grid = gridOf(map);
 
@@ -72,6 +72,7 @@ export function paintScene(ctx: ArtCtx, input: PaintInput): void {
         seed,
         assets,
         clip: clip ?? null,
+        skipAnimated: skipAnimated ?? false,
         patterns: makePatterns(ctx, assets, cellPx),
         createLayer,
     };

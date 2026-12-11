@@ -51,8 +51,29 @@ export function cameraBounds(
     };
 }
 
+export function containZoom(avail: Size, content: Size, pad = 0): number {
+    return Math.min(
+        (avail.width - 2 * pad) / Math.max(content.width, 1e-6),
+        avail.height / Math.max(content.height, 1e-6)
+    );
+}
+
+export function lockedZoom(
+    avail: Size,
+    fitCellPx: number,
+    cells: number
+): number {
+    return (
+        Math.min(avail.width, avail.height) /
+        cells /
+        Math.max(fitCellPx, 1e-6)
+    );
+}
+
 export function focusZoomOf(frame: Frame): number {
-    return Math.max(1, frame.focusZoom ?? frame.bounds.max / 3);
+    const floor = frame.bounds.min < 1 ? frame.bounds.min : 1;
+
+    return Math.max(floor, frame.focusZoom ?? frame.bounds.max / 3);
 }
 
 export function tapZoom(fitCellPx: number): number {

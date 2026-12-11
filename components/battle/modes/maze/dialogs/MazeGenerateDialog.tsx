@@ -3,76 +3,67 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { DEFAULT_MAZE_COUNTS, MazeCountsFields } from './MazeCountsFields';
+import { DEFAULT_MAZE_COUNTS } from './MazeCountsFields';
+import { MazeGenerateFields, type MazeGenerateValues } from './MazeGenerateFields';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { MAZE_DIFFICULTIES } from '@/lib/constants/battle';
 import type { MazeGenerateInput } from '@/lib/hooks/battle/modes/maze';
-import type { MazeDifficulty } from '@/types/battle-grid';
+import type { MazeDifficulty, MazeShape } from '@/types/battle-grid';
 
 interface Props {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     difficulty: MazeDifficulty;
+    shape: MazeShape;
+    size: number;
     onSubmit: (input: MazeGenerateInput) => void;
 }
 
 const FORM_ID = 'maze-generate-form';
 
-const PRESETS = {
-    short: { difficulty: 'easy', teleportPairs: 0, fogPatches: 0 },
-    standard: { difficulty: 'medium', teleportPairs: 1, fogPatches: 2 },
-    perilous: { difficulty: 'hard', teleportPairs: 2, fogPatches: 4 },
-} as const;
-
 export function MazeGenerateDialog({
     open,
     onOpenChange,
     difficulty: initial,
+    shape: initialShape,
+    size: initialSize,
     onSubmit,
 }: Props) {
     const t = useTranslations('battleDm.maze');
 
     const tActions = useTranslations('common.actions');
 
-    const difficultyOptions = MAZE_DIFFICULTIES.map((value) => ({
-        value,
-        label: t(`difficulty.${value}`),
-    }));
+    const [values, setValues] = useState<MazeGenerateValues>({
+        difficulty: initial,
+        shape: initialShape,
+        size: initialSize,
+        ...DEFAULT_MAZE_COUNTS,
+    });
 
-    const exitOptions: { value: MazeGenerateInput['exit']; label: string }[] = [
-        { value: 'random', label: t('generate.exitRandom') },
-        { value: 'pick', label: t('generate.exitPick') },
-    ];
-
-    const [difficulty, setDifficulty] = useState(initial);
-
-    const [counts, setCounts] = useState(DEFAULT_MAZE_COUNTS);
+    const { difficulty, shape, size, teleportPairs, fogPatches } = values;
 
     const [exit, setExit] = useState<MazeGenerateInput['exit']>('random');
 
-    const presetOptions = [
-        { value: 'short', label: t('generate.presets.short') },
-        { value: 'standard', label: t('generate.presets.standard') },
-        { value: 'perilous', label: t('generate.presets.perilous') },
+    const resizing = size !== initialSize;
+
+    const exitOptions: { value: MazeGenerateInput['exit']; label: string }[] = [
+        { value: 'random', label: t('generate.exitRandom') },
+        ...(resizing
+            ? []
+            : [{ value: 'pick' as const, label: t('generate.exitPick') }]),
     ];
 
-    const applyPreset = (value: string) => {
-        const preset = PRESETS[value as keyof typeof PRESETS];
-
-        if (!preset) return;
-
-        setDifficulty(preset.difficulty);
-        setCounts({
-            teleportPairs: preset.teleportPairs,
-            fogPatches: preset.fogPatches,
-        });
-    };
-
     const submit = () => {
-        onSubmit({ difficulty, ...counts, exit });
+        onSubmit({
+            difficulty,
+            teleportPairs,
+            fogPatches,
+            exit: resizing ? 'random' : exit,
+            shape,
+            ...(resizing && { size }),
+        });
         onOpenChange(false);
     };
 
@@ -90,24 +81,10 @@ export function MazeGenerateDialog({
             form={{ id: FORM_ID, className: 'space-y-4 py-2' }}
             onSubmit={submit}
         >
-            <div className="space-y-1.5">
-                <Label>{t('generate.preset')}</Label>
-                <SelectField
-                    value=""
-                    onValueChange={applyPreset}
-                    placeholder={t('generate.choosePreset')}
-                    options={presetOptions}
-                />
-            </div>
-            <div className="space-y-1.5">
-                <Label>{t('generate.level')}</Label>
-                <SelectField
-                    value={difficulty}
-                    onValueChange={(v) => setDifficulty(v as MazeDifficulty)}
-                    options={difficultyOptions}
-                />
-            </div>
-            <MazeCountsFields value={counts} onChange={setCounts} />
+            <MazeGenerateFields
+                value={values}
+                onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
+            />
             <div className="space-y-1.5">
                 <Label>{t('generate.exit')}</Label>
                 <SelectField

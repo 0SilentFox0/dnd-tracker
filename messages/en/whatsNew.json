@@ -1,4 +1,8 @@
 {
+  "2026-12-11-maze-textures": {
+    "title": "Textured mazes",
+    "body": "Pick a maze shape (square, circle, diamond) and give the floor and walls textures, for the whole maze or a drawn zone: Maze → Look."
+  },
   "2026-12-11-orcs-race": {
     "title": "Orcs in Heroes",
     "body": "The Heroes template gains Orcs: 21 units and Horde Rage. The Warcries branch: 6 warcries, the only spells orc heroes cast, with no slots. Magic suppression aura (4 schools, 10/20/30%): an enemy cast flips a coin, so it weakens or burns one more slot. Dark Elf Blood Sacrifice now stacks; the hero or an ally pays, and no blood means no sacrifice."

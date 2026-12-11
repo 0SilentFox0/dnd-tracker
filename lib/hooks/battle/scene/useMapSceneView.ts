@@ -121,6 +121,7 @@ export function useMapSceneView({
                       camera: {
                           follow: camera.isDM ? camera.follow : true,
                           selfId: camera.selfId ?? null,
+                          isDM: camera.isDM,
                       },
                   }
                 : null,

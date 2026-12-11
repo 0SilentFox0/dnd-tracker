@@ -1,152 +1,184 @@
-import { type PaintEnv,touches, wallTexture } from './assets';
+import { type ArtCtx, type PaintEnv, touches, wallTexture } from './assets';
 
-import { type WallRun,wallRuns } from '@/lib/utils/battle/map-art/wall-runs';
+import { bakePixelSize } from '@/lib/utils/battle/map-art/bake-size';
+import { type WallRun, wallRuns } from '@/lib/utils/battle/map-art/wall-runs';
 
 export const WALL_THICKNESS = 0.25;
 
-interface Seg {
-    x0: number;
-    y0: number;
-    x1: number;
-    y1: number;
+export const wallThicknessOf = (scene: { wallThickness?: number }): number =>
+    scene.wallThickness ?? WALL_THICKNESS;
+
+const BEVEL_LIGHT = 'rgba(255,255,255,0.32)';
+
+const BEVEL_DARK = 'rgba(0,0,0,0.38)';
+
+interface Disc {
+    x: number;
+    y: number;
     material: string;
 }
 
-const AO_SIDE = 0.3;
+function trace(ctx: ArtCtx, runs: WallRun[], k: number): void {
+    ctx.beginPath();
 
-function segmentsOf(run: WallRun, k: number): Seg[] {
-    const pts = run.points;
+    for (const run of runs) {
+        run.points.forEach((p, i) => {
+            if (i === 0) ctx.moveTo(p.x * k, p.y * k);
+            else ctx.lineTo(p.x * k, p.y * k);
+        });
 
-    const count = run.closed ? pts.length : pts.length - 1;
+        if (run.closed) ctx.closePath();
+    }
+}
 
-    return Array.from({ length: Math.max(0, count) }, (_, i) => {
-        const a = pts[i];
+function discs(ctx: ArtCtx, list: Disc[], radius: number): void {
+    ctx.beginPath();
 
-        const b = pts[(i + 1) % pts.length];
+    for (const d of list) {
+        ctx.moveTo(d.x + radius, d.y);
+        ctx.arc(d.x, d.y, radius, 0, Math.PI * 2);
+    }
 
-        return { x0: a.x * k, y0: a.y * k, x1: b.x * k, y1: b.y * k, material: run.material };
-    });
+    ctx.fill();
+}
+
+function drawBody(
+    ctx: ArtCtx,
+    runs: WallRun[],
+    list: Disc[],
+    k: number,
+    width: number
+): void {
+    ctx.lineWidth = width;
+    trace(ctx, runs, k);
+    ctx.stroke();
+    discs(ctx, list, width / 2);
+}
+
+function paintBevel(env: PaintEnv, runs: WallRun[], list: Disc[], t: number): void {
+    const { ctx, k, cellPx, clip, map, createLayer } = env;
+
+    if (!createLayer) return;
+
+    const o = Math.max(1, 0.04 * cellPx);
+
+    const base = clip ?? { x: 0, y: 0, ...bakePixelSize(map, cellPx) };
+
+    const area = {
+        x: base.x - o,
+        y: base.y - o,
+        width: base.width + 2 * o,
+        height: base.height + 2 * o,
+    };
+
+    const w = Math.ceil(area.width);
+
+    const h = Math.ceil(area.height);
+
+    const mask = createLayer(w, h);
+
+    const rim = createLayer(w, h);
+
+    const m = mask.ctx;
+
+    m.translate(-area.x, -area.y);
+    m.fillStyle = '#000000';
+    m.strokeStyle = '#000000';
+    m.lineJoin = 'round';
+    m.lineCap = 'butt';
+    drawBody(m, runs, list, k, t);
+
+    for (const [d, colour] of [
+        [o, BEVEL_LIGHT],
+        [-o, BEVEL_DARK],
+    ] as const) {
+        const r = rim.ctx;
+
+        r.clearRect(0, 0, w, h);
+        r.globalCompositeOperation = 'source-over';
+        r.drawImage(mask.canvas, 0, 0);
+        r.globalCompositeOperation = 'destination-out';
+        r.drawImage(mask.canvas, d, d);
+        r.globalCompositeOperation = 'source-in';
+        r.fillStyle = colour;
+        r.fillRect(0, 0, w, h);
+        r.globalCompositeOperation = 'source-over';
+        ctx.drawImage(rim.canvas, area.x, area.y);
+    }
 }
 
 export function paintWalls(env: PaintEnv): void {
     const { ctx, scene, grid, k, cellPx, clip, patterns } = env;
 
-    const { runs, joints } = wallRuns(scene, grid);
+    const { runs: allRuns, joints } = wallRuns(scene, grid);
 
-    const t = WALL_THICKNESS * cellPx;
+    const t = wallThicknessOf(scene) * cellPx;
 
     const pad = cellPx + t;
 
-    const visible = (s: Seg) =>
-        touches(
-            clip,
-            Math.min(s.x0, s.x1),
-            Math.min(s.y0, s.y1),
-            Math.max(s.x0, s.x1),
-            Math.max(s.y0, s.y1),
-            pad
-        );
+    const runs = allRuns.filter((r) => {
+        const xs = r.points.map((p) => p.x * k);
 
-    const segs = runs.flatMap((r) => segmentsOf(r, k)).filter(visible);
+        const ys = r.points.map((p) => p.y * k);
 
-    if (!segs.length) return;
+        return touches(clip, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), pad);
+    });
+
+    const list: Disc[] = joints
+        .filter((j) => j.kind === 'tee' || j.kind === 'end')
+        .map((j) => ({ x: j.at.x * k, y: j.at.y * k, material: j.material }))
+        .filter((d) => touches(clip, d.x, d.y, d.x, d.y, pad));
+
+    if (!runs.length) return;
 
     ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#000000';
+    ctx.fillStyle = '#000000';
     ctx.shadowColor = 'rgba(0,0,0,0.6)';
     ctx.shadowBlur = 0.15 * cellPx;
     ctx.shadowOffsetX = 0.04 * cellPx;
     ctx.shadowOffsetY = 0.06 * cellPx;
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = t;
-    ctx.lineCap = 'butt';
-    ctx.beginPath();
-
-    for (const s of segs) {
-        ctx.moveTo(s.x0, s.y0);
-        ctx.lineTo(s.x1, s.y1);
-    }
-
-    ctx.stroke();
+    drawBody(ctx, runs, list, k, t);
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 0.3 * cellPx;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+    drawBody(ctx, runs, list, k, t);
     ctx.restore();
 
-    const aoWidth = t + 2 * AO_SIDE * cellPx;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#000000';
+    ctx.fillStyle = '#000000';
+    drawBody(ctx, runs, list, k, t + 2 * Math.max(1, 0.04 * cellPx));
+    ctx.restore();
 
-    const edge = (AO_SIDE * cellPx) / aoWidth;
+    const materials = new Set([...runs.map((r) => r.material), ...list.map((d) => d.material)]);
 
-    for (const s of segs) {
-        const len = Math.hypot(s.x1 - s.x0, s.y1 - s.y0);
-
-        ctx.save();
-        ctx.translate(s.x0, s.y0);
-        ctx.rotate(Math.atan2(s.y1 - s.y0, s.x1 - s.x0));
-
-        const g = ctx.createLinearGradient(0, -aoWidth / 2, 0, aoWidth / 2);
-
-        g.addColorStop(0, 'rgba(0,0,0,0)');
-        g.addColorStop(edge, 'rgba(0,0,0,0.35)');
-        g.addColorStop(1 - edge, 'rgba(0,0,0,0.35)');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, -aoWidth / 2, len, aoWidth);
-        ctx.restore();
-    }
-
-    const angleAt = new Map<string, number>();
-
-    const vkey = (x: number, y: number) => `${Math.round(x)}:${Math.round(y)}`;
-
-    for (const s of segs) {
-        const angle = Math.atan2(s.y1 - s.y0, s.x1 - s.x0);
-
-        if (!angleAt.has(vkey(s.x0, s.y0))) angleAt.set(vkey(s.x0, s.y0), angle);
-
-        if (!angleAt.has(vkey(s.x1, s.y1))) angleAt.set(vkey(s.x1, s.y1), angle);
-    }
-
-    for (const s of segs) {
-        const texture = wallTexture(s.material);
+    for (const material of materials) {
+        const texture = wallTexture(material);
 
         const pattern = texture ? patterns.get(texture) : null;
 
         if (!pattern) continue;
 
         ctx.save();
-        ctx.translate(s.x0, s.y0);
-        ctx.rotate(Math.atan2(s.y1 - s.y0, s.x1 - s.x0));
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'butt';
+        ctx.strokeStyle = pattern;
         ctx.fillStyle = pattern;
-        ctx.fillRect(0, -t / 2, Math.hypot(s.x1 - s.x0, s.y1 - s.y0), t);
+        drawBody(
+            ctx,
+            runs.filter((r) => r.material === material),
+            list.filter((d) => d.material === material),
+            k,
+            t
+        );
         ctx.restore();
     }
 
-    for (const j of joints) {
-        const x = j.at.x * k;
-
-        const y = j.at.y * k;
-
-        if (!touches(clip, x, y, x, y, pad)) continue;
-
-        const texture = wallTexture(j.material);
-
-        const pattern = texture ? patterns.get(texture) : null;
-
-        if (!pattern) continue;
-
-        const angle = angleAt.get(vkey(x, y)) ?? 0;
-
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.fillStyle = pattern;
-
-        if (j.kind === 'corner' || j.kind === 'tee') {
-            const side = 1.3 * t;
-
-            ctx.fillRect(-side / 2, -side / 2, side, side);
-            ctx.globalCompositeOperation = 'multiply';
-            ctx.fillStyle = 'rgb(204,204,204)';
-            ctx.fillRect(-side / 2, -side / 2, side, side);
-        } else ctx.fillRect(-t / 4, -t / 2, t / 2, t);
-
-        ctx.restore();
-    }
+    paintBevel(env, runs, list, t);
 }

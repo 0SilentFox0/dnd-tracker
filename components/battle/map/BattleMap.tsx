@@ -111,6 +111,13 @@ export function BattleMap({
         onStroke: onPaintStroke,
     });
 
+    const lockCells =
+        view?.camera && !view.camera.isDM && ui?.playerWindow
+            ? ui.playerWindow
+            : null;
+
+    const locked = lockCells !== null;
+
     const {
         win,
         fitAll,
@@ -122,7 +129,10 @@ export function BattleMap({
         pxPerUnit,
         frame,
         box,
-    } = useBattleMapFrame(map, avail, phone, grid);
+    } = useBattleMapFrame(map, avail, phone, grid, {
+        isDM: !!view?.camera?.isDM,
+        lockCells,
+    });
 
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -140,6 +150,7 @@ export function BattleMap({
         grid,
         phone,
         rotated: renderedFit.rotated,
+        locked,
     });
 
     const { zoom, x, y } = camera.camera;
@@ -342,7 +353,7 @@ export function BattleMap({
                 )}
                 <WeatherLayer weather={map.weather} phone={phone} />
             </div>
-            {frame && !hideCameraControls && (
+            {frame && !hideCameraControls && !locked && (
                 <MapCameraControls
                     onZoomIn={() => camera.zoomBy(ZOOM_STEP)}
                     onZoomOut={() => camera.zoomBy(1 / ZOOM_STEP)}
@@ -355,7 +366,7 @@ export function BattleMap({
                     phone={phone}
                 />
             )}
-            {cameraMode && frame && (
+            {cameraMode && frame && !locked && (
                 <MapMinimap
                     map={map}
                     win={win}

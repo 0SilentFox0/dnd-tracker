@@ -122,7 +122,17 @@ export function MazeIllusionDialog({
 
     const tActions = useTranslations('common.actions');
 
-    const [rows, setRows] = useState<GroupRow[]>(() => toRows(groups));
+    const [rows, setRows] = useState<GroupRow[]>(() =>
+        toRows(groups).length || !open ? toRows(groups) : [EMPTY_GROUP]
+    );
+
+    const [wasOpen, setWasOpen] = useState(open);
+
+    if (open !== wasOpen) {
+        setWasOpen(open);
+
+        if (open && rows.length === 0) setRows([EMPTY_GROUP]);
+    }
 
     const patchMember = (
         groupIndex: number,

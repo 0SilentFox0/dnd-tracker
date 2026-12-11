@@ -27,6 +27,8 @@ export interface MapCameraOptions {
     modeKey?: unknown;
     /** wheel scrolls the page container until zoomed; zoom needs Ctrl/Cmd */
     wheelScrolls?: boolean;
+    /** false disables drag, pinch and wheel zoom */
+    gestures?: boolean;
     follow: {
         currentId: string | null;
         target: CameraTarget | null;
@@ -48,6 +50,7 @@ export function useMapCamera({
     panLocked,
     modeKey,
     wheelScrolls = false,
+    gestures: gesturesOn = true,
     follow,
 }: MapCameraOptions) {
     const [movedTurn, setMovedTurn] = useState<{
@@ -149,7 +152,7 @@ export function useMapCamera({
     );
 
     const gestures = usePanPinch({
-        enabled,
+        enabled: enabled && gesturesOn,
         panLocked,
         containerRef,
         onPan: (dx, dy) => onPan(dx, dy),

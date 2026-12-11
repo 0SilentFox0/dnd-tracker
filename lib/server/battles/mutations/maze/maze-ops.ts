@@ -1,3 +1,6 @@
+import { look } from './maze-look-op';
+import { edited, type OpHandler } from './maze-op-types';
+import { fitLook, resized } from './maze-resize';
 import { tunnelMutation } from './maze-tunnel';
 
 import {
@@ -15,6 +18,7 @@ import {
     featureKeys,
     generateMaze,
     type GridSize,
+    inShape,
     inwardFacing,
     isEdgeCell,
     mazeAwareness,
@@ -23,6 +27,7 @@ import {
     mulberry32,
     onMazeField,
     parseEdgeKey,
+    placeMazeParticipants,
     reshuffleMaze,
     type Rng,
     scatterFreeStarts,
@@ -32,6 +37,10 @@ import {
     expandIllusionGroups,
     mazeOpEvent,
 } from '@/lib/utils/battle/modes/maze/illusion';
+import {
+    blockedWithShape,
+    shapeCells,
+} from '@/lib/utils/battle/modes/maze/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type {
     BattleMutationContext,
@@ -47,17 +56,6 @@ import type {
     MazeConfig,
 } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
-
-export interface MazeEnv {
-    map: BattleMapConfig;
-    grid: MazeGrid;
-}
-
-type OpHandler<K extends MazeActionData['op']> = (
-    ctx: BattleMutationContext,
-    env: MazeEnv,
-    body: Extract<MazeActionData, { op: K }>
-) => MutationResult;
 
 const positionsOf = (participants: BattleParticipant[]): GridPoint[] =>
     participants.filter(onMazeField).map((p) => p.battleData.position);
@@ -105,20 +103,6 @@ function finish({
             mazeOpEvent(ctx.scene.round, text, kind),
             ...(extra.events ?? []),
         ],
-    };
-}
-
-// frequent DM brush edits: no event and no snapshot (a rollback to the previous action reverts them too)
-function edited(
-    ctx: BattleMutationContext,
-    map: BattleMapConfig,
-    maze: MazeConfig
-): MutationResult {
-    return {
-        participants: ctx.participants,
-        pending: ctx.pending,
-        scene: { map: { ...map, maze } },
-        events: [],
     };
 }
 
@@ -181,25 +165,54 @@ function heroStarts(
     return { heroes, heroIds, scatter };
 }
 
-const generate: OpHandler<'generate'> = (ctx, { map, grid: current }, body) => {
+const generate: OpHandler<'generate'> = (base, env, body) => {
+    const { grid: current } = env;
+
     if (current.maze.moved) rejectAction(MAZE_TEXTS.alreadyMoved);
 
-    const grid = { ...current, maze: { ...current.maze, exit: body.exit } };
+    const fit =
+        body.size && (body.size !== env.map.cols || body.size !== env.map.rows)
+            ? resized(env.map, body.size, base.participants)
+            : null;
+
+    const map = fit?.map ?? env.map;
+
+    const ctx = fit ? { ...base, participants: fit.participants } : base;
+
+    const shape = body.shape ?? current.maze.shape;
+
+    const inside = shapeCells(shape, map.cols, map.rows);
+
+    const grid: MazeGrid = {
+        cols: map.cols,
+        rows: map.rows,
+        ...(inside ? { inside } : {}),
+        maze: { ...current.maze, shape, exit: body.exit },
+    };
 
     const rnd = mulberry32(seedOf(ctx));
 
     const { heroes, heroIds, scatter } = heroStarts(ctx, grid, rnd);
 
-    const edgeHeroes = heroes.every(
-        (h) => h.battleData.position && isEdgeCell(grid, h.battleData.position)
-    );
+    const edgeHeroes =
+        !fit &&
+        heroes.every(
+            (h) =>
+                h.battleData.position &&
+                isEdgeCell(grid, h.battleData.position) &&
+                inShape(grid, h.battleData.position)
+        );
 
-    const participants = edgeHeroes
-        ? ctx.participants
-        : withPositions(ctx.participants, scatter(), grid);
+    const participants = placeMazeParticipants(
+        grid,
+        edgeHeroes
+            ? ctx.participants
+            : withPositions(ctx.participants, scatter(), grid)
+    );
 
     const generated = generateMaze({
         grid,
+        shape,
         difficulty: body.difficulty,
         teleportPairs: body.teleportPairs,
         fogPatches: body.fogPatches,
@@ -215,10 +228,21 @@ const generate: OpHandler<'generate'> = (ctx, { map, grid: current }, body) => {
 
     if ('error' in generated) return rejectAction(generated.error);
 
+    const blocked = blockedWithShape(map, shape);
+
     return finish({
         ctx,
-        map,
-        maze: { ...generated, dark: current.maze.dark, marks: {} },
+        map: { ...map, blocked },
+        maze: {
+            ...generated,
+            dark: current.maze.dark,
+            marks: {},
+            ...(current.maze.look && {
+                look: fit
+                    ? fitLook(current.maze.look, fit.map.cols)
+                    : current.maze.look,
+            }),
+        },
         text: MAZE_TEXTS.ops.generate,
         extra: { participants },
     });
@@ -434,5 +458,6 @@ export const MAZE_OPS: { [K in MazeActionData['op']]: OpHandler<K> } = {
     fog,
     dark,
     illusion,
+    look,
     scatterStarts,
 };

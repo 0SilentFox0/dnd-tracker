@@ -184,11 +184,29 @@ export const MAP_EDGES_PER_OP = 400;
 
 export const EDGE_WALL_WIDTH = 10;
 
+export const MAZE_SHAPES = ['square', 'circle', 'diamond'] as const;
+
 export const MAZE_LIMITS = {
+    minSide: 8,
+    maxSide: 40,
     wallEdgesPerOp: 400,
     fogCellsPerOp: 400,
     teleportPairs: 10,
     fogPatches: 20,
+    lookZones: 12,
+    lookPaintChunks: 9,
+    lookLights: 24,
+    lightRadius: 12,
+    emissiveLightRadius: 2,
+    emissiveLights: 48,
+} as const;
+
+export const MAZE_PLAYER_WINDOW = 20;
+
+export const MAZE_LIGHT_PRESETS = {
+    torch: { radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0.7 },
+    lantern: { radius: 7, color: '#ffe9a8', intensity: 0.85, flicker: 0.15 },
+    moon: { radius: 9, color: '#a8c8ff', intensity: 0.7, flicker: 0 },
 } as const;
 
 export const BATTLE_SELECT_TRIGGER_CLASS =

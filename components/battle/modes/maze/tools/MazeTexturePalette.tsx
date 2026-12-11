@@ -1,0 +1,86 @@
+'use client';
+
+import { TileAssetImage } from '@/components/maps/editor/TileAssetImage';
+import { Button } from '@/components/ui/button';
+import { FLOOR_MATERIALS, WALL_MATERIALS } from '@/lib/constants/map-art/materials';
+import { TILE_CATALOG, tileAssetPath } from '@/lib/constants/tilesets/catalog';
+import { useTranslator } from '@/lib/i18n/use-translator';
+import { cn } from '@/lib/utils';
+
+export type MazeTextureTarget = 'floor' | 'wall';
+
+interface Swatch {
+    id: string;
+    tile: (typeof TILE_CATALOG)[number];
+    name: string;
+}
+
+const tileOf = (match: (tile: (typeof TILE_CATALOG)[number]) => boolean) =>
+    TILE_CATALOG.find(match);
+
+const FLOORS = FLOOR_MATERIALS.flatMap(({ code }) => {
+    const tile = tileOf((def) => def.id === code && !!def.assetFile);
+
+    return tile ? [{ id: String(code), tile }] : [];
+});
+
+const WALLS = WALL_MATERIALS.flatMap(({ id, texture }) => {
+    const tile = tileOf((def) => !!def.assetFile && tileAssetPath(def) === texture);
+
+    return tile ? [{ id, tile }] : [];
+});
+
+export function MazeTexturePalette({
+    target,
+    selected,
+    onSelect,
+}: {
+    target: MazeTextureTarget;
+    selected: string;
+    onSelect: (id: string) => void;
+}) {
+    const tiles = useTranslator('tileLabels');
+
+    const maps = useTranslator('maps');
+
+    const swatches: Swatch[] = (target === 'floor' ? FLOORS : WALLS).map(
+        ({ id, tile }) => ({
+            id,
+            tile,
+            name:
+                target === 'floor'
+                    ? tiles.has(tile.key)
+                        ? tiles(tile.key)
+                        : tile.key
+                    : maps(`editor.art.wallMaterial.${id}`),
+        })
+    );
+
+    return (
+        <div className="grid grid-cols-5 gap-1">
+            {swatches.map(({ id, tile, name }) => (
+                <Button
+                    key={id}
+                    type="button"
+                    variant="outline"
+                    aria-label={name}
+                    title={name}
+                    aria-pressed={selected === id}
+                    onClick={() => onSelect(id)}
+                    className={cn(
+                        'w-full min-w-0 items-center justify-center overflow-hidden bg-black/30 p-0',
+                        selected === id
+                            ? 'border-hud-accent'
+                            : 'border-hud-rule hover:border-hud-muted'
+                    )}
+                >
+                    <TileAssetImage
+                        tile={tile}
+                        alt=""
+                        className="size-full object-cover"
+                    />
+                </Button>
+            ))}
+        </div>
+    );
+}

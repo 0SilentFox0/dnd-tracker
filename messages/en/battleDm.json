@@ -135,7 +135,8 @@
       "teleport": "Two cells make a pair; clicking a teleport removes the pair",
       "fog": "Clicking toggles fog in the cell",
       "placeUnit": "Click a cell for the unit",
-      "awaitingExit": "Click an edge cell for the new maze's exit"
+      "awaitingExit": "Click an edge cell for the new maze's exit",
+      "light": "Click a cell to place or remove a lamp"
     },
     "palette": "{hint} · Esc to exit",
     "toolbar": {
@@ -147,8 +148,12 @@
       "asHero": "Through a player's eyes",
       "asHeroOff": "Off",
       "asHeroExitLabel": "Turn off \"Through a player's eyes\"",
-      "asHeroExit": "Turn off",
-      "illusion": "Swap"
+      "illusion": "Swap",
+      "look": "Look",
+      "dynamicLight": "Dynamic light"
+    },
+    "setup": {
+      "placeAll": "Place everyone"
     },
     "darkScreen": "Darkness",
     "marks": {
@@ -176,7 +181,9 @@
       "level": "Level",
       "exit": "Exit",
       "exitRandom": "Random",
-      "exitPick": "Pick on the map"
+      "exitPick": "Pick on the map",
+      "shape": "Shape",
+      "size": "Size"
     },
     "difficulty": {
       "easy": "Easy",
@@ -206,6 +213,23 @@
       "heroAppearsAs": "Mask {name} · #{group}",
       "apply": "Apply",
       "restore": "Restore allies"
+    },
+    "shapes": {
+      "square": "Square",
+      "circle": "Circle",
+      "diamond": "Diamond"
+    },
+    "look": {
+      "floor": "Floor",
+      "wall": "Walls",
+      "applyAll": "Whole maze",
+      "applyCell": "Cell",
+      "applyZone": "Zone",
+      "reset": "Reset",
+      "lights": "Lights",
+      "torch": "Torch",
+      "lantern": "Lantern",
+      "moon": "Moonbeam"
     }
   },
   "initiative": {

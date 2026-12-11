@@ -1,12 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Grid2x2 } from 'lucide-react';
 
 import type { MapModeUi } from '../types';
 import { MazeDarkScreen } from './layers/MazeDarkScreen';
 import { MazeFeaturesLayer } from './layers/MazeFeaturesLayer';
 import { MazeFogOfWar } from './layers/MazeFogOfWar';
+import { MazeLampMarkers } from './layers/MazeLampMarkers';
 import { MazeWallsLayer } from './layers/MazeWallsLayer';
+import { MazeSetupPanel } from './setup/MazeSetupPanel';
+import { MazeCellPainter } from './tools/MazeCellPainter';
 import { MazeEdgeEditor } from './tools/MazeEdgeEditor';
 import { MazeMarkPicker } from './tools/MazeMarkPicker';
 import { MazeEditPalette, MazeToolbar } from './tools/MazeToolbar';
@@ -18,9 +22,11 @@ import {
     MazeViewProvider,
 } from './view/MazeViewProvider';
 
+import { QuickStartTile } from '@/components/battle/setup/form/QuickStartTile';
 import { ToggleRow } from '@/components/battle/setup/form/ToggleRow';
+import { MAZE_PLAYER_WINDOW } from '@/lib/constants/battle';
 import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
-import type { MazeView } from '@/lib/utils/battle/modes/maze';
+import { mazeToArtScene,type MazeView } from '@/lib/utils/battle/modes/maze';
 
 function MazeSetupToggle({
     checked,
@@ -41,6 +47,12 @@ function MazeSetupToggle({
     );
 }
 
+function MazeQuickStart({ onPick }: { onPick: () => void }) {
+    const t = useTranslations('battleDm.maze');
+
+    return <QuickStartTile icon={Grid2x2} label={t('title')} onClick={onPick} />;
+}
+
 export const MAZE_UI: MapModeUi = {
     MapLayers: ({ map, view, rotated, editing }) => {
         const maze = view as MazeView | null;
@@ -54,8 +66,18 @@ export const MAZE_UI: MapModeUi = {
                 <MazePartyVision view={maze} />
                 <MazeWallsLayer map={map} view={maze} />
                 {tools?.editing && (
+                    <MazeLampMarkers tools={tools} rotated={rotated} />
+                )}
+                {tools?.editing && (
                     <MazeEdgeEditor map={map} editing={tools.editing} />
                 )}
+                {tools?.editing?.tool === 'paint' &&
+                    tools.editing.brush === 'cell' && (
+                        <MazeCellPainter
+                            map={map}
+                            stroke={tools.editing.cells}
+                        />
+                    )}
             </>
         );
     },
@@ -78,10 +100,14 @@ export const MAZE_UI: MapModeUi = {
     ParticipantMark: MazeParticipantMark,
     TurnControls: MazeMarkPicker,
     SetupToggle: MazeSetupToggle,
+    SetupPanel: MazeSetupPanel,
+    quickStart: MazeQuickStart,
     SceneProvider: ({ children }) => (
         <MazeViewProvider>
             <MazeToolStateProvider>{children}</MazeToolStateProvider>
         </MazeViewProvider>
     ),
+    artScene: (map) => (map.maze?.look ? mazeToArtScene(map, { frame: true }) : null),
+    playerWindow: MAZE_PLAYER_WINDOW,
     hidesTerrain: true,
 };

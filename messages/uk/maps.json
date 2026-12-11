@@ -85,6 +85,12 @@
       "search": "Знайти текстуру",
       "palette": "Палітра текстур",
       "paletteCount": "Доступно: {count}",
+      "category": {
+        "all": "Усі",
+        "textures": "Текстури",
+        "ground": "Ґрунт",
+        "walls": "Стіни"
+      },
       "noResults": "Текстур за цим запитом не знайдено.",
       "name": {
         "stone-floor": "Кам'яна підлога",

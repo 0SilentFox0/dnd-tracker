@@ -3,7 +3,7 @@ import type { ModeMoveZone, ModeView } from './types';
 
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint, MazeLight } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 type MapArg = BattleMapConfig | null | undefined;
@@ -11,7 +11,8 @@ type MapArg = BattleMapConfig | null | undefined;
 export function modeSees(
     map: MapArg,
     viewer: BattleParticipant,
-    target: BattleParticipant
+    target: BattleParticipant,
+    participants?: BattleParticipant[]
 ): boolean {
     const active = activeModeWithConfig(map);
 
@@ -21,6 +22,7 @@ export function modeSees(
             map: active.map,
             viewer,
             target,
+            participants,
         }) ?? true
     );
 }
@@ -62,7 +64,8 @@ export function modeAimHiddenText(
 export function modeTargetHiddenText(
     map: MapArg,
     caster: BattleParticipant,
-    targets: BattleParticipant[]
+    targets: BattleParticipant[],
+    participants?: BattleParticipant[]
 ): LogLine | null {
     const active = activeModeWithConfig(map);
 
@@ -72,6 +75,7 @@ export function modeTargetHiddenText(
             map: active.map,
             caster,
             targets,
+            participants,
         }) ?? null
     );
 }
@@ -133,6 +137,17 @@ export function modeWalls(map: MapArg): readonly string[] {
     );
 }
 
+export function modeLights(map: MapArg): readonly MazeLight[] {
+    const active = activeModeWithConfig(map);
+
+    return (
+        active?.mode.engine.lights?.({
+            config: active.config,
+            map: active.map,
+        }) ?? []
+    );
+}
+
 export function modeSightedTargets(
     map: MapArg,
     ps: BattleParticipant[],
@@ -149,7 +164,7 @@ export function modeSightedTargets(
         return (
             !p ||
             p.basicInfo.side === caster.basicInfo.side ||
-            modeSees(map, caster, p)
+            modeSees(map, caster, p, ps)
         );
     });
 }

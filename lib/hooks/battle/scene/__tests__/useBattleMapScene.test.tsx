@@ -52,6 +52,7 @@ describe('useBattleMapScene', () => {
         expect(player.current().view.camera).toEqual({
             follow: true,
             selfId: 'me',
+            isDM: false,
         });
 
         const dm = setup(true);
@@ -59,6 +60,7 @@ describe('useBattleMapScene', () => {
         expect(dm.current().view.camera).toEqual({
             follow: false,
             selfId: 'me',
+            isDM: true,
         });
         act(() => dm.current().followTurn?.toggle());
         expect(dm.current().view.camera?.follow).toBe(true);

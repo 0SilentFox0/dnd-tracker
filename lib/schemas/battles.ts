@@ -17,6 +17,14 @@ import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
 import { MAP_BIOMES } from '@/lib/constants/map-biomes';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { hexColorSchema } from '@/lib/schemas/common';
+import {
+    illusionGroupsSchema,
+    illusionPairsSchema,
+    mazeGenerateLayout,
+    mazeLookSchema,
+    mazeShapeSchema,
+    mazeStateFlags,
+} from '@/lib/schemas/maze-parts';
 import { STRIKE_RIDER_EFFECTS } from '@/lib/utils/abilities/schema';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import { edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
@@ -64,47 +72,10 @@ const mazeDifficultySchema = z.enum(MAZE_DIFFICULTIES);
 
 const mazeMarkSymbolSchema = z.enum(MAZE_MARK_SYMBOLS);
 
-const illusionDisguiseSchema = z.object({
-    name: z.string().trim().min(1).max(60),
-    avatar: z.string().max(500).optional(),
-    unitId: z.string().max(64).optional(),
-});
-
-const illusionPairSchema = z
-    .object({
-        a: z.string().min(1).max(64),
-        b: z.string().min(1).max(64),
-        aSees: illusionDisguiseSchema,
-        bSees: illusionDisguiseSchema,
-    })
-    .refine((p) => p.a !== p.b, {
-        message: 'battleSetup.validation.illusionDuplicate',
-    });
-
-const illusionPairsSchema = z.array(illusionPairSchema).max(8);
-
-const illusionGroupSchema = z.object({
-    heroes: z
-        .array(
-            z.object({
-                id: z.string().min(1).max(64),
-                disguise: illusionDisguiseSchema,
-            })
-        )
-        .min(2)
-        .max(20)
-        .superRefine((heroes, ctx) => {
-            if (new Set(heroes.map((h) => h.id)).size !== heroes.length)
-                ctx.addIssue({
-                    code: 'custom',
-                    message: 'battleSetup.validation.illusionDuplicate',
-                });
-        }),
-});
-
-const illusionGroupsSchema = z.array(illusionGroupSchema).max(8);
 
 export const mazeSchema = z.object({
+    shape: mazeShapeSchema.optional(),
+    look: mazeLookSchema.optional(),
     walls: z.array(squareEdgeKeySchema).max(MAP_LIMITS.inlineMaxEdges),
     exit: mapCellSchema.nullable(),
     difficulty: mazeDifficultySchema,
@@ -124,13 +95,7 @@ export const mazeSchema = z.object({
             'battleSetup.validation.tooManyMarks'
         ),
     dark: z.boolean(),
-    moved: z.boolean().optional(),
-    illusionSwap: z
-        .object({
-            pairs: illusionPairsSchema.optional(),
-            groups: illusionGroupsSchema.optional(),
-        })
-        .optional(),
+    ...mazeStateFlags,
 });
 
 const mazeFeatureCounts = {
@@ -146,7 +111,9 @@ export const mazeActionSchema = z.discriminatedUnion('op', [
         difficulty: mazeDifficultySchema,
         ...mazeFeatureCounts,
         exit: mapCellSchema.nullable(),
+        ...mazeGenerateLayout,
     }),
+    z.object({ op: z.literal('look'), look: mazeLookSchema.nullable() }),
     z.object({
         op: z.literal('reshuffle'),
         mode: z.enum(['walls', 'scatter', 'tunnel']),
@@ -605,9 +572,7 @@ export const mapWeatherSchema = z.object({
     weather: weatherKindSchema.nullable(),
 });
 
-export const mapLightSchema = z.object({
-    ambientLight: lightLevelSchema.nullable(),
-});
+export { mapLightSchema } from './map-light';
 
 export const mapBackgroundBodySchema = z.object({
     background: mapBackgroundSchema,

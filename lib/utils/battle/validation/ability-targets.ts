@@ -10,9 +10,9 @@ import {
     deadTargetRules,
     isEligibleDeadTarget,
 } from '@/lib/utils/abilities/target-rules';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { isHostile, modeTargetHiddenText } from '@/lib/utils/battle/modes/engine';
 import { canInteract } from '@/lib/utils/battle/participant/off-map';
-import { BattleRuleError } from '@/lib/utils/battle/store/errors';
+import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { bonusTargetSide, needsBonusTarget } from '@/lib/utils/battle/view';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -52,6 +52,18 @@ export function assertAbilityTargets(
 
     if (owner && targets.some((t) => t && !canInteract(owner, t)))
         throw new BattleRuleError('invalid_target', REJECT.targetOffMap);
+
+    const hidden =
+        owner && map
+            ? modeTargetHiddenText(
+                  map,
+                  owner,
+                  targets.filter((t) => !!t),
+                  ps
+              )
+            : null;
+
+    if (hidden) throw ruleErrorOf('invalid_target', hidden);
 
     if (targets.length === 0 && needsBonusTarget(ability, onMap)) {
         throw new BattleRuleError(

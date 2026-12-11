@@ -32,6 +32,7 @@ export interface PaintInput {
     seed: string;
     assets: ArtAssets;
     clip?: PixelRect;
+    skipAnimated?: boolean;
     createLayer?: (w: number, h: number) => { ctx: ArtCtx; canvas: CanvasImageSource };
 }
 
@@ -51,6 +52,7 @@ export interface PaintEnv {
     seed: string;
     assets: ArtAssets;
     clip: PixelRect | null;
+    skipAnimated: boolean;
     patterns: PatternSource;
     createLayer: PaintInput['createLayer'];
 }
@@ -69,9 +71,11 @@ export function artTextureUrls(scene: MapArtScene): string[] {
 
     for (const cells of Object.values(decodeFloors(scene.floors))) {
         for (const code of new Set(cells)) {
-            const tex = code ? floorMaterial(code)?.texture : undefined;
+            const material = code ? floorMaterial(code) : undefined;
 
-            if (tex) urls.add(tex);
+            if (material) urls.add(material.texture);
+
+            if (material?.animation) urls.add(material.animation.emission);
         }
     }
 

@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { battleMapSchema, mazeActionSchema, mazeSchema } from '../battles';
 
+import { WALL_MATERIALS } from '@/lib/constants/map-art/materials';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
+import { paintCells } from '@/lib/utils/battle/modes/maze/look-paint';
+import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 
 const valid = {
     ...emptyMaze('hard'),
@@ -175,5 +178,72 @@ describe('mazeActionSchema illusion', () => {
                 },
             }).success
         ).toBe(true);
+    });
+});
+
+describe('look survives a save/load of the battle map', () => {
+    it('zones, lights and ambientLight come back from a JSON round trip unchanged', () => {
+        const look = {
+            floor: 1,
+            wall: WALL_MATERIALS[0].id,
+            zones: [{ rect: { x: 0, y: 0, w: 2, h: 2 }, floor: 1 }],
+            lights: [
+                {
+                    x: 1,
+                    y: 1,
+                    radius: 5,
+                    color: '#ffb347',
+                    intensity: 0.9,
+                    flicker: 0.7,
+                },
+            ],
+        };
+
+        const map = {
+            cols: 10,
+            rows: 10,
+            background: null,
+            opacity: 0.3,
+            ambientLight: 'darkness',
+            maze: { ...emptyMaze(), look },
+        };
+
+        const loaded = battleMapSchema.parse(
+            JSON.parse(JSON.stringify(battleMapSchema.parse(map)))
+        );
+
+        expect(loaded.maze?.look).toEqual(look);
+        expect(loaded.ambientLight).toBe('darkness');
+    });
+
+    it('paint survives the round trip', () => {
+        const look = {
+            floor: 1,
+            wall: WALL_MATERIALS[0].id,
+            paint: paintCells({ floor: 1, wall: WALL_MATERIALS[0].id }, [{ x: 2, y: 2 }], 1, {
+                cols: 10,
+                rows: 10,
+            }).paint,
+        };
+
+        const map = { cols: 10, rows: 10, background: null, opacity: 0.3, maze: { ...emptyMaze(), look } };
+
+        const loaded = battleMapSchema.parse(JSON.parse(JSON.stringify(battleMapSchema.parse(map))));
+
+        expect(loaded.maze?.look?.paint).toEqual(look.paint);
+    });
+
+    it('rejects undecodable paint and unknown floor codes', () => {
+        const wall = WALL_MATERIALS[0].id;
+
+        const bad = new Uint16Array(256).fill(65000);
+
+        for (const chunk of ['r1:!!!', encodeTileChunk(bad)]) {
+            const look = { floor: 1, wall, paint: { '0:0': chunk } };
+
+            expect(
+                mazeSchema.safeParse({ ...emptyMaze(), look }).success
+            ).toBe(false);
+        }
     });
 });

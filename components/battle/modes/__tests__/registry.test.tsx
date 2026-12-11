@@ -20,6 +20,10 @@ describe('реєстр UI режимів карти', () => {
         expect(modeUiOf(testMap(8, 6))).toBeNull();
     });
 
+    it('вікно гравця лабіринту — 20 клітинок', () => {
+        expect(MAP_MODE_UI.maze.playerWindow).toBe(20);
+    });
+
     it('карта з лабіринтом дає MAZE_UI, що ховає місцевість', () => {
         expect(modeUiOf(mazeMap({}, 8, 6))).toBe(MAZE_UI);
         expect(MAZE_UI.hidesTerrain).toBe(true);

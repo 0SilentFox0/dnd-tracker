@@ -11,12 +11,14 @@ export function RangeRow({
     value,
     range,
     onChange,
+    onCommit,
 }: {
     id: string;
     label: string;
     value: number;
     range: { min: number; max: number; step: number; disabled?: boolean };
     onChange: (v: number) => void;
+    onCommit?: (v: number) => void;
 }) {
     return (
         <div>
@@ -26,6 +28,8 @@ export function RangeRow({
                 {...range}
                 value={value}
                 onValueChange={(v) => onChange(v)}
+                onPointerUp={(e) => onCommit?.(Number(e.currentTarget.value))}
+                onKeyUp={(e) => onCommit?.(Number(e.currentTarget.value))}
                 className={SLIDER}
             />
         </div>

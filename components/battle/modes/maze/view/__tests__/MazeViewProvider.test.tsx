@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { type ReactNode, useContext } from 'react';
-import { act, cleanup, renderHook, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MazeViewerSwitch } from '../MazeViewerSwitch';
@@ -359,5 +359,16 @@ describe('вигляд гравця ДМ у лабіринті', () => {
         render(<MazeViewerSwitch />, { wrapper: dm.Wrapper });
 
         expect(screen.queryByText('Бачить')).toBeNull();
+    });
+
+    it('ДМ у вигляді гравця може вимкнути його з перемикача', () => {
+        const pv = mazeScene({ isDM: true, playerView: true });
+
+        render(<MazeViewerSwitch />, { wrapper: pv.Wrapper });
+
+        fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+        fireEvent.click(screen.getByRole('option', { name: 'Вимкнено' }));
+
+        expect(pv.value.playerView.toggle).toHaveBeenCalledTimes(1);
     });
 });

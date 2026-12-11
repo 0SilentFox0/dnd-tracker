@@ -147,5 +147,10 @@
   "nature-effect": "Nature energy",
   "storm-effect": "Lightning",
   "gold-effect": "Golden sparks",
-  "life-effect": "Healing energy"
+  "life-effect": "Healing energy",
+  "floor-tiles074": "Polished tiles",
+  "floor-marble006": "Marble",
+  "floor-lava004": "Lava (textured)",
+  "wall-bricks059": "Brick wall (textured)",
+  "wall-rock030": "Rock wall (textured)"
 }

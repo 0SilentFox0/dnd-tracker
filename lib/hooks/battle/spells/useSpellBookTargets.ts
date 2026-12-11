@@ -72,7 +72,8 @@ export function useSpellBookTargets(
             caster,
             t,
             flow.pick?.range,
-            scene.battle.rules
+            scene.battle.rules,
+            order
         ) && !filteredOut(t);
 
     const aimPick =

@@ -95,4 +95,18 @@ describe('DoorsLayer', () => {
 
         expect(Number(angle?.[1])).toBeCloseTo(60, 5);
     });
+
+    it('товщина стіни масштабує полотно дверей', () => {
+        const height = (thickness: number) =>
+            Number(
+                renderLayer({ thickness })
+                    .container.querySelector('[data-map-door="3:3:s"] rect')
+                    ?.getAttribute('height')
+            );
+
+        const thin = height(0.125);
+
+        cleanup();
+        expect(height(0.25)).toBeGreaterThan(thin);
+    });
 });

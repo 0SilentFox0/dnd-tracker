@@ -85,6 +85,12 @@
       "search": "Search textures",
       "palette": "Texture palette",
       "paletteCount": "{count} available",
+      "category": {
+        "all": "All",
+        "textures": "Textures",
+        "ground": "Ground",
+        "walls": "Walls"
+      },
       "noResults": "No textures match this search.",
       "name": {
         "stone-floor": "Stone floor",

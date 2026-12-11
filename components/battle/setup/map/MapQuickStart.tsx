@@ -3,9 +3,15 @@
 import { useTranslations } from 'next-intl';
 import { Grid3x3, ImageUp, Upload } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { MAP_MODE_UI, type MapModeUi } from '@/components/battle/modes';
+import { QuickStartTile } from '@/components/battle/setup/form/QuickStartTile';
+import type { MapModeKey } from '@/lib/utils/battle/modes';
 
-export type MapQuickStartAction = 'image' | 'uvtt' | 'grid';
+export type MapQuickStartAction =
+    | 'image'
+    | 'uvtt'
+    | 'grid'
+    | { mode: MapModeKey };
 
 const ACTIONS = [
     { key: 'image', icon: ImageUp },
@@ -25,22 +31,20 @@ export function MapQuickStart({
             <div className="ds-panel pointer-events-auto w-full max-w-md space-y-3 rounded-xl p-4">
                 <h3 className="hud-sc text-lg text-hud-ink">{t('title')}</h3>
                 <div className="grid gap-2">
-                    {ACTIONS.map(({ key, icon: Icon }) => (
-                        <Button
+                    {ACTIONS.map(({ key, icon }) => (
+                        <QuickStartTile
                             key={key}
-                            type="button"
-                            variant="outline"
-                            data-ux-tile
-                            className="h-auto justify-start gap-3 py-2 text-left whitespace-normal"
+                            icon={icon}
+                            label={t(key)}
                             onClick={() => onPick(key)}
-                        >
-                            <Icon
-                                aria-hidden="true"
-                                className="h-5 w-5 shrink-0"
-                            />
-                            <span className="min-w-0">{t(key)}</span>
-                        </Button>
+                        />
                     ))}
+                    {(Object.entries(MAP_MODE_UI) as [MapModeKey, MapModeUi][]).map(
+                        ([mode, { quickStart: Tile }]) =>
+                            Tile && (
+                                <Tile key={mode} onPick={() => onPick({ mode })} />
+                            )
+                    )}
                 </div>
             </div>
         </div>

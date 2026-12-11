@@ -88,6 +88,28 @@ describe('MazeToolbar', () => {
         expect(queryByRole('button', { name: 'Розкидати старти' })).toBeNull();
     });
 
+    it('«Динамічне світло» шле map-light darkness, а при darkness — скидає', () => {
+        const scene = fakeScene({ isDM: true, map: mazeMap({}) });
+
+        const Wrapper = scene.wrapper;
+
+        const { getByRole } = render(
+            <Wrapper>
+                <TooltipProvider>
+                    <BattleMapPanel phone={false} />
+                </TooltipProvider>
+            </Wrapper>
+        );
+
+        const button = getByRole('button', { name: 'Динамічне світло' });
+
+        expect(button.getAttribute('aria-pressed')).toBe('false');
+        fireEvent.click(button);
+        expect(scene.value.actions.mapLight.mutate).toHaveBeenCalledWith({
+            ambientLight: 'darkness',
+        });
+    });
+
     it('«Підміна» відкриває діалог підміни союзників', () => {
         const { getByRole } = panel();
 
@@ -118,9 +140,52 @@ describe('MazeToolbar', () => {
                 teleportPairs: 1,
                 fogPatches: 2,
                 exit: null,
+                shape: 'square',
             },
             undefined
         );
+    });
+
+    it('«Вигляд» відкриває панель замість діалогу, Esc закриває', () => {
+        const { getByRole, queryByRole, container } = panel();
+
+        fireEvent.click(getByRole('button', { name: 'Вигляд' }));
+
+        expect(queryByRole('dialog')).toBeNull();
+        expect(
+            container.ownerDocument.querySelector(
+                '[data-slot="maze-look-panel"]'
+            )
+        ).not.toBeNull();
+
+        fireEvent.keyDown(window, { key: 'Escape' });
+
+        expect(
+            container.ownerDocument.querySelector(
+                '[data-slot="maze-look-panel"]'
+            )
+        ).toBeNull();
+    });
+
+    it('«Світло» — окремий інструмент: вмикає панель світла, повторний клік вимикає', () => {
+        const { getByRole, container } = panel();
+
+        const light = getByRole('button', { name: 'Світло' });
+
+        fireEvent.click(light);
+
+        expect(
+            getByRole('button', { name: 'Світло' }).getAttribute('aria-pressed')
+        ).toBe('true');
+        expect(getByRole('button', { name: 'Ліхтар' })).toBeTruthy();
+
+        fireEvent.click(getByRole('button', { name: 'Світло' }));
+
+        expect(
+            container.ownerDocument.querySelector(
+                '[data-slot="maze-look-panel"]'
+            )
+        ).toBeNull();
     });
 
     it('«Темрява» перемикає світло', () => {
@@ -219,6 +284,7 @@ function ToolbarWithAsHero() {
             canGenerate: false,
             tool: 'none',
             dark: false,
+            dynamicLight: false,
             awaitingExit: false,
             heroes: [{ id: 'me', name: 'Фрейда' }],
         },
@@ -226,6 +292,7 @@ function ToolbarWithAsHero() {
             setTool: vi.fn(),
             clickCell: vi.fn(),
             toggleDark: vi.fn(),
+            toggleDynamicLight: vi.fn(),
             scatterStarts: vi.fn(),
             generate: vi.fn(),
             reshuffle: vi.fn(),
@@ -233,6 +300,7 @@ function ToolbarWithAsHero() {
         editing: null,
         asHero,
         illusion: { pairs: [], groups: [], set: vi.fn(), clear: vi.fn() },
+        look: {} as MazeTools['look'],
     };
 
     return (
@@ -247,7 +315,7 @@ function ToolbarWithAsHero() {
 }
 
 describe('«Очима гравця» завжди можна вимкнути', () => {
-    it('після вибору героя є кнопка «Вимкнути», що повертає погляд ДМ', () => {
+    it('після вибору героя меню ока має «Вимкнено», що повертає погляд ДМ', () => {
         const s = fakeScene({
             isDM: true,
             map: mazeMap({ exit: { x: 7, y: 0 } }),
@@ -261,16 +329,11 @@ describe('«Очима гравця» завжди можна вимкнути',
 
         render(<ToolbarWithAsHero />, { wrapper: Wrapper });
 
-        expect(
-            screen.queryByRole('button', { name: 'Вимкнути «Очима гравця»' })
-        ).toBeNull();
-
         fireEvent.click(screen.getByText('pick'));
         expect(screen.getByTestId('as-hero').textContent).toBe('me');
 
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Вимкнути «Очима гравця»' })
-        );
+        fireEvent.click(screen.getByRole('button', { name: 'Очима гравця' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Вимкнено' }));
         expect(screen.getByTestId('as-hero').textContent).toBe('off');
     });
 });

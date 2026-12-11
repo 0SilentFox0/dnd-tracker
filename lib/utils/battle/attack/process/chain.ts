@@ -55,7 +55,7 @@ export function nextChainTarget({
             !hit.has(p.basicInfo.id) &&
             isTargetable(p) &&
             !isDormant(p) &&
-            modeSees(map, attacker, p) &&
+            modeSees(map, attacker, p, order) &&
             wallsAllowSight(map, attacker, p) &&
             (!map ||
                 !isOnMap(p) ||

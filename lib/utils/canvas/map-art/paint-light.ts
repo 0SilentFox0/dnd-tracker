@@ -4,7 +4,7 @@ const TINT_ALPHA = 0.35;
 
 const GLOW_ALPHA = 0.25;
 
-function rgba(color: string, alpha: number): string {
+export function rgba(color: string, alpha: number): string {
     const m = /^#([0-9a-f]{6})$/i.exec(color);
 
     if (!m) return `rgba(255,255,255,${alpha})`;

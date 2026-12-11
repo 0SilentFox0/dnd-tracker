@@ -18,6 +18,23 @@ export interface SightEnv {
 
 type Sense = 'blindsight' | 'truesight' | 'darkvision' | 'seeInvisible';
 
+/** Longest range in feet of any of `senses` the viewer has. */
+export function senseRangeOf(
+    env: SightEnv,
+    viewer: BattleParticipant,
+    senses: readonly Sense[]
+): number {
+    return collectModifiers(withSelf(env.participants, viewer), viewer.basicInfo.id, {
+        flag: 'sense',
+    }).flags.reduce(
+        (best, f) =>
+            f.flag === 'sense' && (senses as readonly string[]).includes(f.sense)
+                ? Math.max(best, f.range)
+                : best,
+        0
+    );
+}
+
 export function hasSenseOf(
     env: SightEnv,
     viewer: BattleParticipant,
@@ -32,14 +49,7 @@ export function hasSenseOf(
         footprintDistance(cellsOf(viewer, grid), cellsOf(other, grid), grid) *
         (env.cellFeet ?? 5);
 
-    return collectModifiers(withSelf(env.participants, viewer), viewer.basicInfo.id, {
-        flag: 'sense',
-    }).flags.some(
-        (f) =>
-            f.flag === 'sense' &&
-            (senses as readonly string[]).includes(f.sense) &&
-            f.range >= feet
-    );
+    return senseRangeOf(env, viewer, senses) >= feet;
 }
 
 export const hasLightData = (map: SightEnv['map']) =>

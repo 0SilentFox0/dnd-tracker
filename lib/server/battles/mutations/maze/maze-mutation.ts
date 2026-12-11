@@ -1,4 +1,5 @@
-import { MAZE_OPS, type MazeEnv } from './maze-ops';
+import type { MazeEnv } from './maze-op-types';
+import { MAZE_OPS } from './maze-ops';
 
 import { mazeGridOf } from '@/lib/utils/battle/modes/maze';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';

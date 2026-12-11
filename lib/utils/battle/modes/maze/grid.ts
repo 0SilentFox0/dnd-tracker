@@ -1,6 +1,24 @@
-import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
+import { shapeCells } from './shape';
 
-export type GridSize = { cols: number; rows: number };
+import { allCells, cellKey } from '@/lib/utils/battle/grid/geometry';
+import type {
+    BattleMapConfig,
+    GridPoint,
+    MazeConfig,
+} from '@/types/battle-grid';
+
+export type GridSize = {
+    cols: number;
+    rows: number;
+    inside?: ReadonlySet<string> | null;
+};
+
+export const inShape = (grid: GridSize, p: GridPoint): boolean =>
+    !grid.inside || grid.inside.has(cellKey(p));
+
+export function mazeCells(grid: GridSize): GridPoint[] {
+    return allCells(grid).filter((p) => inShape(grid, p));
+}
 
 export interface MazeGrid extends GridSize {
     maze: MazeConfig;
@@ -9,9 +27,16 @@ export interface MazeGrid extends GridSize {
 export function mazeGridOf(
     map: BattleMapConfig | null | undefined
 ): MazeGrid | null {
-    return map?.maze
-        ? { cols: map.cols, rows: map.rows, maze: map.maze }
-        : null;
+    if (!map?.maze) return null;
+
+    const inside = shapeCells(map.maze.shape, map.cols, map.rows);
+
+    return {
+        cols: map.cols,
+        rows: map.rows,
+        ...(inside ? { inside } : {}),
+        maze: map.maze,
+    };
 }
 
 const EMPTY_SET: ReadonlySet<string> = new Set();

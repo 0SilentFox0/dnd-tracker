@@ -49,6 +49,13 @@ export function applyAmbientLight(
     return ambientLight ? { ...rest, ambientLight } : rest;
 }
 
+export function applyGridOpacity(
+    map: BattleMapConfig,
+    opacity: number
+): BattleMapConfig {
+    return { ...map, opacity };
+}
+
 export function applyMotion(
     map: BattleMapConfig,
     motion: MapMotion | null

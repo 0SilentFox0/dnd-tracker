@@ -2,8 +2,14 @@
 
 import { createContext, useContext, useMemo, useState } from 'react';
 
+import { DEFAULT_MAZE_LOOK } from '@/lib/utils/battle/modes/maze/look';
 import type { AddParticipantData } from '@/types/battle-actions';
-import type { GridPoint, MazeDifficulty } from '@/types/battle-grid';
+import type {
+    GridPoint,
+    MazeDifficulty,
+    MazeLight,
+    MazeShape,
+} from '@/types/battle-grid';
 
 export type MazeTool =
     | 'none'
@@ -11,13 +17,24 @@ export type MazeTool =
     | 'exit'
     | 'teleport'
     | 'fog'
+    | 'paint'
+    | 'light'
     | 'placeUnit';
+
+export type MazeBrush = 'cell' | 'zone' | 'all';
+
+export interface MazePaintState {
+    brush: MazeBrush;
+    floor: number;
+}
 
 export interface MazeGenerateInput {
     difficulty: MazeDifficulty;
     teleportPairs: number;
     fogPatches: number;
     exit: 'random' | 'pick';
+    shape?: MazeShape;
+    size?: number;
 }
 
 export interface MazeToolStateValue {
@@ -25,6 +42,9 @@ export interface MazeToolStateValue {
     pendingUnit: AddParticipantData | null;
     pendingGenerate: Omit<MazeGenerateInput, 'exit'> | null;
     teleportFrom: GridPoint | null;
+    paint: MazePaintState;
+    zoneFrom: GridPoint | null;
+    pendingLight: Omit<MazeLight, 'x' | 'y'> | null;
 }
 
 export interface MazeToolState {
@@ -37,6 +57,9 @@ export const IDLE_MAZE_TOOL: MazeToolStateValue = {
     pendingUnit: null,
     pendingGenerate: null,
     teleportFrom: null,
+    paint: { brush: 'cell', floor: DEFAULT_MAZE_LOOK.floor },
+    zoneFrom: null,
+    pendingLight: null,
 };
 
 export const MazeToolStateContext = createContext<MazeToolState | null>(null);

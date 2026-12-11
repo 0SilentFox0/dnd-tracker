@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ArtAssets, ArtCtx } from '../assets';
 import { chunkPixelRect, paintScene } from '../paint-scene';
 
-import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
+import { DEFAULT_ART, FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
 import { encodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
 
@@ -16,6 +16,7 @@ function context() {
         beginPath: vi.fn(),
         moveTo: vi.fn(),
         lineTo: vi.fn(),
+        arc: vi.fn(),
         closePath: vi.fn(),
         clip: vi.fn(),
         fill: vi.fn(),
@@ -63,7 +64,7 @@ describe('paintScene', () => {
         expect(ctx.fill).toHaveBeenCalled();
     });
 
-    it('draws an L wall rotated along each segment', () => {
+    it('draws an L wall as one stroked path', () => {
         const ctx = context();
 
         const scene = emptyScene();
@@ -72,8 +73,7 @@ describe('paintScene', () => {
 
         paint(ctx, scene);
 
-        expect(ctx.rotate.mock.calls.length).toBeGreaterThanOrEqual(2);
-        expect(ctx.fillRect.mock.calls.length).toBeGreaterThanOrEqual(2);
+        expect(ctx.stroke).toHaveBeenCalled();
     });
 
     it('leaves a door as a bare gap and sprites a window', () => {
@@ -153,5 +153,51 @@ describe('chunkPixelRect', () => {
 
         expect(r.x).toBe(0);
         expect(r.width).toBe(17 * 64);
+    });
+
+    it('leaves animated floor cells unpainted when skipAnimated is set', () => {
+        const lava = FLOOR_MATERIALS.find((m) => m.key === 'floor-lava004')!.code;
+
+        const scene = emptyScene();
+
+        const cells = new Uint16Array(256);
+
+        cells[0] = lava;
+        scene.floors = encodeFloors({ '0:0': cells });
+
+        const painted = context();
+
+        paint(painted, scene);
+
+        const skipped = context();
+
+        paint(skipped, scene, { skipAnimated: true });
+
+        expect(painted.fill).toHaveBeenCalled();
+        expect(skipped.fill).not.toHaveBeenCalled();
+    });
+    it('skips the texture bleed between different materials when hardEdges is set', () => {
+        const lava = FLOOR_MATERIALS.find((m) => m.key === 'floor-lava004')!.code;
+
+        const cells = new Uint16Array(256);
+
+        cells[0] = DEFAULT_ART.floor;
+        cells[1] = lava === DEFAULT_ART.floor ? lava + 1 : lava;
+
+        const sceneOf = (hardEdges: boolean) => ({
+            ...emptyScene(),
+            floors: encodeFloors({ '0:0': cells }),
+            hardEdges,
+        });
+
+        const soft = context();
+
+        paint(soft, sceneOf(false), { skipAnimated: true });
+
+        const hard = context();
+
+        paint(hard, sceneOf(true), { skipAnimated: true });
+
+        expect(soft.fill.mock.calls.length).toBeGreaterThan(hard.fill.mock.calls.length);
     });
 });

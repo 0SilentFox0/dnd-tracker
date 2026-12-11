@@ -87,6 +87,18 @@ const ARCH_STONE =
 
 const ARCH_OPENING = 'M-24,40 V-10 A24,24 0 0 1 24,-10 V40 Z';
 
+const ARCH_JOINTS =
+    'M-38,-10 L-24,-10 M-33,-24 L-21,-17 M-20,-35 L-13,-22 M0,-48 V-34 M20,-35 L13,-22 M33,-24 L21,-17 M38,-10 L24,-10 M-38,14 H-24 M38,14 H24';
+
+const ARCH_RUNES = [
+    'M-31,-4 v8 M-34,0 h6',
+    'M31,-4 v8 M28,0 h6',
+    'M-31,24 l6,6 M-31,30 l6,-6',
+    'M31,24 l6,6 M31,30 l6,-6',
+];
+
+const RING_RUNES = Array.from({ length: 8 }, (_, i) => i * 45);
+
 const SWIRL =
     'M0,6 m-4,0 a4,4 0 1,1 8,0 a8,8 0 1,1 -16,0 a12,12 0 1,1 24,0 a16,16 0 1,1 -32,0';
 
@@ -128,6 +140,8 @@ export const MazeFeaturesLayer = memo(function MazeFeaturesLayer({
 
     const portalId = `maze-exit-${ids}`;
 
+    const ringId = `maze-ring-${ids}`;
+
     const clipId = `maze-exit-clip-${ids}`;
 
     return (
@@ -146,6 +160,11 @@ export const MazeFeaturesLayer = memo(function MazeFeaturesLayer({
                     <stop offset="0%" stopColor="var(--maze-exit-core)" />
                     <stop offset="55%" stopColor="var(--maze-exit-glow)" />
                     <stop offset="100%" stopColor="var(--maze-exit-deep)" />
+                </radialGradient>
+                <radialGradient id={ringId}>
+                    <stop offset="0%" stopColor="var(--maze-rune)" stopOpacity={0.55} />
+                    <stop offset="70%" stopColor="var(--maze-rune)" stopOpacity={0.18} />
+                    <stop offset="100%" stopColor="var(--maze-rune)" stopOpacity={0} />
                 </radialGradient>
                 <clipPath id={clipId}>
                     <path d={ARCH_OPENING} />
@@ -176,6 +195,22 @@ export const MazeFeaturesLayer = memo(function MazeFeaturesLayer({
                 >
                     <path d={ARCH_OPENING} fill={`url(#${portalId})`} />
                     <g clipPath={`url(#${clipId})`}>
+                        <circle
+                            className="maze-exit-pulse"
+                            cy={5}
+                            r={20}
+                            fill="var(--maze-exit-core)"
+                            opacity={0.4}
+                        />
+                        <g transform="scale(0.7)"><path
+                            className="maze-exit-swirl maze-exit-swirl-back"
+                            d={SWIRL}
+                            fill="none"
+                            stroke="var(--maze-exit-glow)"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            opacity={0.6}
+                        /></g>
                         <path
                             className="maze-exit-swirl"
                             d={SWIRL}
@@ -193,6 +228,24 @@ export const MazeFeaturesLayer = memo(function MazeFeaturesLayer({
                         strokeWidth={3}
                         strokeLinejoin="round"
                     />
+                    <path
+                        d={ARCH_JOINTS}
+                        fill="none"
+                        stroke="var(--maze-arch-edge)"
+                        strokeOpacity={0.55}
+                        strokeWidth={1.5}
+                    />
+                    {ARCH_RUNES.map((d) => (
+                        <path
+                            key={d}
+                            d={d}
+                            fill="none"
+                            stroke="var(--maze-exit-glow)"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            opacity={0.8}
+                        />
+                    ))}
                 </g>
             )}
             {links.map(([a, b]) => {
@@ -221,12 +274,45 @@ export const MazeFeaturesLayer = memo(function MazeFeaturesLayer({
                         className="maze-teleport"
                         transform={`translate(${c.x} ${c.y})`}
                     >
-                        <circle r={UNIT * 0.36} fill="none" strokeWidth={4} />
+                        <circle r={UNIT * 0.4} fill={`url(#${ringId})`} stroke="none" />
+                        <g className="maze-teleport-spin">
+                            <path
+                                d={SWIRL}
+                                fill="none"
+                                strokeWidth={2.5}
+                                strokeLinecap="round"
+                                transform="scale(1.1) translate(0 -6)"
+                                opacity={0.85}
+                            />
+                        </g>
+                        <circle
+                            r={UNIT * 0.36}
+                            className="maze-teleport-ring"
+                            fill="none"
+                            strokeWidth={7}
+                        />
+                        <circle
+                            r={UNIT * 0.36}
+                            fill="none"
+                            strokeWidth={2}
+                            opacity={0.9}
+                        />
+                        {RING_RUNES.map((a) => (
+                            <path
+                                key={a}
+                                d="M0,-41 v-6"
+                                fill="none"
+                                strokeWidth={2.5}
+                                strokeLinecap="round"
+                                transform={`rotate(${a}) translate(0 ${UNIT * 0.08})`}
+                            />
+                        ))}
                         <path
                             d={RUNE}
                             fill="none"
-                            strokeWidth={4}
+                            strokeWidth={2.5}
                             strokeLinejoin="round"
+                            transform="scale(0.45)"
                         />
                     </g>
                 );

@@ -1,4 +1,6 @@
 import { inwardFacing } from './direction';
+import { mazeGridOf } from './grid';
+import { placeMazeParticipants } from './movement';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
@@ -28,7 +30,13 @@ export function startMaze(
     map: BattleMapConfig,
     order: BattleParticipant[]
 ): { participants: BattleParticipant[]; turnIndex: number } {
-    const participants = faceInward(map, order);
+    const grid = map.maze?.placeAll ? mazeGridOf(map) : null;
+
+    const placed = grid
+        ? placeMazeParticipants(grid, order, { all: true })
+        : order;
+
+    const participants = faceInward(map, placed);
 
     return {
         participants,

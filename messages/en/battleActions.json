@@ -179,6 +179,7 @@
     "walledIn": "These walls would wall a participant in — there would be no path to the exit",
     "edgeOutside": "The edge is outside the map",
     "cellOutside": "The cell is outside the map",
+    "zoneOutside": "The zone is outside the map",
     "teleportBlocked": "A teleport cannot be placed here",
     "teleportMissing": "Specify a teleport to remove",
     "enemiesGone": "The enemies vanished in the maze",

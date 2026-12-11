@@ -4,6 +4,7 @@ import { emptyMaze } from './constants';
 import { mazeChange } from './delta';
 import { mazeGridOf } from './grid';
 import { areIllusionFoes, illusionPairs, pruneIllusion } from './illusion';
+import { mazeLightSources } from './light';
 import { mazeMoveZone } from './move-zone';
 import { placeMazeParticipants } from './movement';
 import { mazePlacementError, placeInMaze } from './placement';
@@ -13,7 +14,7 @@ import {
     mazeLineBlocked,
     mazeTargetHidden,
     meleeWallBetween,
-    seesTarget,
+    seesTargetLit,
 } from './sight';
 import { startMaze } from './start';
 import { MAZE_TEXTS } from './texts';
@@ -41,8 +42,11 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
         afterSettle: ({ map, scene, result }) =>
             pruneIllusion(result.scene?.map ?? map, scene, result),
         blockedText: (maze) => (maze.dark ? API_ERRORS.MAZE_DARK : null),
-        placeAll: ({ map, config, participants }) =>
-            placeMazeParticipants({ ...map, maze: config }, participants),
+        placeAll: ({ map, config, participants }) => {
+            const grid = mazeGridOf({ ...map, maze: config });
+
+            return grid ? placeMazeParticipants(grid, participants) : participants;
+        },
         placeOne: ({ map, config, participants, mover, to }) => {
             const grid = { ...map, maze: config };
 
@@ -84,14 +88,14 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
             )
                 ? true
                 : undefined,
-        sees: ({ map, viewer, target }) =>
-            seesTarget(gridOf(map), viewer, target),
+        sees: ({ map, viewer, target, participants }) =>
+            seesTargetLit(map, viewer, target, participants),
         aimHiddenText: ({ map, caster, cell }) =>
             mazeAimHidden(map, caster, cell)
                 ? textRef(MAZE_TEXTS.aimOutOfSight)
                 : null,
-        targetHiddenText: ({ map, caster, targets }) =>
-            mazeTargetHidden(map, caster, targets)
+        targetHiddenText: ({ map, caster, targets, participants }) =>
+            mazeTargetHidden(map, caster, targets, participants)
                 ? textRef(MAZE_TEXTS.targetOutOfSight)
                 : null,
         meleeBlockedText: ({ map, attacker, target }) =>
@@ -102,6 +106,11 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
             inPlay(neighbour) &&
             !meleeWallBetween(gridOf(map), attacker, neighbour),
         walls: ({ config }) => config.walls ?? [],
+        lights: ({ map }) => {
+            const grid = mazeGridOf(map);
+
+            return grid ? mazeLightSources(grid) : [];
+        },
         lineBlocked: ({ map, line }) => mazeLineBlocked(gridOf(map), line),
         moveZone: mazeMoveZone,
     },
