@@ -46,11 +46,12 @@ export function MazeSetupPanel({
     const generated = useRef(false);
 
     useEffect(() => {
-        if (generated.current || map.maze?.walls.length) return;
+        if (generated.current || map.maze?.walls.length || map.background)
+            return;
 
         generated.current = true;
         generate();
-    }, [map.maze, generate]);
+    }, [map.maze, map.background, generate]);
 
     return (
         <div data-slot="maze-setup-panel" className="space-y-3">

@@ -57,7 +57,16 @@ function paintBevel(env: PaintEnv, runs: WallRun[], list: Disc[], t: number): vo
 
     if (!createLayer) return;
 
-    const area = clip ?? { x: 0, y: 0, ...bakePixelSize(map, cellPx) };
+    const o = Math.max(1, 0.04 * cellPx);
+
+    const base = clip ?? { x: 0, y: 0, ...bakePixelSize(map, cellPx) };
+
+    const area = {
+        x: base.x - o,
+        y: base.y - o,
+        width: base.width + 2 * o,
+        height: base.height + 2 * o,
+    };
 
     const w = Math.ceil(area.width);
 
@@ -75,8 +84,6 @@ function paintBevel(env: PaintEnv, runs: WallRun[], list: Disc[], t: number): vo
     m.lineJoin = 'round';
     m.lineCap = 'butt';
     drawBody(m, runs, list, k, t);
-
-    const o = Math.max(1, 0.04 * cellPx);
 
     for (const [d, colour] of [
         [o, BEVEL_LIGHT],

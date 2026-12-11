@@ -6,6 +6,7 @@ import {
     isFloorCode,
     WALL_MATERIALS,
 } from '@/lib/constants/map-art/materials';
+import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 
 export const mazeShapeSchema = z.enum(MAZE_SHAPES);
 
@@ -18,6 +19,14 @@ export const mazeGenerateLayout = {
         .max(MAZE_LIMITS.maxSide)
         .optional(),
 };
+
+function validChunk(data: string): boolean {
+    try {
+        return decodeTileChunk(data).every((c) => c === 0 || isFloorCode(c));
+    } catch {
+        return false;
+    }
+}
 
 const wallIds = new Set(WALL_MATERIALS.map((m) => m.id));
 
@@ -44,6 +53,7 @@ export const mazeLookSchema = z.object({
             z.string().max(MAP_ART_LIMITS.floorChunkChars).startsWith('r1:')
         )
         .refine((r) => Object.keys(r).length <= MAZE_LIMITS.lookPaintChunks)
+        .refine((r) => Object.values(r).every(validChunk))
         .optional(),
     lights: z
         .array(

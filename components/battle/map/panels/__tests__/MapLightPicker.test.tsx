@@ -56,4 +56,30 @@ describe('MapLightPicker', () => {
         fireEvent.pointerUp(slider);
         expect(setGridOpacity).toHaveBeenCalledWith(0.7);
     });
+
+    it('keeps the committed value until the server answers', () => {
+        const base = {
+            current: 'bright' as const,
+            choose: vi.fn(),
+            setGridOpacity: vi.fn(),
+        };
+
+        const tool = (gridOpacity: number, pending: boolean) => (
+            <MapLightPicker tool={{ ...base, gridOpacity, pending }} />
+        );
+
+        const { container, rerender, getByText } = render(tool(0.3, false));
+
+        const slider = container.querySelector('input[type="range"]') as Element;
+
+        fireEvent.change(slider, { target: { value: '0.7' } });
+        fireEvent.pointerUp(slider);
+        rerender(tool(0.3, true));
+
+        expect(getByText(/70%/)).toBeTruthy();
+
+        rerender(tool(0.7, false));
+
+        expect(getByText(/70%/)).toBeTruthy();
+    });
 });

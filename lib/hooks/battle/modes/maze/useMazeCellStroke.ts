@@ -19,14 +19,39 @@ const EMPTY: ReadonlyMap<string, GridPoint> = new Map();
 export function useMazeCellStroke(commit: Commit): MazeCellStroke {
     const stroke = useRef<Map<string, GridPoint> | null>(null);
 
+    const busy = useRef(false);
+
+    const queue = useRef<Map<string, GridPoint>>(new Map());
+
     const [preview, setPreview] = useState(EMPTY);
 
     const [sent, setSent] = useState(EMPTY);
+
+    const [queued, setQueued] = useState(EMPTY);
 
     const latest = useRef(commit);
 
     useEffect(() => {
         latest.current = commit;
+    });
+
+    const flush = useRef((cells: Map<string, GridPoint>) => {
+        busy.current = true;
+        setSent(cells);
+        latest.current([...cells.values()], () => {
+            busy.current = false;
+            setSent(EMPTY);
+            // next tick: `latest` must see the maze updated by the settled op
+            setTimeout(() => {
+                if (busy.current || queue.current.size === 0) return;
+
+                const next = queue.current;
+
+                queue.current = new Map();
+                setQueued(EMPTY);
+                flush.current(next);
+            }, 0);
+        });
     });
 
     const handlers = useMemo(
@@ -51,8 +76,11 @@ export function useMazeCellStroke(commit: Commit): MazeCellStroke {
 
                 if (!s || s.size === 0) return;
 
-                setSent(s);
-                latest.current([...s.values()], () => setSent(EMPTY));
+                if (!busy.current) return flush.current(s);
+
+                for (const [k, c] of s) queue.current.set(k, c);
+
+                setQueued(new Map(queue.current));
             },
         }),
         []
@@ -62,8 +90,10 @@ export function useMazeCellStroke(commit: Commit): MazeCellStroke {
         () => ({
             ...handlers,
             pending:
-                sent.size === 0 ? preview : new Map([...sent, ...preview]),
+                sent.size + queued.size === 0
+                    ? preview
+                    : new Map([...sent, ...queued, ...preview]),
         }),
-        [handlers, preview, sent]
+        [handlers, preview, sent, queued]
     );
 }

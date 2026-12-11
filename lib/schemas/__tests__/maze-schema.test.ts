@@ -5,6 +5,7 @@ import { battleMapSchema, mazeActionSchema, mazeSchema } from '../battles';
 import { WALL_MATERIALS } from '@/lib/constants/map-art/materials';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
 import { paintCells } from '@/lib/utils/battle/modes/maze/look-paint';
+import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 
 const valid = {
     ...emptyMaze('hard'),
@@ -230,5 +231,19 @@ describe('look survives a save/load of the battle map', () => {
         const loaded = battleMapSchema.parse(JSON.parse(JSON.stringify(battleMapSchema.parse(map))));
 
         expect(loaded.maze?.look?.paint).toEqual(look.paint);
+    });
+
+    it('rejects undecodable paint and unknown floor codes', () => {
+        const wall = WALL_MATERIALS[0].id;
+
+        const bad = new Uint16Array(256).fill(65000);
+
+        for (const chunk of ['r1:!!!', encodeTileChunk(bad)]) {
+            const look = { floor: 1, wall, paint: { '0:0': chunk } };
+
+            expect(
+                mazeSchema.safeParse({ ...emptyMaze(), look }).success
+            ).toBe(false);
+        }
     });
 });

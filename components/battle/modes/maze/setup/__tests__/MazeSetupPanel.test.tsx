@@ -12,11 +12,25 @@ afterEach(cleanup);
 
 const MAP = { cols: 12, rows: 8, background: DEFAULT_MAP_BACKGROUND } as BattleMapConfig;
 
+const PLAIN = { cols: 12, rows: 8, background: null, plainGrid: true } as BattleMapConfig;
+
 describe('MazeSetupPanel', () => {
-    it('generates once on first open and again on demand', () => {
+    it('never auto-generates over a map with a background', () => {
         const onChange = vi.fn();
 
         render(<MazeSetupPanel map={MAP} onChange={onChange} />);
+
+        expect(onChange).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole('button', { name: /generate\.submit/ }));
+
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('generates once on first open and again on demand', () => {
+        const onChange = vi.fn();
+
+        render(<MazeSetupPanel map={PLAIN} onChange={onChange} />);
 
         expect(onChange).toHaveBeenCalledTimes(1);
         expect(onChange.mock.calls[0][0]).toMatchObject({

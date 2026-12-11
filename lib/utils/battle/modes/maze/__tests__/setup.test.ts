@@ -44,6 +44,21 @@ describe('mazeSetupMap', () => {
         expect(map.maze?.exit && isEdgeCell(mazeGridOf(map)!, map.maze.exit)).toBe(true);
     });
 
+    it('always writes lights and clears stale paint and zones', () => {
+        const look = {
+            ...DEFAULT_MAZE_LOOK,
+            lights: [{ x: 1, y: 1, radius: 3, color: '#fff', intensity: 1, flicker: 0 }],
+            paint: 'stale',
+            zones: [{ x: 0, y: 0, w: 2, h: 2, floor: 3 }],
+        } as unknown as MazeSetupInput['look'];
+
+        const out = built({ look, lamps: { preset: 'torch', count: 0 } }).maze?.look;
+
+        expect(out?.lights).toEqual([]);
+        expect(out?.paint).toBeUndefined();
+        expect(out?.zones).toEqual([]);
+    });
+
     it('reaches the exit from every cell of the shape', () => {
         for (const shape of ['square', 'circle', 'diamond'] as const) {
             const grid = mazeGridOf(built({ shape }))!;

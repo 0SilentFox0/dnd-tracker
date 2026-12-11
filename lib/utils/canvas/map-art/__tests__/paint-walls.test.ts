@@ -116,3 +116,24 @@ describe('paintWalls', () => {
         expect(() => paint(L)).not.toThrow();
     });
 });
+
+describe('paintWalls bevel with a clip', () => {
+    it('widens the bevel layer past the clip so chunk borders get no seam', () => {
+        const layers: [number, number][] = [];
+
+        const layerCtx = () => context() as unknown as ArtCtx;
+
+        paint(L, {
+            clip: { x: 64, y: 64, width: 128, height: 128 },
+            createLayer: (w, h) => {
+                layers.push([w, h]);
+
+                return { ctx: layerCtx(), canvas: {} as CanvasImageSource };
+            },
+        });
+
+        const o = Math.max(1, 0.04 * CELL);
+
+        expect(layers[0]).toEqual([Math.ceil(128 + 2 * o), Math.ceil(128 + 2 * o)]);
+    });
+});

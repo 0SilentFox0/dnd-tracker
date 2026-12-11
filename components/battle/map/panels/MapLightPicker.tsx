@@ -17,7 +17,10 @@ export function MapLightPicker({ tool }: { tool: MapLightTool }) {
 
     const [draft, setDraft] = useState<number | null>(null);
 
-    const opacity = draft ?? tool.gridOpacity;
+    const [held, setHeld] = useState<number | null>(null);
+
+    const opacity =
+        draft ?? (tool.pending && held !== null ? held : tool.gridOpacity);
 
     return (
         <div className="space-y-2">
@@ -46,6 +49,7 @@ export function MapLightPicker({ tool }: { tool: MapLightTool }) {
                 onChange={setDraft}
                 onCommit={(v) => {
                     setDraft(null);
+                    setHeld(v);
                     tool.setGridOpacity(v);
                 }}
             />

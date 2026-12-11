@@ -88,7 +88,7 @@ export function mazeSetupMap(
 
     const maze: MazeConfig = {
         ...generated,
-        look: { ...input.look, ...(lights.length ? { lights } : {}) },
+        look: { ...input.look, lights, paint: undefined, zones: [] },
     };
 
     return {

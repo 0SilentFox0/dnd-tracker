@@ -77,3 +77,40 @@ describe('useBattleMapFrame zoom bounds', () => {
         expect(bounds?.min).toBe(bounds?.max);
     });
 });
+
+describe('useBattleMapFrame DM zoom-out on a cropped fit', () => {
+    const small = { cols: 20, rows: 20 } as BattleMapConfig;
+
+    const avail = { width: 900, height: 600 };
+
+    it('lets the DM zoom out a 20x20 map until it is fully visible', () => {
+        const { result } = renderHook(() =>
+            useBattleMapFrame(small, avail, false, 'square', {
+                isDM: true,
+                lockCells: null,
+            })
+        );
+
+        expect(result.current.frame?.bounds.min).toBeLessThan(0.8);
+    });
+
+    it('keeps the player minimum at 1', () => {
+        const { result } = renderHook(() =>
+            useBattleMapFrame(small, avail, false, 'square')
+        );
+
+        expect(result.current.frame?.bounds.min).toBe(1);
+    });
+
+    it('clips a player window to a square so nothing outside 20x20 shows', () => {
+        const { result } = renderHook(() =>
+            useBattleMapFrame(small, avail, false, 'square', {
+                isDM: false,
+                lockCells: 20,
+            })
+        );
+
+        expect(result.current.box).toEqual({ width: 600, height: 600 });
+        expect(result.current.frame?.avail).toEqual({ width: 600, height: 600 });
+    });
+});

@@ -78,8 +78,12 @@ export const MazeCellPainter = memo(function MazeCellPainter({
 
     useEffect(() => {
         window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
 
-        return () => window.removeEventListener('pointerup', end);
+        return () => {
+            window.removeEventListener('pointerup', end);
+            window.removeEventListener('pointercancel', end);
+        };
     }, [end]);
 
     return (
