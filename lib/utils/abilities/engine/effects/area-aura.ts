@@ -1,4 +1,9 @@
 import { abilityNature } from './effect-nature';
+import {
+    isSuppressionAura,
+    type SuppressionAura,
+    suppressionMark,
+} from './suppression';
 import { effectSource } from './timed-effects';
 
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/amount';
@@ -119,7 +124,16 @@ export function auraZoneEffect(
 
     const id = zoneEffectId(ownerId, aura.id);
 
-    const abilityEffects = aura.effects.map((e) => resolvedEffect(e, owner));
+    const resolvedEffects = aura.effects.map((e) => resolvedEffect(e, owner));
+
+    const isMark = (e: StaticEffect) =>
+        aura.target === 'nearbyEnemies' && isSuppressionAura(e);
+
+    const abilityEffects = resolvedEffects.filter((e) => !isMark(e));
+
+    const marks = resolvedEffects
+        .filter((e): e is SuppressionAura => isMark(e))
+        .map(suppressionMark);
 
     return {
         id,
@@ -130,7 +144,7 @@ export function auraZoneEffect(
         duration: 1,
         permanent: true,
         appliedAt: { round, timestamp: new Date() },
-        effects: [],
+        effects: marks,
         abilityKey: id,
         abilityEffects,
         source: effectSource(owner, aura.ability),

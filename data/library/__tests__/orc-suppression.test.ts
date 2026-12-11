@@ -12,6 +12,7 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { pickHighestPerLine } from '@/lib/utils/abilities/build/resolve';
+import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { syncMapAuras } from '@/lib/utils/abilities/engine/effects/map-auras';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { castSpell } from '@/lib/utils/battle/spell';
@@ -67,9 +68,10 @@ const abilitiesOf = (slug: string, level: number): ResolvedAbility[] => {
 const orcWith = (
     abilities: ResolvedAbility[],
     x: number,
-    y = 5
+    y = 5,
+    id = 'orc'
 ): BattleParticipant => {
-    const p = makeParticipant({ id: 'orc', abilities });
+    const p = makeParticipant({ id, abilities });
 
     return { ...p, battleData: { ...p.battleData, position: { x, y } } };
 };
@@ -272,7 +274,7 @@ describe('orc magic suppression branches', () => {
                 }
             });
 
-            it('percent is exact in spell power: floor(dice * pct) off the dice sum', () => {
+            it('percent is exact in spell power: trunc(dice * pct) is cut off the dice sum', () => {
                 const mage = caster(8);
 
                 for (const level of [0, 1, 2]) {
@@ -291,7 +293,7 @@ describe('orc magic suppression branches', () => {
                         }).damage;
 
                     expect(power(mage) - power(m)).toBe(
-                        Math.ceil((18 * 10 * (level + 1)) / 100)
+                        Math.trunc((18 * 10 * (level + 1)) / 100)
                     );
                 }
             });
@@ -334,5 +336,225 @@ describe('orc magic suppression branches', () => {
         );
 
         expect(chaos).toBe(chaosOnly);
+    });
+});
+
+describe('suppression marks and the school match', () => {
+    const power = (
+        mage: BattleParticipant,
+        others: BattleParticipant[],
+        groupId: string | null,
+        rolls = [6, 6, 6]
+    ) =>
+        computeSpellPower({
+            caster: mage,
+            rules: DEFAULT_RULES,
+            groupId,
+            rolls,
+            participants: [mage, ...others],
+        });
+
+    const marked = (orcs: BattleParticipant[]) => {
+        const out = syncMapAuras([...orcs, caster(8)], map);
+
+        return {
+            orcs: out.slice(0, orcs.length),
+            mage: out[orcs.length],
+        };
+    };
+
+    it('marks enemies in range with school and percent and applies no damage bonus', () => {
+        const { orcs, mage } = marked([
+            orcWith(abilitiesOf('chaos', 1), 5),
+        ]);
+
+        const [mark] = mage.battleData.activeEffects;
+
+        expect(mark.effects).toEqual([
+            {
+                type: 'magicSuppression',
+                value: 20,
+                isPercentage: true,
+                damageType: 'Хаос',
+            },
+        ]);
+        expect(mark.abilityEffects).toEqual([]);
+        expect(
+            collectModifiers([mage, ...orcs], 'mage', {
+                damage: { kind: 'magic', school: 'Хаос' },
+            }).percent
+        ).toBe(0);
+    });
+
+    it('a spell without a school is never suppressed', () => {
+        const all = SCHOOLS.flatMap((x) => abilitiesOf(x.slug, 2));
+
+        const { orcs, mage } = marked([orcWith(all, 5)]);
+
+        const plain = power(caster(8), [], null);
+
+        expect(power(mage, orcs, null).damage).toBe(plain.damage);
+        expect(power(mage, orcs, null).breakdown).toEqual(plain.breakdown);
+    });
+
+    it('levels and several orc heroes do not stack: the highest mark wins', () => {
+        const base = power(caster(8), [], 'Хаос').damage;
+
+        const one = marked([orcWith(abilitiesOf('chaos', 2), 5)]);
+
+        const cut = base - power(one.mage, one.orcs, 'Хаос').damage;
+
+        expect(cut).toBe(Math.trunc((18 * 30) / 100));
+
+        const two = marked([
+            orcWith(abilitiesOf('chaos', 2), 5, 5, 'orc'),
+            orcWith(abilitiesOf('chaos', 2), 6, 5, 'orc2'),
+        ]);
+
+        expect(base - power(two.mage, two.orcs, 'Хаос').damage).toBe(cut);
+
+        const mixed = marked([
+            orcWith(abilitiesOf('chaos', 0), 5, 5, 'orc'),
+            orcWith(abilitiesOf('chaos', 2), 6, 5, 'orc2'),
+        ]);
+
+        expect(base - power(mixed.mage, mixed.orcs, 'Хаос').damage).toBe(cut);
+
+        const schools = marked([
+            orcWith(
+                [...abilitiesOf('chaos', 0), ...abilitiesOf('light', 2)],
+                5
+            ),
+        ]);
+
+        expect(base - power(schools.mage, schools.orcs, 'Хаос').damage).toBe(
+            Math.trunc((18 * 10) / 100)
+        );
+    });
+
+    it('a small dice sum is not over-cut (10 % of 7 is nothing)', () => {
+        const base = power(caster(8), [], 'Хаос', [3, 4]).damage;
+
+        const { orcs, mage } = marked([orcWith(abilitiesOf('chaos', 0), 5)]);
+
+        expect(power(mage, orcs, 'Хаос', [3, 4]).damage).toBe(base);
+    });
+
+    it('shows the cut as a signed breakdown row', () => {
+        const { orcs, mage } = marked([orcWith(abilitiesOf('chaos', 2), 5)]);
+
+        const rows = power(mage, orcs, 'Хаос').breakdown;
+
+        expect(rows.some((r) => String(r.value ?? '').includes('-30% (-5)'))).toBe(
+            true
+        );
+    });
+
+    const cast = (
+        spellKey: string,
+        orcs: BattleParticipant[],
+        targetIds: string[],
+        others: BattleParticipant[]
+    ) => {
+        const out = syncMapAuras([...orcs, caster(8), ...others], map);
+
+        const mage = out[orcs.length];
+
+        const r = castSpell({
+            rules: DEFAULT_RULES,
+            caster: mage,
+            spell: spellOf(spellKey),
+            targetIds,
+            allParticipants: out,
+            currentRound: 1,
+            battleId: 'b',
+            diceRolls: [6, 6, 6, 6],
+            rng: () => 0.5,
+            isDMCast: true,
+        });
+
+        expect(r.success, 'cast failed').toBe(true);
+
+        return r.allParticipantsUpdated;
+    };
+
+    const friend = () => {
+        const p = makeParticipant({
+            id: 'friend',
+            side: ParticipantSide.ENEMY,
+            hp: 10,
+            maxHp: 500,
+        });
+
+        return { ...p, battleData: { ...p.battleData, position: { x: 9, y: 5 } } };
+    };
+
+    const buffOf = (ps: BattleParticipant[]) =>
+        ps
+            .find((p) => p.basicInfo.id === 'friend')
+            ?.battleData.activeEffects.find((e) => !e.zone);
+
+    it.each([
+        [0, 3, 3],
+        [1, 2, 2],
+        [2, 2, 2],
+    ])(
+        'weakens the buff a suppressed mage casts: Stoneskin at level %i is +%i armor for %i rounds',
+        (level, armor, rounds) => {
+            const ps = cast(
+                'stoneskin',
+                [orcWith(abilitiesOf('light', level), 5)],
+                ['friend'],
+                [friend()]
+            );
+
+            const buff = buffOf(ps);
+
+            expect(buff?.abilityEffects).toMatchObject([
+                { stat: 'armor', flat: armor },
+            ]);
+            expect(buff?.duration).toBe(rounds);
+        }
+    );
+
+    it('a buff of another school is left alone', () => {
+        const ps = cast(
+            'stoneskin',
+            [orcWith(abilitiesOf('chaos', 2), 5)],
+            ['friend'],
+            [friend()]
+        );
+
+        expect(buffOf(ps)?.abilityEffects).toMatchObject([
+            { stat: 'armor', flat: 3 },
+        ]);
+        expect(buffOf(ps)?.duration).toBe(3);
+    });
+
+    it('leaves healing untouched', () => {
+        const heal = (orcs: BattleParticipant[]) =>
+            cast('healing-word', orcs, ['friend'], [friend()]).find(
+                (p) => p.basicInfo.id === 'friend'
+            )?.combatStats.currentHp;
+
+        expect(heal([orcWith(abilitiesOf('light', 2), 5)])).toBe(
+            heal([orcWith([], 5)])
+        );
+    });
+
+    it('leaves damage over time untouched', () => {
+        const dot = (orcs: BattleParticipant[]) =>
+            cast('plague', orcs, ['target'], [
+                makeParticipant({ id: 'target', hp: 500, maxHp: 500 }),
+            ])
+                .find((p) => p.basicInfo.id === 'target')
+                ?.battleData.activeEffects.find((e) => e.dotDamage);
+
+        const hit = dot([orcWith(abilitiesOf('dark', 2), 5)]);
+
+        const free = dot([orcWith([], 5)]);
+
+        expect(hit?.dotDamage).toEqual(free?.dotDamage);
+        expect(hit?.duration).toBe(free?.duration);
     });
 });

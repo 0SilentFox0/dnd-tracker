@@ -97,7 +97,7 @@ function levelSkill(school: School, index: number, key: string): LibrarySkill {
         key,
         iconKey: ORC_LEVEL_ICONS[index],
         name,
-        description: `Аура: вороги в радіусі ${SUPPRESSION_RADIUS_CELLS} клітинок завдають на ${percent} % менше шкоди заклять школи «${school.school}»${text.replaces}. Лікування, ефекти без шкоди й шкода за раунд не зменшуються.`,
+        description: `Аура: вороги в радіусі ${SUPPRESSION_RADIUS_CELLS} клітинок, що кастують заклинання школи «${school.school}», слабшають на ${percent} %${text.replaces}: кубики шкоди зменшуються на ${percent} %, а сила й тривалість баффів і дебафів, які накладає заклинання, — теж на ${percent} %. Лікування, шкода за раунд і шкода без кидка кубів не зменшуються.`,
         appearanceDescription: `${text.appearance} ${school.appearance}`,
         abilities: [ability],
     };
@@ -111,7 +111,7 @@ function suppressionBranch(school: School): LibraryBranch {
         name: `Приглушення ${school.genitive}`,
         iconKey: 'defense',
         color: school.color,
-        description: `Аура героя-орка проти магії школи «${school.school}»: вороги в радіусі ${SUPPRESSION_RADIUS_CELLS} клітинок завдають на 10 / 20 / 30 % менше шкоди її заклять (найвищий вивчений рівень замінює нижчі). Внутрішніх кіл немає.`,
+        description: `Аура героя-орка проти магії школи «${school.school}»: вороги в радіусі ${SUPPRESSION_RADIUS_CELLS} клітинок, що кастують її заклинання, слабшають на 10 / 20 / 30 % (найвищий вивчений рівень замінює нижчі): кубики шкоди, сила й тривалість баффів і дебафів зменшуються. Внутрішніх кіл немає.`,
         appearanceDescription:
             'Орки не вміють читати руни, зате вміють їх ламати: простий воїн із тотемом у руці заглушає чужу магію так, як гуркіт барабанів глушить пісню.',
         levels: LEVEL_KEYS.map((level, i) =>

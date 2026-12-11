@@ -411,7 +411,10 @@ export const baseFor = (state: SpellCastState, e: Effect, id: string) => {
     if (e.kind === 'dealDamage' && e.byDistance)
         return distanceDamage(state, e.byDistance, id);
 
-    if (isDamageEffect(e)) return state.power.damage;
+    if (isDamageEffect(e))
+        return e.kind === 'dot'
+            ? (state.power.uncutDamage ?? state.power.damage)
+            : state.power.damage;
 
     return healFlagsOf(state.flow.ps, id).maximize
         ? maxedHeal(state)

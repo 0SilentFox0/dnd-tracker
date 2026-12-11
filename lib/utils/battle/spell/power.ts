@@ -3,12 +3,14 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
+import { suppressionOf } from '@/lib/utils/abilities/engine/effects/suppression';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {
     archetypeRef,
     heroMagicMultiplier,
 } from '@/lib/utils/battle/damage/hero-dm-multiplier';
 import { multiplierRow, stepRow } from '@/lib/utils/battle/damage/rows';
+import { weakenedDamageCut } from '@/lib/utils/battle/spell/weaken';
 import { signed } from '@/lib/utils/common/format';
 import type { Rng } from '@/lib/utils/common/rng';
 import { type Ruleset } from '@/lib/utils/rules';
@@ -35,6 +37,8 @@ export function spellAttackBonus(
 export interface SpellPower {
     heal: number;
     damage: number;
+    /** Damage before a suppression cut: damage over time ignores the cut */
+    uncutDamage?: number;
     breakdown: DamageRow[];
 }
 
@@ -81,7 +85,7 @@ export function computeSpellPower(input: {
         input.extra
     );
 
-    const percentBonus = Math.floor((sum * mods.percent) / 100);
+    const percentBonus = Math.trunc((sum * mods.percent) / 100);
 
     for (const e of mods.entries) {
         if (e.flat) breakdown.push(stepRow(e.label, signed(e.flat)));
@@ -90,10 +94,26 @@ export function computeSpellPower(input: {
             breakdown.push(
                 stepRow(
                     e.label,
-                    `+${e.percent}% (${signed(Math.floor((sum * e.percent) / 100))})`
+                    `${signed(e.percent)}% (${signed(Math.trunc((sum * e.percent) / 100))})`
                 )
             );
     }
+
+    const suppression = suppressionOf(
+        caster,
+        input.participants,
+        input.groupId
+    );
+
+    const cut = suppression ? weakenedDamageCut(sum, suppression.percent) : 0;
+
+    if (suppression && cut)
+        breakdown.push(
+            stepRow(
+                suppression.label,
+                `${signed(-suppression.percent)}% (${signed(-cut)})`
+            )
+        );
 
     const diceFlat = mods.rolls.reduce((acc, b) => {
         const value = rollDiceBonuses([b], input.rng).total;
@@ -125,14 +145,22 @@ export function computeSpellPower(input: {
             )
         );
 
-    const raw = heal + mods.flat + diceFlat + percentBonus + (abilityMod?.mod ?? 0);
+    const raw =
+        heal + mods.flat + diceFlat + percentBonus + (abilityMod?.mod ?? 0) - cut;
 
     const mult = heroMagicMultiplier(caster);
 
-    const damage = mult === 1 ? raw : Math.floor(raw * mult);
+    const scaled = (n: number) => (mult === 1 ? n : Math.floor(n * mult));
+
+    const damage = scaled(raw);
 
     if (mult !== 1)
         breakdown.push(multiplierRow(archetypeRef(caster), mult, damage));
 
-    return { heal: heal + (abilityMod?.mod ?? 0), damage, breakdown };
+    return {
+        heal: heal + (abilityMod?.mod ?? 0),
+        damage,
+        ...(cut > 0 && { uncutDamage: scaled(raw + cut) }),
+        breakdown,
+    };
 }
