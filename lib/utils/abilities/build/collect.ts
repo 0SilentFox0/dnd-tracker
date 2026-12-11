@@ -151,6 +151,19 @@ export function collectCharacterAbilities(
     ];
 }
 
+// A stat block defines the unit's own casting, so a race's casting ban applies to heroes only.
+function withoutCastBan(abilities: ResolvedAbility[]): ResolvedAbility[] {
+    return abilities.flatMap((a) => {
+        const effects = a.effects.filter(
+            (e) => !(e.kind === 'flag' && e.flag === 'noSpellcasting')
+        );
+
+        if (effects.length === a.effects.length) return [a];
+
+        return effects.length > 0 ? [{ ...a, effects }] : [];
+    });
+}
+
 export function collectUnitAbilities(
     unit: UnitRowLike,
     race: RaceRowLike | null
@@ -160,6 +173,6 @@ export function collectUnitAbilities(
             { type: 'unit', id: unit.id, name: unit.name },
             unitAbilities(unit)
         ),
-        ...raceResolved(race),
+        ...withoutCastBan(raceResolved(race)),
     ];
 }
