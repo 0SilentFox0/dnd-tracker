@@ -18,11 +18,7 @@ export function freezeCasterFormulas(
         return effect;
 
     const frozen = (v: unknown) =>
-        isFormula(v)
-            ? Math.floor(
-                  resolveFlat(v, caster, participants)
-              )
-            : undefined;
+        isFormula(v) ? resolveFlat(v, caster, participants) : undefined;
 
     const flat = frozen(effect.flat);
 

@@ -1,3 +1,4 @@
+import { ORC_LEVEL_ICONS } from './orc-rage';
 import { SUPPRESSION_BRANCHES } from './suppression-branches';
 import type { LibraryBranch, LibrarySkill } from './types';
 
@@ -1787,12 +1788,6 @@ const nature: LibraryBranch = {
     ],
 };
 
-const WARCRY_ICONS = [
-    'racial-orcs-basic',
-    'racial-orcs-advanced',
-    'racial-orcs-expert',
-] as const;
-
 const warcrySkill = (
     key: string,
     iconKey: string,
@@ -1853,7 +1848,7 @@ const warcries: LibraryBranch = {
                 text: `Сила кличів героя: рівень ${i + 1}.`,
             },
         ]
-    ).map((skill, i) => ({ ...skill, iconKey: WARCRY_ICONS[i] })),
+    ).map((skill, i) => ({ ...skill, iconKey: ORC_LEVEL_ICONS[i] })),
     slots: [
         [
             warcrySkill(

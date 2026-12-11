@@ -2,6 +2,12 @@ import type { Ability, Condition, Effect } from '@/lib/utils/abilities/schema';
 
 type Rung = 1 | 2 | 3;
 
+export const ORC_LEVEL_ICONS = [
+    'racial-orcs-basic',
+    'racial-orcs-advanced',
+    'racial-orcs-expert',
+] as const;
+
 const RUNGS = [3, 2, 1] as const;
 
 export interface OrcNames {
@@ -62,7 +68,10 @@ const rungCondition = (n: Rung): Condition =>
               conditions: [has(n - 1), { type: 'not', condition: has(n) }],
           };
 
-export const rageMark = (n: number, rounds: number | { formula: string }): Effect => ({
+export const rageMark = (
+    n: number,
+    rounds: number | { formula: string }
+): Effect => ({
     kind: 'mark',
     markId: `rage-${n}`,
     duration: { rounds },

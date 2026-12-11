@@ -1,3 +1,4 @@
+import { ORC_LEVEL_ICONS } from './orc-rage';
 import type { LibraryBranch, LibrarySkill } from './types';
 
 import type { Ability } from '@/lib/utils/abilities/schema';
@@ -5,12 +6,6 @@ import type { Ability } from '@/lib/utils/abilities/schema';
 export const SUPPRESSION_RADIUS_CELLS = 3;
 
 const LEVEL_KEYS = ['basic', 'advanced', 'expert'] as const;
-
-const ICONS = [
-    'racial-orcs-basic',
-    'racial-orcs-advanced',
-    'racial-orcs-expert',
-] as const;
 
 const LEVEL_TEXT = [
     {
@@ -100,7 +95,7 @@ function levelSkill(school: School, index: number, key: string): LibrarySkill {
 
     return {
         key,
-        iconKey: ICONS[index],
+        iconKey: ORC_LEVEL_ICONS[index],
         name,
         description: `Аура: вороги в радіусі ${SUPPRESSION_RADIUS_CELLS} клітинок завдають на ${percent} % менше шкоди заклять школи «${school.school}»${text.replaces}. Лікування, ефекти без шкоди й шкода за раунд не зменшуються.`,
         appearanceDescription: `${text.appearance} ${school.appearance}`,
