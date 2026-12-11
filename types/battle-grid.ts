@@ -46,7 +46,10 @@ export interface IllusionGroup {
     heroes: Array<{ id: string; disguise: IllusionDisguise }>;
 }
 
+export type MazeShape = 'square' | 'circle' | 'diamond';
+
 export interface MazeConfig {
+    shape?: MazeShape;
     walls: string[];
     exit: GridPoint | null;
     difficulty: MazeDifficulty;

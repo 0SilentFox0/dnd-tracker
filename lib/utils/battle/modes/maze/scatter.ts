@@ -1,14 +1,10 @@
 import { allReachExit } from './connectivity';
 import { featureKeys } from './features';
-import type { MazeGrid } from './grid';
+import { mazeCells,type MazeGrid } from './grid';
 import { type Rng, shuffled } from './rng';
 import { isEdgeCell } from './walls';
 
-import {
-    allCells,
-    cellDistance,
-    cellKey,
-} from '@/lib/utils/battle/grid/geometry';
+import { cellDistance, cellKey } from '@/lib/utils/battle/grid/geometry';
 import { MAZE_SCATTER_MIN_GAP } from '@/lib/utils/battle/modes/maze/constants';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type { GridPoint } from '@/types/battle-grid';
@@ -20,7 +16,7 @@ const MIN_DISTANCE = MAZE_SCATTER_MIN_GAP + 1;
 const freeCells = (grid: MazeGrid): GridPoint[] => {
     const features = featureKeys(grid.maze);
 
-    return allCells(grid).filter((p) => !features.has(cellKey(p)));
+    return mazeCells(grid).filter((p) => !features.has(cellKey(p)));
 };
 
 export function scatterStarts(

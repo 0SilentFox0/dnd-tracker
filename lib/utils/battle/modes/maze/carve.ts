@@ -1,6 +1,6 @@
-import type { GridSize } from './grid';
+import { type GridSize, inShape, mazeCells } from './grid';
 import { pick, randInt, type Rng, shuffled } from './rng';
-import { allInteriorEdges, edgeKey } from './walls';
+import { allInteriorEdges, edgeCells, edgeKey } from './walls';
 
 import { cellKey, orthoNeighbors } from '@/lib/utils/battle/grid/geometry';
 import type { GridPoint, MazeDifficulty } from '@/types/battle-grid';
@@ -17,8 +17,15 @@ function openEdge(walls: Set<string>, a: GridPoint, b: GridPoint): void {
     walls.delete(edgeKey(a, b) as string);
 }
 
+const shapeNeighbors = (grid: GridSize, p: GridPoint): GridPoint[] =>
+    orthoNeighbors(grid, p).filter((n) => inShape(grid, n));
+
+function randomStart(grid: GridSize, rnd: Rng): GridPoint {
+    return pick(rnd, mazeCells(grid));
+}
+
 function carveBacktracker(grid: GridSize, walls: Set<string>, rnd: Rng): void {
-    const start = { x: randInt(rnd, grid.cols), y: randInt(rnd, grid.rows) };
+    const start = randomStart(grid, rnd);
 
     const visited = new Set([cellKey(start)]);
 
@@ -27,7 +34,7 @@ function carveBacktracker(grid: GridSize, walls: Set<string>, rnd: Rng): void {
     while (stack.length) {
         const cur = stack[stack.length - 1];
 
-        const next = orthoNeighbors(grid, cur).filter(
+        const next = shapeNeighbors(grid, cur).filter(
             (n) => !visited.has(cellKey(n))
         );
 
@@ -45,7 +52,7 @@ function carveBacktracker(grid: GridSize, walls: Set<string>, rnd: Rng): void {
 }
 
 function carvePrim(grid: GridSize, walls: Set<string>, rnd: Rng): void {
-    const start = { x: randInt(rnd, grid.cols), y: randInt(rnd, grid.rows) };
+    const start = randomStart(grid, rnd);
 
     const visited = new Set([cellKey(start)]);
 
@@ -54,7 +61,7 @@ function carvePrim(grid: GridSize, walls: Set<string>, rnd: Rng): void {
     const inFrontier = new Set<string>();
 
     const expand = (p: GridPoint) => {
-        for (const n of orthoNeighbors(grid, p)) {
+        for (const n of shapeNeighbors(grid, p)) {
             const key = cellKey(n);
 
             if (visited.has(key) || inFrontier.has(key)) continue;
@@ -74,7 +81,7 @@ function carvePrim(grid: GridSize, walls: Set<string>, rnd: Rng): void {
         frontier[i] = frontier[frontier.length - 1];
         frontier.pop();
 
-        const links = orthoNeighbors(grid, cell).filter((n) =>
+        const links = shapeNeighbors(grid, cell).filter((n) =>
             visited.has(cellKey(n))
         );
 
@@ -113,6 +120,10 @@ function openHall(grid: GridSize, walls: Set<string>, rnd: Rng): void {
 
     const y0 = randInt(rnd, grid.rows - size + 1);
 
+    for (let y = y0; y < y0 + size; y++)
+        for (let x = x0; x < x0 + size; x++)
+            if (!inShape(grid, { x, y })) return;
+
     for (let y = y0; y < y0 + size; y++) {
         for (let x = x0; x < x0 + size; x++) {
             if (x + 1 < x0 + size) openEdge(walls, { x, y }, { x: x + 1, y });
@@ -128,9 +139,13 @@ export function addLoops(
     difficulty: MazeDifficulty,
     rnd: Rng
 ): void {
-    const count = Math.round(walls.size * LOOP_SHARE[difficulty]);
+    const removable = [...walls].filter((key) =>
+        edgeCells(key).every((c) => inShape(grid, c))
+    );
 
-    for (const key of shuffled(rnd, [...walls]).slice(0, count))
+    const count = Math.round(removable.length * LOOP_SHARE[difficulty]);
+
+    for (const key of shuffled(rnd, removable).slice(0, count))
         walls.delete(key);
 
     if (difficulty !== 'easy') return;

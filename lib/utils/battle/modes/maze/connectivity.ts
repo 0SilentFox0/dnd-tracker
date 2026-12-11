@@ -1,8 +1,8 @@
 import { teleportPartner } from './features';
-import type { MazeGrid } from './grid';
+import { mazeCells,type MazeGrid } from './grid';
 import { mazeNeighbors, wallSet } from './walls';
 
-import { allCells, cellKey, inBounds } from '@/lib/utils/battle/grid/geometry';
+import { cellKey, inBounds } from '@/lib/utils/battle/grid/geometry';
 import type { GridPoint } from '@/types/battle-grid';
 
 export function mazeDistances(
@@ -49,7 +49,7 @@ function exitReachers(grid: MazeGrid, exitKey: string): ReadonlySet<string> {
 
     const queue: GridPoint[] = [];
 
-    for (const cell of allCells(grid)) {
+    for (const cell of mazeCells(grid)) {
         for (const n of mazeNeighbors(grid, walls, cell)) {
             if (cellKey(n) === exitKey) {
                 if (!good.has(cellKey(cell))) {

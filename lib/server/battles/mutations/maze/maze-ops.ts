@@ -200,6 +200,7 @@ const generate: OpHandler<'generate'> = (ctx, { map, grid: current }, body) => {
 
     const generated = generateMaze({
         grid,
+        shape: current.maze.shape,
         difficulty: body.difficulty,
         teleportPairs: body.teleportPairs,
         fogPatches: body.fogPatches,

@@ -1,0 +1,101 @@
+import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import type { MazeShape } from '@/types/battle-grid';
+
+type Inside = (nx: number, ny: number) => boolean;
+
+const SHAPES: Record<MazeShape, Inside | null> = {
+    square: null,
+    circle: (nx, ny) => nx * nx + ny * ny <= 1,
+    diamond: (nx, ny) => Math.abs(nx) + Math.abs(ny) <= 1,
+};
+
+export const MAZE_SHAPES = Object.keys(SHAPES) as MazeShape[];
+
+function largestComponent(cells: Set<string>): Set<string> {
+    const seen = new Set<string>();
+
+    let best: string[] = [];
+
+    for (const start of cells) {
+        if (seen.has(start)) continue;
+
+        const comp = [start];
+
+        seen.add(start);
+
+        for (let i = 0; i < comp.length; i++) {
+            const [x, y] = comp[i].split(':').map(Number);
+
+            for (const [dx, dy] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+            ]) {
+                const k = `${x + dx}:${y + dy}`;
+
+                if (!cells.has(k) || seen.has(k)) continue;
+
+                seen.add(k);
+                comp.push(k);
+            }
+        }
+
+        if (comp.length > best.length) best = comp;
+    }
+
+    return new Set(best);
+}
+
+const cache = new Map<string, ReadonlySet<string> | null>();
+
+export function shapeCells(
+    shape: MazeShape | undefined,
+    cols: number,
+    rows: number
+): ReadonlySet<string> | null {
+    const test = SHAPES[shape ?? 'square'];
+
+    if (!test) return null;
+
+    const id = `${shape}:${cols}x${rows}`;
+
+    const hit = cache.get(id);
+
+    if (hit !== undefined) return hit;
+
+    const cx = (cols - 1) / 2;
+
+    const cy = (rows - 1) / 2;
+
+    const cells = new Set<string>();
+
+    for (let y = 0; y < rows; y++)
+        for (let x = 0; x < cols; x++)
+            if (test((x - cx) / (cols / 2), (y - cy) / (rows / 2)))
+                cells.add(cellKey({ x, y }));
+
+    const out = largestComponent(cells);
+
+    cache.set(id, out);
+
+    return out;
+}
+
+export function shapeOutside(
+    shape: MazeShape | undefined,
+    cols: number,
+    rows: number
+): string[] {
+    const inside = shapeCells(shape, cols, rows);
+
+    if (!inside) return [];
+
+    const out: string[] = [];
+
+    for (let y = 0; y < rows; y++)
+        for (let x = 0; x < cols; x++)
+            if (!inside.has(cellKey({ x, y }))) out.push(cellKey({ x, y }));
+
+    return out;
+}

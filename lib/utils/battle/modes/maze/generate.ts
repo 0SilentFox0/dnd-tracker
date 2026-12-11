@@ -1,12 +1,13 @@
 import { addLoops, type CarveAlgo, carvePerfect } from './carve';
 import { allReachExit, mazeDistances } from './connectivity';
 import { placeFog, placeTeleports } from './features';
-import type { GridSize, MazeGrid } from './grid';
+import { type GridSize, inShape, mazeCells,type MazeGrid } from './grid';
 import { mulberry32, pick, type Rng } from './rng';
 import { scatterAll } from './scatter';
+import { shapeCells } from './shape';
 import { isEdgeCell } from './walls';
 
-import { allCells, cellKey, inBounds } from '@/lib/utils/battle/grid/geometry';
+import { cellKey, inBounds } from '@/lib/utils/battle/grid/geometry';
 import {
     emptyMaze,
     MAZE_MAX_GENERATION_ATTEMPTS,
@@ -16,10 +17,12 @@ import type {
     GridPoint,
     MazeConfig,
     MazeDifficulty,
+    MazeShape,
 } from '@/types/battle-grid';
 
 export interface GenerateInput {
     grid: GridSize;
+    shape?: MazeShape;
     difficulty: MazeDifficulty;
     teleportPairs: number;
     fogPatches: number;
@@ -72,7 +75,7 @@ function pickExit(
         [...input.positions, ...input.starts].map(cellKey)
     );
 
-    const edges = allCells(grid).filter(
+    const edges = mazeCells(grid).filter(
         (p) => isEdgeCell(grid, p) && !occupied.has(cellKey(p))
     );
 
@@ -136,11 +139,18 @@ function withFeatures(
 export function generateMaze(
     input: GenerateInput
 ): MazeConfig | { error: string } {
-    const { grid, difficulty } = input;
+    const { difficulty, shape } = input;
+
+    const grid: GridSize = {
+        ...input.grid,
+        inside: shapeCells(shape, input.grid.cols, input.grid.rows),
+    };
 
     if (
         input.exit &&
-        (!inBounds(grid, input.exit) || !isEdgeCell(grid, input.exit))
+        (!inBounds(grid, input.exit) ||
+            !inShape(grid, input.exit) ||
+            !isEdgeCell(grid, input.exit))
     )
         return { error: MAZE_TEXTS.exitOnEdge };
 
@@ -149,6 +159,7 @@ export function generateMaze(
     return retrySeeded(input.seed, (rnd) => {
         const base: MazeConfig = {
             ...emptyMaze(difficulty),
+            ...(shape && shape !== 'square' ? { shape } : {}),
             walls: carveWalls(grid, difficulty, rnd),
         };
 
