@@ -163,6 +163,30 @@ describe('light-aware targeting in a maze', () => {
         expect(modeAimHiddenText(mapOf('darkness'), hero, { x: 5, y: 5 })).toBeNull();
     });
 
+    it("another participant's torch lights the enemy only when participants are passed", () => {
+        const torch = resolved({
+            trigger: { event: 'passive' },
+            effects: [{ kind: 'emitLight', bright: 20, dim: 20 } as never],
+        });
+
+        const bearer = unit('t', { x: 7, y: 5 }, ParticipantSide.ALLY, [torch]);
+
+        const map = mapOf('darkness');
+
+        const all = [hero, foe, bearer];
+
+        expect(modeSees(map, hero, foe)).toBe(false);
+        expect(modeSees(map, hero, foe, all)).toBe(true);
+        expect(modeTargetHiddenText(map, hero, [foe])).not.toBeNull();
+        expect(modeTargetHiddenText(map, hero, [foe], all)).toBeNull();
+        expect(
+            attackReachError(map, all, hero, bow, [foe], DEFAULT_RULES)
+        ).toBeNull();
+        expect(() =>
+            assertAbilityTargets(single, all, ['f'], { owner: hero, map })
+        ).not.toThrow();
+    });
+
     it('an adjacent enemy in the dark is still seen', () => {
         const near = unit('f', { x: 3, y: 5 }, ParticipantSide.ENEMY);
 

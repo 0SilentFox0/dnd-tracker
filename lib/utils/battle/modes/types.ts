@@ -83,6 +83,7 @@ export interface ModeEngineHooks<C> {
         map: BattleMapConfig;
         viewer: BattleParticipant;
         target: BattleParticipant;
+        participants?: BattleParticipant[];
     }): boolean;
     areHostile?(args: {
         config: C;
@@ -101,6 +102,7 @@ export interface ModeEngineHooks<C> {
         map: BattleMapConfig;
         caster: BattleParticipant;
         targets: BattleParticipant[];
+        participants?: BattleParticipant[];
     }): LogLine | null;
     meleeBlockedText?(args: {
         config: C;

@@ -396,7 +396,8 @@ export function spellTargetInRange(
     caster: BattleParticipant | null,
     target: BattleParticipant,
     range: number | undefined,
-    rules: Ruleset
+    rules: Ruleset,
+    participants?: BattleParticipant[]
 ): boolean {
     if (
         !map ||
@@ -414,7 +415,7 @@ export function spellTargetInRange(
 
     return (
         inRange &&
-        !modeTargetHiddenText(map, caster, [target]) &&
+        !modeTargetHiddenText(map, caster, [target], participants) &&
         wallsAllowSight(map, caster, target)
     );
 }

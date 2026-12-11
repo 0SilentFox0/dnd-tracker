@@ -54,7 +54,12 @@ export function assertAbilityTargets(
 
     const hidden =
         owner && map
-            ? modeTargetHiddenText(map, owner, targets.filter((t) => !!t))
+            ? modeTargetHiddenText(
+                  map,
+                  owner,
+                  targets.filter((t) => !!t),
+                  ps
+              )
             : null;
 
     if (hidden) throw ruleErrorOf('invalid_target', hidden);

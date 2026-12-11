@@ -36,7 +36,7 @@ export function resolveTargetIds(
     const reachable = (p: BattleParticipant) =>
         targetableInPlay(p) &&
         (p.basicInfo.side === side ||
-            (modeSees(map, owner, p) && wallsAllowSight(map, owner, p)));
+            (modeSees(map, owner, p, ps) && wallsAllowSight(map, owner, p)));
 
     switch (target ?? 'self') {
         case 'self':

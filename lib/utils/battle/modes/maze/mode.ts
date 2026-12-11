@@ -85,13 +85,14 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
             )
                 ? true
                 : undefined,
-        sees: ({ map, viewer, target }) => seesTargetLit(map, viewer, target),
+        sees: ({ map, viewer, target, participants }) =>
+            seesTargetLit(map, viewer, target, participants),
         aimHiddenText: ({ map, caster, cell }) =>
             mazeAimHidden(map, caster, cell)
                 ? textRef(MAZE_TEXTS.aimOutOfSight)
                 : null,
-        targetHiddenText: ({ map, caster, targets }) =>
-            mazeTargetHidden(map, caster, targets)
+        targetHiddenText: ({ map, caster, targets, participants }) =>
+            mazeTargetHidden(map, caster, targets, participants)
                 ? textRef(MAZE_TEXTS.targetOutOfSight)
                 : null,
         meleeBlockedText: ({ map, attacker, target }) =>

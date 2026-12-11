@@ -117,7 +117,7 @@ function pickedOrError(
 
     const hidden =
         map && SIGHTED_KINDS.has(targeting.kind)
-            ? modeTargetHiddenText(map, caster, picked)
+            ? modeTargetHiddenText(map, caster, picked, ps)
             : null;
 
     if (hidden) return fail(hidden);

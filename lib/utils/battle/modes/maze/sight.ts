@@ -58,7 +58,8 @@ export function mazeAimHidden(
 export function seesTargetLit(
     map: BattleMapConfig | null | undefined,
     viewer: BattleParticipant,
-    target: BattleParticipant
+    target: BattleParticipant,
+    participants?: BattleParticipant[]
 ): boolean {
     const grid = mazeGridOf(map);
 
@@ -67,7 +68,7 @@ export function seesTargetLit(
     if (!grid || !at) return true;
 
     return canSee(viewer, at, {
-        ...mazeLitScene(map, grid, [viewer, target]),
+        ...mazeLitScene(map, grid, participants ?? [viewer, target]),
         inView: () => seesTarget(grid, viewer, target),
     });
 }
@@ -75,10 +76,12 @@ export function seesTargetLit(
 export function mazeTargetHidden(
     map: BattleMapConfig | null | undefined,
     caster: BattleParticipant,
-    targets: BattleParticipant[]
+    targets: BattleParticipant[],
+    participants?: BattleParticipant[]
 ): boolean {
     return (
-        !!mazeGridOf(map) && targets.some((t) => !seesTargetLit(map, caster, t))
+        !!mazeGridOf(map) &&
+        targets.some((t) => !seesTargetLit(map, caster, t, participants))
     );
 }
 
