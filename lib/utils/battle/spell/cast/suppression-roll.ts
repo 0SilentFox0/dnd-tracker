@@ -13,7 +13,7 @@ const slotsLeft = (p: BattleParticipant) =>
         0
     );
 
-/** Level 0 and limit-paid casts spend no slot, so a second spend changes nothing and tells us nobody can pay it. */
+/** Level-0 casts, DM casts, grants and slotless systems spend no slot: a second spend then changes nothing, so nobody can pay it. */
 function canBurnExtraSlot(
     caster: BattleParticipant,
     resource: RuleSystemMagicResource,

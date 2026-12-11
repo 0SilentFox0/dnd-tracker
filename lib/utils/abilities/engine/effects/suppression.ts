@@ -47,7 +47,9 @@ export function suppressionOf(
 
     let best: Suppression | null = null;
 
-    for (const e of liveActiveEffects(caster, participants))
+    for (const e of liveActiveEffects(caster, participants)) {
+        if (e.suppressedUntil !== undefined) continue;
+
         for (const m of e.effects)
             if (
                 m.type === SUPPRESSION_TYPE &&
@@ -55,6 +57,7 @@ export function suppressionOf(
                 m.value > (best?.percent ?? 0)
             )
                 best = { percent: m.value, label: effectName(e) };
+    }
 
     return best;
 }

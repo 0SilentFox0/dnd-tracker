@@ -136,7 +136,7 @@ describe('suppression coin', () => {
         expect(r.modes).toEqual(['weaker']);
     });
 
-    it('tails for a caster that pays no slot (limits, level 0) weakens the spell', () => {
+    it('tails for a level-0 cast, which pays no slot, weakens the spell', () => {
         const spell = spellOf('eldritch-arrow', {
             level: 0,
             definition: {
@@ -186,15 +186,33 @@ describe('suppression coin', () => {
         expect(free.modes).toEqual([]);
     });
 
-    it('is decided by the battle rng alone: the same seed gives the same outcome', () => {
-        const run = (seed: number) => {
-            const r = cast(mage(2), mulberry32(seed));
+    it('is decided by the rng the cast is given: seeds that start below and above 0.5 land on heads and tails', () => {
+        const seedWhere = (pick: (first: number) => boolean) => {
+            for (let seed = 1; seed < 200; seed++)
+                if (pick(mulberry32(seed)())) return seed;
 
-            return [r.damage, r.slots, r.modes];
+            throw new Error('no seed');
         };
 
-        for (const seed of [1, 2, 3, 4, 5])
-            expect(run(seed)).toEqual(run(seed));
+        const heads = cast(mage(2), mulberry32(seedWhere((x) => x < 0.5)));
+
+        const tails = cast(mage(2), mulberry32(seedWhere((x) => x >= 0.5)));
+
+        expect(heads.modes).toEqual(['weaker']);
+        expect(tails.modes).toEqual(['slot']);
+    });
+
+    it('draws exactly one value from the given rng per suppressed cast and none otherwise', () => {
+        const counted = (caster: BattleParticipant) => {
+            let calls = 0;
+
+            cast(caster, () => (calls++, 0.9));
+
+            return calls;
+        };
+
+        expect(counted(mage(2, false))).toBe(0);
+        expect(counted(mage(2))).toBe(1);
     });
 });
 

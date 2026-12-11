@@ -91,6 +91,37 @@ describe('orc heroes cast only their own level-0 spells', () => {
         ).rejects.toMatchObject({ code: 'action_rejected' });
     });
 
+    it('an inline grant (a spell granting another spell) is rejected like a scroll, its definition being level 0', async () => {
+        const inline: SpellGrant = {
+            spellId: 'host',
+            key: 'inline-1',
+            castCost: 'bonusAction',
+            cost: 0,
+            inline: {
+                targeting: { kind: 'enemy' },
+                resolution: { kind: 'auto' },
+                dice: 1,
+                dieSides: 8,
+                effects: [
+                    {
+                        kind: 'dealDamage',
+                        amount: { spellRoll: 100 },
+                        damageType: 'slashing',
+                    },
+                ],
+            },
+        };
+
+        const body = { grantKey: 'inline-1', targetIds: [goblin.basicInfo.id], diceRolls: [5] };
+
+        await expect(
+            cast(spell('host', 1), caster({ grants: [inline] }), body)
+        ).rejects.toMatchObject({ code: 'action_rejected' });
+        await expect(
+            cast(spell('host', 1), caster({ grants: [inline], limited: false }), body)
+        ).resolves.toBeDefined();
+    });
+
     it('other races are unaffected', async () => {
         await expect(
             cast(spell('bolt', 1), caster({ limited: false }))
