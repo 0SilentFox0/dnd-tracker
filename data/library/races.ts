@@ -1,4 +1,8 @@
-import { orcAbsoluteRageAbilities, orcParams, orcWarcryAbilities } from './orc-rage';
+import {
+    orcAbsoluteRageAbilities,
+    orcParams,
+    orcWarcryAbilities,
+} from './orc-rage';
 import {
     UK_ORC_NAMES,
     UK_ORC_ULTIMATE_APPEARANCE,
@@ -83,7 +87,15 @@ const RAISE_TARGETS = [1, 2, 3];
 
 const ARCANE_SLOTS = [1, 2, 3];
 
-const BLOODLUST_STACKS = [1, 2, 3];
+const SACRIFICE_COST_PERCENT = 10;
+
+const SACRIFICE_MIN_HP_PERCENT = SACRIFICE_COST_PERCENT + 1;
+
+const SACRIFICE_BONUS = [15, 20, 25];
+
+const SACRIFICE_ROUNDS = [2, 3, 4];
+
+const SACRIFICE_COOLDOWN = 3;
 
 const RUNE_ARMOR = [10, 15, 20];
 
@@ -380,35 +392,51 @@ const darkElves: LibraryRace = {
     color: '#6b2d5c',
     iconKey: 'racial-dark-elves-basic',
     description:
-        "Вигнанці Ігг-Шайла з підземель, що живуть кров'ю і стають тим швидшими, чим більше вбивають. Расовий навик — Жага крові, ультимейт — Кривавий ритуал.",
+        "Вигнанці Ігг-Шайла з підземель, що платять власною кров'ю за міць клинка й закляття. Расовий навик — Криваве жертвоприношення, ультимейт — Кривавий ритуал.",
     appearanceDescription:
         'Їхня шкіра сіра, як попіл, а очі палають фіалковим вогнем підземних печер. Темні ельфи рухаються безшумно й хижо, і на їхніх клинках завжди лишається темний блиск.',
-    levels: racialLevels('dark-elves', 'Жага крові', (level, i) => ({
-        description: `Кожне вбивство, зроблене самим героєм, дає +1 дію на хід до кінця бою; максимум +${BLOODLUST_STACKS[i]}.`,
-        appearanceDescription: [
-            'Ворог падає, і темний ельф глибоко вдихає запах крові. Його зіниці розширюються, а рухи стають різкішими й швидшими, ніби хтось підкрутив тятиву в його тілі.',
-            'З кожною смертю довкола темного ельфа густішає багряна імла. Він сміється тихо й радісно, і клинки в його руках мелькають уже вдвічі частіше.',
-            'Після третьої жертви темний ельф стає майже розмитою тінню з фіалковими очима. Кров на його обладунку парує, а вороги не встигають навіть підняти щити.',
-        ][i],
-        abilities: [
-            {
-                id: `dark-elves-bloodlust-${level}`,
-                name: `Жага крові (${LEVEL_NAMES[level]})`,
-                trigger: { event: 'kill', role: 'killer' },
-                stackable: true,
-                maxStacks: BLOODLUST_STACKS[i],
-                effects: [
-                    {
-                        kind: 'modifyStat',
-                        stat: 'actionsPerTurn',
-                        flat: 1,
-                        duration: { rounds: 99 },
-                        target: 'self',
+    levels: racialLevels(
+        'dark-elves',
+        'Криваве жертвоприношення',
+        (level, i) => ({
+            description: `Бонусна дія, раз на ${SACRIFICE_COOLDOWN} раунди: герой жертвує ${SACRIFICE_COST_PERCENT} % свого максимуму HP (недоступно, якщо HP героя нижче ${SACRIFICE_MIN_HP_PERCENT} %) і на ${SACRIFICE_ROUNDS[i]} раунди отримує +${SACRIFICE_BONUS[i]} % до магічної та фізичної шкоди.`,
+            appearanceDescription: [
+                'Темний ельф проводить лезом по передпліччю й шепоче ім’я, яке не варто вимовляти вголос. Кров стікає на землю, а клинки та пальці, що плетуть закляття, тьмяно спалахують фіалковим.',
+                'Кривава мітка на грудях темного ельфа пульсує в такт серцю. Чим глибший поріз, тим голодніша тінь за його плечима, і тим охочіше вона підштовхує його руку.',
+                'Темний ельф вдруге відкриває давню рану, і кров повзе по обладунку візерунком ритуальних рун. Усе, чого він торкається — сталь чи заклинання, — б’є так, ніби його власна кров наказує світу розступитися.',
+            ][i],
+            abilities: [
+                {
+                    id: `dark-elves-blood-sacrifice-${level}`,
+                    name: `Криваве жертвоприношення (${LEVEL_NAMES[level]})`,
+                    trigger: { event: 'bonusAction' },
+                    limits: { cooldownRounds: SACRIFICE_COOLDOWN },
+                    condition: {
+                        type: 'hpAbove',
+                        who: 'self',
+                        percent: SACRIFICE_MIN_HP_PERCENT,
                     },
-                ],
-            },
-        ],
-    })),
+                    effects: [
+                        {
+                            kind: 'dealDamage',
+                            amount: {
+                                percentOf: 'maxHp',
+                                value: SACRIFICE_COST_PERCENT,
+                            },
+                            target: 'self',
+                        },
+                        {
+                            kind: 'damageBonus',
+                            filter: { kind: 'all' },
+                            percent: SACRIFICE_BONUS[i],
+                            target: 'self',
+                            duration: { rounds: SACRIFICE_ROUNDS[i] },
+                        },
+                    ],
+                },
+            ],
+        })
+    ),
     ultimate: ultimate('dark-elves', {
         name: 'Кривавий ритуал',
         description:

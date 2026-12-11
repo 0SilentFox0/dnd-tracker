@@ -2279,94 +2279,139 @@
   },
   {
     "slug": "racial-dark-elves-advanced",
-    "name": "Bloodlust (Advanced)",
-    "description": "Each kill made by the hero personally grants +1 action per turn until the end of the battle; maximum +2.",
-    "appearanceDescription": "With each death, a crimson haze thickens around the dark elf. He laughs softly and gladly, and the blades in his hands flicker twice as often.",
+    "name": "Blood Sacrifice (Advanced)",
+    "description": "Bonus action, once every 3 rounds: the hero sacrifices 10% of max HP (unavailable if the hero is below 11% HP) and deals +20% magic and physical damage for 3 rounds.",
+    "appearanceDescription": "The blood mark on the dark elf's chest pulses in time with his heart. The deeper the cut, the hungrier the shadow behind his shoulders, and the more eagerly it guides his hand.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/dark-elves-elemental-vision.webp",
     "mainSkillId": "Racial",
     "abilities": [
       {
-        "id": "dark-elves-bloodlust-advanced",
-        "name": "Bloodlust (Advanced)",
+        "id": "dark-elves-blood-sacrifice-advanced",
+        "name": "Blood Sacrifice (Advanced)",
         "trigger": {
-          "event": "kill",
-          "role": "killer"
+          "event": "bonusAction"
+        },
+        "limits": {
+          "cooldownRounds": 3
+        },
+        "condition": {
+          "type": "hpAbove",
+          "who": "self",
+          "percent": 11
         },
         "effects": [
           {
-            "kind": "modifyStat",
-            "stat": "actionsPerTurn",
-            "flat": 1,
+            "kind": "dealDamage",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 10
+            },
+            "target": "self"
+          },
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 20,
             "target": "self",
             "duration": {
-              "rounds": 99
+              "rounds": 3
             }
           }
-        ],
-        "stackable": true,
-        "maxStacks": 2
+        ]
       }
     ]
   },
   {
     "slug": "racial-dark-elves-basic",
-    "name": "Bloodlust (Basic)",
-    "description": "Each kill made by the hero personally grants +1 action per turn until the end of the battle; maximum +1.",
-    "appearanceDescription": "An enemy falls, and the dark elf draws a deep breath of the scent of blood. His pupils widen, and his movements grow sharper and faster, as if someone had tightened a bowstring inside his body.",
+    "name": "Blood Sacrifice (Basic)",
+    "description": "Bonus action, once every 3 rounds: the hero sacrifices 10% of max HP (unavailable if the hero is below 11% HP) and deals +15% magic and physical damage for 2 rounds.",
+    "appearanceDescription": "The dark elf draws a blade along his forearm and whispers a name better left unspoken. Blood drips to the ground, and the blades and the fingers weaving spells flare with a dim violet glow.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/dark-elves-dark-ritual.webp",
     "mainSkillId": "Racial",
     "abilities": [
       {
-        "id": "dark-elves-bloodlust-basic",
-        "name": "Bloodlust (Basic)",
+        "id": "dark-elves-blood-sacrifice-basic",
+        "name": "Blood Sacrifice (Basic)",
         "trigger": {
-          "event": "kill",
-          "role": "killer"
+          "event": "bonusAction"
+        },
+        "limits": {
+          "cooldownRounds": 3
+        },
+        "condition": {
+          "type": "hpAbove",
+          "who": "self",
+          "percent": 11
         },
         "effects": [
           {
-            "kind": "modifyStat",
-            "stat": "actionsPerTurn",
-            "flat": 1,
+            "kind": "dealDamage",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 10
+            },
+            "target": "self"
+          },
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 15,
             "target": "self",
             "duration": {
-              "rounds": 99
+              "rounds": 2
             }
           }
-        ],
-        "stackable": true,
-        "maxStacks": 1
+        ]
       }
     ]
   },
   {
     "slug": "racial-dark-elves-expert",
-    "name": "Bloodlust (Expert)",
-    "description": "Each kill made by the hero personally grants +1 action per turn until the end of the battle; maximum +3.",
-    "appearanceDescription": "After the third victim, the dark elf becomes an almost blurred shadow with violet eyes. Blood steams on his armor, and enemies cannot even raise their shields in time.",
+    "name": "Blood Sacrifice (Expert)",
+    "description": "Bonus action, once every 3 rounds: the hero sacrifices 10% of max HP (unavailable if the hero is below 11% HP) and deals +25% magic and physical damage for 4 rounds.",
+    "appearanceDescription": "The dark elf reopens an ancient wound, and blood crawls over his armor in a pattern of ritual runes. Everything he touches, steel or spell, strikes as if his own blood were ordering the world to part.",
     "image": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/skill-icons/dark-elves-rage-of-the-elements.webp",
     "mainSkillId": "Racial",
     "abilities": [
       {
-        "id": "dark-elves-bloodlust-expert",
-        "name": "Bloodlust (Expert)",
+        "id": "dark-elves-blood-sacrifice-expert",
+        "name": "Blood Sacrifice (Expert)",
         "trigger": {
-          "event": "kill",
-          "role": "killer"
+          "event": "bonusAction"
+        },
+        "limits": {
+          "cooldownRounds": 3
+        },
+        "condition": {
+          "type": "hpAbove",
+          "who": "self",
+          "percent": 11
         },
         "effects": [
           {
-            "kind": "modifyStat",
-            "stat": "actionsPerTurn",
-            "flat": 1,
+            "kind": "dealDamage",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 10
+            },
+            "target": "self"
+          },
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "percent": 25,
             "target": "self",
             "duration": {
-              "rounds": 99
+              "rounds": 4
             }
           }
-        ],
-        "stackable": true,
-        "maxStacks": 3
+        ]
       }
     ]
   },

@@ -88,7 +88,7 @@
       {
         "id": "dark-elves-fighting-style",
         "name": "Fighting Style",
-        "description": "Melee damage +15%, spell damage -10%.",
+        "description": "Melee damage +15%.",
         "trigger": {
           "event": "passive"
         },
@@ -99,13 +99,6 @@
               "kind": "melee"
             },
             "percent": 15
-          },
-          {
-            "kind": "damageBonus",
-            "filter": {
-              "kind": "magic"
-            },
-            "percent": -10
           }
         ]
       }
