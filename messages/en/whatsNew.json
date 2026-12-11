@@ -1,7 +1,7 @@
 {
   "2026-12-11-orcs-race": {
     "title": "Orcs in Heroes",
-    "body": "The Heroes template gains Orcs: 21 units, warcries and Blood Rage. Dark Elves swap Bloodlust for Blood Sacrifice."
+    "body": "The Heroes template gains Orcs: 21 units and Horde Rage. The Warcries branch: 6 warcries, the only spells orc heroes cast, with no slots. Magic suppression aura (4 schools, 10/20/30%): an enemy cast flips a coin, so it weakens or burns one more slot. Dark Elf Blood Sacrifice now stacks; the hero or an ally pays, and no blood means no sacrifice."
   },
   "2026-12-10-dice-style": {
     "title": "Your own dice",
