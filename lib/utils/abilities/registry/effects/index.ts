@@ -30,17 +30,16 @@ import {
 import {
     applyDealDamage,
     applyHeal,
-    applyMaxHpBoost,
     applyTempHp,
     describeDealDamage,
     describeHeal,
-    describeMaxHpBoost,
     describeTempHp,
 } from './hp';
 import { applyDot, applyHot, describeDot, describeHot } from './hp-dot';
 import { applyLeaveMap, describeLeaveMap } from './leave-map';
 import { LEAVE_MAP_FIELDS } from './leave-map-fields';
 import { applyManeuver, describeManeuver } from './maneuver';
+import { applyMaxHpBoost, describeMaxHpBoost } from './max-hp-boost';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
 import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
