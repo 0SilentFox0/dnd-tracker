@@ -1,3 +1,4 @@
+import { floorAt } from './floor-at';
 import { shapeCells } from './shape';
 
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
@@ -30,24 +31,6 @@ export const DEFAULT_MAZE_LOOK: MazeLook = {
 
 export const lookOf = (maze: { look?: MazeLook }): MazeLook =>
     maze.look ?? DEFAULT_MAZE_LOOK;
-
-export function floorAt(look: MazeLook, x: number, y: number): number {
-    const zones = look.zones ?? [];
-
-    for (let i = zones.length - 1; i >= 0; i--) {
-        const { rect, floor } = zones[i];
-
-        if (
-            x >= rect.x &&
-            y >= rect.y &&
-            x < rect.x + rect.w &&
-            y < rect.y + rect.h
-        )
-            return floor;
-    }
-
-    return look.floor;
-}
 
 export function mazeToArtScene(
     map: Pick<BattleMapConfig, 'cols' | 'rows' | 'maze'>,

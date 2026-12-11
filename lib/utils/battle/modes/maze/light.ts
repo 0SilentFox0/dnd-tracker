@@ -1,9 +1,9 @@
+import { floorAt } from './floor-at';
 import { mazeCells,type MazeGrid } from './grid';
-import { floorAt, lookOf } from './look';
 import { lineClear } from './vision';
 
 import { MAZE_LIMITS } from '@/lib/constants/battle';
-import { floorMaterial } from '@/lib/constants/map-art/materials';
+import { EMISSIVE_FLOOR_CODES } from '@/lib/constants/map-art/emissive-floors';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { GridPoint, MazeConfig, MazeLight } from '@/types/battle-grid';
 
@@ -27,11 +27,13 @@ export function mazeLightSources(grid: MazeGrid): MazeLight[] {
 }
 
 function computeSources(grid: MazeGrid): MazeLight[] {
-    const look = lookOf(grid.maze);
+    const { look } = grid.maze;
 
-    const emissive = mazeCells(grid).filter(
-        (c) => floorMaterial(floorAt(look, c.x, c.y))?.animation
-    );
+    const emissive = look
+        ? mazeCells(grid).filter((c) =>
+              EMISSIVE_FLOOR_CODES.has(floorAt(look, c.x, c.y))
+          )
+        : [];
 
     const stride = Math.max(1, Math.ceil(emissive.length / MAZE_LIMITS.emissiveLights));
 
@@ -46,7 +48,7 @@ function computeSources(grid: MazeGrid): MazeLight[] {
             flicker: 0,
         }));
 
-    return [...(look.lights ?? []), ...auto];
+    return [...(look?.lights ?? []), ...auto];
 }
 
 const litCache = new WeakMap<MazeConfig, ReadonlySet<string>>();

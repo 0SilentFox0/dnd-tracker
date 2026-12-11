@@ -4,6 +4,7 @@ import { mazeLightSources, mazeLitCells } from '../light';
 import { mazeGrid } from './fixtures';
 
 import { MAZE_LIMITS } from '@/lib/constants/battle';
+import { EMISSIVE_FLOOR_CODES } from '@/lib/constants/map-art/emissive-floors';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 import type { MazeLight } from '@/types/battle-grid';
 
@@ -28,9 +29,14 @@ describe('mazeLightSources', () => {
         expect(mazeLightSources(mazeGrid({}, 6))).toEqual([]);
     });
 
-    it('caps auto lights from emissive floor', () => {
-        const sources = mazeLightSources(mazeGrid({}, 6));
+    it('lava floor becomes capped auto lights', () => {
+        const [first] = [...EMISSIVE_FLOOR_CODES];
 
+        const sources = mazeLightSources(
+            mazeGrid({ look: { floor: first, wall: DEFAULT_ART.wall } }, 12)
+        );
+
+        expect(sources.length).toBeGreaterThan(0);
         expect(sources.length).toBeLessThanOrEqual(MAZE_LIMITS.emissiveLights);
     });
 });

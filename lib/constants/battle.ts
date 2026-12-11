@@ -201,7 +201,7 @@ export const MAZE_LIMITS = {
 export const MAZE_LIGHT_PRESETS = {
     torch: { radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0.7 },
     lantern: { radius: 7, color: '#ffe9a8', intensity: 0.85, flicker: 0.15 },
-    moonbeam: { radius: 9, color: '#a8c8ff', intensity: 0.7, flicker: 0 },
+    moon: { radius: 9, color: '#a8c8ff', intensity: 0.7, flicker: 0 },
 } as const;
 
 export const BATTLE_SELECT_TRIGGER_CLASS =

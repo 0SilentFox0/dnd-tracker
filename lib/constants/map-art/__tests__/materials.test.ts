@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { EMISSIVE_FLOOR_CODES } from '../emissive-floors';
 import {
     DEFAULT_ART,
     FLOOR_MATERIALS,
@@ -40,5 +41,11 @@ describe('map art materials', () => {
         expect(isFloorCode(DEFAULT_ART.floor)).toBe(true);
         expect(floorMaterial(DEFAULT_ART.floor)?.key).toBe('stone-floor');
         expect(isFloorCode(105)).toBe(false);
+    });
+
+    it('emissive floor codes match the animated materials', () => {
+        const animated = FLOOR_MATERIALS.filter((m) => m.animation).map((m) => m.code);
+
+        expect([...EMISSIVE_FLOOR_CODES].sort()).toEqual(animated.sort());
     });
 });

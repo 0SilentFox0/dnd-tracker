@@ -223,11 +223,9 @@
       "applyZone": "Zone",
       "reset": "Reset",
       "lights": "Lights",
-      "light": {
-        "torch": "Torch",
-        "lantern": "Lantern",
-        "moonbeam": "Moonbeam"
-      }
+      "torch": "Torch",
+      "lantern": "Lantern",
+      "moon": "Moonbeam"
     }
   },
   "initiative": {

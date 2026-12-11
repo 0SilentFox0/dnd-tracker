@@ -14,7 +14,7 @@ import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
 const LIGHT_PRESETS = [
     ['torch', MAZE_LIGHT_PRESETS.torch],
     ['lantern', MAZE_LIGHT_PRESETS.lantern],
-    ['moonbeam', MAZE_LIGHT_PRESETS.moonbeam],
+    ['moon', MAZE_LIGHT_PRESETS.moon],
 ] as const;
 
 interface Props {
@@ -87,7 +87,7 @@ export function MazeLookDialog({ open, onOpenChange, tools }: Props) {
                                 variant="outline"
                                 onClick={done(() => actions.placeLight(preset))}
                             >
-                                {t(`light.${id}`)}
+                                {t(id)}
                             </Button>
                         ))}
                     </div>
