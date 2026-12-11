@@ -5,6 +5,7 @@ export * from './direction';
 export * from './features';
 export * from './generate';
 export * from './grid';
+export * from './look';
 export * from './marks';
 export * from './mode';
 export * from './movement';

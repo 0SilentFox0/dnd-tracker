@@ -11,6 +11,7 @@ interface Seed {
     passable?: boolean;
     nameKey?: string;
     assetFile?: string;
+    assetUrl?: string;
     effectKind?: MapSpellEffect;
 }
 
@@ -138,6 +139,24 @@ const EFFECTS: readonly (readonly [string, MapSpellEffect])[] = [
     ['life', 'life'],
 ];
 
+const TEXTURE_DIR = '/assets/textures';
+
+const TEXTURES: readonly (readonly [string, TileLayer, string])[] = [
+    ['floor-tiles074', 'ground', 'Tiles074'],
+    ['floor-marble006', 'ground', 'Marble006'],
+    ['floor-lava004', 'ground', 'Lava004'],
+    ['wall-bricks059', 'wallfill', 'Bricks059'],
+    ['wall-rock030', 'wallfill', 'Rock030'],
+];
+
+const textureSeeds = (): Seed[] =>
+    TEXTURES.map(([key, layer]) => ({
+        key,
+        layer,
+        assetFile: `${key}.webp`,
+        assetUrl: `${TEXTURE_DIR}/${key}.webp`,
+    }));
+
 const SEEDS: Seed[] = [
     ...LEGACY_GROUND,
     {
@@ -181,6 +200,7 @@ const SEEDS: Seed[] = [
         layer: 'effects' as const,
         effectKind,
     })),
+    ...textureSeeds(),
 ];
 
 const assetOf = (key: string, layer: TileLayer): string =>
@@ -200,13 +220,16 @@ function toDefinition(seed: Seed, index: number): TileDefinition {
             layer === 'effects'
                 ? null
                 : (seed.assetFile ?? assetOf(key, layer)),
-        source: 'generated',
-        license:
-            layer === 'effects'
-                ? 'Procedural CSS spell effect'
-                : 'Proprietary generated asset',
+        ...(seed.assetUrl && { assetUrl: seed.assetUrl }),
+        source: seed.assetUrl ? 'cc0' : 'generated',
+        license: seed.assetUrl
+            ? 'CC0 1.0 (ambientCG)'
+            : layer === 'effects'
+              ? 'Procedural CSS spell effect'
+              : 'Proprietary generated asset',
+        ...(seed.assetUrl && { attribution: 'ambientCG.com' }),
         footprint: seed.footprint ?? ONE,
-        autotile: layer === 'ground' ? 'ground-16' : 'none',
+        autotile: layer === 'ground' && !seed.assetUrl ? 'ground-16' : 'none',
         blocks: solid,
         blocksSight: solid,
         ...(effectKind && { effectKind }),
@@ -221,6 +244,8 @@ const ASSET_DIRECTORY: Partial<Record<TileLayer, string>> = {
 };
 
 export function tileAssetPath(def: TileDefinition): string {
+    if (def.assetUrl) return def.assetUrl;
+
     const directory = ASSET_DIRECTORY[def.layer];
 
     if (!directory || !def.assetFile)

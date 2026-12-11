@@ -19,6 +19,7 @@ export interface TileDefinition {
     nameKey: string;
     layer: TileLayer;
     assetFile: string | null;
+    assetUrl?: string;
     source: 'cc0' | 'generated' | 'campaign';
     license: string;
     attribution?: string;

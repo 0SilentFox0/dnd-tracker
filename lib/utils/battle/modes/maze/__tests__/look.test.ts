@@ -79,4 +79,15 @@ describe('mazeToArtScene', () => {
         expect(derived.blocked).toContain('0:0');
         expect(derived.blocked).not.toContain('4:4');
     });
+
+    it('adds the outer frame as walls of the look material', () => {
+        const scene = mazeToArtScene(mapOf({}, 3, 2), { frame: true });
+
+        const frame = Object.keys(scene.walls);
+
+        expect(frame).toHaveLength(2 * (3 + 2));
+        expect(new Set(Object.values(scene.walls))).toEqual(
+            new Set([DEFAULT_MAZE_LOOK.wall])
+        );
+    });
 });

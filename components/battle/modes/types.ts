@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 import type { ModeView } from '@/lib/utils/battle/modes';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
+import type { MapArtScene } from '@/types/battle-map';
 
 export interface MapModeUi {
     MapLayers?: ComponentType<{
@@ -24,5 +25,6 @@ export interface MapModeUi {
     }>;
     ParticipantMark?: ComponentType<{ className?: string }>;
     SceneProvider?: ComponentType<{ children: ReactNode }>;
+    artScene?: (map: BattleMapConfig) => MapArtScene | null;
     hidesTerrain: boolean;
 }

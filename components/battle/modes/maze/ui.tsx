@@ -20,7 +20,7 @@ import {
 
 import { ToggleRow } from '@/components/battle/setup/form/ToggleRow';
 import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
-import type { MazeView } from '@/lib/utils/battle/modes/maze';
+import { mazeToArtScene,type MazeView } from '@/lib/utils/battle/modes/maze';
 
 function MazeSetupToggle({
     checked,
@@ -83,5 +83,6 @@ export const MAZE_UI: MapModeUi = {
             <MazeToolStateProvider>{children}</MazeToolStateProvider>
         </MazeViewProvider>
     ),
+    artScene: (map) => (map.maze?.look ? mazeToArtScene(map, { frame: true }) : null),
     hidesTerrain: true,
 };

@@ -24,6 +24,7 @@ import { MapEffectsLayer } from './tiles/MapEffectsLayer';
 import { TileCanvas } from './tiles/TileCanvas';
 import { RangedHint } from './tokens/RangedHint';
 import { useMapStageTokens } from './tokens/useMapStageTokens';
+import type { ArtPreviewState } from './battle-map-types';
 import type { MapStageProps } from './map-stage-types';
 
 import { modeUiOf } from '@/components/battle/modes';
@@ -89,6 +90,21 @@ function MapStageImpl({
     const [fxLive, setFxLive] = useState(false);
 
     const ui = modeUiOf(map);
+
+    const modeScene = useMemo(
+        () => (art ? null : (ui?.artScene?.(map) ?? null)),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [art, ui, map.maze, map.cols, map.rows]
+    );
+
+    const stageArt = useMemo<ArtPreviewState | null>(
+        () =>
+            art ??
+            (modeScene
+                ? { mapId: 'mode', scene: modeScene, revision: 0 }
+                : null),
+        [art, modeScene]
+    );
 
     const grid = gridOf(map);
 
@@ -194,8 +210,10 @@ function MapStageImpl({
             }}
         >
             <div data-map-bleed-source className="contents">
-                {art && <ArtCanvas map={map} art={art} cellPx={cellPx} />}
-                {!art && showsBackground(map, showDefaultBackground) && (
+                {stageArt && (
+                    <ArtCanvas map={map} art={stageArt} cellPx={cellPx} />
+                )}
+                {!stageArt && showsBackground(map, showDefaultBackground) && (
                     <MapBackground
                         map={map}
                         cellPx={cellPx}

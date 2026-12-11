@@ -14,6 +14,39 @@ interface Seg {
 
 const AO_SIDE = 0.3;
 
+const BEVEL = 0.14;
+
+const LIGHT = { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
+
+function paintBevel(ctx: PaintEnv['ctx'], s: Seg, t: number, cellPx: number): void {
+    const angle = Math.atan2(s.y1 - s.y0, s.x1 - s.x0);
+
+    const len = Math.hypot(s.x1 - s.x0, s.y1 - s.y0);
+
+    const bw = BEVEL * t;
+
+    const lit = (side: -1 | 1) =>
+        Math.sin(angle) * side * LIGHT.x - Math.cos(angle) * side * LIGHT.y > 0;
+
+    ctx.save();
+    ctx.translate(s.x0, s.y0);
+    ctx.rotate(angle);
+
+    for (const side of [-1, 1] as const) {
+        ctx.fillStyle = lit(side) ? 'rgba(255,255,255,0.32)' : 'rgba(0,0,0,0.38)';
+        ctx.fillRect(0, side < 0 ? -t / 2 : t / 2 - bw, len, bw);
+    }
+
+    const o = Math.max(1, 0.04 * cellPx);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(0, -t / 2, len, o);
+    ctx.fillRect(0, t / 2 - o, len, o);
+    ctx.fillRect(0, -t / 2, o, t);
+    ctx.fillRect(len - o, -t / 2, o, t);
+    ctx.restore();
+}
+
 function segmentsOf(run: WallRun, k: number): Seg[] {
     const pts = run.points;
 
@@ -116,6 +149,7 @@ export function paintWalls(env: PaintEnv): void {
         ctx.fillStyle = pattern;
         ctx.fillRect(0, -t / 2, Math.hypot(s.x1 - s.x0, s.y1 - s.y0), t);
         ctx.restore();
+        paintBevel(ctx, s, t, cellPx);
     }
 
     for (const j of joints) {

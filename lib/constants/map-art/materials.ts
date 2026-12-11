@@ -49,6 +49,8 @@ export const WALL_MATERIALS: readonly WallMaterial[] = [
     ['hedge', 'wall-hedge'],
     ['ice', 'wall-ice'],
     ['wood', 'wall-wood'],
+    ['bricks059', 'wall-bricks059'],
+    ['rock030', 'wall-rock030'],
 ].map(([id, key]) => ({ id, texture: texture(key) }));
 
 export const OPENING_MATERIALS: readonly OpeningMaterial[] = [
