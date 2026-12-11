@@ -36,7 +36,7 @@ function codeAt(chunks: FloorChunks, x: number, y: number): number {
     );
 }
 
-function cellPoints(grid: GridKind, p: GridPoint): { x: number; y: number }[] {
+export function cellPoints(grid: GridKind, p: GridPoint): { x: number; y: number }[] {
     if (grid === 'hex') return hexVertices(p);
 
     const r = gridMetrics(grid).cellRect(p);
@@ -75,6 +75,10 @@ function regionMatrix(value: number, s: number): DOMMatrix2DInit {
     };
 }
 
+function isSkipped(env: PaintEnv, code: number): boolean {
+    return env.skipAnimated && !!floorMaterial(code)?.animation;
+}
+
 function paintRegions(env: PaintEnv, chunks: FloorChunks): void {
     const { ctx, map, grid, k, seed, clip, patterns, cellPx } = env;
 
@@ -86,7 +90,9 @@ function paintRegions(env: PaintEnv, chunks: FloorChunks): void {
         for (let x = 0; x < map.cols; x++) {
             const code = codeAt(chunks, x, y);
 
-            if (!code || !touchesBox(clip, cellBox(grid, { x, y }, k))) continue;
+            if (!code || isSkipped(env, code)) continue;
+
+            if (!touchesBox(clip, cellBox(grid, { x, y }, k))) continue;
 
             const value = seeds[y * map.cols + x];
 
@@ -125,7 +131,9 @@ function paintSoftEdges(env: PaintEnv, chunks: FloorChunks): void {
 
             const code = codeAt(chunks, x, y);
 
-            if (!code || !touchesBox(clip, cellBox(grid, a, k), cellPx)) continue;
+            if (!code || isSkipped(env, code)) continue;
+
+            if (!touchesBox(clip, cellBox(grid, a, k), cellPx)) continue;
 
             const texture = floorMaterial(code)?.texture;
 

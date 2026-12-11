@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ArtAssets, ArtCtx } from '../assets';
 import { chunkPixelRect, paintScene } from '../paint-scene';
 
-import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
+import { DEFAULT_ART, FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
 import { encodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
 
@@ -153,5 +153,27 @@ describe('chunkPixelRect', () => {
 
         expect(r.x).toBe(0);
         expect(r.width).toBe(17 * 64);
+    });
+
+    it('leaves animated floor cells unpainted when skipAnimated is set', () => {
+        const lava = FLOOR_MATERIALS.find((m) => m.key === 'floor-lava004')!.code;
+
+        const scene = emptyScene();
+
+        const cells = new Uint16Array(256);
+
+        cells[0] = lava;
+        scene.floors = encodeFloors({ '0:0': cells });
+
+        const painted = context();
+
+        paint(painted, scene);
+
+        const skipped = context();
+
+        paint(skipped, scene, { skipAnimated: true });
+
+        expect(painted.fill).toHaveBeenCalled();
+        expect(skipped.fill).not.toHaveBeenCalled();
     });
 });

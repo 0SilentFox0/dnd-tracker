@@ -10,7 +10,7 @@
 - **Текстури:** ambientCG (CC0), колір 1K → 256/512 WebP, Emission для лави. Джерело й ліцензія кожного файлу в `public/assets/textures/LICENSES.md`. Бібліотека/пікер текстур = окремий епік.
 - **Стіни:** тонкі, по ребрах (як `MazeConfig.walls`), одна статична товщина. Вигляд «А»: текстура + фаска (світла зверху-зліва, темна знизу-справа) + контур + тінь на підлозі.
 - **Форма:** `MazeShape` (`square|circle|diamond|…`) = маска клітинок; поза маскою `blocked`.
-- **Анімація:** матеріал з `animation: { kind: "flow"|"pulse", speed }`; WebGL-шар під стінами, два UV-потоки + пульсація Emission; 30 fps, пауза у фоні, `prefers-reduced-motion`; анімовані клітинки не входять у bake.
+- **Анімація:** матеріал з `animation: { speed, pulse, emission }` (`FloorMaterial.animation` у `materials.ts`, лава = `floor-lava004`); WebGL-шар під стінами, два UV-потоки + пульсація Emission; 30 fps, пауза у фоні, `prefers-reduced-motion`; анімовані клітинки не входять у bake.
 - **Світло:** `lights: { pos, radius, color, intensity, flicker }` у map-конфігу (переюз `MapArtScene.lights`, `paint-light.ts`). Полігон видимості (raycast по стінах) на кожне світло; шар темряви на canvas; кеш статичних; емісивні тайли = автоджерела.
 
 ## Правила видимості (геймплей)
@@ -27,3 +27,10 @@
 
 ## Ризики
 Egress (статичні WebP, дельти світла), ліміт bake 8192px, лабіринти без `look` лишаються як є (expand-only), серверна видимість змінює існуючі мутації атаки (потрібні тести на всі цільові шляхи).
+
+## Етап 5: анімована лава (реалізація)
+- Анімовані клітинки = клітинки з floor-кодом, чий матеріал має `animation` (`animatedFloorGroups`, чиста функція). Зони й «весь лабіринт» працюють через існуючий `look` без змін.
+- `ArtCanvas` малює статику з `skipAnimated` (дірки на місці лави), під ним лежить `AnimatedFloorCanvas` (WebGL2: маска клітинок, два UV-потоки, пульсація Emission), стіни/тіні лишаються поверх у 2D-шарі, тож шар «під стінами». Bake (`bakeScene`) не передає `skipAnimated` і малює лаву статичною текстурою (в bake немає живого шару).
+- Режим: `floorAnimationMode(useFogQuality(), hasGroups)` → `live` (30 fps, `ticker`) | `still` (один кадр: reduced-motion, фонова вкладка, слабкий пристрій) | `static` (`flat`, немає WebGL2/втрачено контекст: `skipAnimated=false`, статична текстура).
+- Перевикористано: `useFogQuality`, `lib/utils/canvas/ticker` (rAF з fps), патерн `HazardFxCanvas`/`hazard-fx/renderer.ts` (webgl2 canvas, context lost/restored), `loadArtAssets` (емісивна карта додана в `artTextureUrls`), `cellPoints` з `paint-floors`, `bakePixelSize`. Нове: `animation` у матеріалі, шейдер потоку, маска клітинок.
+

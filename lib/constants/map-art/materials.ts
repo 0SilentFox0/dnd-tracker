@@ -2,10 +2,17 @@ import { TILE_CATALOG, tileAssetPath } from '@/lib/constants/tilesets/catalog';
 import type { TileDefinition } from '@/lib/constants/tilesets/types';
 import type { OpeningKind } from '@/types/battle-map';
 
+export interface MaterialAnimation {
+    speed: number;
+    pulse: number;
+    emission: string;
+}
+
 export interface FloorMaterial {
     code: number;
     key: string;
     texture: string;
+    animation?: MaterialAnimation;
 }
 
 export interface WallMaterial {
@@ -34,12 +41,21 @@ const defByKey = (key: string): TileDefinition => {
 
 const texture = (key: string): string => tileAssetPath(defByKey(key));
 
+const ANIMATIONS: Readonly<Record<string, MaterialAnimation>> = {
+    'floor-lava004': {
+        speed: 0.035,
+        pulse: 0.3,
+        emission: '/assets/textures/floor-lava004-emission.webp',
+    },
+};
+
 export const FLOOR_MATERIALS: readonly FloorMaterial[] = TILE_CATALOG.filter(
     (tile) => tile.layer === 'ground' || tile.layer === 'wallfill'
 ).map((tile) => ({
     code: tile.id,
     key: tile.key,
     texture: tileAssetPath(tile),
+    animation: ANIMATIONS[tile.key],
 }));
 
 export const WALL_MATERIALS: readonly WallMaterial[] = [
