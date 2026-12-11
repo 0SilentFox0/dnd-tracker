@@ -2292,7 +2292,7 @@
           "event": "bonusAction"
         },
         "limits": {
-          "cooldownRounds": 3
+          "cooldownRounds": 2
         },
         "condition": {
           "type": "hpAbove",
@@ -2338,7 +2338,7 @@
           "event": "bonusAction"
         },
         "limits": {
-          "cooldownRounds": 3
+          "cooldownRounds": 2
         },
         "condition": {
           "type": "hpAbove",
@@ -2384,7 +2384,7 @@
           "event": "bonusAction"
         },
         "limits": {
-          "cooldownRounds": 3
+          "cooldownRounds": 2
         },
         "condition": {
           "type": "hpAbove",
@@ -3225,7 +3225,7 @@
           "event": "bonusAction"
         },
         "limits": {
-          "cooldownRounds": 3
+          "cooldownRounds": 2
         },
         "effects": [
           {
@@ -3876,7 +3876,7 @@
           "event": "bonusAction"
         },
         "limits": {
-          "cooldownRounds": 3
+          "cooldownRounds": 2
         },
         "effects": [
           {

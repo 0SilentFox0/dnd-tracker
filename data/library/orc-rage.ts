@@ -27,7 +27,7 @@ export interface OrcLevelParams {
     hasBerserk: boolean;
 }
 
-// Rung marks decay top-first: a higher rung is never the last one standing.
+// Each rung fades on its own clock, so a lower rung can expire while a higher one is still up.
 const LEVELS: readonly OrcLevelParams[] = [
     {
         rungRounds: [4, 3, 2],
@@ -109,16 +109,18 @@ function ladder(
     p: OrcLevelParams,
     names: OrcNames
 ): Ability[] {
-    return RUNGS.map((n): Ability => ({
-        id: `orcs-rage-${kind}-${n}-${level}`,
-        name: names.rung[n - 1],
-        trigger:
-            kind === 'hit'
-                ? { event: 'hit', role: 'attacker' }
-                : { event: 'kill', role: 'killerSide' },
-        condition: rungCondition(n),
-        effects: [rageMark(n, p.rungRounds[n - 1])],
-    }));
+    return RUNGS.map(
+        (n): Ability => ({
+            id: `orcs-rage-${kind}-${n}-${level}`,
+            name: names.rung[n - 1],
+            trigger:
+                kind === 'hit'
+                    ? { event: 'hit', role: 'attacker' }
+                    : { event: 'kill', role: 'killerSide' },
+            condition: rungCondition(n),
+            effects: [rageMark(n, p.rungRounds[n - 1])],
+        })
+    );
 }
 
 function thresholds(
@@ -191,7 +193,7 @@ function warcries(
             id: `orcs-warcry-howl-${level}`,
             name: names.howl,
             trigger: { event: 'bonusAction' },
-            limits: { cooldownRounds: 3 },
+            limits: { cooldownRounds: 2 },
             effects: [
                 {
                     kind: 'changeMorale',

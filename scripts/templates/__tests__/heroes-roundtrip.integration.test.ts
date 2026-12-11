@@ -162,7 +162,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('heroes-homm pack', () => {
             ).map((r) => r.id)
         );
 
-        expect(trees).toHaveLength(7);
+        expect(trees).toHaveLength(8);
 
         for (const tree of trees) {
             const json = tree.skills as {

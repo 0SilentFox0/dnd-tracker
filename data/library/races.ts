@@ -95,7 +95,7 @@ const SACRIFICE_BONUS = [15, 20, 25];
 
 const SACRIFICE_ROUNDS = [2, 3, 4];
 
-const SACRIFICE_COOLDOWN = 3;
+const SACRIFICE_PERIOD = 3;
 
 const RUNE_ARMOR = [10, 15, 20];
 
@@ -399,7 +399,7 @@ const darkElves: LibraryRace = {
         'dark-elves',
         'Криваве жертвоприношення',
         (level, i) => ({
-            description: `Бонусна дія, раз на ${SACRIFICE_COOLDOWN} раунди: герой жертвує ${SACRIFICE_COST_PERCENT} % свого максимуму HP (недоступно, якщо HP героя нижче ${SACRIFICE_MIN_HP_PERCENT} %) і на ${SACRIFICE_ROUNDS[i]} раунди отримує +${SACRIFICE_BONUS[i]} % до магічної та фізичної шкоди.`,
+            description: `Бонусна дія, раз на ${SACRIFICE_PERIOD} раунди: герой жертвує ${SACRIFICE_COST_PERCENT} % свого максимуму HP (недоступно, якщо HP героя нижче ${SACRIFICE_MIN_HP_PERCENT} %) і на ${SACRIFICE_ROUNDS[i]} раунди отримує +${SACRIFICE_BONUS[i]} % до магічної та фізичної шкоди.`,
             appearanceDescription: [
                 'Темний ельф проводить лезом по передпліччю й шепоче ім’я, яке не варто вимовляти вголос. Кров стікає на землю, а клинки та пальці, що плетуть закляття, тьмяно спалахують фіалковим.',
                 'Кривава мітка на грудях темного ельфа пульсує в такт серцю. Чим глибший поріз, тим голодніша тінь за його плечима, і тим охочіше вона підштовхує його руку.',
@@ -410,7 +410,7 @@ const darkElves: LibraryRace = {
                     id: `dark-elves-blood-sacrifice-${level}`,
                     name: `Криваве жертвоприношення (${LEVEL_NAMES[level]})`,
                     trigger: { event: 'bonusAction' },
-                    limits: { cooldownRounds: SACRIFICE_COOLDOWN },
+                    limits: { cooldownRounds: SACRIFICE_PERIOD - 1 },
                     condition: {
                         type: 'hpAbove',
                         who: 'self',
