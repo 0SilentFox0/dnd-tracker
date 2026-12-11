@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -56,9 +56,9 @@ describe('DM panel texts in both locales', () => {
     });
 
     it.each([
-        ['uk', 'Згенерувати', 'Темрява', 'Очима гравця'],
-        ['en', 'Generate', 'Darkness', "Through a player's eyes"],
-    ] as const)('MazeToolbar %s', async (locale, generate, dark, asHero) => {
+        ['uk', 'Згенерувати', 'Темрява', 'Очима гравця', 'Вимкнено'],
+        ['en', 'Generate', 'Darkness', "Through a player's eyes", 'Off'],
+    ] as const)('MazeToolbar %s', async (locale, generate, dark, asHero, off) => {
         const scene = fakeScene({ isDM: true, map: mazeMap({}), locale });
 
         const Wrapper = scene.wrapper;
@@ -83,7 +83,9 @@ describe('DM panel texts in both locales', () => {
 
         expect(screen.getByRole('button', { name: generate })).toBeTruthy();
         expect(screen.getByRole('button', { name: dark })).toBeTruthy();
-        expect(screen.getByText(asHero)).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: asHero }));
+
+        expect(screen.getByRole('button', { name: off })).toBeTruthy();
         expect(document.body.textContent).not.toMatch(RAW_KEY);
     });
 });
