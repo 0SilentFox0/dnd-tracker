@@ -43,8 +43,10 @@ import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
+const UNITS_BY_KEY = new Map(ORC_UNITS.map((u) => [u.key, u]));
+
 const unitOf = (key: string) => {
-    const u = ORC_UNITS.find((x) => x.key === key);
+    const u = UNITS_BY_KEY.get(key);
 
     if (!u) throw new Error(key);
 

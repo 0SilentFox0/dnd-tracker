@@ -4,33 +4,6 @@ type Rung = 1 | 2 | 3;
 
 const RUNGS = [3, 2, 1] as const;
 
-// Rung marks decay top-first: a higher rung is never the last one standing.
-const MARK_ROUNDS = [
-    [4, 3, 2],
-    [5, 4, 3],
-    [6, 5, 4],
-] as const;
-
-const MELEE_BONUS = [5, 6, 8] as const;
-
-const ATTACK_BONUS = [1, 1, 2] as const;
-
-const ALL_BONUS = [8, 10, 12] as const;
-
-const RALLY_PERCENT = [10, 12, 15] as const;
-
-const RALLY_RUNGS = [1, 2, 2] as const;
-
-const HOWL_MORALE = [0, -1, -2] as const;
-
-const HOWL_RUNGS = [0, 1, 2] as const;
-
-const BERSERK = { melee: 25, resistance: 15, rounds: 3 } as const;
-
-const ABSOLUTE_MARK_ROUNDS = [5, 4] as const;
-
-const ABSOLUTE = { crit: -1, damage: 5 } as const;
-
 export interface OrcNames {
     rung: readonly [string, string, string];
     bonus: readonly [string, string, string];
@@ -42,7 +15,7 @@ export interface OrcNames {
 }
 
 export interface OrcLevelParams {
-    rungRounds: readonly number[];
+    rungRounds: readonly [number, number, number];
     meleeBonus: number;
     attackBonus: number;
     allBonus: number;
@@ -54,27 +27,55 @@ export interface OrcLevelParams {
     hasBerserk: boolean;
 }
 
-export const ORC_BERSERK = BERSERK;
+// Rung marks decay top-first: a higher rung is never the last one standing.
+const LEVELS: readonly OrcLevelParams[] = [
+    {
+        rungRounds: [4, 3, 2],
+        meleeBonus: 5,
+        attackBonus: 1,
+        allBonus: 8,
+        rallyPercent: 10,
+        rallyRungs: 1,
+        howlMorale: 0,
+        howlRungs: 0,
+        hasHowl: false,
+        hasBerserk: false,
+    },
+    {
+        rungRounds: [5, 4, 3],
+        meleeBonus: 6,
+        attackBonus: 1,
+        allBonus: 10,
+        rallyPercent: 12,
+        rallyRungs: 2,
+        howlMorale: -1,
+        howlRungs: 1,
+        hasHowl: true,
+        hasBerserk: false,
+    },
+    {
+        rungRounds: [6, 5, 4],
+        meleeBonus: 8,
+        attackBonus: 2,
+        allBonus: 12,
+        rallyPercent: 15,
+        rallyRungs: 2,
+        howlMorale: -2,
+        howlRungs: 2,
+        hasHowl: true,
+        hasBerserk: true,
+    },
+];
+
+export const ORC_BERSERK = { melee: 25, resistance: 15, rounds: 3 } as const;
 
 export const ORC_ABSOLUTE = {
-    ...ABSOLUTE,
-    markRounds: ABSOLUTE_MARK_ROUNDS,
+    crit: -1,
+    damage: 5,
+    markRounds: [5, 4],
 } as const;
 
-export function orcParams(i: number): OrcLevelParams {
-    return {
-        rungRounds: MARK_ROUNDS[i],
-        meleeBonus: MELEE_BONUS[i],
-        attackBonus: ATTACK_BONUS[i],
-        allBonus: ALL_BONUS[i],
-        rallyPercent: RALLY_PERCENT[i],
-        rallyRungs: RALLY_RUNGS[i],
-        howlMorale: HOWL_MORALE[i],
-        howlRungs: HOWL_RUNGS[i],
-        hasHowl: i >= 1,
-        hasBerserk: i === 2,
-    };
-}
+export const orcParams = (i: number): OrcLevelParams => LEVELS[i];
 
 const has = (n: number): Condition => ({
     type: 'hasMark',
@@ -105,7 +106,7 @@ const rageMarks = (count: number, rounds: readonly number[]): Effect[] =>
 function ladder(
     kind: 'hit' | 'kill',
     level: string,
-    i: number,
+    p: OrcLevelParams,
     names: OrcNames
 ): Ability[] {
     return RUNGS.map((n): Ability => ({
@@ -116,13 +117,13 @@ function ladder(
                 ? { event: 'hit', role: 'attacker' }
                 : { event: 'kill', role: 'killerSide' },
         condition: rungCondition(n),
-        effects: [rageMark(n, MARK_ROUNDS[i][n - 1])],
+        effects: [rageMark(n, p.rungRounds[n - 1])],
     }));
 }
 
 function thresholds(
     level: string,
-    i: number,
+    p: OrcLevelParams,
     names: OrcNames
 ): Ability[] {
     const passive = (n: Rung, effects: Effect[]): Ability => ({
@@ -138,7 +139,7 @@ function thresholds(
             {
                 kind: 'damageBonus',
                 filter: { kind: 'melee' },
-                percent: MELEE_BONUS[i],
+                percent: p.meleeBonus,
                 target: 'allAllies',
             },
         ]),
@@ -146,7 +147,7 @@ function thresholds(
             {
                 kind: 'modifyStat',
                 stat: 'attackBonus',
-                flat: ATTACK_BONUS[i],
+                flat: p.attackBonus,
                 target: 'allAllies',
             },
         ]),
@@ -154,7 +155,7 @@ function thresholds(
             {
                 kind: 'damageBonus',
                 filter: { kind: 'all' },
-                percent: ALL_BONUS[i],
+                percent: p.allBonus,
                 target: 'allAllies',
             },
         ]),
@@ -163,11 +164,9 @@ function thresholds(
 
 function warcries(
     level: string,
-    i: number,
+    p: OrcLevelParams,
     names: OrcNames
 ): Ability[] {
-    const rounds = MARK_ROUNDS[i];
-
     const out: Ability[] = [
         {
             id: `orcs-warcry-rally-${level}`,
@@ -178,16 +177,16 @@ function warcries(
                 {
                     kind: 'damageBonus',
                     filter: { kind: 'all' },
-                    percent: RALLY_PERCENT[i],
+                    percent: p.rallyPercent,
                     target: 'allAllies',
                     duration: { rounds: 2 },
                 },
-                ...rageMarks(RALLY_RUNGS[i], rounds),
+                ...rageMarks(p.rallyRungs, p.rungRounds),
             ],
         },
     ];
 
-    if (i >= 1)
+    if (p.hasHowl)
         out.push({
             id: `orcs-warcry-howl-${level}`,
             name: names.howl,
@@ -196,14 +195,14 @@ function warcries(
             effects: [
                 {
                     kind: 'changeMorale',
-                    delta: HOWL_MORALE[i],
+                    delta: p.howlMorale,
                     target: 'allEnemies',
                 },
-                ...rageMarks(HOWL_RUNGS[i], rounds),
+                ...rageMarks(p.howlRungs, p.rungRounds),
             ],
         });
 
-    if (i === 2)
+    if (p.hasBerserk)
         out.push({
             id: `orcs-warcry-berserk-${level}`,
             name: names.berserk,
@@ -213,18 +212,18 @@ function warcries(
                 {
                     kind: 'damageBonus',
                     filter: { kind: 'melee' },
-                    percent: BERSERK.melee,
+                    percent: ORC_BERSERK.melee,
                     target: 'self',
-                    duration: { rounds: BERSERK.rounds },
+                    duration: { rounds: ORC_BERSERK.rounds },
                 },
                 {
                     kind: 'flag',
                     flag: 'resistance',
                     damageType: 'all',
-                    percent: BERSERK.resistance,
-                    duration: { rounds: BERSERK.rounds },
+                    percent: ORC_BERSERK.resistance,
+                    duration: { rounds: ORC_BERSERK.rounds },
                 },
-                ...rageMarks(3, rounds),
+                ...rageMarks(3, p.rungRounds),
             ],
         });
 
@@ -236,11 +235,13 @@ export function orcWarcryAbilities(
     i: number,
     names: OrcNames
 ): Ability[] {
+    const p = orcParams(i);
+
     return [
-        ...warcries(level, i, names),
-        ...ladder('hit', level, i, names),
-        ...ladder('kill', level, i, names),
-        ...thresholds(level, i, names),
+        ...warcries(level, p, names),
+        ...ladder('hit', level, p, names),
+        ...ladder('kill', level, p, names),
+        ...thresholds(level, p, names),
     ];
 }
 
@@ -250,7 +251,7 @@ export function orcAbsoluteRageAbilities(names: OrcNames): Ability[] {
             id: 'orcs-absolute-rage',
             name: names.absoluteStart,
             trigger: { event: 'battleStart' },
-            effects: rageMarks(2, ABSOLUTE_MARK_ROUNDS),
+            effects: rageMarks(2, ORC_ABSOLUTE.markRounds),
         },
         {
             id: 'orcs-absolute-rage-frenzy',
@@ -261,13 +262,13 @@ export function orcAbsoluteRageAbilities(names: OrcNames): Ability[] {
                 {
                     kind: 'modifyStat',
                     stat: 'critThreshold',
-                    flat: ABSOLUTE.crit,
+                    flat: ORC_ABSOLUTE.crit,
                     target: 'allAllies',
                 },
                 {
                     kind: 'damageBonus',
                     filter: { kind: 'all' },
-                    percent: ABSOLUTE.damage,
+                    percent: ORC_ABSOLUTE.damage,
                     target: 'allAllies',
                 },
             ],

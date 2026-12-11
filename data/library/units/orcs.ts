@@ -49,20 +49,6 @@ const cowardice = () =>
         'Коли ворожа істота завершує хід за 5 фт від юніта, той може реакцією відбігти на половину швидкості.'
     );
 
-const defector = () =>
-    note(
-        'unit-defector',
-        'Перебіжчик',
-        'Рятівні кидки проти чарів і страху з недоліком.'
-    );
-
-const siegeMonster = () =>
-    note(
-        'unit-siege-monster',
-        'Облогове чудовисько',
-        'Подвійна шкода предметам і спорудам.'
-    );
-
 const commandAura = () => [
     alliesAura('Командирська аура: стійкість', {
         kind: 'modifyStat',
@@ -100,7 +86,13 @@ export const ORC_UNITS: LibraryUnit[] = [
                 damageType: 'slashing',
             },
         ],
-        abilities: [boilingBlood(2), cowardice(), defector()],
+        abilities: [boilingBlood(2), cowardice(),
+            note(
+                'unit-defector',
+                'Перебіжчик',
+                'Рятівні кидки проти чарів і страху з недоліком.'
+            ),
+        ],
     },
     {
         ...base,
@@ -609,7 +601,11 @@ export const ORC_UNITS: LibraryUnit[] = [
         abilities: [
             boilingBlood(5),
             knockdown('Удар дубиною', 25),
-            siegeMonster(),
+            note(
+                'unit-siege-monster',
+                'Облогове чудовисько',
+                'Подвійна шкода предметам і спорудам.'
+            ),
             bloodFrenzy(),
             groundSlam(),
             devour(25),
