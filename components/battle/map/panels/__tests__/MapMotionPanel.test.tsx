@@ -74,7 +74,10 @@ function panel(map: BattleMapConfig = base, { isDM = true, open = true } = {}) {
         }
     ).mutate;
 
-    if (open) fireEvent.click(view.getByRole('button', { name: 'Рух' }));
+    if (open) {
+        fireEvent.click(view.getByRole('button', { name: 'Карта' }));
+        fireEvent.click(view.getByRole('button', { name: 'Рух' }));
+    }
 
     return { ...view, mutate };
 }

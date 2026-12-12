@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { activeToolOf } from '../palette-tools';
+import { activeItemOf } from '../palette-tools';
 
 import type { BattleMapScene } from '@/lib/hooks/battle';
 
@@ -16,16 +16,16 @@ const scene = (over: Partial<BattleMapScene>) =>
         ...over,
     }) as unknown as BattleMapScene;
 
-describe('activeToolOf', () => {
+describe('activeItemOf', () => {
     it('reports the atmosphere light tool while the look tool is active', () => {
         expect(
-            activeToolOf(scene({ lookTool: { active: true } as never }))
+            activeItemOf(scene({ lookTool: { active: true } as never }))
         ).toBe('light');
     });
 
     it('ignores an idle look tool', () => {
         expect(
-            activeToolOf(scene({ lookTool: { active: false } as never }))
+            activeItemOf(scene({ lookTool: { active: false } as never }))
         ).toBeNull();
     });
 });

@@ -30,6 +30,12 @@ afterEach(cleanup);
 
 vi.stubGlobal('ResizeObserver', RO);
 
+function openModeGroup(view: ReturnType<typeof render>) {
+    const group = view.queryByRole('button', { name: 'Режим' });
+
+    if (group) fireEvent.click(group);
+}
+
 function panel({
     isDM = true,
     phone = false,
@@ -52,6 +58,8 @@ function panel({
             </TooltipProvider>
         </Wrapper>
     );
+
+    openModeGroup(view);
 
     return { ...view, mutate };
 }
@@ -93,13 +101,17 @@ describe('MazeToolbar', () => {
 
         const Wrapper = scene.wrapper;
 
-        const { getByRole } = render(
+        const view = render(
             <Wrapper>
                 <TooltipProvider>
                     <BattleMapPanel phone={false} />
                 </TooltipProvider>
             </Wrapper>
         );
+
+        openModeGroup(view);
+
+        const { getByRole } = view;
 
         const button = getByRole('button', { name: 'Динамічне світло' });
 
@@ -158,6 +170,7 @@ describe('MazeToolbar', () => {
             )
         ).not.toBeNull();
 
+        fireEvent.keyDown(window, { key: 'Escape' });
         fireEvent.keyDown(window, { key: 'Escape' });
 
         expect(
@@ -224,9 +237,10 @@ describe('MazeToolbar', () => {
         ).toBe('true');
 
         fireEvent.keyDown(window, { key: 'Escape' });
+        fireEvent.keyDown(window, { key: 'Escape' });
 
         expect(
-            getByRole('button', { name: 'Правити' }).getAttribute(
+            getByRole('button', { name: 'Правити', hidden: true }).getAttribute(
                 'aria-pressed'
             )
         ).toBe('false');

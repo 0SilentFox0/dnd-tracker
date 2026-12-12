@@ -71,7 +71,19 @@ const BY_BRUSH = new Map(
     ])
 );
 
-export function activeToolOf(scene: BattleMapScene): DmToolId | null {
+export type LookItemId = 'lookPaint' | 'lookLamps';
+
+export type PaletteItemId = DmToolId | LookItemId;
+
+export const LOOK_NAME_KEYS = {
+    lookPaint: 'editor.art.floorMaterial',
+    lookLamps: 'editor.art.lights',
+} as const satisfies Record<LookItemId, string>;
+
+export const isLookItem = (id: PaletteItemId): id is LookItemId =>
+    id in LOOK_NAME_KEYS;
+
+export function activeItemOf(scene: BattleMapScene): PaletteItemId | null {
     if (scene.placement?.active) return 'place';
 
     if (scene.terrainTool?.active)

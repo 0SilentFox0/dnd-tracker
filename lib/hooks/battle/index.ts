@@ -118,6 +118,7 @@ export {
     type MapWeatherTool,
     useMapWeatherTool,
 } from './map-tools/useMapWeatherTool';
+export { usePaletteFlyout } from './map-tools/usePaletteFlyout';
 export { useStrokePaint } from './map-tools/useStrokePaint';
 export * from './modes';
 export { BattleSceneContexts } from './scene/BattleSceneContexts';
