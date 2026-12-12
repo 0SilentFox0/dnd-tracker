@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Layers, Sparkles, Zap } from 'lucide-react';
@@ -105,6 +106,15 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
             banner={
                 hasSkills
                     ? {
+                          art: (
+                              <Image
+                                  src="/bg/citadel-960.webp"
+                                  alt=""
+                                  fill
+                                  sizes="(min-width: 1200px) 1100px, 100vw"
+                                  className="object-cover object-[center_40%]"
+                              />
+                          ),
                           stats: [
                               {
                                   key: 'skills',

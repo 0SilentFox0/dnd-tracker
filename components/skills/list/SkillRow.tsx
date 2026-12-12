@@ -31,12 +31,12 @@ export function SkillRow({
     return (
         <CatalogRow
             icon={
-                <span className="metal-bronze flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[radial-gradient(var(--color-hud-raised),var(--color-hud-page))] p-0.5 shadow-[inset_0_0_0_2px_var(--m2)] sm:size-14">
+                <span className="metal-bronze flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[radial-gradient(var(--color-hud-raised),var(--color-hud-page))] p-0.5 shadow-[inset_0_0_0_2px_var(--m2)] sm:size-24">
                     <EntityIcon
                         src={skill.icon}
                         name={skill.name}
-                        size={56}
-                        className="hud-sc size-full rounded-sm bg-transparent text-lg text-hud-ink"
+                        size={96}
+                        className="hud-sc size-full rounded-sm bg-transparent text-2xl text-hud-ink"
                     />
                 </span>
             }

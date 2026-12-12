@@ -17,27 +17,33 @@ export function CatalogBanner({
     return (
         <div
             role="group"
-            className="ds-inset relative overflow-hidden rounded-lg bg-gradient-to-r from-hud-panel to-transparent"
+            className="ds-inset relative isolate overflow-hidden rounded-xl border border-hud-accent/30"
         >
             {art && (
                 <div
                     data-slot="catalog-art"
-                    className="pointer-events-none absolute inset-0 opacity-40"
+                    className="pointer-events-none absolute inset-0 -z-10"
                 >
                     {art}
-                    <div className="absolute inset-0 bg-gradient-to-r from-hud-panel via-hud-panel/70 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-hud-panel via-hud-panel/60 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-hud-panel/90 via-transparent to-transparent" />
                 </div>
             )}
-            <div className="relative flex flex-wrap gap-x-8 gap-y-2 p-3 sm:p-4">
+            <div className="flex min-h-28 flex-wrap items-end gap-x-10 gap-y-3 p-4 sm:min-h-36 sm:p-6">
                 {stats.map((s) => (
-                    <div key={s.key} className="flex items-center gap-2">
-                        <span className="text-hud-accent-fg" aria-hidden>
+                    <div key={s.key} className="flex items-center gap-3">
+                        <span
+                            aria-hidden
+                            className="flex size-10 items-center justify-center rounded-full border border-hud-accent/50 bg-hud-field/70 text-hud-accent-fg"
+                        >
                             {s.icon}
                         </span>
-                        <span className="hud-num hud-stat text-hud-ink">
-                            {s.value}
+                        <span className="flex flex-col leading-none">
+                            <span className="hud-num hud-stat text-3xl text-hud-ink">
+                                {s.value}
+                            </span>
+                            <span className="hud-label mt-1">{s.label}</span>
                         </span>
-                        <span className="hud-label">{s.label}</span>
                     </div>
                 ))}
             </div>

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
+import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
 import { cn } from '@/lib/utils';
 
@@ -9,7 +11,6 @@ export interface CatalogRowProps {
     eyebrow?: string;
     description?: string;
     slots?: { details?: ReactNode; aside?: ReactNode; action?: ReactNode };
-    accent?: string;
     className?: string;
 }
 
@@ -19,35 +20,42 @@ export function CatalogRow({
     eyebrow,
     description,
     slots,
-    accent,
     className,
 }: CatalogRowProps) {
     const { details, aside, action } = slots ?? {};
 
     return (
-        <HudCard accent={accent} className={className}>
-            <div
-                className={cn(
-                    'grid items-start gap-3',
-                    'grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto]'
-                )}
-            >
+        <HudCard
+            className={cn(
+                ORNATE_CARD_CLASS,
+                'bg-[color-mix(in_srgb,var(--color-hud-panel)_86%,black)]',
+                className
+            )}
+        >
+            <OrnateCorners />
+            {aside && (
+                <div className="absolute top-3 right-3 z-10">{aside}</div>
+            )}
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-5 sm:p-5">
                 <div className="shrink-0">{icon}</div>
-                <div className="min-w-0 space-y-1">
-                    {eyebrow && <p className="hud-label">{eyebrow}</p>}
-                    <h3 className="hud-sc truncate text-base text-hud-ink">
+                <div className="min-w-0 space-y-1.5 pr-8 sm:pr-0">
+                    {eyebrow && (
+                        <p className="truncate text-sm text-hud-accent-fg">
+                            {eyebrow}
+                        </p>
+                    )}
+                    <h3 className="hud-sc truncate text-xl text-hud-ink sm:text-2xl">
                         {title}
                     </h3>
                     {description && (
-                        <p className="line-clamp-2 text-sm text-hud-muted">
+                        <p className="line-clamp-2 text-sm text-hud-ink/80">
                             {description}
                         </p>
                     )}
                     {details}
                 </div>
-                {(aside || action) && (
-                    <div className="col-span-2 flex items-center justify-end gap-2 sm:col-span-1 sm:flex-col sm:items-end">
-                        {aside}
+                {action && (
+                    <div className="col-span-2 flex justify-end sm:col-span-1 sm:pr-10">
                         {action}
                     </div>
                 )}
