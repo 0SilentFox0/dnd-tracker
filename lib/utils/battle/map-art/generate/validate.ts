@@ -1,3 +1,4 @@
+import { BIOMES } from './biomes';
 import type { GenIssue, GenParams } from './types';
 
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
@@ -16,6 +17,9 @@ export function validateGenParams(p: GenParams, dims: MapDims): GenIssue[] {
         issues.push({ code: 'sizeOutOfRange' });
 
     if (p.site === 'village' && !p.road) issues.push({ code: 'villageNeedsRoad' });
+
+    if (p.site !== 'none' && !BIOMES[p.biome].sites.includes(p.site))
+        issues.push({ code: 'siteNotAllowed' });
 
     return issues;
 }
