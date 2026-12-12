@@ -15,6 +15,7 @@ const labels = {
     expand: 'expand',
     collapse: 'collapse',
     skip: 'skip',
+    settings: 'settings',
 };
 
 const home = { href: '/campaigns', icon: MapIcon };
@@ -22,6 +23,8 @@ const home = { href: '/campaigns', icon: MapIcon };
 const props = (expanded = false) => ({
     labels,
     home,
+    brand: { href: '/', label: 'Critnest', mark: null },
+    settings: { href: '/settings/preferences', icon: MapIcon, label: 'Settings' },
     expansion: { expanded, onToggle: vi.fn() },
 });
 

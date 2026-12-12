@@ -1,7 +1,9 @@
 import type { IconType } from 'react-icons';
 import {
     GiBookAura,
+    GiBookshelf,
     GiCastle,
+    GiCog,
     GiCrossedAxes,
     GiCrystalBall,
     GiDramaMasks,
@@ -63,5 +65,7 @@ export const RAIL_ICONS: Record<string, IconType> = {
     units: GiMinotaur,
     maps: GiTreasureMap,
     rules: GiRuleBook,
+    compendium: GiBookshelf,
+    settings: GiCog,
     home: GiBookAura,
 };

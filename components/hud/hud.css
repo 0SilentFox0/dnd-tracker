@@ -174,20 +174,20 @@ html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pi
 /* the entry skeleton renders before the shell; once the shell header is mounted the placeholder must not add a second bar */
 body:has(.game-shell-header) .shell-header-placeholder { display: none; }
 @media (max-width: 767.98px) { [data-rail-bar] { --rail-bottom-active: var(--rail-bottom-h); } }
-:root { --shell-header-h: 57px; --rail-top: 57px; --side-rail-w: 4rem; --rail-bottom-h: 3.5rem; --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }
+:root { --shell-header-h: 49px; --rail-top: 49px; --side-rail-w: 4rem; --rail-bottom-h: 3.5rem; --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }
 
 /* wide monitors: widen the game shell, then scale it up (layout stays that of a 1800px screen) */
 @media (min-width: 1800px) {
     .game-shell-inner { max-width: 1680px; }
 }
 @media (min-width: 2400px) {
-    :root { --rail-top: 68.4px; }
+    :root { --rail-top: 58.8px; }
     .game-shell-header,
     .hud-page.hud-wide { zoom: 1.2; }
     .game-shell-inner { max-width: 1800px; }
 }
 @media (min-width: 3200px) {
-    :root { --rail-top: 91.2px; }
+    :root { --rail-top: 78.4px; }
     .game-shell-header,
     .hud-page.hud-wide { zoom: 1.6; }
 }

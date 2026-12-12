@@ -224,10 +224,3 @@ export function playerLibrarySectionsFor(
     );
 }
 
-export const DM_QUICK_SECTION_KEYS: readonly string[] = [
-    'show',
-    'music',
-    'graph',
-    'acquaintances',
-    'ai',
-];

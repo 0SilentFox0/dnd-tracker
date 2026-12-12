@@ -53,13 +53,16 @@ async function railLabels(groups: RailGroup[]) {
             expand: common('gameNavigation.rail.expand'),
             collapse: common('gameNavigation.rail.collapse'),
             skip: common('gameNavigation.rail.skip'),
+            settings: common('gameNavigation.rail.settings'),
         },
         names: Object.fromEntries(
             railKeys(groups).map((key) => [
                 key,
                 COMMON_LABELS[key]
                     ? common(COMMON_LABELS[key])
-                    : dashboard(`sections.${key}.title`),
+                    : key === 'compendium'
+                      ? dashboard('page.compendium.action')
+                      : dashboard(`sections.${key}.title`),
             ])
         ),
     };

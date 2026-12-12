@@ -21,7 +21,7 @@ export function DashboardMembersPanel({
 }) {
     return (
         <div
-            className={`relative min-h-72 min-w-0 ${narrow ? 'lg:col-span-3' : 'lg:col-span-4'}`}
+            className={`relative min-h-72 min-w-0 ${narrow ? 'lg:col-span-6' : 'lg:col-span-4'}`}
         >
             <HudPanel
                 className="hud-frame flex h-full flex-col lg:absolute lg:inset-0"

@@ -2,6 +2,7 @@
 
 import { type CSSProperties, type ReactNode, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { useLocale } from 'next-intl';
 
 import { BottomBar } from '@/components/hud/shell/BottomBar';
 import type {
@@ -10,12 +11,15 @@ import type {
     RailViewGroup,
 } from '@/components/hud/shell/rail-types';
 import { SideRail } from '@/components/hud/shell/SideRail';
+import { BrandMark } from '@/components/landing/parts';
 import {
     isRailHiddenRoute,
     shouldUseGameShell,
 } from '@/components/layout/game-shell-route';
 import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
 import { RAIL_ICONS } from '@/lib/constants/rail-icons';
+import { BRAND, LANDING_PATH } from '@/lib/constants/site';
+import type { Locale } from '@/lib/i18n/config';
 import { cn } from '@/lib/utils';
 import {
     activeRailKey,
@@ -62,6 +66,8 @@ export function CampaignRailFrame({
 
     const inShell = shouldUseGameShell(pathname);
 
+    const locale = useLocale() as Locale;
+
     const hidden = isRailHiddenRoute(pathname);
 
     const view: RailViewGroup[] = rail.groups.map((g) => ({
@@ -85,7 +91,7 @@ export function CampaignRailFrame({
             {!hidden && (
                 <a
                     href="#campaign-content"
-                    className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-md focus:border focus:border-hud-accent focus:bg-hud-panel focus:px-3 focus:py-2 focus:text-hud-accent-fg"
+                    className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-lg focus:border focus:border-hud-accent focus:bg-hud-panel focus:px-3 focus:py-2 focus:text-hud-accent-fg"
                 >
                     {rail.labels.skip}
                 </a>
@@ -93,7 +99,7 @@ export function CampaignRailFrame({
             {!hidden && (
                 <aside
                     className={cn(
-                        'print:hidden sticky hidden w-[var(--side-rail-w)] shrink-0 overflow-x-hidden overflow-y-auto border-r border-hud-rule transition-[width] duration-[var(--motion-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:block',
+                        'print:hidden sticky hidden w-[var(--side-rail-w)] bg-hud-page shrink-0 overflow-x-hidden overflow-y-auto border-r border-hud-rule transition-[width] duration-[var(--motion-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:block',
                         inShell
                             ? 'top-0 h-dvh'
                             : 'top-[var(--rail-top)] h-[calc(100dvh-var(--rail-top))]'
@@ -102,6 +108,16 @@ export function CampaignRailFrame({
                     <SideRail
                         {...props}
                         home={{ href: '/campaigns', icon: RAIL_ICONS.home }}
+                        settings={{
+                            href: '/settings/preferences',
+                            icon: RAIL_ICONS.settings,
+                            label: rail.labels.settings,
+                        }}
+                        brand={{
+                            href: LANDING_PATH[locale] ?? '/',
+                            label: BRAND.name,
+                            mark: <BrandMark className="size-8 shrink-0" />,
+                        }}
                         expansion={{
                             expanded,
                             onToggle: () => {

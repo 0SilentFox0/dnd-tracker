@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 export type RailIcon = ComponentType<{ className?: string }>;
 
@@ -30,6 +30,7 @@ export interface RailLabels {
     expand: string;
     collapse: string;
     skip: string;
+    settings: string;
 }
 
 export interface RailProps {
@@ -40,6 +41,8 @@ export interface RailProps {
 
 export interface SideRailProps extends RailProps {
     home: { href: string; icon: RailIcon };
+    settings: { href: string; icon: RailIcon; label: string };
+    brand: { href: string; label: string; mark: ReactNode };
     expansion: { expanded: boolean; onToggle: () => void };
 }
 

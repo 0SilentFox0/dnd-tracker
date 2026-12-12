@@ -20,7 +20,7 @@ describe('HudShellHeader', () => {
         expect(screen.queryByRole('button')).toBeNull();
         expect(
             screen.getByRole('banner').firstElementChild?.className
-        ).toContain('h-14');
+        ).toContain('h-12');
     });
 
     it('renders the menu trigger with its label', () => {

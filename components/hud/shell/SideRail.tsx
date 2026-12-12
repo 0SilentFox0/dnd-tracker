@@ -170,6 +170,8 @@ export function SideRail({
     activeKey,
     labels,
     home,
+    brand,
+    settings,
     expansion,
 }: SideRailProps) {
     const { expanded, onToggle } = expansion;
@@ -182,25 +184,43 @@ export function SideRail({
         <TooltipProvider delayDuration={150}>
             <nav
                 aria-label={labels.nav}
-                className="flex min-h-full flex-col gap-2 px-3 pb-3"
+                className="flex min-h-full flex-col gap-3 px-3 pb-3"
             >
-                <div className="flex h-14 shrink-0 items-center">
-                    <WithTip label={labels.home} show={!expanded}>
-                        <Link
-                            href={home.href}
-                            aria-label={labels.home}
-                            className={ITEM}
+                <div className="flex h-12 shrink-0 items-center">
+                    <WithTip label={brand.label} show={!expanded}>
+                        <a
+                            href={brand.href}
+                            aria-label={brand.label}
+                            className={cn(ITEM, 'h-10')}
                         >
-                            <Row icon={home.icon} label={labels.home} expanded={expanded} />
-                        </Link>
+                            {brand.mark}
+                            <span
+                                aria-hidden
+                                className={cn(
+                                    'hud-sc min-w-0 flex-1 truncate text-left text-base text-hud-ink transition-opacity duration-[var(--motion-base)] motion-reduce:transition-none',
+                                    !expanded && 'opacity-0'
+                                )}
+                            >
+                                {brand.label}
+                            </span>
+                        </a>
                     </WithTip>
                 </div>
+                <WithTip label={labels.home} show={!expanded}>
+                    <Link
+                        href={home.href}
+                        aria-label={labels.home}
+                        className={ITEM}
+                    >
+                        <Row icon={home.icon} label={labels.home} expanded={expanded} />
+                    </Link>
+                </WithTip>
                 {groups.map((group) => (
                     <div
                         key={group.id}
                         data-rail-group={group.id}
                         data-tour={`rail.${group.id}`}
-                        className="flex w-full flex-col gap-2 border-t border-hud-rule/40 pt-3"
+                        className="flex w-full flex-col gap-3 border-t border-hud-rule/40 pt-4"
                     >
                         {group.entries.map((entry) =>
                             isViewFlyout(entry) ? (
@@ -221,7 +241,20 @@ export function SideRail({
                         )}
                     </div>
                 ))}
-                <div className="mt-auto flex w-full border-t border-hud-rule/40 pt-3">
+                <div className="mt-auto flex w-full flex-col gap-3 border-t border-hud-rule/40 pt-4">
+                    <WithTip label={settings.label} show={!expanded}>
+                        <Link
+                            href={settings.href}
+                            aria-label={settings.label}
+                            className={ITEM}
+                        >
+                            <Row
+                                icon={settings.icon}
+                                label={settings.label}
+                                expanded={expanded}
+                            />
+                        </Link>
+                    </WithTip>
                     <WithTip label={toggleLabel} show={!expanded}>
                         <button
                             type="button"

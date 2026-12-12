@@ -7,7 +7,7 @@ import {
     playerLibrarySectionsFor,
 } from '@/lib/constants/campaign-dashboard';
 
-export type RailGroupId = 'game' | 'heroes' | 'libraries';
+export type RailGroupId = 'game' | 'libraries' | 'extras';
 
 export interface RailLeaf {
     key: string;
@@ -28,27 +28,26 @@ export interface RailGroup {
 
 export const isFlyout = (e: RailEntry): e is RailFlyout => 'items' in e;
 
-const DM_GAME_ORDER = [
+const DM_CORE_ORDER = [
     'overview',
-    'scenario',
+    'characters',
     'battles',
     'world',
-    'show',
-    'music',
-    'graph',
-    'acquaintances',
-    'ai',
+    'scenario',
     'journal',
 ];
 
-const PLAYER_GAME_ORDER = [
+const DM_EXTRA_ORDER = ['show', 'music', 'acquaintances', 'graph', 'ai'];
+
+const PLAYER_CORE_ORDER = [
     'overview',
     'battle',
+    'my-character',
     'player-world',
-    'player-show',
-    'acquaintances',
     'journal',
 ];
+
+const PLAYER_EXTRA_ORDER = ['player-show', 'acquaintances'];
 
 export function campaignRailGroups({
     id,
@@ -87,14 +86,12 @@ export function campaignRailGroups({
 
     const libraries: DashboardSection[] = [];
 
-    let heroes: RailLeaf | undefined;
-
     if (isDM) {
         add({ key: 'world', href: `/campaigns/${id}/dm/world` });
 
         for (const s of dmRailSectionsFor(context)) {
             if (s.group === 'libraries') libraries.push(s);
-            else if (s.group === 'heroes') heroes = leafOf(s);
+            else if (s.group === 'heroes') available.set(s.key, leafOf(s));
             else add(leafOf(s));
         }
     } else {
@@ -106,7 +103,7 @@ export function campaignRailGroups({
         }
 
         for (const s of PLAYER_DASHBOARD_SECTIONS) {
-            if (s.key === 'my-character') heroes = leafOf(s);
+            if (s.key === 'my-character') available.set(s.key, leafOf(s));
             else add(leafOf(s));
         }
 
@@ -115,11 +112,12 @@ export function campaignRailGroups({
         }
     }
 
-    const game = (isDM ? DM_GAME_ORDER : PLAYER_GAME_ORDER).flatMap((key) => {
-        const leaf = available.get(key);
+    const ordered = (keys: string[]) =>
+        keys.flatMap((key) => {
+            const leaf = available.get(key);
 
-        return leaf ? [leaf] : [];
-    });
+            return leaf ? [leaf] : [];
+        });
 
     const inFlyout = (name: RailFlyout['key']) =>
         libraries.filter((s) => s.flyout === name).map(leafOf);
@@ -136,12 +134,18 @@ export function campaignRailGroups({
         ...flyout('character', inFlyout('character')),
         ...flyout('itemsMagic', inFlyout('itemsMagic')),
         ...libraries.filter((s) => !s.flyout).map(leafOf),
+        ...(isDM && !context.isTemplate
+            ? [{ key: 'compendium', href: `/campaigns/${id}/dm/compendium` }]
+            : []),
     ];
 
     const groups: RailGroup[] = [
-        { id: 'game', entries: game },
-        { id: 'heroes', entries: heroes ? [heroes] : [] },
+        { id: 'game', entries: ordered(isDM ? DM_CORE_ORDER : PLAYER_CORE_ORDER) },
         { id: 'libraries', entries: libraryEntries },
+        {
+            id: 'extras',
+            entries: ordered(isDM ? DM_EXTRA_ORDER : PLAYER_EXTRA_ORDER),
+        },
     ];
 
     return groups.filter((g) => g.entries.length > 0);

@@ -30,6 +30,7 @@ const rail = {
         expand: 'expand',
         collapse: 'collapse',
         skip: 'skip',
+    settings: 'settings',
     },
     names: { overview: 'Overview', world: 'World', journal: 'Journal' },
 };

@@ -26,23 +26,26 @@ const keysOf = (groups: RailGroup[], id: string) =>
     );
 
 describe('campaignRailGroups for the DM', () => {
-    it('lists game sections in order, then heroes, then libraries', () => {
+    it('orders by importance: core, libraries, extras', () => {
         const groups = campaignRailGroups(base);
 
-        expect(groups.map((g) => g.id)).toEqual(['game', 'heroes', 'libraries']);
+        expect(groups.map((g) => g.id)).toEqual(['game', 'libraries', 'extras']);
         expect(keysOf(groups, 'game')).toEqual([
             'overview',
-            'scenario',
+            'characters',
             'battles',
             'world',
-            'show',
-            'music',
-            'graph',
-            'acquaintances',
-            'ai',
+            'scenario',
             'journal',
         ]);
-        expect(keysOf(groups, 'heroes')).toEqual(['characters']);
+        expect(keysOf(groups, 'extras')).toEqual([
+            'show',
+            'music',
+            'acquaintances',
+            'graph',
+            'ai',
+        ]);
+        expect(keysOf(groups, 'libraries')).toContain('compendium');
     });
 
     it('points the DM world at the dm route and overview at the campaign root', () => {
@@ -123,10 +126,10 @@ describe('campaignRailGroups for a player', () => {
 
         expect(keysOf(groups, 'game')).toEqual([
             'overview',
-            'player-show',
+            'my-character',
             'journal',
         ]);
-        expect(keysOf(groups, 'heroes')).toEqual(['my-character']);
+        expect(keysOf(groups, 'extras')).toEqual(['player-show']);
     });
 
     it('adds battle and world when available', () => {
@@ -141,8 +144,8 @@ describe('campaignRailGroups for a player', () => {
         expect(game.map((e) => e.key)).toEqual([
             'overview',
             'battle',
+            'my-character',
             'player-world',
-            'player-show',
             'journal',
         ]);
         expect(game[1].href).toBe('/campaigns/c1/battles/b1');

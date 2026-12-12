@@ -21,9 +21,9 @@ export function HudShellHeader({
     return (
         <header
             data-app-header
-            className="game-shell-header hud-surface sticky top-0 z-50 border-b border-hud-rule bg-hud-page/80 backdrop-blur-xl"
+            className="game-shell-header hud-surface sticky top-0 z-50 border-b border-hud-rule bg-hud-page"
         >
-            <div className="game-shell-inner mx-auto flex h-14 max-w-[1400px] items-center gap-2 px-4 sm:gap-3">
+            <div className="game-shell-inner mx-auto flex h-12 max-w-[1400px] items-center gap-2 px-4 sm:gap-3">
                 {menu && (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -34,7 +34,7 @@ export function HudShellHeader({
                                 size="icon"
                                 aria-label={menu.label}
                                 className={cn(
-                                    'w-10 shrink-0 border-hud-rule text-hud-ink',
+                                    'w-9 shrink-0 border-hud-rule text-hud-ink',
                                     menu.className
                                 )}
                             >
@@ -50,7 +50,7 @@ export function HudShellHeader({
                     </DropdownMenu>
                 )}
                 {breadcrumb}
-                <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-2 [&_a]:min-h-10 [&_a]:min-w-10 [&_button]:min-h-10 [&_button]:min-w-10">
+                <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-2 [&_a]:min-h-9 [&_a]:min-w-9 [&_button]:min-h-9 [&_button]:min-w-9">
                     {actions}
                 </div>
             </div>
