@@ -19,6 +19,7 @@ describe('BIOMES', () => {
             b.water.deep,
             b.water.shallow,
             b.roadFamily,
+            b.clearing,
         ];
 
         for (const f of families) expect(floorCodes(f), f).not.toHaveLength(0);

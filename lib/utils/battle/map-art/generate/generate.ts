@@ -1,6 +1,7 @@
 import { connectivityPass } from './passes/connectivity';
 import { ambientFor, lightPass } from './passes/light';
 import { scatterPass } from './passes/scatter';
+import { sitePass } from './passes/site';
 import { terrainPass } from './passes/terrain';
 import { waterRoadPass } from './passes/water-road';
 import { BIOMES } from './biomes';
@@ -12,7 +13,6 @@ import { clipScene, type MapDims } from '@/lib/utils/battle/map-art/scene';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import type { MapArtScene } from '@/types/battle-map';
 
-// `params.site` is not generated yet (camp and village arrive in plan 2)
 export function generateOpenMap(params: GenParams, dims: MapDims): MapArtScene {
     if (validateGenParams(params, dims).length) throw new Error('invalid gen params');
 
@@ -24,6 +24,7 @@ export function generateOpenMap(params: GenParams, dims: MapDims): MapArtScene {
 
     terrainPass(d, params, biome, rnd);
     waterRoadPass(d, params, biome, rnd);
+    sitePass(d, params, biome, rnd);
     scatterPass(d, params, biome, rnd);
     connectivityPass(d, params, biome, rnd);
 

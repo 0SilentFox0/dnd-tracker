@@ -9,6 +9,8 @@ export interface BiomeDef {
     ground: readonly { family: string; weight: number }[];
     water: { deep: string; shallow: string };
     roadFamily: string;
+    /** floor family of a camp glade */
+    clearing: string;
     pool: readonly BiomePoolEntry[];
     /** fraction of free cells filled at density 'normal' */
     baseCover: number;
@@ -32,6 +34,7 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
         ],
         water: WATER,
         roadFamily: 'dirt-path',
+        clearing: 'grass',
         pool: [
             { stamp: 'tree-oak', weight: 5 },
             { stamp: 'tree-pine', weight: 4 },
@@ -52,6 +55,7 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
         ],
         water: WATER,
         roadFamily: 'dirt-path',
+        clearing: 'dirt',
         pool: [
             { stamp: 'bush', weight: 3 },
             { stamp: 'rock-small', weight: 2 },
@@ -71,6 +75,7 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
         ],
         water: WATER,
         roadFamily: 'dirt-path',
+        clearing: 'dirt',
         pool: [
             { stamp: 'tree-oak', weight: 3 },
             { stamp: 'bush', weight: 3 },
@@ -89,6 +94,7 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
         ],
         water: { deep: 'water-deep', shallow: 'ice' },
         roadFamily: 'gravel',
+        clearing: 'gravel',
         pool: [
             { stamp: 'tree-pine', weight: 4 },
             { stamp: 'boulder', weight: 2 },
