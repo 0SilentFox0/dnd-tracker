@@ -12,16 +12,6 @@ import {
     bonusActionSchema,
     castSpellSchema,
     counterWindowSchema,
-    mapBackgroundBodySchema,
-    mapDoorToggleSchema,
-    mapEdgeRemoveSchema,
-    mapFogSchema,
-    mapLightSchema,
-    mapMotionSchema,
-    mapTerrainSchema,
-    mapUpdateSchema,
-    mapWallsSchema,
-    mapWeatherSchema,
     mazeActionSchema,
     mazeMarkSchema,
     moveSchema,
@@ -29,6 +19,14 @@ import {
     patchParticipantSchema,
     zoneMoveSchema,
 } from '@/lib/schemas/battles';
+import { MAP_OPERATIONS } from '@/lib/server/battles/map-operations';
+import {
+    type BattleOperationParams,
+    type Definition,
+    type Loaded,
+    type Loader,
+    operation,
+} from '@/lib/server/battles/operation-factory';
 import { ContentError } from '@/lib/server/content/errors';
 import {
     systemBattleOperation,
@@ -38,36 +36,10 @@ import type { BattleOperationDeps } from '@/lib/server/systems/types';
 import {
     BattleAccess,
     type BattleMutationContext,
-    type RunBattleMutationOptions,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
 
-export type BattleOperationParams = {
-    id: string;
-    battleId: string;
-    participantId?: string;
-};
-type Definition = Omit<RunBattleMutationOptions<unknown>, 'params'>;
-type Loader = (params: BattleOperationParams) => Promise<Definition>;
-type Loaded<T> = Pick<RunBattleMutationOptions<T>, 'schema' | 'mutate'>;
-type Settings<T> = Omit<
-    RunBattleMutationOptions<T>,
-    'params' | 'schema' | 'mutate'
->;
-
-function operation<T>({
-    load,
-    ...settings
-}: Settings<T> & {
-    load: (params: BattleOperationParams) => Promise<Loaded<T>>;
-}): Loader {
-    return async (params) =>
-        ({
-            requireStatus: BattleStatus.ACTIVE,
-            ...settings,
-            ...(await load(params)),
-        }) as Definition;
-}
+export type { BattleOperationParams };
 
 export const mutateSystemOperation =
     (name: string, missing: string) =>
@@ -138,6 +110,7 @@ const abilityOperation = <T,>(load: () => Promise<Loaded<T>>) =>
     });
 
 const OPERATIONS: Record<string, Loader> = {
+    ...MAP_OPERATIONS,
     'ability-action': abilityOperation(async () => {
         const { abilityActionMutation } = await import(
             '@/lib/server/battles/mutations/ability-action/ability-action-mutation'
@@ -276,144 +249,6 @@ const OPERATIONS: Record<string, Loader> = {
                 schema: initiativeRollSchema,
                 mutate: initiativeRollMutation,
             };
-        },
-    }),
-    'map-terrain': operation({
-        access: DM,
-        rateLimitScope: 'mapTerrain',
-        load: async () => {
-            const { mapTerrainMutation } = await import(
-                '@/lib/server/battles/mutations/map-terrain/map-terrain-mutation'
-            );
-
-            return { schema: mapTerrainSchema, mutate: mapTerrainMutation };
-        },
-    }),
-    'map-walls': operation({
-        access: DM,
-        blockedByMode: true,
-        rateLimitScope: 'mapWalls',
-        load: async () => {
-            const { mapWallsMutation } = await import(
-                '@/lib/server/battles/mutations/map-walls/map-walls-mutation'
-            );
-
-            return { schema: mapWallsSchema, mutate: mapWallsMutation };
-        },
-    }),
-    'map-edge-remove': operation({
-        access: DM,
-        blockedByMode: true,
-        rateLimitScope: 'mapEdgeRemove',
-        load: async () => {
-            const { mapEdgeRemoveMutation } = await import(
-                '@/lib/server/battles/mutations/map-edge-remove/map-edge-remove-mutation'
-            );
-
-            return {
-                schema: mapEdgeRemoveSchema,
-                mutate: mapEdgeRemoveMutation,
-            };
-        },
-    }),
-    'map-fog': operation({
-        access: DM,
-        blockedByMode: true,
-        rateLimitScope: 'mapWalls',
-        load: async () => {
-            const { mapFogMutation } = await import(
-                '@/lib/server/battles/mutations/map-fog/map-fog-mutation'
-            );
-
-            return { schema: mapFogSchema, mutate: mapFogMutation };
-        },
-    }),
-    'map-door-toggle': operation({
-        access: MEMBER,
-        blockedByMode: true,
-        rateLimitScope: 'mapDoor',
-        load: async () => {
-            const { mapDoorToggleMutation } = await import(
-                '@/lib/server/battles/mutations/map-door-toggle/map-door-toggle-mutation'
-            );
-
-            return {
-                schema: mapDoorToggleSchema,
-                mutate: mapDoorToggleMutation,
-            };
-        },
-    }),
-    'map-update': operation({
-        access: DM,
-        rateLimitScope: 'mapUpdate',
-        load: async () => {
-            const { mapUpdateMutation } = await import(
-                '@/lib/server/battles/mutations/map-update/map-update-mutation'
-            );
-
-            return { schema: mapUpdateSchema, mutate: mapUpdateMutation };
-        },
-    }),
-    'map-background': operation({
-        access: DM,
-        rateLimitScope: 'mapBackground',
-        load: async ({ id }) => {
-            const { createMapBackgroundMutation } = await import(
-                '@/lib/server/battles/mutations/map-background/map-background-mutation'
-            );
-
-            return {
-                schema: mapBackgroundBodySchema,
-                mutate: createMapBackgroundMutation(id),
-            };
-        },
-    }),
-    'map-motion': operation({
-        access: DM,
-        rateLimitScope: 'mapMotion',
-        load: async () => {
-            const { mapMotionMutation } = await import(
-                '@/lib/server/battles/mutations/map-motion/map-motion-mutation'
-            );
-
-            return { schema: mapMotionSchema, mutate: mapMotionMutation };
-        },
-    }),
-    'map-light': operation({
-        access: DM,
-        rateLimitScope: 'mapLight',
-        load: async () => {
-            const { mapLightMutation } = await import(
-                '@/lib/server/battles/mutations/map-light/map-light-mutation'
-            );
-
-            return { schema: mapLightSchema, mutate: mapLightMutation };
-        },
-    }),
-    'map-look': operation({
-        access: DM,
-        rateLimitScope: 'mapLook',
-        load: async () => {
-            const { mapLookBodySchema } = await import(
-                '@/lib/schemas/look-parts'
-            );
-
-            const { mapLookMutation } = await import(
-                '@/lib/server/battles/mutations/map-look/map-look-mutation'
-            );
-
-            return { schema: mapLookBodySchema, mutate: mapLookMutation };
-        },
-    }),
-    'map-weather': operation({
-        access: DM,
-        rateLimitScope: 'mapWeather',
-        load: async () => {
-            const { mapWeatherMutation } = await import(
-                '@/lib/server/battles/mutations/map-weather/map-weather-mutation'
-            );
-
-            return { schema: mapWeatherSchema, mutate: mapWeatherMutation };
         },
     }),
     'plan-update': operation({

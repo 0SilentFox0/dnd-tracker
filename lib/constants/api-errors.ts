@@ -1,4 +1,5 @@
 import { OOC_API_ERRORS } from './api-errors-ooc';
+import { ZONE_MOVE_API_ERRORS } from './api-errors-zone-move';
 import { BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE } from './battle';
 import { MAP_LIMITS } from './map-limits';
 import {
@@ -21,6 +22,7 @@ import {
 
 export const API_ERRORS = {
     ...OOC_API_ERRORS,
+    ...ZONE_MOVE_API_ERRORS,
     UNAUTHORIZED: 'errors.unauthorized',
     FORBIDDEN: 'errors.forbidden',
     NOT_FOUND: 'errors.notFound',
@@ -125,7 +127,6 @@ export const API_ERRORS = {
     SPELL_RECHARGING: 'errors.spellRecharging',
     SPELL_UNTIL_NEXT_TURN: 'errors.spellUntilNextTurn',
     SPELL_LEGENDARY_ONLY: 'errors.spellLegendaryOnly',
-    GRANT_NO_SLOT: 'errors.grantNoSlot',
     ACTION_USED: 'errors.actionUsed',
     BONUS_ACTION_USED: 'errors.bonusActionUsed',
     OFF_HAND_NOT_ALLOWED: 'errors.offHandNotAllowed',
@@ -429,11 +430,6 @@ export const API_ERRORS = {
     BATTLE_PLAN_ITEM_NOT_FOUND: 'errors.battlePlanItemNotFound',
     BATTLE_NO_PARTICIPANTS: 'errors.battleNoParticipants',
     BATTLE_NO_SUCH_AURA: 'errors.battleNoSuchAura',
-    ZONE_MOVE_NO_ZONE: 'errors.zoneMoveNoZone',
-    ZONE_MOVE_NOT_MOVABLE: 'errors.zoneMoveNotMovable',
-    ZONE_MOVE_NO_ACTION: 'errors.zoneMoveNoAction',
-    ZONE_MOVE_TOO_FAR: 'errors.zoneMoveTooFar',
-    ZONE_MOVE_OFF_MAP: 'errors.zoneMoveOffMap',
     SEGMENT_NOT_FOUND: 'errors.segmentNotFound',
     BATTLE_NO_SUCH_LEGENDARY: 'errors.battleNoSuchLegendary',
     BATTLE_NO_SUCH_LEGENDARY_SPELL: 'errors.battleNoSuchLegendarySpell',
