@@ -147,6 +147,18 @@ export function campaignRailGroups({
     return groups.filter((g) => g.entries.length > 0);
 }
 
+export const railLeaves = (groups: RailGroup[]): RailLeaf[] =>
+    groups.flatMap((g) =>
+        g.entries.flatMap((e) => (isFlyout(e) ? e.items : [e]))
+    );
+
+export const railKeys = (groups: RailGroup[]): string[] =>
+    groups.flatMap((g) =>
+        g.entries.flatMap((e) =>
+            isFlyout(e) ? [e.key, ...e.items.map((i) => i.key)] : [e.key]
+        )
+    );
+
 const trimSlash = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
 
 export function activeRailKey(
@@ -157,19 +169,14 @@ export function activeRailKey(
 
     let best: RailLeaf | null = null;
 
-    for (const group of groups) {
-        for (const entry of group.entries) {
-            for (const leaf of isFlyout(entry) ? entry.items : [entry]) {
-                const matches =
-                    leaf.key === 'overview'
-                        ? path === leaf.href
-                        : path === leaf.href ||
-                          path.startsWith(`${leaf.href}/`);
+    for (const leaf of railLeaves(groups)) {
+        const matches =
+            leaf.key === 'overview'
+                ? path === leaf.href
+                : path === leaf.href || path.startsWith(`${leaf.href}/`);
 
-                if (matches && (!best || leaf.href.length > best.href.length)) {
-                    best = leaf;
-                }
-            }
+        if (matches && (!best || leaf.href.length > best.href.length)) {
+            best = leaf;
         }
     }
 

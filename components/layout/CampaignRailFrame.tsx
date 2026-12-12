@@ -22,23 +22,17 @@ import {
 const toView = (
     entry: RailEntry,
     names: Record<string, string>
-): RailViewEntry =>
-    isFlyout(entry)
-        ? {
-              key: entry.key,
-              icon: RAIL_ICONS[entry.key],
-              label: names[entry.key] ?? entry.key,
-              items: entry.items.map((i) => ({
-                  ...i,
-                  icon: RAIL_ICONS[i.key],
-                  label: names[i.key] ?? i.key,
-              })),
-          }
-        : {
-              ...entry,
-              icon: RAIL_ICONS[entry.key],
-              label: names[entry.key] ?? entry.key,
-          };
+): RailViewEntry => {
+    const decorate = <T extends { key: string }>(e: T) => ({
+        ...e,
+        icon: RAIL_ICONS[e.key],
+        label: names[e.key] ?? e.key,
+    });
+
+    return isFlyout(entry)
+        ? { ...decorate(entry), items: entry.items.map(decorate) }
+        : decorate(entry);
+};
 
 export function CampaignRailFrame({
     rail,

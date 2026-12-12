@@ -21,8 +21,8 @@ import { systemOfCampaign } from '@/lib/server/systems/campaign-system';
 import { campaignSectionContext } from '@/lib/utils/campaigns/game-navigation';
 import {
     campaignRailGroups,
-    isFlyout,
     type RailGroup,
+    railKeys,
 } from '@/lib/utils/campaigns/rail-model';
 import { isRuleSystemKey } from '@/lib/utils/rules/systems/meta';
 
@@ -43,10 +43,6 @@ async function railLabels(groups: RailGroup[]) {
         getTranslator(locale, 'dashboard'),
     ]);
 
-    const keys = groups.flatMap((g) =>
-        g.entries.flatMap((e) => (isFlyout(e) ? [e.key, ...e.items.map((i) => i.key)] : [e.key]))
-    );
-
     return {
         labels: {
             nav: common('gameNavigation.rail.label'),
@@ -54,7 +50,7 @@ async function railLabels(groups: RailGroup[]) {
             home: common('gameNavigation.rail.home'),
         },
         names: Object.fromEntries(
-            keys.map((key) => [
+            railKeys(groups).map((key) => [
                 key,
                 COMMON_LABELS[key]
                     ? common(COMMON_LABELS[key])
