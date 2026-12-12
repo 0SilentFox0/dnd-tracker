@@ -1,58 +1,21 @@
-import { mazeCells,type MazeGrid } from './grid';
-import { lookFloorGrid } from './look-paint';
+import { type MazeGrid } from './grid';
 import { lineClear } from './vision';
 
-import { MAZE_LIMITS } from '@/lib/constants/battle';
-import { EMISSIVE_FLOOR_CODES } from '@/lib/constants/map-art/emissive-floors';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import { lightsOf } from '@/lib/utils/battle/look/lights';
 import type { CanSeeScene } from '@/lib/utils/battle/vision/can-see';
 import { sightEnvOf } from '@/lib/utils/battle/vision/sight';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint, MazeConfig, MazeLight } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint, MapLight, MazeConfig } from '@/types/battle-grid';
 
-const EMISSIVE_COLOR = '#ff6a1f';
-
-const EMISSIVE_INTENSITY = 0.7;
-
-const sourceCache = new WeakMap<MazeConfig, MazeLight[]>();
-
-/** Lamps from `look.lights` plus one auto light per sampled emissive floor cell (lava). */
-export function mazeLightSources(grid: MazeGrid): MazeLight[] {
-    const cached = sourceCache.get(grid.maze);
-
-    if (cached) return cached;
-
-    const sources = computeSources(grid);
-
-    sourceCache.set(grid.maze, sources);
-
-    return sources;
-}
-
-function computeSources(grid: MazeGrid): MazeLight[] {
-    const { look } = grid.maze;
-
-    const floorAt = look && lookFloorGrid(look);
-
-    const emissive = floorAt
-        ? mazeCells(grid).filter((c) => EMISSIVE_FLOOR_CODES.has(floorAt(c.x, c.y)))
-        : [];
-
-    const stride = Math.max(1, Math.ceil(emissive.length / MAZE_LIMITS.emissiveLights));
-
-    const auto = emissive
-        .filter((_, i) => i % stride === 0)
-        .map((c) => ({
-            x: c.x,
-            y: c.y,
-            radius: MAZE_LIMITS.emissiveLightRadius,
-            color: EMISSIVE_COLOR,
-            intensity: EMISSIVE_INTENSITY,
-            flicker: 0,
-        }));
-
-    return [...(look?.lights ?? []), ...auto];
-}
+/** Lamps from `look.lights` plus auto lights from emissive floor cells (lava). */
+export const mazeLightSources = (grid: MazeGrid): readonly MapLight[] =>
+    lightsOf({
+        cols: grid.cols,
+        rows: grid.rows,
+        maze: grid.maze,
+        blocked: grid.blocked,
+    });
 
 const litCache = new WeakMap<MazeConfig, ReadonlySet<string>>();
 

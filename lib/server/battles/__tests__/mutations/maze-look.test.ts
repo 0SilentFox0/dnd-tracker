@@ -5,16 +5,16 @@ import { context, goblin, hero } from './fixtures';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 import { mazeActionSchema, mazeSchema } from '@/lib/schemas/battles';
 import { mazeMutation } from '@/lib/server/battles/mutations/maze/maze-mutation';
+import { paintCells } from '@/lib/utils/battle/look/paint';
 import {
     at,
     expectRejected,
     mazeMap,
     withMap,
 } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import { paintCells } from '@/lib/utils/battle/modes/maze/look-paint';
 import { shapeOutside } from '@/lib/utils/battle/modes/maze/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
-import type { BattleMapConfig, MazeLook } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLook } from '@/types/battle-grid';
 
 const ctx = (over: Parameters<typeof mazeMap>[0] = {}, cols = 8) =>
     withMap(
@@ -25,7 +25,7 @@ const ctx = (over: Parameters<typeof mazeMap>[0] = {}, cols = 8) =>
         mazeMap({ exit: { x: cols - 1, y: 0 }, ...over }, cols)
     );
 
-const look: MazeLook = {
+const look: MapLook = {
     floor: DEFAULT_ART.floor,
     wall: 'brick',
     zones: [{ rect: { x: 1, y: 1, w: 2, h: 2 }, floor: DEFAULT_ART.floor }],

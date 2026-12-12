@@ -6,7 +6,7 @@ import { Flame, Lamp, type LucideIcon, Moon } from 'lucide-react';
 import { MAZE_LIGHT_PRESETS } from '@/lib/constants/battle';
 import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
 import { UNIT } from '@/lib/utils/battle/grid';
-import type { MazeLight } from '@/types/battle-grid';
+import type { MapLight } from '@/types/battle-grid';
 
 const R = 24;
 
@@ -20,7 +20,7 @@ const PRESET_ICONS = {
 
 type PresetId = keyof typeof PRESET_ICONS;
 
-const presetOf = (l: MazeLight): PresetId =>
+const presetOf = (l: MapLight): PresetId =>
     (Object.keys(MAZE_LIGHT_PRESETS) as PresetId[]).find(
         (id) =>
             MAZE_LIGHT_PRESETS[id].intensity === l.intensity &&

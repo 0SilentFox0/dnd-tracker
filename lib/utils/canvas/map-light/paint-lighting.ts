@@ -2,7 +2,7 @@ import type { LightLevel } from '@/lib/constants/battle-light';
 import type { Point } from '@/lib/utils/battle/grid/edge-keys';
 import { rgba } from '@/lib/utils/canvas/map-art/paint-light';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { MazeLight } from '@/types/battle-grid';
+import type { MapLight } from '@/types/battle-grid';
 
 export const AMBIENT_DARKNESS: Record<LightLevel, number> = {
     bright: 0,
@@ -13,7 +13,7 @@ export const AMBIENT_DARKNESS: Record<LightLevel, number> = {
 const GLOW_ALPHA = 0.3;
 
 export interface LitLight {
-    light: MazeLight;
+    light: MapLight;
     polygon: Point[];
 }
 

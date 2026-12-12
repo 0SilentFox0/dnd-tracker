@@ -6,8 +6,8 @@ import { DEFAULT_MAZE_LOOK } from '@/lib/utils/battle/modes/maze/look';
 import type { AddParticipantData } from '@/types/battle-actions';
 import type {
     GridPoint,
+    MapLight,
     MazeDifficulty,
-    MazeLight,
     MazeShape,
 } from '@/types/battle-grid';
 
@@ -44,7 +44,7 @@ export interface MazeToolStateValue {
     teleportFrom: GridPoint | null;
     paint: MazePaintState;
     zoneFrom: GridPoint | null;
-    pendingLight: Omit<MazeLight, 'x' | 'y'> | null;
+    pendingLight: Omit<MapLight, 'x' | 'y'> | null;
 }
 
 export interface MazeToolState {

@@ -7,8 +7,8 @@ import { useMazeTools } from '../useMazeTools';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { lookFloorGrid } from '@/lib/utils/battle/look/paint';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import { lookFloorGrid } from '@/lib/utils/battle/modes/maze/look-paint';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type { MazeConfig } from '@/types/battle-grid';
 

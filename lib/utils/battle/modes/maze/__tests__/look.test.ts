@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_MAZE_LOOK, lookOf, mazeToArtScene } from '../look';
-import { paintCells } from '../look-paint';
 
+import { paintCells } from '@/lib/utils/battle/look/paint';
 import { deriveMechanics } from '@/lib/utils/battle/map-art';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { CHUNK_SIDE } from '@/lib/utils/battle/map-storage/chunk-key';

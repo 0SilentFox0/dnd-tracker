@@ -3,9 +3,7 @@ import { z } from 'zod';
 import {
     HAZARD_DICE_PATTERN,
     MAP_EDGES_PER_OP,
-    MAZE_DIFFICULTIES,
     MAZE_LIMITS,
-    MAZE_MARK_SYMBOLS,
     ParticipantSide,
     ParticipantSourceType,
     TURN_TIMER_RANGE,
@@ -16,15 +14,13 @@ import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
 import { MAP_BIOMES } from '@/lib/constants/map-biomes';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
-import { hexColorSchema } from '@/lib/schemas/common';
 import {
-    illusionGroupsSchema,
-    illusionPairsSchema,
-    mazeGenerateLayout,
-    mazeLookSchema,
-    mazeShapeSchema,
-    mazeStateFlags,
-} from '@/lib/schemas/maze-parts';
+    cellKeySchema,
+    edgeKeySchema,
+    mapCellSchema,
+} from '@/lib/schemas/grid-keys';
+import { lookLightSchema, mapLookSchema } from '@/lib/schemas/look-parts';
+import { mazeMarkSymbolSchema, mazeSchema } from '@/lib/schemas/maze-parts';
 import { STRIKE_RIDER_EFFECTS } from '@/lib/utils/abilities/schema';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import { edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
@@ -33,6 +29,9 @@ import { hasPlayableArea } from '@/lib/utils/battle/grid/map-editor';
 import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { ZoneTriggerSchema } from '@/lib/utils/spells/model/schema';
+
+export { edgeKeySchema, mapCellSchema } from '@/lib/schemas/grid-keys';
+export { mazeActionSchema, mazeSchema } from '@/lib/schemas/maze-parts';
 
 const MAP_BACKGROUND_PATTERN =
     /^(https:\/\/\S+|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
@@ -48,101 +47,12 @@ export const lightLevelSchema = z.enum(LIGHT_LEVELS);
 
 export const weatherKindSchema = z.enum(WEATHER_KINDS);
 
-export const mapCellSchema = z.object({
-    x: z.number().int().min(0).max(59),
-    y: z.number().int().min(0).max(59),
-});
-
-export const edgeKeySchema = z.string().regex(/^\d+:\d+:(e|s|n|ne|se)$/);
-
-const squareEdgeKeySchema = edgeKeySchema.refine((k) =>
-    edgeOnGrid('square', k)
-);
-
 export const doorStateSchema = z.object({
     open: z.boolean(),
     locked: z.boolean().optional(),
 });
 
-const cellKeySchema = z.string().regex(/^\d+:\d+$/);
-
 const terrainCells = z.array(cellKeySchema).max(MAP_LIMITS.maxTerrainCells);
-
-const mazeDifficultySchema = z.enum(MAZE_DIFFICULTIES);
-
-const mazeMarkSymbolSchema = z.enum(MAZE_MARK_SYMBOLS);
-
-
-export const mazeSchema = z.object({
-    shape: mazeShapeSchema.optional(),
-    look: mazeLookSchema.optional(),
-    walls: z.array(squareEdgeKeySchema).max(MAP_LIMITS.inlineMaxEdges),
-    exit: mapCellSchema.nullable(),
-    difficulty: mazeDifficultySchema,
-    teleports: z.array(z.tuple([mapCellSchema, mapCellSchema])).max(20),
-    fog: terrainCells,
-    marks: z
-        .record(
-            cellKeySchema,
-            z.object({
-                symbol: mazeMarkSymbolSchema,
-                color: hexColorSchema(),
-                by: z.string().max(64),
-            })
-        )
-        .refine(
-            (m) => Object.keys(m).length <= MAP_LIMITS.maxTerrainCells,
-            'battleSetup.validation.tooManyMarks'
-        ),
-    dark: z.boolean(),
-    ...mazeStateFlags,
-});
-
-const mazeFeatureCounts = {
-    teleportPairs: z.number().int().min(0).max(MAZE_LIMITS.teleportPairs),
-    fogPatches: z.number().int().min(0).max(MAZE_LIMITS.fogPatches),
-};
-
-const edgeBatch = z.array(squareEdgeKeySchema).max(MAZE_LIMITS.wallEdgesPerOp);
-
-export const mazeActionSchema = z.discriminatedUnion('op', [
-    z.object({
-        op: z.literal('generate'),
-        difficulty: mazeDifficultySchema,
-        ...mazeFeatureCounts,
-        exit: mapCellSchema.nullable(),
-        ...mazeGenerateLayout,
-    }),
-    z.object({ op: z.literal('look'), look: mazeLookSchema.nullable() }),
-    z.object({
-        op: z.literal('reshuffle'),
-        mode: z.enum(['walls', 'scatter', 'tunnel']),
-        ...mazeFeatureCounts,
-    }),
-    z.object({ op: z.literal('walls'), add: edgeBatch, remove: edgeBatch }),
-    z.object({ op: z.literal('exit'), cell: mapCellSchema }),
-    z.object({
-        op: z.literal('teleport'),
-        pair: z.tuple([mapCellSchema, mapCellSchema]).nullable(),
-        removeAt: mapCellSchema.optional(),
-    }),
-    z.object({
-        op: z.literal('fog'),
-        cells: z.array(cellKeySchema).max(MAZE_LIMITS.fogCellsPerOp),
-        on: z.boolean(),
-    }),
-    z.object({ op: z.literal('dark'), on: z.boolean() }),
-    z
-        .object({
-            op: z.literal('illusion'),
-            pairs: illusionPairsSchema.optional(),
-            groups: illusionGroupsSchema.optional(),
-        })
-        .refine(
-            (body) => body.pairs !== undefined || body.groups !== undefined
-        ),
-    z.object({ op: z.literal('scatterStarts') }),
-]);
 
 export const mazeMarkSchema = z.object({
     participantId: z.string(),
@@ -272,6 +182,8 @@ export const battleMapObject = z.object({
         .object({ x: z.number().min(0).lt(1), y: z.number().min(0).lt(1) })
         .optional(),
     maze: mazeSchema.nullable().optional(),
+    look: mapLookSchema.optional(),
+    lights: z.array(lookLightSchema).max(MAZE_LIMITS.lookLights).optional(),
     weather: weatherKindSchema.nullable().optional(),
     ambientLight: lightLevelSchema.optional(),
     motion: motionConfigSchema.nullable().optional(),

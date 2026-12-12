@@ -12,25 +12,25 @@ import {
 
 import { MAZE_LIGHT_PRESETS, MAZE_LIMITS } from '@/lib/constants/battle';
 import { samePoint } from '@/lib/utils/battle/grid';
-import { lookOf } from '@/lib/utils/battle/modes/maze';
 import {
     paintCells,
     paintRect,
-} from '@/lib/utils/battle/modes/maze/look-paint';
+} from '@/lib/utils/battle/look/paint';
+import { lookOf } from '@/lib/utils/battle/modes/maze';
 import type { MazeActionData } from '@/types/api';
 import type {
     GridPoint,
+    MapLight,
+    MapLook,
     MazeConfig,
-    MazeLight,
-    MazeLook,
 } from '@/types/battle-grid';
 
 export type MazeLightPresetId = keyof typeof MAZE_LIGHT_PRESETS;
 
-export type MazeLightParams = Omit<MazeLight, 'x' | 'y'>;
+export type MazeLightParams = Omit<MapLight, 'x' | 'y'>;
 
 export interface MazeLookTools {
-    current: MazeLook;
+    current: MapLook;
     brush: MazeBrush;
     floor: number;
     stroke: MazeCellStroke;

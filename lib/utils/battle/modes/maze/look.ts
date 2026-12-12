@@ -1,9 +1,9 @@
-import { lookFloorGrid } from './look-paint';
 import { shapeCells } from './shape';
 
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 import { canonicalEdge } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import { lookFloorGrid } from '@/lib/utils/battle/look/paint';
 import {
     encodeFloors,
     type FloorChunks,
@@ -14,7 +14,7 @@ import {
     CHUNK_SIDE,
     chunkKey,
 } from '@/lib/utils/battle/map-storage/chunk-key';
-import type { BattleMapConfig, MazeLook } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLook } from '@/types/battle-grid';
 import type { MapArtScene } from '@/types/battle-map';
 
 const RING_DIRS = [
@@ -24,14 +24,14 @@ const RING_DIRS = [
     ['w', -1, 0],
 ] as const;
 
-export const DEFAULT_MAZE_LOOK: MazeLook = {
+export const DEFAULT_MAZE_LOOK: MapLook = {
     floor: DEFAULT_ART.floor,
     wall: DEFAULT_ART.wall,
 };
 
 export const MAZE_WALL_THICKNESS = 0.125;
 
-export const lookOf = (maze: { look?: MazeLook }): MazeLook =>
+export const lookOf = (maze: { look?: MapLook }): MapLook =>
     maze.look ?? DEFAULT_MAZE_LOOK;
 
 export function mazeToArtScene(
