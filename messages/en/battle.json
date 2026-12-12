@@ -237,7 +237,8 @@
     },
     "sensors": {
       "eye": "Spell sensor"
-    }
+    },
+    "lightHint": "Without light or darkvision, enemies in the dark can't be targeted."
   },
   "result": {
     "title": {

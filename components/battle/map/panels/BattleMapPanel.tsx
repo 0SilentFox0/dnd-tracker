@@ -42,7 +42,14 @@ function BattleMapPanelContent({
     scene: NonNullable<ReturnType<typeof useBattleMapScene>>;
     onBusyChange?: (busy: boolean) => void;
 }) {
-    const { fogTool, placement, terrainTool, weatherTool, lightTool } = scene;
+    const {
+        fogTool,
+        placement,
+        terrainTool,
+        weatherTool,
+        lightTool,
+        lookTool,
+    } = scene;
 
     const modeTools = phone ? null : scene.modeTools;
 
@@ -50,12 +57,19 @@ function BattleMapPanelContent({
         placement?.active ||
         terrainTool?.active ||
         fogTool?.active ||
-        scene.modeTools?.toolActive
+        scene.modeTools?.toolActive ||
+        lookTool?.active
     );
 
     const mapTools = useMemo(
-        () => ({ weatherTool, lightTool, followTurn: scene.followTurn, fogTool }),
-        [weatherTool, lightTool, scene.followTurn, fogTool]
+        () => ({
+            weatherTool,
+            lightTool,
+            lookTool,
+            followTurn: scene.followTurn,
+            fogTool,
+        }),
+        [weatherTool, lightTool, lookTool, scene.followTurn, fogTool]
     );
 
     usePublishMapTools(mapTools);
@@ -127,6 +141,7 @@ function BattleMapPanelContent({
             edges: terrainEdges,
             doors: scene.doors,
             mode: modeTools,
+            look: lookTool?.editing ?? null,
             fog: fog.editing,
             dmView,
             lightViewers: fog.lightViewers,
@@ -136,6 +151,7 @@ function BattleMapPanelContent({
             terrainEdges,
             scene.doors,
             modeTools,
+            lookTool?.editing,
             fog.editing,
             fog.lightViewers,
             dmView,

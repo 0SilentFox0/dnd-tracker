@@ -82,4 +82,26 @@ describe('MapLightPicker', () => {
 
         expect(getByText(/70%/)).toBeTruthy();
     });
+
+    it.each([
+        ['bright', false],
+        ['dim', true],
+        ['darkness', true],
+    ] as const)('hint for %s: %s', (current, shown) => {
+        const { queryByText } = render(
+            <MapLightPicker
+                tool={{
+                    current,
+                    gridOpacity: 0.3,
+                    pending: false,
+                    choose: vi.fn(),
+                    setGridOpacity: vi.fn(),
+                }}
+            />
+        );
+
+        expect(
+            !!queryByText(/Без світла чи темнозору/)
+        ).toBe(shown);
+    });
 });

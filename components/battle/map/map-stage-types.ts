@@ -4,7 +4,12 @@ import type { TileRenderState } from './tiles/TileCanvas';
 import type { ArtPreviewState } from './battle-map-types';
 
 import type { SensorEye } from '@/components/battle/map/fog/MapSensorsLayer';
-import type { EdgeEditing, MapDoorsTool, ModeTools } from '@/lib/hooks/battle';
+import type {
+    EdgeEditing,
+    LookEditing,
+    MapDoorsTool,
+    ModeTools,
+} from '@/lib/hooks/battle';
 import type { GridWindow } from '@/lib/utils/battle/grid';
 import type { BattleParticipant } from '@/types/battle';
 import type {
@@ -38,6 +43,7 @@ export interface MapStageEditing {
     clickableBlocked?: boolean;
     showBlocked?: boolean;
     mode: ModeTools | null;
+    look?: LookEditing | null;
     edges?: EdgeEditing | null;
     doors?: MapDoorsTool | null;
     doorLocks?: boolean;

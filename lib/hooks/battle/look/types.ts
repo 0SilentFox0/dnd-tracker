@@ -25,7 +25,7 @@ export interface LookToolStateValue {
 export interface LookToolState {
     state: LookToolStateValue;
     open(
-        next: Partial<LookToolStateValue> & { tool: 'paint' | 'light' }
+        next: Partial<LookToolStateValue> & { tool: 'paint' | 'light' | 'none' }
     ): void;
     patch(next: { zoneFrom: GridPoint | null }): void;
 }
@@ -54,4 +54,31 @@ export interface LookTools {
         selectPreset(id: LookLightPresetId): void;
         set(patch: Partial<Pick<LookLightParams, 'radius' | 'color'>>): void;
     };
+}
+
+export type LookToolKind = 'none' | 'paint' | 'light';
+
+export interface ToolSlot {
+    panLocked: boolean;
+    toolActive: boolean;
+    paletteOpen: boolean;
+    clickCell(p: GridPoint): void;
+    closeTool(): void;
+    raw: unknown;
+}
+
+export interface LookEditing {
+    lights: readonly MapLight[];
+    picked: GridPoint | null;
+    pending: ReadonlyMap<string, GridPoint>;
+    stroke: ((cells: GridPoint[]) => void) | null;
+}
+
+export interface MapLookTool {
+    look: LookTools;
+    tool: LookToolKind;
+    setTool(t: LookToolKind): void;
+    active: boolean;
+    editing: LookEditing | null;
+    slot: ToolSlot;
 }

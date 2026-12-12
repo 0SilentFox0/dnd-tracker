@@ -1,6 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
+import {
+    useMapLookController,
+    useMapLookTool,
+} from '@/lib/hooks/battle/look';
 import { useExclusivePalettes } from '@/lib/hooks/battle/map-tools/useExclusivePalettes';
 import { useMapDmTools } from '@/lib/hooks/battle/map-tools/useMapDmTools';
 import { useMapEdgeSources } from '@/lib/hooks/battle/map-tools/useMapEdgeSources';
@@ -35,7 +39,24 @@ export function useMapSceneTools({
 
     const modeTools = useModeTools(map);
 
-    const modeToolActive = !!modeTools?.toolActive;
+    const lookController = useMapLookController({
+        map,
+        mutation: actions.mapLook,
+    });
+
+    const grid = useMemo(
+        () => ({ cols: map?.cols ?? 0, rows: map?.rows ?? 0 }),
+        [map?.cols, map?.rows]
+    );
+
+    const lookTool = useMapLookTool({
+        controller: isDM && map && !modeTools ? lookController : null,
+        grid,
+    });
+
+    const toolSlot = modeTools ?? lookTool?.slot ?? null;
+
+    const modeToolActive = !!toolSlot?.toolActive;
 
     const { placing, placingId, setPlacingOn, setPlacingId, stopPlacing } =
         useMapPlacing(isDM, modeToolActive);
@@ -78,7 +99,7 @@ export function useMapSceneTools({
 
     const { close: closeTerrain } = terrainTool;
 
-    const closeModeTool = modeTools?.closeTool;
+    const closeModeTool = toolSlot?.closeTool;
 
     const togglePlacing = useCallback(() => {
         setPlacingOn(!placing);
@@ -100,7 +121,7 @@ export function useMapSceneTools({
         });
 
     useExclusivePalettes({
-        mode: { active: !!modeTools?.paletteOpen, close: closeModeTool },
+        mode: { active: !!toolSlot?.paletteOpen, close: closeModeTool },
         terrain: { active: terrainTool.active, close: closeTerrain },
         weather: { active: !!weatherTool?.active, close: weatherTool?.close },
         motion: { active: !!motionTool?.active, close: motionTool?.close },
@@ -138,6 +159,8 @@ export function useMapSceneTools({
 
     return {
         modeTools,
+        lookTool,
+        toolSlot,
         modeToolActive,
         placing,
         placingId,

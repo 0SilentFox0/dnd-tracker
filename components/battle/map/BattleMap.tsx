@@ -75,7 +75,11 @@ export function BattleMap({
             (editing.fog.brush === 'brush' || editing.fog.brush === 'erase')
     );
 
-    const painting = terrainPainting || fogPainting;
+    const lookEditing = editing.look ?? null;
+
+    const lookStroke = lookEditing?.stroke ?? null;
+
+    const painting = terrainPainting || fogPainting || !!lookStroke;
 
     const drawing = painting || edges !== null || !!editing.fog?.active;
 
@@ -98,10 +102,11 @@ export function BattleMap({
 
     const onPaintStroke = useCallback(
         (cells: GridPoint[]) => {
-            if (fogPainting) editing.fog?.onStroke(cells);
+            if (lookStroke) lookStroke(cells);
+            else if (fogPainting) editing.fog?.onStroke(cells);
             else actions?.onStroke?.(cells);
         },
-        [fogPainting, editing.fog, actions]
+        [lookStroke, fogPainting, editing.fog, actions]
     );
 
     const { svgRef, preview, onStrokeStart } = useStrokePaint({
@@ -257,6 +262,7 @@ export function BattleMap({
             clickableBlocked,
             showBlocked,
             mode: modeTools,
+            look: lookEditing,
             edges,
             doors,
             doorLocks,
@@ -270,6 +276,7 @@ export function BattleMap({
             clickableBlocked,
             showBlocked,
             modeTools,
+            lookEditing,
             edges,
             doors,
             doorLocks,

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { TexturePalette, type TextureTarget } from './TexturePalette';
 
 import { RangeRow } from '@/components/battle/setup/map/shared/RangeRow';
-import { HudSegmented } from '@/components/hud';
+import { HudSegmented, HudToggleChip, HudToolbar } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +14,7 @@ import { LOOK_LIMITS } from '@/lib/constants/battle';
 import type {
     LookBrush,
     LookLightPresetId,
+    LookToolKind,
     LookTools,
 } from '@/lib/hooks/battle';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -40,9 +41,11 @@ const PRESETS = [
 export function LookPanel({
     look,
     tool,
+    onToolChange,
 }: {
     look: Omit<LookTools, 'stroke'>;
-    tool: 'paint' | 'light';
+    tool: LookToolKind;
+    onToolChange?: (tool: LookToolKind) => void;
 }) {
     const t = useTranslations('battleDm.look');
 
@@ -54,9 +57,30 @@ export function LookPanel({
 
     const lights = tool === 'light';
 
+    const paint = tool === 'paint';
+
+    const toggle = (next: 'paint' | 'light') =>
+        onToolChange?.(tool === next ? 'none' : next);
+
     return (
         <div className="space-y-3 text-xs">
-            {!lights && (
+            {onToolChange && (
+                <HudToolbar className="border-0 bg-transparent p-0">
+                    <HudToggleChip
+                        active={paint}
+                        onClick={() => toggle('paint')}
+                    >
+                        {tMaps('editor.art.floorMaterial')}
+                    </HudToggleChip>
+                    <HudToggleChip
+                        active={lights}
+                        onClick={() => toggle('light')}
+                    >
+                        {tMaps('editor.art.lights')}
+                    </HudToggleChip>
+                </HudToolbar>
+            )}
+            {paint && (
                 <section className="space-y-2">
                     <HudSegmented
                         id="look-target"
@@ -141,7 +165,7 @@ export function LookPanel({
                     </Label>
                 </section>
             )}
-            {!lights && (
+            {paint && (
                 <Button size="sm" variant="outline" onClick={look.reset}>
                     {t('reset')}
                 </Button>

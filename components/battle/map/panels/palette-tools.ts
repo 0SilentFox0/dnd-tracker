@@ -83,6 +83,8 @@ export function activeToolOf(scene: BattleMapScene): DmToolId | null {
 
     if (scene.motionTool?.active) return 'motion';
 
+    if (scene.lookTool?.active) return 'light';
+
     if (scene.modeTools?.paletteOpen || scene.modeTools?.toolActive)
         return 'modeTools';
 

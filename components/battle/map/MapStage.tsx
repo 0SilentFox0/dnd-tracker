@@ -21,6 +21,7 @@ import { MapBackground } from './layers/MapBackground';
 import { StrokeLayer, TemplateLayer } from './layers/MapLayers';
 import { MapTokensLayer } from './layers/MapTokensLayer';
 import { WallsLayer } from './layers/WallsLayer';
+import { LookLayer } from './look/LookLayer';
 import { MapEffectsLayer } from './tiles/MapEffectsLayer';
 import { TileCanvas } from './tiles/TileCanvas';
 import { RangedHint } from './tokens/RangedHint';
@@ -74,6 +75,7 @@ function MapStageImpl({
         clickableBlocked,
         showBlocked,
         mode: modeTools,
+        look,
         edges,
         doors: doorsTool,
         doorLocks,
@@ -85,7 +87,7 @@ function MapStageImpl({
     } = editing;
 
     const doorPress =
-        doorsTool && !painting && !edges && !modeTools?.toolActive
+        doorsTool && !painting && !edges && !look && !modeTools?.toolActive
             ? doorsTool.press
             : undefined;
 
@@ -200,7 +202,12 @@ function MapStageImpl({
     const tokensState = {
         rotated,
         painting,
-        passAll: painting || !!edges || !!modeTools?.toolActive || !!fogActive,
+        passAll:
+            painting ||
+            !!edges ||
+            !!look ||
+            !!modeTools?.toolActive ||
+            !!fogActive,
         movingId,
     };
 
@@ -298,6 +305,7 @@ function MapStageImpl({
                         editing={modeTools?.toolActive ? modeTools.raw : null}
                     />
                 )}
+                {look && <LookLayer grid={grid} editing={look} rotated={rotated} />}
                 <TemplateLayer
                     grid={grid}
                     marks={view?.marks}
