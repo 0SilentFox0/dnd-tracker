@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useMemo, useState } from 'react';
 
-import { DEFAULT_MAZE_LOOK } from '@/lib/utils/battle/modes/maze/look';
+import type { LookBrush } from '@/lib/hooks/battle/look';
+import { DEFAULT_MAP_LOOK } from '@/lib/utils/battle/look/default-look';
 import type { AddParticipantData } from '@/types/battle-actions';
 import type {
     GridPoint,
@@ -21,7 +22,7 @@ export type MazeTool =
     | 'light'
     | 'placeUnit';
 
-export type MazeBrush = 'cell' | 'zone' | 'all';
+export type MazeBrush = LookBrush;
 
 export interface MazePaintState {
     brush: MazeBrush;
@@ -57,7 +58,7 @@ export const IDLE_MAZE_TOOL: MazeToolStateValue = {
     pendingUnit: null,
     pendingGenerate: null,
     teleportFrom: null,
-    paint: { brush: 'cell', floor: DEFAULT_MAZE_LOOK.floor },
+    paint: { brush: 'cell', floor: DEFAULT_MAP_LOOK.floor },
     zoneFrom: null,
     pendingLight: null,
 };

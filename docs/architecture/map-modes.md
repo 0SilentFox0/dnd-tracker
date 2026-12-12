@@ -36,7 +36,7 @@ The first mode: pure geometry/vision/generator, server wake-up in `afterMutation
 
 - **Камера:** ДМ-зум не обмежений 100%; гравцю — фіксоване вікно навколо героя (`lib/constants/battle.ts`, `useMapCamera`/`camera.ts`); прозорість сітки — через `map-light`-мутацію (`MapLightPicker`).
 - **Вигляд = плитка:** `MazeLook.paint` — RLE-чанки підлоги (`look-paint.ts`: `lookFloorGrid` кешований по обʼєкту `look`, `paintCells`/`paintRect`/`fitPaint`); пріоритет paint > zones > `floor`. Валідація — `maze-look-op.ts` (op `look`), обрізання при зміні розміру — `fitLook`.
-- **UI:** бічна панель `MazeLookPanel` (пензель клітинка/зона/усе, `MazeTexturePalette`, `MazeCellPainter`, розділ світла) замість модалки; логіка в `useMazeLook`/`useMazeCellStroke`; світло — через `tools.look.light`.
+- **UI:** бічна панель `LookPanel` (пензель клітинка/зона/усе, `TexturePalette`, розділ світла; `components/battle/map/look/`) замість модалки; `MazeCellPainter` лишається в maze; спільна логіка в `lib/hooks/battle/look/` (`useLook` над `LookController`, `useLookStroke`), maze-адаптери `useMazeLook`/`useMazeCellStroke`; світло — через `tools.look.light`.
 - **Стіни:** скруглені кути, малювання `beginPath` (не `Path2D`) у `paint-walls.ts`.
 - **Setup:** тип карти «Лабіринт» — `MazeSetupPanel` + `mazeSetupMap` (`modes/maze/setup.ts`, чиста; лампи `scatterMazeLights`), `useMazeSetup`; core бачить лише шви `ModeSection`/`QuickStartTile`/`MapQuickStart` (quickStart-плитка), без `setSize`.
 

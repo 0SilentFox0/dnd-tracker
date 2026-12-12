@@ -74,6 +74,16 @@ export { useDiceStyleResolver } from './fx/useDiceStyleResolver';
 export { useFxEnabled } from './fx/useFxEnabled';
 export { useFxImpacts } from './fx/useFxImpacts';
 export { useHitChange, useHitFx } from './fx/useHitFx';
+export type {
+    LookBrush,
+    LookController,
+    LookLightParams,
+    LookLightPresetId,
+    LookStroke,
+    LookTools,
+    LookToolState,
+    LookToolStateValue,
+} from './look';
 export { useBattleMapFog } from './map-tools/useBattleMapFog';
 export { type EdgeEditing, useEdgeStroke } from './map-tools/useEdgeStroke';
 export { useFogMemory } from './map-tools/useFogMemory';

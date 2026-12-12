@@ -7,7 +7,7 @@ import { TILE_CATALOG, tileAssetPath } from '@/lib/constants/tilesets/catalog';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 
-export type MazeTextureTarget = 'floor' | 'wall';
+export type TextureTarget = 'floor' | 'wall';
 
 interface Swatch {
     id: string;
@@ -30,12 +30,12 @@ const WALLS = WALL_MATERIALS.flatMap(({ id, texture }) => {
     return tile ? [{ id, tile }] : [];
 });
 
-export function MazeTexturePalette({
+export function TexturePalette({
     target,
     selected,
     onSelect,
 }: {
-    target: MazeTextureTarget;
+    target: TextureTarget;
     selected: string;
     onSelect: (id: string) => void;
 }) {

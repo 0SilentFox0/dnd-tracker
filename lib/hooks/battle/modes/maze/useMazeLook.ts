@@ -1,57 +1,33 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 
-import { type MazeCellStroke, useMazeCellStroke } from './useMazeCellStroke';
-import {
-    IDLE_MAZE_TOOL,
-    type MazeBrush,
-    type MazeToolState,
-    type MazeToolStateValue,
-} from './useMazeToolState';
+import { useMazeCellStroke } from './useMazeCellStroke';
+import { IDLE_MAZE_TOOL, type MazeToolState } from './useMazeToolState';
 
-import { MAZE_LIGHT_PRESETS, MAZE_LIMITS } from '@/lib/constants/battle';
-import { samePoint } from '@/lib/utils/battle/grid';
 import {
-    paintCells,
-    paintRect,
-} from '@/lib/utils/battle/look/paint';
+    type LookController,
+    type LookLightParams,
+    type LookLightPresetId,
+    type LookTools,
+    type LookToolState,
+    useLook,
+} from '@/lib/hooks/battle/look';
 import { lookOf } from '@/lib/utils/battle/modes/maze';
 import type { MazeActionData } from '@/types/api';
-import type {
-    GridPoint,
-    MapLight,
-    MapLook,
-    MazeConfig,
-} from '@/types/battle-grid';
+import type { MapLight, MazeConfig } from '@/types/battle-grid';
 
-export type MazeLightPresetId = keyof typeof MAZE_LIGHT_PRESETS;
+export type MazeLightPresetId = LookLightPresetId;
 
-export type MazeLightParams = Omit<MapLight, 'x' | 'y'>;
+export type MazeLightParams = LookLightParams;
 
-export interface MazeLookTools {
-    current: MapLook;
-    brush: MazeBrush;
-    floor: number;
-    stroke: MazeCellStroke;
-    zoneFrom: GridPoint | null;
-    setBrush(brush: MazeBrush): void;
-    pickFloor(code: number): void;
-    pickWall(id: string): void;
-    reset(): void;
-    clickZone(p: GridPoint): void;
-    clickLight(p: GridPoint): void;
-    light: {
-        params: MazeLightParams;
-        preset: MazeLightPresetId | null;
-        selectPreset(id: MazeLightPresetId): void;
-        set(patch: Partial<Pick<MazeLightParams, 'radius' | 'color'>>): void;
-    };
+export interface MazeLookTools extends Omit<LookTools, 'stroke'> {
+    stroke: ReturnType<typeof useMazeCellStroke>;
 }
 
 type Send = (data: MazeActionData, onSettled?: () => void) => void;
 
-const PRESET_IDS = Object.keys(MAZE_LIGHT_PRESETS) as MazeLightPresetId[];
+const NO_LIGHTS: readonly MapLight[] = [];
 
 export function useMazeLook({
     maze,
@@ -64,156 +40,37 @@ export function useMazeLook({
     toolState: MazeToolState;
     send: Send;
 }): MazeLookTools {
-    const current = useMemo(() => lookOf(maze ?? {}), [maze]);
+    const look = maze?.look;
+
+    const controller = useMemo<LookController>(() => {
+        const current = lookOf(maze ?? {});
+
+        return {
+            look,
+            lights: look?.lights ?? NO_LIGHTS,
+            pending: false,
+            setLook: (next, onSettled) =>
+                send({ op: 'look', look: next }, onSettled),
+            setLights: (lights, onSettled) =>
+                send({ op: 'look', look: { ...current, lights } }, onSettled),
+        };
+    }, [maze, look, send]);
 
     const { paint, pendingLight, zoneFrom } = state;
 
-    const params: MazeLightParams = pendingLight ?? MAZE_LIGHT_PRESETS.torch;
-
-    const open = useCallback(
-        (next: Partial<MazeToolStateValue>) =>
-            patch({ ...IDLE_MAZE_TOOL, paint, pendingLight, ...next }),
-        [patch, paint, pendingLight]
-    );
-
-    const stroke = useMazeCellStroke(
-        useCallback(
-            (cells, onSettled) =>
-                send(
-                    {
-                        op: 'look',
-                        look: paintCells(current, cells, paint.floor, grid),
-                    },
-                    onSettled
-                ),
-            [send, current, paint.floor, grid]
-        )
-    );
-
-    const setBrush = useCallback(
-        (brush: MazeBrush) =>
-            open({ tool: 'paint', paint: { ...paint, brush } }),
-        [open, paint]
-    );
-
-    const pickFloor = useCallback(
-        (floor: number) => {
-            if (paint.brush === 'all')
-                send({
-                    op: 'look',
-                    look: { ...current, floor, paint: undefined, zones: [] },
-                });
-
-            open({ tool: 'paint', paint: { ...paint, floor } });
-        },
-        [send, current, open, paint]
-    );
-
-    const pickWall = useCallback(
-        (wall: string) =>
-            send({ op: 'look', look: { ...current, wall, zones: [] } }),
-        [send, current]
-    );
-
-    const reset = useCallback(() => send({ op: 'look', look: null }), [send]);
-
-    const clickZone = useCallback(
-        (p: GridPoint) => {
-            if (paint.brush !== 'zone') return;
-
-            if (!zoneFrom) {
-                patch({ zoneFrom: p });
-
-                return;
-            }
-
-            const rect = {
-                x: Math.min(zoneFrom.x, p.x),
-                y: Math.min(zoneFrom.y, p.y),
-                w: Math.abs(zoneFrom.x - p.x) + 1,
-                h: Math.abs(zoneFrom.y - p.y) + 1,
-            };
-
-            send({
-                op: 'look',
-                look: paintRect(current, rect, paint.floor, grid),
-            });
-            patch({ zoneFrom: null });
-        },
-        [paint, zoneFrom, send, current, grid, patch]
-    );
-
-    const clickLight = useCallback(
-        (p: GridPoint) => {
-            if (!pendingLight) return;
-
-            const lights = current.lights ?? [];
-
-            const without = lights.filter((l) => !samePoint(l, p));
-
-            send({
-                op: 'look',
-                look: {
-                    ...current,
-                    lights:
-                        without.length < lights.length
-                            ? without
-                            : [...lights, { ...pendingLight, ...p }].slice(
-                                  -MAZE_LIMITS.lookLights
-                              ),
-                },
-            });
-        },
-        [pendingLight, current, send]
-    );
-
-    const light = useMemo(
+    const toolState = useMemo<LookToolState>(
         () => ({
-            params,
-            preset:
-                state.tool === 'light'
-                    ? (PRESET_IDS.find(
-                          (id) =>
-                              MAZE_LIGHT_PRESETS[id].intensity ===
-                                  params.intensity &&
-                              MAZE_LIGHT_PRESETS[id].flicker === params.flicker
-                      ) ?? null)
-                    : null,
-            selectPreset: (id: MazeLightPresetId) =>
-                open({ tool: 'light', pendingLight: { ...MAZE_LIGHT_PRESETS[id] } }),
-            set: (next: Partial<Pick<MazeLightParams, 'radius' | 'color'>>) =>
-                open({ tool: 'light', pendingLight: { ...params, ...next } }),
+            state: { tool: state.tool, paint, zoneFrom, pendingLight },
+            open: (next) =>
+                patch({ ...IDLE_MAZE_TOOL, paint, pendingLight, ...next }),
+            patch,
         }),
-        [params, state.tool, open]
+        [state.tool, paint, zoneFrom, pendingLight, patch]
     );
 
-    return useMemo(
-        () => ({
-            current,
-            brush: paint.brush,
-            floor: paint.floor,
-            stroke,
-            zoneFrom,
-            setBrush,
-            pickFloor,
-            pickWall,
-            reset,
-            clickZone,
-            clickLight,
-            light,
-        }),
-        [
-            current,
-            paint,
-            stroke,
-            zoneFrom,
-            setBrush,
-            pickFloor,
-            pickWall,
-            reset,
-            clickZone,
-            clickLight,
-            light,
-        ]
-    );
+    const tools = useLook({ controller, grid, toolState });
+
+    const stroke = useMazeCellStroke(tools.stroke);
+
+    return useMemo(() => ({ ...tools, stroke }), [tools, stroke]);
 }

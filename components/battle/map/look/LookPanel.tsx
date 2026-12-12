@@ -3,78 +3,77 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import {
-    MazeTexturePalette,
-    type MazeTextureTarget,
-} from './MazeTexturePalette';
+import { TexturePalette, type TextureTarget } from './TexturePalette';
 
 import { RangeRow } from '@/components/battle/setup/map/shared/RangeRow';
 import { HudSegmented } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MAZE_LIMITS } from '@/lib/constants/battle';
+import { LOOK_LIMITS } from '@/lib/constants/battle';
 import type {
-    MazeBrush,
-    MazeLightPresetId,
-    MazeTools,
-} from '@/lib/hooks/battle/modes/maze';
+    LookBrush,
+    LookLightPresetId,
+    LookTools,
+} from '@/lib/hooks/battle';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
-const BRUSHES = ['cell', 'zone', 'all'] as const satisfies readonly MazeBrush[];
+const BRUSHES = ['cell', 'zone', 'all'] as const satisfies readonly LookBrush[];
 
 const BRUSH_KEYS = {
     cell: 'applyCell',
     zone: 'applyZone',
     all: 'applyAll',
-} as const satisfies Record<MazeBrush, string>;
+} as const satisfies Record<LookBrush, string>;
 
 const TARGETS = [
     'floor',
     'wall',
-] as const satisfies readonly MazeTextureTarget[];
+] as const satisfies readonly TextureTarget[];
 
 const PRESETS = [
     'torch',
     'lantern',
     'moon',
-] as const satisfies readonly MazeLightPresetId[];
+] as const satisfies readonly LookLightPresetId[];
 
-export function MazeLookPanel({ tools }: { tools: MazeTools }) {
-    const t = useTranslations('battleDm.maze.look');
-
-    const tHints = useTranslations('battleDm.maze.hints');
+export function LookPanel({
+    look,
+    tool,
+}: {
+    look: Omit<LookTools, 'stroke'>;
+    tool: 'paint' | 'light';
+}) {
+    const t = useTranslations('battleDm.look');
 
     const tMaps = useTranslator('maps');
 
-    const { look } = tools;
-
-    const [target, setTarget] = useState<MazeTextureTarget>('floor');
+    const [target, setTarget] = useState<TextureTarget>('floor');
 
     const { params, preset } = look.light;
 
-    const lights = tools.state.tool === 'light';
+    const lights = tool === 'light';
 
     return (
-        <div
-            data-slot="maze-look-panel"
-            className="pointer-events-auto max-h-[60vh] w-72 max-w-full space-y-3 overflow-y-auto rounded-lg border border-hud-rule bg-black/70 p-2 text-xs"
-        >
+        <div className="space-y-3 text-xs">
             {!lights && (
                 <section className="space-y-2">
                     <HudSegmented
-                        id="maze-look-target"
-                        label={t('floor')}
+                        id="look-target"
+                        label={tMaps('editor.art.floorMaterial')}
                         value={target}
                         onValueChange={setTarget}
                         options={TARGETS.map((value) => ({
                             value,
-                            label: t(value),
+                            label:
+                                value === 'floor'
+                                    ? tMaps('editor.art.floorMaterial')
+                                    : t(value),
                         }))}
                     />
                     {target === 'floor' && (
                         <HudSegmented
-                            id="maze-look-brush"
+                            id="look-brush"
                             label={t('applyZone')}
                             value={look.brush}
                             onValueChange={look.setBrush}
@@ -84,7 +83,7 @@ export function MazeLookPanel({ tools }: { tools: MazeTools }) {
                             }))}
                         />
                     )}
-                    <MazeTexturePalette
+                    <TexturePalette
                         target={target}
                         selected={
                             target === 'floor'
@@ -101,7 +100,7 @@ export function MazeLookPanel({ tools }: { tools: MazeTools }) {
             )}
             {lights && (
                 <section className="space-y-2">
-                    <Label>{t('lights')}</Label>
+                    <Label>{tMaps('editor.art.lights')}</Label>
                     <div className="flex flex-wrap gap-1.5">
                         {PRESETS.map((id) => (
                             <Button
@@ -116,19 +115,19 @@ export function MazeLookPanel({ tools }: { tools: MazeTools }) {
                         ))}
                     </div>
                     <RangeRow
-                        id="maze-light-radius"
+                        id="look-light-radius"
                         label={tMaps('editor.art.lightRadius', {
                             value: params.radius,
                         })}
                         value={params.radius}
                         range={{
                             min: 1,
-                            max: MAZE_LIMITS.lightRadius,
+                            max: LOOK_LIMITS.lightRadius,
                             step: 1,
                         }}
                         onChange={(radius) => look.light.set({ radius })}
                     />
-                    <p className="text-hud-muted">{tHints('light')}</p>
+                    <p className="text-hud-muted">{t('lampHint')}</p>
                     <Label className="flex items-center gap-2">
                         {tMaps('editor.art.lightColor')}
                         <Input

@@ -3,10 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { Flame, Lamp, type LucideIcon, Moon } from 'lucide-react';
 
-import { MAZE_LIGHT_PRESETS } from '@/lib/constants/battle';
-import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
-import { UNIT } from '@/lib/utils/battle/grid';
-import type { MapLight } from '@/types/battle-grid';
+import { LOOK_LIGHT_PRESETS } from '@/lib/constants/battle';
+import { cellCenter } from '@/lib/utils/battle/grid';
+import type { GridKind, GridPoint, MapLight } from '@/types/battle-grid';
 
 const R = 24;
 
@@ -16,47 +15,47 @@ const PRESET_ICONS = {
     torch: Flame,
     lantern: Lamp,
     moon: Moon,
-} as const satisfies Record<keyof typeof MAZE_LIGHT_PRESETS, LucideIcon>;
+} as const satisfies Record<keyof typeof LOOK_LIGHT_PRESETS, LucideIcon>;
 
 type PresetId = keyof typeof PRESET_ICONS;
 
 const presetOf = (l: MapLight): PresetId =>
-    (Object.keys(MAZE_LIGHT_PRESETS) as PresetId[]).find(
+    (Object.keys(LOOK_LIGHT_PRESETS) as PresetId[]).find(
         (id) =>
-            MAZE_LIGHT_PRESETS[id].intensity === l.intensity &&
-            MAZE_LIGHT_PRESETS[id].flicker === l.flicker
+            LOOK_LIGHT_PRESETS[id].intensity === l.intensity &&
+            LOOK_LIGHT_PRESETS[id].flicker === l.flicker
     ) ?? 'torch';
 
-export function MazeLampMarkers({
-    tools,
+export function LampMarkers({
+    lights,
+    grid,
     rotated,
+    onPick,
 }: {
-    tools: MazeTools;
+    lights: readonly MapLight[];
+    grid?: GridKind;
     rotated: boolean;
+    onPick?: (p: GridPoint) => void;
 }) {
-    const t = useTranslations('battleDm.maze.look');
-
-    const lights = tools.look.current.lights ?? [];
+    const t = useTranslations('battleDm.look');
 
     if (lights.length === 0) return null;
 
-    const clickable = tools.state.tool === 'light';
+    const clickable = !!onPick;
 
     return (
-        <g data-maze-lamps="" pointerEvents={clickable ? undefined : 'none'}>
+        <g data-look-lamps="" pointerEvents={clickable ? undefined : 'none'}>
             {lights.map((l) => {
                 const id = presetOf(l);
 
                 const Icon = PRESET_ICONS[id];
 
-                const cx = l.x * UNIT + UNIT / 2;
-
-                const cy = l.y * UNIT + UNIT / 2;
+                const { x: cx, y: cy } = cellCenter(l, grid);
 
                 return (
                     <g
                         key={`${l.x}:${l.y}`}
-                        data-maze-lamp={`${l.x}:${l.y}`}
+                        data-look-lamp={`${l.x}:${l.y}`}
                         role={clickable ? 'button' : undefined}
                         aria-label={clickable ? t(id) : undefined}
                         transform={
@@ -66,7 +65,7 @@ export function MazeLampMarkers({
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                             e.stopPropagation();
-                            tools.look.clickLight({ x: l.x, y: l.y });
+                            onPick?.({ x: l.x, y: l.y });
                         }}
                     >
                         <circle

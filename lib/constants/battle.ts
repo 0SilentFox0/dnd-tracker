@@ -213,5 +213,7 @@ export const MAZE_LIGHT_PRESETS = {
     moon: { radius: 9, color: '#a8c8ff', intensity: 0.7, flicker: 0 },
 } as const;
 
+export const LOOK_LIGHT_PRESETS = MAZE_LIGHT_PRESETS;
+
 export const BATTLE_SELECT_TRIGGER_CLASS =
     'min-w-40 border border-white/20 px-2 text-[var(--ink)] shadow-none data-[size=default]:h-10 dark:bg-black/30';

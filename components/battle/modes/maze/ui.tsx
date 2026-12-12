@@ -7,7 +7,6 @@ import type { MapModeUi } from '../types';
 import { MazeDarkScreen } from './layers/MazeDarkScreen';
 import { MazeFeaturesLayer } from './layers/MazeFeaturesLayer';
 import { MazeFogOfWar } from './layers/MazeFogOfWar';
-import { MazeLampMarkers } from './layers/MazeLampMarkers';
 import { MazeWallsLayer } from './layers/MazeWallsLayer';
 import { MazeSetupPanel } from './setup/MazeSetupPanel';
 import { MazeCellPainter } from './tools/MazeCellPainter';
@@ -22,6 +21,7 @@ import {
     MazeViewProvider,
 } from './view/MazeViewProvider';
 
+import { LampMarkers } from '@/components/battle/map/look/LampMarkers';
 import { QuickStartTile } from '@/components/battle/setup/form/QuickStartTile';
 import { ToggleRow } from '@/components/battle/setup/form/ToggleRow';
 import { MAZE_PLAYER_WINDOW } from '@/lib/constants/battle';
@@ -69,7 +69,15 @@ export const MAZE_UI: MapModeUi = {
                 <MazePartyVision view={maze} />
                 <MazeWallsLayer map={map} view={maze} />
                 {tools?.editing && (
-                    <MazeLampMarkers tools={tools} rotated={rotated} />
+                    <LampMarkers
+                        lights={tools.look.lights}
+                        rotated={rotated}
+                        onPick={
+                            tools.state.tool === 'light'
+                                ? tools.look.clickLight
+                                : undefined
+                        }
+                    />
                 )}
                 {tools?.editing && (
                     <MazeEdgeEditor map={map} editing={tools.editing} />

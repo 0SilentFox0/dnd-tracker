@@ -18,13 +18,14 @@ import {
 import { MazeGenerateDialog } from '../dialogs/MazeGenerateDialog';
 import { MazeIllusionDialog } from '../dialogs/MazeIllusionDialog';
 import { MazeReshuffleDialog } from '../dialogs/MazeReshuffleDialog';
-import { MazeLookPanel } from './MazeLookPanel';
 import { MazeViewerMenu } from './MazeViewerMenu';
 
+import { LookPanel } from '@/components/battle/map/look/LookPanel';
 import { HudButton, HudIconButton } from '@/components/hud';
 import { MAZE_LIMITS } from '@/lib/constants/battle';
 import { useBattleSceneData } from '@/lib/hooks/battle';
 import { type MazeTool, type MazeTools } from '@/lib/hooks/battle/modes/maze';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 
 const EDIT_TOOLS = [
@@ -103,6 +104,8 @@ function PaletteButton({
 export function MazeToolbar({ tools }: { tools: MazeTools; tall?: boolean }) {
     const t = useTranslations('battleDm.maze');
 
+    const tMaps = useTranslator('maps');
+
     const [dialog, setDialog] = useState<
         'generate' | 'reshuffle' | 'illusion' | null
     >(null);
@@ -158,7 +161,7 @@ export function MazeToolbar({ tools }: { tools: MazeTools; tall?: boolean }) {
             <Divider />
             <ToolButton
                 icon={Lightbulb}
-                label={t('look.lights')}
+                label={tMaps('editor.art.lights')}
                 active={tool === 'light'}
                 onClick={() =>
                     actions.setTool(tool === 'light' ? 'none' : 'light')
@@ -235,7 +238,18 @@ export function MazeEditPalette({ tools }: { tools: MazeTools }) {
 
     if (tool === 'none') return null;
 
-    if (isLookTool(tool)) return <MazeLookPanel tools={tools} />;
+    if (isLookTool(tool))
+        return (
+            <div
+                data-slot="maze-look-panel"
+                className="pointer-events-auto max-h-[60vh] w-72 max-w-full overflow-y-auto rounded-lg border border-hud-rule bg-black/70 p-2"
+            >
+                <LookPanel
+                    look={tools.look}
+                    tool={tool === 'light' ? 'light' : 'paint'}
+                />
+            </div>
+        );
 
     const hint = awaitingExit
         ? t('hints.awaitingExit')
