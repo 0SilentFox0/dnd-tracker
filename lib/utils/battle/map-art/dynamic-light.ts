@@ -1,4 +1,4 @@
-import { MAZE_LIMITS } from '@/lib/constants/battle';
+import { LOOK_LIMITS } from '@/lib/constants/battle';
 import type { LightLevel } from '@/lib/constants/battle-light';
 import { cellAtUnitPoint, gridMetrics } from '@/lib/utils/battle/grid/layout';
 import { clamp } from '@/lib/utils/common/clamp';
@@ -43,12 +43,12 @@ export function artLightsToMapLights(
         out.push({
             x: cell.x,
             y: cell.y,
-            radius: clamp(radius / rowStep, 1, MAZE_LIMITS.lightRadius),
+            radius: clamp(radius / rowStep, 1, LOOK_LIMITS.lightRadius),
             color,
             intensity,
             flicker: 0,
         });
     }
 
-    return out.slice(0, MAZE_LIMITS.lookLights);
+    return out.slice(0, LOOK_LIMITS.lookLights);
 }

@@ -40,7 +40,7 @@ import {
     showsBackground,
     unitOf,
 } from '@/lib/utils/battle/grid';
-import { mapToArtScene } from '@/lib/utils/battle/look/art-scene';
+import { cachedArtScene } from '@/lib/utils/battle/look/scene-cache';
 import { ambientLevelOf, artLightsToMapLights } from '@/lib/utils/battle/map-art/dynamic-light';
 import { wallThicknessOf } from '@/lib/utils/canvas/map-art/paint-walls';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -99,15 +99,7 @@ function MapStageImpl({
 
     const ui = modeUiOf(map);
 
-    const { look: mapLook, walls: mapWalls, maze, cols, rows } = map;
-
-    const lookScene = useMemo(
-        () =>
-            art || !mapLook
-                ? null
-                : mapToArtScene({ look: mapLook, walls: mapWalls, maze, cols, rows }),
-        [art, mapLook, mapWalls, maze, cols, rows]
-    );
+    const lookScene = art ? null : cachedArtScene(map);
 
     const modeScene = useMemo(
         () => (art ? null : (ui?.artScene?.(map) ?? lookScene)),
