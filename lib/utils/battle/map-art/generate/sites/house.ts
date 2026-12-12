@@ -1,4 +1,4 @@
-import { cellAt, type GenDraft, inDraft, keyAt } from '../draft';
+import { cellAt, type GenDraft, keyAt } from '../draft';
 import { floorCodes } from '../floor-codes';
 import { HOUSE_LAMP } from '../passes/light';
 import type { GenParams } from '../types';
@@ -134,9 +134,7 @@ export function buildHouse(d: GenDraft, p: GenParams, h: HousePlan): void {
 
     for (const c of cells) d.floor[cellAt(d, c.x, c.y)] = floor;
 
-    for (let y = h.y0 - 1; y <= h.y0 + h.h; y++)
-        for (let x = h.x0 - 1; x <= h.x0 + h.w; x++)
-            if (inDraft(d, x, y)) d.keepClear.add(keyAt(x, y));
+    for (const k of rectKeys(h.x0, h.y0, h.w, h.h, 1)) d.keepClear.add(k);
 
     if (p.timeOfDay !== 'day' && d.lights.length < MAP_ART_LIMITS.lights)
         d.lights.push({

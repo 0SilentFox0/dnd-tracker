@@ -6,6 +6,8 @@ import type { MapArtStamp } from '@/types/battle-map';
 
 export type StampRot = 0 | 90 | 180 | 270;
 
+export const ROTATIONS: readonly StampRot[] = [0, 90, 180, 270];
+
 const rotated = (def: StampDef, rot: StampRot): { cols: number; rows: number } =>
     rot === 90 || rot === 270
         ? { cols: def.rows, rows: def.cols }

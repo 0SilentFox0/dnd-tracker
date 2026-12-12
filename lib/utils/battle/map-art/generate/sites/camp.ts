@@ -1,5 +1,5 @@
 import type { BiomeDef } from '../biomes';
-import { cellAt, type GenDraft, inDraft, keyAt } from '../draft';
+import { cellAt, type GenDraft, keyAt } from '../draft';
 import { floorCodes } from '../floor-codes';
 import type { GenParams } from '../types';
 import { placeInZone, scatterIn, type Zone } from './shared';
@@ -8,34 +8,34 @@ import { type Rng, shuffled } from '@/lib/utils/common/rng';
 
 const RADII = [3, 2] as const;
 
-const gladeOf = (cx: number, cy: number, r: number): [number, number][] => {
+const gladeOffsets = (r: number): [number, number][] => {
     const out: [number, number][] = [];
 
     for (let dy = -r; dy <= r; dy++)
-        for (let dx = -r; dx <= r; dx++)
-            if (dx * dx + dy * dy <= (r + 0.5) ** 2) out.push([cx + dx, cy + dy]);
+        for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= (r + 0.5) ** 2) out.push([dx, dy]);
 
     return out;
 };
 
-function findCentre(d: GenDraft, r: number, rnd: Rng): { x: number; y: number } | null {
+function findCentre(d: GenDraft, offsets: [number, number][], r: number, rnd: Rng): { x: number; y: number } | null {
     const centres: { x: number; y: number }[] = [];
 
     for (let y = r; y < d.rows - r; y++)
         for (let x = r; x < d.cols - r; x++)
-            if (gladeOf(x, y, r).every(([gx, gy]) => inDraft(d, gx, gy) && !d.keepClear.has(keyAt(gx, gy))))
-                centres.push({ x, y });
+            if (offsets.every(([dx, dy]) => !d.keepClear.has(keyAt(x + dx, y + dy)))) centres.push({ x, y });
 
     return centres.length ? centres[Math.floor(rnd() * centres.length)] : null;
 }
 
 export function placeCamp(d: GenDraft, p: GenParams, b: BiomeDef, rnd: Rng): void {
     for (const r of RADII) {
-        const c = findCentre(d, r, rnd);
+        const offsets = gladeOffsets(r);
+
+        const c = findCentre(d, offsets, r, rnd);
 
         if (!c) continue;
 
-        const glade = gladeOf(c.x, c.y, r);
+        const glade = offsets.map(([dx, dy]) => [c.x + dx, c.y + dy] as const);
 
         const keys = glade.map(([x, y]) => keyAt(x, y));
 
@@ -45,11 +45,9 @@ export function placeCamp(d: GenDraft, p: GenParams, b: BiomeDef, rnd: Rng): voi
 
         for (const [x, y] of glade) d.floor[cellAt(d, x, y)] = ground;
 
-        const tentKeys = keys.filter((k) => {
-            const [x, y] = k.split(':').map(Number);
-
-            return Math.abs(x - c.x) > 1 || Math.abs(y - c.y) > 1;
-        });
+        const tentKeys = glade
+            .filter(([x, y]) => Math.abs(x - c.x) > 1 || Math.abs(y - c.y) > 1)
+            .map(([x, y]) => keyAt(x, y));
 
         const ring = new Set(tentKeys);
 

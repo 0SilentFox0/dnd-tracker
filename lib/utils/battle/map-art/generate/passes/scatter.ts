@@ -1,14 +1,12 @@
 import { keyAt } from '../draft';
 import { makeNoise } from '../noise';
-import { fitsDraft, footprintKeys, makeStamp, type StampRot } from '../place';
+import { fitsDraft, footprintKeys, makeStamp, ROTATIONS } from '../place';
 import type { Pass } from './pass';
 
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { stampDef } from '@/lib/constants/map-art/stamps';
 import { clamp } from '@/lib/utils/common/clamp';
 import { seedFrom } from '@/lib/utils/common/rng';
-
-const ROTATIONS: readonly StampRot[] = [0, 90, 180, 270];
 
 const ATTEMPTS_PER_STAMP = 12;
 

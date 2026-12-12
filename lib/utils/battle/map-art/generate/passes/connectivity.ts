@@ -2,15 +2,8 @@ import { type GenDraft, inDraft, keyAt } from '../draft';
 import type { Pass } from './pass';
 
 import { edgeKeyBetween } from '@/lib/utils/battle/grid/edge-keys';
-import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
+import { ORTHO_DIRS, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
-
-const ORTHO = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-] as const;
 
 const MAX_ROUNDS = 24;
 
@@ -27,12 +20,10 @@ function stepOpen(d: GenDraft, from: { x: number; y: number }, to: { x: number; 
     return !edge || d.walls[edge] === undefined || d.openings[edge]?.kind === 'door';
 }
 
-function orthoKeys(key: string, d: GenDraft): string[] {
+function orthoKeys(key: string, d: GenDraft, walled: boolean): string[] {
     const from = parseCellKey(key);
 
-    const walled = hasWalls(d);
-
-    return ORTHO.filter(([dx, dy]) => inDraft(d, from.x + dx, from.y + dy))
+    return ORTHO_DIRS.filter(([dx, dy]) => inDraft(d, from.x + dx, from.y + dy))
         .filter(([dx, dy]) => !walled || stepOpen(d, from, { x: from.x + dx, y: from.y + dy }))
         .map(([dx, dy]) => keyAt(from.x + dx, from.y + dy));
 }
@@ -41,6 +32,8 @@ export function passableComponents(
     d: GenDraft,
     blocked: ReadonlySet<string>
 ): string[][] {
+    const walled = hasWalls(d);
+
     const seen = new Set<string>();
 
     const comps: string[][] = [];
@@ -62,7 +55,7 @@ export function passableComponents(
 
                 comp.push(k);
 
-                for (const n of orthoKeys(k, d))
+                for (const n of orthoKeys(k, d, walled))
                     if (!blocked.has(n) && !seen.has(n)) {
                         seen.add(n);
                         stack.push(n);
@@ -76,6 +69,8 @@ export function passableComponents(
 }
 
 export const connectivityPass: Pass = (d) => {
+    const walled = hasWalls(d);
+
     const dims = { cols: d.cols, rows: d.rows, gridType: 'square' as const };
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
@@ -97,7 +92,7 @@ export const connectivityPass: Pass = (d) => {
             const out = new Set<number>();
 
             for (const k of cells)
-                for (const n of orthoKeys(k, d)) {
+                for (const n of orthoKeys(k, d, walled)) {
                     const o = owner.get(n);
 
                     if (o !== undefined) out.add(o);

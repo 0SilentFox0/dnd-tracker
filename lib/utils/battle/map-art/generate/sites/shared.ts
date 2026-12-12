@@ -1,5 +1,5 @@
-import { type GenDraft, inDraft } from '../draft';
-import { footprintKeys, makeStamp, type StampRot } from '../place';
+import { freeAt, type GenDraft } from '../draft';
+import { footprintKeys, makeStamp, ROTATIONS, type StampRot } from '../place';
 
 import { stampDef } from '@/lib/constants/map-art/stamps';
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
@@ -15,12 +15,10 @@ export const freeZone = (d: GenDraft): Zone => ({
     allowed: (key) => {
         const { x, y } = parseCellKey(key);
 
-        return inDraft(d, x, y) && !d.keepClear.has(key);
+        return freeAt(d, x, y);
     },
     taken: new Set(),
 });
-
-const ROTATIONS: readonly StampRot[] = [0, 90, 180, 270];
 
 export function placeInZone(
     d: GenDraft,

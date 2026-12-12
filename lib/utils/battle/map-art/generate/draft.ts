@@ -52,6 +52,9 @@ export const inDraft = (d: GenDraft, x: number, y: number): boolean =>
 
 export const keyAt = (x: number, y: number): string => cellKey({ x, y });
 
+export const freeAt = (d: GenDraft, x: number, y: number): boolean =>
+    inDraft(d, x, y) && !d.keepClear.has(keyAt(x, y));
+
 function floorChunks(d: GenDraft): FloorChunks {
     const chunks: FloorChunks = {};
 

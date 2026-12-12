@@ -1,32 +1,30 @@
 import type { BiomeDef } from '../biomes';
-import { type GenDraft, inDraft, keyAt } from '../draft';
+import { freeAt, type GenDraft, keyAt } from '../draft';
 import type { GenParams } from '../types';
 import { buildHouse, type HousePlan, planHouses } from './house';
 import { freeZone, placeInZone, scatterIn } from './shared';
 
-import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
+import { ORTHO_DIRS, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { clamp } from '@/lib/utils/common/clamp';
 import { type Rng, shuffled } from '@/lib/utils/common/rng';
 
-const ORTHO = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-] as const;
+const DECOR_REACH = 2;
 
-function nearRoad(d: GenDraft, reach: number): string[] {
+const LIGHT_MIN_GAP = 4;
+
+const DECOR_OFFSETS = Array.from(
+    { length: (2 * DECOR_REACH + 1) ** 2 },
+    (_, i) => [(i % (2 * DECOR_REACH + 1)) - DECOR_REACH, Math.floor(i / (2 * DECOR_REACH + 1)) - DECOR_REACH] as const
+);
+
+/** free cells at the offsets from any road cell, in road-then-offset order */
+function fringe(d: GenDraft, offsets: readonly (readonly [number, number])[]): string[] {
     const out = new Set<string>();
 
     for (const k of d.road) {
         const { x, y } = parseCellKey(k);
 
-        for (let dy = -reach; dy <= reach; dy++)
-            for (let dx = -reach; dx <= reach; dx++) {
-                const n = keyAt(x + dx, y + dy);
-
-                if (inDraft(d, x + dx, y + dy) && !d.keepClear.has(n)) out.add(n);
-            }
+        for (const [dx, dy] of offsets) if (freeAt(d, x + dx, y + dy)) out.add(keyAt(x + dx, y + dy));
     }
 
     return [...out];
@@ -37,7 +35,7 @@ function placeDecor(d: GenDraft, rnd: Rng): void {
 
     const want = clamp(Math.round(d.road.size / 12), 2, 8);
 
-    const cells = nearRoad(d, 2);
+    const cells = fringe(d, DECOR_OFFSETS);
 
     let placed = scatterIn(d, zone, rnd, cells, ['well'], 1);
 
@@ -49,28 +47,18 @@ function placeDecor(d: GenDraft, rnd: Rng): void {
 function placeStreetLights(d: GenDraft, rnd: Rng): void {
     const zone = freeZone(d);
 
-    const spots = new Set<string>();
-
-    for (const k of d.road) {
-        const { x, y } = parseCellKey(k);
-
-        for (const [dx, dy] of ORTHO) {
-            const n = keyAt(x + dx, y + dy);
-
-            if (inDraft(d, x + dx, y + dy) && !d.keepClear.has(n)) spots.add(n);
-        }
-    }
+    const spots = fringe(d, ORTHO_DIRS);
 
     const want = clamp(Math.round(d.road.size / 10), 2, 6);
 
     const lit: { x: number; y: number }[] = [];
 
-    for (const k of shuffled(rnd, [...spots])) {
+    for (const k of shuffled(rnd, spots)) {
         if (lit.length >= want) break;
 
         const { x, y } = parseCellKey(k);
 
-        if (lit.some((q) => Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) < 4)) continue;
+        if (lit.some((q) => Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) < LIGHT_MIN_GAP)) continue;
 
         if (placeInZone(d, zone, 'brazier', x, y)) lit.push({ x, y });
     }

@@ -4,7 +4,7 @@ import { floorCodes } from '../floor-codes';
 import { makeNoise } from '../noise';
 import type { Pass } from './pass';
 
-import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
+import { ORTHO_DIRS, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { clamp } from '@/lib/utils/common/clamp';
 import { type Rng, seedFrom } from '@/lib/utils/common/rng';
 
@@ -74,13 +74,6 @@ function lakeCells(d: GenDraft, rnd: Rng): Set<string> {
     return deep;
 }
 
-const ORTHO = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-] as const;
-
 export function carveWater(d: GenDraft, b: BiomeDef, rnd: Rng): void {
     const deep =
         rnd() < 0.5
@@ -98,7 +91,7 @@ export function carveWater(d: GenDraft, b: BiomeDef, rnd: Rng): void {
     for (const k of deep) {
         const { x, y } = parseCellKey(k);
 
-        for (const [dx, dy] of ORTHO) {
+        for (const [dx, dy] of ORTHO_DIRS) {
             const n = keyAt(x + dx, y + dy);
 
             if (inDraft(d, x + dx, y + dy) && !deep.has(n)) shallow.add(n);
