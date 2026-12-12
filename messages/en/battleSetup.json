@@ -201,7 +201,8 @@
       "cells": "Cells",
       "edges": "Walls and doors",
       "mode": "Mode",
-      "motion": "Motion"
+      "motion": "Motion",
+      "look": "Look"
     },
     "panelDescription": {
       "grid": "Grid type and map size in cells.",
@@ -211,7 +212,8 @@
       "cells": "Mark blocked cells and hazardous areas.",
       "edges": "Draw walls, bars and doors along cell edges.",
       "mode": "A special map mode, such as a maze.",
-      "motion": "Movement animation on the map."
+      "motion": "Movement animation on the map.",
+      "look": "Floor and wall textures, lamps."
     },
     "quickStart": {
       "title": "Get started",

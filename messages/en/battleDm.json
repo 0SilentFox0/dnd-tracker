@@ -159,7 +159,6 @@
       "asHeroOff": "Off",
       "asHeroExitLabel": "Turn off \"Through a player's eyes\"",
       "illusion": "Swap",
-      "look": "Look",
       "dynamicLight": "Dynamic light"
     },
     "setup": {

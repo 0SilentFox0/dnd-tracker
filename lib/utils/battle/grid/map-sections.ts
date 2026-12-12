@@ -7,6 +7,7 @@ export const BATTLE_MAP_SECTIONS = [
     'margins',
     'cells',
     'edges',
+    'look',
     'mode',
     'motion',
 ] as const;
@@ -26,6 +27,7 @@ export interface BattleMapSectionFlags {
     hidesTerrain: boolean;
     hasModes: boolean;
     hasMotion: boolean;
+    modeActive: boolean;
 }
 
 function stateOf(
@@ -45,6 +47,8 @@ function stateOf(
             return f.touch
                 ? { id, status: 'disabled', reason: 'edgesDesktopOnly' }
                 : { id, status: 'enabled' };
+        case 'look':
+            return { id, status: f.modeActive ? 'hidden' : 'enabled' };
         case 'mode':
             return { id, status: f.hasModes ? 'enabled' : 'hidden' };
         case 'motion':

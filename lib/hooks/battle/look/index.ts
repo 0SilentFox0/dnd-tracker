@@ -12,6 +12,7 @@ export type {
     MapLookTool,
     ToolSlot,
 } from './types';
+export { useLocalLookController } from './useLocalLookController';
 export { useLook } from './useLook';
 export { useLookStroke } from './useLookStroke';
 export { useLookToolState } from './useLookToolState';

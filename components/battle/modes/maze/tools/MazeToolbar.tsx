@@ -104,6 +104,8 @@ function PaletteButton({
 export function MazeToolbar({ tools }: { tools: MazeTools; tall?: boolean }) {
     const t = useTranslations('battleDm.maze');
 
+    const tSetup = useTranslations('battleSetup.map');
+
     const tMaps = useTranslator('maps');
 
     const [dialog, setDialog] = useState<
@@ -152,7 +154,7 @@ export function MazeToolbar({ tools }: { tools: MazeTools; tall?: boolean }) {
             />
             <ToolButton
                 icon={Palette}
-                label={t('toolbar.look')}
+                label={tSetup('panels.look')}
                 active={tool === 'paint'}
                 onClick={() =>
                     actions.setTool(tool === 'paint' ? 'none' : 'paint')
