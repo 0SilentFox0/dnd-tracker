@@ -153,6 +153,7 @@
       "locked": "Locked",
       "blockedMaterial": "Rubble look",
       "lights": "Lamps",
+      "animated": "Animated",
       "noLightSelected": "Select a light on the map or click to add one.",
       "lightRadius": "Radius: {value} cells",
       "lightColor": "Colour",
