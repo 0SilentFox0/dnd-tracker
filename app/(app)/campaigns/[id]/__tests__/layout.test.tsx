@@ -16,7 +16,22 @@ vi.mock('@/lib/auth', () => ({
 }));
 vi.mock('@/lib/server/campaigns/access', () => ({
     getCampaignForLayout: () =>
-        Promise.resolve({ demoOwnerId: mocks.demoOwnerId, members: [{ role: mocks.role }] }),
+        Promise.resolve({
+            demoOwnerId: mocks.demoOwnerId,
+            kind: 'campaign',
+            rules: { system: { key: 'd20' } },
+            mapLibraryEnabled: false,
+            acquaintancesEnabled: false,
+            members: [{ role: mocks.role }],
+        }),
+}));
+vi.mock('@/lib/server/campaigns/dashboard', () => ({
+    readPlayerNavState: () => Promise.resolve({ hasWorld: false }),
+}));
+vi.mock('@/components/layout/CampaignRailFrame', () => ({
+    CampaignRailFrame: ({ children }: { children: React.ReactNode }) => (
+        <div data-testid="rail-frame">{children}</div>
+    ),
 }));
 vi.mock('@/components/onboarding/DemoTourCoordinator', () => ({
     DemoTourCoordinator: ({ children }: { children: React.ReactNode }) => (
@@ -94,6 +109,10 @@ describe('CampaignLayout', () => {
             })
         );
     }
+
+    it('wraps the campaign content in the rail frame for members', async () => {
+        expect(await html()).toContain('rail-frame');
+    });
 
     it('mounts tours but skips the member-only notifications host for demos', async () => {
         const markup = await html();

@@ -32,6 +32,7 @@ export interface DashboardSection {
     href: (campaignId: string) => string;
     icon: LucideIcon;
     group: DashboardGroupKey;
+    flyout?: 'character' | 'itemsMagic';
 }
 
 const dm = (path: string) => (id: string) => `/campaigns/${id}/dm/${path}`;
@@ -49,40 +50,75 @@ export const DM_DASHBOARD_SECTIONS: DashboardSection[] = [
     { key: 'ai', href: dm('ai'), icon: Cpu, group: 'game' },
     { key: 'characters', href: dm('characters'), icon: Users, group: 'heroes' },
     { key: 'units', href: dm('units'), icon: Skull, group: 'libraries' },
-    { key: 'spells', href: dm('spells'), icon: Sparkles, group: 'libraries' },
-    { key: 'artifacts', href: dm('artifacts'), icon: Gem, group: 'libraries' },
-    { key: 'skills', href: dm('skills'), icon: BookOpen, group: 'libraries' },
+    {
+        key: 'spells',
+        href: dm('spells'),
+        icon: Sparkles,
+        group: 'libraries',
+        flyout: 'itemsMagic',
+    },
+    {
+        key: 'artifacts',
+        href: dm('artifacts'),
+        icon: Gem,
+        group: 'libraries',
+        flyout: 'itemsMagic',
+    },
+    {
+        key: 'skills',
+        href: dm('skills'),
+        icon: BookOpen,
+        group: 'libraries',
+        flyout: 'itemsMagic',
+    },
     {
         key: 'skill-trees',
         href: dm('system/skill-trees'),
         icon: GitBranch,
         group: 'libraries',
+        flyout: 'itemsMagic',
     },
-    { key: 'races', href: dm('races'), icon: Shield, group: 'libraries' },
+    {
+        key: 'races',
+        href: dm('races'),
+        icon: Shield,
+        group: 'libraries',
+        flyout: 'character',
+    },
     {
         key: 'classes',
         href: dm('classes'),
         icon: GraduationCap,
         group: 'libraries',
+        flyout: 'character',
     },
     {
         key: 'backgrounds',
         href: dm('backgrounds'),
         icon: Award,
         group: 'libraries',
+        flyout: 'character',
     },
     {
         key: 'careers',
         href: dm('system/careers'),
         icon: Briefcase,
         group: 'libraries',
+        flyout: 'character',
     },
-    { key: 'feats', href: dm('feats'), icon: Award, group: 'libraries' },
+    {
+        key: 'feats',
+        href: dm('feats'),
+        icon: Award,
+        group: 'libraries',
+        flyout: 'character',
+    },
     {
         key: 'spell-groups',
         href: dm('spell-groups'),
         icon: Wand2,
         group: 'libraries',
+        flyout: 'itemsMagic',
     },
     { key: 'rules', href: dm('rules'), icon: Scale, group: 'libraries' },
 ];

@@ -28,18 +28,6 @@ export interface RailGroup {
 
 export const isFlyout = (e: RailEntry): e is RailFlyout => 'items' in e;
 
-const CHARACTER_KEYS = ['races', 'classes', 'backgrounds', 'feats', 'careers'];
-
-const ITEMS_MAGIC_KEYS = [
-    'skills',
-    'skill-trees',
-    'spells',
-    'spell-groups',
-    'artifacts',
-];
-
-const LOOSE_LIBRARY_KEYS = ['units', 'maps', 'rules'];
-
 const DM_GAME_ORDER = [
     'overview',
     'scenario',
@@ -97,7 +85,7 @@ export function campaignRailGroups({
     add({ key: 'overview', href: `/campaigns/${id}` });
     add({ key: 'journal', href: `/campaigns/${id}/journal` });
 
-    const libraries = new Map<string, RailLeaf>();
+    const libraries: DashboardSection[] = [];
 
     let heroes: RailLeaf | undefined;
 
@@ -105,7 +93,7 @@ export function campaignRailGroups({
         add({ key: 'world', href: `/campaigns/${id}/dm/world` });
 
         for (const s of dmDashboardSectionsFor(context)) {
-            if (s.group === 'libraries') libraries.set(s.key, leafOf(s));
+            if (s.group === 'libraries') libraries.push(s);
             else if (s.group === 'heroes') heroes = leafOf(s);
             else add(leafOf(s));
         }
@@ -123,7 +111,7 @@ export function campaignRailGroups({
         }
 
         for (const s of playerLibrarySectionsFor(context)) {
-            libraries.set(s.key, leafOf(s));
+            libraries.push(s);
         }
     }
 
@@ -133,17 +121,10 @@ export function campaignRailGroups({
         return leaf ? [leaf] : [];
     });
 
-    const pick = (keys: string[]) =>
-        keys.flatMap((key) => {
-            const leaf = libraries.get(key);
+    const inFlyout = (name: RailFlyout['key']) =>
+        libraries.filter((s) => s.flyout === name).map(leafOf);
 
-            return leaf ? [leaf] : [];
-        });
-
-    const flyout = (
-        key: RailFlyout['key'],
-        items: RailLeaf[]
-    ): RailEntry[] => {
+    const flyout = (key: RailFlyout['key'], items: RailLeaf[]): RailEntry[] => {
         if (items.length === 0) return [];
 
         if (items.length === 1) return items;
@@ -152,9 +133,9 @@ export function campaignRailGroups({
     };
 
     const libraryEntries: RailEntry[] = [
-        ...flyout('character', pick(CHARACTER_KEYS)),
-        ...flyout('itemsMagic', pick(ITEMS_MAGIC_KEYS)),
-        ...pick(LOOSE_LIBRARY_KEYS),
+        ...flyout('character', inFlyout('character')),
+        ...flyout('itemsMagic', inFlyout('itemsMagic')),
+        ...libraries.filter((s) => !s.flyout).map(leafOf),
     ];
 
     const groups: RailGroup[] = [
@@ -182,7 +163,8 @@ export function activeRailKey(
                 const matches =
                     leaf.key === 'overview'
                         ? path === leaf.href
-                        : path === leaf.href || path.startsWith(`${leaf.href}/`);
+                        : path === leaf.href ||
+                          path.startsWith(`${leaf.href}/`);
 
                 if (matches && (!best || leaf.href.length > best.href.length)) {
                     best = leaf;

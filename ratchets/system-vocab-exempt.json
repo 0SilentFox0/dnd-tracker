@@ -14,7 +14,6 @@
   "lib/i18n/test/route-scope-allow.ts": 1,
   "lib/schemas/assistant-handoff.ts": 2,
   "lib/server/assistant/actions/handoff-navigation.ts": 2,
-  "lib/server/campaigns/dashboard.ts": 2,
   "lib/server/content/import/export.ts": 3,
   "lib/server/templates/bundle.ts": 1,
   "lib/utils/battle/attack/process/actions.ts": 2,
