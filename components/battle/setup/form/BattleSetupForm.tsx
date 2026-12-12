@@ -128,7 +128,7 @@ function ParticipantsTab({
     return (
         <div inert={locked} className="min-w-0">
             <div className="grid min-w-0 gap-4 md:grid-cols-2">
-                <div className="flex min-h-[24rem] min-w-0 flex-col md:h-[calc(100dvh-18rem)]">
+                <div className="ds-inset flex min-h-[24rem] min-w-0 flex-col rounded-xl p-3 md:h-[calc(100dvh-18rem)]">
                     <ParticipantCatalog
                         data={data}
                         entityStats={data.entityStats}
@@ -137,7 +137,7 @@ function ParticipantsTab({
                         tab={view.catalog}
                     />
                 </div>
-                <div className="hidden min-w-0 md:block md:max-h-[calc(100dvh-18rem)] md:overflow-y-auto">
+                <div className="ds-inset hidden min-w-0 rounded-xl p-3 md:block md:max-h-[calc(100dvh-18rem)] md:overflow-y-auto">
                     {roster}
                 </div>
             </div>
