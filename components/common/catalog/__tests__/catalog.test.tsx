@@ -40,9 +40,11 @@ describe('CatalogRow', () => {
                 title="Title"
                 eyebrow="Eyebrow"
                 description="Desc"
-                details={<b>Details</b>}
-                aside={<b>Aside</b>}
-                action={<b>Action</b>}
+                slots={{
+                    details: <b>Details</b>,
+                    aside: <b>Aside</b>,
+                    action: <b>Action</b>,
+                }}
             />
         );
         for (const text of ['Title', 'Eyebrow', 'Desc', 'Details', 'Aside', 'Action']) {
@@ -71,10 +73,8 @@ describe('CatalogShell', () => {
     it('renders header, banner, toolbar, hint and children', () => {
         const { container } = render(
             <CatalogShell
-                title="Page"
-                subtitle="Sub"
-                actions={<b>Act</b>}
-                stats={STATS}
+                header={{ title: 'Page', subtitle: 'Sub', actions: <b>Act</b> }}
+                banner={{ stats: STATS }}
                 toolbar={<b>Tool</b>}
                 hint={<b>Hint</b>}
             >
@@ -90,7 +90,7 @@ describe('CatalogShell', () => {
 
     it('omits the banner without stats', () => {
         render(
-            <CatalogShell title="Page">
+            <CatalogShell header={{ title: 'Page' }}>
                 <b>Body</b>
             </CatalogShell>
         );
@@ -99,7 +99,7 @@ describe('CatalogShell', () => {
 
     it('renders the rail in a labelled nav', () => {
         render(
-            <CatalogShell title="Page" rail={{ label: 'Rail', node: <b>RailNode</b> }}>
+            <CatalogShell header={{ title: 'Page' }} rail={{ label: 'Rail', node: <b>RailNode</b> }}>
                 <b>Body</b>
             </CatalogShell>
         );

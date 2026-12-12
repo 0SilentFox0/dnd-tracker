@@ -42,8 +42,8 @@ export function SkillRow({
             }
             title={skill.name}
             description={skill.description || undefined}
-            details={
-                (abilitySummary.length > 0 || skill.spell) && (
+            slots={{
+                details: (abilitySummary.length > 0 || skill.spell) && (
                     <div className="space-y-2 pt-1">
                         {abilitySummary.length > 0 && (
                             <AbilityFlowList lines={abilitySummary} />
@@ -57,17 +57,15 @@ export function SkillRow({
                             </div>
                         )}
                     </div>
-                )
-            }
-            aside={
-                <SkillMenu
-                    skill={skill}
-                    campaignId={campaignId}
-                    actions={actions}
-                />
-            }
-            action={
-                writable && (
+                ),
+                aside: (
+                    <SkillMenu
+                        skill={skill}
+                        campaignId={campaignId}
+                        actions={actions}
+                    />
+                ),
+                action: writable && (
                     <Button variant="outline" size="sm" asChild>
                         <Link
                             href={`/campaigns/${campaignId}/dm/skills/${skill.id}`}
@@ -75,8 +73,8 @@ export function SkillRow({
                             {t('common.actions.edit')}
                         </Link>
                     </Button>
-                )
-            }
+                ),
+            }}
         />
     );
 }

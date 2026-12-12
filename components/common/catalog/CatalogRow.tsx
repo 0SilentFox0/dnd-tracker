@@ -8,9 +8,7 @@ export interface CatalogRowProps {
     title: string;
     eyebrow?: string;
     description?: string;
-    details?: ReactNode;
-    aside?: ReactNode;
-    action?: ReactNode;
+    slots?: { details?: ReactNode; aside?: ReactNode; action?: ReactNode };
     accent?: string;
     className?: string;
 }
@@ -20,12 +18,12 @@ export function CatalogRow({
     title,
     eyebrow,
     description,
-    details,
-    aside,
-    action,
+    slots,
     accent,
     className,
 }: CatalogRowProps) {
+    const { details, aside, action } = slots ?? {};
+
     return (
         <HudCard accent={accent} className={className}>
             <div

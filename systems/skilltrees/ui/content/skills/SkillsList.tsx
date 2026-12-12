@@ -80,21 +80,22 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
     return (
         <CatalogShell
             width="list"
-            title={t('title')}
-            subtitle={t('subtitle')}
-            actions={
-                canEdit && (
+            header={{
+                title: t('title'),
+                subtitle: t('subtitle'),
+                actions: canEdit && (
                     <SkillsListActions
                         campaignId={campaignId}
                         newSkillHref={newSkillHref}
                         skillCount={skills.length}
                         onDeleteAll={actions.removeAll}
                     />
-                )
-            }
-            stats={
+                ),
+            }}
+            banner={
                 hasSkills
-                    ? [
+                    ? {
+                          stats: [
                           {
                               key: 'skills',
                               icon: <Sparkles className="size-5" />,
@@ -113,7 +114,8 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
                               value: stats.effects,
                               label: t('stats.effects'),
                           },
-                      ]
+                          ],
+                      }
                     : undefined
             }
             toolbar={hasSkills ? searchInput : undefined}

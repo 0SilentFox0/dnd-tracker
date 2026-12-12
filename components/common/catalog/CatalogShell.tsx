@@ -6,11 +6,8 @@ import { HudPage, HudPageHeader } from '@/components/hud/page';
 import type { HUD_PAGE_WIDTH } from '@/components/hud/page/HudPage';
 
 export interface CatalogShellProps {
-    title: ReactNode;
-    subtitle?: ReactNode;
-    actions?: ReactNode;
-    stats?: CatalogStat[];
-    art?: ReactNode;
+    header: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode };
+    banner?: { stats: CatalogStat[]; art?: ReactNode };
     toolbar?: ReactNode;
     hint?: ReactNode;
     rail?: { label: string; node: ReactNode };
@@ -19,11 +16,8 @@ export interface CatalogShellProps {
 }
 
 export function CatalogShell({
-    title,
-    subtitle,
-    actions,
-    stats,
-    art,
+    header,
+    banner,
     toolbar,
     hint,
     rail,
@@ -34,8 +28,14 @@ export function CatalogShell({
 
     return (
         <HudPage width={width}>
-            <HudPageHeader title={title} subtitle={subtitle} actions={actions}>
-                {stats?.length ? <CatalogBanner stats={stats} art={art} /> : null}
+            <HudPageHeader
+                title={header.title}
+                subtitle={header.subtitle}
+                actions={header.actions}
+            >
+                {banner?.stats.length ? (
+                    <CatalogBanner stats={banner.stats} art={banner.art} />
+                ) : null}
                 {toolbar}
             </HudPageHeader>
             {hint}
