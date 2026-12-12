@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { createDraft } from '../draft';
 import { generateOpenMap } from '../generate';
-import { passableComponents } from '../passes/connectivity';
-import type { GenBiome, GenDensity } from '../types';
-import { params } from './helpers';
+import type { GenBiome, GenDensity, GenSite, GenTimeOfDay } from '../types';
+import { footprintOf, params, sceneComponents } from './helpers';
 
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { isFloorCode } from '@/lib/constants/map-art/materials';
 import { isStampId } from '@/lib/constants/map-art/stamps';
+import { edgeCellsOf, edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { clipScene } from '@/lib/utils/battle/map-art/scene';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
 
 const dims = (cols: number, rows: number) => ({
     cols,
@@ -41,9 +39,27 @@ function assertValid(over: Parameters<typeof params>[0], d: ReturnType<typeof di
 
     expect(new Set(scene.stamps.map((s) => s.z)).size).toBe(scene.stamps.length);
 
-    const blocked = stampCells(scene.stamps, d).blocked;
+    const seen = new Set<string>();
 
-    expect(passableComponents(createDraft(d), blocked)).toHaveLength(1);
+    for (const st of scene.stamps)
+        for (const k of footprintOf(st)) {
+            const [x, y] = k.split(':').map(Number);
+
+            expect(x >= 0 && y >= 0 && x < d.cols && y < d.rows, `${st.id} leaves the map`).toBe(true);
+            expect(seen.has(k), `${st.id} overlaps`).toBe(false);
+            seen.add(k);
+        }
+
+    for (const k of Object.keys(scene.walls)) {
+        expect(edgeOnGrid('square', k)).toBe(true);
+
+        for (const c of edgeCellsOf('square', k))
+            expect(c.x >= 0 && c.y >= 0 && c.x < d.cols && c.y < d.rows, `wall ${k}`).toBe(true);
+    }
+
+    for (const k of Object.keys(scene.openings)) expect(k in scene.walls).toBe(true);
+
+    expect(sceneComponents(scene, d)).toHaveLength(1);
 
     return scene;
 }
@@ -81,6 +97,14 @@ describe('generateOpenMap', () => {
         ).toBe(0.75);
     });
 
+    it('normalises seeds with >>> 0', () => {
+        const at = (seed: number) => generateOpenMap(params({ seed, water: true, road: true }), dims(20, 20));
+
+        expect(at(1.5)).toEqual(at(1));
+        expect(at(Number.NaN)).toEqual(at(0));
+        expect(at(-1)).toEqual(at(4294967295));
+    });
+
     it('survives extreme seeds', () => {
         for (const seed of [0, 4294967295, -1, 1.5, Number.NaN])
             assertValid({ seed, water: true, road: true }, dims(20, 20));
@@ -108,5 +132,40 @@ describe('generateOpenMap', () => {
         expect(() =>
             generateOpenMap(params(), { cols: 20, rows: 20, gridType: 'hex' })
         ).toThrow('invalid gen params');
+    });
+
+    it('rejects a village in a forest', () => {
+        expect(() =>
+            generateOpenMap(params({ biome: 'forest', site: 'village', road: true }), dims(20, 20))
+        ).toThrow('invalid gen params');
+    });
+});
+
+const SITES: [GenBiome, GenSite][] = [
+    ['forest', 'camp'],
+    ['meadow', 'camp'],
+    ['meadow', 'village'],
+    ['swamp', 'camp'],
+    ['snow', 'camp'],
+    ['snow', 'village'],
+];
+
+const TIMES: GenTimeOfDay[] = ['day', 'dusk', 'night'];
+
+describe('generateOpenMap with sites', () => {
+    it.each(SITES)('%s/%s stays valid, connected and within limits', (biome, site) => {
+        for (const density of DENSITIES)
+            for (const timeOfDay of TIMES)
+                for (let seed = 1; seed <= 5; seed++) {
+                    const scene = assertValid(
+                        { biome, site, density, timeOfDay, seed, road: site === 'village', water: seed % 2 === 1 },
+                        dims(24, 24)
+                    );
+
+                    if (site === 'camp')
+                        expect(scene.stamps.some((s) => s.asset === 'campfire')).toBe(true);
+                    else
+                        expect(Object.keys(scene.walls).length + scene.stamps.length).toBeGreaterThan(0);
+                }
     });
 });

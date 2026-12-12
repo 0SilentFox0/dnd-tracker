@@ -22,11 +22,11 @@ const scene = generateOpenMap(
 
 const chunks = decodeFloors(scene.floors);
 
-const grid = Array.from({ length: dims.rows }, (_, y) =>
+const grid: string[][] = Array.from({ length: dims.rows }, (_, y) =>
     Array.from({ length: dims.cols }, (_, x) => {
         const code = chunks[`${Math.floor(x / 16)}:${Math.floor(y / 16)}`]?.[(y % 16) * 16 + (x % 16)];
 
-        const key = (code && floorMaterial(code)?.key) ?? '';
+        const key = (code ? floorMaterial(code)?.key : undefined) ?? '';
 
         if (key.startsWith('water-deep')) return '~';
 

@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { GEN_DEFAULTS } from '../types';
 import { validateGenParams } from '../validate';
 
-const dims = { cols: 20, rows: 20, gridType: 'square' as const };
+import type { MapDims } from '@/lib/utils/battle/map-art/scene';
+
+const dims: MapDims = { cols: 20, rows: 20, gridType: 'square' };
 
 const codes = (p = GEN_DEFAULTS, d = dims) =>
     validateGenParams(p, d).map((i) => i.code);
