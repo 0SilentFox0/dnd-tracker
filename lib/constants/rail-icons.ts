@@ -1,6 +1,5 @@
 import type { IconType } from 'react-icons';
 import {
-    GiAnvilImpact,
     GiBackpack,
     GiBookCover,
     GiCompass,
@@ -24,12 +23,18 @@ import {
     GiTheaterCurtains,
     GiThreeFriends,
     GiTreasureMap,
-    GiTreeBranch,
     GiVisoredHelm,
     GiWorld,
 } from 'react-icons/gi';
 
+import { DM_DASHBOARD_SECTIONS } from '@/lib/constants/campaign-dashboard';
+
 export const RAIL_ICONS: Record<string, IconType> = {
+    ...Object.fromEntries(
+        DM_DASHBOARD_SECTIONS.flatMap((s) =>
+            s.railIcon ? [[s.key, s.railIcon]] : []
+        )
+    ),
     overview: GiCompass,
     scenario: GiScrollQuill,
     battles: GiCrossedSwords,
@@ -50,12 +55,10 @@ export const RAIL_ICONS: Record<string, IconType> = {
     classes: GiCrestedHelmet,
     backgrounds: GiScrollUnfurled,
     feats: GiLaurelsTrophy,
-    careers: GiAnvilImpact,
     itemsMagic: GiSwordsPower,
     spells: GiMagicSwirl,
     artifacts: GiGemPendant,
     skills: GiSkills,
-    'skill-trees': GiTreeBranch,
     'spell-groups': GiSpellBook,
     units: GiOrcHead,
     maps: GiTreasureMap,

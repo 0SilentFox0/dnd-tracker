@@ -1,3 +1,5 @@
+import type { IconType } from 'react-icons';
+import { GiAnvilImpact, GiTreeBranch } from 'react-icons/gi';
 import type { LucideIcon } from 'lucide-react';
 import {
     Award,
@@ -37,6 +39,7 @@ export interface DashboardSection {
     icon: LucideIcon;
     group: DashboardGroupKey;
     flyout?: 'character' | 'itemsMagic';
+    railIcon?: IconType;
 }
 
 const dm = (path: string) => (id: string) => `/campaigns/${id}/dm/${path}`;
@@ -80,7 +83,7 @@ export const DM_DASHBOARD_SECTIONS: DashboardSection[] = [
         href: dm('system/skill-trees'),
         icon: GitBranch,
         group: 'libraries',
-        flyout: 'itemsMagic',
+        flyout: 'itemsMagic', railIcon: GiTreeBranch,
     },
     {
         key: 'races',
@@ -108,7 +111,7 @@ export const DM_DASHBOARD_SECTIONS: DashboardSection[] = [
         href: dm('system/careers'),
         icon: Briefcase,
         group: 'libraries',
-        flyout: 'character',
+        flyout: 'character', railIcon: GiAnvilImpact,
     },
     {
         key: 'feats',
