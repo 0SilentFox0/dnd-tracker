@@ -325,3 +325,29 @@ describe('village in the full pipeline', () => {
         expect(generateOpenMap(p, squareDims(30, 30))).toEqual(generateOpenMap(p, squareDims(30, 30)));
     });
 });
+
+describe('camp survives connectivity', () => {
+    it('keeps the campfire and at least two tents in a dense forest', () => {
+        for (let seed = 1; seed <= 40; seed++) {
+            const scene = generateOpenMap(
+                params({ biome: 'forest', site: 'camp', density: 'dense', seed }),
+                squareDims(24, 24)
+            );
+
+            expect(scene.stamps.some((s) => s.asset === 'campfire'), `fire ${seed}`).toBe(true);
+            expect(scene.stamps.filter((s) => s.asset === 'tent').length, `tents ${seed}`).toBeGreaterThanOrEqual(2);
+        }
+    });
+
+    it('keeps the campfire on long thin dense maps', () => {
+        for (const [c, r] of [[60, 6], [6, 60]] as const)
+            for (const seed of [3, 7, 8, 10, 19, 20, 37, 51]) {
+                const scene = generateOpenMap(
+                    params({ biome: 'forest', site: 'camp', density: 'dense', seed }),
+                    squareDims(c, r)
+                );
+
+                expect(scene.stamps.some((s) => s.asset === 'campfire'), `${c}x${r} seed ${seed}`).toBe(true);
+            }
+    });
+});

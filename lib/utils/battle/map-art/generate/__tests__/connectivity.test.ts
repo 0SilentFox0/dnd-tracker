@@ -234,3 +234,20 @@ describe('tier 1 keeps redundant bridging stamps', () => {
         }
     });
 });
+
+describe('keep priority', () => {
+    it('frees the stamp with the lower keep priority first', () => {
+        const d = withBoulders(3, []);
+
+        d.rows = 3;
+        d.floor = new Uint16Array(9);
+        d.stamps = [0, 1, 2].map((y, i) => makeStamp(boulder, 1, y, { id: `k-${i}`, rot: 0, flip: false }));
+        d.keep.set('k-0', 2);
+        d.keep.set('k-1', 2);
+
+        run(d);
+
+        expect(components(d)).toHaveLength(1);
+        expect(d.stamps.map((x) => x.id)).toEqual(['k-0', 'k-1']);
+    });
+});

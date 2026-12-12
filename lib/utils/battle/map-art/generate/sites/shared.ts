@@ -6,6 +6,9 @@ import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { type Rng, shuffled } from '@/lib/utils/common/rng';
 import type { MapArtStamp } from '@/types/battle-map';
 
+/** connectivity frees lower values first; scatter stamps count as 0 */
+export const KEEP = { prop: 1, core: 2, anchor: 3 } as const;
+
 export interface Zone {
     allowed: (key: string) => boolean;
     taken: Set<string>;
@@ -26,7 +29,7 @@ export function placeInZone(
     assetId: string,
     x: number,
     y: number,
-    o: { rot?: StampRot; flip?: boolean } = {}
+    o: { rot?: StampRot; flip?: boolean; keep?: number } = {}
 ): MapArtStamp | null {
     const def = stampDef(assetId);
 
@@ -45,6 +48,7 @@ export function placeInZone(
     });
 
     d.stamps.push(stamp);
+    d.keep.set(stamp.id, o.keep ?? KEEP.prop);
 
     for (const k of keys) {
         zone.taken.add(k);
@@ -61,7 +65,8 @@ export function scatterIn(
     rnd: Rng,
     cells: readonly string[],
     assets: readonly string[],
-    count: number
+    count: number,
+    keep?: number
 ): number {
     let placed = 0;
 
@@ -76,6 +81,7 @@ export function scatterIn(
             placeInZone(d, zone, asset, x, y, {
                 rot: ROTATIONS[Math.floor(rnd() * 4)],
                 flip: rnd() < 0.5,
+                keep,
             })
         )
             placed++;

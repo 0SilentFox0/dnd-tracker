@@ -109,20 +109,28 @@ export const connectivityPass: Pass = (d) => {
         const find = (i: number): number =>
             parent[i] === i ? i : (parent[i] = find(parent[i]));
 
-        perStamp.forEach((cells, si) => {
-            const regs = [...touching(cells)];
+        // lowest keep priority is sacrificed first (scatter 0, site props, tents, campfire)
+        const keepOf = (si: number) => d.keep.get(d.stamps[si].id) ?? 0;
 
-            if (regs.length < 2 || new Set(regs.map(find)).size < 2) return;
+        const order = perStamp.map((_, si) => si).sort((a, b) => keepOf(a) - keepOf(b));
+
+        for (const si of order) {
+            const regs = [...touching(perStamp[si])];
+
+            if (regs.length < 2 || new Set(regs.map(find)).size < 2) continue;
 
             drop.add(si);
             regs.forEach((r) => (parent[find(r)] = find(regs[0])));
-        });
+        }
 
-        // tier 2: a thicker wall, so free every stamp that borders a non-main region
-        if (!drop.size)
-            perStamp.forEach((cells, si) => {
-                if ([...touching(cells)].some((o) => o !== main)) drop.add(si);
-            });
+        // tier 2: a thicker wall, so free the stamps bordering a non-main region, lowest priority first
+        const borders = (si: number) => [...touching(perStamp[si])].some((o) => o !== main);
+
+        for (const top of [...new Set(order.map(keepOf))]) {
+            if (drop.size) break;
+
+            order.filter((si) => keepOf(si) <= top && borders(si)).forEach((si) => drop.add(si));
+        }
 
         d.stamps = d.stamps.filter((_, si) => !drop.has(si));
     }

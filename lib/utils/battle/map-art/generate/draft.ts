@@ -28,6 +28,8 @@ export interface GenDraft {
     openings: Record<string, MapArtOpening>;
     /** cell keys of the road band, for sites that front onto it */
     road: Set<string>;
+    /** stamp id -> keep priority; connectivity frees lower priorities first (absent = 0) */
+    keep: Map<string, number>;
 }
 
 export function createDraft(dims: { cols: number; rows: number }): GenDraft {
@@ -41,6 +43,7 @@ export function createDraft(dims: { cols: number; rows: number }): GenDraft {
         walls: {},
         openings: {},
         road: new Set(),
+        keep: new Map(),
     };
 }
 

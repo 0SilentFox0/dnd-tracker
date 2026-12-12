@@ -2,7 +2,7 @@ import type { BiomeDef } from '../biomes';
 import { cellAt, type GenDraft, keyAt } from '../draft';
 import { floorCodes } from '../floor-codes';
 import type { GenParams } from '../types';
-import { placeInZone, scatterIn, type Zone } from './shared';
+import { KEEP, placeInZone, scatterIn, type Zone } from './shared';
 
 import { type Rng, shuffled } from '@/lib/utils/common/rng';
 
@@ -53,9 +53,11 @@ export function placeCamp(d: GenDraft, p: GenParams, b: BiomeDef, rnd: Rng): voi
 
         const zone: Zone = { allowed: (k) => ring.has(k), taken: new Set() };
 
-        placeInZone(d, { allowed: (k) => inGlade.has(k), taken: new Set() }, 'campfire', c.x, c.y);
+        placeInZone(d, { allowed: (k) => inGlade.has(k), taken: new Set() }, 'campfire', c.x, c.y, {
+            keep: KEEP.anchor,
+        });
 
-        scatterIn(d, zone, rnd, shuffled(rnd, tentKeys), ['tent'], 2 + Math.floor(rnd() * 3));
+        scatterIn(d, zone, rnd, shuffled(rnd, tentKeys), ['tent'], 2 + Math.floor(rnd() * 3), KEEP.core);
         scatterIn(d, zone, rnd, tentKeys, ['crate', 'barrel'], 1 + Math.floor(rnd() * 2));
 
         if (p.timeOfDay !== 'day')
