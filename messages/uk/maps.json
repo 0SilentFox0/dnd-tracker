@@ -152,7 +152,7 @@
       "openingMaterial": "Тип і матеріал",
       "locked": "Замкнені",
       "blockedMaterial": "Вигляд завалу",
-      "lights": "Світло",
+      "lights": "Лампи",
       "noLightSelected": "Виберіть вогонь на карті або додайте новий кліком.",
       "lightRadius": "Радіус: {value} кл.",
       "lightColor": "Колір",

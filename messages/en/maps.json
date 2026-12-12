@@ -152,7 +152,7 @@
       "openingMaterial": "Type and material",
       "locked": "Locked",
       "blockedMaterial": "Rubble look",
-      "lights": "Lights",
+      "lights": "Lamps",
       "noLightSelected": "Select a light on the map or click to add one.",
       "lightRadius": "Radius: {value} cells",
       "lightColor": "Colour",

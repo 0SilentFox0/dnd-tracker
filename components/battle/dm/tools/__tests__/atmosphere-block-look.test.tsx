@@ -80,12 +80,12 @@ describe('AtmosphereBlock look panel', () => {
         mount({ lookTool: lookTool as never });
 
         expect(screen.getByRole('button', { name: 'Підлога' })).toBeTruthy();
-        expect(screen.getByRole('button', { name: 'Світло' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Лампи' })).toBeTruthy();
     });
 
     it('shows nothing without a look tool', () => {
         mount({ lookTool: null });
 
-        expect(screen.queryByRole('button', { name: 'Світло' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Лампи' })).toBeNull();
     });
 });

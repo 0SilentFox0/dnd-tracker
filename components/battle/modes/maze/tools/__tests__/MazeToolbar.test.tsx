@@ -167,19 +167,19 @@ describe('MazeToolbar', () => {
         ).toBeNull();
     });
 
-    it('«Світло» — окремий інструмент: вмикає панель світла, повторний клік вимикає', () => {
+    it('«Лампи» — окремий інструмент: вмикає панель світла, повторний клік вимикає', () => {
         const { getByRole, container } = panel();
 
-        const light = getByRole('button', { name: 'Світло' });
+        const light = getByRole('button', { name: 'Лампи' });
 
         fireEvent.click(light);
 
         expect(
-            getByRole('button', { name: 'Світло' }).getAttribute('aria-pressed')
+            getByRole('button', { name: 'Лампи' }).getAttribute('aria-pressed')
         ).toBe('true');
         expect(getByRole('button', { name: 'Ліхтар' })).toBeTruthy();
 
-        fireEvent.click(getByRole('button', { name: 'Світло' }));
+        fireEvent.click(getByRole('button', { name: 'Лампи' }));
 
         expect(
             container.ownerDocument.querySelector(
