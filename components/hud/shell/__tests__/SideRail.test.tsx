@@ -69,6 +69,9 @@ describe('SideRail', () => {
     it('highlights the flyout trigger when a nested item is active', () => {
         render(<SideRail groups={groups} activeKey="skills" labels={labels} />);
 
-        expect(screen.getByRole('button', { name: 'Items' }).className).toContain('border-hud-accent');
+        const trigger = screen.getByRole('button', { name: 'Items' });
+
+        expect(trigger.className).toContain('border-hud-accent');
+        expect(trigger.getAttribute('aria-current')).toBe('true');
     });
 });

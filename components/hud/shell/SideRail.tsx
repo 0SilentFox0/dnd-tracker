@@ -55,6 +55,7 @@ function RailFlyoutMenu({
                     type="button"
                     aria-label={flyout.label}
                     title={flyout.label}
+                    aria-current={active ? 'true' : undefined}
                     className={cn(ITEM, active && ACTIVE)}
                 >
                     <Icon />
