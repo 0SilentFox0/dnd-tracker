@@ -105,8 +105,13 @@ describe('BattleMapPanel palette', () => {
         for (const name of ['Непрохідне', 'Складна', 'Небезпека', 'Стерти'])
             expect(tile(view, name)).toBeTruthy();
 
-        for (const name of ['Барʼєр', 'Туман', 'Стіни й двері', 'Карта'])
+        for (const name of ['Барʼєр', 'Стіни й двері', 'Карта'])
             expect(view.queryByRole('button', { name })).toBeNull();
+
+        openGroup(view, 'Атмосфера');
+        expect(tile(view, 'Погода')).toBeTruthy();
+        expect(tile(view, 'Світло')).toBeTruthy();
+        expect(view.queryByRole('button', { name: 'Туман' })).toBeNull();
     });
 
     it('advanced mode adds the zone, edge, fog and map groups', () => {
@@ -114,6 +119,7 @@ describe('BattleMapPanel palette', () => {
 
         const view = panel(true);
 
+        openGroup(view, 'Атмосфера');
         expect(tile(view, 'Туман')).toBeTruthy();
 
         openGroup(view, 'Малювання');
@@ -126,6 +132,44 @@ describe('BattleMapPanel palette', () => {
 
         openGroup(view, 'Карта');
         for (const name of ['Фон', 'Рух']) expect(tile(view, name)).toBeTruthy();
+    });
+
+    it('weather opens its picker card and closes the flyout', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Атмосфера');
+        fireEvent.click(tile(view, 'Погода'));
+
+        expect(view.queryByRole('group', { name: 'Атмосфера' })).toBeNull();
+        expect(tile(view, 'Атмосфера').className).toContain('bg-hud-accent');
+        expect(view.getByRole('button', { name: 'Дощ' })).toBeTruthy();
+        expect(hud(view)).toBeNull();
+    });
+
+    it('ambient light opens the level picker with the grid opacity slider', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Атмосфера');
+        fireEvent.click(tile(view, 'Світло'));
+
+        expect(view.getByRole('button', { name: 'Темрява' })).toBeTruthy();
+        expect(view.container.querySelector('input[type="range"]')).toBeTruthy();
+    });
+
+    it('the look group switches floor painting and lamps, with the HUD naming the tool', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Вигляд');
+        fireEvent.click(tile(view, 'Лампи'));
+
+        expect(hud(view)?.textContent).toContain('Лампи');
+        expect(busyValues(view).at(-1)).toBe(true);
+        expect(view.getByText('Смолоскип')).toBeTruthy();
+
+        openGroup(view, 'Вигляд');
+        fireEvent.click(tile(view, 'Підлога'));
+        expect(hud(view)?.textContent).toContain('Підлога');
+        expect(view.getByRole('button', { name: 'Скинути' })).toBeTruthy();
     });
 
     it('flyouts start closed and only one is open at a time', () => {

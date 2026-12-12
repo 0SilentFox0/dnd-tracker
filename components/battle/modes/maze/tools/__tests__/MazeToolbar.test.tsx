@@ -72,6 +72,13 @@ describe('MazeToolbar', () => {
         expect(queryByRole('button', { name: 'Правити' })).toBeNull();
     });
 
+    it('у лабіринті палітра має групу «Режим», а групи «Вигляд» немає', () => {
+        const { container } = panel();
+
+        expect(container.querySelector('[data-palette-group="mode"]')).toBeTruthy();
+        expect(container.querySelector('[data-palette-group="look"]')).toBeNull();
+    });
+
     it('на телефоні інструментів лабіринту немає', () => {
         const { queryByRole } = panel({ phone: true });
 

@@ -24,8 +24,8 @@ const NONE = {
 const SIMPLE: Record<DmBlockId, DmToolId[]> = {
     battle: ['rollInitiative', 'completeBattle', 'battlePlan', 'battlePlanPending'],
     party: ['addParticipant', 'pHp', 'pConditions', 'pKill', 'pRemove'],
-    map: ['place', 'wall', 'difficult', 'hazard', 'erase'],
-    atmosphere: ['weather', 'light', 'playerView'],
+    map: ['place', 'wall', 'difficult', 'hazard', 'erase', 'weather', 'light'],
+    atmosphere: ['playerView'],
     sound: [],
 };
 

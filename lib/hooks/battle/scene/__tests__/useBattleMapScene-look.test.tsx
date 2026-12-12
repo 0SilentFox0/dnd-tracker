@@ -66,6 +66,21 @@ describe('useBattleMapScene look tool', () => {
         expect(current().lookTool?.active).toBe(false);
     });
 
+    it('opening ambient light closes the look tool and vice versa', () => {
+        const { current } = setup({ isDM: true, map: MAP });
+
+        act(() => current().lookTool?.setTool('paint'));
+        act(() => current().lightTool?.toggle());
+
+        expect(current().lightTool?.active).toBe(true);
+        expect(current().lookTool?.active).toBe(false);
+
+        act(() => current().lookTool?.setTool('light'));
+
+        expect(current().lookTool?.active).toBe(true);
+        expect(current().lightTool?.active).toBe(false);
+    });
+
     it('does not leak into scene.modeTools', () => {
         const { current } = setup({ isDM: true, map: MAP });
 

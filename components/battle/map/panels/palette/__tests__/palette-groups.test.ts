@@ -16,6 +16,8 @@ const LABELS = {
     mode: 'Mode',
 };
 
+const LOOK = { lookPaint: 'Floor', lookLamps: 'Lamps' };
+
 const ALL: DmToolId[] = [
     'place',
     'wall',
@@ -29,6 +31,8 @@ const ALL: DmToolId[] = [
     'edgeErase',
     'edgeBreak',
     'edgeRestore',
+    'weather',
+    'light',
     'fog',
     'background',
     'motion',
@@ -36,7 +40,15 @@ const ALL: DmToolId[] = [
     'modeTools',
 ];
 
-const SIMPLE: DmToolId[] = ['place', 'wall', 'difficult', 'hazard', 'erase'];
+const SIMPLE: DmToolId[] = [
+    'place',
+    'wall',
+    'difficult',
+    'hazard',
+    'erase',
+    'weather',
+    'light',
+];
 
 const tool = (over: object = {}) =>
     ({
@@ -56,6 +68,8 @@ function scene(over: Partial<BattleMapScene> = {}) {
             selectBrush: vi.fn(),
         }),
         fogTool: tool(),
+        weatherTool: tool(),
+        lightTool: tool(),
         backgroundTool: tool(),
         motionTool: tool(),
         mapUpdate: { available: true, pending: false, run: vi.fn() },
@@ -74,7 +88,11 @@ const ctx = (
     touch: false,
     ui: null as MapModeUi | null,
     labels: LABELS,
-    hints: { edge: () => undefined, upToDate: 'up to date' },
+    hints: {
+        edge: () => undefined,
+        upToDate: 'up to date',
+        look: LOOK,
+    },
     ...over,
 });
 
@@ -82,10 +100,11 @@ const ids = (groups: ReturnType<typeof buildPaletteGroups>) =>
     groups.map((g) => g.id);
 
 describe('buildPaletteGroups', () => {
-    it('simple mode keeps place and draw only', () => {
+    it('simple mode keeps place, draw and the weather/light group', () => {
         const groups = buildPaletteGroups(scene(), ctx(SIMPLE));
 
-        expect(ids(groups)).toEqual(['place', 'draw']);
+        expect(ids(groups)).toEqual(['place', 'draw', 'environment']);
+        expect(groups[2].items.map((i) => i.id)).toEqual(['weather', 'light']);
         expect(groups[1].items.map((i) => i.id)).toEqual([
             'wall',
             'difficult',
@@ -112,7 +131,11 @@ describe('buildPaletteGroups', () => {
             'edgeBreak',
             'edgeRestore',
         ]);
-        expect(groups[3].items.map((i) => i.id)).toEqual(['fog']);
+        expect(groups[3].items.map((i) => i.id)).toEqual([
+            'weather',
+            'light',
+            'fog',
+        ]);
         expect(groups[4].items.map((i) => i.id)).toEqual([
             'background',
             'motion',
@@ -169,6 +192,7 @@ describe('buildPaletteGroups', () => {
             hints: {
                 edge: (id: DmToolId) => (id === 'edgeWall' ? 'linked' : undefined),
                 upToDate: 'x',
+                look: LOOK,
             },
         }).find((g) => g.id === 'edges');
 
@@ -204,6 +228,8 @@ describe('buildPaletteGroups', () => {
         const groups = buildPaletteGroups(
             scene({
                 fogTool: null,
+                weatherTool: null,
+                lightTool: null,
                 backgroundTool: null,
                 motionTool: null,
                 mapUpdate: null,
@@ -229,5 +255,48 @@ describe('buildPaletteGroups', () => {
         expect(ids(groups)).toEqual(['place', 'mode']);
         expect(groups[1].custom).toBeTruthy();
         expect(groups[1].active).toBe(true);
+    });
+
+    it('the look group exists only with a look tool and toggles paint and lamps', () => {
+        expect(ids(buildPaletteGroups(scene(), ctx(ALL)))).not.toContain(
+            'look'
+        );
+
+        const setTool = vi.fn();
+
+        const look = buildPaletteGroups(
+            scene({
+                lookTool: { active: true, tool: 'paint', setTool },
+            } as never),
+            ctx(ALL)
+        ).find((g) => g.id === 'look');
+
+        expect(look?.items.map((i) => [i.id, i.label, i.active])).toEqual([
+            ['lookPaint', 'Floor', true],
+            ['lookLamps', 'Lamps', false],
+        ]);
+        expect(look?.active).toBe(true);
+
+        look?.items[0].onSelect();
+        expect(setTool).toHaveBeenLastCalledWith('none');
+
+        look?.items[1].onSelect();
+        expect(setTool).toHaveBeenLastCalledWith('light');
+    });
+
+    it('weather and light items toggle their tools', () => {
+        const weatherTool = tool();
+
+        const lightTool = tool({ active: true });
+
+        const env = buildPaletteGroups(
+            scene({ weatherTool, lightTool } as never),
+            ctx(ALL)
+        ).find((g) => g.id === 'environment');
+
+        env?.items[0].onSelect();
+        expect(weatherTool.toggle).toHaveBeenCalled();
+        expect(env?.items[1].active).toBe(true);
+        expect(env?.active).toBe(true);
     });
 });

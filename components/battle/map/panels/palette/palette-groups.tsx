@@ -15,11 +15,16 @@ import {
     type BrushTool,
     EDGE_TOOLS,
     FOG_ICON,
+    LIGHT_ICON,
+    LOOK_LAMPS_ICON,
+    LOOK_PAINT_ICON,
+    type LookItemId,
     MOTION_ICON,
     type PaletteItemId,
     PLACE_ICON,
     TERRAIN_TOOLS,
     UPDATE_ICON,
+    WEATHER_ICON,
     ZONE_TOOLS,
 } from '../palette-tools';
 
@@ -71,7 +76,11 @@ export interface PaletteGroupsContext {
     touch: boolean;
     ui: MapModeUi | null;
     labels: Record<PaletteGroupId, string>;
-    hints: { edge(id: DmToolId): string | undefined; upToDate: string };
+    hints: {
+        edge(id: DmToolId): string | undefined;
+        upToDate: string;
+        look: Record<LookItemId, string>;
+    };
 }
 
 const present = <T,>(x: T | null | false | undefined): x is T => !!x;
@@ -90,6 +99,9 @@ export function buildPaletteGroups(
         motionTool,
         modeTools,
         mapUpdate,
+        weatherTool,
+        lightTool,
+        lookTool,
     } = scene;
 
     const brushItem = (
@@ -122,6 +134,20 @@ export function buildPaletteGroups(
             ? { id, icon, active: tool.active, onSelect: tool.toggle }
             : null;
 
+    const lookItem = (
+        id: LookItemId,
+        icon: LucideIcon,
+        kind: 'paint' | 'light'
+    ): PaletteItem | null =>
+        lookTool && {
+            id,
+            icon,
+            label: hints.look[id],
+            active: lookTool.tool === kind,
+            onSelect: () =>
+                lookTool.setTool(lookTool.tool === kind ? 'none' : kind),
+        };
+
     const hidesTerrain = !!ui?.hidesTerrain;
 
     const modeActive = !!(modeTools?.paletteOpen || modeTools?.toolActive);
@@ -143,7 +169,23 @@ export function buildPaletteGroups(
                 ? []
                 : EDGE_TOOLS.map((x) => brushItem(x, true)),
         ],
-        ['environment', [toggleItem('fog', FOG_ICON, fogTool)]],
+        [
+            'environment',
+            [
+                toggleItem('weather', WEATHER_ICON, weatherTool),
+                toggleItem('light', LIGHT_ICON, lightTool),
+                toggleItem('fog', FOG_ICON, fogTool),
+            ],
+        ],
+        [
+            'look',
+            lookTool
+                ? [
+                      lookItem('lookPaint', LOOK_PAINT_ICON, 'paint'),
+                      lookItem('lookLamps', LOOK_LAMPS_ICON, 'light'),
+                  ]
+                : [],
+        ],
         [
             'map',
             [

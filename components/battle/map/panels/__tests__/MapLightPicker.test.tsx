@@ -11,6 +11,8 @@ enableRealIntl();
 
 afterEach(cleanup);
 
+const INERT = { active: false, toggle: vi.fn(), close: vi.fn() };
+
 describe('MapLightPicker', () => {
     it('shows three levels and chooses one', () => {
         const choose = vi.fn();
@@ -18,6 +20,7 @@ describe('MapLightPicker', () => {
         const { getByRole } = render(
             <MapLightPicker
                 tool={{
+                    ...INERT,
                     current: 'bright',
                     gridOpacity: 0.3,
                     pending: false,
@@ -40,6 +43,7 @@ describe('MapLightPicker', () => {
         const { container } = render(
             <MapLightPicker
                 tool={{
+                    ...INERT,
                     current: 'bright',
                     gridOpacity: 0.3,
                     pending: false,
@@ -59,6 +63,7 @@ describe('MapLightPicker', () => {
 
     it('keeps the committed value until the server answers', () => {
         const base = {
+            ...INERT,
             current: 'bright' as const,
             choose: vi.fn(),
             setGridOpacity: vi.fn(),
@@ -91,6 +96,7 @@ describe('MapLightPicker', () => {
         const { queryByText } = render(
             <MapLightPicker
                 tool={{
+                    ...INERT,
                     current,
                     gridOpacity: 0.3,
                     pending: false,

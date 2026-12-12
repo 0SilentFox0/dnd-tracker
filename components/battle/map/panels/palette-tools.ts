@@ -1,18 +1,22 @@
 import {
     BrickWall,
     CloudFog,
+    CloudRain,
     Eraser,
     Flame,
     Footprints,
     Hammer,
     Image as ImageIcon,
+    Lightbulb,
     type LucideIcon,
     MapPin,
     Move,
+    Palette,
     RefreshCw,
     Scissors,
     Shield,
     SquareX,
+    Sun,
     Wrench,
 } from 'lucide-react';
 
@@ -64,6 +68,14 @@ export const MOTION_ICON = Move;
 
 export const UPDATE_ICON = RefreshCw;
 
+export const WEATHER_ICON = CloudRain;
+
+export const LIGHT_ICON = Sun;
+
+export const LOOK_PAINT_ICON = Palette;
+
+export const LOOK_LAMPS_ICON = Lightbulb;
+
 const BY_BRUSH = new Map(
     [...TERRAIN_TOOLS, ...ZONE_TOOLS, ...EDGE_TOOLS].map((tool) => [
         tool.brush,
@@ -95,7 +107,12 @@ export function activeItemOf(scene: BattleMapScene): PaletteItemId | null {
 
     if (scene.motionTool?.active) return 'motion';
 
-    if (scene.lookTool?.active) return 'light';
+    if (scene.weatherTool?.active) return 'weather';
+
+    if (scene.lightTool?.active) return 'light';
+
+    if (scene.lookTool?.active)
+        return scene.lookTool.tool === 'paint' ? 'lookPaint' : 'lookLamps';
 
     if (scene.modeTools?.paletteOpen || scene.modeTools?.toolActive)
         return 'modeTools';

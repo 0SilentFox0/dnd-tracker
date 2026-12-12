@@ -3,9 +3,13 @@
 import { useCallback, useMemo } from 'react';
 
 import type { LightLevel } from '@/lib/constants/battle-light';
+import { usePaletteToggle } from '@/lib/hooks/battle/map-tools/usePaletteToggle';
 import type { MapLightData } from '@/types/api';
 
 export interface MapLightTool {
+    active: boolean;
+    toggle(): void;
+    close(): void;
     current: LightLevel;
     gridOpacity: number;
     pending: boolean;
@@ -26,6 +30,8 @@ export function useMapLightTool(args: {
         mutation: { mutate, isPending },
     } = args;
 
+    const { active, toggle, close } = usePaletteToggle();
+
     const choose = useCallback(
         (level: LightLevel) => {
             if (level !== current)
@@ -43,13 +49,25 @@ export function useMapLightTool(args: {
 
     const tool = useMemo(
         () => ({
+            active,
+            toggle,
+            close,
             current,
             gridOpacity,
             pending: isPending,
             choose,
             setGridOpacity,
         }),
-        [current, gridOpacity, isPending, choose, setGridOpacity]
+        [
+            active,
+            toggle,
+            close,
+            current,
+            gridOpacity,
+            isPending,
+            choose,
+            setGridOpacity,
+        ]
     );
 
     return isDM ? tool : null;

@@ -6,10 +6,7 @@ import { Eye, Sparkles, Video } from 'lucide-react';
 import type { DmBlockToolsProps } from './blockTypes';
 import { ToolTile } from './ToolTile';
 
-import { LookPanel } from '@/components/battle/map/look/LookPanel';
-import { MapLightPicker } from '@/components/battle/map/panels/MapLightPicker';
 import { useMapTools } from '@/components/battle/map/panels/MapToolsContext';
-import { MapWeatherPicker } from '@/components/battle/map/panels/MapWeatherPicker';
 import { useBattleSceneChrome, useFxEnabled } from '@/lib/hooks/battle';
 import { visibleTools } from '@/lib/utils/battle/dm-tools';
 
@@ -36,25 +33,6 @@ export function AtmosphereBlock({
 
     return (
         <>
-            {shown.has('weather') && mapTools?.weatherTool && (
-                <div className="w-full">
-                    <MapWeatherPicker tool={mapTools.weatherTool} />
-                </div>
-            )}
-            {shown.has('light') && mapTools?.lightTool && (
-                <div className="w-full">
-                    <MapLightPicker tool={mapTools.lightTool} />
-                </div>
-            )}
-            {shown.has('light') && mapTools?.lookTool && (
-                <div className="w-full">
-                    <LookPanel
-                        look={mapTools.lookTool.look}
-                        tool={mapTools.lookTool.tool}
-                        onToolChange={mapTools.lookTool.setTool}
-                    />
-                </div>
-            )}
             {shown.has('playerView') && playerView.available && (
                 <ToolTile
                     tool="playerView"

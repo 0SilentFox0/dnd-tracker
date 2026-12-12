@@ -12,7 +12,7 @@ import { focusFirstItem, focusGroup, onPaletteKey } from './palette/palette-keys
 import { PaletteFlyout } from './palette/PaletteFlyout';
 import { PaletteGroupButton } from './palette/PaletteGroupButton';
 import { PaletteItemButton } from './palette/PaletteItemButton';
-import { PLACE_ICON, STATE_EDGE_IDS } from './palette-tools';
+import { LOOK_NAME_KEYS, PLACE_ICON, STATE_EDGE_IDS } from './palette-tools';
 
 import { modeUiOf } from '@/components/battle/modes';
 import { HUD_GLASS, HudIconButton } from '@/components/hud';
@@ -22,6 +22,7 @@ import {
     usePaletteFlyout,
 } from '@/lib/hooks/battle';
 import { useCoarsePointer } from '@/lib/hooks/common';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import {
     type DmToolId,
@@ -50,6 +51,8 @@ export function MapToolPalette({
     const tSetup = useTranslations('battleSetup.map');
 
     const tUpdate = useTranslations('battle.map.update');
+
+    const tMaps = useTranslator('maps');
 
     const { paletteOpen, setPaletteOpen } = useDmToolsLayout();
 
@@ -115,7 +118,14 @@ export function MapToolPalette({
             map: tSetup('groups.map'),
             mode: tSetup('panels.mode'),
         },
-        hints: { edge: edgeHint, upToDate: tUpdate('upToDate') },
+        hints: {
+            edge: edgeHint,
+            upToDate: tUpdate('upToDate'),
+            look: {
+                lookPaint: tMaps(LOOK_NAME_KEYS.lookPaint),
+                lookLamps: tMaps(LOOK_NAME_KEYS.lookLamps),
+            },
+        },
     });
 
     const direct = (g: (typeof groups)[number]) =>

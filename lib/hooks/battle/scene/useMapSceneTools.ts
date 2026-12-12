@@ -124,6 +124,7 @@ export function useMapSceneTools({
         mode: { active: !!toolSlot?.paletteOpen, close: closeModeTool },
         terrain: { active: terrainTool.active, close: closeTerrain },
         weather: { active: !!weatherTool?.active, close: weatherTool?.close },
+        light: { active: !!lightTool?.active, close: lightTool?.close },
         motion: { active: !!motionTool?.active, close: motionTool?.close },
         background: {
             active: !!backgroundTool?.active,
@@ -138,6 +139,7 @@ export function useMapSceneTools({
         closeTerrain();
         closeModeTool?.();
         weatherTool?.close();
+        lightTool?.close();
         motionTool?.close();
         backgroundTool?.close();
         fogTool?.close();
@@ -147,6 +149,7 @@ export function useMapSceneTools({
         closeTerrain,
         closeModeTool,
         weatherTool,
+        lightTool,
         motionTool,
         backgroundTool,
         fogTool,

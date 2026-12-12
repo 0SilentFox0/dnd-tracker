@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useMapLightTool } from '../useMapLightTool';
@@ -50,5 +50,28 @@ describe('useMapLightTool', () => {
         expect(mutate).not.toHaveBeenCalled();
         tool?.setGridOpacity(0.5);
         expect(mutate).toHaveBeenCalledWith({ opacity: 0.5 });
+    });
+
+    it('toggles its palette, and choosing a level keeps it open', () => {
+        const mutate = vi.fn();
+
+        const { result } = renderHook(() =>
+            useMapLightTool({
+                isDM: true,
+                current: 'dim',
+                mutation: { mutate, isPending: false },
+            })
+        );
+
+        expect(result.current?.active).toBe(false);
+
+        act(() => result.current?.toggle());
+        expect(result.current?.active).toBe(true);
+
+        act(() => result.current?.choose('darkness'));
+        expect(result.current?.active).toBe(true);
+
+        act(() => result.current?.close());
+        expect(result.current?.active).toBe(false);
     });
 });

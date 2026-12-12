@@ -6,7 +6,12 @@ import { useTranslations } from 'next-intl';
 import { BrushHud } from './BrushHud';
 import { BrushSettingsCard } from './BrushSettingsCard';
 import { MapToolPalette } from './MapToolPalette';
-import { activeItemOf, isLookItem, LOOK_NAME_KEYS } from './palette-tools';
+import {
+    activeItemOf,
+    isLookItem,
+    LOOK_NAME_KEYS,
+    type PaletteItemId,
+} from './palette-tools';
 
 import {
     type BattleMapScene,
@@ -15,6 +20,8 @@ import {
     useDmToolsUsage,
 } from '@/lib/hooks/battle';
 import { useTranslator } from '@/lib/i18n/use-translator';
+
+const CARD_ONLY: ReadonlySet<PaletteItemId> = new Set(['weather', 'light']);
 
 export function MapDmTools({
     scene,
@@ -56,7 +63,7 @@ export function MapDmTools({
         ? scene.terrainTool.brush.kind
         : null;
 
-    const name = active
+    const name = active && !CARD_ONLY.has(active)
         ? brush
             ? tTerrain(brush)
             : isLookItem(active)
