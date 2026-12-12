@@ -12,6 +12,18 @@ export const AMBIENT_DARKNESS: Record<LightLevel, number> = {
 
 const GLOW_ALPHA = 0.3;
 
+const FALLOFF_STOPS = 8;
+
+/** Gradient stops (t, weight): quadratic falloff, weight 0 with zero slope at the radius so no rim shows. */
+export const LIGHT_FALLOFF: readonly (readonly [number, number])[] = Array.from(
+    { length: FALLOFF_STOPS },
+    (_, i) => {
+        const t = i / (FALLOFF_STOPS - 1);
+
+        return [t, (1 - t) ** 2] as const;
+    }
+);
+
 export interface LitLight {
     light: MapLight;
     center: Point;
@@ -44,7 +56,7 @@ function lightGradient(
     { light, center }: LitLight,
     k: number,
     unitsPerCell: number,
-    stops: [string, string]
+    colorAt: (weight: number) => string
 ) {
     const cx = center.x * k;
 
@@ -54,8 +66,7 @@ function lightGradient(
 
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
 
-    g.addColorStop(0, stops[0]);
-    g.addColorStop(1, stops[1]);
+    for (const [t, weight] of LIGHT_FALLOFF) g.addColorStop(t, colorAt(weight));
 
     return { g, x: cx - r, y: cy - r, size: 2 * r };
 }
@@ -85,13 +96,13 @@ export function paintLighting({
 
     const drawAll = (
         mode: GlobalCompositeOperation,
-        stops: (l: LitLight) => [string, string]
+        colorAt: (l: LitLight) => (weight: number) => string
     ) => {
         ctx.save();
         ctx.globalCompositeOperation = mode;
 
         for (const l of lit) {
-            const { g, x, y, size } = lightGradient(ctx, l, k, unitsPerCell, stops(l));
+            const { g, x, y, size } = lightGradient(ctx, l, k, unitsPerCell, colorAt(l));
 
             ctx.save();
             carve(ctx, l.polygon, k);
@@ -104,9 +115,6 @@ export function paintLighting({
         ctx.restore();
     };
 
-    drawAll('destination-out', (l) => [`rgba(0,0,0,${strength(l)})`, 'rgba(0,0,0,0)']);
-    drawAll('lighter', (l) => [
-        rgba(l.light.color, GLOW_ALPHA * strength(l)),
-        rgba(l.light.color, 0),
-    ]);
+    drawAll('destination-out', (l) => (w) => `rgba(0,0,0,${strength(l) * w})`);
+    drawAll('lighter', (l) => (w) => rgba(l.light.color, GLOW_ALPHA * strength(l) * w));
 }
