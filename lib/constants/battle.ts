@@ -201,6 +201,10 @@ export const MAZE_LIMITS = {
     emissiveLights: 48,
 } as const;
 
+export const LOOK_LIMITS = MAZE_LIMITS;
+
+export const LOOK_WALL_THICKNESS = 0.125;
+
 export const MAZE_PLAYER_WINDOW = 20;
 
 export const MAZE_LIGHT_PRESETS = {

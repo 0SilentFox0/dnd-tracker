@@ -1,7 +1,7 @@
 import { mapLookOf } from './map-look';
 import { lookFloorGrid } from './paint';
 
-import { MAZE_LIMITS } from '@/lib/constants/battle';
+import { LOOK_LIMITS } from '@/lib/constants/battle';
 import { EMISSIVE_FLOOR_CODES } from '@/lib/constants/map-art/emissive-floors';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle-grid';
@@ -46,14 +46,14 @@ function emissiveLights(map: LightsMap): MapLight[] {
             )
                 cells.push({ x, y });
 
-    const stride = Math.max(1, Math.ceil(cells.length / MAZE_LIMITS.emissiveLights));
+    const stride = Math.max(1, Math.ceil(cells.length / LOOK_LIMITS.emissiveLights));
 
     return cells
         .filter((_, i) => i % stride === 0)
         .map((c) => ({
             x: c.x,
             y: c.y,
-            radius: MAZE_LIMITS.emissiveLightRadius,
+            radius: LOOK_LIMITS.emissiveLightRadius,
             color: EMISSIVE_COLOR,
             intensity: EMISSIVE_INTENSITY,
             flicker: 0,

@@ -1,6 +1,7 @@
 import { mapLookOf } from './map-look';
 import { lookFloorGrid } from './paint';
 
+import { LOOK_WALL_THICKNESS } from '@/lib/constants/battle';
 import { canonicalEdge } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { encodeFloors, type FloorChunks } from '@/lib/utils/battle/map-art/floors';
@@ -16,8 +17,6 @@ const RING_DIRS = [
     ['s', 0, 1],
     ['w', -1, 0],
 ] as const;
-
-export const MAZE_WALL_THICKNESS = 0.125;
 
 type ArtSceneMap = Pick<BattleMapConfig, 'cols' | 'rows' | 'maze' | 'look' | 'walls'>;
 
@@ -37,7 +36,7 @@ export function mapToArtScene(
     const scene: MapArtScene = {
         ...emptyScene(),
         hardEdges: true,
-        wallThickness: MAZE_WALL_THICKNESS,
+        wallThickness: LOOK_WALL_THICKNESS,
     };
 
     const chunks: FloorChunks = {};
