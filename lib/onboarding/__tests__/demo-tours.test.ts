@@ -97,7 +97,7 @@ describe('demo visual tours', () => {
         });
         expect(by('libraries', 'dashboard')).toMatchObject({
             route: '',
-            target: '[data-tour="dashboard.group-libraries"]',
+            target: '[data-tour="rail.libraries"]',
         });
     });
 

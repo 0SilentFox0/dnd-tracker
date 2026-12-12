@@ -128,7 +128,6 @@
     }
   },
   "pendingSubtitle": "{subtitle} · {count} на схваленні",
-  "rulesModules": "{count, plural, one {# модуль} few {# модулі} many {# модулів} other {# модуля}}",
   "page": {
     "templateNotice": "Це шаблон: зміни потрапляють у нові кампанії, створені з нього; наявні кампанії не змінюються.",
     "compendium": {

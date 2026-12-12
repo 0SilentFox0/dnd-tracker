@@ -109,6 +109,7 @@ export function SideRail({ groups, activeKey, labels }: RailProps) {
                 <div
                     key={group.id}
                     data-rail-group={group.id}
+                    data-tour={`rail.${group.id}`}
                     className="flex w-full flex-col items-center gap-1 border-t border-hud-rule pt-2"
                 >
                     {group.entries.map((entry) =>

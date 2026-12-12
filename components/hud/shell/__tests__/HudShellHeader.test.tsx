@@ -48,4 +48,16 @@ describe('HudShellHeader', () => {
             'hud-shell-menu-trigger'
         );
     });
+
+    it('passes menu.className to the trigger', () => {
+        render(
+            <HudShellHeader
+                menu={{ label: 'menu', content: null, className: 'sm:hidden' }}
+                breadcrumb={null}
+                actions={null}
+            />
+        );
+
+        expect(screen.getByRole('button', { name: 'menu' }).className).toContain('sm:hidden');
+    });
 });

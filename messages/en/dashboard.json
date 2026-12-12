@@ -128,7 +128,6 @@
     }
   },
   "pendingSubtitle": "{subtitle} · {count} awaiting approval",
-  "rulesModules": "{count, plural, one {# module} other {# modules}}",
   "page": {
     "templateNotice": "This is a template: changes go into new campaigns created from it; existing campaigns are not affected.",
     "compendium": {

@@ -165,7 +165,6 @@ export interface DmDashboardData {
         lastChapter: { id: string; title: string } | null;
         nextChapter: { id: string; title: string } | null;
     } | null;
-    libraryCounts: Record<string, number>;
     party: {
         id: string;
         name: string;

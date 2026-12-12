@@ -23,12 +23,11 @@ describe('DashboardGroups en', () => {
             }
         );
 
-        expect(
-            screen.getByRole('heading', { name: 'Libraries' })
-        ).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Libraries' })).toBeNull();
         expect(screen.getByText(/2 awaiting approval/)).toBeInTheDocument();
 
-        expect(screen.getByText('Units')).toBeInTheDocument();
+        expect(screen.getByText('Scenario')).toBeInTheDocument();
+        expect(screen.queryByText('Units')).toBeNull();
         expect(document.body.textContent).not.toMatch(/dashboard\./);
     });
 });

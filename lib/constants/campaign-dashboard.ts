@@ -172,18 +172,6 @@ export function playerLibrarySectionsFor(
     );
 }
 
-/** Sections the DM dashboard shows inside hero, squad or quick-actions blocks. */
-export const DM_HOSTED_SECTION_KEYS: readonly string[] = [
-    'scenario',
-    'battles',
-    'characters',
-    'show',
-    'music',
-    'graph',
-    'acquaintances',
-    'ai',
-];
-
 export const DM_QUICK_SECTION_KEYS: readonly string[] = [
     'show',
     'music',

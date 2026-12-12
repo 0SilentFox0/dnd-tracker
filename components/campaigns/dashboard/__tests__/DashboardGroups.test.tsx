@@ -35,24 +35,7 @@ const FULL_CONTEXT = {
 };
 
 describe('DashboardGroups', () => {
-    it('rules tile links to /dm/rules', async () => {
-        await render(
-            <DashboardGroups
-                campaignId="c1"
-                isDM
-                pendingDrafts={0}
-                context={FULL_CONTEXT}
-            />
-        );
-
-        const tile = tileLinks().find((a) =>
-            a.getAttribute('href')?.endsWith('/dm/rules')
-        );
-
-        expect(tile?.getAttribute('href')).toBe('/campaigns/c1/dm/rules');
-    });
-
-    it('DM page hosting its blocks shows only libraries', async () => {
+    it('DM page hosting its blocks renders no group tiles', async () => {
         const { container } = await render(
             <DashboardGroups
                 campaignId="c1"
@@ -63,10 +46,8 @@ describe('DashboardGroups', () => {
             />
         );
 
-        expect(
-            screen.getByRole('heading', { name: 'Бібліотеки' })
-        ).toBeTruthy();
-        expect(screen.getByText('Юніти')).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'Бібліотеки' })).toBeNull();
+        expect(screen.queryByText('Юніти')).toBeNull();
         expect(screen.queryByText('Сценарій')).toBeNull();
         expect(screen.queryByText('Персонажі')).toBeNull();
         expect(
@@ -87,8 +68,10 @@ describe('DashboardGroups', () => {
             />
         );
 
-        for (const t of ['Сценарій', 'Персонажі', 'Юніти'])
+        for (const t of ['Сценарій', 'Персонажі'])
             expect(screen.getByText(t)).toBeTruthy();
+
+        expect(screen.queryByText('Юніти')).toBeNull();
     });
 
     it('shows pending drafts in the characters subtitle', async () => {
@@ -99,16 +82,17 @@ describe('DashboardGroups', () => {
         expect(screen.getByText(/2 на схваленні/)).toBeTruthy();
     });
 
-    it('player sees own sections plus read-only libraries', async () => {
+    it('player sees own sections and no library tiles', async () => {
         await render(
             <DashboardGroups campaignId="c1" isDM={false} pendingDrafts={0} />
         );
 
-        for (const t of ['Мій персонаж', 'Показ', 'Карта', 'Юніти'])
+        for (const t of ['Мій персонаж', 'Показ', 'Карта'])
             expect(screen.getByText(t)).toBeTruthy();
 
+        expect(screen.queryByText('Юніти')).toBeNull();
         expect(screen.queryByText('Сценарій')).toBeNull();
-        expect(screen.getAllByRole('heading')).toHaveLength(2);
+        expect(screen.getAllByRole('heading')).toHaveLength(1);
     });
 
     it('hides the world tile for the keys the page hides', async () => {
@@ -123,7 +107,7 @@ describe('DashboardGroups', () => {
 
         expect(screen.queryByText('Карта')).toBeNull();
         expect(screen.getByText('Показ')).toBeTruthy();
-        expect(tileLinks()).toHaveLength(6);
+        expect(tileLinks()).toHaveLength(3);
     });
 
     it('player with unread item sees a pill on the character tile', async () => {

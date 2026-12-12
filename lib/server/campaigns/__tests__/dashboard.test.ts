@@ -7,33 +7,8 @@ const db = vi.hoisted(() => ({
     battleScene: { findMany: vi.fn() },
     battleParticipant: { findFirst: vi.fn() },
     worldMap: { count: vi.fn(), findFirst: vi.fn() },
-    battleMap: { count: vi.fn() },
-    unit: { count: vi.fn() },
-    spell: { count: vi.fn() },
-    artifact: { count: vi.fn() },
-    skill: { count: vi.fn() },
-    race: { count: vi.fn() },
-    gameClass: { count: vi.fn() },
-    background: { count: vi.fn() },
-    feat: { count: vi.fn() },
-    career: { count: vi.fn() },
-    spellGroup: { count: vi.fn() },
     campaign: { findUnique: vi.fn() },
 }));
-
-const COUNT_MODELS = [
-    'battleMap',
-    'unit',
-    'spell',
-    'artifact',
-    'skill',
-    'race',
-    'gameClass',
-    'background',
-    'feat',
-    'career',
-    'spellGroup',
-] as const;
 
 const latestPublishedVersion = vi.hoisted(() => vi.fn());
 
@@ -67,7 +42,6 @@ beforeEach(() => {
     db.battleScene.findMany.mockResolvedValue([]);
     db.worldMap.findFirst.mockResolvedValue(null);
     db.$queryRaw.mockResolvedValue([]);
-    for (const model of COUNT_MODELS) db[model].count.mockResolvedValue(0);
     db.campaign.findUnique.mockResolvedValue({ createdFromId: null });
 });
 
@@ -85,7 +59,6 @@ describe('readDmDashboard', () => {
             battles: [{ id: 'b1', name: 'Бій', status: 'prepared' }],
             sourceUpdate: null,
             latestSession: null,
-            libraryCounts: expect.objectContaining({ units: 0, maps: 0 }),
             party: [],
             worldMap: null,
         });
@@ -150,7 +123,7 @@ describe('readDmDashboard', () => {
         );
     });
 
-    it('returns the last scene with its last played and next chapter, plus library counts', async () => {
+    it('returns the last scene with its last played and next chapter, ', async () => {
         db.$queryRaw.mockResolvedValue([
             {
                 id: 's1',
@@ -163,7 +136,6 @@ describe('readDmDashboard', () => {
                 playedIds: ['a', 'b'],
             },
         ]);
-        db.unit.count.mockResolvedValue(152);
 
         const res = await readDmDashboard('c1');
 
@@ -174,10 +146,6 @@ describe('readDmDashboard', () => {
             playedAt: null,
             lastChapter: { id: 'b', title: 'Toll' },
             nextChapter: { id: 'c', title: 'Crossing' },
-        });
-        expect(res.libraryCounts.units).toBe(152);
-        expect(db.unit.count).toHaveBeenCalledWith({
-            where: { campaignId: 'c1' },
         });
     });
 

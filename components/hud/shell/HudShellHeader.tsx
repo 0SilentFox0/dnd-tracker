@@ -7,13 +7,14 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 
 export function HudShellHeader({
     menu,
     breadcrumb,
     actions,
 }: {
-    menu?: { label: string; content: ReactNode };
+    menu?: { label: string; content: ReactNode; className?: string };
     breadcrumb: ReactNode;
     actions: ReactNode;
 }) {
@@ -32,7 +33,10 @@ export function HudShellHeader({
                                 variant="outline"
                                 size="icon"
                                 aria-label={menu.label}
-                                className="w-10 shrink-0 border-hud-rule text-hud-ink"
+                                className={cn(
+                                    'w-10 shrink-0 border-hud-rule text-hud-ink',
+                                    menu.className
+                                )}
                             >
                                 <Menu className="size-4" />
                             </Button>

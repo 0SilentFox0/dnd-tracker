@@ -219,7 +219,6 @@ export default async function CampaignDetailPage({
                             hiddenKeys,
                             hostsDmBlocks: isDM && !isTemplate && !!dm,
                         }}
-                        libraryCounts={dm?.libraryCounts}
                     />
                 </div>
             </div>
