@@ -20,6 +20,8 @@ export const STAMP_LAMPS: Readonly<Record<string, Lamp>> = {
     brazier: { radius: unitOf(4), color: '#ffb347', intensity: 0.8, always: false },
 };
 
+export const HOUSE_LAMP = { color: '#ffcf70', intensity: 0.8 } as const;
+
 // 0 / 0.4 / 0.75 land on none / dim / darkness of ART_AMBIENT_THRESHOLDS
 const DARKNESS: Record<GenTimeOfDay, number> = { day: 0, dusk: 0.4, night: 0.75 };
 
