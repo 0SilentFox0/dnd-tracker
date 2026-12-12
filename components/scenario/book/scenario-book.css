@@ -246,3 +246,18 @@ html.dark .scenario-book:not([data-theme]) {
 .scenario-book--page { background: transparent; background-image: none; }
 .scenario-book--page header.title,
 .scenario-book--page main { background-color: var(--page); background-image: radial-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px); background-size: 3px 3px; }
+
+/* wide monitors: the book grows with the shell instead of staying a 1180px column */
+@media (min-width: 1800px) {
+  .scenario-book .sb-bar-in { max-width: 1800px; }
+  .scenario-book header.title,
+  .scenario-book main { max-width: 1480px; }
+  .scenario-book .sb-index { max-width: 1280px; }
+}
+@media (min-width: 2400px) {
+  .scenario-book .sb-bar-in { max-width: 2200px; }
+  .scenario-book header.title,
+  .scenario-book main { max-width: 1800px; }
+  .scenario-book .sb-index { max-width: 1480px; }
+}
+

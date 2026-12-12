@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 
-type RailIcon = ComponentType<{ className?: string }>;
+export type RailIcon = ComponentType<{ className?: string }>;
 
 export interface RailViewLeaf {
     key: string;
@@ -27,12 +27,19 @@ export interface RailLabels {
     nav: string;
     more: string;
     home: string;
+    expand: string;
+    collapse: string;
 }
 
 export interface RailProps {
     groups: RailViewGroup[];
     activeKey: string | null;
     labels: RailLabels;
+}
+
+export interface SideRailProps extends RailProps {
+    home: { href: string; icon: RailIcon };
+    expansion: { expanded: boolean; onToggle: () => void };
 }
 
 export const isViewFlyout = (e: RailViewEntry): e is RailViewFlyout =>

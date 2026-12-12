@@ -23,7 +23,11 @@ import {
     Wand2,
 } from 'lucide-react';
 
-import { type DmSectionContext, dmTilesFor } from '@/lib/constants/campaigns';
+import {
+    type DmSectionContext,
+    dmSectionsFor,
+    dmTilesFor,
+} from '@/lib/constants/campaigns';
 
 export type DashboardGroupKey = 'game' | 'heroes' | 'libraries' | 'player';
 
@@ -155,6 +159,15 @@ export function dmDashboardSectionsFor(
     ctx: DashboardContext
 ): DashboardSection[] {
     const visible = new Set(dmTilesFor(ctx).map((s) => s.path));
+
+    return DM_DASHBOARD_SECTIONS.filter((s) =>
+        CAMPAIGN_LEVEL_KEYS.has(s.key) ? !ctx.isTemplate : visible.has(s.key)
+    );
+}
+
+/** Navigation lists every section the DM may open, including ones without a dashboard tile. */
+export function dmRailSectionsFor(ctx: DashboardContext): DashboardSection[] {
+    const visible = new Set(dmSectionsFor(ctx).map((s) => s.path));
 
     return DM_DASHBOARD_SECTIONS.filter((s) =>
         CAMPAIGN_LEVEL_KEYS.has(s.key) ? !ctx.isTemplate : visible.has(s.key)

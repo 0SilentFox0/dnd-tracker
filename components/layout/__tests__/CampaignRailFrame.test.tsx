@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { useEffect } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -22,7 +23,13 @@ const groups = campaignRailGroups({
 
 const rail = {
     groups,
-    labels: { nav: 'rail', more: 'more', home: 'home' },
+    labels: {
+        nav: 'rail',
+        more: 'more',
+        home: 'home',
+        expand: 'expand',
+        collapse: 'collapse',
+    },
     names: { overview: 'Overview', world: 'World', journal: 'Journal' },
 };
 
@@ -52,5 +59,33 @@ describe('CampaignRailFrame', () => {
 
         expect(screen.queryByRole('navigation')).toBeNull();
         expect(screen.getByText('content')).toBeTruthy();
+    });
+
+    it('keeps the children mounted when moving to a hidden route', () => {
+        const mounts = vi.fn();
+
+        const Child = () => {
+            useEffect(mounts, []);
+
+            return <span>child</span>;
+        };
+
+        pathname = '/campaigns/c1';
+
+        const { rerender } = render(
+            <CampaignRailFrame rail={rail}>
+                <Child />
+            </CampaignRailFrame>
+        );
+
+        pathname = '/campaigns/c1/battles/b1';
+
+        rerender(
+            <CampaignRailFrame rail={rail}>
+                <Child />
+            </CampaignRailFrame>
+        );
+
+        expect(mounts).toHaveBeenCalledTimes(1);
     });
 });

@@ -1,3 +1,5 @@
+import { cache } from 'react';
+
 import 'server-only';
 import '@/lib/server/systems/registry';
 import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
@@ -208,7 +210,7 @@ const findActiveParticipant = (campaignId: string, heroId: string) =>
     });
 
 /** Navigation needs only these two facts, not the whole hero card */
-export async function readPlayerNavState(
+export const readPlayerNavState = cache(async function readPlayerNavState(
     campaignId: string,
     userId: string
 ): Promise<{ hasWorld: boolean; activeBattleId?: string }> {
@@ -232,7 +234,7 @@ export async function readPlayerNavState(
         : null;
 
     return { hasWorld, activeBattleId: participant?.battleId };
-}
+});
 
 export async function readPlayerDashboard(
     campaignId: string,

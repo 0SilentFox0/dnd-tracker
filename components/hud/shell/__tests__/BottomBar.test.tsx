@@ -8,7 +8,13 @@ import type { RailViewGroup } from '@/components/hud/shell/rail-types';
 
 afterEach(cleanup);
 
-const labels = { nav: 'bar', more: 'more', home: 'home' };
+const labels = {
+    nav: 'bar',
+    more: 'more',
+    home: 'home',
+    expand: 'expand',
+    collapse: 'collapse',
+};
 
 const leaf = (key: string, label: string) => ({
     key,

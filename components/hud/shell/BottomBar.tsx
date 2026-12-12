@@ -54,7 +54,7 @@ export function BottomBar({ groups, activeKey, labels }: RailProps) {
         <div className={HUD_SURFACE}>
             <nav
                 aria-label={labels.nav}
-                className="fixed inset-x-0 bottom-0 z-40 flex h-[var(--rail-bottom-h)] items-stretch gap-1 border-t border-hud-rule bg-hud-page px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
+                className="fixed inset-x-0 bottom-0 z-40 flex h-[var(--rail-bottom-h)] items-stretch gap-1 border-t border-hud-rule bg-hud-page px-2 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
             >
                 {primary.map((leaf) => {
                     const Icon = leaf.icon;

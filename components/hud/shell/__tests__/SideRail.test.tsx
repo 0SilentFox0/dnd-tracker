@@ -1,14 +1,28 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Map as MapIcon, Sparkles } from 'lucide-react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { RailViewGroup } from '@/components/hud/shell/rail-types';
 import { SideRail } from '@/components/hud/shell/SideRail';
 
 afterEach(cleanup);
 
-const labels = { nav: 'rail', more: 'more', home: 'home' };
+const labels = {
+    nav: 'rail',
+    more: 'more',
+    home: 'home',
+    expand: 'expand',
+    collapse: 'collapse',
+};
+
+const home = { href: '/campaigns', icon: MapIcon };
+
+const props = (expanded = false) => ({
+    labels,
+    home,
+    expansion: { expanded, onToggle: vi.fn() },
+});
 
 const groups: RailViewGroup[] = [
     {
@@ -36,22 +50,22 @@ const groups: RailViewGroup[] = [
 
 describe('SideRail', () => {
     it('renders labelled links and marks only the active one', () => {
-        render(<SideRail groups={groups} activeKey="world" labels={labels} />);
+        render(<SideRail groups={groups} activeKey="world" {...props()} />);
 
         expect(screen.getByRole('navigation', { name: 'rail' })).toBeTruthy();
         expect(screen.getByRole('link', { name: 'World' }).getAttribute('aria-current')).toBe('page');
         expect(screen.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBeNull();
-        expect(screen.getByRole('link', { name: 'home' }).getAttribute('href')).toBe('/c');
+        expect(screen.getByRole('link', { name: 'home' }).getAttribute('href')).toBe('/campaigns');
     });
 
     it('separates groups', () => {
-        const { container } = render(<SideRail groups={groups} activeKey={null} labels={labels} />);
+        const { container } = render(<SideRail groups={groups} activeKey={null} {...props()} />);
 
         expect(container.querySelectorAll('[data-rail-group]').length).toBe(2);
     });
 
     it('opens a flyout on click and closes it on Escape', async () => {
-        render(<SideRail groups={groups} activeKey={null} labels={labels} />);
+        render(<SideRail groups={groups} activeKey={null} {...props()} />);
 
         expect(screen.queryByRole('menuitem', { name: 'Spells' })).toBeNull();
 
@@ -67,11 +81,30 @@ describe('SideRail', () => {
     });
 
     it('highlights the flyout trigger when a nested item is active', () => {
-        render(<SideRail groups={groups} activeKey="skills" labels={labels} />);
+        render(<SideRail groups={groups} activeKey="skills" {...props()} />);
 
         const trigger = screen.getByRole('button', { name: 'Items' });
 
         expect(trigger.className).toContain('border-hud-accent');
         expect(trigger.getAttribute('aria-current')).toBe('true');
+    });
+
+    it('shows text labels when expanded and calls onToggle', () => {
+        const p = props(true);
+
+        render(<SideRail groups={groups} activeKey={null} {...p} />);
+
+        expect(screen.getByText('Overview')).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: 'collapse' }));
+
+        expect(p.expansion.onToggle).toHaveBeenCalledTimes(1);
+    });
+
+    it('hides text labels when collapsed', () => {
+        render(<SideRail groups={groups} activeKey={null} {...props()} />);
+
+        expect(screen.queryByText('Overview')).toBeNull();
+        expect(screen.getByRole('button', { name: 'expand' }).getAttribute('aria-expanded')).toBe('false');
     });
 });

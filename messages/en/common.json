@@ -153,10 +153,12 @@
     "rail": {
       "label": "Campaign navigation",
       "more": "More",
-      "home": "Campaign overview",
+      "home": "All campaigns",
       "libraries": "Libraries",
       "character": "Character",
-      "itemsMagic": "Items & magic"
+      "itemsMagic": "Items & magic",
+      "expand": "Expand menu",
+      "collapse": "Collapse menu"
     }
   },
   "breadcrumbs": {

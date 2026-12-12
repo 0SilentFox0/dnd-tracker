@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { dmSectionsFor } from '@/lib/constants/campaigns';
+import { RAIL_ICONS } from '@/lib/constants/rail-icons';
 import {
     activeRailKey,
     campaignRailGroups,
@@ -179,5 +181,27 @@ describe('activeRailKey', () => {
         });
 
         expect(activeRailKey('/campaigns/c1/dm/system/careers', wfrp)).toBe('careers');
+    });
+});
+
+describe('rail coverage', () => {
+    it('lists every section the DM may open that has a registry entry', () => {
+        const groups = campaignRailGroups(base);
+
+        const hrefs = groups.flatMap((g) =>
+            g.entries.flatMap((e) => (isFlyout(e) ? e.items : [e]).map((l) => l.href))
+        );
+
+        expect(hrefs.some((h) => h.endsWith('/dm/spell-groups'))).toBe(true);
+
+        for (const s of dmSectionsFor(base.context).filter((x) => ['spells', 'units', 'races'].includes(x.path)))
+            expect(hrefs.some((h) => h.endsWith(`/${s.path}`))).toBe(true);
+    });
+
+    it('has an icon for every rail key', () => {
+        for (const g of campaignRailGroups(base))
+            for (const e of g.entries)
+                for (const l of isFlyout(e) ? [e, ...e.items] : [e])
+                    expect(RAIL_ICONS[l.key], l.key).toBeTruthy();
     });
 });

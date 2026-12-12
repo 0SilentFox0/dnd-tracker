@@ -48,6 +48,8 @@ async function railLabels(groups: RailGroup[]) {
             nav: common('gameNavigation.rail.label'),
             more: common('gameNavigation.rail.more'),
             home: common('gameNavigation.rail.home'),
+            expand: common('gameNavigation.rail.expand'),
+            collapse: common('gameNavigation.rail.collapse'),
         },
         names: Object.fromEntries(
             railKeys(groups).map((key) => [

@@ -2,7 +2,7 @@ import {
     type DashboardContext,
     dashboardHiddenKeys,
     type DashboardSection,
-    dmDashboardSectionsFor,
+    dmRailSectionsFor,
     PLAYER_DASHBOARD_SECTIONS,
     playerLibrarySectionsFor,
 } from '@/lib/constants/campaign-dashboard';
@@ -92,7 +92,7 @@ export function campaignRailGroups({
     if (isDM) {
         add({ key: 'world', href: `/campaigns/${id}/dm/world` });
 
-        for (const s of dmDashboardSectionsFor(context)) {
+        for (const s of dmRailSectionsFor(context)) {
             if (s.group === 'libraries') libraries.push(s);
             else if (s.group === 'heroes') heroes = leafOf(s);
             else add(leafOf(s));
