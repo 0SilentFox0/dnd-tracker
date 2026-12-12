@@ -25,6 +25,7 @@ export const SYSTEM_UI_KIT = [
     '@/components/campaigns/info/detail/ClassReferenceDetail',
     '@/components/onboarding/OnboardingHint',
     '@/components/skills/list/SkillCard',
+    '@/components/skills/list/SkillRow',
 ];
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
