@@ -1,0 +1,72 @@
+import { encodeFloors, type FloorChunks } from '../floors';
+import { emptyScene } from '../scene';
+
+import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import {
+    CHUNK_CELLS,
+    CHUNK_SIDE,
+    chunkKey,
+} from '@/lib/utils/battle/map-storage/chunk-key';
+import type { MapArtLight, MapArtScene, MapArtStamp } from '@/types/battle-map';
+
+export interface GenDraft {
+    cols: number;
+    rows: number;
+    /** row-major (y * cols + x), 0 = unset */
+    floor: Uint16Array;
+    stamps: MapArtStamp[];
+    lights: MapArtLight[];
+    /** cell keys scatter must not use: road, water, later sites */
+    keepClear: Set<string>;
+}
+
+export function createDraft(dims: { cols: number; rows: number }): GenDraft {
+    return {
+        cols: dims.cols,
+        rows: dims.rows,
+        floor: new Uint16Array(dims.cols * dims.rows),
+        stamps: [],
+        lights: [],
+        keepClear: new Set(),
+    };
+}
+
+export const cellAt = (d: GenDraft, x: number, y: number): number =>
+    y * d.cols + x;
+
+export const inDraft = (d: GenDraft, x: number, y: number): boolean =>
+    x >= 0 && y >= 0 && x < d.cols && y < d.rows;
+
+export const keyAt = (x: number, y: number): string => cellKey({ x, y });
+
+function floorChunks(d: GenDraft): FloorChunks {
+    const chunks: FloorChunks = {};
+
+    for (let y = 0; y < d.rows; y++)
+        for (let x = 0; x < d.cols; x++) {
+            const code = d.floor[cellAt(d, x, y)];
+
+            if (!code) continue;
+
+            const key = chunkKey(Math.floor(x / CHUNK_SIDE), Math.floor(y / CHUNK_SIDE));
+
+            const chunk = (chunks[key] ??= new Uint16Array(CHUNK_CELLS));
+
+            chunk[(y % CHUNK_SIDE) * CHUNK_SIDE + (x % CHUNK_SIDE)] = code;
+        }
+
+    return chunks;
+}
+
+export function draftToScene(
+    d: GenDraft,
+    ambient: MapArtScene['ambient']
+): MapArtScene {
+    return {
+        ...emptyScene(),
+        floors: encodeFloors(floorChunks(d)),
+        stamps: d.stamps,
+        lights: d.lights,
+        ambient,
+    };
+}
