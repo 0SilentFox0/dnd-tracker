@@ -4,7 +4,6 @@ import { emptyMaze } from './constants';
 import { mazeChange } from './delta';
 import { mazeGridOf } from './grid';
 import { areIllusionFoes, illusionPairs, pruneIllusion } from './illusion';
-import { mazeLightSources } from './light';
 import { mazeMoveZone } from './move-zone';
 import { placeMazeParticipants } from './movement';
 import { mazePlacementError, placeInMaze } from './placement';
@@ -106,11 +105,6 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
             inPlay(neighbour) &&
             !meleeWallBetween(gridOf(map), attacker, neighbour),
         walls: ({ config }) => config.walls ?? [],
-        lights: ({ map }) => {
-            const grid = mazeGridOf(map);
-
-            return grid ? mazeLightSources(grid) : [];
-        },
         lineBlocked: ({ map, line }) => mazeLineBlocked(gridOf(map), line),
         moveZone: mazeMoveZone,
     },

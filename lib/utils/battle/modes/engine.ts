@@ -3,7 +3,7 @@ import type { ModeMoveZone, ModeView } from './types';
 
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 type MapArg = BattleMapConfig | null | undefined;
@@ -131,17 +131,6 @@ export function modeWalls(map: MapArg): readonly string[] {
 
     return (
         active?.mode.engine.walls?.({
-            config: active.config,
-            map: active.map,
-        }) ?? []
-    );
-}
-
-export function modeLights(map: MapArg): readonly MapLight[] {
-    const active = activeModeWithConfig(map);
-
-    return (
-        active?.mode.engine.lights?.({
             config: active.config,
             map: active.map,
         }) ?? []

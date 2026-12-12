@@ -39,6 +39,7 @@ import {
     showsBackground,
     unitOf,
 } from '@/lib/utils/battle/grid';
+import { mapToArtScene } from '@/lib/utils/battle/look/art-scene';
 import { wallThicknessOf } from '@/lib/utils/canvas/map-art/paint-walls';
 
 const ArtStampsLayer = dynamic(
@@ -95,7 +96,10 @@ function MapStageImpl({
     const ui = modeUiOf(map);
 
     const modeScene = useMemo(
-        () => (art ? null : (ui?.artScene?.(map) ?? null)),
+        () =>
+            art
+                ? null
+                : (ui?.artScene?.(map) ?? (map.look ? mapToArtScene(map) : null)),
         [art, ui, map]
     );
 

@@ -26,7 +26,10 @@ import { QuickStartTile } from '@/components/battle/setup/form/QuickStartTile';
 import { ToggleRow } from '@/components/battle/setup/form/ToggleRow';
 import { MAZE_PLAYER_WINDOW } from '@/lib/constants/battle';
 import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
-import { mazeToArtScene,type MazeView } from '@/lib/utils/battle/modes/maze';
+import { mapToArtScene } from '@/lib/utils/battle/look/art-scene';
+import { mapLookOf } from '@/lib/utils/battle/look/map-look';
+import { type MazeView } from '@/lib/utils/battle/modes/maze';
+import { shapeCells } from '@/lib/utils/battle/modes/maze/shape';
 
 function MazeSetupToggle({
     checked,
@@ -107,7 +110,15 @@ export const MAZE_UI: MapModeUi = {
             <MazeToolStateProvider>{children}</MazeToolStateProvider>
         </MazeViewProvider>
     ),
-    artScene: (map) => (map.maze?.look ? mazeToArtScene(map, { frame: true }) : null),
+    artScene: (map) =>
+        mapLookOf(map)
+            ? mapToArtScene(map, {
+                  frame: true,
+                  inside:
+                      shapeCells(map.maze?.shape, map.cols, map.rows) ??
+                      undefined,
+              })
+            : null,
     playerWindow: MAZE_PLAYER_WINDOW,
     hidesTerrain: true,
 };

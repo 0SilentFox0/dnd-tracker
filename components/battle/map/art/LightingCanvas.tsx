@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFogQuality } from '@/lib/hooks/common';
 import { UNIT, unitOf } from '@/lib/utils/battle/grid';
 import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
-import { modeLights, modeWalls } from '@/lib/utils/battle/modes/engine';
+import { lightingInputs } from '@/lib/utils/battle/look/lighting-inputs';
 import { visibilityPolygon } from '@/lib/utils/battle/vision/polygon';
 import {
     type LitLight,
@@ -28,9 +28,7 @@ export function LightingCanvas({ map, css }: Props) {
 
     const ref = useRef<HTMLCanvasElement>(null);
 
-    const lights = modeLights(map);
-
-    const walls = modeWalls(map);
+    const { lights, walls } = useMemo(() => lightingInputs(map), [map]);
 
     const level = map.ambientLight ?? 'bright';
 
