@@ -1,10 +1,15 @@
 import { activeModeWithConfig } from './registry';
 import type { ModeMoveZone, ModeView } from './types';
 
+import { textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import { litSees } from '@/lib/utils/battle/vision/lit-sees';
+import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
+
+export { modeWalls } from './walls';
 
 type MapArg = BattleMapConfig | null | undefined;
 
@@ -16,8 +21,10 @@ export function modeSees(
 ): boolean {
     const active = activeModeWithConfig(map);
 
+    if (!active) return !map || litSees(map, viewer, target, participants);
+
     return (
-        active?.mode.engine.sees?.({
+        active.mode.engine.sees?.({
             config: active.config,
             map: active.map,
             viewer,
@@ -69,8 +76,18 @@ export function modeTargetHiddenText(
 ): LogLine | null {
     const active = activeModeWithConfig(map);
 
+    if (!active)
+        return map &&
+            targets.some(
+                (t) =>
+                    t.basicInfo.side !== caster.basicInfo.side &&
+                    !litSees(map, caster, t, participants)
+            )
+            ? textRef(LIGHT_TEXTS.targetOutOfSight)
+            : null;
+
     return (
-        active?.mode.engine.targetHiddenText?.({
+        active.mode.engine.targetHiddenText?.({
             config: active.config,
             map: active.map,
             caster,
@@ -126,24 +143,13 @@ export function modeLineBlocked(map: MapArg, line: GridPoint[]): boolean {
     );
 }
 
-export function modeWalls(map: MapArg): readonly string[] {
-    const active = activeModeWithConfig(map);
-
-    return (
-        active?.mode.engine.walls?.({
-            config: active.config,
-            map: active.map,
-        }) ?? []
-    );
-}
-
 export function modeSightedTargets(
     map: MapArg,
     ps: BattleParticipant[],
     caster: BattleParticipant,
     ids: string[]
 ): string[] {
-    if (!activeModeWithConfig(map)) return ids;
+    if (!map) return ids;
 
     const byId = new Map(ps.map((p) => [p.basicInfo.id, p]));
 

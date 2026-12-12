@@ -7,7 +7,7 @@ import {
     collectModifiers,
     findFlags,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { modeWalls } from '@/lib/utils/battle/modes/engine';
+import { modeWalls } from '@/lib/utils/battle/modes/walls';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 

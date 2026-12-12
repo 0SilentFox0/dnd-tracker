@@ -161,6 +161,7 @@
     "castCaption": "{name} застосовує {spell} ({caption})",
     "noSlots": "{name}: {spell} недоступне — немає spell slots"
   },
+  "targetOutOfSight": "Ціль поза полем зору",
   "maze": {
     "notMaze": "Цей бій не лабіринт",
     "notReady": "Лабіринт ще не готовий",

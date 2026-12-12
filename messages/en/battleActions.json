@@ -161,6 +161,7 @@
     "castCaption": "{name} casts {spell} ({caption})",
     "noSlots": "{name}: {spell} is unavailable — no spell slots"
   },
+  "targetOutOfSight": "The target is out of sight",
   "maze": {
     "notMaze": "This battle is not a maze",
     "notReady": "The maze is not ready yet",
