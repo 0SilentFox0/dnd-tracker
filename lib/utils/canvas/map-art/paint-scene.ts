@@ -58,7 +58,7 @@ function clipTo(ctx: ArtCtx, r: PixelRect): void {
 }
 
 export function paintScene(ctx: ArtCtx, input: PaintInput): void {
-    const { scene, map, cellPx, seed, assets, clip, createLayer, skipAnimated } = input;
+    const { scene, map, cellPx, seed, assets, clip, createLayer, skipAnimated, dynamicLight } = input;
 
     const grid = gridOf(map);
 
@@ -89,6 +89,6 @@ export function paintScene(ctx: ArtCtx, input: PaintInput): void {
     paintOpenings(env);
     paintStamps(env, 'object');
     paintStamps(env, 'canopy');
-    paintLight(env, area);
+    paintLight(env, area, { tintOnly: dynamicLight });
     ctx.restore();
 }

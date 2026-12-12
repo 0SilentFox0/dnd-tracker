@@ -105,6 +105,7 @@ export const ArtCanvas = memo(function ArtCanvas({ map, art, cellPx }: Props) {
                 assets,
                 skipAnimated,
                 createLayer,
+                dynamicLight: true,
             };
 
             const dirty =

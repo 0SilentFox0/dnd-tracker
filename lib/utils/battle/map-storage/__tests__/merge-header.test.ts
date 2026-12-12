@@ -122,4 +122,49 @@ describe('mergeLibraryHeader doors', () => {
             mergeLibraryHeader(hex, { ...hex, opacity: 0.5 }, hex).gridType
         ).toBe('hex');
     });
+
+    describe('light', () => {
+        const lamp = (x: number) => ({ x, y: 1, radius: 3, color: '#ffffff', intensity: 1, flicker: 0 });
+
+        it('library lights change replaces the battle lights', () => {
+            const out = mergeLibraryHeader(
+                { ...base, lights: [lamp(1)] },
+                { ...base, lights: [lamp(2)] },
+                { ...base, lights: [lamp(1), lamp(5)] }
+            );
+
+            expect(out.lights).toEqual([lamp(2)]);
+        });
+
+        it('unchanged library keeps the DM lamps of the battle', () => {
+            const out = mergeLibraryHeader(
+                { ...base, lights: [lamp(1)] },
+                { ...base, lights: [lamp(1)] },
+                { ...base, lights: [lamp(1), lamp(5)] }
+            );
+
+            expect(out.lights).toEqual([lamp(1), lamp(5)]);
+        });
+
+        it('ambientLight always stays with the battle', () => {
+            const out = mergeLibraryHeader(
+                { ...base, ambientLight: 'dim' },
+                { ...base, ambientLight: 'darkness' },
+                { ...base, ambientLight: 'bright' }
+            );
+
+            expect(out.ambientLight).toBe('bright');
+        });
+
+        it('look is three-way', () => {
+            const a = { floor: 1, wall: 'stone' };
+
+            const b = { floor: 2, wall: 'stone' };
+
+            const mine = { floor: 3, wall: 'brick' };
+
+            expect(mergeLibraryHeader({ ...base, look: a }, { ...base, look: b }, { ...base, look: mine }).look).toEqual(b);
+            expect(mergeLibraryHeader({ ...base, look: a }, { ...base, look: a }, { ...base, look: mine }).look).toEqual(mine);
+        });
+    });
 });

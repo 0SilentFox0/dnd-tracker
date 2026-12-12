@@ -14,7 +14,11 @@ export function rgba(color: string, alpha: number): string {
     return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 
-export function paintLight(env: PaintEnv, area: { x: number; y: number; width: number; height: number }): void {
+export function paintLight(
+    env: PaintEnv,
+    area: { x: number; y: number; width: number; height: number },
+    opts: { tintOnly?: boolean } = {}
+): void {
     const { ctx, scene, k, createLayer } = env;
 
     const { tint, darkness } = scene.ambient;
@@ -39,6 +43,8 @@ export function paintLight(env: PaintEnv, area: { x: number; y: number; width: n
         ctx.fillRect(area.x, area.y, area.width, area.height);
         ctx.restore();
     }
+
+    if (opts.tintOnly) return;
 
     if (darkness > 0 && createLayer) {
         const w = Math.ceil(area.width);

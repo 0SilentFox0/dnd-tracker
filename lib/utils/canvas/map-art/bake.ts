@@ -113,7 +113,7 @@ export async function bakeScene(
         }
 
         try {
-            paintScene(canvas.ctx, { ...input, cellPx: px, createLayer });
+            paintScene(canvas.ctx, { ...input, cellPx: px, createLayer, dynamicLight: true });
         } catch (error) {
             if (error instanceof BakeError && error.code === 'canvas') return null;
 

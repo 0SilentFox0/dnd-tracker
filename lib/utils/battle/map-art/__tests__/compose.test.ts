@@ -84,4 +84,45 @@ describe('composeArtSave', () => {
             'sightBlocked'
         );
     });
+
+    it('writes lights and ambientLight from the scene without a look', () => {
+        const lit = {
+            ...scene,
+            lights: [{ id: 'l', x: 100, y: 120, radius: 300, color: '#ffaa00', intensity: 0.8 }],
+            ambient: { ...scene.ambient, darkness: 0.7 },
+        };
+
+        const out = composeArtSave({ save, scene: lit, bakedUrl: 'baked.webp' });
+
+        expect(out.map.lights).toEqual([
+            { x: 100, y: 120, radius: 300, color: '#ffaa00', intensity: 0.8, flicker: 0 },
+        ]);
+        expect(out.map.ambientLight).toBe('darkness');
+        expect(out.map).not.toHaveProperty('look');
+    });
+
+    it('uses dim for moderate darkness', () => {
+        const out = composeArtSave({
+            save,
+            scene: { ...scene, ambient: { ...scene.ambient, darkness: 0.3 } },
+        });
+
+        expect(out.map.ambientLight).toBe('dim');
+    });
+
+    it('removes stale lights and ambientLight when the scene has none', () => {
+        const stale = {
+            ...save,
+            map: {
+                ...save.map,
+                lights: [{ x: 1, y: 1, radius: 2, color: '#fff', intensity: 1, flicker: 0 }],
+                ambientLight: 'darkness',
+            },
+        } as unknown as BattleMapSaveInput;
+
+        const out = composeArtSave({ save: stale, scene });
+
+        expect(out.map).not.toHaveProperty('lights');
+        expect(out.map).not.toHaveProperty('ambientLight');
+    });
 });

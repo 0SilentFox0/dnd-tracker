@@ -41,7 +41,9 @@ import {
     unitOf,
 } from '@/lib/utils/battle/grid';
 import { mapToArtScene } from '@/lib/utils/battle/look/art-scene';
+import { ambientLevelOf, artLightsToMapLights } from '@/lib/utils/battle/map-art/dynamic-light';
 import { wallThicknessOf } from '@/lib/utils/canvas/map-art/paint-walls';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 const ArtStampsLayer = dynamic(
     () => import('./art/ArtStampsLayer').then((m) => m.ArtStampsLayer),
@@ -112,6 +114,18 @@ function MapStageImpl({
                 ? { mapId: 'mode', scene: modeScene, revision: 0 }
                 : null),
         [art, modeScene]
+    );
+
+    const lightMap = useMemo<BattleMapConfig>(
+        () =>
+            art
+                ? {
+                      ...map,
+                      lights: artLightsToMapLights(art.scene.lights),
+                      ambientLight: ambientLevelOf(art.scene.ambient.darkness),
+                  }
+                : map,
+        [art, map]
     );
 
     const grid = gridOf(map);
@@ -335,7 +349,7 @@ function MapStageImpl({
             )}
             <SegmentBars map={map} cellPx={cellPx} />
             <LightingCanvas
-                map={map}
+                map={lightMap}
                 css={mapPixelSize(map, cellPx, grid)}
             />
             {fog && (
