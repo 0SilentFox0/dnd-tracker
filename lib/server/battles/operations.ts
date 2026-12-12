@@ -390,6 +390,21 @@ const OPERATIONS: Record<string, Loader> = {
             return { schema: mapLightSchema, mutate: mapLightMutation };
         },
     }),
+    'map-look': operation({
+        access: DM,
+        rateLimitScope: 'mapLook',
+        load: async () => {
+            const { mapLookBodySchema } = await import(
+                '@/lib/schemas/look-parts'
+            );
+
+            const { mapLookMutation } = await import(
+                '@/lib/server/battles/mutations/map-look/map-look-mutation'
+            );
+
+            return { schema: mapLookBodySchema, mutate: mapLookMutation };
+        },
+    }),
     'map-weather': operation({
         access: DM,
         rateLimitScope: 'mapWeather',

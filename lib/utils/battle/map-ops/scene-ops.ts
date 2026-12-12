@@ -13,6 +13,8 @@ import {
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
+    MapLight,
+    MapLook,
     MapMotion,
     TerrainCell,
     WeatherKind,
@@ -48,6 +50,20 @@ export function applyAmbientLight(
 
     return ambientLight ? { ...rest, ambientLight } : rest;
 }
+
+export function applyLook(
+    map: BattleMapConfig,
+    look: MapLook | null
+): BattleMapConfig {
+    const { look: _previous, ...rest } = map;
+
+    return look ? { ...rest, look } : rest;
+}
+
+export const applyLights = (
+    map: BattleMapConfig,
+    lights: MapLight[]
+): BattleMapConfig => ({ ...map, lights });
 
 export function applyGridOpacity(
     map: BattleMapConfig,

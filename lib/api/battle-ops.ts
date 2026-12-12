@@ -22,6 +22,7 @@ import type {
     MapEdgeRemoveData,
     MapFogData,
     MapLightData,
+    MapLookData,
     MapMotionData,
     MapTerrainData,
     MapTerrainResponse,
@@ -204,6 +205,7 @@ export const battleOps = {
         path: '/map-light',
         retryOnConflict: true,
     }),
+    mapLook: op<MapLookData>({ path: '/map-look' }),
     mapWeather: op<MapWeatherData>({
         path: '/map-weather',
         retryOnConflict: true,

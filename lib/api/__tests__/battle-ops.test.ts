@@ -35,6 +35,7 @@ const EXPECTED_PATHS: Record<
     mapBackground: 'map-background',
     mapMotion: 'map-motion',
     mapLight: 'map-light',
+    mapLook: 'map-look',
     mapWeather: 'map-weather',
     bonusAction: 'bonus-action',
     swapGear: 'swap-gear',

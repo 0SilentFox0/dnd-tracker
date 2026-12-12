@@ -16,6 +16,7 @@ export const BATTLE_COMMANDS = [
     'map-edge-remove',
     'map-fog',
     'map-light',
+    'map-look',
     'map-motion',
     'map-terrain',
     'map-update',

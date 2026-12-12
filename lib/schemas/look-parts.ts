@@ -54,3 +54,10 @@ export const mapLookSchema = z.object({
         .optional(),
     lights: z.array(lookLightSchema).max(MAZE_LIMITS.lookLights).optional(),
 });
+
+export const mapLookBodySchema = z
+    .object({
+        look: mapLookSchema.nullable().optional(),
+        lights: z.array(lookLightSchema).max(MAZE_LIMITS.lookLights).optional(),
+    })
+    .refine((v) => v.look !== undefined || v.lights !== undefined);

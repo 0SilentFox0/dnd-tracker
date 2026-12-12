@@ -423,6 +423,8 @@ export const API_ERRORS = {
     BATTLE_SPELL_SYSTEM_MISMATCH: 'errors.battleSpellSystemMismatch',
     BATTLE_NO_LIVE_ENEMIES: 'errors.battleNoLiveEnemies',
     BATTLE_NO_MAP: 'errors.battleNoMap',
+    BATTLE_LOOK_IN_MODE: 'errors.battleLookInMode',
+    BATTLE_LOOK_OUTSIDE: 'errors.battleLookOutside',
     BATTLE_PLAN_INVALID_REF: 'errors.battlePlanInvalidRef',
     BATTLE_PLAN_ITEM_NOT_FOUND: 'errors.battlePlanItemNotFound',
     BATTLE_NO_PARTICIPANTS: 'errors.battleNoParticipants',
