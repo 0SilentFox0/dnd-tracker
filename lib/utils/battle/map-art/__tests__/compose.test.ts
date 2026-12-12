@@ -18,6 +18,8 @@ import { composeArtSave } from '../compose';
 import { emptyScene } from '../scene';
 
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import { lookLightsSchema } from '@/lib/schemas/look-parts';
+import { lightsOutsideMap } from '@/lib/utils/battle/look/bounds';
 
 const save = {
     name: 'm',
@@ -95,10 +97,38 @@ describe('composeArtSave', () => {
         const out = composeArtSave({ save, scene: lit, bakedUrl: 'baked.webp' });
 
         expect(out.map.lights).toEqual([
-            { x: 100, y: 120, radius: 300, color: '#ffaa00', intensity: 0.8, flicker: 0 },
+            { x: 1, y: 1, radius: 3, color: '#ffaa00', intensity: 0.8, flicker: 0 },
         ]);
         expect(out.map.ambientLight).toBe('darkness');
         expect(out.map).not.toHaveProperty('look');
+    });
+
+    it('converts scene units so the saved lights satisfy the look schema', () => {
+        const lamp = (id: string, x: number, y: number, radius: number) => ({
+            id,
+            x,
+            y,
+            radius,
+            color: '#ffaa00',
+            intensity: 0.8,
+        });
+
+        const lit = {
+            ...scene,
+            lights: [
+                lamp('a', 450, 350, 400),
+                lamp('b', 950, 750, 9000),
+                lamp('c', 5000, 5000, 400),
+            ],
+        };
+
+        const { lights } = composeArtSave({ save, scene: lit }).map;
+
+        expect(lights).toHaveLength(2);
+        expect(() => lookLightsSchema.parse(lights)).not.toThrow();
+        expect(lightsOutsideMap(save.map, lights)).toBe(false);
+        expect(lights?.[0]).toMatchObject({ x: 4, y: 3, radius: 4 });
+        expect(lights?.[1].radius).toBe(12);
     });
 
     it('uses dim for moderate darkness', () => {

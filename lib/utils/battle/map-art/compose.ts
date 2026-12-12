@@ -32,10 +32,12 @@ export function composeArtSave(input: {
 
     const ambientLight = ambientLevelOf(scene.ambient.darkness);
 
+    const lights = artLightsToMapLights(scene.lights, save.map);
+
     const map = {
         ...(bakedUrl ? noOffset : withoutLight),
         doors,
-        ...(scene.lights.length ? { lights: artLightsToMapLights(scene.lights) } : {}),
+        ...(lights.length ? { lights } : {}),
         ...(ambientLight ? { ambientLight } : {}),
         ...(blocked.length ? { blocked } : {}),
         ...(sightBlocked.length ? { sightBlocked } : {}),

@@ -128,7 +128,7 @@ function MapStageImpl({
             art
                 ? {
                       ...map,
-                      lights: artLightsToMapLights(art.scene.lights),
+                      lights: artLightsToMapLights(art.scene.lights, map),
                       ambientLight: ambientLevelOf(art.scene.ambient.darkness),
                   }
                 : map,
