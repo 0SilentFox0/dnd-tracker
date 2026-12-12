@@ -28,8 +28,8 @@ describe('skill icons map', () => {
         }
     });
 
-    it('covers 8 branches × (branch + 3 levels)', () => {
-        expect(Object.keys(BRANCH_ICONS)).toHaveLength(32);
+    it('covers 8 branches × (branch + 3 levels) and 4 suppression mains', () => {
+        expect(Object.keys(BRANCH_ICONS)).toHaveLength(36);
     });
 
     it('has 32 racial icons from H5 racial skills in the skill bucket', () => {
@@ -61,7 +61,7 @@ describe('skill icons map', () => {
         expect(iconPublicUrl('https://x.supabase.co', 'haste', 'spell')).toBe(
             'https://x.supabase.co/storage/v1/object/public/spell-icons/haste.webp'
         );
-        expect(Object.keys(SPELL_ICONS)).toHaveLength(51);
+        expect(Object.keys(SPELL_ICONS)).toHaveLength(57);
     });
 });
 

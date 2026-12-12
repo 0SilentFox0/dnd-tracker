@@ -50,4 +50,10 @@ export const SPELL_ICONS: Record<string, string> = {
     'call-of-the-beast': 'Spell_Conjure_phoenix.png',
     avatar: 'Spell_Phantom_forces.png',
     phantom: 'Spell_Phantom_forces.png',
+    'warcry-call-of-blood': 'CallOfBlood_icon.png',
+    'warcry-rallying-cry': 'RallingCry_icon.png',
+    'warcry-fear-my-roar': 'FearMyRoar_icon.png',
+    'warcry-word-of-the-chief': 'WordOfTheChief_icon.png',
+    'warcry-battlecry': 'Battlecry_icon.png',
+    'warcry-hordes-anger': 'HordesAnger_icon.png',
 };

@@ -1,4 +1,3 @@
-import { ORC_LEVEL_ICONS } from './orc-rage';
 import type { LibraryBranch, LibrarySkill } from './types';
 
 import type { Ability } from '@/lib/utils/abilities/schema';
@@ -95,7 +94,7 @@ function levelSkill(school: School, index: number, key: string): LibrarySkill {
 
     return {
         key,
-        iconKey: ORC_LEVEL_ICONS[index],
+        iconKey: key,
         name,
         description: `Аура: вороги в радіусі ${SUPPRESSION_RADIUS_CELLS} клітинок, що кастують заклинання школи «${school.school}», приглушені на ${percent} %${text.replaces}. Кожен такий каст — підкидання монети: орел — заклинання слабшає на ${percent} % (шкода, лікування, сила й тривалість баффів і дебафів, шкода й лікування за раунд), решка — каст спалює один додатковий слот того ж рівня (немає слота чи каст без слотів — заклинання слабшає). Не зменшуються призвані істоти, мораль, тимчасові HP, відштовхування, додаткові дії, знімання ефектів і все, що не має ні числа, ні тривалості.`,
         appearanceDescription: `${text.appearance} ${school.appearance}`,
@@ -109,7 +108,7 @@ function suppressionBranch(school: School): LibraryBranch {
     return {
         key,
         name: `Приглушення ${school.genitive}`,
-        iconKey: 'defense',
+        iconKey: key,
         color: school.color,
         description: `Аура героя-орка проти магії школи «${school.school}»: вороги в радіусі ${SUPPRESSION_RADIUS_CELLS} клітинок, що кастують її заклинання, приглушені на 10 / 20 / 30 % (найвищий вивчений рівень замінює нижчі). Кожен каст — монета: орел — заклинання слабшає, решка — каст спалює ще один слот того ж рівня. Внутрішніх кіл немає.`,
         appearanceDescription:

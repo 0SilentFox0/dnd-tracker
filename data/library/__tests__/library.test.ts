@@ -985,8 +985,8 @@ describe('library content', () => {
         });
     });
 
-    content('has 10 personal abilities', () => {
-        expect(PERSONAL).toHaveLength(10);
+    content('has 11 personal abilities', () => {
+        expect(PERSONAL).toHaveLength(11);
     });
 
     content('has spells in 5 schools', () => {

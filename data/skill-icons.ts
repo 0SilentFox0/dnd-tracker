@@ -34,8 +34,26 @@ function branchEntries(): [string, string][] {
     return entries;
 }
 
-export const BRANCH_ICONS: Record<string, string> =
-    Object.fromEntries(branchEntries());
+const SHATTER: Record<string, string> = {
+    dark: 'Dark',
+    light: 'Light',
+    chaos: 'Destruction',
+    nature: 'Summoning',
+};
+
+const shatterEntries = (): [string, string][] =>
+    Object.entries(SHATTER).flatMap(([school, h5]) => [
+        [`suppression-${school}`, `H5BasicShatter${h5}.png`] as [string, string],
+        ...LEVELS.map((level): [string, string] => [
+            `suppression-${school}-${level}`,
+            `H5${level[0].toUpperCase()}${level.slice(1)}Shatter${h5}.png`,
+        ]),
+    ]);
+
+export const BRANCH_ICONS: Record<string, string> = Object.fromEntries([
+    ...branchEntries(),
+    ...shatterEntries().filter(([key]) => !/-(basic|advanced|expert)$/.test(key)),
+]);
 
 const RACIAL_LEVELS = ['basic', 'advanced', 'expert', 'ultimate'] as const;
 
@@ -132,6 +150,9 @@ export const SKILL_ICONS: Record<string, string> = {
     'dark-elves-elemental-vision': 'H5ElementalVision.png',
     'dark-elves-rage-of-the-elements': 'H5RageoftheElements.png',
     'dark-elves-empowered-spells': 'H5EmpoweredSpells.png',
+    ...Object.fromEntries(
+        shatterEntries().filter(([key]) => /-(basic|advanced|expert)$/.test(key))
+    ),
     ...Object.fromEntries(RACIAL_ICONS),
     ...Object.fromEntries(
         Object.entries(RACE_FLAGS).map(([race, file]) => [

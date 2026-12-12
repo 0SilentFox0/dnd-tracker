@@ -2070,6 +2070,44 @@
     ]
   },
   {
+    "slug": "personal-rodgash",
+    "name": "Rodgash: Blood Toll",
+    "description": "Rodgash: when he finishes off an enemy, he restores 10% of his maximum HP and gains temporary HP equal to 10% of his maximum. No more than once per round.",
+    "appearanceDescription": "Rodgash never wipes the blood from his blade: on the battlefield it is a toll the enemy pays for the right to fall. Every foe he finishes adds to the orc's strength, and a moment later he is charging back into the thick of it, alive and furious.",
+    "mainSkillId": "Personal",
+    "abilities": [
+      {
+        "id": "rodgash-blood-toll",
+        "name": "Blood Toll",
+        "trigger": {
+          "event": "kill",
+          "role": "killer"
+        },
+        "limits": {
+          "perRound": 1
+        },
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 10
+            },
+            "target": "self"
+          },
+          {
+            "kind": "tempHp",
+            "amount": {
+              "percentOf": "maxHp",
+              "value": 10
+            },
+            "target": "self"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "slug": "personal-markel",
     "name": "Markal: Call of the Avatar",
     "description": "Markal knows an additional spell, \"Avatar\", which summons an Avatar of Death (the DM may replace the unit in the spell).",

@@ -48,7 +48,7 @@ const bonusAction = (
 export const WARCRY_SPELLS: LibrarySpell[] = [
     {
         key: 'call-of-blood',
-        iconKey: 'vampirism',
+        iconKey: 'warcry-call-of-blood',
         name: 'Поклик крові',
         school: SCHOOL,
         level: 0,
@@ -63,7 +63,7 @@ export const WARCRY_SPELLS: LibrarySpell[] = [
     },
     {
         key: 'rallying-cry',
-        iconKey: 'divine-strength',
+        iconKey: 'warcry-rallying-cry',
         name: 'Згуртувальний клич',
         school: SCHOOL,
         level: 0,
@@ -89,7 +89,7 @@ export const WARCRY_SPELLS: LibrarySpell[] = [
     },
     {
         key: 'fear-my-roar',
-        iconKey: 'suffering',
+        iconKey: 'warcry-fear-my-roar',
         name: 'Страх мого реву',
         school: SCHOOL,
         level: 0,
@@ -127,7 +127,7 @@ export const WARCRY_SPELLS: LibrarySpell[] = [
     },
     {
         key: 'word-of-the-chief',
-        iconKey: 'haste',
+        iconKey: 'warcry-word-of-the-chief',
         name: 'Слово вождя',
         school: SCHOOL,
         level: 0,
@@ -158,7 +158,7 @@ export const WARCRY_SPELLS: LibrarySpell[] = [
     },
     {
         key: 'battlecry',
-        iconKey: 'righteous-might',
+        iconKey: 'warcry-battlecry',
         name: 'Бойовий клич',
         school: SCHOOL,
         level: 0,
@@ -179,7 +179,7 @@ export const WARCRY_SPELLS: LibrarySpell[] = [
     },
     {
         key: 'hordes-anger',
-        iconKey: 'armageddon',
+        iconKey: 'warcry-hordes-anger',
         name: 'Гнів орди',
         school: SCHOOL,
         level: 0,

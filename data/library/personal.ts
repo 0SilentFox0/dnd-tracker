@@ -289,6 +289,34 @@ export const PERSONAL: LibraryPersonal[] = [
         ],
     },
     {
+        key: 'personal-rodgash',
+        name: 'Родгаш: Кривава данина',
+        description:
+            'Родгаш: коли він добиває ворога, відновлює 10 % максимуму HP і отримує тимчасові HP у розмірі 10 % максимуму. Не частіше разу за раунд.',
+        appearanceDescription:
+            'Родгаш не витирає крові з клинка: на полі бою вона — данина, яку ворог сплачує за право впасти. Кожен добитий супротивник додає орку сил, і вже за мить він знову рветься в гущавину, живий і лютий.',
+        abilities: [
+            {
+                id: 'rodgash-blood-toll',
+                name: 'Кривава данина',
+                trigger: { event: 'kill', role: 'killer' },
+                limits: { perRound: 1 },
+                effects: [
+                    {
+                        kind: 'heal',
+                        amount: { percentOf: 'maxHp', value: 10 },
+                        target: 'self',
+                    },
+                    {
+                        kind: 'tempHp',
+                        amount: { percentOf: 'maxHp', value: 10 },
+                        target: 'self',
+                    },
+                ],
+            },
+        ],
+    },
+    {
         key: 'personal-markel',
         name: 'Маркел: Поклик Аватара',
         description:
