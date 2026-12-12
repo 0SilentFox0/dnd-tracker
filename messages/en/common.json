@@ -154,11 +154,11 @@
       "label": "Campaign navigation",
       "more": "More",
       "home": "All campaigns",
-      "libraries": "Libraries",
       "character": "Character",
       "itemsMagic": "Items & magic",
       "expand": "Expand menu",
-      "collapse": "Collapse menu"
+      "collapse": "Collapse menu",
+      "skip": "Skip to content"
     }
   },
   "breadcrumbs": {

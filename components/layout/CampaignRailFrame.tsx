@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 import { BottomBar } from '@/components/hud/shell/BottomBar';
@@ -10,9 +10,12 @@ import type {
     RailViewGroup,
 } from '@/components/hud/shell/rail-types';
 import { SideRail } from '@/components/hud/shell/SideRail';
-import { isRailHiddenRoute } from '@/components/layout/game-shell-route';
+import {
+    isRailHiddenRoute,
+    shouldUseGameShell,
+} from '@/components/layout/game-shell-route';
+import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
 import { RAIL_ICONS } from '@/lib/constants/rail-icons';
-import { createStorageFlag, useStorageValue } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import {
     activeRailKey,
@@ -21,7 +24,9 @@ import {
     type RailGroup,
 } from '@/lib/utils/campaigns/rail-model';
 
-const expandedStore = createStorageFlag('campaign-rail-expanded', false);
+const persistExpanded = (value: boolean) => {
+    document.cookie = `${RAIL_EXPANDED_COOKIE}=${value ? '1' : '0'}; path=/; max-age=31536000; samesite=lax`;
+};
 
 const toView = (
     entry: RailEntry,
@@ -40,14 +45,22 @@ const toView = (
 
 export function CampaignRailFrame({
     rail,
+    initialExpanded,
     children,
 }: {
-    rail: { groups: RailGroup[]; labels: RailLabels; names: Record<string, string> };
+    rail: {
+        groups: RailGroup[];
+        labels: RailLabels;
+        names: Record<string, string>;
+    };
+    initialExpanded: boolean;
     children: ReactNode;
 }) {
     const pathname = usePathname();
 
-    const expanded = useStorageValue(expandedStore, false);
+    const [expanded, setExpanded] = useState(initialExpanded);
+
+    const inShell = shouldUseGameShell(pathname);
 
     const hidden = isRailHiddenRoute(pathname);
 
@@ -65,24 +78,45 @@ export function CampaignRailFrame({
     return (
         <div
             data-rail-frame
+            data-rail-bar={hidden ? undefined : ''}
             className="flex min-w-0"
             style={{ '--side-rail-w': expanded ? '14rem' : '4.5rem' } as CSSProperties}
         >
             {!hidden && (
-            <aside className="print:hidden sticky top-[var(--shell-header-h)] hidden h-[calc(100dvh-var(--shell-header-h))] w-[var(--side-rail-w)] shrink-0 overflow-y-auto border-r border-hud-rule md:block">
-                <SideRail
-                    {...props}
-                    home={{ href: '/campaigns', icon: RAIL_ICONS.home }}
-                    expansion={{
-                        expanded,
-                        onToggle: () => expandedStore.set(!expanded),
-                    }}
-                />
-            </aside>
+                <a
+                    href="#campaign-content"
+                    className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-md focus:border focus:border-hud-accent focus:bg-hud-panel focus:px-3 focus:py-2 focus:text-hud-accent-fg"
+                >
+                    {rail.labels.skip}
+                </a>
+            )}
+            {!hidden && (
+                <aside
+                    className={cn(
+                        'print:hidden sticky hidden w-[var(--side-rail-w)] shrink-0 overflow-x-hidden overflow-y-auto border-r border-hud-rule transition-[width] duration-[var(--motion-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:block',
+                        inShell
+                            ? 'top-0 h-dvh'
+                            : 'top-[var(--rail-top)] h-[calc(100dvh-var(--rail-top))]'
+                    )}
+                >
+                    <SideRail
+                        {...props}
+                        home={{ href: '/campaigns', icon: RAIL_ICONS.home }}
+                        expansion={{
+                            expanded,
+                            onToggle: () => {
+                                persistExpanded(!expanded);
+                                setExpanded(!expanded);
+                            },
+                        }}
+                    />
+                </aside>
             )}
             <div
+                id="campaign-content"
+                tabIndex={-1}
                 className={cn(
-                    'min-w-0 flex-1',
+                    'min-w-0 flex-1 outline-none',
                     !hidden && 'max-md:pb-[var(--rail-bottom-h)]'
                 )}
             >

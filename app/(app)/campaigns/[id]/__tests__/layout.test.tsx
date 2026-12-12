@@ -10,6 +10,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('next/server', () => ({ after: vi.fn() }));
+vi.mock('next/headers', () => ({
+    cookies: async () => ({ get: () => undefined }),
+}));
 vi.mock('@/lib/server/demo', () => ({ touchDemoCopy: vi.fn() }));
 vi.mock('@/lib/auth', () => ({
     getSessionUserId: () => Promise.resolve(mocks.userId),

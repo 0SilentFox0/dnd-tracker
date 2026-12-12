@@ -704,7 +704,7 @@ body:has([data-shell-fit]) {
 [data-shell-fit] {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: calc(100dvh - var(--rail-bottom-active, 0px));
   overflow: clip;
 }
 

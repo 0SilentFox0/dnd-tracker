@@ -28,7 +28,7 @@ export function CompendiumWizardLayout({
                 <div className="@container min-w-0">{step}</div>
                 <div
                     className={cn(
-                        'sticky bottom-0 z-10',
+                        'sticky bottom-[var(--rail-bottom-active,0px)] z-10',
                         !embedded &&
                             '@3xl:top-[var(--shell-header-h,0px)] @3xl:bottom-auto @3xl:self-start'
                     )}

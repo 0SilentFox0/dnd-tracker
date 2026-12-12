@@ -25,12 +25,9 @@ import {
 import { cn } from '@/lib/utils';
 
 const ITEM =
-    'ds-interactive flex h-10 items-center rounded-lg border border-hud-rule bg-hud-panel text-hud-ink pointer-coarse:min-h-11 [&_svg]:size-6 [&_svg]:shrink-0';
+    'ds-interactive flex h-12 w-full items-center gap-3 overflow-hidden rounded-lg border border-transparent px-2 text-[color-mix(in_srgb,var(--hud-accent-fg)_55%,var(--hud-muted))] hover:bg-hud-field hover:text-hud-accent-fg pointer-coarse:min-h-12 [&_svg]:size-8 [&_svg]:shrink-0';
 
 const ACTIVE = 'border-hud-accent bg-hud-panel-2 text-hud-accent-fg';
-
-const shape = (expanded: boolean) =>
-    expanded ? 'w-full gap-3 px-2.5' : 'w-10 justify-center pointer-coarse:w-11';
 
 function WithTip({
     label,
@@ -65,8 +62,25 @@ function Row({
     return (
         <>
             <Icon />
-            {expanded && <span className="min-w-0 flex-1 truncate text-left text-sm">{label}</span>}
-            {expanded && trailing}
+            <span
+                aria-hidden
+                className={cn(
+                    'min-w-0 flex-1 truncate text-left text-sm transition-opacity duration-[var(--motion-base)] motion-reduce:transition-none',
+                    !expanded && 'opacity-0'
+                )}
+            >
+                {label}
+            </span>
+            {trailing && (
+                <span
+                    className={cn(
+                        'transition-opacity duration-[var(--motion-base)] motion-reduce:transition-none',
+                        !expanded && 'opacity-0'
+                    )}
+                >
+                    {trailing}
+                </span>
+            )}
         </>
     );
 }
@@ -86,7 +100,7 @@ function RailLink({
                 href={leaf.href}
                 aria-label={leaf.label}
                 aria-current={active ? 'page' : undefined}
-                className={cn(ITEM, shape(expanded), active && ACTIVE)}
+                className={cn(ITEM, active && ACTIVE)}
             >
                 <Row icon={leaf.icon} label={leaf.label} expanded={expanded} />
             </Link>
@@ -113,7 +127,7 @@ function RailFlyoutMenu({
                         type="button"
                         aria-label={flyout.label}
                         aria-current={active ? 'true' : undefined}
-                        className={cn(ITEM, shape(expanded), active && ACTIVE)}
+                        className={cn(ITEM, active && ACTIVE)}
                     >
                         <Row
                             icon={flyout.icon}
@@ -136,11 +150,11 @@ function RailFlyoutMenu({
                                 href={item.href}
                                 aria-current={current ? 'page' : undefined}
                                 className={cn(
-                                    'flex items-center gap-2 border border-transparent',
+                                    'flex items-center gap-2 border border-transparent hover:text-hud-accent-fg',
                                     current && ACTIVE
                                 )}
                             >
-                                <ItemIcon className="size-5" />
+                                <ItemIcon className="size-6" />
                                 {item.label}
                             </Link>
                         </DropdownMenuItem>
@@ -168,29 +182,25 @@ export function SideRail({
         <TooltipProvider delayDuration={150}>
             <nav
                 aria-label={labels.nav}
-                className={cn(
-                    'flex min-h-full flex-col gap-1 py-3',
-                    expanded ? 'items-stretch px-2' : 'items-center px-3'
-                )}
+                className="flex min-h-full flex-col gap-2 px-3 pb-3"
             >
-                <WithTip label={labels.home} show={!expanded}>
-                    <Link
-                        href={home.href}
-                        aria-label={labels.home}
-                        className={cn(ITEM, shape(expanded), 'mb-1')}
-                    >
-                        <Row icon={home.icon} label={labels.home} expanded={expanded} />
-                    </Link>
-                </WithTip>
+                <div className="flex h-14 shrink-0 items-center">
+                    <WithTip label={labels.home} show={!expanded}>
+                        <Link
+                            href={home.href}
+                            aria-label={labels.home}
+                            className={ITEM}
+                        >
+                            <Row icon={home.icon} label={labels.home} expanded={expanded} />
+                        </Link>
+                    </WithTip>
+                </div>
                 {groups.map((group) => (
                     <div
                         key={group.id}
                         data-rail-group={group.id}
                         data-tour={`rail.${group.id}`}
-                        className={cn(
-                            'flex w-full flex-col gap-1 border-t border-hud-rule pt-2',
-                            !expanded && 'items-center'
-                        )}
+                        className="flex w-full flex-col gap-2 border-t border-hud-rule/40 pt-3"
                     >
                         {group.entries.map((entry) =>
                             isViewFlyout(entry) ? (
@@ -211,19 +221,14 @@ export function SideRail({
                         )}
                     </div>
                 ))}
-                <div
-                    className={cn(
-                        'mt-auto flex w-full border-t border-hud-rule pt-2',
-                        !expanded && 'justify-center'
-                    )}
-                >
+                <div className="mt-auto flex w-full border-t border-hud-rule/40 pt-3">
                     <WithTip label={toggleLabel} show={!expanded}>
                         <button
                             type="button"
                             aria-label={toggleLabel}
                             aria-expanded={expanded}
                             onClick={onToggle}
-                            className={cn(ITEM, shape(expanded), 'border-transparent bg-transparent text-hud-muted')}
+                            className={cn(ITEM, 'text-hud-muted')}
                         >
                             <Row icon={Toggle} label={toggleLabel} expanded={expanded} />
                         </button>

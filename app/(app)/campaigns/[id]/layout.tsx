@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cookies } from 'next/headers';
 import { after } from 'next/server';
 
 import { DemoBanner } from '@/components/campaigns/demo';
@@ -8,6 +9,7 @@ import { NotificationsHost } from '@/components/notifications/NotificationsHost'
 import { DemoTourCoordinator } from '@/components/onboarding/DemoTourCoordinator';
 import { getSessionUserId } from '@/lib/auth';
 import { CampaignRole, isDemoCopy } from '@/lib/constants/campaigns';
+import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 import { DemoCopyProvider } from '@/lib/hooks/demo';
 import { ExtendLocaleScope } from '@/lib/i18n/extend-locale-scope';
@@ -50,6 +52,7 @@ async function railLabels(groups: RailGroup[]) {
             home: common('gameNavigation.rail.home'),
             expand: common('gameNavigation.rail.expand'),
             collapse: common('gameNavigation.rail.collapse'),
+            skip: common('gameNavigation.rail.skip'),
         },
         names: Object.fromEntries(
             railKeys(groups).map((key) => [
@@ -130,7 +133,14 @@ export default async function CampaignLayout({
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
             {rail ? (
-                <CampaignRailFrame rail={rail}>{content}</CampaignRailFrame>
+                <CampaignRailFrame
+                    rail={rail}
+                    initialExpanded={
+                        (await cookies()).get(RAIL_EXPANDED_COOKIE)?.value === '1'
+                    }
+                >
+                    {content}
+                </CampaignRailFrame>
             ) : (
                 content
             )}

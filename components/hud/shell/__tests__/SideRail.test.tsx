@@ -14,6 +14,7 @@ const labels = {
     home: 'home',
     expand: 'expand',
     collapse: 'collapse',
+    skip: 'skip',
 };
 
 const home = { href: '/campaigns', icon: MapIcon };
@@ -94,7 +95,7 @@ describe('SideRail', () => {
 
         render(<SideRail groups={groups} activeKey={null} {...p} />);
 
-        expect(screen.getByText('Overview')).toBeTruthy();
+        expect(screen.getByText('Overview').className).not.toContain('opacity-0');
 
         fireEvent.click(screen.getByRole('button', { name: 'collapse' }));
 
@@ -104,7 +105,7 @@ describe('SideRail', () => {
     it('hides text labels when collapsed', () => {
         render(<SideRail groups={groups} activeKey={null} {...props()} />);
 
-        expect(screen.queryByText('Overview')).toBeNull();
+        expect(screen.getByText('Overview').className).toContain('opacity-0');
         expect(screen.getByRole('button', { name: 'expand' }).getAttribute('aria-expanded')).toBe('false');
     });
 });

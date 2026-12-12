@@ -29,6 +29,7 @@ const rail = {
         home: 'home',
         expand: 'expand',
         collapse: 'collapse',
+        skip: 'skip',
     },
     names: { overview: 'Overview', world: 'World', journal: 'Journal' },
 };
@@ -36,7 +37,7 @@ const rail = {
 describe('CampaignRailFrame', () => {
     it('renders the side rail and bottom bar around the content', () => {
         pathname = '/campaigns/c1';
-        render(<CampaignRailFrame rail={rail}>content</CampaignRailFrame>);
+        render(<CampaignRailFrame rail={rail} initialExpanded={false}>content</CampaignRailFrame>);
 
         expect(screen.getAllByRole('navigation', { name: 'rail' }).length).toBe(2);
         expect(screen.getByText('content')).toBeTruthy();
@@ -44,7 +45,7 @@ describe('CampaignRailFrame', () => {
 
     it('marks the active key from the pathname', () => {
         pathname = '/campaigns/c1/dm/world';
-        render(<CampaignRailFrame rail={rail}>x</CampaignRailFrame>);
+        render(<CampaignRailFrame rail={rail} initialExpanded={false}>x</CampaignRailFrame>);
 
         const active = screen
             .getAllByRole('link', { name: 'World' })
@@ -55,7 +56,7 @@ describe('CampaignRailFrame', () => {
 
     it('renders only children on the battle screen', () => {
         pathname = '/campaigns/c1/battles/b1';
-        render(<CampaignRailFrame rail={rail}>content</CampaignRailFrame>);
+        render(<CampaignRailFrame rail={rail} initialExpanded={false}>content</CampaignRailFrame>);
 
         expect(screen.queryByRole('navigation')).toBeNull();
         expect(screen.getByText('content')).toBeTruthy();
@@ -73,7 +74,7 @@ describe('CampaignRailFrame', () => {
         pathname = '/campaigns/c1';
 
         const { rerender } = render(
-            <CampaignRailFrame rail={rail}>
+            <CampaignRailFrame rail={rail} initialExpanded={false}>
                 <Child />
             </CampaignRailFrame>
         );
@@ -81,11 +82,23 @@ describe('CampaignRailFrame', () => {
         pathname = '/campaigns/c1/battles/b1';
 
         rerender(
-            <CampaignRailFrame rail={rail}>
+            <CampaignRailFrame rail={rail} initialExpanded={false}>
                 <Child />
             </CampaignRailFrame>
         );
 
         expect(mounts).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('CampaignRailFrame expansion', () => {
+    it('starts expanded from the server-provided cookie value and persists the toggle', () => {
+        pathname = '/campaigns/c1';
+        render(<CampaignRailFrame rail={rail} initialExpanded>x</CampaignRailFrame>);
+
+        const frame = document.querySelector('[data-rail-frame]') as HTMLElement;
+
+        expect(frame.style.getPropertyValue('--side-rail-w')).toBe('14rem');
+        expect(screen.getByRole('link', { name: 'skip' }) ?? null).toBeTruthy();
     });
 });

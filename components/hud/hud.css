@@ -173,18 +173,21 @@ html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pi
 .shell-header-placeholder { height: var(--shell-header-h); border-bottom: 1px solid var(--hud-rule); background: color-mix(in srgb, var(--palette-page, #0d0a08) 80%, transparent); }
 /* the entry skeleton renders before the shell; once the shell header is mounted the placeholder must not add a second bar */
 body:has(.game-shell-header) .shell-header-placeholder { display: none; }
-:root { --shell-header-h: 57px; --side-rail-w: 4rem; --rail-bottom-h: 3.5rem; --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }
+@media (max-width: 767.98px) { [data-rail-bar] { --rail-bottom-active: var(--rail-bottom-h); } }
+:root { --shell-header-h: 57px; --rail-top: 57px; --side-rail-w: 4rem; --rail-bottom-h: 3.5rem; --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }
 
 /* wide monitors: widen the game shell, then scale it up (layout stays that of a 1800px screen) */
 @media (min-width: 1800px) {
     .game-shell-inner { max-width: 1680px; }
 }
 @media (min-width: 2400px) {
+    :root { --rail-top: 68.4px; }
     .game-shell-header,
     .hud-page.hud-wide { zoom: 1.2; }
     .game-shell-inner { max-width: 1800px; }
 }
 @media (min-width: 3200px) {
+    :root { --rail-top: 91.2px; }
     .game-shell-header,
     .hud-page.hud-wide { zoom: 1.6; }
 }
@@ -228,7 +231,7 @@ body:has(.game-shell-header) .shell-header-placeholder { display: none; }
 .hud-form-wide [data-slot="hud-tabs-list"] { grid-area: rail; }
 .hud-form-wide [data-slot="hud-tabs-panels"] { grid-area: main; container-type: inline-size; min-width: 0; }
 .hud-form-wide > .hud-form-body:not(:has(form[data-layout="rail"])) { grid-area: main; display: block; container-type: inline-size; min-width: 0; }
-.hud-form-wide > .hud-form-actions { grid-row: 1 / -1; grid-column: 1; align-self: end; position: sticky; bottom: 0; z-index: 21; }
+.hud-form-wide > .hud-form-actions { grid-row: 1 / -1; grid-column: 1; align-self: end; position: sticky; bottom: var(--rail-bottom-active, 0px); z-index: 21; }
 @media (max-width: 639px) {
   .hud-form-wide { padding-inline: 16px; }
   .hud-form-wide > .hud-form-head > * { padding-inline: 0; }

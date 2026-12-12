@@ -14,6 +14,7 @@ const labels = {
     home: 'home',
     expand: 'expand',
     collapse: 'collapse',
+    skip: 'skip',
 };
 
 const leaf = (key: string, label: string) => ({

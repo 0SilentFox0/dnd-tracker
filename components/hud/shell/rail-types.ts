@@ -29,6 +29,7 @@ export interface RailLabels {
     home: string;
     expand: string;
     collapse: string;
+    skip: string;
 }
 
 export interface RailProps {
