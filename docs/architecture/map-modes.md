@@ -50,7 +50,29 @@ The first mode: pure geometry/vision/generator, server wake-up in `afterMutation
 - **Мутація `map-look`:** `POST /api/campaigns/[id]/battles/[battleId]/map-look`, `mapLookMutation` (`lib/server/battles/mutations/map-look/`) через `runBattleMutation`; лише ДМ; тіло `{ look?, lights? }` (`look: null` скидає), валідація меж/лімітів `assertLookInMap`/`assertLightsInMap`, застосування `applyLook`/`applyLights` (`map-ops/scene-ops.ts`); відповідь — мапа в дельті. **Відхиляється, коли в карти є режим** (`hasMapMode`, `BATTLE_LOOK_IN_MODE`): лабіринт лишається на op `look` свого маршруту `maze`.
 - **Приховування токенів:** `lightHiddenIds(map, participants, viewers)` (`vision/light-hidden.ts`) → фільтр у `useMapStageTokens`. Ховаються лише вороже налаштовані токени з позицією, яких жоден глядач не бачить за `litSees` на карті з `ambientLight` `dim`/`darkness`; сторона глядача (партія/союзники) та ДМ (порожній список глядачів) завжди бачать усіх. **Обмеження v1:** лише клієнтське — позиції лишаються в дельтах, Pusher і GET (DevTools їх покаже), журнал, ростер і черга не редагуються; серверної редакції за світлом (як `fogHiddenIds` для туману) немає свідомо.
 - **Art-карти:** картинка лишається запеченою (`bakedUrl`), але `lights` і `ambientLight` у запечену картинку не входять: `composeArtSave` викидає їх з `map` і ставить із сцени (`artLightsToMapLights`, `ambientLevelOf`: `darkness > 0.66` → `darkness`, `> 0.15` → `dim`, інакше нічого; пороги — `ART_AMBIENT_THRESHOLDS` у `map-art/dynamic-light.ts`), запікання (`dynamicLight: true` → `paintLight(..., { tintOnly: true })`) лишає лише тонування, без ламп і затемнення. У редакторі й `MapStage` `lightMap` бере ті самі значення з `art.scene`. Злиття заголовка (`mergeLibraryHeader`): `lights` — тристороннє (зміна в бібліотеці замінює лампи бою, інакше лишаються лампи ДМ), `look` — тристороннє, `ambientLight` **завжди з бою** (зміна темряви в бібліотеці вже створеного бою не чіпає).
-- **Редактор:** `LookController` (`lib/hooks/battle/look/types.ts`; `useMapLookController` — сервер через `map-look`, `useLocalLookController` — чернетка setup) → `useLook` / `useMapLookTool` (`lib/hooks/battle/look/`) → `LookPanel` (`components/battle/map/look/`). Два місця: блок «Атмосфера» (`AtmosphereBlock`, чип «Лампи», лише без режиму) і крок setup (`LookSection` у `BattleMapSidebar`, `useBattleMapEditor`). У лабіринті та сама панель, адаптер — `useMazeLook`.
+- **Редактор:** `LookController` (`lib/hooks/battle/look/types.ts`; `useMapLookController` — сервер через `map-look`, `useLocalLookController` — чернетка setup) → `useLook` / `useMapLookTool` (`lib/hooks/battle/look/`) → `LookPanel` (`components/battle/map/look/`). Два місця: група «Вигляд» лівої палітри (`MapToolPalette` → флайаут «Підлога»/«Лампи» → `LookPanel` у `BrushSettingsCard`, лише без режиму; блок «Атмосфера» в drawer більше не містить вигляд, погоду й світло) і крок setup (`LookSection` у `BattleMapSidebar`, `useBattleMapEditor`). У лабіринті та сама панель, адаптер — `useMazeLook`.
+
+## Палітра мапи: групи-флайаути
+
+Ліва палітра ДМ (`MapToolPalette`, `role="toolbar"`) — це кнопка згортання + по одній кнопці на групу: `place · draw · edges · environment · look · map · mode`. Дані груп — чиста `buildPaletteGroups` (`components/battle/map/panels/palette/palette-groups.tsx`); порожні групи (немає інструментів чи не пройшли `visibleTools`/`hidesTerrain`/touch) відкидаються.
+
+| Група | Інструменти |
+|---|---|
+| `place` | `place` |
+| `draw` | стіна/складна/небезпека/стерти + барʼєр/стерти зону (advanced) |
+| `edges` | ребра; немає на touch і в режимі з `hidesTerrain` |
+| `environment` («Атмосфера») | `weather`, `light` (рівень + прозорість сітки), `fog` (advanced) |
+| `look` («Вигляд») | `lookPaint` («Підлога»), `lookLamps` («Лампи»); лише коли є `lookTool`, тобто без режиму карти |
+| `map` | `background`, `motion`, `updateMap` (advanced) |
+| `mode` | `ui.Toolbar` режиму (не на телефоні) |
+
+- **Одна кнопка — прямий перемикач:** група з одним інструментом і без `custom` (зазвичай `place`) не має флайауту.
+- **Флайаут:** клік відкриває колонку (на телефоні — рядок під кнопками) з інструментами групи; відкритий лише один (`usePaletteFlyout`, локальний стан, не зберігається), закритий за замовчуванням. Закривається повторним кліком по групі, іншою групою, вибором інструменту, Esc, `pointerdown` поза палітрою (Radix-портали/діалоги/меню ігноруються) і зникненням палітри. Кнопка групи показує іконку активного інструменту й акцентний стиль.
+- **Налаштування** активного інструменту, як і раніше, у `BrushSettingsCard` (`left-[4.5rem]`): поля terrain, туман, фон, рух, режим, а тепер ще `MapWeatherPicker`, `MapLightPicker` і `LookPanel` (без власних чипів: перемикання «Підлога/Лампи» — це елементи флайауту). `weather`/`light` — лише картка, без `BrushHud`.
+- **Група `mode`** тримає `ui.Toolbar` змонтованим завжди (`hidden` у закритому флайауті), щоб діалоги/меню режиму (maze: генерація, перетасування, підміна, «Очима гравця») не втрачали стан; вибір їхнього інструменту флайаут не закриває.
+- **Esc:** `usePaletteFlyout` слухає Esc у capture на `window` увесь час життя палітри (раніше за `BrushHud`) і, коли флайаут відкритий, глушить подію (`stopImmediatePropagation`), бо інструменти (terrain/placing/maze) слухають Esc у режимі `observe`. Перший Esc закриває флайаут, другий завершує інструмент; Esc усередині діалогу/меню залишається діалогу.
+- **Клавіатура:** стрілки вгору/вниз (телефон: вліво/вправо) ходять по верхньому рівню, `→`/Enter/Space на групі з флайаутом відкривають його й фокусують перший інструмент, стрілки всередині ходять по інструментах, Esc повертає фокус на кнопку групи (`palette-keys.ts`).
+- Перелік `DM_TOOLS`: `weather`/`light` тепер у блоці `map` (simple), блок `atmosphere` лишив `playerView`, `fx`, `followTurn`. `light` — лише ambient; вигляд/лампи не мають `DmToolId`.
 
 ## Spell terrain (P4)
 
@@ -78,14 +100,14 @@ Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they
 - Операція `map-motion` (`mutations/map-motion`, лише ДМ, активний бій); по мережі лише `axis` і `speed`, фаза **не** синхронізується — кожен клієнт крутить власну в `requestAnimationFrame` через `lib/utils/canvas/ticker`. Жодного полінгу.
 - `MapBackground` при `map.motion` віддає рендер `components/battle/map/motion/MotionBackground`: доріжка з парної кількості тайлів (непарні віддзеркалені вздовж осі), період = 2 тайли; `backgroundCols` і `gridOffset` у цьому режимі ігноруються. Фон лишається статичним, доки не відома пропорція картинки; `prefers-reduced-motion` і прихована вкладка анімацію не запускають.
 - Мобільний поворот карти (`rotated`): вісь і знак перераховує `motionInMapSpace`, тож напрям лишається екранним.
-- Чиста математика (clamp, розгін, обгортання фази, кількість тайлів) — `lib/utils/battle/map-motion/`; панель ДМ — `MapMotionPanel`, хук `useMapMotionTool` (палітра взаємовиключна з режимом/місцевістю/погодою).
+- Чиста математика (clamp, розгін, обгортання фази, кількість тайлів) — `lib/utils/battle/map-motion/`; панель ДМ — `MapMotionPanel`, хук `useMapMotionTool` (палітра взаємовиключна з режимом/місцевістю/погодою/світлом).
 - Налаштування при створенні бою: `useBattleMapEditor` тримає `map.motion` і віддає `motionTool` (той самий `useMapMotionTool` з локальною мутацією), `BattleFormMap` рендерить `MapMotionPanel`; прев'ю їде вживу, `battleMapSchema.motion` зберігається в бою, а `resetMutation` не чіпає `motion` (покрито тестом).
 
 ## Зміна фону в бою
 
 - Операція `map-background` (`mutations/map-background`, лише ДМ, активний бій): пише `map.background` і скидає `backgroundCols`/`backgroundRows`/`gridOffset` (як `setBackground` у налаштуванні). Файл/data-URL вантажиться в bucket `battle-maps` через `resolveMapBackgroundForPersistence` у самій мутації (`campaignId` береться з `params.id`), у сцені лежить лише URL.
 - Для гравців перехід робить `MapBackground`: старий шар лишається, новий монтується з `opacity: 0` і з'являється після `onLoad` (800 мс, `BACKGROUND_FADE_MS`), старий одночасно зникає й знімається. `prefers-reduced-motion` — миттєва заміна. Те саме працює з `map.motion` (`MotionBackground.onReady`).
-- Панель ДМ — `MapBackgroundPanel`, хук `useMapBackgroundTool` (палітра `background` у `palettes.ts` взаємовиключна з рештою). У реєстрі асистента — `handoff` (потрібне завантаження файлу).
+- Панель ДМ — `MapBackgroundPanel`, хук `useMapBackgroundTool` (палітра `background` у `palettes.ts` взаємовиключна з рештою; ключі `PaletteKey`: `mode`, `terrain`, `weather`, `light`, `motion`, `background`, `fog`). У реєстрі асистента — `handoff` (потрібне завантаження файлу).
 
 ## Калібрування сітки (setup)
 
