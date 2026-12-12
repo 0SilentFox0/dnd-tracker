@@ -14,15 +14,21 @@ vi.mock('@/systems/skilltrees/hooks', () => ({
     useSkillsList: () => h.list,
 }));
 
-vi.mock('@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordion', () => ({
-    SkillGroupAccordion: ({ groupName }: { groupName: string }) => (
-        <div data-testid="group-body">{groupName}</div>
-    ),
-}));
+vi.mock(
+    '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordion',
+    () => ({
+        SkillGroupAccordion: ({ groupName }: { groupName: string }) => (
+            <div data-testid="group-body">{groupName}</div>
+        ),
+    })
+);
 
-vi.mock('@/systems/skilltrees/ui/content/skills/list/SkillsListActions', () => ({
-    SkillsListActions: () => <span>list-actions</span>,
-}));
+vi.mock(
+    '@/systems/skilltrees/ui/content/skills/list/SkillsListActions',
+    () => ({
+        SkillsListActions: () => <span>list-actions</span>,
+    })
+);
 
 vi.mock('@/components/onboarding/OnboardingHint', () => ({
     OnboardingHint: () => null,
@@ -130,9 +136,12 @@ describe('SkillsList', () => {
 
     it('forwards search input', async () => {
         await renderList();
-        fireEvent.change(screen.getByPlaceholderText('Search by name or main skill'), {
-            target: { value: 'ba' },
-        });
+        fireEvent.change(
+            screen.getByPlaceholderText('Search by name or main skill'),
+            {
+                target: { value: 'ba' },
+            }
+        );
         expect(h.setQuery).toHaveBeenCalledWith('ba');
     });
 });

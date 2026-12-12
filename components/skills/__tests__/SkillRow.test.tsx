@@ -88,7 +88,9 @@ describe('SkillRow', () => {
                 campaignId="c1"
             />
         );
-        expect(screen.getByText('skills.card.spellUpgrade')).toBeInTheDocument();
+        expect(
+            screen.getByText('skills.card.spellUpgrade')
+        ).toBeInTheDocument();
         expect(screen.getByText('Spark')).toBeInTheDocument();
     });
 
@@ -105,13 +107,16 @@ describe('SkillRow', () => {
 
     it('hides the menu and Edit for read-only viewers', () => {
         h.writable = false;
-        renderWithConfirm(
+
+        const { container } = renderWithConfirm(
             <SkillRow
                 skill={minimalSkill()}
                 campaignId="c1"
                 actions={actions}
             />
         );
+
+        expect(container.querySelector('.col-span-2')).toBeNull();
         expect(screen.queryByLabelText('skills.card.menu')).toBeNull();
         expect(
             screen.queryByRole('link', { name: 'common.actions.edit' })

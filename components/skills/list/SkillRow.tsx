@@ -58,7 +58,7 @@ export function SkillRow({
                         )}
                     </div>
                 ),
-                aside: (
+                aside: writable && (
                     <SkillMenu
                         skill={skill}
                         campaignId={campaignId}

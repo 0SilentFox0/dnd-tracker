@@ -23,12 +23,20 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
 
     const tGroup = useTranslations('skills.group');
 
-    const { skills, isLoading, search, groups, visibleGroups, stats, rail, actions } =
-        useSkillsList(campaignId);
+    const {
+        skills,
+        isLoading,
+        search,
+        groups,
+        visibleGroups,
+        stats,
+        rail,
+        actions,
+    } = useSkillsList(campaignId);
 
     const canEdit = useCanEditContent();
 
-    const groupNames = groups.map((g) => g.name);
+    const groupNames = visibleGroups.map((g) => g.name);
 
     const newSkillHref = `/campaigns/${campaignId}/dm/skills/new`;
 
@@ -49,7 +57,9 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
 
     const skillGroups = (
         <Accordion
-            key={search.isActive ? groupNames.join('|') : 'all'}
+            key={
+                search.isActive || rail.selected ? groupNames.join('|') : 'all'
+            }
             type="multiple"
             defaultValue={groupNames}
             className="space-y-2"
@@ -96,24 +106,24 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
                 hasSkills
                     ? {
                           stats: [
-                          {
-                              key: 'skills',
-                              icon: <Sparkles className="size-5" />,
-                              value: stats.skills,
-                              label: t('stats.skills'),
-                          },
-                          {
-                              key: 'categories',
-                              icon: <Layers className="size-5" />,
-                              value: stats.categories,
-                              label: t('stats.categories'),
-                          },
-                          {
-                              key: 'effects',
-                              icon: <Zap className="size-5" />,
-                              value: stats.effects,
-                              label: t('stats.effects'),
-                          },
+                              {
+                                  key: 'skills',
+                                  icon: <Sparkles className="size-5" />,
+                                  value: stats.skills,
+                                  label: t('stats.skills'),
+                              },
+                              {
+                                  key: 'categories',
+                                  icon: <Layers className="size-5" />,
+                                  value: stats.categories,
+                                  label: t('stats.categories'),
+                              },
+                              {
+                                  key: 'effects',
+                                  icon: <Zap className="size-5" />,
+                                  value: stats.effects,
+                                  label: t('stats.effects'),
+                              },
                           ],
                       }
                     : undefined

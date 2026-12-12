@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { skillCatalogStats } from '@/lib/utils/skills/catalog-stats';
 import type { Skill } from '@/types/skills';
 
-const skill = (over: Partial<Skill>) => ({ id: 'x', name: 'n', ...over }) as Skill;
+const skill = (over: Partial<Skill>) =>
+    ({ id: 'x', name: 'n', ...over }) as Skill;
 
 describe('skillCatalogStats', () => {
     it('is all zeros for an empty list', () => {

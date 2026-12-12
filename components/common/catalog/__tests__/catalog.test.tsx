@@ -27,7 +27,9 @@ describe('CatalogBanner', () => {
 
         expect(container.querySelector('[data-slot="catalog-art"]')).toBeNull();
         rerender(<CatalogBanner stats={STATS} art={<span>pic</span>} />);
-        expect(container.querySelector('[data-slot="catalog-art"]')).not.toBeNull();
+        expect(
+            container.querySelector('[data-slot="catalog-art"]')
+        ).not.toBeNull();
         expect(screen.getByText('pic')).toBeTruthy();
     });
 });
@@ -47,7 +49,14 @@ describe('CatalogRow', () => {
                 }}
             />
         );
-        for (const text of ['Title', 'Eyebrow', 'Desc', 'Details', 'Aside', 'Action']) {
+        for (const text of [
+            'Title',
+            'Eyebrow',
+            'Desc',
+            'Details',
+            'Aside',
+            'Action',
+        ]) {
             expect(screen.getByText(text)).toBeTruthy();
         }
         expect(screen.getByTestId('ic')).toBeTruthy();
@@ -82,7 +91,15 @@ describe('CatalogShell', () => {
             </CatalogShell>
         );
 
-        for (const text of ['Page', 'Sub', 'Act', 'Alpha', 'Tool', 'Hint', 'Body']) {
+        for (const text of [
+            'Page',
+            'Sub',
+            'Act',
+            'Alpha',
+            'Tool',
+            'Hint',
+            'Body',
+        ]) {
             expect(screen.getByText(text)).toBeTruthy();
         }
         expect(container.querySelector('nav')).toBeNull();
@@ -99,7 +116,10 @@ describe('CatalogShell', () => {
 
     it('renders the rail in a labelled nav', () => {
         render(
-            <CatalogShell header={{ title: 'Page' }} rail={{ label: 'Rail', node: <b>RailNode</b> }}>
+            <CatalogShell
+                header={{ title: 'Page' }}
+                rail={{ label: 'Rail', node: <b>RailNode</b> }}
+            >
                 <b>Body</b>
             </CatalogShell>
         );
