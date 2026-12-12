@@ -1,6 +1,7 @@
 import { type GenDraft, inDraft, keyAt } from '../draft';
 import type { Pass } from './pass';
 
+import { edgeKeyBetween } from '@/lib/utils/battle/grid/edge-keys';
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
 
@@ -13,12 +14,27 @@ const ORTHO = [
 
 const MAX_ROUNDS = 24;
 
-function orthoKeys(key: string, d: GenDraft): string[] {
-    const { x, y } = parseCellKey(key);
+const hasWalls = (d: GenDraft): boolean => {
+    for (const _ in d.walls) return true;
 
-    return ORTHO.filter(([dx, dy]) => inDraft(d, x + dx, y + dy)).map(([dx, dy]) =>
-        keyAt(x + dx, y + dy)
-    );
+    return false;
+};
+
+/** a wall edge blocks the step unless a door sits on it */
+function stepOpen(d: GenDraft, from: { x: number; y: number }, to: { x: number; y: number }): boolean {
+    const edge = edgeKeyBetween('square', from, to);
+
+    return !edge || d.walls[edge] === undefined || d.openings[edge]?.kind === 'door';
+}
+
+function orthoKeys(key: string, d: GenDraft): string[] {
+    const from = parseCellKey(key);
+
+    const walled = hasWalls(d);
+
+    return ORTHO.filter(([dx, dy]) => inDraft(d, from.x + dx, from.y + dy))
+        .filter(([dx, dy]) => !walled || stepOpen(d, from, { x: from.x + dx, y: from.y + dy }))
+        .map(([dx, dy]) => keyAt(from.x + dx, from.y + dy));
 }
 
 export function passableComponents(
@@ -92,9 +108,19 @@ export const connectivityPass: Pass = (d) => {
 
         const drop = new Set<number>();
 
-        // tier 1: a stamp touching two regions is what separates them
+        // tier 1: a stamp touching two regions separates them; free one per join (union-find)
+        const parent = comps.map((_, i) => i);
+
+        const find = (i: number): number =>
+            parent[i] === i ? i : (parent[i] = find(parent[i]));
+
         perStamp.forEach((cells, si) => {
-            if (touching(cells).size >= 2) drop.add(si);
+            const regs = [...touching(cells)];
+
+            if (regs.length < 2 || new Set(regs.map(find)).size < 2) return;
+
+            drop.add(si);
+            regs.forEach((r) => (parent[find(r)] = find(regs[0])));
         });
 
         // tier 2: a thicker wall, so free every stamp that borders a non-main region

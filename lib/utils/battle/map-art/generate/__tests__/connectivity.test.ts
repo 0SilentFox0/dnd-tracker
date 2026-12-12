@@ -10,6 +10,7 @@ import { type GenBiome, type GenDensity } from '../types';
 import { biomeOf, draftOf, params, rngFor } from './helpers';
 
 import { stampDef } from '@/lib/constants/map-art/stamps';
+import { roomPerimeter } from '@/lib/utils/battle/map-art/room';
 import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
 
 const boulder = stampDef('boulder');
@@ -139,5 +140,97 @@ describe('connectivity after the whole terrain pipeline', () => {
         }
 
         expect(kept / total).toBeGreaterThan(0.4);
+    });
+});
+
+describe('walls and doors', () => {
+    const roomDraft = () => {
+        const d = draftOf(8, 8);
+
+        const { edges } = roomPerimeter(dimsOf(d), { x: 2, y: 2 }, { x: 4, y: 3 });
+
+        edges.forEach((e) => (d.walls[e] = 'wood'));
+
+        return { d, edges };
+    };
+
+    it('splits a walled room from the outside', () => {
+        expect(passableComponents(roomDraft().d, new Set())).toHaveLength(2);
+    });
+
+    it('treats a door edge as passable', () => {
+        const { d, edges } = roomDraft();
+
+        d.openings[edges[0]] = { kind: 'door', material: 'wood' };
+
+        expect(passableComponents(d, new Set())).toHaveLength(1);
+    });
+
+    it('keeps a window closed', () => {
+        const { d, edges } = roomDraft();
+
+        d.openings[edges[0]] = { kind: 'window', material: 'window' };
+
+        expect(passableComponents(d, new Set())).toHaveLength(2);
+    });
+
+    it('fixes a boulder pocket without touching walls or doors', () => {
+        const { d, edges } = roomDraft();
+
+        d.openings[edges[0]] = { kind: 'door', material: 'wood' };
+
+        const walls = { ...d.walls };
+
+        const openings = { ...d.openings };
+
+        d.stamps = withBoulders(8, ring(6, 6, 1, 1)).stamps.filter((s) => s.x > 0);
+
+        run(d);
+
+        expect(components(d)).toHaveLength(1);
+        expect(d.walls).toEqual(walls);
+        expect(d.openings).toEqual(openings);
+    });
+});
+
+describe('tier 1 keeps redundant bridging stamps', () => {
+    it('frees only what is needed from a one-thick wall', () => {
+        const d = withBoulders(12, []);
+
+        d.rows = 3;
+        d.floor = new Uint16Array(36);
+        d.stamps = [0, 1, 2].map((y, i) => makeStamp(boulder, 6, y, { id: `w-${i}`, rot: 0, flip: false }));
+
+        expect(components(d)).toHaveLength(2);
+
+        run(d);
+
+        expect(components(d)).toHaveLength(1);
+        expect(d.stamps.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('keeps a fair share of a dense forest on thin maps', () => {
+        for (const [cols, rows] of [[60, 4], [4, 60]] as const) {
+            let kept = 0;
+
+            let total = 0;
+
+            for (let seed = 1; seed <= 10; seed++) {
+                const p = params({ biome: 'forest', density: 'dense', seed });
+
+                const d = draftOf(cols, rows);
+
+                const rnd = rngFor(p);
+
+                scatterPass(d, p, biomeOf(p), rnd);
+                total += d.stamps.length;
+                connectivityPass(d, p, biomeOf(p), rnd);
+                kept += d.stamps.length;
+
+                expect(components(d)).toHaveLength(1);
+            }
+
+            expect(kept / total, `${cols}x${rows}`).toBeGreaterThan(0.3);
+        }
     });
 });

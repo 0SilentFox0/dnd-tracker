@@ -1,12 +1,15 @@
 import { BIOMES } from '../biomes';
 import { createDraft, type GenDraft } from '../draft';
+import { passableComponents } from '../passes/connectivity';
 import { footprintKeys, type StampRot } from '../place';
 import { GEN_DEFAULTS, type GenParams } from '../types';
 
 import { stampDef } from '@/lib/constants/map-art/stamps';
 import { UNIT } from '@/lib/utils/battle/grid/layout';
+import type { MapDims } from '@/lib/utils/battle/map-art/scene';
+import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
 import { mulberry32 } from '@/lib/utils/common/rng';
-import type { MapArtStamp } from '@/types/battle-map';
+import type { MapArtScene, MapArtStamp } from '@/types/battle-map';
 
 export const params = (over: Partial<GenParams> = {}): GenParams => ({
     ...GEN_DEFAULTS,
@@ -38,3 +41,9 @@ export function footprintOf(s: MapArtStamp): string[] {
         s.rot as StampRot
     );
 }
+
+export const sceneComponents = (scene: MapArtScene, dims: MapDims): string[][] =>
+    passableComponents(
+        { ...createDraft(dims), walls: scene.walls, openings: scene.openings },
+        stampCells(scene.stamps, dims).blocked
+    );
