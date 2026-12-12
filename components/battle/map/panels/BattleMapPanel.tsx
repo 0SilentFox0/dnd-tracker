@@ -129,8 +129,17 @@ function BattleMapPanelContent({
             mode: modeTools,
             fog: fog.editing,
             dmView,
+            lightViewers: fog.lightViewers,
         }),
-        [strokeTool, terrainEdges, scene.doors, modeTools, fog.editing, dmView]
+        [
+            strokeTool,
+            terrainEdges,
+            scene.doors,
+            modeTools,
+            fog.editing,
+            fog.lightViewers,
+            dmView,
+        ]
     );
 
     return (

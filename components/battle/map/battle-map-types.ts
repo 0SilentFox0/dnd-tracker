@@ -54,6 +54,7 @@ export interface BattleMapEditing {
     doors?: MapDoorsTool | null;
     doorLocks?: boolean;
     dmView?: boolean;
+    lightViewers?: readonly BattleParticipant[];
     mode?: ModeTools | null;
     fog?: {
         mode: 'off' | 'reveal' | 'vision';

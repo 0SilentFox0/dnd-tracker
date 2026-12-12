@@ -42,6 +42,7 @@ export interface MapStageEditing {
     doors?: MapDoorsTool | null;
     doorLocks?: boolean;
     dmView?: boolean;
+    lightViewers?: readonly BattleParticipant[];
     fogActive?: boolean;
     fog?: {
         mode: 'off' | 'reveal' | 'vision';

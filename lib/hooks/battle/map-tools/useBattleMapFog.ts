@@ -7,6 +7,7 @@ import { useFogMemory } from '@/lib/hooks/battle/map-tools/useFogMemory';
 import type { BattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene';
 import { fogModeOf, fogViewOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { eyesVisibleTo } from '@/lib/utils/battle/fog/sensors';
+import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 
 const TILE_CATALOG_CELLS = Object.fromEntries(
@@ -98,6 +99,25 @@ export function useBattleMapFog(scene: BattleMapScene) {
         [participants, view.visibleIds]
     );
 
+    const lightViewers = useMemo(() => {
+        if (dmEditing) return [];
+
+        const own = participants.filter(
+            (p) => p.basicInfo.controlledBy === viewAsUserId
+        );
+
+        const sides = new Set(shareVision ? own.map((p) => p.basicInfo.side) : []);
+
+        return participants.filter(
+            (p) =>
+                !!p.battleData.position &&
+                !p.battleData.reserved &&
+                !p.battleData.escaped &&
+                !isFallen(p) &&
+                (own.includes(p) || sides.has(p.basicInfo.side))
+        );
+    }, [participants, dmEditing, viewAsUserId, shareVision]);
+
     const sensors = useMemo(
         () => eyesVisibleTo(map, participants, viewer),
         [map, participants, viewer]
@@ -121,6 +141,7 @@ export function useBattleMapFog(scene: BattleMapScene) {
     return {
         mode: fogMode,
         visibleParticipants,
+        lightViewers,
         editing,
         preview: {
             participantId: viewAsParticipantId,

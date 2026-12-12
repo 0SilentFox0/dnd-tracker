@@ -168,6 +168,7 @@ function MapStageImpl({
         useMapStageTokens({
             map,
             participants,
+            viewers: editing.lightViewers,
             view,
             actions,
             size,
