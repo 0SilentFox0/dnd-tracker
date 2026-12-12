@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+
+import { type BiomeDef,BIOMES } from '../biomes';
+import { floorCodes } from '../floor-codes';
+import { terrainPass } from '../passes/terrain';
+import { biomeOf, draftOf, params, rngFor } from './helpers';
+
+const run = (over = {}, cols = 30, rows = 30, biome?: BiomeDef) => {
+    const p = params(over);
+
+    const d = draftOf(cols, rows);
+
+    terrainPass(d, p, biome ?? biomeOf(p), rngFor(p));
+
+    return d;
+};
+
+describe('terrainPass', () => {
+    it('fills every cell with a code of a biome ground family', () => {
+        const d = run();
+
+        const allowed = new Set(
+            BIOMES.forest.ground.flatMap((g) => floorCodes(g.family))
+        );
+
+        for (const code of d.floor) expect(allowed.has(code)).toBe(true);
+    });
+
+    it('is deterministic for a seed', () => {
+        expect([...run({ seed: 7 }).floor]).toEqual([...run({ seed: 7 }).floor]);
+    });
+
+    it('uses only one family when the biome has one', () => {
+        const single = { ...BIOMES.snow, ground: [{ family: 'snow', weight: 1 }] };
+
+        const d = run({ biome: 'snow' }, 30, 30, single);
+
+        const allowed = new Set(floorCodes('snow'));
+
+        for (const code of d.floor) expect(allowed.has(code)).toBe(true);
+    });
+
+    it('follows the family weights on average', () => {
+        const heavy = new Set(floorCodes('forest-floor'));
+
+        let share = 0;
+
+        for (let seed = 1; seed <= 20; seed++) {
+            const d = run({ seed });
+
+            share += [...d.floor].filter((c) => heavy.has(c)).length / d.floor.length;
+        }
+
+        expect(Math.abs(share / 20 - 5 / 9)).toBeLessThan(0.15);
+    });
+});
