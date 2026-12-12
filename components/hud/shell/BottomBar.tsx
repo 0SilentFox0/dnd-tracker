@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Ellipsis } from 'lucide-react';
 
@@ -10,6 +11,7 @@ import {
     type RailViewLeaf,
 } from './rail-types';
 
+import { HUD_SURFACE } from '@/components/hud/surface';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { cn } from '@/lib/utils';
 
@@ -25,6 +27,8 @@ const CELL =
 
 const ACTIVE = 'border-hud-accent text-hud-accent-fg';
 
+const subscribe = () => () => undefined;
+
 const flatten = (groups: RailProps['groups']): RailViewLeaf[] =>
     groups.flatMap((g) =>
         g.entries.flatMap((e) => (isViewFlyout(e) ? e.items : [e]))
@@ -32,6 +36,8 @@ const flatten = (groups: RailProps['groups']): RailViewLeaf[] =>
 
 export function BottomBar({ groups, activeKey, labels }: RailProps) {
     const [open, setOpen] = useState(false);
+
+    const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
     const leaves = flatten(groups);
 
@@ -43,8 +49,9 @@ export function BottomBar({ groups, activeKey, labels }: RailProps) {
         return leaf ? [leaf] : [];
     });
 
-    return (
-        <>
+    // portaled: .page-transition's transform would otherwise anchor `fixed` to the page end
+    const bar = (
+        <div className={HUD_SURFACE}>
             <nav
                 aria-label={labels.nav}
                 className="fixed inset-x-0 bottom-0 z-40 flex h-[var(--rail-bottom-h)] items-stretch gap-1 border-t border-hud-rule bg-hud-page px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
@@ -78,6 +85,12 @@ export function BottomBar({ groups, activeKey, labels }: RailProps) {
                     <span>{labels.more}</span>
                 </button>
             </nav>
+        </div>
+    );
+
+    return (
+        <>
+            {mounted && createPortal(bar, document.body)}
             <ResponsiveDialog
                 open={open}
                 onOpenChange={setOpen}
