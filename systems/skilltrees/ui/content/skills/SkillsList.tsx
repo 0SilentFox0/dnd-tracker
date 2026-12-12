@@ -108,7 +108,7 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
                     ? {
                           art: (
                               <Image
-                                  src="/bg/citadel-960.webp"
+                                  src="/catalog/skills-banner.webp"
                                   alt=""
                                   fill
                                   sizes="(min-width: 1200px) 1100px, 100vw"

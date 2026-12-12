@@ -33,7 +33,8 @@
   "group": {
     "ungrouped": "Без основного навику",
     "removeAll": "Видалити всі скіли з групи",
-    "count": "{count} {count, plural, one {скіл} few {скіли} many {скілів} other {скілів}}"
+    "count": "{count} {count, plural, one {скіл} few {скіли} many {скілів} other {скілів}}",
+    "effects": "{count} {count, plural, one {ефект} few {ефекти} many {ефектів} other {ефектів}}"
   },
   "form": {
     "createTitle": "Створити скіл",

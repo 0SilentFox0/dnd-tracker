@@ -43,16 +43,23 @@ export function SkillGroupAccordionItem({
           ]
         : undefined;
 
+    const effects = skills.reduce(
+        (sum, s) => sum + (s.abilitySummary?.length ?? 0),
+        0
+    );
+
     return (
         <GroupAccordionItem
             value={groupName}
             header={{
                 title: groupDisplayName(groupName, t('skills.group.ungrouped')),
-                countLabel: t('skills.group.count', { count: skills.length }),
+                countLabel: [
+                    t('skills.group.count', { count: skills.length }),
+                    t('skills.group.effects', { count: effects }),
+                ].join(' · '),
                 menuActions,
             }}
             accent={accent}
-            className="overflow-hidden rounded-lg"
         >
             <div className="space-y-2 px-4 pb-4 sm:px-6">
                 {skills.map((skill) => (

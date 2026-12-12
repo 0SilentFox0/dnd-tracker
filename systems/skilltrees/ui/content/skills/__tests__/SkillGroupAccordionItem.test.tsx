@@ -79,7 +79,9 @@ describe('SkillGroupAccordionItem', () => {
         });
         expect(screen.getByText('Бойові скіли')).toBeInTheDocument();
         expect(
-            screen.getByText('skills.group.count {"count":2}')
+            screen.getByText(
+                'skills.group.count {"count":2} · skills.group.effects {"count":0}'
+            )
         ).toBeInTheDocument();
     });
 

@@ -49,6 +49,7 @@ Edit-сторінки: `HudFormPage` + `HudTabs`/`HudSection` + `EntityPreviewCa
 1. main-skills + edit скілів.
 2. Карʼєри, класи, раси (listing + edit).
 3. Бекграунди, feats (listing + edit).
+4. Артефакти і школи магії (`dm/artifacts`, `dm/spell-groups`) — той самий стек (`CatalogShell`, банер, орнаментні рядки, табличка групи).
 
 Кожна хвиля в окремому сеансі, завершується live-перевіркою на `next start`.
 
@@ -75,3 +76,7 @@ Edit-сторінки: `HudFormPage` + `HudTabs`/`HudSection` + `EntityPreviewCa
 - `FlowChips` не створюємо: `AbilityFlowList` (`components/abilities/flow`) уже малює чіпи WHEN/IF/THEN/LIMIT, а `common` не імпортує `abilities`; доменний рядок передає його слотом `details`.
 - `LevelTrack` переїздить у хвилю 2 (перший споживач — карʼєри).
 - `SkillCard` не переписуємо: його використовують сторінка друку (`printMode`) і кіт систем (`SYSTEM_UI_KIT`); меню винесено в `SkillMenu`, а `SkillRow` додано до кіта.
+
+## Банери і табличка групи
+- Банери: `public/catalog/{skills,careers,backgrounds,races,feats,classes}-banner.webp` (2400x1030, webp, згенеровано в Gemini); для артефактів і шкіл магії банери ще не згенеровано. Підключаються через `CatalogShell.banner.art`.
+- Табличка групи (`GroupAccordionItem`): орнаментна рамка, медальйон із літерою/іконкою, назва `hud-sc` 2xl, лічильники скілів і ефектів, коло-шеврон, золотий розділювач із ромбом над вмістом, підсвітка кольором групи.
