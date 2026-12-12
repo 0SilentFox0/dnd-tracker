@@ -39,8 +39,6 @@ import {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
 
-export type { BattleOperationParams };
-
 export const mutateSystemOperation =
     (name: string, missing: string) =>
     async (ctx: BattleMutationContext, body: unknown) =>

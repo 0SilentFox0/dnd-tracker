@@ -5,6 +5,7 @@ import { Flame, Lamp, type LucideIcon, Moon } from 'lucide-react';
 
 import { LOOK_LIGHT_PRESETS } from '@/lib/constants/battle';
 import { cellCenter } from '@/lib/utils/battle/grid';
+import { lightPresetOf } from '@/lib/utils/battle/look/lights';
 import type { GridKind, GridPoint, MapLight } from '@/types/battle-grid';
 
 const R = 24;
@@ -17,14 +18,6 @@ const PRESET_ICONS = {
     moon: Moon,
 } as const satisfies Record<keyof typeof LOOK_LIGHT_PRESETS, LucideIcon>;
 
-type PresetId = keyof typeof PRESET_ICONS;
-
-const presetOf = (l: MapLight): PresetId =>
-    (Object.keys(LOOK_LIGHT_PRESETS) as PresetId[]).find(
-        (id) =>
-            LOOK_LIGHT_PRESETS[id].intensity === l.intensity &&
-            LOOK_LIGHT_PRESETS[id].flicker === l.flicker
-    ) ?? 'torch';
 
 export function LampMarkers({
     lights,
@@ -46,7 +39,7 @@ export function LampMarkers({
     return (
         <g data-look-lamps="" pointerEvents={clickable ? undefined : 'none'}>
             {lights.map((l) => {
-                const id = presetOf(l);
+                const id = lightPresetOf(l) ?? 'torch';
 
                 const Icon = PRESET_ICONS[id];
 

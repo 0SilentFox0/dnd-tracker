@@ -13,7 +13,6 @@ function setup(enabled = true) {
     const controller: LookController = {
         look: { floor: 1, wall: 'stone' },
         lights: [],
-        pending: false,
         setLook: vi.fn(),
         setLights: vi.fn(),
     };
@@ -36,7 +35,6 @@ describe('useMapLookTool', () => {
         expect(result.current?.active).toBe(false);
         expect(result.current?.editing).toBeNull();
         expect(result.current?.slot.toolActive).toBe(false);
-        expect(result.current?.slot.panLocked).toBe(false);
     });
 
     it('the paint tool routes clicks to the zone brush', () => {

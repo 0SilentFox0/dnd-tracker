@@ -24,6 +24,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
+import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
 import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
 
 const gridOf = (map: BattleMapConfig) => mazeGridOf(map)!;
@@ -95,7 +96,7 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
                 : null,
         targetHiddenText: ({ map, caster, targets, participants }) =>
             mazeTargetHidden(map, caster, targets, participants)
-                ? textRef(MAZE_TEXTS.targetOutOfSight)
+                ? textRef(LIGHT_TEXTS.targetOutOfSight)
                 : null,
         meleeBlockedText: ({ map, attacker, target }) =>
             meleeWallBetween(gridOf(map), attacker, target)

@@ -168,7 +168,6 @@
     "dark": "Darkness — nobody can act",
     "darkSkip": "Darkness — the turn is skipped",
     "wallBetween": "There is a wall between you",
-    "targetOutOfSight": "The target is out of sight",
     "aimOutOfSight": "The point is out of sight",
     "moveBlocked": "You cannot go there: a wall, occupied, or not enough steps",
     "noReturnToStart": "You cannot return to the start in the maze",

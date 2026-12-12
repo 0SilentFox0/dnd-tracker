@@ -1,7 +1,7 @@
 import { mapLookOf } from './map-look';
 import { lookFloorGrid } from './paint';
 
-import { LOOK_LIMITS } from '@/lib/constants/battle';
+import { LOOK_LIGHT_PRESETS, LOOK_LIMITS } from '@/lib/constants/battle';
 import { EMISSIVE_FLOOR_CODES } from '@/lib/constants/map-art/emissive-floors';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle-grid';
@@ -15,7 +15,23 @@ const EMISSIVE_COLOR = '#ff6a1f';
 
 const EMISSIVE_INTENSITY = 0.7;
 
-const NO_LIGHTS: readonly MapLight[] = [];
+export const NO_LIGHTS: readonly MapLight[] = [];
+
+type LightPresetId = keyof typeof LOOK_LIGHT_PRESETS;
+
+const PRESET_IDS = Object.keys(LOOK_LIGHT_PRESETS) as LightPresetId[];
+
+export const lightPresetOf = (
+    l: Pick<MapLight, 'intensity' | 'flicker'>
+): LightPresetId | undefined =>
+    PRESET_IDS.find(
+        (id) =>
+            LOOK_LIGHT_PRESETS[id].intensity === l.intensity &&
+            LOOK_LIGHT_PRESETS[id].flicker === l.flicker
+    );
+
+export const manualLightsOf = (map: LightsMap): readonly MapLight[] =>
+    map.lights ?? mapLookOf(map)?.lights ?? NO_LIGHTS;
 
 interface Entry {
     manual: LightsMap['lights'];
@@ -79,7 +95,7 @@ export function lightsOf(map: LightsMap): readonly MapLight[] {
     )
         return hit.lights;
 
-    const lights = [...(map.lights ?? look?.lights ?? []), ...emissiveLights(map)];
+    const lights = [...manualLightsOf(map), ...emissiveLights(map)];
 
     cache.set(key, {
         manual: map.lights,

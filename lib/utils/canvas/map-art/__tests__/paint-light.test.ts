@@ -42,24 +42,23 @@ function env() {
 const area = { x: 0, y: 0, width: 400, height: 400 };
 
 describe('paintLight', () => {
-    it('paints tint, darkness layer and glow by default', () => {
+    it('paints only the tint, leaving darkness and glow to the live layer', () => {
         const { ctx, createLayer, value } = env();
 
         paintLight(value, area);
-
-        expect(createLayer).toHaveBeenCalled();
-        expect(ctx.drawImage).toHaveBeenCalled();
-        expect(ctx.createRadialGradient).toHaveBeenCalled();
-    });
-
-    it('with tintOnly keeps the tint and skips darkness and glow', () => {
-        const { ctx, createLayer, value } = env();
-
-        paintLight(value, area, { tintOnly: true });
 
         expect(ctx.fillRect).toHaveBeenCalledTimes(1);
         expect(createLayer).not.toHaveBeenCalled();
         expect(ctx.drawImage).not.toHaveBeenCalled();
         expect(ctx.createRadialGradient).not.toHaveBeenCalled();
+    });
+
+    it('skips a black tint', () => {
+        const { ctx, value } = env();
+
+        value.scene.ambient = { tint: '#000000', darkness: 0.5 };
+        paintLight(value, area);
+
+        expect(ctx.fillRect).not.toHaveBeenCalled();
     });
 });

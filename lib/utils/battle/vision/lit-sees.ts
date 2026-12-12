@@ -1,15 +1,15 @@
 import { canSee } from './can-see';
-import { visibleFrom } from './shadowcast';
-import { sightEnvOf } from './sight';
+import { opaqueCells, visibleFrom, visibleFromWith } from './shadowcast';
+import { type SightEnv, sightEnvOf } from './sight';
 
-import { cellDistance, cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+import { cellDistance, cellKey, gridOf, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { lightsOf } from '@/lib/utils/battle/look/lights';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
-type MapArg = BattleMapConfig | null | undefined;
-
-export const isDimmed = (map: MapArg): boolean =>
+export const isDimmed = (
+    map: Pick<BattleMapConfig, 'ambientLight'> | null | undefined
+): boolean =>
     map?.ambientLight === 'dim' || map?.ambientLight === 'darkness';
 
 const viewCache = new WeakMap<BattleMapConfig, Map<string, Set<string>>>();
@@ -46,15 +46,15 @@ export function staticLitCells(map: BattleMapConfig): ReadonlySet<string> {
 
     const lit = new Set<string>();
 
+    const opaque = opaqueCells(map, new Set());
+
     for (const l of lightsOf(map)) {
         const origin = { x: l.x, y: l.y };
 
-        for (const key of visibleFrom(map, origin, Math.ceil(l.radius))) {
+        for (const key of visibleFromWith(map, origin, Math.ceil(l.radius), opaque)) {
             if (lit.has(key)) continue;
 
-            const [x, y] = key.split(':').map(Number);
-
-            if (cellDistance(origin, { x, y }, grid) <= l.radius) lit.add(key);
+            if (cellDistance(origin, parseCellKey(key), grid) <= l.radius) lit.add(key);
         }
     }
 
@@ -68,7 +68,7 @@ export function litSees(
     map: BattleMapConfig,
     viewer: BattleParticipant,
     target: BattleParticipant,
-    participants?: BattleParticipant[]
+    env?: SightEnv
 ): boolean {
     const from = viewer.battleData.position;
 
@@ -79,7 +79,7 @@ export function litSees(
     const lit = staticLitCells(map);
 
     return canSee(viewer, at, {
-        ...sightEnvOf(map, participants ?? [viewer, target]),
+        ...(env ?? sightEnvOf(map, [viewer, target])),
         inView: (cell) => viewFrom(map, from).has(cellKey(cell)),
         staticLit: (cell) => lit.has(cellKey(cell)),
     });

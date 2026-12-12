@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import type { LookToolState, LookToolStateValue } from './types';
 
 import { DEFAULT_MAP_LOOK } from '@/lib/utils/battle/look/default-look';
 
-export const IDLE_LOOK_TOOL: LookToolStateValue = {
+const IDLE_LOOK_TOOL: LookToolStateValue = {
     tool: 'none',
     paint: { brush: 'cell', floor: DEFAULT_MAP_LOOK.floor },
     zoneFrom: null,
@@ -16,13 +16,15 @@ export const IDLE_LOOK_TOOL: LookToolStateValue = {
 export function useLookToolState(): LookToolState {
     const [state, setState] = useState(IDLE_LOOK_TOOL);
 
-    return useMemo(
-        () => ({
-            state,
-            open: (next) =>
-                setState((s) => ({ ...s, zoneFrom: null, ...next })),
-            patch: (next) => setState((s) => ({ ...s, ...next })),
-        }),
-        [state]
+    const open = useCallback<LookToolState['open']>(
+        (next) => setState((s) => ({ ...s, zoneFrom: null, ...next })),
+        []
     );
+
+    const patch = useCallback<LookToolState['patch']>(
+        (next) => setState((s) => ({ ...s, ...next })),
+        []
+    );
+
+    return useMemo(() => ({ state, open, patch }), [state, open, patch]);
 }

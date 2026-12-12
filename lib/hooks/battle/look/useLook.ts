@@ -15,10 +15,9 @@ import { useLookStroke } from './useLookStroke';
 import { LOOK_LIGHT_PRESETS, LOOK_LIMITS } from '@/lib/constants/battle';
 import { samePoint } from '@/lib/utils/battle/grid';
 import { DEFAULT_MAP_LOOK } from '@/lib/utils/battle/look/default-look';
+import { lightPresetOf } from '@/lib/utils/battle/look/lights';
 import { paintCells, paintRect } from '@/lib/utils/battle/look/paint';
 import type { GridPoint } from '@/types/battle-grid';
-
-const PRESET_IDS = Object.keys(LOOK_LIGHT_PRESETS) as LookLightPresetId[];
 
 export function useLook({
     controller,
@@ -115,12 +114,7 @@ export function useLook({
             params,
             preset:
                 state.tool === 'light'
-                    ? (PRESET_IDS.find(
-                          (id) =>
-                              LOOK_LIGHT_PRESETS[id].intensity ===
-                                  params.intensity &&
-                              LOOK_LIGHT_PRESETS[id].flicker === params.flicker
-                      ) ?? null)
+                    ? (lightPresetOf(params) ?? null)
                     : null,
             selectPreset: (id: LookLightPresetId) =>
                 open({

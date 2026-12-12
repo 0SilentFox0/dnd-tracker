@@ -98,7 +98,7 @@ export function visibleFrom(
     );
 }
 
-function opaqueCells(
+export function opaqueCells(
     map: BattleMapConfig,
     tileBlocksSight: ReadonlySet<string>,
     seeThrough?: ReadonlySet<string>
@@ -120,7 +120,7 @@ function opaqueCells(
     return opaque;
 }
 
-function visibleFromWith(
+export function visibleFromWith(
     map: BattleMapConfig,
     source: GridPoint,
     radius: number,

@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFogQuality } from '@/lib/hooks/common';
 import { UNIT, unitOf } from '@/lib/utils/battle/grid';
 import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
-import { lightingInputs } from '@/lib/utils/battle/look/lighting-inputs';
+import { wallsOf } from '@/lib/utils/battle/grid/edges';
+import { lightsOf } from '@/lib/utils/battle/look/lights';
 import { visibilityPolygon } from '@/lib/utils/battle/vision/polygon';
 import {
     type LitLight,
@@ -28,12 +29,14 @@ export function LightingCanvas({ map, css }: Props) {
 
     const ref = useRef<HTMLCanvasElement>(null);
 
-    const { lights, walls } = useMemo(() => lightingInputs(map), [map]);
+    const lights = lightsOf(map);
+
+    const walls = wallsOf(map);
 
     const level = map.ambientLight ?? 'bright';
 
     const lit = useMemo<LitLight[]>(() => {
-        const segments = walls.map((key) => {
+        const segments = [...walls].map((key) => {
             const [a, b] = edgeSegment('square', key);
 
             return { a, b };

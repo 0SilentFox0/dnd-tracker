@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import { lightEmitters } from '@/lib/utils/battle/vision/emitters';
 import type { LightEmitter } from '@/lib/utils/battle/vision/light';
+import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -14,7 +15,7 @@ export function useLightEmitters(
     participants: BattleParticipant[],
     map: Pick<BattleMapConfig, 'gridType' | 'ambientLight'>
 ): LightEmitter[] {
-    const dark = !!map.ambientLight && map.ambientLight !== 'bright';
+    const dark = isDimmed(map);
 
     const { gridType } = map;
 

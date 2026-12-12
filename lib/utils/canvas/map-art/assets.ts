@@ -33,7 +33,6 @@ export interface PaintInput {
     assets: ArtAssets;
     clip?: PixelRect;
     skipAnimated?: boolean;
-    dynamicLight?: boolean;
     createLayer?: (w: number, h: number) => { ctx: ArtCtx; canvas: CanvasImageSource };
 }
 

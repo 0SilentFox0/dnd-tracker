@@ -29,7 +29,6 @@ function setup({
     const controller: LookController = {
         look,
         lights,
-        pending: false,
         setLook: vi.fn(),
         setLights: vi.fn(),
     };

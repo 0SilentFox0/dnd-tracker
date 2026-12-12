@@ -10,7 +10,7 @@ import { isEdgeCell } from '../walls';
 import { DEFAULT_MAP_BACKGROUND, ParticipantSide } from '@/lib/constants/battle';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
-import { DEFAULT_MAZE_LOOK } from '@/lib/utils/battle/modes/maze/look';
+import { DEFAULT_MAP_LOOK } from '@/lib/utils/battle/look/default-look';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 const BASE = { cols: 12, rows: 8, background: DEFAULT_MAP_BACKGROUND } as BattleMapConfig;
@@ -21,7 +21,7 @@ const input = (over: Partial<MazeSetupInput> = {}): MazeSetupInput => ({
     difficulty: 'medium',
     teleportPairs: 1,
     fogPatches: 2,
-    look: DEFAULT_MAZE_LOOK,
+    look: DEFAULT_MAP_LOOK,
     lamps: { preset: 'torch', count: 3 },
     ...over,
 });
@@ -40,13 +40,13 @@ describe('mazeSetupMap', () => {
 
         expect(map).toMatchObject({ cols: 14, rows: 14, plainGrid: true, background: null });
         expect(map.maze?.walls.length).toBeGreaterThan(0);
-        expect(map.maze?.look?.floor).toBe(DEFAULT_MAZE_LOOK.floor);
+        expect(map.maze?.look?.floor).toBe(DEFAULT_MAP_LOOK.floor);
         expect(map.maze?.exit && isEdgeCell(mazeGridOf(map)!, map.maze.exit)).toBe(true);
     });
 
     it('always writes lights and clears stale paint and zones', () => {
         const look = {
-            ...DEFAULT_MAZE_LOOK,
+            ...DEFAULT_MAP_LOOK,
             lights: [{ x: 1, y: 1, radius: 3, color: '#fff', intensity: 1, flicker: 0 }],
             paint: 'stale',
             zones: [{ x: 0, y: 0, w: 2, h: 2, floor: 3 }],

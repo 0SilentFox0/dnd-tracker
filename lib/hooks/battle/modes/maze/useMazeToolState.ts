@@ -22,10 +22,8 @@ export type MazeTool =
     | 'light'
     | 'placeUnit';
 
-export type MazeBrush = LookBrush;
-
 export interface MazePaintState {
-    brush: MazeBrush;
+    brush: LookBrush;
     floor: number;
 }
 

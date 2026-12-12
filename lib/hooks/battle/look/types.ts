@@ -10,7 +10,6 @@ export type LookBrush = 'cell' | 'zone' | 'all';
 export interface LookController {
     look: MapLook | undefined;
     lights: readonly MapLight[];
-    pending: boolean;
     setLook(next: MapLook | null, onSettled?: () => void): void;
     setLights(next: MapLight[], onSettled?: () => void): void;
 }
@@ -59,12 +58,10 @@ export interface LookTools {
 export type LookToolKind = 'none' | 'paint' | 'light';
 
 export interface ToolSlot {
-    panLocked: boolean;
     toolActive: boolean;
     paletteOpen: boolean;
     clickCell(p: GridPoint): void;
     closeTool(): void;
-    raw: unknown;
 }
 
 export interface LookEditing {

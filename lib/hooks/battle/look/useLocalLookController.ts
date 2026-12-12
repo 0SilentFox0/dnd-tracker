@@ -4,11 +4,10 @@ import { type Dispatch, type SetStateAction, useMemo } from 'react';
 
 import type { LookController } from './types';
 
+import { manualLightsOf } from '@/lib/utils/battle/look/lights';
 import { mapLookOf } from '@/lib/utils/battle/look/map-look';
 import { applyLights, applyLook } from '@/lib/utils/battle/map-ops/scene-ops';
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
-
-const NO_LIGHTS: readonly MapLight[] = [];
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 export function useLocalLookController({
     map,
@@ -19,13 +18,12 @@ export function useLocalLookController({
 }): LookController {
     const look = mapLookOf(map);
 
-    const lights = map.lights ?? look?.lights ?? NO_LIGHTS;
+    const lights = manualLightsOf(map);
 
     return useMemo(
         () => ({
             look,
             lights,
-            pending: false,
             setLook: (next, onSettled) => {
                 setMap((m) => applyLook(m, next));
                 onSettled?.();

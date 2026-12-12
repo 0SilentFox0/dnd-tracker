@@ -106,6 +106,8 @@ export function useBattleMapFog(scene: BattleMapScene) {
             (p) => p.basicInfo.controlledBy === viewAsUserId
         );
 
+        const ownIds = new Set(own);
+
         const sides = new Set(shareVision ? own.map((p) => p.basicInfo.side) : []);
 
         return participants.filter(
@@ -114,7 +116,7 @@ export function useBattleMapFog(scene: BattleMapScene) {
                 !p.battleData.reserved &&
                 !p.battleData.escaped &&
                 !isFallen(p) &&
-                (own.includes(p) || sides.has(p.basicInfo.side))
+                (ownIds.has(p) || sides.has(p.basicInfo.side))
         );
     }, [participants, dmEditing, viewAsUserId, shareVision]);
 

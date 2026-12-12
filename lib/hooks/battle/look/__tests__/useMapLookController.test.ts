@@ -23,11 +23,11 @@ const LAMP: MapLight = {
     flicker: 0.7,
 };
 
-function setup(map: BattleMapConfig | null = MAP, isPending = false) {
+function setup(map: BattleMapConfig | null = MAP) {
     const mutate = vi.fn();
 
     const hook = renderHook(() =>
-        useMapLookController({ map, mutation: { mutate, isPending } })
+        useMapLookController({ map, mutation: { mutate } })
     );
 
     return { ...hook, mutate };
@@ -64,12 +64,11 @@ describe('useMapLookController', () => {
         expect(mutate).toHaveBeenCalledWith({ lights: [LAMP] }, { onSettled });
     });
 
-    it('reads look and manual lights from the map; pending mirrors isPending', () => {
-        const { result } = setup({ ...MAP, lights: [LAMP] }, true);
+    it('reads look and manual lights from the map', () => {
+        const { result } = setup({ ...MAP, lights: [LAMP] });
 
         expect(result.current.look).toBe(MAP.look);
         expect(result.current.lights).toEqual([LAMP]);
-        expect(result.current.pending).toBe(true);
     });
 
     it('falls back to legacy look.lights and to no lights without a map', () => {

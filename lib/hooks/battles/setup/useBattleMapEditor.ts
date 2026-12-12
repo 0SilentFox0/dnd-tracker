@@ -102,7 +102,6 @@ export function useBattleMapEditor(
         if (!value) setNotice(null);
     }, []);
 
-
     const imageSrc = isPreviewSafeBackground(map.background)
         ? map.background
         : DEFAULT_MAP_BACKGROUND;

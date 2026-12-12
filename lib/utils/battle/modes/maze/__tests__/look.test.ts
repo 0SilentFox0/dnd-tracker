@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_MAZE_LOOK, lookOf } from '../look';
+import { lookOf } from '../look';
+
+import { DEFAULT_MAP_LOOK } from '@/lib/utils/battle/look/default-look';
 
 describe('lookOf', () => {
     it('falls back to the default look', () => {
-        expect(lookOf({})).toBe(DEFAULT_MAZE_LOOK);
+        expect(lookOf({})).toBe(DEFAULT_MAP_LOOK);
     });
 
     it('returns the maze look when set', () => {

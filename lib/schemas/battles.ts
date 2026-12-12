@@ -3,7 +3,6 @@ import { z } from 'zod';
 import {
     HAZARD_DICE_PATTERN,
     MAP_EDGES_PER_OP,
-    MAZE_LIMITS,
     ParticipantSide,
     ParticipantSourceType,
     TURN_TIMER_RANGE,
@@ -19,7 +18,7 @@ import {
     edgeKeySchema,
     mapCellSchema,
 } from '@/lib/schemas/grid-keys';
-import { lookLightSchema, mapLookSchema } from '@/lib/schemas/look-parts';
+import { lookLightsSchema, mapLookSchema } from '@/lib/schemas/look-parts';
 import { mazeMarkSymbolSchema, mazeSchema } from '@/lib/schemas/maze-parts';
 import { STRIKE_RIDER_EFFECTS } from '@/lib/utils/abilities/schema';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
@@ -183,7 +182,7 @@ export const battleMapObject = z.object({
         .optional(),
     maze: mazeSchema.nullable().optional(),
     look: mapLookSchema.optional(),
-    lights: z.array(lookLightSchema).max(MAZE_LIMITS.lookLights).optional(),
+    lights: lookLightsSchema.optional(),
     weather: weatherKindSchema.nullable().optional(),
     ambientLight: lightLevelSchema.optional(),
     motion: motionConfigSchema.nullable().optional(),

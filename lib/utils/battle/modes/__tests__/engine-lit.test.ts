@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { mazeMap } from '../maze/__tests__/fixtures';
-import { MAZE_TEXTS } from '../maze/texts';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
@@ -66,7 +65,6 @@ describe('engine dispatchers without a map mode', () => {
 
         const text = modeTargetHiddenText(maze, hero, [far], all);
 
-        expect(text).not.toEqual(textRef(LIGHT_TEXTS.targetOutOfSight));
-        expect(text === null || JSON.stringify(text).includes(MAZE_TEXTS.targetOutOfSight)).toBe(true);
+        expect(text).toEqual(textRef(LIGHT_TEXTS.targetOutOfSight));
     });
 });

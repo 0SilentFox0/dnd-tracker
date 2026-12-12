@@ -7,27 +7,20 @@ import { IDLE_MAZE_TOOL, type MazeToolState } from './useMazeToolState';
 
 import {
     type LookController,
-    type LookLightParams,
-    type LookLightPresetId,
     type LookTools,
     type LookToolState,
     useLook,
 } from '@/lib/hooks/battle/look';
+import { NO_LIGHTS } from '@/lib/utils/battle/look/lights';
 import { lookOf } from '@/lib/utils/battle/modes/maze';
 import type { MazeActionData } from '@/types/api';
-import type { MapLight, MazeConfig } from '@/types/battle-grid';
-
-export type MazeLightPresetId = LookLightPresetId;
-
-export type MazeLightParams = LookLightParams;
+import type { MazeConfig } from '@/types/battle-grid';
 
 export interface MazeLookTools extends Omit<LookTools, 'stroke'> {
     stroke: ReturnType<typeof useMazeCellStroke>;
 }
 
 type Send = (data: MazeActionData, onSettled?: () => void) => void;
-
-const NO_LIGHTS: readonly MapLight[] = [];
 
 export function useMazeLook({
     maze,
@@ -48,7 +41,6 @@ export function useMazeLook({
         return {
             look,
             lights: look?.lights ?? NO_LIGHTS,
-            pending: false,
             setLook: (next, onSettled) =>
                 send({ op: 'look', look: next }, onSettled),
             setLights: (lights, onSettled) =>

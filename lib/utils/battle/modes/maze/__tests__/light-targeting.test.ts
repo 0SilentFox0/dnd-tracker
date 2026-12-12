@@ -149,7 +149,7 @@ describe('light-aware targeting in a maze', () => {
                 owner: hero,
                 map: dark,
             })
-        ).toThrow('battleActions.maze.targetOutOfSight');
+        ).toThrow('battleActions.targetOutOfSight');
 
         expect(() =>
             assertAbilityTargets(single, [hero, foe], ['f'], {

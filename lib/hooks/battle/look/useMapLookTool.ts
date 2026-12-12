@@ -18,7 +18,6 @@ import type { GridPoint } from '@/types/battle-grid';
 const IDLE_CONTROLLER: LookController = {
     look: undefined,
     lights: [],
-    pending: false,
     setLook: () => {},
     setLights: () => {},
 };
@@ -87,14 +86,12 @@ export function useMapLookTool({
 
     const slot = useMemo<ToolSlot>(
         () => ({
-            panLocked: false,
             toolActive: active,
             paletteOpen: active,
             clickCell,
             closeTool,
-            raw: look,
         }),
-        [active, clickCell, closeTool, look]
+        [active, clickCell, closeTool]
     );
 
     return useMemo(

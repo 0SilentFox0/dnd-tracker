@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { mapToArtScene } from '../art-scene';
 import { paintCells } from '../paint';
 
+import { DEFAULT_MAP_LOOK } from '@/lib/utils/battle/look/default-look';
 import { deriveMechanics } from '@/lib/utils/battle/map-art';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { CHUNK_SIDE } from '@/lib/utils/battle/map-storage/chunk-key';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
-import { DEFAULT_MAZE_LOOK } from '@/lib/utils/battle/modes/maze/look';
 import { shapeCells } from '@/lib/utils/battle/modes/maze/shape';
 import type { BattleMapConfig, MapLook } from '@/types/battle-grid';
 
@@ -23,7 +23,7 @@ const mapOf = (
     over: Partial<Pick<BattleMapConfig, 'look' | 'walls' | 'maze'>>,
     cols = 8,
     rows = 8
-) => ({ cols, rows, look: DEFAULT_MAZE_LOOK, ...over });
+) => ({ cols, rows, look: DEFAULT_MAP_LOOK, ...over });
 
 describe('mapToArtScene', () => {
     it('is empty without a look', () => {
@@ -36,8 +36,8 @@ describe('mapToArtScene', () => {
     it('takes walls from map.walls with the look material', () => {
         const scene = mapToArtScene(mapOf({ walls: ['1:1:e'] }));
 
-        expect(cellCode(scene, 3, 3)).toBe(DEFAULT_MAZE_LOOK.floor);
-        expect(scene.walls['1:1:e']).toBe(DEFAULT_MAZE_LOOK.wall);
+        expect(cellCode(scene, 3, 3)).toBe(DEFAULT_MAP_LOOK.floor);
+        expect(scene.walls['1:1:e']).toBe(DEFAULT_MAP_LOOK.wall);
         expect(scene.wallThickness).toBe(0.125);
         expect(scene.hardEdges).toBe(true);
     });
@@ -75,7 +75,7 @@ describe('mapToArtScene', () => {
         expect(cellCode(scene, 1, 1)).toBe(7);
         expect(cellCode(scene, 6, 6)).toBe(5);
 
-        const painted = paintCells(DEFAULT_MAZE_LOOK, [{ x: 17, y: 2 }], 7, {
+        const painted = paintCells(DEFAULT_MAP_LOOK, [{ x: 17, y: 2 }], 7, {
             cols: 20,
             rows: 20,
         });
@@ -83,7 +83,7 @@ describe('mapToArtScene', () => {
         const scene2 = mapToArtScene(mapOf({ look: painted }, 20, 20));
 
         expect(cellCode(scene2, 17, 2)).toBe(7);
-        expect(cellCode(scene2, 16, 2)).toBe(DEFAULT_MAZE_LOOK.floor);
+        expect(cellCode(scene2, 16, 2)).toBe(DEFAULT_MAP_LOOK.floor);
     });
 
     it('blocks cells outside the inside mask', () => {
@@ -114,7 +114,7 @@ describe('mapToArtScene', () => {
 
         expect(Object.keys(scene.walls)).toHaveLength(2 * (3 + 2));
         expect(new Set(Object.values(scene.walls))).toEqual(
-            new Set([DEFAULT_MAZE_LOOK.wall])
+            new Set([DEFAULT_MAP_LOOK.wall])
         );
     });
 });

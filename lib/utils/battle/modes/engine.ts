@@ -3,7 +3,8 @@ import type { ModeMoveZone, ModeView } from './types';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { litSees } from '@/lib/utils/battle/vision/lit-sees';
+import { isDimmed, litSees } from '@/lib/utils/battle/vision/lit-sees';
+import { sightEnvOf } from '@/lib/utils/battle/vision/sight';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
@@ -21,7 +22,16 @@ export function modeSees(
 ): boolean {
     const active = activeModeWithConfig(map);
 
-    if (!active) return !map || litSees(map, viewer, target, participants);
+    if (!active)
+        return (
+            !map ||
+            litSees(
+                map,
+                viewer,
+                target,
+                participants && sightEnvOf(map, participants)
+            )
+        );
 
     return (
         active.mode.engine.sees?.({
@@ -76,15 +86,22 @@ export function modeTargetHiddenText(
 ): LogLine | null {
     const active = activeModeWithConfig(map);
 
-    if (!active)
-        return map &&
-            targets.some(
-                (t) =>
-                    t.basicInfo.side !== caster.basicInfo.side &&
-                    !litSees(map, caster, t, participants)
-            )
+    if (!active) {
+        if (!map) return null;
+
+        const env =
+            participants && isDimmed(map)
+                ? sightEnvOf(map, participants)
+                : undefined;
+
+        return targets.some(
+            (t) =>
+                t.basicInfo.side !== caster.basicInfo.side &&
+                !litSees(map, caster, t, env)
+        )
             ? textRef(LIGHT_TEXTS.targetOutOfSight)
             : null;
+    }
 
     return (
         active.mode.engine.targetHiddenText?.({

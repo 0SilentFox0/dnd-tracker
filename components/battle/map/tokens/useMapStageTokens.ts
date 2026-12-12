@@ -4,7 +4,6 @@ import { inWindow } from '../grid/grid-style';
 import type { MapPlacement } from './token-box';
 
 import { useMoveRoutes } from '@/lib/hooks/battle';
-import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
 import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import {
     centreCell,
@@ -14,6 +13,7 @@ import {
     isMoveMark,
     tokenBox,
 } from '@/lib/utils/battle/grid';
+import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapActions,
@@ -85,8 +85,11 @@ export function useMapStageTokens({
     const placed = useMemo<PlacedToken[]>(
         () =>
             participants
-                .filter((p) => !p.battleData.reserved)
-                .filter((p) => !lightHidden.has(p.basicInfo.id))
+                .filter(
+                    (p) =>
+                        !p.battleData.reserved &&
+                        !lightHidden.has(p.basicInfo.id)
+                )
                 .filter(
                     (p) =>
                         !modeView ||

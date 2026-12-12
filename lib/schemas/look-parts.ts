@@ -6,16 +6,19 @@ import {
     isFloorCode,
     WALL_MATERIALS,
 } from '@/lib/constants/map-art/materials';
+import { cellKeySchema, mapCellSchema } from '@/lib/schemas/grid-keys';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 
-export const lookLightSchema = z.object({
-    x: z.number().int().min(0).max(59),
-    y: z.number().int().min(0).max(59),
+export const lookLightSchema = mapCellSchema.extend({
     radius: z.number().min(1).max(MAZE_LIMITS.lightRadius),
     color: z.string().regex(/^#[0-9a-f]{6}$/i),
     intensity: z.number().min(0).max(1),
     flicker: z.number().min(0).max(1),
 });
+
+export const lookLightsSchema = z
+    .array(lookLightSchema)
+    .max(MAZE_LIMITS.lookLights);
 
 function validChunk(data: string): boolean {
     try {
@@ -33,9 +36,7 @@ export const mapLookSchema = z.object({
     zones: z
         .array(
             z.object({
-                rect: z.object({
-                    x: z.number().int().min(0).max(59),
-                    y: z.number().int().min(0).max(59),
+                rect: mapCellSchema.extend({
                     w: z.number().int().min(1).max(60),
                     h: z.number().int().min(1).max(60),
                 }),
@@ -46,18 +47,18 @@ export const mapLookSchema = z.object({
         .optional(),
     paint: z
         .record(
-            z.string().regex(/^\d+:\d+$/),
+            cellKeySchema,
             z.string().max(MAP_ART_LIMITS.floorChunkChars).startsWith('r1:')
         )
         .refine((r) => Object.keys(r).length <= MAZE_LIMITS.lookPaintChunks)
         .refine((r) => Object.values(r).every(validChunk))
         .optional(),
-    lights: z.array(lookLightSchema).max(MAZE_LIMITS.lookLights).optional(),
+    lights: lookLightsSchema.optional(),
 });
 
 export const mapLookBodySchema = z
     .object({
         look: mapLookSchema.nullable().optional(),
-        lights: z.array(lookLightSchema).max(MAZE_LIMITS.lookLights).optional(),
+        lights: lookLightsSchema.optional(),
     })
     .refine((v) => v.look !== undefined || v.lights !== undefined);
