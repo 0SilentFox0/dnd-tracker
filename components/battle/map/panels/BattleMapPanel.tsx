@@ -7,6 +7,7 @@ import { MapFogControls } from '../fog/MapFogControls';
 import { MapDmTools } from './MapDmTools';
 import { usePublishMapTools } from './MapToolsContext';
 
+import { InNoticeStack } from '@/components/battle/scene/layout/MapStrip';
 import { useSystemFx } from '@/components/battle/use-system-battle-ui';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { useBattleMapScene } from '@/lib/hooks/battle';
@@ -163,15 +164,14 @@ function BattleMapPanelContent({
             data-tour="battle.map"
             className={cn('relative h-full', phone && 'flex flex-col')}
         >
-            {hasDoors && (
-                <OnboardingHint
-                    id="battle.map-doors"
-                    className={cn(
-                        'z-20 max-w-sm',
-                        phone ? 'mx-1 mb-1' : 'absolute bottom-2 left-2'
-                    )}
-                />
-            )}
+            {hasDoors &&
+                (phone ? (
+                    <OnboardingHint id="battle.map-doors" className="mx-1 mb-1 max-w-sm" />
+                ) : (
+                    <InNoticeStack>
+                        <OnboardingHint id="battle.map-doors" className="max-w-sm" />
+                    </InNoticeStack>
+                ))}
             <BattleMap
                 map={scene.map}
                 participants={fog.visibleParticipants}
