@@ -9,7 +9,7 @@ import {
 } from '../map-library';
 
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight, MapLook } from '@/types/battle-grid';
 
 describe('battleMapToLibraryInput', () => {
     it('moves walls and bars out of the header and trims the name', () => {
@@ -50,6 +50,24 @@ describe('isFreshMap', () => {
         { blocked: ['1:1'] },
     ])('is false after a change %j', (patch) => {
         expect(isFreshMap({ ...DEFAULT_BATTLE_MAP, ...patch })).toBe(false);
+    });
+
+    it('is false once a look is set', () => {
+        const look: MapLook = { floor: 1, wall: 'stone' };
+
+        expect(isFreshMap({ ...DEFAULT_BATTLE_MAP, look })).toBe(false);
+    });
+
+    it('is false once lamps are placed', () => {
+        const lights: MapLight[] = [
+            { x: 1, y: 1, radius: 3, color: '#fff', intensity: 1, flicker: 0 },
+        ];
+
+        expect(isFreshMap({ ...DEFAULT_BATTLE_MAP, lights })).toBe(false);
+    });
+
+    it('stays true for an empty lights array', () => {
+        expect(isFreshMap({ ...DEFAULT_BATTLE_MAP, lights: [] })).toBe(true);
     });
 });
 
