@@ -1,4 +1,8 @@
 {
+  "2026-12-12-campaign-rail": {
+    "title": "Campaign rail",
+    "body": "A slim icon rail on the left now switches between game sections, heroes and libraries. Character and Items & magic open on click. On phones it becomes a bottom bar with a More button; the sections menu in the header is gone."
+  },
   "2026-12-11-maze-textures": {
     "title": "Textured mazes",
     "body": "Pick a maze shape (square, circle, diamond) and give the floor and walls textures, for the whole maze or a drawn zone: Maze → Look."
