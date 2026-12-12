@@ -80,6 +80,10 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 - The DM window in the mode does not host battle music (`isDM` is false there); the working DM window keeps hosting it.
 - Demo tours reset the mode on start (`resetPlayerViews`).
 
+## Видимість у бою без режиму карти (`litSees`)
+
+Диспетчери `modes/engine.ts` (`modeSees`, `modeTargetHiddenText`) без активного режиму викликають `litSees(map, viewer, target, participants?)` (`lib/utils/battle/vision/lit-sees.ts`), а не безумовне «видно». Бої без карти або з `ambientLight` `bright`/без нього не змінились. Лише `dim`/`darkness` вмикають перевірку: `canSee` (геометрія — `visibleFrom` по стінах/дверях, статичне світло — `staticLitCells` від `lightsOf`, світло учасників, `darkvision`/`blindsight`/`truesight` через `senseRangeOf`), сусідня клітинка видима завжди, учасник без позиції (або глядач без позиції) — видимий. Відмова — `LIGHT_TEXTS.targetOutOfSight` лише для одноцільових цілей ворожої сторони; області (`aimHiddenText`) не перевіряються. Деталі й обмеження приховування токенів — [map-modes.md](map-modes.md#вигляд-і-світло-для-будь-якого-бою).
+
 ## Підміна в лабіринті (`isHostile`)
 
 Реальні `basicInfo.side`/`controlledBy` не змінюються; підміна = «ворожі на вигляд» (атаки, заклинання, cleave, opportunity) + маска імені/аватара. Перемога, мораль, XP рахуються за реальним `side`.
