@@ -201,6 +201,10 @@ export const MAZE_LIMITS = {
     emissiveLights: 48,
 } as const;
 
+export const LOOK_LIMITS = MAZE_LIMITS;
+
+export const LOOK_WALL_THICKNESS = 0.125;
+
 export const MAZE_PLAYER_WINDOW = 20;
 
 export const MAZE_LIGHT_PRESETS = {
@@ -208,6 +212,8 @@ export const MAZE_LIGHT_PRESETS = {
     lantern: { radius: 7, color: '#ffe9a8', intensity: 0.85, flicker: 0.15 },
     moon: { radius: 9, color: '#a8c8ff', intensity: 0.7, flicker: 0 },
 } as const;
+
+export const LOOK_LIGHT_PRESETS = MAZE_LIGHT_PRESETS;
 
 export const BATTLE_SELECT_TRIGGER_CLASS =
     'min-w-40 border border-white/20 px-2 text-[var(--ink)] shadow-none data-[size=default]:h-10 dark:bg-black/30';

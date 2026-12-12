@@ -68,6 +68,10 @@ function panel(opts: { isDM?: boolean; linked?: boolean; confirm?: boolean }) {
         </Wrapper>
     );
 
+    const group = view.queryByRole('button', { name: 'Карта' });
+
+    if (group) fireEvent.click(group);
+
     return { scene, ...view };
 }
 

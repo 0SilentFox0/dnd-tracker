@@ -117,4 +117,10 @@ describe('ArtPanel', () => {
 
         expect(detach).toHaveBeenCalledTimes(1);
     });
+
+    it('tells that later darkness changes do not alter existing battles', () => {
+        renderPanel(makeArt(), true);
+
+        expect(screen.getByText('mapStamps.ambientNote')).toBeTruthy();
+    });
 });

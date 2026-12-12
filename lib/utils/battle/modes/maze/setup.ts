@@ -10,10 +10,10 @@ import { clamp } from '@/lib/utils/common/clamp';
 import type {
     BattleMapConfig,
     GridPoint,
+    MapLight,
+    MapLook,
     MazeConfig,
     MazeDifficulty,
-    MazeLight,
-    MazeLook,
     MazeShape,
 } from '@/types/battle-grid';
 
@@ -23,7 +23,7 @@ export interface MazeSetupInput {
     difficulty: MazeDifficulty;
     teleportPairs: number;
     fogPatches: number;
-    look: MazeLook;
+    look: MapLook;
     lamps: { preset: keyof typeof MAZE_LIGHT_PRESETS; count: number };
     placeAll?: boolean;
 }
@@ -36,7 +36,7 @@ export function scatterMazeLights(
     preset: keyof typeof MAZE_LIGHT_PRESETS,
     count: number,
     rnd: Rng
-): MazeLight[] {
+): MapLight[] {
     const cells = mazeCells(grid).filter((p) => !isEdgeCell(grid, p));
 
     const pool = shuffled(rnd, cells.length ? cells : mazeCells(grid));

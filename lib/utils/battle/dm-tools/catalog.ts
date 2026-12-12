@@ -85,7 +85,15 @@ export const DM_TOOLS: readonly DmToolDef[] = [
         'pLair',
         'pToReserve',
     ]),
-    ...def('map', 'simple', ['place', 'wall', 'difficult', 'hazard', 'erase']),
+    ...def('map', 'simple', [
+        'place',
+        'wall',
+        'difficult',
+        'hazard',
+        'erase',
+        'weather',
+        'light',
+    ]),
     ...def('map', 'advanced', [
         'barrier',
         'eraseZone',
@@ -100,6 +108,6 @@ export const DM_TOOLS: readonly DmToolDef[] = [
         'motion',
         'modeTools',
     ]),
-    ...def('atmosphere', 'simple', ['weather', 'light', 'playerView']),
+    ...def('atmosphere', 'simple', ['playerView']),
     ...def('atmosphere', 'advanced', ['fx', 'followTurn']),
 ].map((tool) => (tool.id === 'playerView' ? { ...tool, hotkey: 'P' } : tool));

@@ -5,7 +5,7 @@ import type { OpeningKind } from '@/types/battle-map';
 export interface MaterialAnimation {
     speed: number;
     pulse: number;
-    emission: string;
+    emission?: string;
 }
 
 export interface FloorMaterial {
@@ -41,12 +41,27 @@ const defByKey = (key: string): TileDefinition => {
 
 const texture = (key: string): string => tileAssetPath(defByKey(key));
 
+const lava: MaterialAnimation = { speed: 0.03, pulse: 0.12 };
+
+const shallow: MaterialAnimation = { speed: 0.02, pulse: 0 };
+
+const deep: MaterialAnimation = { speed: 0.012, pulse: 0 };
+
 const ANIMATIONS: Readonly<Record<string, MaterialAnimation>> = {
     'floor-lava004': {
         speed: 0.035,
         pulse: 0.3,
         emission: '/assets/textures/floor-lava004-emission.webp',
     },
+    'lava-1': lava,
+    'lava-2': lava,
+    'lava-3': lava,
+    'water-shallow-1': shallow,
+    'water-shallow-2': shallow,
+    'water-shallow-3': shallow,
+    'water-deep-1': deep,
+    'water-deep-2': deep,
+    'water-deep-3': deep,
 };
 
 export const FLOOR_MATERIALS: readonly FloorMaterial[] = TILE_CATALOG.filter(

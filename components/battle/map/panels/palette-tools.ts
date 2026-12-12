@@ -1,18 +1,22 @@
 import {
     BrickWall,
     CloudFog,
+    CloudRain,
     Eraser,
     Flame,
     Footprints,
     Hammer,
     Image as ImageIcon,
+    Lightbulb,
     type LucideIcon,
     MapPin,
     Move,
+    Palette,
     RefreshCw,
     Scissors,
     Shield,
     SquareX,
+    Sun,
     Wrench,
 } from 'lucide-react';
 
@@ -64,6 +68,14 @@ export const MOTION_ICON = Move;
 
 export const UPDATE_ICON = RefreshCw;
 
+export const WEATHER_ICON = CloudRain;
+
+export const LIGHT_ICON = Sun;
+
+export const LOOK_PAINT_ICON = Palette;
+
+export const LOOK_LAMPS_ICON = Lightbulb;
+
 const BY_BRUSH = new Map(
     [...TERRAIN_TOOLS, ...ZONE_TOOLS, ...EDGE_TOOLS].map((tool) => [
         tool.brush,
@@ -71,7 +83,19 @@ const BY_BRUSH = new Map(
     ])
 );
 
-export function activeToolOf(scene: BattleMapScene): DmToolId | null {
+export type LookItemId = 'lookPaint' | 'lookLamps';
+
+export type PaletteItemId = DmToolId | LookItemId;
+
+export const LOOK_NAME_KEYS = {
+    lookPaint: 'editor.art.floorMaterial',
+    lookLamps: 'editor.art.lights',
+} as const satisfies Record<LookItemId, string>;
+
+export const isLookItem = (id: PaletteItemId): id is LookItemId =>
+    id in LOOK_NAME_KEYS;
+
+export function activeItemOf(scene: BattleMapScene): PaletteItemId | null {
     if (scene.placement?.active) return 'place';
 
     if (scene.terrainTool?.active)
@@ -82,6 +106,13 @@ export function activeToolOf(scene: BattleMapScene): DmToolId | null {
     if (scene.backgroundTool?.active) return 'background';
 
     if (scene.motionTool?.active) return 'motion';
+
+    if (scene.weatherTool?.active) return 'weather';
+
+    if (scene.lightTool?.active) return 'light';
+
+    if (scene.lookTool?.active)
+        return scene.lookTool.tool === 'paint' ? 'lookPaint' : 'lookLamps';
 
     if (scene.modeTools?.paletteOpen || scene.modeTools?.toolActive)
         return 'modeTools';

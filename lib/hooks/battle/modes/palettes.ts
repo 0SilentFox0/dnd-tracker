@@ -2,6 +2,7 @@ export type PaletteKey =
     | 'mode'
     | 'terrain'
     | 'weather'
+    | 'light'
     | 'motion'
     | 'background'
     | 'fog';
@@ -12,6 +13,7 @@ export const PALETTE_KEYS: readonly PaletteKey[] = [
     'mode',
     'terrain',
     'weather',
+    'light',
     'motion',
     'background',
     'fog',

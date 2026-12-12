@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitPaint, lookFloorGrid, paintCells, paintRect } from '../look-paint';
+import { fitPaint, lookFloorGrid, paintCells, paintRect } from '../paint';
 
 import { FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
-import type { MazeLook } from '@/types/battle-grid';
+import type { MapLook } from '@/types/battle-grid';
 
 const [A, B] = [FLOOR_MATERIALS[0].code, FLOOR_MATERIALS[1].code];
 
-const base: MazeLook = { floor: A, wall: 'stone' };
+const base: MapLook = { floor: A, wall: 'stone' };
 
-const floorAt = (l: MazeLook, x: number, y: number) => lookFloorGrid(l)(x, y);
+const floorAt = (l: MapLook, x: number, y: number) => lookFloorGrid(l)(x, y);
 
 const dims = { cols: 40, rows: 40 };
 
@@ -33,7 +33,7 @@ describe('look paint', () => {
     });
 
     it('paint wins over legacy zones, zones over floor', () => {
-        const zoned: MazeLook = {
+        const zoned: MapLook = {
             ...base,
             zones: [{ rect: { x: 0, y: 0, w: 4, h: 4 }, floor: B }],
         };

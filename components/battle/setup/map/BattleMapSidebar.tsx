@@ -9,6 +9,7 @@ import {
     Image as ImageIcon,
     type LucideIcon,
     Maximize,
+    Palette,
     Shapes,
     Square,
     Waves,
@@ -22,6 +23,7 @@ import { MapBackgroundImage } from './shared/MapBackgroundImage';
 import { MapCellToolsSection } from './shared/MapCellToolsSection';
 import { MapGridAlignment } from './shared/MapGridAlignment';
 
+import { LookSection } from '@/components/battle/map/look/LookSection';
 import { MapMotionPanel } from '@/components/battle/map/panels/MapMotionPanel';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { BattleMapEditor, BattleMapSections } from '@/lib/hooks/battles';
@@ -37,7 +39,7 @@ const GROUPS: {
         sections: ['grid', 'calibration', 'background', 'margins'],
     },
     { key: 'draw', sections: ['cells', 'edges'] },
-    { key: 'special', sections: ['mode', 'motion'] },
+    { key: 'special', sections: ['look', 'mode', 'motion'] },
 ];
 
 const ICONS: Record<BattleMapSection, LucideIcon> = {
@@ -47,6 +49,7 @@ const ICONS: Record<BattleMapSection, LucideIcon> = {
     margins: Maximize,
     cells: Square,
     edges: DoorOpen,
+    look: Palette,
     mode: Shapes,
     motion: Waves,
 };
@@ -80,6 +83,8 @@ function SectionBody({
             return <MapCellToolsSection editor={editor} />;
         case 'edges':
             return <EdgesSection editor={editor} />;
+        case 'look':
+            return <LookSection tool={editor.look} />;
         case 'mode':
             return <ModeSection editor={editor} />;
         case 'motion':

@@ -21,6 +21,7 @@ import { MapBackground } from './layers/MapBackground';
 import { StrokeLayer, TemplateLayer } from './layers/MapLayers';
 import { MapTokensLayer } from './layers/MapTokensLayer';
 import { WallsLayer } from './layers/WallsLayer';
+import { LookLayer } from './look/LookLayer';
 import { MapEffectsLayer } from './tiles/MapEffectsLayer';
 import { TileCanvas } from './tiles/TileCanvas';
 import { RangedHint } from './tokens/RangedHint';
@@ -39,7 +40,10 @@ import {
     showsBackground,
     unitOf,
 } from '@/lib/utils/battle/grid';
+import { cachedArtScene } from '@/lib/utils/battle/look/scene-cache';
+import { ambientLevelOf, artLightsToMapLights } from '@/lib/utils/battle/map-art/dynamic-light';
 import { wallThicknessOf } from '@/lib/utils/canvas/map-art/paint-walls';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 const ArtStampsLayer = dynamic(
     () => import('./art/ArtStampsLayer').then((m) => m.ArtStampsLayer),
@@ -73,6 +77,7 @@ function MapStageImpl({
         clickableBlocked,
         showBlocked,
         mode: modeTools,
+        look,
         edges,
         doors: doorsTool,
         doorLocks,
@@ -84,7 +89,7 @@ function MapStageImpl({
     } = editing;
 
     const doorPress =
-        doorsTool && !painting && !edges && !modeTools?.toolActive
+        doorsTool && !painting && !edges && !look && !modeTools?.toolActive
             ? doorsTool.press
             : undefined;
 
@@ -94,9 +99,11 @@ function MapStageImpl({
 
     const ui = modeUiOf(map);
 
+    const lookScene = art ? null : cachedArtScene(map);
+
     const modeScene = useMemo(
-        () => (art ? null : (ui?.artScene?.(map) ?? null)),
-        [art, ui, map]
+        () => (art ? null : (ui?.artScene?.(map) ?? lookScene)),
+        [art, ui, map, lookScene]
     );
 
     const stageArt = useMemo<ArtPreviewState | null>(
@@ -106,6 +113,18 @@ function MapStageImpl({
                 ? { mapId: 'mode', scene: modeScene, revision: 0 }
                 : null),
         [art, modeScene]
+    );
+
+    const lightMap = useMemo<BattleMapConfig>(
+        () =>
+            art
+                ? {
+                      ...map,
+                      lights: artLightsToMapLights(art.scene.lights, map),
+                      ambientLight: ambientLevelOf(art.scene.ambient.darkness),
+                  }
+                : map,
+        [art, map]
     );
 
     const grid = gridOf(map);
@@ -164,6 +183,7 @@ function MapStageImpl({
         useMapStageTokens({
             map,
             participants,
+            viewers: editing.lightViewers,
             view,
             actions,
             size,
@@ -195,7 +215,12 @@ function MapStageImpl({
     const tokensState = {
         rotated,
         painting,
-        passAll: painting || !!edges || !!modeTools?.toolActive || !!fogActive,
+        passAll:
+            painting ||
+            !!edges ||
+            !!look ||
+            !!modeTools?.toolActive ||
+            !!fogActive,
         movingId,
     };
 
@@ -293,6 +318,7 @@ function MapStageImpl({
                         editing={modeTools?.toolActive ? modeTools.raw : null}
                     />
                 )}
+                {look && <LookLayer grid={grid} editing={look} rotated={rotated} />}
                 <TemplateLayer
                     grid={grid}
                     marks={view?.marks}
@@ -322,7 +348,7 @@ function MapStageImpl({
             )}
             <SegmentBars map={map} cellPx={cellPx} />
             <LightingCanvas
-                map={map}
+                map={lightMap}
                 css={mapPixelSize(map, cellPx, grid)}
             />
             {fog && (

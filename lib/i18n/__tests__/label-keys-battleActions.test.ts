@@ -14,6 +14,7 @@ import {
     actionReason,
 } from '@/lib/utils/battle/actions/reasons';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
+import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
 import { CONDITION_5E_KEYS } from '@/systems/d20/rules/conditions/keys';
 
 const lookup = (tree: Record<string, unknown>, path: string) =>
@@ -84,6 +85,18 @@ describe('battleActions has translations', () => {
             const tree = await localSource.load(locale, 'battleActions');
 
             for (const key of keys)
+                expect(
+                    typeof lookup(tree, key.replace('battleActions.', '')),
+                    `${locale}: ${key}`
+                ).toBe('string');
+        }
+    });
+
+    it('every LIGHT_TEXTS entry exists in every locale', async () => {
+        for (const locale of LOCALES) {
+            const tree = await localSource.load(locale, 'battleActions');
+
+            for (const key of Object.values(LIGHT_TEXTS))
                 expect(
                     typeof lookup(tree, key.replace('battleActions.', '')),
                     `${locale}: ${key}`

@@ -5,38 +5,37 @@ import { describe, expect, it, vi } from 'vitest';
 import { useMazeCellStroke } from '../useMazeCellStroke';
 
 describe('useMazeCellStroke', () => {
-    it('queues a second stroke until the first settles, then sends it once', async () => {
-        const settles: (() => void)[] = [];
+    it('previews the pointer stroke and commits its cells on end', () => {
+        const commit = vi.fn();
 
-        const commit = vi.fn((_cells, onSettled: () => void) => {
-            settles.push(onSettled);
-        });
-
-        const { result } = renderHook(() => useMazeCellStroke(commit));
+        const { result } = renderHook(() =>
+            useMazeCellStroke({ commit, pending: new Map() })
+        );
 
         act(() => result.current.begin({ x: 1, y: 1 }));
+        act(() => result.current.enter({ x: 2, y: 1 }));
+        act(() => result.current.enter({ x: 2, y: 1 }));
+
+        expect(result.current.pending.size).toBe(2);
+
         act(() => result.current.end());
 
-        act(() => result.current.begin({ x: 2, y: 2 }));
-        act(() => result.current.enter({ x: 3, y: 2 }));
-        act(() => result.current.end());
-
-        expect(commit).toHaveBeenCalledTimes(1);
-        expect(result.current.pending.size).toBe(3);
-
-        await act(async () => {
-            settles[0]();
-            await new Promise((r) => setTimeout(r, 5));
-        });
-
-        expect(commit).toHaveBeenCalledTimes(2);
-        expect(commit.mock.calls[1][0]).toEqual([
-            { x: 2, y: 2 },
-            { x: 3, y: 2 },
+        expect(commit).toHaveBeenCalledWith([
+            { x: 1, y: 1 },
+            { x: 2, y: 1 },
         ]);
-
-        await act(async () => settles[1]());
-
         expect(result.current.pending.size).toBe(0);
+    });
+
+    it('shows cells in flight together with the live preview', () => {
+        const pending = new Map([['5:5', { x: 5, y: 5 }]]);
+
+        const { result } = renderHook(() =>
+            useMazeCellStroke({ commit: vi.fn(), pending })
+        );
+
+        act(() => result.current.begin({ x: 1, y: 1 }));
+
+        expect(result.current.pending.size).toBe(2);
     });
 });

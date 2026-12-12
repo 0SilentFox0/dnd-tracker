@@ -1,6 +1,6 @@
 import { inBounds, parseCellKey } from '@/lib/utils/battle/grid/geometry';
+import { fitPaint } from '@/lib/utils/battle/look/paint';
 import { mazeHeroes, onMazeField } from '@/lib/utils/battle/modes/maze';
-import { fitPaint } from '@/lib/utils/battle/modes/maze/look-paint';
 import { shapeOutside } from '@/lib/utils/battle/modes/maze/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import { rejectAction } from '@/lib/utils/battle/store';

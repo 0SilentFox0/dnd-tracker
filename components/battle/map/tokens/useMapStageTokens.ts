@@ -13,6 +13,7 @@ import {
     isMoveMark,
     tokenBox,
 } from '@/lib/utils/battle/grid';
+import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapActions,
@@ -30,6 +31,7 @@ export interface PlacedToken {
 interface Params {
     map: BattleMapConfig;
     participants: BattleParticipant[];
+    viewers?: readonly BattleParticipant[];
     view?: BattleMapView;
     actions?: BattleMapActions;
     size: { width: number; height: number };
@@ -53,6 +55,7 @@ function isOutOfRange(
 export function useMapStageTokens({
     map,
     participants,
+    viewers,
     view,
     actions,
     size,
@@ -73,11 +76,20 @@ export function useMapStageTokens({
 
     const routes = useMoveRoutes(map, participants);
 
+    const lightHidden = useMemo(
+        () => lightHiddenIds(map, participants, viewers ?? []),
+        [map, participants, viewers]
+    );
+
     // fallen tokens stay until the hit animation lands; the lethal-hit number outlives them
     const placed = useMemo<PlacedToken[]>(
         () =>
             participants
-                .filter((p) => !p.battleData.reserved)
+                .filter(
+                    (p) =>
+                        !p.battleData.reserved &&
+                        !lightHidden.has(p.basicInfo.id)
+                )
                 .filter(
                     (p) =>
                         !modeView ||
@@ -110,7 +122,17 @@ export function useMapStageTokens({
                           ]
                         : [];
                 }),
-        [participants, modeView, size, pxPerUnit, routes, range, casterId, grid]
+        [
+            participants,
+            lightHidden,
+            modeView,
+            size,
+            pxPerUnit,
+            routes,
+            range,
+            casterId,
+            grid,
+        ]
     );
 
     const tokens = useMemo(

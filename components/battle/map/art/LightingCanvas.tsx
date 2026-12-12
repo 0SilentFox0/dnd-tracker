@@ -3,14 +3,12 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 import { useFogQuality } from '@/lib/hooks/common';
-import { UNIT, unitOf } from '@/lib/utils/battle/grid';
-import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
-import { modeLights, modeWalls } from '@/lib/utils/battle/modes/engine';
-import { visibilityPolygon } from '@/lib/utils/battle/vision/polygon';
-import {
-    type LitLight,
-    paintLighting,
-} from '@/lib/utils/canvas/map-light/paint-lighting';
+import { wallsOf } from '@/lib/utils/battle/grid/edges';
+import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { gridMetrics } from '@/lib/utils/battle/grid/layout';
+import { lightsOf } from '@/lib/utils/battle/look/lights';
+import { litLightsOf } from '@/lib/utils/canvas/map-light/lit-lights';
+import { paintLighting } from '@/lib/utils/canvas/map-light/paint-lighting';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -28,28 +26,19 @@ export function LightingCanvas({ map, css }: Props) {
 
     const ref = useRef<HTMLCanvasElement>(null);
 
-    const lights = modeLights(map);
+    const lights = lightsOf(map);
 
-    const walls = modeWalls(map);
+    const walls = wallsOf(map);
 
     const level = map.ambientLight ?? 'bright';
 
-    const lit = useMemo<LitLight[]>(() => {
-        const segments = walls.map((key) => {
-            const [a, b] = edgeSegment('square', key);
+    const grid = gridOf(map);
 
-            return { a, b };
-        });
+    const { rowStep: unitsPerCell } = gridMetrics(grid);
 
-        return lights.map((light) => ({
-            light,
-            polygon: visibilityPolygon(
-                { x: unitOf(light.x + 0.5), y: unitOf(light.y + 0.5) },
-                segments,
-                unitOf(light.radius)
-            ),
-        }));
-    }, [lights, walls]);
+    const { width: sceneW } = gridMetrics(grid).size(map);
+
+    const lit = useMemo(() => litLightsOf(grid, lights, walls), [grid, lights, walls]);
 
     const flickers = lit.some((l) => l.light.flicker > 0) && quality === 'live';
 
@@ -69,7 +58,7 @@ export function LightingCanvas({ map, css }: Props) {
 
         if (!canvas || !ctx) return;
 
-        const k = pxW / unitOf(map.cols);
+        const k = pxW / sceneW;
 
         const draw = (phase: number) =>
             paintLighting({
@@ -77,7 +66,7 @@ export function LightingCanvas({ map, css }: Props) {
                 width: pxW,
                 height: pxH,
                 k,
-                unitsPerCell: UNIT,
+                unitsPerCell,
                 level,
                 lit,
                 phase,
@@ -91,7 +80,7 @@ export function LightingCanvas({ map, css }: Props) {
             (now) => draw(Math.sin(now / 130) * Math.sin(now / 370 + 1)),
             { fps: FPS }
         );
-    }, [lit, level, flickers, pxW, pxH, map.cols]);
+    }, [lit, level, flickers, pxW, pxH, sceneW, unitsPerCell]);
 
     if (level === 'bright') return null;
 

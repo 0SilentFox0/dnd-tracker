@@ -39,6 +39,9 @@ export function MapLightPicker({ tool }: { tool: MapLightTool }) {
                 </HudToggleChip>
             ))}
         </HudToolbar>
+            {tool.current !== 'bright' && (
+                <p className="text-xs text-hud-muted">{t('lightHint')}</p>
+            )}
             <RangeRow
                 id="battle-grid-opacity"
                 label={ts('opacity', {

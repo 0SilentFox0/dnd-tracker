@@ -209,5 +209,6 @@
     "remains": "Remains",
     "vehicle": "Vehicle",
     "market": "Market"
-  }
+  },
+  "ambientNote": "Darkness is the starting value for new battles; changing it later does not affect existing ones."
 }

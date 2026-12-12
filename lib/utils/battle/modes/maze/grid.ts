@@ -22,6 +22,7 @@ export function mazeCells(grid: GridSize): GridPoint[] {
 
 export interface MazeGrid extends GridSize {
     maze: MazeConfig;
+    blocked?: string[];
 }
 
 export function mazeGridOf(
@@ -35,6 +36,7 @@ export function mazeGridOf(
         cols: map.cols,
         rows: map.rows,
         ...(inside ? { inside } : {}),
+        ...(map.blocked ? { blocked: map.blocked } : {}),
         maze: map.maze,
     };
 }

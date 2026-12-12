@@ -74,6 +74,14 @@ export { useDiceStyleResolver } from './fx/useDiceStyleResolver';
 export { useFxEnabled } from './fx/useFxEnabled';
 export { useFxImpacts } from './fx/useFxImpacts';
 export { useHitChange, useHitFx } from './fx/useHitFx';
+export type {
+    LookBrush,
+    LookEditing,
+    LookLightPresetId,
+    LookToolKind,
+    LookTools,
+    MapLookTool,
+} from './look';
 export { useBattleMapFog } from './map-tools/useBattleMapFog';
 export { type EdgeEditing, useEdgeStroke } from './map-tools/useEdgeStroke';
 export { useFogMemory } from './map-tools/useFogMemory';
@@ -110,6 +118,7 @@ export {
     type MapWeatherTool,
     useMapWeatherTool,
 } from './map-tools/useMapWeatherTool';
+export { usePaletteFlyout } from './map-tools/usePaletteFlyout';
 export { useStrokePaint } from './map-tools/useStrokePaint';
 export * from './modes';
 export { BattleSceneContexts } from './scene/BattleSceneContexts';

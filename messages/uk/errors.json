@@ -404,6 +404,8 @@
   "battleSpellSystemMismatch": "Це заклинання не підходить до магії цієї системи правил",
   "battleNoFreeSlot": "Немає вільного слота для цього заклинання",
   "battleNoLiveEnemies": "Немає живих ворожих юнітів",
+  "battleLookInMode": "Вигляд і лампи цього бою задає режим карти",
+  "battleLookOutside": "Вигляд або лампа поза картою",
   "battleNoMap": "У цьому бою немає карти",
   "battlePlanInvalidRef": "Посилання плану веде на учасника, якого немає в бою",
   "battlePlanItemNotFound": "Пункт плану не знайдено або його вже розв'язано",

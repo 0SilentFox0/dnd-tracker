@@ -3,6 +3,7 @@ import {
     DEFAULT_MAP_BACKGROUND,
 } from '@/lib/constants/battle';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
+import { mapLookOf } from '@/lib/utils/battle/look/map-look';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -21,7 +22,7 @@ export function battleMapToLibraryInput(
     };
 }
 
-/** True for the untouched default map: nothing drawn, no image, no mode. */
+/** True for the untouched default map: nothing drawn, no image, no look or lamps, no mode. */
 export function isFreshMap(map: BattleMapConfig): boolean {
     return (
         map.cols === DEFAULT_BATTLE_MAP.cols &&
@@ -32,6 +33,8 @@ export function isFreshMap(map: BattleMapConfig): boolean {
         !map.blocked?.length &&
         !Object.keys(map.terrain ?? {}).length &&
         !Object.keys(map.doors ?? {}).length &&
+        !mapLookOf(map) &&
+        !map.lights?.length &&
         !hasMapMode(map)
     );
 }

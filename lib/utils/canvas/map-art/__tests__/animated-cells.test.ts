@@ -8,6 +8,8 @@ import { emptyScene } from '@/lib/utils/battle/map-art/scene';
 
 const lava = FLOOR_MATERIALS.find((m) => m.key === 'floor-lava004')!.code;
 
+const water = FLOOR_MATERIALS.find((m) => m.key === 'water-shallow-1')!.code;
+
 const stone = FLOOR_MATERIALS.find((m) => !m.animation)!.code;
 
 const map = { cols: 3, rows: 2, gridType: 'square' } as const;
@@ -37,6 +39,15 @@ describe('animatedFloorGroups', () => {
             { x: 0, y: 0 },
             { x: 2, y: 1 },
         ]);
+    });
+
+    it('groups emission-less water cells too', () => {
+        const groups = animatedFloorGroups(
+            sceneWith({ '0,0': water, '1,0': lava }),
+            map
+        );
+
+        expect(groups.map((g) => g.code).sort()).toEqual([lava, water].sort());
     });
 
     it('is empty without animated floors and ignores cells outside the map', () => {

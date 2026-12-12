@@ -49,12 +49,12 @@ export interface IllusionGroup {
 
 export type MazeShape = (typeof MAZE_SHAPES)[number];
 
-export interface MazeLookZone {
+export interface MapLookZone {
     rect: { x: number; y: number; w: number; h: number };
     floor: number;
 }
 
-export interface MazeLight {
+export interface MapLight {
     x: number;
     y: number;
     radius: number;
@@ -63,17 +63,17 @@ export interface MazeLight {
     flicker: number;
 }
 
-export interface MazeLook {
+export interface MapLook {
     floor: number;
     wall: string;
-    zones?: MazeLookZone[];
+    zones?: MapLookZone[];
     paint?: Record<string, string>;
-    lights?: MazeLight[];
+    lights?: MapLight[];
 }
 
 export interface MazeConfig {
     shape?: MazeShape;
-    look?: MazeLook;
+    look?: MapLook;
     walls: string[];
     exit: GridPoint | null;
     difficulty: MazeDifficulty;
@@ -138,6 +138,8 @@ export interface BattleMapConfig {
     plainGrid?: true;
     gridOffset?: { x: number; y: number };
     maze?: MazeConfig | null;
+    look?: MapLook;
+    lights?: MapLight[];
     walls?: string[];
     bars?: string[];
     doors?: Record<string, DoorState>;

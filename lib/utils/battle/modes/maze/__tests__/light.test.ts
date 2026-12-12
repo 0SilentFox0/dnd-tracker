@@ -6,9 +6,9 @@ import { mazeGrid } from './fixtures';
 import { MAZE_LIMITS } from '@/lib/constants/battle';
 import { EMISSIVE_FLOOR_CODES } from '@/lib/constants/map-art/emissive-floors';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
-import type { MazeLight } from '@/types/battle-grid';
+import type { MapLight } from '@/types/battle-grid';
 
-const lamp = (x: number, y: number, radius = 3): MazeLight => ({
+const lamp = (x: number, y: number, radius = 3): MapLight => ({
     x,
     y,
     radius,
@@ -17,7 +17,7 @@ const lamp = (x: number, y: number, radius = 3): MazeLight => ({
     flicker: 0,
 });
 
-const withLights = (lights: MazeLight[], walls: string[] = []) =>
+const withLights = (lights: MapLight[], walls: string[] = []) =>
     mazeGrid({ walls, look: { floor: DEFAULT_ART.floor, wall: DEFAULT_ART.wall, lights } }, 12);
 
 describe('mazeLightSources', () => {

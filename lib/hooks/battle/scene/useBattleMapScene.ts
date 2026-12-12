@@ -92,8 +92,14 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         isMyTurn,
     });
 
-    const { modeTools, modeToolActive, terrainTool, placing, placingId } =
-        tools;
+    const {
+        modeTools,
+        toolSlot,
+        modeToolActive,
+        terrainTool,
+        placing,
+        placingId,
+    } = tools;
 
     const toolActive = terrainTool.active || modeToolActive;
 
@@ -138,7 +144,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         anyPending,
         setHoverCell,
         setPlacingId: tools.setPlacingId,
-        modeTools,
+        toolSlot,
         modeToolActive,
         commit: terrainTool.commit,
     });
@@ -172,6 +178,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         terrainTool: isDM ? terrainTool : null,
         fogTool: tools.fogTool,
         modeTools,
+        lookTool: tools.lookTool,
         weatherTool: tools.weatherTool,
         lightTool: tools.lightTool,
         motionTool: tools.motionTool,

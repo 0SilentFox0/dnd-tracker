@@ -499,4 +499,44 @@ describe('useBattleMapEditor', () => {
         act(() => result.current.edgeEditing?.onCommit([], ['2:2:e']));
         expect(result.current.state.map.doors).toBeUndefined();
     });
+
+    it('look tool: lamp and floor edits land in value', () => {
+        const { result } = renderHook(() => useBattleMapEditor(null));
+
+        act(() => result.current.actions.setEnabled(true));
+        act(() => result.current.look?.setTool('light'));
+        act(() => result.current.look?.slot.clickCell({ x: 2, y: 3 }));
+
+        expect(result.current.state.value?.lights).toEqual([
+            expect.objectContaining({ x: 2, y: 3 }),
+        ]);
+
+        act(() => result.current.look?.look.pickWall('brick'));
+
+        expect(result.current.state.value?.look?.wall).toBe('brick');
+    });
+
+    it('look tool and cell tools are mutually exclusive', () => {
+        const { result } = renderHook(() => useBattleMapEditor(null));
+
+        act(() => result.current.actions.setTool('blocked'));
+        act(() => result.current.look?.setTool('paint'));
+
+        expect(result.current.state.tool).toBeNull();
+        expect(result.current.look?.active).toBe(true);
+
+        act(() => result.current.actions.setTool('blocked'));
+
+        expect(result.current.state.tool).toBe('blocked');
+        expect(result.current.look?.active).toBe(false);
+    });
+
+    it('a map mode turns the look tool off', () => {
+        const { result } = renderHook(() => useBattleMapEditor(null));
+
+        act(() => result.current.actions.setEnabled(true));
+        act(() => result.current.actions.setMode('maze', true));
+
+        expect(result.current.look).toBeNull();
+    });
 });

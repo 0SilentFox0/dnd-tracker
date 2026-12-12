@@ -30,6 +30,12 @@ afterEach(cleanup);
 
 vi.stubGlobal('ResizeObserver', RO);
 
+function openModeGroup(view: ReturnType<typeof render>) {
+    const group = view.queryByRole('button', { name: 'Режим' });
+
+    if (group) fireEvent.click(group);
+}
+
 function panel({
     isDM = true,
     phone = false,
@@ -53,6 +59,8 @@ function panel({
         </Wrapper>
     );
 
+    openModeGroup(view);
+
     return { ...view, mutate };
 }
 
@@ -62,6 +70,13 @@ describe('MazeToolbar', () => {
 
         expect(queryByRole('button', { name: 'Згенерувати' })).toBeNull();
         expect(queryByRole('button', { name: 'Правити' })).toBeNull();
+    });
+
+    it('у лабіринті палітра має групу «Режим», а групи «Вигляд» немає', () => {
+        const { container } = panel();
+
+        expect(container.querySelector('[data-palette-group="mode"]')).toBeTruthy();
+        expect(container.querySelector('[data-palette-group="look"]')).toBeNull();
     });
 
     it('на телефоні інструментів лабіринту немає', () => {
@@ -93,13 +108,17 @@ describe('MazeToolbar', () => {
 
         const Wrapper = scene.wrapper;
 
-        const { getByRole } = render(
+        const view = render(
             <Wrapper>
                 <TooltipProvider>
                     <BattleMapPanel phone={false} />
                 </TooltipProvider>
             </Wrapper>
         );
+
+        openModeGroup(view);
+
+        const { getByRole } = view;
 
         const button = getByRole('button', { name: 'Динамічне світло' });
 
@@ -159,6 +178,7 @@ describe('MazeToolbar', () => {
         ).not.toBeNull();
 
         fireEvent.keyDown(window, { key: 'Escape' });
+        fireEvent.keyDown(window, { key: 'Escape' });
 
         expect(
             container.ownerDocument.querySelector(
@@ -167,19 +187,19 @@ describe('MazeToolbar', () => {
         ).toBeNull();
     });
 
-    it('«Світло» — окремий інструмент: вмикає панель світла, повторний клік вимикає', () => {
+    it('«Лампи» — окремий інструмент: вмикає панель світла, повторний клік вимикає', () => {
         const { getByRole, container } = panel();
 
-        const light = getByRole('button', { name: 'Світло' });
+        const light = getByRole('button', { name: 'Лампи' });
 
         fireEvent.click(light);
 
         expect(
-            getByRole('button', { name: 'Світло' }).getAttribute('aria-pressed')
+            getByRole('button', { name: 'Лампи' }).getAttribute('aria-pressed')
         ).toBe('true');
         expect(getByRole('button', { name: 'Ліхтар' })).toBeTruthy();
 
-        fireEvent.click(getByRole('button', { name: 'Світло' }));
+        fireEvent.click(getByRole('button', { name: 'Лампи' }));
 
         expect(
             container.ownerDocument.querySelector(
@@ -224,9 +244,10 @@ describe('MazeToolbar', () => {
         ).toBe('true');
 
         fireEvent.keyDown(window, { key: 'Escape' });
+        fireEvent.keyDown(window, { key: 'Escape' });
 
         expect(
-            getByRole('button', { name: 'Правити' }).getAttribute(
+            getByRole('button', { name: 'Правити', hidden: true }).getAttribute(
                 'aria-pressed'
             )
         ).toBe('false');

@@ -6,6 +6,7 @@ const state = (open: Partial<PaletteState> = {}): PaletteState => ({
     mode: false,
     terrain: false,
     weather: false,
+    light: false,
     motion: false,
     background: false,
     fog: false,
@@ -51,5 +52,20 @@ describe('palettesToClose', () => {
         expect(
             palettesToClose(state({ weather: true }), state({ weather: true }))
         ).toEqual([]);
+    });
+
+    it('ambient light is exclusive with the other palettes', () => {
+        expect(
+            palettesToClose(
+                state({ weather: true }),
+                state({ weather: true, light: true })
+            )
+        ).toEqual(['weather']);
+        expect(
+            palettesToClose(
+                state({ light: true }),
+                state({ light: true, terrain: true })
+            )
+        ).toEqual(['light']);
     });
 });

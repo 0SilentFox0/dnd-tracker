@@ -3,14 +3,14 @@
 import { useCallback, useState } from 'react';
 
 import { MAZE_LIMITS } from '@/lib/constants/battle';
+import { DEFAULT_MAP_LOOK } from '@/lib/utils/battle/look/default-look';
 import {
-    DEFAULT_MAZE_LOOK,
     lookOf,
     type MazeSetupInput,
     mazeSetupMap,
 } from '@/lib/utils/battle/modes/maze';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { BattleMapConfig, MazeLook } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLook } from '@/types/battle-grid';
 import type { TextRef } from '@/types/text';
 
 export type MazeSetupForm = Omit<MazeSetupInput, 'look'>;
@@ -38,7 +38,7 @@ export function useMazeSetup({
 
     const [error, setError] = useState<TextRef | null>(null);
 
-    const look = map.maze ? lookOf(map.maze) : DEFAULT_MAZE_LOOK;
+    const look = map.maze ? lookOf(map.maze) : DEFAULT_MAP_LOOK;
 
     const generate = useCallback(() => {
         const size = clamp(form.size, MAZE_LIMITS.minSide, MAZE_LIMITS.maxSide);
@@ -52,7 +52,7 @@ export function useMazeSetup({
     }, [map, form, look, onChange]);
 
     const setLook = useCallback(
-        (patch: Partial<MazeLook>) => {
+        (patch: Partial<MapLook>) => {
             if (!map.maze) return;
 
             onChange({

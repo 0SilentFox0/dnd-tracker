@@ -1,6 +1,7 @@
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { bakedBackgroundSpan } from '@/lib/utils/battle/map-art/bake-size';
 import { deriveMechanics } from '@/lib/utils/battle/map-art/derive';
+import { ambientLevelOf, artLightsToMapLights } from '@/lib/utils/battle/map-art/dynamic-light';
 import type { MapArtScene } from '@/types/battle-map';
 
 export function composeArtSave(input: {
@@ -21,11 +22,23 @@ export function composeArtSave(input: {
         ...rest
     } = save.map;
 
-    const { gridOffset: _offset, ...noOffset } = rest;
+    const {
+        lights: _lights,
+        ambientLight: _ambient,
+        ...withoutLight
+    } = rest;
+
+    const { gridOffset: _offset, ...noOffset } = withoutLight;
+
+    const ambientLight = ambientLevelOf(scene.ambient.darkness);
+
+    const lights = artLightsToMapLights(scene.lights, save.map);
 
     const map = {
-        ...(bakedUrl ? noOffset : rest),
+        ...(bakedUrl ? noOffset : withoutLight),
         doors,
+        ...(lights.length ? { lights } : {}),
+        ...(ambientLight ? { ambientLight } : {}),
         ...(blocked.length ? { blocked } : {}),
         ...(sightBlocked.length ? { sightBlocked } : {}),
         ...(bakedUrl

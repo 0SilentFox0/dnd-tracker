@@ -15,6 +15,11 @@ import {
     DEFAULT_MAP_BACKGROUND,
 } from '@/lib/constants/battle';
 import type { MapBiome } from '@/lib/constants/map-biomes';
+import {
+    type MapLookTool,
+    useLocalLookController,
+    useMapLookTool,
+} from '@/lib/hooks/battle/look';
 import { useMapMotionTool } from '@/lib/hooks/battle/map-tools/useMapMotionTool';
 import { useImageSize } from '@/lib/hooks/common';
 import {
@@ -95,11 +100,6 @@ export function useBattleMapEditor(
         setEnabledState(value);
 
         if (!value) setNotice(null);
-    }, []);
-
-    const setTool = useCallback((value: SetupTool | null) => {
-        setToolState(value);
-        setNotice(null);
     }, []);
 
     const imageSrc = isPreviewSafeBackground(map.background)
@@ -195,6 +195,43 @@ export function useBattleMapEditor(
         setNotice,
     });
 
+    const lookController = useLocalLookController({ map, setMap });
+
+    const grid = useMemo(
+        () => ({ cols: map.cols, rows: map.rows }),
+        [map.cols, map.rows]
+    );
+
+    const lookBase = useMapLookTool({
+        controller: activeMode ? null : lookController,
+        grid,
+    });
+
+    const closeLook = lookBase?.setTool;
+
+    const setTool = useCallback(
+        (value: SetupTool | null) => {
+            if (value) closeLook?.('none');
+
+            setToolState(value);
+            setNotice(null);
+        },
+        [closeLook]
+    );
+
+    const look = useMemo<MapLookTool | null>(
+        () =>
+            lookBase && {
+                ...lookBase,
+                setTool: (kind) => {
+                    if (kind !== 'none') setToolState(null);
+
+                    lookBase.setTool(kind);
+                },
+            },
+        [lookBase]
+    );
+
     const setBiome = useCallback(
         (biome: MapBiome | undefined) => setMap((m) => ({ ...m, biome })),
         []
@@ -271,6 +308,7 @@ export function useBattleMapEditor(
         },
         brush,
         motionTool,
+        look,
         actions: {
             setEnabled,
             setSize,
