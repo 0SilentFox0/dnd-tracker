@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { MAZE_LIMITS } from '@/lib/constants/battle';
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import {
@@ -7,7 +8,9 @@ import {
     WALL_MATERIALS,
 } from '@/lib/constants/map-art/materials';
 import { cellKeySchema, mapCellSchema } from '@/lib/schemas/grid-keys';
+import { lightsOutsideMap, lookOutsideMap } from '@/lib/utils/battle/look/bounds';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const lookLightSchema = mapCellSchema.extend({
     radius: z.number().min(1).max(MAZE_LIMITS.lightRadius),
@@ -62,3 +65,20 @@ export const mapLookBodySchema = z
         lights: lookLightsSchema.optional(),
     })
     .refine((v) => v.look !== undefined || v.lights !== undefined);
+
+export const lookFields = {
+    look: mapLookSchema.optional(),
+    lights: lookLightsSchema.optional(),
+};
+
+export function lookIssues(
+    m: Pick<BattleMapConfig, 'cols' | 'rows' | 'look' | 'lights'>,
+    ctx: z.RefinementCtx
+): void {
+    if (lookOutsideMap(m, m.look) || lightsOutsideMap(m, m.lights))
+        ctx.addIssue({
+            code: 'custom',
+            message: API_ERRORS.BATTLE_LOOK_OUTSIDE,
+            path: ['look'],
+        });
+}

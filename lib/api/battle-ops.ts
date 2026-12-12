@@ -205,7 +205,7 @@ export const battleOps = {
         path: '/map-light',
         retryOnConflict: true,
     }),
-    mapLook: op<MapLookData>({ path: '/map-look' }),
+    mapLook: op<MapLookData>({ path: '/map-look', retryOnConflict: true }),
     mapWeather: op<MapWeatherData>({
         path: '/map-weather',
         retryOnConflict: true,

@@ -99,12 +99,19 @@ function MapStageImpl({
 
     const ui = modeUiOf(map);
 
-    const modeScene = useMemo(
+    const { look: mapLook, walls: mapWalls, maze, cols, rows } = map;
+
+    const lookScene = useMemo(
         () =>
-            art
+            art || !mapLook
                 ? null
-                : (ui?.artScene?.(map) ?? (map.look ? mapToArtScene(map) : null)),
-        [art, ui, map]
+                : mapToArtScene({ look: mapLook, walls: mapWalls, maze, cols, rows }),
+        [art, mapLook, mapWalls, maze, cols, rows]
+    );
+
+    const modeScene = useMemo(
+        () => (art ? null : (ui?.artScene?.(map) ?? lookScene)),
+        [art, ui, map, lookScene]
     );
 
     const stageArt = useMemo<ArtPreviewState | null>(

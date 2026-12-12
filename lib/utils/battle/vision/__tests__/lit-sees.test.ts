@@ -113,3 +113,25 @@ describe('litSees', () => {
         expect(litSees(darkMap(), hero(0, 0), off)).toBe(true);
     });
 });
+
+describe('litSees far lines', () => {
+    it('sees the far corner of a dim 20x10 map', () => {
+        expect(litSees(testMap(20, 10, { ambientLight: 'dim' }), hero(0, 0), foe(19, 9))).toBe(true);
+    });
+
+    it('sees a lamp-lit target 50 cells away on a 60x60 dark map', () => {
+        const map = testMap(60, 60, { ambientLight: 'darkness', lights: [lamp(50, 0, 5)] });
+
+        expect(litSees(map, hero(0, 0), foe(50, 0))).toBe(true);
+    });
+
+    it('a wall still blocks a far line', () => {
+        const map = testMap(60, 60, {
+            ambientLight: 'darkness',
+            lights: [lamp(50, 0, 5)],
+            walls: [canonicalEdge('square', { x: 25, y: 0 }, 'e')],
+        });
+
+        expect(litSees(map, hero(0, 0), foe(50, 0))).toBe(false);
+    });
+});

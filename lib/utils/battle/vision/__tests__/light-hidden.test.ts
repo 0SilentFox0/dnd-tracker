@@ -56,6 +56,12 @@ describe('lightHiddenIds', () => {
         expect(lightHiddenIds(dark, [hero, ally], [hero]).size).toBe(0);
     });
 
+    it('leaves visibility to an active map mode', () => {
+        const maze = { ...dark, maze: { walls: [], exit: null, difficulty: 'easy' } } as never;
+
+        expect(lightHiddenIds(maze, [hero, foe], [hero]).size).toBe(0);
+    });
+
     it('hides nothing without viewers (DM view) or when no viewer has a position', () => {
         expect(lightHiddenIds(dark, [hero, foe], []).size).toBe(0);
         expect(lightHiddenIds(dark, [hero, foe], [placed('lost', { side: ParticipantSide.ALLY })]).size).toBe(0);

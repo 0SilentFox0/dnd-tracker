@@ -82,6 +82,14 @@ function lineVisible(
     return true;
 }
 
+/** Symmetric centre-to-centre sight between two cells, with no radius limit. */
+export const sightLineClear = (
+    map: BattleMapConfig,
+    a: GridPoint,
+    b: GridPoint,
+    opaque: ReadonlySet<string>
+): boolean => lineVisible(map, a, b, opaque) && lineVisible(map, b, a, opaque);
+
 /** Returns cells with unobstructed, direction-independent centre-to-centre sight. */
 export function visibleFrom(
     map: BattleMapConfig,
@@ -159,10 +167,7 @@ export function visibleFromWith(
             )
                 continue;
 
-            if (
-                lineVisible(map, source, target, opaque) &&
-                lineVisible(map, target, source, opaque)
-            )
+            if (sightLineClear(map, source, target, opaque))
                 visible.add(cellKey(target));
         }
     }

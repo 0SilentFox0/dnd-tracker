@@ -1,16 +1,17 @@
 import { isDimmed, litSees } from './lit-sees';
 import { sightEnvOf } from './sight';
 
+import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-/** Enemies no viewer can see on a dimmed map; the party's own side is always shown and no viewers (DM) hides nothing. */
+/** Enemies no viewer can see on a dimmed map; the party's own side is always shown and no viewers (DM) hides nothing; a map mode owns its own visibility. */
 export function lightHiddenIds(
     map: BattleMapConfig | null | undefined,
     participants: readonly BattleParticipant[],
     viewers: readonly BattleParticipant[]
 ): Set<string> {
-    if (!map || !isDimmed(map)) return new Set();
+    if (!map || !isDimmed(map) || hasMapMode(map)) return new Set();
 
     const eyes = viewers.filter((v) => v.battleData.position);
 

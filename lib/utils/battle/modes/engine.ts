@@ -25,6 +25,7 @@ export function modeSees(
     if (!active)
         return (
             !map ||
+            !isDimmed(map) ||
             litSees(
                 map,
                 viewer,

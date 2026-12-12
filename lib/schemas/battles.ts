@@ -18,7 +18,7 @@ import {
     edgeKeySchema,
     mapCellSchema,
 } from '@/lib/schemas/grid-keys';
-import { lookLightsSchema, mapLookSchema } from '@/lib/schemas/look-parts';
+import { lookFields, lookIssues } from '@/lib/schemas/look-parts';
 import { mazeMarkSymbolSchema, mazeSchema } from '@/lib/schemas/maze-parts';
 import { STRIKE_RIDER_EFFECTS } from '@/lib/utils/abilities/schema';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
@@ -41,8 +41,6 @@ const SPELL_ID_MAX = 200;
 export const battleVersionBodySchema = z.object({
     expectedVersion: z.number().optional().catch(undefined),
 });
-
-export const lightLevelSchema = z.enum(LIGHT_LEVELS);
 
 export const weatherKindSchema = z.enum(WEATHER_KINDS);
 
@@ -104,7 +102,7 @@ export const battleMapObject = z.object({
                     label: z.string().max(60).optional(),
                     difficult: z.literal(true).optional(),
                     obscured: z.literal(true).optional(),
-                    light: lightLevelSchema.optional(),
+                    light: z.enum(LIGHT_LEVELS).optional(),
                     lightTier: z.number().int().min(0).max(9).optional(),
                     blocksSight: z.literal(true).optional(),
                     zoneId: z.string().max(SPELL_ID_MAX).optional(),
@@ -181,10 +179,9 @@ export const battleMapObject = z.object({
         .object({ x: z.number().min(0).lt(1), y: z.number().min(0).lt(1) })
         .optional(),
     maze: mazeSchema.nullable().optional(),
-    look: mapLookSchema.optional(),
-    lights: lookLightsSchema.optional(),
+    ...lookFields,
     weather: weatherKindSchema.nullable().optional(),
-    ambientLight: lightLevelSchema.optional(),
+    ambientLight: z.enum(LIGHT_LEVELS).optional(),
     motion: motionConfigSchema.nullable().optional(),
     walls: z.array(edgeKeySchema).max(MAP_LIMITS.inlineMaxEdges).optional(),
     bars: z.array(edgeKeySchema).max(MAP_LIMITS.inlineMaxEdges).optional(),
@@ -199,6 +196,8 @@ export const battleMapObject = z.object({
 
 export const battleMapSchema = battleMapObject
     .superRefine((m, ctx) => {
+        lookIssues(m, ctx);
+
         const grid = gridOf(m);
 
         if (grid === 'hex' && m.maze)

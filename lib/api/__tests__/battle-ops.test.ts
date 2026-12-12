@@ -131,6 +131,7 @@ describe('battleOps', () => {
             'mapFog',
             'mapMotion',
             'mapLight',
+            'mapLook',
             'mapWeather',
         ]);
     });

@@ -14,6 +14,7 @@ const GLOW_ALPHA = 0.3;
 
 export interface LitLight {
     light: MapLight;
+    center: Point;
     polygon: Point[];
 }
 
@@ -40,14 +41,14 @@ function carve(ctx: CanvasRenderingContext2D, polygon: Point[], k: number) {
 
 function lightGradient(
     ctx: CanvasRenderingContext2D,
-    { light }: LitLight,
+    { light, center }: LitLight,
     k: number,
     unitsPerCell: number,
     stops: [string, string]
 ) {
-    const cx = (light.x + 0.5) * unitsPerCell * k;
+    const cx = center.x * k;
 
-    const cy = (light.y + 0.5) * unitsPerCell * k;
+    const cy = center.y * k;
 
     const r = light.radius * unitsPerCell * k;
 

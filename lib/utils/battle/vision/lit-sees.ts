@@ -1,39 +1,30 @@
 import { canSee } from './can-see';
-import { opaqueCells, visibleFrom, visibleFromWith } from './shadowcast';
+import { opaqueCells, sightLineClear, visibleFromWith } from './shadowcast';
 import { type SightEnv, sightEnvOf } from './sight';
 
 import { cellDistance, cellKey, gridOf, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { lightsOf } from '@/lib/utils/battle/look/lights';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const isDimmed = (
     map: Pick<BattleMapConfig, 'ambientLight'> | null | undefined
 ): boolean =>
     map?.ambientLight === 'dim' || map?.ambientLight === 'darkness';
 
-const viewCache = new WeakMap<BattleMapConfig, Map<string, Set<string>>>();
+const opaqueCache = new WeakMap<BattleMapConfig, ReadonlySet<string>>();
 
 const litCache = new WeakMap<BattleMapConfig, ReadonlySet<string>>();
 
-function viewFrom(map: BattleMapConfig, from: GridPoint): Set<string> {
-    let byPos = viewCache.get(map);
+function opaqueOf(map: BattleMapConfig): ReadonlySet<string> {
+    let opaque = opaqueCache.get(map);
 
-    if (!byPos) {
-        byPos = new Map();
-        viewCache.set(map, byPos);
+    if (!opaque) {
+        opaque = opaqueCells(map, new Set());
+        opaqueCache.set(map, opaque);
     }
 
-    const key = cellKey(from);
-
-    let view = byPos.get(key);
-
-    if (!view) {
-        view = visibleFrom(map, from, Math.max(map.cols, map.rows));
-        byPos.set(key, view);
-    }
-
-    return view;
+    return opaque;
 }
 
 /** Cells reached by any static lamp, walls and closed doors blocking. */
@@ -46,7 +37,7 @@ export function staticLitCells(map: BattleMapConfig): ReadonlySet<string> {
 
     const lit = new Set<string>();
 
-    const opaque = opaqueCells(map, new Set());
+    const opaque = opaqueOf(map);
 
     for (const l of lightsOf(map)) {
         const origin = { x: l.x, y: l.y };
@@ -80,7 +71,7 @@ export function litSees(
 
     return canSee(viewer, at, {
         ...(env ?? sightEnvOf(map, [viewer, target])),
-        inView: (cell) => viewFrom(map, from).has(cellKey(cell)),
+        inView: (cell) => sightLineClear(map, from, cell, opaqueOf(map)),
         staticLit: (cell) => lit.has(cellKey(cell)),
     });
 }
