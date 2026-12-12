@@ -1,0 +1,56 @@
+// @vitest-environment happy-dom
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { CampaignRailFrame } from '@/components/layout/CampaignRailFrame';
+import { campaignRailGroups } from '@/lib/utils/campaigns/rail-model';
+
+let pathname = '/campaigns/c1';
+
+vi.mock('next/navigation', () => ({ usePathname: () => pathname }));
+
+afterEach(cleanup);
+
+const groups = campaignRailGroups({
+    id: 'c1',
+    isDM: true,
+    context: { isTemplate: false, classesEnabled: false },
+    hasWorld: false,
+    acquaintancesEnabled: false,
+    demoCopy: false,
+});
+
+const rail = {
+    groups,
+    labels: { nav: 'rail', more: 'more', home: 'home' },
+    names: { overview: 'Overview', world: 'World', journal: 'Journal' },
+};
+
+describe('CampaignRailFrame', () => {
+    it('renders the side rail and bottom bar around the content', () => {
+        pathname = '/campaigns/c1';
+        render(<CampaignRailFrame rail={rail}>content</CampaignRailFrame>);
+
+        expect(screen.getAllByRole('navigation', { name: 'rail' }).length).toBe(2);
+        expect(screen.getByText('content')).toBeTruthy();
+    });
+
+    it('marks the active key from the pathname', () => {
+        pathname = '/campaigns/c1/dm/world';
+        render(<CampaignRailFrame rail={rail}>x</CampaignRailFrame>);
+
+        const active = screen
+            .getAllByRole('link', { name: 'World' })
+            .filter((a) => a.getAttribute('aria-current') === 'page');
+
+        expect(active.length).toBeGreaterThan(0);
+    });
+
+    it('renders only children on the battle screen', () => {
+        pathname = '/campaigns/c1/battles/b1';
+        render(<CampaignRailFrame rail={rail}>content</CampaignRailFrame>);
+
+        expect(screen.queryByRole('navigation')).toBeNull();
+        expect(screen.getByText('content')).toBeTruthy();
+    });
+});

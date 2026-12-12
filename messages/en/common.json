@@ -154,7 +154,15 @@
     "character": "Character",
     "scenario": "Scenario",
     "show": "Show",
-    "journal": "Journal"
+    "journal": "Journal",
+    "rail": {
+      "label": "Campaign navigation",
+      "more": "More",
+      "home": "Campaign overview",
+      "libraries": "Libraries",
+      "character": "Character",
+      "itemsMagic": "Items & magic"
+    }
   },
   "breadcrumbs": {
     "label": "Breadcrumb",

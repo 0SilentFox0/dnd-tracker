@@ -173,7 +173,7 @@ html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pi
 .shell-header-placeholder { height: var(--shell-header-h); border-bottom: 1px solid var(--hud-rule); background: color-mix(in srgb, var(--palette-page, #0d0a08) 80%, transparent); }
 /* the entry skeleton renders before the shell; once the shell header is mounted the placeholder must not add a second bar */
 body:has(.game-shell-header) .shell-header-placeholder { display: none; }
-:root { --shell-header-h: 57px; --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }
+:root { --shell-header-h: 57px; --side-rail-w: 4rem; --rail-bottom-h: 3.5rem; --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }
 
 /* wide monitors: widen the game shell, then scale it up (layout stays that of a 1800px screen) */
 @media (min-width: 1800px) {

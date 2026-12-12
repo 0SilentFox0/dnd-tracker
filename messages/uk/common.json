@@ -154,7 +154,15 @@
     "character": "Персонаж",
     "scenario": "Сценарій",
     "show": "Показ",
-    "journal": "Журнал"
+    "journal": "Журнал",
+    "rail": {
+      "label": "Навігація кампанії",
+      "more": "Ще",
+      "home": "Огляд кампанії",
+      "libraries": "Бібліотеки",
+      "character": "Персонаж",
+      "itemsMagic": "Предмети й магія"
+    }
   },
   "breadcrumbs": {
     "label": "Навігація",
