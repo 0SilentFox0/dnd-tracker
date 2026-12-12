@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+    activeRailKey,
+    campaignRailGroups,
+    isFlyout,
+    type RailGroup,
+} from '@/lib/utils/campaigns/rail-model';
+
+const SYSTEM = { key: 'd20', modules: ['skilltrees', 'artifactsets'] };
+
+const base = {
+    id: 'c1',
+    isDM: true,
+    context: { isTemplate: false, classesEnabled: false, system: SYSTEM },
+    hasWorld: false,
+    acquaintancesEnabled: false,
+    demoCopy: false,
+};
+
+const keysOf = (groups: RailGroup[], id: string) =>
+    (groups.find((g) => g.id === id)?.entries ?? []).flatMap((e) =>
+        isFlyout(e) ? [e.key, ...e.items.map((i) => i.key)] : [e.key]
+    );
+
+describe('campaignRailGroups for the DM', () => {
+    it('lists game sections in order, then heroes, then libraries', () => {
+        const groups = campaignRailGroups(base);
+
+        expect(groups.map((g) => g.id)).toEqual(['game', 'heroes', 'libraries']);
+        expect(keysOf(groups, 'game')).toEqual([
+            'overview',
+            'scenario',
+            'battles',
+            'world',
+            'show',
+            'music',
+            'graph',
+            'acquaintances',
+            'ai',
+            'journal',
+        ]);
+        expect(keysOf(groups, 'heroes')).toEqual(['characters']);
+    });
+
+    it('points the DM world at the dm route and overview at the campaign root', () => {
+        const game = campaignRailGroups(base)[0].entries;
+
+        const href = (key: string) =>
+            game.find((e) => e.key === key && !isFlyout(e)) as { href: string };
+
+        expect(href('overview').href).toBe('/campaigns/c1');
+        expect(href('world').href).toBe('/campaigns/c1/dm/world');
+        expect(href('scenario').href).toBe('/campaigns/c1/dm/scenario');
+    });
+
+    it('drops game sections and heroes for templates', () => {
+        const groups = campaignRailGroups({
+            ...base,
+            context: { isTemplate: true, classesEnabled: false, system: SYSTEM },
+        });
+
+        const game = keysOf(groups, 'game');
+
+        expect(game).not.toContain('scenario');
+        expect(game).not.toContain('battles');
+        expect(game).not.toContain('show');
+        expect(keysOf(groups, 'heroes')).toEqual([]);
+        expect(groups.map((g) => g.id)).not.toContain('heroes');
+    });
+
+    it('hides skills in class campaigns and shows class libraries', () => {
+        const groups = campaignRailGroups({
+            ...base,
+            context: { isTemplate: false, classesEnabled: true, system: SYSTEM },
+        });
+
+        const libs = keysOf(groups, 'libraries');
+
+        expect(libs).not.toContain('skills');
+        expect(libs).toEqual(
+            expect.arrayContaining([
+                'character',
+                'races',
+                'classes',
+                'backgrounds',
+                'feats',
+            ])
+        );
+    });
+
+    it('collapses a flyout with one item into a plain leaf', () => {
+        const groups = campaignRailGroups(base);
+
+        const itemsMagic = groups
+            .find((g) => g.id === 'libraries')
+            ?.entries.find((e) => e.key === 'itemsMagic');
+
+        expect(itemsMagic && isFlyout(itemsMagic)).toBe(true);
+
+        const only = campaignRailGroups({
+            ...base,
+            context: { isTemplate: false, classesEnabled: true, system: SYSTEM },
+        })
+            .find((g) => g.id === 'libraries')
+            ?.entries.filter((e) => e.key === 'character');
+
+        expect(only?.every((e) => isFlyout(e))).toBe(true);
+    });
+
+    it('omits ai for demo copies', () => {
+        expect(keysOf(campaignRailGroups({ ...base, demoCopy: true }), 'game')).not.toContain('ai');
+    });
+});
+
+describe('campaignRailGroups for a player', () => {
+    const player = { ...base, isDM: false };
+
+    it('has only overview and journal without battle or world', () => {
+        const groups = campaignRailGroups(player);
+
+        expect(keysOf(groups, 'game')).toEqual([
+            'overview',
+            'player-show',
+            'journal',
+        ]);
+        expect(keysOf(groups, 'heroes')).toEqual(['my-character']);
+    });
+
+    it('adds battle and world when available', () => {
+        const groups = campaignRailGroups({
+            ...player,
+            activeBattleId: 'b1',
+            hasWorld: true,
+        });
+
+        const game = groups[0].entries as { key: string; href: string }[];
+
+        expect(game.map((e) => e.key)).toEqual([
+            'overview',
+            'battle',
+            'player-world',
+            'player-show',
+            'journal',
+        ]);
+        expect(game[1].href).toBe('/campaigns/c1/battles/b1');
+    });
+
+    it('shows only the read-only player libraries', () => {
+        const libs = keysOf(campaignRailGroups(player), 'libraries');
+
+        expect(libs).toEqual(
+            expect.arrayContaining(['spells', 'skills', 'units'])
+        );
+        expect(libs).not.toContain('artifacts');
+        expect(libs).not.toContain('rules');
+    });
+});
+
+describe('activeRailKey', () => {
+    const groups = campaignRailGroups(base);
+
+    it.each([
+        ['/campaigns/c1', 'overview'],
+        ['/campaigns/c1/', 'overview'],
+        ['/campaigns/c1/dm/skills/s1/edit', 'skills'],
+        ['/campaigns/c1/dm/world', 'world'],
+        ['/campaigns/c1/dm/characters/ch1', 'characters'],
+        ['/campaigns/c1/journal', 'journal'],
+        ['/campaigns/c1/unknown', null],
+    ])('%s -> %s', (path, key) => {
+        expect(activeRailKey(path, groups)).toBe(key);
+    });
+
+    it('highlights careers on its system page', () => {
+        const wfrp = campaignRailGroups({
+            ...base,
+            context: { isTemplate: false, classesEnabled: false, system: { key: 'wfrp' } },
+        });
+
+        expect(activeRailKey('/campaigns/c1/dm/system/careers', wfrp)).toBe('careers');
+    });
+});
