@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+
+import { floorCodes } from '../floor-codes';
+
+import { FLOOR_MATERIALS, isFloorCode } from '@/lib/constants/map-art/materials';
+
+const keysOf = (family: string) =>
+    floorCodes(family).map((c) => FLOOR_MATERIALS.find((m) => m.code === c)?.key);
+
+describe('floorCodes', () => {
+    it('returns valid codes for a family', () => {
+        const codes = floorCodes('grass');
+
+        expect(codes.length).toBeGreaterThan(0);
+        expect(codes.every(isFloorCode)).toBe(true);
+    });
+
+    it('includes the legacy un-numbered key and numbered variants', () => {
+        expect(keysOf('grass')).toEqual(
+            expect.arrayContaining(['grass', 'grass-2'])
+        );
+    });
+
+    it('returns nothing for an unknown family', () => {
+        expect(floorCodes('nope')).toEqual([]);
+    });
+
+    it('matches the key exactly or with a numeric suffix only', () => {
+        expect(keysOf('stone')).not.toContain('stone-wall-fill');
+    });
+});
