@@ -143,6 +143,7 @@ export function carveRoad(d: GenDraft, b: BiomeDef, rnd: Rng): string[] {
         // a road never runs through deep water: it becomes a ford
         d.floor[i] = deep.has(d.floor[i]) ? ford : road;
         d.keepClear.add(k);
+        d.road.add(k);
     }
 
     return keys;

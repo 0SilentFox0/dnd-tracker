@@ -149,3 +149,31 @@ describe('waterRoadPass', () => {
         expect([...a.keepClear]).toEqual([...b.keepClear]);
     });
 });
+
+describe('carveRoad bookkeeping', () => {
+    it('records the road cells on the draft', () => {
+        const p = params({ road: true });
+
+        const d = draftOf(30, 30);
+
+        const keys = carveRoad(d, biomeOf(p), rngFor(p));
+
+        expect(d.road).toEqual(new Set(keys));
+    });
+
+    it('turns every cell of a road over deep water into a ford', () => {
+        const p = params({ road: true });
+
+        const d = draftOf(30, 30);
+
+        d.floor.fill(floorCodes(biome.water.deep)[0]);
+
+        const keys = carveRoad(d, biomeOf(p), rngFor(p));
+
+        for (const key of keys) {
+            const { x, y } = parseCellKey(key);
+
+            expect(shallow.has(d.floor[y * 30 + x])).toBe(true);
+        }
+    });
+});

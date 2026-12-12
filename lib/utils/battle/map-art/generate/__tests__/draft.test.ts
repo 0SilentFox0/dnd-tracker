@@ -53,4 +53,28 @@ describe('draftToScene', () => {
 
         expect(cellAt(d, 2, 3)).toBe(17);
     });
+
+    it('starts with no walls, openings or road', () => {
+        const d = createDraft({ cols: 5, rows: 5 });
+
+        expect(d.walls).toEqual({});
+        expect(d.openings).toEqual({});
+        expect(d.road.size).toBe(0);
+    });
+
+    it('carries walls and a door into a scene that clipScene keeps', () => {
+        const dims = { cols: 10, rows: 10, gridType: 'square' as const };
+
+        const d = createDraft(dims);
+
+        d.walls['2:2:e'] = 'wood';
+        d.walls['2:3:e'] = 'wood';
+        d.openings['2:3:e'] = { kind: 'door', material: 'wood' };
+
+        const scene = draftToScene(d, ambient);
+
+        expect(scene.walls).toEqual(d.walls);
+        expect(scene.openings).toEqual(d.openings);
+        expect(clipScene(scene, dims)).toBe(scene);
+    });
 });

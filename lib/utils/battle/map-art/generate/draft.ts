@@ -7,7 +7,12 @@ import {
     CHUNK_SIDE,
     chunkKey,
 } from '@/lib/utils/battle/map-storage/chunk-key';
-import type { MapArtLight, MapArtScene, MapArtStamp } from '@/types/battle-map';
+import type {
+    MapArtLight,
+    MapArtOpening,
+    MapArtScene,
+    MapArtStamp,
+} from '@/types/battle-map';
 
 export interface GenDraft {
     cols: number;
@@ -18,6 +23,11 @@ export interface GenDraft {
     lights: MapArtLight[];
     /** cell keys scatter must not use: road, water, later sites */
     keepClear: Set<string>;
+    /** edge key -> wall material id */
+    walls: Record<string, string>;
+    openings: Record<string, MapArtOpening>;
+    /** cell keys of the road band, for sites that front onto it */
+    road: Set<string>;
 }
 
 export function createDraft(dims: { cols: number; rows: number }): GenDraft {
@@ -28,6 +38,9 @@ export function createDraft(dims: { cols: number; rows: number }): GenDraft {
         stamps: [],
         lights: [],
         keepClear: new Set(),
+        walls: {},
+        openings: {},
+        road: new Set(),
     };
 }
 
@@ -65,6 +78,8 @@ export function draftToScene(
     return {
         ...emptyScene(),
         floors: encodeFloors(floorChunks(d)),
+        walls: d.walls,
+        openings: d.openings,
         stamps: d.stamps,
         lights: d.lights,
         ambient,

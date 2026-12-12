@@ -3,12 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { BIOMES } from '../biomes';
 import { keyAt } from '../draft';
 import { scatterPass } from '../passes/scatter';
-import { footprintKeys } from '../place';
-import { biomeOf, draftOf, params, rngFor } from './helpers';
+import { makeStamp } from '../place';
+import { biomeOf, draftOf, footprintOf, params, rngFor } from './helpers';
 
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { stampDef } from '@/lib/constants/map-art/stamps';
-import { UNIT } from '@/lib/utils/battle/grid/layout';
 import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
 
 const COLS = 30;
@@ -22,14 +21,6 @@ const run = (over = {}, cols = COLS, rows = COLS, clear: string[] = []) => {
     scatterPass(d, p, biomeOf(p), rngFor(p));
 
     return d;
-};
-
-const footprintOf = (s: { asset: string; x: number; y: number }) => {
-    const def = stampDef(s.asset);
-
-    if (!def) throw new Error(`unknown ${s.asset}`);
-
-    return footprintKeys(def, s.x / UNIT - def.cols / 2, s.y / UNIT - def.rows / 2);
 };
 
 describe('scatterPass', () => {
@@ -82,10 +73,46 @@ describe('scatterPass', () => {
         expect(dense).toBeGreaterThan(sparse);
     });
 
-    it('terminates with no stamps when nothing is free', () => {
-        const all = Array.from({ length: 100 }, (_, i) => keyAt(i % 10, Math.floor(i / 10)));
+    it('terminates and uses only the few free cells', () => {
+        const free = new Set([keyAt(4, 4), keyAt(5, 4), keyAt(6, 4)]);
 
-        expect(run({}, 10, 10, all).stamps).toEqual([]);
+        const all = Array.from({ length: 100 }, (_, i) => keyAt(i % 10, Math.floor(i / 10))).filter(
+            (k) => !free.has(k)
+        );
+
+        const d = run({ density: 'dense' }, 10, 10, all);
+
+        expect(d.stamps.length).toBeLessThanOrEqual(3);
+
+        for (const s of d.stamps) for (const k of footprintOf(s)) expect(free.has(k)).toBe(true);
+    });
+
+    it('keeps stamps placed earlier and numbers new ones after them', () => {
+        const p = params({ density: 'normal' });
+
+        const d = draftOf(COLS, COLS);
+
+        const tent = stampDef('tent');
+
+        if (!tent) throw new Error('tent');
+
+        const early = [0, 1, 2].map((i) =>
+            makeStamp(tent, i * 3, 0, { id: `site-${i}`, rot: 0, flip: false })
+        );
+
+        d.stamps.push(...early);
+
+        for (const s of early) footprintOf(s).forEach((k) => d.keepClear.add(k));
+
+        scatterPass(d, p, biomeOf(p), rngFor(p));
+
+        expect(d.stamps.slice(0, 3)).toEqual(early);
+
+        const placed = d.stamps.length - 3;
+
+        expect(placed).toBeGreaterThan(0);
+        expect(placed).toBeLessThanOrEqual(Math.round((COLS * COLS - 12) * BIOMES.forest.baseCover));
+        expect(new Set(d.stamps.map((x) => x.id)).size).toBe(d.stamps.length);
     });
 
     it('is deterministic and numbers stamps from zero', () => {
