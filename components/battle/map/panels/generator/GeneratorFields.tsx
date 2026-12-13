@@ -30,10 +30,18 @@ function ChipGroup<T extends string>({
     options: { id: T; label: string; disabled?: boolean }[];
     onChange: (id: T) => void;
 }) {
+    const labelId = useId();
+
     return (
         <div className="space-y-1.5">
-            <Label className="hud-label">{label}</Label>
-            <div className="flex flex-wrap gap-1.5">
+            <span id={labelId} className="hud-label block">
+                {label}
+            </span>
+            <div
+                role="group"
+                aria-labelledby={labelId}
+                className="flex flex-wrap gap-1.5"
+            >
                 {options.map((o) => (
                     <HudToggleChip
                         key={o.id}

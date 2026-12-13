@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GeneratorPanel } from '../GeneratorPanel';
@@ -55,6 +55,16 @@ describe('GeneratorPanel', () => {
         fireEvent.click(screen.getByRole('switch', { name: key('road') }));
 
         expect(chip('sites.village')).toBeEnabled();
+    });
+
+    it('groups the chips under their label', () => {
+        render(<Harness />);
+
+        const group = screen.getByRole('group', { name: key('labels.biome') });
+
+        expect(within(group).getByRole('button', { name: key('biomes.swamp') })).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: key('labels.site') })).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: key('density.label') })).toBeInTheDocument();
     });
 
     it('selects a biome chip', () => {
