@@ -68,6 +68,43 @@ export function passableComponents(
     return comps;
 }
 
+/** Doors through wall edges that alone separate regions; returns false when no such edge exists. */
+function punchDoors(d: GenDraft, comps: string[][], owner: Map<string, number>, main: number): boolean {
+    const parent = comps.map((_, i) => i);
+
+    const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+
+    let punched = false;
+
+    // plain walls first, a window or bars only when nothing else borders the region
+    for (const plain of [true, false])
+        comps.forEach((comp, ci) => {
+            if (ci === main) return;
+
+            for (const k of comp) {
+                const from = parseCellKey(k);
+
+                for (const [dx, dy] of ORTHO_DIRS) {
+                    const to = { x: from.x + dx, y: from.y + dy };
+
+                    const o = inDraft(d, to.x, to.y) ? owner.get(keyAt(to.x, to.y)) : undefined;
+
+                    if (o === undefined || find(o) === find(ci)) continue;
+
+                    const edge = edgeKeyBetween('square', from, to);
+
+                    if (!edge || d.walls[edge] === undefined || (plain && d.openings[edge])) continue;
+
+                    d.openings[edge] = { kind: 'door', material: 'wood' };
+                    parent[find(ci)] = find(o);
+                    punched = true;
+                }
+            }
+        });
+
+    return punched;
+}
+
 export const connectivityPass: Pass = (d) => {
     const walled = hasWalls(d);
 
@@ -130,6 +167,12 @@ export const connectivityPass: Pass = (d) => {
             if (drop.size) break;
 
             order.filter((si) => keepOf(si) <= top && borders(si)).forEach((si) => drop.add(si));
+        }
+
+        if (!drop.size) {
+            if (punchDoors(d, comps, owner, main)) continue;
+
+            break;
         }
 
         d.stamps = d.stamps.filter((_, si) => !drop.has(si));
