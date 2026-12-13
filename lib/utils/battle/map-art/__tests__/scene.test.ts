@@ -98,6 +98,10 @@ describe('hasSceneContent', () => {
         ['blocked', { blocked: { '1:1': null } }],
         ['lights', { lights: [{ id: 'a', x: 1, y: 1, radius: 3, color: '#ffffff', intensity: 1 }] }],
         ['stamps', { stamps: [{ id: 's', asset: 'bush', x: 1, y: 1, rot: 0, scale: 1, flip: false, z: 1 }] }],
+        ['ambient darkness', { ambient: { tint: '#000000', darkness: 0.4 } }],
+        ['ambient tint', { ambient: { tint: '#223355', darkness: 0 } }],
+        ['hard edges', { hardEdges: true }],
+        ['wall thickness', { wallThickness: 0.5 }],
     ])('is true with %s', (_name, patch) => {
         expect(hasSceneContent({ ...emptyScene(), ...patch })).toBe(true);
     });
