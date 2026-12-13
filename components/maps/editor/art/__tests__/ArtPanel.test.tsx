@@ -13,6 +13,11 @@ vi.mock('next-intl', async (orig) => ({
     ...(await orig<object>()),
     useTranslations: (namespace?: string) => makeT(namespace),
 }));
+vi.mock('@/components/battle/map/panels/generator/GeneratorPanel', () => ({
+    GeneratorPanel: ({ accept }: { accept: { label: string } }) => (
+        <div data-testid="generator-panel">{accept.label}</div>
+    ),
+}));
 vi.mock('@/lib/hooks/battle-maps/useMapArt', () => ({
     useDeleteMapArt: () => ({ mutateAsync: detach, isPending: false }),
 }));
@@ -50,11 +55,20 @@ function makeArt(overrides: Record<string, unknown> = {}) {
     };
 }
 
-function renderPanel(art: ReturnType<typeof makeArt>, confirm: boolean) {
+function makeGenerator(overrides: Record<string, unknown> = {}) {
+    return { open: false, setOpen: vi.fn(), apply: vi.fn(), generator: {}, preview: null, ...overrides };
+}
+
+function renderPanel(
+    art: ReturnType<typeof makeArt>,
+    confirm: boolean,
+    generator = makeGenerator()
+) {
     render(
         <ConfirmContext.Provider value={(async () => confirm) as never}>
             <ArtPanel
                 art={art as never}
+                generator={generator as never}
                 artSave={save as never}
                 ids={{ campaignId: 'c1', mapId: 'm1' }}
             />
@@ -122,5 +136,27 @@ describe('ArtPanel', () => {
         renderPanel(makeArt(), true);
 
         expect(screen.getByText('mapStamps.ambientNote')).toBeTruthy();
+    });
+
+    it.each([false, true])('opens the generator (art active: %s)', (active) => {
+        const generator = makeGenerator();
+
+        renderPanel(makeArt({ active }), true, generator);
+        fireEvent.click(
+            screen.getByRole('button', { name: 'maps.generator.open' })
+        );
+
+        expect(generator.setOpen).toHaveBeenCalledWith(true);
+    });
+
+    it('swaps the tools for the generator panel while it is open', () => {
+        renderPanel(makeArt(), true, makeGenerator({ open: true }));
+
+        expect(screen.getByTestId('generator-panel')).toHaveTextContent(
+            'maps.generator.apply'
+        );
+        expect(
+            screen.queryByRole('button', { name: 'maps.editor.art.tool.wall' })
+        ).toBeNull();
     });
 });

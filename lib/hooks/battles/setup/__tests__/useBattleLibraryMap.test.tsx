@@ -86,6 +86,23 @@ describe('useBattleLibraryMap in edit mode', () => {
         expect(result.current.isLinked).toBe(false);
     });
 
+    it('asks about relinking only once per edit session', async () => {
+        h.maps = [{ id: 'm1', cols: 10, rows: 10 }, { id: 'm2' }];
+
+        const { result } = run({
+            isEdit: true,
+            status: 'prepared',
+            linked,
+            hadMap: true,
+        });
+
+        await act(() => result.current.select(null));
+        await act(() => result.current.select('m2'));
+
+        expect(h.confirm).toHaveBeenCalledOnce();
+        expect(result.current.selectedId).toBe('m2');
+    });
+
     it('declined confirm keeps the selection', async () => {
         h.confirm.mockResolvedValueOnce(false);
 
@@ -149,3 +166,21 @@ describe('useBattleLibraryMap maxSide', () => {
         expect(run({}).result.current.maxSide).toBe(60);
     });
 });
+
+describe('useBattleLibraryMap canGenerate', () => {
+    beforeEach(() => {
+        h.enabled = true;
+    });
+
+    it('needs the library and an unlocked step', () => {
+        expect(run({}).result.current.canGenerate).toBe(true);
+        expect(
+            run({ isEdit: true, status: 'active' }).result.current.canGenerate
+        ).toBe(false);
+
+        h.enabled = false;
+
+        expect(run({}).result.current.canGenerate).toBe(false);
+    });
+});
+

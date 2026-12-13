@@ -299,5 +299,59 @@
     "wetland": "Wetland",
     "woodland": "Woodland",
     "hint": "Some abilities let a hero ignore difficult terrain only on a matching terrain type."
+  },
+  "generator": {
+    "title": "Terrain generator",
+    "open": "Generate terrain",
+    "labels": {
+      "biome": "Terrain",
+      "site": "Settlement"
+    },
+    "biomes": {
+      "forest": "Forest",
+      "meadow": "Meadow",
+      "swamp": "Swamp",
+      "snow": "Snow"
+    },
+    "sites": {
+      "none": "None",
+      "camp": "Camp",
+      "village": "Village"
+    },
+    "density": {
+      "label": "Object density",
+      "sparse": "Sparse",
+      "normal": "Normal",
+      "dense": "Dense"
+    },
+    "time": {
+      "label": "Time of day",
+      "day": "Day",
+      "dusk": "Dusk",
+      "night": "Night"
+    },
+    "water": "Water (river or lake)",
+    "road": "Road",
+    "cols": "Width",
+    "rows": "Height",
+    "seed": "Seed",
+    "regenerate": "Regenerate",
+    "cancel": "Cancel",
+    "accept": "Accept",
+    "apply": "Apply",
+    "villageHint": "A village needs a road and a terrain with settlements (meadow or snow).",
+    "issues": {
+      "gridNotSquare": "The generator only works on a square grid.",
+      "sizeOutOfRange": "The map side must be between 4 and 60 cells.",
+      "villageNeedsRoad": "A village needs a road.",
+      "siteNotAllowed": "This terrain has no such settlement."
+    },
+    "mapName": "{biome} {cols}×{rows}",
+    "saveFailed": "Could not save the map",
+    "confirmReplace": {
+      "title": "Replace the scene?",
+      "body": "The current drawing will be replaced by the generated map. You can undo it with Ctrl+Z.",
+      "confirm": "Replace"
+    }
   }
 }

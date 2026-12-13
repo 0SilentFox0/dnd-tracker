@@ -41,7 +41,11 @@ describe('terrainPass', () => {
     });
 
     it('follows the family weights on average', () => {
-        const heavy = new Set(floorCodes('forest-floor'));
+        const [first] = BIOMES.forest.ground;
+
+        const total = BIOMES.forest.ground.reduce((sum, g) => sum + g.weight, 0);
+
+        const heavy = new Set(floorCodes(first.family));
 
         let share = 0;
 
@@ -51,6 +55,6 @@ describe('terrainPass', () => {
             share += [...d.floor].filter((c) => heavy.has(c)).length / d.floor.length;
         }
 
-        expect(Math.abs(share / 20 - 5 / 9)).toBeLessThan(0.15);
+        expect(Math.abs(share / 20 - first.weight / total)).toBeLessThan(0.15);
     });
 });

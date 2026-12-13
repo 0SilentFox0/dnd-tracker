@@ -8,7 +8,7 @@ import { stampDef } from '@/lib/constants/map-art/stamps';
 import type { EdgeEditing } from '@/lib/hooks/battle/map-tools/useEdgeStroke';
 import { mapArtSceneSchema } from '@/lib/schemas/map-art';
 import { cellAtUnitPoint, cellCenter, gridMetrics } from '@/lib/utils/battle/grid/layout';
-import { decodeFloors, stampCells } from '@/lib/utils/battle/map-art';
+import { decodeFloors, emptyScene, stampCells } from '@/lib/utils/battle/map-art';
 import type { MapArtScene } from '@/types/battle-map';
 
 const baseMap = {
@@ -46,6 +46,38 @@ const countFloor = (floors: Record<string, string>) =>
         (n, c) => n + c.filter(Boolean).length,
         0
     );
+
+describe('useMapArtEditor.replaceScene', () => {
+    it('swaps the scene, marks it dirty and can be undone', () => {
+        const { result } = setup();
+
+        act(() => result.current.start());
+
+        const before = sceneOf(result.current);
+
+        const next: MapArtScene = { ...before, ambient: { tint: '#112233', darkness: 0.5 } };
+
+        act(() => result.current.replaceScene(next));
+
+        expect(sceneOf(result.current).ambient.darkness).toBe(0.5);
+        expect(result.current.isDirty).toBe(true);
+
+        act(() => result.current.undo());
+
+        expect(sceneOf(result.current).ambient.darkness).toBe(before.ambient.darkness);
+    });
+
+    it('activates an editor that had no art yet', () => {
+        const { result } = setup();
+
+        expect(result.current.active).toBe(false);
+
+        act(() => result.current.replaceScene(emptyScene()));
+
+        expect(result.current.active).toBe(true);
+        expect(result.current.isDirty).toBe(true);
+    });
+});
 
 describe('useMapArtEditor', () => {
     it('starts from the map walls and doors', () => {

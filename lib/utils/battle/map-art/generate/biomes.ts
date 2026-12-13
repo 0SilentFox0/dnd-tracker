@@ -23,16 +23,19 @@ export interface BiomeDef {
 
 const DENSITY: Record<GenDensity, number> = { sparse: 0.5, normal: 1, dense: 1.7 };
 
-const WATER = { deep: 'water-deep', shallow: 'water-shallow' };
+// ground tiles are picked for similar brightness; the teal 'water-shallow' art clashes with all of them, so banks use ground tones
+const MUDDY_WATER = { deep: 'water-deep', shallow: 'mud-3' };
+
+const BANK_WATER = { deep: 'water-deep', shallow: 'dirt-3' };
 
 export const BIOMES: Record<GenBiome, BiomeDef> = {
     forest: {
         ground: [
-            { family: 'forest-floor', weight: 5 },
-            { family: 'grass', weight: 3 },
-            { family: 'dirt', weight: 1 },
+            { family: 'grass-3', weight: 4 },
+            { family: 'grass-2', weight: 3 },
+            { family: 'dirt-3', weight: 1 },
         ],
-        water: WATER,
+        water: BANK_WATER,
         roadFamily: 'dirt-path',
         clearing: 'grass',
         pool: [
@@ -49,11 +52,10 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
     },
     meadow: {
         ground: [
-            { family: 'grass', weight: 5 },
-            { family: 'tall-grass', weight: 3 },
-            { family: 'dirt', weight: 1 },
+            { family: 'grass', weight: 8 },
+            { family: 'dirt-3', weight: 1 },
         ],
-        water: WATER,
+        water: BANK_WATER,
         roadFamily: 'dirt-path',
         clearing: 'dirt',
         pool: [
@@ -69,11 +71,11 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
     },
     swamp: {
         ground: [
-            { family: 'swamp', weight: 4 },
-            { family: 'mud', weight: 3 },
-            { family: 'grass', weight: 1 },
+            { family: 'swamp-1', weight: 3 },
+            { family: 'swamp-3', weight: 2 },
+            { family: 'mud-3', weight: 2 },
         ],
-        water: WATER,
+        water: MUDDY_WATER,
         roadFamily: 'dirt-path',
         clearing: 'dirt',
         pool: [
@@ -88,11 +90,12 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
     },
     snow: {
         ground: [
-            { family: 'snow', weight: 5 },
-            { family: 'gravel', weight: 1 },
-            { family: 'ice', weight: 1 },
+            { family: 'snow-1', weight: 3 },
+            { family: 'snow-2', weight: 3 },
+            { family: 'snow-3', weight: 1 },
+            { family: 'ice-2', weight: 1 },
         ],
-        water: { deep: 'water-deep', shallow: 'ice' },
+        water: { deep: 'water-deep', shallow: 'ice-2' },
         roadFamily: 'gravel',
         clearing: 'gravel',
         pool: [

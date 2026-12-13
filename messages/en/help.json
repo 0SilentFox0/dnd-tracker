@@ -112,6 +112,15 @@
       "s4": {
         "heading": "Map library",
         "b0": "Turn on \"Map library\" in the campaign settings: the \"Maps\" section stores maps with walls and bars. Pick a map when creating a battle; after editing it in the library press \"Update map\" in the battle (rejected if the new version blocks cells occupied by units)."
+      },
+      "s5": {
+        "heading": "Terrain generator",
+        "b0": "A ready open-terrain map in a few clicks: forest, meadow with a road, swamp or snow, plus a camp or a village. Trunks and rocks block movement, bushes give cover, and the map is always connected.",
+        "b1": {
+          "i0": "In the battle map step choose \"Generate terrain\", tune the options and press Accept: the map is saved to the library and selected for the battle.",
+          "i1": "In the Art editor open Generate and press Apply: the scene is replaced, and Ctrl+Z undoes it.",
+          "i2": "Regenerate changes the seed; the same seed and options give the same map."
+        }
       }
     }
   },

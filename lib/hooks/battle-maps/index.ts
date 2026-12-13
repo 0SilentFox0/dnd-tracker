@@ -9,6 +9,8 @@ export {
     useBattleMapTiles,
     usePatchBattleMapTiles,
 } from './useBattleMaps';
+export { type EditorGenerator, useEditorGenerator } from './useEditorGenerator';
+export { useGeneratorSetup } from './useGeneratorSetup';
 export { useImportCatalogMap } from './useImportCatalogMap';
 export { useDeleteMapArt, useMapArt } from './useMapArt';
 export {
@@ -23,6 +25,7 @@ export { useMapBackgroundPicker } from './useMapBackgroundPicker';
 export { useMapCatalog } from './useMapCatalog';
 export { useMapEditorDraft } from './useMapEditorDraft';
 export { type EditorPanel, useMapEditorWorkspace } from './useMapEditorWorkspace';
+export { type MapGenerator, useMapGenerator } from './useMapGenerator';
 export { type NewMapForm, useMapLibrary } from './useMapLibrary';
 export { useSaveMapToLibrary } from './useSaveMapToLibrary';
 export { ALL_CATEGORIES, useStampPalette } from './useStampPalette';

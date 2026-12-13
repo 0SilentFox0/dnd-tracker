@@ -89,6 +89,7 @@ export function useMapArtEditor({
         lights,
         stamps,
         setAmbient,
+        replaceScene: commit,
         undo: history.undo,
         redo: history.redo,
         canUndo: history.canUndo,

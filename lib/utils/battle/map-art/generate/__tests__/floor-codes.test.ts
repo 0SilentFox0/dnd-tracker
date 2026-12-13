@@ -28,4 +28,16 @@ describe('floorCodes', () => {
     it('matches the key exactly or with a numeric suffix only', () => {
         expect(keysOf('stone')).not.toContain('stone-wall-fill');
     });
+
+    it.each([
+        ['water-deep', 'water-deep-1'],
+        ['water-shallow', 'water-shallow-2'],
+        ['water-shallow', 'water-shallow-3'],
+        ['tall-grass', 'tall-grass-2'],
+        ['dirt', 'dirt-2'],
+        ['dirt-path', 'dirt-path-3'],
+    ])('skips the non-seamless %s art (%s)', (family, key) => {
+        expect(keysOf(family)).not.toContain(key);
+        expect(keysOf(family).length).toBeGreaterThan(0);
+    });
 });

@@ -4,32 +4,23 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { bakeAndUpload,type BakeStats } from './map-art-editor/bakeAndUpload';
 import { battleMapKeys } from './keys';
 import { announceMapLibraryChange } from './mapLibrarySync';
 import { useMapArt } from './useMapArt';
 import type { useMapArtEditor } from './useMapArtEditor';
 import type { useMapEditorDraft } from './useMapEditorDraft';
 
-import {
-    discardBattleMapBackground,
-    uploadBattleMapBackground,
-} from '@/lib/api/battle-map-background';
+import { discardBattleMapBackground } from '@/lib/api/battle-map-background';
 import { saveMapArt } from '@/lib/api/battle-maps';
 import { ApiError } from '@/lib/api/client';
 import { useNotify } from '@/lib/hooks/common';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
 import { clipScene } from '@/lib/utils/battle/map-art';
-import { artTextureUrls, loadArtAssets } from '@/lib/utils/canvas/map-art/assets';
-import { BakeError, bakeScene } from '@/lib/utils/canvas/map-art/bake';
+import { BakeError } from '@/lib/utils/canvas/map-art/bake';
 import { errorMessage } from '@/lib/utils/common/error-message';
 
 type Phase = 'idle' | 'baking' | 'uploading' | 'saving';
-
-interface BakeStats {
-    ms: number;
-    cellPx: number;
-    bytes: number;
-}
 
 export function useMapArtSave(
     campaignId: string,
@@ -75,28 +66,17 @@ export function useMapArtSave(
 
         try {
             if (bake) {
-                setPhase('baking');
-
                 try {
-                    const assets = await loadArtAssets(artTextureUrls(scene));
-
-                    const baked = await bakeScene({
+                    const baked = await bakeAndUpload({
+                        campaignId,
                         scene,
                         map: value,
                         seed: mapId,
-                        assets,
+                        onPhase: setPhase,
                     });
 
-                    setPhase('uploading');
-                    uploaded = await uploadBattleMapBackground(
-                        campaignId,
-                        baked.blob
-                    );
-                    setLastBake({
-                        ms: baked.ms,
-                        cellPx: baked.cellPx,
-                        bytes: baked.blob.size,
-                    });
+                    uploaded = baked.url;
+                    setLastBake(baked.stats);
                 } catch (e) {
                     if (!(e instanceof BakeError)) throw e;
 

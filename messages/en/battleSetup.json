@@ -219,7 +219,8 @@
       "title": "Get started",
       "image": "Upload a map image",
       "uvtt": "Import UVTT (.dd2vtt)",
-      "grid": "Empty grid — draw by hand"
+      "grid": "Empty grid — draw by hand",
+      "generate": "Generate terrain"
     },
     "saveToLibrary": {
       "button": "Save to library",

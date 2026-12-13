@@ -6,6 +6,7 @@ import { Grid3x3, Library } from 'lucide-react';
 
 import { useMapModeFlags } from './sections/ModeSection';
 import { BattleMapSidebar } from './BattleMapSidebar';
+import { GeneratorWorkbench } from './GeneratorWorkbench';
 import { LibraryMapGrid } from './LibraryMapGrid';
 import { MapQuickStart, type MapQuickStartAction } from './MapQuickStart';
 import { type MapSource, MapSourceChoice } from './MapSourceChoice';
@@ -86,9 +87,11 @@ function MapCanvas({ editor }: { editor: BattleMapEditor }) {
 function OwnMap({
     campaignId,
     editor,
+    generate,
 }: {
     campaignId: string;
     editor: BattleMapEditor;
+    generate: { enabled: boolean; onDone: (mapId: string) => void };
 }) {
     const t = useTranslations('battleSetup.map');
 
@@ -111,6 +114,8 @@ function OwnMap({
     const [fullscreen, setFullscreen] = useState(false);
 
     const [started, setStarted] = useState(false);
+
+    const [generating, setGenerating] = useState(false);
 
     const { map, notice } = editor.state;
 
@@ -135,6 +140,8 @@ function OwnMap({
     );
 
     const quickStart = (action: MapQuickStartAction) => {
+        if (action === 'generate') return setGenerating(true);
+
         setStarted(true);
 
         if (typeof action === 'object') {
@@ -144,6 +151,15 @@ function OwnMap({
         } else if (action === 'grid') editor.actions.startPlainGrid();
         else select('background');
     };
+
+    if (generating)
+        return (
+            <GeneratorWorkbench
+                campaignId={campaignId}
+                onSaved={generate.onDone}
+                onCancel={() => setGenerating(false)}
+            />
+        );
 
     return (
         <MapWorkbench
@@ -181,7 +197,7 @@ function OwnMap({
                 <>
                     <MapCanvas editor={editor} />
                     {!started && isFreshMap(map) ? (
-                        <MapQuickStart onPick={quickStart} />
+                        <MapQuickStart onPick={quickStart} canGenerate={generate.enabled} />
                     ) : null}
                 </>
             }
@@ -269,7 +285,17 @@ export function BattleMapStep({
                     </div>
                 </div>
             ) : source === 'own' ? (
-                <OwnMap campaignId={campaignId} editor={editor} />
+                <OwnMap
+                    campaignId={campaignId}
+                    editor={editor}
+                    generate={{
+                        enabled: library.canGenerate,
+                        onDone: (mapId) => {
+                            choose('library');
+                            void library.select(mapId);
+                        },
+                    }}
+                />
             ) : (
                 <LibraryMapGrid
                     library={library}

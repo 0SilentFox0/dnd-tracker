@@ -7,6 +7,8 @@ import { CHUNK_SIDE } from '@/lib/utils/battle/map-storage/chunk-key';
 import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
 import type { MapArtScene } from '@/types/battle-map';
 
+const DEFAULT_AMBIENT_TINT = '#000000';
+
 export type MapDims = Pick<BattleMapConfig, 'cols' | 'rows' | 'gridType'>;
 
 export function emptyScene(): MapArtScene {
@@ -17,9 +19,24 @@ export function emptyScene(): MapArtScene {
         openings: {},
         blocked: {},
         lights: [],
-        ambient: { tint: '#000000', darkness: 0 },
+        ambient: { tint: DEFAULT_AMBIENT_TINT, darkness: 0 },
         stamps: [],
     };
+}
+
+export function hasSceneContent(scene: MapArtScene): boolean {
+    return (
+        Object.keys(scene.floors).length > 0 ||
+        Object.keys(scene.walls).length > 0 ||
+        Object.keys(scene.openings).length > 0 ||
+        Object.keys(scene.blocked).length > 0 ||
+        scene.lights.length > 0 ||
+        scene.stamps.length > 0 ||
+        scene.ambient.darkness > 0 ||
+        scene.ambient.tint !== DEFAULT_AMBIENT_TINT ||
+        scene.hardEdges === true ||
+        scene.wallThickness !== undefined
+    );
 }
 
 export function sceneFromMap(

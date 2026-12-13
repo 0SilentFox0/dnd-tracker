@@ -11,12 +11,14 @@ import { StampControls } from './StampControls';
 import { StampPalette } from './StampPalette';
 import { WallMaterialPicker } from './WallMaterialPicker';
 
+import { GeneratorPanel } from '@/components/battle/map/panels/generator/GeneratorPanel';
 import { HudToggleChip } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { FLOOR_TOOLS } from '@/lib/constants/map-art/lights';
 import { BLOCKED_MATERIALS } from '@/lib/constants/map-art/materials';
 import {
+    type EditorGenerator,
     isStampTool,
     useDeleteMapArt,
     type useMapArtEditor,
@@ -89,16 +91,32 @@ function BakeStatus({ save }: { save: ArtSave }) {
     );
 }
 
+function GeneratorLauncher({ onOpen }: { onOpen: () => void }) {
+    const t = useTranslations('maps.generator');
+
+    return (
+        <section className={SECTION}>
+            <Button type="button" size="sm" variant="outline" onClick={onOpen}>
+                {t('open')}
+            </Button>
+        </section>
+    );
+}
+
 export function ArtPanel({
     art,
     artSave,
+    generator,
     ids,
 }: {
     art: Art;
     artSave: ArtSave;
+    generator: EditorGenerator;
     ids: { campaignId: string; mapId: string };
 }) {
     const t = useTranslations('maps.editor.art');
+
+    const tg = useTranslations('maps.generator');
 
     const confirm = useConfirm();
 
@@ -108,15 +126,33 @@ export function ArtPanel({
 
     const { tool, materials } = art;
 
+    if (generator.open)
+        return (
+            <GeneratorPanel
+                generator={generator.generator}
+                accept={{
+                    label: tg('apply'),
+                    pending: false,
+                    onAccept: () => void generator.apply(),
+                }}
+                onCancel={() => generator.setOpen(false)}
+            />
+        );
+
+    const launcher = <GeneratorLauncher onOpen={() => generator.setOpen(true)} />;
+
     if (!art.active)
         return (
-            <div className={SECTION}>
-                <p className="text-xs leading-relaxed text-hud-muted">
-                    {t('intro')}
-                </p>
-                <Button type="button" size="sm" onClick={art.start}>
-                    {t('start')}
-                </Button>
+            <div className="space-y-4">
+                <div className={SECTION}>
+                    <p className="text-xs leading-relaxed text-hud-muted">
+                        {t('intro')}
+                    </p>
+                    <Button type="button" size="sm" onClick={art.start}>
+                        {t('start')}
+                    </Button>
+                </div>
+                {launcher}
             </div>
         );
 
@@ -135,6 +171,7 @@ export function ArtPanel({
 
     return (
         <div className="space-y-4">
+            {launcher}
             <section className={SECTION}>
                 <h3 className={HEADING}>{t('tools')}</h3>
                 <ArtToolBar art={art} />
