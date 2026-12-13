@@ -24,3 +24,8 @@ Source memories: project-map-look-light, project-map-gen-stage-b. Archived specs
 - 10: Final: fixed AMBIENT_DARKNESS.darkness 0.82 -> 0.65 (78655840d); runtime only, rules unchanged.
 - 11 Ctrl+Z after Apply over classic photo map: verified by code only. Undo stack holds one entry = converted classic scene (no floors) = same as "Почати арт"; photo hidden not lost (map.background kept until Save; recover via reload or Detach art); isDirty false after undo. Verdict cosmetic/acceptable; fix option B (~20 lines, nullable undo entries) needs no i18n; Owner: leave as is.
 - 11: Final: Ruling: cosmetic, no data loss before Save; fix B costs ~20 lines + test; owner chose to leave. Re-check in live run.
+
+## Live run 1 (2026-12-13, :3100, Emberfall, Browser 1 as DM aspizhav) — full report live-run-1-report.md
+PASS: A1 (battle flyout; «Середовище» label, drawer «Атмосфера» kept), A2 (390px iframe), A6, light (darkness 0.65 readable), F1 (map-look delta has `lights`, no `map`), F2 (API 400 battleLookOutside), F3 (undo -> empty art scene, photo kept in saved map). A3 INFO: Esc order = dialog, flyout, tool (weather tool ignores Esc). A4 PARTIAL: editor canvas animates (67 distinct hashes/2.5s); badge only in battle palette (10 tiles); battle shows static baked lava. A5 SKIPPED (hint:* account flag set).
+Defects: D1 battle floor palette «Скинути» covered by hero portrait; D2 editor floor palette lacks animated badge; D3 UI shrink silently drops out-of-bounds lamps (client clips) -> acceptable; D4 battle shows static (baked) water/lava — check intended.
+Bucket leftovers (run 1): battle-maps/cmwy5m5pr0001eyyh5jb6zzoq/c204657279fc4efdb9c90bebaea56980.webp (2026-12-13 ~19:56 UTC).
