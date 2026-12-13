@@ -45,7 +45,13 @@ function reducer(state: State, action: Action): State {
 
     switch (action.type) {
         case 'patch': {
-            const params = normalizeGenParams({ ...state.params, ...action.patch });
+            const { patch } = action;
+
+            const params = normalizeGenParams({
+                ...state.params,
+                ...patch,
+                ...(patch.site === 'village' && patch.road === undefined && { road: true }),
+            });
 
             return sameParams(params, state.params)
                 ? state
@@ -93,15 +99,15 @@ export function useMapGenerator({
         };
     }, [params, dims, enabled]);
 
-    const { biome, road } = params;
+    const { biome } = params;
 
     const sites = useMemo(() => {
-        const open = availableSites({ biome, road });
+        const open = availableSites({ biome, road: true });
 
         return Object.fromEntries(
             GEN_SITES.map((s) => [s, open.includes(s)])
         ) as Record<GenSite, boolean>;
-    }, [biome, road]);
+    }, [biome]);
 
     const actions = useMemo(
         () => ({

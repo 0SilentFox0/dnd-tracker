@@ -43,18 +43,23 @@ function Harness({
 const chip = (name: string) => screen.getByRole('button', { name: key(name) });
 
 describe('GeneratorPanel', () => {
-    it('disables the village chip until the biome and road allow it', () => {
+    it('enables the village chip by biome only and switches the road on when picked', () => {
         render(<Harness />);
 
         expect(chip('sites.village')).toBeDisabled();
 
         fireEvent.click(chip('biomes.meadow'));
 
-        expect(chip('sites.village')).toBeDisabled();
-
-        fireEvent.click(screen.getByRole('switch', { name: key('road') }));
-
         expect(chip('sites.village')).toBeEnabled();
+
+        const road = screen.getByRole('switch', { name: key('road') });
+
+        expect(road).not.toBeChecked();
+
+        fireEvent.click(chip('sites.village'));
+
+        expect(chip('sites.village')).toHaveAttribute('aria-pressed', 'true');
+        expect(road).toBeChecked();
     });
 
     it('groups the chips under their label', () => {
