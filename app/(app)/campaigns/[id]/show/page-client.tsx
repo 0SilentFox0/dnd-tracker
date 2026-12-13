@@ -63,7 +63,7 @@ export function ShowPageClient({
 
     return (
         <AudioPlayerProvider host={host}>
-            <div className="flex min-h-[calc(100dvh-var(--app-header-h))] flex-col">
+            <div className="flex min-h-[calc(100dvh-var(--app-header-h)-var(--rail-bottom-active,0px))] flex-col">
                 <div className="relative min-h-[60dvh] flex-1">
                     <ShowStage
                         show={show}
