@@ -18,7 +18,9 @@ import { coreActionsOn } from '@/lib/utils/battle/actions/access';
 export function MyTurnActionGrid({
     my,
     actionsOpen,
+    withEnd,
 }: {
+    withEnd?: boolean;
     my: ReturnType<typeof useMyTurn>;
     actionsOpen: boolean;
 }) {
@@ -68,6 +70,7 @@ export function MyTurnActionGrid({
                 )
             }
             pending={anyPending}
+            withEnd={withEnd}
             hotkeys={{
                 enabled: actionsOpen && !intents.mapAim && !intents.mapPick,
                 close: () => dialogs.actions.set(false),

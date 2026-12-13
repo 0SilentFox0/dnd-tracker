@@ -1,6 +1,5 @@
-import { canCastBonusSpell } from './hero';
+import { canCastBonusSpell, usableAbilities } from './hero';
 
-import { resolvedAbilitiesOf } from '@/lib/utils/abilities/engine/core/participants';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
 import { canOffHandAttack } from '@/lib/utils/battle/attack/off-hand';
@@ -18,20 +17,33 @@ export function turnExhausted(
     {
         canReturn = false,
         coreActions = false,
-    }: { canReturn?: boolean; coreActions?: boolean } = {}
+        bonusAction = true,
+        round = 0,
+        movementLeft = null,
+    }: {
+        canReturn?: boolean;
+        coreActions?: boolean;
+        bonusAction?: boolean;
+        round?: number;
+        movementLeft?: number | null;
+    } = {}
 ): boolean {
     const bonusLeft =
-        resolvedAbilitiesOf(p).some((a) => a.trigger.event === 'bonusAction') &&
-        !p.actionFlags.hasUsedBonusAction;
+        bonusAction &&
+        !p.actionFlags.hasUsedBonusAction &&
+        usableAbilities(p, 'bonusAction', round).length > 0;
 
     return (
         p.actionFlags.hasUsedAction &&
         !canAttackFromPool(p) &&
         !bonusLeft &&
-        !canOffHandAttack(p, rules) &&
-        !canCastBonusSpell(p, bonusSpells) &&
+        !(bonusAction && canOffHandAttack(p, rules)) &&
+        !(bonusAction && canCastBonusSpell(p, bonusSpells)) &&
         !canReturn &&
-        !(!!p.battleData.position && remainingMovement(p, rules) >= 1 - MOVE_EPS) &&
+        !(
+            !!p.battleData.position &&
+            (movementLeft ?? remainingMovement(p, rules)) >= 1 - MOVE_EPS
+        ) &&
         !(coreActions && actionsOf(rules).canStandUp(p, rules))
     );
 }

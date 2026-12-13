@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    canCastAnySpell,
     defaultSlotLevel,
     heroSlotViews,
     slotArcHeight,
@@ -149,5 +150,25 @@ describe('slotLevelOpen', () => {
         expect(slotLevelOpen([v(1, 1), v(2, 0)], 2)).toBe(false);
         expect(slotLevelOpen([v(1, 1)], 3)).toBe(false);
         expect(slotLevelOpen([], null)).toBe(true);
+    });
+});
+
+describe('canCastAnySpell', () => {
+    const spent = withSlots({ '1': { current: 0, max: 2 } });
+
+    it('cantrip stays castable with every slot spent', () => {
+        expect(canCastAnySpell(spent, [{ level: 0 }])).toBe(true);
+    });
+
+    it('only slotted spells with all slots spent: nothing to cast', () => {
+        expect(canCastAnySpell(spent, [{ level: 1 }])).toBe(false);
+    });
+
+    it('a slot of the spell level makes it castable', () => {
+        expect(
+            canCastAnySpell(withSlots({ '1': { current: 1, max: 2 } }), [
+                { level: 1 },
+            ])
+        ).toBe(true);
     });
 });

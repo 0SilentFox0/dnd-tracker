@@ -90,6 +90,28 @@ const single = {
     source: { type: 'unit', id: 'u', name: 'U' },
 } as unknown as ResolvedAbility;
 
+describe('hero torch in a maze', () => {
+    const map = mapOf('darkness');
+
+    const behind = unit('f2', { x: 2, y: 7 }, ParticipantSide.ENEMY);
+
+    const far = unit('f3', { x: 2, y: 8 }, ParticipantSide.ENEMY);
+
+    it('a hero sees a foe 2 cells away outside its cone, not 3', () => {
+        expect(modeSees(map, hero, behind)).toBe(true);
+        expect(modeSees(map, hero, far)).toBe(false);
+    });
+
+    it('a unit does not get the torch', () => {
+        const brute = {
+            ...hero,
+            basicInfo: { ...hero.basicInfo, sourceType: 'unit' as const },
+        };
+
+        expect(modeSees(map, brute, behind)).toBe(false);
+    });
+});
+
 describe('light-aware targeting in a maze', () => {
     it('a lit-ambient map hides nothing extra', () => {
         const map = mapOf(undefined);

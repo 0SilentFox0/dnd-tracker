@@ -129,6 +129,8 @@ export interface ModeEngineHooks<C> {
         mover: BattleParticipant;
         view: ModeView | null;
     }): ModeMoveZone | null;
+    /** Movement the mode still allows `mover` this turn, in the mode's own units; absent = the core speed budget applies. */
+    movementLeft?(args: { config: C; mover: BattleParticipant }): number;
 }
 
 export interface ModeClientHooks<C> {

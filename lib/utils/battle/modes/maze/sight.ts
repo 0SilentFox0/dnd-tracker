@@ -1,6 +1,6 @@
 import { type MazeGrid, mazeGridOf } from './grid';
 import { mazeLitScene } from './light';
-import { mazeVision, seesParticipant, viewpointOf } from './vision';
+import { mazeVision, seesParticipant, torchSees, viewpointOf } from './vision';
 import { canStep, wallSet } from './walls';
 
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
@@ -29,7 +29,10 @@ export function seesTarget(
 
     if (!view || !to) return true;
 
-    return seesParticipant(grid, mazeVision(grid, view), view.position, to);
+    return (
+        seesParticipant(grid, mazeVision(grid, view), view.position, to) ||
+        torchSees(grid, viewer, to)
+    );
 }
 
 export function meleeWallBetween(

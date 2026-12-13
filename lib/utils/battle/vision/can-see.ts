@@ -1,5 +1,6 @@
 import { lightAt } from './light';
 import { senseRangeOf,type SightEnv } from './sight';
+import { torchReachOf } from './torch';
 
 import { cellDistance, cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import type { BattleParticipant } from '@/types/battle';
@@ -49,6 +50,8 @@ export function canSee(
     const magical = map?.terrain?.[key]?.light === 'darkness';
 
     if (!magical && scene.staticLit?.(cell)) return true;
+
+    if (!magical && reach <= torchReachOf(viewer)) return true;
 
     const feet = reach * (scene.cellFeet ?? 5);
 

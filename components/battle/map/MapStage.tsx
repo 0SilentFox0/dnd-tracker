@@ -30,7 +30,7 @@ import type { ArtPreviewState } from './battle-map-types';
 import type { MapStageProps } from './map-stage-types';
 
 import { modeUiOf } from '@/components/battle/modes';
-import { useLightEmitters } from '@/lib/hooks/battle';
+import { useCarriedLights, useLightEmitters } from '@/lib/hooks/battle';
 import {
     cellKey,
     cellsOf,
@@ -40,8 +40,10 @@ import {
     showsBackground,
     unitOf,
 } from '@/lib/utils/battle/grid';
+import { manualLightsOf } from '@/lib/utils/battle/look/lights';
 import { cachedArtScene } from '@/lib/utils/battle/look/scene-cache';
 import { ambientLevelOf, artLightsToMapLights } from '@/lib/utils/battle/map-art/dynamic-light';
+import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
 import { wallThicknessOf } from '@/lib/utils/canvas/map-art/paint-walls';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -115,17 +117,23 @@ function MapStageImpl({
         [art, modeScene]
     );
 
-    const lightMap = useMemo<BattleMapConfig>(
-        () =>
-            art
-                ? {
-                      ...map,
-                      lights: artLightsToMapLights(art.scene.lights, map),
-                      ambientLight: ambientLevelOf(art.scene.ambient.darkness),
-                  }
-                : map,
-        [art, map]
-    );
+    const emitters = useLightEmitters(participants, map);
+
+    const carried = useCarriedLights(participants, emitters, map, view?.cellFeet);
+
+    const lightMap = useMemo<BattleMapConfig>(() => {
+        const base = art
+            ? {
+                  ...map,
+                  lights: artLightsToMapLights(art.scene.lights, map),
+                  ambientLight: ambientLevelOf(art.scene.ambient.darkness),
+              }
+            : map;
+
+        return carried.length && isDimmed(base)
+            ? { ...base, lights: [...manualLightsOf(base), ...carried] }
+            : base;
+    }, [art, map, carried]);
 
     const grid = gridOf(map);
 
@@ -152,8 +160,6 @@ function MapStageImpl({
                 : undefined,
         [reachSearch]
     );
-
-    const emitters = useLightEmitters(participants, map);
 
     const cellFeet = view?.cellFeet;
 

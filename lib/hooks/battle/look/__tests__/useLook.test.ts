@@ -157,12 +157,14 @@ describe('useLook', () => {
     describe('clickLight', () => {
         const pendingLight = { ...LOOK_LIGHT_PRESETS.torch };
 
-        it('does nothing without a pending lamp', () => {
+        it('places a torch when no preset was picked yet', () => {
             const { result, controller } = setup();
 
             act(() => result.current.clickLight({ x: 1, y: 1 }));
 
-            expect(controller.setLights).not.toHaveBeenCalled();
+            expect(controller.setLights).toHaveBeenCalledWith([
+                { ...LOOK_LIGHT_PRESETS.torch, x: 1, y: 1 },
+            ]);
         });
 
         it('adds a lamp on an empty cell', () => {

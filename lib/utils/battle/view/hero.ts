@@ -209,6 +209,12 @@ export function canCastBonusSpell(
     );
 }
 
+export const canCastAnySpell = (
+    p: BattleParticipant,
+    spells: { level: number }[]
+): boolean =>
+    spells.some((s) => !spellNeedsSlot(s.level) || spellSlotLeft(p, s.level) > 0);
+
 export interface AbilityCharge {
     key: string;
     name: string;

@@ -5,7 +5,7 @@ import { mazeChange } from './delta';
 import { mazeGridOf } from './grid';
 import { areIllusionFoes, illusionPairs, pruneIllusion } from './illusion';
 import { mazeMoveZone } from './move-zone';
-import { placeMazeParticipants } from './movement';
+import { mazeBudgetLeft, placeMazeParticipants } from './movement';
 import { mazePlacementError, placeInMaze } from './placement';
 import { nearestMazeCell } from './revive';
 import {
@@ -108,6 +108,7 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
         walls: ({ config }) => config.walls ?? [],
         lineBlocked: ({ map, line }) => mazeLineBlocked(gridOf(map), line),
         moveZone: mazeMoveZone,
+        movementLeft: ({ mover }) => mazeBudgetLeft(mover),
     },
     client: {
         deltaOf: mazeChange,

@@ -123,6 +123,21 @@ export function useSpellsWithCost(
     }, [known.data, hero, cost, live, order]);
 }
 
+export function useKnownSpells(hero: BattleParticipant): BookSpell[] {
+    const { campaignId, battle } = useBattleSceneData();
+
+    const known = useSpellsByIds(campaignId, useBattleSpellIds());
+
+    const live = useGrantLiveness();
+
+    const order = battle.initiativeOrder;
+
+    return useMemo(
+        () => knownBy(known.data, hero, live, order),
+        [known.data, hero, live, order]
+    );
+}
+
 export const useBonusSpells = (hero: BattleParticipant) =>
     useSpellsWithCost(hero, 'bonusAction');
 

@@ -129,6 +129,9 @@ vi.mock('@/lib/hooks/battle/spells/useSpellBook', () => ({
     useBonusSpells: () => ({}),
     useSpellBook: () => ({ actions: { open: vi.fn() } }),
 }));
+vi.mock('@/lib/hooks/battle/spells/useBattleSpellLibrary', () => ({
+    useKnownSpells: () => [],
+}));
 vi.mock('@/lib/hooks/battle/scene/useAuraZones', () => ({
     useAuraZones: () => null,
 }));

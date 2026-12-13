@@ -215,5 +215,7 @@ export const MAZE_LIGHT_PRESETS = {
 
 export const LOOK_LIGHT_PRESETS = MAZE_LIGHT_PRESETS;
 
+export const HERO_TORCH_CELLS = 2;
+
 export const BATTLE_SELECT_TRIGGER_CLASS =
     'min-w-40 border border-white/20 px-2 text-[var(--ink)] shadow-none data-[size=default]:h-10 dark:bg-black/30';

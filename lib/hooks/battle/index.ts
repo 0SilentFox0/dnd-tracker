@@ -161,6 +161,7 @@ export {
     type BattleViewMode,
     useBattleViewMode,
 } from './scene/useBattleViewMode';
+export { useCarriedLights } from './scene/useCarriedLights';
 export { useDesktopHud } from './scene/useDesktopHud';
 export {
     type HudBlockKey,
@@ -187,7 +188,10 @@ export {
 export { useSceneChrome } from './scene/useSceneChrome';
 export { type SceneDrawerKey, useSceneDrawers } from './scene/useSceneDrawers';
 export { useZoneMoveAim } from './scene/useZoneMove';
-export { useBattleSpellLibrary } from './spells/useBattleSpellLibrary';
+export {
+    useBattleSpellLibrary,
+    useKnownSpells,
+} from './spells/useBattleSpellLibrary';
 export type { IngredientLine } from './spells/useIngredientPlan';
 export {
     useBonusSpells,

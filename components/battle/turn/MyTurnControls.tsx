@@ -53,7 +53,13 @@ export function MyTurnControls({
 
     const ui = modeUiOf(battle.map);
 
-    const grid = <MyTurnActionGrid my={my} actionsOpen={dialogs.actions.open} />;
+    const grid = (
+        <MyTurnActionGrid
+            my={my}
+            actionsOpen={dialogs.actions.open}
+            withEnd={!dockSlot}
+        />
+    );
 
     const gatePanel = turn.phase === 'gate' && systemUi.turnStart && (
         <systemUi.turnStart.Panel hero={hero} gate={turn.gate} />
