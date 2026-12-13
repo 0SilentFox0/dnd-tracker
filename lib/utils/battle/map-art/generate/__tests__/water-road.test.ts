@@ -177,3 +177,81 @@ describe('carveRoad bookkeeping', () => {
         }
     });
 });
+
+describe('road versus a band river', () => {
+    const extent = (keys: Iterable<string>) => {
+        const cells = [...keys].map((k) => parseCellKey(k));
+
+        const xs = cells.map((c) => c.x);
+
+        const ys = cells.map((c) => c.y);
+
+        return { w: Math.max(...xs) - Math.min(...xs) + 1, h: Math.max(...ys) - Math.min(...ys) + 1 };
+    };
+
+    it('runs perpendicular to a band river and crosses it with a ford', () => {
+        const [cols, rows] = [36, 20];
+
+        const seen = { horizontal: 0, vertical: 0 };
+
+        for (let seed = 1; seed <= 80; seed++) {
+            const p = params({ seed, water: true, road: true });
+
+            const d = draftOf(cols, rows);
+
+            const rnd = rngFor(p);
+
+            carveWater(d, biomeOf(p), rnd);
+
+            const riverCells = d.keepClear.size
+                ? [...d.keepClear].filter((k) => {
+                      const { x, y } = parseCellKey(k);
+
+                      return deep.has(d.floor[y * cols + x]);
+                  })
+                : [];
+
+            const river = extent(riverCells);
+
+            const horizontalRiver = river.w === cols;
+
+            const verticalRiver = river.h === rows;
+
+            if (!horizontalRiver && !verticalRiver) continue;
+
+            const roadKeys = carveRoad(d, biomeOf(p), rnd);
+
+            const road = extent(roadKeys);
+
+            if (horizontalRiver) {
+                seen.horizontal++;
+                expect(road.h, `seed ${seed}`).toBe(rows);
+            } else {
+                seen.vertical++;
+                expect(road.w, `seed ${seed}`).toBe(cols);
+            }
+
+            expect(
+                roadKeys.some((k) => {
+                    const { x, y } = parseCellKey(k);
+
+                    return shallow.has(d.floor[y * cols + x]);
+                }),
+                `ford ${seed}`
+            ).toBe(true);
+        }
+
+        expect(seen.horizontal).toBeGreaterThan(3);
+        expect(seen.vertical).toBeGreaterThan(3);
+    });
+
+    it('keeps the long-side road when there is no band river', () => {
+        const p = params({ seed: 5, road: true });
+
+        const d = draftOf(36, 20);
+
+        const keys = carveRoad(d, biomeOf(p), rngFor(p));
+
+        expect(extent(keys).w).toBe(36);
+    });
+});
