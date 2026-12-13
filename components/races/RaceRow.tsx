@@ -60,6 +60,8 @@ export function RaceRow({
 
     const modifiers = modifiedAbilityScores(passive);
 
+    const href = `/campaigns/${campaignId}/dm/races/${race.id}`;
+
     const hasPills =
         skillsCount > 0 || disabledCount > 0 || modifiers.length > 0;
 
@@ -106,12 +108,10 @@ export function RaceRow({
                         ]}
                     />
                 ),
-                action: writable && (
+                action: (
                     <Button variant="outline" size="sm" asChild>
-                        <Link
-                            href={`/campaigns/${campaignId}/dm/races/${race.id}`}
-                        >
-                            {tc('edit')}
+                        <Link href={href}>
+                            {writable ? tc('edit') : tc('open')}
                         </Link>
                     </Button>
                 ),

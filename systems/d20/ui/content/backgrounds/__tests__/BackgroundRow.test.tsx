@@ -54,7 +54,9 @@ describe('BackgroundRow', () => {
             />
         );
         expect(screen.getByText('La')).toBeInTheDocument();
-        expect(screen.getByText(/backgrounds.card.choicesMore/)).toBeInTheDocument();
+        expect(
+            screen.getByText(/backgrounds.card.choicesMore/)
+        ).toBeInTheDocument();
     });
 
     it('links Edit to the background page', () => {
@@ -66,7 +68,7 @@ describe('BackgroundRow', () => {
         ).toHaveAttribute('href', '/campaigns/camp-1/dm/backgrounds/b1');
     });
 
-    it('hides Edit and the menu for read-only viewers', () => {
+    it('offers Open instead of Edit and no menu for read-only viewers', () => {
         h.writable = false;
         renderWithConfirm(
             <BackgroundRow
@@ -75,7 +77,12 @@ describe('BackgroundRow', () => {
                 onDelete={vi.fn()}
             />
         );
-        expect(screen.queryByRole('link')).toBeNull();
+        expect(
+            screen.getByRole('link', { name: 'common.actions.open' })
+        ).toHaveAttribute('href', '/campaigns/c1/dm/backgrounds/b1');
+        expect(
+            screen.queryByRole('link', { name: 'common.actions.edit' })
+        ).toBeNull();
         expect(screen.queryByRole('button')).toBeNull();
     });
 });

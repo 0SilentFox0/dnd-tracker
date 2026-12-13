@@ -9,6 +9,7 @@ import { ClassRow } from '../ClassRow';
 
 import { useBackgroundsList } from '@/lib/hooks/backgrounds';
 import { useClassesList } from '@/lib/hooks/classes';
+import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
@@ -79,6 +80,24 @@ describe('ClassRow', () => {
         expect(
             screen.getByRole('link', { name: 'Редагувати' })
         ).toHaveAttribute('href', '/campaigns/c1/dm/classes/k1');
+    });
+
+    it('offers Open and no menu for read-only viewers', () => {
+        render(
+            <ContentAccessProvider canEdit={false}>
+                <ClassRow
+                    campaignId="c1"
+                    gameClass={makeClass({ id: 'k1', name: 'Rogue' })}
+                />
+            </ContentAccessProvider>
+        );
+
+        expect(screen.getByRole('link', { name: 'Відкрити' })).toHaveAttribute(
+            'href',
+            '/campaigns/c1/dm/classes/k1'
+        );
+        expect(screen.queryByRole('link', { name: 'Редагувати' })).toBeNull();
+        expect(screen.queryByRole('button')).toBeNull();
     });
 });
 

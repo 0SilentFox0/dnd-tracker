@@ -7,7 +7,7 @@
     "emptyTitle": "No races yet",
     "emptyDescription": "Create the first race.",
     "searchLabel": "Search races",
-    "searchPlaceholder": "Search by race name",
+    "searchPlaceholder": "Search by name or type",
     "railLabel": "Creature type",
     "railAll": "All",
     "noType": "No type",

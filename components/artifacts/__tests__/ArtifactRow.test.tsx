@@ -57,11 +57,13 @@ describe('ArtifactRow', () => {
         ).toHaveAttribute('href', '/campaigns/c1/dm/artifacts/a1');
     });
 
-    it('shows a static slot pill and no actions for read-only viewers', () => {
+    it('shows a static slot pill and an Open link for read-only viewers', () => {
         h.writable = false;
         renderRow();
         expect(screen.getByText('artifacts.slots.weapon')).toBeInTheDocument();
-        expect(screen.queryByRole('link')).toBeNull();
+        expect(
+            screen.getByRole('link', { name: 'common.actions.open' })
+        ).toHaveAttribute('href', '/campaigns/c1/dm/artifacts/a1');
         expect(screen.queryByRole('button')).toBeNull();
         expect(screen.queryByRole('combobox')).toBeNull();
     });

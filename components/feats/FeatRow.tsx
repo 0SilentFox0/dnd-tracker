@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Edit, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 
 import { CatalogMedallion } from '@/components/common/catalog/CatalogMedallion';
 import { CatalogRow } from '@/components/common/catalog/CatalogRow';
@@ -73,7 +73,6 @@ export function FeatRow({
                         triggerSize="sm"
                         triggerClassName="h-8 w-8 p-0"
                         actions={[
-                            { label: tc('edit'), icon: Edit, href },
                             {
                                 label: tc('delete'),
                                 icon: Trash2,
@@ -83,9 +82,11 @@ export function FeatRow({
                         ]}
                     />
                 ),
-                action: writable && (
+                action: (
                     <Button variant="outline" size="sm" asChild>
-                        <Link href={href}>{tc('edit')}</Link>
+                        <Link href={href}>
+                            {writable ? tc('edit') : tc('open')}
+                        </Link>
                     </Button>
                 ),
             }}

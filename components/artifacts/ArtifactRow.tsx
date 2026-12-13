@@ -84,12 +84,12 @@ export function ArtifactRow({
                         artifactId={artifact.id}
                     />
                 ),
-                action: writable && (
+                action: (
                     <Button variant="outline" size="sm" asChild>
                         <Link
                             href={`/campaigns/${campaignId}/dm/artifacts/${artifact.id}`}
                         >
-                            {tc('edit')}
+                            {writable ? tc('edit') : tc('open')}
                         </Link>
                     </Button>
                 ),

@@ -7,7 +7,7 @@
     "emptyTitle": "Ще немає рас",
     "emptyDescription": "Створіть першу расу.",
     "searchLabel": "Пошук рас",
-    "searchPlaceholder": "Пошук за назвою раси",
+    "searchPlaceholder": "Пошук за назвою або типом",
     "railLabel": "Тип істоти",
     "railAll": "Усі",
     "noType": "Без типу",

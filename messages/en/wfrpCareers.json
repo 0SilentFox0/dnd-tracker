@@ -2,6 +2,7 @@
   "page": {
     "title": "Careers",
     "subtitle": "Careers: {count}",
+    "loading": "Loading careers…",
     "create": "New career",
     "emptyTitle": "No careers yet",
     "emptyDescription": "Create a career with four tiers.",

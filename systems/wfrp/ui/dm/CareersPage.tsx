@@ -13,6 +13,7 @@ import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
 import { Button } from '@/components/ui/button';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { useCanEditContent } from '@/lib/hooks/common';
 import { useCareersList } from '@/systems/wfrp/hooks/careers';
 import { CareerEditPage } from '@/systems/wfrp/ui/careers/CareerEditPage';
 import { CareerRow } from '@/systems/wfrp/ui/dm/CareerRow';
@@ -21,6 +22,8 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
     const t = useTranslations('wfrpCareers');
 
     const list = useCareersList(campaignId);
+
+    const writable = useCanEditContent();
 
     const router = useRouter();
 
@@ -61,9 +64,10 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
             header={{
                 title: t('page.title'),
                 subtitle: t('page.subtitle', { count: careers.length }),
-                actions: (
+                actions: writable && (
                     <>
-                        <ContentCopyButton iconOnly
+                        <ContentCopyButton
+                            iconOnly
                             campaignId={campaignId}
                             kind="careers"
                         />
@@ -131,7 +135,7 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
             }
         >
             {list.isLoading && !hasCareers ? (
-                <LoadingState count={6} />
+                <LoadingState count={6} label={t('page.loading')} />
             ) : !hasCareers ? (
                 <EmptyState
                     icon={Briefcase}

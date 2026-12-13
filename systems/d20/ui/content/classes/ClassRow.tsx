@@ -73,12 +73,16 @@ export function ClassRow({ gameClass, campaignId, onDelete }: ClassRowProps) {
                         ]}
                     />
                 ),
-                action: writable && (
+                action: (
                     <Button variant="outline" size="sm" asChild>
                         <Link
                             href={`/campaigns/${campaignId}/dm/classes/${gameClass.id}`}
                         >
-                            {t('common.actions.edit')}
+                            {t(
+                                writable
+                                    ? 'common.actions.edit'
+                                    : 'common.actions.open'
+                            )}
                         </Link>
                     </Button>
                 ),

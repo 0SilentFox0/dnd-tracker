@@ -7,6 +7,7 @@ import { CatalogMedallion } from '@/components/common/catalog/CatalogMedallion';
 import { CatalogRow } from '@/components/common/catalog/CatalogRow';
 import { LevelTrack } from '@/components/common/catalog/LevelTrack';
 import { Button } from '@/components/ui/button';
+import { useCanEditContent } from '@/lib/hooks/common';
 import type { CareerData } from '@/systems/wfrp/rules/careers/types';
 
 export function CareerRow({
@@ -19,6 +20,8 @@ export function CareerRow({
     onDelete(): void;
 }) {
     const tc = useTranslations('common.actions');
+
+    const writable = useCanEditContent();
 
     return (
         <CatalogRow
@@ -34,7 +37,7 @@ export function CareerRow({
                         }))}
                     />
                 ),
-                aside: (
+                aside: writable && (
                     <Button
                         type="button"
                         size="sm"
@@ -52,7 +55,7 @@ export function CareerRow({
                         variant="outline"
                         onClick={onOpen}
                     >
-                        {tc('edit')}
+                        {writable ? tc('edit') : tc('open')}
                     </Button>
                 ),
             }}

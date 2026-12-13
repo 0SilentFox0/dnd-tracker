@@ -9,6 +9,7 @@ vi.mock('@/lib/hooks/skills', () => ({
 
 import { RaceRow } from '../RaceRow';
 
+import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { Race } from '@/types/races';
@@ -54,5 +55,19 @@ describe('RaceRow', () => {
             screen.getByRole('link', { name: 'Редагувати' })
         ).toHaveAttribute('href', '/campaigns/c/dm/races/r1');
         expect(screen.getByRole('button', { name: 'Більше дій' })).toBeTruthy();
+    });
+
+    it('offers Open and no menu for read-only viewers', () => {
+        render(
+            <ContentAccessProvider canEdit={false}>
+                <RaceRow campaignId="c" race={race()} />
+            </ContentAccessProvider>
+        );
+        expect(screen.getByRole('link', { name: 'Відкрити' })).toHaveAttribute(
+            'href',
+            '/campaigns/c/dm/races/r1'
+        );
+        expect(screen.queryByRole('link', { name: 'Редагувати' })).toBeNull();
+        expect(screen.queryByRole('button')).toBeNull();
     });
 });
