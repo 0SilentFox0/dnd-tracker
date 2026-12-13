@@ -22,6 +22,17 @@ export function emptyScene(): MapArtScene {
     };
 }
 
+export function hasSceneContent(scene: MapArtScene): boolean {
+    return (
+        Object.keys(scene.floors).length > 0 ||
+        Object.keys(scene.walls).length > 0 ||
+        Object.keys(scene.openings).length > 0 ||
+        Object.keys(scene.blocked).length > 0 ||
+        scene.lights.length > 0 ||
+        scene.stamps.length > 0
+    );
+}
+
 export function sceneFromMap(
     map: Pick<BattleMapConfig, 'walls' | 'bars' | 'doors' | 'blocked'>
 ): MapArtScene {

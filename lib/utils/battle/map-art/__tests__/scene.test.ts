@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { decodeFloors, encodeFloors } from '../floors';
-import { clipScene, emptyScene } from '../scene';
+import { clipScene, emptyScene, hasSceneContent } from '../scene';
 
 describe('clipScene', () => {
     const map = { cols: 10, rows: 10 };
@@ -83,5 +83,22 @@ describe('clipScene', () => {
         );
 
         expect(out.stamps.map((s) => s.id)).toEqual(['a']);
+    });
+});
+
+describe('hasSceneContent', () => {
+    it('is false for an empty scene', () => {
+        expect(hasSceneContent(emptyScene())).toBe(false);
+    });
+
+    it.each([
+        ['floors', { floors: encodeFloors({ '0:0': new Uint16Array(256).fill(3) }) }],
+        ['walls', { walls: { '1:1:e': 'stone' } }],
+        ['openings', { openings: { '1:1:e': { kind: 'door' as const, material: 'wood' } } }],
+        ['blocked', { blocked: { '1:1': null } }],
+        ['lights', { lights: [{ id: 'a', x: 1, y: 1, radius: 3, color: '#ffffff', intensity: 1 }] }],
+        ['stamps', { stamps: [{ id: 's', asset: 'bush', x: 1, y: 1, rot: 0, scale: 1, z: 1 }] }],
+    ])('is true with %s', (_name, patch) => {
+        expect(hasSceneContent({ ...emptyScene(), ...patch })).toBe(true);
     });
 });

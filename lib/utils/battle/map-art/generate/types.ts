@@ -1,3 +1,6 @@
+import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import type { MapDims } from '@/lib/utils/battle/map-art/scene';
+
 export type GenBiome = 'forest' | 'meadow' | 'swamp' | 'snow';
 
 export type GenSite = 'none' | 'camp' | 'village';
@@ -34,4 +37,24 @@ export const GEN_DEFAULTS: GenParams = {
     water: false,
     road: false,
     timeOfDay: 'day',
+};
+
+export const GEN_BIOMES: readonly GenBiome[] = ['forest', 'meadow', 'swamp', 'snow'];
+
+export const GEN_SITES: readonly GenSite[] = ['none', 'camp', 'village'];
+
+export const GEN_DENSITIES: readonly GenDensity[] = ['sparse', 'normal', 'dense'];
+
+export const GEN_TIMES: readonly GenTimeOfDay[] = ['day', 'dusk', 'night'];
+
+export const GEN_SIDE = {
+    min: MAP_LIMITS.minSide,
+    max: MAP_LIMITS.battleMaxSide,
+    initial: 30,
+} as const;
+
+export const GEN_DEFAULT_DIMS: MapDims = {
+    cols: GEN_SIDE.initial,
+    rows: GEN_SIDE.initial,
+    gridType: 'square',
 };

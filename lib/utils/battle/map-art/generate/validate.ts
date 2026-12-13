@@ -1,5 +1,5 @@
 import { BIOMES } from './biomes';
-import type { GenIssue, GenParams } from './types';
+import { GEN_SITES, type GenIssue, type GenParams, type GenSite } from './types';
 
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
@@ -22,4 +22,18 @@ export function validateGenParams(p: GenParams, dims: MapDims): GenIssue[] {
         issues.push({ code: 'siteNotAllowed' });
 
     return issues;
+}
+
+export function availableSites(p: Pick<GenParams, 'biome' | 'road'>): GenSite[] {
+    const { sites } = BIOMES[p.biome];
+
+    return GEN_SITES.filter(
+        (s) =>
+            s === 'none' ||
+            (sites.includes(s) && (s !== 'village' || p.road))
+    );
+}
+
+export function normalizeGenParams(p: GenParams): GenParams {
+    return availableSites(p).includes(p.site) ? p : { ...p, site: 'none' };
 }

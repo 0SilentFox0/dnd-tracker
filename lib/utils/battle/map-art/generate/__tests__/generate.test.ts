@@ -164,8 +164,12 @@ describe('generateOpenMap with sites', () => {
 
                     if (site === 'camp')
                         expect(scene.stamps.some((s) => s.asset === 'campfire')).toBe(true);
-                    else
-                        expect(Object.keys(scene.walls).length + scene.stamps.length).toBeGreaterThan(0);
+                    else {
+                        expect(Object.keys(scene.walls).length).toBeGreaterThan(0);
+                        expect(
+                            Object.values(scene.openings).some((o) => o.kind === 'door')
+                        ).toBe(true);
+                    }
                 }
     });
 });
