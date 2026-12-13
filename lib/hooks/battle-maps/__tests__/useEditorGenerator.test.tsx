@@ -7,11 +7,12 @@ import { useEditorGenerator } from '../useEditorGenerator';
 
 import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import { emptyScene } from '@/lib/utils/battle/map-art';
+import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import type { MapArtScene } from '@/types/battle-map';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 
-const dims = { cols: 12, rows: 12, gridType: 'square' as const };
+const dims: MapDims = { cols: 12, rows: 12, gridType: 'square' };
 
 const withContent: MapArtScene = {
     ...emptyScene(),
@@ -89,7 +90,7 @@ describe('useEditorGenerator', () => {
     });
 
     it('does nothing without a draft scene', async () => {
-        const { result, art } = setup(null, { ...dims, gridType: 'hex' as const });
+        const { result, art } = setup(null, { ...dims, gridType: 'hex' });
 
         act(() => result.current.setOpen(true));
 

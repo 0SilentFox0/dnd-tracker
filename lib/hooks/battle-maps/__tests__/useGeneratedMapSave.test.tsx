@@ -30,7 +30,14 @@ const input = {
     name: 'Forest 12x9',
 };
 
-const header = { cols: 12, rows: 9, gridType: 'square', background: null, plainGrid: true };
+const header = {
+    cols: 12,
+    rows: 9,
+    gridType: 'square',
+    background: null,
+    plainGrid: true,
+    opacity: 0.35,
+};
 
 const failure = async (
     save: (i: typeof input) => Promise<unknown>
@@ -103,7 +110,7 @@ describe('useGeneratedMapSave', () => {
     });
 
     it('removes the created map and the upload when the art save fails', async () => {
-        vi.mocked(saveMapArt).mockRejectedValue(new ApiError('conflict', 409));
+        vi.mocked(saveMapArt).mockRejectedValue(new ApiError('conflict', 409, '/api'));
 
         const { result } = setup();
 

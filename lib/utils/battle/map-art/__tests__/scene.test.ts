@@ -97,7 +97,7 @@ describe('hasSceneContent', () => {
         ['openings', { openings: { '1:1:e': { kind: 'door' as const, material: 'wood' } } }],
         ['blocked', { blocked: { '1:1': null } }],
         ['lights', { lights: [{ id: 'a', x: 1, y: 1, radius: 3, color: '#ffffff', intensity: 1 }] }],
-        ['stamps', { stamps: [{ id: 's', asset: 'bush', x: 1, y: 1, rot: 0, scale: 1, z: 1 }] }],
+        ['stamps', { stamps: [{ id: 's', asset: 'bush', x: 1, y: 1, rot: 0, scale: 1, flip: false, z: 1 }] }],
     ])('is true with %s', (_name, patch) => {
         expect(hasSceneContent({ ...emptyScene(), ...patch })).toBe(true);
     });
