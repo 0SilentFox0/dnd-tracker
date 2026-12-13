@@ -159,6 +159,8 @@
     "turnEnd": "End of turn"
   },
   "turn": {
+    "skipAsleep": "{name} is asleep — turn skipped",
+    "skipWaking": "{name} is waking up — turn skipped",
     "skipUnconscious": "{name} is unconscious — turn skipped",
     "recharged": "🔄 {pool} recharged ({roll})",
     "notRecharged": "🔄 {pool} did not recharge ({roll})",

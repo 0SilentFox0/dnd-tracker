@@ -20,6 +20,7 @@ export function processEndOfTurn(
     nextRound: number;
     participants?: BattleParticipant[];
     messages?: LogLine[];
+    sitOuts: BattleParticipant[];
 } {
     let order = initiativeOrder;
 
@@ -30,6 +31,8 @@ export function processEndOfTurn(
     let nextRound = currentRound;
 
     let attempts = 0;
+
+    const sitOuts: BattleParticipant[] = [];
 
     const maxAttempts = initiativeOrder.length;
 
@@ -67,6 +70,9 @@ export function processEndOfTurn(
             break;
         }
 
+        if (nextParticipant && isActive(nextParticipant))
+            sitOuts.push(nextParticipant);
+
         if (attempts >= maxAttempts) {
             if (initiativeOrder.some(isActive))
                 nextTurnIndex = idleTurnIndex(initiativeOrder);
@@ -78,6 +84,7 @@ export function processEndOfTurn(
     return {
         nextTurnIndex,
         nextRound,
+        sitOuts,
         ...(messages.length > 0 && { participants: order, messages }),
     };
 }

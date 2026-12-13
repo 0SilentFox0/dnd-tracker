@@ -91,6 +91,30 @@ function systemEntry(
     };
 }
 
+function pushSitOut(
+    st: LoopState,
+    env: LoopEnv,
+    p: BattleParticipant
+): void {
+    const { dormant, mazeWakeRound = 0 } = p.battleData;
+
+    if (!dormant && mazeWakeRound <= st.round) return;
+
+    st.log.push(
+        systemEntry(
+            st,
+            env,
+            st.round,
+            textRef(
+                dormant ? 'battleLog.turn.skipAsleep' : 'battleLog.turn.skipWaking',
+                { name: p.basicInfo.name }
+            ),
+            'skip-asleep',
+            [{ participantId: p.basicInfo.id, participantName: p.basicInfo.name }]
+        )
+    );
+}
+
 function roundTransition(
     st: LoopState,
     env: LoopEnv,
@@ -387,6 +411,8 @@ export function runAdvanceTurnLoop(
             );
         }
 
+        turnTransition.sitOuts.forEach((p) => pushSitOut(st, env, p));
+
         const previousRound = st.round;
 
         st.index = turnTransition.nextTurnIndex;
@@ -425,6 +451,8 @@ export function runAdvanceTurnLoop(
         }
 
         if (sitsOutTurn(nextParticipant, st.round)) {
+            pushSitOut(st, env, nextParticipant);
+
             if (!st.order.some((p) => takesTurn(p, st.round))) {
                 st.index = idleTurnIndex(st.order);
 
