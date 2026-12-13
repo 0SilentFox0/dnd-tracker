@@ -1,0 +1,102 @@
+// @vitest-environment happy-dom
+import type { ReactNode } from 'react';
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useEditorGenerator } from '../useEditorGenerator';
+
+import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { emptyScene } from '@/lib/utils/battle/map-art';
+import type { MapArtScene } from '@/types/battle-map';
+
+vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
+
+const dims = { cols: 12, rows: 12, gridType: 'square' as const };
+
+const withContent: MapArtScene = {
+    ...emptyScene(),
+    walls: { '1:1:e': 'stone' },
+};
+
+const confirm = vi.fn();
+
+const setup = (scene: MapArtScene | null, mapDims = dims) => {
+    const art = { scene, replaceScene: vi.fn(), setTool: vi.fn() };
+
+    const wrapper = ({ children }: { children: ReactNode }) => (
+        <ConfirmContext.Provider value={confirm as never}>{children}</ConfirmContext.Provider>
+    );
+
+    const hook = renderHook(() => useEditorGenerator({ art, dims: mapDims }), { wrapper });
+
+    return { ...hook, art };
+};
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    confirm.mockResolvedValue(true);
+});
+
+describe('useEditorGenerator', () => {
+    it('is closed without a preview, then previews the draft when opened', () => {
+        const { result, art } = setup(null);
+
+        expect(result.current.open).toBe(false);
+        expect(result.current.preview).toBeNull();
+
+        act(() => result.current.setOpen(true));
+
+        expect(result.current.open).toBe(true);
+        expect(result.current.preview?.scene).toBe(result.current.generator.draft.scene);
+        expect(art.setTool).toHaveBeenCalledWith(null);
+    });
+
+    it('applies without asking when the scene is empty', async () => {
+        const { result, art } = setup(emptyScene());
+
+        act(() => result.current.setOpen(true));
+
+        await act(() => result.current.apply());
+
+        expect(confirm).not.toHaveBeenCalled();
+        expect(art.replaceScene).toHaveBeenCalledWith(result.current.generator.draft.scene);
+        expect(result.current.open).toBe(false);
+    });
+
+    it('asks before replacing a scene with content and keeps it on cancel', async () => {
+        confirm.mockResolvedValue(false);
+
+        const { result, art } = setup(withContent);
+
+        act(() => result.current.setOpen(true));
+
+        await act(() => result.current.apply());
+
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(art.replaceScene).not.toHaveBeenCalled();
+        expect(result.current.open).toBe(true);
+    });
+
+    it('replaces after the confirmation', async () => {
+        const { result, art } = setup(withContent);
+
+        act(() => result.current.setOpen(true));
+
+        await act(() => result.current.apply());
+
+        expect(art.replaceScene).toHaveBeenCalledTimes(1);
+        expect(result.current.open).toBe(false);
+    });
+
+    it('does nothing without a draft scene', async () => {
+        const { result, art } = setup(null, { ...dims, gridType: 'hex' as const });
+
+        act(() => result.current.setOpen(true));
+
+        expect(result.current.preview).toBeNull();
+
+        await act(() => result.current.apply());
+
+        expect(art.replaceScene).not.toHaveBeenCalled();
+    });
+});

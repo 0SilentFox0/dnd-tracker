@@ -16,6 +16,7 @@ import {
     useActiveToolChip,
     useBattleMap,
     useBattleMapTiles,
+    useEditorGenerator,
     useMapArt,
     useMapArtEditor,
     useMapArtSave,
@@ -99,13 +100,21 @@ function EditorContent({
         artEditor
     );
 
+    const { cols, rows, gridType } = draft.editor.state.map;
+
+    const generator = useEditorGenerator({
+        art: artEditor,
+        dims: { cols, rows, gridType },
+    });
+
     const art = useMemo(
         () => ({
             editor: artEditor,
             save: artSave,
+            generator,
             ids: { campaignId, mapId: source.id },
         }),
-        [artEditor, artSave, campaignId, source.id]
+        [artEditor, artSave, generator, campaignId, source.id]
     );
 
     const tileSave = useTileSave(
@@ -169,16 +178,18 @@ function EditorContent({
 
     const { scene: artScene } = artEditor;
 
+    const shownScene = generator.preview?.scene ?? artScene;
+
     const derivedDoors = useMemo(
         () =>
-            artScene
-                ? deriveMechanics(artScene, {
+            shownScene
+                ? deriveMechanics(shownScene, {
                       cols: map.cols,
                       rows: map.rows,
                       gridType: map.gridType,
                   }).doors
                 : null,
-        [artScene, map.cols, map.rows, map.gridType]
+        [shownScene, map.cols, map.rows, map.gridType]
     );
 
     const previewMap = useMemo(() => {
@@ -224,21 +235,36 @@ function EditorContent({
 
     const { lights, stamps: stampsApi, revision: artRevision } = artEditor;
 
-    const artPreview = useMemo(
-        () =>
-            artScene
-                ? {
-                      mapId: source.id,
-                      scene: artScene,
-                      revision: artRevision,
-                      ...(artTool === 'light' && { lights }),
-                      ...(isStampTool(artTool) && {
-                          stamps: { mode: artTool, api: stampsApi },
-                      }),
-                  }
-                : null,
-        [artScene, artRevision, artTool, lights, stampsApi, source.id]
-    );
+    const { preview: generatorPreview } = generator;
+
+    const artPreview = useMemo(() => {
+        if (generatorPreview)
+            return {
+                mapId: source.id,
+                scene: generatorPreview.scene,
+                revision: artRevision + generatorPreview.revision,
+            };
+
+        return artScene
+            ? {
+                  mapId: source.id,
+                  scene: artScene,
+                  revision: artRevision,
+                  ...(artTool === 'light' && { lights }),
+                  ...(isStampTool(artTool) && {
+                      stamps: { mode: artTool, api: stampsApi },
+                  }),
+              }
+            : null;
+    }, [
+        generatorPreview,
+        artScene,
+        artRevision,
+        artTool,
+        lights,
+        stampsApi,
+        source.id,
+    ]);
 
     const artEdges = panel === 'art' ? artEditor.edgeEditing : null;
 

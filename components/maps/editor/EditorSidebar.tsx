@@ -20,6 +20,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type {
+    EditorGenerator,
     EditorPanel,
     useMapArtEditor,
     useMapArtSave,
@@ -43,6 +44,7 @@ export function EditorSidebar({
     art: {
         editor: ReturnType<typeof useMapArtEditor>;
         save: ReturnType<typeof useMapArtSave>;
+        generator: EditorGenerator;
         ids: { campaignId: string; mapId: string };
     };
     onSelectPanel: (panel: EditorPanel) => void;
@@ -135,7 +137,12 @@ export function EditorSidebar({
                 </div>
             </TabsContent>
             <TabsContent value="art">
-                <ArtPanel art={art.editor} artSave={art.save} ids={art.ids} />
+                <ArtPanel
+                    art={art.editor}
+                    artSave={art.save}
+                    generator={art.generator}
+                    ids={art.ids}
+                />
             </TabsContent>
             {!hex && (
                 <TabsContent value="objects">
