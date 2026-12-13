@@ -41,7 +41,7 @@ export function MyTurnDock({
     const { turn, dialogs } = my;
 
     const {
-        status: { actionUsed, attackLeft, bonusAvailable, exhausted },
+        status: { actionUsed, attackLeft, bonusAvailable, bonusSpellReady, exhausted },
     } = turn;
 
     const { open, set: setOpen } = dialogs.actions;
@@ -50,7 +50,9 @@ export function MyTurnDock({
         <ActionDock
             status={{
                 actionUsed: actionUsed && !attackLeft,
-                bonusAvailable,
+                bonusAvailable:
+                    bonusAvailable &&
+                    (my.bonusAvailable || my.hasGear || bonusSpellReady),
                 exhausted,
                 reactionAvailable: reactionAvailable(hero),
             }}
