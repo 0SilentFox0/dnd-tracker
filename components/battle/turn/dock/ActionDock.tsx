@@ -17,6 +17,7 @@ export type DockStatus = {
     actionUsed: boolean;
     bonusAvailable: boolean;
     reactionAvailable: boolean | null;
+    exhausted?: boolean;
 };
 
 export function ActionDock({
@@ -48,7 +49,8 @@ export function ActionDock({
     const spentLabel = t('spent');
 
     const exhausted =
-        status.actionUsed && (!economy.bonusAction || !status.bonusAvailable);
+        status.exhausted ??
+        (status.actionUsed && (!economy.bonusAction || !status.bonusAvailable));
 
     const actionsButton = (
         <HudButton
@@ -121,15 +123,18 @@ export function ActionDock({
                         ) : (
                             actionsButton
                         )}
-                        {exhausted && (
-                            <HudButton
-                                type="button"
-                                onClick={on.end}
-                                className="hud-sc min-h-10 rounded-xl border border-[#ecd78d] px-2 text-xs leading-tight tracking-[.06em] text-[#ecd78d] focus-visible:ring-2 focus-visible:outline-none"
-                            >
-                                {t('endTurn')}
-                            </HudButton>
-                        )}
+                        <HudButton
+                            type="button"
+                            onClick={on.end}
+                            className={cn(
+                                'hud-sc min-h-10 rounded-xl border px-2 text-xs leading-tight tracking-[.06em] focus-visible:ring-2 focus-visible:outline-none',
+                                exhausted
+                                    ? 'border-[#ecd78d] bg-[#ecd78d] text-[#211a14]'
+                                    : 'border-[#ecd78d]/60 text-[#ecd78d]'
+                            )}
+                        >
+                            {t('endTurn')}
+                        </HudButton>
                     </div>
                 </div>
             )}

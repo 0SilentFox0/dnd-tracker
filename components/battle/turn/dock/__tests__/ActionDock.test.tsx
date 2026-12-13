@@ -59,17 +59,22 @@ describe('ActionDock', () => {
         expect(screen.getByText('використано')).toBeTruthy();
     });
 
-    it('shows end turn only when no resources are left', () => {
+    it('end turn is always available and highlighted once exhausted', () => {
         const { rerender } = render(<ActionDock {...base} />);
 
-        expect(screen.queryByText('Кінець ходу')).toBeNull();
+        const idle = screen.getByText('Кінець ходу');
+
+        expect(idle.className).not.toContain('bg-[#ecd78d]');
 
         rerender(
             <ActionDock
                 {...base}
-                economy={{ bonusAction: false, reaction: false }}
-                status={{ ...base.status, actionUsed: true }}
+                status={{ ...base.status, exhausted: true }}
             />
+        );
+
+        expect(screen.getByText('Кінець ходу').className).toContain(
+            'bg-[#ecd78d]'
         );
 
         fireEvent.click(screen.getByText('Кінець ходу'));

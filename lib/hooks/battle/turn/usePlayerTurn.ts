@@ -212,6 +212,12 @@ export function usePlayerTurn(
             bonusAvailable: !participant.actionFlags.hasUsedBonusAction,
             bonusSpellReady: canCastBonusSpell(participant, bonusSpells),
             skipped: gateResult === 'skip',
+            exhausted: turnExhausted(participant, bonusSpells, battle.rules, {
+                canReturn,
+                coreActions: coreActionsOn(battle.rules),
+                bonusAction: actionEconomy.bonusAction,
+                round: battle.currentRound,
+            }),
         },
         actions,
         strikeAndReturn,
