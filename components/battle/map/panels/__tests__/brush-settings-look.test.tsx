@@ -130,7 +130,7 @@ describe('BrushSettingsCard environment and look panels', () => {
 
         const body = container.querySelector('[data-slot="brush-settings-body"]');
 
-        expect(card?.className).toContain('max-h-[calc(100%-3.5rem-14rem)]');
+        expect(card?.className).toContain('max-h-[max(8rem,calc(100%-3.5rem-14rem))]');
         expect(body?.className).toContain('overflow-y-auto');
         expect(body?.contains(screen.getByRole('button', { name: 'Скинути' }))).toBe(true);
     });
