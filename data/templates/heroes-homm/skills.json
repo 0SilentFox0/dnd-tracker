@@ -2026,6 +2026,22 @@
         ]
       },
       {
+        "id": "ivan-ranged-damage",
+        "name": "Marksman Balance",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "ranged"
+            },
+            "percent": -15
+          }
+        ]
+      },
+      {
         "id": "ivan-first-shot",
         "name": "First Shot",
         "trigger": {

@@ -469,6 +469,7 @@
   "skills/personal-isabel/description": {"text":"На початку бою всі союзники отримують +2 ініціативи і +10 % шкоди на 2 раунди.","en":"At the start of battle, all allies gain +2 initiative and +10% damage for 2 rounds."},
   "skills/personal-isabel/name": {"text":"Ізабель: Сурми світанку","en":"Isabel: Horns of Dawn"},
   "skills/personal-ivan/abilities[#ivan-first-shot].name": {"text":"Перший постріл","en":"First Shot"},
+  "skills/personal-ivan/abilities[#ivan-ranged-damage].name": {"text":"Вправний лучник: баланс","en":"Marksman Balance"},
   "skills/personal-ivan/abilities[#ivan-swift].name": {"text":"Перший постріл: швидкість","en":"First Shot: Speed"},
   "skills/personal-ivan/appearanceDescription": {"text":"Айвен рухається ще до того, як сурми встигають прозвучати: тятива вже натягнута, погляд уже знайшов ціль. Перша стріла летить у тиші, поки вороги тільки тягнуться до зброї.","en":"Ivan moves before the horns can sound: the bowstring is already drawn, his gaze has already found the target. The first arrow flies in silence while the enemies are only reaching for their weapons."},
   "skills/personal-ivan/description": {"text":"Ініціатива 999 — Айвен завжди ходить першим. Перша дальня атака бою — з перевагою.","en":"Initiative 999: Ivan always goes first. The first ranged attack of the battle has advantage."},

@@ -186,6 +186,18 @@ export const PERSONAL: LibraryPersonal[] = [
                 ],
             },
             {
+                id: 'ivan-ranged-damage',
+                name: 'Вправний лучник: баланс',
+                trigger: { event: 'passive' },
+                effects: [
+                    {
+                        kind: 'damageBonus',
+                        filter: { kind: 'ranged' },
+                        percent: -15,
+                    },
+                ],
+            },
+            {
                 id: 'ivan-first-shot',
                 name: 'Перший постріл',
                 trigger: {
