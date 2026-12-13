@@ -186,12 +186,12 @@ export function SideRail({
                 aria-label={labels.nav}
                 className="flex min-h-full flex-col gap-3 px-3 pb-3"
             >
-                <div className="flex h-12 shrink-0 items-center">
+                <div className="-mx-3 box-border flex h-[var(--rail-top)] shrink-0 items-center border-b border-hud-rule px-3">
                     <WithTip label={brand.label} show={!expanded}>
                         <a
                             href={brand.href}
                             aria-label={brand.label}
-                            className={cn(ITEM, 'h-10')}
+                            className={cn(ITEM, 'h-11 px-1')}
                         >
                             {brand.mark}
                             <span

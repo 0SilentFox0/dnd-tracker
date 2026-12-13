@@ -99,10 +99,11 @@ export function CampaignRailFrame({
             {!hidden && (
                 <aside
                     className={cn(
-                        'print:hidden sticky hidden w-[var(--side-rail-w)] bg-hud-page shrink-0 overflow-x-hidden overflow-y-auto border-r border-hud-rule transition-[width] duration-[var(--motion-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:block',
+                        'print:hidden sticky hidden w-[var(--side-rail-w)] bg-hud-page shrink-0 overflow-x-hidden overflow-y-auto transition-[width] duration-[var(--motion-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:block',
+                        'after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:w-px after:bg-hud-rule',
                         inShell
-                            ? 'top-0 h-dvh'
-                            : 'top-[var(--rail-top)] h-[calc(100dvh-var(--rail-top))]'
+                            ? 'top-0 h-dvh after:top-[var(--rail-top)]'
+                            : 'top-[var(--rail-top)] h-[calc(100dvh-var(--rail-top))] after:top-0'
                     )}
                 >
                     <SideRail
@@ -116,7 +117,7 @@ export function CampaignRailFrame({
                         brand={{
                             href: LANDING_PATH[locale] ?? '/',
                             label: BRAND.name,
-                            mark: <BrandMark className="size-8 shrink-0" />,
+                            mark: <BrandMark className="size-10 shrink-0" />,
                         }}
                         expansion={{
                             expanded,
