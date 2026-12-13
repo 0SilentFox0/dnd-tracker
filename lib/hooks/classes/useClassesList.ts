@@ -5,8 +5,17 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { useClasses, useCreateClass, useDeleteClass } from './useClasses';
 
-import { useLibraryList } from '@/lib/hooks/common';
-import type { ClassFormData } from '@/types/classes';
+import { CLASS_CASTERS } from '@/lib/constants/classes';
+import { useLibraryList, useRailGroups, useSearch } from '@/lib/hooks/common';
+import { classCatalogStats } from '@/lib/utils/classes/catalog-stats';
+import type { ClassFormData, GameClassData } from '@/types/classes';
+
+const searchFields = (c: GameClassData) => [
+    c.name,
+    ...c.subclasses.map((s) => s.name),
+];
+
+const casterOf = (c: GameClassData) => c.caster;
 
 export function useClassesList(campaignId: string) {
     const t = useTranslations('classes');
@@ -30,8 +39,23 @@ export function useClassesList(campaignId: string) {
         return [...list.items].sort((a, b) => collator.compare(a.name, b.name));
     }, [list.items, locale]);
 
+    const search = useSearch(classes, searchFields);
+
+    const { groups, visible, rail } = useRailGroups(
+        search.items,
+        casterOf,
+        CLASS_CASTERS
+    );
+
+    const stats = useMemo(() => classCatalogStats(classes), [classes]);
+
     return {
         classes,
+        visible,
+        groups,
+        stats,
+        rail,
+        search,
         isLoading: list.isLoading,
         createDialog: list.createDialog,
         actions: {

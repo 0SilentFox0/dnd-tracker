@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useClassesList } from '../useClassesList';
@@ -7,10 +7,10 @@ import { useClassesList } from '../useClassesList';
 vi.mock('../useClasses', () => ({
     useClasses: () => ({
         data: [
-            { id: 'w', name: 'Чарівник' },
-            { id: 'b', name: 'Варвар' },
-            { id: 'a', name: 'Бард' },
-            { id: 'f', name: 'Воїн' },
+            { id: 'w', name: 'Чарівник', caster: 'full', subclasses: [], features: [] },
+            { id: 'b', name: 'Варвар', caster: 'none', subclasses: [], features: [] },
+            { id: 'a', name: 'Бард', caster: 'full', subclasses: [], features: [] },
+            { id: 'f', name: 'Воїн', caster: 'none', subclasses: [], features: [] },
         ],
         isLoading: false,
     }),
@@ -22,7 +22,8 @@ vi.mock('next-intl', async (orig) => ({
     useLocale: () => 'uk',
     useTranslations: () => (key: string) => key,
 }));
-vi.mock('@/lib/hooks/common', () => ({
+vi.mock('@/lib/hooks/common', async (orig) => ({
+    ...(await orig<object>()),
     useLibraryList: ({ query }: { query: { data: unknown[] } }) => ({
         items: query.data,
         isLoading: false,
@@ -40,6 +41,22 @@ describe('useClassesList', () => {
             'Бард',
             'Варвар',
             'Воїн',
+            'Чарівник',
+        ]);
+    });
+
+    it('groups by caster type in the canonical order and filters by rail', () => {
+        const { result } = renderHook(() => useClassesList('c1'));
+
+        expect(result.current.groups.map((g) => g.name)).toEqual([
+            'none',
+            'full',
+        ]);
+        expect(result.current.stats.classes).toBe(4);
+
+        act(() => result.current.rail.select('full'));
+        expect(result.current.visible.map((c) => c.name)).toEqual([
+            'Бард',
             'Чарівник',
         ]);
     });

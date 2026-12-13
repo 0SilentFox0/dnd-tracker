@@ -74,6 +74,7 @@ export {
     usePusherChannel,
     usePusherConnection,
 } from './usePusherChannel';
+export { type RailGroup, useRailGroups } from './useRailGroups';
 export { useReducedMotion } from './useReducedMotion';
 export { useRovingIndex } from './useRovingIndex';
 export { useRowKeys } from './useRowKeys';

@@ -12,7 +12,16 @@
     "newClass": "Новий клас",
     "loading": "Завантаження класів…",
     "emptyTitle": "Ще немає класів",
-    "emptyDescription": "Створіть перший клас."
+    "emptyDescription": "Створіть перший клас.",
+    "searchLabel": "Пошук класів",
+    "searchPlaceholder": "Пошук за класом або підкласом",
+    "railLabel": "Заклинання",
+    "railAll": "Усі",
+    "stats": {
+      "classes": "Класи",
+      "subclasses": "Підкласи",
+      "features": "Риси"
+    }
   },
   "card": {
     "subclasses": "{count, plural, one {# підклас} few {# підкласи} many {# підкласів} other {# підкласу}}"

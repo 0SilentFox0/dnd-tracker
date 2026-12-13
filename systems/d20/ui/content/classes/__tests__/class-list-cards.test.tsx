@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BackgroundCard } from '../../backgrounds/BackgroundCard';
 import { BackgroundsList } from '../../backgrounds/BackgroundsList';
-import { ClassCard } from '../ClassCard';
 import { ClassesList } from '../ClassesList';
+import { ClassRow } from '../ClassRow';
 
 import { useBackgroundsList } from '@/lib/hooks/backgrounds';
 import { useClassesList } from '@/lib/hooks/classes';
@@ -46,12 +46,12 @@ const background = (over: Partial<BackgroundData> = {}): BackgroundData => ({
     ...over,
 });
 
-describe('ClassCard', () => {
+describe('ClassRow', () => {
     afterEach(cleanup);
 
     it('shows hit die, caster type and the subclass count with names', () => {
         render(
-            <ClassCard
+            <ClassRow
                 campaignId="c1"
                 gameClass={makeClass({
                     name: 'Wizard',
@@ -74,9 +74,9 @@ describe('ClassCard', () => {
     it('links to the editor', () => {
         const gameClass = makeClass({ id: 'k1', name: 'Rogue' });
 
-        render(<ClassCard campaignId="c1" gameClass={gameClass} />);
+        render(<ClassRow campaignId="c1" gameClass={gameClass} />);
 
-        expect(screen.getByRole('link', { name: 'Rogue' })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: 'Редагувати' })).toHaveAttribute(
             'href',
             '/campaigns/c1/dm/classes/k1'
         );
@@ -123,6 +123,11 @@ describe('BackgroundCard', () => {
 const classesList = (over: Partial<ReturnType<typeof useClassesList>> = {}) =>
     ({
         classes: [],
+        visible: [],
+        groups: [],
+        stats: { classes: 0, subclasses: 0, features: 0 },
+        rail: { selected: null, select: vi.fn() },
+        search: { query: { value: '', set: vi.fn() }, items: [], isActive: false },
         isLoading: false,
         createDialog: { open: false, setOpen: vi.fn() },
         actions: { createClass: vi.fn(), deleteClass: vi.fn() },
@@ -170,6 +175,40 @@ const bgList = (items: BackgroundData[], isLoading = false) =>
         create: vi.fn(),
         remove: vi.fn(),
     }) as unknown as ReturnType<typeof useBackgroundsList>;
+
+describe('ClassesList catalog', () => {
+    beforeEach(() => vi.mocked(useClassesList).mockReset());
+    afterEach(cleanup);
+
+    it('shows the banner stats, caster rail and rows once classes exist', () => {
+        const wizard = makeClass({ id: 'w', name: 'Wizard', caster: 'full' });
+
+        vi.mocked(useClassesList).mockReturnValue(
+            classesList({
+                classes: [wizard],
+                visible: [wizard],
+                groups: [{ name: 'full', items: [wizard] }],
+                stats: { classes: 1, subclasses: 4, features: 9 },
+            })
+        );
+        render(<ClassesList campaignId="c1" />);
+        expect(screen.getByRole('group').textContent).toContain('9');
+        expect(screen.getByRole('tree').textContent).toContain(
+            'Повний заклинач'
+        );
+        expect(screen.getByRole('heading', { name: 'Wizard' })).toBeTruthy();
+    });
+
+    it('shows the search empty state when the filter hides everything', () => {
+        const wizard = makeClass({ id: 'w', name: 'Wizard' });
+
+        vi.mocked(useClassesList).mockReturnValue(
+            classesList({ classes: [wizard], visible: [] })
+        );
+        render(<ClassesList campaignId="c1" />);
+        expect(screen.queryByText('Wizard')).toBeNull();
+    });
+});
 
 describe('BackgroundsList', () => {
     beforeEach(() => vi.mocked(useBackgroundsList).mockReset());

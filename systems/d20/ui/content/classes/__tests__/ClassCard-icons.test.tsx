@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ClassCard } from '@/systems/d20/ui/content/classes/ClassCard';
+import { ClassRow } from '@/systems/d20/ui/content/classes/ClassRow';
 import { Items } from '@/systems/d20/ui/content/classes/progression/ProgressionRowView';
 import { SubclassesEditor } from '@/systems/d20/ui/content/classes/SubclassesEditor';
 import type { ClassFormData, GameClassData } from '@/types/classes';
@@ -45,9 +45,9 @@ const cls = (over: Partial<GameClassData>) =>
 describe('class icons', () => {
     afterEach(cleanup);
 
-    it('ClassCard shows class and subclass icons', () => {
+    it('ClassRow shows class and subclass icons', () => {
         const { container } = render(
-            <ClassCard
+            <ClassRow
                 gameClass={cls({
                     icon: 'https://x/c.webp',
                     subclasses: [
@@ -75,9 +75,9 @@ describe('class icons', () => {
         expect(screen.getByAltText('Champion')).toBeTruthy();
     });
 
-    it('ClassCard falls back to the initial without an icon', () => {
+    it('ClassRow falls back to the initial without an icon', () => {
         const { container } = render(
-            <ClassCard gameClass={cls({})} campaignId="c" onDelete={() => {}} />
+            <ClassRow gameClass={cls({})} campaignId="c" onDelete={() => {}} />
         );
 
         expect(container.querySelectorAll('img')).toHaveLength(0);
