@@ -139,3 +139,31 @@ describe('turnExhausted · дії 5e', () => {
         ).toBe(false);
     });
 });
+
+describe('turnExhausted · бонусна дія', () => {
+    it('правила без бонусної дії: невикористаний слот не тримає хід', () => {
+        const p = createMockParticipant();
+
+        const spent = {
+            ...p,
+            actionFlags: { ...p.actionFlags, hasUsedAction: true },
+        };
+
+        expect(
+            turnExhausted(spent, [], DEFAULT_RULES, { bonusAction: false })
+        ).toBe(true);
+    });
+
+    it('бонусне закляття з вичерпаним слотом не тримає хід', () => {
+        const p = createMockParticipant();
+
+        const spent = {
+            ...p,
+            actionFlags: { ...p.actionFlags, hasUsedAction: true },
+        };
+
+        expect(
+            turnExhausted(spent, [{ level: 1, cost: 'bonusAction' }], DEFAULT_RULES)
+        ).toBe(true);
+    });
+});

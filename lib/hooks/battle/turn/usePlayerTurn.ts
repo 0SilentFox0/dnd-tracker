@@ -4,6 +4,7 @@ import { useEffect, useMemo, useReducer, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BattleStatus } from '@/lib/constants/battle';
+import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import {
     useBattleSceneActions,
     useBattleSceneData,
@@ -39,6 +40,8 @@ export function usePlayerTurn(
     const { battle, readBattle } = useBattleSceneData();
 
     const { actions: sceneActions } = useBattleSceneActions();
+
+    const { actionEconomy } = useBattleRules();
 
     const confirm = useConfirm();
 
@@ -132,6 +135,8 @@ export function usePlayerTurn(
                 turnExhausted(fresh(), bonusSpells, battle.rules, {
                     canReturn: canReturnNow(),
                     coreActions: coreActionsOn(battle.rules),
+                    bonusAction: actionEconomy.bonusAction,
+                    round: battle.currentRound,
                 })
             )
                 dispatch({ type: 'EXHAUSTED' });
