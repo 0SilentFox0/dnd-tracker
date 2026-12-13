@@ -7,7 +7,7 @@ import type { MapLight } from '@/types/battle-grid';
 export const AMBIENT_DARKNESS: Record<LightLevel, number> = {
     bright: 0,
     dim: 0.45,
-    darkness: 0.82,
+    darkness: 0.65,
 };
 
 const GLOW_ALPHA = 0.3;
