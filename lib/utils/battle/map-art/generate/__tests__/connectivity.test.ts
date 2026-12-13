@@ -223,6 +223,18 @@ describe('walls that isolate a region', () => {
         expect(d.walls[doors[0]]).toBeDefined();
     });
 
+    it('keeps a stamp inside the sealed room and punches a door instead', () => {
+        const { d } = enclosed();
+
+        d.stamps = [makeStamp(boulder, 4, 3, { id: 'in-0', rot: 0, flip: false })];
+
+        run(d);
+
+        expect(components(d)).toHaveLength(1);
+        expect(d.stamps.map((x) => x.id)).toEqual(['in-0']);
+        expect(Object.values(d.openings).filter((o) => o.kind === 'door')).toHaveLength(1);
+    });
+
     it('opens a window rather than leaving a window-only room sealed', () => {
         const { d, edges } = enclosed();
 

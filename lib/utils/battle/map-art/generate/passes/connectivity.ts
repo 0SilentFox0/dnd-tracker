@@ -160,6 +160,9 @@ export const connectivityPass: Pass = (d) => {
             regs.forEach((r) => (parent[find(r)] = find(regs[0])));
         }
 
+        // a door beats dropping stamps when walls alone seal a region
+        if (!drop.size && punchDoors(d, comps, owner, main)) continue;
+
         // tier 2: a thicker wall, so free the stamps bordering a non-main region, lowest priority first
         const borders = (si: number) => [...touching(perStamp[si])].some((o) => o !== main);
 
@@ -169,15 +172,11 @@ export const connectivityPass: Pass = (d) => {
             order.filter((si) => keepOf(si) <= top && borders(si)).forEach((si) => drop.add(si));
         }
 
-        if (!drop.size) {
-            if (punchDoors(d, comps, owner, main)) continue;
-
-            break;
-        }
+        if (!drop.size) break;
 
         d.stamps = d.stamps.filter((_, si) => !drop.has(si));
     }
 
-    // guaranteed fallback: with no stamps the map is one region
+    // last resort: without stamps only wall edges can still split the map
     d.stamps = [];
 };
