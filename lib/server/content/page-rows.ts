@@ -11,3 +11,9 @@ export const findRaceRow = (campaignId: string, raceId: string) =>
 
 export const findBackgroundRow = (campaignId: string, backgroundId: string) =>
     prisma.background.findFirst({ where: { id: backgroundId, campaignId } });
+
+export const findSpellGroupRow = (campaignId: string, groupId: string) =>
+    prisma.spellGroup.findFirst({
+        where: { id: groupId, campaignId },
+        select: { id: true, name: true, color: true, icon: true },
+    });

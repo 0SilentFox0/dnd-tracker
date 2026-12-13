@@ -181,7 +181,7 @@ export const ROUTE_SCOPES = {
     '[id]/dm/spells/[spellId]/edit': SPELL_FORM,
     '[id]/dm/spells/new': SPELL_FORM,
     '[id]/dm/spell-groups': CONTENT_LIST,
-    '[id]/dm/spell-groups/[groupId]': ['contentLibrary'],
+    '[id]/dm/spell-groups/[groupId]': CONTENT_LIST,
     '[id]/dm/races': CONTENT_EDIT,
     '[id]/dm/races/[raceId]': EDITOR,
     '[id]/dm/classes': [...SYSTEM_SECTION, 'reference'],
@@ -283,9 +283,24 @@ const UNIT_VIEW_DROP = [
     'spellEditor',
 ] as const satisfies readonly Namespace[];
 
+const SPELL_GROUP_EDIT_DROP = [
+    'races',
+    'classes',
+    'feats',
+    'backgrounds',
+    'skills',
+    'artifacts',
+    'choices',
+    'compendium',
+    'contentImport',
+    'contentCopy',
+    ...PACKS.abilityDisplay,
+] as const satisfies readonly Namespace[];
+
 const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
     '[id]/dm/spells': SPELL_LIST_DROP,
     '[id]/dm/spells/[spellId]': SPELL_VIEW_DROP,
+    '[id]/dm/spell-groups/[groupId]': SPELL_GROUP_EDIT_DROP,
     '[id]/dm/units': UNIT_LIST_DROP,
     '[id]/dm/units/[unitId]': UNIT_VIEW_DROP,
     '[id]/dm/spells/[spellId]/edit': FORM_UNREAD,

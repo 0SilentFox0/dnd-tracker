@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 
 import { SpellGroupForm } from '@/components/spells/groups/SpellGroupForm';
-import { prisma } from '@/lib/db';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { findSpellGroupRow } from '@/lib/server/content/page-rows';
 
 export default async function EditSpellGroupPage({
     params,
@@ -13,10 +13,7 @@ export default async function EditSpellGroupPage({
 
     await requireCampaignDM(id);
 
-    const row = await prisma.spellGroup.findFirst({
-        where: { id: groupId, campaignId: id },
-        select: { id: true, name: true, color: true, icon: true },
-    });
+    const row = await findSpellGroupRow(id, groupId);
 
     if (!row) redirect(`/campaigns/${id}/dm/spell-groups`);
 
