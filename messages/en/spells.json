@@ -332,7 +332,8 @@
       "raincloud": "-{value}",
       "might": "+attack",
       "siphon": "-{value}% damage",
-      "stoneskin": "+AC"
+      "stoneskin": "+AC",
+      "miss": "Miss"
     },
     "previewUnits": {
       "caster": "Sorceress",

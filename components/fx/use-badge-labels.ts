@@ -34,8 +34,10 @@ export function useFxBadgeLabels(fx?: SystemFx): FxBadgeLabels {
         ? text(fx.badges.stoneskin)
         : t('stoneskin');
 
+    const miss = fx?.badges?.miss ? text(fx.badges.miss) : t('miss');
+
     return useMemo(
-        () => ({ thorns, rust, raincloud, might, siphon, stoneskin }),
-        [thorns, rust, raincloud, might, siphon, stoneskin]
+        () => ({ thorns, rust, raincloud, might, siphon, stoneskin, miss }),
+        [thorns, rust, raincloud, might, siphon, stoneskin, miss]
     );
 }

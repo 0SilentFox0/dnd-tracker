@@ -1,3 +1,4 @@
+import { showMissLabel } from './miss-label';
 import type { FxAnimation } from './types';
 
 import { lungeOffset } from '@/components/fx/runtime/geometry';
@@ -20,6 +21,7 @@ export const melee: FxAnimation = async ({
     to,
     actorEl,
     palette,
+    labels,
 }) => {
     const target = to[0];
 
@@ -84,5 +86,7 @@ export const melee: FxAnimation = async ({
         );
     }
 
-    await Promise.all([...cuts, ...sparks, move, wait(stage, 600)]);
+    const label = spec.hit ? [] : [showMissLabel(stage, target, labels.miss)];
+
+    await Promise.all([...cuts, ...sparks, ...label, move, wait(stage, 600)]);
 };
