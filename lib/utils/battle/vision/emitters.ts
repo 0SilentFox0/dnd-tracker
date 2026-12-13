@@ -8,6 +8,13 @@ import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
+export const onMapAndActive = (p: BattleParticipant): boolean =>
+    isActive(p) &&
+    p.battleData.position !== undefined &&
+    !p.battleData.reserved &&
+    !isEscaped(p) &&
+    !isOffMap(p);
+
 export function lightEmitters(
     participants: BattleParticipant[],
     map: Pick<BattleMapConfig, 'gridType'> | null | undefined
@@ -15,14 +22,7 @@ export function lightEmitters(
     const grid = gridOf(map);
 
     return participants.flatMap((p) => {
-        if (
-            !isActive(p) ||
-            p.battleData.position === undefined ||
-            p.battleData.reserved ||
-            isEscaped(p) ||
-            isOffMap(p)
-        )
-            return [];
+        if (!onMapAndActive(p)) return [];
 
         const cells = cellsOf(p, grid);
 
