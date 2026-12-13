@@ -6,7 +6,16 @@
     "loading": "Завантаження рас…",
     "emptyTitle": "Ще немає рас",
     "emptyDescription": "Створіть першу расу.",
-    "searchLabel": "Пошук рас"
+    "searchLabel": "Пошук рас",
+    "searchPlaceholder": "Пошук за назвою раси",
+    "railLabel": "Тип істоти",
+    "railAll": "Усі",
+    "noType": "Без типу",
+    "stats": {
+      "races": "Раси",
+      "traits": "Риси",
+      "types": "Типи"
+    }
   },
   "card": {
     "availableSkills": "Доступні навики:",

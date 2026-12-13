@@ -6,7 +6,16 @@
     "loading": "Loading races…",
     "emptyTitle": "No races yet",
     "emptyDescription": "Create the first race.",
-    "searchLabel": "Search races"
+    "searchLabel": "Search races",
+    "searchPlaceholder": "Search by race name",
+    "railLabel": "Creature type",
+    "railAll": "All",
+    "noType": "No type",
+    "stats": {
+      "races": "Races",
+      "traits": "Traits",
+      "types": "Types"
+    }
   },
   "card": {
     "availableSkills": "Available skills:",
