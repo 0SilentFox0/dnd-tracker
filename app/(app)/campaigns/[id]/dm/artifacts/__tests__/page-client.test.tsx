@@ -93,10 +93,9 @@ describe('DMArtifactsPageClient', () => {
 
     it('forwards search input', async () => {
         await renderPage();
-        fireEvent.change(
-            screen.getByPlaceholderText('Search by name or set'),
-            { target: { value: 'ba' } }
-        );
+        fireEvent.change(screen.getByPlaceholderText('Search by name or set'), {
+            target: { value: 'ba' },
+        });
         expect(h.setQuery).toHaveBeenCalledWith('ba');
     });
 });

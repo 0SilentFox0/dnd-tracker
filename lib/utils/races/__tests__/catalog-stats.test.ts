@@ -41,7 +41,10 @@ describe('raceCatalogStats', () => {
         const ability = {} as never;
 
         const stats = raceCatalogStats([
-            race({ passiveAbility: typed('Fey'), abilities: [ability, ability] }),
+            race({
+                passiveAbility: typed('Fey'),
+                abilities: [ability, ability],
+            }),
             race({ passiveAbility: typed('Fey'), abilities: [ability] }),
             race({ passiveAbility: typed('Beast') }),
             race({}),

@@ -36,7 +36,8 @@ export function BackgroundsList({ campaignId }: { campaignId: string }) {
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
-                            kind="backgrounds" iconOnly
+                            kind="backgrounds"
+                            iconOnly
                         />
                         <Button onClick={() => list.createDialog.setOpen(true)}>
                             <Plus className="mr-2 h-4 w-4" />

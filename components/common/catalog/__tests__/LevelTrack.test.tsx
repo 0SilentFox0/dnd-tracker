@@ -18,11 +18,15 @@ describe('LevelTrack', () => {
             />
         );
 
-        expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(
-            ['Novice', 'Adept', 'Master']
-        );
-        expect(container.querySelectorAll('[data-slot="level-node"]')).toHaveLength(3);
-        expect(container.querySelectorAll('[data-slot="level-link"]')).toHaveLength(2);
+        expect(
+            screen.getAllByRole('listitem').map((li) => li.textContent)
+        ).toEqual(['Novice', 'Adept', 'Master']);
+        expect(
+            container.querySelectorAll('[data-slot="level-node"]')
+        ).toHaveLength(3);
+        expect(
+            container.querySelectorAll('[data-slot="level-link"]')
+        ).toHaveLength(2);
     });
 
     it('renders nothing without levels', () => {

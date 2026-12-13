@@ -21,7 +21,11 @@ export function SkillsListActions({
 
     return (
         <>
-            <ContentTransferButtons campaignId={campaignId} kind="skills" iconOnly />
+            <ContentTransferButtons
+                campaignId={campaignId}
+                kind="skills"
+                iconOnly
+            />
             <Button
                 variant="outline"
                 className="text-xs whitespace-nowrap sm:text-sm"

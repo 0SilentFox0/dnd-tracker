@@ -89,10 +89,7 @@ export { tabDirection, useTabDirection } from './useTabDirection';
 export { useTimeZoneSetting } from './useTimeZoneSetting';
 export { type Toast, useToasts } from './useToasts';
 export { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
-export {
-    type DraftStatus,
-    useVersionedDraft,
-} from './useVersionedDraft';
+export { type DraftStatus, useVersionedDraft } from './useVersionedDraft';
 export {
     DRAG_THRESHOLD,
     useViewport,

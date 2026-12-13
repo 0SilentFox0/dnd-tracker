@@ -57,7 +57,8 @@ export function DMRacesPageClient({
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
-                            kind="races" iconOnly
+                            kind="races"
+                            iconOnly
                         />
                         <Button
                             onClick={() => list.createDialog.setOpen(true)}

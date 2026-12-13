@@ -7,10 +7,34 @@ import { useClassesList } from '../useClassesList';
 vi.mock('../useClasses', () => ({
     useClasses: () => ({
         data: [
-            { id: 'w', name: 'Чарівник', caster: 'full', subclasses: [], features: [] },
-            { id: 'b', name: 'Варвар', caster: 'none', subclasses: [], features: [] },
-            { id: 'a', name: 'Бард', caster: 'full', subclasses: [], features: [] },
-            { id: 'f', name: 'Воїн', caster: 'none', subclasses: [], features: [] },
+            {
+                id: 'w',
+                name: 'Чарівник',
+                caster: 'full',
+                subclasses: [],
+                features: [],
+            },
+            {
+                id: 'b',
+                name: 'Варвар',
+                caster: 'none',
+                subclasses: [],
+                features: [],
+            },
+            {
+                id: 'a',
+                name: 'Бард',
+                caster: 'full',
+                subclasses: [],
+                features: [],
+            },
+            {
+                id: 'f',
+                name: 'Воїн',
+                caster: 'none',
+                subclasses: [],
+                features: [],
+            },
         ],
         isLoading: false,
     }),

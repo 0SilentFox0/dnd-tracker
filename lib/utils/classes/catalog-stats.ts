@@ -6,9 +6,7 @@ export interface ClassCatalogStats {
     features: number;
 }
 
-export function classCatalogStats(
-    classes: GameClassData[]
-): ClassCatalogStats {
+export function classCatalogStats(classes: GameClassData[]): ClassCatalogStats {
     let subclasses = 0;
 
     let features = 0;
@@ -17,8 +15,7 @@ export function classCatalogStats(
         subclasses += gameClass.subclasses.length;
         features += gameClass.features.length;
 
-        for (const sub of gameClass.subclasses)
-            features += sub.features.length;
+        for (const sub of gameClass.subclasses) features += sub.features.length;
     }
 
     return { classes: classes.length, subclasses, features };

@@ -61,7 +61,8 @@ export function DMArtifactsPageClient({
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
-                            kind="artifacts" iconOnly
+                            kind="artifacts"
+                            iconOnly
                         />
                         <DeleteAllArtifactsButton
                             campaignId={campaignId}
@@ -112,7 +113,6 @@ export function DMArtifactsPageClient({
             }
             hint={<OnboardingHint id="dm.artifacts" />}
         >
-
             {catalog.isLoading && catalog.isEmpty ? (
                 <LoadingState count={6} label={t('page.loading')} />
             ) : catalog.isEmpty ? (

@@ -17,10 +17,9 @@ vi.mock('@/lib/hooks/common', async (importActual) => ({
     ...(await importActual<typeof import('@/lib/hooks/common')>()),
     useCanEditContent: () => h.writable,
 }));
-vi.mock(
-    '@/systems/d20/ui/content/backgrounds/CreateBackgroundDialog',
-    () => ({ CreateBackgroundDialog: () => null })
-);
+vi.mock('@/systems/d20/ui/content/backgrounds/CreateBackgroundDialog', () => ({
+    CreateBackgroundDialog: () => null,
+}));
 vi.mock('@/systems/d20/ui/content/backgrounds/BackgroundRow', () => ({
     BackgroundRow: ({ background }: { background: { name: string } }) => (
         <div>{background.name}</div>
