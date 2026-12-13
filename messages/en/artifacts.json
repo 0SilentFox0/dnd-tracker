@@ -30,7 +30,12 @@
     "searchPlaceholder": "Search by name or set",
     "setsSection": "Artifact sets",
     "ungroupedSection": "Artifacts without a set",
-    "emptyHint": "Create an artifact or import a ready list with the Import button above."
+    "emptyHint": "Create an artifact or import a ready list with the Import button above.",
+    "stats": {
+      "artifacts": "Artifacts",
+      "sets": "Sets",
+      "slots": "Slots in use"
+    }
   },
   "card": {
     "slotChangeFailed": "Failed to change the slot",
@@ -70,7 +75,12 @@
     "noSet": "No set",
     "description": "Description",
     "descriptionPlaceholder": "Short artifact description",
-    "icon": "Icon (URL from the internet)"
+    "icon": "Icon (URL from the internet)",
+    "sections": {
+      "identity": "Identity",
+      "story": "Description",
+      "appearance": "Appearance"
+    }
   },
   "weapon": {
     "title": "Weapon",

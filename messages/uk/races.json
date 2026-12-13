@@ -6,18 +6,21 @@
     "loading": "Завантаження рас…",
     "emptyTitle": "Ще немає рас",
     "emptyDescription": "Створіть першу расу.",
-    "searchLabel": "Пошук рас"
+    "searchLabel": "Пошук рас",
+    "searchPlaceholder": "Пошук за назвою або типом",
+    "railLabel": "Тип істоти",
+    "railAll": "Усі",
+    "noType": "Без типу",
+    "stats": {
+      "races": "Раси",
+      "traits": "Риси",
+      "types": "Типи"
+    }
   },
   "card": {
-    "availableSkills": "Доступні навики:",
+    "abilitiesCount": "Здібності: {count}",
     "skillsCount": "Скілів: {count}",
-    "disabledCount": "Відключені: {count}",
-    "statModifiers": "Модифікатори характеристик:",
-    "modBonus": "Бонус",
-    "modNonNegative": "Невід'ємне (мін. 0)",
-    "modAlwaysZero": "Завжди 0",
-    "statImprovements": "Покращення характеристик:",
-    "noPassive": "Пасивна здібність не вказана"
+    "disabledCount": "Відключені: {count}"
   },
   "passive": {
     "title": "Вроджені риси:",
@@ -37,6 +40,10 @@
     "error": "Не вдалося зберегти расу"
   },
   "form": {
+    "sections": {
+      "identity": "Основне",
+      "passive": "Вроджена пасивка"
+    },
     "tabs": {
       "stats": "Характеристики",
       "choices": "Вибори й лінії"

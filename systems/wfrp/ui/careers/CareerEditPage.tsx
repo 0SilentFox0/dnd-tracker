@@ -1,18 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useDeferredValue } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { CareerForm } from './CareerForm';
 
 import { HudFormMenu } from '@/components/hud';
-import { HudFormPage } from '@/components/hud/form';
+import { HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { useDeleteCareer } from '@/systems/wfrp/hooks/careers';
+import { useCareerForm, useDeleteCareer } from '@/systems/wfrp/hooks/careers';
 import type { CareerData } from '@/systems/wfrp/rules/careers/types';
+import { CareerPreviewCard } from '@/systems/wfrp/ui/careers/CareerPreviewCard';
 
 const FORM_ID = 'career-form';
 
@@ -35,7 +36,11 @@ export function CareerEditPage({
 
     const remove = useDeleteCareer(campaignId);
 
-    const [saving, setSaving] = useState(false);
+    const editor = useCareerForm(campaignId, career);
+
+    const saving = editor.isPending;
+
+    const preview = useDeferredValue(editor.form.data);
 
     const onDelete = async () => {
         if (!career) return;
@@ -51,6 +56,7 @@ export function CareerEditPage({
     return (
         <HudFormPage
             width="wide"
+            options={{ flat: true }}
             header={{
                 title: career ? t('form.editTitle') : t('form.createTitle'),
                 aside: career?.name,
@@ -90,13 +96,17 @@ export function CareerEditPage({
                     </Button>
                 </>
             }
+            side={
+                <HudSection title={tc('ui.previewTitle')}>
+                    <CareerPreviewCard data={preview} />
+                </HudSection>
+            }
         >
             <CareerForm
                 key={career?.id ?? 'new'}
                 formId={FORM_ID}
                 campaignId={campaignId}
-                career={career}
-                onSavingChange={setSaving}
+                editor={editor}
                 onDone={() => router.push(listHref)}
             />
         </HudFormPage>

@@ -21,6 +21,14 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/systems/wfrp/hooks/careers', () => ({
     useDeleteCareer: () => ({ mutateAsync: mocks.remove }),
+    useCareerForm: () => ({
+        form: {
+            data: { name: '', icon: null, class: null, tiers: [] },
+            set: vi.fn(),
+        },
+        save: vi.fn(),
+        isPending: false,
+    }),
 }));
 vi.mock('@/systems/wfrp/ui/careers/CareerForm', () => ({
     CareerForm: () => <form id="career-form" />,
@@ -47,8 +55,6 @@ afterEach(() => {
 describe('CareerEditPage', () => {
     it('binds the single save button to the form id and offers no delete for a new career', () => {
         render(<CareerEditPage campaignId="c" listHref="/list" />);
-
-        expect(document.querySelector('.hud-form-side')).toBeNull();
 
         const save = screen.getByRole('button', { name: 'Зберегти' });
 

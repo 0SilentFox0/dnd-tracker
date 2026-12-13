@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import { skillLabel } from '../skill-label';
 import { CareerSkillPicker } from './CareerSkillPicker';
 
+import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { CommaListInput } from '@/components/ui/comma-list-input';
 import { Input } from '@/components/ui/input';
@@ -143,35 +144,36 @@ export function CareerTierFields({ index, tier, feats, onChange }: Props) {
 
     return (
         <div className="space-y-4">
-            <div className="ds-fields">
-                <FormField
-                    label={t('tierName')}
-                    htmlFor={`career-tier-${index}-name`}
-                    required
-                >
-                    <Input
-                        id={`career-tier-${index}-name`}
-                        className="min-h-11"
-                        value={tier.name}
-                        onChange={(e) => onChange({ name: e.target.value })}
-                    />
-                </FormField>
-                <FormField
-                    label={t('status')}
-                    htmlFor={`career-tier-${index}-status`}
-                >
-                    <Input
-                        id={`career-tier-${index}-status`}
-                        className="min-h-11"
-                        value={tier.status ?? ''}
-                        onChange={(e) => onChange({ status: e.target.value })}
-                    />
-                </FormField>
-            </div>
-            <div>
-                <p className="mb-1 text-xs text-hud-muted">
-                    {t('characteristics')}
-                </p>
+            <HudSection title={t('sections.tier')}>
+                <div className="ds-fields">
+                    <FormField
+                        label={t('tierName')}
+                        htmlFor={`career-tier-${index}-name`}
+                        required
+                    >
+                        <Input
+                            id={`career-tier-${index}-name`}
+                            className="min-h-11"
+                            value={tier.name}
+                            onChange={(e) => onChange({ name: e.target.value })}
+                        />
+                    </FormField>
+                    <FormField
+                        label={t('status')}
+                        htmlFor={`career-tier-${index}-status`}
+                    >
+                        <Input
+                            id={`career-tier-${index}-status`}
+                            className="min-h-11"
+                            value={tier.status ?? ''}
+                            onChange={(e) =>
+                                onChange({ status: e.target.value })
+                            }
+                        />
+                    </FormField>
+                </div>
+            </HudSection>
+            <HudSection title={t('characteristics')}>
                 <div className="flex flex-wrap gap-1">
                     {CHARACTERISTIC_KEYS.map((key) => (
                         <Button
@@ -191,19 +193,24 @@ export function CareerTierFields({ index, tier, feats, onChange }: Props) {
                         </Button>
                     ))}
                 </div>
-            </div>
-            <TierLists tier={tier} feats={feats} onChange={onChange} />
-            <FormField
-                label={t('trappings')}
-                htmlFor={`career-tier-${index}-trappings`}
-            >
-                <CommaListInput
-                    id={`career-tier-${index}-trappings`}
-                    className="min-h-11"
-                    value={tier.trappings}
-                    onChange={(trappings) => onChange({ trappings })}
-                />
-            </FormField>
+            </HudSection>
+            <HudSection title={t('sections.advances')}>
+                <TierLists tier={tier} feats={feats} onChange={onChange} />
+            </HudSection>
+            <HudSection title={t('trappings')}>
+                <FormField
+                    label={t('trappings')}
+                    htmlFor={`career-tier-${index}-trappings`}
+                    labelClassName="sr-only"
+                >
+                    <CommaListInput
+                        id={`career-tier-${index}-trappings`}
+                        className="min-h-11"
+                        value={tier.trappings}
+                        onChange={(trappings) => onChange({ trappings })}
+                    />
+                </FormField>
+            </HudSection>
         </div>
     );
 }

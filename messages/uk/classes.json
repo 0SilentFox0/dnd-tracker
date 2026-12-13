@@ -12,7 +12,16 @@
     "newClass": "Новий клас",
     "loading": "Завантаження класів…",
     "emptyTitle": "Ще немає класів",
-    "emptyDescription": "Створіть перший клас."
+    "emptyDescription": "Створіть перший клас.",
+    "searchLabel": "Пошук класів",
+    "searchPlaceholder": "Пошук за класом або підкласом",
+    "railLabel": "Заклинання",
+    "railAll": "Усі",
+    "stats": {
+      "classes": "Класи",
+      "subclasses": "Підкласи",
+      "features": "Риси"
+    }
   },
   "card": {
     "subclasses": "{count, plural, one {# підклас} few {# підкласи} many {# підкласів} other {# підкласу}}"
@@ -53,7 +62,12 @@
     "skillList": "Навички на вибір — перелік",
     "caster": "Тип заклинача",
     "spellAbility": "Характеристика заклинань",
-    "spellList": "Список заклинань"
+    "spellList": "Список заклинань",
+    "sections": {
+      "identity": "Основне",
+      "proficiencies": "Володіння",
+      "spellcasting": "Чаклунство"
+    }
   },
   "spellHint": {
     "none": "Жодне заклинання не має тегу «{tag}»",
@@ -123,5 +137,8 @@
       "tools": "Інструменти: {list}",
       "skills": "Навички: {count} з {list}"
     }
+  },
+  "preview": {
+    "features": "{count, plural, one {# уміння} few {# уміння} many {# умінь} other {# умінь}}"
   }
 }

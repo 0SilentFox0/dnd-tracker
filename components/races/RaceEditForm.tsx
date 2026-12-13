@@ -7,10 +7,9 @@ import { RACE_FORM_TAB } from './race-form-tabs';
 import { useRaceFormTabs } from './useRaceFormTabs';
 
 import { AbilityFormActions } from '@/components/abilities';
-import { FormPreviewPanel } from '@/components/common/shell/FormPreviewPanel';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
-import { HudForm, HudFormPage } from '@/components/hud/form';
-import { RaceCard } from '@/components/races/RaceCard';
+import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
+import { RacePreviewCard } from '@/components/races/preview/RacePreviewCard';
 import { systemUiOf } from '@/components/systems';
 import { useRaceForm } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
@@ -73,6 +72,7 @@ export function RaceEditForm({ campaignId, race }: RaceEditFormProps) {
     return (
         <HudFormPage
             width="wide"
+            options={{ flat: true }}
             header={{
                 title: t('edit.title'),
                 aside: t('edit.aside'),
@@ -96,13 +96,9 @@ export function RaceEditForm({ campaignId, race }: RaceEditFormProps) {
             }
             side={
                 <>
-                    <FormPreviewPanel>
-                        <RaceCard
-                            race={preview}
-                            campaignId={campaignId}
-                            canEdit={false}
-                        />
-                    </FormPreviewPanel>
+                    <HudSection title={tc('ui.previewTitle')}>
+                        <RacePreviewCard race={preview} />
+                    </HudSection>
                     <SourceNotes
                         campaignId={campaignId}
                         kind="races"
@@ -115,7 +111,7 @@ export function RaceEditForm({ campaignId, race }: RaceEditFormProps) {
                 id={FORM_ID}
                 onSubmit={editor.actions.submit}
                 tabs={tabs}
-                tabStyles={{ variant: 'rail' }}
+                tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
                 error={
                     editor.status.error != null
                         ? errorMessage(editor.status.error, t('edit.error'))

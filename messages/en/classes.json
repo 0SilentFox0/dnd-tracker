@@ -12,7 +12,16 @@
     "newClass": "New class",
     "loading": "Loading classes…",
     "emptyTitle": "No classes yet",
-    "emptyDescription": "Create the first class."
+    "emptyDescription": "Create the first class.",
+    "searchLabel": "Search classes",
+    "searchPlaceholder": "Search by class or subclass",
+    "railLabel": "Spellcasting",
+    "railAll": "All",
+    "stats": {
+      "classes": "Classes",
+      "subclasses": "Subclasses",
+      "features": "Features"
+    }
   },
   "card": {
     "subclasses": "{count, plural, one {# subclass} other {# subclasses}}"
@@ -53,7 +62,12 @@
     "skillList": "Skills to choose from",
     "caster": "Caster type",
     "spellAbility": "Spellcasting ability",
-    "spellList": "Spell list"
+    "spellList": "Spell list",
+    "sections": {
+      "identity": "Identity",
+      "proficiencies": "Proficiencies",
+      "spellcasting": "Spellcasting"
+    }
   },
   "spellHint": {
     "none": "No spell has the tag “{tag}”",
@@ -123,5 +137,8 @@
       "tools": "Tools: {list}",
       "skills": "Skills: {count} from {list}"
     }
+  },
+  "preview": {
+    "features": "{count, plural, one {# feature} other {# features}}"
   }
 }

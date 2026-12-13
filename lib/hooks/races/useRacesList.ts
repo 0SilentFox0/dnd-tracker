@@ -1,14 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useCreateRace, useDeleteRace, useRaces } from './useRaces';
 
-import { useConfirm, useSearch } from '@/lib/hooks/common';
+import { useConfirm, useRailGroups, useSearch } from '@/lib/hooks/common';
+import {
+    raceCatalogStats,
+    raceCreatureType,
+} from '@/lib/utils/races/catalog-stats';
 import type { Race, RaceFormData } from '@/types/races';
 
-const raceFields = (race: Race) => [race.name];
+const raceFields = (race: Race) => [race.name, raceCreatureType(race)];
 
 export function useRacesList(campaignId: string) {
     const t = useTranslations('races');
@@ -20,6 +24,13 @@ export function useRacesList(campaignId: string) {
     const { data: allRaces = [], isLoading } = useRaces(campaignId);
 
     const search = useSearch(allRaces, raceFields);
+
+    const { groups, visible, rail } = useRailGroups(
+        search.items,
+        raceCreatureType
+    );
+
+    const stats = useMemo(() => raceCatalogStats(allRaces), [allRaces]);
 
     const create = useCreateRace(campaignId);
 
@@ -55,6 +66,10 @@ export function useRacesList(campaignId: string) {
 
     return {
         races: search.items,
+        visible,
+        groups,
+        rail,
+        stats,
         total: allRaces.length,
         isLoading,
         search,

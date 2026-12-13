@@ -2,16 +2,27 @@
   "page": {
     "title": "Careers",
     "subtitle": "Careers: {count}",
+    "loading": "Loading careers…",
     "create": "New career",
     "emptyTitle": "No careers yet",
     "emptyDescription": "Create a career with four tiers.",
     "deleteTitle": "Delete \"{name}\"?",
     "deleteBody": "This cannot be undone.",
-    "deleteFailed": "Could not delete"
+    "deleteFailed": "Could not delete",
+    "searchLabel": "Search careers",
+    "searchPlaceholder": "Search by career or tier",
+    "railLabel": "Class",
+    "railAll": "All",
+    "noClass": "No class",
+    "stats": {
+      "careers": "Careers",
+      "tiers": "Tiers",
+      "classes": "Classes"
+    }
   },
   "form": {
     "createTitle": "New career",
-    "editTitle": "Career",
+    "editTitle": "Edit career",
     "name": "Name",
     "class": "Class",
     "tier": "Tier {n}",
@@ -29,7 +40,13 @@
     "remove": "Remove: {name}",
     "nameRequired": "Enter a name",
     "tierNameRequired": "Enter a name for every tier",
-    "saveFailed": "Could not save"
+    "saveFailed": "Could not save",
+    "previewTiers": "{count, plural, one {# tier} other {# tiers}}",
+    "sections": {
+      "identity": "Identity",
+      "tier": "Tier",
+      "advances": "Skills and talents"
+    }
   },
   "rules": {
     "characteristic": "Characteristics",

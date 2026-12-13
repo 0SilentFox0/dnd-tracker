@@ -20,14 +20,24 @@ vi.mock('@/lib/hooks/common/useNotify', () => ({ useNotify: () => vi.fn() }));
 import { useFeatsList } from '@/lib/hooks/feats/useFeatsList';
 
 describe('useFeatsList', () => {
-    it('filters by feat type', () => {
+    it('filters by feat type through the rail', () => {
         const { result } = renderHook(() => useFeatsList('c1'));
 
         expect(result.current.feats).toHaveLength(2);
+        expect(result.current.groups.map((g) => g.name)).toEqual([
+            'origin',
+            'fightingStyle',
+        ]);
 
-        act(() => result.current.typeFilter.set('fightingStyle'));
+        act(() => result.current.rail.select('fightingStyle'));
 
         expect(result.current.feats.map((f) => f.name)).toEqual(['Archery']);
         expect(result.current.all).toHaveLength(2);
+    });
+
+    it('exposes stats from the full list', () => {
+        const { result } = renderHook(() => useFeatsList('c1'));
+
+        expect(result.current.stats).toMatchObject({ feats: 2, types: 2 });
     });
 });

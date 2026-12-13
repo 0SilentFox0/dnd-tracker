@@ -1,35 +1,30 @@
 'use client';
 
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { CareerTierFields } from './CareerTierFields';
 
-import { HudForm, type HudTab } from '@/components/hud/form';
+import { HudForm, HudSection, type HudTab } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
 import { useFeats } from '@/lib/hooks/feats';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { useCareerForm } from '@/systems/wfrp/hooks/careers';
-import type {
-    CareerData,
-    CareerTierDef,
-} from '@/systems/wfrp/rules/careers/types';
+import type { useCareerForm } from '@/systems/wfrp/hooks/careers';
+import type { CareerTierDef } from '@/systems/wfrp/rules/careers/types';
 
 export interface CareerFormProps {
     formId: string;
     campaignId: string;
-    career?: CareerData;
+    editor: ReturnType<typeof useCareerForm>;
     onDone: () => void;
-    onSavingChange?: (saving: boolean) => void;
 }
 
 export function CareerForm({
     formId,
     campaignId,
-    career,
+    editor,
     onDone,
-    onSavingChange,
 }: CareerFormProps) {
     const t = useTranslations('wfrpCareers.form');
 
@@ -37,11 +32,9 @@ export function CareerForm({
 
     const feats = useFeats(campaignId);
 
-    const { form, save, isPending } = useCareerForm(campaignId, career);
+    const { form, save } = editor;
 
     const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => onSavingChange?.(isPending), [isPending, onSavingChange]);
 
     const patchTier = (index: number, patch: Partial<CareerTierDef>) =>
         form.set((d) => ({
@@ -70,31 +63,33 @@ export function CareerForm({
     };
 
     const basic = (
-        <div className="ds-fields">
-            <FormField label={t('name')} htmlFor="career-name" required>
-                <Input
-                    id="career-name"
-                    className="min-h-11"
-                    value={form.data.name}
-                    onChange={(e) =>
-                        form.set((d) => ({ ...d, name: e.target.value }))
-                    }
-                />
-            </FormField>
-            <FormField label={t('class')} htmlFor="career-class">
-                <Input
-                    id="career-class"
-                    className="min-h-11"
-                    value={form.data.class ?? ''}
-                    onChange={(e) =>
-                        form.set((d) => ({
-                            ...d,
-                            class: e.target.value || null,
-                        }))
-                    }
-                />
-            </FormField>
-        </div>
+        <HudSection title={t('sections.identity')}>
+            <div className="ds-fields">
+                <FormField label={t('name')} htmlFor="career-name" required>
+                    <Input
+                        id="career-name"
+                        className="min-h-11"
+                        value={form.data.name}
+                        onChange={(e) =>
+                            form.set((d) => ({ ...d, name: e.target.value }))
+                        }
+                    />
+                </FormField>
+                <FormField label={t('class')} htmlFor="career-class">
+                    <Input
+                        id="career-class"
+                        className="min-h-11"
+                        value={form.data.class ?? ''}
+                        onChange={(e) =>
+                            form.set((d) => ({
+                                ...d,
+                                class: e.target.value || null,
+                            }))
+                        }
+                    />
+                </FormField>
+            </div>
+        </HudSection>
     );
 
     const tabs: HudTab[] = [
@@ -118,7 +113,7 @@ export function CareerForm({
             id={formId}
             onSubmit={(e) => void onSubmit(e)}
             tabs={tabs}
-            tabStyles={{ variant: 'rail' }}
+            tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
             error={error}
         />
     );

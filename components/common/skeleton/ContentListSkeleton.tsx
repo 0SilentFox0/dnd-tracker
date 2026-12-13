@@ -10,7 +10,7 @@ import { HudCard } from '@/components/hud/page';
 
 const PILL_WIDTHS = ['w-16', 'w-24', 'w-20', 'w-14'];
 
-/** Mirrors `DmEntityCard` / `RaceCard`: icon + title row, then pill rows and optional text blocks */
+/** Mirrors `DmEntityCard`: icon + title row, then pill rows and optional text blocks */
 export function EntityCardSkeleton({
     icon = true,
     pills = 3,

@@ -11,6 +11,7 @@ import { SpellcastingFields } from './SpellcastingFields';
 
 import { ColorField } from '@/components/common/fields/ColorField';
 import { ImageUpload } from '@/components/common/fields/ImageUpload';
+import { HudSection } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
@@ -35,60 +36,74 @@ export function ClassBasicsTab({
         set((prev) => ({ ...prev, ...next }));
 
     return (
-        <div className="ds-fields">
-            <div className="space-y-2">
-                <Label htmlFor="class-name">{t('classes.basics.name')}</Label>
-                <Input
-                    id="class-name"
-                    value={data.name}
-                    required
-                    onChange={(e) => patch({ name: e.target.value })}
-                />
-            </div>
+        <>
+            <HudSection title={t('classes.basics.sections.identity')}>
+                <div className="ds-fields">
+                    <div className="space-y-2">
+                        <Label htmlFor="class-name">
+                            {t('classes.basics.name')}
+                        </Label>
+                        <Input
+                            id="class-name"
+                            value={data.name}
+                            required
+                            onChange={(e) => patch({ name: e.target.value })}
+                        />
+                    </div>
 
-            <ImageUpload
-                value={data.icon ?? ''}
-                onChange={(icon) => patch({ icon })}
-                label={t('classes.basics.icon')}
-                fallbackText={data.name}
-                allowFile={false}
-            />
+                    <ImageUpload
+                        value={data.icon ?? ''}
+                        onChange={(icon) => patch({ icon })}
+                        label={t('classes.basics.icon')}
+                        fallbackText={data.name}
+                        allowFile={false}
+                    />
 
-            <ColorField
-                id="class-color"
-                label={t('classes.basics.color')}
-                value={data.color ?? ''}
-                onChange={(color) => patch({ color })}
-            />
+                    <ColorField
+                        id="class-color"
+                        label={t('classes.basics.color')}
+                        value={data.color ?? ''}
+                        onChange={(color) => patch({ color })}
+                    />
 
-            <div className="space-y-2">
-                <Label htmlFor="class-hit-die">
-                    {t('classes.basics.hitDie')}
-                </Label>
-                <SelectField
-                    id="class-hit-die"
-                    value={String(data.hitDie)}
-                    onValueChange={(v) =>
-                        patch({ hitDie: Number(v) as HitDie })
-                    }
-                    options={HIT_DICE.map((d) => ({
-                        value: String(d),
-                        label: `d${d}`,
-                    }))}
-                />
-            </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="class-hit-die">
+                            {t('classes.basics.hitDie')}
+                        </Label>
+                        <SelectField
+                            id="class-hit-die"
+                            value={String(data.hitDie)}
+                            onValueChange={(v) =>
+                                patch({ hitDie: Number(v) as HitDie })
+                            }
+                            options={HIT_DICE.map((d) => ({
+                                value: String(d),
+                                label: `d${d}`,
+                            }))}
+                        />
+                    </div>
+                </div>
+            </HudSection>
 
-            <SavingThrowsField data={data} patch={patch} />
+            <HudSection title={t('classes.basics.sections.proficiencies')}>
+                <div className="ds-fields">
+                    <SavingThrowsField data={data} patch={patch} />
 
-            <ProficiencyLists data={data} patch={patch} />
+                    <ProficiencyLists data={data} patch={patch} />
 
-            <SkillChoicesFields data={data} patch={patch} />
+                    <SkillChoicesFields data={data} patch={patch} />
+                </div>
+            </HudSection>
 
-            <SpellcastingFields
-                data={data}
-                patch={patch}
-                campaignId={campaignId}
-            />
-        </div>
+            <HudSection title={t('classes.basics.sections.spellcasting')}>
+                <div className="ds-fields">
+                    <SpellcastingFields
+                        data={data}
+                        patch={patch}
+                        campaignId={campaignId}
+                    />
+                </div>
+            </HudSection>
+        </>
     );
 }

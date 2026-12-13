@@ -18,9 +18,7 @@ import { DemoTourMenu } from '@/components/onboarding/DemoTourMenu';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
 import { ActiveQuests } from '@/components/quests/ActiveQuests';
 import { SystemGate } from '@/components/systems/SystemGate';
-import {
-    dashboardHiddenKeys,
-} from '@/lib/constants/campaign-dashboard';
+import { dashboardHiddenKeys } from '@/lib/constants/campaign-dashboard';
 import { isDemoCopy } from '@/lib/constants/campaigns';
 import { onboardingKeys } from '@/lib/hooks/onboarding';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
@@ -154,6 +152,12 @@ export default async function CampaignDetailPage({
                                 session={dm.latestSession}
                             />
                         </div>
+                    </aside>
+                )}
+
+                {player && !isTemplate && (
+                    <aside className="min-w-0 lg:col-span-4">
+                        <ActiveQuests campaignId={id} isDM={isDM} />
                     </aside>
                 )}
 

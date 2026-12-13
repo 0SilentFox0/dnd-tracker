@@ -1,12 +1,16 @@
 import { paragraphs } from './highlight';
 
+import { type BoldSegment, parseBold } from '@/lib/utils/text/bold';
+
 export type BioBlock =
     | { kind: 'heading'; text: string }
     | { kind: 'quote'; text: string }
     | { kind: 'list'; items: string[] }
     | { kind: 'paragraph'; text: string };
 
-export type BioInline = { text: string; bold: boolean };
+export type BioInline = BoldSegment;
+
+export { parseBold };
 
 const HEADING = /^#\s+/;
 
@@ -63,11 +67,4 @@ export function parseBiography(src: string): BioBlock[] {
     }
 
     return out;
-}
-
-export function parseBold(text: string): BioInline[] {
-    return text
-        .split(/\*\*(.+?)\*\*/g)
-        .map((t, i) => ({ text: t, bold: i % 2 === 1 }))
-        .filter((s) => s.text);
 }

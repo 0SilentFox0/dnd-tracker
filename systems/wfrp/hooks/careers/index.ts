@@ -6,3 +6,4 @@ export {
     useDeleteCareer,
     useUpdateCareer,
 } from './useCareers';
+export { useCareersList } from './useCareersList';

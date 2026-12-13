@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { ImageUpload } from '@/components/common/fields/ImageUpload';
-import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
+import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -57,178 +57,203 @@ export function FeatBasicsTab({
     };
 
     return (
-        <div className="ds-fields">
-            <div className="space-y-2">
-                <Label htmlFor="feat-name">{t('form.name')}</Label>
-                <Input
-                    id="feat-name"
-                    value={data.name}
-                    required
-                    onChange={(e) => patch({ name: e.target.value })}
-                />
-            </div>
-            <ImageUpload
-                value={data.icon ?? ''}
-                onChange={(icon) => patch({ icon })}
-                label={t('form.icon')}
-                fallbackText={data.name}
-                allowFile={false}
-            />
-            {!advancement && (
-                <div className="space-y-2">
-                    <Label htmlFor="feat-type">{t('form.type')}</Label>
-                    <SelectField
-                        id="feat-type"
-                        triggerClassName={HUD_SELECT_TRIGGER_CLASS}
-                        value={data.type}
-                        onValueChange={(v) => patch({ type: v as FeatType })}
-                        options={FEAT_TYPES.map((type) => ({
-                            value: type,
-                            label: t(`types.${type}`),
-                        }))}
+        <>
+            <HudSection title={t('form.sections.identity')}>
+                <div className="ds-fields">
+                    <div className="space-y-2">
+                        <Label htmlFor="feat-name">{t('form.name')}</Label>
+                        <Input
+                            id="feat-name"
+                            value={data.name}
+                            required
+                            onChange={(e) => patch({ name: e.target.value })}
+                        />
+                    </div>
+                    <ImageUpload
+                        value={data.icon ?? ''}
+                        onChange={(icon) => patch({ icon })}
+                        label={t('form.icon')}
+                        fallbackText={data.name}
+                        allowFile={false}
                     />
-                </div>
-            )}
-            {advancement && (
-                <div className="ds-fields ds-fields--num ds-span">
-                    <div className="space-y-2">
-                        <Label htmlFor="feat-xp-cost">{t('form.xpCost')}</Label>
-                        <Input
-                            id="feat-xp-cost"
-                            type="number"
-                            min={0}
-                            value={data.xpCost ?? ''}
-                            onChange={(e) =>
-                                patch({
-                                    xpCost:
-                                        e.target.value === ''
-                                            ? null
-                                            : Number(e.target.value),
-                                })
-                            }
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="feat-max-rank">
-                            {t('form.maxRank')}
-                        </Label>
-                        <Input
-                            id="feat-max-rank"
-                            type="number"
-                            min={1}
-                            max={20}
-                            value={data.maxRank ?? ''}
-                            onChange={(e) =>
-                                patch({
-                                    maxRank:
-                                        e.target.value === ''
-                                            ? null
-                                            : Number(e.target.value),
-                                })
-                            }
-                        />
-                    </div>
-                </div>
-            )}
-            <fieldset className="ds-span space-y-2">
-                <legend className="hud-sc text-sm">
-                    {t('form.prerequisites')}
-                </legend>
-                {!advancement && (
-                    <>
-                        <Label
-                            variant="plain"
-                            className="flex items-center gap-2 text-sm"
-                        >
-                            {t('form.minLevel')}
-                            <Input
-                                type="number"
-                                min={1}
-                                max={MAX_CLASS_LEVEL}
-                                className="w-20"
-                                value={prereq.level ?? ''}
-                                onChange={(e) =>
-                                    setPrereq({
-                                        ...prereq,
-                                        level: e.target.value
-                                            ? Number(e.target.value)
-                                            : undefined,
-                                    })
+                    {!advancement && (
+                        <div className="space-y-2">
+                            <Label htmlFor="feat-type">{t('form.type')}</Label>
+                            <SelectField
+                                id="feat-type"
+                                triggerClassName={HUD_SELECT_TRIGGER_CLASS}
+                                value={data.type}
+                                onValueChange={(v) =>
+                                    patch({ type: v as FeatType })
                                 }
+                                options={FEAT_TYPES.map((type) => ({
+                                    value: type,
+                                    label: t(`types.${type}`),
+                                }))}
                             />
-                        </Label>
-                        <div className="flex flex-wrap items-center gap-3 text-sm">
-                            <span>{t('form.scoreMin')}</span>
-                            <Input
-                                type="number"
-                                min={1}
-                                max={CHOICE_LIMITS.max}
-                                className="w-20"
-                                aria-label={t('form.scoreMinAria')}
-                                disabled={scoreAbilities.length === 0}
-                                value={prereq.scores?.min ?? 13}
-                                onChange={(e) =>
-                                    prereq.scores &&
-                                    setPrereq({
-                                        ...prereq,
-                                        scores: {
-                                            ...prereq.scores,
-                                            min: Number(e.target.value) || 13,
-                                        },
-                                    })
-                                }
-                            />
-                            {ABILITY_KEYS.map((a) => (
+                        </div>
+                    )}
+                    {advancement && (
+                        <div className="ds-fields ds-fields--num ds-span">
+                            <div className="space-y-2">
+                                <Label htmlFor="feat-xp-cost">
+                                    {t('form.xpCost')}
+                                </Label>
+                                <Input
+                                    id="feat-xp-cost"
+                                    type="number"
+                                    min={0}
+                                    value={data.xpCost ?? ''}
+                                    onChange={(e) =>
+                                        patch({
+                                            xpCost:
+                                                e.target.value === ''
+                                                    ? null
+                                                    : Number(e.target.value),
+                                        })
+                                    }
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="feat-max-rank">
+                                    {t('form.maxRank')}
+                                </Label>
+                                <Input
+                                    id="feat-max-rank"
+                                    type="number"
+                                    min={1}
+                                    max={20}
+                                    value={data.maxRank ?? ''}
+                                    onChange={(e) =>
+                                        patch({
+                                            maxRank:
+                                                e.target.value === ''
+                                                    ? null
+                                                    : Number(e.target.value),
+                                        })
+                                    }
+                                />
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </HudSection>
+            <HudSection title={t('form.prerequisites')}>
+                <div className="ds-fields">
+                    <fieldset className="ds-span space-y-2">
+                        <legend className="sr-only">
+                            {t('form.prerequisites')}
+                        </legend>
+                        {!advancement && (
+                            <>
                                 <Label
                                     variant="plain"
-                                    key={a}
-                                    className="flex items-center gap-1"
+                                    className="flex items-center gap-2 text-sm"
                                 >
-                                    <Checkbox
-                                        checked={scoreAbilities.includes(a)}
-                                        onCheckedChange={() => toggleAbility(a)}
+                                    {t('form.minLevel')}
+                                    <Input
+                                        type="number"
+                                        min={1}
+                                        max={MAX_CLASS_LEVEL}
+                                        className="w-20"
+                                        value={prereq.level ?? ''}
+                                        onChange={(e) =>
+                                            setPrereq({
+                                                ...prereq,
+                                                level: e.target.value
+                                                    ? Number(e.target.value)
+                                                    : undefined,
+                                            })
+                                        }
                                     />
-                                    {tg(`abilities.${a}.label`)}
                                 </Label>
-                            ))}
-                        </div>
-                    </>
-                )}
-                <Input
-                    aria-label={t('form.prereqText')}
-                    placeholder={t('form.prereqTextPlaceholder')}
-                    value={prereq.text ?? ''}
-                    onChange={(e) =>
-                        setPrereq({
-                            ...prereq,
-                            text: e.target.value || undefined,
-                        })
-                    }
-                />
-            </fieldset>
-            <Label
-                variant="plain"
-                className="ds-span flex items-center gap-2 text-sm"
-            >
-                <Checkbox
-                    checked={data.repeatable}
-                    onCheckedChange={(on) => patch({ repeatable: on === true })}
-                />
-                {t('form.repeatable')}
-            </Label>
-            <div className="ds-span space-y-2">
-                <Label htmlFor="feat-description">
-                    {t('form.description')}
-                </Label>
-                <Textarea
-                    id="feat-description"
-                    rows={6}
-                    value={data.description ?? ''}
-                    onChange={(e) =>
-                        patch({ description: e.target.value || null })
-                    }
-                />
-            </div>
-        </div>
+                                <div className="flex flex-wrap items-center gap-3 text-sm">
+                                    <span>{t('form.scoreMin')}</span>
+                                    <Input
+                                        type="number"
+                                        min={1}
+                                        max={CHOICE_LIMITS.max}
+                                        className="w-20"
+                                        aria-label={t('form.scoreMinAria')}
+                                        disabled={scoreAbilities.length === 0}
+                                        value={prereq.scores?.min ?? 13}
+                                        onChange={(e) =>
+                                            prereq.scores &&
+                                            setPrereq({
+                                                ...prereq,
+                                                scores: {
+                                                    ...prereq.scores,
+                                                    min:
+                                                        Number(
+                                                            e.target.value
+                                                        ) || 13,
+                                                },
+                                            })
+                                        }
+                                    />
+                                    {ABILITY_KEYS.map((a) => (
+                                        <Label
+                                            variant="plain"
+                                            key={a}
+                                            className="flex items-center gap-1"
+                                        >
+                                            <Checkbox
+                                                checked={scoreAbilities.includes(
+                                                    a
+                                                )}
+                                                onCheckedChange={() =>
+                                                    toggleAbility(a)
+                                                }
+                                            />
+                                            {tg(`abilities.${a}.label`)}
+                                        </Label>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                        <Input
+                            aria-label={t('form.prereqText')}
+                            placeholder={t('form.prereqTextPlaceholder')}
+                            value={prereq.text ?? ''}
+                            onChange={(e) =>
+                                setPrereq({
+                                    ...prereq,
+                                    text: e.target.value || undefined,
+                                })
+                            }
+                        />
+                    </fieldset>
+                    <Label
+                        variant="plain"
+                        className="ds-span flex items-center gap-2 text-sm"
+                    >
+                        <Checkbox
+                            checked={data.repeatable}
+                            onCheckedChange={(on) =>
+                                patch({ repeatable: on === true })
+                            }
+                        />
+                        {t('form.repeatable')}
+                    </Label>
+                </div>
+            </HudSection>
+            <HudSection title={t('form.description')}>
+                <div className="ds-fields">
+                    <div className="ds-span space-y-2">
+                        <Label htmlFor="feat-description" className="sr-only">
+                            {t('form.description')}
+                        </Label>
+                        <Textarea
+                            id="feat-description"
+                            rows={6}
+                            value={data.description ?? ''}
+                            onChange={(e) =>
+                                patch({ description: e.target.value || null })
+                            }
+                        />
+                    </div>
+                </div>
+            </HudSection>
+        </>
     );
 }

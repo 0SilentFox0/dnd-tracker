@@ -1,36 +1,34 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Pencil } from 'lucide-react';
 
 import { AbilityFlowList } from '@/components/abilities/flow/AbilityFlow';
 import { ArtifactDeleteButton } from '@/components/artifacts/ArtifactDeleteButton';
+import { ArtifactSlotSelect } from '@/components/artifacts/ArtifactSlotSelect';
 import { ZoomableEntityIcon } from '@/components/common/entity/ZoomableEntityIcon';
 import { HudCard } from '@/components/hud/page';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
     ARTIFACT_RARITY_VALUES,
-    ARTIFACT_SLOT_VALUES,
     type ArtifactRarity,
 } from '@/lib/constants/artifacts';
-import { useUpdateArtifact } from '@/lib/hooks/artifacts';
-import { useNotify } from '@/lib/hooks/common';
 import type { ArtifactCardData } from '@/types/artifacts';
 
 interface ArtifactCardProps {
     campaignId: string;
     artifact: ArtifactCardData;
     variant?: 'full' | 'compact';
+}
+
+export function useItemSetLabel(artifact: ArtifactCardData) {
+    const t = useTranslations('artifacts');
+
+    return artifact.artifactSet
+        ? t('card.set', { name: artifact.artifactSet.name })
+        : undefined;
 }
 
 export function ArtifactCard({
@@ -42,7 +40,7 @@ export function ArtifactCard({
 
     const tc = useTranslations('common.actions');
 
-    const notify = useNotify();
+    const setLabel = useItemSetLabel(artifact);
 
     const rarityLabel = artifact.rarity
         ? (ARTIFACT_RARITY_VALUES as readonly string[]).includes(
@@ -52,50 +50,12 @@ export function ArtifactCard({
             : artifact.rarity
         : null;
 
-    const update = useUpdateArtifact(campaignId);
-
-    const [slot, setSlot] = useState(artifact.slot);
-
-    const handleSlotChange = (newSlot: string) => {
-        if (newSlot === slot) return;
-
-        const prev = slot;
-
-        setSlot(newSlot);
-        update.mutate(
-            { artifactId: artifact.id, data: { slot: newSlot } },
-            {
-                onError: () => {
-                    setSlot(prev);
-                    void notify(t('card.slotChangeFailed'));
-                },
-            }
-        );
-    };
-
     const slotSelect = (
-        <Select
-            value={slot}
-            onValueChange={handleSlotChange}
-            disabled={update.isPending}
-        >
-            <SelectTrigger
-                className={
-                    variant === 'compact'
-                        ? 'h-8 w-[140px] text-xs'
-                        : 'h-9 w-full max-w-[180px]'
-                }
-            >
-                <SelectValue placeholder={t('card.slotPlaceholder')} />
-            </SelectTrigger>
-            <SelectContent>
-                {ARTIFACT_SLOT_VALUES.map((value) => (
-                    <SelectItem key={value} value={value}>
-                        {t(`slots.${value}`)}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
+        <ArtifactSlotSelect
+            campaignId={campaignId}
+            artifact={artifact}
+            compact={variant === 'compact'}
+        />
     );
 
     if (variant === 'compact') {
@@ -199,11 +159,7 @@ export function ArtifactCard({
                     </HudPill>
                 )}
                 {slotSelect}
-                {artifact.artifactSet && (
-                    <HudPill>
-                        {t('card.set', { name: artifact.artifactSet.name })}
-                    </HudPill>
-                )}
+                {setLabel && <HudPill>{setLabel}</HudPill>}
             </div>
             {artifact.description && (
                 <p className="line-clamp-2 text-sm text-hud-muted">

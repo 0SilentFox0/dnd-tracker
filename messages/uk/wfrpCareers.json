@@ -2,16 +2,27 @@
   "page": {
     "title": "Кар'єри",
     "subtitle": "Кар'єр: {count}",
+    "loading": "Завантаження кар’єр…",
     "create": "Нова кар'єра",
     "emptyTitle": "Кар'єр ще немає",
     "emptyDescription": "Створіть кар'єру з чотирма рівнями.",
     "deleteTitle": "Видалити «{name}»?",
     "deleteBody": "Цю дію не можна скасувати.",
-    "deleteFailed": "Не вдалося видалити"
+    "deleteFailed": "Не вдалося видалити",
+    "searchLabel": "Пошук кар'єр",
+    "searchPlaceholder": "Пошук за кар'єрою або рівнем",
+    "railLabel": "Клас",
+    "railAll": "Усі",
+    "noClass": "Без класу",
+    "stats": {
+      "careers": "Кар'єри",
+      "tiers": "Рівні",
+      "classes": "Класи"
+    }
   },
   "form": {
     "createTitle": "Нова кар'єра",
-    "editTitle": "Кар'єра",
+    "editTitle": "Редагувати кар'єру",
     "name": "Назва",
     "class": "Клас",
     "tier": "Рівень {n}",
@@ -29,7 +40,13 @@
     "remove": "Прибрати: {name}",
     "nameRequired": "Вкажіть назву",
     "tierNameRequired": "Вкажіть назву кожного рівня",
-    "saveFailed": "Не вдалося зберегти"
+    "saveFailed": "Не вдалося зберегти",
+    "previewTiers": "{count, plural, one {# рівень} few {# рівні} many {# рівнів} other {# рівня}}",
+    "sections": {
+      "identity": "Основне",
+      "tier": "Рівень",
+      "advances": "Навички й таланти"
+    }
   },
   "rules": {
     "characteristic": "Характеристики",

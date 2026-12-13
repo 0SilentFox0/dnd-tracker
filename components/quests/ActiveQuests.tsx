@@ -104,14 +104,26 @@ export async function ActiveQuests({
                 </p>
             )}
             {rest.length > 0 && (
-                <ul className="max-w-[68%] space-y-1 text-sm">
+                <ul className="max-w-[68%] divide-y divide-hud-faint-deco/40 border-t border-hud-faint-deco/40 text-sm">
                     {rest.map((q) => (
                         <li key={q.id}>
                             <Link
                                 href={questHref(q.id)}
-                                className="block truncate text-hud-bone underline-offset-4 hover:text-hud-ink hover:underline"
+                                className="ds-interactive flex items-center justify-between gap-3 rounded-lg px-1 py-2"
                             >
-                                {q.title}
+                                <span className="hud-book truncate text-base text-hud-ink">
+                                    {q.title}
+                                </span>
+                                {q.total > 0 && (
+                                    <ObjectiveMarks
+                                        done={q.done}
+                                        total={q.total}
+                                        label={t('progress', {
+                                            done: q.done,
+                                            total: q.total,
+                                        })}
+                                    />
+                                )}
                             </Link>
                         </li>
                     ))}

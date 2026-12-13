@@ -1,12 +1,18 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useCreateFeat, useDeleteFeat, useFeats } from './useFeats';
 
-import { useLibraryList } from '@/lib/hooks/common';
-import type { FeatFormData, FeatType } from '@/types/choices';
+import { FEAT_TYPES } from '@/lib/constants/choices';
+import { useLibraryList, useRailGroups, useSearch } from '@/lib/hooks/common';
+import { featCatalogStats } from '@/lib/utils/feats/catalog-stats';
+import type { FeatData, FeatFormData } from '@/types/choices';
+
+const featFields = (feat: FeatData) => [feat.name];
+
+const featType = (feat: FeatData) => feat.type;
 
 export function useFeatsList(campaignId: string) {
     const t = useTranslations('feats');
@@ -24,18 +30,24 @@ export function useFeatsList(campaignId: string) {
 
     const all = list.items;
 
-    const [type, setType] = useState<FeatType | null>(null);
+    const search = useSearch(all, featFields);
 
-    const feats = useMemo(
-        () => (type ? all.filter((f) => f.type === type) : all),
-        [all, type]
+    const { groups, visible, rail } = useRailGroups(
+        search.items,
+        featType,
+        FEAT_TYPES
     );
 
+    const stats = useMemo(() => featCatalogStats(all), [all]);
+
     return {
-        feats,
+        feats: visible,
         all,
+        stats,
+        search,
+        groups,
+        rail,
         isLoading: list.isLoading,
-        typeFilter: { value: type, set: setType },
         createDialog: list.createDialog,
         actions: {
             createFeat: (data: FeatFormData) => list.create(data),
