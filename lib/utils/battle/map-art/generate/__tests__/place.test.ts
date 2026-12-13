@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { footprintKeys, makeStamp, type StampRot } from '../place';
+import { footprintKeys, makeStamp, stampFootprint,type StampRot } from '../place';
 
 import { stampDef,STAMPS } from '@/lib/constants/map-art/stamps';
 import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
@@ -45,5 +45,30 @@ describe('stamp placement', () => {
 
         expect(footprintKeys(cart, 3, 4, 0)).toHaveLength(2);
         expect(footprintKeys(cart, 3, 4, 90)).toEqual(['3:4', '3:5']);
+    });
+});
+
+describe('stampFootprint', () => {
+    const cart = stampDef('cart');
+
+    if (!cart) throw new Error('cart missing');
+
+    it.each(ROTS)('recovers the cells a 2x1 stamp was placed on at rot %i', (rot) => {
+        const stamp = makeStamp(cart, 5, 7, { id: 'f', rot, flip: false });
+
+        expect(stampFootprint(stamp)).toEqual(footprintKeys(cart, 5, 7, rot));
+    });
+
+    it('swaps columns and rows for quarter turns', () => {
+        const flat = stampFootprint(makeStamp(cart, 2, 2, { id: 'f', rot: 0, flip: false }));
+
+        const tall = stampFootprint(makeStamp(cart, 2, 2, { id: 'f', rot: 90, flip: false }));
+
+        expect(flat).toEqual(['2:2', '3:2']);
+        expect(tall).toEqual(['2:2', '2:3']);
+    });
+
+    it('is empty for an unknown asset', () => {
+        expect(stampFootprint({ ...makeStamp(cart, 0, 0, { id: 'f', rot: 0, flip: false }), asset: 'nope' })).toEqual([]);
     });
 });

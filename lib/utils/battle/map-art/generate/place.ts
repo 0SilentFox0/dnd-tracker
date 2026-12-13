@@ -1,6 +1,6 @@
 import { type GenDraft, keyAt } from './draft';
 
-import type { StampDef } from '@/lib/constants/map-art/stamps';
+import { type StampDef, stampDef } from '@/lib/constants/map-art/stamps';
 import { UNIT } from '@/lib/utils/battle/grid/layout';
 import type { MapArtStamp } from '@/types/battle-map';
 
@@ -60,4 +60,17 @@ export function makeStamp(
         flip: o.flip,
         z: 0,
     };
+}
+
+/** Cells a generated stamp covers (inverse of makeStamp); [] for an unknown asset. */
+export function stampFootprint(s: MapArtStamp): string[] {
+    const def = stampDef(s.asset);
+
+    if (!def) return [];
+
+    const rot = s.rot as StampRot;
+
+    const { cols, rows } = rotated(def, rot);
+
+    return footprintKeys(def, Math.round(s.x / UNIT - cols / 2), Math.round(s.y / UNIT - rows / 2), rot);
 }
