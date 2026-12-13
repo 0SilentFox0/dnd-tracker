@@ -94,19 +94,17 @@ export function useLook({
 
     const clickLight = useCallback(
         (p: GridPoint) => {
-            if (!pendingLight) return;
-
             const without = lights.filter((l) => !samePoint(l, p));
 
             setLights(
                 without.length < lights.length
                     ? without
-                    : [...lights, { ...pendingLight, ...p }].slice(
+                    : [...lights, { ...params, ...p }].slice(
                           -LOOK_LIMITS.lookLights
                       )
             );
         },
-        [pendingLight, lights, setLights]
+        [params, lights, setLights]
     );
 
     const light = useMemo(
