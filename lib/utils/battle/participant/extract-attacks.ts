@@ -36,14 +36,18 @@ const defaultAttacks = (
         damageDice: classMode ? '1' : '',
         damageType: 'physical',
     },
-    {
-        id: 'default-ranged',
-        name: names.rangedName,
-        type: AttackType.RANGED as ExtractedAttack['type'],
-        attackBonus: 0,
-        damageDice: '',
-        damageType: 'physical',
-    },
+    ...(names.rangedEnabled === false
+        ? []
+        : [
+              {
+                  id: 'default-ranged',
+                  name: names.rangedName,
+                  type: AttackType.RANGED as ExtractedAttack['type'],
+                  attackBonus: 0,
+                  damageDice: '',
+                  damageType: 'physical',
+              },
+          ]),
 ];
 
 /** The structured modifier wins; the description prefix ("Martial Melee Weapon.") is the fallback for older rows. */
@@ -159,15 +163,16 @@ function extractWeaponAttacks(
 
         if (!weapon) continue;
 
-        if (
-            secondary
-                ? weapon.slot !== 'weapon'
-                : !isWeaponSlot(weapon.slot)
-        )
+        if (secondary ? weapon.slot !== 'weapon' : !isWeaponSlot(weapon.slot))
             continue;
 
         attacks.push(
-            attackFromItem(weapon, { ref, secondary, classMode, shieldCellEmpty })
+            attackFromItem(weapon, {
+                ref,
+                secondary,
+                classMode,
+                shieldCellEmpty,
+            })
         );
     }
 

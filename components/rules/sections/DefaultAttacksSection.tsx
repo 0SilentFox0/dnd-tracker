@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { RulesSection } from '../RulesSection';
 
 import { LabeledInput } from '@/components/ui/labeled-input';
+import { SwitchField } from '@/components/ui/switch-field';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 
 export function DefaultAttacksSection({ form }: { form: RulesFormState }) {
@@ -47,6 +48,14 @@ export function DefaultAttacksSection({ form }: { form: RulesFormState }) {
                     }
                 />
             </div>
+            <SwitchField
+                id="rules-default-attacks-ranged-enabled"
+                label={t('sections.defaultAttacks.rangedEnabled')}
+                checked={a.rangedEnabled !== false}
+                onCheckedChange={(rangedEnabled) =>
+                    form.set('defaultAttacks', { ...a, rangedEnabled })
+                }
+            />
         </RulesSection>
     );
 }

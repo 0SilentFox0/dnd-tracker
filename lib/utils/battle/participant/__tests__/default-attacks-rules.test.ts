@@ -29,6 +29,21 @@ describe('базові атаки героя з правил кампанії', 
         expect(attacks.map((a) => a.name)).toEqual(['Кулак', 'Камінь']);
     });
 
+    it('rangedEnabled: false прибирає базову дальню атаку', () => {
+        const attacks = extractAttacksFromCharacter(
+            hero,
+            {},
+            {
+                meleeName: 'Кулак',
+                rangedName: 'Камінь',
+                weaponName: 'Зброя',
+                rangedEnabled: false,
+            }
+        );
+
+        expect(attacks.map((a) => a.name)).toEqual(['Кулак']);
+    });
+
     it('без правил — англійські назви за замовчуванням', async () => {
         const attacks = await extractAttacksFromCharacter(hero, {});
 

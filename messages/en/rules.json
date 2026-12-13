@@ -56,7 +56,8 @@
     "defaultAttacks": {
       "melee": "Melee attack",
       "ranged": "Ranged attack",
-      "weapon": "Unnamed weapon"
+      "weapon": "Unnamed weapon",
+      "rangedEnabled": "Default ranged attack for every hero (otherwise only with a ranged weapon)"
     },
     "saves": {
       "proficiency": "Proficiency in saving throws"

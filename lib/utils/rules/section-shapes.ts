@@ -46,6 +46,7 @@ export const sectionSchemas = {
         meleeName: z.string().trim().min(1).max(60),
         rangedName: z.string().trim().min(1).max(60),
         weaponName: z.string().trim().min(1).max(60),
+        rangedEnabled: z.boolean().optional(),
     }),
     saves: z.strictObject({ proficiency: z.boolean() }),
     concentration: z.strictObject({

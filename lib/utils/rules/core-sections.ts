@@ -44,6 +44,7 @@ export const CORE_SECTIONS: SectionsContribution = {
                 'meleeName',
                 'rangedName',
                 'weaponName',
+                'rangedEnabled',
             ]),
         },
         spellIngredients: {
