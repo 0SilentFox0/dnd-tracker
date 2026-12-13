@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { TileAssetImage } from '../TileAssetImage';
+import { AnimatedBadge } from './AnimatedBadge';
 
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,14 @@ const FLOORS = FLOOR_MATERIALS.flatMap((material) => {
     const tile = TILE_CATALOG.find((def) => def.id === material.code);
 
     return tile
-        ? [{ code: material.code, tile, category: categoryOf(tile) }]
+        ? [
+              {
+                  code: material.code,
+                  tile,
+                  animated: !!material.animation,
+                  category: categoryOf(tile),
+              },
+          ]
         : [];
 });
 
@@ -80,7 +88,7 @@ export function FloorMaterialPicker({
                 ))}
             </div>
             <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
-                {items.map(({ code, tile }) => (
+                {items.map(({ code, tile, animated }) => (
                     <Button
                         key={code}
                         type="button"
@@ -92,12 +100,13 @@ export function FloorMaterialPicker({
                         variant={selected === code ? 'default' : 'outline'}
                         onClick={() => onSelect(code)}
                     >
-                        <span className="flex h-12 w-full items-center justify-center overflow-hidden rounded-sm bg-black/30 p-1">
+                        <span className="relative flex h-12 w-full items-center justify-center overflow-hidden rounded-sm bg-black/30 p-1">
                             <TileAssetImage
                                 tile={tile}
                                 alt=""
                                 className="max-h-full max-w-full object-contain"
                             />
+                            {animated && <AnimatedBadge />}
                         </span>
                         <span className="line-clamp-2 w-full text-xs leading-tight">
                             {label(tile.key)}
