@@ -122,4 +122,16 @@ describe('BrushSettingsCard environment and look panels', () => {
 
         expect(view.container.querySelector('[data-slot="brush-settings-card"]')).toBeNull();
     });
+
+    it('bounds the card above the hero cluster and scrolls its content (reset stays reachable)', () => {
+        const { container } = mount({ lookTool: lookTool('paint') });
+
+        const card = container.querySelector('[data-slot="brush-settings-card"]');
+
+        const body = container.querySelector('[data-slot="brush-settings-body"]');
+
+        expect(card?.className).toContain('max-h-[calc(100%-3.5rem-14rem)]');
+        expect(body?.className).toContain('overflow-y-auto');
+        expect(body?.contains(screen.getByRole('button', { name: 'Скинути' }))).toBe(true);
+    });
 });
