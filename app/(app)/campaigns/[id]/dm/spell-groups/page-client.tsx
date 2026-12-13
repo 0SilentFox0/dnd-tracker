@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Palette, Shapes, WandSparkles } from 'lucide-react';
 
+import { CatalogArt } from '@/components/common/catalog/CatalogArt';
 import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { BlankTome } from '@/components/common/illustrations';
@@ -49,6 +50,9 @@ export function DMSpellGroupsPageClient({
             banner={
                 hasGroups
                     ? {
+                          art: (
+                              <CatalogArt src="/rules/groups/magic-banner.webp" />
+                          ),
                           stats: [
                               {
                                   key: 'groups',
