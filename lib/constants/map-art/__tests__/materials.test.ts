@@ -43,9 +43,30 @@ describe('map art materials', () => {
         expect(isFloorCode(105)).toBe(false);
     });
 
-    it('emissive floor codes match the animated materials', () => {
-        const animated = FLOOR_MATERIALS.filter((m) => m.animation).map((m) => m.code);
+    it('emissive floor codes match the animated materials that have an emission map', () => {
+        const animated = FLOOR_MATERIALS.filter((m) => m.animation?.emission).map(
+            (m) => m.code
+        );
 
         expect([...EMISSIVE_FLOOR_CODES].sort()).toEqual(animated.sort());
+    });
+
+    it('animates lava and water floors without an emission map', () => {
+        const animatedKeys = (prefix: string) =>
+            FLOOR_MATERIALS.filter(
+                (m) => m.key.startsWith(prefix) && m.animation
+            );
+
+        expect(animatedKeys('lava-')).toHaveLength(3);
+        expect(animatedKeys('water-shallow-')).toHaveLength(3);
+        expect(animatedKeys('water-deep-')).toHaveLength(3);
+
+        const speed = (key: string) =>
+            FLOOR_MATERIALS.find((m) => m.key === key)!.animation!;
+
+        expect(speed('lava-1').emission).toBeUndefined();
+        expect(speed('water-deep-1').speed).toBeLessThan(speed('water-shallow-1').speed);
+        expect(speed('water-shallow-1').speed).toBeLessThan(speed('lava-1').speed);
+        expect(FLOOR_MATERIALS.find((m) => m.key === 'ice-1')!.animation).toBeUndefined();
     });
 });

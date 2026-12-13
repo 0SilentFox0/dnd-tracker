@@ -404,6 +404,8 @@
   "battleSpellSystemMismatch": "This spell does not fit the magic of this rule system",
   "battleNoFreeSlot": "No free slot for this spell",
   "battleNoLiveEnemies": "No living enemy units",
+  "battleLookInMode": "This battle's look and lamps are set by its map mode",
+  "battleLookOutside": "The look or a lamp is outside the map",
   "battleNoMap": "This battle has no map",
   "battlePlanInvalidRef": "The plan refers to a participant who is not in the battle",
   "battlePlanItemNotFound": "The plan item was not found or has already been resolved",

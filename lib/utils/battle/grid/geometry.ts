@@ -35,7 +35,7 @@ export function parseCellKey(key: string): GridPoint {
 export const samePoint = (a: GridPoint, b: GridPoint): boolean =>
     a.x === b.x && a.y === b.y;
 
-const ORTHO_DIRS = [
+export const ORTHO_DIRS = [
     [1, 0],
     [-1, 0],
     [0, 1],

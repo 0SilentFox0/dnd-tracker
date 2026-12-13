@@ -1,7 +1,12 @@
 import type { TileRenderState } from './tiles/TileCanvas';
 
 import type { SensorEye } from '@/components/battle/map/fog/MapSensorsLayer';
-import type { EdgeEditing, MapDoorsTool, ModeTools } from '@/lib/hooks/battle';
+import type {
+    EdgeEditing,
+    LookEditing,
+    MapDoorsTool,
+    ModeTools,
+} from '@/lib/hooks/battle';
 import type { FogBrush } from '@/lib/hooks/battle';
 import type { EditorStamps } from '@/lib/hooks/battle-maps';
 import type { BattleParticipant } from '@/types/battle';
@@ -54,7 +59,9 @@ export interface BattleMapEditing {
     doors?: MapDoorsTool | null;
     doorLocks?: boolean;
     dmView?: boolean;
+    lightViewers?: readonly BattleParticipant[];
     mode?: ModeTools | null;
+    look?: LookEditing | null;
     fog?: {
         mode: 'off' | 'reveal' | 'vision';
         revealed: RevealedRun[];

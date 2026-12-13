@@ -7,7 +7,6 @@ export const MAZE_TEXTS = {
     dark: 'battleActions.maze.dark',
     darkSkip: textRef('battleActions.maze.darkSkip'),
     wallBetween: 'battleActions.maze.wallBetween',
-    targetOutOfSight: 'battleActions.maze.targetOutOfSight',
     aimOutOfSight: 'battleActions.maze.aimOutOfSight',
     moveBlocked: 'battleActions.maze.moveBlocked',
     noReturnToStart: 'battleActions.maze.noReturnToStart',

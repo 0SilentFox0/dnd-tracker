@@ -6,8 +6,11 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 
 import { MapFogToolbar } from '../fog/MapFogToolbar';
 import { MapBackgroundPanel } from './MapBackgroundPanel';
+import { MapLightPicker } from './MapLightPicker';
 import { MapMotionPanel } from './MapMotionPanel';
+import { MapWeatherPicker } from './MapWeatherPicker';
 
+import { LookPanel } from '@/components/battle/map/look/LookPanel';
 import { modeUiOf } from '@/components/battle/modes';
 import { HUD_GLASS, HudButton, HudToolbar } from '@/components/hud';
 import { Input } from '@/components/ui/input';
@@ -106,8 +109,16 @@ export function BrushSettingsCard({
     phone: boolean;
     fogControls?: ReactNode;
 }) {
-    const { terrainTool, fogTool, backgroundTool, motionTool, modeTools } =
-        scene;
+    const {
+        terrainTool,
+        fogTool,
+        backgroundTool,
+        motionTool,
+        modeTools,
+        weatherTool,
+        lightTool,
+        lookTool,
+    } = scene;
 
     const t = useTranslations('battleDm.palette');
 
@@ -136,6 +147,18 @@ export function BrushSettingsCard({
             <MapBackgroundPanel key="background" tool={backgroundTool} />
         ),
         motionTool?.active && <MapMotionPanel key="motion" tool={motionTool} />,
+        weatherTool?.active && (
+            <MapWeatherPicker key="weather" tool={weatherTool} />
+        ),
+        lightTool?.active && <MapLightPicker key="light" tool={lightTool} />,
+        lookTool?.active && (
+            <div
+                key="look"
+                className={cn(HUD_GLASS, 'w-[320px] max-w-full rounded-xl p-3')}
+            >
+                <LookPanel look={lookTool.look} tool={lookTool.tool} />
+            </div>
+        ),
         modeTools?.paletteOpen && ui?.EditPalette && (
             <ui.EditPalette key="mode" tools={modeTools.raw} />
         ),

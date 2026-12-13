@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { MazeGenerateFields } from '../dialogs/MazeGenerateFields';
-import {
-    MazeTexturePalette,
-    type MazeTextureTarget,
-} from '../tools/MazeTexturePalette';
 
+import {
+    TexturePalette,
+    type TextureTarget,
+} from '@/components/battle/map/look/TexturePalette';
 import { ToggleRow } from '@/components/battle/setup/form/ToggleRow';
 import { RangeRow } from '@/components/battle/setup/map/shared/RangeRow';
 import { HudSegmented } from '@/components/hud';
@@ -18,6 +18,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { MAZE_LIGHT_PRESETS } from '@/lib/constants/battle';
 import { useMazeSetup } from '@/lib/hooks/battle/modes/maze';
 import { useText } from '@/lib/i18n/use-text';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 const TARGETS = ['floor', 'wall'] as const;
@@ -37,12 +38,16 @@ export function MazeSetupPanel({
 }) {
     const t = useTranslations('battleDm.maze');
 
+    const tLook = useTranslations('battleDm.look');
+
+    const tMaps = useTranslator('maps');
+
     const text = useText();
 
     const { form, setForm, look, setLook, generate, setPlaceAll, error } =
         useMazeSetup({ map, onChange });
 
-    const [target, setTarget] = useState<MazeTextureTarget>('floor');
+    const [target, setTarget] = useState<TextureTarget>('floor');
 
     const generated = useRef(false);
 
@@ -61,7 +66,7 @@ export function MazeSetupPanel({
                 onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
             />
             <div className="space-y-1.5">
-                <Label>{t('look.lights')}</Label>
+                <Label>{tMaps('editor.art.lights')}</Label>
                 <SelectField
                     value={form.lamps.preset}
                     onValueChange={(preset) =>
@@ -75,12 +80,12 @@ export function MazeSetupPanel({
                     }
                     options={LAMP_PRESETS.map((id) => ({
                         value: id,
-                        label: t(`look.${id}`),
+                        label: tLook(id),
                     }))}
                 />
                 <RangeRow
                     id="maze-setup-lamps"
-                    label={`${t('look.lights')}: ${form.lamps.count}`}
+                    label={`${tMaps('editor.art.lights')}: ${form.lamps.count}`}
                     value={form.lamps.count}
                     range={{ min: 0, max: MAX_LAMPS, step: 1 }}
                     onChange={(count) =>
@@ -105,15 +110,18 @@ export function MazeSetupPanel({
             <div className="space-y-2">
                 <HudSegmented
                     id="maze-setup-target"
-                    label={t('look.floor')}
+                    label={tMaps('editor.art.floorMaterial')}
                     value={target}
                     onValueChange={setTarget}
                     options={TARGETS.map((value) => ({
                         value,
-                        label: t(`look.${value}`),
+                        label:
+                            value === 'floor'
+                                ? tMaps('editor.art.floorMaterial')
+                                : tLook(value),
                     }))}
                 />
-                <MazeTexturePalette
+                <TexturePalette
                     target={target}
                     selected={
                         target === 'floor' ? String(look.floor) : look.wall

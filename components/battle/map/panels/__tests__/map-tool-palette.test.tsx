@@ -72,6 +72,16 @@ function panel(isDM: boolean, opts: { playerView?: boolean } = {}) {
 const tile = (view: ReturnType<typeof panel>, name: string) =>
     view.getByRole('button', { name });
 
+const openGroup = (view: ReturnType<typeof render>, name: string) => {
+    const button = view.getByRole('button', { name });
+
+    if (button.getAttribute('aria-expanded') !== 'true')
+        fireEvent.click(button);
+};
+
+const flyoutOf = (view: ReturnType<typeof render>, name: string) =>
+    view.getByRole('group', { name });
+
 const hud = (view: ReturnType<typeof panel>) =>
     view.container.querySelector('[data-slot="brush-hud"]');
 
@@ -84,29 +94,162 @@ beforeEach(() => {
 });
 
 describe('BattleMapPanel palette', () => {
-    it('simple mode: five tools, no advanced ones', () => {
+    it('simple mode: place and draw groups, no advanced ones', () => {
         const view = panel(true);
 
-        for (const name of [
-            'Поставити',
-            'Непрохідне',
-            'Складна',
-            'Небезпека',
-            'Стерти',
-        ])
+        expect(tile(view, 'Поставити')).toBeTruthy();
+        expect(view.queryByRole('button', { name: 'Стерти' })).toBeNull();
+
+        openGroup(view, 'Малювання');
+
+        for (const name of ['Непрохідне', 'Складна', 'Небезпека', 'Стерти'])
             expect(tile(view, name)).toBeTruthy();
 
-        expect(view.queryByRole('button', { name: 'Барʼєр' })).toBeNull();
+        for (const name of ['Барʼєр', 'Стіни й двері', 'Карта'])
+            expect(view.queryByRole('button', { name })).toBeNull();
+
+        openGroup(view, 'Атмосфера');
+        expect(tile(view, 'Погода')).toBeTruthy();
+        expect(tile(view, 'Світло')).toBeTruthy();
         expect(view.queryByRole('button', { name: 'Туман' })).toBeNull();
     });
 
-    it('advanced mode adds the zone, edge and fog tools', () => {
+    it('advanced mode adds the zone, edge, fog and map groups', () => {
         localStorage.setItem('dm-tools-mode', 'advanced');
 
         const view = panel(true);
 
-        for (const name of ['Барʼєр', 'Стерти зону', 'Стіна', 'Туман'])
+        openGroup(view, 'Атмосфера');
+        expect(tile(view, 'Туман')).toBeTruthy();
+
+        openGroup(view, 'Малювання');
+        for (const name of ['Барʼєр', 'Стерти зону'])
             expect(tile(view, name)).toBeTruthy();
+
+        openGroup(view, 'Стіни й двері');
+        expect(tile(view, 'Стіна')).toBeTruthy();
+        expect(view.queryByRole('group', { name: 'Малювання' })).toBeNull();
+
+        openGroup(view, 'Карта');
+        for (const name of ['Фон', 'Рух']) expect(tile(view, name)).toBeTruthy();
+    });
+
+    it('weather opens its picker card and closes the flyout', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Атмосфера');
+        fireEvent.click(tile(view, 'Погода'));
+
+        expect(view.queryByRole('group', { name: 'Атмосфера' })).toBeNull();
+        expect(tile(view, 'Атмосфера').className).toContain('bg-hud-accent');
+        expect(view.getByRole('button', { name: 'Дощ' })).toBeTruthy();
+        expect(hud(view)).toBeNull();
+    });
+
+    it('ambient light opens the level picker with the grid opacity slider', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Атмосфера');
+        fireEvent.click(tile(view, 'Світло'));
+
+        expect(view.getByRole('button', { name: 'Темрява' })).toBeTruthy();
+        expect(view.container.querySelector('input[type="range"]')).toBeTruthy();
+    });
+
+    it('the look group switches floor painting and lamps, with the HUD naming the tool', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Вигляд');
+        fireEvent.click(tile(view, 'Лампи'));
+
+        expect(hud(view)?.textContent).toContain('Лампи');
+        expect(busyValues(view).at(-1)).toBe(true);
+        expect(view.getByText('Смолоскип')).toBeTruthy();
+
+        openGroup(view, 'Вигляд');
+        fireEvent.click(tile(view, 'Підлога'));
+        expect(hud(view)?.textContent).toContain('Підлога');
+        expect(view.getByRole('button', { name: 'Скинути' })).toBeTruthy();
+    });
+
+    it('flyouts start closed and only one is open at a time', () => {
+        localStorage.setItem('dm-tools-mode', 'advanced');
+
+        const view = panel(true);
+
+        expect(view.queryAllByRole('group')).toHaveLength(0);
+
+        openGroup(view, 'Малювання');
+        expect(flyoutOf(view, 'Малювання')).toBeTruthy();
+        expect(
+            tile(view, 'Малювання').getAttribute('aria-expanded')
+        ).toBe('true');
+
+        openGroup(view, 'Карта');
+        expect(view.queryByRole('group', { name: 'Малювання' })).toBeNull();
+        expect(flyoutOf(view, 'Карта')).toBeTruthy();
+
+        fireEvent.click(tile(view, 'Карта'));
+        expect(view.queryAllByRole('group')).toHaveLength(0);
+    });
+
+    it('place is a direct toggle without a flyout', () => {
+        const view = panel(true);
+
+        expect(tile(view, 'Поставити').getAttribute('aria-expanded')).toBeNull();
+        expect(tile(view, 'Поставити').getAttribute('aria-haspopup')).toBeNull();
+    });
+
+    it('picking a tool closes the flyout and the group shows the brush', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Малювання');
+        fireEvent.click(tile(view, 'Небезпека'));
+
+        expect(view.queryByRole('group', { name: 'Малювання' })).toBeNull();
+
+        const group = tile(view, 'Малювання');
+
+        expect(group.className).toContain('bg-hud-accent');
+        expect(group.querySelector('svg.lucide-flame')).toBeTruthy();
+        expect(hud(view)?.textContent).toContain('Небезпека');
+    });
+
+    it('Escape closes the flyout first and ends the brush on the second press', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Малювання');
+        fireEvent.click(tile(view, 'Небезпека'));
+        openGroup(view, 'Малювання');
+
+        fireEvent.keyDown(window, { key: 'Escape' });
+        expect(view.queryByRole('group', { name: 'Малювання' })).toBeNull();
+        expect(busyValues(view).at(-1)).toBe(true);
+
+        fireEvent.keyDown(window, { key: 'Escape' });
+        expect(busyValues(view).at(-1)).toBe(false);
+    });
+
+    it('an outside pointerdown closes the flyout', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Малювання');
+        fireEvent.pointerDown(document.body);
+
+        expect(view.queryByRole('group', { name: 'Малювання' })).toBeNull();
+    });
+
+    it('ArrowRight opens a group and moves focus into it', () => {
+        const view = panel(true);
+
+        const group = tile(view, 'Малювання');
+
+        group.focus();
+        fireEvent.keyDown(group, { key: 'ArrowRight' });
+
+        expect(document.activeElement).toBe(
+            flyoutOf(view, 'Малювання').querySelector('button')
+        );
     });
 
     it('players get no palette', () => {
@@ -138,6 +281,7 @@ describe('BattleMapPanel palette', () => {
 
         expect(view.queryByRole('textbox', { name: 'Підпис небезпеки' })).toBeNull();
 
+        openGroup(view, 'Малювання');
         fireEvent.click(tile(view, 'Небезпека'));
 
         const label = view.getByRole('textbox', {
@@ -154,6 +298,7 @@ describe('BattleMapPanel palette', () => {
 
         const view = panel(true);
 
+        openGroup(view, 'Малювання');
         fireEvent.click(tile(view, 'Барʼєр'));
         fireEvent.change(view.getByRole('textbox', { name: 'Раундів' }), {
             target: { value: '35' },
@@ -168,6 +313,7 @@ describe('BattleMapPanel palette', () => {
     it('the brush HUD finishes the brush via Done and Esc', () => {
         const view = panel(true);
 
+        openGroup(view, 'Малювання');
         fireEvent.click(tile(view, 'Небезпека'));
         expect(hud(view)?.textContent).toContain('Небезпека');
         expect(busyValues(view).at(-1)).toBe(true);
@@ -176,6 +322,7 @@ describe('BattleMapPanel palette', () => {
         expect(busyValues(view).at(-1)).toBe(false);
         expect(hud(view)).toBeNull();
 
+        openGroup(view, 'Малювання');
         fireEvent.click(tile(view, 'Небезпека'));
         fireEvent.keyDown(window, { key: 'Escape' });
         expect(busyValues(view).at(-1)).toBe(false);
@@ -184,6 +331,7 @@ describe('BattleMapPanel palette', () => {
     it('hiding the palette with an active brush stops the tool', () => {
         const view = panel(true);
 
+        openGroup(view, 'Малювання');
         fireEvent.click(tile(view, 'Небезпека'));
         expect(busyValues(view).at(-1)).toBe(true);
 
@@ -194,18 +342,21 @@ describe('BattleMapPanel palette', () => {
         expect(hud(view)).toBeNull();
 
         fireEvent.click(view.getByRole('button', { name: 'Палітра' }));
+        openGroup(view, 'Малювання');
         expect(tile(view, 'Небезпека').getAttribute('aria-pressed')).toBe(
             'false'
         );
     });
 
-    it('touch devices get no edge tiles', () => {
+    it('touch devices get no edges group', () => {
         localStorage.setItem('dm-tools-mode', 'advanced');
         touch.on = true;
 
         const view = panel(true);
 
-        expect(view.queryByRole('button', { name: 'Стіна' })).toBeNull();
+        expect(view.queryByRole('button', { name: 'Стіни й двері' })).toBeNull();
+
+        openGroup(view, 'Малювання');
         expect(tile(view, 'Барʼєр')).toBeTruthy();
     });
 
@@ -229,6 +380,8 @@ describe('BattleMapPanel palette', () => {
                 </TooltipProvider>
             </Wrapper>
         );
+
+        openGroup(view, 'Стіни й двері');
 
         expect(
             (view.getByRole('button', { name: 'Стіна' }) as HTMLButtonElement)

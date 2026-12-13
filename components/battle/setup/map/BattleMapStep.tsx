@@ -50,9 +50,13 @@ function MapCanvas({ editor }: { editor: BattleMapEditor }) {
         [map]
     );
 
+    const { look } = editor;
+
+    const lookClick = look?.active ? look.slot.clickCell : undefined;
+
     const mapActions = useMemo(
-        () => ({ onStroke: actions.onStroke }),
-        [actions.onStroke]
+        () => ({ onStroke: actions.onStroke, onCellClick: lookClick }),
+        [actions.onStroke, lookClick]
     );
 
     const editing = useMemo(
@@ -61,10 +65,11 @@ function MapCanvas({ editor }: { editor: BattleMapEditor }) {
             strokeTool: cellTool,
             showBlocked: true,
             edges: editor.edgeEditing,
+            look: look?.editing ?? null,
             doorLocks: true,
             dmView: true,
         }),
-        [cellTool, editor.edgeEditing]
+        [cellTool, editor.edgeEditing, look?.editing]
     );
 
     return (

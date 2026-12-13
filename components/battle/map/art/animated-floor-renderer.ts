@@ -3,7 +3,7 @@ import { FLOOR_FS, FLOOR_VS } from './animated-floor-shader';
 export interface FloorLayer {
     mask: TexImageSource;
     texture: TexImageSource;
-    emission: TexImageSource;
+    emission?: TexImageSource;
     speed: number;
     pulse: number;
 }
@@ -15,7 +15,7 @@ export interface AnimatedFloorRenderer {
     dispose(): void;
 }
 
-const UNIFORMS = ['uMask', 'uTex', 'uEmit', 'uGrid', 'uT', 'uSpeed', 'uPulse'] as const;
+const UNIFORMS = ['uMask', 'uTex', 'uEmit', 'uGrid', 'uT', 'uSpeed', 'uPulse', 'uGlow'] as const;
 
 export function createAnimatedFloorRenderer(
     canvas: HTMLCanvasElement
@@ -95,7 +95,7 @@ export function createAnimatedFloorRenderer(
 
     const release = () => {
         for (const { textures } of uploaded)
-            for (const t of textures) gl.deleteTexture(t);
+            for (const t of new Set(textures)) gl.deleteTexture(t);
 
         uploaded = [];
     };
@@ -133,7 +133,11 @@ export function createAnimatedFloorRenderer(
                     [layer.emission, true],
                 ].forEach(([source, repeat], i) => {
                     gl.activeTexture(gl.TEXTURE0 + i);
-                    textures.push(upload(source as TexImageSource, repeat as boolean));
+                    textures.push(
+                        source
+                            ? upload(source as TexImageSource, repeat as boolean)
+                            : textures[1]
+                    );
                 });
 
                 return { textures, layer };
@@ -154,6 +158,7 @@ export function createAnimatedFloorRenderer(
                 });
                 gl.uniform1f(u.uSpeed, layer.speed);
                 gl.uniform1f(u.uPulse, layer.pulse);
+                gl.uniform1f(u.uGlow, layer.emission ? 1 : 0);
                 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
             }
         },

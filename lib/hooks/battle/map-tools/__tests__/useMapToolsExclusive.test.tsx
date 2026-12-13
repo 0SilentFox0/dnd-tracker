@@ -82,3 +82,27 @@ describe('motion palette is exclusive', () => {
         expect(current().motionTool?.active).toBe(false);
     });
 });
+
+describe('ambient light palette is exclusive', () => {
+    it('opening light closes weather and terrain, and vice versa', () => {
+        const { current } = setup();
+
+        act(() => current().weatherTool?.toggle());
+        act(() => current().lightTool?.toggle());
+        expect(current().lightTool?.active).toBe(true);
+        expect(current().weatherTool?.active).toBe(false);
+
+        act(() => current().terrainTool?.toggle());
+        expect(current().terrainTool?.active).toBe(true);
+        expect(current().lightTool?.active).toBe(false);
+    });
+
+    it('closeTools closes the light palette', () => {
+        const { current } = setup();
+
+        act(() => current().lightTool?.toggle());
+        act(() => current().closeTools());
+
+        expect(current().lightTool?.active).toBe(false);
+    });
+});

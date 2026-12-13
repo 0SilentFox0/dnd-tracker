@@ -16,9 +16,9 @@ import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targ
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint, MazeLight } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle-grid';
 
-const lamp = (x: number, y: number): MazeLight => ({
+const lamp = (x: number, y: number): MapLight => ({
     x,
     y,
     radius: 2,
@@ -29,7 +29,7 @@ const lamp = (x: number, y: number): MazeLight => ({
 
 const mapOf = (
     ambientLight: BattleMapConfig['ambientLight'],
-    lights: MazeLight[] = [],
+    lights: MapLight[] = [],
     walls: string[] = []
 ): BattleMapConfig => ({
     ...mazeMap(
@@ -149,7 +149,7 @@ describe('light-aware targeting in a maze', () => {
                 owner: hero,
                 map: dark,
             })
-        ).toThrow('battleActions.maze.targetOutOfSight');
+        ).toThrow('battleActions.targetOutOfSight');
 
         expect(() =>
             assertAbilityTargets(single, [hero, foe], ['f'], {

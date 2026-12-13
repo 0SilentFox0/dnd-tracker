@@ -217,6 +217,7 @@ export function fakeScene(opts: FakeSceneOptions = {}) {
         mapUpdate: mutation(),
         mapBackground: mutation(),
         mapLight: mutation(),
+        mapLook: mutation(),
         mapWeather: mutation(),
         mapMotion: mutation(),
         reveal: mutation(),

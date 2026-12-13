@@ -127,7 +127,7 @@ describe('paintScene', () => {
         expect(ctx.createRadialGradient).not.toHaveBeenCalled();
     });
 
-    it('cuts light through the darkness layer', () => {
+    it('leaves darkness and glow to the live lighting layer', () => {
         const ctx = context();
 
         const layer = context();
@@ -141,9 +141,9 @@ describe('paintScene', () => {
             createLayer: () => ({ ctx: layer, canvas: {} as CanvasImageSource }),
         });
 
-        expect(layer.createRadialGradient).toHaveBeenCalledTimes(1);
-        expect(ctx.drawImage).toHaveBeenCalledTimes(1);
-        expect(ctx.createRadialGradient).toHaveBeenCalledTimes(1);
+        expect(layer.createRadialGradient).not.toHaveBeenCalled();
+        expect(ctx.drawImage).not.toHaveBeenCalled();
+        expect(ctx.createRadialGradient).not.toHaveBeenCalled();
     });
 });
 

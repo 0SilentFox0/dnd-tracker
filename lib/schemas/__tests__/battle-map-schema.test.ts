@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { battleMapSchema, mapUpdateSchema } from '../battles';
 
+import { API_ERRORS } from '@/lib/constants/api-errors';
+
 const map = { cols: 10, rows: 10, background: null, opacity: 0.3 };
 
 describe('battleMapSchema.background', () => {
@@ -397,6 +399,34 @@ describe('battleMapSchema on hex grids', () => {
     it('rejects a hex edge whose neighbour is off the map', () => {
         expect(issues({ ...hex, walls: ['0:0:n'] })).toContain(
             'battleSetup.validation.badEdges'
+        );
+    });
+});
+
+describe('battleMapSchema look bounds', () => {
+    const lamp = { x: 3, y: 3, radius: 3, color: '#ffffff', intensity: 1, flicker: 0 };
+
+    const messages = (m: object) =>
+        battleMapSchema.safeParse({ ...map, ...m }).error?.issues.map((i) => i.message) ?? [];
+
+    it('accepts lamps and zones inside the map', () => {
+        expect(messages({ lights: [lamp] })).toEqual([]);
+    });
+
+    it('rejects a lamp outside the map', () => {
+        expect(messages({ lights: [{ ...lamp, x: 12 }] })).toContain(
+            API_ERRORS.BATTLE_LOOK_OUTSIDE
+        );
+    });
+
+    it('rejects a look zone and a look lamp outside the map', () => {
+        const look = { floor: 1, wall: 'stone' };
+
+        expect(
+            messages({ look: { ...look, zones: [{ rect: { x: 8, y: 8, w: 4, h: 1 }, floor: 1 }] } })
+        ).toContain(API_ERRORS.BATTLE_LOOK_OUTSIDE);
+        expect(messages({ look: { ...look, lights: [{ ...lamp, y: 10 }] } })).toContain(
+            API_ERRORS.BATTLE_LOOK_OUTSIDE
         );
     });
 });

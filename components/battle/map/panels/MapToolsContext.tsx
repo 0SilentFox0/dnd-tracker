@@ -12,10 +12,7 @@ import type { useBattleMapScene } from '@/lib/hooks/battle';
 
 type MapScene = NonNullable<ReturnType<typeof useBattleMapScene>>;
 
-export type MapToolsValue = Pick<
-    MapScene,
-    'weatherTool' | 'lightTool' | 'followTurn' | 'fogTool'
->;
+export type MapToolsValue = Pick<MapScene, 'followTurn' | 'fogTool'>;
 
 type Publish = (value: MapToolsValue | null) => void;
 

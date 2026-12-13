@@ -5,8 +5,8 @@ import {
     useMemo,
 } from 'react';
 
+import type { ToolSlot } from '@/lib/hooks/battle/look';
 import { useMapCellActions } from '@/lib/hooks/battle/map-tools/useMapCellActions';
-import { useModeTools } from '@/lib/hooks/battle/modes/tools';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { useText } from '@/lib/i18n/use-text';
 import { dispatchMapClick, mapClickHandlers } from '@/lib/utils/battle/grid';
@@ -21,7 +21,7 @@ type Input = Pick<
     current: BattleSceneValue['turn']['current'];
     setHoverCell: Dispatch<SetStateAction<GridPoint | null>>;
     setPlacingId: (id: string | null) => void;
-    modeTools: ReturnType<typeof useModeTools>;
+    toolSlot: ToolSlot | null;
     modeToolActive: boolean;
     commit: Parameters<typeof useMapCellActions>[0]['tools']['stroke'];
 };
@@ -37,7 +37,7 @@ export function useMapSceneClicks({
     anyPending,
     setHoverCell,
     setPlacingId,
-    modeTools,
+    toolSlot,
     modeToolActive,
     commit,
 }: Input) {
@@ -97,7 +97,7 @@ export function useMapSceneClicks({
         setHoverCell,
         tools: {
             modeToolActive,
-            modeClick: modeTools?.clickCell,
+            modeClick: toolSlot?.clickCell,
             stroke: commit,
             returnToStart,
         },

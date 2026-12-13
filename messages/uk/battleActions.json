@@ -161,13 +161,13 @@
     "castCaption": "{name} застосовує {spell} ({caption})",
     "noSlots": "{name}: {spell} недоступне — немає spell slots"
   },
+  "targetOutOfSight": "Ціль поза полем зору",
   "maze": {
     "notMaze": "Цей бій не лабіринт",
     "notReady": "Лабіринт ще не готовий",
     "dark": "Темрява — ніхто не може діяти",
     "darkSkip": "Темрява — хід пропущено",
     "wallBetween": "Між вами стіна",
-    "targetOutOfSight": "Ціль поза полем зору",
     "aimOutOfSight": "Точка поза полем зору",
     "moveBlocked": "Туди не пройти: стіна, зайнято або не вистачає кроків",
     "noReturnToStart": "У лабіринті повернутися на старт не можна",

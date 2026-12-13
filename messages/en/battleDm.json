@@ -121,6 +121,17 @@
     "cooldown": "Recharging: {rounds} more rd.",
     "attackMissing": "The ability's attack was not found"
   },
+  "look": {
+    "wall": "Walls",
+    "applyAll": "Whole map",
+    "applyCell": "Cell",
+    "applyZone": "Zone",
+    "reset": "Reset",
+    "torch": "Torch",
+    "lantern": "Lantern",
+    "moon": "Moonbeam",
+    "lampHint": "Click a cell to place or remove a lamp"
+  },
   "maze": {
     "title": "Maze",
     "tools": {
@@ -135,8 +146,7 @@
       "teleport": "Two cells make a pair; clicking a teleport removes the pair",
       "fog": "Clicking toggles fog in the cell",
       "placeUnit": "Click a cell for the unit",
-      "awaitingExit": "Click an edge cell for the new maze's exit",
-      "light": "Click a cell to place or remove a lamp"
+      "awaitingExit": "Click an edge cell for the new maze's exit"
     },
     "palette": "{hint} · Esc to exit",
     "toolbar": {
@@ -149,7 +159,6 @@
       "asHeroOff": "Off",
       "asHeroExitLabel": "Turn off \"Through a player's eyes\"",
       "illusion": "Swap",
-      "look": "Look",
       "dynamicLight": "Dynamic light"
     },
     "setup": {
@@ -218,18 +227,6 @@
       "square": "Square",
       "circle": "Circle",
       "diamond": "Diamond"
-    },
-    "look": {
-      "floor": "Floor",
-      "wall": "Walls",
-      "applyAll": "Whole maze",
-      "applyCell": "Cell",
-      "applyZone": "Zone",
-      "reset": "Reset",
-      "lights": "Lights",
-      "torch": "Torch",
-      "lantern": "Lantern",
-      "moon": "Moonbeam"
     }
   },
   "initiative": {

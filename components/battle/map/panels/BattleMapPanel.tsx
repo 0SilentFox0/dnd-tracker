@@ -7,6 +7,7 @@ import { MapFogControls } from '../fog/MapFogControls';
 import { MapDmTools } from './MapDmTools';
 import { usePublishMapTools } from './MapToolsContext';
 
+import { InNoticeStack } from '@/components/battle/scene/layout/MapStrip';
 import { useSystemFx } from '@/components/battle/use-system-battle-ui';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { useBattleMapScene } from '@/lib/hooks/battle';
@@ -42,7 +43,7 @@ function BattleMapPanelContent({
     scene: NonNullable<ReturnType<typeof useBattleMapScene>>;
     onBusyChange?: (busy: boolean) => void;
 }) {
-    const { fogTool, placement, terrainTool, weatherTool, lightTool } = scene;
+    const { fogTool, placement, terrainTool, lookTool } = scene;
 
     const modeTools = phone ? null : scene.modeTools;
 
@@ -50,12 +51,13 @@ function BattleMapPanelContent({
         placement?.active ||
         terrainTool?.active ||
         fogTool?.active ||
-        scene.modeTools?.toolActive
+        scene.modeTools?.toolActive ||
+        lookTool?.active
     );
 
     const mapTools = useMemo(
-        () => ({ weatherTool, lightTool, followTurn: scene.followTurn, fogTool }),
-        [weatherTool, lightTool, scene.followTurn, fogTool]
+        () => ({ followTurn: scene.followTurn, fogTool }),
+        [scene.followTurn, fogTool]
     );
 
     usePublishMapTools(mapTools);
@@ -127,10 +129,21 @@ function BattleMapPanelContent({
             edges: terrainEdges,
             doors: scene.doors,
             mode: modeTools,
+            look: lookTool?.editing ?? null,
             fog: fog.editing,
             dmView,
+            lightViewers: fog.lightViewers,
         }),
-        [strokeTool, terrainEdges, scene.doors, modeTools, fog.editing, dmView]
+        [
+            strokeTool,
+            terrainEdges,
+            scene.doors,
+            modeTools,
+            lookTool?.editing,
+            fog.editing,
+            fog.lightViewers,
+            dmView,
+        ]
     );
 
     return (
@@ -138,15 +151,14 @@ function BattleMapPanelContent({
             data-tour="battle.map"
             className={cn('relative h-full', phone && 'flex flex-col')}
         >
-            {hasDoors && (
-                <OnboardingHint
-                    id="battle.map-doors"
-                    className={cn(
-                        'z-20 max-w-sm',
-                        phone ? 'mx-1 mb-1' : 'absolute bottom-2 left-2'
-                    )}
-                />
-            )}
+            {hasDoors &&
+                (phone ? (
+                    <OnboardingHint id="battle.map-doors" className="mx-1 mb-1 max-w-sm" />
+                ) : (
+                    <InNoticeStack>
+                        <OnboardingHint id="battle.map-doors" className="max-w-sm" />
+                    </InNoticeStack>
+                ))}
             <BattleMap
                 map={scene.map}
                 participants={fog.visibleParticipants}

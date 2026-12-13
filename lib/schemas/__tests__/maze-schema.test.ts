@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { battleMapSchema, mazeActionSchema, mazeSchema } from '../battles';
 
 import { WALL_MATERIALS } from '@/lib/constants/map-art/materials';
+import { paintCells } from '@/lib/utils/battle/look/paint';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
-import { paintCells } from '@/lib/utils/battle/modes/maze/look-paint';
 import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 
 const valid = {

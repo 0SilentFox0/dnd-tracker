@@ -65,3 +65,16 @@ describe('WallsLayer', () => {
         expect(container.querySelector('[data-map-edges]')).toBeNull();
     });
 });
+
+describe('WallsLayer with a map look', () => {
+    it('draws bars only, no brick walls', () => {
+        const { container } = renderLayer({
+            walls: ['1:1:e'],
+            bars: ['3:3:e'],
+            look: { floor: 1, wall: 'stone' },
+        });
+
+        expect(container.querySelectorAll('rect[data-map-wall]')).toHaveLength(0);
+        expect(container.querySelector('line[data-map-bars="3:3:e"]')).not.toBeNull();
+    });
+});

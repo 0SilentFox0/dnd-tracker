@@ -3,6 +3,7 @@ export * from './compose';
 export * from './derive';
 export * from './dirty';
 export * from './floors';
+export * from './generate';
 export * from './regions';
 export * from './room';
 export * from './scene';

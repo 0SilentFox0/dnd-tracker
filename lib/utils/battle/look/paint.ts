@@ -1,6 +1,6 @@
 import { decodeFloors, encodeFloors, type FloorChunks } from '@/lib/utils/battle/map-art/floors';
 import { CHUNK_CELLS, CHUNK_SIDE, chunkKey, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
-import type { GridPoint, MazeLook } from '@/types/battle-grid';
+import type { GridPoint, MapLook } from '@/types/battle-grid';
 
 interface Dims {
     cols: number;
@@ -14,9 +14,9 @@ interface Rect {
     h: number;
 }
 
-const gridCache = new WeakMap<MazeLook, (x: number, y: number) => number>();
+const gridCache = new WeakMap<MapLook, (x: number, y: number) => number>();
 
-export function lookFloorGrid(look: MazeLook): (x: number, y: number) => number {
+export function lookFloorGrid(look: MapLook): (x: number, y: number) => number {
     const cached = gridCache.get(look);
 
     if (cached) return cached;
@@ -47,7 +47,7 @@ export function lookFloorGrid(look: MazeLook): (x: number, y: number) => number 
     return at;
 }
 
-function withPaint(look: MazeLook, chunks: FloorChunks): MazeLook {
+function withPaint(look: MapLook, chunks: FloorChunks): MapLook {
     const paint = encodeFloors(chunks);
 
     const { paint: _old, ...rest } = look;
@@ -66,11 +66,11 @@ function writeCells(chunks: FloorChunks, cells: GridPoint[], code: number): void
 }
 
 export function paintCells(
-    look: MazeLook,
+    look: MapLook,
     cells: GridPoint[],
     code: number,
     dims: Dims
-): MazeLook {
+): MapLook {
     const chunks = decodeFloors(look.paint ?? {});
 
     writeCells(
@@ -82,7 +82,7 @@ export function paintCells(
     return withPaint(look, chunks);
 }
 
-export function paintRect(look: MazeLook, rect: Rect, code: number, dims: Dims): MazeLook {
+export function paintRect(look: MapLook, rect: Rect, code: number, dims: Dims): MapLook {
     const cells: GridPoint[] = [];
 
     for (let y = rect.y; y < rect.y + rect.h; y++)
@@ -92,9 +92,9 @@ export function paintRect(look: MazeLook, rect: Rect, code: number, dims: Dims):
 }
 
 export function fitPaint(
-    paint: MazeLook['paint'],
+    paint: MapLook['paint'],
     size: number
-): MazeLook['paint'] {
+): MapLook['paint'] {
     if (!paint) return undefined;
 
     const chunks = decodeFloors(paint);

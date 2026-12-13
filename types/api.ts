@@ -28,6 +28,7 @@ import type {
     patchParticipantSchema,
     zoneMoveSchema,
 } from '@/lib/schemas/battles';
+import type { mapLookBodySchema } from '@/lib/schemas/look-parts';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAudioState } from '@/types/audio';
@@ -243,6 +244,8 @@ export type MapDoorToggleData = z.infer<typeof mapDoorToggleSchema>;
 export type MapUpdateData = z.infer<typeof mapUpdateSchema>;
 
 export type MapLightData = z.infer<typeof mapLightSchema>;
+
+export type MapLookData = z.infer<typeof mapLookBodySchema>;
 
 export type MapWeatherData = z.infer<typeof mapWeatherSchema>;
 

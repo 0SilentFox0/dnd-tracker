@@ -1,3 +1,4 @@
+import type { MapLookTool } from '@/lib/hooks/battle/look';
 import type { MapBackgroundTool } from '@/lib/hooks/battle/map-tools/useMapBackgroundTool';
 import type { MapDoorsTool } from '@/lib/hooks/battle/map-tools/useMapDoors';
 import type { useMapFogTool } from '@/lib/hooks/battle/map-tools/useMapFogTool';
@@ -33,6 +34,7 @@ export interface BattleMapScene {
     terrainTool: MapTerrainTool | null;
     fogTool: ReturnType<typeof useMapFogTool>;
     modeTools: ModeTools | null;
+    lookTool: MapLookTool | null;
     weatherTool: MapWeatherTool | null;
     lightTool: MapLightTool | null;
     motionTool: MapMotionTool | null;

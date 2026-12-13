@@ -1,12 +1,19 @@
 import { z } from 'zod';
 
-import { MAZE_LIMITS, MAZE_SHAPES } from '@/lib/constants/battle';
-import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import {
-    isFloorCode,
-    WALL_MATERIALS,
-} from '@/lib/constants/map-art/materials';
-import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
+    MAZE_DIFFICULTIES,
+    MAZE_LIMITS,
+    MAZE_MARK_SYMBOLS,
+    MAZE_SHAPES,
+} from '@/lib/constants/battle';
+import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { hexColorSchema } from '@/lib/schemas/common';
+import {
+    cellKeySchema,
+    mapCellSchema,
+    squareEdgeKeySchema,
+} from '@/lib/schemas/grid-keys';
+import { mapLookSchema } from '@/lib/schemas/look-parts';
 
 export const mazeShapeSchema = z.enum(MAZE_SHAPES);
 
@@ -19,56 +26,6 @@ export const mazeGenerateLayout = {
         .max(MAZE_LIMITS.maxSide)
         .optional(),
 };
-
-function validChunk(data: string): boolean {
-    try {
-        return decodeTileChunk(data).every((c) => c === 0 || isFloorCode(c));
-    } catch {
-        return false;
-    }
-}
-
-const wallIds = new Set(WALL_MATERIALS.map((m) => m.id));
-
-export const mazeLookSchema = z.object({
-    floor: z.number().int().refine(isFloorCode),
-    wall: z.string().refine((id) => wallIds.has(id)),
-    zones: z
-        .array(
-            z.object({
-                rect: z.object({
-                    x: z.number().int().min(0).max(59),
-                    y: z.number().int().min(0).max(59),
-                    w: z.number().int().min(1).max(60),
-                    h: z.number().int().min(1).max(60),
-                }),
-                floor: z.number().int().refine(isFloorCode),
-            })
-        )
-        .max(MAZE_LIMITS.lookZones)
-        .optional(),
-    paint: z
-        .record(
-            z.string().regex(/^\d+:\d+$/),
-            z.string().max(MAP_ART_LIMITS.floorChunkChars).startsWith('r1:')
-        )
-        .refine((r) => Object.keys(r).length <= MAZE_LIMITS.lookPaintChunks)
-        .refine((r) => Object.values(r).every(validChunk))
-        .optional(),
-    lights: z
-        .array(
-            z.object({
-                x: z.number().int().min(0).max(59),
-                y: z.number().int().min(0).max(59),
-                radius: z.number().min(1).max(MAZE_LIMITS.lightRadius),
-                color: z.string().regex(/^#[0-9a-f]{6}$/i),
-                intensity: z.number().min(0).max(1),
-                flicker: z.number().min(0).max(1),
-            })
-        )
-        .max(MAZE_LIMITS.lookLights)
-        .optional(),
-});
 
 const illusionDisguiseSchema = z.object({
     name: z.string().trim().min(1).max(60),
@@ -120,3 +77,79 @@ export const mazeStateFlags = {
         })
         .optional(),
 };
+
+export const mazeDifficultySchema = z.enum(MAZE_DIFFICULTIES);
+
+export const mazeMarkSymbolSchema = z.enum(MAZE_MARK_SYMBOLS);
+
+
+export const mazeSchema = z.object({
+    shape: mazeShapeSchema.optional(),
+    look: mapLookSchema.optional(),
+    walls: z.array(squareEdgeKeySchema).max(MAP_LIMITS.inlineMaxEdges),
+    exit: mapCellSchema.nullable(),
+    difficulty: mazeDifficultySchema,
+    teleports: z.array(z.tuple([mapCellSchema, mapCellSchema])).max(20),
+    fog: z.array(cellKeySchema).max(MAP_LIMITS.maxTerrainCells),
+    marks: z
+        .record(
+            cellKeySchema,
+            z.object({
+                symbol: mazeMarkSymbolSchema,
+                color: hexColorSchema(),
+                by: z.string().max(64),
+            })
+        )
+        .refine(
+            (m) => Object.keys(m).length <= MAP_LIMITS.maxTerrainCells,
+            'battleSetup.validation.tooManyMarks'
+        ),
+    dark: z.boolean(),
+    ...mazeStateFlags,
+});
+
+const mazeFeatureCounts = {
+    teleportPairs: z.number().int().min(0).max(MAZE_LIMITS.teleportPairs),
+    fogPatches: z.number().int().min(0).max(MAZE_LIMITS.fogPatches),
+};
+
+const edgeBatch = z.array(squareEdgeKeySchema).max(MAZE_LIMITS.wallEdgesPerOp);
+
+export const mazeActionSchema = z.discriminatedUnion('op', [
+    z.object({
+        op: z.literal('generate'),
+        difficulty: mazeDifficultySchema,
+        ...mazeFeatureCounts,
+        exit: mapCellSchema.nullable(),
+        ...mazeGenerateLayout,
+    }),
+    z.object({ op: z.literal('look'), look: mapLookSchema.nullable() }),
+    z.object({
+        op: z.literal('reshuffle'),
+        mode: z.enum(['walls', 'scatter', 'tunnel']),
+        ...mazeFeatureCounts,
+    }),
+    z.object({ op: z.literal('walls'), add: edgeBatch, remove: edgeBatch }),
+    z.object({ op: z.literal('exit'), cell: mapCellSchema }),
+    z.object({
+        op: z.literal('teleport'),
+        pair: z.tuple([mapCellSchema, mapCellSchema]).nullable(),
+        removeAt: mapCellSchema.optional(),
+    }),
+    z.object({
+        op: z.literal('fog'),
+        cells: z.array(cellKeySchema).max(MAZE_LIMITS.fogCellsPerOp),
+        on: z.boolean(),
+    }),
+    z.object({ op: z.literal('dark'), on: z.boolean() }),
+    z
+        .object({
+            op: z.literal('illusion'),
+            pairs: illusionPairsSchema.optional(),
+            groups: illusionGroupsSchema.optional(),
+        })
+        .refine(
+            (body) => body.pairs !== undefined || body.groups !== undefined
+        ),
+    z.object({ op: z.literal('scatterStarts') }),
+]);

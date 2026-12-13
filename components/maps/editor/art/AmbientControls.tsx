@@ -13,6 +13,8 @@ type Art = ReturnType<typeof useMapArtEditor>;
 export function AmbientControls({ art }: { art: Art }) {
     const t = useTranslations('maps.editor.art');
 
+    const tNote = useTranslations('mapStamps');
+
     const ambient = art.scene?.ambient;
 
     if (!ambient) return null;
@@ -47,6 +49,7 @@ export function AmbientControls({ art }: { art: Art }) {
                     value={ambient.darkness}
                     onValueChange={(darkness) => art.setAmbient({ darkness })}
                 />
+                <p className="text-xs text-muted-foreground">{tNote('ambientNote')}</p>
             </div>
         </div>
     );

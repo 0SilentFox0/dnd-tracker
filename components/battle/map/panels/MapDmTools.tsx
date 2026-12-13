@@ -6,7 +6,12 @@ import { useTranslations } from 'next-intl';
 import { BrushHud } from './BrushHud';
 import { BrushSettingsCard } from './BrushSettingsCard';
 import { MapToolPalette } from './MapToolPalette';
-import { activeToolOf } from './palette-tools';
+import {
+    activeItemOf,
+    isLookItem,
+    LOOK_NAME_KEYS,
+    type PaletteItemId,
+} from './palette-tools';
 
 import {
     type BattleMapScene,
@@ -14,6 +19,9 @@ import {
     useDmToolsMode,
     useDmToolsUsage,
 } from '@/lib/hooks/battle';
+import { useTranslator } from '@/lib/i18n/use-translator';
+
+const CARD_ONLY: ReadonlySet<PaletteItemId> = new Set(['weather', 'light']);
 
 export function MapDmTools({
     scene,
@@ -29,6 +37,8 @@ export function MapDmTools({
     const t = useTranslations('battleDm.tools');
 
     const tTerrain = useTranslations('battle.map.terrain.brushes');
+
+    const tMaps = useTranslator('maps');
 
     const { mode } = useDmToolsMode();
 
@@ -47,16 +57,18 @@ export function MapDmTools({
 
     if (readOnly || !scene.placement) return null;
 
-    const active = activeToolOf(scene);
+    const active = activeItemOf(scene);
 
     const brush = scene.terrainTool?.active
         ? scene.terrainTool.brush.kind
         : null;
 
-    const name = active
+    const name = active && !CARD_ONLY.has(active)
         ? brush
             ? tTerrain(brush)
-            : t(`${active}.name`)
+            : isLookItem(active)
+              ? tMaps(LOOK_NAME_KEYS[active])
+              : t(`${active}.name`)
         : null;
 
     const palette = (

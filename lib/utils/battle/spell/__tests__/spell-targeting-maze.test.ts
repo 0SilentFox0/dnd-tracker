@@ -97,7 +97,7 @@ describe('заклинання в лабіринті', () => {
             resolve(bolt, ['e2'], { rules: DEFAULT_RULES, map: mapOf() })
         ).toEqual({
             ok: false,
-            error: textRef('battleActions.maze.targetOutOfSight'),
+            error: textRef('battleActions.targetOutOfSight'),
         });
         expect(
             resolve(bolt, ['e1'], {
@@ -106,7 +106,7 @@ describe('заклинання в лабіринті', () => {
             })
         ).toEqual({
             ok: false,
-            error: textRef('battleActions.maze.targetOutOfSight'),
+            error: textRef('battleActions.targetOutOfSight'),
         });
     });
 
@@ -220,7 +220,7 @@ describe('заклинання в лабіринті', () => {
             ])
         ).toEqual({
             ok: false,
-            error: textRef('battleActions.maze.targetOutOfSight'),
+            error: textRef('battleActions.targetOutOfSight'),
         });
     });
 });
@@ -245,7 +245,7 @@ describe('ціль без дальності', () => {
             })
         ).toEqual({
             ok: false,
-            error: textRef('battleActions.maze.targetOutOfSight'),
+            error: textRef('battleActions.targetOutOfSight'),
         });
         expect(
             spellTargetInRange(

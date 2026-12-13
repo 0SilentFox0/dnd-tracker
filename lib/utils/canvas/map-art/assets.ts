@@ -75,7 +75,7 @@ export function artTextureUrls(scene: MapArtScene): string[] {
 
             if (material) urls.add(material.texture);
 
-            if (material?.animation) urls.add(material.animation.emission);
+            if (material?.animation?.emission) urls.add(material.animation.emission);
         }
     }
 

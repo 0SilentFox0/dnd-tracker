@@ -10,6 +10,7 @@ const base = {
     hidesTerrain: false,
     hasModes: false,
     hasMotion: false,
+    modeActive: false,
 };
 
 const find = (f: typeof base, id: string) =>
@@ -56,6 +57,15 @@ describe('battleMapSections', () => {
 
         expect(find(f, 'mode')?.status).toBe('enabled');
         expect(find(f, 'motion')?.status).toBe('enabled');
+    });
+});
+
+describe('look section', () => {
+    it('is enabled by default and hidden while a map mode is active', () => {
+        expect(find(base, 'look')?.status).toBe('enabled');
+        expect(find({ ...base, modeActive: true }, 'look')?.status).toBe(
+            'hidden'
+        );
     });
 });
 

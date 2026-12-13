@@ -54,10 +54,12 @@ export const WallsLayer = memo(function WallsLayer({
     map,
     ghost,
 }: {
-    map: Pick<BattleMapConfig, 'walls' | 'bars' | 'gridType' | 'artBaked'>;
+    map: Pick<BattleMapConfig, 'walls' | 'bars' | 'gridType' | 'artBaked' | 'look'>;
     ghost?: ReadonlySet<string>;
 }) {
-    const { walls, bars } = map;
+    const { bars } = map;
+
+    const walls = map.look ? undefined : map.walls;
 
     const grid = gridOf(map);
 
