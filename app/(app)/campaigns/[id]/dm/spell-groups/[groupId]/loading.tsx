@@ -1,5 +1,5 @@
-import { ContentListSkeleton } from '@/components/common/skeleton/ContentListSkeleton';
+import { FormPageSkeleton } from '@/components/common/skeleton/FormPageSkeleton';
 
 export default function Loading() {
-    return <ContentListSkeleton actions={2} />;
+    return <FormPageSkeleton chrome={{ back: true, side: true }} />;
 }

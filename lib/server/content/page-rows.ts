@@ -17,3 +17,10 @@ export const findSpellGroupRow = (campaignId: string, groupId: string) =>
         where: { id: groupId, campaignId },
         select: { id: true, name: true, color: true, icon: true },
     });
+
+export const listSpellGroupRows = (campaignId: string) =>
+    prisma.spellGroup.findMany({
+        where: { campaignId },
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, color: true, icon: true },
+    });

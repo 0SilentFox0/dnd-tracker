@@ -100,7 +100,7 @@ export function SpellGroupForm({
                         value={color}
                         onChange={(v) => set('color', v)}
                     />
-                    <FormField label={t('icon')} htmlFor="spell-group-icon">
+                    <FormField label={t('icon')}>
                         <div className="flex flex-wrap gap-2">
                             {SPELL_GROUP_ICON_KEYS.map((key) => {
                                 const Icon = getSpellGroupIcon({ icon: key });

@@ -26,7 +26,7 @@ export function useSpellGroupForm(
     const { draft, set } = useDraftState({
         name: group.name,
         color: group.color ?? SPELL_GROUP_FALLBACK_COLOR,
-        icon: group.icon ?? (null as string | null),
+        icon: group.icon ?? null,
     });
 
     const listHref = `/campaigns/${campaignId}/dm/spell-groups`;
