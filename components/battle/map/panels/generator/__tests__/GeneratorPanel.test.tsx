@@ -124,12 +124,19 @@ describe('GeneratorPanel', () => {
         expect(onAccept).toHaveBeenCalledTimes(1);
     });
 
-    it('disables accept while pending and cancels', () => {
+    it('disables accept and cancel while pending', () => {
         const onCancel = vi.fn();
 
         render(<Harness pending onCancel={onCancel} />);
 
         expect(screen.getByRole('button', { name: 'Go' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: key('cancel') })).toBeDisabled();
+    });
+
+    it('cancels when idle', () => {
+        const onCancel = vi.fn();
+
+        render(<Harness onCancel={onCancel} />);
 
         fireEvent.click(screen.getByRole('button', { name: key('cancel') }));
 

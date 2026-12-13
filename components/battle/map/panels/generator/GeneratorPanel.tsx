@@ -41,7 +41,12 @@ export function GeneratorPanel({
                 >
                     {accept.label}
                 </Button>
-                <Button type="button" variant="outline" onClick={onCancel}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    disabled={accept.pending}
+                    onClick={onCancel}
+                >
                     {t('cancel')}
                 </Button>
             </div>
