@@ -77,10 +77,8 @@ export function ActionGrid({
     channelLabel,
     gateLabel,
     hotkeys,
-    withEnd = true,
 }: {
     turn: Turn;
-    withEnd?: boolean;
     hotkeys?: { enabled: boolean; close(): void };
     channelLabel?: ReactNode;
     gateLabel?: ReactNode;
@@ -94,6 +92,7 @@ export function ActionGrid({
         ability?: boolean;
         core?: boolean;
         gear?: boolean;
+        endTurn?: boolean;
     };
     actions: {
         channel?(): void;
@@ -259,7 +258,7 @@ export function ActionGrid({
                     })}
                 </div>
             </div>
-            {withEnd && turn.phase !== 'countdown' && (
+            {available.endTurn !== false && turn.phase !== 'countdown' && (
                 <HudButton
                     type="button"
                     disabled={pending}

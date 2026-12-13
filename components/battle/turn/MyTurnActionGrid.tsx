@@ -18,7 +18,7 @@ import { coreActionsOn } from '@/lib/utils/battle/actions/access';
 export function MyTurnActionGrid({
     my,
     actionsOpen,
-    withEnd,
+    withEnd = true,
 }: {
     withEnd?: boolean;
     my: ReturnType<typeof useMyTurn>;
@@ -70,7 +70,6 @@ export function MyTurnActionGrid({
                 )
             }
             pending={anyPending}
-            withEnd={withEnd}
             hotkeys={{
                 enabled: actionsOpen && !intents.mapAim && !intents.mapPick,
                 close: () => dialogs.actions.set(false),
@@ -84,6 +83,7 @@ export function MyTurnActionGrid({
                 ability: abilityAvailable,
                 core: coreActionsOn(battle.rules),
                 gear: hasGear,
+                endTurn: withEnd,
             }}
             actions={{
                 channel: () => run(() => dialogs.channel.set(true)),

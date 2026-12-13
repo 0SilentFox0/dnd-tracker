@@ -49,6 +49,11 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
         actionEconomy.bonusAction &&
         hero.basicInfo.sourceType === ParticipantSourceType.CHARACTER;
 
+    const bonusAvailable =
+        bonusAbilities.length > 0 ||
+        canOffHandAttack(hero, battle.rules) ||
+        movableZonesOf(battle.map, hero.basicInfo.id, 'bonusAction').length > 0;
+
     const knownSpells = useKnownSpells(hero);
 
     const hasMagic =
@@ -98,15 +103,8 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
         hasGear,
         dockBonusAvailable:
             turn.status.bonusAvailable &&
-            (bonusAbilities.length > 0 ||
-                canOffHandAttack(hero, battle.rules) ||
-                movableZonesOf(battle.map, heroId, 'bonusAction').length > 0 ||
-                hasGear ||
-                turn.status.bonusSpellReady),
-        bonusAvailable:
-            bonusAbilities.length > 0 ||
-            canOffHandAttack(hero, battle.rules) ||
-            movableZonesOf(battle.map, heroId, 'bonusAction').length > 0,
+            (bonusAvailable || hasGear || turn.status.bonusSpellReady),
+        bonusAvailable,
         abilityAvailable:
             actionAbilities.length > 0 ||
             movableZonesOf(battle.map, heroId, 'action').length > 0,

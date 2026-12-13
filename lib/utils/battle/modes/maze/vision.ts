@@ -121,6 +121,9 @@ export function torchSees(
     )
         return false;
 
+    if (fogSet(grid.maze).has(cellKey(target)) && cellDistance(from, target) > 1)
+        return false;
+
     return lineClear(grid, from, target);
 }
 
