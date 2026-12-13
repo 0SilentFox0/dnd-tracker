@@ -12,6 +12,7 @@ const dims = { cols: 20, rows: 20, gridType: 'square' as const };
 
 const entries = Object.entries(BIOMES);
 
+// all three grass variants are the same calm green, so the whole family may mix
 describe('BIOMES', () => {
     it.each(entries)('%s references existing floor families', (_k, b) => {
         const families = [
@@ -23,6 +24,15 @@ describe('BIOMES', () => {
         ];
 
         for (const f of families) expect(floorCodes(f), f).not.toHaveLength(0);
+    });
+
+    it.each(entries)('%s ground uses single curated tiles, not whole families', (_k, b) => {
+        for (const g of b.ground)
+            if (g.family !== 'grass') expect(floorCodes(g.family), g.family).toHaveLength(1);
+    });
+
+    it.each(entries)('%s keeps the neon shallow-water art out of the palette', (_k, b) => {
+        expect(b.water.shallow).not.toBe('water-shallow');
     });
 
     it.each(entries)('%s pool has existing square stamps', (_k, b) => {
