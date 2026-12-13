@@ -6,8 +6,9 @@ import { useTranslations } from 'next-intl';
 import { useMapGenerator } from './useMapGenerator';
 
 import { useConfirm } from '@/lib/hooks/common';
-import { hasSceneContent } from '@/lib/utils/battle/map-art';
+import { hasSceneContent, sceneFromMap } from '@/lib/utils/battle/map-art';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { MapArtScene } from '@/types/battle-map';
 
 export interface ArtPreviewScene {
@@ -15,16 +16,21 @@ export interface ArtPreviewScene {
     revision: number;
 }
 
+type GeneratorMap = MapDims &
+    Pick<BattleMapConfig, 'walls' | 'bars' | 'doors' | 'blocked' | 'background'>;
+
 export function useEditorGenerator({
     art,
-    dims,
+    map,
 }: {
     art: {
+        active: boolean;
         scene: MapArtScene | null;
+        start(): void;
         replaceScene(scene: MapArtScene): void;
         setTool(tool: null): void;
     };
-    dims: MapDims;
+    map: GeneratorMap;
 }) {
     const t = useTranslations('maps.generator.confirmReplace');
 
@@ -32,11 +38,18 @@ export function useEditorGenerator({
 
     const [open, setOpenState] = useState(false);
 
+    const { cols, rows, gridType } = map;
+
+    const dims = useMemo<MapDims>(
+        () => ({ cols, rows, gridType }),
+        [cols, rows, gridType]
+    );
+
     const generator = useMapGenerator({ fixedDims: dims, enabled: open });
 
     const { scene: draftScene, revision } = generator.draft;
 
-    const { scene: artScene, replaceScene, setTool } = art;
+    const { active, scene: artScene, start, replaceScene, setTool } = art;
 
     const setOpen = useCallback(
         (next: boolean) => {
@@ -50,9 +63,12 @@ export function useEditorGenerator({
     const apply = useCallback(async () => {
         if (!draftScene) return;
 
+        const occupied = artScene
+            ? hasSceneContent(artScene)
+            : hasSceneContent(sceneFromMap(map)) || !!map.background;
+
         if (
-            artScene &&
-            hasSceneContent(artScene) &&
+            occupied &&
             !(await confirm({
                 title: t('title'),
                 description: t('body'),
@@ -62,9 +78,11 @@ export function useEditorGenerator({
         )
             return;
 
+        if (!active) start();
+
         replaceScene(draftScene);
         setOpenState(false);
-    }, [draftScene, artScene, replaceScene, confirm, t]);
+    }, [draftScene, artScene, active, start, replaceScene, map, confirm, t]);
 
     const preview = useMemo<ArtPreviewScene | null>(
         () =>

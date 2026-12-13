@@ -76,9 +76,9 @@ describe('useGeneratedMapSave', () => {
     it('creates, bakes and saves the art with the created version', async () => {
         const { result } = setup();
 
-        const brief = await act(() => result.current.save(input));
+        const saved = await act(() => result.current.save(input));
 
-        expect(brief).toMatchObject({ id: 'm1' });
+        expect(saved).toMatchObject({ brief: { id: 'm1' }, bakeError: null });
         expect(createBattleMap).toHaveBeenCalledWith(
             'c1',
             expect.objectContaining({ name: 'Forest 12x9', map: header })
@@ -99,8 +99,9 @@ describe('useGeneratedMapSave', () => {
 
         const { result } = setup();
 
-        await act(() => result.current.save(input));
+        const saved = await act(() => result.current.save(input));
 
+        expect(saved).toMatchObject({ bakeError: 'too-large' });
         expect(saveMapArt).toHaveBeenCalledWith(
             'c1',
             'm1',

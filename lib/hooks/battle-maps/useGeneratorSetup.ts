@@ -30,7 +30,7 @@ export function useGeneratorSetup(
         if (!scene) return;
 
         try {
-            const brief = await save({
+            const { brief, bakeError } = await save({
                 scene,
                 dims,
                 name: t('generator.mapName', {
@@ -39,6 +39,8 @@ export function useGeneratorSetup(
                     rows: dims.rows,
                 }),
             });
+
+            if (bakeError) void notify(t(`editor.art.bakeFailed.${bakeError}`));
 
             onSaved(brief.id);
         } catch (e) {

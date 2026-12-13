@@ -21,14 +21,22 @@ const withContent: MapArtScene = {
 
 const confirm = vi.fn();
 
-const setup = (scene: MapArtScene | null, mapDims = dims) => {
-    const art = { scene, replaceScene: vi.fn(), setTool: vi.fn() };
+const setup = (scene: MapArtScene | null, mapOver: Record<string, unknown> = {}) => {
+    const art = {
+        active: scene !== null,
+        scene,
+        start: vi.fn(),
+        replaceScene: vi.fn(),
+        setTool: vi.fn(),
+    };
+
+    const map = { ...dims, ...mapOver };
 
     const wrapper = ({ children }: { children: ReactNode }) => (
         <ConfirmContext.Provider value={confirm as never}>{children}</ConfirmContext.Provider>
     );
 
-    const hook = renderHook(() => useEditorGenerator({ art, dims: mapDims }), { wrapper });
+    const hook = renderHook(() => useEditorGenerator({ art, map }), { wrapper });
 
     return { ...hook, art };
 };
@@ -104,8 +112,36 @@ describe('useEditorGenerator', () => {
         expect(result.current.open).toBe(false);
     });
 
+    it.each([
+        ['walls', { walls: ['1:1:e'] }],
+        ['an uploaded background', { background: 'https://cdn.test/photo.webp' }],
+    ])('asks before replacing a map without art that has %s', async (_n, mapOver) => {
+        const { result, art } = setup(null, mapOver);
+
+        act(() => result.current.setOpen(true));
+
+        await act(() => result.current.apply());
+
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(art.replaceScene).toHaveBeenCalledTimes(1);
+    });
+
+    it('starts the art layer first so the apply can be undone', async () => {
+        const { result, art } = setup(null);
+
+        act(() => result.current.setOpen(true));
+
+        await act(() => result.current.apply());
+
+        expect(confirm).not.toHaveBeenCalled();
+        expect(art.start).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(art.start).mock.invocationCallOrder[0]).toBeLessThan(
+            vi.mocked(art.replaceScene).mock.invocationCallOrder[0]
+        );
+    });
+
     it('does nothing without a draft scene', async () => {
-        const { result, art } = setup(null, { ...dims, gridType: 'hex' });
+        const { result, art } = setup(null, { gridType: 'hex' });
 
         act(() => result.current.setOpen(true));
 

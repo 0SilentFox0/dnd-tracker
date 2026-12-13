@@ -100,11 +100,9 @@ function EditorContent({
         artEditor
     );
 
-    const { cols, rows, gridType } = draft.editor.state.map;
-
     const generator = useEditorGenerator({
         art: artEditor,
-        dims: { cols, rows, gridType },
+        map: draft.editor.state.map,
     });
 
     const art = useMemo(

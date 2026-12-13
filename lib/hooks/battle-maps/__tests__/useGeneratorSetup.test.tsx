@@ -19,7 +19,7 @@ const save = vi.fn();
 beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useGeneratedMapSave).mockReturnValue({ save, isPending: false });
-    save.mockResolvedValue({ id: 'm9' });
+    save.mockResolvedValue({ brief: { id: 'm9' }, bakeError: null });
 });
 
 describe('useGeneratorSetup', () => {
@@ -38,6 +38,19 @@ describe('useGeneratorSetup', () => {
                 name: expect.stringContaining('generator.mapName'),
             })
         );
+        expect(onSaved).toHaveBeenCalledWith('m9');
+    });
+
+    it('keeps the map but tells the DM when the bake failed', async () => {
+        save.mockResolvedValue({ brief: { id: 'm9' }, bakeError: 'too-large' });
+
+        const onSaved = vi.fn();
+
+        const { result } = renderHook(() => useGeneratorSetup('c1', onSaved));
+
+        await act(() => result.current.accept.run());
+
+        expect(notify).toHaveBeenCalledWith('editor.art.bakeFailed.too-large');
         expect(onSaved).toHaveBeenCalledWith('m9');
     });
 

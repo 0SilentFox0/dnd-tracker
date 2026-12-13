@@ -23,6 +23,11 @@ interface SaveInput {
     name: string;
 }
 
+interface SaveResult {
+    brief: BattleMapBrief;
+    bakeError: BakeError['code'] | null;
+}
+
 export function useGeneratedMapSave(campaignId: string) {
     const { create, remove } = useBattleMapMutations(campaignId);
 
@@ -30,7 +35,7 @@ export function useGeneratedMapSave(campaignId: string) {
 
     const [isPending, setIsPending] = useState(false);
 
-    const inflight = useRef<Promise<BattleMapBrief> | null>(null);
+    const inflight = useRef<Promise<SaveResult> | null>(null);
 
     const run = async ({ scene, dims, name }: SaveInput) => {
         const header = {
@@ -48,6 +53,8 @@ export function useGeneratedMapSave(campaignId: string) {
 
         let uploaded: string | undefined;
 
+        let bakeError: BakeError['code'] | null = null;
+
         try {
             try {
                 uploaded = (
@@ -60,6 +67,8 @@ export function useGeneratedMapSave(campaignId: string) {
                 ).url;
             } catch (e) {
                 if (!(e instanceof BakeError)) throw e;
+
+                bakeError = e.code;
             }
 
             const result = await saveMapArt(campaignId, brief.id, {
@@ -84,7 +93,7 @@ export function useGeneratedMapSave(campaignId: string) {
             });
             announceMapLibraryChange(campaignId);
 
-            return brief;
+            return { brief, bakeError };
         } catch (e) {
             if (uploaded)
                 await discardBattleMapBackground(campaignId, uploaded).catch(
@@ -97,7 +106,7 @@ export function useGeneratedMapSave(campaignId: string) {
         }
     };
 
-    const save = (input: SaveInput): Promise<BattleMapBrief> => {
+    const save = (input: SaveInput): Promise<SaveResult> => {
         if (inflight.current) return inflight.current;
 
         setIsPending(true);
