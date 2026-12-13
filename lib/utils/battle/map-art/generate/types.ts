@@ -53,6 +53,8 @@ export const GEN_SIDE = {
     initial: 30,
 } as const;
 
+export const GEN_SEED_MAX = 2 ** 32 - 1;
+
 export const GEN_DEFAULT_DIMS: MapDims = {
     cols: GEN_SIDE.initial,
     rows: GEN_SIDE.initial,

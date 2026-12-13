@@ -51,6 +51,30 @@ describe('useMapGenerator', () => {
         expect(result.current.draft.scene).not.toBeNull();
     });
 
+    it('keeps the draft when a patch changes nothing', () => {
+        const { result } = setup();
+
+        const { draft, params } = result.current;
+
+        act(() => result.current.actions.patch({ biome: params.biome, water: params.water }));
+
+        expect(result.current.params).toBe(params);
+        expect(result.current.draft.revision).toBe(draft.revision);
+    });
+
+    it('builds no scene while disabled and builds it once enabled', () => {
+        const { result, rerender } = renderHook(
+            ({ enabled }) => useMapGenerator({ enabled }),
+            { initialProps: { enabled: false } }
+        );
+
+        expect(result.current.draft.scene).toBeNull();
+
+        rerender({ enabled: true });
+
+        expect(result.current.draft.scene).not.toBeNull();
+    });
+
     it('regenerate changes the seed, revision and scene', () => {
         vi.spyOn(Math, 'random').mockReturnValueOnce(0.1).mockReturnValue(0.9);
 

@@ -12,10 +12,10 @@ import {
     type GenParams,
     type GenSite,
     normalizeGenParams,
-    randomSeed,
     validateGenParams,
 } from '@/lib/utils/battle/map-art/generate';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
+import { seedFrom } from '@/lib/utils/common/rng';
 import type { MapArtScene } from '@/types/battle-map';
 
 export interface GeneratorDraft {
@@ -37,16 +37,20 @@ type Action =
     | { type: 'seed'; seed: number }
     | { type: 'dims'; side: Side };
 
+const sameParams = (a: GenParams, b: GenParams) =>
+    (Object.keys(a) as (keyof GenParams)[]).every((k) => a[k] === b[k]);
+
 function reducer(state: State, action: Action): State {
     const revision = state.revision + 1;
 
     switch (action.type) {
-        case 'patch':
-            return {
-                ...state,
-                revision,
-                params: normalizeGenParams({ ...state.params, ...action.patch }),
-            };
+        case 'patch': {
+            const params = normalizeGenParams({ ...state.params, ...action.patch });
+
+            return sameParams(params, state.params)
+                ? state
+                : { ...state, revision, params };
+        }
         case 'seed':
             return {
                 ...state,
@@ -58,51 +62,71 @@ function reducer(state: State, action: Action): State {
     }
 }
 
-export function useMapGenerator({ fixedDims }: { fixedDims?: MapDims } = {}) {
+export function useMapGenerator({
+    fixedDims,
+    enabled = true,
+}: { fixedDims?: MapDims; enabled?: boolean } = {}) {
     const [state, dispatch] = useReducer(reducer, undefined, () => ({
-        params: { ...GEN_DEFAULTS, seed: randomSeed() },
+        params: { ...GEN_DEFAULTS, seed: seedFrom(Math.random) },
         dims: GEN_DEFAULT_DIMS,
         revision: 0,
     }));
 
-    const { params } = state;
+    const { params, revision } = state;
 
-    const dims = fixedDims ?? state.dims;
+    const { cols, rows, gridType } = fixedDims ?? state.dims;
 
-    const { cols, rows, gridType } = dims;
+    const editable = !fixedDims;
+
+    const dims = useMemo<MapDims>(
+        () => ({ cols, rows, gridType }),
+        [cols, rows, gridType]
+    );
 
     const result = useMemo(() => {
-        const mapDims: MapDims = { cols, rows, gridType };
-
-        const issues = validateGenParams(params, mapDims);
+        const issues = validateGenParams(params, dims);
 
         return {
             issues,
-            scene: issues.length ? null : generateOpenMap(params, mapDims),
+            scene:
+                enabled && !issues.length ? generateOpenMap(params, dims) : null,
         };
-    }, [params, cols, rows, gridType]);
+    }, [params, dims, enabled]);
 
-    const open = availableSites(params);
+    const { biome, road } = params;
 
-    const sites = Object.fromEntries(
-        GEN_SITES.map((s) => [s, open.includes(s)])
-    ) as Record<GenSite, boolean>;
+    const sites = useMemo(() => {
+        const open = availableSites({ biome, road });
 
-    return {
-        params,
-        size: { dims, editable: !fixedDims },
-        sites,
-        draft: { ...result, revision: state.revision } satisfies GeneratorDraft,
-        actions: {
+        return Object.fromEntries(
+            GEN_SITES.map((s) => [s, open.includes(s)])
+        ) as Record<GenSite, boolean>;
+    }, [biome, road]);
+
+    const actions = useMemo(
+        () => ({
             patch: (patch: Partial<Omit<GenParams, 'seed'>>) =>
                 dispatch({ type: 'patch', patch }),
             setSeed: (seed: number) => dispatch({ type: 'seed', seed }),
             setDims: (side: Side) => {
-                if (!fixedDims) dispatch({ type: 'dims', side });
+                if (editable) dispatch({ type: 'dims', side });
             },
-            regenerate: () => dispatch({ type: 'seed', seed: randomSeed() }),
-        },
-    };
+            regenerate: () =>
+                dispatch({ type: 'seed', seed: seedFrom(Math.random) }),
+        }),
+        [editable]
+    );
+
+    return useMemo(
+        () => ({
+            params,
+            size: { dims, editable },
+            sites,
+            draft: { ...result, revision } satisfies GeneratorDraft,
+            actions,
+        }),
+        [params, dims, editable, sites, result, revision, actions]
+    );
 }
 
 export type MapGenerator = ReturnType<typeof useMapGenerator>;

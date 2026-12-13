@@ -140,10 +140,11 @@ function OwnMap({
     );
 
     const quickStart = (action: MapQuickStartAction) => {
+        if (action === 'generate') return setGenerating(true);
+
         setStarted(true);
 
-        if (action === 'generate') setGenerating(true);
-        else if (typeof action === 'object') {
+        if (typeof action === 'object') {
             editor.actions.startPlainGrid();
             editor.actions.setMode(action.mode, true);
             select('mode');
@@ -156,10 +157,7 @@ function OwnMap({
             <GeneratorWorkbench
                 campaignId={campaignId}
                 onSaved={generate.onDone}
-                onCancel={() => {
-                    setGenerating(false);
-                    setStarted(false);
-                }}
+                onCancel={() => setGenerating(false)}
             />
         );
 

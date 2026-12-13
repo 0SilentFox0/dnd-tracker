@@ -79,11 +79,6 @@ export function useMapArtEditor({
         [commit, rawRef]
     );
 
-    const replaceScene = useCallback(
-        (next: MapArtScene) => commit(next),
-        [commit]
-    );
-
     return {
         active: raw !== null,
         scene,
@@ -94,7 +89,7 @@ export function useMapArtEditor({
         lights,
         stamps,
         setAmbient,
-        replaceScene,
+        replaceScene: commit,
         undo: history.undo,
         redo: history.redo,
         canUndo: history.canUndo,

@@ -8,9 +8,9 @@ import { battleMapKeys } from './keys';
 import { announceMapLibraryChange } from './mapLibrarySync';
 import { useBattleMapMutations } from './useBattleMaps';
 
-import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
 import { discardBattleMapBackground } from '@/lib/api/battle-map-background';
 import { saveMapArt } from '@/lib/api/battle-maps';
+import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
 import { battleMapToLibraryInput } from '@/lib/utils/battle/grid';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';

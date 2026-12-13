@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { type MapGenerator, useMapGenerator } from './useMapGenerator';
+import { useMapGenerator } from './useMapGenerator';
 
 import { useConfirm } from '@/lib/hooks/common';
 import { hasSceneContent } from '@/lib/utils/battle/map-art';
@@ -30,26 +30,29 @@ export function useEditorGenerator({
 
     const confirm = useConfirm();
 
-    const generator = useMapGenerator({ fixedDims: dims });
-
     const [open, setOpenState] = useState(false);
 
-    const setOpen = (next: boolean) => {
-        if (next) art.setTool(null);
+    const generator = useMapGenerator({ fixedDims: dims, enabled: open });
 
-        setOpenState(next);
-    };
+    const { scene: draftScene, revision } = generator.draft;
 
-    const { draft } = generator;
+    const { scene: artScene, replaceScene, setTool } = art;
 
-    const apply = async () => {
-        const { scene } = draft;
+    const setOpen = useCallback(
+        (next: boolean) => {
+            if (next) setTool(null);
 
-        if (!scene) return;
+            setOpenState(next);
+        },
+        [setTool]
+    );
+
+    const apply = useCallback(async () => {
+        if (!draftScene) return;
 
         if (
-            art.scene &&
-            hasSceneContent(art.scene) &&
+            artScene &&
+            hasSceneContent(artScene) &&
             !(await confirm({
                 title: t('title'),
                 description: t('body'),
@@ -59,16 +62,22 @@ export function useEditorGenerator({
         )
             return;
 
-        art.replaceScene(scene);
+        replaceScene(draftScene);
         setOpenState(false);
-    };
+    }, [draftScene, artScene, replaceScene, confirm, t]);
 
-    const preview: ArtPreviewScene | null =
-        open && draft.scene
-            ? { scene: draft.scene, revision: draft.revision + 1 }
-            : null;
+    const preview = useMemo<ArtPreviewScene | null>(
+        () =>
+            open && draftScene
+                ? { scene: draftScene, revision: revision + 1 }
+                : null,
+        [open, draftScene, revision]
+    );
 
-    return { generator: generator satisfies MapGenerator, open, setOpen, apply, preview };
+    return useMemo(
+        () => ({ generator, open, setOpen, apply, preview }),
+        [generator, open, setOpen, apply, preview]
+    );
 }
 
 export type EditorGenerator = ReturnType<typeof useEditorGenerator>;

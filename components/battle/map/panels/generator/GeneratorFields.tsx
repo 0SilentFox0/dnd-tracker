@@ -13,12 +13,11 @@ import type { MapGenerator } from '@/lib/hooks/battle-maps';
 import {
     GEN_BIOMES,
     GEN_DENSITIES,
+    GEN_SEED_MAX,
     GEN_SIDE,
     GEN_SITES,
     GEN_TIMES,
 } from '@/lib/utils/battle/map-art/generate';
-
-const SEED_MAX = 2 ** 32 - 1;
 
 function ChipGroup<T extends string>({
     label,
@@ -127,7 +126,7 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
                         id={`${id}-seed`}
                         value={params.seed}
                         min={0}
-                        max={SEED_MAX}
+                        max={GEN_SEED_MAX}
                         onCommit={actions.setSeed}
                     />
                 </div>

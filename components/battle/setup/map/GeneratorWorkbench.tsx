@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BattleMap } from '@/components/battle/map';
@@ -12,6 +12,8 @@ import { useGeneratorSetup } from '@/lib/hooks/battle-maps';
 const NO_PARTICIPANTS: never[] = [];
 
 const LEFT_RAIL = { sidebarSide: 'left' } as const;
+
+const LOOK = { className: 'h-full' } as const;
 
 const PREVIEW_MAP = {
     background: null,
@@ -40,22 +42,29 @@ export function GeneratorWorkbench({
 
     const { dims } = generator.size;
 
+    const map = useMemo(() => ({ ...dims, ...PREVIEW_MAP }), [dims]);
+
+    const editing = useMemo(
+        () => ({
+            showDefaultBackground: false,
+            dmView: true,
+            art: scene
+                ? { mapId: 'generator-preview', scene, revision }
+                : null,
+        }),
+        [scene, revision]
+    );
+
     return (
         <MapWorkbench
             fullscreen={{ value: fullscreen, set: setFullscreen, label: t('fullscreen') }}
             layout={LEFT_RAIL}
             canvas={
                 <BattleMap
-                    map={{ ...dims, ...PREVIEW_MAP }}
+                    map={map}
                     participants={NO_PARTICIPANTS}
-                    look={{ className: 'h-full' }}
-                    editing={{
-                        showDefaultBackground: false,
-                        dmView: true,
-                        art: scene
-                            ? { mapId: 'generator-preview', scene, revision }
-                            : null,
-                    }}
+                    look={LOOK}
+                    editing={editing}
                 />
             }
             sidebar={

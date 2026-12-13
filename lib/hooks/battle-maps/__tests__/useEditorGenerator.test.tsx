@@ -39,6 +39,18 @@ beforeEach(() => {
 });
 
 describe('useEditorGenerator', () => {
+    it('keeps the preview identity across unrelated renders', () => {
+        const { result, rerender } = setup(null);
+
+        act(() => result.current.setOpen(true));
+
+        const { preview } = result.current;
+
+        rerender();
+
+        expect(result.current.preview).toBe(preview);
+    });
+
     it('is closed without a preview, then previews the draft when opened', () => {
         const { result, art } = setup(null);
 
@@ -57,10 +69,13 @@ describe('useEditorGenerator', () => {
 
         act(() => result.current.setOpen(true));
 
+        const drafted = result.current.generator.draft.scene;
+
         await act(() => result.current.apply());
 
         expect(confirm).not.toHaveBeenCalled();
-        expect(art.replaceScene).toHaveBeenCalledWith(result.current.generator.draft.scene);
+        expect(drafted).not.toBeNull();
+        expect(art.replaceScene).toHaveBeenCalledWith(drafted);
         expect(result.current.open).toBe(false);
     });
 
