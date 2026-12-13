@@ -17,7 +17,9 @@ export interface ArtPreviewScene {
 }
 
 type GeneratorMap = MapDims &
-    Pick<BattleMapConfig, 'walls' | 'bars' | 'doors' | 'blocked' | 'background'>;
+    Partial<
+        Pick<BattleMapConfig, 'walls' | 'bars' | 'doors' | 'blocked' | 'background'>
+    >;
 
 export function useEditorGenerator({
     art,
