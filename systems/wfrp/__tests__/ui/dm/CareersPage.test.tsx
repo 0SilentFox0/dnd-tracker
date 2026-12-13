@@ -25,7 +25,7 @@ const tier = (name: string) => ({
     trappings: [],
 });
 
-vi.mock('@/systems/wfrp/hooks/careers', () => ({
+vi.mock('@/systems/wfrp/hooks/careers/useCareers', () => ({
     useCareers: () => ({
         isLoading: false,
         data: [
@@ -33,13 +33,12 @@ vi.mock('@/systems/wfrp/hooks/careers', () => ({
                 id: 'c1',
                 name: 'Воїн',
                 icon: null,
-                class: null,
+                class: 'Воїни',
                 tiers: [tier('A'), tier('B'), tier('C'), tier('D')],
             },
         ],
     }),
     useDeleteCareer: () => ({ mutateAsync: mocks.remove }),
-    useCareerForm: () => ({}),
 }));
 vi.mock('@/components/content-copy/ContentCopyButton', () => ({
     ContentCopyButton: () => null,
@@ -71,7 +70,11 @@ describe('CareersPage', () => {
         render(<CareersPage campaignId="c" />);
 
         expect(screen.getByText('Воїн')).toBeTruthy();
-        expect(screen.getByText('A › B › C › D')).toBeTruthy();
+        expect(
+            screen.getAllByRole('listitem').map((li) => li.textContent)
+        ).toEqual(['A', 'B', 'C', 'D']);
+        expect(screen.getByRole('group').textContent).toContain('4');
+        expect(screen.getByRole('tree').textContent).toContain('Воїни');
         expect(
             screen.getByRole('button', { name: "Нова кар'єра" })
         ).toBeTruthy();

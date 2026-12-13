@@ -1,33 +1,26 @@
 'use client';
 
+import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Briefcase, Plus } from 'lucide-react';
+import { Briefcase, Layers, Plus, Tag } from 'lucide-react';
 
-import { DmCardGrid, DmListBody } from '@/components/common/entity/DmListBody';
-import { EmptyState } from '@/components/common/states';
+import { CatalogShell } from '@/components/common/catalog/CatalogShell';
+import { SearchInput } from '@/components/common/fields/SearchInput';
+import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
+import { EmptyState, LoadingState } from '@/components/common/states';
+import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
-import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import { useConfirm, useNotify } from '@/lib/hooks/common';
-import { errorMessage } from '@/lib/utils/common/error-message';
-import { useCareers, useDeleteCareer } from '@/systems/wfrp/hooks/careers';
-import type { CareerData } from '@/systems/wfrp/rules/careers/types';
+import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { useCareersList } from '@/systems/wfrp/hooks/careers';
 import { CareerEditPage } from '@/systems/wfrp/ui/careers/CareerEditPage';
-import { CareerCard } from '@/systems/wfrp/ui/dm/CareerCard';
+import { CareerRow } from '@/systems/wfrp/ui/dm/CareerRow';
 
 export function CareersPage({ campaignId }: { campaignId: string }) {
     const t = useTranslations('wfrpCareers');
 
-    const tc = useTranslations('common.actions');
-
-    const list = useCareers(campaignId);
-
-    const remove = useDeleteCareer(campaignId);
-
-    const confirm = useConfirm();
-
-    const notify = useNotify();
+    const list = useCareersList(campaignId);
 
     const router = useRouter();
 
@@ -35,7 +28,7 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
 
     const selected = useSearchParams().get('career');
 
-    const careers = list.data ?? [];
+    const { careers, visible, groups, stats, rail, search } = list;
 
     const open = (key: string) =>
         router.push(`${listHref}?career=${encodeURIComponent(key)}`);
@@ -54,30 +47,21 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
             />
         );
 
-    const onDelete = async (career: CareerData) => {
-        if (
-            !(await confirm({
-                title: t('page.deleteTitle', { name: career.name }),
-                description: t('page.deleteBody'),
-                confirmLabel: tc('delete'),
-                destructive: true,
-            }))
-        )
-            return;
+    const hasCareers = careers.length > 0;
 
-        try {
-            await remove.mutateAsync(career.id);
-        } catch (e) {
-            await notify(errorMessage(e, t('page.deleteFailed')));
-        }
-    };
+    const railItems: RailItem[] = groups.map((g) => ({
+        key: g.name,
+        label: groupDisplayName(g.name, t('page.noClass')),
+        count: g.items.length,
+    }));
 
     return (
-        <HudPage width="list">
-            <HudPageHeader
-                title={t('page.title')}
-                subtitle={t('page.subtitle', { count: careers.length })}
-                actions={
+        <CatalogShell
+            width="list"
+            header={{
+                title: t('page.title'),
+                subtitle: t('page.subtitle', { count: careers.length }),
+                actions: (
                     <>
                         <ContentCopyButton
                             campaignId={campaignId}
@@ -91,31 +75,92 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
                             {t('page.create')}
                         </Button>
                     </>
-                }
-            />
-
-            <DmListBody
-                isLoading={list.isLoading}
-                isEmpty={careers.length === 0}
-                empty={
-                    <EmptyState
-                        icon={Briefcase}
-                        title={t('page.emptyTitle')}
-                        description={t('page.emptyDescription')}
+                ),
+            }}
+            banner={
+                hasCareers
+                    ? {
+                          art: (
+                              <Image
+                                  src="/catalog/careers-banner.webp"
+                                  alt=""
+                                  fill
+                                  sizes="(min-width: 1200px) 1100px, 100vw"
+                                  className="object-cover object-[center_40%]"
+                              />
+                          ),
+                          stats: [
+                              {
+                                  key: 'careers',
+                                  icon: <Briefcase className="size-5" />,
+                                  value: stats.careers,
+                                  label: t('page.stats.careers'),
+                              },
+                              {
+                                  key: 'tiers',
+                                  icon: <Layers className="size-5" />,
+                                  value: stats.tiers,
+                                  label: t('page.stats.tiers'),
+                              },
+                              {
+                                  key: 'classes',
+                                  icon: <Tag className="size-5" />,
+                                  value: stats.classes,
+                                  label: t('page.stats.classes'),
+                              },
+                          ],
+                      }
+                    : undefined
+            }
+            toolbar={
+                hasCareers ? (
+                    <SearchInput
+                        value={search.query.value}
+                        onChange={search.query.set}
+                        label={t('page.searchLabel')}
+                        placeholder={t('page.searchPlaceholder')}
                     />
-                }
-            >
-                <DmCardGrid>
-                    {careers.map((career) => (
-                        <CareerCard
-                            key={career.id}
-                            career={career}
-                            onOpen={() => open(career.id)}
-                            onDelete={() => void onDelete(career)}
-                        />
-                    ))}
-                </DmCardGrid>
-            </DmListBody>
-        </HudPage>
+                ) : undefined
+            }
+            rail={
+                hasCareers && stats.classes > 0
+                    ? {
+                          label: t('page.railLabel'),
+                          node: (
+                              <GroupRail
+                                  items={railItems}
+                                  selected={rail.selected}
+                                  onSelect={rail.select}
+                                  allLabel={t('page.railAll')}
+                              />
+                          ),
+                      }
+                    : undefined
+            }
+        >
+            {list.isLoading && !hasCareers ? (
+                <LoadingState count={6} />
+            ) : !hasCareers ? (
+                <EmptyState
+                    icon={Briefcase}
+                    title={t('page.emptyTitle')}
+                    description={t('page.emptyDescription')}
+                />
+            ) : visible.length === 0 ? (
+                <SearchEmptyState
+                    query={search.query.value}
+                    onClear={() => search.query.set('')}
+                />
+            ) : (
+                visible.map((career) => (
+                    <CareerRow
+                        key={career.id}
+                        career={career}
+                        onOpen={() => open(career.id)}
+                        onDelete={() => void list.actions.deleteCareer(career)}
+                    />
+                ))
+            )}
+        </CatalogShell>
     );
 }

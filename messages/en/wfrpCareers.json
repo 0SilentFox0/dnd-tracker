@@ -7,7 +7,17 @@
     "emptyDescription": "Create a career with four tiers.",
     "deleteTitle": "Delete \"{name}\"?",
     "deleteBody": "This cannot be undone.",
-    "deleteFailed": "Could not delete"
+    "deleteFailed": "Could not delete",
+    "searchLabel": "Search careers",
+    "searchPlaceholder": "Search by career or tier",
+    "railLabel": "Class",
+    "railAll": "All",
+    "noClass": "No class",
+    "stats": {
+      "careers": "Careers",
+      "tiers": "Tiers",
+      "classes": "Classes"
+    }
   },
   "form": {
     "createTitle": "New career",

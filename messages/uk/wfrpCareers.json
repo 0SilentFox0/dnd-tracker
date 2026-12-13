@@ -7,7 +7,17 @@
     "emptyDescription": "Створіть кар'єру з чотирма рівнями.",
     "deleteTitle": "Видалити «{name}»?",
     "deleteBody": "Цю дію не можна скасувати.",
-    "deleteFailed": "Не вдалося видалити"
+    "deleteFailed": "Не вдалося видалити",
+    "searchLabel": "Пошук кар'єр",
+    "searchPlaceholder": "Пошук за кар'єрою або рівнем",
+    "railLabel": "Клас",
+    "railAll": "Усі",
+    "noClass": "Без класу",
+    "stats": {
+      "careers": "Кар'єри",
+      "tiers": "Рівні",
+      "classes": "Класи"
+    }
   },
   "form": {
     "createTitle": "Нова кар'єра",
