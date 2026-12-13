@@ -1,0 +1,26 @@
+# map-polish ledger (branch feat/map-polish, worktree dnd-tracker-map-polish, from main d00b6664d)
+
+Closes deferred items of epic map-look-light (stage A + B generator), then a shared live run.
+Source memories: project-map-look-light, project-map-gen-stage-b. Archived specs: docs/archive/superpowers/2026-12-12-map-*.
+
+## Triage (2026-12-13, owner answers)
+- Group A (impl 1): 1 I1 (look/lights delta keys only; weather/ambient left alone), 2 M3 (footprint sight for Large), 3 library header bounds, 4 duplicate "Атмосфера" label (palette group `environment` reuses drawer `blocks.atmosphere`; rename palette label).
+- Group B (impl 2, generator): 5 river/road overlap (road perpendicular to a band river), 6 glade props-only = Ruling (no room for tents) + remove double shuffle of tentKeys, 7 fallback = owner chose "punch a door through the isolating wall" (+test), 8 map-gen-preview rotation, 9 ice-1 etc. weak cross -> NOT_SEAMLESS.
+- Group C: 10 night brightness = two screenshot variants to owner BEFORE changing; 11 Ctrl+Z after Apply on classic map = verify + report only, no change.
+
+## Items
+(Final lines are appended below after each commit)
+- I1: Final: fixed look/lights as own ClientBattleDelta scene keys (null removes), excluded from baseOf, client reducer applies them (032dd9926)
+- M3: Final: fixed litSees judges the whole footprint (any visible cell) (8db23c56b)
+- Library header bounds: Final: fixed battleMapBase refine now runs lookIssues (create, header save, art save), reuses errors.battleLookOutside (34964db94)
+- Duplicate Atmosphere label: Final: fixed palette group uses battleSetup.map.groups.environment (Середовище/Environment), drawer label unchanged (338da66d2)
+- 5 River/road overlap: Final: fixed carveWater records the band axis on the draft, carveRoad runs perpendicular to it (lake and no-water unchanged) (be218cb4a)
+- 6a Glade r=2 props only: Final: Ruling: a 2x2 tent never fits the r=2 ring (cells at |d|=2 are not 2x2-adjacent), so tiny camps are tentless by design; cost: no tents on 5x5-ish maps; behaviour pinned by a test (465aba6a5)
+- 6b tentKeys double shuffle: Final: fixed dropped the outer shuffled() since scatterIn shuffles itself; no seed-pinned test changed (465aba6a5)
+- 7 Connectivity fallback: Final: fixed walls-only isolation now gets a door punched per sealed region (plain walls before windows), stamps kept; old stamp-clearing fallback remains as last resort (272158ec7)
+- 8 Preview rotation + village assertion: Final: fixed extracted pure stampFootprint (place.ts, tested; test helper reuses it), preview script uses it; village test now checks determinism, walls, doors on walls, plank floors, one region for meadow+snow (b3dc2d23a)
+- 9 Faint-cross tiles: Final: fixed viewed 3x3 tilings. ice-1: strong star/cross flare at tile junctions (excluded); ice-3: dark seam lines along every tile edge (excluded); dirt-1: dark grout lines at tile borders (excluded); dirt-3 and ice-2: seamless (kept). Consequence: family 'dirt' clearing (meadow/swamp) now resolves to dirt-3 instead of dirt-1; biomes reference only dirt-3/ice-2/mud-3 directly so no palette lost a tile (existing biome test asserts non-empty). Not touched, noted: mud-3 (swamp ground+shallow) has a visible dark cross at tile junctions and snow-3 has faint hairline seams; mud-3 is referenced directly so excluding it needs a replacement tile decision (0b7efaf71)
+- 10 Night brightness: analysis only (no change yet). Chain = tint multiply 0.35 (baked, 38->27 luma) + battle/editor veil rgba(0,0,0,0.82) for level 'darkness' (night 0.75>0.66) -> ~7/255 lit render; swamp tiles are intrinsically dark (luma 15-37). Variants simulated: V0 current 6.9, V1 veil 0.65 = 11.3, V2 night->'dim' veil 0.45 = 16.4 (V2 changes game rules: no light-hiding of tokens). PNG in scratchpad night-variants.png. Owner chose V1.
+- 10: Final: fixed AMBIENT_DARKNESS.darkness 0.82 -> 0.65 (78655840d); runtime only, rules unchanged.
+- 11 Ctrl+Z after Apply over classic photo map: verified by code only. Undo stack holds one entry = converted classic scene (no floors) = same as "Почати арт"; photo hidden not lost (map.background kept until Save; recover via reload or Detach art); isDirty false after undo. Verdict cosmetic/acceptable; fix option B (~20 lines, nullable undo entries) needs no i18n; Owner: leave as is.
+- 11: Final: Ruling: cosmetic, no data loss before Save; fix B costs ~20 lines + test; owner chose to leave. Re-check in live run.
