@@ -255,6 +255,28 @@ describe('maps routes', () => {
         expect((await PUT(send('PUT', outside), ctx)).status).toBe(400);
     });
 
+    it('PUT shrinking the header below an existing lamp is 400, nothing saved', async () => {
+        const lamp = {
+            x: 15,
+            y: 3,
+            radius: 3,
+            color: '#ffffff',
+            intensity: 1,
+            flicker: 0,
+        };
+
+        const shrunk = {
+            ...validSave,
+            map: { ...valid.map, cols: 10, rows: 10, lights: [lamp] },
+            walls: [],
+        };
+
+        const res = await PUT(send('PUT', shrunk), ctx);
+
+        expect(res.status).toBe(400);
+        expect(svc.saveMap).not.toHaveBeenCalled();
+    });
+
     it('DELETE: 409 when a battle uses the map', async () => {
         svc.deleteMap.mockResolvedValue('in-use');
 
