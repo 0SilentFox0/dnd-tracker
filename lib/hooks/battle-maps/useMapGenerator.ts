@@ -18,7 +18,7 @@ import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import { seedFrom } from '@/lib/utils/common/rng';
 import type { MapArtScene } from '@/types/battle-map';
 
-export interface GeneratorDraft {
+interface GeneratorDraft {
     scene: MapArtScene | null;
     revision: number;
     issues: GenIssue[];
