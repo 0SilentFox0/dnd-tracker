@@ -25,3 +25,12 @@ export function isFullBleedRoute(pathname: string | null | undefined): boolean {
         pathname.replace(/\/$/, '')
     );
 }
+
+export function isRailHiddenRoute(pathname: string | null | undefined): boolean {
+    if (!pathname) return false;
+
+    return (
+        isFullBleedRoute(pathname) ||
+        /^\/campaigns\/[^/]+\/dm\/print(\/.*)?$/.test(pathname.replace(/\/$/, ''))
+    );
+}

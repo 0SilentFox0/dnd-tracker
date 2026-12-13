@@ -110,10 +110,6 @@
   },
   "header": {
     "home": "На головну",
-    "campaignMenu": "Меню кампанії",
-    "campaignOverview": "Огляд кампанії",
-    "npcHeroes": "NPC Герої",
-    "myCharacter": "Мій персонаж",
     "adminLink": "Адмін-панель",
     "profile": "Профіль",
     "feedback": "Зворотний зв'язок",
@@ -143,8 +139,7 @@
     "joinBattleAria": "Приєднатися до бою"
   },
   "gameNavigation": {
-    "label": "Розділи гри",
-    "openMenu": "Відкрити меню розділів",
+    "openMenu": "Відкрити меню дій",
     "breadcrumb": "Поточний екран",
     "campaigns": "Кампанії",
     "campaign": "Кампанія",
@@ -154,7 +149,18 @@
     "character": "Персонаж",
     "scenario": "Сценарій",
     "show": "Показ",
-    "journal": "Журнал"
+    "journal": "Журнал",
+    "rail": {
+      "label": "Навігація кампанії",
+      "more": "Ще",
+      "home": "Усі кампанії",
+      "character": "Персонаж",
+      "itemsMagic": "Предмети й магія",
+      "expand": "Розгорнути меню",
+      "collapse": "Згорнути меню",
+      "skip": "Перейти до вмісту",
+      "settings": "Налаштування"
+    }
   },
   "breadcrumbs": {
     "label": "Навігація",
@@ -245,30 +251,6 @@
     "battles": "Бої",
     "music": "Музика",
     "show": "Показ",
-    "maps": "Карти",
-    "spell-groups": "Школи магії",
-    "rules": "Правила",
-    "artifact-sets": "Сети артефактів",
-    "assistant": "Асистент",
-    "ai": "AI, API і MCP"
-  },
-  "dmMenu": {
-    "scenario": "Сценарій",
-    "graph": "Граф",
-    "characters": "Персонажі",
-    "units": "NPC Юніти",
-    "spells": "Заклинання",
-    "artifacts": "Артефакти",
-    "skills": "Бібліотека Скілів",
-    "skill-trees": "Дерева Прокачки",
-    "races": "Ігрові Раси",
-    "classes": "Класи",
-    "backgrounds": "Передісторії",
-    "careers": "Кар'єри",
-    "feats": "Риси",
-    "battles": "Сцени Боїв",
-    "music": "Музика бою",
-    "show": "Показ сцен",
     "maps": "Карти",
     "spell-groups": "Школи магії",
     "rules": "Правила",

@@ -1,9 +1,10 @@
+import { cache } from 'react';
+
 import 'server-only';
 import '@/lib/server/systems/registry';
 import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import { systemContentKinds } from '@/lib/server/systems/lookup';
 import { latestPublishedVersion } from '@/lib/server/templates/publish';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
 import type { DmDashboardData, PlayerDashboardData } from '@/types/campaigns';
@@ -111,38 +112,6 @@ async function readLastScene(
     };
 }
 
-const COUNT_ENTRIES = [
-    ['maps', (where: Where) => prisma.battleMap.count({ where })],
-    ['units', (where: Where) => prisma.unit.count({ where })],
-    ['spells', (where: Where) => prisma.spell.count({ where })],
-    ['artifacts', (where: Where) => prisma.artifact.count({ where })],
-    ['races', (where: Where) => prisma.race.count({ where })],
-    ['classes', (where: Where) => prisma.gameClass.count({ where })],
-    ['backgrounds', (where: Where) => prisma.background.count({ where })],
-    ['feats', (where: Where) => prisma.feat.count({ where })],
-    ['careers', (where: Where) => prisma.career.count({ where })],
-    ['spell-groups', (where: Where) => prisma.spellGroup.count({ where })],
-] as const;
-
-type Where = { campaignId: string };
-
-async function readLibraryCounts(
-    campaignId: string
-): Promise<Record<string, number>> {
-    const counts = await Promise.all([
-        ...COUNT_ENTRIES.map(
-            async ([key, count]) => [key, await count({ campaignId })] as const
-        ),
-        ...Object.entries(systemContentKinds()).flatMap(([key, { count }]) =>
-            count
-                ? [count(campaignId).then((value) => [key, value] as const)]
-                : []
-        ),
-    ]);
-
-    return Object.fromEntries(counts);
-}
-
 export async function readDmDashboard(
     campaignId: string
 ): Promise<DmDashboardData> {
@@ -154,7 +123,6 @@ export async function readDmDashboard(
         party,
         worldMap,
         playedScene,
-        libraryCounts,
     ] = await Promise.all([
         prisma.character.count({
             where: { campaignId, status: CharacterStatus.PENDING },
@@ -205,7 +173,6 @@ export async function readDmDashboard(
             select: { id: true, name: true, imageUrl: true },
         }),
         readLastScene(campaignId),
-        readLibraryCounts(campaignId),
     ]);
 
     return {
@@ -216,7 +183,6 @@ export async function readDmDashboard(
             ? { sourceVersion: update.sourceVersion }
             : null,
         latestSession: playedScene,
-        libraryCounts,
         party: party.map((row) => {
             const { characteristics: _characteristics, ...hero } =
                 withStoredColumns(row);
@@ -244,7 +210,7 @@ const findActiveParticipant = (campaignId: string, heroId: string) =>
     });
 
 /** Navigation needs only these two facts, not the whole hero card */
-export async function readPlayerNavState(
+export const readPlayerNavState = cache(async function readPlayerNavState(
     campaignId: string,
     userId: string
 ): Promise<{ hasWorld: boolean; activeBattleId?: string }> {
@@ -268,7 +234,7 @@ export async function readPlayerNavState(
         : null;
 
     return { hasWorld, activeBattleId: participant?.battleId };
-}
+});
 
 export async function readPlayerDashboard(
     campaignId: string,

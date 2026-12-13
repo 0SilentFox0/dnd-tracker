@@ -110,10 +110,6 @@
   },
   "header": {
     "home": "Home",
-    "campaignMenu": "Campaign menu",
-    "campaignOverview": "Campaign overview",
-    "npcHeroes": "NPC Heroes",
-    "myCharacter": "My character",
     "adminLink": "Admin panel",
     "profile": "Profile",
     "feedback": "Feedback",
@@ -143,8 +139,7 @@
     "joinBattleAria": "Join the battle"
   },
   "gameNavigation": {
-    "label": "Game sections",
-    "openMenu": "Open sections menu",
+    "openMenu": "Open actions menu",
     "breadcrumb": "Current screen",
     "campaigns": "Campaigns",
     "campaign": "Campaign",
@@ -154,7 +149,18 @@
     "character": "Character",
     "scenario": "Scenario",
     "show": "Show",
-    "journal": "Journal"
+    "journal": "Journal",
+    "rail": {
+      "label": "Campaign navigation",
+      "more": "More",
+      "home": "All campaigns",
+      "character": "Character",
+      "itemsMagic": "Items & magic",
+      "expand": "Expand menu",
+      "collapse": "Collapse menu",
+      "skip": "Skip to content",
+      "settings": "Settings"
+    }
   },
   "breadcrumbs": {
     "label": "Breadcrumb",
@@ -245,30 +251,6 @@
     "battles": "Battles",
     "music": "Music",
     "show": "Show",
-    "maps": "Maps",
-    "spell-groups": "Schools of magic",
-    "rules": "Rules",
-    "artifact-sets": "Artifact sets",
-    "assistant": "Assistant",
-    "ai": "AI, API and MCP"
-  },
-  "dmMenu": {
-    "scenario": "Scenario",
-    "graph": "Graph",
-    "characters": "Characters",
-    "units": "NPC Units",
-    "spells": "Spells",
-    "artifacts": "Artifacts",
-    "skills": "Skill Library",
-    "skill-trees": "Skill Trees",
-    "races": "Playable Races",
-    "classes": "Classes",
-    "backgrounds": "Backgrounds",
-    "careers": "Careers",
-    "feats": "Feats",
-    "battles": "Battle Scenes",
-    "music": "Battle Music",
-    "show": "Scene Show",
     "maps": "Maps",
     "spell-groups": "Schools of magic",
     "rules": "Rules",

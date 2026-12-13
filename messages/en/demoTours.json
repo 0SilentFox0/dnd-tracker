@@ -72,7 +72,7 @@
       },
       "group-libraries": {
         "title": "Libraries",
-        "description": "Campaign references: units, spells, artifacts, races, classes, rules. Each tile opens its own list."
+        "description": "Campaign references: units, spells, artifacts, races, classes, rules. Library icons live in the left rail; the Character and Items & magic groups open on click."
       },
       "reset": {
         "title": "Start over",

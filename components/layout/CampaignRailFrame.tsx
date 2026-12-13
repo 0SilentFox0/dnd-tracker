@@ -1,0 +1,145 @@
+'use client';
+
+import { type CSSProperties, type ReactNode, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useLocale } from 'next-intl';
+
+import { BottomBar } from '@/components/hud/shell/BottomBar';
+import type {
+    RailLabels,
+    RailViewEntry,
+    RailViewGroup,
+} from '@/components/hud/shell/rail-types';
+import { SideRail } from '@/components/hud/shell/SideRail';
+import { BrandMark } from '@/components/landing/parts';
+import {
+    isRailHiddenRoute,
+    shouldUseGameShell,
+} from '@/components/layout/game-shell-route';
+import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
+import { RAIL_ICONS } from '@/lib/constants/rail-icons';
+import { BRAND, LANDING_PATH } from '@/lib/constants/site';
+import type { Locale } from '@/lib/i18n/config';
+import { cn } from '@/lib/utils';
+import {
+    activeRailKey,
+    isFlyout,
+    type RailEntry,
+    type RailGroup,
+} from '@/lib/utils/campaigns/rail-model';
+
+const persistExpanded = (value: boolean) => {
+    document.cookie = `${RAIL_EXPANDED_COOKIE}=${value ? '1' : '0'}; path=/; max-age=31536000; samesite=lax`;
+};
+
+const toView = (
+    entry: RailEntry,
+    names: Record<string, string>
+): RailViewEntry => {
+    const decorate = <T extends { key: string }>(e: T) => ({
+        ...e,
+        icon: RAIL_ICONS[e.key] ?? RAIL_ICONS.overview,
+        label: names[e.key] ?? e.key,
+    });
+
+    return isFlyout(entry)
+        ? { ...decorate(entry), items: entry.items.map(decorate) }
+        : decorate(entry);
+};
+
+export function CampaignRailFrame({
+    rail,
+    initialExpanded,
+    children,
+}: {
+    rail: {
+        groups: RailGroup[];
+        labels: RailLabels;
+        names: Record<string, string>;
+    };
+    initialExpanded: boolean;
+    children: ReactNode;
+}) {
+    const pathname = usePathname();
+
+    const [expanded, setExpanded] = useState(initialExpanded);
+
+    const inShell = shouldUseGameShell(pathname);
+
+    const locale = useLocale() as Locale;
+
+    const hidden = isRailHiddenRoute(pathname);
+
+    const view: RailViewGroup[] = rail.groups.map((g) => ({
+        id: g.id,
+        entries: g.entries.map((e) => toView(e, rail.names)),
+    }));
+
+    const props = {
+        groups: view,
+        activeKey: activeRailKey(pathname, rail.groups),
+        labels: rail.labels,
+    };
+
+    return (
+        <div
+            data-rail-frame
+            data-rail-bar={hidden ? undefined : ''}
+            className="flex min-w-0"
+            style={{ '--side-rail-w': expanded ? '14rem' : '4.5rem' } as CSSProperties}
+        >
+            {!hidden && (
+                <a
+                    href="#campaign-content"
+                    className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-lg focus:border focus:border-hud-accent focus:bg-hud-panel focus:px-3 focus:py-2 focus:text-hud-accent-fg"
+                >
+                    {rail.labels.skip}
+                </a>
+            )}
+            {!hidden && (
+                <aside
+                    className={cn(
+                        'print:hidden sticky hidden w-[var(--side-rail-w)] bg-hud-page shrink-0 overflow-x-hidden overflow-y-auto transition-[width] duration-[var(--motion-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:block',
+                        'after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:w-px after:bg-hud-rule',
+                        inShell
+                            ? 'top-0 h-dvh after:top-[var(--rail-top)]'
+                            : 'top-[var(--rail-top)] h-[calc(100dvh-var(--rail-top))] after:top-0'
+                    )}
+                >
+                    <SideRail
+                        {...props}
+                        home={{ href: '/campaigns', icon: RAIL_ICONS.home }}
+                        settings={{
+                            href: '/settings/preferences',
+                            icon: RAIL_ICONS.settings,
+                            label: rail.labels.settings,
+                        }}
+                        brand={{
+                            href: LANDING_PATH[locale] ?? '/',
+                            label: BRAND.name,
+                            mark: <BrandMark className="size-10 shrink-0" />,
+                        }}
+                        expansion={{
+                            expanded,
+                            onToggle: () => {
+                                persistExpanded(!expanded);
+                                setExpanded(!expanded);
+                            },
+                        }}
+                    />
+                </aside>
+            )}
+            <div
+                id="campaign-content"
+                tabIndex={-1}
+                className={cn(
+                    'min-w-0 flex-1 outline-none',
+                    !hidden && 'max-md:pb-[var(--rail-bottom-h)]'
+                )}
+            >
+                {children}
+            </div>
+            {!hidden && <BottomBar {...props} />}
+        </div>
+    );
+}

@@ -12,7 +12,14 @@
     "searchLabel": "Search skills",
     "searchPlaceholder": "Search by name or main skill",
     "deleteAllNouns": "skills",
-    "deleteAllDescription": "This will delete all skills from the library ({count} {count, plural, one {skill} other {skills}}). This action cannot be undone."
+    "deleteAllDescription": "This will delete all skills from the library ({count} {count, plural, one {skill} other {skills}}). This action cannot be undone.",
+    "railLabel": "Categories",
+    "railAll": "All",
+    "stats": {
+      "skills": "Skills",
+      "categories": "Categories",
+      "effects": "Effects"
+    }
   },
   "card": {
     "menu": "Actions menu",
@@ -26,7 +33,8 @@
   "group": {
     "ungrouped": "No main skill",
     "removeAll": "Delete all skills in the group",
-    "count": "{count} {count, plural, one {skill} other {skills}}"
+    "count": "{count} {count, plural, one {skill} other {skills}}",
+    "effects": "{count} {count, plural, one {effect} other {effects}}"
   },
   "form": {
     "createTitle": "Create skill",

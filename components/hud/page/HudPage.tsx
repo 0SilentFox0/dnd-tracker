@@ -6,7 +6,7 @@ import { HudPortalClassProvider } from '@/components/ui/portal-class';
 import { cn } from '@/lib/utils';
 
 export const HUD_PAGE_WIDTH = {
-    page: 'max-w-[75rem]',
+    page: 'max-w-[75rem] min-[1800px]:max-w-[90rem] min-[2400px]:max-w-[105rem]',
     list: 'max-w-page',
     narrow: 'max-w-3xl',
     wide: '',

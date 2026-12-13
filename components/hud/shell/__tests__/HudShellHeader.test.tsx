@@ -20,7 +20,7 @@ describe('HudShellHeader', () => {
         expect(screen.queryByRole('button')).toBeNull();
         expect(
             screen.getByRole('banner').firstElementChild?.className
-        ).toContain('h-14');
+        ).toContain('h-12');
     });
 
     it('renders the menu trigger with its label', () => {
@@ -47,5 +47,17 @@ describe('HudShellHeader', () => {
         expect(screen.getByRole('button', { name: 'menu' }).id).toBe(
             'hud-shell-menu-trigger'
         );
+    });
+
+    it('passes menu.className to the trigger', () => {
+        render(
+            <HudShellHeader
+                menu={{ label: 'menu', content: null, className: 'sm:hidden' }}
+                breadcrumb={null}
+                actions={null}
+            />
+        );
+
+        expect(screen.getByRole('button', { name: 'menu' }).className).toContain('sm:hidden');
     });
 });

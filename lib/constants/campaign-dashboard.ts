@@ -1,3 +1,5 @@
+import type { IconType } from 'react-icons';
+import { GiAnvilImpact, GiTreeBranch } from 'react-icons/gi';
 import type { LucideIcon } from 'lucide-react';
 import {
     Award,
@@ -23,7 +25,11 @@ import {
     Wand2,
 } from 'lucide-react';
 
-import { type DmSectionContext, dmTilesFor } from '@/lib/constants/campaigns';
+import {
+    type DmSectionContext,
+    dmSectionsFor,
+    dmTilesFor,
+} from '@/lib/constants/campaigns';
 
 export type DashboardGroupKey = 'game' | 'heroes' | 'libraries' | 'player';
 
@@ -32,6 +38,8 @@ export interface DashboardSection {
     href: (campaignId: string) => string;
     icon: LucideIcon;
     group: DashboardGroupKey;
+    flyout?: 'character' | 'itemsMagic';
+    railIcon?: IconType;
 }
 
 const dm = (path: string) => (id: string) => `/campaigns/${id}/dm/${path}`;
@@ -49,40 +57,75 @@ export const DM_DASHBOARD_SECTIONS: DashboardSection[] = [
     { key: 'ai', href: dm('ai'), icon: Cpu, group: 'game' },
     { key: 'characters', href: dm('characters'), icon: Users, group: 'heroes' },
     { key: 'units', href: dm('units'), icon: Skull, group: 'libraries' },
-    { key: 'spells', href: dm('spells'), icon: Sparkles, group: 'libraries' },
-    { key: 'artifacts', href: dm('artifacts'), icon: Gem, group: 'libraries' },
-    { key: 'skills', href: dm('skills'), icon: BookOpen, group: 'libraries' },
+    {
+        key: 'spells',
+        href: dm('spells'),
+        icon: Sparkles,
+        group: 'libraries',
+        flyout: 'itemsMagic',
+    },
+    {
+        key: 'artifacts',
+        href: dm('artifacts'),
+        icon: Gem,
+        group: 'libraries',
+        flyout: 'itemsMagic',
+    },
+    {
+        key: 'skills',
+        href: dm('skills'),
+        icon: BookOpen,
+        group: 'libraries',
+        flyout: 'itemsMagic',
+    },
     {
         key: 'skill-trees',
         href: dm('system/skill-trees'),
         icon: GitBranch,
         group: 'libraries',
+        flyout: 'itemsMagic', railIcon: GiTreeBranch,
     },
-    { key: 'races', href: dm('races'), icon: Shield, group: 'libraries' },
+    {
+        key: 'races',
+        href: dm('races'),
+        icon: Shield,
+        group: 'libraries',
+        flyout: 'character',
+    },
     {
         key: 'classes',
         href: dm('classes'),
         icon: GraduationCap,
         group: 'libraries',
+        flyout: 'character',
     },
     {
         key: 'backgrounds',
         href: dm('backgrounds'),
         icon: Award,
         group: 'libraries',
+        flyout: 'character',
     },
     {
         key: 'careers',
         href: dm('system/careers'),
         icon: Briefcase,
         group: 'libraries',
+        flyout: 'character', railIcon: GiAnvilImpact,
     },
-    { key: 'feats', href: dm('feats'), icon: Award, group: 'libraries' },
+    {
+        key: 'feats',
+        href: dm('feats'),
+        icon: Award,
+        group: 'libraries',
+        flyout: 'character',
+    },
     {
         key: 'spell-groups',
         href: dm('spell-groups'),
         icon: Wand2,
         group: 'libraries',
+        flyout: 'itemsMagic',
     },
     { key: 'rules', href: dm('rules'), icon: Scale, group: 'libraries' },
 ];
@@ -119,6 +162,15 @@ export function dmDashboardSectionsFor(
     ctx: DashboardContext
 ): DashboardSection[] {
     const visible = new Set(dmTilesFor(ctx).map((s) => s.path));
+
+    return DM_DASHBOARD_SECTIONS.filter((s) =>
+        CAMPAIGN_LEVEL_KEYS.has(s.key) ? !ctx.isTemplate : visible.has(s.key)
+    );
+}
+
+/** Navigation lists every section the DM may open, including ones without a dashboard tile. */
+export function dmRailSectionsFor(ctx: DashboardContext): DashboardSection[] {
+    const visible = new Set(dmSectionsFor(ctx).map((s) => s.path));
 
     return DM_DASHBOARD_SECTIONS.filter((s) =>
         CAMPAIGN_LEVEL_KEYS.has(s.key) ? !ctx.isTemplate : visible.has(s.key)
@@ -172,22 +224,3 @@ export function playerLibrarySectionsFor(
     );
 }
 
-/** Sections the DM dashboard shows inside hero, squad or quick-actions blocks. */
-export const DM_HOSTED_SECTION_KEYS: readonly string[] = [
-    'scenario',
-    'battles',
-    'characters',
-    'show',
-    'music',
-    'graph',
-    'acquaintances',
-    'ai',
-];
-
-export const DM_QUICK_SECTION_KEYS: readonly string[] = [
-    'show',
-    'music',
-    'graph',
-    'acquaintances',
-    'ai',
-];

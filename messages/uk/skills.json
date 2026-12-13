@@ -12,7 +12,14 @@
     "searchLabel": "Пошук скілів",
     "searchPlaceholder": "Пошук за назвою або навиком",
     "deleteAllNouns": "скіли",
-    "deleteAllDescription": "Ця дія видалить всі скіли з бібліотеки ({count} {count, plural, one {скіл} few {скіли} many {скілів} other {скілів}}). Цю дію неможливо скасувати."
+    "deleteAllDescription": "Ця дія видалить всі скіли з бібліотеки ({count} {count, plural, one {скіл} few {скіли} many {скілів} other {скілів}}). Цю дію неможливо скасувати.",
+    "railLabel": "Категорії",
+    "railAll": "Усі",
+    "stats": {
+      "skills": "Скілів",
+      "categories": "Категорій",
+      "effects": "Ефектів"
+    }
   },
   "card": {
     "menu": "Меню дій",
@@ -26,7 +33,8 @@
   "group": {
     "ungrouped": "Без основного навику",
     "removeAll": "Видалити всі скіли з групи",
-    "count": "{count} {count, plural, one {скіл} few {скіли} many {скілів} other {скілів}}"
+    "count": "{count} {count, plural, one {скіл} few {скіли} many {скілів} other {скілів}}",
+    "effects": "{count} {count, plural, one {ефект} few {ефекти} many {ефектів} other {ефектів}}"
   },
   "form": {
     "createTitle": "Створити скіл",

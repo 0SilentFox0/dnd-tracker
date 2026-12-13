@@ -4,10 +4,8 @@ import { useTranslations } from 'next-intl';
 import { Edit, X } from 'lucide-react';
 
 import { GroupAccordionItem } from '@/components/common/entity/GroupAccordionItem';
-import {
-    SkillCard,
-    type SkillCardActions,
-} from '@/components/skills/list/SkillCard';
+import type { SkillCardActions } from '@/components/skills/list/SkillCard';
+import { SkillRow } from '@/components/skills/list/SkillRow';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
 import type { Skill } from '@/types/skills';
 
@@ -45,20 +43,27 @@ export function SkillGroupAccordionItem({
           ]
         : undefined;
 
+    const effects = skills.reduce(
+        (sum, s) => sum + (s.abilitySummary?.length ?? 0),
+        0
+    );
+
     return (
         <GroupAccordionItem
             value={groupName}
             header={{
                 title: groupDisplayName(groupName, t('skills.group.ungrouped')),
-                countLabel: t('skills.group.count', { count: skills.length }),
+                countLabel: [
+                    t('skills.group.count', { count: skills.length }),
+                    t('skills.group.effects', { count: effects }),
+                ].join(' · '),
                 menuActions,
             }}
             accent={accent}
-            className="overflow-hidden rounded-lg"
         >
-            <div className="grid gap-4 px-4 pb-4 sm:px-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="space-y-2 px-4 pb-4 sm:px-6">
                 {skills.map((skill) => (
-                    <SkillCard
+                    <SkillRow
                         key={skill.id}
                         skill={skill}
                         campaignId={campaignId}

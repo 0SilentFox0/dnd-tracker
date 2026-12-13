@@ -9,7 +9,6 @@ import { DashboardGroups } from '@/components/campaigns/dashboard/DashboardGroup
 import { DashboardHero } from '@/components/campaigns/dashboard/DashboardHero';
 import { DashboardMembersPanel } from '@/components/campaigns/dashboard/DashboardMembersPanel';
 import { DashboardNotices } from '@/components/campaigns/dashboard/DashboardNotices';
-import { DmNextSteps } from '@/components/campaigns/dashboard/DmNextSteps';
 import { DmPartyCard } from '@/components/campaigns/dashboard/DmPartyCard';
 import { DmPrepPanel } from '@/components/campaigns/dashboard/DmPrepPanel';
 import { PlayerHeroCard } from '@/components/campaigns/dashboard/PlayerHeroCard';
@@ -21,8 +20,6 @@ import { ActiveQuests } from '@/components/quests/ActiveQuests';
 import { SystemGate } from '@/components/systems/SystemGate';
 import {
     dashboardHiddenKeys,
-    DM_QUICK_SECTION_KEYS,
-    dmDashboardSectionsFor,
 } from '@/lib/constants/campaign-dashboard';
 import { isDemoCopy } from '@/lib/constants/campaigns';
 import { onboardingKeys } from '@/lib/hooks/onboarding';
@@ -91,14 +88,6 @@ export default async function CampaignDetailPage({
             ? ['battle', 'world', 'scenario'].includes(item.id)
             : ['battle', 'world', 'character'].includes(item.id)
     );
-
-    const quickSectionKeys = dmDashboardSectionsFor(context)
-        .filter(
-            (section) =>
-                DM_QUICK_SECTION_KEYS.includes(section.key) &&
-                !hiddenKeys.includes(section.key)
-        )
-        .map((section) => section.key);
 
     const checklist = hasMembership && (
         <div className="min-w-0 lg:col-span-12">
@@ -170,18 +159,10 @@ export default async function CampaignDetailPage({
 
                 {isDM && !isTemplate && dm && (
                     <>
-                        <div className="min-w-0 lg:col-span-5 [&>*]:h-full">
+                        <div className="min-w-0 lg:col-span-6 [&>*]:h-full">
                             <CampaignWorldPreview
                                 campaignId={id}
                                 worldMap={dm.worldMap}
-                            />
-                        </div>
-                        <div
-                            className={`min-w-0 [&>*]:h-full ${demoCopy ? 'lg:col-span-7' : 'lg:col-span-4'}`}
-                        >
-                            <DmNextSteps
-                                campaignId={id}
-                                sectionKeys={quickSectionKeys}
                             />
                         </div>
                     </>
@@ -219,7 +200,6 @@ export default async function CampaignDetailPage({
                             hiddenKeys,
                             hostsDmBlocks: isDM && !isTemplate && !!dm,
                         }}
-                        libraryCounts={dm?.libraryCounts}
                     />
                 </div>
             </div>

@@ -82,7 +82,10 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('dashboard', 'world-map', { placement: 'top' }),
         step('dashboard', 'tours', { placement: 'left' }),
         step('dashboard', 'sections', { optional: true }),
-        step('dashboard', 'group-libraries'),
+        step('dashboard', 'group-libraries', {
+            anchor: 'rail.libraries',
+            optional: true,
+        }),
         step('dashboard', 'reset', { anchor: 'demo.reset' }),
     ]),
     tour('scenario', '/dm/scenario', [
@@ -157,7 +160,8 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('libraries', 'print'),
         step('libraries', 'dashboard', {
             route: '',
-            anchor: 'dashboard.group-libraries',
+            anchor: 'rail.libraries',
+            optional: true,
         }),
     ]),
     tour('battle', BATTLES, [

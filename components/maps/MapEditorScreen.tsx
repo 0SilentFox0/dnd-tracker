@@ -283,7 +283,7 @@ function EditorContent({
     );
 
     return (
-        <div className="flex h-[calc(100dvh-var(--app-header-h,89px)-3.5rem)] min-h-0 flex-col gap-3 overflow-hidden p-3">
+        <div className="flex h-[calc(100dvh-var(--app-header-h,89px)-3.5rem-var(--rail-bottom-active,0px))] min-h-0 flex-col gap-3 overflow-hidden p-3">
             <EditorHeader
                 campaignId={campaignId}
                 draft={draft}

@@ -73,6 +73,49 @@ describe('useSkillsList', () => {
         }
     });
 
+    it('exposes stats from the loaded skills', () => {
+        const { result } = renderHook(() => useSkillsList('c'));
+
+        expect(result.current.stats).toEqual({
+            skills: 3,
+            categories: 1,
+            effects: 0,
+        });
+    });
+
+    it('rail selection narrows visibleGroups but not groups', () => {
+        const { result } = renderHook(() => useSkillsList('c'));
+
+        expect(result.current.rail.selected).toBeNull();
+        expect(result.current.visibleGroups).toBe(result.current.groups);
+
+        act(() => result.current.rail.select('Attack'));
+
+        expect(result.current.rail.selected).toBe('Attack');
+        expect(result.current.visibleGroups.map((g) => g.name)).toEqual([
+            'Attack',
+        ]);
+        expect(result.current.groups).toHaveLength(2);
+    });
+
+    it('falls back to all groups when the picked group disappears', () => {
+        vi.useFakeTimers();
+
+        try {
+            const { result } = renderHook(() => useSkillsList('c'));
+
+            act(() => result.current.rail.select('Attack'));
+            act(() => result.current.search.query.set('loose'));
+            act(() => void vi.advanceTimersByTime(300));
+
+            expect(result.current.rail.selected).toBeNull();
+            expect(result.current.visibleGroups).toBe(result.current.groups);
+            expect(result.current.visibleGroups).toHaveLength(1);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('actions delegate to the mutations', async () => {
         const { result } = renderHook(() => useSkillsList('c'));
 

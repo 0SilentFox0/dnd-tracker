@@ -11,7 +11,7 @@ export function MapEditorSkeleton() {
             role="status"
             aria-busy="true"
             aria-label={t('detail')}
-            className="flex h-[calc(100dvh-var(--app-header-h,89px)-3.5rem)] min-h-0 flex-col gap-3 overflow-hidden p-3 print:hidden"
+            className="flex h-[calc(100dvh-var(--app-header-h,89px)-3.5rem-var(--rail-bottom-active,0px))] min-h-0 flex-col gap-3 overflow-hidden p-3 print:hidden"
         >
             <div
                 data-slot="skeleton-map-toolbar"

@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
+import { cookies } from 'next/headers';
 import { after } from 'next/server';
 
 import { DemoBanner } from '@/components/campaigns/demo';
 import { ErrorState } from '@/components/common/states';
+import { CampaignRailFrame } from '@/components/layout/CampaignRailFrame';
 import { NotificationsHost } from '@/components/notifications/NotificationsHost';
 import { DemoTourCoordinator } from '@/components/onboarding/DemoTourCoordinator';
 import { getSessionUserId } from '@/lib/auth';
-import { isDemoCopy } from '@/lib/constants/campaigns';
+import { CampaignRole, isDemoCopy } from '@/lib/constants/campaigns';
+import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 import { DemoCopyProvider } from '@/lib/hooks/demo';
 import { ExtendLocaleScope } from '@/lib/i18n/extend-locale-scope';
@@ -14,9 +17,56 @@ import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { getCampaignForLayout } from '@/lib/server/campaigns/access';
+import { readPlayerNavState } from '@/lib/server/campaigns/dashboard';
 import { touchDemoCopy } from '@/lib/server/demo';
 import { systemOfCampaign } from '@/lib/server/systems/campaign-system';
+import { campaignSectionContext } from '@/lib/utils/campaigns/game-navigation';
+import {
+    campaignRailGroups,
+    type RailGroup,
+    railKeys,
+} from '@/lib/utils/campaigns/rail-model';
 import { isRuleSystemKey } from '@/lib/utils/rules/systems/meta';
+
+const COMMON_LABELS: Record<string, string> = {
+    overview: 'gameNavigation.dashboard',
+    journal: 'gameNavigation.journal',
+    world: 'gameNavigation.world',
+    battle: 'gameNavigation.battle',
+    character: 'gameNavigation.rail.character',
+    itemsMagic: 'gameNavigation.rail.itemsMagic',
+};
+
+async function railLabels(groups: RailGroup[]) {
+    const locale = await getRequestLocale();
+
+    const [common, dashboard] = await Promise.all([
+        getTranslator(locale, 'common'),
+        getTranslator(locale, 'dashboard'),
+    ]);
+
+    return {
+        labels: {
+            nav: common('gameNavigation.rail.label'),
+            more: common('gameNavigation.rail.more'),
+            home: common('gameNavigation.rail.home'),
+            expand: common('gameNavigation.rail.expand'),
+            collapse: common('gameNavigation.rail.collapse'),
+            skip: common('gameNavigation.rail.skip'),
+            settings: common('gameNavigation.rail.settings'),
+        },
+        names: Object.fromEntries(
+            railKeys(groups).map((key) => [
+                key,
+                COMMON_LABELS[key]
+                    ? common(COMMON_LABELS[key])
+                    : key === 'compendium'
+                      ? dashboard('page.compendium.action')
+                      : dashboard(`sections.${key}.title`),
+            ])
+        ),
+    };
+}
 
 export default async function CampaignLayout({
     children,
@@ -59,9 +109,44 @@ export default async function CampaignLayout({
 
     const scope = campaign ? system : null;
 
+    const member = campaign?.members[0];
+
+    let rail: Awaited<ReturnType<typeof railLabels>> & { groups: RailGroup[] } | null = null;
+
+    if (campaign && member && userId) {
+        const isDM = member.role === CampaignRole.DM;
+
+        const player = isDM
+            ? null
+            : await readPlayerNavState(id, userId).catch(() => null);
+
+        const groups = campaignRailGroups({
+            id,
+            isDM,
+            context: campaignSectionContext(campaign),
+            activeBattleId: player?.activeBattleId,
+            hasWorld: !!player?.hasWorld,
+            acquaintancesEnabled: campaign.acquaintancesEnabled,
+            demoCopy: isCopy,
+        });
+
+        rail = { groups, ...(await railLabels(groups)) };
+    }
+
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
-            {content}
+            {rail ? (
+                <CampaignRailFrame
+                    rail={rail}
+                    initialExpanded={
+                        (await cookies()).get(RAIL_EXPANDED_COOKIE)?.value === '1'
+                    }
+                >
+                    {content}
+                </CampaignRailFrame>
+            ) : (
+                content
+            )}
             {!isCopy && (
                 <NotificationsHost campaignId={id} userId={userId} />
             )}

@@ -28,7 +28,6 @@ const REGISTRY: Array<[Namespace, string, readonly string[]]> = [
     ['artifacts', 'item.kinds', ITEM_KINDS],
     ['choices', 'kinds', CHOICE_KINDS],
     ['common', 'dmSections', dmPaths],
-    ['common', 'dmMenu', dmPaths],
     [
         'dashboard',
         'sections',

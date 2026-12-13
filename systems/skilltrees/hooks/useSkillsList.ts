@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { useSearch } from '@/lib/hooks/common';
 import { useMainSkills } from '@/lib/hooks/skills';
@@ -10,6 +10,7 @@ import {
     useDuplicateSkill,
     useSkills,
 } from '@/lib/hooks/skills';
+import { skillCatalogStats } from '@/lib/utils/skills/catalog-stats';
 import {
     convertGroupedSkillsToArray,
     groupSkillsByMainSkill,
@@ -55,8 +56,21 @@ export function useSkillsList(campaignId: string) {
         [search.items, mainSkills]
     );
 
+    const [picked, setPicked] = useState<string | null>(null);
+
+    const selected = groups.some((g) => g.name === picked) ? picked : null;
+
+    const visibleGroups = selected
+        ? groups.filter((g) => g.name === selected)
+        : groups;
+
+    const stats = useMemo(() => skillCatalogStats(skills), [skills]);
+
     return {
         skills,
+        stats,
+        rail: { selected, select: setPicked },
+        visibleGroups,
         isLoading,
         search,
         groups,

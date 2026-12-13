@@ -4,14 +4,12 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { SkillCardActionsMenu } from './SkillCardActionsMenu';
+import { SkillMenu } from './SkillMenu';
 
 import { AbilityFlowList } from '@/components/abilities/flow/AbilityFlow';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudCard } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import { useCanEditContent, useConfirm } from '@/lib/hooks/common';
-import { useMainSkills, useUpdateSkill } from '@/lib/hooks/skills';
 import type { Skill } from '@/types/skills';
 
 export interface SkillCardActions {
@@ -52,12 +50,6 @@ export function SkillCard({
 }: SkillCardProps) {
     const t = useTranslations();
 
-    const confirm = useConfirm();
-
-    const { data: mainSkills = [] } = useMainSkills(campaignId);
-
-    const updateSkillMutation = useUpdateSkill(campaignId);
-
     const {
         id: skillId,
         name: skillName,
@@ -66,24 +58,7 @@ export function SkillCard({
         spell: skillSpell,
     } = skill;
 
-    const { onDelete, onDuplicate } = actions ?? {};
-
-    const writable = useCanEditContent();
-
     const abilitySummary = skill.abilitySummary ?? [];
-
-    const handleRemove = () =>
-        confirm({
-            title: t('skills.card.deleteTitle'),
-            description: t('skills.card.deleteDescription', {
-                name: skillName,
-            }),
-            confirmLabel: t('common.actions.delete'),
-            destructive: true,
-            onConfirm: async () => {
-                await onDelete?.(skillId);
-            },
-        });
 
     const card = (
         <SkillCardShell printMode={printMode}>
@@ -123,23 +98,11 @@ export function SkillCard({
                             </h3>
                         </div>
                     </div>
-                    {!printMode && writable && (
-                        <SkillCardActionsMenu
-                            currentMainSkillId={skill.mainSkillId ?? null}
-                            mainSkills={mainSkills}
-                            actions={{
-                                onSelectMainSkill: (mainSkillId) =>
-                                    updateSkillMutation.mutate({
-                                        skillId,
-                                        data: {
-                                            mainSkillData: { mainSkillId },
-                                        },
-                                    }),
-                                onDuplicate:
-                                    onDuplicate && (() => onDuplicate(skillId)),
-                                onDelete:
-                                    onDelete && (() => void handleRemove()),
-                            }}
+                    {!printMode && (
+                        <SkillMenu
+                            skill={skill}
+                            campaignId={campaignId}
+                            actions={actions}
                         />
                     )}
                 </div>

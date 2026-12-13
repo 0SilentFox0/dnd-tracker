@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { isFullBleedRoute, shouldUseGameShell } from '../game-shell-route';
+import {
+    isFullBleedRoute,
+    isRailHiddenRoute,
+    shouldUseGameShell,
+} from '../game-shell-route';
 
 describe('shouldUseGameShell', () => {
     it('enables the shell for the campaign list, dashboard, journal and both world views', () => {
@@ -66,5 +70,18 @@ describe('isFullBleedRoute', () => {
         expect(isFullBleedRoute('/campaigns/new')).toBe(false);
         expect(isFullBleedRoute('/campaigns/c1')).toBe(false);
         expect(isFullBleedRoute(null)).toBe(false);
+    });
+});
+
+describe('isRailHiddenRoute', () => {
+    it.each([
+        ['/campaigns/c1/battles/b1', true],
+        ['/campaigns/c1/dm/print', true],
+        ['/campaigns/c1/dm/print/sheet', true],
+        ['/campaigns/c1', false],
+        ['/campaigns/c1/dm/spells', false],
+        ['/campaigns/c1/dm/world', false],
+    ])('%s -> %s', (path, hidden) => {
+        expect(isRailHiddenRoute(path)).toBe(hidden);
     });
 });
