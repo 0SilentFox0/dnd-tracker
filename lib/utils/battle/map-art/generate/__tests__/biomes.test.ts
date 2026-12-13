@@ -52,6 +52,16 @@ describe('BIOMES', () => {
         for (const id of Object.values(b.ambientTint)) expect(ids).toContain(id);
     });
 
+    it('keeps the swamp banks apart from the swamp ground', () => {
+        const ground = new Set(BIOMES.swamp.ground.flatMap((g) => floorCodes(g.family)));
+
+        for (const code of floorCodes(BIOMES.swamp.water.shallow)) expect(ground.has(code)).toBe(false);
+    });
+
+    it('keeps the swamp road off the loud dirt-path orange', () => {
+        expect(BIOMES.swamp.roadFamily).not.toBe('dirt-path');
+    });
+
     it('orders density factors', () => {
         for (const b of Object.values(BIOMES))
             expect(b.densityFactor.sparse).toBeLessThan(b.densityFactor.dense);

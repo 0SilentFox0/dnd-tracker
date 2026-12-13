@@ -46,6 +46,9 @@ describe('floorCodes', () => {
         ['ice', 'ice-1'],
         ['ice', 'ice-3'],
         ['dirt', 'dirt-1'],
+        ['mud', 'mud-3'],
+        ['snow', 'snow-2'],
+        ['gravel', 'gravel-1'],
     ])('skips the non-seamless %s art (%s)', (family, key) => {
         expect(keysOf(family)).not.toContain(key);
         expect(keysOf(family).length).toBeGreaterThan(0);

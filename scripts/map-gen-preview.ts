@@ -4,6 +4,7 @@ import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { UNIT } from '@/lib/utils/battle/grid/layout';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { type GenBiome, type GenDensity, generateOpenMap, type GenSite, type GenTimeOfDay } from '@/lib/utils/battle/map-art/generate';
+import { BIOMES } from '@/lib/utils/battle/map-art/generate/biomes';
 import { stampFootprint } from '@/lib/utils/battle/map-art/generate/place';
 
 const [biome = 'forest', seed = '1', cols = '40', rows = '30', ...flags] = process.argv.slice(2);
@@ -33,7 +34,7 @@ const grid: string[][] = Array.from({ length: dims.rows }, (_, y) =>
 
         if (key.startsWith('water-shallow')) return '-';
 
-        if (key.startsWith('dirt-path') || key.startsWith('gravel')) return '=';
+        if (key.startsWith(BIOMES[biome as GenBiome].roadFamily)) return '=';
 
         return '.';
     })

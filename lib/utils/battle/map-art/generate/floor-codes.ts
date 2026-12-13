@@ -11,6 +11,9 @@ const NOT_SEAMLESS = new Set([
     'ice-1',
     'ice-3',
     'dirt-1',
+    'mud-3',
+    'snow-2',
+    'gravel-1',
 ]);
 
 // families are plain [a-z-] literals, safe to embed in a RegExp
