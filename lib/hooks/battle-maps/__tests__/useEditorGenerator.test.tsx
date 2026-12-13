@@ -21,7 +21,11 @@ const withContent: MapArtScene = {
 
 const confirm = vi.fn();
 
-const setup = (scene: MapArtScene | null, mapOver: Record<string, unknown> = {}) => {
+const setup = (
+    scene: MapArtScene | null,
+    mapOver: Record<string, unknown> = {},
+    visible = true
+) => {
     const art = {
         active: scene !== null,
         scene,
@@ -36,7 +40,7 @@ const setup = (scene: MapArtScene | null, mapOver: Record<string, unknown> = {})
         <ConfirmContext.Provider value={confirm as never}>{children}</ConfirmContext.Provider>
     );
 
-    const hook = renderHook(() => useEditorGenerator({ art, map }), { wrapper });
+    const hook = renderHook(() => useEditorGenerator({ art, map, visible }), { wrapper });
 
     return { ...hook, art };
 };
@@ -47,6 +51,15 @@ beforeEach(() => {
 });
 
 describe('useEditorGenerator', () => {
+    it('hides the preview while the art panel is not shown', () => {
+        const { result } = setup(null, {}, false);
+
+        act(() => result.current.setOpen(true));
+
+        expect(result.current.open).toBe(true);
+        expect(result.current.preview).toBeNull();
+    });
+
     it('keeps the preview identity across unrelated renders', () => {
         const { result, rerender } = setup(null);
 

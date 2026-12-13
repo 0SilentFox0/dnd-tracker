@@ -24,7 +24,9 @@ type GeneratorMap = MapDims &
 export function useEditorGenerator({
     art,
     map,
+    visible,
 }: {
+    visible: boolean;
     art: {
         active: boolean;
         scene: MapArtScene | null;
@@ -47,7 +49,7 @@ export function useEditorGenerator({
         [cols, rows, gridType]
     );
 
-    const generator = useMapGenerator({ fixedDims: dims, enabled: open });
+    const generator = useMapGenerator({ fixedDims: dims, enabled: open && visible });
 
     const { scene: draftScene, revision } = generator.draft;
 
@@ -88,10 +90,10 @@ export function useEditorGenerator({
 
     const preview = useMemo<ArtPreviewScene | null>(
         () =>
-            open && draftScene
+            open && visible && draftScene
                 ? { scene: draftScene, revision: revision + 1 }
                 : null,
-        [open, draftScene, revision]
+        [open, visible, draftScene, revision]
     );
 
     return useMemo(

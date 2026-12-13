@@ -103,6 +103,7 @@ function EditorContent({
     const generator = useEditorGenerator({
         art: artEditor,
         map: draft.editor.state.map,
+        visible: workspace.panel === 'art',
     });
 
     const art = useMemo(
