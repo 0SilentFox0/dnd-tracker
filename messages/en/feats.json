@@ -9,11 +9,18 @@
     "title": "Feats",
     "subtitle": "{count, plural, one {# feat} other {# feats}}",
     "create": "New feat",
-    "filterAll": "All",
-    "filterLabel": "Feat type",
     "loading": "Loading feats…",
     "emptyTitle": "No feats yet",
-    "emptyDescription": "Create the first feat or import them from a file."
+    "emptyDescription": "Create the first feat or import them from a file.",
+    "searchLabel": "Search feats",
+    "searchPlaceholder": "Search by name",
+    "railLabel": "Feat types",
+    "railAll": "All",
+    "stats": {
+      "feats": "Feats",
+      "types": "Types",
+      "repeatable": "Repeatable"
+    }
   },
   "card": {
     "level": "Level {level}+",

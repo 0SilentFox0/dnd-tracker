@@ -9,11 +9,18 @@
     "title": "Риси",
     "subtitle": "{count, plural, one {# риса} few {# риси} many {# рис} other {# рис}}",
     "create": "Нова риса",
-    "filterAll": "Усі",
-    "filterLabel": "Тип риси",
     "loading": "Завантаження рис…",
     "emptyTitle": "Ще немає рис",
-    "emptyDescription": "Створіть першу рису або імпортуйте їх з файлу."
+    "emptyDescription": "Створіть першу рису або імпортуйте їх з файлу.",
+    "searchLabel": "Пошук рис",
+    "searchPlaceholder": "Пошук за назвою",
+    "railLabel": "Типи рис",
+    "railAll": "Усі",
+    "stats": {
+      "feats": "Риси",
+      "types": "Типи",
+      "repeatable": "Повторювані"
+    }
   },
   "card": {
     "level": "Рівень {level}+",
