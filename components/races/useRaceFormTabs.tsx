@@ -49,79 +49,93 @@ export function useRaceFormTabs({
         onAbilitiesValidityChange?.(ok, errorCount);
     };
 
+    const identityFields = (
+        <>
+            <div className="space-y-2">
+                <Label htmlFor="name">
+                    {compact ? t('form.nameRequired') : t('form.name')}
+                </Label>
+                <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) =>
+                        setFormData((prev) => ({
+                            ...prev,
+                            name: e.target.value,
+                        }))
+                    }
+                    required
+                    placeholder={
+                        compact ? t('form.namePlaceholder') : undefined
+                    }
+                />
+            </div>
+
+            <ImageUpload
+                value={formData.icon ?? ''}
+                onChange={(v) => setFormData((prev) => ({ ...prev, icon: v }))}
+                label={t('form.icon')}
+                fallbackText={formData.name}
+                allowFile={false}
+            />
+
+            <ColorField
+                id="race-color"
+                label={t('form.color')}
+                value={formData.color ?? ''}
+                onChange={(color) =>
+                    setFormData((prev) => ({ ...prev, color }))
+                }
+                description={t('form.colorDescription')}
+            />
+        </>
+    );
+
+    const passiveField = (
+        <div className="ds-span space-y-2">
+            <Label htmlFor="passiveDescription">
+                {t('form.passiveDescription')}
+            </Label>
+            <Textarea
+                id="passiveDescription"
+                value={formData.passiveAbility?.description || ''}
+                onChange={(e) =>
+                    setFormData((prev) => ({
+                        ...prev,
+                        passiveAbility: {
+                            ...prev.passiveAbility,
+                            description: e.target.value,
+                            statImprovements:
+                                prev.passiveAbility?.statImprovements || '',
+                            statModifiers:
+                                prev.passiveAbility?.statModifiers || {},
+                        },
+                    }))
+                }
+                placeholder={t('form.passivePlaceholder')}
+                rows={3}
+            />
+        </div>
+    );
+
     const tabs: HudTab<RaceFormTabId>[] = [
         {
             id: RACE_FORM_TAB.basic,
             label: tc('tabs.basic'),
-            content: (
+            content: compact ? (
                 <div className="ds-fields">
-                    <div className="space-y-2">
-                        <Label htmlFor="name">
-                            {compact ? t('form.nameRequired') : t('form.name')}
-                        </Label>
-                        <Input
-                            id="name"
-                            value={formData.name}
-                            onChange={(e) =>
-                                setFormData((prev) => ({
-                                    ...prev,
-                                    name: e.target.value,
-                                }))
-                            }
-                            required
-                            placeholder={
-                                compact ? t('form.namePlaceholder') : undefined
-                            }
-                        />
-                    </div>
-
-                    <ImageUpload
-                        value={formData.icon ?? ''}
-                        onChange={(v) =>
-                            setFormData((prev) => ({ ...prev, icon: v }))
-                        }
-                        label={t('form.icon')}
-                        fallbackText={formData.name}
-                        allowFile={false}
-                    />
-
-                    <ColorField
-                        id="race-color"
-                        label={t('form.color')}
-                        value={formData.color ?? ''}
-                        onChange={(color) =>
-                            setFormData((prev) => ({ ...prev, color }))
-                        }
-                        description={t('form.colorDescription')}
-                    />
-
-                    <div className="ds-span space-y-2">
-                        <Label htmlFor="passiveDescription">
-                            {t('form.passiveDescription')}
-                        </Label>
-                        <Textarea
-                            id="passiveDescription"
-                            value={formData.passiveAbility?.description || ''}
-                            onChange={(e) =>
-                                setFormData((prev) => ({
-                                    ...prev,
-                                    passiveAbility: {
-                                        ...prev.passiveAbility,
-                                        description: e.target.value,
-                                        statImprovements:
-                                            prev.passiveAbility
-                                                ?.statImprovements || '',
-                                        statModifiers:
-                                            prev.passiveAbility
-                                                ?.statModifiers || {},
-                                    },
-                                }))
-                            }
-                            placeholder={t('form.passivePlaceholder')}
-                            rows={3}
-                        />
-                    </div>
+                    {identityFields}
+                    {passiveField}
                 </div>
+            ) : (
+                <>
+                    <HudSection title={t('form.sections.identity')}>
+                        <div className="ds-fields">{identityFields}</div>
+                    </HudSection>
+                    <HudSection title={t('form.sections.passive')}>
+                        <div className="ds-fields">{passiveField}</div>
+                    </HudSection>
+                </>
             ),
         },
         {

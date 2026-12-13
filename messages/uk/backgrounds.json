@@ -17,7 +17,8 @@
   },
   "card": {
     "choice": "{label} ×{count}",
-    "choicesMore": "+{count}"
+    "choicesMore": "+{count}",
+    "origin": "Риса: {name}"
   },
   "create": {
     "title": "Нова передісторія",
@@ -41,7 +42,12 @@
     "noOrigin": "Без риси",
     "equipment": "Стартове спорядження та гроші",
     "equipmentNote": "Спорядження й гроші видає ДМ вручну. Цей опис не змінює інвентар персонажа.",
-    "saveError": "Не вдалося зберегти передісторію"
+    "saveError": "Не вдалося зберегти передісторію",
+    "sections": {
+      "identity": "Основне",
+      "proficiencies": "Володіння та походження",
+      "equipment": "Спорядження"
+    }
   },
   "list": {
     "confirmDelete": "Видалити передісторію?",

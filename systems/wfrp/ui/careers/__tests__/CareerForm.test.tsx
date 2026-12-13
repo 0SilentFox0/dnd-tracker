@@ -8,6 +8,7 @@ import { CareerForm } from '../CareerForm';
 import '@/components/ui/__tests__/match-media';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
+import type { useCareerForm } from '@/systems/wfrp/hooks/careers';
 import type { CareerFormData } from '@/systems/wfrp/rules/careers/types';
 
 enableRealIntl();
@@ -22,22 +23,34 @@ const empty = () => ({
     trappings: [],
 });
 
-vi.mock('@/systems/wfrp/hooks/careers', () => ({
-    useCareerForm: () => {
-        const [data, set] = useState<CareerFormData>({
-            name: '',
-            icon: null,
-            class: null,
-            tiers: [empty(), empty(), empty(), empty()],
-        });
+const useEditor = () => {
+    const [data, set] = useState<CareerFormData>({
+        name: '',
+        icon: null,
+        class: null,
+        tiers: [empty(), empty(), empty(), empty()],
+    });
 
-        return {
-            form: { data, set },
-            save: () => mocks.save(data),
-            isPending: false,
-        };
-    },
-}));
+    return {
+        form: { data, set },
+        save: () => mocks.save(data),
+        isPending: false,
+    } as unknown as ReturnType<typeof useCareerForm>;
+};
+
+function Harness({ onDone }: { onDone: () => void }) {
+    const editor = useEditor();
+
+    return (
+        <CareerForm
+            formId="career-form"
+            campaignId="c"
+            editor={editor}
+            onDone={onDone}
+        />
+    );
+}
+
 vi.mock('@/components/ui/select-field', () => ({
     SelectField: ({
         value,
@@ -71,7 +84,7 @@ vi.mock('@/lib/hooks/feats', () => ({
 const mount = (onDone = vi.fn()) => {
     render(
         <>
-            <CareerForm formId="career-form" campaignId="c" onDone={onDone} />
+            <Harness onDone={onDone} />
             <button type="submit" form="career-form">
                 save
             </button>

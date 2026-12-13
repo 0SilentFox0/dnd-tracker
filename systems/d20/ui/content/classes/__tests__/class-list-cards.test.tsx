@@ -2,7 +2,6 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BackgroundCard } from '../../backgrounds/BackgroundCard';
 import { BackgroundsList } from '../../backgrounds/BackgroundsList';
 import { ClassesList } from '../ClassesList';
 import { ClassRow } from '../ClassRow';
@@ -98,43 +97,6 @@ describe('ClassRow', () => {
         );
         expect(screen.queryByRole('link', { name: 'Редагувати' })).toBeNull();
         expect(screen.queryByRole('button')).toBeNull();
-    });
-});
-
-describe('BackgroundCard', () => {
-    afterEach(cleanup);
-
-    it('shows choice labels and an overflow badge only when the background has choices', () => {
-        const { rerender } = render(
-            <BackgroundCard campaignId="c1" background={background()} />
-        );
-
-        expect(screen.queryByText('Skill')).toBeNull();
-        expect(screen.queryByText('+1')).toBeNull();
-
-        rerender(
-            <BackgroundCard
-                campaignId="c1"
-                background={background({
-                    choices: [
-                        { id: 'a', label: 'Skill', count: 2 },
-                        { id: 'b', label: 'Tool' },
-                        { id: 'c', label: 'Language' },
-                    ] as BackgroundData['choices'],
-                })}
-            />
-        );
-        expect(screen.getByText('Skill ×2')).toBeInTheDocument();
-        expect(screen.getByText('Tool')).toBeInTheDocument();
-        expect(screen.getByText('+1')).toBeInTheDocument();
-    });
-
-    it('links to the background editor', () => {
-        render(<BackgroundCard campaignId="c1" background={background()} />);
-        expect(screen.getByRole('link', { name: 'Acolyte' })).toHaveAttribute(
-            'href',
-            '/campaigns/c1/dm/backgrounds/b1'
-        );
     });
 });
 

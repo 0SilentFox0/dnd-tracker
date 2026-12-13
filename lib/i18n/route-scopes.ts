@@ -90,8 +90,6 @@ export const PACKS = {
 
 const EDITOR = ['abilityDisplay', 'abilityEditor', 'characterSheet'] as const;
 
-const PREVIEW = [...EDITOR, 'reference'] as const;
-
 const CONTENT_LIST = ['contentLibrary', 'abilityDisplay'] as const;
 
 const CONTENT_EDIT = [
@@ -120,7 +118,12 @@ const FORM_UNREAD = [
     'contentCopy',
 ] as const satisfies readonly Namespace[];
 
-const SPELL_FORM = ['contentLibrary', ...EDITOR, 'richPage', 'scenarioTexts'] as const;
+const SPELL_FORM = [
+    'contentLibrary',
+    ...EDITOR,
+    'richPage',
+    'scenarioTexts',
+] as const;
 
 const UNIT_FORM = [
     'units',
@@ -187,8 +190,8 @@ export const ROUTE_SCOPES = {
     '[id]/dm/backgrounds': SYSTEM_SECTION,
     '[id]/dm/backgrounds/[backgroundId]': CONTENT_EDIT,
     '[id]/dm/artifacts': CONTENT_LIST,
-    '[id]/dm/artifacts/[artifactId]': PREVIEW,
-    '[id]/dm/artifacts/new': PREVIEW,
+    '[id]/dm/artifacts/[artifactId]': EDITOR,
+    '[id]/dm/artifacts/new': EDITOR,
     '[id]/dm/skills': SYSTEM_SECTION,
     '[id]/dm/skills/[skillId]': SYSTEM_EDIT,
     '[id]/dm/skills/new': SYSTEM_EDIT,

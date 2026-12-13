@@ -40,7 +40,7 @@ export function CampaignWorldPreview({
                     )}
                 </h2>
                 {worldMap ? (
-                    <div className="hud-frame relative min-h-44 flex-1 overflow-hidden rounded-lg">
+                    <div className="hud-frame relative min-h-88 flex-1 overflow-hidden rounded-lg">
                         <OptimizedImage
                             src={worldMap.imageUrl}
                             alt=""
@@ -55,7 +55,7 @@ export function CampaignWorldPreview({
                         />
                     </div>
                 ) : (
-                    <div className="flex min-h-44 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-hud-rule bg-hud-page/30 px-4 text-center text-sm text-hud-muted">
+                    <div className="flex min-h-88 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-hud-rule bg-hud-page/30 px-4 text-center text-sm text-hud-muted">
                         <span>{tDashboard('page.worldMap.empty')}</span>
                         <span className="font-medium text-hud-ink">
                             {tDashboard('page.worldMap.create')}

@@ -36,6 +36,7 @@
     "namePlaceholder": "E.g. Alert"
   },
   "form": {
+    "sections": { "identity": "Identity" },
     "editTitle": "Edit feat",
     "editAside": "Type, prerequisites, abilities and nested choices",
     "name": "Feat name *",

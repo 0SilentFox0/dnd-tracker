@@ -110,6 +110,7 @@ export function ClassForm({
     return (
         <HudFormPage
             width="wide"
+            options={{ flat: true }}
             header={{
                 title: t('classes.form.title'),
                 aside: t('classes.form.aside'),
@@ -123,6 +124,7 @@ export function ClassForm({
                 <ClassFormSide
                     campaignId={campaignId}
                     classId={id}
+                    data={data}
                     preview={preview}
                 />
             }
@@ -133,7 +135,7 @@ export function ClassForm({
                 tabs={tabs}
                 tab={tab}
                 onTabChange={setTab}
-                tabStyles={{ variant: 'rail' }}
+                tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
             />
         </HudFormPage>
     );

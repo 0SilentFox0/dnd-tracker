@@ -17,7 +17,8 @@
   },
   "card": {
     "choice": "{label} ×{count}",
-    "choicesMore": "+{count}"
+    "choicesMore": "+{count}",
+    "origin": "Feat: {name}"
   },
   "create": {
     "title": "New background",
@@ -41,7 +42,12 @@
     "noOrigin": "No feat",
     "equipment": "Starting equipment and money",
     "equipmentNote": "The DM hands out equipment and money manually. This text does not change the character's inventory.",
-    "saveError": "Could not save the background"
+    "saveError": "Could not save the background",
+    "sections": {
+      "identity": "Identity",
+      "proficiencies": "Proficiencies and origin",
+      "equipment": "Equipment"
+    }
   },
   "list": {
     "confirmDelete": "Delete the background?",

@@ -22,7 +22,7 @@
   },
   "form": {
     "createTitle": "Нова кар'єра",
-    "editTitle": "Кар'єра",
+    "editTitle": "Редагувати кар'єру",
     "name": "Назва",
     "class": "Клас",
     "tier": "Рівень {n}",
@@ -40,7 +40,13 @@
     "remove": "Прибрати: {name}",
     "nameRequired": "Вкажіть назву",
     "tierNameRequired": "Вкажіть назву кожного рівня",
-    "saveFailed": "Не вдалося зберегти"
+    "saveFailed": "Не вдалося зберегти",
+    "previewTiers": "{count, plural, one {# рівень} few {# рівні} many {# рівнів} other {# рівня}}",
+    "sections": {
+      "identity": "Основне",
+      "tier": "Рівень",
+      "advances": "Навички й таланти"
+    }
   },
   "rules": {
     "characteristic": "Характеристики",

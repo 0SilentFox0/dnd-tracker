@@ -5,13 +5,12 @@ import { useTranslations } from 'next-intl';
 import { BackgroundBasicsTab } from './BackgroundBasicsTab';
 
 import { ChoiceListEditor } from '@/components/choices/editor/ChoiceListEditor';
-import { FormPreviewPanel } from '@/components/common/shell/FormPreviewPanel';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
-import { HudForm, HudFormPage } from '@/components/hud/form';
+import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { useBackgroundForm } from '@/lib/hooks/backgrounds';
 import { useBackgroundFormView } from '@/systems/d20/hooks/backgrounds/useBackgroundFormView';
-import { BackgroundCard } from '@/systems/d20/ui/content/backgrounds/BackgroundCard';
+import { BackgroundPreviewCard } from '@/systems/d20/ui/content/backgrounds/BackgroundPreviewCard';
 import type { BackgroundData } from '@/types/backgrounds';
 
 const FORM_ID = 'background-form';
@@ -43,6 +42,7 @@ export function BackgroundForm({
     return (
         <HudFormPage
             width="wide"
+            options={{ flat: true }}
             header={{
                 title: t('form.editTitle'),
                 aside: t('form.editAside'),
@@ -71,13 +71,16 @@ export function BackgroundForm({
             }
             side={
                 <>
-                    <FormPreviewPanel>
-                        <BackgroundCard
-                            background={preview}
-                            campaignId={campaignId}
-                            canEdit={false}
+                    <HudSection title={tc('ui.previewTitle')}>
+                        <BackgroundPreviewCard
+                            data={preview}
+                            originName={
+                                originOptions.find(
+                                    (o) => o.value === preview.originFeatId
+                                )?.label ?? null
+                            }
                         />
-                    </FormPreviewPanel>
+                    </HudSection>
                     <SourceNotes
                         campaignId={campaignId}
                         kind="backgrounds"
@@ -89,7 +92,7 @@ export function BackgroundForm({
             <HudForm
                 id={FORM_ID}
                 onSubmit={actions.submit}
-                tabStyles={{ variant: 'rail' }}
+                tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
                 tabs={[
                     {
                         id: 'basics',

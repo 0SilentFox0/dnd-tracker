@@ -75,7 +75,12 @@
     "noSet": "Без сету",
     "description": "Опис",
     "descriptionPlaceholder": "Короткий опис артефакту",
-    "icon": "Іконка (URL з інтернету)"
+    "icon": "Іконка (URL з інтернету)",
+    "sections": {
+      "identity": "Основне",
+      "story": "Опис",
+      "appearance": "Вигляд"
+    }
   },
   "weapon": {
     "title": "Зброя",

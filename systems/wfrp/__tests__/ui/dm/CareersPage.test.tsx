@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/components/ui/__tests__/match-media';
+import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { CareersPage } from '@/systems/wfrp/ui/dm/CareersPage';
@@ -115,5 +116,31 @@ describe('CareersPage', () => {
         render(<CareersPage campaignId="c" />);
 
         expect(screen.getByText('editor:Воїн')).toBeTruthy();
+    });
+
+    it('does not open the create form for a read-only viewer', () => {
+        mocks.search = 'career=new';
+
+        render(
+            <ContentAccessProvider canEdit={false}>
+                <CareersPage campaignId="c" />
+            </ContentAccessProvider>
+        );
+
+        expect(screen.queryByText('editor:new')).toBeNull();
+        expect(screen.getByText('Воїн')).toBeTruthy();
+    });
+
+    it('does not open the editor of an existing career for a read-only viewer', () => {
+        mocks.search = 'career=c1';
+
+        render(
+            <ContentAccessProvider canEdit={false}>
+                <CareersPage campaignId="c" />
+            </ContentAccessProvider>
+        );
+
+        expect(screen.queryByText('editor:Воїн')).toBeNull();
+        expect(screen.getByText('Воїн')).toBeTruthy();
     });
 });

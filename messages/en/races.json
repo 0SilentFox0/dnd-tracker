@@ -18,15 +18,9 @@
     }
   },
   "card": {
-    "availableSkills": "Available skills:",
+    "abilitiesCount": "Abilities: {count}",
     "skillsCount": "Skills: {count}",
-    "disabledCount": "Disabled: {count}",
-    "statModifiers": "Ability modifiers:",
-    "modBonus": "Bonus",
-    "modNonNegative": "Non-negative (min. 0)",
-    "modAlwaysZero": "Always 0",
-    "statImprovements": "Ability improvements:",
-    "noPassive": "No passive ability set"
+    "disabledCount": "Disabled: {count}"
   },
   "passive": {
     "title": "Innate passive:",
@@ -46,6 +40,10 @@
     "error": "Could not save the race"
   },
   "form": {
+    "sections": {
+      "identity": "Identity",
+      "passive": "Innate passive"
+    },
     "tabs": {
       "stats": "Stats",
       "choices": "Choices and lineages"

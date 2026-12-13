@@ -22,7 +22,7 @@
   },
   "form": {
     "createTitle": "New career",
-    "editTitle": "Career",
+    "editTitle": "Edit career",
     "name": "Name",
     "class": "Class",
     "tier": "Tier {n}",
@@ -40,7 +40,13 @@
     "remove": "Remove: {name}",
     "nameRequired": "Enter a name",
     "tierNameRequired": "Enter a name for every tier",
-    "saveFailed": "Could not save"
+    "saveFailed": "Could not save",
+    "previewTiers": "{count, plural, one {# tier} other {# tiers}}",
+    "sections": {
+      "identity": "Identity",
+      "tier": "Tier",
+      "advances": "Skills and talents"
+    }
   },
   "rules": {
     "characteristic": "Characteristics",

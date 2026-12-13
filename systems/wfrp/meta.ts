@@ -81,7 +81,7 @@ export const WFRP_META = {
                 contentLibrary: 9.5,
                 abilityDisplay: 7.8,
             },
-            pages: { character: 4.1, dmCharacter: 4, dmCharacters: 2 },
+            pages: { character: 4.3, dmCharacter: 4, dmCharacters: 2 },
         },
     },
     whatsNew: [

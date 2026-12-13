@@ -38,10 +38,10 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
 
     const editing = careers.find((c) => c.id === selected);
 
-    if (selected === 'new')
+    if (writable && selected === 'new')
         return <CareerEditPage campaignId={campaignId} listHref={listHref} />;
 
-    if (editing)
+    if (writable && editing)
         return (
             <CareerEditPage
                 campaignId={campaignId}

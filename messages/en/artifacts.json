@@ -75,7 +75,12 @@
     "noSet": "No set",
     "description": "Description",
     "descriptionPlaceholder": "Short artifact description",
-    "icon": "Icon (URL from the internet)"
+    "icon": "Icon (URL from the internet)",
+    "sections": {
+      "identity": "Identity",
+      "story": "Description",
+      "appearance": "Appearance"
+    }
   },
   "weapon": {
     "title": "Weapon",

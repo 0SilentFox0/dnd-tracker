@@ -4,13 +4,17 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { FeatBasicsTab } from './FeatBasicsTab';
-import { FeatCard } from './FeatCard';
 
 import { AbilityFormActions, AbilityListEditor } from '@/components/abilities';
 import { ChoiceListEditor } from '@/components/choices/editor/ChoiceListEditor';
-import { FormPreviewPanel } from '@/components/common/shell/FormPreviewPanel';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
-import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
+import { FeatPreviewCard } from '@/components/feats/preview/FeatPreviewCard';
+import {
+    HudForm,
+    HudFormPage,
+    HudSection,
+    type HudTab,
+} from '@/components/hud/form';
 import { useErrorTotals } from '@/lib/hooks/common';
 import { useFeatForm } from '@/lib/hooks/feats';
 import type { FeatData } from '@/types/choices';
@@ -103,6 +107,7 @@ export function FeatForm({
     return (
         <HudFormPage
             width="wide"
+            options={{ flat: true }}
             header={{
                 title: t('form.editTitle'),
                 aside: t('form.editAside'),
@@ -126,13 +131,9 @@ export function FeatForm({
             }
             side={
                 <>
-                    <FormPreviewPanel>
-                        <FeatCard
-                            feat={preview}
-                            campaignId={campaignId}
-                            canEdit={false}
-                        />
-                    </FormPreviewPanel>
+                    <HudSection title={tc('ui.previewTitle')}>
+                        <FeatPreviewCard feat={preview} />
+                    </HudSection>
                     <SourceNotes
                         campaignId={campaignId}
                         kind="feats"
@@ -145,7 +146,7 @@ export function FeatForm({
                 id={FORM_ID}
                 onSubmit={editor.actions.submit}
                 tabs={tabs}
-                tabStyles={{ variant: 'rail' }}
+                tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
             />
         </HudFormPage>
     );

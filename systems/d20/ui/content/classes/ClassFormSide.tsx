@@ -1,28 +1,31 @@
 'use client';
 
-import { ClassReferenceDetail } from '@/components/campaigns/info/detail/ClassReferenceDetail';
-import { FormPreviewPanel } from '@/components/common/shell/FormPreviewPanel';
+import { useTranslations } from 'next-intl';
+
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
+import { HudSection } from '@/components/hud/form';
+import { ClassPreviewCard } from '@/systems/d20/ui/content/classes/ClassPreviewCard';
+import type { ClassFormData } from '@/types/classes';
 import type { ClassForReference } from '@/types/info-reference';
 
 export function ClassFormSide({
     campaignId,
     classId,
+    data,
     preview,
 }: {
     campaignId: string;
     classId: string;
+    data: ClassFormData;
     preview: ClassForReference;
 }) {
+    const tc = useTranslations('common');
+
     return (
         <>
-            <FormPreviewPanel>
-                <ClassReferenceDetail
-                    campaignId={campaignId}
-                    item={preview}
-                    isDM={false}
-                />
-            </FormPreviewPanel>
+            <HudSection title={tc('ui.previewTitle')}>
+                <ClassPreviewCard data={data} preview={preview} />
+            </HudSection>
             <SourceNotes
                 campaignId={campaignId}
                 kind="classes"

@@ -62,7 +62,12 @@
     "skillList": "Skills to choose from",
     "caster": "Caster type",
     "spellAbility": "Spellcasting ability",
-    "spellList": "Spell list"
+    "spellList": "Spell list",
+    "sections": {
+      "identity": "Identity",
+      "proficiencies": "Proficiencies",
+      "spellcasting": "Spellcasting"
+    }
   },
   "spellHint": {
     "none": "No spell has the tag “{tag}”",
@@ -132,5 +137,8 @@
       "tools": "Tools: {list}",
       "skills": "Skills: {count} from {list}"
     }
+  },
+  "preview": {
+    "features": "{count, plural, one {# feature} other {# features}}"
   }
 }

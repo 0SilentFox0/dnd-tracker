@@ -16,8 +16,10 @@ vi.mock('@/components/content-import/shared/SourceNotes', () => ({
     SourceNotes: () => null,
 }));
 
-vi.mock('@/components/races/RaceCard', () => ({
-    RaceCard: ({ race }: { race: { name: string } }) => <p>card-{race.name}</p>,
+vi.mock('@/components/races/preview/RacePreviewCard', () => ({
+    RacePreviewCard: ({ race }: { race: { name: string } }) => (
+        <p>card-{race.name}</p>
+    ),
 }));
 
 vi.mock('@/components/races/useRaceFormTabs', () => ({

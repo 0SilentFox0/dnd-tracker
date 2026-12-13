@@ -62,7 +62,12 @@
     "skillList": "Навички на вибір — перелік",
     "caster": "Тип заклинача",
     "spellAbility": "Характеристика заклинань",
-    "spellList": "Список заклинань"
+    "spellList": "Список заклинань",
+    "sections": {
+      "identity": "Основне",
+      "proficiencies": "Володіння",
+      "spellcasting": "Чаклунство"
+    }
   },
   "spellHint": {
     "none": "Жодне заклинання не має тегу «{tag}»",
@@ -132,5 +137,8 @@
       "tools": "Інструменти: {list}",
       "skills": "Навички: {count} з {list}"
     }
+  },
+  "preview": {
+    "features": "{count, plural, one {# уміння} few {# уміння} many {# умінь} other {# умінь}}"
   }
 }
