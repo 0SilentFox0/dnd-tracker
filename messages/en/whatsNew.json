@@ -2,6 +2,7 @@
   "2026-12-12-campaign-rail": {
     "title": "Campaign rail",
     "body": "A slim icon rail on the left now switches between game sections, heroes and libraries. Character and Items & magic open on click. On phones it becomes a bottom bar with a More button; the sections menu in the header is gone."
+  },
   "2026-12-12-map-look": {
     "title": "Map look and light",
     "body": "Regular battles: floor textures, lamps and darkness that hides enemies. Map palette → Look."
