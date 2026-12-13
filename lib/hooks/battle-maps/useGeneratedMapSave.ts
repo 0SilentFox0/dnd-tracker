@@ -6,10 +6,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { bakeAndUpload } from './map-art-editor/bakeAndUpload';
 import { battleMapKeys } from './keys';
 import { announceMapLibraryChange } from './mapLibrarySync';
-import { useBattleMapMutations } from './useBattleMaps';
 
 import { discardBattleMapBackground } from '@/lib/api/battle-map-background';
-import { saveMapArt } from '@/lib/api/battle-maps';
+import { createBattleMap, deleteBattleMap, saveMapArt } from '@/lib/api/battle-maps';
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
 import { battleMapToLibraryInput } from '@/lib/utils/battle/grid';
@@ -29,8 +28,6 @@ interface SaveResult {
 }
 
 export function useGeneratedMapSave(campaignId: string) {
-    const { create, remove } = useBattleMapMutations(campaignId);
-
     const queryClient = useQueryClient();
 
     const [isPending, setIsPending] = useState(false);
@@ -47,7 +44,8 @@ export function useGeneratedMapSave(campaignId: string) {
             opacity: DEFAULT_BATTLE_MAP.opacity,
         } as const;
 
-        const brief = await create.mutateAsync(
+        const brief = await createBattleMap(
+            campaignId,
             battleMapToLibraryInput(header, name)
         );
 
@@ -88,10 +86,6 @@ export function useGeneratedMapSave(campaignId: string) {
                 battleMapKeys.art(campaignId, brief.id),
                 result.art
             );
-            void queryClient.invalidateQueries({
-                queryKey: battleMapKeys.list(campaignId),
-            });
-            announceMapLibraryChange(campaignId);
 
             return { brief, bakeError };
         } catch (e) {
@@ -100,9 +94,14 @@ export function useGeneratedMapSave(campaignId: string) {
                     () => undefined
                 );
 
-            await remove.mutateAsync(brief.id).catch(() => undefined);
+            await deleteBattleMap(campaignId, brief.id).catch(() => undefined);
 
             throw e;
+        } finally {
+            void queryClient.invalidateQueries({
+                queryKey: battleMapKeys.list(campaignId),
+            });
+            announceMapLibraryChange(campaignId);
         }
     };
 

@@ -5,6 +5,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { bakeAndUpload } from '../map-art-editor/bakeAndUpload';
+import { announceMapLibraryChange } from '../mapLibrarySync';
 import { useGeneratedMapSave } from '../useGeneratedMapSave';
 
 import { discardBattleMapBackground } from '@/lib/api/battle-map-background';
@@ -22,6 +23,7 @@ vi.mock('@/lib/api/battle-maps', () => ({
 vi.mock('@/lib/api/battle-map-background', () => ({
     discardBattleMapBackground: vi.fn(async () => undefined),
 }));
+vi.mock('../mapLibrarySync', () => ({ announceMapLibraryChange: vi.fn() }));
 vi.mock('../map-art-editor/bakeAndUpload', () => ({ bakeAndUpload: vi.fn() }));
 
 const input = {
@@ -58,7 +60,9 @@ const setup = () => {
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
 
-    return renderHook(() => useGeneratedMapSave('c1'), { wrapper });
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+
+    return { ...renderHook(() => useGeneratedMapSave('c1'), { wrapper }), invalidate };
 };
 
 beforeEach(() => {
@@ -118,6 +122,27 @@ describe('useGeneratedMapSave', () => {
         expect(await failure(result.current.save)).toBeInstanceOf(ApiError);
         expect(discardBattleMapBackground).toHaveBeenCalledWith('c1', 'https://cdn.test/b.webp');
         expect(deleteBattleMap).toHaveBeenCalledWith('c1', 'm1');
+    });
+
+    it('refreshes the library list once after a successful save', async () => {
+        const { result, invalidate } = setup();
+
+        await act(() => result.current.save(input));
+
+        expect(invalidate).toHaveBeenCalledTimes(1);
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: ['battle-maps', 'c1', 'list'] });
+        expect(announceMapLibraryChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('refreshes the library list once after a rollback', async () => {
+        vi.mocked(saveMapArt).mockRejectedValue(new ApiError('conflict', 409, '/api'));
+
+        const { result, invalidate } = setup();
+
+        await failure(result.current.save);
+
+        expect(invalidate).toHaveBeenCalledTimes(1);
+        expect(announceMapLibraryChange).toHaveBeenCalledTimes(1);
     });
 
     it('deletes nothing when create itself fails', async () => {
