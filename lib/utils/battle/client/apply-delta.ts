@@ -6,6 +6,7 @@ import {
 } from '@/lib/utils/battle/grid/edge-diff';
 import { applyRecordDiff } from '@/lib/utils/battle/grid/record-diff';
 import { applyTerrainDiff } from '@/lib/utils/battle/grid/terrain';
+import { applyLook } from '@/lib/utils/battle/map-ops/scene-ops';
 import { applyMapStateDelta } from '@/lib/utils/battle/map-storage/effective-map';
 import {
     mergeModeDeltas,
@@ -18,7 +19,11 @@ import type {
 } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
-import type { MapStateDelta, RecordDiff } from '@/types/battle-grid';
+import type {
+    MapLight,
+    MapStateDelta,
+    RecordDiff,
+} from '@/types/battle-grid';
 
 function mergeLog(
     previous: BattleAction[],
@@ -71,6 +76,15 @@ function withRecord(
     >;
 }
 
+function withLights(
+    map: NonNullable<BattleScene['map']>,
+    lights: MapLight[] | null
+): NonNullable<BattleScene['map']> {
+    const { lights: _previous, ...rest } = map;
+
+    return lights ? { ...rest, lights } : rest;
+}
+
 function mergeMapDelta(
     map: BattleScene['map'],
     scene: ClientBattleDelta['scene']
@@ -80,6 +94,10 @@ function mergeMapDelta(
     if (!map) return modePatched ? 'refetch' : map;
 
     let merged = map;
+
+    if (scene.look !== undefined) merged = applyLook(merged, scene.look);
+
+    if (scene.lights !== undefined) merged = withLights(merged, scene.lights);
 
     // zones and segments first, so the terrain diff's orphan sweep sees them
     if (scene.spellZones)
@@ -149,7 +167,9 @@ export function applyBattleDelta(
     const { scene } = delta;
 
     if (
-        (scene.terrain ||
+        (scene.look !== undefined ||
+            scene.lights !== undefined ||
+            scene.terrain ||
             scene.walls ||
             scene.bars ||
             scene.spellZones ||

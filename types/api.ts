@@ -36,6 +36,8 @@ import type {
     BattleMapConfig,
     BattleMapRef,
     BattleMapState,
+    MapLight,
+    MapLook,
     MapStateDelta,
     MazeConfig,
     RecordDiff,
@@ -139,6 +141,9 @@ export interface ClientBattleDelta {
         turnStartedAt?: string | null;
         completedAt?: string | null;
         map?: BattleMapConfig | null;
+        /** `null` removes the key */
+        look?: MapLook | null;
+        lights?: MapLight[] | null;
         terrain?: TerrainDiff;
         spellZones?: RecordDiff<SpellZoneRuntime>;
         sensors?: RecordDiff<SpellSensor>;
