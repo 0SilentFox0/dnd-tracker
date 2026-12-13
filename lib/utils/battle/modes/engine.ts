@@ -202,3 +202,15 @@ export function modeMoveZone(
         }) ?? null
     );
 }
+
+export function modeMovementLeft(
+    map: MapArg,
+    mover: BattleParticipant
+): number | null {
+    const active = activeModeWithConfig(map);
+
+    return (
+        active?.mode.engine.movementLeft?.({ config: active.config, mover }) ??
+        null
+    );
+}

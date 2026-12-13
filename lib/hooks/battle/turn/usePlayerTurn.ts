@@ -22,6 +22,7 @@ import {
     type TurnGateOutcome,
 } from '@/lib/utils/battle/flows';
 import { checkReturnToStart } from '@/lib/utils/battle/grid';
+import { modeMovementLeft } from '@/lib/utils/battle/modes/engine';
 import {
     canCastBonusSpell,
     turnExhausted,
@@ -131,12 +132,15 @@ export function usePlayerTurn(
 
             if (!readAutoEndTurn()) return;
 
+            const me = fresh();
+
             if (
-                turnExhausted(fresh(), bonusSpells, battle.rules, {
+                turnExhausted(me, bonusSpells, battle.rules, {
                     canReturn: canReturnNow(),
                     coreActions: coreActionsOn(battle.rules),
                     bonusAction: actionEconomy.bonusAction,
                     round: battle.currentRound,
+                    movementLeft: modeMovementLeft(battle.map, me),
                 })
             )
                 dispatch({ type: 'EXHAUSTED' });
@@ -217,6 +221,7 @@ export function usePlayerTurn(
                 coreActions: coreActionsOn(battle.rules),
                 bonusAction: actionEconomy.bonusAction,
                 round: battle.currentRound,
+                movementLeft: modeMovementLeft(battle.map, participant),
             }),
         },
         actions,

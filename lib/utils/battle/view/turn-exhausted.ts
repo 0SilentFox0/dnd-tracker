@@ -19,11 +19,13 @@ export function turnExhausted(
         coreActions = false,
         bonusAction = true,
         round = 0,
+        movementLeft = null,
     }: {
         canReturn?: boolean;
         coreActions?: boolean;
         bonusAction?: boolean;
         round?: number;
+        movementLeft?: number | null;
     } = {}
 ): boolean {
     const bonusLeft =
@@ -38,7 +40,10 @@ export function turnExhausted(
         !(bonusAction && canOffHandAttack(p, rules)) &&
         !(bonusAction && canCastBonusSpell(p, bonusSpells)) &&
         !canReturn &&
-        !(!!p.battleData.position && remainingMovement(p, rules) >= 1 - MOVE_EPS) &&
+        !(
+            !!p.battleData.position &&
+            (movementLeft ?? remainingMovement(p, rules)) >= 1 - MOVE_EPS
+        ) &&
         !(coreActions && actionsOf(rules).canStandUp(p, rules))
     );
 }

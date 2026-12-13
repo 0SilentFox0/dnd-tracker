@@ -167,3 +167,16 @@ describe('turnExhausted · бонусна дія', () => {
         ).toBe(true);
     });
 });
+
+describe('turnExhausted · режим керує рухом', () => {
+    const spent = () => ({ ...used(), battleData: { ...used().battleData, position: { x: 1, y: 1 } } });
+
+    it('movement left by the mode replaces the core speed budget', () => {
+        expect(
+            turnExhausted(spent(), [], DEFAULT_RULES, { movementLeft: 0 })
+        ).toBe(true);
+        expect(
+            turnExhausted(spent(), [], DEFAULT_RULES, { movementLeft: 2 })
+        ).toBe(false);
+    });
+});
