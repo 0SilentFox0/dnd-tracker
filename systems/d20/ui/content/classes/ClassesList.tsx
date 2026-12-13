@@ -44,7 +44,8 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
-                            kind="classes" iconOnly
+                            kind="classes"
+                            iconOnly
                         />
                         <Button
                             onClick={() => list.createDialog.setOpen(true)}
@@ -94,7 +95,7 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
                 ) : undefined
             }
             rail={
-                hasClasses && groups.length > 0
+                hasClasses && stats.classes > 0
                     ? {
                           label: t('page.railLabel'),
                           node: (

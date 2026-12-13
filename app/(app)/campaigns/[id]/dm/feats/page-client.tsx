@@ -39,7 +39,8 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
-                            kind="feats" iconOnly
+                            kind="feats"
+                            iconOnly
                         />
                         <Button
                             onClick={() => list.createDialog.setOpen(true)}
@@ -89,7 +90,7 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                 ) : undefined
             }
             rail={
-                hasFeats && groups.length > 0
+                hasFeats && stats.feats > 0
                     ? {
                           label: t('page.railLabel'),
                           node: (
