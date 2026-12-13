@@ -6,6 +6,7 @@ import { useQuickAttack } from '@/lib/hooks/battle/attack/useQuickAttack';
 import { useAuraZones } from '@/lib/hooks/battle/scene/useAuraZones';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useKnownSpells } from '@/lib/hooks/battle/spells/useBattleSpellLibrary';
 import {
     useBonusSpells,
     useSpellBook,
@@ -17,7 +18,7 @@ import { usePlayerTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
 import { canOffHandAttack } from '@/lib/utils/battle/attack/off-hand';
 import { turnAllowsAttack } from '@/lib/utils/battle/flows';
 import { movableZonesOf } from '@/lib/utils/battle/spell/movable-zones';
-import { usableAbilities } from '@/lib/utils/battle/view';
+import { canCastAnySpell, usableAbilities } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -48,11 +49,15 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
         actionEconomy.bonusAction &&
         hero.basicInfo.sourceType === ParticipantSourceType.CHARACTER;
 
+    const knownSpells = useKnownSpells(hero);
+
     const hasMagic =
         (!tested &&
             (ruleSystemOf(battle.rules).magic.resource?.hasAvailable(hero) ??
                 false)) ||
-        (hero.spellcasting?.knownSpells.length ?? 0) > 0;
+        (knownSpells.length > 0
+            ? canCastAnySpell(hero, knownSpells)
+            : (hero.spellcasting?.knownSpells.length ?? 0) > 0);
 
     const {
         phase,
