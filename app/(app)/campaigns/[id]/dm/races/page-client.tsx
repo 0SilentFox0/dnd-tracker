@@ -92,7 +92,7 @@ export function DMRacesPageClient({
                                   value: stats.types,
                                   label: t('page.stats.types'),
                               },
-                          ],
+                          ].filter((s) => s.key === 'races' || s.value > 0),
                       }
                     : undefined
             }
