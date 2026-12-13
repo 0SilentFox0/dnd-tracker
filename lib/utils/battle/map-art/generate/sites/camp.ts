@@ -4,7 +4,7 @@ import { floorCodes } from '../floor-codes';
 import type { GenParams } from '../types';
 import { KEEP, placeInZone, scatterIn, type Zone } from './shared';
 
-import { type Rng, shuffled } from '@/lib/utils/common/rng';
+import type { Rng } from '@/lib/utils/common/rng';
 
 const RADII = [3, 2] as const;
 
@@ -57,7 +57,7 @@ export function placeCamp(d: GenDraft, p: GenParams, b: BiomeDef, rnd: Rng): voi
             keep: KEEP.anchor,
         });
 
-        scatterIn(d, zone, rnd, shuffled(rnd, tentKeys), ['tent'], 2 + Math.floor(rnd() * 3), KEEP.core);
+        scatterIn(d, zone, rnd, tentKeys, ['tent'], 2 + Math.floor(rnd() * 3), KEEP.core);
         scatterIn(d, zone, rnd, tentKeys, ['crate', 'barrel'], 1 + Math.floor(rnd() * 2));
 
         if (p.timeOfDay !== 'day')
