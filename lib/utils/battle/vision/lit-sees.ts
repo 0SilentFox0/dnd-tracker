@@ -3,9 +3,10 @@ import { opaqueCells, sightLineClear, visibleFromWith } from './shadowcast';
 import { type SightEnv, sightEnvOf } from './sight';
 
 import { cellDistance, cellKey, gridOf, parseCellKey } from '@/lib/utils/battle/grid/geometry';
+import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { lightsOf } from '@/lib/utils/battle/look/lights';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
 export const isDimmed = (
     map: Pick<BattleMapConfig, 'ambientLight'> | null | undefined
@@ -54,7 +55,7 @@ export function staticLitCells(map: BattleMapConfig): ReadonlySet<string> {
     return lit;
 }
 
-/** Whether `viewer` sees `target` on a map with no mode; a missing position or a lit map never blocks. */
+/** Whether `viewer` sees `target` (any footprint cell) on a map with no mode; a missing position or a lit map never blocks. */
 export function litSees(
     map: BattleMapConfig,
     viewer: BattleParticipant,
@@ -69,9 +70,14 @@ export function litSees(
 
     const lit = staticLitCells(map);
 
-    return canSee(viewer, at, {
+    const scene = {
         ...(env ?? sightEnvOf(map, [viewer, target])),
-        inView: (cell) => sightLineClear(map, from, cell, opaqueOf(map)),
-        staticLit: (cell) => lit.has(cellKey(cell)),
-    });
+        inView: (cell: GridPoint) =>
+            sightLineClear(map, from, cell, opaqueOf(map)),
+        staticLit: (cell: GridPoint) => lit.has(cellKey(cell)),
+    };
+
+    return cellsOf(target, gridOf(map)).some((cell) =>
+        canSee(viewer, cell, scene)
+    );
 }

@@ -1,7 +1,6 @@
 'use client';
 
-import { Waves } from 'lucide-react';
-
+import { AnimatedBadge } from '@/components/maps/editor/art/AnimatedBadge';
 import { TileAssetImage } from '@/components/maps/editor/TileAssetImage';
 import { Button } from '@/components/ui/button';
 import { FLOOR_MATERIALS, WALL_MATERIALS } from '@/lib/constants/map-art/materials';
@@ -83,15 +82,7 @@ export function TexturePalette({
                         alt=""
                         className="size-full object-cover"
                     />
-                    {animated && (
-                        <span
-                            role="img"
-                            aria-label={maps('editor.art.animated')}
-                            className="absolute right-0.5 top-0.5 rounded-sm bg-black/60 p-0.5 text-hud-accent-fg"
-                        >
-                            <Waves className="size-3" aria-hidden />
-                        </span>
-                    )}
+                    {animated && <AnimatedBadge />}
                 </Button>
             ))}
         </div>

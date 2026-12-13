@@ -191,6 +191,7 @@
     "groups": {
       "map": "Карта",
       "draw": "Малювання",
+      "environment": "Середовище",
       "special": "Особливе"
     },
     "panels": {

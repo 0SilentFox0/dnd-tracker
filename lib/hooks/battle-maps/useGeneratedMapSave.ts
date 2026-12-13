@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { bakeAndUpload } from './map-art-editor/bakeAndUpload';
@@ -33,6 +33,20 @@ export function useGeneratedMapSave(campaignId: string) {
     const [isPending, setIsPending] = useState(false);
 
     const inflight = useRef<Promise<SaveResult> | null>(null);
+
+    // a hard unload mid-save would leave an empty library map (created before the bake)
+    useEffect(() => {
+        if (!isPending) return;
+
+        const warn = (e: BeforeUnloadEvent) => {
+            e.preventDefault();
+            e.returnValue = '';
+        };
+
+        window.addEventListener('beforeunload', warn);
+
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [isPending]);
 
     const run = async ({ scene, dims, name }: SaveInput) => {
         const header = {

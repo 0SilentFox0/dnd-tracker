@@ -7,6 +7,7 @@ import {
     mapBackgroundSchema,
     mapSide,
 } from '@/lib/schemas/battles';
+import { lookIssues } from '@/lib/schemas/look-parts';
 import { edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
 import { gridOf, inBounds } from '@/lib/utils/battle/grid/geometry';
 import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
@@ -66,6 +67,8 @@ const refineBattleMap = (
     ctx: z.RefinementCtx
 ) => {
     const grid = gridOf(m.map);
+
+    lookIssues(m.map, ctx, ['map']);
 
     if (grid === 'hex' && m.map.maze)
         ctx.addIssue({

@@ -29,6 +29,13 @@ describe('floorCodes', () => {
         expect(keysOf('stone')).not.toContain('stone-wall-fill');
     });
 
+    it('keeps the seamless siblings usable', () => {
+        expect(keysOf('ice')).toEqual(['ice-2']);
+        expect(keysOf('dirt')).toEqual(['dirt-3']);
+        expect(keysOf('ice-2')).toEqual(['ice-2']);
+        expect(keysOf('dirt-3')).toEqual(['dirt-3']);
+    });
+
     it.each([
         ['water-deep', 'water-deep-1'],
         ['water-shallow', 'water-shallow-2'],
@@ -36,6 +43,12 @@ describe('floorCodes', () => {
         ['tall-grass', 'tall-grass-2'],
         ['dirt', 'dirt-2'],
         ['dirt-path', 'dirt-path-3'],
+        ['ice', 'ice-1'],
+        ['ice', 'ice-3'],
+        ['dirt', 'dirt-1'],
+        ['mud', 'mud-3'],
+        ['snow', 'snow-2'],
+        ['gravel', 'gravel-1'],
     ])('skips the non-seamless %s art (%s)', (family, key) => {
         expect(keysOf(family)).not.toContain(key);
         expect(keysOf(family).length).toBeGreaterThan(0);

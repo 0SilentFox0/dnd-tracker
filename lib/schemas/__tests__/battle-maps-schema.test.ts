@@ -235,3 +235,62 @@ describe('battleMapTilePatchSchema', () => {
             ).toBe(false);
     });
 });
+
+describe('library header look and lights bounds', () => {
+    const light = (x: number, y: number) => ({
+        x,
+        y,
+        radius: 3,
+        color: '#ffffff',
+        intensity: 1,
+        flicker: 0,
+    });
+
+    const look = { floor: 2, wall: 'stone' };
+
+    const save = (map: object) => ({
+        ...input(map),
+        expectedVersion: 1,
+    });
+
+    it('accepts a lamp and a look zone inside the map', () => {
+        const map = {
+            lights: [light(9, 9)],
+            look: { ...look, zones: [{ rect: { x: 0, y: 0, w: 10, h: 10 }, floor: 2 }] },
+        };
+
+        expect(battleMapInputSchema.safeParse(input(map)).success).toBe(true);
+        expect(battleMapSaveSchema.safeParse(save(map)).success).toBe(true);
+    });
+
+    it('rejects a lamp outside the map on create and save', () => {
+        const map = { lights: [light(10, 3)] };
+
+        expect(messages(battleMapInputSchema.safeParse(input(map)))).toContain(
+            'errors.battleLookOutside'
+        );
+        expect(battleMapSaveSchema.safeParse(save(map)).success).toBe(false);
+    });
+
+    it('rejects a look zone or look lamp outside the map', () => {
+        const zone = {
+            look: { ...look, zones: [{ rect: { x: 8, y: 0, w: 3, h: 1 }, floor: 2 }] },
+        };
+
+        const lamp = { look: { ...look, lights: [light(2, 10)] } };
+
+        expect(battleMapInputSchema.safeParse(input(zone)).success).toBe(false);
+        expect(battleMapSaveSchema.safeParse(save(lamp)).success).toBe(false);
+    });
+
+    it('reports look and lights issues under the map field', () => {
+        const paths = (m: object) => {
+            const r = battleMapInputSchema.safeParse(input(m));
+
+            return r.success ? [] : r.error.issues.map((i) => i.path);
+        };
+
+        expect(paths({ lights: [light(12, 3)] })).toContainEqual(['map', 'lights']);
+        expect(paths({ look: { ...look, lights: [light(2, 10)] } })).toContainEqual(['map', 'look']);
+    });
+});

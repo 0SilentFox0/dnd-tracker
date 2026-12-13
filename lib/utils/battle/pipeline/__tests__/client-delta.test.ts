@@ -184,6 +184,88 @@ describe('buildClientDelta', () => {
         ).not.toHaveProperty('terrain');
     });
 
+    describe('look and lights', () => {
+        const base = { cols: 8, rows: 8, background: null, opacity: 0.3 };
+
+        const look = { floor: 2, wall: 'stone' };
+
+        const light = {
+            x: 1,
+            y: 1,
+            radius: 3,
+            color: '#fff',
+            intensity: 1,
+            flicker: 0,
+        };
+
+        const deltaFor = (
+            before: Record<string, unknown>,
+            after: Record<string, unknown>
+        ) =>
+            buildClientDelta({
+                before: {
+                    scene,
+                    meta: { ...meta, map: before as never },
+                    participants: [],
+                    pending: [],
+                },
+                after: { ...scene, version: 8 },
+                participants: [],
+                pending: [],
+                stored: [],
+                fullIds: [],
+                log: [],
+                map: after as never,
+            }).scene;
+
+        it('a look change ships only look, not the whole map', () => {
+            const delta = deltaFor(base, { ...base, look });
+
+            expect(delta).not.toHaveProperty('map');
+            expect(delta.look).toEqual(look);
+            expect(delta).not.toHaveProperty('lights');
+        });
+
+        it('look removal is null', () => {
+            const delta = deltaFor({ ...base, look }, base);
+
+            expect(delta).not.toHaveProperty('map');
+            expect(delta.look).toBeNull();
+        });
+
+        it('a lights-only change ships only lights; removal is null, empty stays empty', () => {
+            const added = deltaFor(base, { ...base, lights: [light] });
+
+            expect(added).not.toHaveProperty('map');
+            expect(added).not.toHaveProperty('look');
+            expect(added.lights).toEqual([light]);
+            expect(
+                deltaFor({ ...base, lights: [light] }, base).lights
+            ).toBeNull();
+            expect(
+                deltaFor({ ...base, lights: [light] }, { ...base, lights: [] })
+                    .lights
+            ).toEqual([]);
+        });
+
+        it('unchanged look and lights ship nothing', () => {
+            const delta = deltaFor(
+                { ...base, look, lights: [light] },
+                { ...base, look: { ...look }, lights: [{ ...light }] }
+            );
+
+            expect(delta).not.toHaveProperty('map');
+            expect(delta).not.toHaveProperty('look');
+            expect(delta).not.toHaveProperty('lights');
+        });
+
+        it('a header change still ships the whole map', () => {
+            const resized = { ...base, cols: 10, look };
+
+            expect(deltaFor(base, resized).map).toEqual(resized);
+        });
+    });
+
     it('gridType change ships the whole map, not a patch', () => {
         const a = p('a');
 

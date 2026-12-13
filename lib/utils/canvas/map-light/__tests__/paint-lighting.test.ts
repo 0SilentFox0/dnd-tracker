@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { LIGHT_FALLOFF, type LitLight, paintLighting } from '../paint-lighting';
+import { AMBIENT_DARKNESS, LIGHT_FALLOFF, type LitLight, paintLighting } from '../paint-lighting';
 
 function fakeCtx() {
     const gradients: { stops: [number, string][] }[] = [];
@@ -73,5 +73,13 @@ describe('paintLighting falloff', () => {
 
         paintLighting({ ctx, width: 10, height: 10, k: 1, unitsPerCell: 100, level: 'bright', lit: [lit] });
         expect(gradients).toHaveLength(0);
+    });
+});
+
+describe('AMBIENT_DARKNESS', () => {
+    it('keeps darkness readable and strictly darker than dim', () => {
+        expect(AMBIENT_DARKNESS.bright).toBe(0);
+        expect(AMBIENT_DARKNESS.dim).toBeLessThan(AMBIENT_DARKNESS.darkness);
+        expect(AMBIENT_DARKNESS.darkness).toBeLessThanOrEqual(0.65);
     });
 });

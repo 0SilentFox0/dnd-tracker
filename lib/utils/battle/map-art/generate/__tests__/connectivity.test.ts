@@ -193,6 +193,78 @@ describe('walls and doors', () => {
     });
 });
 
+describe('walls that isolate a region', () => {
+    const enclosed = () => {
+        const d = draftOf(10, 10);
+
+        const { edges } = roomPerimeter(dimsOf(d), { x: 3, y: 3 }, { x: 5, y: 4 });
+
+        edges.forEach((e) => (d.walls[e] = 'wood'));
+
+        return { d, edges };
+    };
+
+    it('punches a door through the wall and drops nothing', () => {
+        const { d, edges } = enclosed();
+
+        d.stamps = [makeStamp(boulder, 8, 8, { id: 's-0', rot: 0, flip: false })];
+
+        expect(components(d)).toHaveLength(2);
+
+        run(d);
+
+        expect(components(d)).toHaveLength(1);
+        expect(d.stamps.map((x) => x.id)).toEqual(['s-0']);
+
+        const doors = Object.keys(d.openings).filter((e) => d.openings[e].kind === 'door');
+
+        expect(doors).toHaveLength(1);
+        expect(edges).toContain(doors[0]);
+        expect(d.walls[doors[0]]).toBeDefined();
+    });
+
+    it('keeps a stamp inside the sealed room and punches a door instead', () => {
+        const { d } = enclosed();
+
+        d.stamps = [makeStamp(boulder, 4, 3, { id: 'in-0', rot: 0, flip: false })];
+
+        run(d);
+
+        expect(components(d)).toHaveLength(1);
+        expect(d.stamps.map((x) => x.id)).toEqual(['in-0']);
+        expect(Object.values(d.openings).filter((o) => o.kind === 'door')).toHaveLength(1);
+    });
+
+    it('opens a window rather than leaving a window-only room sealed', () => {
+        const { d, edges } = enclosed();
+
+        edges.forEach((e) => (d.openings[e] = { kind: 'window', material: 'window' }));
+
+        run(d);
+
+        expect(components(d)).toHaveLength(1);
+        expect(Object.values(d.openings).filter((o) => o.kind === 'door')).toHaveLength(1);
+    });
+
+    it('joins several sealed rooms with one door each', () => {
+        const d = draftOf(14, 8);
+
+        for (const [a, b] of [
+            [{ x: 1, y: 1 }, { x: 3, y: 2 }],
+            [{ x: 6, y: 1 }, { x: 8, y: 2 }],
+            [{ x: 10, y: 4 }, { x: 12, y: 5 }],
+        ])
+            roomPerimeter(dimsOf(d), a, b).edges.forEach((e) => (d.walls[e] = 'wood'));
+
+        expect(components(d)).toHaveLength(4);
+
+        run(d);
+
+        expect(components(d)).toHaveLength(1);
+        expect(Object.values(d.openings).filter((o) => o.kind === 'door')).toHaveLength(3);
+    });
+});
+
 describe('tier 1 keeps redundant bridging stamps', () => {
     it('frees only what is needed from a one-thick wall', () => {
         const d = withBoulders(12, []);

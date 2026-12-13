@@ -166,4 +166,39 @@ describe('useGeneratedMapSave', () => {
         expect(createBattleMap).toHaveBeenCalledTimes(1);
         expect(saveMapArt).toHaveBeenCalledTimes(1);
     });
+
+    it('blocks a page unload only while the save is running', async () => {
+        let release: (v: unknown) => void = () => undefined;
+
+        vi.mocked(createBattleMap).mockReturnValue(
+            new Promise((r) => (release = r)) as never
+        );
+
+        const { result } = setup();
+
+        const unload = () => {
+            const e = new Event('beforeunload', { cancelable: true });
+
+            window.dispatchEvent(e);
+
+            return e.defaultPrevented && (e as BeforeUnloadEvent).returnValue === '';
+        };
+
+        expect(unload()).toBe(false);
+
+        let pending: Promise<unknown> = Promise.resolve();
+
+        await act(async () => {
+            pending = result.current.save(input);
+        });
+
+        expect(unload()).toBe(true);
+
+        await act(async () => {
+            release({ id: 'm1', version: 1 });
+            await pending;
+        });
+
+        expect(unload()).toBe(false);
+    });
 });

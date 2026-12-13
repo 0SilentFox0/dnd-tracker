@@ -205,6 +205,63 @@ describe('applyBattleDelta', () => {
         expect(applyBattleDelta(cached, delta({ scene }))).toBe('refetch');
     });
 
+    it('scene.look and scene.lights merge into the cached map; null removes; no cached map refetches', () => {
+        const map = { cols: 8, rows: 8, background: null, opacity: 0.3 };
+
+        const look = { floor: 2, wall: 'stone' };
+
+        const light = {
+            x: 1,
+            y: 1,
+            radius: 3,
+            color: '#fff',
+            intensity: 1,
+            flicker: 0,
+        };
+
+        const sceneOf = (extra: Record<string, unknown>) => ({
+            status: 'active' as const,
+            round: 1,
+            turnIndex: 1,
+            pendingChoice: null,
+            ...extra,
+        });
+
+        const withMap = { ...cached, map };
+
+        const set = applyBattleDelta(
+            withMap,
+            delta({ scene: sceneOf({ look, lights: [light] }) })
+        ) as BattleScene;
+
+        expect(set.map).toEqual({ ...map, look, lights: [light] });
+        expect(map).toEqual({
+            cols: 8,
+            rows: 8,
+            background: null,
+            opacity: 0.3,
+        });
+
+        const lightsOnly = applyBattleDelta(
+            { ...withMap, map: set.map },
+            delta({ scene: sceneOf({ lights: [] }) })
+        ) as BattleScene;
+
+        expect(lightsOnly.map).toEqual({ ...map, look, lights: [] });
+
+        const removed = applyBattleDelta(
+            { ...withMap, map: set.map },
+            delta({ scene: sceneOf({ look: null, lights: null }) })
+        ) as BattleScene;
+
+        expect(removed.map).toEqual(map);
+        expect(removed.map).not.toHaveProperty('look');
+        expect(removed.map).not.toHaveProperty('lights');
+        expect(
+            applyBattleDelta(cached, delta({ scene: sceneOf({ look }) }))
+        ).toBe('refetch');
+    });
+
     it('patched — мердж розділів поверх кешованого учасника; незмінені розділи й учасники зберігають посилання', () => {
         const effects = [
             { id: 'e1', name: 'Кровотеча' },

@@ -92,7 +92,7 @@ export function MapDmTools({
     return (
         <>
             {phone ? (
-                <div className="pointer-events-none absolute inset-x-2 top-[6.25rem] z-20 flex flex-col items-start gap-1.5">
+                <div className="pointer-events-none absolute inset-x-2 top-[6.25rem] bottom-[7.5rem] z-20 flex flex-col items-start gap-1.5">
                     {palette}
                 </div>
             ) : (

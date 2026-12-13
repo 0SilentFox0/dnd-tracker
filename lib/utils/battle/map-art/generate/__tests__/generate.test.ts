@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { floorCodes } from '../floor-codes';
 import { generateOpenMap } from '../generate';
 import type { GenBiome, GenDensity, GenSite, GenTimeOfDay } from '../types';
 import { footprintOf, params, sceneComponents } from './helpers';
@@ -172,4 +173,34 @@ describe('generateOpenMap with sites', () => {
                     }
                 }
     });
+});
+
+describe('village structure', () => {
+    const plank = new Set(floorCodes('wood-planks'));
+
+    for (const biome of ['meadow', 'snow'] as const)
+        it(`${biome} village at a fixed seed has walled houses with doors, planks and one region`, () => {
+            const over = { biome, site: 'village', road: true, seed: 11 } as const;
+
+            const scene = generateOpenMap(params(over), dims(24, 24));
+
+            expect(generateOpenMap(params(over), dims(24, 24))).toEqual(scene);
+
+            const walls = Object.keys(scene.walls);
+
+            const doors = Object.entries(scene.openings).filter(([, o]) => o.kind === 'door');
+
+            expect(walls.length).toBeGreaterThanOrEqual(12);
+            expect(doors.length).toBeGreaterThanOrEqual(2);
+
+            for (const [edge] of doors) expect(scene.walls[edge]).toBeDefined();
+
+            const planks = Object.values(decodeFloors(scene.floors)).reduce(
+                (n, chunk) => n + chunk.filter((c) => plank.has(c)).length,
+                0
+            );
+
+            expect(planks).toBeGreaterThanOrEqual(16);
+            expect(sceneComponents(scene, dims(24, 24))).toHaveLength(1);
+        });
 });

@@ -110,6 +110,15 @@ describe('camp', () => {
             }
     });
 
+    it('fits only the r=2 glade on a 5x5 map: a fire and props, no room for a 2x2 tent', () => {
+        for (const seed of SEEDS) {
+            const d = runSite({ seed }, 5, 5);
+
+            expect(count(d, 'campfire'), `seed ${seed}`).toBe(1);
+            expect(count(d, 'tent'), `seed ${seed}`).toBe(0);
+        }
+    });
+
     it('does nothing for site none', () => {
         const d = runSite({ site: 'none', seed: 4 });
 

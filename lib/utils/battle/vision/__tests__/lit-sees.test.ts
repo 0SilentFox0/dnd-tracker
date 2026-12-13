@@ -82,6 +82,33 @@ describe('litSees', () => {
         expect(litSees(map, hero(0, 0), foe(3, 0))).toBe(false);
     });
 
+    describe('multi-cell targets', () => {
+        const large = (x: number, y: number) =>
+            placed('big', { at: { x, y }, size: 2 });
+
+        it('a Large target is visible when any footprint cell is lit', () => {
+            const map = darkMap({ lights: [lamp(6, 4, 1)] });
+
+            expect(litSees(map, hero(0, 4), foe(4, 4))).toBe(false);
+            expect(litSees(map, hero(0, 4), large(4, 4))).toBe(true);
+        });
+
+        it('a Large target on a fully dark footprint stays hidden', () => {
+            const map = darkMap({ lights: [lamp(12, 12, 1)] });
+
+            expect(litSees(map, hero(0, 4), large(4, 4))).toBe(false);
+        });
+
+        it('a lit footprint cell behind a wall does not reveal the target', () => {
+            const map = darkMap({
+                lights: [lamp(6, 4, 1)],
+                walls: ['3:4:e', '3:5:e'],
+            });
+
+            expect(litSees(map, hero(0, 4), large(4, 4))).toBe(false);
+        });
+    });
+
     describe('hex grid', () => {
         const hexDark = (extra: Partial<BattleMapConfig> = {}) =>
             darkMap({ gridType: 'hex', ...extra });

@@ -68,6 +68,43 @@ export function passableComponents(
     return comps;
 }
 
+/** Doors through wall edges that alone separate regions; returns false when no such edge exists. */
+function punchDoors(d: GenDraft, comps: string[][], owner: Map<string, number>, main: number): boolean {
+    const parent = comps.map((_, i) => i);
+
+    const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+
+    let punched = false;
+
+    // plain walls first, a window or bars only when nothing else borders the region
+    for (const plain of [true, false])
+        comps.forEach((comp, ci) => {
+            if (ci === main) return;
+
+            for (const k of comp) {
+                const from = parseCellKey(k);
+
+                for (const [dx, dy] of ORTHO_DIRS) {
+                    const to = { x: from.x + dx, y: from.y + dy };
+
+                    const o = inDraft(d, to.x, to.y) ? owner.get(keyAt(to.x, to.y)) : undefined;
+
+                    if (o === undefined || find(o) === find(ci)) continue;
+
+                    const edge = edgeKeyBetween('square', from, to);
+
+                    if (!edge || d.walls[edge] === undefined || (plain && d.openings[edge])) continue;
+
+                    d.openings[edge] = { kind: 'door', material: 'wood' };
+                    parent[find(ci)] = find(o);
+                    punched = true;
+                }
+            }
+        });
+
+    return punched;
+}
+
 export const connectivityPass: Pass = (d) => {
     const walled = hasWalls(d);
 
@@ -123,6 +160,9 @@ export const connectivityPass: Pass = (d) => {
             regs.forEach((r) => (parent[find(r)] = find(regs[0])));
         }
 
+        // a door beats dropping stamps when walls alone seal a region
+        if (!drop.size && punchDoors(d, comps, owner, main)) continue;
+
         // tier 2: a thicker wall, so free the stamps bordering a non-main region, lowest priority first
         const borders = (si: number) => [...touching(perStamp[si])].some((o) => o !== main);
 
@@ -132,9 +172,11 @@ export const connectivityPass: Pass = (d) => {
             order.filter((si) => keepOf(si) <= top && borders(si)).forEach((si) => drop.add(si));
         }
 
+        if (!drop.size) break;
+
         d.stamps = d.stamps.filter((_, si) => !drop.has(si));
     }
 
-    // guaranteed fallback: with no stamps the map is one region
+    // last resort: without stamps only wall edges can still split the map
     d.stamps = [];
 };

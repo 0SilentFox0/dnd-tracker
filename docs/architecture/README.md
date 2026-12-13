@@ -6,7 +6,7 @@ Details that used to live in `CLAUDE.md`. Read the file of the subsystem you are
 |---|---|
 | [battle.md](battle.md) | Battle page → mutation pipeline, delta, client cache, turn advance, player view |
 | [balance.md](balance.md) | Fair battles: enemy scaling, unit power, summons |
-| [map-modes.md](map-modes.md) | Map mode registry, maze |
+| [map-modes.md](map-modes.md) | Map mode registry, maze, look/lights for any battle, Art maps and the open-terrain generator |
 | [abilities.md](abilities.md) | Unified ability model (skills, races, artifacts, sets, units) |
 | [show.md](show.md) | Slide show «Показ» and the host-agnostic music player |
 | [content-api.md](content-api.md) | Content API: resource/operation registry, service with access checks, REST factory, tokens, OpenAPI, MCP content tools |

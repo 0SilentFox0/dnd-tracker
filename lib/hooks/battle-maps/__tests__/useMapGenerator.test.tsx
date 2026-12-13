@@ -30,6 +30,22 @@ describe('useMapGenerator', () => {
         expect(result.current.draft.scene).not.toBeNull();
     });
 
+    it('turns the road on when a village is picked without one', () => {
+        const { result } = setup();
+
+        act(() => result.current.actions.patch({ biome: 'meadow' }));
+
+        expect(result.current.params.road).toBe(false);
+        expect(result.current.sites.village).toBe(true);
+
+        act(() => result.current.actions.patch({ site: 'village' }));
+
+        expect(result.current.params.site).toBe('village');
+        expect(result.current.params.road).toBe(true);
+        expect(result.current.draft.issues).toEqual([]);
+        expect(result.current.draft.scene).not.toBeNull();
+    });
+
     it('drops a village when the road is turned off', () => {
         const { result } = setup();
 
@@ -37,7 +53,6 @@ describe('useMapGenerator', () => {
         act(() => result.current.actions.patch({ road: false }));
 
         expect(result.current.params.site).toBe('none');
-        expect(result.current.sites.village).toBe(false);
         expect(result.current.draft.scene).not.toBeNull();
     });
 

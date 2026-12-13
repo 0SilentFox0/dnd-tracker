@@ -75,16 +75,19 @@ function lakeCells(d: GenDraft, rnd: Rng): Set<string> {
 }
 
 export function carveWater(d: GenDraft, b: BiomeDef, rnd: Rng): void {
-    const deep =
-        rnd() < 0.5
-            ? lakeCells(d, rnd)
-            : new Set(
-                  band(d, rnd, {
-                      horizontal: rnd() < 0.5,
-                      width: 2 + Math.floor(rnd() * 2),
-                      straight: false,
-                  })
-              );
+    let deep: Set<string>;
+
+    if (rnd() < 0.5) deep = lakeCells(d, rnd);
+    else {
+        d.riverHorizontal = rnd() < 0.5;
+        deep = new Set(
+            band(d, rnd, {
+                horizontal: d.riverHorizontal,
+                width: 2 + Math.floor(rnd() * 2),
+                straight: false,
+            })
+        );
+    }
 
     const shallow = new Set<string>();
 
@@ -123,7 +126,7 @@ export function carveRoad(d: GenDraft, b: BiomeDef, rnd: Rng): string[] {
     const ford = floorCodes(b.water.shallow)[0];
 
     const keys = band(d, rnd, {
-        horizontal: d.cols >= d.rows,
+        horizontal: d.riverHorizontal === null ? d.cols >= d.rows : !d.riverHorizontal,
         width: 2,
         straight: true,
     });

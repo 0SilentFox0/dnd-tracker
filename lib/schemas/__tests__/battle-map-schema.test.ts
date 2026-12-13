@@ -404,6 +404,14 @@ describe('battleMapSchema on hex grids', () => {
 });
 
 describe('battleMapSchema look bounds', () => {
+    it('reports the issue path under the schema root', () => {
+        const paths = (m: object) =>
+            battleMapSchema.safeParse({ ...map, ...m }).error?.issues.map((i) => i.path) ?? [];
+
+        expect(paths({ lights: [{ x: 12, y: 3, radius: 3, color: '#ffffff', intensity: 1, flicker: 0 }] })).toContainEqual(['lights']);
+        expect(paths({ look: { floor: 1, wall: 'stone', zones: [{ rect: { x: 8, y: 8, w: 4, h: 1 }, floor: 1 }] } })).toContainEqual(['look']);
+    });
+
     const lamp = { x: 3, y: 3, radius: 3, color: '#ffffff', intensity: 1, flicker: 0 };
 
     const messages = (m: object) =>

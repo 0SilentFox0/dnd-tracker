@@ -24,7 +24,7 @@ export interface BiomeDef {
 const DENSITY: Record<GenDensity, number> = { sparse: 0.5, normal: 1, dense: 1.7 };
 
 // ground tiles are picked for similar brightness; the teal 'water-shallow' art clashes with all of them, so banks use ground tones
-const MUDDY_WATER = { deep: 'water-deep', shallow: 'mud-3' };
+const MUDDY_WATER = { deep: 'water-deep', shallow: 'mud-1' };
 
 const BANK_WATER = { deep: 'water-deep', shallow: 'dirt-3' };
 
@@ -73,10 +73,10 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
         ground: [
             { family: 'swamp-1', weight: 3 },
             { family: 'swamp-3', weight: 2 },
-            { family: 'mud-3', weight: 2 },
+            { family: 'swamp-2', weight: 1 },
         ],
         water: MUDDY_WATER,
-        roadFamily: 'dirt-path',
+        roadFamily: 'dirt',
         clearing: 'dirt',
         pool: [
             { stamp: 'tree-oak', weight: 3 },
@@ -90,9 +90,8 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
     },
     snow: {
         ground: [
-            { family: 'snow-1', weight: 3 },
-            { family: 'snow-2', weight: 3 },
-            { family: 'snow-3', weight: 1 },
+            { family: 'snow-1', weight: 4 },
+            { family: 'snow-3', weight: 2 },
             { family: 'ice-2', weight: 1 },
         ],
         water: { deep: 'water-deep', shallow: 'ice-2' },

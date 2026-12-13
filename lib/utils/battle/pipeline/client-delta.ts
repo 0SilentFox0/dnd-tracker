@@ -45,10 +45,16 @@ const baseOf = (map: BattleMapConfig) =>
                     k !== 'wallSegments' &&
                     k !== 'walls' &&
                     k !== 'bars' &&
+                    k !== 'look' &&
+                    k !== 'lights' &&
                     !isModeMapKey(k)
             )
         )
     );
+
+function optionalChange<T>(before: T | undefined, after: T | undefined) {
+    return jsonEqual(before ?? null, after ?? null) ? undefined : (after ?? null);
+}
 
 function mapChange(
     before: BattleMapConfig | null,
@@ -56,6 +62,8 @@ function mapChange(
 ): Pick<
     ClientBattleDelta['scene'],
     | 'map'
+    | 'look'
+    | 'lights'
     | 'terrain'
     | 'walls'
     | 'bars'
@@ -91,7 +99,13 @@ function mapChange(
 
     const wallSegments = diffRecord(before.wallSegments, after.wallSegments);
 
+    const look = optionalChange(before.look, after.look);
+
+    const lights = optionalChange(before.lights, after.lights);
+
     return {
+        ...(look !== undefined && { look }),
+        ...(lights !== undefined && { lights }),
         ...(terrain && { terrain }),
         ...(spellZones && { spellZones }),
         ...(sensors && { sensors }),
