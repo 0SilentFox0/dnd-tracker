@@ -61,6 +61,7 @@ export function useBattleLibraryMap(
             if (
                 isEdit &&
                 hadMap &&
+                choice === undefined &&
                 id !== selectedId &&
                 !(await confirm({
                     title: t('relink.title'),
@@ -73,7 +74,7 @@ export function useBattleLibraryMap(
 
             setChoice(id);
         },
-        [isEdit, hadMap, selectedId, canUnlink, confirm, t]
+        [isEdit, hadMap, choice, selectedId, canUnlink, confirm, t]
     );
 
     const importCatalogEntry = useCallback(
