@@ -50,13 +50,9 @@ export function ArtifactRow({
 
     return (
         <CatalogRow
-            icon={
-                <CatalogMedallion src={artifact.icon} name={artifact.name} />
-            }
+            icon={<CatalogMedallion src={artifact.icon} name={artifact.name} />}
             title={artifact.name}
-            eyebrow={
-                setLabel
-            }
+            eyebrow={setLabel}
             description={artifact.description || undefined}
             slots={{
                 details: (
@@ -70,7 +66,11 @@ export function ArtifactRow({
                                     artifact={artifact}
                                 />
                             ) : (
-                                <HudPill>{t(`slots.${artifact.slot as ArtifactSlot}`)}</HudPill>
+                                <HudPill>
+                                    {t(
+                                        `slots.${artifact.slot as ArtifactSlot}`
+                                    )}
+                                </HudPill>
                             )}
                         </div>
                         {artifact.abilitySummary.length > 0 && (

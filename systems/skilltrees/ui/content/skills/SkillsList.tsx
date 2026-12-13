@@ -1,10 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Layers, Sparkles, Zap } from 'lucide-react';
 
+import { CatalogArt } from '@/components/common/catalog/CatalogArt';
 import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
@@ -106,15 +106,7 @@ export function SkillsList({ campaignId }: { campaignId: string }) {
             banner={
                 hasSkills
                     ? {
-                          art: (
-                              <Image
-                                  src="/catalog/skills-banner.webp"
-                                  alt=""
-                                  fill
-                                  sizes="(min-width: 1200px) 1100px, 100vw"
-                                  className="object-cover object-[center_40%]"
-                              />
-                          ),
+                          art: <CatalogArt name="skills" />,
                           stats: [
                               {
                                   key: 'skills',

@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Layers, Plus, Repeat, ScrollText } from 'lucide-react';
 
+import { CatalogArt } from '@/components/common/catalog/CatalogArt';
 import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { BlankTome } from '@/components/common/illustrations';
@@ -54,15 +54,7 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
             banner={
                 hasFeats
                     ? {
-                          art: (
-                              <Image
-                                  src="/catalog/feats-banner.webp"
-                                  alt=""
-                                  fill
-                                  sizes="(min-width: 1200px) 1100px, 100vw"
-                                  className="object-cover object-[center_40%]"
-                              />
-                          ),
+                          art: <CatalogArt name="feats" />,
                           stats: [
                               {
                                   key: 'feats',

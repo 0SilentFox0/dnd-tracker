@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { BookOpen, GraduationCap, Layers, Plus } from 'lucide-react';
 
+import { CatalogArt } from '@/components/common/catalog/CatalogArt';
 import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
@@ -58,15 +58,7 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
             banner={
                 hasClasses
                     ? {
-                          art: (
-                              <Image
-                                  src="/catalog/classes-banner.webp"
-                                  alt=""
-                                  fill
-                                  sizes="(min-width: 1200px) 1100px, 100vw"
-                                  className="object-cover object-[center_40%]"
-                              />
-                          ),
+                          art: <CatalogArt name="classes" />,
                           stats: [
                               {
                                   key: 'classes',

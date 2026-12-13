@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Award, ListChecks, Plus, Sparkles } from 'lucide-react';
 
+import { CatalogArt } from '@/components/common/catalog/CatalogArt';
 import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { EmptyState, LoadingState } from '@/components/common/states';
@@ -48,15 +48,7 @@ export function BackgroundsList({ campaignId }: { campaignId: string }) {
             banner={
                 hasItems
                     ? {
-                          art: (
-                              <Image
-                                  src="/catalog/backgrounds-banner.webp"
-                                  alt=""
-                                  fill
-                                  sizes="(min-width: 1200px) 1100px, 100vw"
-                                  className="object-cover object-[center_40%]"
-                              />
-                          ),
+                          art: <CatalogArt name="backgrounds" />,
                           stats: [
                               {
                                   key: 'backgrounds',

@@ -1,10 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Briefcase, Layers, Plus, Tag } from 'lucide-react';
 
+import { CatalogArt } from '@/components/common/catalog/CatalogArt';
 import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
@@ -80,15 +80,7 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
             banner={
                 hasCareers
                     ? {
-                          art: (
-                              <Image
-                                  src="/catalog/careers-banner.webp"
-                                  alt=""
-                                  fill
-                                  sizes="(min-width: 1200px) 1100px, 100vw"
-                                  className="object-cover object-[center_40%]"
-                              />
-                          ),
+                          art: <CatalogArt name="careers" />,
                           stats: [
                               {
                                   key: 'careers',

@@ -76,10 +76,9 @@ describe('ClassRow', () => {
 
         render(<ClassRow campaignId="c1" gameClass={gameClass} />);
 
-        expect(screen.getByRole('link', { name: 'Редагувати' })).toHaveAttribute(
-            'href',
-            '/campaigns/c1/dm/classes/k1'
-        );
+        expect(
+            screen.getByRole('link', { name: 'Редагувати' })
+        ).toHaveAttribute('href', '/campaigns/c1/dm/classes/k1');
     });
 });
 
@@ -127,7 +126,11 @@ const classesList = (over: Partial<ReturnType<typeof useClassesList>> = {}) =>
         groups: [],
         stats: { classes: 0, subclasses: 0, features: 0 },
         rail: { selected: null, select: vi.fn() },
-        search: { query: { value: '', set: vi.fn() }, items: [], isActive: false },
+        search: {
+            query: { value: '', set: vi.fn() },
+            items: [],
+            isActive: false,
+        },
         isLoading: false,
         createDialog: { open: false, setOpen: vi.fn() },
         actions: { createClass: vi.fn(), deleteClass: vi.fn() },
@@ -171,6 +174,8 @@ const bgList = (items: BackgroundData[], isLoading = false) =>
     ({
         items,
         isLoading,
+        stats: { backgrounds: items.length, choices: 0, skills: 0 },
+        search: { query: { value: '', set: vi.fn() }, items },
         createDialog: { open: false, setOpen: vi.fn() },
         create: vi.fn(),
         remove: vi.fn(),
