@@ -1,4 +1,8 @@
 {
+  "2026-12-12-map-generator": {
+    "title": "Terrain generator",
+    "body": "Forest, meadow, swamp or snow, with a camp or a village: battle map step → \"Generate terrain\", or the Art editor → Generate."
+  },
   "2026-12-12-map-look": {
     "title": "Map look and light",
     "body": "Regular battles: floor textures, lamps and darkness that hides enemies. Map palette → Look."

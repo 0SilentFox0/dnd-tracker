@@ -140,6 +140,10 @@
       "compendium-import": {
         "title": "Compendium import: four steps",
         "body": "File, categories, check, confirm. The campaign is not changed until you confirm; the report shows blockers and manual actions."
+      },
+      "map-generator": {
+        "title": "Terrain generator",
+        "body": "Pick the terrain, size and density, regenerate until you like it, then accept: the result is a regular Art map you can keep editing."
       }
     },
     "player": {
