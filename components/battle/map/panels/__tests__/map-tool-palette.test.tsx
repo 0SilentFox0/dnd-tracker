@@ -108,7 +108,7 @@ describe('BattleMapPanel palette', () => {
         for (const name of ['Барʼєр', 'Стіни й двері', 'Карта'])
             expect(view.queryByRole('button', { name })).toBeNull();
 
-        openGroup(view, 'Атмосфера');
+        openGroup(view, 'Середовище');
         expect(tile(view, 'Погода')).toBeTruthy();
         expect(tile(view, 'Світло')).toBeTruthy();
         expect(view.queryByRole('button', { name: 'Туман' })).toBeNull();
@@ -119,7 +119,7 @@ describe('BattleMapPanel palette', () => {
 
         const view = panel(true);
 
-        openGroup(view, 'Атмосфера');
+        openGroup(view, 'Середовище');
         expect(tile(view, 'Туман')).toBeTruthy();
 
         openGroup(view, 'Малювання');
@@ -137,11 +137,11 @@ describe('BattleMapPanel palette', () => {
     it('weather opens its picker card and closes the flyout', () => {
         const view = panel(true);
 
-        openGroup(view, 'Атмосфера');
+        openGroup(view, 'Середовище');
         fireEvent.click(tile(view, 'Погода'));
 
-        expect(view.queryByRole('group', { name: 'Атмосфера' })).toBeNull();
-        expect(tile(view, 'Атмосфера').className).toContain('bg-hud-accent');
+        expect(view.queryByRole('group', { name: 'Середовище' })).toBeNull();
+        expect(tile(view, 'Середовище').className).toContain('bg-hud-accent');
         expect(view.getByRole('button', { name: 'Дощ' })).toBeTruthy();
         expect(hud(view)).toBeNull();
     });
@@ -149,7 +149,7 @@ describe('BattleMapPanel palette', () => {
     it('ambient light opens the level picker with the grid opacity slider', () => {
         const view = panel(true);
 
-        openGroup(view, 'Атмосфера');
+        openGroup(view, 'Середовище');
         fireEvent.click(tile(view, 'Світло'));
 
         expect(view.getByRole('button', { name: 'Темрява' })).toBeTruthy();

@@ -113,7 +113,7 @@ export function MapToolPalette({
             place: tDm('tools.place.name'),
             draw: tSetup('groups.draw'),
             edges: tSetup('panels.edges'),
-            environment: tDm('blocks.atmosphere'),
+            environment: tSetup('groups.environment'),
             look: tSetup('panels.look'),
             map: tSetup('groups.map'),
             mode: tSetup('panels.mode'),

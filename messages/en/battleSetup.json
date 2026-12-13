@@ -191,6 +191,7 @@
     "groups": {
       "map": "Map",
       "draw": "Drawing",
+      "environment": "Environment",
       "special": "Special"
     },
     "panels": {
