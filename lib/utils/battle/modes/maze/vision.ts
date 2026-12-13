@@ -2,6 +2,7 @@ import { DIR_VECTORS } from './direction';
 import { fogSet, type MazeGrid } from './grid';
 import { canStep, mazeNeighbors, wallSet } from './walls';
 
+import { HERO_TORCH_CELLS, ParticipantSourceType } from '@/lib/constants/battle';
 import {
     cellDistance,
     cellKey,
@@ -103,6 +104,25 @@ export function seesParticipant(
     if (!vision.has(key)) return false;
 
     return !fogSet(grid.maze).has(key) || cellDistance(from, target) <= 1;
+}
+
+/** A character's own torch: the target is within its radius on a clear line, in any direction, unless fog hides it. Not part of `mazeVision`, so awareness is unchanged. */
+export function torchSees(
+    grid: MazeGrid,
+    viewer: BattleParticipant,
+    target: GridPoint
+): boolean {
+    const from = viewer.battleData.position;
+
+    if (
+        !from ||
+        viewer.basicInfo.sourceType !== ParticipantSourceType.CHARACTER ||
+        cellDistance(from, target) > HERO_TORCH_CELLS ||
+        fogSet(grid.maze).has(cellKey(from))
+    )
+        return false;
+
+    return lineClear(grid, from, target);
 }
 
 export function viewpointOf(p: BattleParticipant): Viewpoint | null {

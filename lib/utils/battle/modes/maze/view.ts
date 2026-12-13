@@ -12,6 +12,7 @@ import { mazeLitScene } from './light';
 import { isMazeHero, isPlaced } from './status';
 import {
     seesParticipant,
+    torchSees,
     unionVision,
     type Viewpoint,
     viewpointOf,
@@ -188,7 +189,8 @@ export function deriveMazeView({
 
                 return (
                     !!v &&
-                    seesParticipant(grid, cells, v.position, at) &&
+                    (seesParticipant(grid, cells, v.position, at) ||
+                        torchSees(grid, o, at)) &&
                     canSee(o, at, litScene)
                 );
             })

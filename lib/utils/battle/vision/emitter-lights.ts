@@ -13,6 +13,9 @@ import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
 
 const FEET_PER_CELL = 5;
 
+// the falloff is quadratic, so a radius-2 glow reads as ~1 cell; drawing it wider keeps 2 cells visibly lit
+const TORCH_GLOW_CELLS = HERO_TORCH_CELLS + 1;
+
 const torchAt = (x: number, y: number, radius: number): MapLight => ({
     ...LOOK_LIGHT_PRESETS.torch,
     x,
@@ -48,7 +51,7 @@ export function carriedLights(
         const at = cellsOf(p, grid)[0];
 
         return at && !held.has(`${at.x},${at.y}`)
-            ? [torchAt(at.x, at.y, HERO_TORCH_CELLS)]
+            ? [torchAt(at.x, at.y, TORCH_GLOW_CELLS)]
             : [];
     });
 

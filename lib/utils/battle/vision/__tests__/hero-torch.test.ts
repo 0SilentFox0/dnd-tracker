@@ -28,7 +28,7 @@ const draw = (list: BattleParticipant[]) =>
 describe('hero torch (drawing)', () => {
     it('a character carries a torch of HERO_TORCH_CELLS', () => {
         expect(draw([hero('h', 3, 4)])).toEqual([
-            expect.objectContaining({ x: 3, y: 4, radius: HERO_TORCH_CELLS }),
+            expect.objectContaining({ x: 3, y: 4, radius: HERO_TORCH_CELLS + 1 }),
         ]);
     });
 
