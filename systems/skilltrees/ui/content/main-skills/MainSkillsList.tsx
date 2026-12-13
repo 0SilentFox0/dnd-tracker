@@ -37,7 +37,7 @@ export function MainSkillsList({
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
-                            kind="main-skills"
+                            kind="main-skills" iconOnly
                         />
                         <Button onClick={() => createDialog.setOpen(true)}>
                             {t('create')}

@@ -61,7 +61,7 @@ export function DMArtifactsPageClient({
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
-                            kind="artifacts"
+                            kind="artifacts" iconOnly
                         />
                         <DeleteAllArtifactsButton
                             campaignId={campaignId}
@@ -165,7 +165,7 @@ export function DMArtifactsPageClient({
                                                 className="rounded-lg border last:border-b"
                                             >
                                                 <AccordionTrigger className="px-4 hover:no-underline">
-                                                    <span className="flex items-center gap-2">
+                                                    <span className="text-xs whitespace-nowrap sm:text-sm">
                                                         {t(`slots.${slot}`)}
                                                         <HudPill className="text-xs">
                                                             {artifacts.length}

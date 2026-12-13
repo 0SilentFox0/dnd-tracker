@@ -28,7 +28,7 @@ export function ArtifactSetsList({ campaignId: id }: { campaignId: string }) {
                     <>
                         <ContentTransferButtons
                             campaignId={id}
-                            kind="artifact-sets"
+                            kind="artifact-sets" iconOnly
                         />
                         <Button asChild>
                             <Link

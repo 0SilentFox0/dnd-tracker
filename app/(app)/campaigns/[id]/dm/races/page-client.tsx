@@ -57,11 +57,11 @@ export function DMRacesPageClient({
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
-                            kind="races"
+                            kind="races" iconOnly
                         />
                         <Button
                             onClick={() => list.createDialog.setOpen(true)}
-                            className="flex items-center gap-2"
+                            className="text-xs whitespace-nowrap sm:text-sm"
                         >
                             <Plus className="h-4 w-4" />
                             {t('page.create')}

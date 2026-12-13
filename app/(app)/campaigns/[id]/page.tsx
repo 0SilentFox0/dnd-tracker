@@ -157,6 +157,12 @@ export default async function CampaignDetailPage({
                     </aside>
                 )}
 
+                {!(showDmBlocks && dm) && player && (
+                    <aside className="min-w-0 lg:col-span-4">
+                        <ActiveQuests campaignId={id} isDM={isDM} />
+                    </aside>
+                )}
+
                 {isDM && !isTemplate && dm && (
                     <>
                         <div className="min-w-0 lg:col-span-6 [&>*]:h-full">

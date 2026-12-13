@@ -63,13 +63,13 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
                 subtitle: t('page.subtitle', { count: careers.length }),
                 actions: (
                     <>
-                        <ContentCopyButton
+                        <ContentCopyButton iconOnly
                             campaignId={campaignId}
                             kind="careers"
                         />
                         <Button
                             onClick={() => open('new')}
-                            className="flex items-center gap-2"
+                            className="text-xs whitespace-nowrap sm:text-sm"
                         >
                             <Plus className="h-4 w-4" />
                             {t('page.create')}
