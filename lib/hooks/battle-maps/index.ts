@@ -9,6 +9,8 @@ export {
     useBattleMapTiles,
     usePatchBattleMapTiles,
 } from './useBattleMaps';
+export { useGeneratedMapSave } from './useGeneratedMapSave';
+export { useGeneratorSetup } from './useGeneratorSetup';
 export { useImportCatalogMap } from './useImportCatalogMap';
 export { useDeleteMapArt, useMapArt } from './useMapArt';
 export {

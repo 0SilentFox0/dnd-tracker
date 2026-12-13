@@ -1,0 +1,50 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+
+import { useGeneratedMapSave } from './useGeneratedMapSave';
+import { useMapGenerator } from './useMapGenerator';
+
+import { useNotify } from '@/lib/hooks/common';
+import { errorMessage } from '@/lib/utils/common/error-message';
+
+export function useGeneratorSetup(
+    campaignId: string,
+    onSaved: (mapId: string) => void
+) {
+    const t = useTranslations('maps');
+
+    const notify = useNotify();
+
+    const generator = useMapGenerator();
+
+    const { save, isPending } = useGeneratedMapSave(campaignId);
+
+    const { scene } = generator.draft;
+
+    const { dims } = generator.size;
+
+    const { biome } = generator.params;
+
+    const run = async () => {
+        if (!scene) return;
+
+        try {
+            const brief = await save({
+                scene,
+                dims,
+                name: t('generator.mapName', {
+                    biome: t(`generator.biomes.${biome}`),
+                    cols: dims.cols,
+                    rows: dims.rows,
+                }),
+            });
+
+            onSaved(brief.id);
+        } catch (e) {
+            void notify(errorMessage(e, t('generator.saveFailed')));
+        }
+    };
+
+    return { generator, accept: { run, isPending } };
+}
