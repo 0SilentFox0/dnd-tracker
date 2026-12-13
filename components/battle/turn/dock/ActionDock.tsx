@@ -17,7 +17,7 @@ export type DockStatus = {
     actionUsed: boolean;
     bonusAvailable: boolean;
     reactionAvailable: boolean | null;
-    exhausted?: boolean;
+    exhausted: boolean;
 };
 
 export function ActionDock({
@@ -48,9 +48,7 @@ export function ActionDock({
 
     const spentLabel = t('spent');
 
-    const exhausted =
-        status.exhausted ??
-        (status.actionUsed && (!economy.bonusAction || !status.bonusAvailable));
+    const { exhausted } = status;
 
     const actionsButton = (
         <HudButton

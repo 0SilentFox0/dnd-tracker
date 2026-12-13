@@ -21,6 +21,7 @@ const props = {
     status: {
         actionUsed: false,
         bonusAvailable: true,
+        exhausted: false,
         reactionAvailable: true,
     },
     economy: { bonusAction: true, reaction: true },

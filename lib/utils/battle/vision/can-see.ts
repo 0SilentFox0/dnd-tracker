@@ -1,7 +1,7 @@
 import { lightAt } from './light';
 import { senseRangeOf,type SightEnv } from './sight';
+import { torchReachOf } from './torch';
 
-import { HERO_TORCH_CELLS, ParticipantSourceType } from '@/lib/constants/battle';
 import { cellDistance, cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
@@ -51,12 +51,7 @@ export function canSee(
 
     if (!magical && scene.staticLit?.(cell)) return true;
 
-    if (
-        !magical &&
-        reach <= HERO_TORCH_CELLS &&
-        viewer.basicInfo.sourceType === ParticipantSourceType.CHARACTER
-    )
-        return true;
+    if (!magical && reach <= torchReachOf(viewer)) return true;
 
     const feet = reach * (scene.cellFeet ?? 5);
 

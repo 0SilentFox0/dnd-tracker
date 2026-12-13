@@ -69,6 +69,8 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 
 **Тексти.** Бойові тексти моралі — namespace `battleMorale` (вантажиться лише в layout-ах бою за `systemScope(await systemOfCampaign(id), 'battle')`).
 
+- **Кінець ходу та автозавершення:** `turnExhausted` (`lib/utils/battle/view/turn-exhausted.ts`) бере ту саму `usableAbilities`, що й UI (кулдауни/ліміти), знає, чи є в системі бонусна дія (`actionEconomy.bonusAction`), а рух бере з `modeMovementLeft` (режим карти володіє власним бюджетом, лабіринт — `MAZE_STEPS_PER_TURN`), інакше зі швидкості ядра. `status.exhausted` живить заливку кнопки «Кінець ходу» в доку (`ActionDock`): кнопка видима завжди, у попапі «Дії» дубліката немає, коли є док. Плитка «Магія» гасне без жодного придатного закляття (`canCastAnySpell`).
+
 ### Player view (DM window)
 
 `usePlayerView({kind:"battle",id})` (`lib/hooks/common`) is a **per-window** flag in `sessionStorage` (key `player-view:<battleId>`), not shared between tabs and not persisted across sessions; toggle button (`BattlePlayerViewToggle`) and `P` key (`usePlayerViewKey`), DM only. When on, `useBattleScene` forces `deriveScene` to the player branch (`effectiveDM = isDM && !playerView`) and exposes `viewer.readOnly`.

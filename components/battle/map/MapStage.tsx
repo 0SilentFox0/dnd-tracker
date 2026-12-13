@@ -30,7 +30,7 @@ import type { ArtPreviewState } from './battle-map-types';
 import type { MapStageProps } from './map-stage-types';
 
 import { modeUiOf } from '@/components/battle/modes';
-import { useLightEmitters } from '@/lib/hooks/battle';
+import { useCarriedLights, useLightEmitters } from '@/lib/hooks/battle';
 import {
     cellKey,
     cellsOf,
@@ -43,7 +43,6 @@ import {
 import { manualLightsOf } from '@/lib/utils/battle/look/lights';
 import { cachedArtScene } from '@/lib/utils/battle/look/scene-cache';
 import { ambientLevelOf, artLightsToMapLights } from '@/lib/utils/battle/map-art/dynamic-light';
-import { carriedLights } from '@/lib/utils/battle/vision/emitter-lights';
 import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
 import { wallThicknessOf } from '@/lib/utils/canvas/map-art/paint-walls';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -120,6 +119,8 @@ function MapStageImpl({
 
     const emitters = useLightEmitters(participants, map);
 
+    const carried = useCarriedLights(participants, emitters, map, view?.cellFeet);
+
     const lightMap = useMemo<BattleMapConfig>(() => {
         const base = art
             ? {
@@ -129,14 +130,10 @@ function MapStageImpl({
               }
             : map;
 
-        if (!isDimmed(base)) return base;
-
-        const carried = carriedLights(participants, emitters, base);
-
-        return carried.length
+        return carried.length && isDimmed(base)
             ? { ...base, lights: [...manualLightsOf(base), ...carried] }
             : base;
-    }, [art, map, emitters, participants]);
+    }, [art, map, carried]);
 
     const grid = gridOf(map);
 

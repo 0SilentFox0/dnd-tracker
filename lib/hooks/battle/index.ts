@@ -161,6 +161,7 @@ export {
     type BattleViewMode,
     useBattleViewMode,
 } from './scene/useBattleViewMode';
+export { useCarriedLights } from './scene/useCarriedLights';
 export { useDesktopHud } from './scene/useDesktopHud';
 export {
     type HudBlockKey,

@@ -1,4 +1,8 @@
 {
+  "2026-12-13-torch-end-turn": {
+    "title": "Hero torch and End turn",
+    "body": "Heroes now carry a torch in the dark and see 2 cells around them. End turn is always at hand in the action dock, and auto-end now respects what a hero can actually still do and the maze step budget."
+  },
   "2026-12-12-campaign-rail": {
     "title": "Campaign rail",
     "body": "A slim icon rail on the left now switches between game sections, heroes and libraries. Character and Items & magic open on click. On phones it becomes a bottom bar with a More button; the sections menu in the header is gone."

@@ -2,7 +2,6 @@ import { DIR_VECTORS } from './direction';
 import { fogSet, type MazeGrid } from './grid';
 import { canStep, mazeNeighbors, wallSet } from './walls';
 
-import { HERO_TORCH_CELLS, ParticipantSourceType } from '@/lib/constants/battle';
 import {
     cellDistance,
     cellKey,
@@ -10,6 +9,7 @@ import {
     inBounds,
 } from '@/lib/utils/battle/grid/geometry';
 import { MAZE_VISION_RANGE } from '@/lib/utils/battle/modes/maze/constants';
+import { torchReachOf } from '@/lib/utils/battle/vision/torch';
 import type { BattleParticipant } from '@/types/battle';
 import type { Direction8, GridPoint, MazeConfig } from '@/types/battle-grid';
 
@@ -116,8 +116,7 @@ export function torchSees(
 
     if (
         !from ||
-        viewer.basicInfo.sourceType !== ParticipantSourceType.CHARACTER ||
-        cellDistance(from, target) > HERO_TORCH_CELLS ||
+        cellDistance(from, target) > torchReachOf(viewer) ||
         fogSet(grid.maze).has(cellKey(from))
     )
         return false;

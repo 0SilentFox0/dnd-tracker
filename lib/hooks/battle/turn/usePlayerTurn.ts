@@ -126,23 +126,22 @@ export function usePlayerTurn(
         dispatch({ type: 'END' });
     };
 
+    const exhaustedOf = (p: BattleParticipant, canReturnHere: boolean) =>
+        turnExhausted(p, bonusSpells, battle.rules, {
+            canReturn: canReturnHere,
+            coreActions: coreActionsOn(battle.rules),
+            bonusAction: actionEconomy.bonusAction,
+            round: battle.currentRound,
+            movementLeft: modeMovementLeft(battle.map, p),
+        });
+
     const actions = {
         afterAction: () => {
             if (readBattle()?.status !== BattleStatus.ACTIVE) return;
 
             if (!readAutoEndTurn()) return;
 
-            const me = fresh();
-
-            if (
-                turnExhausted(me, bonusSpells, battle.rules, {
-                    canReturn: canReturnNow(),
-                    coreActions: coreActionsOn(battle.rules),
-                    bonusAction: actionEconomy.bonusAction,
-                    round: battle.currentRound,
-                    movementLeft: modeMovementLeft(battle.map, me),
-                })
-            )
+            if (exhaustedOf(fresh(), canReturnNow()))
                 dispatch({ type: 'EXHAUSTED' });
         },
         stay: () => dispatch({ type: 'STAY' }),
@@ -216,13 +215,7 @@ export function usePlayerTurn(
             bonusAvailable: !participant.actionFlags.hasUsedBonusAction,
             bonusSpellReady: canCastBonusSpell(participant, bonusSpells),
             skipped: gateResult === 'skip',
-            exhausted: turnExhausted(participant, bonusSpells, battle.rules, {
-                canReturn,
-                coreActions: coreActionsOn(battle.rules),
-                bonusAction: actionEconomy.bonusAction,
-                round: battle.currentRound,
-                movementLeft: modeMovementLeft(battle.map, participant),
-            }),
+            exhausted: exhaustedOf(participant, canReturn),
         },
         actions,
         strikeAndReturn,

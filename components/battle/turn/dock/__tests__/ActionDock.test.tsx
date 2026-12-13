@@ -18,7 +18,7 @@ const render = (ui: React.ReactElement) =>
     renderUk(ui, { wrapper: fakeScene().wrapper });
 
 const base = {
-    status: { actionUsed: false, bonusAvailable: true, reactionAvailable: true },
+    status: { actionUsed: false, bonusAvailable: true, reactionAvailable: true, exhausted: false },
     economy: { bonusAction: true, reaction: true },
     phase: 'acting' as const,
     on: { actions: vi.fn(), end: vi.fn() },

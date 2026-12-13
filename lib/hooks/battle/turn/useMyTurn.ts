@@ -96,6 +96,13 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
         autoEnd: { value: autoEnd, set: setAutoEnd },
         hasMagic,
         hasGear,
+        dockBonusAvailable:
+            turn.status.bonusAvailable &&
+            (bonusAbilities.length > 0 ||
+                canOffHandAttack(hero, battle.rules) ||
+                movableZonesOf(battle.map, heroId, 'bonusAction').length > 0 ||
+                hasGear ||
+                turn.status.bonusSpellReady),
         bonusAvailable:
             bonusAbilities.length > 0 ||
             canOffHandAttack(hero, battle.rules) ||
