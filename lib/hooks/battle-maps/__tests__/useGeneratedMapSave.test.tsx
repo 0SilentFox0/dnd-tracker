@@ -181,7 +181,7 @@ describe('useGeneratedMapSave', () => {
 
             window.dispatchEvent(e);
 
-            return e.defaultPrevented;
+            return e.defaultPrevented && (e as BeforeUnloadEvent).returnValue === '';
         };
 
         expect(unload()).toBe(false);

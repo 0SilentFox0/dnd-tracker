@@ -38,7 +38,10 @@ export function useGeneratedMapSave(campaignId: string) {
     useEffect(() => {
         if (!isPending) return;
 
-        const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+        const warn = (e: BeforeUnloadEvent) => {
+            e.preventDefault();
+            e.returnValue = '';
+        };
 
         window.addEventListener('beforeunload', warn);
 
