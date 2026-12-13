@@ -75,7 +75,7 @@ describe('GridMarks zone look', () => {
             'battle-map-reach-outline'
         );
         expect(outline.getAttribute('fill')).toBe('none');
-        expect(outline.getAttribute('stroke-width')).toBe('1.5');
+        expect(outline.getAttribute('stroke-width')).toBe('2');
         expect(outline.getAttribute('stroke-dasharray')).toBeNull();
     });
 

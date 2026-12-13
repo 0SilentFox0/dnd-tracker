@@ -665,7 +665,7 @@ describe('BattleMap', () => {
         ).toBe('transparent');
     });
 
-    it('move zone: one thin outline over move and move-danger cells, no fill', () => {
+    it('move zone: one thin cased outline over move and move-danger cells, no fill', () => {
         const marks = new Map<string, 'move-danger' | number>([
             ['1:0', 2],
             ['2:0', 'move-danger'],
@@ -690,7 +690,7 @@ describe('BattleMap', () => {
         expect(ok[0].getAttribute('stroke-dasharray')).toBeNull();
         expect(ok[0].getAttribute('vector-effect')).toBe('non-scaling-stroke');
         expect(Number(ok[0].getAttribute('stroke-width'))).toBeLessThanOrEqual(
-            1.5
+            2
         );
         expect(ok[0].getAttribute('d')).toBe(
             'M100 0h200M100 100h200M100 0v100M300 0v100'
