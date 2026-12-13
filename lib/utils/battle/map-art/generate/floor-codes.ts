@@ -1,7 +1,14 @@
 import { FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
 
 // tile art that is a scene (islands) or has a hard seam, so it looks wrong when tiled over a region
-const NOT_SEAMLESS = new Set(['water-deep-1', 'water-shallow-2', 'water-shallow-3']);
+const NOT_SEAMLESS = new Set([
+    'water-deep-1',
+    'water-shallow-2',
+    'water-shallow-3',
+    'tall-grass-2',
+    'dirt-2',
+    'dirt-path-3',
+]);
 
 // families are plain [a-z-] literals, safe to embed in a RegExp
 export function floorCodes(family: string): number[] {
