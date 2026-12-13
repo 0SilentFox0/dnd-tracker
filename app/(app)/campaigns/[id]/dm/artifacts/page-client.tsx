@@ -2,16 +2,18 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { Gem, Layers, Shield } from 'lucide-react';
 
-import { ArtifactCard } from '@/components/artifacts/ArtifactCard';
+import { ArtifactRow } from '@/components/artifacts/ArtifactRow';
 import { DeleteAllArtifactsButton } from '@/components/artifacts/DeleteAllArtifactsButton';
+import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { BlankTome } from '@/components/common/illustrations';
 import { EmptyState, LoadingState } from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentTransferButtons } from '@/components/content-import/shared/ContentTransferButtons';
 import { HudSection } from '@/components/hud/form';
-import { HudPage, HudPageHeader, HudPanel } from '@/components/hud/page';
+import { HudPanel } from '@/components/hud/page';
 import { HudPill } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { systemUiOf } from '@/components/systems';
@@ -50,11 +52,12 @@ export function DMArtifactsPageClient({
     const newHref = `/campaigns/${campaignId}/dm/artifacts/new`;
 
     return (
-        <HudPage width="list">
-            <HudPageHeader
-                title={t('page.title')}
-                subtitle={t('page.subtitle')}
-                actions={
+        <CatalogShell
+            width="list"
+            header={{
+                title: t('page.title'),
+                subtitle: t('page.subtitle'),
+                actions: (
                     <>
                         <ContentTransferButtons
                             campaignId={campaignId}
@@ -69,9 +72,46 @@ export function DMArtifactsPageClient({
                             <Link href={newHref}>{t('page.create')}</Link>
                         </Button>
                     </>
-                }
-            />
-            <OnboardingHint id="dm.artifacts" />
+                ),
+            }}
+            banner={
+                catalog.isEmpty
+                    ? undefined
+                    : {
+                          stats: [
+                              {
+                                  key: 'artifacts',
+                                  icon: <Gem className="size-5" />,
+                                  value: catalog.stats.artifacts,
+                                  label: t('page.stats.artifacts'),
+                              },
+                              {
+                                  key: 'sets',
+                                  icon: <Layers className="size-5" />,
+                                  value: catalog.stats.sets,
+                                  label: t('page.stats.sets'),
+                              },
+                              {
+                                  key: 'slots',
+                                  icon: <Shield className="size-5" />,
+                                  value: catalog.stats.slots,
+                                  label: t('page.stats.slots'),
+                              },
+                          ],
+                      }
+            }
+            toolbar={
+                catalog.isEmpty ? undefined : (
+                    <SearchInput
+                        value={search.query.value}
+                        onChange={search.query.set}
+                        label={t('page.searchLabel')}
+                        placeholder={t('page.searchPlaceholder')}
+                    />
+                )
+            }
+            hint={<OnboardingHint id="dm.artifacts" />}
+        >
 
             {catalog.isLoading && catalog.isEmpty ? (
                 <LoadingState count={6} label={t('page.loading')} />
@@ -89,12 +129,6 @@ export function DMArtifactsPageClient({
                 />
             ) : (
                 <>
-                    <SearchInput
-                        value={search.query.value}
-                        onChange={search.query.set}
-                        label={t('page.searchLabel')}
-                        placeholder={t('page.searchPlaceholder')}
-                    />
                     {noResults && (
                         <SearchEmptyState
                             query={search.query.value}
@@ -139,10 +173,10 @@ export function DMArtifactsPageClient({
                                                     </span>
                                                 </AccordionTrigger>
                                                 <AccordionContent className="px-3">
-                                                    <div className="grid gap-3 pt-2 md:grid-cols-2 lg:grid-cols-3">
+                                                    <div className="space-y-3 pt-2">
                                                         {artifacts.map(
                                                             (artifact) => (
-                                                                <ArtifactCard
+                                                                <ArtifactRow
                                                                     key={
                                                                         artifact.id
                                                                     }
@@ -152,7 +186,6 @@ export function DMArtifactsPageClient({
                                                                     artifact={
                                                                         artifact
                                                                     }
-                                                                    variant="full"
                                                                 />
                                                             )
                                                         )}
@@ -167,6 +200,6 @@ export function DMArtifactsPageClient({
                     )}
                 </>
             )}
-        </HudPage>
+        </CatalogShell>
     );
 }

@@ -81,6 +81,11 @@ describe('useArtifactsCatalog', () => {
 
         await waitFor(() => expect(result.current.catalog.count).toBe(2));
 
+        expect(result.current.catalog.stats).toEqual({
+            artifacts: 2,
+            sets: 1,
+            slots: 2,
+        });
         expect(result.current.catalog.view.groups).toHaveLength(1);
         expect(
             result.current.catalog.view.groups[0].artifacts.map((a) => a.id)

@@ -6,6 +6,7 @@ import { useArtifactsList } from './useArtifacts';
 
 import { ARTIFACT_SLOT_VALUES } from '@/lib/constants/artifacts';
 import { useSearch } from '@/lib/hooks/common';
+import { artifactCatalogStats } from '@/lib/utils/artifacts/catalog-stats';
 import { matchesQuery } from '@/lib/utils/common/text-search';
 import type {
     ArtifactCardData,
@@ -77,7 +78,13 @@ export function useArtifactsCatalog(
         return { groups: byGroup, bySlot };
     }, [shown, groups, isActive, query]);
 
+    const stats = useMemo(
+        () => artifactCatalogStats(artifacts, groups.length),
+        [artifacts, groups.length]
+    );
+
     return {
+        stats,
         count: artifacts.length,
         isEmpty: artifacts.length === 0 && groups.length === 0,
         isLoading: artifactsQuery.isLoading || groupsQuery.isLoading,
