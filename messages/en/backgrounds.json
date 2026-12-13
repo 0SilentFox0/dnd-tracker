@@ -6,7 +6,14 @@
     "loading": "Loading backgrounds…",
     "emptyTitle": "No backgrounds yet",
     "emptyDescription": "Create a background or import it from a file.",
-    "classesOnly": "Backgrounds are available in 5e classes mode."
+    "classesOnly": "Backgrounds are available in 5e classes mode.",
+    "searchLabel": "Search backgrounds",
+    "searchPlaceholder": "Search by name",
+    "stats": {
+      "backgrounds": "Backgrounds",
+      "choices": "Choices",
+      "skills": "Skills granted"
+    }
   },
   "card": {
     "choice": "{label} ×{count}",
