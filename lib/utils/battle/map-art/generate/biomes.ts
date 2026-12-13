@@ -23,19 +23,19 @@ export interface BiomeDef {
 
 const DENSITY: Record<GenDensity, number> = { sparse: 0.5, normal: 1, dense: 1.7 };
 
-// the teal 'water-shallow' art clashes with every ground, so banks are muted tones that sit with the ground palette
+// ground tiles are picked for similar brightness; the teal 'water-shallow' art clashes with all of them, so banks use ground tones
 const MUDDY_WATER = { deep: 'water-deep', shallow: 'mud-3' };
 
-const SANDY_WATER = { deep: 'water-deep', shallow: 'sand-2' };
+const BANK_WATER = { deep: 'water-deep', shallow: 'dirt-3' };
 
 export const BIOMES: Record<GenBiome, BiomeDef> = {
     forest: {
         ground: [
-            { family: 'forest-floor-1', weight: 4 },
-            { family: 'forest-floor-2', weight: 2 },
-            { family: 'grass-3', weight: 3 },
+            { family: 'grass-3', weight: 4 },
+            { family: 'grass-2', weight: 3 },
+            { family: 'dirt-3', weight: 1 },
         ],
-        water: MUDDY_WATER,
+        water: BANK_WATER,
         roadFamily: 'dirt-path',
         clearing: 'grass',
         pool: [
@@ -53,9 +53,9 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
     meadow: {
         ground: [
             { family: 'grass', weight: 8 },
-            { family: 'tall-grass-1', weight: 1 },
+            { family: 'dirt-3', weight: 1 },
         ],
-        water: SANDY_WATER,
+        water: BANK_WATER,
         roadFamily: 'dirt-path',
         clearing: 'dirt',
         pool: [
@@ -74,7 +74,6 @@ export const BIOMES: Record<GenBiome, BiomeDef> = {
             { family: 'swamp-1', weight: 3 },
             { family: 'swamp-3', weight: 2 },
             { family: 'mud-3', weight: 2 },
-            { family: 'grass-3', weight: 1 },
         ],
         water: MUDDY_WATER,
         roadFamily: 'dirt-path',
