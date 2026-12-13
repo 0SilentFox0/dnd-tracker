@@ -10,9 +10,9 @@ describe('backgroundCatalogStats', () => {
             backgroundCatalogStats([
                 {
                     choices: [choice, choice],
-                    skillProficiencies: ['Arcana', 'History'],
+                    skillProficiencies: ['arcana', 'history'],
                 },
-                { choices: [choice], skillProficiencies: ['History'] },
+                { choices: [choice], skillProficiencies: ['history'] },
             ])
         ).toEqual({ backgrounds: 2, choices: 3, skills: 2 });
     });

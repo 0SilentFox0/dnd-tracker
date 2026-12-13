@@ -15,6 +15,7 @@ import { useClassesList } from '@/lib/hooks/classes';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { ClassRow } from '@/systems/d20/ui/content/classes/ClassRow';
 import { CreateClassDialog } from '@/systems/d20/ui/content/classes/CreateClassDialog';
+import type { ClassCaster } from '@/types/classes';
 
 export function ClassesList({ campaignId }: { campaignId: string }) {
     const t = useTranslations('classes');
@@ -29,7 +30,7 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
 
     const railItems: RailItem[] = groups.map((g) => ({
         key: g.name,
-        label: t(`casters.${g.name}`),
+        label: t(`casters.${g.name as ClassCaster}`),
         count: g.items.length,
     }));
 
