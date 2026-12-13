@@ -181,6 +181,7 @@ export const ROUTE_SCOPES = {
     '[id]/dm/spells/[spellId]/edit': SPELL_FORM,
     '[id]/dm/spells/new': SPELL_FORM,
     '[id]/dm/spell-groups': CONTENT_LIST,
+    '[id]/dm/spell-groups/[groupId]': ['contentLibrary'],
     '[id]/dm/races': CONTENT_EDIT,
     '[id]/dm/races/[raceId]': EDITOR,
     '[id]/dm/classes': [...SYSTEM_SECTION, 'reference'],

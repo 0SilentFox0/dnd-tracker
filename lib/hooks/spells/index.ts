@@ -5,6 +5,8 @@ export { useSpellComponents } from './useSpellComponents';
 export { useSpellDescriptionDoc } from './useSpellDescriptionDoc';
 export { useSpellFormSync } from './useSpellFormSync';
 export { useSpellGroupActions } from './useSpellGroupActions';
+export { useSpellGroupForm } from './useSpellGroupForm';
+export { useSpellGroupsList } from './useSpellGroupsList';
 export { useSpellIssueText } from './useSpellIssueText';
 export { useSpellLabels } from './useSpellLabels';
 export { useSpellProfile } from './useSpellProfile';

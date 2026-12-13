@@ -18,11 +18,26 @@
   },
   "schools": {
     "title": "Schools of magic",
-    "subtitle": "School color and icon — in the spellbook and on the skill tree"
+    "subtitle": "School color and icon — in the spellbook and on the skill tree",
+    "searchLabel": "Search schools of magic",
+    "searchPlaceholder": "Search by name",
+    "loading": "Loading schools…",
+    "emptyTitle": "No schools of magic yet",
+    "emptyDescription": "Create the first school or import them from a file.",
+    "stats": {
+      "groups": "Schools",
+      "withIcon": "With icon",
+      "colored": "With color"
+    }
   },
   "groupDialog": {
-    "title": "School of magic",
-    "description": "School color and icon",
+    "title": "School of magic"
+  },
+  "groupForm": {
+    "editTitle": "School of magic",
+    "editAside": "School color and icon",
+    "eyebrow": "School of magic",
+    "previewHint": "How the school looks in the spellbook",
     "name": "Name",
     "color": "Color",
     "icon": "Icon",
