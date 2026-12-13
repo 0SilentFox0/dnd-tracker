@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { AbilityFlowList } from '@/components/abilities/flow/AbilityFlow';
+import { useItemSetLabel } from '@/components/artifacts/ArtifactCard';
 import { ArtifactDeleteButton } from '@/components/artifacts/ArtifactDeleteButton';
 import { ArtifactSlotSelect } from '@/components/artifacts/ArtifactSlotSelect';
 import { CatalogMedallion } from '@/components/common/catalog/CatalogMedallion';
@@ -29,6 +30,8 @@ export function ArtifactRow({
 
     const tc = useTranslations('common.actions');
 
+    const setLabel = useItemSetLabel(artifact);
+
     const writable = useCanEditContent();
 
     const rarity = artifact.rarity;
@@ -52,9 +55,7 @@ export function ArtifactRow({
             }
             title={artifact.name}
             eyebrow={
-                artifact.artifactSet
-                    ? t('card.set', { name: artifact.artifactSet.name })
-                    : undefined
+                setLabel
             }
             description={artifact.description || undefined}
             slots={{

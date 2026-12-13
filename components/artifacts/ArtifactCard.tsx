@@ -23,6 +23,14 @@ interface ArtifactCardProps {
     variant?: 'full' | 'compact';
 }
 
+export function useItemSetLabel(artifact: ArtifactCardData) {
+    const t = useTranslations('artifacts');
+
+    return artifact.artifactSet
+        ? t('card.set', { name: artifact.artifactSet.name })
+        : undefined;
+}
+
 export function ArtifactCard({
     campaignId,
     artifact,
@@ -31,6 +39,8 @@ export function ArtifactCard({
     const t = useTranslations('artifacts');
 
     const tc = useTranslations('common.actions');
+
+    const setLabel = useItemSetLabel(artifact);
 
     const rarityLabel = artifact.rarity
         ? (ARTIFACT_RARITY_VALUES as readonly string[]).includes(
@@ -149,11 +159,7 @@ export function ArtifactCard({
                     </HudPill>
                 )}
                 {slotSelect}
-                {artifact.artifactSet && (
-                    <HudPill>
-                        {t('card.set', { name: artifact.artifactSet.name })}
-                    </HudPill>
-                )}
+                {setLabel && <HudPill>{setLabel}</HudPill>}
             </div>
             {artifact.description && (
                 <p className="line-clamp-2 text-sm text-hud-muted">
