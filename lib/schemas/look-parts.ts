@@ -73,12 +73,17 @@ export const lookFields = {
 
 export function lookIssues(
     m: Pick<BattleMapConfig, 'cols' | 'rows' | 'look' | 'lights'>,
-    ctx: z.RefinementCtx
+    ctx: z.RefinementCtx,
+    prefix: string[] = []
 ): void {
-    if (lookOutsideMap(m, m.look) || lightsOutsideMap(m, m.lights))
+    const issue = (field: 'look' | 'lights') =>
         ctx.addIssue({
             code: 'custom',
             message: API_ERRORS.BATTLE_LOOK_OUTSIDE,
-            path: ['look'],
+            path: [...prefix, field],
         });
+
+    if (lookOutsideMap(m, m.look)) issue('look');
+
+    if (lightsOutsideMap(m, m.lights)) issue('lights');
 }

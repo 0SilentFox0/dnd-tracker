@@ -282,4 +282,15 @@ describe('library header look and lights bounds', () => {
         expect(battleMapInputSchema.safeParse(input(zone)).success).toBe(false);
         expect(battleMapSaveSchema.safeParse(save(lamp)).success).toBe(false);
     });
+
+    it('reports look and lights issues under the map field', () => {
+        const paths = (m: object) => {
+            const r = battleMapInputSchema.safeParse(input(m));
+
+            return r.success ? [] : r.error.issues.map((i) => i.path);
+        };
+
+        expect(paths({ lights: [light(12, 3)] })).toContainEqual(['map', 'lights']);
+        expect(paths({ look: { ...look, lights: [light(2, 10)] } })).toContainEqual(['map', 'look']);
+    });
 });

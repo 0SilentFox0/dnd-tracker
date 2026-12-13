@@ -68,7 +68,7 @@ const refineBattleMap = (
 ) => {
     const grid = gridOf(m.map);
 
-    lookIssues(m.map, ctx);
+    lookIssues(m.map, ctx, ['map']);
 
     if (grid === 'hex' && m.map.maze)
         ctx.addIssue({
