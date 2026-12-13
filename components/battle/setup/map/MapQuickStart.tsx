@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Grid3x3, ImageUp, Upload } from 'lucide-react';
+import { Grid3x3, ImageUp, TreePine, Upload } from 'lucide-react';
 
 import { MAP_MODE_UI, type MapModeUi } from '@/components/battle/modes';
 import { QuickStartTile } from '@/components/battle/setup/form/QuickStartTile';
@@ -11,6 +11,7 @@ export type MapQuickStartAction =
     | 'image'
     | 'uvtt'
     | 'grid'
+    | 'generate'
     | { mode: MapModeKey };
 
 const ACTIONS = [
@@ -21,8 +22,10 @@ const ACTIONS = [
 
 export function MapQuickStart({
     onPick,
+    canGenerate,
 }: {
     onPick: (action: MapQuickStartAction) => void;
+    canGenerate: boolean;
 }) {
     const t = useTranslations('battleSetup.map.quickStart');
 
@@ -39,6 +42,13 @@ export function MapQuickStart({
                             onClick={() => onPick(key)}
                         />
                     ))}
+                    {canGenerate && (
+                        <QuickStartTile
+                            icon={TreePine}
+                            label={t('generate')}
+                            onClick={() => onPick('generate')}
+                        />
+                    )}
                     {(Object.entries(MAP_MODE_UI) as [MapModeKey, MapModeUi][]).map(
                         ([mode, { quickStart: Tile }]) =>
                             Tile && (

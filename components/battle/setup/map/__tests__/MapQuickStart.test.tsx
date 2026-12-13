@@ -26,7 +26,7 @@ describe('MapQuickStart', () => {
     it.each(['image', 'uvtt', 'grid'] as const)('reports %s', (key) => {
         const onPick = vi.fn();
 
-        render(<MapQuickStart onPick={onPick} />);
+        render(<MapQuickStart onPick={onPick} canGenerate={false} />);
 
         fireEvent.click(
             screen.getByRole('button', {
@@ -40,10 +40,34 @@ describe('MapQuickStart', () => {
     it('reports a mode tile', () => {
         const onPick = vi.fn();
 
-        render(<MapQuickStart onPick={onPick} />);
+        render(<MapQuickStart onPick={onPick} canGenerate={false} />);
 
         fireEvent.click(screen.getByRole('button', { name: 'maze-tile' }));
 
         expect(onPick).toHaveBeenCalledWith({ mode: 'maze' });
+    });
+
+    it('hides the generate tile when generation is unavailable', () => {
+        render(<MapQuickStart onPick={vi.fn()} canGenerate={false} />);
+
+        expect(
+            screen.queryByRole('button', {
+                name: 'battleSetup.map.quickStart.generate',
+            })
+        ).toBeNull();
+    });
+
+    it('reports the generate tile', () => {
+        const onPick = vi.fn();
+
+        render(<MapQuickStart onPick={onPick} canGenerate />);
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'battleSetup.map.quickStart.generate',
+            })
+        );
+
+        expect(onPick).toHaveBeenCalledWith('generate');
     });
 });

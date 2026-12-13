@@ -149,3 +149,21 @@ describe('useBattleLibraryMap maxSide', () => {
         expect(run({}).result.current.maxSide).toBe(60);
     });
 });
+
+describe('useBattleLibraryMap canGenerate', () => {
+    beforeEach(() => {
+        h.enabled = true;
+    });
+
+    it('needs the library and an unlocked step', () => {
+        expect(run({}).result.current.canGenerate).toBe(true);
+        expect(
+            run({ isEdit: true, status: 'active' }).result.current.canGenerate
+        ).toBe(false);
+
+        h.enabled = false;
+
+        expect(run({}).result.current.canGenerate).toBe(false);
+    });
+});
+

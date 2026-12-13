@@ -101,6 +101,7 @@ export function useBattleLibraryMap(
         importCatalogEntry,
         isImportingCatalog: catalogImport.isPending,
         canImportCatalog: enabled && !locked,
+        canGenerate: enabled && !locked,
     };
 }
 

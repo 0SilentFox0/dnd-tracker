@@ -11,6 +11,24 @@ vi.mock('next-intl', () => ({
 }));
 vi.mock('../LibraryMapGrid', () => ({ LibraryMapGrid: () => <p>grid</p> }));
 vi.mock('../BattleMapSidebar', () => ({ BattleMapSidebar: () => <p>side</p> }));
+vi.mock('../GeneratorWorkbench', () => ({
+    GeneratorWorkbench: ({
+        onSaved,
+        onCancel,
+    }: {
+        onSaved: (id: string) => void;
+        onCancel: () => void;
+    }) => (
+        <div>
+            <button type="button" onClick={() => onSaved('gen-1')}>
+                saved
+            </button>
+            <button type="button" onClick={onCancel}>
+                cancelled
+            </button>
+        </div>
+    ),
+}));
 vi.mock('../SaveToLibraryButton', () => ({
     SaveToLibraryButton: () => null,
 }));
@@ -30,7 +48,7 @@ vi.mock('@/lib/hooks/battle-maps', () => ({
 }));
 vi.mock('@/lib/i18n/use-text', () => ({ useText: () => (s: string) => s }));
 
-function setup(enabled: boolean, visible = true) {
+function setup(enabled: boolean, visible = true, canGenerate = true) {
     const setEnabled = vi.fn();
 
     const select = vi.fn();
@@ -50,6 +68,7 @@ function setup(enabled: boolean, visible = true) {
 
     const library = {
         visible,
+        canGenerate,
         selectedId: null,
         select,
     } as unknown as BattleLibraryMap;
@@ -98,4 +117,41 @@ describe('BattleMapStep', () => {
             screen.getByText('battleSetup.map.quickStart.title')
         ).toBeTruthy();
     });
+
+    it('opens the generator from the quick start and returns on cancel', () => {
+        setup(true);
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'battleSetup.map.quickStart.generate' })
+        );
+
+        expect(screen.getByRole('button', { name: 'saved' })).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: 'cancelled' }));
+
+        expect(
+            screen.getByRole('button', { name: 'battleSetup.map.quickStart.generate' })
+        ).toBeTruthy();
+    });
+
+    it('selects the generated library map and leaves the own map', () => {
+        const { setEnabled, select } = setup(true);
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'battleSetup.map.quickStart.generate' })
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'saved' }));
+
+        expect(setEnabled).toHaveBeenCalledWith(false);
+        expect(select).toHaveBeenCalledWith('gen-1');
+    });
+
+    it('has no generate tile when generation is unavailable', () => {
+        setup(true, true, false);
+
+        expect(
+            screen.queryByRole('button', { name: 'battleSetup.map.quickStart.generate' })
+        ).toBeNull();
+    });
 });
+
