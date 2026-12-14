@@ -14,6 +14,7 @@ export interface IconUrlFieldProps {
     onChange: (value: string) => void;
     fallbackText: string;
     id?: string;
+    placeholder?: string;
 }
 
 export function IconUrlField({
@@ -22,6 +23,7 @@ export function IconUrlField({
     onChange,
     fallbackText,
     id,
+    placeholder = 'https://example.com/icon.png',
 }: IconUrlFieldProps) {
     const t = useTranslations('common.iconUrl');
 
@@ -50,7 +52,7 @@ export function IconUrlField({
                     type="url"
                     value={fromFile ? '' : value}
                     onChange={(e) => onChange(e.target.value)}
-                    placeholder="https://example.com/icon.png"
+                    placeholder={placeholder}
                     aria-invalid={invalid || undefined}
                     className="flex-1"
                 />

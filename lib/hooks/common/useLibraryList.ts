@@ -54,10 +54,10 @@ export function useLibraryList<T, TCreate>({
                 onError: (error) =>
                     void notify(errorMessage(error, texts.createError)),
             }),
-        remove: async (id: string) => {
+        remove: async (id: string, title?: string) => {
             if (
                 !(await confirm({
-                    title: texts.confirmDelete,
+                    title: title ?? texts.confirmDelete,
                     confirmLabel: t('actions.delete'),
                     destructive: true,
                 }))

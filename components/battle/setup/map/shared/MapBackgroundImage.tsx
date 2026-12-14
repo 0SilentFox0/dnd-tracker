@@ -32,6 +32,7 @@ export function MapBackgroundImage({ editor }: { editor: BattleMapEditor }) {
                     onChange={(v) => actions.setBackground(v || null)}
                     label={t('background')}
                     maxSide={2400}
+                    placeholder="https://example.com/map.png"
                     allowFile
                 />
                 <Button

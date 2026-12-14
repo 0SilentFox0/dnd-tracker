@@ -123,7 +123,10 @@ export function MapLibraryList({ campaignId }: { campaignId: string }) {
                                                 label: tActions('delete'),
                                                 icon: Trash2,
                                                 onSelect: () =>
-                                                    void actions.remove(map.id),
+                                                    void actions.remove(
+                                                        map.id,
+                                                        map.name
+                                                    ),
                                                 destructive: true,
                                             },
                                         ]}
