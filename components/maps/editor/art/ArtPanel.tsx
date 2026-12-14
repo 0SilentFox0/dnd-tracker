@@ -191,7 +191,10 @@ export function ArtPanel({
                 <h3 className={HEADING}>{t('tools')}</h3>
                 <ArtToolBar art={art} />
             </section>
-            <div ref={settingsRef} className="scroll-mb-24 scroll-mt-14 space-y-4 empty:hidden">
+            <div
+                ref={settingsRef}
+                className="scroll-mt-14 scroll-mb-24 space-y-4 empty:hidden"
+            >
                 {tool &&
                     FLOOR_TOOLS.includes(tool) &&
                     tool !== 'floor-erase' && (
