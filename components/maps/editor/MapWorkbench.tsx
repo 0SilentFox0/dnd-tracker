@@ -75,8 +75,8 @@ export function MapWorkbench({
         if (!el || full || !window.matchMedia('(min-width: 1024px)').matches)
             return;
 
-        // mounted inside a hidden tab it has no size yet, so wait for the first real layout
-        const reveal = () => {
+        // mounted inside a hidden tab it has no size yet; the page keeps growing for a moment after the first layout
+        const align = () => {
             const { height, bottom } = el.getBoundingClientRect();
 
             if (!height) return false;
@@ -88,15 +88,27 @@ export function MapWorkbench({
             return true;
         };
 
-        if (reveal() || typeof ResizeObserver === 'undefined') return;
+        if (typeof ResizeObserver === 'undefined') {
+            align();
+
+            return;
+        }
+
+        let settleTimer: ReturnType<typeof setTimeout> | undefined;
 
         const observer = new ResizeObserver(() => {
-            if (reveal()) observer.disconnect();
+            if (!align() || settleTimer) return;
+
+            settleTimer = setTimeout(() => observer.disconnect(), 1500);
         });
 
         observer.observe(el);
+        observer.observe(document.body);
 
-        return () => observer.disconnect();
+        return () => {
+            clearTimeout(settleTimer);
+            observer.disconnect();
+        };
     }, [full]);
 
     // fullscreen only restyles the same tree, so canvas and editor state are never remounted
