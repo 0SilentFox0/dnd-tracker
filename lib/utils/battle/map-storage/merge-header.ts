@@ -5,11 +5,13 @@ import {
 } from '@/lib/utils/battle/grid';
 import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
 import { MODE_MAP_KEYS } from '@/lib/utils/battle/modes/client';
+import { withClippedZones } from '@/lib/utils/battle/placement/clip-zones';
 import { fromJson } from '@/lib/utils/common/json';
 import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
 
 const BATTLE_KEYS: ReadonlySet<string> = new Set([
     'spellZones',
+    'startZones',
     'sensors',
     'wallSegments',
     'weather',
@@ -117,9 +119,9 @@ function pruneDoors(map: BattleMapConfig): BattleMapConfig {
         : { ...map, doors: Object.fromEntries(entries) };
 }
 
-/** Terrain cells and doors outside the new bounds go, and zones and wall segments that lose their last cell with them. */
+/** Terrain cells, doors and start zones outside the new bounds go, and zones and wall segments that lose their last cell with them. */
 export function pruneOutOfBounds(source: BattleMapConfig): BattleMapConfig {
-    const map = pruneDoors(source);
+    const map = withClippedZones(pruneDoors(source));
 
     if (!map.terrain) return map;
 

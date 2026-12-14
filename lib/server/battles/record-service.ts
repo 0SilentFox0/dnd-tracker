@@ -3,7 +3,6 @@ import { type BattleScene, Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { prisma } from '@/lib/db';
 import { BATTLE_AUDIO_EVENT, battleChannelName } from '@/lib/pusher/channels';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
@@ -13,20 +12,17 @@ import {
     createBattleSchema,
     turnTimerSecondsSchema,
 } from '@/lib/schemas';
+import { startZonesSchema } from '@/lib/schemas/battle-starts';
 import { battleAudioCommandSchema } from '@/lib/schemas/music';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import type { ActionExecutionContext } from '@/lib/server/assistant/types';
 import { loadAudioLibrary } from '@/lib/server/audio/track-store';
-import { campaignMapMaxSide } from '@/lib/server/battle-maps/campaign-limits';
-import {
-    getMap,
-    getMapMeta,
-    lockMapRow,
-} from '@/lib/server/battle-maps/library-service';
+import { lockMapRow } from '@/lib/server/battle-maps/library-service';
 import {
     assertParticipantSources,
     sourceIdsOf,
 } from '@/lib/server/battles/participant-sources';
+import { linkedMapFor, relinkData } from '@/lib/server/battles/record-map';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { clearShowBattle } from '@/lib/server/show/show-store';
@@ -40,15 +36,8 @@ import {
     applyAudioCommand,
     commandNeedsLibrary,
 } from '@/lib/utils/audio/audio-command';
-import {
-    mergeLibraryHeader,
-    pruneOutOfBounds,
-} from '@/lib/utils/battle/map-storage/merge-header';
+import { headerWithZones } from '@/lib/utils/battle/map-storage/header-zones';
 import { withoutEdges } from '@/lib/utils/battle/map-storage/persisted-map';
-import {
-    headerForOtherMap,
-    materializeEdges,
-} from '@/lib/utils/battle/map-storage/relink-scene';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { BattleAudioCommand, BattleAudioState } from '@/types/audio';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -66,6 +55,7 @@ export const patchBattleSchema = z
         participants: createBattleSchema.shape.participants.optional(),
         map: battleMapSchema.nullable().optional(),
         mapId: z.string().min(1).nullable().optional(),
+        startZones: startZonesSchema.nullable().optional(),
         turnTimerSeconds: turnTimerSecondsSchema.nullable().optional(),
     })
     .strict()
@@ -138,93 +128,6 @@ async function mapForWrite(
     return { ...map, background: bg.background ?? null };
 }
 
-type LinkedMapDb = Parameters<typeof getMapMeta>[1] &
-    Parameters<typeof campaignMapMaxSide>[1];
-
-async function linkedMapFor(
-    db: LinkedMapDb,
-    campaignId: string,
-    mapId: string
-) {
-    const meta = await getMapMeta(mapId, db);
-
-    if (!meta || meta.campaignId !== campaignId)
-        throw new ContentError(API_ERRORS.BATTLE_MAP_NOT_FOUND, 404);
-
-    if (
-        Math.max(meta.cols, meta.rows) >
-        (await campaignMapMaxSide(campaignId, db))
-    )
-        throw new ContentError(API_ERRORS.BATTLE_MAP_TOO_LARGE, 422);
-
-    return {
-        mapId,
-        version: meta.version,
-        header: toInputJson(meta.header),
-    };
-}
-
-type PinnedMap = BattleMapConfig | null;
-
-/** The new map columns for a PATCH that rebinds, re-pins or unlinks the library map of a prepared battle. */
-async function relinkData(
-    db: LinkedMapDb,
-    campaignId: string,
-    row: BattleScene,
-    pinned: PinnedMap,
-    mapId: string | null
-) {
-    if (mapId === null) {
-        if (!row.mapId) return null;
-
-        const lib = await getMap(row.mapId, row.mapVersion ?? undefined);
-
-        if (!lib) throw new ContentError(API_ERRORS.BATTLE_MAP_NOT_FOUND, 404);
-
-        if (Math.max(lib.cols, lib.rows) > MAP_LIMITS.photoMaxSide)
-            throw new ContentError(API_ERRORS.BATTLE_MAP_TOO_LARGE, 422);
-
-        const inline = materializeEdges(
-            pinned ?? (lib.map as BattleMapConfig),
-            lib
-        );
-
-        if (!inline)
-            throw new ContentError(API_ERRORS.BATTLE_MAP_TOO_MANY_EDGES, 422);
-
-        return {
-            map: toInputJson(inline),
-            mapId: null,
-            mapVersion: null,
-        };
-    }
-
-    const linked = await linkedMapFor(db, campaignId, mapId);
-
-    const library = storedRecord<BattleMapConfig>().parse(linked.header);
-
-    let header = headerForOtherMap(pinned, library);
-
-    if (row.mapId === mapId && pinned) {
-        const old =
-            row.mapVersion === linked.version
-                ? library
-                : ((await getMap(mapId, row.mapVersion ?? undefined))?.map as
-                      | BattleMapConfig
-                      | undefined);
-
-        header = pruneOutOfBounds(
-            mergeLibraryHeader(old ?? withoutEdges(pinned), library, pinned)
-        );
-    }
-
-    return {
-        map: toInputJson(header),
-        mapId,
-        mapVersion: linked.version,
-    };
-}
-
 /** HTTP uploads keep their established lifecycle outside the database lock. */
 export async function prepareHttpBattleRecord(
     campaignId: string,
@@ -282,7 +185,11 @@ async function createBattleRecord(
         db: Pick<Prisma.TransactionClient, 'battleScene'>,
         linked?: Awaited<ReturnType<typeof linkedMapFor>>
     ) => {
-        const stored = linked ? linked.header : map;
+        const stored = linked
+            ? headerWithZones(linked.header, data.startZones)
+            : map
+              ? headerWithZones(toInputJson(map), data.startZones)
+              : map;
 
         return db.battleScene.create({
             data: {
@@ -365,6 +272,7 @@ async function patchBattleRecord(
     const {
         map: rawMap,
         mapId: relinkId,
+        startZones,
         ...rest
     } = input as z.infer<typeof patchBattleSchema>;
 
@@ -400,6 +308,12 @@ async function patchBattleRecord(
 
     const unlink = row.mapId && map === null;
 
+    const zonesOnly = map === undefined && startZones !== undefined && row.map;
+
+    const source = zonesOnly ? row.map : map;
+
+    const header = source ? headerWithZones(source, startZones) : source;
+
     const save = (
         db: Pick<Prisma.TransactionClient, 'battleScene' | 'battleMapState'>,
         relink?: Awaited<ReturnType<typeof relinkData>>
@@ -412,10 +326,13 @@ async function patchBattleRecord(
                     participants: toInputJson(rest.participants),
                 }),
                 ...(relink
-                    ? relink
+                    ? {
+                          ...relink,
+                          map: headerWithZones(relink.map, startZones),
+                      }
                     : {
-                          ...(map !== undefined && {
-                              map: map ?? Prisma.DbNull,
+                          ...(header !== undefined && {
+                              map: header ?? Prisma.DbNull,
                           }),
                           ...(unlink && { mapId: null, mapVersion: null }),
                       }),

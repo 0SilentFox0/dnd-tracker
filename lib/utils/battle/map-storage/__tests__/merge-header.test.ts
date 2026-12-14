@@ -76,6 +76,18 @@ describe('mergeLibraryHeader', () => {
         expect(out.motion).toBe('wind');
     });
 
+    it('startZones бою переживають перепін, навіть коли стара версія бібліотеки їх несе', () => {
+        const startZones = { ally: [{ x: 0, y: 0, w: 2, h: 2 }], enemy: [] };
+
+        const out = mergeLibraryHeader(
+            { ...base, startZones },
+            base,
+            { ...base, startZones }
+        );
+
+        expect(out.startZones).toEqual(startZones);
+    });
+
     it('walls/bars не потрапляють у шапку', () => {
         const out = mergeLibraryHeader(base, base, {
             ...base,

@@ -78,6 +78,7 @@
     "tabs": {
       "participants": "Participants",
       "map": "Map",
+      "placement": "Placement",
       "plan": "Battle plan"
     },
     "saveChanges": "Save changes",
@@ -316,6 +317,7 @@
     "missingCr": "No CR, not counted: {names}"
   },
   "validation": {
+    "startsTooMany": "Too many start positions for this participant",
     "tooManyMarks": "Too many marks",
     "illusionDuplicate": "A hero cannot be in two illusion pairs",
     "background": "Background: an https link, a file or a built-in background is required",
@@ -390,6 +392,51 @@
       "dpr": "Expected damage per round",
       "hp": "Hit points",
       "kpi": "Overall combat rating used for balance"
+    }
+  },
+  "placement": {
+    "needMapAndRoster": "Add a map and a roster first",
+    "toolbar": "Placement",
+    "auto": "Place automatically",
+    "autoLoading": "The map is still loading",
+    "clear": "Clear",
+    "progress": "Placed {placed} of {total}",
+    "outOfMap": "{count, plural, one {# participant is off the map} other {# participants are off the map}}",
+    "mapLabel": "Placement map",
+    "keys": "Arrow keys move the cursor, Enter places the selected participant, Esc clears the selection.",
+    "trayLabel": "Unplaced participants",
+    "allPlaced": "Everyone is placed",
+    "select": "Select {name}",
+    "side": {
+      "ally": "Allies",
+      "enemy": "Enemies"
+    },
+    "announce": {
+      "cell": "Cell {x}, {y}",
+      "placed": "{name}: cell {x}, {y}",
+      "outsideZone": "Outside the start zone"
+    },
+    "zones": {
+      "label": "Start zones",
+      "draw": {
+        "ally": "Ally zone",
+        "enemy": "Enemy zone"
+      },
+      "clear": "Clear zones",
+      "drawHint": "Drag on the map, or use arrows and Enter for two corners. Esc cancels.",
+      "side": {
+        "ally": "allies",
+        "enemy": "enemies"
+      },
+      "item": "Zone of {side}: {w}×{h}, cell {x}, {y}",
+      "remove": "Remove zone of {side} {n}",
+      "removeShort": "Remove",
+      "full": "Limit reached: {max} zones per side. Remove a zone to draw a new one.",
+      "announce": {
+        "anchor": "Corner at {x}, {y}",
+        "added": "Zone {w}×{h} added",
+        "cancelled": "Cancelled"
+      }
     }
   }
 }

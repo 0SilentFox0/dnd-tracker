@@ -79,4 +79,23 @@ describe('useBattleForm create and start', () => {
         expect(h.start).not.toHaveBeenCalled();
         expect(h.push).toHaveBeenCalledWith('/campaigns/c/dm/battles/b1');
     });
+
+    it('sends startZones of the own map in the create payload', () => {
+        const zones = { ally: [{ x: 0, y: 0, w: 2, h: 2 }], enemy: [] };
+
+        const map = { cols: 8, rows: 8, background: null, opacity: 1, startZones: zones };
+
+        const { result } = renderHook(() =>
+            useBattleForm({
+                campaignId: 'c',
+                formData: { name: 'B', description: '', turnTimerSeconds: null },
+                participants,
+                map: map as never,
+            })
+        );
+
+        result.current.actions.submit({ preventDefault: vi.fn() } as never);
+
+        expect(h.create.mock.calls[0][0].map.startZones).toEqual(zones);
+    });
 });

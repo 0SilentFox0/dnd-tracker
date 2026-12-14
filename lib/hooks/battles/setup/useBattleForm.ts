@@ -26,6 +26,7 @@ interface UseBattleFormParams {
     };
     participants: BattlePreparationParticipant[];
     map?: BattleMapConfig | null;
+    startZones?: BattleMapConfig['startZones'];
     library?: { mapId: string | null; isLinked: boolean; unlink?: boolean };
 }
 
@@ -35,6 +36,7 @@ export function useBattleForm({
     formData,
     participants,
     map,
+    startZones,
     library,
 }: UseBattleFormParams) {
     const libraryMapId = library?.mapId;
@@ -73,17 +75,19 @@ export function useBattleForm({
                 return;
             }
 
+            const zones = battleId ? (startZones ?? null) : startZones;
+
             const body = {
                 name: formData.name,
                 description: formData.description,
                 participants,
                 turnTimerSeconds: formData.turnTimerSeconds,
                 ...(isLinked
-                    ? {}
+                    ? { startZones: zones }
                     : unlink
-                      ? { mapId: null }
+                      ? { mapId: null, startZones: zones }
                       : libraryMapId
-                        ? { mapId: libraryMapId }
+                        ? { mapId: libraryMapId, startZones: zones }
                         : { map: map ?? null }),
             };
 
@@ -141,6 +145,7 @@ export function useBattleForm({
             formData.turnTimerSeconds,
             participants,
             map,
+            startZones,
             libraryMapId,
             isLinked,
             unlink,

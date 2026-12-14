@@ -29,6 +29,11 @@ export {
     type ParticipantActions,
     type ParticipantSelection,
 } from './setup/useBattleParticipants';
+export { useBattlePlacement } from './setup/useBattlePlacement';
+export {
+    placementTabShown,
+    type PlacementTiles,
+} from './setup/useBattlePlacementMap';
 export {
     type BattleSetup,
     type BattleSetupInitial,
@@ -44,7 +49,14 @@ export {
     type GridCalibrationController,
     useGridCalibration,
 } from './setup/useGridCalibration';
+export { usePlacementInput } from './setup/usePlacementInput';
+export {
+    usePlacementZones,
+    type ZoneKeyEvent,
+    type ZoneMode,
+} from './setup/usePlacementZones';
 export { useSetupUnitsFilter } from './setup/useSetupUnitsFilter';
+export { useStartZoneDraw } from './setup/useStartZoneDraw';
 export { type BattleActionOptions, useBattleAction } from './useBattleAction';
 export { useBattleBriefs } from './useBattleBriefs';
 export {

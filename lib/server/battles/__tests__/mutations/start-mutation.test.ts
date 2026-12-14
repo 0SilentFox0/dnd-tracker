@@ -175,4 +175,27 @@ describe('start mutation', () => {
             rules
         );
     });
+
+    it('clears startZones from the scene map on start', async () => {
+        const zones = { ally: [{ x: 0, y: 0, w: 1, h: 1 }], enemy: [] };
+
+        const map = { cols: 4, rows: 4, background: null, opacity: 1, startZones: zones };
+
+        const build = vi.fn(async () => ({
+            order: [createMockParticipant()],
+            reserve: [],
+            triggerLogEntries: [],
+        }));
+
+        const out = await createStartMutation(build)({
+            ...ctx,
+            meta: { ...ctx.meta, map },
+        } as never);
+
+        expect(out.scene?.map).toEqual({ cols: 4, rows: 4, background: null, opacity: 1 });
+
+        const plain = await createStartMutation(build)(ctx);
+
+        expect(plain.scene).not.toHaveProperty('map');
+    });
 });

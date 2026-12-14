@@ -56,6 +56,18 @@ describe('useBattleForm library map payload', () => {
         expect('map' in body).toBe(false);
     });
 
+    it('sends startZones beside mapId for a library map, never a map', () => {
+        const startZones = { ally: [{ x: 0, y: 0, w: 2, h: 2 }], enemy: [] };
+
+        submit({ startZones, library: { mapId: 'm1', isLinked: false } });
+
+        const body = h.create.mock.calls[0][0];
+
+        expect(body.mapId).toBe('m1');
+        expect(body.startZones).toBe(startZones);
+        expect('map' in body).toBe(false);
+    });
+
     it('sends map and no mapId without a library map', () => {
         submit({ library: { mapId: null, isLinked: false } });
 
@@ -65,24 +77,39 @@ describe('useBattleForm library map payload', () => {
         expect('mapId' in body).toBe(false);
     });
 
-    it('omits both when editing a linked battle', () => {
-        submit({ battleId: 'b1', library: { mapId: 'm1', isLinked: true } });
+    it('sends only startZones when editing a linked battle (null clears them)', () => {
+        const startZones = { ally: [], enemy: [{ x: 1, y: 1, w: 1, h: 1 }] };
+
+        submit({
+            battleId: 'b1',
+            startZones,
+            library: { mapId: 'm1', isLinked: true },
+        });
 
         const body = h.update.mock.calls[0][0];
 
         expect('map' in body).toBe(false);
         expect('mapId' in body).toBe(false);
+        expect(body.startZones).toBe(startZones);
+
+        submit({ battleId: 'b1', library: { mapId: 'm1', isLinked: true } });
+
+        expect(h.update.mock.calls[1][0].startZones).toBeNull();
     });
 
     it('sends mapId null when a linked battle switches to its own map', () => {
+        const startZones = { ally: [{ x: 0, y: 0, w: 1, h: 1 }], enemy: [] };
+
         submit({
             battleId: 'b1',
+            startZones,
             library: { mapId: null, isLinked: false, unlink: true },
         });
 
         const body = h.update.mock.calls[0][0];
 
         expect(body.mapId).toBeNull();
+        expect(body.startZones).toBe(startZones);
         expect('map' in body).toBe(false);
     });
 });

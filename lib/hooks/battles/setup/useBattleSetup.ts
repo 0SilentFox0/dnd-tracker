@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBattle } from '../useBattles';
 import { useBalanceSuggestions } from './useBalanceSuggestions';
@@ -8,10 +8,13 @@ import { useBattleForm } from './useBattleForm';
 import { useBattleLibraryMap } from './useBattleLibraryMap';
 import { useBattleMapEditor } from './useBattleMapEditor';
 import { useBattleParticipants } from './useBattleParticipants';
+import { useBattlePlacement } from './useBattlePlacement';
+import { useBattlePlacementMap } from './useBattlePlacementMap';
 import { useFairBalance } from './useFairBalance';
 import { useNewBattleData } from './useNewBattleData';
 import { useXpBalance } from './useXpBalance';
 
+import { ParticipantSourceType } from '@/lib/constants/battle';
 import { CharacterType } from '@/lib/constants/characters';
 import {
     useCampaignRules,
@@ -19,6 +22,8 @@ import {
 } from '@/lib/hooks/campaigns';
 import { hitModelOf } from '@/lib/utils/battle/balance/hit-model';
 import { sharedEnemyRace } from '@/lib/utils/battle/balance/setup';
+import type { StartSlot } from '@/lib/utils/battle/placement';
+import { clamp } from '@/lib/utils/common/clamp';
 import { fromJson } from '@/lib/utils/common/json';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { FALLBACK_SYSTEM_KEY } from '@/lib/utils/rules/systems/catalog';
@@ -41,7 +46,8 @@ export interface BattleSetupInitial {
 export function useBattleSetup(
     campaignId: string,
     battleId?: string,
-    initial?: BattleSetupInitial
+    initial?: BattleSetupInitial,
+    placementActive = true
 ) {
     const [formData, setFormData] = useState({
         name: initial?.name ?? '',
@@ -73,11 +79,55 @@ export function useBattleSetup(
 
     const mapEditor = useBattleMapEditor(initial?.map);
 
+    const sizeOf = useCallback(
+        (slot: StartSlot) =>
+            slot.type === ParticipantSourceType.UNIT
+                ? clamp(units.find((u) => u.id === slot.id)?.gridSize ?? 1, 1, 4)
+                : 1,
+        [units]
+    );
+
     const libraryMap = useBattleLibraryMap(campaignId, {
         linked: initial?.mapRef,
         isEdit: !!battleId,
         status: initial?.status,
         hadMap: !!initial?.map,
+    });
+
+    const { setStartZones } = mapEditor.actions;
+
+    const pickedMap = useRef(libraryMap.selectedId);
+
+    useEffect(() => {
+        if (pickedMap.current === libraryMap.selectedId) return;
+
+        pickedMap.current = libraryMap.selectedId;
+
+        if (libraryMap.selectedId === null && libraryMap.isChanged) return;
+
+        setStartZones(undefined);
+    }, [libraryMap.selectedId, libraryMap.isChanged, setStartZones]);
+
+    const formZones = mapEditor.state.map.startZones;
+
+    const {
+        map: placementMap,
+        tiles: placementTiles,
+        ready: placementReady,
+    } = useBattlePlacementMap({
+        campaignId,
+        library: libraryMap,
+        own: mapEditor.state.value,
+        initialMap: initial?.map,
+        linkedVersion: initial?.mapRef?.version,
+        zones: formZones,
+        enabled: placementActive,
+    });
+
+    const placement = useBattlePlacement({
+        participants,
+        map: placementMap,
+        sizeOf,
     });
 
     const form = useBattleForm({
@@ -86,6 +136,7 @@ export function useBattleSetup(
         formData,
         participants: participants.list,
         map: mapEditor.state.value,
+        startZones: formZones,
         library: {
             mapId: libraryMap.selectedId,
             isLinked: libraryMap.isLinked,
@@ -137,6 +188,11 @@ export function useBattleSetup(
             npcCharacters,
         },
         participants,
+        placement,
+        placementMap,
+        placementTiles,
+        placementReady,
+        sizeOf,
         balance,
         form,
         mapEditor,

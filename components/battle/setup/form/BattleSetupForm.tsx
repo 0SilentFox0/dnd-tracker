@@ -12,6 +12,7 @@ import { AutopickCard } from '../participants/AutopickCard';
 import { ParticipantCatalog } from '../participants/ParticipantCatalog';
 import { RosterBoard } from '../participants/RosterBoard';
 import { RosterPhoneBar } from '../participants/RosterPhoneBar';
+import { PlacementStep } from '../placement/PlacementStep';
 import { SetupHeader } from './SetupHeader';
 import { SetupSummary } from './SetupSummary';
 
@@ -28,6 +29,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import {
     type BattleSetup,
     type BattleSetupInitial,
+    placementTabShown,
     useBattleSetup,
     useBattleSetupInitial,
     useBattleSetupView,
@@ -178,15 +180,20 @@ function BattleSetupLayout({
 }: BattleSetupFormProps & { initial?: BattleSetupInitial }) {
     const t = useTranslations('battleSetup.form');
 
-    const setup = useBattleSetup(campaignId, battleId, initial);
+    const [tab, setTab] = useState<BattleFormTabId>(
+        BATTLE_FORM_TAB.participants
+    );
+
+    const [placementOpened, setPlacementOpened] = useState(false);
+
+    if (tab === BATTLE_FORM_TAB.placement && !placementOpened)
+        setPlacementOpened(true);
+
+    const setup = useBattleSetup(campaignId, battleId, initial, placementOpened);
 
     const tActions = useTranslations('common.actions');
 
     const tPlan = useTranslations('battlePlan');
-
-    const [tab, setTab] = useState<BattleFormTabId>(
-        BATTLE_FORM_TAB.participants
-    );
 
     const isEdit = !!battleId;
 
@@ -203,6 +210,18 @@ function BattleSetupLayout({
     };
 
     const map = mapSummary(setup);
+
+    const { placementMap } = setup;
+
+    const showPlacement = placementTabShown(
+        !!libraryMap.selectedId,
+        placementMap
+    );
+
+    const activeTab =
+        tab === BATTLE_FORM_TAB.placement && !showPlacement
+            ? BATTLE_FORM_TAB.map
+            : tab;
 
     const tabs: HudTab<BattleFormTabId>[] = [
         {
@@ -234,6 +253,27 @@ function BattleSetupLayout({
                 </div>
             ),
         },
+        ...(!showPlacement
+            ? []
+            : [
+                  {
+                      id: BATTLE_FORM_TAB.placement,
+                      label: t('tabs.placement'),
+                      content: (
+                          <div inert={locked} className="min-w-0">
+                              <PlacementStep
+                                  placement={setup.placement}
+                                  map={placementMap}
+                                  tiles={setup.placementTiles}
+                                  roster={setup.data}
+                                  sizeOf={setup.sizeOf}
+                                  setZones={setup.mapEditor.actions.setStartZones}
+                                  ready={setup.placementReady}
+                              />
+                          </div>
+                      ),
+                  },
+              ]),
         {
             id: BATTLE_FORM_TAB.plan,
             label: t('tabs.plan'),
@@ -338,7 +378,7 @@ function BattleSetupLayout({
                 id={formId}
                 onSubmit={onSubmit}
                 tabs={tabs}
-                tab={tab}
+                tab={activeTab}
                 onTabChange={setTab}
             />
         </HudFormPage>

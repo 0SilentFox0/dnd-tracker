@@ -350,6 +350,30 @@ describe('writeBattleRecord: patch mapId (перепривʼязка)', () => {
         expect(map.terrain).toEqual({ '0:0': { kind: 'hazard' } });
     });
 
+    it('null з startZones: нові зони замінюють старі зони шапки', async () => {
+        mocks.findUnique.mockResolvedValue(
+            row({
+                map: {
+                    ...header,
+                    startZones: { ally: [{ x: 0, y: 0, w: 1, h: 1 }], enemy: [] },
+                },
+            })
+        );
+
+        mocks.getMap.mockResolvedValue({ map: header, walls: [], bars: [] });
+
+        const startZones = { ally: [], enemy: [{ x: 1, y: 1, w: 2, h: 2 }] };
+
+        await patch({ mapId: null, startZones });
+
+        const [[{ data }]] = mocks.update.mock.calls as unknown as [
+            [{ data: { map: BattleMapConfig; mapId: null } }],
+        ];
+
+        expect(data.mapId).toBeNull();
+        expect(data.map.startZones).toEqual(startZones);
+    });
+
     it('null: ребра pinned-версії стають inline, привʼязка знята', async () => {
         mocks.getMap.mockResolvedValue({
             map: header,
@@ -407,5 +431,159 @@ describe('writeBattleRecord: patch mapId (перепривʼязка)', () => {
         await expect(patch({ mapId: 'm2', map: header })).rejects.toMatchObject(
             { status: 400 }
         );
+    });
+});
+
+const zones = {
+    ally: [{ x: 0, y: 0, w: 2, h: 2 }],
+    enemy: [{ x: 18, y: 8, w: 5, h: 5 }],
+};
+
+describe('writeBattleRecord: startZones з бібліотечною картою', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.assert.mockResolvedValue(undefined);
+        mocks.getMapMeta.mockResolvedValue({
+            campaignId: 'c1',
+            version: 4,
+            ...size,
+            header,
+        });
+    });
+
+    it('create: зони йдуть у шапку бою (обрізані), бібліотечна шапка без них', async () => {
+        await writeBattleRecord(
+            'c1',
+            'u1',
+            'create',
+            undefined,
+            { name: 'B', participants: [], mapId: 'm1', startZones: zones },
+            undefined,
+            true
+        );
+
+        expect(mocks.create).toHaveBeenCalledWith({
+            data: expect.objectContaining({
+                map: {
+                    ...header,
+                    startZones: {
+                        ally: zones.ally,
+                        enemy: [{ x: 18, y: 8, w: 2, h: 2 }],
+                    },
+                },
+                mapId: 'm1',
+            }),
+        });
+        expect(header).not.toHaveProperty('startZones');
+    });
+
+    describe('patch', () => {
+        const patch = (body: unknown) =>
+            writeBattleRecord('c1', 'u1', 'patch', 'b1', body, undefined, true);
+
+        const row = (over: Record<string, unknown> = {}) => ({
+            id: 'b1',
+            campaignId: 'c1',
+            version: 2,
+            status: 'prepared',
+            participants: [],
+            mapId: 'm1',
+            mapVersion: 4,
+            map: { ...header, startZones: zones },
+            ...over,
+        });
+
+        beforeEach(() => {
+            mocks.findUnique.mockResolvedValue(row());
+        });
+
+        const written = () =>
+            (
+                mocks.update.mock.calls[0] as unknown as [
+                    { data: { map: Record<string, unknown> } },
+                ]
+            )[0].data.map;
+
+        it('лише зони: замінює зони в шапці бою, решту лишає', async () => {
+            const next = { ally: [{ x: 3, y: 3, w: 1, h: 1 }], enemy: [] };
+
+            await patch({ startZones: next });
+
+            expect(written()).toEqual({ ...header, startZones: next });
+            expect(mocks.update).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    data: expect.not.objectContaining({
+                        mapId: expect.anything(),
+                    }),
+                })
+            );
+        });
+
+        it('startZones: null знімає зони', async () => {
+            await patch({ startZones: null });
+
+            expect(written()).toEqual(header);
+        });
+
+        it('без startZones і без map зони не чіпаються', async () => {
+            await patch({ name: 'X' });
+
+            expect(mocks.update.mock.calls[0]).toBeDefined();
+            expect(
+                (mocks.update.mock.calls[0] as unknown as [{ data: object }])[0]
+                    .data
+            ).not.toHaveProperty('map');
+        });
+
+        it('інша карта: старі зони скидаються, нові приймаються й обрізаються', async () => {
+            await patch({ mapId: 'm2' });
+
+            expect(written()).toEqual(header);
+
+            mocks.update.mockClear();
+            mocks.getMapMeta.mockResolvedValue({
+                campaignId: 'c1',
+                version: 5,
+                cols: 10,
+                rows: 10,
+                header: { ...header, cols: 10, rows: 10 },
+            });
+
+            await patch({ mapId: 'm2', startZones: zones });
+
+            expect(written().startZones).toEqual({
+                ally: zones.ally,
+                enemy: [],
+            });
+        });
+
+        it('та сама карта зменшилась: зони поза межами обрізаються', async () => {
+            mocks.getMapMeta.mockResolvedValue({
+                campaignId: 'c1',
+                version: 5,
+                cols: 10,
+                rows: 10,
+                header: { ...header, cols: 10, rows: 10 },
+            });
+            mocks.findUnique.mockResolvedValue(
+                row({
+                    map: {
+                        ...header,
+                        startZones: {
+                            ally: [{ x: 0, y: 0, w: 2, h: 2 }],
+                            enemy: [{ x: 15, y: 0, w: 3, h: 3 }],
+                        },
+                    },
+                })
+            );
+            mocks.getMap.mockResolvedValue({ map: header });
+
+            await patch({ mapId: 'm1' });
+
+            expect(written().startZones).toEqual({
+                ally: [{ x: 0, y: 0, w: 2, h: 2 }],
+                enemy: [],
+            });
+        });
     });
 });

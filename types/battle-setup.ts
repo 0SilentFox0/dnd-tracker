@@ -1,9 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import {
-    ParticipantSide,
-    type ParticipantSourceTypeValue,
-} from '@/lib/constants/battle';
 import type { XpDifficulty } from '@/lib/utils/battle/balance/xp-budget';
+import type { BattlePreparationParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
@@ -22,6 +19,7 @@ export interface SetupUnit {
     raceName: string | null;
     avatar: string | null;
     level: number;
+    gridSize?: number;
 }
 
 export interface AllyStats {
@@ -90,14 +88,10 @@ export interface UnitEntityStats extends EntityStats {
 export interface CreateBattleData {
     name: string;
     description?: string;
-    participants: Array<{
-        id: string;
-        type: ParticipantSourceTypeValue;
-        side: ParticipantSide;
-        quantity?: number;
-    }>;
+    participants: BattlePreparationParticipant[];
     map?: BattleMapConfig | null;
     mapId?: string;
+    startZones?: BattleMapConfig['startZones'];
     turnTimerSeconds?: number | null;
 }
 

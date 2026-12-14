@@ -1312,3 +1312,77 @@ describe('battle plan visibility', () => {
         ).not.toContain('turn-started');
     });
 });
+
+describe('початкові позиції: видимість', () => {
+    const starts = [{ x: 1, y: 1 }];
+
+    const zones = { ally: [{ x: 0, y: 0, w: 1, h: 1 }], enemy: [] };
+
+    const prepared = { ...scene, status: 'prepared' as const };
+
+    const log = { mode: 'append' as const, entries: [] };
+
+    const planned = {
+        ...meta,
+        setup: [
+            { id: 'u1', type: 'unit' as const, side: ParticipantSide.ALLY, quantity: 1, starts },
+        ],
+        map: { cols: 4, rows: 4, background: null, opacity: 1, startZones: zones },
+    };
+
+    it('GET/SSR: гравець не бачить starts і startZones', () => {
+        const b = toBattleResponse({ meta: planned }, prepared, [], [], log, { isDM: false });
+
+        expect(b.participants[0]).not.toHaveProperty('starts');
+        expect(b.map).not.toHaveProperty('startZones');
+    });
+
+    it('GET/SSR: DM бачить starts і startZones', () => {
+        const b = toBattleResponse({ meta: planned }, prepared, [], [], log, { isDM: true });
+
+        expect(b.participants[0]).toHaveProperty('starts', starts);
+        expect(b.map).toHaveProperty('startZones', zones);
+    });
+
+    const delta = {
+        battleId: 'b1',
+        version: 4,
+        upserted: [],
+        log: [],
+        setup: planned.setup,
+        scene: { map: planned.map },
+    } as unknown as ClientBattleDelta;
+
+    it('дельта для гравця (Pusher і відповідь мутації): без starts і startZones', () => {
+        const out = redactDeltaForPlayers(delta, [], DEFAULT_RULES);
+
+        expect(out.changed).toBe(true);
+        expect(out.delta.setup?.[0]).not.toHaveProperty('starts');
+        expect(out.delta.scene?.map).not.toHaveProperty('startZones');
+    });
+
+    it('buildPusherMessages: публічний канал без, DM-канал з', () => {
+        const messages = buildPusherMessages({
+            before: prepared,
+            after: prepared,
+            participants: [],
+            rules: DEFAULT_RULES,
+            delta,
+        });
+
+        const [pub, dm] = messages;
+
+        expect(JSON.stringify(pub.payload)).not.toContain('startZones');
+        expect(JSON.stringify(pub.payload)).not.toContain('starts');
+        expect(JSON.stringify(dm.payload)).toContain('startZones');
+        expect(JSON.stringify(dm.payload)).toContain('starts');
+    });
+
+    it('дельта для DM-глядача не змінюється', () => {
+        const out = redactDeltaForPlayers(delta, [], DEFAULT_RULES, {
+            isDM: true,
+        } as never);
+
+        expect(out.delta.scene?.map).toHaveProperty('startZones');
+    });
+});

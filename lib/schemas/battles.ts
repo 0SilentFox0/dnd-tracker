@@ -3,8 +3,6 @@ import { z } from 'zod';
 import {
     HAZARD_DICE_PATTERN,
     MAP_EDGES_PER_OP,
-    ParticipantSide,
-    ParticipantSourceType,
     TURN_TIMER_RANGE,
 } from '@/lib/constants/battle';
 import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
@@ -13,6 +11,10 @@ import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
 import { MAP_BIOMES } from '@/lib/constants/map-biomes';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import {
+    setupParticipantSchema,
+    startZonesSchema,
+} from '@/lib/schemas/battle-starts';
 import {
     cellKeySchema,
     edgeKeySchema,
@@ -91,6 +93,7 @@ export const battleMapObject = z.object({
         })
         .optional(),
     opacity: z.number().min(0).max(1),
+    startZones: startZonesSchema.optional(),
     blocked: terrainCells.optional(),
     sightBlocked: terrainCells.optional(),
     terrain: z
@@ -274,20 +277,10 @@ export const createBattleSchema = z
     .object({
         name: z.string().min(1).max(100),
         description: z.string().optional(),
-        participants: z.array(
-            z.object({
-                id: z.string(),
-                type: z.enum([
-                    ParticipantSourceType.CHARACTER,
-                    ParticipantSourceType.UNIT,
-                ]),
-                side: z.enum([ParticipantSide.ALLY, ParticipantSide.ENEMY]),
-                quantity: z.number().min(1).optional(),
-                reserved: z.number().int().min(0).optional(),
-            })
-        ),
+        participants: z.array(setupParticipantSchema),
         map: battleMapSchema.nullable().optional(),
         mapId: z.string().min(1).optional(),
+        startZones: startZonesSchema.optional(),
         turnTimerSeconds: turnTimerSecondsSchema.nullable().optional(),
     })
     .refine((d) => !(d.map && d.mapId), {
@@ -335,7 +328,6 @@ const attackBodyShape = {
     useInspiration: z.boolean().optional(),
     system: systemInputSchema.optional(),
     secondRoll: z.number().int().min(1).max(100).optional(),
-    // Cunning Strike (Rogue): effects instead of Sneak Attack dice
     cunningStrike: z
         .array(z.enum(STRIKE_RIDER_EFFECTS))
         .min(1)

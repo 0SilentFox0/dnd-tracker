@@ -1,6 +1,12 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import {
+    type SetStateAction,
+    useCallback,
+    useMemo,
+    useReducer,
+    useState,
+} from 'react';
 
 import { NO_PLAYABLE_NOTICE } from './mapEditorNotices';
 import { useMapBackground } from './useMapBackground';
@@ -38,6 +44,7 @@ import {
     withPlainGrid,
 } from '@/lib/utils/battle/grid';
 import type { MapModeKey } from '@/lib/utils/battle/modes';
+import { withClippedZones } from '@/lib/utils/battle/placement';
 import type {
     BattleMapConfig,
     GridPoint,
@@ -66,6 +73,29 @@ export {
     NO_PLAYABLE_NOTICE,
 } from './mapEditorNotices';
 
+// zones follow their map: a resize clips them, another grid kind or background drops them; a caller that supplies new zones keeps them
+function mapReducer(
+    prev: BattleMapConfig,
+    action: SetStateAction<BattleMapConfig>
+): BattleMapConfig {
+    const next = typeof action === 'function' ? action(prev) : action;
+
+    if (!next.startZones || next.startZones !== prev.startZones) return next;
+
+    if (
+        prev.gridType !== next.gridType ||
+        prev.background !== next.background
+    ) {
+        const { startZones: _zones, ...rest } = next;
+
+        return rest;
+    }
+
+    return prev.cols === next.cols && prev.rows === next.rows
+        ? next
+        : withClippedZones(next);
+}
+
 export function useBattleMapEditor(
     initial: BattleMapConfig | null | undefined,
     {
@@ -74,8 +104,10 @@ export function useBattleMapEditor(
 ) {
     const [enabled, setEnabledState] = useState(Boolean(initial));
 
-    const [map, setMap] = useState<BattleMapConfig>(
-        () => initial ?? { ...DEFAULT_BATTLE_MAP }
+    const [map, setMap] = useReducer(
+        mapReducer,
+        initial,
+        (init) => init ?? { ...DEFAULT_BATTLE_MAP }
     );
 
     const [margins, setMarginsState] = useState<Margins>(() =>
@@ -194,6 +226,14 @@ export function useBattleMapEditor(
         setTool: setToolState,
         setNotice,
     });
+
+    const setStartZones = useCallback(
+        (startZones: BattleMapConfig['startZones']) =>
+            setMap(({ startZones: _zones, ...m }) =>
+                startZones ? { ...m, startZones } : m
+            ),
+        []
+    );
 
     const lookController = useLocalLookController({ map, setMap });
 
@@ -331,6 +371,7 @@ export function useBattleMapEditor(
             setMode,
             setGridType,
             setBiome,
+            setStartZones,
             onStroke,
         },
     };

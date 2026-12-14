@@ -42,10 +42,14 @@ export function useBattleMaps(
     });
 }
 
-export function useBattleMap(campaignId: string, mapId: string) {
+export function useBattleMap(
+    campaignId: string,
+    mapId: string,
+    enabled = true
+) {
     return useQuery({
         queryKey: battleMapKeys.detail(campaignId, mapId),
-        queryFn: () => getBattleMap(campaignId, mapId),
+        queryFn: enabled ? () => getBattleMap(campaignId, mapId) : skipToken,
         staleTime: 0,
     });
 }

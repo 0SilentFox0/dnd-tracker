@@ -15,7 +15,7 @@ import type { GridKind } from '@/types/battle-grid';
 
 const side = mapSide(MAP_LIMITS.tileMaxSide);
 
-const headerSchema = battleMapObject.omit({ walls: true, bars: true }).extend({
+const headerSchema = battleMapObject.omit({ walls: true, bars: true, startZones: true }).extend({
     cols: side,
     rows: side,
     background: mapBackgroundSchema,

@@ -13,6 +13,13 @@ import type { ModeView } from '@/lib/utils/battle/modes/types';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { ActiveEffect } from '@/types/battle';
 
+export interface StartRect {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
 export interface GridPoint {
     x: number;
     y: number;
@@ -126,6 +133,7 @@ export interface BattleMapConfig {
         license: 'CC-BY-SA-4.0';
     };
     opacity: number;
+    startZones?: { ally: StartRect[]; enemy: StartRect[] };
     blocked?: string[];
     sightBlocked?: string[];
     terrain?: Record<string, TerrainCell>;
@@ -380,6 +388,8 @@ export interface BattleMapView {
     aim?: GridPoint | null;
     pulseFrom?: GridPoint | null;
     hud?: Map<string, { exact: boolean }>;
+    /** no HP bar / hover tip on tokens (setup previews of filler participants) */
+    hideHud?: boolean;
     returnId?: string | null;
     pendingStroke?: ReadonlySet<string>;
     round?: number;
@@ -387,6 +397,7 @@ export interface BattleMapView {
     effects?: ReadonlyMap<string, readonly ActiveEffect[]>;
     mode?: ModeView | null;
     cellFeet?: number;
+    zones?: { ally: StartRect[]; enemy: StartRect[] };
 }
 
 export interface BattleMapActions {

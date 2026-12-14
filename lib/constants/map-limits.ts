@@ -23,3 +23,5 @@ export const MAP_LIMITS = {
     // temporary until battle stages C/D allow larger maps on the board
     battleMaxSide: 60,
 } as const;
+
+export const START_ZONES_MAX = 8;
