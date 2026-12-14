@@ -11,6 +11,7 @@ import { MaterialPicker } from '@/components/dice-style/MaterialPicker';
 import { PresetGrid } from '@/components/dice-style/PresetGrid';
 import { HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
+import { SaveButton } from '@/components/ui/save-button';
 import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
 import {
     useDiceStyle,
@@ -18,6 +19,7 @@ import {
     useResetDiceStyle,
     useSaveDiceStyle,
 } from '@/lib/hooks/account';
+import { useSaveStatus } from '@/lib/hooks/common';
 import type { DiceStyle } from '@/types/dice-style';
 
 function DiceStyleForm({ initial }: { initial: DiceStyle }) {
@@ -27,15 +29,14 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
 
     const saving = useSaveDiceStyle();
 
+    const saveStatus = useSaveStatus();
+
     const resetting = useResetDiceStyle();
 
     const onSave = async () => {
-        try {
-            await saving.save(draft);
-            actions.reset(draft);
-        } catch {
-            // surfaced through saving.error
-        }
+        const ok = await saveStatus.track(() => saving.save(draft));
+
+        if (ok) actions.reset(draft);
     };
 
     const onReset = async () => {
@@ -70,17 +71,15 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
                     >
                         {t('actions.reset')}
                     </Button>
-                    <Button
+                    <SaveButton
                         type="button"
                         size="lg"
                         className="gold-inner hud-sc min-w-52 rounded-lg bg-gradient-to-b from-hud-accent-fg to-hud-accent-2 text-xl disabled:opacity-50"
-                        disabled={!dirty || saving.isPending}
+                        status={saveStatus.status}
+                        dirty={dirty}
+                        label={t('actions.save')}
                         onClick={() => void onSave()}
-                    >
-                        {saving.isPending
-                            ? t('actions.saving')
-                            : t('actions.save')}
-                    </Button>
+                    />
                 </>
             }
         >

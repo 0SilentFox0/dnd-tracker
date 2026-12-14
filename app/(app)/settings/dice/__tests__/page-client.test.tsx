@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DiceStyleClient } from '../page-client';
@@ -75,6 +81,32 @@ describe('DiceStyleClient', () => {
 
         expect(save).toHaveBeenCalledWith(
             expect.objectContaining({ preset: null, ink: '#123456' })
+        );
+    });
+
+    it('shows «saved» after a successful save and disables the button again', async () => {
+        render(<DiceStyleClient />);
+
+        fireEvent.change(screen.getByLabelText('diceStyle.colors.ink'), {
+            target: { value: '#654321' },
+        });
+        fireEvent.click(
+            screen.getByRole('button', { name: 'diceStyle.actions.save' })
+        );
+
+        const saved = await screen.findByRole('button', {
+            name: 'common.actions.saved',
+        });
+
+        expect(saved).toHaveProperty('disabled', false);
+        await waitFor(
+            () =>
+                expect(
+                    screen.getByRole('button', {
+                        name: 'diceStyle.actions.save',
+                    })
+                ).toHaveProperty('disabled', true),
+            { timeout: 3500 }
         );
     });
 });

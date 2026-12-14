@@ -79,6 +79,7 @@ function Disclosure({
                 </AccordionPrimitive.Header>
                 <AccordionPrimitive.Content
                     forceMount
+                    data-slot="disclosure-content"
                     className={cn(
                         'data-[state=closed]:hidden',
                         contentClassName

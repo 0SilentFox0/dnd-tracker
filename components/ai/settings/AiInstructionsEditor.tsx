@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { SaveButton } from '@/components/ui/save-button';
 import { Textarea } from '@/components/ui/textarea';
 import { AI_LIMITS } from '@/lib/constants/ai';
+import { useSaveStatus } from '@/lib/hooks/common';
 
 interface AiInstructionsEditorProps {
     value: string;
@@ -21,18 +22,22 @@ export function AiInstructionsEditor({
 }: AiInstructionsEditorProps) {
     const t = useTranslations('ai');
 
-    const tc = useTranslations('common');
-
     const [draft, setDraft] = useState(value);
 
     const [saved, setSaved] = useState(value);
+
+    const saveStatus = useSaveStatus();
 
     const over = draft.length > AI_LIMITS.instructionsChars;
 
     const changed = draft.trim() !== saved.trim();
 
     const save = async () => {
-        if (await onSave(draft)) setSaved(draft);
+        const ok = await saveStatus.track(async () => {
+            if (!(await onSave(draft))) throw new Error('save failed');
+        });
+
+        if (ok) setSaved(draft);
     };
 
     return (
@@ -61,12 +66,12 @@ export function AiInstructionsEditor({
                 >
                     {draft.length} / {AI_LIMITS.instructionsChars}
                 </span>
-                <Button
+                <SaveButton
                     onClick={() => void save()}
-                    disabled={!changed || over || pending}
-                >
-                    {tc('actions.save')}
-                </Button>
+                    status={saveStatus.status}
+                    dirty={changed}
+                    disabled={over || pending}
+                />
             </div>
         </div>
     );

@@ -33,7 +33,8 @@ describe('ScenarioBar', () => {
         );
         expect(toggle).toHaveBeenCalled();
         expect(screen.getByRole('button', { name: 'Редагувати' })).toBeTruthy();
-        expect(screen.getByRole('button', { name: 'Ще' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Версії' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Ще' })).toBeNull();
 
         rerender(
             <ScenarioBar

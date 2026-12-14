@@ -78,6 +78,7 @@ export { type RailGroup, useRailGroups } from './useRailGroups';
 export { useReducedMotion } from './useReducedMotion';
 export { useRovingIndex } from './useRovingIndex';
 export { useRowKeys } from './useRowKeys';
+export { type SaveStatus, useSaveStatus } from './useSaveStatus';
 export { useScrollLock } from './useScrollLock';
 export { SEARCH_DEBOUNCE_MS, type SearchState, useSearch } from './useSearch';
 export { useSetLocale } from './useSetLocale';

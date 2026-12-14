@@ -50,6 +50,10 @@ describe('AiInstructionsEditor', () => {
         fireEvent.click(save());
 
         expect(onSave).toHaveBeenCalledWith('Говори архаїчно');
-        await waitFor(() => expect(save().disabled).toBe(true));
+        await waitFor(() =>
+            expect(
+                screen.getByRole('button', { name: 'common.actions.saved' })
+            ).toBeTruthy()
+        );
     });
 });
