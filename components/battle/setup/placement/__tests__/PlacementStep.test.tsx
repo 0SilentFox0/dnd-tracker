@@ -154,19 +154,35 @@ describe('PlacementStep', () => {
         expect(screen.getByTestId(/^token-/).getAttribute('data-at')).toBe('2,2');
     });
 
-    it('moves a token by dragging it onto a cell', () => {
+    it('ignores keys bubbling from focusable children', () => {
         render(<Harness />);
 
         fireEvent.click(screen.getAllByRole('button', { name: /select/ })[0]);
         fireEvent.click(screen.getByTestId('cell-0-0'));
+        fireEvent.click(screen.getAllByRole('button', { name: /select/ })[0]);
 
-        const token = screen.getByTestId(/^token-/);
+        fireEvent.keyDown(screen.getByTestId('cell-2-2'), { key: 'Enter' });
 
-        fireEvent.pointerDown(token);
-        fireEvent.mouseEnter(screen.getByTestId('cell-2-1'));
-        fireEvent.pointerUp(token);
+        expect(screen.getAllByTestId(/^token-/)).toHaveLength(1);
+    });
 
-        expect(token.getAttribute('data-at')).toBe('2,1');
+    it('announces only keyboard moves, starting at the first cell', () => {
+        render(<Harness />);
+
+        const live = () =>
+            document.querySelector('[aria-live="polite"]')?.textContent;
+
+        fireEvent.mouseEnter(screen.getByTestId('cell-2-2'));
+
+        expect(live()).toBe('');
+
+        const map = screen.getByRole('group', {
+            name: 'battleSetup.placement.mapLabel',
+        });
+
+        fireEvent.keyDown(map, { key: 'ArrowRight' });
+
+        expect(live()).toContain('"x":3');
     });
 
     it('places with the keyboard and announces the cell', () => {
@@ -178,6 +194,7 @@ describe('PlacementStep', () => {
             name: 'battleSetup.placement.mapLabel',
         });
 
+        fireEvent.keyDown(map, { key: 'ArrowRight' });
         fireEvent.keyDown(map, { key: 'ArrowRight' });
         fireEvent.keyDown(map, { key: 'ArrowDown' });
 

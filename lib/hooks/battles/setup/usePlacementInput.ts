@@ -1,12 +1,6 @@
 'use client';
 
-import {
-    type KeyboardEvent,
-    type PointerEvent,
-    useCallback,
-    useRef,
-    useState,
-} from 'react';
+import { type KeyboardEvent, useCallback, useState } from 'react';
 
 import type { useBattlePlacement } from './useBattlePlacement';
 
@@ -32,7 +26,7 @@ export function usePlacementInput({
     placement: Placement;
     map: Pick<BattleMapConfig, 'cols' | 'rows'>;
 }) {
-    const { selected, select, place, move, positions, slots } = placement;
+    const { selected, select, place, positions, slots } = placement;
 
     const [cursor, setCursor] = useState<GridPoint | null>(null);
 
@@ -40,16 +34,13 @@ export function usePlacementInput({
         null
     );
 
-    const hovered = useRef<GridPoint | null>(null);
-
-    const dragging = useRef<string | null>(null);
-
-    const dragged = useRef(false);
+    const [keyboard, setKeyboard] = useState(false);
 
     const hover = useCallback((p: GridPoint | null) => {
-        hovered.current = p;
+        if (!p) return;
 
-        if (p) setCursor(p);
+        setCursor(p);
+        setKeyboard(false);
     }, []);
 
     const placeAt = useCallback(
@@ -64,12 +55,6 @@ export function usePlacementInput({
 
     const tokenClick = useCallback(
         (key: string) => {
-            if (dragged.current) {
-                dragged.current = false;
-
-                return;
-            }
-
             select(selected === key ? null : key);
         },
         [selected, select]
@@ -77,6 +62,8 @@ export function usePlacementInput({
 
     const onKeyDown = useCallback(
         (e: KeyboardEvent) => {
+            if (e.target !== e.currentTarget) return;
+
             const step = ARROWS[e.key];
 
             if (step) {
@@ -84,10 +71,15 @@ export function usePlacementInput({
 
                 const from = cursor ?? { x: 0, y: 0 };
 
-                setCursor({
-                    x: clamp(from.x + step.x, 0, map.cols - 1),
-                    y: clamp(from.y + step.y, 0, map.rows - 1),
-                });
+                setCursor(
+                    keyboard
+                        ? {
+                              x: clamp(from.x + step.x, 0, map.cols - 1),
+                              y: clamp(from.y + step.y, 0, map.rows - 1),
+                          }
+                        : from
+                );
+                setKeyboard(true);
 
                 return;
             }
@@ -114,39 +106,16 @@ export function usePlacementInput({
 
             if (under) select(under.key);
         },
-        [cursor, map.cols, map.rows, selected, select, placeAt, slots, positions]
+        [cursor, keyboard, map.cols, map.rows, selected, select, placeAt, slots, positions]
     );
-
-    const onPointerDown = useCallback((e: PointerEvent) => {
-        dragged.current = false;
-
-        const id = (e.target as Element)
-            .closest?.('[data-fx-participant]')
-            ?.getAttribute('data-fx-participant');
-
-        dragging.current = id ?? null;
-    }, []);
-
-    const onPointerUp = useCallback(() => {
-        const key = dragging.current;
-
-        dragging.current = null;
-
-        const to = hovered.current;
-
-        if (!key || !to || same(positions[key], to)) return;
-
-        dragged.current = true;
-        move(key, to);
-        setActed({ key, cell: to });
-    }, [positions, move]);
 
     const placedAt = acted && same(positions[acted.key], acted.cell) ? acted : null;
 
     return {
         cursor,
+        announceCell: keyboard ? cursor : null,
         placedAt,
         map: { hover, placeAt, tokenClick },
-        wrapper: { onKeyDown, onPointerDown, onPointerUp },
+        wrapper: { onKeyDown },
     };
 }

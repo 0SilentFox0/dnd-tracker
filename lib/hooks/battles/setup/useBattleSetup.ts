@@ -9,6 +9,7 @@ import { useBattleLibraryMap } from './useBattleLibraryMap';
 import { useBattleMapEditor } from './useBattleMapEditor';
 import { useBattleParticipants } from './useBattleParticipants';
 import { useBattlePlacement } from './useBattlePlacement';
+import { useBattlePlacementMap } from './useBattlePlacementMap';
 import { useFairBalance } from './useFairBalance';
 import { useNewBattleData } from './useNewBattleData';
 import { useXpBalance } from './useXpBalance';
@@ -85,17 +86,24 @@ export function useBattleSetup(
         [units]
     );
 
-    const placement = useBattlePlacement({
-        participants,
-        map: mapEditor.state.value,
-        sizeOf,
-    });
-
     const libraryMap = useBattleLibraryMap(campaignId, {
         linked: initial?.mapRef,
         isEdit: !!battleId,
         status: initial?.status,
         hadMap: !!initial?.map,
+    });
+
+    const placementMap = useBattlePlacementMap({
+        campaignId,
+        library: libraryMap,
+        own: mapEditor.state.value,
+        initialMap: initial?.map,
+    });
+
+    const placement = useBattlePlacement({
+        participants,
+        map: placementMap,
+        sizeOf,
     });
 
     const form = useBattleForm({
@@ -156,6 +164,7 @@ export function useBattleSetup(
         },
         participants,
         placement,
+        placementMap,
         sizeOf,
         balance,
         form,

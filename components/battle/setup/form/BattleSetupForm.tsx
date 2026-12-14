@@ -33,6 +33,7 @@ import {
     useBattleSetupInitial,
     useBattleSetupView,
 } from '@/lib/hooks/battles';
+import { hasMapMode } from '@/lib/utils/battle/modes';
 
 // two submit buttons share one row on phones: zero basis keeps flex-wrap from wrapping them
 const PAGE_CLASS = [
@@ -200,7 +201,14 @@ function BattleSetupLayout({
 
     const map = mapSummary(setup);
 
-    const placementMap = libraryMap.selectedId ? null : setup.mapEditor.state.value;
+    const { placementMap } = setup;
+
+    const showPlacement = !hasMapMode(placementMap);
+
+    const activeTab =
+        tab === BATTLE_FORM_TAB.placement && !showPlacement
+            ? BATTLE_FORM_TAB.map
+            : tab;
 
     const tabs: HudTab<BattleFormTabId>[] = [
         {
@@ -232,7 +240,7 @@ function BattleSetupLayout({
                 </div>
             ),
         },
-        ...(placementMap?.maze
+        ...(!showPlacement
             ? []
             : [
                   {
@@ -354,7 +362,7 @@ function BattleSetupLayout({
                 id={formId}
                 onSubmit={onSubmit}
                 tabs={tabs}
-                tab={tab}
+                tab={activeTab}
                 onTabChange={setTab}
             />
         </HudFormPage>

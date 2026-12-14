@@ -70,21 +70,26 @@ export function PlacementStep({
     const hint =
         cursor && selected ? placement.hint(cursor, selected) : null;
 
-    const view = useMemo<BattleMapView>(
-        () => ({
+    const selectedAt = selected ? positions[selected] : null;
+
+    // a move mark plus currentId makes the map treat the token as movable: drag it, drop lands in onCellClick
+    const view = useMemo<BattleMapView>(() => {
+        const at = cursor ?? selectedAt;
+
+        if (!selected || !at) return { selectedId: selected };
+
+        const mark: BattleMapMark = selectedAt
+            ? hint === 'outside-zone'
+                ? 'move-danger'
+                : 'move'
+            : 'pick';
+
+        return {
             selectedId: selected,
-            marks:
-                cursor && selected
-                    ? new Map<string, BattleMapMark>([
-                          [
-                              cellKey(cursor),
-                              hint === 'outside-zone' ? 'move-danger' : 'pick',
-                          ],
-                      ])
-                    : undefined,
-        }),
-        [selected, cursor, hint]
-    );
+            currentId: selectedAt ? selected : null,
+            marks: new Map([[cellKey(at), mark]]),
+        };
+    }, [selected, selectedAt, cursor, hint]);
 
     const actions = useMemo(
         () => ({
@@ -106,8 +111,11 @@ export function PlacementStep({
               x: placedAt.cell.x + 1,
               y: placedAt.cell.y + 1,
           })
-        : cursor
-          ? t('announce.cell', { x: cursor.x + 1, y: cursor.y + 1 }) +
+        : input.announceCell
+          ? t('announce.cell', {
+                x: input.announceCell.x + 1,
+                y: input.announceCell.y + 1,
+            }) +
             (hint === 'outside-zone' ? ` ${t('announce.outsideZone')}` : '')
           : '';
 
