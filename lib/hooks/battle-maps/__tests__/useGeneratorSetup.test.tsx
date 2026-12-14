@@ -77,3 +77,16 @@ describe('useGeneratorSetup', () => {
         expect(save).not.toHaveBeenCalled();
     });
 });
+
+describe('useGeneratorSetup initial size', () => {
+    it('starts from the given map size instead of the generator default', () => {
+        const { result } = renderHook(() =>
+            useGeneratorSetup('c1', vi.fn(), { cols: 20, rows: 12 })
+        );
+
+        expect(result.current.generator.size.dims).toMatchObject({
+            cols: 20,
+            rows: 12,
+        });
+    });
+});

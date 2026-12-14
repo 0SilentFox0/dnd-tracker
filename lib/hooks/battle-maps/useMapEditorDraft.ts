@@ -62,7 +62,8 @@ export function useMapEditorDraft(campaignId: string, source: BattleMapFull) {
     const save = async () => {
         const { value } = editor.state;
 
-        if (!value || !name.trim() || update.isPending || isUploading) return;
+        if (!value || !name.trim() || update.isPending || isUploading)
+            return false;
 
         const { walls = [], bars = [], ...rest } = value;
 
@@ -114,6 +115,8 @@ export function useMapEditorDraft(campaignId: string, source: BattleMapFull) {
                 ])
             );
             setJustSaved(true);
+
+            return true;
         } catch (e) {
             if (uploadedBackground) {
                 await discardBattleMapBackground(
@@ -127,6 +130,8 @@ export function useMapEditorDraft(campaignId: string, source: BattleMapFull) {
                     ? t('conflict')
                     : errorMessage(e, t('saveFailed'))
             );
+
+            return false;
         } finally {
             setIsUploading(false);
         }

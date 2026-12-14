@@ -18,6 +18,8 @@ vi.mock('@/components/battle/map/panels/generator/GeneratorPanel', () => ({
         <div data-testid="generator-panel">{accept.label}</div>
     ),
 }));
+vi.mock('../StampPalette', () => ({ StampPalette: () => <p>palette</p> }));
+vi.mock('../StampControls', () => ({ StampControls: () => <p>controls</p> }));
 vi.mock('@/lib/hooks/battle-maps/useMapArt', () => ({
     useDeleteMapArt: () => ({ mutateAsync: detach, isPending: false }),
 }));
@@ -56,7 +58,14 @@ function makeArt(overrides: Record<string, unknown> = {}) {
 }
 
 function makeGenerator(overrides: Record<string, unknown> = {}) {
-    return { open: false, setOpen: vi.fn(), apply: vi.fn(), generator: {}, preview: null, ...overrides };
+    return {
+        open: false,
+        setOpen: vi.fn(),
+        apply: vi.fn(),
+        generator: {},
+        preview: null,
+        ...overrides,
+    };
 }
 
 function renderPanel(
@@ -107,6 +116,26 @@ describe('ArtPanel', () => {
         expect(screen.getByText('maps.editor.art.bakeStale')).toBeTruthy();
     });
 
+    it('keeps the bake button in a sticky footer and drops the stale notice on a fresh map', () => {
+        const original = save.needsBake;
+
+        save.needsBake = false;
+
+        try {
+            renderPanel(makeArt(), true);
+
+            const bake = screen.getByRole('button', {
+                name: 'maps.editor.art.bake',
+            });
+
+            expect((bake as HTMLButtonElement).disabled).toBe(true);
+            expect(bake.closest('section')?.className).toContain('sticky');
+            expect(screen.queryByText('maps.editor.art.bakeStale')).toBeNull();
+        } finally {
+            save.needsBake = original;
+        }
+    });
+
     it('keeps the art when detaching is not confirmed', async () => {
         const art = makeArt();
 
@@ -130,6 +159,48 @@ describe('ArtPanel', () => {
         await vi.waitFor(() => expect(art.reset).toHaveBeenCalledTimes(1));
 
         expect(detach).toHaveBeenCalledTimes(1);
+    });
+
+    it('puts the atmosphere above the tools, collapsed by default', () => {
+        renderPanel(makeArt(), true);
+
+        const trigger = screen.getByRole('button', {
+            name: 'maps.editor.art.ambient',
+        });
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+        const tools = screen.getByRole('heading', {
+            name: 'maps.editor.art.tools',
+        });
+
+        expect(
+            trigger.compareDocumentPosition(tools) &
+                Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+
+        fireEvent.click(trigger);
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('switches between placing and selecting stamps inside the stamp settings', () => {
+        const art = makeArt({
+            tool: 'stamp-select',
+            scene: {
+                lights: [],
+                stamps: [],
+                ambient: { tint: '#000', darkness: 0 },
+            },
+            stamps: { selectedId: null, setAsset: vi.fn() },
+        });
+
+        renderPanel(art, true);
+        fireEvent.click(
+            screen.getByRole('radio', { name: 'maps.editor.art.stampPlace' })
+        );
+
+        expect(art.setTool).toHaveBeenCalledWith('stamp');
     });
 
     it('tells that later darkness changes do not alter existing battles', () => {

@@ -6,6 +6,7 @@ import { GeneratorWorkbench } from '../GeneratorWorkbench';
 
 const h = vi.hoisted(() => ({
     run: vi.fn(),
+    setup: vi.fn(),
     battleMap: vi.fn(),
     scene: { stamps: [] } as object | null,
 }));
@@ -14,13 +15,20 @@ vi.mock('next-intl', () => ({
     useTranslations: (ns?: string) => (key: string) => `${ns}.${key}`,
 }));
 vi.mock('@/lib/hooks/battle-maps', () => ({
-    useGeneratorSetup: () => ({
-        generator: {
-            size: { dims: { cols: 12, rows: 9, gridType: 'square' }, editable: true },
-            draft: { scene: h.scene, revision: 3, issues: [] },
-        },
-        accept: { run: h.run, isPending: false },
-    }),
+    useGeneratorSetup: (...args: unknown[]) => {
+        h.setup(...args);
+
+        return {
+            generator: {
+                size: {
+                    dims: { cols: 12, rows: 9, gridType: 'square' },
+                    editable: true,
+                },
+                draft: { scene: h.scene, revision: 3, issues: [] },
+            },
+            accept: { run: h.run, isPending: false },
+        };
+    },
 }));
 vi.mock('@/components/battle/map', () => ({
     BattleMap: (props: unknown) => {
@@ -30,7 +38,13 @@ vi.mock('@/components/battle/map', () => ({
     },
 }));
 vi.mock('@/components/maps/editor/MapWorkbench', () => ({
-    MapWorkbench: ({ canvas, sidebar }: { canvas: React.ReactNode; sidebar: React.ReactNode }) => (
+    MapWorkbench: ({
+        canvas,
+        sidebar,
+    }: {
+        canvas: React.ReactNode;
+        sidebar: React.ReactNode;
+    }) => (
         <div>
             {canvas}
             {sidebar}
@@ -56,6 +70,8 @@ vi.mock('@/components/battle/map/panels/generator/GeneratorPanel', () => ({
     ),
 }));
 
+const DIMS = { cols: 20, rows: 12 };
+
 afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -64,23 +80,47 @@ afterEach(() => {
 
 describe('GeneratorWorkbench', () => {
     it('previews the draft on the map without a background', () => {
-        render(<GeneratorWorkbench campaignId="c1" onSaved={vi.fn()} onCancel={vi.fn()} />);
+        render(
+            <GeneratorWorkbench
+                campaignId="c1"
+                onSaved={vi.fn()}
+                onCancel={vi.fn()}
+                initialDims={DIMS}
+            />
+        );
 
         const props = h.battleMap.mock.calls[0]?.[0] as {
             map: Record<string, unknown>;
             editing: { art: { scene: unknown; revision: number } | null };
         };
 
-        expect(props.map).toMatchObject({ cols: 12, rows: 9, background: null, plainGrid: true });
-        expect(props.editing.art).toMatchObject({ scene: h.scene, revision: 3 });
+        expect(props.map).toMatchObject({
+            cols: 12,
+            rows: 9,
+            background: null,
+            plainGrid: true,
+        });
+        expect(props.editing.art).toMatchObject({
+            scene: h.scene,
+            revision: 3,
+        });
     });
 
     it('shows no art preview without a scene', () => {
         h.scene = null;
 
-        render(<GeneratorWorkbench campaignId="c1" onSaved={vi.fn()} onCancel={vi.fn()} />);
+        render(
+            <GeneratorWorkbench
+                campaignId="c1"
+                onSaved={vi.fn()}
+                onCancel={vi.fn()}
+                initialDims={DIMS}
+            />
+        );
 
-        const props = h.battleMap.mock.calls[0]?.[0] as { editing: { art: unknown } };
+        const props = h.battleMap.mock.calls[0]?.[0] as {
+            editing: { art: unknown };
+        };
 
         expect(props.editing.art).toBeNull();
     });
@@ -88,14 +128,36 @@ describe('GeneratorWorkbench', () => {
     it('accepts through the setup hook and forwards cancel', () => {
         const onCancel = vi.fn();
 
-        render(<GeneratorWorkbench campaignId="c1" onSaved={vi.fn()} onCancel={onCancel} />);
+        render(
+            <GeneratorWorkbench
+                campaignId="c1"
+                onSaved={vi.fn()}
+                onCancel={onCancel}
+                initialDims={DIMS}
+            />
+        );
 
-        fireEvent.click(screen.getByRole('button', { name: 'maps.generator.accept' }));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'maps.generator.accept' })
+        );
 
         expect(h.run).toHaveBeenCalledTimes(1);
 
         fireEvent.click(screen.getByRole('button', { name: 'cancel' }));
 
         expect(onCancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('starts the generator from the current map size', () => {
+        render(
+            <GeneratorWorkbench
+                campaignId="c1"
+                onSaved={vi.fn()}
+                onCancel={vi.fn()}
+                initialDims={DIMS}
+            />
+        );
+
+        expect(h.setup).toHaveBeenCalledWith('c1', expect.any(Function), DIMS);
     });
 });

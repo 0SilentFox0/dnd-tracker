@@ -131,7 +131,6 @@
       "bottom": "Bottom",
       "left": "Left"
     },
-    "drawing": "Paint cells",
     "tools": {
       "blocked": "Unplayable",
       "wall": "Impassable",
@@ -181,43 +180,42 @@
       "keep": "Keep",
       "reset": "Reset"
     },
-    "edgeDrawing": "Draw walls and bars",
     "edgesDisabledMode": "Walls and bars are disabled in maze mode",
     "edgesLinked": "Walls of a library map are edited on the Maps page — then press «Update map»",
     "edgesDesktopOnly": "Drawing walls and bars is desktop-only — open this on a computer",
     "doorLocked": "Locked",
     "doorLimit": "Door limit reached, the extra doors were not added",
     "sidebar": "Battle map panels",
+    "toolsBar": "Tools",
+    "preciseCalibration": "Fine calibration",
     "groups": {
       "map": "Map",
       "draw": "Drawing",
-      "environment": "Environment",
-      "special": "Special"
+      "environment": "Environment"
     },
     "panels": {
       "grid": "Grid & size",
-      "calibration": "Calibration",
       "background": "Background",
       "margins": "Margins",
       "cells": "Cells",
       "edges": "Walls and doors",
-      "mode": "Mode",
+      "mode": "Map type",
       "motion": "Motion",
       "look": "Look"
     },
     "panelDescription": {
-      "grid": "Grid type and map size in cells.",
-      "calibration": "Cell size and grid offset relative to the background.",
-      "background": "Image, default background and grid opacity.",
+      "grid": "Grid type, map size in cells and grid opacity.",
+      "background": "Map image and the default background.",
       "margins": "Unplayable cells along the map edges.",
       "cells": "Mark blocked cells and hazardous areas.",
       "edges": "Draw walls, bars and doors along cell edges.",
       "mode": "A special map mode, such as a maze.",
       "motion": "Movement animation on the map.",
-      "look": "Floor and wall textures, lamps."
+      "look": "Terrain type, floor and wall textures, lamps."
     },
     "quickStart": {
       "title": "Get started",
+      "dismiss": "Close the hint",
       "image": "Upload a map image",
       "uvtt": "Import UVTT (.dd2vtt)",
       "grid": "Empty grid — draw by hand",

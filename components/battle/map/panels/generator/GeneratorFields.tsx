@@ -27,7 +27,12 @@ function ChipGroup<T extends string>({
 }: {
     label: string;
     value: T;
-    options: { id: T; label: string; disabled?: boolean }[];
+    options: {
+        id: T;
+        label: string;
+        disabled?: boolean;
+        describedBy?: string;
+    }[];
     onChange: (id: T) => void;
 }) {
     const labelId = useId();
@@ -47,6 +52,7 @@ function ChipGroup<T extends string>({
                         key={o.id}
                         active={value === o.id}
                         disabled={o.disabled}
+                        aria-describedby={o.describedBy}
                         onClick={() => onChange(o.id)}
                     >
                         {o.label}
@@ -69,7 +75,10 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
             <ChipGroup
                 label={t('labels.biome')}
                 value={params.biome}
-                options={GEN_BIOMES.map((b) => ({ id: b, label: t(`biomes.${b}`) }))}
+                options={GEN_BIOMES.map((b) => ({
+                    id: b,
+                    label: t(`biomes.${b}`),
+                }))}
                 onChange={(biome) => actions.patch({ biome })}
             />
             {size.editable && (
@@ -95,16 +104,25 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
                     id: s,
                     label: t(`sites.${s}`),
                     disabled: !sites[s],
+                    describedBy:
+                        s === 'village' && !sites.village
+                            ? `${id}-village-hint`
+                            : undefined,
                 }))}
                 onChange={(site) => actions.patch({ site })}
             />
             {!sites.village && (
-                <p className="text-xs text-hud-muted">{t('villageHint')}</p>
+                <p id={`${id}-village-hint`} className="text-sm text-hud-ink">
+                    {t('villageHint')}
+                </p>
             )}
             <ChipGroup
                 label={t('density.label')}
                 value={params.density}
-                options={GEN_DENSITIES.map((d) => ({ id: d, label: t(`density.${d}`) }))}
+                options={GEN_DENSITIES.map((d) => ({
+                    id: d,
+                    label: t(`density.${d}`),
+                }))}
                 onChange={(density) => actions.patch({ density })}
             />
             <div className="space-y-2">
@@ -124,7 +142,10 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
             <ChipGroup
                 label={t('time.label')}
                 value={params.timeOfDay}
-                options={GEN_TIMES.map((x) => ({ id: x, label: t(`time.${x}`) }))}
+                options={GEN_TIMES.map((x) => ({
+                    id: x,
+                    label: t(`time.${x}`),
+                }))}
                 onChange={(timeOfDay) => actions.patch({ timeOfDay })}
             />
             <div className="flex items-end gap-2">
@@ -138,7 +159,11 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
                         onCommit={actions.setSeed}
                     />
                 </div>
-                <Button type="button" variant="outline" onClick={actions.regenerate}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={actions.regenerate}
+                >
                     <Dices aria-hidden="true" className="mr-2 h-4 w-4" />
                     {t('regenerate')}
                 </Button>

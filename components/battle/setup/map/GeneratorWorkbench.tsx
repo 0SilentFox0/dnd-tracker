@@ -25,10 +25,12 @@ export function GeneratorWorkbench({
     campaignId,
     onSaved,
     onCancel,
+    initialDims,
 }: {
     campaignId: string;
     onSaved: (mapId: string) => void;
     onCancel: () => void;
+    initialDims: { cols: number; rows: number };
 }) {
     const t = useTranslations('battleSetup.map');
 
@@ -36,7 +38,11 @@ export function GeneratorWorkbench({
 
     const [fullscreen, setFullscreen] = useState(false);
 
-    const { generator, accept } = useGeneratorSetup(campaignId, onSaved);
+    const { generator, accept } = useGeneratorSetup(
+        campaignId,
+        onSaved,
+        initialDims
+    );
 
     const { scene, revision } = generator.draft;
 
@@ -48,16 +54,18 @@ export function GeneratorWorkbench({
         () => ({
             showDefaultBackground: false,
             dmView: true,
-            art: scene
-                ? { mapId: 'generator-preview', scene, revision }
-                : null,
+            art: scene ? { mapId: 'generator-preview', scene, revision } : null,
         }),
         [scene, revision]
     );
 
     return (
         <MapWorkbench
-            fullscreen={{ value: fullscreen, set: setFullscreen, label: t('fullscreen') }}
+            fullscreen={{
+                value: fullscreen,
+                set: setFullscreen,
+                label: t('fullscreen'),
+            }}
             layout={LEFT_RAIL}
             canvas={
                 <BattleMap

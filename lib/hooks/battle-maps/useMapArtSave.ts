@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { bakeAndUpload,type BakeStats } from './map-art-editor/bakeAndUpload';
+import { bakeAndUpload, type BakeStats } from './map-art-editor/bakeAndUpload';
 import { battleMapKeys } from './keys';
 import { announceMapLibraryChange } from './mapLibrarySync';
 import { useMapArt } from './useMapArt';
@@ -44,17 +44,19 @@ export function useMapArtSave(
 
     const needsBake =
         !!record &&
-        (record.bakedSceneVersion !== record.sceneVersion ||
-            map.background !== record.bakedUrl);
+        (art.isDirty ||
+            (record.scene !== null &&
+                (record.bakedSceneVersion !== record.sceneVersion ||
+                    (map.background || null) !== (record.bakedUrl || null))));
 
     const save = async (opts: { bake?: boolean } = {}) => {
         const { value } = draft.editor.state;
 
-        if (!value || !record || !art.scene || phase !== 'idle') return;
+        if (!value || !record || !art.scene || phase !== 'idle') return false;
 
         const name = draft.name.value.trim();
 
-        if (!name) return;
+        if (!name) return false;
 
         const scene = clipScene(art.scene, map);
 
@@ -113,6 +115,8 @@ export function useMapArtSave(
                 queryKey: battleMapKeys.list(campaignId),
             });
             announceMapLibraryChange(campaignId);
+
+            return true;
         } catch (e) {
             if (uploaded)
                 await discardBattleMapBackground(campaignId, uploaded).catch(
@@ -124,6 +128,8 @@ export function useMapArtSave(
                     ? t('conflict')
                     : errorMessage(e, t('saveFailed'))
             );
+
+            return false;
         } finally {
             setPhase('idle');
         }

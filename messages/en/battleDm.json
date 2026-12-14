@@ -122,6 +122,7 @@
     "attackMissing": "The ability's attack was not found"
   },
   "look": {
+    "tabs": "Look",
     "wall": "Walls",
     "applyAll": "Whole map",
     "applyCell": "Cell",

@@ -28,7 +28,12 @@ const tool = (setTool = vi.fn()) =>
             clickZone: vi.fn(),
             clickLight: vi.fn(),
             light: {
-                params: { radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0.7 },
+                params: {
+                    radius: 5,
+                    color: '#ffb347',
+                    intensity: 0.9,
+                    flicker: 0.7,
+                },
                 preset: null,
                 selectPreset: vi.fn(),
                 set: vi.fn(),
@@ -53,7 +58,7 @@ describe('LookSection', () => {
 
         const { getByRole } = render(<LookSection tool={tool(setTool)} />);
 
-        fireEvent.click(getByRole('button', { name: 'Підлога' }));
+        fireEvent.click(getByRole('radio', { name: 'Підлога' }));
 
         expect(setTool).toHaveBeenCalledWith('paint');
     });

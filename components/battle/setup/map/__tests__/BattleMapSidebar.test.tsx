@@ -46,6 +46,18 @@ vi.mock('../shared/MapGridAlignment', () => ({
     MapGridAlignment: () => <p>alignment</p>,
 }));
 
+vi.mock('../shared/GridOpacityRow', () => ({
+    GridOpacityRow: () => <p>grid-opacity</p>,
+}));
+
+vi.mock('../shared/MapBiomeField', () => ({
+    MapBiomeField: () => <p>biome-field</p>,
+}));
+
+vi.mock('@/components/battle/map/look/LookSection', () => ({
+    LookSection: () => <p>look-section</p>,
+}));
+
 vi.mock('../shared/MapCellToolsSection', () => ({
     MapCellToolsSection: () => <p>cell-tools</p>,
 }));
@@ -135,7 +147,9 @@ describe('BattleMapSidebar', () => {
     it('keeps walls available on a hex grid', () => {
         renderSidebar(makeEditor({ grid: 'hex' }).editor, 'edges');
 
-        expect(screen.queryByText('battleSetup.map.edgesDesktopOnly')).toBeNull();
+        expect(
+            screen.queryByText('battleSetup.map.edgesDesktopOnly')
+        ).toBeNull();
         expect(tab('edges')?.getAttribute('aria-disabled')).toBeNull();
     });
 
@@ -182,20 +196,54 @@ describe('BattleMapSidebar', () => {
         expect(tab('motion')).toBeNull();
     });
 
-    it('splits grid, calibration, background and margins into own sections', () => {
+    it('splits grid, background and margins into own sections without calibration', () => {
         renderSidebar(makeEditor().editor);
 
-        ['grid', 'calibration', 'background', 'margins'].forEach((id) =>
+        ['grid', 'background', 'margins'].forEach((id) =>
             expect(tab(id)).toBeTruthy()
         );
+        expect(tab('calibration')).toBeNull();
         expect(screen.getByText('grid-size')).toBeTruthy();
     });
 
-    it('shows alignment only on the calibration section', () => {
-        renderSidebar(makeEditor().editor, 'calibration');
+    it('orders the groups map, draw, environment', () => {
+        modes.ui = { maze: { SetupToggle: Toggle, hidesTerrain: true } };
 
-        expect(screen.getByText('alignment')).toBeTruthy();
-        expect(screen.queryByText('background-image')).toBeNull();
+        renderSidebar(makeEditor({}, { motionTool: { active: false } }).editor);
+
+        const labels = Array.from(
+            document.querySelectorAll('[role="tablist"] > div > span')
+        ).map((el) => el.textContent);
+
+        expect(labels).toEqual([
+            'battleSetup.map.groups.map',
+            'battleSetup.map.groups.draw',
+            'battleSetup.map.groups.environment',
+        ]);
+        expect(tab('mode')).toBeTruthy();
+    });
+
+    it('puts the biome field in the look section', () => {
+        renderSidebar(makeEditor().editor, 'look');
+
+        expect(screen.getByText('biome-field')).toBeTruthy();
+        expect(screen.getByText('look-section')).toBeTruthy();
+    });
+
+    it('hides look while a map mode is active but keeps the mode panel', () => {
+        modes.ui = { maze: { SetupToggle: Toggle, hidesTerrain: true } };
+
+        renderSidebar(makeEditor({ mode: 'maze' }).editor);
+
+        expect(tab('look')).toBeNull();
+        expect(tab('mode')?.getAttribute('aria-disabled')).toBeNull();
+    });
+
+    it('shows no uvtt or opacity slider in the background section', () => {
+        renderSidebar(makeEditor().editor, 'background');
+
+        expect(screen.getByText('background-image')).toBeTruthy();
+        expect(screen.queryByText('grid-opacity')).toBeNull();
     });
 
     it('clears a cell tool when leaving the cells section', () => {

@@ -60,7 +60,7 @@ describe('MapToolPalette mode group', () => {
 
         expect(view.queryByRole('button', { name: 'Малювання' })).toBeNull();
 
-        const group = view.getByRole('button', { name: 'Режим' });
+        const group = view.getByRole('button', { name: 'Тип карти' });
 
         const toolbarButton = () =>
             view.container.querySelector('[data-palette-flyout="mode"] button');

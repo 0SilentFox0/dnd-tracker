@@ -104,7 +104,13 @@ export function useMapLibrary(campaignId: string) {
                     },
                     { onError: (e) => fail(e, t('cloneError')) }
                 ),
-            remove: list.remove,
+            remove: (id: string, name?: string) =>
+                list.remove(
+                    id,
+                    name === undefined
+                        ? undefined
+                        : t('confirmDeleteNamed', { name })
+                ),
         },
     };
 }

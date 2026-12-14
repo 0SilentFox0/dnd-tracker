@@ -51,7 +51,14 @@ const mapCfg = {
     background: 'https://cdn.test/old.webp',
 };
 
-const light = { id: 'l1', x: 9999, y: 9999, radius: 100, color: '#fff', intensity: 1 };
+const light = {
+    id: 'l1',
+    x: 9999,
+    y: 9999,
+    radius: 100,
+    color: '#fff',
+    intensity: 1,
+};
 
 const setup = ({
     rec = record(),
@@ -89,7 +96,11 @@ const setup = ({
     return { ...hook, draft, art, client };
 };
 
-const saved = { brief: { version: 6 }, art: record({ sceneVersion: 3 }), patch: {} };
+const saved = {
+    brief: { version: 6 },
+    art: record({ sceneVersion: 3 }),
+    patch: {},
+};
 
 describe('useMapArtSave', () => {
     beforeEach(() => {
@@ -119,12 +130,19 @@ describe('useMapArtSave', () => {
             expect.objectContaining({
                 bakedUrl: 'https://cdn.test/new.webp',
                 expectedSceneVersion: 2,
-                save: expect.objectContaining({ name: 'Cave', expectedVersion: 5 }),
+                save: expect.objectContaining({
+                    name: 'Cave',
+                    expectedVersion: 5,
+                }),
             })
         );
         expect(draft.acceptArtSave).toHaveBeenCalledWith(saved);
         expect(art.markSaved).toHaveBeenCalled();
-        expect(result.current.lastBake).toEqual({ ms: 12, cellPx: 64, bytes: 1 });
+        expect(result.current.lastBake).toEqual({
+            ms: 12,
+            cellPx: 64,
+            bytes: 1,
+        });
         expect(result.current.phase).toBe('idle');
     });
 
@@ -145,7 +163,9 @@ describe('useMapArtSave', () => {
     });
 
     it('discards the upload and notifies on 409', async () => {
-        vi.mocked(saveMapArt).mockRejectedValue(new ApiError('x', 409, '/maps/m1/art'));
+        vi.mocked(saveMapArt).mockRejectedValue(
+            new ApiError('x', 409, '/maps/m1/art')
+        );
 
         const { result, draft } = setup();
 
@@ -168,6 +188,32 @@ describe('useMapArtSave', () => {
 
         expect(bakeScene).not.toHaveBeenCalled();
         expect(saveMapArt).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not flag a fresh map without art as stale', () => {
+        const fresh = record({
+            scene: null,
+            sceneVersion: 0,
+            bakedSceneVersion: null,
+            bakedUrl: null,
+        });
+
+        const { result } = setup({ rec: fresh, isDirty: false });
+
+        expect(result.current.needsBake).toBe(false);
+    });
+
+    it('flags a drawn scene once it is dirty', () => {
+        const fresh = record({
+            scene: null,
+            sceneVersion: 0,
+            bakedSceneVersion: null,
+            bakedUrl: null,
+        });
+
+        const { result } = setup({ rec: fresh, isDirty: true });
+
+        expect(result.current.needsBake).toBe(true);
     });
 
     it('bakes on demand for a clean scene', async () => {

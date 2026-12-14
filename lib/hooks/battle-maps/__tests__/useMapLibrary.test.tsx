@@ -80,6 +80,18 @@ describe('useMapLibrary', () => {
         );
     });
 
+    it('names the map in the delete confirmation', async () => {
+        const { result } = setup();
+
+        await act(() => result.current.actions.remove('m1', 'Pirate Cove'));
+
+        expect(confirm).toHaveBeenCalledWith(
+            expect.objectContaining({
+                title: expect.stringContaining('Pirate Cove'),
+            })
+        );
+    });
+
     it('clones with a default copy name', async () => {
         vi.mocked(cloneBattleMap).mockResolvedValue({ ...brief, id: 'm2' });
 
