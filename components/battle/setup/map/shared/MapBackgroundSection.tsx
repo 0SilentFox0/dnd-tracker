@@ -1,5 +1,6 @@
 'use client';
 
+import { GridOpacityRow } from './GridOpacityRow';
 import { MapBackgroundImage } from './MapBackgroundImage';
 import { MapBiomeField } from './MapBiomeField';
 import { MapGridAlignment } from './MapGridAlignment';
@@ -14,6 +15,7 @@ export function MapBackgroundSection({ editor }: { editor: BattleMapEditor }) {
                 onChange={editor.actions.setBiome}
             />
             <MapGridAlignment editor={editor} />
+            <GridOpacityRow editor={editor} />
             <MapBackgroundImage editor={editor} />
         </div>
     );

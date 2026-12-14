@@ -35,10 +35,10 @@ export function useBattleMapSections(editor: BattleMapEditor, flags: Flags) {
         [touch, hidesTerrain, hasModes, hasMotion, modeActive]
     );
 
+    const selectedStatus = list.find((s) => s.id === selected)?.status;
+
     const active: BattleMapSection =
-        list.find((s) => s.id === selected)?.status === 'hidden'
-            ? 'grid'
-            : selected;
+        !selectedStatus || selectedStatus === 'hidden' ? 'grid' : selected;
 
     const { tool } = editor.state;
 

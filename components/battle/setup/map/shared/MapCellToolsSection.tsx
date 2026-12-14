@@ -42,7 +42,6 @@ export function MapCellToolsSection({
             className="space-y-2"
             hidden={!!mode && !!MAP_MODE_UI[mode].hidesTerrain}
         >
-            <Label>{t('drawing')}</Label>
             <ToolButtons tools={tools} tool={tool} onPick={actions.setTool} />
             {tool === 'hazard' && (
                 <div className="grid gap-2 sm:grid-cols-[1fr_8rem_10rem]">

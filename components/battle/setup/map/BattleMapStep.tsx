@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Grid3x3, Library } from 'lucide-react';
 
@@ -18,6 +18,7 @@ import { ActiveToolChip } from '@/components/maps/editor/ActiveToolChip';
 import { MapWorkbench } from '@/components/maps/editor/MapWorkbench';
 import { UvttImportSection } from '@/components/maps/editor/UvttImportSection';
 import { Button } from '@/components/ui/button';
+import { HiddenFileInput } from '@/components/ui/file-button';
 import { useActiveToolChip, useUvttImport } from '@/lib/hooks/battle-maps';
 import {
     type BattleLibraryMap,
@@ -95,6 +96,8 @@ function OwnMap({
 }) {
     const t = useTranslations('battleSetup.map');
 
+    const tUvtt = useTranslations('maps.editor');
+
     const text = useText();
 
     const toolChip = useActiveToolChip(editor);
@@ -139,8 +142,12 @@ function OwnMap({
         )
     );
 
+    const uvttInput = useRef<HTMLInputElement>(null);
+
     const quickStart = (action: MapQuickStartAction) => {
         if (action === 'generate') return setGenerating(true);
+
+        if (action === 'uvtt') return uvttInput.current?.click();
 
         setStarted(true);
 
@@ -196,8 +203,17 @@ function OwnMap({
             canvas={
                 <>
                     <MapCanvas editor={editor} />
+                    <HiddenFileInput
+                        ref={uvttInput}
+                        accept=".dd2vtt,.uvtt,application/json"
+                        inputLabel={tUvtt('import.chooseFile')}
+                        onFile={uvtt.importFile}
+                    />
                     {!started && isFreshMap(map) ? (
-                        <MapQuickStart onPick={quickStart} canGenerate={generate.enabled} />
+                        <MapQuickStart
+                            onPick={quickStart}
+                            canGenerate={generate.enabled}
+                        />
                     ) : null}
                 </>
             }
@@ -210,6 +226,7 @@ function OwnMap({
                             error={uvtt.error}
                             warnings={uvtt.warnings}
                             onFile={uvtt.importFile}
+                            showPicker={false}
                         />
                     }
                 />

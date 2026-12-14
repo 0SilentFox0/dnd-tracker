@@ -2,7 +2,6 @@ import { isEdgeTool, type SetupTool } from '@/lib/utils/battle/grid/map-editor';
 
 export const BATTLE_MAP_SECTIONS = [
     'grid',
-    'calibration',
     'background',
     'margins',
     'cells',
