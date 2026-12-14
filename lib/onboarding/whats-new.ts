@@ -5,6 +5,7 @@ import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
+    { id: '2026-12-14-map-toolbar', date: '2026-12-14', audience: 'dm' },
     { id: '2026-12-14-battle-polish', date: '2026-12-14', audience: 'all' },
     { id: '2026-12-13-torch-end-turn', date: '2026-12-13', audience: 'all' },
     { id: '2026-12-12-campaign-rail', date: '2026-12-12', audience: 'all' },
@@ -21,7 +22,11 @@ const CORE_WHATS_NEW: WhatsNewEntry[] = [
     { id: '2026-12-09-illusions', date: '2026-12-09', audience: 'all' },
     { id: '2026-12-09-save-again', date: '2026-12-09', audience: 'all' },
     { id: '2026-12-08-unit-spell-pages', date: '2026-12-08', audience: 'dm' },
-    { id: '2026-12-08-units-spells-cards', date: '2026-12-08', audience: 'all' },
+    {
+        id: '2026-12-08-units-spells-cards',
+        date: '2026-12-08',
+        audience: 'all',
+    },
     { id: '2026-12-07-template-tiles', date: '2026-12-07', audience: 'all' },
     { id: '2026-12-07-feedback', date: '2026-12-07', audience: 'all' },
     {
