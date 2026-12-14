@@ -56,8 +56,8 @@ describe('DM panel texts in both locales', () => {
     });
 
     it.each([
-        ['uk', 'Згенерувати', 'Темрява', 'Очима гравця', 'Вимкнено'],
-        ['en', 'Generate', 'Darkness', "Through a player's eyes", 'Off'],
+        ['uk', 'Згенерувати', 'Темрява (пропуск ходів)', 'Очима гравця', 'Вимкнено'],
+        ['en', 'Generate', 'Darkness (skips turns)', "Through a player's eyes", 'Off'],
     ] as const)('MazeToolbar %s', async (locale, generate, dark, asHero, off) => {
         const scene = fakeScene({ isDM: true, map: mazeMap({}), locale });
 

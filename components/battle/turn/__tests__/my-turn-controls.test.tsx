@@ -93,7 +93,11 @@ vi.mock('@/lib/hooks/battle/turn/useAutoEndTurnSetting', () => ({
     useAutoEndTurnSetting: () => ({ autoEnd: true, setAutoEnd: vi.fn() }),
 }));
 vi.mock('@/lib/hooks/battle/attack/useQuickAttack', () => ({
-    useQuickAttack: () => ({ open: false, begin: vi.fn() }),
+    useQuickAttack: () => ({
+        open: false,
+        begin: vi.fn(),
+        actions: { close: vi.fn() },
+    }),
 }));
 vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
     ...((fn) => ({
@@ -127,7 +131,10 @@ vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
 }));
 vi.mock('@/lib/hooks/battle/spells/useSpellBook', () => ({
     useBonusSpells: () => ({}),
-    useSpellBook: () => ({ actions: { open: vi.fn() } }),
+    useSpellBook: () => ({
+        state: { step: 'closed' },
+        actions: { open: vi.fn(), close: vi.fn() },
+    }),
 }));
 vi.mock('@/lib/hooks/battle/spells/useBattleSpellLibrary', () => ({
     useKnownSpells: () => [],
@@ -136,7 +143,10 @@ vi.mock('@/lib/hooks/battle/scene/useAuraZones', () => ({
     useAuraZones: () => null,
 }));
 vi.mock('@/lib/hooks/battle/attack/useAttackWizard', () => ({
-    useAttackWizard: () => ({ actions: { open: vi.fn() } }),
+    useAttackWizard: () => ({
+        state: { step: 'closed' },
+        actions: { open: vi.fn(), close: vi.fn() },
+    }),
 }));
 vi.mock('@/lib/hooks/battle/turn/usePlayerTurn', () => ({
     usePlayerTurn: () => ({

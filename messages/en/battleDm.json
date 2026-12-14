@@ -153,7 +153,7 @@
       "generate": "Generate",
       "reshuffle": "Reshuffle",
       "edit": "Edit",
-      "dark": "Darkness",
+      "dark": "Darkness (skips turns)",
       "scatterStarts": "Scatter starts",
       "asHero": "Through a player's eyes",
       "asHeroOff": "Off",
@@ -164,7 +164,7 @@
     "setup": {
       "placeAll": "Place everyone"
     },
-    "darkScreen": "Darkness",
+    "darkScreen": "Darkness — turns are skipped automatically",
     "marks": {
       "picker": "Mark",
       "group": "Mark symbol",

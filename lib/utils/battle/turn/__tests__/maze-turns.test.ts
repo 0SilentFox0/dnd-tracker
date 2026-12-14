@@ -70,6 +70,31 @@ describe('maze: пропуск ходів', () => {
         expect(out.scene.round).toBe(1);
     });
 
+    it('skipped sleeper and waking monster each leave a log line, escaped hero does not', () => {
+        const order = [
+            hero('h1'),
+            foe('sleep', { dormant: true }),
+            foe('wake', { mazeWakeRound: 5 }),
+            hero('gone', { escaped: true }),
+            hero('h2'),
+        ];
+
+        const out = advanceTurn({
+            rules: DEFAULT_RULES,
+            participants: order,
+            pending: [],
+            scene,
+            map,
+        });
+
+        const keys = out.actions.map((a) => a.targets[0]?.participantId);
+
+        expect(keys).toContain('sleep');
+        expect(keys).toContain('wake');
+        expect(keys).not.toContain('gone');
+        expect(out.scene.turnIndex).toBe(4);
+    });
+
     it('отрута на сплячому не тикає', () => {
         const poison = makeEffect('poison', {
             type: 'debuff',

@@ -12,6 +12,7 @@ import {
     useSpellBook,
 } from '@/lib/hooks/battle/spells/useSpellBook';
 import { useAutoEndTurnSetting } from '@/lib/hooks/battle/turn/useAutoEndTurnSetting';
+import { useExclusiveTurnFlows } from '@/lib/hooks/battle/turn/useExclusiveTurnFlows';
 import { useMyTurnDialogs } from '@/lib/hooks/battle/turn/useMyTurnDialogs';
 import { useMyTurnIntents } from '@/lib/hooks/battle/turn/useMyTurnIntents';
 import { usePlayerTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
@@ -91,6 +92,23 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
     });
 
     const { dialogs, run } = useMyTurnDialogs();
+
+    const { channel, bonus, ability, core, gear } = dialogs;
+
+    useExclusiveTurnFlows({
+        spell: { open: book.state.step !== 'closed', close: book.actions.close },
+        attack: {
+            open:
+                attack.state.step !== 'closed' && attack.state.step !== 'result',
+            close: attack.actions.close,
+        },
+        quick: { open: !!quick.open, close: quick.actions.close },
+        channel: { open: channel.open, close: () => channel.set(false) },
+        bonus: { open: bonus.open, close: () => bonus.set(false) },
+        ability: { open: ability.open, close: () => ability.set(false) },
+        core: { open: core.open, close: () => core.set(false) },
+        gear: { open: gear.open, close: () => gear.set(false) },
+    });
 
     return {
         turn,

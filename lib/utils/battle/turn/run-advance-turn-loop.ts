@@ -14,7 +14,9 @@ import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import { processTurnStart } from '@/lib/utils/battle/turn/enter-source-turn';
 import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
+import { pushSitOut } from '@/lib/utils/battle/turn/sit-out-entry';
 import { skippedTurnAt } from '@/lib/utils/battle/turn/skipped-turn';
+import { systemEntry } from '@/lib/utils/battle/turn/system-entry';
 import { processEndOfTurn } from '@/lib/utils/battle/turn/turn-end';
 import type { StartOfTurnResult } from '@/lib/utils/battle/turn/turn-start';
 import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
@@ -62,33 +64,6 @@ interface LoopEnv {
     pendingSummons: BattleParticipant[];
     rng: () => number;
     rules: Ruleset;
-}
-
-const stateBeforeForEntry = () => undefined;
-
-function systemEntry(
-    st: LoopState,
-    env: LoopEnv,
-    round: number,
-    text: LogLine | LogLine[],
-    tag: string,
-    targets: BattleAction['targets'] = []
-): BattleAction {
-    return {
-        id: `${tag}-${round}-${Date.now()}-${st.attempts}`,
-        battleId: env.battleId,
-        round,
-        actionIndex: env.logBase + st.log.length,
-        timestamp: new Date(),
-        ...SYSTEM_ACTOR,
-        actionType: 'ability',
-        targets,
-        actionDetails: {},
-        ...logFields(text),
-        hpChanges: [],
-        isCancelled: false,
-        stateBefore: stateBeforeForEntry(),
-    };
 }
 
 function roundTransition(
@@ -205,7 +180,7 @@ function startTurnEntries(
         ...actor,
         targets: [],
         isCancelled: false,
-        stateBefore: stateBeforeForEntry(),
+        stateBefore: undefined,
         resultText: '',
         ...fields,
     });
@@ -387,6 +362,8 @@ export function runAdvanceTurnLoop(
             );
         }
 
+        turnTransition.sitOuts.forEach((p) => pushSitOut(st, env, p));
+
         const previousRound = st.round;
 
         st.index = turnTransition.nextTurnIndex;
@@ -425,6 +402,8 @@ export function runAdvanceTurnLoop(
         }
 
         if (sitsOutTurn(nextParticipant, st.round)) {
+            pushSitOut(st, env, nextParticipant);
+
             if (!st.order.some((p) => takesTurn(p, st.round))) {
                 st.index = idleTurnIndex(st.order);
 
@@ -498,7 +477,7 @@ export function runAdvanceTurnLoop(
                 ...berserk.actions.map((a, i) => ({
                     ...a,
                     actionIndex: currentBattleLogLength + st.log.length + i,
-                    stateBefore: stateBeforeForEntry(),
+                    stateBefore: undefined,
                 }))
             );
 

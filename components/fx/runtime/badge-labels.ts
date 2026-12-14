@@ -10,4 +10,5 @@ export const DEFAULT_BADGE_LABELS: FxBadgeLabels = {
     might: '+attack',
     siphon: `-${FX_BADGE_VALUES.siphon}% damage`,
     stoneskin: '+AC',
+    miss: 'Miss',
 };

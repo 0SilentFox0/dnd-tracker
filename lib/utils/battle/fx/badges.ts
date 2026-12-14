@@ -4,7 +4,8 @@ export type FxBadgeKey =
     | 'raincloud'
     | 'might'
     | 'siphon'
-    | 'stoneskin';
+    | 'stoneskin'
+    | 'miss';
 
 /** The numbers drawn on the badges; the translated text takes them as `{value}`. */
 export const FX_BADGE_VALUES = {

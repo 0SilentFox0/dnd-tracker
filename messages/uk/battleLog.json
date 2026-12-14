@@ -159,6 +159,8 @@
     "turnEnd": "Кінець ходу"
   },
   "turn": {
+    "skipAsleep": "{name} спить — хід пропущено",
+    "skipWaking": "{name} прокидається — хід пропущено",
     "skipUnconscious": "{name} непритомний — хід пропущено",
     "recharged": "🔄 {pool} перезарядилась ({roll})",
     "notRecharged": "🔄 {pool} не перезарядилась ({roll})",

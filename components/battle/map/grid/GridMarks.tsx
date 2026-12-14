@@ -144,11 +144,31 @@ export const GridMarks = memo(function GridMarks({
                 />
                 {moveOutline && (
                     <path
+                        className="battle-map-outline-casing"
+                        d={moveOutline}
+                        fill="none"
+                        strokeWidth={4}
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
+                    />
+                )}
+                {moveOutline && (
+                    <path
                         data-fx-zone="move"
                         className="battle-map-reach-outline battle-map-zone"
                         d={moveOutline}
                         fill="none"
-                        strokeWidth={1.5}
+                        strokeWidth={2}
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
+                    />
+                )}
+                {rangeD && (
+                    <path
+                        className="battle-map-outline-casing"
+                        d={rangeD}
+                        fill="none"
+                        strokeWidth={4}
                         strokeLinejoin="round"
                         vectorEffect="non-scaling-stroke"
                     />
@@ -159,7 +179,7 @@ export const GridMarks = memo(function GridMarks({
                         className="battle-map-range-outline battle-map-zone"
                         d={rangeD}
                         fill="none"
-                        strokeWidth={1.5}
+                        strokeWidth={2}
                         strokeLinejoin="round"
                         vectorEffect="non-scaling-stroke"
                     />

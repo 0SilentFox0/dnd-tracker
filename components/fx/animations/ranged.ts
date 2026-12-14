@@ -1,3 +1,4 @@
+import { showMissLabel } from './miss-label';
 import type { FxAnimation } from './types';
 
 import {
@@ -16,6 +17,7 @@ export const ranged: FxAnimation = async ({
     from,
     to,
     palette,
+    labels,
 }) => {
     const target = to[0];
 
@@ -67,5 +69,7 @@ export const ranged: FxAnimation = async ({
                 gravity: 200,
             });
 
-    await wait(stage, spec.hit ? 450 : 0);
+    await (spec.hit
+        ? wait(stage, 450)
+        : showMissLabel(stage, target, labels.miss));
 };

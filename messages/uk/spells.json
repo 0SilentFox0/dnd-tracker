@@ -332,7 +332,8 @@
       "raincloud": "−{value}",
       "might": "+атака",
       "siphon": "−{value}% шкоди",
-      "stoneskin": "+КБ"
+      "stoneskin": "+КБ",
+      "miss": "Промах"
     },
     "previewUnits": {
       "caster": "Чарівниця",
