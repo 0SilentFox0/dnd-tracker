@@ -10,6 +10,13 @@ import { HudIconButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+const headerHeight = () =>
+    parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue(
+            '--app-header-h'
+        )
+    ) || 89;
+
 export function MapWorkbench({
     canvas,
     sidebar,
@@ -75,9 +82,40 @@ export function MapWorkbench({
         if (!el || full || !window.matchMedia('(min-width: 1024px)').matches)
             return;
 
-        // the fixed-height workbench sits below page chrome; bring it fully into view so only one scroll is left
-        if (el.getBoundingClientRect().bottom > window.innerHeight)
-            el.scrollIntoView?.({ block: 'start' });
+        // mounted inside a hidden tab it has no size yet; the page keeps growing for a moment after the first layout
+        const align = () => {
+            const { height, top, bottom } = el.getBoundingClientRect();
+
+            if (!height) return false;
+
+            // the fixed-height workbench sits below page chrome; scroll it flush under the header so only one scroll is left (scrollIntoView would also add html scroll-padding)
+            if (bottom > window.innerHeight)
+                window.scrollTo({ top: window.scrollY + top - headerHeight() });
+
+            return true;
+        };
+
+        if (typeof ResizeObserver === 'undefined') {
+            align();
+
+            return;
+        }
+
+        let settleTimer: ReturnType<typeof setTimeout> | undefined;
+
+        const observer = new ResizeObserver(() => {
+            if (!align() || settleTimer) return;
+
+            settleTimer = setTimeout(() => observer.disconnect(), 1500);
+        });
+
+        observer.observe(el);
+        observer.observe(document.body);
+
+        return () => {
+            clearTimeout(settleTimer);
+            observer.disconnect();
+        };
     }, [full]);
 
     // fullscreen only restyles the same tree, so canvas and editor state are never remounted

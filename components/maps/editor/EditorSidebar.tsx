@@ -22,7 +22,6 @@ import {
     MapToolTabs,
     type ToolTabGroup,
 } from '@/components/battle/setup/map/shared/MapToolTabs';
-import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import type {
     EditorGenerator,
@@ -121,7 +120,6 @@ export function EditorSidebar({
             </TabsContent>
             <TabsContent value="edges">
                 <div className="space-y-2">
-                    <Label className="text-xs">{t('edges')}</Label>
                     <ToolButtons
                         tools={EDGE_TOOLS}
                         tool={editor.state.tool}

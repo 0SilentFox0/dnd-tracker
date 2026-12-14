@@ -5,8 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HudFormMenu } from '@/components/hud';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import type { ConfirmOptions } from '@/lib/hooks/common';
 
-const twoItems = (onSelect: () => void, confirm?: object) => [
+const twoItems = (onSelect: () => void, confirm?: ConfirmOptions) => [
     { label: 'Rename', onSelect },
     { label: 'Delete', tone: 'danger' as const, onSelect, confirm },
 ];

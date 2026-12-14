@@ -49,7 +49,7 @@ function AddButtons({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="w-full rounded-none hover:bg-hud-accent/15"
+                className="h-auto w-full min-w-0 flex-col gap-0.5 rounded-none px-1 py-1.5 hover:bg-hud-accent/15"
                 aria-label={t('addAlly', { name })}
                 onClick={() => add(ParticipantSide.ALLY)}
             >
@@ -60,7 +60,7 @@ function AddButtons({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="w-full rounded-none hover:bg-hud-crimson/15"
+                className="h-auto w-full min-w-0 flex-col gap-0.5 rounded-none px-1 py-1.5 hover:bg-hud-crimson/15"
                 aria-label={t('addEnemy', { name })}
                 onClick={() => add(ParticipantSide.ENEMY)}
             >
