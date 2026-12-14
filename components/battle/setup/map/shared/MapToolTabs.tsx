@@ -106,7 +106,7 @@ export function MapToolTabs({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-7 shrink-0 gap-1 px-2 text-xs"
+                    className="shrink-0 gap-1 px-2 text-xs"
                     onClick={() =>
                         scrollRoot.current?.scrollTo?.({
                             top: 0,
@@ -117,12 +117,7 @@ export function MapToolTabs({
                     }
                 >
                     {toolsLabel}
-                    <ArrowUp
-                        aria-hidden="true"
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 shrink-0 gap-1 px-2 text-xs"
-                    />
+                    <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
                 </Button>
             </div>
         </>

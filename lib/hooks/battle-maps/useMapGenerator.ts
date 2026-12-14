@@ -16,6 +16,7 @@ import {
     validateGenParams,
 } from '@/lib/utils/battle/map-art/generate';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
+import { clamp } from '@/lib/utils/common/clamp';
 import { seedFrom } from '@/lib/utils/common/rng';
 import type { MapArtScene } from '@/types/battle-map';
 
@@ -74,8 +75,7 @@ function reducer(state: State, action: Action): State {
     }
 }
 
-const clampSide = (n: number) =>
-    Math.min(GEN_SIDE.max, Math.max(GEN_SIDE.min, n));
+const clampSide = (n: number) => clamp(n, GEN_SIDE.min, GEN_SIDE.max);
 
 export function useMapGenerator({
     fixedDims,

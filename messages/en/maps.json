@@ -32,7 +32,6 @@
     "workspaceTitle": "Map editor",
     "name": "Map name",
     "save": "Save",
-    "saving": "Saving...",
     "saved": "Map saved",
     "conflict": "The map was changed elsewhere — reload the page to get the latest version, then redo your edits",
     "saveFailed": "Failed to save the map",
@@ -116,8 +115,7 @@
       "undo": "Undo",
       "redo": "Redo",
       "save": "Save objects",
-      "saving": "Saving...",
-      "saveFailed": "Failed to save tiles"
+      "saveFailed": "Failed to save objects"
     },
     "hexHint": "Hex maps have no textures.",
     "art": {

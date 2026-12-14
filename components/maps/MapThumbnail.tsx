@@ -4,7 +4,7 @@ export function MapThumbnail({ src }: { src: string | null | undefined }) {
     if (!src) return null;
 
     return (
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-md bg-black/30">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-black/30">
             <Image
                 src={src}
                 alt=""
