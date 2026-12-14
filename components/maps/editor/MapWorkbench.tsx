@@ -10,6 +10,13 @@ import { HudIconButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+const headerHeight = () =>
+    parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue(
+            '--app-header-h'
+        )
+    ) || 89;
+
 export function MapWorkbench({
     canvas,
     sidebar,
@@ -77,13 +84,13 @@ export function MapWorkbench({
 
         // mounted inside a hidden tab it has no size yet; the page keeps growing for a moment after the first layout
         const align = () => {
-            const { height, bottom } = el.getBoundingClientRect();
+            const { height, top, bottom } = el.getBoundingClientRect();
 
             if (!height) return false;
 
-            // the fixed-height workbench sits below page chrome; bring it fully into view so only one scroll is left
+            // the fixed-height workbench sits below page chrome; scroll it flush under the header so only one scroll is left (scrollIntoView would also add html scroll-padding)
             if (bottom > window.innerHeight)
-                el.scrollIntoView?.({ block: 'start' });
+                window.scrollTo({ top: window.scrollY + top - headerHeight() });
 
             return true;
         };
