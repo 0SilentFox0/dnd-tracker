@@ -54,7 +54,7 @@ export function ZoneToolbar({ zones }: { zones: Zones }) {
                 </p>
             )}
             {total > 0 && (
-                <ul aria-label={t('list')} className="grid gap-1">
+                <ul aria-label={t('label')} className="grid gap-1">
                     {SIDES.flatMap((side) =>
                         zones.zones[side].map((r, i) => (
                             <li

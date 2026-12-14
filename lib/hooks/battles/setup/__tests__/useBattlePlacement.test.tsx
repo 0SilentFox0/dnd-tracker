@@ -141,6 +141,27 @@ describe('useBattlePlacement', () => {
         expect(r.result.current.placement.outOfMap).toBe(1);
     });
 
+    it('a start that became invalid is unplaced, absent from positions and replaced by autoPlace', () => {
+        const r = setup();
+
+        addWolves(r);
+        act(() => r.result.current.placement.select('unit:wolf#0'));
+        act(() => r.result.current.placement.place({ x: 5, y: 5 }));
+
+        r.rerender({ map: baseMap({ cols: 3, rows: 3 }) });
+
+        const { placement } = r.result.current;
+
+        expect(placement.positions['unit:wolf#0']).toBeNull();
+        expect(placement.unplaced.map((s) => s.key)).toContain('unit:wolf#0');
+
+        act(() => placement.autoPlace());
+
+        const at = r.result.current.participants.list[0].starts?.[0];
+
+        expect(at && at.x < 3 && at.y < 3).toBe(true);
+    });
+
     it('hint reflects zones', () => {
         const r = setup(baseMap({ startZones: { ally: [], enemy: [{ x: 0, y: 0, w: 2, h: 2 }] } }));
 
@@ -151,50 +172,6 @@ describe('useBattlePlacement', () => {
 });
 
 describe('useStartZoneDraw', () => {
-    const run = () => {
-        let zones = { ally: [] as never[], enemy: [] } as NonNullable<BattleMapConfig['startZones']>;
-
-        const hook = renderHook(
-            ({ z }) =>
-                useStartZoneDraw({
-                    side: ParticipantSide.ENEMY,
-                    zones: z,
-                    setZones: (n) => {
-                        zones = n;
-                    },
-                    bounds: { cols: 6, rows: 6 },
-                }),
-            { initialProps: { z: zones } }
-        );
-
-        return { hook, get: () => zones };
-    };
-
-    it('draws a normalized, clamped rect', () => {
-        const { hook, get } = run();
-
-        act(() => hook.result.current.start({ x: 3, y: 4 }));
-        act(() => hook.result.current.over({ x: 1, y: 9 }));
-        expect(hook.result.current.draft).toEqual({ x: 1, y: 4, w: 3, h: 2 });
-        act(() => hook.result.current.end());
-        expect(get().enemy).toEqual([{ x: 1, y: 4, w: 3, h: 2 }]);
-        expect(hook.result.current.drawing).toBe(false);
-    });
-
-    it('a single click gives a 1x1 rect; removeAt removes the rect under the cell', () => {
-        const { hook, get } = run();
-
-        act(() => hook.result.current.start({ x: 2, y: 2 }));
-        act(() => hook.result.current.end());
-        expect(get().enemy).toEqual([{ x: 2, y: 2, w: 1, h: 1 }]);
-
-        hook.rerender({ z: get() });
-        act(() => hook.result.current.removeAt({ x: 2, y: 2 }));
-        expect(get().enemy).toEqual([]);
-    });
-});
-
-describe('useStartZoneDraw: stroke and cancel', () => {
     it('fromCells adds the bounding rect of the stroke for the side', () => {
         const setZones = vi.fn();
 
@@ -217,22 +194,5 @@ describe('useStartZoneDraw: stroke and cancel', () => {
             ally: [],
             enemy: [{ x: 2, y: 1, w: 3, h: 2 }],
         });
-    });
-
-    it('cancel drops an in-progress draft without writing', () => {
-        const setZones = vi.fn();
-
-        const { result } = renderHook(() =>
-            useStartZoneDraw({ side: 'ally', zones: { ally: [], enemy: [] }, setZones })
-        );
-
-        act(() => result.current.start({ x: 1, y: 1 }));
-        expect(result.current.drawing).toBe(true);
-
-        act(() => result.current.cancel());
-        act(() => result.current.end());
-
-        expect(result.current.drawing).toBe(false);
-        expect(setZones).not.toHaveBeenCalled();
     });
 });

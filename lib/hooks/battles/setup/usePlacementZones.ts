@@ -39,14 +39,12 @@ export function usePlacementZones({
         [setZones]
     );
 
-    const draw = useStartZoneDraw({
+    const { fromCells } = useStartZoneDraw({
         side: mode === 'off' ? 'ally' : mode,
         zones,
         setZones: write,
         bounds: { cols, rows },
     });
-
-    const { fromCells, cancel } = draw;
 
     const paint = useCallback(
         (cells: GridPoint[]) => {
@@ -80,10 +78,9 @@ export function usePlacementZones({
         rejected && mode !== 'off' && zones[mode].length >= START_ZONES_MAX;
 
     const exit = useCallback(() => {
-        cancel();
         setRejected(false);
         setMode('off');
-    }, [cancel]);
+    }, []);
 
-    return { mode, setMode: choose, full, zones, paint, remove, clear, exit, draw };
+    return { mode, setMode: choose, full, zones, paint, remove, clear, exit };
 }

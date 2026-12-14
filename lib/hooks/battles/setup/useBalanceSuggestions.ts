@@ -10,6 +10,7 @@ import {
     resolveXpDifficulty,
     type XpDifficulty,
 } from '@/lib/utils/battle/balance/xp-budget';
+import { trimStarts } from '@/lib/utils/battle/placement';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattlePreparationParticipant } from '@/types/battle';
 import type { SuggestedEnemy } from '@/types/battle-setup';
@@ -80,26 +81,23 @@ export function useBalanceSuggestions({
             (p) => p.side === ParticipantSide.ALLY
         );
 
-        const newEnemies: BattlePreparationParticipant[] = suggestedEnemies.map(
-            (s) => {
-                const reserved = Math.min(
-                    participants.find(
-                        (p) =>
-                            p.side === ParticipantSide.ENEMY &&
-                            p.id === s.unitId
-                    )?.reserved ?? 0,
-                    s.quantity
-                );
+        const newEnemies = suggestedEnemies.map((s) => {
+            const prev = participants.find(
+                (p) =>
+                    p.side === ParticipantSide.ENEMY && p.id === s.unitId
+            );
 
-                return {
-                    id: s.unitId,
-                    type: ParticipantSourceType.UNIT,
-                    side: ParticipantSide.ENEMY,
-                    quantity: s.quantity,
-                    ...(reserved > 0 && { reserved }),
-                };
-            }
-        );
+            const reserved = Math.min(prev?.reserved ?? 0, s.quantity);
+
+            return trimStarts({
+                id: s.unitId,
+                type: ParticipantSourceType.UNIT,
+                side: ParticipantSide.ENEMY,
+                quantity: s.quantity,
+                ...(reserved > 0 && { reserved }),
+                ...(prev?.starts && { starts: prev.starts }),
+            });
+        });
 
         setParticipants([...allies, ...newEnemies]);
         setSuggestedEnemies([]);

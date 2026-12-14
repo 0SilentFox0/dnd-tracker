@@ -46,7 +46,8 @@ export interface BattleSetupInitial {
 export function useBattleSetup(
     campaignId: string,
     battleId?: string,
-    initial?: BattleSetupInitial
+    initial?: BattleSetupInitial,
+    placementActive = true
 ) {
     const [formData, setFormData] = useState({
         name: initial?.name ?? '',
@@ -93,11 +94,13 @@ export function useBattleSetup(
         hadMap: !!initial?.map,
     });
 
-    const placementMap = useBattlePlacementMap({
+    const { map: placementMap, tiles: placementTiles } = useBattlePlacementMap({
         campaignId,
         library: libraryMap,
         own: mapEditor.state.value,
         initialMap: initial?.map,
+        linkedVersion: initial?.mapRef?.version,
+        enabled: placementActive,
     });
 
     const placement = useBattlePlacement({
@@ -165,6 +168,7 @@ export function useBattleSetup(
         participants,
         placement,
         placementMap,
+        placementTiles,
         sizeOf,
         balance,
         form,

@@ -56,6 +56,13 @@ describe('startCellError', () => {
         expect(startCellError(m, { size: 1, to: { x: 2, y: 2 }, taken })).toBe('taken');
     });
 
+    it('treats map.blocked cells (tile walls, void) as blocked', () => {
+        const tiled = map({ blocked: ['3:3'] });
+
+        expect(startCellError(tiled, { size: 1, to: { x: 3, y: 3 }, taken })).toBe('blocked');
+        expect(startCellError(tiled, { size: 1, to: { x: 3, y: 4 }, taken })).toBeNull();
+    });
+
     it('checks the whole footprint', () => {
         expect(startCellError(m, { size: 2, to: { x: 9, y: 0 }, taken })).toBe('outside');
         expect(startCellError(m, { size: 2, to: { x: 4, y: 4 }, taken })).toBe('blocked');
@@ -87,6 +94,14 @@ describe('autoPlaceStarts', () => {
         expect(out['character:h#0']).toEqual({ x: 0, y: 0 });
         expect(out['unit:u#0']).toEqual({ x: 8, y: 6 });
         expect(out['unit:u#1']).toEqual({ x: 9, y: 6 });
+    });
+
+    it('avoids map.blocked cells', () => {
+        const m = map({ blocked: ['0:0', '0:1'] });
+
+        const out = autoPlaceStarts(m, startSlotsOf([hero('h')]), {}, one);
+
+        expect(out['character:h#0']).toEqual({ x: 0, y: 2 });
     });
 
     it('falls back to column bands and is deterministic', () => {

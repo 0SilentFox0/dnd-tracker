@@ -425,7 +425,6 @@
       },
       "clear": "Clear zones",
       "drawHint": "Drag on the map to mark a rectangular zone. Esc leaves zone mode.",
-      "list": "Start zones",
       "side": {
         "ally": "allies",
         "enemy": "enemies"
@@ -433,6 +432,7 @@
       "item": "Zone of {side}: {w}×{h}, cell {x}, {y}",
       "remove": "Remove zone of {side} {n}",
       "removeShort": "Remove",
+      "libraryOnly": "Zones are only available for your own map.",
       "full": "Limit reached: {max} zones per side. Remove a zone to draw a new one."
     }
   }

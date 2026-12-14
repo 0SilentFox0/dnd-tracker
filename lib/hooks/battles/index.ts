@@ -30,6 +30,7 @@ export {
     type ParticipantSelection,
 } from './setup/useBattleParticipants';
 export { useBattlePlacement } from './setup/useBattlePlacement';
+export type { PlacementTiles } from './setup/useBattlePlacementMap';
 export {
     type BattleSetup,
     type BattleSetupInitial,

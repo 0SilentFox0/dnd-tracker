@@ -69,11 +69,37 @@ export function useBattlePlacement({
 
     const slots = useMemo(() => allSlots.filter((s) => !s.reserved), [allSlots]);
 
-    const positions = useMemo(() => {
+    const { positions, outOfMap } = useMemo(() => {
         const all = startsBySlot(list);
 
-        return Object.fromEntries(slots.map((s) => [s.key, all[s.key] ?? null]));
-    }, [list, slots]);
+        const grid = map?.gridType ?? 'square';
+
+        const taken = new Set<string>();
+
+        const out: Record<string, GridPoint | null> = {};
+
+        let invalid = 0;
+
+        for (const s of slots) {
+            const at = all[s.key] ?? null;
+
+            const ok =
+                !!at &&
+                (!map ||
+                    startCellError(map, { size: sizeOf(s), to: at, taken }) ===
+                        null);
+
+            if (at && !ok) invalid++;
+
+            out[s.key] = ok ? at : null;
+
+            if (ok)
+                for (const c of footprint(at, sizeOf(s), grid))
+                    taken.add(cellKey(c));
+        }
+
+        return { positions: out, outOfMap: invalid };
+    }, [list, slots, map, sizeOf]);
 
     const unplaced = useMemo(
         () => slots.filter((s) => !positions[s.key]),
@@ -99,23 +125,6 @@ export function useBattlePlacement({
         },
         [slots, positions, sizeOf, grid]
     );
-
-    const outOfMap = useMemo(() => {
-        if (!map) return 0;
-
-        return slots.filter((s) => {
-            const at = positions[s.key];
-
-            return (
-                !!at &&
-                startCellError(map, {
-                    size: sizeOf(s),
-                    to: at,
-                    taken: takenExcept(s.key),
-                }) !== null
-            );
-        }).length;
-    }, [map, slots, positions, sizeOf, takenExcept]);
 
     const put = useCallback(
         (key: string, to: GridPoint): boolean => {

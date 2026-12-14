@@ -10,6 +10,7 @@ import { ZoneToolbar } from './ZoneToolbar';
 import { BattleMap } from '@/components/battle/map';
 import { HudButton, HudToolbar } from '@/components/hud';
 import {
+    type PlacementTiles,
     type useBattlePlacement,
     usePlacementInput,
     usePlacementZones,
@@ -28,6 +29,7 @@ type Placement = ReturnType<typeof useBattlePlacement>;
 interface PlacementStepProps {
     placement: Placement;
     map: BattleMapConfig | null;
+    tiles?: PlacementTiles | null;
     roster: { units: SetupUnit[]; characters: SetupCharacter[] };
     sizeOf: (slot: StartSlot) => number;
     /** absent: zones cannot be edited here (e.g. a library map) */
@@ -40,11 +42,12 @@ const ZONE_EDITING = { ...EDITING, strokeTool: true } as const;
 
 const NO_OP = () => undefined;
 
-const LOOK = { className: 'h-full', hideCameraControls: false } as const;
+const BASE_LOOK = { className: 'h-full', hideCameraControls: false } as const;
 
 export function PlacementStep({
     placement,
     map,
+    tiles,
     roster,
     sizeOf,
     setZones,
@@ -62,6 +65,23 @@ export function PlacementStep({
                 ? map
                 : { ...map, background: null }),
         [map]
+    );
+
+    const look = useMemo(
+        () =>
+            tiles
+                ? {
+                      ...BASE_LOOK,
+                      tiles: {
+                          mapId: tiles.mapId,
+                          version: tiles.version,
+                          seed: tiles.mapId,
+                          chunks: tiles.chunks,
+                          assets: {},
+                      },
+                  }
+                : BASE_LOOK,
+        [tiles]
     );
 
     const participants = useMemo(
@@ -183,7 +203,13 @@ export function PlacementStep({
                         })}
                     </span>
                 </HudToolbar>
-                {setZones && <ZoneToolbar zones={zones} />}
+                {setZones ? (
+                    <ZoneToolbar zones={zones} />
+                ) : (
+                    <p className="text-xs text-hud-muted">
+                        {t('zones.libraryOnly')}
+                    </p>
+                )}
                 {outOfMap > 0 && (
                     <p role="status" className="text-sm text-hud-accent-fg">
                         {t('outOfMap', { count: outOfMap })}
@@ -203,7 +229,7 @@ export function PlacementStep({
                         participants={participants}
                         view={view}
                         actions={actions}
-                        look={LOOK}
+                        look={look}
                         editing={zoning ? ZONE_EDITING : EDITING}
                     />
                 </div>

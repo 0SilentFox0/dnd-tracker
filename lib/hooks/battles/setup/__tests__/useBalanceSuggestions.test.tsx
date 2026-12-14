@@ -77,4 +77,44 @@ describe('useBalanceSuggestions', () => {
             { id: 'bat', type: 'unit', side: 'enemy', quantity: 1 },
         ]);
     });
+
+    it('keeps starts of a kept enemy, trimmed to the new quantity and reserve', () => {
+        const participants: BattlePreparationParticipant[] = [
+            {
+                id: 'wolf',
+                type: ParticipantSourceType.UNIT,
+                side: ParticipantSide.ENEMY,
+                quantity: 5,
+                reserved: 1,
+                starts: [
+                    { x: 0, y: 0 },
+                    { x: 1, y: 0 },
+                    { x: 2, y: 0 },
+                    { x: 3, y: 0 },
+                ],
+            },
+        ];
+
+        const setParticipants = vi.fn();
+
+        const { result } = renderHook(() =>
+            useBalanceSuggestions({
+                campaignId: 'c',
+                participants,
+                allies: { value: { characterIds: ['h1'], units: [] }, exists: true },
+                setParticipants,
+                encounters: DEFAULT_RULES.encounters,
+            })
+        );
+
+        act(() => result.current.actions.suggest());
+        act(() => result.current.actions.apply());
+
+        const wolf = setParticipants.mock.calls[0][0][0];
+
+        expect(wolf.starts).toEqual([
+            { x: 0, y: 0 },
+            { x: 1, y: 0 },
+        ]);
+    });
 });

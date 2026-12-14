@@ -1,49 +1,18 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
 import { useBattleMapEdges, useBattleMapTiles } from '@/lib/hooks/battle-maps';
 import {
     composeEffectiveMap,
     type LibraryEdges,
 } from '@/lib/utils/battle/map-storage/effective-map';
-import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
+import {
+    decodeTileLayers,
+    hasTileChunks,
+    TILE_PROPERTIES,
+} from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
-import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
-import type { TileLayer } from '@/lib/utils/battle/tiles/types';
 import type { BattleScene } from '@/types/api';
-
-const TILE_PROPERTIES = Object.fromEntries(
-    TILE_CATALOG.map((tile) => [
-        tile.id,
-        {
-            blocks: tile.blocks,
-            blocksSight: tile.blocksSight,
-            footprint: tile.footprint,
-        },
-    ])
-);
-
-function decodeTileLayers(
-    encoded: Partial<Record<TileLayer, Record<string, string>>> | undefined
-): TileLayerChunks {
-    if (!encoded) return {};
-
-    return Object.fromEntries(
-        Object.entries(encoded).map(([layer, chunks]) => [
-            layer,
-            Object.fromEntries(
-                Object.entries(chunks ?? {}).map(([key, data]) => [
-                    key,
-                    decodeTileChunk(data),
-                ])
-            ),
-        ])
-    ) as TileLayerChunks;
-}
-
-const hasTileChunks = (chunks: TileLayerChunks) =>
-    Object.values(chunks).some((layer) => Object.keys(layer ?? {}).length > 0);
 
 export function useBattleSceneMap(
     campaignId: string,

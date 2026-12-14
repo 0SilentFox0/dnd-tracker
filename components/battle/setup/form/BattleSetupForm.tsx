@@ -175,15 +175,20 @@ function BattleSetupLayout({
 }: BattleSetupFormProps & { initial?: BattleSetupInitial }) {
     const t = useTranslations('battleSetup.form');
 
-    const setup = useBattleSetup(campaignId, battleId, initial);
+    const [tab, setTab] = useState<BattleFormTabId>(
+        BATTLE_FORM_TAB.participants
+    );
+
+    const [placementOpened, setPlacementOpened] = useState(false);
+
+    if (tab === BATTLE_FORM_TAB.placement && !placementOpened)
+        setPlacementOpened(true);
+
+    const setup = useBattleSetup(campaignId, battleId, initial, placementOpened);
 
     const tActions = useTranslations('common.actions');
 
     const tPlan = useTranslations('battlePlan');
-
-    const [tab, setTab] = useState<BattleFormTabId>(
-        BATTLE_FORM_TAB.participants
-    );
 
     const isEdit = !!battleId;
 
@@ -251,6 +256,7 @@ function BattleSetupLayout({
                               <PlacementStep
                                   placement={setup.placement}
                                   map={placementMap}
+                                  tiles={setup.placementTiles}
                                   roster={setup.data}
                                   sizeOf={setup.sizeOf}
                                   setZones={
