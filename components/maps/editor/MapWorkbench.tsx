@@ -75,9 +75,28 @@ export function MapWorkbench({
         if (!el || full || !window.matchMedia('(min-width: 1024px)').matches)
             return;
 
-        // the fixed-height workbench sits below page chrome; bring it fully into view so only one scroll is left
-        if (el.getBoundingClientRect().bottom > window.innerHeight)
-            el.scrollIntoView?.({ block: 'start' });
+        // mounted inside a hidden tab it has no size yet, so wait for the first real layout
+        const reveal = () => {
+            const { height, bottom } = el.getBoundingClientRect();
+
+            if (!height) return false;
+
+            // the fixed-height workbench sits below page chrome; bring it fully into view so only one scroll is left
+            if (bottom > window.innerHeight)
+                el.scrollIntoView?.({ block: 'start' });
+
+            return true;
+        };
+
+        if (reveal() || typeof ResizeObserver === 'undefined') return;
+
+        const observer = new ResizeObserver(() => {
+            if (reveal()) observer.disconnect();
+        });
+
+        observer.observe(el);
+
+        return () => observer.disconnect();
     }, [full]);
 
     // fullscreen only restyles the same tree, so canvas and editor state are never remounted
