@@ -66,6 +66,30 @@ export function useStartZoneDraw({
         setCurrent(null);
     }, [draft, zones, side, setZones]);
 
+    const cancel = useCallback(() => {
+        setAnchor(null);
+        setCurrent(null);
+    }, []);
+
+    const fromCells = useCallback(
+        (cells: GridPoint[]) => {
+            if (cells.length === 0) return;
+
+            const xs = cells.map((c) => c.x);
+
+            const ys = cells.map((c) => c.y);
+
+            const rect = normalizeRect(
+                { x: Math.min(...xs), y: Math.min(...ys) },
+                { x: Math.max(...xs), y: Math.max(...ys) },
+                bounds
+            );
+
+            setZones({ ...zones, [side]: [...zones[side], rect] });
+        },
+        [zones, side, setZones, bounds]
+    );
+
     const removeAt = useCallback(
         (p: GridPoint) => {
             const rects = zones[side];
@@ -79,5 +103,14 @@ export function useStartZoneDraw({
         [zones, side, setZones]
     );
 
-    return { drawing: anchor !== null, start, over, end, draft, removeAt };
+    return {
+        drawing: anchor !== null,
+        start,
+        over,
+        end,
+        cancel,
+        fromCells,
+        draft,
+        removeAt,
+    };
 }

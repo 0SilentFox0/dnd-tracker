@@ -416,6 +416,23 @@
       "cell": "Cell {x}, {y}",
       "placed": "{name}: cell {x}, {y}",
       "outsideZone": "Outside the start zone"
+    },
+    "zones": {
+      "label": "Start zones",
+      "draw": {
+        "ally": "Ally zone",
+        "enemy": "Enemy zone"
+      },
+      "clear": "Clear zones",
+      "drawHint": "Drag on the map to mark a rectangular zone. Esc leaves zone mode.",
+      "list": "Start zones",
+      "side": {
+        "ally": "allies",
+        "enemy": "enemies"
+      },
+      "item": "Zone of {side}: {w}×{h}, cell {x}, {y}",
+      "remove": "Remove zone of {side} {n}",
+      "removeShort": "Remove"
     }
   }
 }

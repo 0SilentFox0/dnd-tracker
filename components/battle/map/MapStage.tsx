@@ -21,6 +21,7 @@ import { MapBackground } from './layers/MapBackground';
 import { StrokeLayer, TemplateLayer } from './layers/MapLayers';
 import { MapTokensLayer } from './layers/MapTokensLayer';
 import { WallsLayer } from './layers/WallsLayer';
+import { ZonesLayer } from './layers/ZonesLayer';
 import { LookLayer } from './look/LookLayer';
 import { MapEffectsLayer } from './tiles/MapEffectsLayer';
 import { TileCanvas } from './tiles/TileCanvas';
@@ -290,6 +291,7 @@ function MapStageImpl({
                     scene={gridScene}
                     hazardFx={fxLive}
                 />
+                {view?.zones && <ZonesLayer grid={grid} zones={view.zones} />}
                 <WallsLayer map={map} ghost={edges?.ghost} />
                 {map.doors && Object.keys(map.doors).length > 0 && (
                     <DoorsLayer

@@ -395,6 +395,7 @@ export interface BattleMapView {
     effects?: ReadonlyMap<string, readonly ActiveEffect[]>;
     mode?: ModeView | null;
     cellFeet?: number;
+    zones?: { ally: StartRect[]; enemy: StartRect[] };
 }
 
 export interface BattleMapActions {

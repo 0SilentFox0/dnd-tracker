@@ -1,16 +1,18 @@
 'use client';
 
-import { useMemo } from 'react';
+import { type KeyboardEvent, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { previewParticipantsOf, slotFaces } from './previewParticipants';
 import { UnplacedTray } from './UnplacedTray';
+import { ZoneToolbar } from './ZoneToolbar';
 
 import { BattleMap } from '@/components/battle/map';
 import { HudButton, HudToolbar } from '@/components/hud';
 import {
     type useBattlePlacement,
     usePlacementInput,
+    usePlacementZones,
 } from '@/lib/hooks/battles';
 import { cellKey, isPreviewSafeBackground } from '@/lib/utils/battle/grid';
 import type { StartSlot } from '@/lib/utils/battle/placement';
@@ -28,9 +30,15 @@ interface PlacementStepProps {
     map: BattleMapConfig | null;
     roster: { units: SetupUnit[]; characters: SetupCharacter[] };
     sizeOf: (slot: StartSlot) => number;
+    /** absent: zones cannot be edited here (e.g. a library map) */
+    setZones?: (zones: BattleMapConfig['startZones']) => void;
 }
 
 const EDITING = { showBlocked: true, dmView: true } as const;
+
+const ZONE_EDITING = { ...EDITING, strokeTool: true } as const;
+
+const NO_OP = () => undefined;
 
 const LOOK = { className: 'h-full', hideCameraControls: false } as const;
 
@@ -39,6 +47,7 @@ export function PlacementStep({
     map,
     roster,
     sizeOf,
+    setZones,
 }: PlacementStepProps) {
     const t = useTranslations('battleSetup.placement');
 
@@ -65,6 +74,13 @@ export function PlacementStep({
         map: map ?? { cols: 0, rows: 0 },
     });
 
+    const zones = usePlacementZones({
+        map: map ?? { cols: 0, rows: 0 },
+        setZones: setZones ?? NO_OP,
+    });
+
+    const zoning = zones.mode !== 'off';
+
     const { cursor } = input;
 
     const hint =
@@ -74,9 +90,12 @@ export function PlacementStep({
 
     // a move mark plus currentId makes the map treat the token as movable: drag it, drop lands in onCellClick
     const view = useMemo<BattleMapView>(() => {
+        if (zoning) return { zones: map?.startZones };
+
         const at = cursor ?? selectedAt;
 
-        if (!selected || !at) return { selectedId: selected };
+        if (!selected || !at)
+            return { selectedId: selected, zones: map?.startZones };
 
         const mark: BattleMapMark = selectedAt
             ? hint === 'outside-zone'
@@ -88,16 +107,34 @@ export function PlacementStep({
             selectedId: selected,
             currentId: selectedAt ? selected : null,
             marks: new Map([[cellKey(at), mark]]),
+            zones: map?.startZones,
         };
-    }, [selected, selectedAt, cursor, hint]);
+    }, [zoning, selected, selectedAt, cursor, hint, map?.startZones]);
 
     const actions = useMemo(
-        () => ({
-            onCellClick: input.map.placeAt,
-            onTokenClick: input.map.tokenClick,
-            onCellHover: input.map.hover,
-        }),
-        [input.map.placeAt, input.map.tokenClick, input.map.hover]
+        () =>
+            zoning
+                ? { onStroke: zones.paint }
+                : {
+                      onCellClick: input.map.placeAt,
+                      onTokenClick: input.map.tokenClick,
+                      onCellHover: input.map.hover,
+                  },
+        [zoning, zones.paint, input.map.placeAt, input.map.tokenClick, input.map.hover]
+    );
+
+    const { exit } = zones;
+
+    const wrapper = useMemo(
+        () =>
+            zoning
+                ? {
+                      onKeyDown: (e: KeyboardEvent) => {
+                          if (e.key === 'Escape') exit();
+                      },
+                  }
+                : input.wrapper,
+        [zoning, exit, input.wrapper]
     );
 
     if (!previewMap || slots.length === 0)
@@ -146,6 +183,7 @@ export function PlacementStep({
                         })}
                     </span>
                 </HudToolbar>
+                {setZones && <ZoneToolbar zones={zones} />}
                 {outOfMap > 0 && (
                     <p role="status" className="text-sm text-hud-accent-fg">
                         {t('outOfMap', { count: outOfMap })}
@@ -158,7 +196,7 @@ export function PlacementStep({
                     aria-describedby="placement-keys"
                     data-hint={hint ?? undefined}
                     className="ds-inset h-[28rem] min-w-0 overflow-hidden rounded-xl md:h-[calc(100dvh-22rem)]"
-                    {...input.wrapper}
+                    {...wrapper}
                 >
                     <BattleMap
                         map={previewMap}
@@ -166,7 +204,7 @@ export function PlacementStep({
                         view={view}
                         actions={actions}
                         look={LOOK}
-                        editing={EDITING}
+                        editing={zoning ? ZONE_EDITING : EDITING}
                     />
                 </div>
                 <p id="placement-keys" className="text-xs text-hud-muted">

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useBattleParticipants } from '../useBattleParticipants';
 import { useBattlePlacement } from '../useBattlePlacement';
@@ -191,5 +191,48 @@ describe('useStartZoneDraw', () => {
         hook.rerender({ z: get() });
         act(() => hook.result.current.removeAt({ x: 2, y: 2 }));
         expect(get().enemy).toEqual([]);
+    });
+});
+
+describe('useStartZoneDraw: stroke and cancel', () => {
+    it('fromCells adds the bounding rect of the stroke for the side', () => {
+        const setZones = vi.fn();
+
+        const { result } = renderHook(() =>
+            useStartZoneDraw({
+                side: 'enemy',
+                zones: { ally: [], enemy: [] },
+                setZones,
+                bounds: { cols: 5, rows: 5 },
+            })
+        );
+
+        result.current.fromCells([
+            { x: 3, y: 1 },
+            { x: 2, y: 2 },
+            { x: 9, y: 2 },
+        ]);
+
+        expect(setZones).toHaveBeenCalledWith({
+            ally: [],
+            enemy: [{ x: 2, y: 1, w: 3, h: 2 }],
+        });
+    });
+
+    it('cancel drops an in-progress draft without writing', () => {
+        const setZones = vi.fn();
+
+        const { result } = renderHook(() =>
+            useStartZoneDraw({ side: 'ally', zones: { ally: [], enemy: [] }, setZones })
+        );
+
+        act(() => result.current.start({ x: 1, y: 1 }));
+        expect(result.current.drawing).toBe(true);
+
+        act(() => result.current.cancel());
+        act(() => result.current.end());
+
+        expect(result.current.drawing).toBe(false);
+        expect(setZones).not.toHaveBeenCalled();
     });
 });

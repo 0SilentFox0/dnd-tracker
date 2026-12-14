@@ -253,6 +253,11 @@ function BattleSetupLayout({
                                   map={placementMap}
                                   roster={setup.data}
                                   sizeOf={setup.sizeOf}
+                                  setZones={
+                                      setup.libraryMap.selectedId
+                                          ? undefined
+                                          : setup.mapEditor.actions.setStartZones
+                                  }
                               />
                           </div>
                       ),
