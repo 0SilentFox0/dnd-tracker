@@ -1,6 +1,7 @@
 export const BATTLE_FORM_TAB = {
     participants: 'participants',
     map: 'map',
+    placement: 'placement',
     plan: 'plan',
 } as const;
 

@@ -12,6 +12,7 @@ import { AutopickCard } from '../participants/AutopickCard';
 import { ParticipantCatalog } from '../participants/ParticipantCatalog';
 import { RosterBoard } from '../participants/RosterBoard';
 import { RosterPhoneBar } from '../participants/RosterPhoneBar';
+import { PlacementStep } from '../placement/PlacementStep';
 import { SetupHeader } from './SetupHeader';
 import { SetupSummary } from './SetupSummary';
 
@@ -199,6 +200,8 @@ function BattleSetupLayout({
 
     const map = mapSummary(setup);
 
+    const placementMap = libraryMap.selectedId ? null : setup.mapEditor.state.value;
+
     const tabs: HudTab<BattleFormTabId>[] = [
         {
             id: BATTLE_FORM_TAB.participants,
@@ -229,6 +232,24 @@ function BattleSetupLayout({
                 </div>
             ),
         },
+        ...(placementMap?.maze
+            ? []
+            : [
+                  {
+                      id: BATTLE_FORM_TAB.placement,
+                      label: t('tabs.placement'),
+                      content: (
+                          <div inert={locked} className="min-w-0">
+                              <PlacementStep
+                                  placement={setup.placement}
+                                  map={placementMap}
+                                  roster={setup.data}
+                                  sizeOf={setup.sizeOf}
+                              />
+                          </div>
+                      ),
+                  },
+              ]),
         {
             id: BATTLE_FORM_TAB.plan,
             label: t('tabs.plan'),

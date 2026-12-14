@@ -45,6 +45,7 @@ export {
     type GridCalibrationController,
     useGridCalibration,
 } from './setup/useGridCalibration';
+export { usePlacementInput } from './setup/usePlacementInput';
 export { useSetupUnitsFilter } from './setup/useSetupUnitsFilter';
 export { useStartZoneDraw } from './setup/useStartZoneDraw';
 export { type BattleActionOptions, useBattleAction } from './useBattleAction';
