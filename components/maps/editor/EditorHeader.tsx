@@ -8,6 +8,7 @@ import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SaveButton } from '@/components/ui/save-button';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import type {
     useMapArtEditor,
@@ -16,6 +17,7 @@ import type {
     useMapEditorWorkspace,
     useTileSave,
 } from '@/lib/hooks/battle-maps';
+import { usePendingSaveStatus, useSaveStatus } from '@/lib/hooks/common';
 import { MIN_SIDE } from '@/lib/utils/battle/grid';
 
 export function BackLink({ campaignId }: { campaignId: string }) {
@@ -71,14 +73,12 @@ export function EditorHeader({
 
     const canSave = draft.canSave || (artEditor.active && artEditor.isDirty);
 
-    const saving = artEditor.active ? artSave.isSaving : draft.isSaving;
+    const mainSave = useSaveStatus();
 
-    const saveLabel =
-        artEditor.active && artSave.phase !== 'idle'
-            ? tArt(`phase.${artSave.phase}`)
-            : saving
-              ? t('saving')
-              : t('save');
+    const tileStatus = usePendingSaveStatus({
+        isPending: tileSave.isPending,
+        failed: tileSave.isError,
+    });
 
     return (
         <div className="flex shrink-0 flex-wrap items-end gap-3 rounded-lg border border-hud-rule bg-background/60 p-3 shadow-sm">
@@ -121,15 +121,23 @@ export function EditorHeader({
                     onValueChange={(v) => editor.actions.setSize(map.cols, v)}
                 />
             </div>
-            <Button
-                onClick={() =>
-                    artEditor.active ? artSave.save() : draft.save()
-                }
-                disabled={!canSave || (artEditor.active && artSave.isSaving)}
+            <SaveButton
+                type="button"
                 size="sm"
-            >
-                {saveLabel}
-            </Button>
+                status={mainSave.status}
+                label={t('save')}
+                dirty={canSave && !(artEditor.active && artSave.isSaving)}
+                onClick={() =>
+                    void mainSave.track(() =>
+                        artEditor.active ? artSave.save() : draft.save()
+                    )
+                }
+            />
+            {artEditor.active && artSave.phase !== 'idle' && (
+                <span className="text-xs text-hud-muted" aria-live="polite">
+                    {tArt(`phase.${artSave.phase}`)}
+                </span>
+            )}
             {paintingArt && (
                 <>
                     <Button
@@ -172,14 +180,14 @@ export function EditorHeader({
                     >
                         {tTiles('redo')}
                     </Button>
-                    <Button
+                    <SaveButton
                         type="button"
                         size="sm"
-                        disabled={!tileEditor.isDirty || tileSave.isPending}
+                        status={tileStatus}
+                        label={tTiles('save')}
+                        dirty={tileEditor.isDirty}
                         onClick={tileSave.save}
-                    >
-                        {tileSave.isPending ? tTiles('saving') : tTiles('save')}
-                    </Button>
+                    />
                 </>
             )}
         </div>

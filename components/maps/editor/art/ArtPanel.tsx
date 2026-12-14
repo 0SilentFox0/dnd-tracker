@@ -12,8 +12,9 @@ import { StampPalette } from './StampPalette';
 import { WallMaterialPicker } from './WallMaterialPicker';
 
 import { GeneratorPanel } from '@/components/battle/map/panels/generator/GeneratorPanel';
-import { HudToggleChip } from '@/components/hud';
+import { HudSegmented, HudToggleChip } from '@/components/hud';
 import { Button } from '@/components/ui/button';
+import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
 import { FLOOR_TOOLS } from '@/lib/constants/map-art/lights';
 import { BLOCKED_MATERIALS } from '@/lib/constants/map-art/materials';
@@ -24,7 +25,7 @@ import {
     type useMapArtEditor,
     type useMapArtSave,
 } from '@/lib/hooks/battle-maps';
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useScrollIntoViewOnChange } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
 type Art = ReturnType<typeof useMapArtEditor>;
@@ -126,6 +127,8 @@ export function ArtPanel({
 
     const { tool, materials } = art;
 
+    const settingsRef = useScrollIntoViewOnChange(tool);
+
     if (generator.open)
         return (
             <GeneratorPanel
@@ -139,7 +142,9 @@ export function ArtPanel({
             />
         );
 
-    const launcher = <GeneratorLauncher onOpen={() => generator.setOpen(true)} />;
+    const launcher = (
+        <GeneratorLauncher onOpen={() => generator.setOpen(true)} />
+    );
 
     if (!art.active)
         return (
@@ -173,66 +178,94 @@ export function ArtPanel({
         <div className="space-y-4">
             {launcher}
             <section className={SECTION}>
+                <Disclosure
+                    summary={<span className={HEADING}>{t('ambient')}</span>}
+                    className="border-b-0"
+                    triggerClassName="py-1"
+                    contentClassName="pt-3"
+                >
+                    <AmbientControls art={art} />
+                </Disclosure>
+            </section>
+            <section className={SECTION}>
                 <h3 className={HEADING}>{t('tools')}</h3>
                 <ArtToolBar art={art} />
             </section>
-            {tool && FLOOR_TOOLS.includes(tool) && tool !== 'floor-erase' && (
-                <section className={SECTION}>
-                    <h3 className={HEADING}>{t('floorMaterial')}</h3>
-                    <FloorMaterialPicker
-                        selected={materials.floor}
-                        onSelect={(floor) => materials.set({ floor })}
-                    />
-                </section>
-            )}
-            {(tool === 'wall' || tool === 'room') && (
-                <section className={SECTION}>
-                    <h3 className={HEADING}>{t('wallMaterialTitle')}</h3>
-                    <WallMaterialPicker
-                        selected={materials.wall}
-                        onSelect={(wall) => materials.set({ wall })}
-                    />
-                </section>
-            )}
-            {tool === 'opening' && (
-                <section className={SECTION}>
-                    <OpeningOptions materials={materials} />
-                </section>
-            )}
-            {tool === 'blocked' && (
-                <section className={SECTION}>
-                    <Label className="text-xs">{t('blockedMaterial')}</Label>
-                    <BlockedMaterialPicker materials={materials} />
-                </section>
-            )}
-            {tool === 'light' && (
-                <section className={SECTION}>
-                    <h3 className={HEADING}>{t('lights')}</h3>
-                    <LightControls art={art} />
-                </section>
-            )}
-            {isStampTool(tool) && (
-                <section className={SECTION}>
-                    <h3 className={HEADING}>{ts('tool')}</h3>
-                    {tool === 'stamp' && (
-                        <StampPalette
-                            selected={art.stamps.asset}
-                            onSelect={art.stamps.setAsset}
-                        />
+            <div
+                ref={settingsRef}
+                className="scroll-mt-14 scroll-mb-24 space-y-4 empty:hidden"
+            >
+                {tool &&
+                    FLOOR_TOOLS.includes(tool) &&
+                    tool !== 'floor-erase' && (
+                        <section className={SECTION}>
+                            <h3 className={HEADING}>{t('floorMaterial')}</h3>
+                            <FloorMaterialPicker
+                                selected={materials.floor}
+                                onSelect={(floor) => materials.set({ floor })}
+                            />
+                        </section>
                     )}
-                    <StampControls
-                        api={art.stamps}
-                        selected={art.scene?.stamps.find(
-                            (s) => s.id === art.stamps.selectedId
+                {(tool === 'wall' || tool === 'room') && (
+                    <section className={SECTION}>
+                        <h3 className={HEADING}>{t('wallMaterialTitle')}</h3>
+                        <WallMaterialPicker
+                            selected={materials.wall}
+                            onSelect={(wall) => materials.set({ wall })}
+                        />
+                    </section>
+                )}
+                {tool === 'opening' && (
+                    <section className={SECTION}>
+                        <OpeningOptions materials={materials} />
+                    </section>
+                )}
+                {tool === 'blocked' && (
+                    <section className={SECTION}>
+                        <Label className="text-xs">
+                            {t('blockedMaterial')}
+                        </Label>
+                        <BlockedMaterialPicker materials={materials} />
+                    </section>
+                )}
+                {tool === 'light' && (
+                    <section className={SECTION}>
+                        <h3 className={HEADING}>{t('lights')}</h3>
+                        <LightControls art={art} />
+                    </section>
+                )}
+                {isStampTool(tool) && (
+                    <section className={SECTION}>
+                        <h3 className={HEADING}>{ts('tool')}</h3>
+                        <HudSegmented
+                            id="art-stamp-mode"
+                            label={ts('tool')}
+                            value={tool}
+                            options={[
+                                { value: 'stamp', label: t('stampPlace') },
+                                { value: 'stamp-select', label: ts('select') },
+                            ]}
+                            onValueChange={(next) => {
+                                art.clearNotice();
+                                art.setTool(next);
+                            }}
+                        />
+                        {tool === 'stamp' && (
+                            <StampPalette
+                                selected={art.stamps.asset}
+                                onSelect={art.stamps.setAsset}
+                            />
                         )}
-                    />
-                </section>
-            )}
-            <section className={SECTION}>
-                <h3 className={HEADING}>{t('ambient')}</h3>
-                <AmbientControls art={art} />
-            </section>
-            <section className={SECTION}>
+                        <StampControls
+                            api={art.stamps}
+                            selected={art.scene?.stamps.find(
+                                (s) => s.id === art.stamps.selectedId
+                            )}
+                        />
+                    </section>
+                )}
+            </div>
+            <section className={`${SECTION} sticky bottom-0 z-10 bg-hud-panel`}>
                 <BakeStatus save={artSave} />
                 <div className="flex flex-wrap gap-2">
                     <span title={t('bakeHint')}>

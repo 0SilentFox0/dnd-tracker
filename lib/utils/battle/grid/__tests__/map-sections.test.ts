@@ -60,6 +60,15 @@ describe('battleMapSections', () => {
     });
 });
 
+describe('section list', () => {
+    it('has no calibration section; grid absorbs it', () => {
+        const ids = battleMapSections(base).map((s) => s.id);
+
+        expect(ids).not.toContain('calibration');
+        expect(ids).toContain('grid');
+    });
+});
+
 describe('look section', () => {
     it('is enabled by default and hidden while a map mode is active', () => {
         expect(find(base, 'look')?.status).toBe('enabled');

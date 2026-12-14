@@ -17,7 +17,8 @@ export function useSaveStatus(flashMs = SAVED_FLASH_MS) {
             setStatus('saving');
 
             try {
-                await run();
+                if ((await run()) === false) throw new Error('save failed');
+
                 setStatus('saved');
                 timer.current = setTimeout(() => setStatus('idle'), flashMs);
 
@@ -37,4 +38,33 @@ export function useSaveStatus(flashMs = SAVED_FLASH_MS) {
     }, []);
 
     return { status, track, reset };
+}
+
+export function usePendingSaveStatus(
+    { isPending, failed }: { isPending: boolean; failed: boolean },
+    flashMs = SAVED_FLASH_MS
+): SaveStatus {
+    const [flash, setFlash] = useState(false);
+
+    const [was, setWas] = useState(isPending);
+
+    if (was !== isPending) {
+        setWas(isPending);
+
+        if (was && !failed) setFlash(true);
+    }
+
+    useEffect(() => {
+        if (!flash) return;
+
+        const timer = setTimeout(() => setFlash(false), flashMs);
+
+        return () => clearTimeout(timer);
+    }, [flash, flashMs]);
+
+    if (isPending) return 'saving';
+
+    if (failed) return 'error';
+
+    return flash ? 'saved' : 'idle';
 }

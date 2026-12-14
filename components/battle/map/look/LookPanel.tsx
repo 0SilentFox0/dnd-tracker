@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { TexturePalette, type TextureTarget } from './TexturePalette';
+import type { TextureTarget } from './TexturePalette';
 
 import { RangeRow } from '@/components/battle/setup/map/shared/RangeRow';
-import { HudSegmented, HudToggleChip, HudToolbar } from '@/components/hud';
+import { HudSegmented } from '@/components/hud';
+import { FloorMaterialPicker } from '@/components/maps/editor/art/FloorMaterialPicker';
+import { WallMaterialPicker } from '@/components/maps/editor/art/WallMaterialPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,10 +29,9 @@ const BRUSH_KEYS = {
     all: 'applyAll',
 } as const satisfies Record<LookBrush, string>;
 
-const TARGETS = [
-    'floor',
-    'wall',
-] as const satisfies readonly TextureTarget[];
+type LookMode = TextureTarget | 'lamps';
+
+const MODES = ['floor', 'wall', 'lamps'] as const satisfies readonly LookMode[];
 
 const PRESETS = [
     'torch',
@@ -59,42 +60,38 @@ export function LookPanel({
 
     const paint = tool === 'paint';
 
-    const toggle = (next: 'paint' | 'light') =>
-        onToolChange?.(tool === next ? 'none' : next);
+    const mode: LookMode | null = lights ? 'lamps' : paint ? target : null;
+
+    const pick = (next: LookMode) => {
+        if (next === 'lamps') {
+            onToolChange?.('light');
+
+            return;
+        }
+
+        setTarget(next);
+        onToolChange?.('paint');
+    };
 
     return (
         <div className="space-y-3 text-xs">
-            {onToolChange && (
-                <HudToolbar className="border-0 bg-transparent p-0">
-                    <HudToggleChip
-                        active={paint}
-                        onClick={() => toggle('paint')}
-                    >
-                        {tMaps('editor.art.floorMaterial')}
-                    </HudToggleChip>
-                    <HudToggleChip
-                        active={lights}
-                        onClick={() => toggle('light')}
-                    >
-                        {tMaps('editor.art.lights')}
-                    </HudToggleChip>
-                </HudToolbar>
-            )}
+            <HudSegmented
+                id="look-mode"
+                label={t('tabs')}
+                value={mode}
+                onValueChange={pick}
+                options={MODES.map((value) => ({
+                    value,
+                    label:
+                        value === 'floor'
+                            ? tMaps('editor.art.floorMaterial')
+                            : value === 'wall'
+                              ? t('wall')
+                              : tMaps('editor.art.lights'),
+                }))}
+            />
             {paint && (
                 <section className="space-y-2">
-                    <HudSegmented
-                        id="look-target"
-                        label={tMaps('editor.art.floorMaterial')}
-                        value={target}
-                        onValueChange={setTarget}
-                        options={TARGETS.map((value) => ({
-                            value,
-                            label:
-                                value === 'floor'
-                                    ? tMaps('editor.art.floorMaterial')
-                                    : t(value),
-                        }))}
-                    />
                     {target === 'floor' && (
                         <HudSegmented
                             id="look-brush"
@@ -107,19 +104,17 @@ export function LookPanel({
                             }))}
                         />
                     )}
-                    <TexturePalette
-                        target={target}
-                        selected={
-                            target === 'floor'
-                                ? String(look.floor)
-                                : look.current.wall
-                        }
-                        onSelect={(id) =>
-                            target === 'floor'
-                                ? look.pickFloor(Number(id))
-                                : look.pickWall(id)
-                        }
-                    />
+                    {target === 'floor' ? (
+                        <FloorMaterialPicker
+                            selected={look.floor}
+                            onSelect={look.pickFloor}
+                        />
+                    ) : (
+                        <WallMaterialPicker
+                            selected={look.current.wall}
+                            onSelect={look.pickWall}
+                        />
+                    )}
                 </section>
             )}
             {lights && (

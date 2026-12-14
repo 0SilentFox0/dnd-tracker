@@ -23,7 +23,10 @@ export function BattleCard({
 }) {
     const t = useTranslations('battleSetup.list.card');
 
-    const { isDeleting, onDelete } = useDeleteBattleCard(campaignId, battle.id);
+    const { isDeleting, leaving, onDelete } = useDeleteBattleCard(
+        campaignId,
+        battle.id
+    );
 
     const editHref = `/campaigns/${campaignId}/dm/battles/${battle.id}`;
 
@@ -31,8 +34,9 @@ export function BattleCard({
 
     return (
         <article
+            data-leaving={leaving}
             data-tour={dataTour}
-            className="ds-panel group relative flex min-w-0 flex-col overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="motion-leave ds-panel group relative flex min-w-0 flex-col overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
             <BattleMapThumb map={battle.map} size="card" />
             <div className="flex min-w-0 flex-1 flex-col gap-3 p-3">

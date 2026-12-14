@@ -3,6 +3,10 @@
     "title": "Pre-battle placement",
     "body": "Battle setup has a new Placement tab: place heroes and creatures on the map, draw start zones for the party and enemies (own maps), or auto-place. Everything is applied when the battle starts; players see nothing before it."
   },
+  "2026-12-14-map-toolbar": {
+    "title": "New map toolbar layout",
+    "body": "Map tools are now grouped into Map, Drawing and Environment: calibration lives in \"Grid & size\" and \"Special\" became \"Map type\". In the Art editor atmosphere comes first, tools are split into Draw, Erase and Light & decor, and \"Apply to background\" is pinned at the bottom. Floor, walls and lamps are one switch, and art maps get thumbnails in the library."
+  },
   "2026-12-14-battle-polish": {
     "title": "Battle: misses, turn outlines, sleepers",
     "body": "A miss now shows a Miss badge, move and range outlines stay visible on any map, opening a new action closes the previous one, and a skipped turn of a sleeping monster gets a log line."

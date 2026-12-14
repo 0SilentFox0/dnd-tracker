@@ -1,8 +1,7 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Grid3x3, Library } from 'lucide-react';
 
 import { useMapModeFlags } from './sections/ModeSection';
 import { BattleMapSidebar } from './BattleMapSidebar';
@@ -18,6 +17,7 @@ import { ActiveToolChip } from '@/components/maps/editor/ActiveToolChip';
 import { MapWorkbench } from '@/components/maps/editor/MapWorkbench';
 import { UvttImportSection } from '@/components/maps/editor/UvttImportSection';
 import { Button } from '@/components/ui/button';
+import { HiddenFileInput } from '@/components/ui/file-button';
 import { useActiveToolChip, useUvttImport } from '@/lib/hooks/battle-maps';
 import {
     type BattleLibraryMap,
@@ -95,6 +95,10 @@ function OwnMap({
 }) {
     const t = useTranslations('battleSetup.map');
 
+    const tQuick = useTranslations('battleSetup.map.quickStart');
+
+    const tUvtt = useTranslations('maps.editor');
+
     const text = useText();
 
     const toolChip = useActiveToolChip(editor);
@@ -139,8 +143,12 @@ function OwnMap({
         )
     );
 
+    const uvttInput = useRef<HTMLInputElement>(null);
+
     const quickStart = (action: MapQuickStartAction) => {
         if (action === 'generate') return setGenerating(true);
+
+        if (action === 'uvtt') return uvttInput.current?.click();
 
         setStarted(true);
 
@@ -158,6 +166,7 @@ function OwnMap({
                 campaignId={campaignId}
                 onSaved={generate.onDone}
                 onCancel={() => setGenerating(false)}
+                initialDims={{ cols: map.cols, rows: map.rows }}
             />
         );
 
@@ -184,6 +193,17 @@ function OwnMap({
                         tool={toolChip.tool}
                         onClear={toolChip.onClear}
                     />
+                    {started && isFreshMap(map) && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="pointer-events-auto"
+                            onClick={() => setStarted(false)}
+                        >
+                            {tQuick('title')}
+                        </Button>
+                    )}
                     <div className="pointer-events-auto">
                         <SaveToLibraryButton
                             campaignId={campaignId}
@@ -196,8 +216,18 @@ function OwnMap({
             canvas={
                 <>
                     <MapCanvas editor={editor} />
+                    <HiddenFileInput
+                        ref={uvttInput}
+                        accept=".dd2vtt,.uvtt,application/json"
+                        inputLabel={tUvtt('import.chooseFile')}
+                        onFile={uvtt.importFile}
+                    />
                     {!started && isFreshMap(map) ? (
-                        <MapQuickStart onPick={quickStart} canGenerate={generate.enabled} />
+                        <MapQuickStart
+                            onPick={quickStart}
+                            onDismiss={() => setStarted(true)}
+                            canGenerate={generate.enabled}
+                        />
                     ) : null}
                 </>
             }
@@ -210,6 +240,7 @@ function OwnMap({
                             error={uvtt.error}
                             warnings={uvtt.warnings}
                             onFile={uvtt.importFile}
+                            showPicker={false}
                         />
                     }
                 />
@@ -261,28 +292,6 @@ export function BattleMapStep({
                     <p className="text-sm text-hud-muted">
                         {t('noMap.description')}
                     </p>
-                    <div className="flex flex-wrap gap-2">
-                        <Button type="button" onClick={() => choose('own')}>
-                            <Grid3x3
-                                aria-hidden="true"
-                                className="mr-2 h-4 w-4"
-                            />
-                            {t('source.own')}
-                        </Button>
-                        {library.visible ? (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => choose('library')}
-                            >
-                                <Library
-                                    aria-hidden="true"
-                                    className="mr-2 h-4 w-4"
-                                />
-                                {t('source.library')}
-                            </Button>
-                        ) : null}
-                    </div>
                 </div>
             ) : source === 'own' ? (
                 <OwnMap

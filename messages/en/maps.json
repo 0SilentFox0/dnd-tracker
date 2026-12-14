@@ -12,6 +12,7 @@
     "clone": "Duplicate",
     "cloneName": "{name} (copy)",
     "confirmDelete": "Delete this map?",
+    "confirmDeleteNamed": "Delete map “{name}”?",
     "deleteError": "Failed to delete the map",
     "createError": "Failed to create the map",
     "cloneError": "Failed to duplicate the map",
@@ -31,13 +32,13 @@
     "workspaceTitle": "Map editor",
     "name": "Map name",
     "save": "Save",
-    "saving": "Saving...",
     "saved": "Map saved",
     "conflict": "The map was changed elsewhere — reload the page to get the latest version, then redo your edits",
     "saveFailed": "Failed to save the map",
     "loadFailed": "Failed to load the map",
     "desktopOnly": "The map editor is desktop-only — open this page on a computer",
     "sidebar": "Map editor panels",
+    "toolsBar": "Tools",
     "groups": {
       "map": "Map setup",
       "paint": "Painting and details"
@@ -113,15 +114,20 @@
       },
       "undo": "Undo",
       "redo": "Redo",
-      "save": "Save tiles",
-      "saving": "Saving...",
-      "saveFailed": "Failed to save tiles"
+      "save": "Save objects",
+      "saveFailed": "Failed to save objects"
     },
     "hexHint": "Hex maps have no textures.",
     "art": {
       "intro": "Paint floors, walls, doors and lights right in the editor — the art is baked into the map image. Walls and doors become battle mechanics.",
       "start": "Start art",
       "tools": "Art tools",
+      "toolGroups": {
+        "draw": "Draw",
+        "erase": "Erase",
+        "decor": "Light and decor"
+      },
+      "stampPlace": "Place",
       "tool": {
         "floor": "Floor",
         "floor-fill": "Fill",
@@ -161,7 +167,7 @@
       "lightRemove": "Delete light",
       "ambient": "Ambience",
       "ambientTint": "Tint",
-      "darkness": "Darkness: {value}%",
+      "darkness": "Starting darkness of new battles: {value}%",
       "bake": "Apply to background",
       "bakeHint": "Embeds the painted art into the map background image. Without it, the battle and players still see the old background.",
       "bakeStale": "The background is out of date — apply the art to it.",
@@ -302,6 +308,7 @@
   },
   "generator": {
     "title": "Terrain generator",
+    "back": "Back to tools",
     "open": "Generate terrain",
     "labels": {
       "biome": "Terrain",
@@ -332,8 +339,8 @@
     },
     "water": "Water (river or lake)",
     "road": "Road",
-    "cols": "Width",
-    "rows": "Height",
+    "cols": "Columns",
+    "rows": "Rows",
     "seed": "Seed",
     "regenerate": "Regenerate",
     "cancel": "Cancel",

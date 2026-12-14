@@ -73,12 +73,7 @@ describe('CareerEditPage', () => {
             <CareerEditPage campaignId="c" career={career} listHref="/list" />
         );
 
-        const trigger = screen.getByRole('button', { name: 'Більше дій' });
-
-        fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
-        fireEvent.click(
-            await screen.findByRole('menuitem', { name: 'Видалити' })
-        );
+        fireEvent.click(screen.getByRole('button', { name: 'Видалити' }));
 
         await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith('c1'));
         expect(mocks.confirm).toHaveBeenCalledTimes(1);

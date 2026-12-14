@@ -4,6 +4,7 @@ import {
     backgroundForSave,
     battleMapToLibraryInput,
     isFreshMap,
+    isMeaningfulMap,
     showsBackground,
     withPlainGrid,
 } from '../map-library';
@@ -101,5 +102,27 @@ describe('plain grid', () => {
             backgroundForSave({ background: null, plainGrid: true })
         ).toBeNull();
         expect(backgroundForSave({ background: '/a.png' })).toBe('/a.png');
+    });
+});
+
+describe('isMeaningfulMap', () => {
+    it('is false for the untouched default map', () => {
+        expect(isMeaningfulMap({ ...DEFAULT_BATTLE_MAP })).toBe(false);
+    });
+
+    it('is true once there is a background, drawn cells or a resize', () => {
+        expect(
+            isMeaningfulMap({ ...DEFAULT_BATTLE_MAP, background: '/x.webp' })
+        ).toBe(true);
+        expect(isMeaningfulMap({ ...DEFAULT_BATTLE_MAP, walls: ['a'] })).toBe(
+            true
+        );
+        expect(isMeaningfulMap({ ...DEFAULT_BATTLE_MAP, cols: 30 })).toBe(true);
+    });
+
+    it('is true for an explicit plain grid', () => {
+        expect(isMeaningfulMap(withPlainGrid({ ...DEFAULT_BATTLE_MAP }))).toBe(
+            true
+        );
     });
 });

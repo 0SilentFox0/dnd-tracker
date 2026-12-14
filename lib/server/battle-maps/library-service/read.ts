@@ -5,6 +5,7 @@ import { type Header, type OwnedBattleMap, toBrief } from './shared';
 
 import { prisma } from '@/lib/db';
 import { storedRecord } from '@/lib/schemas/stored-json';
+import { isPreviewSafeBackground } from '@/lib/utils/battle/grid/map-editor';
 import type { BattleMapBrief } from '@/types/battle-map';
 
 export async function listMaps(campaignId: string): Promise<BattleMapBrief[]> {
@@ -19,10 +20,16 @@ export async function listMaps(campaignId: string): Promise<BattleMapBrief[]> {
             mapVersion: true,
             updatedAt: true,
             header: true,
+            art: { select: { bakedUrl: true } },
         },
     });
 
-    return rows.map(toBrief);
+    return rows.map(({ art, ...row }) => ({
+        ...toBrief(row),
+        thumbnailUrl: isPreviewSafeBackground(art?.bakedUrl)
+            ? art.bakedUrl
+            : null,
+    }));
 }
 
 export interface BattleMapMeta {

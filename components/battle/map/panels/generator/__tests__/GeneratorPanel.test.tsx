@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GeneratorPanel } from '../GeneratorPanel';
@@ -67,9 +73,15 @@ describe('GeneratorPanel', () => {
 
         const group = screen.getByRole('group', { name: key('labels.biome') });
 
-        expect(within(group).getByRole('button', { name: key('biomes.swamp') })).toBeInTheDocument();
-        expect(screen.getByRole('group', { name: key('labels.site') })).toBeInTheDocument();
-        expect(screen.getByRole('group', { name: key('density.label') })).toBeInTheDocument();
+        expect(
+            within(group).getByRole('button', { name: key('biomes.swamp') })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('group', { name: key('labels.site') })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('group', { name: key('density.label') })
+        ).toBeInTheDocument();
     });
 
     it('selects a biome chip', () => {
@@ -104,13 +116,19 @@ describe('GeneratorPanel', () => {
 
         const before = seed.value;
 
-        fireEvent.click(screen.getByRole('button', { name: key('regenerate') }));
+        fireEvent.click(
+            screen.getByRole('button', { name: key('regenerate') })
+        );
 
-        expect((screen.getByLabelText(key('seed')) as HTMLInputElement).value).not.toBe(before);
+        expect(
+            (screen.getByLabelText(key('seed')) as HTMLInputElement).value
+        ).not.toBe(before);
     });
 
     it('hides the size fields when the size is fixed', () => {
-        render(<Harness fixedDims={{ cols: 20, rows: 20, gridType: 'square' }} />);
+        render(
+            <Harness fixedDims={{ cols: 20, rows: 20, gridType: 'square' }} />
+        );
 
         expect(screen.queryByLabelText(key('cols'))).toBeNull();
     });
@@ -125,7 +143,9 @@ describe('GeneratorPanel', () => {
     it('reports an issue and disables accept without a scene', () => {
         render(<Harness fixedDims={{ cols: 20, rows: 20, gridType: 'hex' }} />);
 
-        expect(screen.getByRole('alert')).toHaveTextContent(key('issues.gridNotSquare'));
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            key('issues.gridNotSquare')
+        );
         expect(screen.getByRole('button', { name: 'Go' })).toBeDisabled();
     });
 
@@ -145,7 +165,9 @@ describe('GeneratorPanel', () => {
         render(<Harness pending onCancel={onCancel} />);
 
         expect(screen.getByRole('button', { name: 'Go' })).toBeDisabled();
-        expect(screen.getByRole('button', { name: key('cancel') })).toBeDisabled();
+        expect(
+            screen.getByRole('button', { name: key('cancel') })
+        ).toBeDisabled();
     });
 
     it('cancels when idle', () => {
@@ -154,6 +176,28 @@ describe('GeneratorPanel', () => {
         render(<Harness onCancel={onCancel} />);
 
         fireEvent.click(screen.getByRole('button', { name: key('cancel') }));
+
+        expect(onCancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('links the disabled village chip to its visible reason', () => {
+        render(<Harness />);
+
+        const village = chip('sites.village');
+
+        const hint = document.getElementById(
+            village.getAttribute('aria-describedby') ?? ''
+        );
+
+        expect(hint).toHaveTextContent(key('villageHint'));
+    });
+
+    it('keeps a back-to-tools button at the top', () => {
+        const onCancel = vi.fn();
+
+        render(<Harness onCancel={onCancel} />);
+
+        fireEvent.click(screen.getByRole('button', { name: key('back') }));
 
         expect(onCancel).toHaveBeenCalledTimes(1);
     });

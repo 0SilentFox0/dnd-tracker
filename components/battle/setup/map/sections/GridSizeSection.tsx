@@ -2,10 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 
+import { GridOpacityRow } from '../shared/GridOpacityRow';
 import { GridTypeChoice } from '../shared/GridTypeChoice';
-import { MapBiomeField } from '../shared/MapBiomeField';
+import { MapGridAlignment } from '../shared/MapGridAlignment';
 
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
+import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
 import type { BattleMapEditor } from '@/lib/hooks/battles';
 import { MAX_SIDE, MIN_SIDE } from '@/lib/utils/battle/grid';
@@ -20,7 +22,6 @@ export function GridSizeSection({ editor }: { editor: BattleMapEditor }) {
     return (
         <div className="space-y-4">
             <GridTypeChoice value={grid} onChange={actions.setGridType} />
-            <MapBiomeField value={map.biome} onChange={actions.setBiome} />
             <div className="grid grid-cols-2 gap-3">
                 <div className="min-w-0">
                     <Label htmlFor="map-cols">{t('cols')}</Label>
@@ -43,6 +44,15 @@ export function GridSizeSection({ editor }: { editor: BattleMapEditor }) {
                     />
                 </div>
             </div>
+            <GridOpacityRow editor={editor} />
+            <Disclosure
+                summary={t('preciseCalibration')}
+                triggerClassName="py-2 text-sm font-semibold text-hud-ink"
+            >
+                <div className="pt-2">
+                    <MapGridAlignment editor={editor} />
+                </div>
+            </Disclosure>
         </div>
     );
 }

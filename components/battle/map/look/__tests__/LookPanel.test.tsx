@@ -27,7 +27,12 @@ function fakeLook(patch: Partial<LookTools> = {}) {
         clickZone: vi.fn(),
         clickLight: vi.fn(),
         light: {
-            params: { radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0.7 },
+            params: {
+                radius: 5,
+                color: '#ffb347',
+                intensity: 0.9,
+                flicker: 0.7,
+            },
             preset: null,
             selectPreset: vi.fn(),
             set: vi.fn(),
@@ -45,21 +50,55 @@ function setup(look: LookTools, tool: 'paint' | 'light' = 'paint') {
 }
 
 const swatch = (container: HTMLElement) =>
-    container.querySelector<HTMLElement>('button[aria-pressed="false"][title]')!;
+    container.querySelector<HTMLElement>(
+        'button[aria-pressed="false"][title]'
+    )!;
 
 describe('LookPanel', () => {
-    it('свотчі без текстового підпису, але з title', () => {
-        const { container } = setup(fakeLook());
+    it('has Floor, Walls and Lamps as the only top-level tabs', () => {
+        const { getByRole } = setup(fakeLook());
 
-        const swatches = [
-            ...container.querySelectorAll('button[aria-pressed][title]'),
-        ];
+        const tabs = getByRole('radiogroup', { name: 'Вигляд' });
 
-        expect(swatches.length).toBeGreaterThan(5);
-        expect(swatches.every((b) => !b.textContent?.trim())).toBe(true);
+        expect(
+            [...tabs.querySelectorAll('[role="radio"]')].map(
+                (r) => r.textContent
+            )
+        ).toEqual(['Підлога', 'Стіни', 'Лампи']);
     });
 
-    it('клік по свотчу підлоги викликає pickFloor', () => {
+    it('floor tiles carry an accessible name and a visible label', () => {
+        const { getByRole } = setup(fakeLook());
+
+        const tile = getByRole('button', { name: 'Цегляна підлога · 1' });
+
+        expect(tile.textContent).toContain('Цегляна підлога · 1');
+    });
+
+    it('search filters the floor palette', () => {
+        const { getByRole, queryByRole } = setup(fakeLook());
+
+        fireEvent.change(getByRole('searchbox'), {
+            target: { value: 'Цегляна' },
+        });
+
+        expect(
+            getByRole('button', { name: 'Цегляна підлога · 1' })
+        ).toBeTruthy();
+        expect(queryByRole('button', { name: 'Лава · 1' })).toBeNull();
+    });
+
+    it('brush scope is visible only on the floor tab', () => {
+        const { getByRole, queryByRole } = setup(fakeLook());
+
+        expect(queryByRole('radio', { name: 'Вся карта' })).toBeTruthy();
+
+        fireEvent.click(getByRole('radio', { name: 'Стіни' }));
+
+        expect(queryByRole('radio', { name: 'Вся карта' })).toBeNull();
+    });
+
+    it('клік по плитці підлоги викликає pickFloor', () => {
         const look = fakeLook();
 
         const { container } = setup(look);
@@ -70,13 +109,13 @@ describe('LookPanel', () => {
         expect(look.pickWall).not.toHaveBeenCalled();
     });
 
-    it('перемикач на «Стіни» і клік по свотчу викликає pickWall', () => {
+    it('перемикач на «Стіни» і клік по матеріалу викликає pickWall', () => {
         const look = fakeLook();
 
-        const { getByRole, container } = setup(look);
+        const { getByRole } = setup(look);
 
         fireEvent.click(getByRole('radio', { name: 'Стіни' }));
-        fireEvent.click(swatch(container));
+        fireEvent.click(getByRole('button', { name: 'Дерево' }));
 
         expect(look.pickWall).toHaveBeenCalledTimes(1);
         expect(look.pickFloor).not.toHaveBeenCalled();
@@ -102,9 +141,7 @@ describe('LookPanel', () => {
         const light = setup(fakeLook(), 'light');
 
         expect(light.getByRole('button', { name: 'Ліхтар' })).toBeTruthy();
-        expect(
-            light.container.querySelector('button[aria-pressed][title]')
-        ).toBeNull();
+        expect(light.queryByRole('searchbox')).toBeNull();
     });
 
     it('пресет світла викликає selectPreset, натиснутий відповідно до look.light.preset', () => {

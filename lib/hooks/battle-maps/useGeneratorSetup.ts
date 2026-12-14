@@ -10,13 +10,14 @@ import { errorMessage } from '@/lib/utils/common/error-message';
 
 export function useGeneratorSetup(
     campaignId: string,
-    onSaved: (mapId: string) => void
+    onSaved: (mapId: string) => void,
+    initialDims?: { cols: number; rows: number }
 ) {
     const t = useTranslations('maps');
 
     const notify = useNotify();
 
-    const generator = useMapGenerator();
+    const generator = useMapGenerator({ initialDims });
 
     const { save, isPending } = useGeneratedMapSave(campaignId);
 

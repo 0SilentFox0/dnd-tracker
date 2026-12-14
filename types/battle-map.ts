@@ -9,6 +9,7 @@ export interface BattleMapBrief {
     version: number;
     updatedAt: string;
     thumb: string | null;
+    thumbnailUrl?: string | null;
 }
 
 export interface BattleMapFull extends BattleMapBrief {

@@ -30,6 +30,7 @@ export { useElementSize } from './useElementSize';
 export { useErrorTotals } from './useErrorTotals';
 export { useEscape } from './useEscape';
 export { useExpiry } from './useExpiry';
+export { FADE_OUT_MS, useFadeOut } from './useFadeOut';
 export type { UseFileImportReturn } from './useFileImport';
 export { useFileImport } from './useFileImport';
 export { useFlip } from './useFlip';
@@ -78,7 +79,12 @@ export { type RailGroup, useRailGroups } from './useRailGroups';
 export { useReducedMotion } from './useReducedMotion';
 export { useRovingIndex } from './useRovingIndex';
 export { useRowKeys } from './useRowKeys';
-export { type SaveStatus, useSaveStatus } from './useSaveStatus';
+export {
+    type SaveStatus,
+    usePendingSaveStatus,
+    useSaveStatus,
+} from './useSaveStatus';
+export { useScrollIntoViewOnChange } from './useScrollIntoViewOnChange';
 export { useScrollLock } from './useScrollLock';
 export { SEARCH_DEBOUNCE_MS, type SearchState, useSearch } from './useSearch';
 export { useSetLocale } from './useSetLocale';

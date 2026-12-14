@@ -103,7 +103,7 @@
       },
       "grid-calibration": {
         "title": "Grid calibration",
-        "body": "If the grid does not match the map image, outline one cell on the image: the cell size and offset are set automatically. Fine-tune with the arrows."
+        "body": "In the «Grid & size» section, if the grid does not match the map image, outline one cell on the image: the cell size and offset are set automatically. Fine-tune with the arrows."
       },
       "map-walls": {
         "title": "Walls and bars on the map",

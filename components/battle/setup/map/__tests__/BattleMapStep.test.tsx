@@ -122,7 +122,9 @@ describe('BattleMapStep', () => {
         setup(true);
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'battleSetup.map.quickStart.generate' })
+            screen.getByRole('button', {
+                name: 'battleSetup.map.quickStart.generate',
+            })
         );
 
         expect(screen.getByRole('button', { name: 'saved' })).toBeTruthy();
@@ -130,7 +132,9 @@ describe('BattleMapStep', () => {
         fireEvent.click(screen.getByRole('button', { name: 'cancelled' }));
 
         expect(
-            screen.getByRole('button', { name: 'battleSetup.map.quickStart.generate' })
+            screen.getByRole('button', {
+                name: 'battleSetup.map.quickStart.generate',
+            })
         ).toBeTruthy();
     });
 
@@ -138,7 +142,9 @@ describe('BattleMapStep', () => {
         const { setEnabled, select } = setup(true);
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'battleSetup.map.quickStart.generate' })
+            screen.getByRole('button', {
+                name: 'battleSetup.map.quickStart.generate',
+            })
         );
         fireEvent.click(screen.getByRole('button', { name: 'saved' }));
 
@@ -150,8 +156,30 @@ describe('BattleMapStep', () => {
         setup(true, true, false);
 
         expect(
-            screen.queryByRole('button', { name: 'battleSetup.map.quickStart.generate' })
+            screen.queryByRole('button', {
+                name: 'battleSetup.map.quickStart.generate',
+            })
+        ).toBeNull();
+    });
+
+    it('does not repeat the source buttons in the no-map state', () => {
+        setup(false);
+
+        expect(screen.getAllByRole('radio')).toHaveLength(3);
+        expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('hides the quick start after dismissing it', () => {
+        setup(true);
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'battleSetup.map.quickStart.dismiss',
+            })
+        );
+
+        expect(
+            screen.queryByText('battleSetup.map.quickStart.title')
         ).toBeNull();
     });
 });
-

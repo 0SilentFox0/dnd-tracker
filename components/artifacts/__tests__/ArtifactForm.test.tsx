@@ -256,14 +256,8 @@ describe('ArtifactForm', () => {
             </QueryClientProvider>
         );
 
-        fireEvent.pointerDown(
-            screen.getByRole('button', { name: 'common.actions.more' }),
-            { button: 0, ctrlKey: false }
-        );
         fireEvent.click(
-            await screen.findByRole('menuitem', {
-                name: 'common.actions.delete',
-            })
+            screen.getByRole('button', { name: 'common.actions.delete' })
         );
 
         const dialog = await screen.findByRole('alertdialog');

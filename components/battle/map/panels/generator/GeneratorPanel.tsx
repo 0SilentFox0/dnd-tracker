@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { ArrowLeft } from 'lucide-react';
 
 import { GeneratorFields } from './GeneratorFields';
 
@@ -23,6 +24,16 @@ export function GeneratorPanel({
 
     return (
         <div className="space-y-4">
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={accept.pending}
+                onClick={onCancel}
+            >
+                <ArrowLeft aria-hidden="true" className="mr-2 h-4 w-4" />
+                {t('back')}
+            </Button>
             <h3 className="hud-label">{t('title')}</h3>
             <OnboardingHint id="dm.map-generator" />
             <GeneratorFields generator={generator} />

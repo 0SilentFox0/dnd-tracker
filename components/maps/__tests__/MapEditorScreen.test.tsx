@@ -80,7 +80,11 @@ vi.mock('@/lib/hooks/battle-maps/useBattleMaps', async (orig) => ({
     }),
 }));
 vi.mock('@/lib/hooks/battle-maps/useMapArt', () => ({
-    useMapArt: () => ({ isPending: false, isError: false, data: artRecord.value }),
+    useMapArt: () => ({
+        isPending: false,
+        isError: false,
+        data: artRecord.value,
+    }),
     useDeleteMapArt: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/lib/hooks/battle-maps/useMapArtSave', () => ({
@@ -243,7 +247,7 @@ describe('MapEditorScreen', () => {
         fireEvent.mouseDown(
             screen.getByRole('tab', { name: 'maps.editor.panels.cells' })
         );
-        expect(screen.getByText('battleSetup.map.drawing')).toBeTruthy();
+        expect(screen.getByText('battleSetup.map.tools.wall')).toBeTruthy();
 
         fireEvent.mouseDown(
             screen.getByRole('tab', { name: 'maps.editor.panels.edges' })

@@ -5,11 +5,14 @@ import { useTranslations } from 'next-intl';
 import { FormError, useFormErrors } from '@/components/auth/AuthParts';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { Button } from '@/components/ui/button';
+import { SaveButton } from '@/components/ui/save-button';
 import { PASSWORD_MIN_LENGTH } from '@/lib/constants/auth';
+import type { SaveStatus } from '@/lib/hooks/common';
 import { newPasswordSchema, type NewPasswordValues } from '@/lib/schemas/auth';
 
 interface NewPasswordFormProps {
     pending: boolean;
+    status?: SaveStatus;
     error: string | null;
     submitLabel: string;
     onSubmit: (values: NewPasswordValues) => void;
@@ -17,6 +20,7 @@ interface NewPasswordFormProps {
 
 export function NewPasswordForm({
     pending,
+    status,
     error,
     submitLabel,
     onSubmit,
@@ -57,14 +61,24 @@ export function NewPasswordForm({
                 error={errors.confirm}
             />
             <FormError message={error} />
-            <Button
-                type="submit"
-                className="w-full"
-                size="lg"
-                disabled={pending}
-            >
-                {pending ? tRoot('common.actions.saving') : submitLabel}
-            </Button>
+            {status ? (
+                <SaveButton
+                    type="submit"
+                    className="w-full"
+                    size="lg"
+                    status={status}
+                    label={submitLabel}
+                />
+            ) : (
+                <Button
+                    type="submit"
+                    className="w-full"
+                    size="lg"
+                    disabled={pending}
+                >
+                    {pending ? tRoot('common.actions.saving') : submitLabel}
+                </Button>
+            )}
         </form>
     );
 }
