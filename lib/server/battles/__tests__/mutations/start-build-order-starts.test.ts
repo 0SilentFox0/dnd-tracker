@@ -178,7 +178,7 @@ describe('buildStartOrder: starts', () => {
 
         const { order, reserve } = await run(setup, maze);
 
-        expect(pos(order, 'w1')).toEqual({ x: 3, y: 3 });
+        expect(pos(order, 'w1')).toBeUndefined();
 
         const out = await createStartMutation(async () => ({
             order,
@@ -191,5 +191,16 @@ describe('buildStartOrder: starts', () => {
 
         expect(out.participants[0].battleData.position).not.toEqual({ x: 3, y: 3 });
         expect(out.participants[0].battleData.position).toBeDefined();
+    });
+
+    it('лабіринт без placeAll: starts не застосовуються', async () => {
+        mockBuilt();
+
+        const { order } = await run(
+            [{ id: 'u1', type: 'unit', side: 'ally', quantity: 1, starts: [{ x: 3, y: 3 }] }],
+            mazeMap({}, 8)
+        );
+
+        expect(pos(order, 'w1')).toBeUndefined();
     });
 });

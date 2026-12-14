@@ -4,6 +4,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { modeStart } from '@/lib/utils/battle/modes/server';
+import { publicMap } from '@/lib/utils/battle/participant/reserve';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -79,6 +80,7 @@ export function createStartMutation(build = buildStartOrder) {
                 pendingChoice: null,
                 sceneState: null,
                 rules: ctx.meta.rules,
+                ...(map?.startZones && { map: publicMap(map) }),
                 ...(bound && { plan: bound.plan }),
             },
             events: [

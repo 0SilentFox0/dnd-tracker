@@ -294,3 +294,14 @@ describe('library header look and lights bounds', () => {
         expect(paths({ look: { ...look, lights: [light(2, 10)] } })).toContainEqual(['map', 'look']);
     });
 });
+
+describe('library map header', () => {
+    it('startZones are not stored in a library map', () => {
+        const r = battleMapInputSchema.safeParse(
+            input({ startZones: { ally: [{ x: 0, y: 0, w: 1, h: 1 }], enemy: [] } })
+        );
+
+        expect(r.success).toBe(true);
+        expect(r.success && r.data.map).not.toHaveProperty('startZones');
+    });
+});

@@ -29,8 +29,10 @@ export function useSaveMapToLibrary(campaignId: string) {
 
         try {
             // a null background shows the default image in setup (unless plainGrid); keep what the DM saw
+            const { startZones: _zones, ...rest } = map;
+
             let source: BattleMapConfig = {
-                ...map,
+                ...rest,
                 background: backgroundForSave(map),
             };
 
