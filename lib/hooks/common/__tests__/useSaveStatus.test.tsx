@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useSaveStatus } from '../useSaveStatus';
+import { usePendingSaveStatus, useSaveStatus } from '../useSaveStatus';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -44,6 +44,46 @@ describe('useSaveStatus', () => {
         });
 
         expect(ok).toBe(false);
+        expect(result.current.status).toBe('error');
+    });
+});
+
+describe('usePendingSaveStatus', () => {
+    it('flashes saved after a successful pending run, then idles', () => {
+        const { result, rerender } = renderHook(
+            (p: { isPending: boolean; failed: boolean }) =>
+                usePendingSaveStatus(p, 2000),
+            { initialProps: { isPending: false, failed: false } }
+        );
+
+        expect(result.current).toBe('idle');
+        rerender({ isPending: true, failed: false });
+        expect(result.current).toBe('saving');
+        rerender({ isPending: false, failed: false });
+        expect(result.current).toBe('saved');
+        act(() => void vi.advanceTimersByTime(2000));
+        expect(result.current).toBe('idle');
+    });
+
+    it('reports error instead of saved when the run failed', () => {
+        const { result, rerender } = renderHook(
+            (p: { isPending: boolean; failed: boolean }) =>
+                usePendingSaveStatus(p),
+            { initialProps: { isPending: true, failed: false } }
+        );
+
+        rerender({ isPending: false, failed: true });
+        expect(result.current).toBe('error');
+    });
+});
+
+describe('useSaveStatus track with false result', () => {
+    it('treats a resolved false as an error', async () => {
+        const { result } = renderHook(() => useSaveStatus());
+
+        await act(async () => {
+            await result.current.track(async () => false);
+        });
         expect(result.current.status).toBe('error');
     });
 });

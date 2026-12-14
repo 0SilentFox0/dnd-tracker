@@ -26,7 +26,10 @@ export function BattleRow({
 
     const format = useFormatter();
 
-    const { isDeleting, onDelete } = useDeleteBattleCard(campaignId, battle.id);
+    const { isDeleting, leaving, onDelete } = useDeleteBattleCard(
+        campaignId,
+        battle.id
+    );
 
     const { isResetting, onReset } = useResetBattleCard(
         campaignId,
@@ -43,8 +46,9 @@ export function BattleRow({
 
     return (
         <div
+            data-leaving={leaving}
             data-tour={dataTour}
-            className="ds-panel relative flex min-w-0 items-center gap-3 p-2 pr-3 transition-colors duration-150 hover:bg-hud-panel-2"
+            className="motion-leave ds-panel relative flex min-w-0 items-center gap-3 p-2 pr-3 transition-colors duration-150 hover:bg-hud-panel-2"
         >
             <BattleMapThumb map={battle.map} size="row" />
             <div className="min-w-0 flex-1">

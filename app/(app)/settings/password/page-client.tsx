@@ -6,12 +6,18 @@ import { NewPasswordForm } from '@/components/auth/NewPasswordForm';
 import { LoadingState } from '@/components/common/states';
 import { HudFormPage, HudSection } from '@/components/hud/form';
 import { useUpdatePassword } from '@/lib/hooks/auth';
+import { usePendingSaveStatus } from '@/lib/hooks/common';
 
 export function PasswordSettingsClient() {
     const t = useTranslations('auth.settings');
 
     const { session, email, hasPassword, pending, error, done, update } =
         useUpdatePassword();
+
+    const status = usePendingSaveStatus({
+        isPending: pending,
+        failed: !!error,
+    });
 
     return (
         <HudFormPage
@@ -40,6 +46,7 @@ export function PasswordSettingsClient() {
                         )}
                         <NewPasswordForm
                             pending={pending}
+                            status={status}
                             error={error}
                             submitLabel={
                                 hasPassword ? t('changeTitle') : t('setTitle')

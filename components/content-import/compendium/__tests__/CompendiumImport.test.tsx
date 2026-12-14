@@ -114,9 +114,12 @@ describe('CompendiumImport', () => {
         );
         await render(<CompendiumImport campaignId="c" />);
         await screen.findByText('Імпорт #old');
-        fireEvent.change(screen.getByLabelText('Перетягніть JSON або виберіть файл'), {
-            target: { files: [new File(['{}'], 'synthetic.json')] },
-        });
+        fireEvent.change(
+            screen.getByLabelText('Перетягніть JSON або виберіть файл'),
+            {
+                target: { files: [new File(['{}'], 'synthetic.json')] },
+            }
+        );
         await screen.findByLabelText('Заклинання (1)');
         expect(screen.getByLabelText('Заклинання (1)')).toBeChecked();
         expect(screen.getByLabelText('Сторінки книг (1)')).not.toBeChecked();
@@ -126,7 +129,9 @@ describe('CompendiumImport', () => {
         await screen.findByText('Можна імпортувати');
         expect(screen.getByText('Потрібні ручні дії до гри')).toBeTruthy();
         expect(calls.filter((x) => x.url.endsWith('confirm'))).toHaveLength(0);
-        expect(screen.queryByRole('button', { name: 'Імпортувати' })).toBeNull();
+        expect(
+            screen.queryByRole('button', { name: 'Імпортувати' })
+        ).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Далі' }));
         expect(
             (
@@ -190,9 +195,12 @@ describe('CompendiumImport', () => {
             })
         );
         await render(<CompendiumImport campaignId="c" />);
-        fireEvent.change(screen.getByLabelText('Перетягніть JSON або виберіть файл'), {
-            target: { files: [new File(['{}'], 'synthetic.json')] },
-        });
+        fireEvent.change(
+            screen.getByLabelText('Перетягніть JSON або виберіть файл'),
+            {
+                target: { files: [new File(['{}'], 'synthetic.json')] },
+            }
+        );
         await screen.findByLabelText('Заклинання (1)');
         fireEvent.click(
             screen.getByRole('button', { name: 'Перевірити JSON' })
@@ -252,22 +260,25 @@ describe('CompendiumImport', () => {
         expect(container.querySelector('.hud-page')).toBeNull();
         expect(screen.queryByText('Збережені звіти')).toBeNull();
         expect(
-            fetchMock.mock.calls.some((call) => String(call[0]).includes('reports'))
+            fetchMock.mock.calls.some((call) =>
+                String(call[0]).includes('reports')
+            )
         ).toBe(false);
     });
     it('asks for confirmation before restarting when a preview exists', async () => {
         vi.stubGlobal(
             'fetch',
-            vi.fn(async (url: string) =>
-                new Response(
-                    JSON.stringify(
-                        url.endsWith('preview')
-                            ? { token: 'signed', report, graph: [] }
-                            : url.includes('options')
-                              ? { local: [], templates: [] }
-                              : { runs: [], hasMore: false }
+            vi.fn(
+                async (url: string) =>
+                    new Response(
+                        JSON.stringify(
+                            url.endsWith('preview')
+                                ? { token: 'signed', report, graph: [] }
+                                : url.includes('options')
+                                  ? { local: [], templates: [] }
+                                  : { runs: [], hasMore: false }
+                        )
                     )
-                )
             )
         );
         await render(<CompendiumImport campaignId="c" />);
@@ -281,20 +292,9 @@ describe('CompendiumImport', () => {
         );
         await screen.findByText('Можна імпортувати');
 
-        const openMenu = () =>
-            fireEvent.pointerDown(
-                screen.getByRole('button', { name: 'Більше дій' }),
-                { button: 0, ctrlKey: false }
-            );
-
-        openMenu();
-        fireEvent.click(
-            await screen.findByRole('menuitem', { name: 'Почати заново' })
-        );
+        fireEvent.click(screen.getByRole('button', { name: 'Почати заново' }));
         expect(
-            await screen.findByText(
-                'Файл, перевірка й результат буде скинуто.'
-            )
+            await screen.findByText('Файл, перевірка й результат буде скинуто.')
         ).toBeTruthy();
     });
     it('shows saved report on refresh without file selection', async () => {
@@ -331,9 +331,12 @@ describe('CompendiumImport', () => {
             )
         );
         await render(<CompendiumImport campaignId="c" />);
-        fireEvent.change(screen.getByLabelText('Перетягніть JSON або виберіть файл'), {
-            target: { files: [new File(['{}'], 'synthetic.json')] },
-        });
+        fireEvent.change(
+            screen.getByLabelText('Перетягніть JSON або виберіть файл'),
+            {
+                target: { files: [new File(['{}'], 'synthetic.json')] },
+            }
+        );
         fireEvent.click(
             await screen.findByRole('button', { name: 'Перевірити JSON' })
         );
@@ -350,9 +353,12 @@ describe('CompendiumImport', () => {
             )
         );
         await render(<CompendiumImport campaignId="c" />);
-        fireEvent.change(screen.getByLabelText('Перетягніть JSON або виберіть файл'), {
-            target: { files: [new File(['{}'], 'synthetic.json')] },
-        });
+        fireEvent.change(
+            screen.getByLabelText('Перетягніть JSON або виберіть файл'),
+            {
+                target: { files: [new File(['{}'], 'synthetic.json')] },
+            }
+        );
         await screen.findByLabelText('Заклинання (1)');
         expect(screen.getByTestId('import-summary').textContent).toBe(
             'Обрано 2 категорій, ≈1 записів'

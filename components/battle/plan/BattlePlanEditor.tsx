@@ -10,12 +10,14 @@ import { PlanTriggerForm } from './PlanTriggerForm';
 import { EmptyState } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { SaveButton } from '@/components/ui/save-button';
 import { PLAN_LIMITS } from '@/lib/constants/battle-plan';
 import {
     useBattlePlan,
     usePlanDraft,
     usePlanRoster,
 } from '@/lib/hooks/battles';
+import { usePendingSaveStatus } from '@/lib/hooks/common';
 import { mapTriggerRefs } from '@/lib/utils/battle/plan/bind';
 import type { PlanTrigger } from '@/types/battle-plan';
 
@@ -32,10 +34,19 @@ const issuesOf = (all: string[], index: number) =>
         .filter((p) => p.startsWith(`triggers.${index}.`))
         .map((p) => p.slice(`triggers.${index}.`.length));
 
-function PlanEditorBody({ campaignId, battleId, addToReserve }: BattlePlanEditorProps) {
+function PlanEditorBody({
+    campaignId,
+    battleId,
+    addToReserve,
+}: BattlePlanEditorProps) {
     const t = useTranslations('battlePlan');
 
     const { plan, save } = useBattlePlan(campaignId, battleId);
+
+    const saveStatus = usePendingSaveStatus({
+        isPending: save.isPending,
+        failed: !!save.error,
+    });
 
     const roster = usePlanRoster(campaignId, battleId);
 
@@ -91,14 +102,17 @@ function PlanEditorBody({ campaignId, battleId, addToReserve }: BattlePlanEditor
                                     draft.set.update(trigger.id, patch),
                                 onEdit: () => setEditing(i),
                                 onRemove: () => draft.set.remove(trigger.id),
-                                onMove: (dir) => draft.set.move(trigger.id, dir),
+                                onMove: (dir) =>
+                                    draft.set.move(trigger.id, dir),
                             }}
                         />
                     ))}
                 </ul>
             )}
             {atLimit && (
-                <p className="text-sm text-hud-muted">{t('editor.triggersMax')}</p>
+                <p className="text-sm text-hud-muted">
+                    {t('editor.triggersMax')}
+                </p>
             )}
             <div className="flex flex-wrap items-center gap-2">
                 <Button
@@ -125,16 +139,16 @@ function PlanEditorBody({ campaignId, battleId, addToReserve }: BattlePlanEditor
                             </Button>
                         </>
                     )}
-                    <Button
+                    <SaveButton
                         type="button"
-                        disabled={!draft.dirty || save.isPending}
+                        status={saveStatus}
+                        label={t('editor.save')}
+                        dirty={draft.dirty}
                         onClick={() => {
                             draft.submit();
                             save.mutate(triggers, { onError: draft.unsubmit });
                         }}
-                    >
-                        {save.isPending ? t('editor.saving') : t('editor.save')}
-                    </Button>
+                    />
                 </div>
             </div>
             {draft.serverChanged && (

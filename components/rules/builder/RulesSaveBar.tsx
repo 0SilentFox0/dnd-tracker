@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { RotateCcw, Save, TriangleAlert } from 'lucide-react';
+import { RotateCcw, TriangleAlert } from 'lucide-react';
 
 import { useRulesBuilder } from './builder-context';
 import { RULES_FRAME_CLASS, RULES_TITLE_CLASS } from './frame';
 
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
+import { SaveButton } from '@/components/ui/save-button';
+import { useSaveStatus } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { sectionLocation } from '@/lib/utils/rules/group-view';
 
@@ -36,9 +38,9 @@ function UnsavedStatus() {
 export function RulesSaveActions({ status }: { status?: boolean }) {
     const t = useTranslations('rulesBuilder');
 
-    const tc = useTranslations('common');
-
     const { rules } = useRulesBuilder();
+
+    const saveStatus = useSaveStatus();
 
     const idle = !rules.isDirty || rules.isSaving;
 
@@ -55,14 +57,12 @@ export function RulesSaveActions({ status }: { status?: boolean }) {
                     <RotateCcw aria-hidden />
                     {t('builder.discard')}
                 </Button>
-                <Button
+                <SaveButton
                     type="button"
-                    disabled={idle}
-                    onClick={() => void rules.save()}
-                >
-                    <Save aria-hidden />
-                    {rules.isSaving ? tc('actions.saving') : tc('actions.save')}
-                </Button>
+                    status={saveStatus.status}
+                    dirty={rules.isDirty}
+                    onClick={() => void saveStatus.track(rules.save)}
+                />
             </span>
         </div>
     );

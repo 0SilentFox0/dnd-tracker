@@ -188,7 +188,7 @@ describe('BattleSetupForm', () => {
             typeof interval === 'function' ? interval(query as never) : interval
         ).toBe(false);
         expect(
-            screen.getByRole('button', { name: 'battleSetup.form.more' })
+            screen.getByRole('button', { name: 'common.actions.delete' })
         ).toBeTruthy();
         expect(
             screen.getByRole('button', { name: 'battleSetup.form.saveChanges' })

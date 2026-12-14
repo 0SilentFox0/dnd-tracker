@@ -113,7 +113,7 @@ CSS у `components/hud/hud.css` (`.hud-form-wide`), сітка `head / rail / no
 
 ## Рух і стани дій
 
-Токени руху — `app/motion.css` (`--motion-fast/base/slow`, `--ease-out`, глобальний `prefers-reduced-motion`); діалоги, випадні меню, popover, акордеон мають `animate-in/out`, шторка (`SideSheet`) і `Disclosure` — через `motion.css` (`motion-sheet-in`, `motion-expand`). Стан збереження: `useSaveStatus` (`track(fn)` → idle/saving/saved/error, «Збережено» ~2 с) + `SaveButton` (`components/ui/save-button.tsx`, disabled без змін). `ActionsMenu` з однією дією малює видиму кнопку, а не «⋯». Зникнення рядка після видалення — клас `motion-leave` + `data-leaving="true"`.
+Токени руху — `app/motion.css` (`--motion-fast/base/slow`, `--ease-out`, глобальний `prefers-reduced-motion`); діалоги, випадні меню, popover, акордеон мають `animate-in/out`, шторка (`SideSheet`) і `Disclosure` — через `motion.css` (`motion-sheet-in`, `motion-expand`). Стан збереження: `useSaveStatus` (`track(fn)` → idle/saving/saved/error, «Збережено» ~2 с) + `SaveButton` (`components/ui/save-button.tsx`, disabled без змін). `usePendingSaveStatus({isPending, failed})` дає той самий статус для react-query-мутацій (BattlePlanEditor, пароль); `track` вважає `false` помилкою. `ActionsMenu` і `HudFormMenu` з одним пунктом малюють видиму кнопку, а не «⋯». Зникнення рядка після видалення — клас `motion-leave` + `data-leaving`, прапор і відкладене `router.refresh` дає `useFadeOut` (`lib/hooks/common`, `FADE_OUT_MS` 250; `useDeleteBattleCard` → BattleRow/BattleCard/ActiveBattleBanner). Не охоплено: `useDeleteCampaignCard` має власний `CARD_FADE_MS` (зона S1), інші списки видаляють без fade.
 
 ## Допущене й відкладене
 
