@@ -2,7 +2,7 @@ import { startCellError } from './cell';
 import type { StartSlot } from './slots';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { cellKey, footprint } from '@/lib/utils/battle/grid';
+import { cellKey, footprint, impassableSet } from '@/lib/utils/battle/grid';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
 function zoneCells(map: BattleMapConfig, side: ParticipantSide): GridPoint[] {
@@ -64,14 +64,28 @@ export function autoPlaceStarts(
 
     const out: Record<string, GridPoint> = {};
 
+    const blocked = impassableSet(map);
+
+    const cache = new Map<string, GridPoint[]>();
+
+    const cached = (key: string, build: () => GridPoint[]) => {
+        let cells = cache.get(key);
+
+        if (!cells) cache.set(key, (cells = build()));
+
+        return cells;
+    };
+
     const candidatesFor = (side: ParticipantSide, wanted: number) => {
-        if ((map.startZones?.[side] ?? []).length > 0) return zoneCells(map, side);
+        if ((map.startZones?.[side] ?? []).length > 0) {
+            return cached(`zone:${side}`, () => zoneCells(map, side));
+        }
 
         let width = 1;
 
         while (width < map.cols && width * map.rows < wanted) width++;
 
-        return bandCells(map, side, width);
+        return cached(`band:${side}:${width}`, () => bandCells(map, side, width));
     };
 
     for (const slot of pending) {
@@ -82,12 +96,12 @@ export function autoPlaceStarts(
         const cells = candidatesFor(slot.side, wanted);
 
         let spot = cells.find(
-            (to) => startCellError(map, { size, to, taken }) === null
+            (to) => startCellError(map, { size, to, taken, blocked }) === null
         );
 
         if (!spot && !(map.startZones?.[slot.side] ?? []).length) {
-            spot = bandCells(map, slot.side, map.cols).find(
-                (to) => startCellError(map, { size, to, taken }) === null
+            spot = cached(`band:${slot.side}:${map.cols}`, () => bandCells(map, slot.side, map.cols)).find(
+                (to) => startCellError(map, { size, to, taken, blocked }) === null
             );
         }
 
