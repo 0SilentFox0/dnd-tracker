@@ -420,6 +420,18 @@ Campaign setting `critChoiceByDm` (off by default). Triggers: natural 20/1 on an
 - **Музика:** дія `audio` повертається як `planAudio` (залежність `deps.planAudio` пайплайна) і пишеться після збереження тим самим шляхом, що `audio-handler` (через `after()`); відкат музику не відновлює.
 - **Клієнт:** `lib/hooks/battles/plan/` (`useBattlePlan`, `usePlanDraft`, `usePlanRoster`, `usePlanPendingQueue`), редактор — `components/battle/plan/` (налаштування бою + `DmQuickActionsPanel` з бейджем невирішених і секцією «Відкладені пункти» в DM-панелі), довідка `dm-battle-plan`, запис «Що нового» `2026-11-28-battle-plan`.
 
+## Розстановка до старту
+
+Спека: `docs/superpowers/specs/2026-12-14-battle-pre-placement-design.md`. ДМ у setup розставляє героїв і істот на карті та малює зони старту; усе застосовується при старті бою, гравці до старту нічого не бачать.
+
+- **Дані:** `setup[].starts` — позиції за ключем слота `type:id#index` (`slotKey`); `map.startZones` — зони старту сторін на `BattleMapConfig` (ліміт `START_ZONES_MAX` = 8 на сторону, `lib/constants/map-limits.ts`; схема в `lib/schemas/battles.ts`). Міграцій немає: обидва поля живуть у наявних JSONB.
+- **Чистий модуль** `lib/utils/battle/placement/`: `slotKey`/`startSlotsOf` (слоти зі складу setup, з прапорцем резерву), `startsBySlot` і `trimStarts` (прибирає позиції зниклих слотів при `addToSide`/зміні резерву), `startCellError` (клітинка поза картою, заблокована, зайнята футпринтом), `autoPlaceStarts` (авторозстановка в зоні сторони, інакше у смузі біля краю: ALLY ліворуч, ворог праворуч; враховує вже зайняті клітинки й розмір).
+- **Застосування на сервері** (`lib/server/battles/mutations/start/start-positions.ts`, `applyStartPositions`): після масштабування (`start-fair-scaling`), до `partitionReserve`. Недійсний старт (`startCellError`) — позиції немає, учасника розставляє звичайний `withPlacement`. Лабіринт пропускає/перевизначає старти. `startZones` з карти сцени при старті очищається.
+- **Приватність:** `publicSetup` і `publicMap` (`lib/utils/battle/participant/reserve.ts`) прибирають `starts` і `startZones`; їх викликають `redactDeltaForPlayers` і `toBattleResponse` (`lib/utils/battle/pipeline/battle-response.ts`). Заголовки бібліотечних карт теж зрізають `startZones`.
+- **UI і хуки:** вкладка «Розстановка» (`components/battle/setup/placement/PlacementStep`, `ZoneToolbar`) в `BattleSetupForm`; видима лише коли `hasMapMode`. Хуки в `lib/hooks/battles/setup/`: `useBattlePlacement` (стан `starts`, авто, скидання), `useBattlePlacementMap` (карта для розстановки, у т. ч. бібліотечна), `useStartZoneDraw` (малювання зон), `usePlacementZones` (зони сторін, ліміт).
+- **Обмеження:** редагування зон приховано для бібліотечних/згенерованих карт (форма шле лише `{mapId}`); отримані бібліотечні карти не мають клієнтського `blocked` з тайлів, тож сервер мовчки відкидає старти на таких клітинках.
+- **Тести:** `lib/utils/battle/placement/__tests__`, `lib/hooks/battles/setup/__tests__/useBattlePlacement*`, `components/battle/setup/placement/__tests__`, `pipeline/__tests__/battle-response.test.ts`, `participant/__tests__/reserve.test.ts`.
+
 ## Changing battle behavior
 
 Expect to touch the mutation, the engine util, and possibly the hook and UI under `components/battle/`.
