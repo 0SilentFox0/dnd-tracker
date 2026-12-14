@@ -13,6 +13,7 @@ import {
     createBattleSchema,
     turnTimerSecondsSchema,
 } from '@/lib/schemas';
+import { startZonesSchema } from '@/lib/schemas/battle-starts';
 import { battleAudioCommandSchema } from '@/lib/schemas/music';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import type { ActionExecutionContext } from '@/lib/server/assistant/types';
@@ -49,6 +50,7 @@ import {
     headerForOtherMap,
     materializeEdges,
 } from '@/lib/utils/battle/map-storage/relink-scene';
+import { withClippedZones } from '@/lib/utils/battle/placement/clip-zones';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { BattleAudioCommand, BattleAudioState } from '@/types/audio';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -66,6 +68,7 @@ export const patchBattleSchema = z
         participants: createBattleSchema.shape.participants.optional(),
         map: battleMapSchema.nullable().optional(),
         mapId: z.string().min(1).nullable().optional(),
+        startZones: startZonesSchema.nullable().optional(),
         turnTimerSeconds: turnTimerSecondsSchema.nullable().optional(),
     })
     .strict()
@@ -165,6 +168,19 @@ async function linkedMapFor(
 }
 
 type PinnedMap = BattleMapConfig | null;
+
+type ZonesInput = BattleMapConfig['startZones'] | null | undefined;
+
+/** The battle header with `zones` set (null removes them, undefined keeps what it has), clipped to its own grid. */
+function headerWithZones(header: unknown, zones: ZonesInput) {
+    const { startZones: own, ...rest } = header as BattleMapConfig;
+
+    const next = zones === undefined ? own : zones;
+
+    return toInputJson(
+        withClippedZones(next ? { ...rest, startZones: next } : rest)
+    );
+}
 
 /** The new map columns for a PATCH that rebinds, re-pins or unlinks the library map of a prepared battle. */
 async function relinkData(
@@ -282,7 +298,11 @@ async function createBattleRecord(
         db: Pick<Prisma.TransactionClient, 'battleScene'>,
         linked?: Awaited<ReturnType<typeof linkedMapFor>>
     ) => {
-        const stored = linked ? linked.header : map;
+        const stored = linked
+            ? headerWithZones(linked.header, data.startZones)
+            : map && data.startZones
+              ? headerWithZones(toInputJson(map), data.startZones)
+              : map;
 
         return db.battleScene.create({
             data: {
@@ -365,6 +385,7 @@ async function patchBattleRecord(
     const {
         map: rawMap,
         mapId: relinkId,
+        startZones,
         ...rest
     } = input as z.infer<typeof patchBattleSchema>;
 
@@ -400,6 +421,12 @@ async function patchBattleRecord(
 
     const unlink = row.mapId && map === null;
 
+    const zonesOnly = map === undefined && startZones !== undefined && row.map;
+
+    const source = zonesOnly ? row.map : map;
+
+    const header = source ? headerWithZones(source, startZones) : source;
+
     const save = (
         db: Pick<Prisma.TransactionClient, 'battleScene' | 'battleMapState'>,
         relink?: Awaited<ReturnType<typeof relinkData>>
@@ -412,10 +439,13 @@ async function patchBattleRecord(
                     participants: toInputJson(rest.participants),
                 }),
                 ...(relink
-                    ? relink
+                    ? {
+                          ...relink,
+                          map: headerWithZones(relink.map, startZones),
+                      }
                     : {
-                          ...(map !== undefined && {
-                              map: map ?? Prisma.DbNull,
+                          ...(header !== undefined && {
+                              map: header ?? Prisma.DbNull,
                           }),
                           ...(unlink && { mapId: null, mapVersion: null }),
                       }),

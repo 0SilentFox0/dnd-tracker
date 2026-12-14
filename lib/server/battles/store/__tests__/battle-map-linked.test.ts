@@ -119,6 +119,21 @@ describe('loadBattle: карта бібліотеки', () => {
         expect(loaded?.meta.map?.sightBlocked).toEqual(['2:2']);
     });
 
+    it('linked: startZones із header карти бою доходять до ефективної карти, гравцеві зрізані', async () => {
+        const startZones = {
+            ally: [{ x: 0, y: 0, w: 2, h: 2 }],
+            enemy: [],
+        };
+
+        const loaded = await loadWith({
+            map: { ...header, startZones },
+            mapId: 'm1',
+            mapVersion: 3,
+        });
+
+        expect(loaded?.meta.map?.startZones).toEqual(startZones);
+    });
+
     it('linked: відсутня pinned-версія дає типізовану помилку з mapId і версією', async () => {
         mocks.getPinned.mockResolvedValue(null);
 

@@ -1,6 +1,5 @@
 import { BattleStatus } from '@/lib/constants/battle';
 import { CampaignRole } from '@/lib/constants/campaigns';
-import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
 import { parsePlan } from '@/lib/schemas/battle-plan';
 import { storedRecord, storedRecordList } from '@/lib/schemas/stored-json';
 import { getPinnedGeometry } from '@/lib/server/battle-maps/library-service';
@@ -22,10 +21,10 @@ import type {
     ParticipantColumns,
 } from '@/lib/utils/battle/store/types';
 import {
-    deriveTileCells,
-    type TileLayerChunks,
-} from '@/lib/utils/battle/tiles/derive';
-import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
+    decodeTileLayers,
+    TILE_PROPERTIES,
+} from '@/lib/utils/battle/tiles/decode-layers';
+import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import { parseRulesCached } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAudioState } from '@/types/audio';
@@ -46,17 +45,6 @@ type ParticipantRow = ParticipantColumns & {
     state: unknown;
     snapshotHash: string;
 };
-
-const TILE_PROPERTIES = Object.fromEntries(
-    TILE_CATALOG.map((tile) => [
-        tile.id,
-        {
-            blocks: tile.blocks,
-            blocksSight: tile.blocksSight,
-            footprint: tile.footprint,
-        },
-    ])
-);
 
 const sceneStateSchema = storedRecord<SystemSlot>();
 
@@ -184,17 +172,7 @@ async function effectiveMapOf(
     if (!library || encodedTiles === null)
         throw new BattleMapVersionMissingError(ref.mapId, ref.version);
 
-    const chunks = Object.fromEntries(
-        Object.entries(encodedTiles).map(([layer, records]) => [
-            layer,
-            Object.fromEntries(
-                Object.entries(records ?? {}).map(([key, data]) => [
-                    key,
-                    decodeTileChunk(data),
-                ])
-            ),
-        ])
-    ) as TileLayerChunks;
+    const chunks = decodeTileLayers(encodedTiles);
 
     const derived = deriveTileCells(
         {

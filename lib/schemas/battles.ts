@@ -280,6 +280,7 @@ export const createBattleSchema = z
         participants: z.array(setupParticipantSchema),
         map: battleMapSchema.nullable().optional(),
         mapId: z.string().min(1).optional(),
+        startZones: startZonesSchema.optional(),
         turnTimerSeconds: turnTimerSecondsSchema.nullable().optional(),
     })
     .refine((d) => !(d.map && d.mapId), {
