@@ -4,6 +4,8 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Maximize2 } from 'lucide-react';
 
+import { WorkbenchAsideContext } from './workbench-aside';
+
 import { HudIconButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -32,6 +34,8 @@ export function MapWorkbench({
     const left = layout?.sidebarSide === 'left';
 
     const root = useRef<HTMLDivElement>(null);
+
+    const aside = useRef<HTMLElement>(null);
 
     const escape = useRef({ onEscape, fullscreen, full });
 
@@ -132,12 +136,15 @@ export function MapWorkbench({
                 </p>
             </div>
             <aside
+                ref={aside}
                 className={cn(
                     'min-h-0 min-w-0 space-y-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl bg-hud-panel p-2 pb-6 shadow-sm',
                     left && 'lg:order-first'
                 )}
             >
-                {sidebar}
+                <WorkbenchAsideContext value={aside}>
+                    {sidebar}
+                </WorkbenchAsideContext>
             </aside>
         </div>
     );

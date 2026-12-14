@@ -188,6 +188,7 @@
     "doorLocked": "Locked",
     "doorLimit": "Door limit reached, the extra doors were not added",
     "sidebar": "Battle map panels",
+    "toolsBar": "Tools",
     "groups": {
       "map": "Map",
       "draw": "Drawing",

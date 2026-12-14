@@ -6,6 +6,7 @@ import { ArtPanel } from './art/ArtPanel';
 import { PANEL_ICONS, panelsFor } from './editor-icons';
 import { TilePalettePanel } from './TilePalettePanel';
 import { UvttImportSection } from './UvttImportSection';
+import { useWorkbenchAside } from './workbench-aside';
 
 import { MapBackgroundSection } from '@/components/battle/setup/map/shared/MapBackgroundSection';
 import {
@@ -17,8 +18,12 @@ import {
     EDGE_TOOLS,
     ToolButtons,
 } from '@/components/battle/setup/map/shared/MapToolButtons';
+import {
+    MapToolTabs,
+    type ToolTabGroup,
+} from '@/components/battle/setup/map/shared/MapToolTabs';
 import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import type {
     EditorGenerator,
     EditorPanel,
@@ -28,8 +33,6 @@ import type {
     useMapEditorWorkspace,
     useUvttImport,
 } from '@/lib/hooks/battle-maps';
-
-const GROUP_LABEL = 'col-span-2 px-1 pt-1 hud-label';
 
 export function EditorSidebar({
     draft,
@@ -61,45 +64,40 @@ export function EditorSidebar({
 
     const firstPaint = panels.find((p) => p !== 'background' && p !== 'cells');
 
+    const item = (id: EditorPanel) => ({
+        id,
+        label: t(`panels.${id}`),
+        icon: PANEL_ICONS[id],
+    });
+
+    const split = firstPaint ? panels.indexOf(firstPaint) : panels.length;
+
+    const groups: ToolTabGroup[] = [
+        {
+            key: 'map',
+            label: t('groups.map'),
+            items: panels.slice(0, split).map(item),
+        },
+        {
+            key: 'paint',
+            label: t('groups.paint'),
+            items: panels.slice(split).map(item),
+        },
+    ];
+
     return (
         <Tabs
             value={panel}
             onValueChange={(value) => onSelectPanel(value as EditorPanel)}
             className="min-w-0"
         >
-            <TabsList
-                aria-label={t('sidebar')}
-                className="sticky top-0 z-20 grid h-auto w-full grid-cols-2 gap-1 rounded-lg border border-hud-rule bg-background p-1 shadow-sm"
-            >
-                <span className={GROUP_LABEL}>{t('groups.map')}</span>
-                {panels.map((p) => {
-                    const Icon = PANEL_ICONS[p];
-
-                    return (
-                        <div key={p} className="contents">
-                            {p === firstPaint && (
-                                <span className={`${GROUP_LABEL} pt-2`}>
-                                    {t('groups.paint')}
-                                </span>
-                            )}
-                            <TabsTrigger
-                                type="button"
-                                value={p}
-                                title={t(`panels.${p}`)}
-                                className="flex h-11 min-w-0 flex-row items-center justify-start gap-2 rounded-lg border border-hud-rule bg-black/20 px-2 text-left text-xs leading-tight text-hud-muted data-[state=active]:border-hud-accent data-[state=active]:bg-hud-panel-2 data-[state=active]:text-hud-ink"
-                            >
-                                <Icon
-                                    aria-hidden="true"
-                                    className="h-4 w-4 shrink-0"
-                                />
-                                <span className="min-w-0 truncate">
-                                    {t(`panels.${p}`)}
-                                </span>
-                            </TabsTrigger>
-                        </div>
-                    );
-                })}
-            </TabsList>
+            <MapToolTabs
+                groups={groups}
+                active={panel}
+                ariaLabel={t('sidebar')}
+                scrollRoot={useWorkbenchAside()}
+                toolsLabel={t('toolsBar')}
+            />
             {hex && (
                 <p className="mt-2 text-xs text-hud-muted">{t('hexHint')}</p>
             )}
@@ -107,7 +105,7 @@ export function EditorSidebar({
                 <h2 className="text-sm font-semibold text-hud-ink">
                     {t(`panels.${panel}`)}
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-hud-muted">
+                <p className="mt-1 text-xs leading-relaxed text-hud-ink/80">
                     {t(`panelDescription.${panel}`)}
                 </p>
             </div>

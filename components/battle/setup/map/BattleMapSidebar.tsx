@@ -22,12 +22,13 @@ import { ModeSection } from './sections/ModeSection';
 import { MapBackgroundImage } from './shared/MapBackgroundImage';
 import { MapCellToolsSection } from './shared/MapCellToolsSection';
 import { MapGridAlignment } from './shared/MapGridAlignment';
+import { MapToolTabs, type ToolTabGroup } from './shared/MapToolTabs';
 
 import { LookSection } from '@/components/battle/map/look/LookSection';
 import { MapMotionPanel } from '@/components/battle/map/panels/MapMotionPanel';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useWorkbenchAside } from '@/components/maps/editor/workbench-aside';
+import { Tabs } from '@/components/ui/tabs';
 import type { BattleMapEditor, BattleMapSections } from '@/lib/hooks/battles';
-import { cn } from '@/lib/utils';
 import type { BattleMapSection } from '@/lib/utils/battle/grid/map-sections';
 
 const GROUPS: {
@@ -53,8 +54,6 @@ const ICONS: Record<BattleMapSection, LucideIcon> = {
     mode: Shapes,
     motion: Waves,
 };
-
-const GROUP_LABEL = 'col-span-2 px-1 pt-1 hud-label';
 
 function SectionBody({
     editor,
@@ -111,65 +110,39 @@ export function BattleMapSidebar({
 
     const current = stateOf(active);
 
+    const asideRef = useWorkbenchAside();
+
+    const groups: ToolTabGroup[] = GROUPS.map(({ key, sections: ids }) => ({
+        key,
+        label: t(`groups.${key}`),
+        items: ids
+            .filter((id) => stateOf(id)?.status !== 'hidden')
+            .map((id) => ({
+                id,
+                label: t(`panels.${id}`),
+                icon: ICONS[id],
+                disabled: stateOf(id)?.status === 'disabled',
+            })),
+    }));
+
     return (
         <Tabs
             value={active}
             onValueChange={(v) => select(v as BattleMapSection)}
             className="min-w-0"
         >
-            <TabsList
-                aria-label={t('sidebar')}
-                className="sticky top-0 z-20 grid h-auto w-full grid-cols-2 gap-1 rounded-lg bg-hud-panel p-1"
-            >
-                {GROUPS.map(({ key, sections: ids }) => {
-                    const shown = ids.filter(
-                        (id) => stateOf(id)?.status !== 'hidden'
-                    );
-
-                    if (!shown.length) return null;
-
-                    return (
-                        <div key={key} className="contents">
-                            <span className={GROUP_LABEL}>
-                                {t(`groups.${key}`)}
-                            </span>
-                            {shown.map((id) => {
-                                const Icon = ICONS[id];
-
-                                const muted =
-                                    stateOf(id)?.status === 'disabled';
-
-                                return (
-                                    <TabsTrigger
-                                        key={id}
-                                        type="button"
-                                        value={id}
-                                        title={t(`panels.${id}`)}
-                                        aria-disabled={muted || undefined}
-                                        className={cn(
-                                            'flex h-11 min-w-0 flex-row items-center justify-start gap-2 rounded-lg border border-hud-rule px-2 text-left text-xs leading-tight text-hud-muted data-[state=active]:border-hud-accent data-[state=active]:bg-hud-panel-2 data-[state=active]:text-hud-ink',
-                                            muted && 'opacity-60'
-                                        )}
-                                    >
-                                        <Icon
-                                            aria-hidden="true"
-                                            className="h-4 w-4 shrink-0"
-                                        />
-                                        <span className="min-w-0 truncate">
-                                            {t(`panels.${id}`)}
-                                        </span>
-                                    </TabsTrigger>
-                                );
-                            })}
-                        </div>
-                    );
-                })}
-            </TabsList>
+            <MapToolTabs
+                groups={groups}
+                active={active}
+                ariaLabel={t('sidebar')}
+                scrollRoot={asideRef}
+                toolsLabel={t('toolsBar')}
+            />
             <div className="ds-inset my-3 rounded-lg px-3 py-2">
                 <h2 className="text-sm font-semibold text-hud-ink">
                     {t(`panels.${active}`)}
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-hud-muted">
+                <p className="mt-1 text-xs leading-relaxed text-hud-ink/80">
                     {t(`panelDescription.${active}`)}
                 </p>
             </div>

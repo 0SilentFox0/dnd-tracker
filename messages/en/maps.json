@@ -39,6 +39,7 @@
     "loadFailed": "Failed to load the map",
     "desktopOnly": "The map editor is desktop-only — open this page on a computer",
     "sidebar": "Map editor panels",
+    "toolsBar": "Tools",
     "groups": {
       "map": "Map setup",
       "paint": "Painting and details"
