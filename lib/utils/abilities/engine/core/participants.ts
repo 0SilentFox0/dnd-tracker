@@ -73,6 +73,16 @@ export const sitsOutTurn = (p: BattleParticipant, round: number): boolean =>
     isObject(p) ||
     (p.battleData.mazeWakeRound ?? 0) > round;
 
+export const sitOutReason = (
+    p: BattleParticipant,
+    round: number
+): 'asleep' | 'waking' | null =>
+    isDormant(p)
+        ? 'asleep'
+        : (p.battleData.mazeWakeRound ?? 0) > round
+          ? 'waking'
+          : null;
+
 export const takesTurn = (p: BattleParticipant, round: number): boolean =>
     isActive(p) && !sitsOutTurn(p, round);
 

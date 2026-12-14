@@ -14,7 +14,9 @@ import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import { processTurnStart } from '@/lib/utils/battle/turn/enter-source-turn';
 import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
+import { pushSitOut } from '@/lib/utils/battle/turn/sit-out-entry';
 import { skippedTurnAt } from '@/lib/utils/battle/turn/skipped-turn';
+import { systemEntry } from '@/lib/utils/battle/turn/system-entry';
 import { processEndOfTurn } from '@/lib/utils/battle/turn/turn-end';
 import type { StartOfTurnResult } from '@/lib/utils/battle/turn/turn-start';
 import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
@@ -62,57 +64,6 @@ interface LoopEnv {
     pendingSummons: BattleParticipant[];
     rng: () => number;
     rules: Ruleset;
-}
-
-const stateBeforeForEntry = () => undefined;
-
-function systemEntry(
-    st: LoopState,
-    env: LoopEnv,
-    round: number,
-    text: LogLine | LogLine[],
-    tag: string,
-    targets: BattleAction['targets'] = []
-): BattleAction {
-    return {
-        id: `${tag}-${round}-${Date.now()}-${st.attempts}`,
-        battleId: env.battleId,
-        round,
-        actionIndex: env.logBase + st.log.length,
-        timestamp: new Date(),
-        ...SYSTEM_ACTOR,
-        actionType: 'ability',
-        targets,
-        actionDetails: {},
-        ...logFields(text),
-        hpChanges: [],
-        isCancelled: false,
-        stateBefore: stateBeforeForEntry(),
-    };
-}
-
-function pushSitOut(
-    st: LoopState,
-    env: LoopEnv,
-    p: BattleParticipant
-): void {
-    const { dormant, mazeWakeRound = 0 } = p.battleData;
-
-    if (!dormant && mazeWakeRound <= st.round) return;
-
-    st.log.push(
-        systemEntry(
-            st,
-            env,
-            st.round,
-            textRef(
-                dormant ? 'battleLog.turn.skipAsleep' : 'battleLog.turn.skipWaking',
-                { name: p.basicInfo.name }
-            ),
-            'skip-asleep',
-            [{ participantId: p.basicInfo.id, participantName: p.basicInfo.name }]
-        )
-    );
 }
 
 function roundTransition(
@@ -229,7 +180,7 @@ function startTurnEntries(
         ...actor,
         targets: [],
         isCancelled: false,
-        stateBefore: stateBeforeForEntry(),
+        stateBefore: undefined,
         resultText: '',
         ...fields,
     });
@@ -526,7 +477,7 @@ export function runAdvanceTurnLoop(
                 ...berserk.actions.map((a, i) => ({
                     ...a,
                     actionIndex: currentBattleLogLength + st.log.length + i,
-                    stateBefore: stateBeforeForEntry(),
+                    stateBefore: undefined,
                 }))
             );
 
