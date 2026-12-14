@@ -59,6 +59,8 @@ function Harness() {
                 ],
             }}
             sizeOf={() => 1}
+            setZones={() => {}}
+            ready
         />
     );
 }

@@ -39,21 +39,18 @@ interface PlacementStepProps {
     ready: boolean;
 }
 
-function zoneAnnouncement(
-    e: NonNullable<ZoneKeyEvent>,
-    t: ReturnType<typeof useTranslations>
-) {
+function zoneAnnouncement(e: NonNullable<ZoneKeyEvent>) {
     switch (e.type) {
         case 'cursor':
-            return t('announce.cell', { x: e.x + 1, y: e.y + 1 });
+            return ['announce.cell', { x: e.x + 1, y: e.y + 1 }] as const;
         case 'anchor':
-            return t('zones.announce.anchor', { x: e.x + 1, y: e.y + 1 });
+            return ['zones.announce.anchor', { x: e.x + 1, y: e.y + 1 }] as const;
         case 'added':
-            return t('zones.announce.added', { w: e.w, h: e.h });
+            return ['zones.announce.added', { w: e.w, h: e.h }] as const;
         case 'cancelled':
-            return t('zones.announce.cancelled');
+            return ['zones.announce.cancelled', {}] as const;
         case 'full':
-            return t('zones.full', { max: START_ZONES_MAX });
+            return ['zones.full', { max: START_ZONES_MAX }] as const;
     }
 }
 
@@ -189,8 +186,10 @@ export function PlacementStep({
 
     const zoneEvent = zoning ? zoneKeys.event : null;
 
-    const announcement = zoneEvent
-        ? zoneAnnouncement(zoneEvent, t)
+    const zoneNote = zoneEvent ? zoneAnnouncement(zoneEvent) : null;
+
+    const announcement = zoneNote
+        ? t(zoneNote[0], zoneNote[1])
         : placedAt
         ? t('announce.placed', {
               name: faces.get(placedAt.key)?.name ?? '',
