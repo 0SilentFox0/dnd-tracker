@@ -4,6 +4,7 @@ import { Compass, Map as MapIcon, Plus } from 'lucide-react';
 
 import { CampaignCover } from '@/components/campaigns/CampaignCover';
 import { JoinCampaignDialog } from '@/components/campaigns/join/JoinCampaignDialog';
+import { CampaignCard } from '@/components/campaigns/list/CampaignCard';
 import { TemplateTiles } from '@/components/campaigns/templates/TemplateTiles';
 import { EmptyState, ErrorState } from '@/components/common/states';
 import { type GameShellNavItem } from '@/components/hud';
@@ -178,10 +179,10 @@ export default async function CampaignsPage({
                     const isDM = userMember?.role === CampaignRole.DM;
 
                     return (
-                        <HudCard
+                        <CampaignCard
                             key={campaign.id}
-                            asChild
-                            className={COVER_CARD}
+                            campaign={{ id: campaign.id, name: campaign.name }}
+                            canDelete={isDM}
                         >
                             <Link
                                 href={`/campaigns/${campaign.id}`}
@@ -241,7 +242,7 @@ export default async function CampaignsPage({
                                     </span>
                                 </div>
                             </Link>
-                        </HudCard>
+                        </CampaignCard>
                     );
                 })}
                 <Link

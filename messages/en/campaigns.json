@@ -30,7 +30,8 @@
     "level": "Level: up to {level}",
     "players": "Players: {count}",
     "inviteCode": "Invite code:",
-    "continue": "Continue"
+    "continue": "Continue",
+    "delete": "Delete campaign"
   },
   "roles": {
     "dm": "DM",

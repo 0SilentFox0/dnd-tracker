@@ -30,7 +30,8 @@
     "level": "Рівень: до {level}",
     "players": "Гравців: {count}",
     "inviteCode": "Код запрошення:",
-    "continue": "Продовжити"
+    "continue": "Продовжити",
+    "delete": "Видалити кампанію"
   },
   "roles": {
     "dm": "ДМ",
