@@ -25,6 +25,16 @@ export const slotKey = (
 const slotCount = (entry: BattlePreparationParticipant): number =>
     entry.type === ParticipantSourceType.CHARACTER ? 1 : entry.quantity || 1;
 
+const placeableCount = (entry: BattlePreparationParticipant): number => {
+    const count = slotCount(entry);
+
+    let placeable = 0;
+
+    while (placeable < count && !isReservedSlot({ ...entry, quantity: count }, placeable)) placeable++;
+
+    return placeable;
+};
+
 export function startSlotsOf(
     setup: BattlePreparationParticipant[]
 ): StartSlot[] {
@@ -40,7 +50,7 @@ export function startSlotsOf(
                 type: entry.type,
                 side: entry.side,
                 index,
-                reserved: isReservedSlot(entry, index),
+                reserved: isReservedSlot({ ...entry, quantity: count }, index),
             });
         }
     }
@@ -71,7 +81,7 @@ export function trimStarts(
 
     const { starts, ...rest } = entry;
 
-    const trimmed = starts.slice(0, slotCount(entry));
+    const trimmed = starts.slice(0, placeableCount(entry));
 
     return trimmed.length > 0 ? { ...rest, starts: trimmed } : rest;
 }

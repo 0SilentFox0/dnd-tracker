@@ -78,7 +78,10 @@ describe('publicSetup / publicMap: початкові позиції', () => {
         expect(publicMap(map)).toEqual({ cols: 4, rows: 4, opacity: 1 });
         expect(publicMap(null)).toBeNull();
 
-        const plain = { cols: 4, rows: 4 };
+        const plain: { cols: number; rows: number; startZones?: undefined } = {
+            cols: 4,
+            rows: 4,
+        };
 
         expect(publicMap(plain)).toBe(plain);
     });

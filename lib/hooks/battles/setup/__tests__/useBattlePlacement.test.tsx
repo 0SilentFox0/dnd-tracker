@@ -49,6 +49,26 @@ describe('participants starts', () => {
         expect(r.result.current.participants.list).toEqual([]);
     });
 
+    it('addToSide with a smaller quantity trims starts', () => {
+        const r = setup();
+
+        addWolves(r, 3);
+        act(() => r.result.current.placement.autoPlace());
+        addWolves(r, 1);
+        expect(r.result.current.participants.list[0].starts).toHaveLength(1);
+    });
+
+    it('setReserve trims starts of reserved slots and un-reserving does not revive them', () => {
+        const r = setup();
+
+        addWolves(r, 3);
+        act(() => r.result.current.placement.autoPlace());
+        act(() => r.result.current.participants.actions.setReserve('wolf', 2));
+        expect(r.result.current.participants.list[0].starts).toHaveLength(1);
+        act(() => r.result.current.participants.actions.setReserve('wolf', 0));
+        expect(r.result.current.placement.unplaced).toHaveLength(2);
+    });
+
     it('side change clears starts', () => {
         const r = setup();
 
@@ -94,16 +114,16 @@ describe('useBattlePlacement', () => {
         act(() => r.result.current.placement.place({ x: 3, y: 3 }));
         act(() => r.result.current.placement.autoPlace());
 
-        const starts = r.result.current.participants.list[0].starts!;
+        const starts = r.result.current.participants.list[0].starts ?? [];
 
         expect(starts[0]).toEqual({ x: 3, y: 3 });
         expect(starts[1]).not.toBeNull();
 
         act(() => r.result.current.placement.move('unit:wolf#0', { x: 4, y: 4 }));
-        expect(r.result.current.participants.list[0].starts![0]).toEqual({ x: 4, y: 4 });
+        expect(r.result.current.participants.list[0].starts?.[0]).toEqual({ x: 4, y: 4 });
 
         act(() => r.result.current.placement.clear('unit:wolf#0'));
-        expect(r.result.current.participants.list[0].starts![0]).toBeNull();
+        expect(r.result.current.participants.list[0].starts?.[0]).toBeNull();
 
         act(() => r.result.current.placement.clear());
         expect(r.result.current.participants.list[0].starts).toBeUndefined();

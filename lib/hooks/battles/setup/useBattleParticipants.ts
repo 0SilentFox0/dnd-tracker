@@ -63,7 +63,7 @@ function placeOnSide(
     if (existing) {
         return prev.map((p) =>
             p.id === participantId
-                ? {
+                ? trimStarts({
                       ...withoutStarts(p, p.side !== side),
                       side,
                       ...(type === ParticipantSourceType.UNIT && {
@@ -75,7 +75,7 @@ function placeOnSide(
                               ),
                           }),
                       }),
-                  }
+                  })
                 : p
         );
     }
@@ -145,13 +145,13 @@ export function useBattleParticipants(
                 setList((prev) =>
                     prev.map((p) =>
                         p.id === participantId
-                            ? {
+                            ? trimStarts({
                                   ...p,
                                   reserved: Math.max(
                                       0,
                                       Math.min(reserved, p.quantity ?? 1)
                                   ),
-                              }
+                              })
                             : p
                     )
                 ),

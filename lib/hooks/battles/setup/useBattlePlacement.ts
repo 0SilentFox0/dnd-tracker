@@ -25,19 +25,19 @@ function writeStarts(
     const bySlot = new Map(slots.map((s) => [s.key, s]));
 
     return list.map((entry) => {
-        const mine = Object.entries(changes).filter(([key]) => {
+        const mine = Object.entries(changes).flatMap(([key, point]) => {
             const s = bySlot.get(key);
 
-            return s && s.id === entry.id && s.type === entry.type;
+            return s && s.id === entry.id && s.type === entry.type
+                ? [{ index: s.index, point }]
+                : [];
         });
 
         if (mine.length === 0) return entry;
 
         const starts = [...(entry.starts ?? [])];
 
-        for (const [key, point] of mine) {
-            const { index } = bySlot.get(key)!;
-
+        for (const { index, point } of mine) {
             while (starts.length <= index) starts.push(null);
 
             starts[index] = point;
