@@ -252,7 +252,7 @@ describe('MapEditorScreen', () => {
         fireEvent.mouseDown(
             screen.getByRole('tab', { name: 'maps.editor.panels.edges' })
         );
-        expect(screen.getByText('maps.editor.edges')).toBeTruthy();
+        expect(screen.getByText('battleSetup.map.tools.edge-wall')).toBeTruthy();
 
         fireEvent.mouseDown(
             screen.getByRole('tab', { name: 'maps.editor.panels.objects' })
