@@ -6,6 +6,7 @@ import {
     availableSites,
     GEN_DEFAULT_DIMS,
     GEN_DEFAULTS,
+    GEN_SIDE,
     GEN_SITES,
     generateOpenMap,
     type GenIssue,
@@ -50,7 +51,8 @@ function reducer(state: State, action: Action): State {
             const params = normalizeGenParams({
                 ...state.params,
                 ...patch,
-                ...(patch.site === 'village' && patch.road === undefined && { road: true }),
+                ...(patch.site === 'village' &&
+                    patch.road === undefined && { road: true }),
             });
 
             return sameParams(params, state.params)
@@ -64,17 +66,35 @@ function reducer(state: State, action: Action): State {
                 params: { ...state.params, seed: action.seed >>> 0 },
             };
         case 'dims':
-            return { ...state, revision, dims: { ...state.dims, ...action.side } };
+            return {
+                ...state,
+                revision,
+                dims: { ...state.dims, ...action.side },
+            };
     }
 }
 
+const clampSide = (n: number) =>
+    Math.min(GEN_SIDE.max, Math.max(GEN_SIDE.min, n));
+
 export function useMapGenerator({
     fixedDims,
+    initialDims,
     enabled = true,
-}: { fixedDims?: MapDims; enabled?: boolean } = {}) {
+}: {
+    fixedDims?: MapDims;
+    initialDims?: Pick<MapDims, 'cols' | 'rows'>;
+    enabled?: boolean;
+} = {}) {
     const [state, dispatch] = useReducer(reducer, undefined, () => ({
         params: { ...GEN_DEFAULTS, seed: seedFrom(Math.random) },
-        dims: GEN_DEFAULT_DIMS,
+        dims: initialDims
+            ? {
+                  ...GEN_DEFAULT_DIMS,
+                  cols: clampSide(initialDims.cols),
+                  rows: clampSide(initialDims.rows),
+              }
+            : GEN_DEFAULT_DIMS,
         revision: 0,
     }));
 
@@ -95,7 +115,9 @@ export function useMapGenerator({
         return {
             issues,
             scene:
-                enabled && !issues.length ? generateOpenMap(params, dims) : null,
+                enabled && !issues.length
+                    ? generateOpenMap(params, dims)
+                    : null,
         };
     }, [params, dims, enabled]);
 

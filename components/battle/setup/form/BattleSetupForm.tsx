@@ -32,6 +32,7 @@ import {
     useBattleSetupInitial,
     useBattleSetupView,
 } from '@/lib/hooks/battles';
+import { isMeaningfulMap } from '@/lib/utils/battle/grid';
 
 // two submit buttons share one row on phones: zero basis keeps flex-wrap from wrapping them
 const PAGE_CLASS = [
@@ -91,7 +92,11 @@ function mapSummary(setup: BattleSetup) {
 
     const { enabled, map } = mapEditor.state;
 
-    return { enabled, cols: map.cols, rows: map.rows };
+    return {
+        enabled: enabled && isMeaningfulMap(map),
+        cols: map.cols,
+        rows: map.rows,
+    };
 }
 
 function ParticipantsTab({

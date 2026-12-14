@@ -39,6 +39,11 @@ export function isFreshMap(map: BattleMapConfig): boolean {
     );
 }
 
+/** A map the DM has actually set up: anything beyond the untouched default, or an explicit plain grid. */
+export function isMeaningfulMap(map: BattleMapConfig): boolean {
+    return !!map.plainGrid || !isFreshMap(map);
+}
+
 export function withPlainGrid(map: BattleMapConfig): BattleMapConfig {
     return { ...map, background: null, plainGrid: true };
 }

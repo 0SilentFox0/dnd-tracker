@@ -2,7 +2,6 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Grid3x3, Library } from 'lucide-react';
 
 import { useMapModeFlags } from './sections/ModeSection';
 import { BattleMapSidebar } from './BattleMapSidebar';
@@ -96,6 +95,8 @@ function OwnMap({
 }) {
     const t = useTranslations('battleSetup.map');
 
+    const tQuick = useTranslations('battleSetup.map.quickStart');
+
     const tUvtt = useTranslations('maps.editor');
 
     const text = useText();
@@ -165,6 +166,7 @@ function OwnMap({
                 campaignId={campaignId}
                 onSaved={generate.onDone}
                 onCancel={() => setGenerating(false)}
+                initialDims={{ cols: map.cols, rows: map.rows }}
             />
         );
 
@@ -191,6 +193,17 @@ function OwnMap({
                         tool={toolChip.tool}
                         onClear={toolChip.onClear}
                     />
+                    {started && isFreshMap(map) && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="pointer-events-auto"
+                            onClick={() => setStarted(false)}
+                        >
+                            {tQuick('title')}
+                        </Button>
+                    )}
                     <div className="pointer-events-auto">
                         <SaveToLibraryButton
                             campaignId={campaignId}
@@ -212,6 +225,7 @@ function OwnMap({
                     {!started && isFreshMap(map) ? (
                         <MapQuickStart
                             onPick={quickStart}
+                            onDismiss={() => setStarted(true)}
                             canGenerate={generate.enabled}
                         />
                     ) : null}
@@ -278,28 +292,6 @@ export function BattleMapStep({
                     <p className="text-sm text-hud-muted">
                         {t('noMap.description')}
                     </p>
-                    <div className="flex flex-wrap gap-2">
-                        <Button type="button" onClick={() => choose('own')}>
-                            <Grid3x3
-                                aria-hidden="true"
-                                className="mr-2 h-4 w-4"
-                            />
-                            {t('source.own')}
-                        </Button>
-                        {library.visible ? (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => choose('library')}
-                            >
-                                <Library
-                                    aria-hidden="true"
-                                    className="mr-2 h-4 w-4"
-                                />
-                                {t('source.library')}
-                            </Button>
-                        ) : null}
-                    </div>
                 </div>
             ) : source === 'own' ? (
                 <OwnMap

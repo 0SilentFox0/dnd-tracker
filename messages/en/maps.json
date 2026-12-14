@@ -310,6 +310,7 @@
   },
   "generator": {
     "title": "Terrain generator",
+    "back": "Back to tools",
     "open": "Generate terrain",
     "labels": {
       "biome": "Terrain",

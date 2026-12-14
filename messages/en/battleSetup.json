@@ -215,6 +215,7 @@
     },
     "quickStart": {
       "title": "Get started",
+      "dismiss": "Close the hint",
       "image": "Upload a map image",
       "uvtt": "Import UVTT (.dd2vtt)",
       "grid": "Empty grid — draw by hand",
