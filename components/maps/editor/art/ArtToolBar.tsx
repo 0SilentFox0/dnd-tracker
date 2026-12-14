@@ -13,7 +13,7 @@ type ArtToolValue = NonNullable<Art['tool']>;
 
 const TOOL_GROUPS: {
     key: 'draw' | 'erase' | 'decor';
-    tools: ArtToolValue[];
+    tools: Exclude<ArtToolValue, 'stamp-select'>[];
 }[] = [
     {
         key: 'draw',

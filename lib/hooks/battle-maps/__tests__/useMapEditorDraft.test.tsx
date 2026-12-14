@@ -230,7 +230,7 @@ describe('useMapEditorDraft', () => {
             )
         );
 
-        let saving!: Promise<void>;
+        let saving!: Promise<boolean>;
 
         await act(async () => {
             saving = result.current.save();
