@@ -62,7 +62,7 @@
 | Розгортання складу | `isReservedSlot`, `partitionReserve`, нумерація `buildSlots` | `startSlotsOf` — спільна нумерація для UI і сервера |
 | Табова форма | `HudForm`/`HudTab`, `BATTLE_FORM_TAB`, `useBattleSetup` | вкладка `placement` |
 | Приховування | `publicSetup`, `participant-privacy-scope.md` | зняття `starts`/`startZones` |
-| Малювання прямокутників | перевірити інструмент зон/штрихів у `useMapEdgeEditing`/terrain stroke | якщо немає придатного — мінімальний drag-rect для зон |
+| Малювання прямокутників | — (придатного інструмента немає, перевірено власником) | мінімальний drag-rect для зон: `useStartZoneDraw` (хук) + шар-оверлей на полотні |
 | Авто-розстановка | зразок: `placeMazeParticipants` (краї, `inwardFacing`) | `autoPlaceStarts` для звичайних карт: зони/краї, без лабіринтних правил |
 
 Дублювання з in-battle `place` свідомо мале: там — мутація `move free`, тут — стан форми; спільне лише геометрія й вибір слота.
@@ -82,7 +82,14 @@
 - Компонент вкладки: недоступна без карти/складу; клавіатурний шлях; для не-ДМ вкладки немає.
 - Ratchets: i18n-ключі в обох локалях, `pnpm cycles`, шари (компонент не імпортує `lib/api`).
 
-## Відкриті питання на етап плану
+## Payload (з'ясовано)
 
-- Чи є придатний інструмент прямокутного малювання для зон (див. рядок таблиці), чи потрібен мінімальний власний.
-- Точний контракт payload: `starts` на кожному записі `setup` проти окремого поля верхнього рівня (за замовчуванням — на записі, як вирішено).
+- `createBattleSchema.participants` (`lib/schemas/battles.ts:277`) — єдина схема складу: `record-service.ts` бере її і для create (`:77`), і для update (`createBattleSchema.shape.participants.optional()`, `:66`). Додаємо `starts: z.array(gridPointSchema.nullable()).max(quantity).optional()` в один об'єкт; без цього Zod мовчки відкине поле.
+- `startZones` додаємо в `battleMapObject` (звідки `battleMapSchema`), інакше так само відсічеться; у `BattleMapConfig` (`types/battle-grid.ts`) — тип.
+- Клієнтський `CreateBattleData.participants` (`types/battle-setup.ts:93`) зараз без `reserved` і `starts`: замінюємо елемент на `BattlePreparationParticipant` (одне визначення типу).
+- `useBattleParticipants` (`:59`, `:123`) уже підрізає `reserved` за `quantity`; там само підрізаємо `starts` (спільний хелпер, щоб не було двох правил).
+- Серверний шлях збереження не змінюється: `starts` лежать у `setup`, `startZones` — у `map` чернетки.
+
+## Відкриті питання
+
+Немає.
