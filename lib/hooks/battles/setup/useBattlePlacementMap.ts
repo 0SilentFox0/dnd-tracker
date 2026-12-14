@@ -20,7 +20,7 @@ export interface PlacementTiles {
     chunks: ReturnType<typeof decodeTileLayers>;
 }
 
-/** A picked library map that has not loaded yet could still be a maze: no tab until it is known. */
+/** A picked library map that has not loaded yet could still carry a map mode: no tab until it is known. */
 export function placementTabShown(
     libraryPicked: boolean,
     map: BattleMapConfig | null
