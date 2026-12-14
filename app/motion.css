@@ -122,3 +122,37 @@
 @media (min-width: 1920px) { .sheet-root { --sheet-zoom: 1.25; max-width: 80rem; } }
 @media (min-width: 2560px) { .sheet-root { --sheet-zoom: 1.5; } }
 @media (min-width: 3200px) { .sheet-root { --sheet-zoom: 1.75; } }
+
+@keyframes motion-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  60% { transform: scale(1.15); }
+}
+.motion-pop { animation: motion-pop var(--motion-base) var(--ease-out) backwards; }
+
+@keyframes motion-leave {
+  to { opacity: 0; transform: translateX(-8px) scale(0.98); }
+}
+.motion-leave[data-leaving='true'] {
+  animation: motion-leave var(--motion-base) var(--ease-in-out) forwards;
+  pointer-events: none;
+}
+
+@keyframes motion-sheet-in {
+  from { opacity: 0; transform: translateX(var(--motion-shift, 24px)); }
+}
+[data-slot='side-sheet'][data-state='open'] {
+  animation: motion-sheet-in var(--motion-base) var(--ease-out) backwards;
+}
+
+@keyframes motion-expand {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+[data-slot='disclosure-content'][data-state='open'] {
+  animation: motion-expand var(--motion-base) var(--ease-out) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-pop,
+  .motion-leave[data-leaving='true'] { animation: none; }
+  .motion-leave[data-leaving='true'] { opacity: 0; }
+}

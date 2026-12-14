@@ -208,6 +208,7 @@
   "actions": {
     "save": "Save",
     "saving": "Saving...",
+    "saved": "Saved",
     "create": "Create",
     "creating": "Creating...",
     "edit": "Edit",

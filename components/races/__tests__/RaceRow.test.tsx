@@ -49,12 +49,13 @@ describe('RaceRow', () => {
         expect(screen.getByText('DEX')).toBeTruthy();
     });
 
-    it('links the edit button to the race editor and offers the menu', () => {
+    it('links the edit button to the race editor and shows delete as a visible button', () => {
         render(<RaceRow campaignId="c" race={race()} />);
         expect(
             screen.getByRole('link', { name: 'Редагувати' })
         ).toHaveAttribute('href', '/campaigns/c/dm/races/r1');
-        expect(screen.getByRole('button', { name: 'Більше дій' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Видалити' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Більше дій' })).toBeNull();
     });
 
     it('offers Open and no menu for read-only viewers', () => {

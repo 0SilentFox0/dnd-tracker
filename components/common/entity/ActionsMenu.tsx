@@ -17,6 +17,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 
 export interface ActionsMenuItem {
     label: string;
@@ -47,6 +48,58 @@ export function ActionsMenu({
     onTriggerClick,
     stopPropagation,
 }: ActionsMenuProps) {
+    if (actions.length === 1) {
+        const [
+            {
+                label: itemLabel,
+                icon: Icon,
+                onSelect,
+                href,
+                destructive,
+                disabled,
+            },
+        ] = actions;
+
+        const className = cn(
+            destructive && 'text-hud-crimson-fg hover:text-hud-crimson-fg',
+            triggerClassName
+        );
+
+        const icon = <Icon className={iconClassName} />;
+
+        return href ? (
+            <Button
+                asChild
+                variant="ghost"
+                size={triggerSize}
+                className={className}
+                disabled={disabled}
+            >
+                <Link href={href} aria-label={itemLabel} title={itemLabel}>
+                    {icon}
+                </Link>
+            </Button>
+        ) : (
+            <Button
+                type="button"
+                variant="ghost"
+                size={triggerSize}
+                className={className}
+                aria-label={itemLabel}
+                title={itemLabel}
+                disabled={disabled}
+                onClick={(e) => {
+                    if (stopPropagation) e.stopPropagation();
+
+                    onTriggerClick?.(e);
+                    onSelect?.(e);
+                }}
+            >
+                {icon}
+            </Button>
+        );
+    }
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>

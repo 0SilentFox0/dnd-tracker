@@ -111,6 +111,10 @@ CSS у `components/hud/hud.css` (`.hud-form-wide`), сітка `head / rail / no
 
 `HudShellHeader` (`components/hud/shell`) — єдина рамка шапки (кнопка меню, breadcrumb, дії) для ігрової оболонки `GameShell` і класичного `components/layout/Header`. `--shell-header-h` (дефолт 57px) оголошено в `:root` у `hud.css`; sticky-елементи під шапкою (rail, side, дії, `ReferenceLayout`) рахують `top` від нього. `SheetLayout` перевизначає його на хості аркуша реальною висотою `header.sticky` (ResizeObserver) і знімає при демонтажі; `--sheet-actions-h` (48px, 0 без дій) — висота липкої панелі дій аркуша, від якої відраховують липкі таби.
 
+## Рух і стани дій
+
+Токени руху — `app/motion.css` (`--motion-fast/base/slow`, `--ease-out`, глобальний `prefers-reduced-motion`); діалоги, випадні меню, popover, акордеон мають `animate-in/out`, шторка (`SideSheet`) і `Disclosure` — через `motion.css` (`motion-sheet-in`, `motion-expand`). Стан збереження: `useSaveStatus` (`track(fn)` → idle/saving/saved/error, «Збережено» ~2 с) + `SaveButton` (`components/ui/save-button.tsx`, disabled без змін). `ActionsMenu` з однією дією малює видиму кнопку, а не «⋯». Зникнення рядка після видалення — клас `motion-leave` + `data-leaving="true"`.
+
 ## Допущене й відкладене
 
 - Цикли на рівні тек: `characters` ↔ `character-profile` (один домен «персонаж»), (цикл `spells` ↔ `battle/fx` зник: FX у `components/fx`). Файлові цикли — лише з `ratchets/import-cycles-baseline.json` (`pnpm cycles`).
