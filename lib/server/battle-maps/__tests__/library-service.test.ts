@@ -176,13 +176,11 @@ const db = vi.hoisted(() => {
                 async ({ where }: { where: { mapId: string } }) =>
                     arts.get(where.mapId) ?? null
             ),
-            create: vi.fn(
-                async ({ data }: { data: { mapId: string } }) => {
-                    arts.set(data.mapId, data);
+            create: vi.fn(async ({ data }: { data: { mapId: string } }) => {
+                arts.set(data.mapId, data);
 
-                    return data;
-                }
-            ),
+                return data;
+            }),
             count: vi.fn(async ({ where }: { where: { mapId: string } }) =>
                 arts.has(where.mapId) ? 1 : 0
             ),
@@ -617,6 +615,53 @@ describe('battle map library service', () => {
         expect((await save(brief.id, again)).version).toBe(1);
     });
 
+    describe('list thumbnails', () => {
+        const BAKED =
+            'https://abc.supabase.co/storage/v1/object/public/battle-maps/c1/baked.webp';
+
+        it('exposes the baked art url only for maps that have one', async () => {
+            const withArt = await createMap('c1', input({ name: 'Art' }));
+
+            const plain = await createMap('c1', input({ name: 'Plain' }));
+
+            const row = db.maps.get(withArt.id);
+
+            if (row) row.art = { bakedUrl: BAKED };
+
+            const rowPlain = db.maps.get(plain.id);
+
+            if (rowPlain) rowPlain.art = null;
+
+            const list = await listMaps('c1');
+
+            expect(list.find((m) => m.id === withArt.id)?.thumbnailUrl).toBe(
+                BAKED
+            );
+            expect(
+                list.find((m) => m.id === plain.id)?.thumbnailUrl
+            ).toBeNull();
+        });
+
+        it('never exposes an art row that was not baked or an unsafe url', async () => {
+            const a = await createMap('c1', input({ name: 'A' }));
+
+            const b = await createMap('c1', input({ name: 'B' }));
+
+            const rowA = db.maps.get(a.id);
+
+            const rowB = db.maps.get(b.id);
+
+            if (rowA) rowA.art = { bakedUrl: null };
+
+            if (rowB) rowB.art = { bakedUrl: 'https://evil.example/x.png' };
+
+            expect((await listMaps('c1')).map((m) => m.thumbnailUrl)).toEqual([
+                null,
+                null,
+            ]);
+        });
+    });
+
     describe('artBaked flag', () => {
         const bakedInput = (background: string | null) =>
             input({
@@ -627,7 +672,10 @@ describe('battle map library service', () => {
             db.maps.get(id)?.header as { artBaked?: boolean };
 
         const seedBaked = async () => {
-            const { id } = await createMap('c1', bakedInput('https://cdn.test/a.webp'));
+            const { id } = await createMap(
+                'c1',
+                bakedInput('https://cdn.test/a.webp')
+            );
 
             await db.api.$transaction((tx: unknown) =>
                 saveMapTx(
@@ -697,7 +745,8 @@ describe('battle map library service', () => {
             );
 
             expect(
-                (db.maps.get(id)?.header as { sightBlocked?: string[] }).sightBlocked
+                (db.maps.get(id)?.header as { sightBlocked?: string[] })
+                    .sightBlocked
             ).toBeUndefined();
         });
 
@@ -723,7 +772,10 @@ describe('battle map library service', () => {
 
             const arted = await createMap('c1', input());
 
-            db.arts.set(arted.id, { mapId: arted.id, scene: { v: 1 } } as never);
+            db.arts.set(arted.id, {
+                mapId: arted.id,
+                scene: { v: 1 },
+            } as never);
             await save(arted.id, withSight());
             expect(header(arted.id).sightBlocked).toEqual(['3:3']);
         });

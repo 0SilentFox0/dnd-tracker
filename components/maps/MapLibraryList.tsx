@@ -12,6 +12,7 @@ import {
 
 import { CreateMapDialog } from './CreateMapDialog';
 import { MapCatalogDialog } from './MapCatalogDialog';
+import { MapThumbnail } from './MapThumbnail';
 
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { DmCardGrid, DmListBody } from '@/components/common/entity/DmListBody';
@@ -100,6 +101,7 @@ export function MapLibraryList({ campaignId }: { campaignId: string }) {
                                 }}
                                 className="flex h-full flex-col gap-3"
                             >
+                                <MapThumbnail src={map.thumbnailUrl} />
                                 <div className="flex items-start justify-between gap-2">
                                     <h3 className="hud-sc min-w-0 flex-1 truncate text-lg text-hud-ink">
                                         {map.name}
