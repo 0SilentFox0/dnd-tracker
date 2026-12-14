@@ -31,6 +31,8 @@ export function MapWorkbench({
 
     const left = layout?.sidebarSide === 'left';
 
+    const root = useRef<HTMLDivElement>(null);
+
     const escape = useRef({ onEscape, fullscreen, full });
 
     useEffect(() => {
@@ -63,15 +65,27 @@ export function MapWorkbench({
         return () => document.removeEventListener('keydown', onKeyDown);
     }, []);
 
+    useEffect(() => {
+        const el = root.current;
+
+        if (!el || full || !window.matchMedia('(min-width: 1024px)').matches)
+            return;
+
+        // the fixed-height workbench sits below page chrome; bring it fully into view so only one scroll is left
+        if (el.getBoundingClientRect().bottom > window.innerHeight)
+            el.scrollIntoView?.({ block: 'start' });
+    }, [full]);
+
     // fullscreen only restyles the same tree, so canvas and editor state are never remounted
     return (
         <div
+            ref={root}
             role={full ? 'dialog' : undefined}
             aria-modal={full ? 'true' : undefined}
             aria-label={full ? fullscreen.label : undefined}
             data-workbench=""
             className={cn(
-                'grid min-h-0 grid-rows-[55dvh_auto] gap-3 lg:grid-rows-1',
+                'grid min-h-0 grid-rows-[55dvh_auto] gap-3 lg:scroll-mt-[var(--app-header-h,89px)] lg:grid-rows-1',
                 left
                     ? 'lg:grid-cols-[minmax(20rem,22rem)_minmax(0,1fr)]'
                     : 'lg:grid-cols-[minmax(0,1fr)_22rem]',
