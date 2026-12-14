@@ -194,7 +194,7 @@ export function PlacementStep({
                     role="group"
                     aria-label={t('mapLabel')}
                     aria-describedby="placement-keys"
-                    data-hint={hint ?? undefined}
+                    data-hint={(!zoning && hint) || undefined}
                     className="ds-inset h-[28rem] min-w-0 overflow-hidden rounded-xl md:h-[calc(100dvh-22rem)]"
                     {...wrapper}
                 >

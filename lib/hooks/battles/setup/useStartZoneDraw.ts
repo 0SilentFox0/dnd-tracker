@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 
 import type { ParticipantSide } from '@/lib/constants/battle';
+import { START_ZONES_MAX } from '@/lib/constants/map-limits';
 import type { BattleMapConfig, GridPoint, StartRect } from '@/types/battle-grid';
 
 type Zones = NonNullable<BattleMapConfig['startZones']>;
@@ -60,7 +61,8 @@ export function useStartZoneDraw({
     const draft = anchor && current ? normalizeRect(anchor, current, bounds) : null;
 
     const end = useCallback(() => {
-        if (draft) setZones({ ...zones, [side]: [...zones[side], draft] });
+        if (draft && zones[side].length < START_ZONES_MAX)
+            setZones({ ...zones, [side]: [...zones[side], draft] });
 
         setAnchor(null);
         setCurrent(null);
@@ -72,8 +74,10 @@ export function useStartZoneDraw({
     }, []);
 
     const fromCells = useCallback(
-        (cells: GridPoint[]) => {
-            if (cells.length === 0) return;
+        (cells: GridPoint[]): boolean => {
+            if (cells.length === 0) return true;
+
+            if (zones[side].length >= START_ZONES_MAX) return false;
 
             const xs = cells.map((c) => c.x);
 
@@ -86,6 +90,8 @@ export function useStartZoneDraw({
             );
 
             setZones({ ...zones, [side]: [...zones[side], rect] });
+
+            return true;
         },
         [zones, side, setZones, bounds]
     );

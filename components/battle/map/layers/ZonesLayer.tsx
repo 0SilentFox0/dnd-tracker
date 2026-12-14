@@ -27,7 +27,6 @@ export const ZonesLayer = memo(function ZonesLayer({
                         stroke: `var(--${side})`,
                         strokeOpacity: 0.7,
                         strokeWidth: 2,
-                        vectorEffect: 'non-scaling-stroke' as const,
                     };
 
                     if (grid === 'square') {
@@ -39,6 +38,7 @@ export const ZonesLayer = memo(function ZonesLayer({
                                 {...common}
                                 x={a.x}
                                 y={a.y}
+                                vectorEffect="non-scaling-stroke"
                                 width={r.w * a.width}
                                 height={r.h * a.height}
                             />
@@ -52,7 +52,11 @@ export const ZonesLayer = memo(function ZonesLayer({
                     return (
                         <g key={`${side}:${i}`} {...common} strokeWidth={1}>
                             {cells.map((points) => (
-                                <polygon key={points} points={points} />
+                                <polygon
+                                    key={points}
+                                    points={points}
+                                    vectorEffect="non-scaling-stroke"
+                                />
                             ))}
                         </g>
                     );

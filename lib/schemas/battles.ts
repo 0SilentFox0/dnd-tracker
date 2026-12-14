@@ -12,7 +12,7 @@ import { MAP_MOTION_MAX_SPEED } from '@/lib/constants/battle-motion';
 import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
 import { MAP_BIOMES } from '@/lib/constants/map-biomes';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS, START_ZONES_MAX } from '@/lib/constants/map-limits';
 import {
     cellKeySchema,
     edgeKeySchema,
@@ -100,8 +100,8 @@ export const battleMapObject = z.object({
     opacity: z.number().min(0).max(1),
     startZones: z
         .object({
-            ally: z.array(startRect).max(8),
-            enemy: z.array(startRect).max(8),
+            ally: z.array(startRect).max(START_ZONES_MAX),
+            enemy: z.array(startRect).max(START_ZONES_MAX),
         })
         .optional(),
     blocked: terrainCells.optional(),

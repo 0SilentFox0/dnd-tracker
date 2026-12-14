@@ -4,11 +4,12 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton, HudToggleChip } from '@/components/hud';
 import type { ParticipantSide } from '@/lib/constants/battle';
+import { START_ZONES_MAX } from '@/lib/constants/map-limits';
 import type { usePlacementZones } from '@/lib/hooks/battles';
 
 type Zones = Pick<
     ReturnType<typeof usePlacementZones>,
-    'mode' | 'setMode' | 'zones' | 'remove' | 'clear'
+    'mode' | 'setMode' | 'full' | 'zones' | 'remove' | 'clear'
 >;
 
 const SIDES: ParticipantSide[] = ['ally', 'enemy'];
@@ -46,6 +47,11 @@ export function ZoneToolbar({ zones }: { zones: Zones }) {
             </div>
             {mode !== 'off' && (
                 <p className="text-xs text-hud-muted">{t('drawHint')}</p>
+            )}
+            {zones.full && (
+                <p role="status" className="text-xs text-hud-accent-fg">
+                    {t('full', { max: START_ZONES_MAX })}
+                </p>
             )}
             {total > 0 && (
                 <ul aria-label={t('list')} className="grid gap-1">

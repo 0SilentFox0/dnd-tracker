@@ -153,4 +153,32 @@ describe('PlacementStep zone drawing on the real BattleMap', () => {
         expect(zoneRects(container, 'ally')).toHaveLength(1);
         expect(screen.queryByRole('button', { name: 'Зона партії' })).toBeNull();
     });
+
+    it('the 9th zone of a side is not added and a notice shows; the other side is separate', () => {
+        const rects = Array.from({ length: 8 }, (_, i) => ({ x: i % 6, y: Math.floor(i / 6), w: 1, h: 1 }));
+
+        const { container } = render(
+            <Harness initial={{ ...BASE, startZones: { ally: rects, enemy: [] } }} />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Зона партії' }));
+        stroke(container, [3, 4], [4, 5]);
+
+        expect(zoneRects(container, 'ally')).toHaveLength(8);
+        expect(screen.getByText(/Досягнуто ліміт: 8/).getAttribute('role')).toBe('status');
+
+        fireEvent.click(screen.getByRole('button', { name: /Видалити зону партії 1/ }));
+
+        expect(screen.queryByText(/Досягнуто ліміт/)).toBeNull();
+
+        stroke(container, [3, 4], [4, 5]);
+
+        expect(zoneRects(container, 'ally')).toHaveLength(8);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Зона ворогів' }));
+        stroke(container, [0, 5], [1, 5]);
+
+        expect(zoneRects(container, 'enemy')).toHaveLength(1);
+        expect(screen.queryByText(/Досягнуто ліміт/)).toBeNull();
+    });
 });

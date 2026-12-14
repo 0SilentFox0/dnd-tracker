@@ -432,7 +432,8 @@
       },
       "item": "Zone of {side}: {w}×{h}, cell {x}, {y}",
       "remove": "Remove zone of {side} {n}",
-      "removeShort": "Remove"
+      "removeShort": "Remove",
+      "full": "Limit reached: {max} zones per side. Remove a zone to draw a new one."
     }
   }
 }
