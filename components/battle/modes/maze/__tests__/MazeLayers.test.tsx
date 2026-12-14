@@ -212,7 +212,7 @@ describe('шари лабіринту', () => {
             '[data-maze-dark]'
         ) as HTMLElement;
 
-        expect(getByText('Темрява')).not.toBeNull();
+        expect(getByText('Темрява — ходи пропускаються автоматично')).not.toBeNull();
         expect(screen.querySelectorAll(':scope > div > *')).toHaveLength(1);
     });
 
