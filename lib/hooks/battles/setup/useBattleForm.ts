@@ -85,7 +85,7 @@ export function useBattleForm({
                 ...(isLinked
                     ? { startZones: zones }
                     : unlink
-                      ? { mapId: null }
+                      ? { mapId: null, startZones: zones }
                       : libraryMapId
                         ? { mapId: libraryMapId, startZones: zones }
                         : { map: map ?? null }),

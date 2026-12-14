@@ -23,7 +23,7 @@ export function clipStartZones(
     return out.ally.length || out.enemy.length ? out : null;
 }
 
-/** The map with its zones clipped to its own size (zones dropped when none survive); same reference when untouched. */
+/** The map with its zones clipped to its own size (zones dropped when none survive); a fresh object whenever the map has zones. */
 export function withClippedZones(map: BattleMapConfig): BattleMapConfig {
     if (!map.startZones) return map;
 

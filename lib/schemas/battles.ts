@@ -328,7 +328,6 @@ const attackBodyShape = {
     useInspiration: z.boolean().optional(),
     system: systemInputSchema.optional(),
     secondRoll: z.number().int().min(1).max(100).optional(),
-    // Cunning Strike (Rogue): effects instead of Sneak Attack dice
     cunningStrike: z
         .array(z.enum(STRIKE_RIDER_EFFECTS))
         .min(1)

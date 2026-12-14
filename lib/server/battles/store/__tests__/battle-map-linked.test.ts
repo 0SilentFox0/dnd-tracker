@@ -119,7 +119,7 @@ describe('loadBattle: карта бібліотеки', () => {
         expect(loaded?.meta.map?.sightBlocked).toEqual(['2:2']);
     });
 
-    it('linked: startZones із header карти бою доходять до ефективної карти, гравцеві зрізані', async () => {
+    it('linked: startZones із header карти бою доходять до ефективної карти ДМ', async () => {
         const startZones = {
             ally: [{ x: 0, y: 0, w: 2, h: 2 }],
             enemy: [],

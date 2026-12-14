@@ -98,14 +98,18 @@ describe('useBattleForm library map payload', () => {
     });
 
     it('sends mapId null when a linked battle switches to its own map', () => {
+        const startZones = { ally: [{ x: 0, y: 0, w: 1, h: 1 }], enemy: [] };
+
         submit({
             battleId: 'b1',
+            startZones,
             library: { mapId: null, isLinked: false, unlink: true },
         });
 
         const body = h.update.mock.calls[0][0];
 
         expect(body.mapId).toBeNull();
+        expect(body.startZones).toBe(startZones);
         expect('map' in body).toBe(false);
     });
 });

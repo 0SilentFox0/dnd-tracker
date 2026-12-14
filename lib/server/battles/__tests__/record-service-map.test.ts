@@ -350,6 +350,30 @@ describe('writeBattleRecord: patch mapId (перепривʼязка)', () => {
         expect(map.terrain).toEqual({ '0:0': { kind: 'hazard' } });
     });
 
+    it('null з startZones: нові зони замінюють старі зони шапки', async () => {
+        mocks.findUnique.mockResolvedValue(
+            row({
+                map: {
+                    ...header,
+                    startZones: { ally: [{ x: 0, y: 0, w: 1, h: 1 }], enemy: [] },
+                },
+            })
+        );
+
+        mocks.getMap.mockResolvedValue({ map: header, walls: [], bars: [] });
+
+        const startZones = { ally: [], enemy: [{ x: 1, y: 1, w: 2, h: 2 }] };
+
+        await patch({ mapId: null, startZones });
+
+        const [[{ data }]] = mocks.update.mock.calls as unknown as [
+            [{ data: { map: BattleMapConfig; mapId: null } }],
+        ];
+
+        expect(data.mapId).toBeNull();
+        expect(data.map.startZones).toEqual(startZones);
+    });
+
     it('null: ребра pinned-версії стають inline, привʼязка знята', async () => {
         mocks.getMap.mockResolvedValue({
             map: header,

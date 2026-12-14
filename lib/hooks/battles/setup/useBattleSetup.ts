@@ -102,8 +102,11 @@ export function useBattleSetup(
         if (pickedMap.current === libraryMap.selectedId) return;
 
         pickedMap.current = libraryMap.selectedId;
+
+        if (libraryMap.selectedId === null && libraryMap.isChanged) return;
+
         setStartZones(undefined);
-    }, [libraryMap.selectedId, setStartZones]);
+    }, [libraryMap.selectedId, libraryMap.isChanged, setStartZones]);
 
     const formZones = mapEditor.state.map.startZones;
 

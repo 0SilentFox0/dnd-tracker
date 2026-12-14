@@ -24,7 +24,7 @@ const keyOf = (slot: StartPlacementSlot): string =>
         slot.type === ParticipantSourceType.UNIT ? slot.instanceNumber - 1 : 0
     );
 
-/** Setup starts become initial positions; an invalid start leaves the participant without a position (the server does not auto-place). */
+/** Setup starts become initial positions; an invalid start leaves the participant without a position (this step does not auto-place). */
 export function applyStartPositions(
     map: BattleMapConfig | null,
     setup: BattlePreparationParticipant[],
