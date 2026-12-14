@@ -24,7 +24,7 @@ import {
     type useMapArtEditor,
     type useMapArtSave,
 } from '@/lib/hooks/battle-maps';
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useScrollIntoViewOnChange } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
 type Art = ReturnType<typeof useMapArtEditor>;
@@ -126,6 +126,8 @@ export function ArtPanel({
 
     const { tool, materials } = art;
 
+    const settingsRef = useScrollIntoViewOnChange(tool);
+
     if (generator.open)
         return (
             <GeneratorPanel
@@ -178,58 +180,64 @@ export function ArtPanel({
                 <h3 className={HEADING}>{t('tools')}</h3>
                 <ArtToolBar art={art} />
             </section>
-            {tool && FLOOR_TOOLS.includes(tool) && tool !== 'floor-erase' && (
-                <section className={SECTION}>
-                    <h3 className={HEADING}>{t('floorMaterial')}</h3>
-                    <FloorMaterialPicker
-                        selected={materials.floor}
-                        onSelect={(floor) => materials.set({ floor })}
-                    />
-                </section>
-            )}
-            {(tool === 'wall' || tool === 'room') && (
-                <section className={SECTION}>
-                    <h3 className={HEADING}>{t('wallMaterialTitle')}</h3>
-                    <WallMaterialPicker
-                        selected={materials.wall}
-                        onSelect={(wall) => materials.set({ wall })}
-                    />
-                </section>
-            )}
-            {tool === 'opening' && (
-                <section className={SECTION}>
-                    <OpeningOptions materials={materials} />
-                </section>
-            )}
-            {tool === 'blocked' && (
-                <section className={SECTION}>
-                    <Label className="text-xs">{t('blockedMaterial')}</Label>
-                    <BlockedMaterialPicker materials={materials} />
-                </section>
-            )}
-            {tool === 'light' && (
-                <section className={SECTION}>
-                    <h3 className={HEADING}>{t('lights')}</h3>
-                    <LightControls art={art} />
-                </section>
-            )}
-            {isStampTool(tool) && (
-                <section className={SECTION}>
-                    <h3 className={HEADING}>{ts('tool')}</h3>
-                    {tool === 'stamp' && (
-                        <StampPalette
-                            selected={art.stamps.asset}
-                            onSelect={art.stamps.setAsset}
-                        />
+            <div ref={settingsRef} className="space-y-4 empty:hidden">
+                {tool &&
+                    FLOOR_TOOLS.includes(tool) &&
+                    tool !== 'floor-erase' && (
+                        <section className={SECTION}>
+                            <h3 className={HEADING}>{t('floorMaterial')}</h3>
+                            <FloorMaterialPicker
+                                selected={materials.floor}
+                                onSelect={(floor) => materials.set({ floor })}
+                            />
+                        </section>
                     )}
-                    <StampControls
-                        api={art.stamps}
-                        selected={art.scene?.stamps.find(
-                            (s) => s.id === art.stamps.selectedId
+                {(tool === 'wall' || tool === 'room') && (
+                    <section className={SECTION}>
+                        <h3 className={HEADING}>{t('wallMaterialTitle')}</h3>
+                        <WallMaterialPicker
+                            selected={materials.wall}
+                            onSelect={(wall) => materials.set({ wall })}
+                        />
+                    </section>
+                )}
+                {tool === 'opening' && (
+                    <section className={SECTION}>
+                        <OpeningOptions materials={materials} />
+                    </section>
+                )}
+                {tool === 'blocked' && (
+                    <section className={SECTION}>
+                        <Label className="text-xs">
+                            {t('blockedMaterial')}
+                        </Label>
+                        <BlockedMaterialPicker materials={materials} />
+                    </section>
+                )}
+                {tool === 'light' && (
+                    <section className={SECTION}>
+                        <h3 className={HEADING}>{t('lights')}</h3>
+                        <LightControls art={art} />
+                    </section>
+                )}
+                {isStampTool(tool) && (
+                    <section className={SECTION}>
+                        <h3 className={HEADING}>{ts('tool')}</h3>
+                        {tool === 'stamp' && (
+                            <StampPalette
+                                selected={art.stamps.asset}
+                                onSelect={art.stamps.setAsset}
+                            />
                         )}
-                    />
-                </section>
-            )}
+                        <StampControls
+                            api={art.stamps}
+                            selected={art.scene?.stamps.find(
+                                (s) => s.id === art.stamps.selectedId
+                            )}
+                        />
+                    </section>
+                )}
+            </div>
             <section className={SECTION}>
                 <h3 className={HEADING}>{t('ambient')}</h3>
                 <AmbientControls art={art} />

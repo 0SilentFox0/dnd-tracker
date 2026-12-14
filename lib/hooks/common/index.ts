@@ -84,6 +84,7 @@ export {
     usePendingSaveStatus,
     useSaveStatus,
 } from './useSaveStatus';
+export { useScrollIntoViewOnChange } from './useScrollIntoViewOnChange';
 export { useScrollLock } from './useScrollLock';
 export { SEARCH_DEBOUNCE_MS, type SearchState, useSearch } from './useSearch';
 export { useSetLocale } from './useSetLocale';
