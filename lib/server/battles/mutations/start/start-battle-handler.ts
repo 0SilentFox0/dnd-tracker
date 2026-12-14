@@ -1,5 +1,6 @@
 import { buildCampaignContextForStart } from './start-build-context';
 import { scaleEnemiesForFairBattle } from './start-fair-scaling';
+import { applyStartPositions, type StartPlacementSlot } from './start-positions';
 import { isReservedSlot, partitionReserve } from './start-reserve';
 
 import {
@@ -210,7 +211,24 @@ export async function buildStartOrder(
                   rules
               );
 
-    const { field, reserve } = partitionReserve(slots, built);
+    const placed = applyStartPositions(
+        map,
+        setup,
+        slots.map(
+            (s): StartPlacementSlot =>
+                s.type === ParticipantSourceType.CHARACTER
+                    ? { type: s.type, id: s.character.id, reserved: s.reserved }
+                    : {
+                          type: s.type,
+                          id: s.unit.id,
+                          instanceNumber: s.instanceNumber,
+                          reserved: s.reserved,
+                      }
+        ),
+        built
+    );
+
+    const { field, reserve } = partitionReserve(slots, placed);
 
     const initiativeOrder = applyBakedAuras(
         field,

@@ -65,15 +65,25 @@ export const stubReserve = (
         ? pending.map((p) => (isReserved(p) ? reserveStub(p) : p))
         : pending;
 
-/** Players must not learn how many units the DM holds in reserve. */
+/** Players must not learn how many units the DM holds in reserve, nor where the DM planned the starts. */
 export function publicSetup(
     setup: BattlePreparationParticipant[]
 ): BattlePreparationParticipant[] {
-    if (!setup.some((s) => s.reserved)) return setup;
+    if (!setup.some((s) => s.reserved || s.starts)) return setup;
 
-    return setup.flatMap(({ reserved, ...rest }) => {
+    return setup.flatMap(({ reserved, starts: _starts, ...rest }) => {
         const quantity = (rest.quantity ?? 1) - (reserved ?? 0);
 
         return quantity > 0 ? [{ ...rest, quantity }] : [];
     });
+}
+
+export function publicMap<T extends { startZones?: unknown } | null | undefined>(
+    map: T
+): T {
+    if (!map || !map.startZones) return map;
+
+    const { startZones: _startZones, ...rest } = map;
+
+    return rest as T;
 }

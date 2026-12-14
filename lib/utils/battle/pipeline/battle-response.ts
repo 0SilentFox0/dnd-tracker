@@ -15,7 +15,7 @@ import {
     withoutPosition,
 } from '@/lib/utils/battle/fog/participant-visibility';
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
-import { publicSetup, reserveOf } from '@/lib/utils/battle/participant/reserve';
+import { publicMap, publicSetup, reserveOf } from '@/lib/utils/battle/participant/reserve';
 import type { BattleSceneState, LoadedBattle } from '@/lib/utils/battle/store';
 import {
     checkVictoryConditions,
@@ -116,11 +116,13 @@ function fogFilterDelta(
     return same ? delta : { ...delta, upserted, ...(patched && { patched }) };
 }
 
-function mapFields(meta: LoadedBattle['meta']) {
+function mapFields(meta: LoadedBattle['meta'], hide?: boolean) {
     const { mapRef, mapState } = meta;
 
+    const map = clientMapOf(meta);
+
     return {
-        map: clientMapOf(meta),
+        map: hide ? publicMap(map) : map,
         ...(mapRef && { mapRef }),
         ...(mapState && { mapState }),
     };
@@ -191,7 +193,7 @@ export function toBattleResponse(
             ? redactPendingForPlayers(publicPending(scene.pendingChoice))
             : publicPending(scene.pendingChoice),
         ...(scene.sceneState && { system: scene.sceneState }),
-        ...mapFields(meta),
+        ...mapFields(meta, hide),
         audio: meta.audio ?? null,
         ...(view?.isDM && meta.plan && { plan: meta.plan }),
         ...(planHolds(meta.plan) && { planHold: true }),
@@ -251,7 +253,12 @@ export function redactDeltaForPlayers(
         ? sceneIn?.pendingChoice
         : redactPendingForPlayers(sceneIn?.pendingChoice);
 
-    const sceneChanged = !!sceneIn && pendingChoice !== sceneIn.pendingChoice;
+    const publicSceneMap = viewer.isDM ? sceneIn?.map : publicMap(sceneIn?.map);
+
+    const sceneChanged =
+        !!sceneIn &&
+        (pendingChoice !== sceneIn.pendingChoice ||
+            publicSceneMap !== sceneIn.map);
 
     const planStripped =
         !viewer.isDM &&
@@ -277,7 +284,13 @@ export function redactDeltaForPlayers(
               ...(pending && { pending }),
               ...(setup && { setup }),
               ...(sceneChanged && {
-                  scene: { ...delta.scene, pendingChoice },
+                  scene: {
+                      ...delta.scene,
+                      pendingChoice,
+                      ...(publicSceneMap !== sceneIn?.map && {
+                          map: publicSceneMap,
+                      }),
+                  },
               }),
           }
         : delta;
@@ -308,6 +321,7 @@ function sameDeltaPayload(a: ClientBattleDelta, b: ClientBattleDelta): boolean {
             pending,
             setup,
             scene?.pendingChoice,
+            scene?.map,
         ]);
 
     return pick(a) === pick(b);
