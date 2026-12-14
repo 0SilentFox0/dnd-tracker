@@ -44,6 +44,7 @@ import {
     withPlainGrid,
 } from '@/lib/utils/battle/grid';
 import type { MapModeKey } from '@/lib/utils/battle/modes';
+import { withClippedZones } from '@/lib/utils/battle/placement';
 import type {
     BattleMapConfig,
     GridPoint,
@@ -72,25 +73,27 @@ export {
     NO_PLAYABLE_NOTICE,
 } from './mapEditorNotices';
 
-// start zones belong to a map source and size; a caller that supplies new zones keeps them
+// zones follow their map: a resize clips them, another grid kind or background drops them; a caller that supplies new zones keeps them
 function mapReducer(
     prev: BattleMapConfig,
     action: SetStateAction<BattleMapConfig>
 ): BattleMapConfig {
     const next = typeof action === 'function' ? action(prev) : action;
 
-    const sameSource =
-        prev.cols === next.cols &&
-        prev.rows === next.rows &&
-        prev.gridType === next.gridType &&
-        prev.background === next.background;
+    if (!next.startZones || next.startZones !== prev.startZones) return next;
 
-    if (sameSource || !next.startZones || next.startZones !== prev.startZones)
-        return next;
+    if (
+        prev.gridType !== next.gridType ||
+        prev.background !== next.background
+    ) {
+        const { startZones: _zones, ...rest } = next;
 
-    const { startZones: _zones, ...rest } = next;
+        return rest;
+    }
 
-    return rest;
+    return prev.cols === next.cols && prev.rows === next.rows
+        ? next
+        : withClippedZones(next);
 }
 
 export function useBattleMapEditor(

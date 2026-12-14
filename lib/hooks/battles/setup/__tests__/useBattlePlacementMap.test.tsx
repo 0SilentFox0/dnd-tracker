@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
     tilesFetched: vi.fn(),
     store: {} as Record<string, unknown>,
     tiles: undefined as unknown,
+    tilesLoading: false,
     derived: new Set<string>(),
 }));
 
@@ -24,7 +25,10 @@ vi.mock('@/lib/hooks/battle-maps', () => ({
     ) => {
         h.tilesFetched(id, enabled);
 
-        return { data: enabled ? h.tiles : undefined };
+        return {
+            data: enabled ? h.tiles : undefined,
+            isLoading: enabled && h.tilesLoading,
+        };
     },
 }));
 
@@ -35,7 +39,7 @@ vi.mock('@/lib/utils/battle/tiles/derive', () => ({
     deriveTileCells: () => ({ blocked: h.derived }),
 }));
 
-import { useBattlePlacementMap } from '../useBattlePlacementMap';
+import { placementTabShown, useBattlePlacementMap } from '../useBattlePlacementMap';
 
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -56,6 +60,7 @@ describe('useBattlePlacementMap', () => {
         vi.clearAllMocks();
         h.store = { m1: full('m1', 5), m2: full('m2', 7) };
         h.tiles = undefined;
+        h.tilesLoading = false;
         h.derived = new Set();
     });
 
@@ -134,7 +139,7 @@ describe('useBattlePlacementMap', () => {
         expect(result.current.map).toBeNull();
     });
 
-    it('does not fetch the map or tiles until enabled', () => {
+    it('fetches the map for the tab gating but tiles only when enabled', () => {
         const { result } = run({
             campaignId: 'c',
             library: { selectedId: 'm1', isLinked: false },
@@ -143,9 +148,73 @@ describe('useBattlePlacementMap', () => {
             enabled: false,
         });
 
-        expect(h.fetched).toHaveBeenCalledWith('', false);
+        expect(h.fetched).toHaveBeenCalledWith('m1', true);
         expect(h.tilesFetched).toHaveBeenCalledWith(undefined, false);
-        expect(result.current.map).toBeNull();
+        expect(result.current.map).toMatchObject({ cols: 5 });
+    });
+
+    it('is not ready while the map or its tiles load', () => {
+        h.store = {};
+
+        const missing = run({
+            campaignId: 'c',
+            library: { selectedId: 'm1', isLinked: false },
+            own: null,
+            initialMap: undefined,
+        });
+
+        expect(missing.result.current.ready).toBe(false);
+
+        h.store = { m1: full('m1', 5) };
+        h.tilesLoading = true;
+
+        const loading = run({
+            campaignId: 'c',
+            library: { selectedId: 'm1', isLinked: false },
+            own: null,
+            initialMap: undefined,
+        });
+
+        expect(loading.result.current.ready).toBe(false);
+
+        h.tilesLoading = false;
+
+        const done = run({
+            campaignId: 'c',
+            library: { selectedId: 'm1', isLinked: false },
+            own: null,
+            initialMap: undefined,
+        });
+
+        expect(done.result.current.ready).toBe(true);
+    });
+
+    it('overlays the form zones on a library map, replacing its own', () => {
+        const zones = { ally: [{ x: 0, y: 0, w: 1, h: 1 }], enemy: [] };
+
+        const withOwn = {
+            ...cfg(9),
+            startZones: { ally: [], enemy: [{ x: 1, y: 1, w: 1, h: 1 }] },
+        };
+
+        const set = run({
+            campaignId: 'c',
+            library: { selectedId: 'm1', isLinked: true },
+            own: null,
+            initialMap: withOwn,
+            zones,
+        });
+
+        expect(set.result.current.map?.startZones).toBe(zones);
+
+        const cleared = run({
+            campaignId: 'c',
+            library: { selectedId: 'm1', isLinked: true },
+            own: null,
+            initialMap: withOwn,
+        });
+
+        expect(cleared.result.current.map?.startZones).toBeUndefined();
     });
 
     it('adds tile-derived blocked cells and exposes tile render data', () => {
@@ -161,5 +230,12 @@ describe('useBattlePlacementMap', () => {
 
         expect(result.current.map?.blocked).toEqual(['1:1']);
         expect(result.current.tiles).toMatchObject({ mapId: 'm1', version: 3 });
+    });
+
+    it('hides the placement tab for a picked library map until it has loaded', () => {
+        expect(placementTabShown(true, null)).toBe(false);
+        expect(placementTabShown(true, cfg(5))).toBe(true);
+        expect(placementTabShown(true, { ...cfg(5), maze: {} } as never)).toBe(false);
+        expect(placementTabShown(false, null)).toBe(true);
     });
 });

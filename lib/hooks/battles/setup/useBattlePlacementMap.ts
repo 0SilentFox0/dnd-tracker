@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import type { BattleLibraryMap } from './useBattleLibraryMap';
 
 import { useBattleMap, useBattleMapTiles } from '@/lib/hooks/battle-maps';
+import { hasMapMode } from '@/lib/utils/battle/modes';
 import {
     decodeTileLayers,
     hasTileChunks,
@@ -19,12 +20,21 @@ export interface PlacementTiles {
     chunks: ReturnType<typeof decodeTileLayers>;
 }
 
+/** A picked library map that has not loaded yet could still be a maze: no tab until it is known. */
+export function placementTabShown(
+    libraryPicked: boolean,
+    map: BattleMapConfig | null
+): boolean {
+    return libraryPicked ? map !== null && !hasMapMode(map) : !hasMapMode(map);
+}
+
 export function useBattlePlacementMap({
     campaignId,
     library,
     own,
     initialMap,
     linkedVersion,
+    zones,
     enabled = true,
 }: {
     campaignId: string;
@@ -32,20 +42,26 @@ export function useBattlePlacementMap({
     own: BattleMapConfig | null;
     initialMap: BattleMapConfig | null | undefined;
     linkedVersion?: number;
+    /** form-state zones that replace whatever the library map carries */
+    zones?: BattleMapConfig['startZones'];
     /** fetches only while the placement tab is (or was) open */
     enabled?: boolean;
-}): { map: BattleMapConfig | null; tiles: PlacementTiles | null } {
+}): {
+    map: BattleMapConfig | null;
+    tiles: PlacementTiles | null;
+    ready: boolean;
+} {
     const { selectedId, isLinked } = library;
 
     const useInitial = !!selectedId && isLinked && !!initialMap;
 
-    const fetchId = selectedId && !useInitial && enabled ? selectedId : null;
+    const fetchId = selectedId && !useInitial ? selectedId : null;
 
     const { data } = useBattleMap(campaignId, fetchId ?? '', fetchId !== null);
 
     const tileMapId = selectedId && enabled ? selectedId : undefined;
 
-    const { data: tileData } = useBattleMapTiles(
+    const { data: tileData, isLoading: tilesLoading } = useBattleMapTiles(
         campaignId,
         tileMapId,
         useInitial ? linkedVersion : undefined,
@@ -62,19 +78,29 @@ export function useBattlePlacementMap({
         return { ...data.map, walls: data.walls, bars: data.bars };
     }, [selectedId, useInitial, initialMap, data, own]);
 
+    const zoned = useMemo(() => {
+        if (!selectedId || !base || base.startZones === zones) return base;
+
+        const { startZones: _own, ...rest } = base;
+
+        return zones ? { ...rest, startZones: zones } : rest;
+    }, [selectedId, base, zones]);
+
+    const ready = base !== null && !(selectedId && tilesLoading);
+
     return useMemo(() => {
-        if (!selectedId || !base || !tileData)
-            return { map: base, tiles: null };
+        if (!selectedId || !zoned || !tileData)
+            return { map: zoned, tiles: null, ready };
 
         const chunks = decodeTileLayers(tileData.chunks);
 
-        if (!hasTileChunks(chunks)) return { map: base, tiles: null };
+        if (!hasTileChunks(chunks)) return { map: zoned, tiles: null, ready };
 
         const { blocked } = deriveTileCells(
             {
                 chunks,
-                cols: base.cols,
-                rows: base.rows,
+                cols: zoned.cols,
+                rows: zoned.rows,
                 version: tileData.version,
             },
             TILE_PROPERTIES
@@ -83,13 +109,14 @@ export function useBattlePlacementMap({
         return {
             map: blocked.size
                 ? {
-                      ...base,
+                      ...zoned,
                       blocked: [
-                          ...new Set([...(base.blocked ?? []), ...blocked]),
+                          ...new Set([...(zoned.blocked ?? []), ...blocked]),
                       ],
                   }
-                : base,
+                : zoned,
             tiles: { mapId: selectedId, version: tileData.version, chunks },
+            ready,
         };
-    }, [selectedId, base, tileData]);
+    }, [selectedId, zoned, tileData, ready]);
 }

@@ -398,6 +398,7 @@
     "needMapAndRoster": "Add a map and a roster first",
     "toolbar": "Placement",
     "auto": "Place automatically",
+    "autoLoading": "The map is still loading",
     "clear": "Clear",
     "progress": "Placed {placed} of {total}",
     "outOfMap": "{count, plural, one {# participant is off the map} other {# participants are off the map}}",
@@ -430,7 +431,6 @@
       "item": "Zone of {side}: {w}×{h}, cell {x}, {y}",
       "remove": "Remove zone of {side} {n}",
       "removeShort": "Remove",
-      "libraryOnly": "Zones are only available for your own map.",
       "full": "Limit reached: {max} zones per side. Remove a zone to draw a new one."
     }
   }

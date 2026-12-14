@@ -540,20 +540,29 @@ describe('useBattleMapEditor', () => {
         expect(result.current.look).toBeNull();
     });
 
-    it('start zones are dropped when the map size changes, set explicitly otherwise', () => {
+    it('start zones are clipped when the map size changes, dropped when none survive', () => {
         const { result } = renderHook(() => useBattleMapEditor(null));
 
         act(() => result.current.actions.setEnabled(true));
         act(() =>
             result.current.actions.setStartZones({
                 ally: [{ x: 0, y: 0, w: 1, h: 1 }],
-                enemy: [],
+                enemy: [{ x: 8, y: 0, w: 4, h: 1 }],
             })
         );
         expect(result.current.state.map.startZones?.ally).toHaveLength(1);
 
-        act(() => result.current.actions.setSize(12, 9));
-        expect(result.current.state.map.startZones).toBeUndefined();
+        act(() => result.current.actions.setSize(10, 9));
+        expect(result.current.state.map.startZones).toEqual({
+            ally: [{ x: 0, y: 0, w: 1, h: 1 }],
+            enemy: [{ x: 8, y: 0, w: 2, h: 1 }],
+        });
+
+        act(() => result.current.actions.setSize(5, 5));
+        expect(result.current.state.map.startZones).toEqual({
+            ally: [{ x: 0, y: 0, w: 1, h: 1 }],
+            enemy: [],
+        });
     });
 
     it('start zones are dropped when the background is replaced', () => {

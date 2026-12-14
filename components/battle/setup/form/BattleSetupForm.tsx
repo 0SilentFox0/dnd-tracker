@@ -29,12 +29,12 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import {
     type BattleSetup,
     type BattleSetupInitial,
+    placementTabShown,
     useBattleSetup,
     useBattleSetupInitial,
     useBattleSetupView,
 } from '@/lib/hooks/battles';
 import { isMeaningfulMap } from '@/lib/utils/battle/grid';
-import { hasMapMode } from '@/lib/utils/battle/modes';
 
 // two submit buttons share one row on phones: zero basis keeps flex-wrap from wrapping them
 const PAGE_CLASS = [
@@ -213,7 +213,10 @@ function BattleSetupLayout({
 
     const { placementMap } = setup;
 
-    const showPlacement = !hasMapMode(placementMap);
+    const showPlacement = placementTabShown(
+        !!libraryMap.selectedId,
+        placementMap
+    );
 
     const activeTab =
         tab === BATTLE_FORM_TAB.placement && !showPlacement
@@ -264,11 +267,8 @@ function BattleSetupLayout({
                                   tiles={setup.placementTiles}
                                   roster={setup.data}
                                   sizeOf={setup.sizeOf}
-                                  setZones={
-                                      setup.libraryMap.selectedId
-                                          ? undefined
-                                          : setup.mapEditor.actions.setStartZones
-                                  }
+                                  setZones={setup.mapEditor.actions.setStartZones}
+                                  ready={setup.placementReady}
                               />
                           </div>
                       ),

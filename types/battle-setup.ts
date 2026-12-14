@@ -91,6 +91,7 @@ export interface CreateBattleData {
     participants: BattlePreparationParticipant[];
     map?: BattleMapConfig | null;
     mapId?: string;
+    startZones?: BattleMapConfig['startZones'];
     turnTimerSeconds?: number | null;
 }
 

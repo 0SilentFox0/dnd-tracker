@@ -32,7 +32,7 @@ const BASE = { cols: 6, rows: 6, background: null, opacity: 0.3 } as BattleMapCo
 
 const LIST: BattlePreparationParticipant[] = [{ id: 'c1', type: 'character', side: 'ally' }];
 
-function Harness({ initial = BASE, editable = true }: { initial?: BattleMapConfig; editable?: boolean }) {
+function Harness({ initial = BASE }: { initial?: BattleMapConfig }) {
     const [map, setMap] = useState(initial);
 
     const [list, setList] = useState(LIST);
@@ -54,11 +54,9 @@ function Harness({ initial = BASE, editable = true }: { initial?: BattleMapConfi
                 ],
             }}
             sizeOf={() => 1}
-            setZones={
-                editable
-                    ? (startZones) =>
-                          setMap(({ startZones: _z, ...m }) => (startZones ? { ...m, startZones } : m))
-                    : undefined
+            ready
+            setZones={(startZones) =>
+                setMap(({ startZones: _z, ...m }) => (startZones ? { ...m, startZones } : m))
             }
         />
     );
@@ -145,13 +143,13 @@ describe('PlacementStep zone drawing on the real BattleMap', () => {
         expect(container.querySelector('[data-fx-participant]')).not.toBeNull();
     });
 
-    it('shows existing zones read-only and hides the toolbar when zones are not editable', () => {
+    it('shows existing zones with the toolbar (library maps edit zones too)', () => {
         const zones = { ally: [{ x: 0, y: 0, w: 2, h: 2 }], enemy: [] };
 
-        const { container } = render(<Harness initial={{ ...BASE, startZones: zones }} editable={false} />);
+        const { container } = render(<Harness initial={{ ...BASE, startZones: zones }} />);
 
         expect(zoneRects(container, 'ally')).toHaveLength(1);
-        expect(screen.queryByRole('button', { name: 'Зона партії' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Зона партії' })).toBeTruthy();
     });
 
     it('the 9th zone of a side is not added and a notice shows; the other side is separate', () => {

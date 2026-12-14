@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBattle } from '../useBattles';
 import { useBalanceSuggestions } from './useBalanceSuggestions';
@@ -94,12 +94,30 @@ export function useBattleSetup(
         hadMap: !!initial?.map,
     });
 
-    const { map: placementMap, tiles: placementTiles } = useBattlePlacementMap({
+    const { setStartZones } = mapEditor.actions;
+
+    const pickedMap = useRef(libraryMap.selectedId);
+
+    useEffect(() => {
+        if (pickedMap.current === libraryMap.selectedId) return;
+
+        pickedMap.current = libraryMap.selectedId;
+        setStartZones(undefined);
+    }, [libraryMap.selectedId, setStartZones]);
+
+    const formZones = mapEditor.state.map.startZones;
+
+    const {
+        map: placementMap,
+        tiles: placementTiles,
+        ready: placementReady,
+    } = useBattlePlacementMap({
         campaignId,
         library: libraryMap,
         own: mapEditor.state.value,
         initialMap: initial?.map,
         linkedVersion: initial?.mapRef?.version,
+        zones: formZones,
         enabled: placementActive,
     });
 
@@ -115,6 +133,7 @@ export function useBattleSetup(
         formData,
         participants: participants.list,
         map: mapEditor.state.value,
+        startZones: formZones,
         library: {
             mapId: libraryMap.selectedId,
             isLinked: libraryMap.isLinked,
@@ -169,6 +188,7 @@ export function useBattleSetup(
         placement,
         placementMap,
         placementTiles,
+        placementReady,
         sizeOf,
         balance,
         form,

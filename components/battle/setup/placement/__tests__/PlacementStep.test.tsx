@@ -73,9 +73,11 @@ const sizeOf = () => 1;
 function Harness({
     initial = LIST,
     map = MAP,
+    ready = true,
 }: {
     initial?: BattlePreparationParticipant[];
     map?: BattleMapConfig | null;
+    ready?: boolean;
 }) {
     const [list, setList] = useState(initial);
 
@@ -91,6 +93,8 @@ function Harness({
             map={map}
             roster={roster}
             sizeOf={sizeOf}
+            setZones={() => undefined}
+            ready={ready}
         />
     );
 }
@@ -225,6 +229,24 @@ describe('PlacementStep', () => {
         );
 
         expect(select.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('disables auto placement with a hint until the map is ready', () => {
+        const { rerender } = render(<Harness ready={false} />);
+
+        const auto = screen.getByRole('button', {
+            name: 'battleSetup.placement.auto',
+        });
+
+        expect(auto.hasAttribute('disabled')).toBe(true);
+        expect(
+            screen.getByText('battleSetup.placement.autoLoading')
+        ).toBeTruthy();
+
+        rerender(<Harness ready />);
+
+        expect(auto.hasAttribute('disabled')).toBe(false);
+        expect(screen.queryByText('battleSetup.placement.autoLoading')).toBeNull();
     });
 
     it('auto-places everyone, then clear restores the tray', () => {

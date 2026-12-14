@@ -32,15 +32,14 @@ interface PlacementStepProps {
     tiles?: PlacementTiles | null;
     roster: { units: SetupUnit[]; characters: SetupCharacter[] };
     sizeOf: (slot: StartSlot) => number;
-    /** absent: zones cannot be edited here (e.g. a library map) */
-    setZones?: (zones: BattleMapConfig['startZones']) => void;
+    setZones: (zones: BattleMapConfig['startZones']) => void;
+    /** false while the library map or its tiles are still loading: auto placement could land on a wall */
+    ready: boolean;
 }
 
 const EDITING = { showBlocked: true, dmView: true } as const;
 
 const ZONE_EDITING = { ...EDITING, strokeTool: true } as const;
-
-const NO_OP = () => undefined;
 
 const BASE_LOOK = { className: 'h-full', hideCameraControls: false } as const;
 
@@ -51,6 +50,7 @@ export function PlacementStep({
     roster,
     sizeOf,
     setZones,
+    ready,
 }: PlacementStepProps) {
     const t = useTranslations('battleSetup.placement');
 
@@ -96,7 +96,7 @@ export function PlacementStep({
 
     const zones = usePlacementZones({
         map: map ?? { cols: 0, rows: 0 },
-        setZones: setZones ?? NO_OP,
+        setZones,
     });
 
     const zoning = zones.mode !== 'off';
@@ -184,7 +184,7 @@ export function PlacementStep({
                 <HudToolbar label={t('toolbar')}>
                     <HudButton
                         className="rounded-lg px-3 py-1.5"
-                        disabled={unplaced.length === 0}
+                        disabled={unplaced.length === 0 || !ready}
                         onClick={placement.autoPlace}
                     >
                         {t('auto')}
@@ -203,13 +203,12 @@ export function PlacementStep({
                         })}
                     </span>
                 </HudToolbar>
-                {setZones ? (
-                    <ZoneToolbar zones={zones} />
-                ) : (
-                    <p className="text-xs text-hud-muted">
-                        {t('zones.libraryOnly')}
+                {!ready && (
+                    <p role="status" className="text-xs text-hud-muted">
+                        {t('autoLoading')}
                     </p>
                 )}
+                <ZoneToolbar zones={zones} />
                 {outOfMap > 0 && (
                     <p role="status" className="text-sm text-hud-accent-fg">
                         {t('outOfMap', { count: outOfMap })}

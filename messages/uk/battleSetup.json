@@ -398,6 +398,7 @@
     "needMapAndRoster": "Додайте карту й склад",
     "toolbar": "Розстановка",
     "auto": "Авторозстановка",
+    "autoLoading": "Карта ще завантажується",
     "clear": "Очистити",
     "progress": "{placed} з {total}",
     "outOfMap": "Поза картою: {count}",
@@ -411,7 +412,7 @@
       "enemy": "Вороги"
     },
     "announce": {
-      "cell": "{x}, {y}",
+      "cell": "Клітинка {x}, {y}",
       "placed": "{name}: {x}, {y}",
       "outsideZone": "Поза зоною"
     },
@@ -430,7 +431,6 @@
       "item": "{side}: {w}×{h} ({x}, {y})",
       "remove": "Видалити зону {side} {n}",
       "removeShort": "Видалити",
-      "libraryOnly": "Зони — лише для власної карти.",
       "full": "Досягнуто ліміт: {max} зон на сторону."
     }
   }
