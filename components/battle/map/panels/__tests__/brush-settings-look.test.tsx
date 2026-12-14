@@ -27,7 +27,12 @@ const lookTool = (tool: 'paint' | 'light' | 'none', active = true) => ({
         clickZone: vi.fn(),
         clickLight: vi.fn(),
         light: {
-            params: { radius: 5, color: '#ffb347', intensity: 0.9, flicker: 0.7 },
+            params: {
+                radius: 5,
+                color: '#ffb347',
+                intensity: 0.9,
+                flicker: 0.7,
+            },
             preset: null,
             selectPreset: vi.fn(),
             set: vi.fn(),
@@ -64,15 +69,13 @@ describe('BrushSettingsCard environment and look panels', () => {
         mount({ lookTool: lookTool('paint') });
 
         expect(screen.getByRole('button', { name: 'Скинути' })).toBeTruthy();
-        expect(
-            screen.queryByRole('button', { name: 'Лампи' })
-        ).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Лампи' })).toBeNull();
     });
 
     it('shows the lamp presets for the lamps tool', () => {
         mount({ lookTool: lookTool('light') });
 
-        expect(screen.getByText('Лампи')).toBeTruthy();
+        expect(screen.getByRole('radio', { name: 'Лампи' })).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Смолоскип' })).toBeTruthy();
     });
 
@@ -120,18 +123,28 @@ describe('BrushSettingsCard environment and look panels', () => {
             lookTool: lookTool('none', false),
         });
 
-        expect(view.container.querySelector('[data-slot="brush-settings-card"]')).toBeNull();
+        expect(
+            view.container.querySelector('[data-slot="brush-settings-card"]')
+        ).toBeNull();
     });
 
     it('bounds the card above the hero cluster and scrolls its content (reset stays reachable)', () => {
         const { container } = mount({ lookTool: lookTool('paint') });
 
-        const card = container.querySelector('[data-slot="brush-settings-card"]');
+        const card = container.querySelector(
+            '[data-slot="brush-settings-card"]'
+        );
 
-        const body = container.querySelector('[data-slot="brush-settings-body"]');
+        const body = container.querySelector(
+            '[data-slot="brush-settings-body"]'
+        );
 
-        expect(card?.className).toContain('max-h-[max(8rem,calc(100%-3.5rem-14rem))]');
+        expect(card?.className).toContain(
+            'max-h-[max(8rem,calc(100%-3.5rem-14rem))]'
+        );
         expect(body?.className).toContain('overflow-y-auto');
-        expect(body?.contains(screen.getByRole('button', { name: 'Скинути' }))).toBe(true);
+        expect(
+            body?.contains(screen.getByRole('button', { name: 'Скинути' }))
+        ).toBe(true);
     });
 });
