@@ -73,6 +73,13 @@ export const motionConfigSchema = z.object({
 export const mapSide = (max: number) =>
     z.number().int().min(MAP_LIMITS.minSide).max(max);
 
+const startRect = z.object({
+    x: z.number().int().min(0),
+    y: z.number().int().min(0),
+    w: z.number().int().min(1),
+    h: z.number().int().min(1),
+});
+
 export const battleMapObject = z.object({
     gridType: z.enum(['square', 'hex']).optional(),
     biome: z.enum(MAP_BIOMES).optional(),
@@ -91,6 +98,12 @@ export const battleMapObject = z.object({
         })
         .optional(),
     opacity: z.number().min(0).max(1),
+    startZones: z
+        .object({
+            ally: z.array(startRect).max(8),
+            enemy: z.array(startRect).max(8),
+        })
+        .optional(),
     blocked: terrainCells.optional(),
     sightBlocked: terrainCells.optional(),
     terrain: z
@@ -275,7 +288,8 @@ export const createBattleSchema = z
         name: z.string().min(1).max(100),
         description: z.string().optional(),
         participants: z.array(
-            z.object({
+            z
+                .object({
                 id: z.string(),
                 type: z.enum([
                     ParticipantSourceType.CHARACTER,
@@ -284,7 +298,21 @@ export const createBattleSchema = z
                 side: z.enum([ParticipantSide.ALLY, ParticipantSide.ENEMY]),
                 quantity: z.number().min(1).optional(),
                 reserved: z.number().int().min(0).optional(),
+                starts: z
+                    .array(
+                        z
+                            .object({
+                                x: z.number().int().min(0),
+                                y: z.number().int().min(0),
+                            })
+                            .nullable()
+                    )
+                    .optional(),
             })
+                .refine((p) => !p.starts || p.starts.length <= (p.quantity ?? 1), {
+                    message: 'battleSetup.validation.startsTooMany',
+                    path: ['starts'],
+                })
         ),
         map: battleMapSchema.nullable().optional(),
         mapId: z.string().min(1).optional(),

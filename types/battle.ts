@@ -584,4 +584,5 @@ export interface BattlePreparationParticipant {
     side: ParticipantSide;
     quantity?: number;
     reserved?: number;
+    starts?: (GridPoint | null)[];
 }

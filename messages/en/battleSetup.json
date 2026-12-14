@@ -318,6 +318,7 @@
     "missingCr": "No CR, not counted: {names}"
   },
   "validation": {
+    "startsTooMany": "Too many start positions for this participant",
     "tooManyMarks": "Too many marks",
     "illusionDuplicate": "A hero cannot be in two illusion pairs",
     "background": "Background: an https link, a file or a built-in background is required",
