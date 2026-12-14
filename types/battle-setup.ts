@@ -19,6 +19,7 @@ export interface SetupUnit {
     raceName: string | null;
     avatar: string | null;
     level: number;
+    gridSize?: number;
 }
 
 export interface AllyStats {

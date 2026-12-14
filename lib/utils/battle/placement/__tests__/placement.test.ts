@@ -177,3 +177,19 @@ describe('startsBySlot', () => {
         });
     });
 });
+
+describe('trimStarts slot parity', () => {
+    const p = { x: 0, y: 0 };
+
+    it('character with quantity > 1 keeps one start', () => {
+        const e = { ...hero('h'), quantity: 3, starts: [p, p, p] };
+
+        expect(trimStarts(e).starts).toHaveLength(1);
+    });
+
+    it('unit with quantity 0 counts as one slot', () => {
+        const e = { ...unit('u', 'ally', 0), starts: [p, p] };
+
+        expect(trimStarts(e).starts).toHaveLength(1);
+    });
+});

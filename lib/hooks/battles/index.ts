@@ -29,6 +29,7 @@ export {
     type ParticipantActions,
     type ParticipantSelection,
 } from './setup/useBattleParticipants';
+export { useBattlePlacement } from './setup/useBattlePlacement';
 export {
     type BattleSetup,
     type BattleSetupInitial,
@@ -45,6 +46,7 @@ export {
     useGridCalibration,
 } from './setup/useGridCalibration';
 export { useSetupUnitsFilter } from './setup/useSetupUnitsFilter';
+export { useStartZoneDraw } from './setup/useStartZoneDraw';
 export { type BattleActionOptions, useBattleAction } from './useBattleAction';
 export { useBattleBriefs } from './useBattleBriefs';
 export {

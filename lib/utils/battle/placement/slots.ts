@@ -1,4 +1,8 @@
-import type { ParticipantSide, ParticipantSourceTypeValue } from '@/lib/constants/battle';
+import {
+    type ParticipantSide,
+    ParticipantSourceType,
+    type ParticipantSourceTypeValue,
+} from '@/lib/constants/battle';
 import { isReservedSlot } from '@/lib/utils/battle/participant/reserve';
 import type { BattlePreparationParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
@@ -18,13 +22,16 @@ export const slotKey = (
     index: number
 ): string => `${type}:${id}#${index}`;
 
+const slotCount = (entry: BattlePreparationParticipant): number =>
+    entry.type === ParticipantSourceType.CHARACTER ? 1 : entry.quantity || 1;
+
 export function startSlotsOf(
     setup: BattlePreparationParticipant[]
 ): StartSlot[] {
     const slots: StartSlot[] = [];
 
     for (const entry of setup) {
-        const count = entry.type === 'character' ? 1 : entry.quantity || 1;
+        const count = slotCount(entry);
 
         for (let index = 0; index < count; index++) {
             slots.push({
@@ -64,7 +71,7 @@ export function trimStarts(
 
     const { starts, ...rest } = entry;
 
-    const trimmed = starts.slice(0, entry.quantity ?? 1);
+    const trimmed = starts.slice(0, slotCount(entry));
 
     return trimmed.length > 0 ? { ...rest, starts: trimmed } : rest;
 }

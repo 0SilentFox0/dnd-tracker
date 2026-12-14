@@ -7,6 +7,7 @@ import {
     ParticipantSourceType,
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
+import { trimStarts } from '@/lib/utils/battle/placement';
 import type { BattlePreparationParticipant } from '@/types/battle';
 
 export interface AllyParticipants {
@@ -39,6 +40,17 @@ export interface ParticipantActions {
     cycleUnit: (participantId: string) => void;
 }
 
+function withoutStarts(
+    p: BattlePreparationParticipant,
+    drop: boolean
+): BattlePreparationParticipant {
+    if (!drop || !p.starts) return p;
+
+    const { starts: _starts, ...rest } = p;
+
+    return rest;
+}
+
 function placeOnSide(
     prev: BattlePreparationParticipant[],
     participantId: string,
@@ -52,7 +64,7 @@ function placeOnSide(
         return prev.map((p) =>
             p.id === participantId
                 ? {
-                      ...p,
+                      ...withoutStarts(p, p.side !== side),
                       side,
                       ...(type === ParticipantSourceType.UNIT && {
                           quantity: quantity ?? p.quantity ?? 1,
@@ -104,7 +116,9 @@ export function useBattleParticipants(
             setSide: (participantId, side) =>
                 setList((prev) =>
                     prev.map((p) =>
-                        p.id === participantId ? { ...p, side } : p
+                        p.id === participantId
+                            ? { ...withoutStarts(p, p.side !== side), side }
+                            : p
                     )
                 ),
             addToSide: (participantId, type, side, quantity) =>
@@ -117,13 +131,13 @@ export function useBattleParticipants(
                 setList((prev) =>
                     prev.map((p) =>
                         p.id === participantId
-                            ? {
+                            ? trimStarts({
                                   ...p,
                                   quantity,
                                   ...(p.reserved !== undefined && {
                                       reserved: Math.min(p.reserved, quantity),
                                   }),
-                              }
+                              })
                             : p
                     )
                 ),

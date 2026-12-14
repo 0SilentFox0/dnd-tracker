@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { useBattle } from '../useBattles';
 import { useBalanceSuggestions } from './useBalanceSuggestions';
@@ -8,10 +8,12 @@ import { useBattleForm } from './useBattleForm';
 import { useBattleLibraryMap } from './useBattleLibraryMap';
 import { useBattleMapEditor } from './useBattleMapEditor';
 import { useBattleParticipants } from './useBattleParticipants';
+import { useBattlePlacement } from './useBattlePlacement';
 import { useFairBalance } from './useFairBalance';
 import { useNewBattleData } from './useNewBattleData';
 import { useXpBalance } from './useXpBalance';
 
+import { ParticipantSourceType } from '@/lib/constants/battle';
 import { CharacterType } from '@/lib/constants/characters';
 import {
     useCampaignRules,
@@ -19,6 +21,8 @@ import {
 } from '@/lib/hooks/campaigns';
 import { hitModelOf } from '@/lib/utils/battle/balance/hit-model';
 import { sharedEnemyRace } from '@/lib/utils/battle/balance/setup';
+import type { StartSlot } from '@/lib/utils/battle/placement';
+import { clamp } from '@/lib/utils/common/clamp';
 import { fromJson } from '@/lib/utils/common/json';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { FALLBACK_SYSTEM_KEY } from '@/lib/utils/rules/systems/catalog';
@@ -72,6 +76,20 @@ export function useBattleSetup(
     const participants = useBattleParticipants(initial?.participants);
 
     const mapEditor = useBattleMapEditor(initial?.map);
+
+    const sizeOf = useCallback(
+        (slot: StartSlot) =>
+            slot.type === ParticipantSourceType.UNIT
+                ? clamp(units.find((u) => u.id === slot.id)?.gridSize ?? 1, 1, 4)
+                : 1,
+        [units]
+    );
+
+    const placement = useBattlePlacement({
+        participants,
+        map: mapEditor.state.value,
+        sizeOf,
+    });
 
     const libraryMap = useBattleLibraryMap(campaignId, {
         linked: initial?.mapRef,
@@ -137,6 +155,7 @@ export function useBattleSetup(
             npcCharacters,
         },
         participants,
+        placement,
         balance,
         form,
         mapEditor,

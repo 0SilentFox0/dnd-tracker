@@ -25,6 +25,7 @@ export function useNewBattleData(campaignId: string) {
             name: u.name,
             avatar: u.avatar,
             level: u.level,
+            gridSize: u.gridSize,
             raceId: u.raceId,
             raceName: u.raceId ? (names.get(u.raceId) ?? null) : null,
         }));

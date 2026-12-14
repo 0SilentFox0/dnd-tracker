@@ -539,4 +539,31 @@ describe('useBattleMapEditor', () => {
 
         expect(result.current.look).toBeNull();
     });
+
+    it('start zones are dropped when the map size changes, set explicitly otherwise', () => {
+        const { result } = renderHook(() => useBattleMapEditor(null));
+
+        act(() => result.current.actions.setEnabled(true));
+        act(() =>
+            result.current.actions.setStartZones({
+                ally: [{ x: 0, y: 0, w: 1, h: 1 }],
+                enemy: [],
+            })
+        );
+        expect(result.current.state.map.startZones?.ally).toHaveLength(1);
+
+        act(() => result.current.actions.setSize(12, 9));
+        expect(result.current.state.map.startZones).toBeUndefined();
+    });
+
+    it('start zones are dropped when the background is replaced', () => {
+        const { result } = renderHook(() => useBattleMapEditor(null));
+
+        act(() => result.current.actions.setEnabled(true));
+        act(() =>
+            result.current.actions.setStartZones({ ally: [], enemy: [{ x: 0, y: 0, w: 2, h: 2 }] })
+        );
+        act(() => result.current.actions.setBackground('/maps/other.png'));
+        expect(result.current.state.map.startZones).toBeUndefined();
+    });
 });

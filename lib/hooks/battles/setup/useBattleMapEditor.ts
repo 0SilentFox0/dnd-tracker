@@ -1,6 +1,12 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import {
+    type SetStateAction,
+    useCallback,
+    useMemo,
+    useReducer,
+    useState,
+} from 'react';
 
 import { NO_PLAYABLE_NOTICE } from './mapEditorNotices';
 import { useMapBackground } from './useMapBackground';
@@ -66,6 +72,27 @@ export {
     NO_PLAYABLE_NOTICE,
 } from './mapEditorNotices';
 
+// start zones belong to a map source and size; a caller that supplies new zones keeps them
+function mapReducer(
+    prev: BattleMapConfig,
+    action: SetStateAction<BattleMapConfig>
+): BattleMapConfig {
+    const next = typeof action === 'function' ? action(prev) : action;
+
+    const sameSource =
+        prev.cols === next.cols &&
+        prev.rows === next.rows &&
+        prev.gridType === next.gridType &&
+        prev.background === next.background;
+
+    if (sameSource || !next.startZones || next.startZones !== prev.startZones)
+        return next;
+
+    const { startZones: _zones, ...rest } = next;
+
+    return rest;
+}
+
 export function useBattleMapEditor(
     initial: BattleMapConfig | null | undefined,
     {
@@ -74,8 +101,10 @@ export function useBattleMapEditor(
 ) {
     const [enabled, setEnabledState] = useState(Boolean(initial));
 
-    const [map, setMap] = useState<BattleMapConfig>(
-        () => initial ?? { ...DEFAULT_BATTLE_MAP }
+    const [map, setMap] = useReducer(
+        mapReducer,
+        initial,
+        (init) => init ?? { ...DEFAULT_BATTLE_MAP }
     );
 
     const [margins, setMarginsState] = useState<Margins>(() =>
@@ -194,6 +223,14 @@ export function useBattleMapEditor(
         setTool: setToolState,
         setNotice,
     });
+
+    const setStartZones = useCallback(
+        (startZones: BattleMapConfig['startZones']) =>
+            setMap(({ startZones: _zones, ...m }) =>
+                startZones ? { ...m, startZones } : m
+            ),
+        []
+    );
 
     const lookController = useLocalLookController({ map, setMap });
 
@@ -331,6 +368,7 @@ export function useBattleMapEditor(
             setMode,
             setGridType,
             setBiome,
+            setStartZones,
             onStroke,
         },
     };
