@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { useDeleteBattle } from './useBattles';
 
-import { useConfirm, useNotify } from '@/lib/hooks/common';
+import { useConfirm, useFadeOut, useNotify } from '@/lib/hooks/common';
 
 export function useDeleteBattleCard(campaignId: string, battleId: string) {
     const t = useTranslations('battleSetup');
@@ -21,6 +21,8 @@ export function useDeleteBattleCard(campaignId: string, battleId: string) {
 
     const remove = useDeleteBattle(campaignId);
 
+    const { leaving, fade } = useFadeOut();
+
     const onDelete = useCallback(async () => {
         if (
             !(await confirm({
@@ -32,10 +34,10 @@ export function useDeleteBattleCard(campaignId: string, battleId: string) {
             return;
 
         remove.mutate(battleId, {
-            onSuccess: () => router.refresh(),
+            onSuccess: () => fade(() => router.refresh()),
             onError: () => void notify(t('form.notify.deleteFailed')),
         });
-    }, [battleId, confirm, remove, router, notify, t, tActions]);
+    }, [battleId, confirm, remove, router, notify, fade, t, tActions]);
 
-    return { isDeleting: remove.isPending, onDelete };
+    return { isDeleting: remove.isPending, leaving, onDelete };
 }

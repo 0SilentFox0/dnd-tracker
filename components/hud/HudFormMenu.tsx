@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { MoreHorizontal } from 'lucide-react';
 
-import { HudIconButton } from '@/components/hud/HudButton';
+import { HudButton, HudIconButton } from '@/components/hud/HudButton';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -38,6 +38,25 @@ export function HudFormMenu({
 
         item.onSelect();
     };
+
+    if (items.length === 1) {
+        const [item] = items;
+
+        return (
+            <HudButton
+                disabled={item.disabled}
+                className={cn(
+                    'px-3 py-1.5 text-sm',
+                    item.tone === 'danger'
+                        ? 'text-hud-danger hover:bg-hud-danger/15'
+                        : 'text-[var(--hud-muted)] hover:text-[var(--ink)]'
+                )}
+                onClick={() => void select(item)}
+            >
+                {item.label}
+            </HudButton>
+        );
+    }
 
     return (
         <DropdownMenu>

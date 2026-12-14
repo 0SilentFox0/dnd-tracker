@@ -28,7 +28,10 @@ export function ActiveBattleBanner({
 
     const format = useFormatter();
 
-    const { isDeleting, onDelete } = useDeleteBattleCard(campaignId, battle.id);
+    const { isDeleting, leaving, onDelete } = useDeleteBattleCard(
+        campaignId,
+        battle.id
+    );
 
     const { isResetting, onReset } = useResetBattleCard(
         campaignId,
@@ -49,8 +52,9 @@ export function ActiveBattleBanner({
 
     return (
         <article
+            data-leaving={leaving}
             data-tour={dataTour}
-            className="ds-panel relative grid min-w-0 overflow-hidden shadow-[inset_0_0_0_1px_var(--hud-accent)] sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
+            className="motion-leave ds-panel relative grid min-w-0 overflow-hidden shadow-[inset_0_0_0_1px_var(--hud-accent)] sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
         >
             <div className="relative h-28 sm:h-auto">
                 <BattleMapThumb map={battle.map} size="banner" />
