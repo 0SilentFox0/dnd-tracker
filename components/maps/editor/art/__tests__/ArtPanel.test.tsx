@@ -18,6 +18,8 @@ vi.mock('@/components/battle/map/panels/generator/GeneratorPanel', () => ({
         <div data-testid="generator-panel">{accept.label}</div>
     ),
 }));
+vi.mock('../StampPalette', () => ({ StampPalette: () => <p>palette</p> }));
+vi.mock('../StampControls', () => ({ StampControls: () => <p>controls</p> }));
 vi.mock('@/lib/hooks/battle-maps/useMapArt', () => ({
     useDeleteMapArt: () => ({ mutateAsync: detach, isPending: false }),
 }));
@@ -157,6 +159,48 @@ describe('ArtPanel', () => {
         await vi.waitFor(() => expect(art.reset).toHaveBeenCalledTimes(1));
 
         expect(detach).toHaveBeenCalledTimes(1);
+    });
+
+    it('puts the atmosphere above the tools, collapsed by default', () => {
+        renderPanel(makeArt(), true);
+
+        const trigger = screen.getByRole('button', {
+            name: 'maps.editor.art.ambient',
+        });
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+        const tools = screen.getByRole('heading', {
+            name: 'maps.editor.art.tools',
+        });
+
+        expect(
+            trigger.compareDocumentPosition(tools) &
+                Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+
+        fireEvent.click(trigger);
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('switches between placing and selecting stamps inside the stamp settings', () => {
+        const art = makeArt({
+            tool: 'stamp-select',
+            scene: {
+                lights: [],
+                stamps: [],
+                ambient: { tint: '#000', darkness: 0 },
+            },
+            stamps: { selectedId: null, setAsset: vi.fn() },
+        });
+
+        renderPanel(art, true);
+        fireEvent.click(
+            screen.getByRole('radio', { name: 'maps.editor.art.stampPlace' })
+        );
+
+        expect(art.setTool).toHaveBeenCalledWith('stamp');
     });
 
     it('tells that later darkness changes do not alter existing battles', () => {

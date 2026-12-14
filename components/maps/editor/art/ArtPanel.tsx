@@ -12,8 +12,9 @@ import { StampPalette } from './StampPalette';
 import { WallMaterialPicker } from './WallMaterialPicker';
 
 import { GeneratorPanel } from '@/components/battle/map/panels/generator/GeneratorPanel';
-import { HudToggleChip } from '@/components/hud';
+import { HudSegmented, HudToggleChip } from '@/components/hud';
 import { Button } from '@/components/ui/button';
+import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
 import { FLOOR_TOOLS } from '@/lib/constants/map-art/lights';
 import { BLOCKED_MATERIALS } from '@/lib/constants/map-art/materials';
@@ -177,6 +178,16 @@ export function ArtPanel({
         <div className="space-y-4">
             {launcher}
             <section className={SECTION}>
+                <Disclosure
+                    summary={<span className={HEADING}>{t('ambient')}</span>}
+                    className="border-b-0"
+                    triggerClassName="py-1"
+                    contentClassName="pt-3"
+                >
+                    <AmbientControls art={art} />
+                </Disclosure>
+            </section>
+            <section className={SECTION}>
                 <h3 className={HEADING}>{t('tools')}</h3>
                 <ArtToolBar art={art} />
             </section>
@@ -223,6 +234,19 @@ export function ArtPanel({
                 {isStampTool(tool) && (
                     <section className={SECTION}>
                         <h3 className={HEADING}>{ts('tool')}</h3>
+                        <HudSegmented
+                            id="art-stamp-mode"
+                            label={ts('tool')}
+                            value={tool}
+                            options={[
+                                { value: 'stamp', label: t('stampPlace') },
+                                { value: 'stamp-select', label: ts('select') },
+                            ]}
+                            onValueChange={(next) => {
+                                art.clearNotice();
+                                art.setTool(next);
+                            }}
+                        />
                         {tool === 'stamp' && (
                             <StampPalette
                                 selected={art.stamps.asset}
@@ -238,10 +262,6 @@ export function ArtPanel({
                     </section>
                 )}
             </div>
-            <section className={SECTION}>
-                <h3 className={HEADING}>{t('ambient')}</h3>
-                <AmbientControls art={art} />
-            </section>
             <section className={`${SECTION} sticky bottom-0 z-10 bg-hud-panel`}>
                 <BakeStatus save={artSave} />
                 <div className="flex flex-wrap gap-2">

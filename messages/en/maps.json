@@ -124,6 +124,12 @@
       "intro": "Paint floors, walls, doors and lights right in the editor — the art is baked into the map image. Walls and doors become battle mechanics.",
       "start": "Start art",
       "tools": "Art tools",
+      "toolGroups": {
+        "draw": "Draw",
+        "erase": "Erase",
+        "decor": "Light and decor"
+      },
+      "stampPlace": "Place",
       "tool": {
         "floor": "Floor",
         "floor-fill": "Fill",
@@ -163,7 +169,7 @@
       "lightRemove": "Delete light",
       "ambient": "Ambience",
       "ambientTint": "Tint",
-      "darkness": "Darkness: {value}%",
+      "darkness": "Starting darkness of new battles: {value}%",
       "bake": "Apply to background",
       "bakeHint": "Embeds the painted art into the map background image. Without it, the battle and players still see the old background.",
       "bakeStale": "The background is out of date — apply the art to it.",

@@ -62,26 +62,22 @@ export function EditorSidebar({
 
     const panels = panelsFor({ hex, artActive: art.editor.active });
 
-    const firstPaint = panels.find((p) => p !== 'background' && p !== 'cells');
-
     const item = (id: EditorPanel) => ({
         id,
         label: t(`panels.${id}`),
         icon: PANEL_ICONS[id],
     });
 
-    const split = firstPaint ? panels.indexOf(firstPaint) : panels.length;
-
     const groups: ToolTabGroup[] = [
         {
             key: 'map',
             label: t('groups.map'),
-            items: panels.slice(0, split).map(item),
+            items: panels.filter((p) => p === 'background').map(item),
         },
         {
             key: 'paint',
             label: t('groups.paint'),
-            items: panels.slice(split).map(item),
+            items: panels.filter((p) => p !== 'background').map(item),
         },
     ];
 
