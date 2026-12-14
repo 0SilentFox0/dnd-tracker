@@ -423,7 +423,7 @@
         "enemy": "Enemy zone"
       },
       "clear": "Clear zones",
-      "drawHint": "Drag on the map to mark a rectangular zone. Esc leaves zone mode.",
+      "drawHint": "Drag on the map, or use arrows and Enter for two corners. Esc cancels.",
       "side": {
         "ally": "allies",
         "enemy": "enemies"
@@ -431,7 +431,12 @@
       "item": "Zone of {side}: {w}×{h}, cell {x}, {y}",
       "remove": "Remove zone of {side} {n}",
       "removeShort": "Remove",
-      "full": "Limit reached: {max} zones per side. Remove a zone to draw a new one."
+      "full": "Limit reached: {max} zones per side. Remove a zone to draw a new one.",
+      "announce": {
+        "anchor": "Corner at {x}, {y}",
+        "added": "Zone {w}×{h} added",
+        "cancelled": "Cancelled"
+      }
     }
   }
 }

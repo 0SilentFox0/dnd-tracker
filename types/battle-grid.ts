@@ -388,6 +388,8 @@ export interface BattleMapView {
     aim?: GridPoint | null;
     pulseFrom?: GridPoint | null;
     hud?: Map<string, { exact: boolean }>;
+    /** no HP bar / hover tip on tokens (setup previews of filler participants) */
+    hideHud?: boolean;
     returnId?: string | null;
     pendingStroke?: ReadonlySet<string>;
     round?: number;

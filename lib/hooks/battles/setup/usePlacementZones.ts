@@ -1,16 +1,29 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { type KeyboardEvent, useCallback, useState } from 'react';
 
-import { useStartZoneDraw } from './useStartZoneDraw';
+import { normalizeRect, useStartZoneDraw } from './useStartZoneDraw';
 
 import type { ParticipantSide } from '@/lib/constants/battle';
 import { START_ZONES_MAX } from '@/lib/constants/map-limits';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
 type Zones = NonNullable<BattleMapConfig['startZones']>;
 
 export type ZoneMode = 'off' | ParticipantSide;
+
+export type ZoneKeyEvent =
+    | { type: 'cursor' | 'anchor'; x: number; y: number }
+    | { type: 'added'; w: number; h: number }
+    | { type: 'full' | 'cancelled' };
+
+const ARROWS: Record<string, GridPoint> = {
+    ArrowLeft: { x: -1, y: 0 },
+    ArrowRight: { x: 1, y: 0 },
+    ArrowUp: { x: 0, y: -1 },
+    ArrowDown: { x: 0, y: 1 },
+};
 
 const EMPTY: Zones = { ally: [], enemy: [] };
 
@@ -46,9 +59,21 @@ export function usePlacementZones({
         bounds: { cols, rows },
     });
 
+    const [cursor, setCursor] = useState<GridPoint | null>(null);
+
+    const [anchor, setAnchor] = useState<GridPoint | null>(null);
+
+    const [event, setEvent] = useState<ZoneKeyEvent | null>(null);
+
     const paint = useCallback(
         (cells: GridPoint[]) => {
-            if (mode !== 'off') setRejected(!fromCells(cells));
+            if (mode === 'off') return true;
+
+            const ok = fromCells(cells);
+
+            setRejected(!ok);
+
+            return ok;
         },
         [mode, fromCells]
     );
@@ -71,6 +96,8 @@ export function usePlacementZones({
 
     const choose = useCallback((next: ZoneMode) => {
         setRejected(false);
+        setAnchor(null);
+        setEvent(null);
         setMode(next);
     }, []);
 
@@ -78,9 +105,83 @@ export function usePlacementZones({
         rejected && mode !== 'off' && zones[mode].length >= START_ZONES_MAX;
 
     const exit = useCallback(() => {
-        setRejected(false);
-        setMode('off');
-    }, []);
+        choose('off');
+    }, [choose]);
 
-    return { mode, setMode: choose, full, zones, paint, remove, clear, exit };
+    const onKeyDown = useCallback(
+        (e: KeyboardEvent) => {
+            if (e.target !== e.currentTarget) return;
+
+            const step = ARROWS[e.key];
+
+            if (step) {
+                e.preventDefault();
+
+                const next = cursor
+                    ? {
+                          x: clamp(cursor.x + step.x, 0, cols - 1),
+                          y: clamp(cursor.y + step.y, 0, rows - 1),
+                      }
+                    : { x: 0, y: 0 };
+
+                setCursor(next);
+                setEvent({ type: 'cursor', ...next });
+
+                return;
+            }
+
+            if (e.key === 'Escape') {
+                if (!anchor) {
+                    exit();
+
+                    return;
+                }
+
+                setAnchor(null);
+                setEvent({ type: 'cancelled' });
+
+                return;
+            }
+
+            if (e.key !== 'Enter') return;
+
+            e.preventDefault();
+
+            const at = cursor ?? { x: 0, y: 0 };
+
+            setCursor(at);
+
+            if (!anchor) {
+                setAnchor(at);
+                setEvent({ type: 'anchor', ...at });
+
+                return;
+            }
+
+            setAnchor(null);
+
+            if (!paint([anchor, at])) {
+                setEvent({ type: 'full' });
+
+                return;
+            }
+
+            const { w, h } = normalizeRect(anchor, at, { cols, rows });
+
+            setEvent({ type: 'added', w, h });
+        },
+        [cursor, anchor, cols, rows, paint, exit]
+    );
+
+    return {
+        mode,
+        setMode: choose,
+        full,
+        zones,
+        paint,
+        remove,
+        clear,
+        exit,
+        keyboard: { cursor, anchor, event, onKeyDown },
+    };
 }

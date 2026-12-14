@@ -74,7 +74,7 @@ export function MapTokensLayer({
                     dormant={!!modeView?.showDormant && isDormant(p)}
                 />
             ))}
-            {placed.map(({ p, placement }) => {
+            {!view?.hideHud && placed.map(({ p, placement }) => {
                 const id = p.basicInfo.id;
 
                 const hud = view?.hud?.get(id);

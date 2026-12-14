@@ -1,6 +1,6 @@
 'use client';
 
-import { type KeyboardEvent, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { previewParticipantsOf, slotFaces } from './previewParticipants';
@@ -9,11 +9,13 @@ import { ZoneToolbar } from './ZoneToolbar';
 
 import { BattleMap } from '@/components/battle/map';
 import { HudButton, HudToolbar } from '@/components/hud';
+import { START_ZONES_MAX } from '@/lib/constants/map-limits';
 import {
     type PlacementTiles,
     type useBattlePlacement,
     usePlacementInput,
     usePlacementZones,
+    type ZoneKeyEvent,
 } from '@/lib/hooks/battles';
 import { cellKey, isPreviewSafeBackground } from '@/lib/utils/battle/grid';
 import type { StartSlot } from '@/lib/utils/battle/placement';
@@ -35,6 +37,24 @@ interface PlacementStepProps {
     setZones: (zones: BattleMapConfig['startZones']) => void;
     /** false while the library map or its tiles are still loading: auto placement could land on a wall */
     ready: boolean;
+}
+
+function zoneAnnouncement(
+    e: NonNullable<ZoneKeyEvent>,
+    t: ReturnType<typeof useTranslations>
+) {
+    switch (e.type) {
+        case 'cursor':
+            return t('announce.cell', { x: e.x + 1, y: e.y + 1 });
+        case 'anchor':
+            return t('zones.announce.anchor', { x: e.x + 1, y: e.y + 1 });
+        case 'added':
+            return t('zones.announce.added', { w: e.w, h: e.h });
+        case 'cancelled':
+            return t('zones.announce.cancelled');
+        case 'full':
+            return t('zones.full', { max: START_ZONES_MAX });
+    }
 }
 
 const EDITING = { showBlocked: true, dmView: true } as const;
@@ -101,6 +121,8 @@ export function PlacementStep({
 
     const zoning = zones.mode !== 'off';
 
+    const zoneKeys = zones.keyboard;
+
     const { cursor } = input;
 
     const hint =
@@ -110,12 +132,20 @@ export function PlacementStep({
 
     // a move mark plus currentId makes the map treat the token as movable: drag it, drop lands in onCellClick
     const view = useMemo<BattleMapView>(() => {
-        if (zoning) return { zones: map?.startZones };
+        if (zoning) {
+            const marks = new Map<string, BattleMapMark>();
+
+            if (zoneKeys.cursor) marks.set(cellKey(zoneKeys.cursor), 'move');
+
+            if (zoneKeys.anchor) marks.set(cellKey(zoneKeys.anchor), 'pick');
+
+            return { zones: map?.startZones, hideHud: true, marks };
+        }
 
         const at = cursor ?? selectedAt;
 
         if (!selected || !at)
-            return { selectedId: selected, zones: map?.startZones };
+            return { selectedId: selected, zones: map?.startZones, hideHud: true };
 
         const mark: BattleMapMark = selectedAt
             ? hint === 'outside-zone'
@@ -128,8 +158,9 @@ export function PlacementStep({
             currentId: selectedAt ? selected : null,
             marks: new Map([[cellKey(at), mark]]),
             zones: map?.startZones,
+            hideHud: true,
         };
-    }, [zoning, selected, selectedAt, cursor, hint, map?.startZones]);
+    }, [zoning, selected, selectedAt, cursor, hint, map?.startZones, zoneKeys]);
 
     const actions = useMemo(
         () =>
@@ -143,18 +174,12 @@ export function PlacementStep({
         [zoning, zones.paint, input.map.placeAt, input.map.tokenClick, input.map.hover]
     );
 
-    const { exit } = zones;
-
     const wrapper = useMemo(
         () =>
             zoning
-                ? {
-                      onKeyDown: (e: KeyboardEvent) => {
-                          if (e.key === 'Escape') exit();
-                      },
-                  }
+                ? { onKeyDown: zoneKeys.onKeyDown }
                 : input.wrapper,
-        [zoning, exit, input.wrapper]
+        [zoning, zoneKeys.onKeyDown, input.wrapper]
     );
 
     if (!previewMap || slots.length === 0)
@@ -162,7 +187,11 @@ export function PlacementStep({
 
     const { placedAt } = input;
 
-    const announcement = placedAt
+    const zoneEvent = zoning ? zoneKeys.event : null;
+
+    const announcement = zoneEvent
+        ? zoneAnnouncement(zoneEvent, t)
+        : placedAt
         ? t('announce.placed', {
               name: faces.get(placedAt.key)?.name ?? '',
               x: placedAt.cell.x + 1,
