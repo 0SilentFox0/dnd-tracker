@@ -3,8 +3,6 @@ import { z } from 'zod';
 import {
     HAZARD_DICE_PATTERN,
     MAP_EDGES_PER_OP,
-    ParticipantSide,
-    ParticipantSourceType,
     TURN_TIMER_RANGE,
 } from '@/lib/constants/battle';
 import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
@@ -12,7 +10,11 @@ import { MAP_MOTION_MAX_SPEED } from '@/lib/constants/battle-motion';
 import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
 import { MAP_BIOMES } from '@/lib/constants/map-biomes';
-import { MAP_LIMITS, START_ZONES_MAX } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import {
+    setupParticipantSchema,
+    startZonesSchema,
+} from '@/lib/schemas/battle-starts';
 import {
     cellKeySchema,
     edgeKeySchema,
@@ -73,13 +75,6 @@ export const motionConfigSchema = z.object({
 export const mapSide = (max: number) =>
     z.number().int().min(MAP_LIMITS.minSide).max(max);
 
-const startRect = z.object({
-    x: z.number().int().min(0),
-    y: z.number().int().min(0),
-    w: z.number().int().min(1),
-    h: z.number().int().min(1),
-});
-
 export const battleMapObject = z.object({
     gridType: z.enum(['square', 'hex']).optional(),
     biome: z.enum(MAP_BIOMES).optional(),
@@ -98,12 +93,7 @@ export const battleMapObject = z.object({
         })
         .optional(),
     opacity: z.number().min(0).max(1),
-    startZones: z
-        .object({
-            ally: z.array(startRect).max(START_ZONES_MAX),
-            enemy: z.array(startRect).max(START_ZONES_MAX),
-        })
-        .optional(),
+    startZones: startZonesSchema.optional(),
     blocked: terrainCells.optional(),
     sightBlocked: terrainCells.optional(),
     terrain: z
@@ -287,33 +277,7 @@ export const createBattleSchema = z
     .object({
         name: z.string().min(1).max(100),
         description: z.string().optional(),
-        participants: z.array(
-            z
-                .object({
-                id: z.string(),
-                type: z.enum([
-                    ParticipantSourceType.CHARACTER,
-                    ParticipantSourceType.UNIT,
-                ]),
-                side: z.enum([ParticipantSide.ALLY, ParticipantSide.ENEMY]),
-                quantity: z.number().min(1).optional(),
-                reserved: z.number().int().min(0).optional(),
-                starts: z
-                    .array(
-                        z
-                            .object({
-                                x: z.number().int().min(0),
-                                y: z.number().int().min(0),
-                            })
-                            .nullable()
-                    )
-                    .optional(),
-            })
-                .refine((p) => !p.starts || p.starts.length <= (p.quantity ?? 1), {
-                    message: 'battleSetup.validation.startsTooMany',
-                    path: ['starts'],
-                })
-        ),
+        participants: z.array(setupParticipantSchema),
         map: battleMapSchema.nullable().optional(),
         mapId: z.string().min(1).optional(),
         turnTimerSeconds: turnTimerSecondsSchema.nullable().optional(),

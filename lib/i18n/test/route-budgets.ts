@@ -4,7 +4,7 @@ import type { RouteKey } from '../route-scopes';
 export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]': 30.2,
     '[id]/acquaintances': 41.87,
-    '[id]/battles': 106.7,
+    '[id]/battles': 106.95,
     '[id]/character': 68.85,
     '[id]/character/draft': 78.7,
     '[id]/character/edit': 78.7,

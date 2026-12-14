@@ -1,5 +1,6 @@
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { cellKey, footprint, footprintSizeOf } from '@/lib/utils/battle/grid';
+import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import { slotKey, startCellError, startsBySlot } from '@/lib/utils/battle/placement';
 import type {
     BattleParticipant,
@@ -30,7 +31,7 @@ export function applyStartPositions(
     slots: StartPlacementSlot[],
     built: BattleParticipant[]
 ): BattleParticipant[] {
-    if (!map || map.maze || !setup.some((e) => e.starts?.length)) return built;
+    if (!map || hasMapMode(map) || !setup.some((e) => e.starts?.length)) return built;
 
     const starts = startsBySlot(setup);
 

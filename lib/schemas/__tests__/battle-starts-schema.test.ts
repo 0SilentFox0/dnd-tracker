@@ -105,4 +105,35 @@ describe('battleMapSchema.startZones', () => {
             }).success
         ).toBe(false);
     });
+
+    it.each([
+        ['h of 0', { x: 0, y: 0, w: 1, h: 0 }],
+        ['negative x', { x: -1, y: 0, w: 1, h: 1 }],
+        ['negative w', { x: 0, y: 0, w: -2, h: 1 }],
+        ['oversized w', { x: 0, y: 0, w: 61, h: 1 }],
+        ['oversized y', { x: 0, y: 61, w: 1, h: 1 }],
+    ])('rejects a rect with %s', (_, rect) => {
+        expect(
+            battleMapSchema.safeParse({
+                ...map,
+                startZones: { ally: [], enemy: [rect] },
+            }).success
+        ).toBe(false);
+    });
+
+    it('rejects more than 8 enemy rects', () => {
+        const many = Array.from({ length: 9 }, () => ({
+            x: 0,
+            y: 0,
+            w: 1,
+            h: 1,
+        }));
+
+        expect(
+            battleMapSchema.safeParse({
+                ...map,
+                startZones: { ally: [], enemy: many },
+            }).success
+        ).toBe(false);
+    });
 });

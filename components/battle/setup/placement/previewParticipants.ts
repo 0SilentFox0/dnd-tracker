@@ -1,4 +1,5 @@
-import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
+import { ParticipantSourceType } from '@/lib/constants/battle';
+import { previewParticipant } from '@/lib/utils/battle/fx/preview-participant';
 import type { StartSlot } from '@/lib/utils/battle/placement';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
@@ -61,47 +62,26 @@ export function previewParticipantsOf({
 
         const face = faces.get(slot.key);
 
-        // the map reads only these fields for a token; the rest is zeroed filler
+        const base = previewParticipant({
+            id: slot.key,
+            name: face?.name ?? slot.id,
+            side: slot.side,
+            hp: 1,
+            maxHp: 1,
+        });
+
         return [
             {
+                ...base,
                 basicInfo: {
-                    id: slot.key,
-                    battleId: '',
+                    ...base.basicInfo,
                     sourceId: slot.id,
                     sourceType: slot.type,
-                    name: face?.name ?? slot.id,
                     avatar: face?.avatar ?? undefined,
-                    side: slot.side,
-                    controlledBy: '',
                 },
-                abilities: { level: 1 },
-                combatStats: {
-                    maxHp: 1,
-                    currentHp: 1,
-                    tempHp: 0,
-                    armorClass: 0,
-                    speed: 0,
-                    gridSize: sizeOf(slot),
-                    morale: 0,
-                    status: CombatStatus.ACTIVE,
-                    minTargets: 1,
-                    maxTargets: 1,
-                },
-                spellcasting: { spellSlots: {}, knownSpells: [] },
-                battleData: {
-                    attacks: [],
-                    activeEffects: [],
-                    equippedArtifacts: [],
-                    resolvedAbilities: [],
-                    position,
-                },
-                actionFlags: {
-                    hasUsedAction: false,
-                    hasUsedBonusAction: false,
-                    hasUsedReaction: false,
-                    hasExtraTurn: false,
-                },
-            } as unknown as BattleParticipant,
+                combatStats: { ...base.combatStats, gridSize: sizeOf(slot) },
+                battleData: { ...base.battleData, position },
+            },
         ];
     });
 }
