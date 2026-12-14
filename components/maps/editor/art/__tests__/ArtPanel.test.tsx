@@ -56,7 +56,14 @@ function makeArt(overrides: Record<string, unknown> = {}) {
 }
 
 function makeGenerator(overrides: Record<string, unknown> = {}) {
-    return { open: false, setOpen: vi.fn(), apply: vi.fn(), generator: {}, preview: null, ...overrides };
+    return {
+        open: false,
+        setOpen: vi.fn(),
+        apply: vi.fn(),
+        generator: {},
+        preview: null,
+        ...overrides,
+    };
 }
 
 function renderPanel(
@@ -105,6 +112,26 @@ describe('ArtPanel', () => {
             ).disabled
         ).toBe(false);
         expect(screen.getByText('maps.editor.art.bakeStale')).toBeTruthy();
+    });
+
+    it('keeps the bake button in a sticky footer and drops the stale notice on a fresh map', () => {
+        const original = save.needsBake;
+
+        save.needsBake = false;
+
+        try {
+            renderPanel(makeArt(), true);
+
+            const bake = screen.getByRole('button', {
+                name: 'maps.editor.art.bake',
+            });
+
+            expect((bake as HTMLButtonElement).disabled).toBe(true);
+            expect(bake.closest('section')?.className).toContain('sticky');
+            expect(screen.queryByText('maps.editor.art.bakeStale')).toBeNull();
+        } finally {
+            save.needsBake = original;
+        }
     });
 
     it('keeps the art when detaching is not confirmed', async () => {

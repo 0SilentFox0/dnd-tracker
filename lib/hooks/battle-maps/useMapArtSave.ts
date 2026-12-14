@@ -44,8 +44,10 @@ export function useMapArtSave(
 
     const needsBake =
         !!record &&
-        (record.bakedSceneVersion !== record.sceneVersion ||
-            map.background !== record.bakedUrl);
+        (art.isDirty ||
+            (record.scene !== null &&
+                (record.bakedSceneVersion !== record.sceneVersion ||
+                    (map.background || null) !== (record.bakedUrl || null))));
 
     const save = async (opts: { bake?: boolean } = {}) => {
         const { value } = draft.editor.state;

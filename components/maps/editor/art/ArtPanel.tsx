@@ -139,7 +139,9 @@ export function ArtPanel({
             />
         );
 
-    const launcher = <GeneratorLauncher onOpen={() => generator.setOpen(true)} />;
+    const launcher = (
+        <GeneratorLauncher onOpen={() => generator.setOpen(true)} />
+    );
 
     if (!art.active)
         return (
@@ -232,7 +234,7 @@ export function ArtPanel({
                 <h3 className={HEADING}>{t('ambient')}</h3>
                 <AmbientControls art={art} />
             </section>
-            <section className={SECTION}>
+            <section className={`${SECTION} sticky bottom-0 z-10 bg-hud-panel`}>
                 <BakeStatus save={artSave} />
                 <div className="flex flex-wrap gap-2">
                     <span title={t('bakeHint')}>
