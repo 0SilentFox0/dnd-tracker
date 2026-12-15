@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Images } from 'lucide-react';
@@ -20,7 +21,7 @@ export function DeckCard({
 }: {
     deck: SlideDeckSummary;
     href: string;
-    actions: { start(): void; remove(): void };
+    actions: { start(): void; remove(): Promise<boolean> | void };
     pending?: boolean;
     scene?: string;
     'data-tour'?: string;
@@ -31,6 +32,8 @@ export function DeckCard({
 
     const confirm = useConfirm();
 
+    const [leaving, setLeaving] = useState(false);
+
     const askRemove = async () => {
         const ok = await confirm({
             title: t('deckCard.confirmTitle', { title: deck.title }),
@@ -39,11 +42,15 @@ export function DeckCard({
             destructive: true,
         });
 
-        if (ok) actions.remove();
+        if (!ok) return;
+
+        setLeaving(true);
+
+        if ((await actions.remove()) === false) setLeaving(false);
     };
 
     return (
-        <HudCard className="flex flex-col gap-2" state={{ tour: dataTour }}>
+        <HudCard className="flex flex-col gap-2" state={{ tour: dataTour, leaving }}>
             <div className="flex aspect-video items-center justify-center overflow-hidden rounded-sm bg-black/50">
                 {deck.coverUrl ? (
                     <OptimizedImage
