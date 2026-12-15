@@ -23,6 +23,8 @@ export function useDeleteCampaignCard(campaign: { id: string; name: string }) {
 
     const [removed, setRemoved] = useState(false);
 
+    const [gone, setGone] = useState(false);
+
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
     useEffect(() => () => clearTimeout(timer.current), []);
@@ -34,7 +36,10 @@ export function useDeleteCampaignCard(campaign: { id: string; name: string }) {
                 predicate: (q) => q.queryKey.includes(campaign.id),
             });
             setRemoved(true);
-            timer.current = setTimeout(() => router.refresh(), CARD_FADE_MS);
+            timer.current = setTimeout(() => {
+                setGone(true);
+                router.refresh();
+            }, CARD_FADE_MS);
         },
     });
 
@@ -47,5 +52,5 @@ export function useDeleteCampaignCard(campaign: { id: string; name: string }) {
             onConfirm: () => remove.mutateAsync(),
         });
 
-    return { removed, ask, isPending: remove.isPending };
+    return { removed, gone, ask, isPending: remove.isPending };
 }

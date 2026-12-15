@@ -75,11 +75,13 @@ describe('useDeleteCampaignCard', () => {
         await act(() => result.current.ask());
         expect(deleteCampaign).toHaveBeenCalledWith('c1');
         expect(result.current.removed).toBe(true);
+        expect(result.current.gone).toBe(false);
         expect(refresh).not.toHaveBeenCalled();
         expect(client.getQueryData(['campaign-members', 'c1'])).toBeUndefined();
         expect(client.getQueryData(['campaign-members', 'c2'])).toEqual([]);
         act(() => vi.advanceTimersByTime(CARD_FADE_MS));
         expect(refresh).toHaveBeenCalledTimes(1);
+        expect(result.current.gone).toBe(true);
     });
 
     it('при відхиленні підтвердження нічого не видаляє', async () => {
