@@ -12,23 +12,9 @@ import {
     Square,
 } from 'lucide-react';
 
-import type { EditorPanel } from '@/lib/hooks/battle-maps';
+import type { EditorMode, EditorPanel } from '@/lib/hooks/battle-maps';
 
-const PANELS: EditorPanel[] = ['background', 'cells', 'edges', 'art', 'objects'];
-
-const ART_PANELS: EditorPanel[] = ['cells', 'art', 'objects'];
-
-export function panelsFor({
-    hex,
-    artActive,
-}: {
-    hex: boolean;
-    artActive: boolean;
-}): EditorPanel[] {
-    const all = artActive ? ART_PANELS : PANELS;
-
-    return hex ? all.filter((p) => p !== 'objects') : all;
-}
+export { panelsForMode } from '@/lib/hooks/battle-maps';
 
 export const TILE_TOOLS = [
     { key: 'brush', icon: Brush },
@@ -46,3 +32,9 @@ export const PANEL_ICONS = {
     art: Palette,
     objects: Package,
 } satisfies Record<EditorPanel, typeof ImageIcon>;
+
+export const MODE_LABEL_KEY = {
+    map: 'modes.map',
+    art: 'panels.art',
+    objects: 'panels.objects',
+} as const satisfies Record<EditorMode, string>;

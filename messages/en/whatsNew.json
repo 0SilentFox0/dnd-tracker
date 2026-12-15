@@ -1,4 +1,8 @@
 {
+  "2026-12-16-map-editor-modes": {
+    "title": "Editor modes",
+    "body": "Map editor: Map, Art and Objects modes, each with its own labelled save."
+  },
   "2026-12-16-map-look-flat": {
     "title": "Look: fewer switches",
     "body": "Floor, walls and lamps are one switch away, \"Fill the whole map\" is its own button, and background motion now lives inside Look."
