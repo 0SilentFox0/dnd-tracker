@@ -5,7 +5,11 @@ import { useTranslations } from 'next-intl';
 import type { SkillCardActions } from './SkillCard';
 import { SkillCardActionsMenu } from './SkillCardActionsMenu';
 
-import { useCanEditContent, useConfirm } from '@/lib/hooks/common';
+import {
+    useCanEditContent,
+    useConfirm,
+    whileLeaving,
+} from '@/lib/hooks/common';
 import { useMainSkills, useUpdateSkill } from '@/lib/hooks/skills';
 import type { Skill } from '@/types/skills';
 
@@ -44,16 +48,13 @@ export function SkillMenu({
             }),
             confirmLabel: t('common.actions.delete'),
             destructive: true,
-            onConfirm: async () => {
-                onLeavingChange?.(true);
-
-                try {
-                    await onDelete?.(skillId);
-                } catch (error) {
-                    onLeavingChange?.(false);
-                    throw error;
-                }
-            },
+            onConfirm: () =>
+                whileLeaving(
+                    (on) => onLeavingChange?.(on),
+                    async () => {
+                        await onDelete?.(skillId);
+                    }
+                ),
         });
 
     return (

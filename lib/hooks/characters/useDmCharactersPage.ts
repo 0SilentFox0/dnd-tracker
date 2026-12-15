@@ -55,16 +55,10 @@ export function useDmCharactersPage(
             description: t('deleteDescription', { name: character.name }),
             confirmLabel: tc('delete'),
             destructive: true,
-            onConfirm: async () => {
-                leaving.leave(character.id);
-
-                try {
-                    await deleteOne.mutateAsync(character.id);
-                } catch (error) {
-                    leaving.restore(character.id);
-                    throw error;
-                }
-            },
+            onConfirm: () =>
+                leaving.guard(character.id, () =>
+                    deleteOne.mutateAsync(character.id)
+                ),
         });
 
     const removeAll = () => deleteAll.mutateAsync();

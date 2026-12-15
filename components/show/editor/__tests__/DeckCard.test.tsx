@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DeckCard } from '../DeckCard';
@@ -27,8 +27,6 @@ const run = async (removed: boolean) => {
 
     return container;
 };
-
-import { within } from '@testing-library/react';
 
 describe('DeckCard delete fade', () => {
     afterEach(cleanup);

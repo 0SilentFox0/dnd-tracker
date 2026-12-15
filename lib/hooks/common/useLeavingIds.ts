@@ -1,5 +1,19 @@
 import { useCallback, useState } from 'react';
 
+export async function whileLeaving<T>(
+    setLeaving: (leaving: boolean) => void,
+    task: () => Promise<T>
+): Promise<T> {
+    setLeaving(true);
+
+    try {
+        return await task();
+    } catch (error) {
+        setLeaving(false);
+        throw error;
+    }
+}
+
 export function useLeavingIds() {
     const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
 
@@ -20,5 +34,11 @@ export function useLeavingIds() {
         []
     );
 
-    return { ids, leave, restore };
+    const guard = useCallback(
+        <T>(id: string, task: () => Promise<T>) =>
+            whileLeaving((on) => (on ? leave(id) : restore(id)), task),
+        [leave, restore]
+    );
+
+    return { ids, leave, restore, guard };
 }

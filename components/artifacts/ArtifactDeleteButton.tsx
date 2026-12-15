@@ -5,7 +5,7 @@ import { Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { useDeleteArtifact } from '@/lib/hooks/artifacts';
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, whileLeaving } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 
 interface ArtifactDeleteButtonProps {
@@ -32,16 +32,11 @@ export function ArtifactDeleteButton({
             title: t('artifacts.list.confirmDelete'),
             confirmLabel: t('common.actions.delete'),
             destructive: true,
-            onConfirm: async () => {
-                onLeavingChange?.(true);
-
-                try {
-                    await remove.mutateAsync(artifactId);
-                } catch (error) {
-                    onLeavingChange?.(false);
-                    throw error;
-                }
-            },
+            onConfirm: () =>
+                whileLeaving(
+                    (on) => onLeavingChange?.(on),
+                    () => remove.mutateAsync(artifactId)
+                ),
         });
 
     return (
