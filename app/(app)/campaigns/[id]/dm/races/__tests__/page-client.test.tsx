@@ -38,6 +38,7 @@ function setList(over: Record<string, unknown> = {}) {
         visible: [elf],
         total: 1,
         isLoading: false,
+        leavingIds: new Set<string>(),
         groups: [{ name: 'Fey', items: [elf] }],
         stats: { races: 1, traits: 5, types: 1 },
         rail: { selected: null, select: h.select },

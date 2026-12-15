@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -26,9 +26,11 @@ export interface SkillCardProps {
 
 function SkillCardShell({
     printMode,
+    leaving,
     children,
 }: {
     printMode: boolean;
+    leaving: boolean;
     children: ReactNode;
 }) {
     return printMode ? (
@@ -36,7 +38,9 @@ function SkillCardShell({
             {children}
         </div>
     ) : (
-        <HudCard className="flex h-full flex-col justify-between bg-[color-mix(in_srgb,var(--color-hud-panel)_86%,black)] p-4">
+        <HudCard
+            state={{ leaving }}
+            className="flex h-full flex-col justify-between bg-[color-mix(in_srgb,var(--color-hud-panel)_86%,black)] p-4">
             {children}
         </HudCard>
     );
@@ -50,6 +54,8 @@ export function SkillCard({
 }: SkillCardProps) {
     const t = useTranslations();
 
+    const [leaving, setLeaving] = useState(false);
+
     const {
         id: skillId,
         name: skillName,
@@ -61,7 +67,7 @@ export function SkillCard({
     const abilitySummary = skill.abilitySummary ?? [];
 
     const card = (
-        <SkillCardShell printMode={printMode}>
+        <SkillCardShell printMode={printMode} leaving={leaving}>
             <div>
                 <div
                     className={`flex items-start gap-2 ${printMode ? 'mb-1.5' : 'mb-3'}`}
@@ -103,6 +109,7 @@ export function SkillCard({
                             skill={skill}
                             campaignId={campaignId}
                             actions={actions}
+                            onLeavingChange={setLeaving}
                         />
                     )}
                 </div>

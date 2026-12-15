@@ -100,7 +100,7 @@ export function DMShowPageClient({
                             href={`${base}/dm/show/${deck.id}`}
                             actions={{
                                 start: () => void start(deck.id),
-                                remove: () => void mutations.remove(deck.id),
+                                remove: () => mutations.remove(deck.id),
                             }}
                             pending={mutations.pending || control.pending}
                             scene={

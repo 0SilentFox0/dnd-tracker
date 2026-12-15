@@ -92,7 +92,7 @@ function PlanEditorBody({
                             trigger={trigger}
                             fired={fired[trigger.id] ?? 0}
                             names={roster.nameOf}
-                            invalid={issuesOf(save.issues, i).length > 0}
+                            issues={issuesOf(save.issues, i)}
                             position={{
                                 first: i === 0,
                                 last: i === triggers.length - 1,

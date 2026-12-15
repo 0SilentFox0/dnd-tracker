@@ -183,6 +183,9 @@ export function DMCharactersClient({
                                             page.status.levelingUpId ===
                                             character.id
                                         }
+                                        leaving={page.status.leavingIds.has(
+                                            character.id
+                                        )}
                                         maxLevel={maxLevel}
                                         actions={{
                                             onLevelUp:

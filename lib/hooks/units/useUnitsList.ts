@@ -11,7 +11,11 @@ import {
 } from './useUnits';
 
 import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { SEARCH_DEBOUNCE_MS, useDebouncedValue } from '@/lib/hooks/common';
+import {
+    SEARCH_DEBOUNCE_MS,
+    useDebouncedValue,
+    useLeavingIds,
+} from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { groupUnitsByRace, raceChips } from '@/lib/utils/units/group-units';
 import type { Race } from '@/types/races';
@@ -74,7 +78,15 @@ export function useUnitsList(campaignId: string, initialUnits: Unit[]) {
 
     const removeAll = () => deleteAll.mutateAsync();
 
-    const { mutate: deleteUnit } = deleteOne;
+    const { ids: leavingIds, guard } = useLeavingIds();
+
+    const { mutateAsync: removeUnit } = deleteOne;
+
+    const deleteUnit = useCallback(
+        (unitId: string) =>
+            void guard(unitId, () => removeUnit(unitId)).catch(() => {}),
+        [guard, removeUnit]
+    );
 
     const { mutate: updateUnit } = update;
 
@@ -86,6 +98,7 @@ export function useUnitsList(campaignId: string, initialUnits: Unit[]) {
     return {
         units,
         isLoading,
+        leavingIds,
         view: { groups, chips: raceChips(allGroups, labelOf) },
         filter: {
             query,

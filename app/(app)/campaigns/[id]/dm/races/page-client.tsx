@@ -143,6 +143,7 @@ export function DMRacesPageClient({
                         key={race.id}
                         race={race}
                         campaignId={campaignId}
+                        leaving={list.leavingIds.has(race.id)}
                         onDelete={list.actions.deleteRace}
                         useSkillSummary={useSkillSummary}
                     />

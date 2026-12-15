@@ -5,19 +5,21 @@ import { Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { useDeleteArtifact } from '@/lib/hooks/artifacts';
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, whileLeaving } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 
 interface ArtifactDeleteButtonProps {
     campaignId: string;
     artifactId: string;
     className?: string;
+    onLeavingChange?: (leaving: boolean) => void;
 }
 
 export function ArtifactDeleteButton({
     campaignId,
     artifactId,
     className,
+    onLeavingChange,
 }: ArtifactDeleteButtonProps) {
     const t = useTranslations();
 
@@ -30,7 +32,11 @@ export function ArtifactDeleteButton({
             title: t('artifacts.list.confirmDelete'),
             confirmLabel: t('common.actions.delete'),
             destructive: true,
-            onConfirm: () => remove.mutateAsync(artifactId),
+            onConfirm: () =>
+                whileLeaving(
+                    (on) => onLeavingChange?.(on),
+                    () => remove.mutateAsync(artifactId)
+                ),
         });
 
     return (

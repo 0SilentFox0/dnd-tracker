@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -26,10 +27,13 @@ export function SkillRow({
 
     const writable = useCanEditContent();
 
+    const [leaving, setLeaving] = useState(false);
+
     const abilitySummary = skill.abilitySummary ?? [];
 
     return (
         <CatalogRow
+            leaving={leaving}
             icon={<CatalogMedallion src={skill.icon} name={skill.name} />}
             title={skill.name}
             description={skill.description || undefined}
@@ -54,6 +58,7 @@ export function SkillRow({
                         skill={skill}
                         campaignId={campaignId}
                         actions={actions}
+                        onLeavingChange={setLeaving}
                     />
                 ),
                 action: writable && (
