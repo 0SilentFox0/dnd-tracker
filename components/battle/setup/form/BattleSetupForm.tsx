@@ -36,14 +36,8 @@ import {
 } from '@/lib/hooks/battles';
 import { isMeaningfulMap } from '@/lib/utils/battle/grid';
 
-// two submit buttons share one row on phones: zero basis keeps flex-wrap from wrapping them
-const PAGE_CLASS = [
-    'max-w-page max-sm:[--hud-form-footer-h:4.75rem]',
-    'max-sm:[&>.hud-form-actions]:sticky max-sm:[&>.hud-form-actions]:bottom-0 max-sm:[&>.hud-form-actions]:z-30',
-    'max-sm:[&>.hud-form-actions]:!mt-0 max-sm:[&>.hud-form-actions]:border-t max-sm:[&>.hud-form-actions]:border-hud-rule',
-    'max-sm:[&>.hud-form-actions]:bg-hud-panel max-sm:[&>.hud-form-actions]:py-3',
-    'max-sm:[&>.hud-form-actions]:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]',
-].join(' ');
+// no sticky footer any more: the phone roster bar sits at the viewport bottom
+const PAGE_CLASS = 'max-w-page max-sm:[--hud-form-footer-h:0px]';
 
 const SUBMIT_FIT =
     'min-w-0 flex-1 basis-0 truncate px-3 sm:flex-none sm:basis-auto';
@@ -305,6 +299,10 @@ function BattleSetupLayout({
         <HudFormPage
             header={{
                 title: isEdit ? t('title.edit') : t('title.create'),
+                back: {
+                    href: `/campaigns/${campaignId}/dm/battles`,
+                    label: t('backToList'),
+                },
                 menu: isEdit && (
                     <HudFormMenu
                         label={t('more')}
@@ -319,6 +317,7 @@ function BattleSetupLayout({
                 ),
             }}
             className={PAGE_CLASS}
+            options={{ actionsInHead: true }}
             actions={
                 <>
                     <SetupSummary
@@ -369,7 +368,6 @@ function BattleSetupLayout({
             <OnboardingHint id="dm.battle-setup" className="mx-4 mb-1" />
             <SetupHeader
                 details={details}
-                campaignId={campaignId}
                 isEdit={isEdit}
                 locked={locked}
             />
