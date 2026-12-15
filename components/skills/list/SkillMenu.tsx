@@ -13,10 +13,12 @@ export function SkillMenu({
     skill,
     campaignId,
     actions,
+    onLeavingChange,
 }: {
     skill: Skill;
     campaignId: string;
     actions?: SkillCardActions;
+    onLeavingChange?: (leaving: boolean) => void;
 }) {
     const t = useTranslations();
 
@@ -43,7 +45,14 @@ export function SkillMenu({
             confirmLabel: t('common.actions.delete'),
             destructive: true,
             onConfirm: async () => {
-                await onDelete?.(skillId);
+                onLeavingChange?.(true);
+
+                try {
+                    await onDelete?.(skillId);
+                } catch (error) {
+                    onLeavingChange?.(false);
+                    throw error;
+                }
             },
         });
 

@@ -173,13 +173,14 @@ describe('SkillCard', () => {
     it('видаляє після підтвердження', async () => {
         const onRemove = vi.fn(async () => {});
 
-        renderWithConfirm(
+        const { container } = renderWithConfirm(
             <SkillCard
                 skill={minimalSkill()}
                 campaignId="c1"
                 actions={{ onDelete: onRemove }}
             />
         );
+
         fireEvent.click(
             within(await openDelete()).getByRole('button', {
                 name: 'common.actions.delete',
@@ -189,6 +190,7 @@ describe('SkillCard', () => {
         await vi.waitFor(() =>
             expect(onRemove).toHaveBeenCalledWith('skill-1')
         );
+        expect(container.querySelector('[data-leaving="true"]')).not.toBeNull();
     });
 
     it('помилка видалення лишається в діалозі', async () => {
@@ -196,7 +198,7 @@ describe('SkillCard', () => {
             throw new Error('Скіл використовується');
         });
 
-        renderWithConfirm(
+        const { container } = renderWithConfirm(
             <SkillCard
                 skill={minimalSkill()}
                 campaignId="c1"
@@ -214,5 +216,6 @@ describe('SkillCard', () => {
         expect(await within(dialog).findByRole('alert')).toHaveTextContent(
             'Скіл використовується'
         );
+        expect(container.querySelector('[data-leaving="true"]')).toBeNull();
     });
 });
