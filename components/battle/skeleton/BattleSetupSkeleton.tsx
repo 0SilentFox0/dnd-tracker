@@ -1,14 +1,14 @@
 import { Bone } from '@/components/common/skeleton';
 import { FormPageSkeleton } from '@/components/common/skeleton/FormPageSkeleton';
 
-/** Mirrors `BattleSetupForm`: narrow page, details header, three tabs, back link, buttons in the header */
-export function BattleSetupSkeleton() {
+/** Mirrors `BattleSetupForm`: narrow page, name field, four tabs, back link, buttons in the header (create has an extra start button) */
+export function BattleSetupSkeleton({ edit = false }: { edit?: boolean }) {
     return (
         <FormPageSkeleton
             width="narrow"
             layout="tabs"
-            tabs={3}
-            actions={3}
+            tabs={4}
+            actions={edit ? 2 : 3}
             actionsInHead
             chrome={{ back: true }}
             panel={{ sections: 1 }}
