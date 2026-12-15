@@ -33,9 +33,10 @@ export function MapMoveColorPanel({ tool }: { tool: MapMoveColorTool }) {
             ))}
             <Button
                 variant="outline"
+                size="sm"
                 disabled={tool.pending || !tool.current}
                 onClick={() => tool.choose(null)}
-                className="h-7 bg-black/60 px-2 text-xs text-hud-muted hover:text-hud-bone"
+                className="bg-black/60 px-2 text-xs text-hud-muted hover:text-hud-bone"
             >
                 {t('moveColor.reset')}
             </Button>
