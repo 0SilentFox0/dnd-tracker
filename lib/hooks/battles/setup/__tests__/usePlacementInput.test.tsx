@@ -89,4 +89,27 @@ describe('usePlacementInput keyboard', () => {
 
         expect(place).not.toHaveBeenCalled();
     });
+
+    it('still moves with arrows and places on Enter when the wrapper itself has focus', () => {
+        const place = vi.fn();
+
+        const { result } = renderHook(() =>
+            usePlacementInput({ placement: { ...placement, place }, map })
+        );
+
+        const wrapper = document.createElement('div');
+
+        act(() => result.current.map.hover({ x: 1, y: 1 }));
+        act(() =>
+            result.current.wrapper.onKeyDown(key('ArrowDown', wrapper, wrapper))
+        );
+        act(() =>
+            result.current.wrapper.onKeyDown(key('ArrowDown', wrapper, wrapper))
+        );
+        act(() =>
+            result.current.wrapper.onKeyDown(key('Enter', wrapper, wrapper))
+        );
+
+        expect(place).toHaveBeenCalledWith({ x: 1, y: 2 });
+    });
 });

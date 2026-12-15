@@ -283,6 +283,8 @@ describe('chunkPixelRect', () => {
 
             const unclippedBands: number[] = [];
 
+            let bands = 0;
+
             ctx.clip.mockImplementation(() => {
                 clipped = true;
             });
@@ -291,7 +293,11 @@ describe('chunkPixelRect', () => {
                 ctx.globalAlpha = 1;
             });
             ctx.fill.mockImplementation(() => {
-                if (ctx.globalAlpha < 0.5 && !clipped) unclippedBands.push(1);
+                if (ctx.globalAlpha >= 0.5) return;
+
+                bands++;
+
+                if (!clipped) unclippedBands.push(1);
             });
 
             paintScene(ctx as unknown as ArtCtx, {
@@ -302,6 +308,7 @@ describe('chunkPixelRect', () => {
                 assets,
             });
 
+            expect(bands).toBeGreaterThanOrEqual(8);
             expect(unclippedBands).toEqual([]);
         }
     );
