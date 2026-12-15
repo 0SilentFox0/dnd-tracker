@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useConfirm } from './useConfirm';
+import { useLeavingIds } from './useLeavingIds';
 import { useNotify } from './useNotify';
 
 import { errorMessage } from '@/lib/utils/common/error-message';
@@ -44,7 +45,10 @@ export function useLibraryList<T, TCreate>({
 
     const [createOpen, setCreateOpen] = useState(false);
 
+    const leaving = useLeavingIds();
+
     return {
+        leavingIds: leaving.ids,
         items: query.data ?? (NO_ITEMS as T[]),
         isLoading: query.isLoading,
         createDialog: { open: createOpen, setOpen: setCreateOpen },
@@ -64,9 +68,12 @@ export function useLibraryList<T, TCreate>({
             )
                 return;
 
+            leaving.leave(id);
             remove.mutate(id, {
-                onError: (error) =>
-                    void notify(errorMessage(error, texts.deleteError)),
+                onError: (error) => {
+                    leaving.restore(id);
+                    void notify(errorMessage(error, texts.deleteError));
+                },
             });
         },
     };

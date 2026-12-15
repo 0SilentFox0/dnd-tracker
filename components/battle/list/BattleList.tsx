@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -24,13 +24,25 @@ import type { BattleListCardData } from '@/types/battle';
 const FILTERS: BattleListFilter[] = ['all', 'prepared', 'completed'];
 
 export function BattleList({
-    battles,
+    battles: allBattles,
     campaignId,
 }: {
     battles: BattleListCardData[];
     campaignId: string;
 }) {
     const t = useTranslations('battleSetup.list');
+
+    const [removedIds, setRemovedIds] = useState<ReadonlySet<string>>(
+        new Set()
+    );
+
+    const battles = useMemo(
+        () => allBattles.filter((b) => !removedIds.has(b.id)),
+        [allBattles, removedIds]
+    );
+
+    const onRemoved = (id: string) =>
+        setRemovedIds((cur) => new Set(cur).add(id));
 
     const { search, filter, active, prepared, completed } =
         useBattleListSections(battles);
@@ -80,6 +92,7 @@ export function BattleList({
                             key={b.id}
                             battle={b}
                             campaignId={campaignId}
+                            onRemoved={onRemoved}
                             data-tour={tour(b.id)}
                         />
                     ))}
@@ -126,6 +139,7 @@ export function BattleList({
                             key={b.id}
                             battle={b}
                             campaignId={campaignId}
+                            onRemoved={onRemoved}
                             data-tour={tour(b.id)}
                         />
                     ))}
@@ -152,6 +166,7 @@ export function BattleList({
                                 key={b.id}
                                 battle={b}
                                 campaignId={campaignId}
+                                onRemoved={onRemoved}
                                 data-tour={tour(b.id)}
                             />
                         ))}

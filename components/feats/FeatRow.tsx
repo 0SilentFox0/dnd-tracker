@@ -17,10 +17,12 @@ export function FeatRow({
     feat,
     campaignId,
     onDelete,
+    leaving,
 }: {
     feat: FeatData;
     campaignId: string;
     onDelete?: (featId: string) => void;
+    leaving?: boolean;
 }) {
     const t = useTranslations('feats');
 
@@ -34,6 +36,7 @@ export function FeatRow({
 
     return (
         <CatalogRow
+            leaving={leaving}
             icon={<CatalogMedallion src={feat.icon} name={feat.name} />}
             title={feat.name}
             eyebrow={t(`types.${feat.type}`)}

@@ -8,7 +8,11 @@ import { useDeleteBattle } from './useBattles';
 
 import { useConfirm, useFadeOut, useNotify } from '@/lib/hooks/common';
 
-export function useDeleteBattleCard(campaignId: string, battleId: string) {
+export function useDeleteBattleCard(
+    campaignId: string,
+    battleId: string,
+    onRemoved?: (battleId: string) => void
+) {
     const t = useTranslations('battleSetup');
 
     const tActions = useTranslations('common.actions');
@@ -34,10 +38,24 @@ export function useDeleteBattleCard(campaignId: string, battleId: string) {
             return;
 
         remove.mutate(battleId, {
-            onSuccess: () => fade(() => router.refresh()),
+            onSuccess: () =>
+                fade(() => {
+                    onRemoved?.(battleId);
+                    router.refresh();
+                }),
             onError: () => void notify(t('form.notify.deleteFailed')),
         });
-    }, [battleId, confirm, remove, router, notify, fade, t, tActions]);
+    }, [
+        battleId,
+        confirm,
+        remove,
+        router,
+        notify,
+        fade,
+        onRemoved,
+        t,
+        tActions,
+    ]);
 
     return { isDeleting: remove.isPending, leaving, onDelete };
 }

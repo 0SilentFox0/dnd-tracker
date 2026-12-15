@@ -13,6 +13,7 @@ import {
     type SelectOptionGroup,
 } from '@/components/ui/select-field';
 import { useTimeZoneSetting } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
 
 const AUTO = 'auto';
 
@@ -97,19 +98,18 @@ export function PreferencesClient() {
                     />
                 </div>
                 <p className="mt-2 text-xs text-hud-muted">{t('hint')}</p>
-                {status === 'saved' && (
-                    <p
-                        role="status"
-                        className="mt-2 text-sm text-hud-accent-fg"
-                    >
-                        {t('saved')}
-                    </p>
-                )}
-                {status === 'error' && (
-                    <p role="alert" className="mt-2 text-sm text-destructive">
-                        {t('saveError')}
-                    </p>
-                )}
+                <p
+                    role={status === 'error' ? 'alert' : 'status'}
+                    aria-live="polite"
+                    className={cn(
+                        'mt-2 min-h-5 text-sm',
+                        status === 'error'
+                            ? 'text-destructive'
+                            : 'text-hud-accent-fg'
+                    )}
+                >
+                    {status !== 'idle' && t(status)}
+                </p>
             </HudSection>
         </HudFormPage>
     );

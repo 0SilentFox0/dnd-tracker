@@ -736,9 +736,9 @@ describe('BattleMap', () => {
                 ?.textContent;
         };
 
-        expect(wall.getAttribute('fill')).toBe('rgba(0,0,0,.6)');
+        expect(wall.getAttribute('fill')).toBe('rgba(56,42,30,.18)');
         expect(barrier.querySelectorAll('path')[0].getAttribute('fill')).toBe(
-            'rgba(0,0,0,.75)'
+            'rgba(0,0,0,.45)'
         );
         expect(
             barrier.querySelectorAll('path')[1].getAttribute('fill')

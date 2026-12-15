@@ -14,7 +14,14 @@ import type { BattleListCardData } from '@/types/battle';
 
 vi.mock('@/lib/hooks/battles', async () => ({
     ...(await import('@/lib/hooks/battles/useBattleListSections')),
-    useDeleteBattleCard: () => ({ isDeleting: false, onDelete: vi.fn() }),
+    useDeleteBattleCard: (
+        _campaignId: string,
+        battleId: string,
+        onRemoved?: (id: string) => void
+    ) => ({
+        isDeleting: false,
+        onDelete: () => onRemoved?.(battleId),
+    }),
     useResetBattleCard: () => ({ isResetting: false, onReset: vi.fn() }),
 }));
 vi.mock('@/lib/hooks/common', async (orig) => ({
@@ -55,6 +62,25 @@ const battles = [
 ];
 
 describe('BattleList', () => {
+    it('drops a deleted battle from the list and the chip counts', () => {
+        render(<BattleList battles={battles} campaignId="c1" />);
+
+        expect(screen.getByText('Dragon')).toBeTruthy();
+
+        const [firstDelete] = screen.getAllByRole('button', {
+            name: 'battleSetup.list.card.delete',
+        });
+
+        fireEvent.click(firstDelete);
+
+        expect(screen.queryByText('Dragon')).toBeNull();
+        expect(
+            screen.getByRole('button', {
+                name: 'battleSetup.list.filter.all 3',
+            })
+        ).toBeTruthy();
+    });
+
     it('shows a banner for the active battle only', () => {
         render(<BattleList battles={battles} campaignId="c1" />);
 
@@ -141,9 +167,9 @@ describe('BattleList', () => {
 
         fireEvent.click(clears[clears.length - 1]);
 
-        expect(
-            (screen.getByRole('searchbox') as HTMLInputElement).value
-        ).toBe('');
+        expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe(
+            ''
+        );
     });
 
     it('marks the first card with the tour anchor', () => {

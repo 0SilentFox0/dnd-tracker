@@ -61,10 +61,23 @@ const LIST: BattlePreparationParticipant[] = [
 
 const roster = {
     units: [
-        { id: 'u1', name: 'Orc', raceId: null, raceName: null, avatar: null, level: 1 },
+        {
+            id: 'u1',
+            name: 'Orc',
+            raceId: null,
+            raceName: null,
+            avatar: null,
+            level: 1,
+        },
     ],
     characters: [
-        { id: 'c1', name: 'Mira', type: 'player', controlledBy: null, avatar: null },
+        {
+            id: 'c1',
+            name: 'Mira',
+            type: 'player',
+            controlledBy: null,
+            avatar: null,
+        },
     ],
 };
 
@@ -99,21 +112,18 @@ function Harness({
     );
 }
 
-
 describe('PlacementStep', () => {
     it('shows the hint without a map or roster', () => {
         render(<Harness map={null} />);
 
-        expect(
-            screen.getByText('battleSetup.placement.needMapAndRoster')
-        ).toBeTruthy();
+        expect(screen.getByText('battleSetup.placement.needMap')).toBeTruthy();
 
         cleanup();
 
         render(<Harness initial={[]} />);
 
         expect(
-            screen.getByText('battleSetup.placement.needMapAndRoster')
+            screen.getByText('battleSetup.placement.needRoster')
         ).toBeTruthy();
     });
 
@@ -127,7 +137,9 @@ describe('PlacementStep', () => {
 
         expect(screen.getAllByRole('listitem')).toHaveLength(2);
         expect(screen.getAllByTestId(/^token-/)).toHaveLength(1);
-        expect(screen.getByTestId(/^token-/).getAttribute('data-at')).toBe('1,1');
+        expect(screen.getByTestId(/^token-/).getAttribute('data-at')).toBe(
+            '1,1'
+        );
     });
 
     it('ignores cell clicks with nothing selected', () => {
@@ -155,7 +167,9 @@ describe('PlacementStep', () => {
         fireEvent.click(screen.getByTestId(/^token-/));
         fireEvent.click(screen.getByTestId('cell-2-2'));
 
-        expect(screen.getByTestId(/^token-/).getAttribute('data-at')).toBe('2,2');
+        expect(screen.getByTestId(/^token-/).getAttribute('data-at')).toBe(
+            '2,2'
+        );
     });
 
     it('ignores keys bubbling from focusable children', () => {
@@ -208,7 +222,9 @@ describe('PlacementStep', () => {
 
         fireEvent.keyDown(map, { key: 'Enter' });
 
-        expect(screen.getByTestId(/^token-/).getAttribute('data-at')).toBe('1,1');
+        expect(screen.getByTestId(/^token-/).getAttribute('data-at')).toBe(
+            '1,1'
+        );
         expect(
             document.querySelector('[aria-live="polite"]')?.textContent
         ).toContain('announce.placed');
@@ -224,7 +240,9 @@ describe('PlacementStep', () => {
         expect(select.getAttribute('aria-pressed')).toBe('true');
 
         fireEvent.keyDown(
-            screen.getByRole('group', { name: 'battleSetup.placement.mapLabel' }),
+            screen.getByRole('group', {
+                name: 'battleSetup.placement.mapLabel',
+            }),
             { key: 'Escape' }
         );
 
@@ -246,7 +264,9 @@ describe('PlacementStep', () => {
         rerender(<Harness ready />);
 
         expect(auto.hasAttribute('disabled')).toBe(false);
-        expect(screen.queryByText('battleSetup.placement.autoLoading')).toBeNull();
+        expect(
+            screen.queryByText('battleSetup.placement.autoLoading')
+        ).toBeNull();
     });
 
     it('auto-places everyone, then clear restores the tray', () => {
@@ -301,11 +321,15 @@ describe('PlacementStep', () => {
         fireEvent.mouseEnter(screen.getByTestId('cell-3-0'));
 
         expect(
-            screen.getByRole('group', { name: 'battleSetup.placement.mapLabel' }).getAttribute('data-hint')
+            screen
+                .getByRole('group', { name: 'battleSetup.placement.mapLabel' })
+                .getAttribute('data-hint')
         ).toBe('outside-zone');
 
         fireEvent.click(screen.getByTestId('cell-3-0'));
 
-        expect(screen.getByTestId(/^token-/).getAttribute('data-at')).toBe('3,0');
+        expect(screen.getByTestId(/^token-/).getAttribute('data-at')).toBe(
+            '3,0'
+        );
     });
 });

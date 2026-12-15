@@ -1,5 +1,6 @@
 import type { useTranslations } from 'next-intl';
 
+import { BLOCKED_LOOK } from '@/lib/constants/map-art/blocked-look';
 import {
     cellKey,
     type CellMark,
@@ -11,6 +12,8 @@ import type { GridPoint, TerrainCell } from '@/types/battle-grid';
 export const HATCH_ID = 'battle-map-barrier-hatch';
 
 export const DIFFICULT_HATCH_ID = 'battle-map-difficult-hatch';
+
+export const BLOCKED_HATCH_ID = 'battle-map-blocked-hatch';
 
 export const HAZARD_GRADIENT_ID = 'battle-map-hazard-fire';
 
@@ -31,8 +34,8 @@ export function markFill(mark: MarkValue): string {
 export const ZONE_FILL = 'rgba(160,130,210,.16)';
 
 export const TERRAIN_FILL = {
-    wall: 'rgba(0,0,0,.6)',
-    barrier: 'rgba(0,0,0,.75)',
+    wall: BLOCKED_LOOK.fill,
+    barrier: 'rgba(0,0,0,.45)',
     difficult: 'transparent',
     hazard: `url(#${HAZARD_GRADIENT_ID})`,
 } as const;
@@ -101,5 +104,6 @@ export const GRID_COLORS = {
     dim: 'rgba(6,8,18,.2)',
     hazardEmber: 'rgba(255,190,70,.3)',
     hazardEmberOutline: '#ffc35a',
-    blocked: 'rgba(20,0,0,.6)',
+    blocked: BLOCKED_LOOK.fill,
+    blockedHatch: BLOCKED_LOOK.hatch,
 } as const;
