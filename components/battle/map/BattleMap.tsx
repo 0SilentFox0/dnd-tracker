@@ -309,13 +309,7 @@ export function BattleMap({
                     : scrollsX
                       ? 'justify-start'
                       : 'justify-center',
-                cameraMode
-                    ? ''
-                    : scrollsY
-                      ? 'items-start'
-                      : phone
-                        ? 'items-end'
-                        : 'items-center',
+                cameraMode ? '' : scrollsY ? 'items-start' : phone ? 'items-end' : 'items-center',
                 className
             )}
         >

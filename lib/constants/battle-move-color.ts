@@ -8,5 +8,3 @@ export const MOVE_COLORS = [
     { key: 'yellow', hex: '#ffd84a' },
     { key: 'white', hex: '#f4f4f4' },
 ] as const;
-
-export type MoveColorKey = (typeof MOVE_COLORS)[number]['key'];

@@ -226,7 +226,6 @@ export function buildPaletteGroups(
         .filter((g) => g.items.length > 0 || g.custom)
         .map((g) => ({
             ...g,
-            active:
-                g.id === 'mode' ? modeActive : g.items.some((i) => i.active),
+            active: g.id === 'mode' ? modeActive : g.items.some((i) => i.active),
         }));
 }

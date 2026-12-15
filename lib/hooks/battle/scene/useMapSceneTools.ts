@@ -1,7 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useMapLookController, useMapLookTool } from '@/lib/hooks/battle/look';
+import {
+    useMapLookController,
+    useMapLookTool,
+} from '@/lib/hooks/battle/look';
 import { useExclusivePalettes } from '@/lib/hooks/battle/map-tools/useExclusivePalettes';
 import { useMapDmTools } from '@/lib/hooks/battle/map-tools/useMapDmTools';
 import { useMapEdgeSources } from '@/lib/hooks/battle/map-tools/useMapEdgeSources';

@@ -62,12 +62,7 @@ const def = (
 ): DmToolDef[] => ids.map((id) => ({ id, block, tier }));
 
 export const DM_TOOLS: readonly DmToolDef[] = [
-    ...def('battle', 'simple', [
-        'rollInitiative',
-        'completeBattle',
-        'battlePlan',
-        'battlePlanPending',
-    ]),
+    ...def('battle', 'simple', ['rollInitiative', 'completeBattle', 'battlePlan', 'battlePlanPending']),
     ...def('battle', 'advanced', [
         'reorderInitiative',
         'buffEnemies',
