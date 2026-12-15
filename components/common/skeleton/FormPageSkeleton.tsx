@@ -45,6 +45,7 @@ function PanelSkeleton({
 /** Same frame as `HudFormPage` + `HudForm`: head, tab rail or bar, field panel, optional preview aside and actions */
 export function FormPageSkeleton({
     tabs = 5,
+    stretchTabs = false,
     layout = 'rail',
     width = 'wide',
     chrome = {},
@@ -56,6 +57,7 @@ export function FormPageSkeleton({
 }: {
     tabs?: number;
     layout?: 'rail' | 'tabs';
+    stretchTabs?: boolean;
     width?: 'wide' | 'narrow';
     chrome?: { back?: boolean; side?: boolean; lead?: boolean };
     actions?: number;
@@ -76,7 +78,7 @@ export function FormPageSkeleton({
         <Bone
             key={i}
             slot="skeleton-form-tab"
-            className={cn('h-10 w-28 shrink-0', layout === 'rail' && 'xl:w-full')}
+            className={cn('h-10 w-28 shrink-0', layout === 'rail' && 'xl:w-full', stretchTabs && 'sm:w-auto sm:flex-1')}
         />
     ));
 

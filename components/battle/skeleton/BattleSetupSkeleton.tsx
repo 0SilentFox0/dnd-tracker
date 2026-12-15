@@ -10,6 +10,7 @@ export function BattleSetupSkeleton({ edit = false }: { edit?: boolean }) {
             className={BATTLE_SETUP_PAGE_CLASS}
             layout="tabs"
             tabs={4}
+            stretchTabs
             actions={edit ? 2 : 3}
             actionsInHead
             chrome={{ back: true }}
