@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
@@ -249,33 +250,37 @@ export function SheetRollDialog({
     return (
         <>
             <DiceStage ref={stage} overlay />
-            <div
-                role="status"
-                className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
-            >
-                {flash && (
-                    <div className="ds-panel motion-rise flex items-center gap-4 rounded-xl px-5 py-3 shadow-lg">
-                        <b
-                            className={cn(
-                                'hud-num text-4xl leading-none tabular-nums',
-                                flash.tone === 'crit' && 'text-hud-accent-fg',
-                                flash.tone === 'fumble' && 'text-hud-danger',
-                                !flash.tone && 'text-hud-ink'
-                            )}
-                        >
-                            {flash.total}
-                        </b>
-                        <div className="grid">
-                            <span className="text-base font-bold text-hud-ink">
-                                {flash.label}
-                            </span>
-                            <span className="text-sm text-hud-muted tabular-nums">
-                                {flash.detail}
-                            </span>
+            {flash &&
+                createPortal(
+                    <div
+                        role="status"
+                        className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-4"
+                    >
+                        <div className="ds-panel motion-rise flex items-center gap-4 rounded-xl px-6 py-4 shadow-lg">
+                            <b
+                                className={cn(
+                                    'hud-num text-5xl leading-none tabular-nums',
+                                    flash.tone === 'crit' &&
+                                        'text-hud-accent-fg',
+                                    flash.tone === 'fumble' &&
+                                        'text-hud-danger',
+                                    !flash.tone && 'text-hud-ink'
+                                )}
+                            >
+                                {flash.total}
+                            </b>
+                            <div className="grid">
+                                <span className="text-base font-bold text-hud-ink">
+                                    {flash.label}
+                                </span>
+                                <span className="text-sm text-hud-muted tabular-nums">
+                                    {flash.detail}
+                                </span>
+                            </div>
                         </div>
-                    </div>
+                    </div>,
+                    document.body
                 )}
-            </div>
             <ResponsiveDialog
                 hud
                 open={!!request && !instant}
