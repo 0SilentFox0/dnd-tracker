@@ -122,7 +122,7 @@ describe('EditorSidebar', () => {
 
         for (const attr of ['aria-controls', 'aria-labelledby'])
             for (const el of container.querySelectorAll(`[${attr}]`))
-                for (const id of el.getAttribute(attr)!.split(' '))
+                for (const id of (el.getAttribute(attr) ?? '').split(' '))
                     expect(document.getElementById(id)).not.toBeNull();
     });
 
