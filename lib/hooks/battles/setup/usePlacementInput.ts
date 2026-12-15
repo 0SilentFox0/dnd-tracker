@@ -16,6 +16,8 @@ const ARROWS: Record<string, GridPoint> = {
     ArrowDown: { x: 0, y: 1 },
 };
 
+const EDITABLE = 'input, textarea, select, [contenteditable], [role="slider"]';
+
 const same = (a: GridPoint | null | undefined, b: GridPoint | null | undefined) =>
     !!a && !!b && a.x === b.x && a.y === b.y;
 
@@ -62,7 +64,9 @@ export function usePlacementInput({
 
     const onKeyDown = useCallback(
         (e: KeyboardEvent) => {
-            if (e.target !== e.currentTarget) return;
+            const onWrapper = e.target === e.currentTarget;
+
+            if (!onWrapper && (e.target as Element).closest?.(EDITABLE)) return;
 
             const step = ARROWS[e.key];
 
@@ -90,7 +94,7 @@ export function usePlacementInput({
                 return;
             }
 
-            if (e.key !== 'Enter') return;
+            if (e.key !== 'Enter' || !onWrapper) return;
 
             e.preventDefault();
 
