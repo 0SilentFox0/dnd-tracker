@@ -42,7 +42,7 @@ const SHADOWS: readonly string[] = ['none', 'soft', 'hard'];
 
 const LEGACY_FILE = /^tiles_(.+)\.png$/;
 
-function splitRecords(text: string): { line: number; cells: string[] }[] {
+export function splitRecords(text: string): { line: number; cells: string[] }[] {
     const records: { line: number; cells: string[] }[] = [];
 
     let cells: string[] = [];
