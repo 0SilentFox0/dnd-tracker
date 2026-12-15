@@ -254,7 +254,7 @@ export function SheetRollDialog({
                 createPortal(
                     <div
                         role="status"
-                        className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-4"
+                        className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center px-4 pb-[22vh]"
                     >
                         <div className="ds-panel motion-rise flex items-center gap-4 rounded-xl px-6 py-4 shadow-lg">
                             <b
