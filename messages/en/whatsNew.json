@@ -1,4 +1,8 @@
 {
+  "2026-12-14-save-states": {
+    "title": "Clearer saving and deleting",
+    "body": "You can delete a campaign straight from its card. Save buttons now show Saving… and Saved, and the Appearance & language page saves the time zone automatically with a text status. Deleted cards (battles, campaigns, maps, feats) fade out smoothly."
+  },
   "2026-12-14-battle-pre-placement": {
     "title": "Pre-battle placement",
     "body": "Battle setup has a new Placement tab: place heroes and creatures on the map, draw start zones for the party and enemies (own maps), or auto-place. Everything is applied when the battle starts; players see nothing before it."

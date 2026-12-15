@@ -15,6 +15,7 @@ export interface IconUrlFieldProps {
     fallbackText: string;
     id?: string;
     placeholder?: string;
+    previewFallback?: string;
 }
 
 export function IconUrlField({
@@ -24,6 +25,7 @@ export function IconUrlField({
     fallbackText,
     id,
     placeholder = 'https://example.com/icon.png',
+    previewFallback,
 }: IconUrlFieldProps) {
     const t = useTranslations('common.iconUrl');
 
@@ -42,7 +44,7 @@ export function IconUrlField({
             <Label htmlFor={inputId}>{label}</Label>
             <div className="flex items-center gap-3">
                 <EntityIcon
-                    src={invalid ? null : url || null}
+                    src={invalid ? null : url || previewFallback || null}
                     name={fallbackText}
                     size={64}
                     className="ds-inset hud-sc size-16 border border-hud-line text-xl text-hud-muted"

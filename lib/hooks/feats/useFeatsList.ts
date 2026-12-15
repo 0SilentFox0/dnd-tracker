@@ -48,6 +48,7 @@ export function useFeatsList(campaignId: string) {
         groups,
         rail,
         isLoading: list.isLoading,
+        leavingIds: list.leavingIds,
         createDialog: list.createDialog,
         actions: {
             createFeat: (data: FeatFormData) => list.create(data),

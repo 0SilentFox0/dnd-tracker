@@ -16,6 +16,7 @@ interface HudCardProps {
     accent?: string;
     asChild?: boolean;
     link?: { href: string; label?: string };
+    leaving?: boolean;
     className?: string;
     'data-tour'?: string;
     children: ReactNode;
@@ -26,6 +27,7 @@ export function HudCard({
     accent,
     asChild = false,
     link,
+    leaving,
     className,
     'data-tour': dataTour,
     children,
@@ -37,8 +39,10 @@ export function HudCard({
             data-tone={tone}
             data-tour={dataTour}
             data-clickable={link ? '' : undefined}
+            data-leaving={leaving}
             style={accent ? { borderLeftColor: accent } : undefined}
             className={cn(
+                'motion-leave',
                 link && 'relative cursor-pointer',
                 'block rounded-lg bg-hud-panel p-3 text-hud-bone transition-shadow',
                 accent && 'border-l-[3px]',
