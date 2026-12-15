@@ -178,15 +178,7 @@ function OwnMap({
                 label: t('fullscreen'),
             }}
             layout={LEFT_RAIL}
-            onEscape={() => {
-                if (toolChip.onEscape()) return true;
-
-                if (sections.active !== 'motion') return false;
-
-                select('grid');
-
-                return true;
-            }}
+            onEscape={() => toolChip.onEscape()}
             toolbar={
                 <div className="flex flex-wrap items-center gap-2">
                     <ActiveToolChip

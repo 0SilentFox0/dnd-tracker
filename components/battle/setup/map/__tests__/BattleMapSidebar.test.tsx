@@ -190,10 +190,66 @@ describe('BattleMapSidebar', () => {
         expect(screen.getByText('maze-toggle')).toBeTruthy();
     });
 
-    it('hides motion without a motion tool', () => {
-        renderSidebar(makeEditor().editor);
+    it('has no separate motion tab', () => {
+        renderSidebar(
+            makeEditor({}, { motionTool: { active: false } }).editor
+        );
 
         expect(tab('motion')).toBeNull();
+    });
+
+    it('keeps only the look tab in the environment group', () => {
+        renderSidebar(
+            makeEditor({}, { motionTool: { active: false } }).editor
+        );
+
+        expect(tab('look')).toBeTruthy();
+    });
+
+    it('collapses the motion disclosure when the map has no motion', () => {
+        renderSidebar(
+            makeEditor({}, { motionTool: { active: false } }).editor,
+            'look'
+        );
+
+        const trigger = screen.getByRole('button', {
+            name: 'battleSetup.map.lookMotion',
+        });
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('expands the motion disclosure when the map has motion', () => {
+        renderSidebar(
+            makeEditor(
+                { map: { cols: 20, rows: 12, motion: { axis: 'x', speed: 1 } } },
+                { motionTool: { active: true } }
+            ).editor,
+            'look'
+        );
+
+        expect(
+            screen
+                .getByRole('button', { name: 'battleSetup.map.lookMotion' })
+                .getAttribute('aria-expanded')
+        ).toBe('true');
+        expect(screen.getByText('motion-panel')).toBeTruthy();
+    });
+
+    it('shows only motion in the look tab of a mode map', () => {
+        modes.ui = { maze: { SetupToggle: Toggle, hidesTerrain: true } };
+
+        renderSidebar(
+            makeEditor({ mode: 'maze' }, { motionTool: { active: false } })
+                .editor,
+            'look'
+        );
+
+        expect(screen.queryByText('biome-field')).toBeNull();
+        expect(screen.queryByText('look-section')).toBeNull();
+        expect(
+            screen.getByRole('button', { name: 'battleSetup.map.lookMotion' })
+        ).toBeTruthy();
     });
 
     it('splits grid, background and margins into own sections without calibration', () => {
