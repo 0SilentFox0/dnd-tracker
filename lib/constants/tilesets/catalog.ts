@@ -166,14 +166,14 @@ export const GENERATED_TEXTURES: readonly (readonly [
     variants: number,
 ])[] = [
     ['desert-dunes', 'ground', 3],
-    ['cracked-earth', 'ground', 3],
+    ['cracked-earth', 'ground', 2],
     ['savanna-grass', 'ground', 3],
-    ['jungle-floor', 'ground', 3],
-    ['peat-bog', 'ground', 3],
+    ['jungle-floor', 'ground', 2],
+    ['peat-bog', 'ground', 1],
     ['tundra', 'ground', 3],
     ['volcanic-rock', 'ground', 3],
-    ['ash-field', 'ground', 3],
-    ['dirt-road', 'ground', 3],
+    ['ash-field', 'ground', 1],
+    ['dirt-road', 'ground', 1],
     ['street-cobble', 'ground', 3],
     ['ruins-floor', 'ground', 3],
     ['dungeon-dark-stone', 'ground', 3],
@@ -181,7 +181,6 @@ export const GENERATED_TEXTURES: readonly (readonly [
 
 const CC0_GENERATED_KEYS = new Set([
     'cracked-earth-2',
-    'cracked-earth-3',
     'ruins-floor-1',
     'ruins-floor-2',
 ]);
@@ -202,7 +201,10 @@ const generatedTextureSeeds = (): Seed[] =>
                           source: 'generated' as const,
                           license: 'Proprietary generated asset',
                       }),
-                autotile: layer === 'ground' ? 'ground-16' : 'none',
+                autotile:
+                    layer === 'ground' && !CC0_GENERATED_KEYS.has(key)
+                        ? 'ground-16'
+                        : 'none',
             } satisfies Seed;
         })
     );

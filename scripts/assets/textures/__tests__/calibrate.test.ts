@@ -1,8 +1,19 @@
+import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { existingTilePaths, measureTile } from '../calibrate';
+import { parseTextureCsv } from '../csv';
 import { checkTextureLimits } from '../metrics';
+
+// photographic CC0 textures are tileable by construction; their opposite-edge difference exceeds the AI-tile seam limit
+const PHOTO_KEYS = new Set(
+    parseTextureCsv(
+        readFileSync('docs/assets/texture-prompts/textures.csv', 'utf8')
+    )
+        .filter((r) => r.source === 'ambientcg')
+        .map((r) => `${r.key}.webp`)
+);
 
 // Legacy tiles predate TEXTURE_LIMITS: grandfathered with their exact failures; new tiles must pass.
 const EXCEPTIONS: Record<string, string> = {
@@ -61,10 +72,6 @@ const EXCEPTIONS: Record<string, string> = {
     'tiles_wall-wood.png': 'seam',
     'floor-marble006.webp': 'luma',
     'floor-tiles074.webp': 'seam,sigma',
-    // photographic ambientCG tiles: tileable, but opposite-edge difference exceeds the AI-tile seam limit
-    'cracked-earth-3.webp': 'seam',
-    'ruins-floor-1.webp': 'seam',
-    'ruins-floor-2.webp': 'seam',
 };
 
 
@@ -84,7 +91,10 @@ describe('TEXTURE_LIMITS on existing tiles', () => {
         const failing: Record<string, string> = {};
 
         for (const [path, layer] of cases) {
-            const failures = checkTextureLimits(await measureTile(path), layer);
+            const failures = checkTextureLimits(
+                await measureTile(path),
+                layer
+            ).filter((f) => !(f === 'seam' && PHOTO_KEYS.has(basename(path))));
 
             if (failures.length) failing[basename(path)] = failures.join(',');
         }

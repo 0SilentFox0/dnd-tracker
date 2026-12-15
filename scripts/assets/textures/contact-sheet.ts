@@ -4,6 +4,11 @@ const TILE = 256;
 
 const COLS = 6;
 
+const caption = (key: string, width: number) =>
+    Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}"><rect y="${width - 18}" width="${width}" height="18" fill="#000" fill-opacity="0.7"/><text x="4" y="${width - 5}" font-family="monospace" font-size="11" fill="#fff">${key}</text></svg>`
+    );
+
 export async function renderContactSheet(
     tiles: readonly { key: string; webp: Buffer }[],
     scale = 0.6
@@ -13,7 +18,7 @@ export async function renderContactSheet(
     const rows = Math.ceil(tiles.length / COLS);
 
     const composites = await Promise.all(
-        tiles.map(async ({ webp }, i) => {
+        tiles.map(async ({ key, webp }, i) => {
             const quad = await sharp({
                 create: {
                     width: TILE * 2,
@@ -33,7 +38,10 @@ export async function renderContactSheet(
                 .toBuffer();
 
             return {
-                input: await sharp(quad).resize(cell, cell).toBuffer(),
+                input: await sharp(quad)
+                    .resize(cell, cell)
+                    .composite([{ input: caption(key, cell) }])
+                    .toBuffer(),
                 left: (i % COLS) * cell,
                 top: Math.floor(i / COLS) * cell,
             };
