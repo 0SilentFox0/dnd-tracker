@@ -27,7 +27,6 @@ export { useMapEditorDraft } from './useMapEditorDraft';
 export {
     type EditorMode,
     type EditorPanel,
-    modeOfPanel,
     panelsForMode,
     useMapEditorWorkspace,
 } from './useMapEditorWorkspace';

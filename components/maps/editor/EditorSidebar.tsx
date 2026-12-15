@@ -42,10 +42,12 @@ import { type SaveStatus, usePendingSaveStatus } from '@/lib/hooks/common';
 
 function ModeActions({
     mode,
+    artActive,
     history,
     tiles,
 }: {
     mode: EditorMode;
+    artActive: boolean;
     history: {
         canUndo: boolean;
         canRedo: boolean;
@@ -58,7 +60,7 @@ function ModeActions({
 
     const tTiles = useTranslations('maps.editor.tiles');
 
-    if (mode === 'map') return null;
+    if (mode === 'map' || (mode === 'art' && !artActive)) return null;
 
     return (
         <div className="mt-2 space-y-1">
@@ -168,6 +170,7 @@ export function EditorSidebar({
             />
             <ModeActions
                 mode={mode}
+                artActive={art.editor.active}
                 history={mode === 'objects' ? tileEditor : art.editor}
                 tiles={{
                     status: tileStatus,
@@ -195,7 +198,7 @@ export function EditorSidebar({
                     {t(`panelDescription.${panel}`)}
                 </p>
             </div>
-            <TabsContent value="background">
+            <TabsContent value="background" aria-labelledby={undefined}>
                 <UvttImportSection
                     error={uvtt.error}
                     warnings={uvtt.warnings}
@@ -203,13 +206,13 @@ export function EditorSidebar({
                 />
                 <MapBackgroundSection editor={editor} />
             </TabsContent>
-            <TabsContent value="cells">
+            <TabsContent value="cells" aria-labelledby={undefined}>
                 <MapCellToolsSection
                     editor={editor}
                     tools={art.editor.active ? ART_CELL_TOOLS : undefined}
                 />
             </TabsContent>
-            <TabsContent value="edges">
+            <TabsContent value="edges" aria-labelledby={undefined}>
                 <div className="space-y-2">
                     <ToolButtons
                         tools={EDGE_TOOLS}
@@ -219,7 +222,7 @@ export function EditorSidebar({
                     <DoorToolOptions editor={editor} />
                 </div>
             </TabsContent>
-            <TabsContent value="art">
+            <TabsContent value="art" aria-labelledby={undefined}>
                 <ArtPanel
                     art={art.editor}
                     artSave={art.save}
@@ -228,7 +231,7 @@ export function EditorSidebar({
                 />
             </TabsContent>
             {!hex && (
-                <TabsContent value="objects">
+                <TabsContent value="objects" aria-labelledby={undefined}>
                     <TilePalettePanel workspace={workspace} />
                 </TabsContent>
             )}

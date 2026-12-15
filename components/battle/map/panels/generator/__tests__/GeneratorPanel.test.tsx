@@ -48,6 +48,30 @@ function Harness({
 const chip = (name: string) => screen.getByRole('button', { name: key(name) });
 
 describe('GeneratorPanel', () => {
+    it('keeps focus on a switch when its value is adjusted', () => {
+        render(<Harness />);
+
+        const road = screen.getByRole('switch', { name: key('road') });
+
+        road.focus();
+        fireEvent.click(chip('sites.village'));
+
+        expect(screen.getByRole('switch', { name: key('road') })).toBe(road);
+        expect(document.activeElement).toBe(road);
+        expect(road.closest('[data-slot="switch-field"]')).toHaveClass(
+            'motion-pop'
+        );
+    });
+
+    it('keeps the status region in the tree while empty', () => {
+        render(<Harness />);
+
+        const status = screen.getByRole('status');
+
+        expect(status).toBeEmptyDOMElement();
+        expect(status.className).not.toMatch(/hidden/);
+    });
+
     it('village chip is enabled for every biome', () => {
         render(<Harness />);
 

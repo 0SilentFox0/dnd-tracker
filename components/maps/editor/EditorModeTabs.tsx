@@ -32,7 +32,12 @@ export function EditorModeTabs({
                 className="flex w-full gap-1 rounded-lg p-0"
             >
                 {modes.map((id) => (
-                    <TabsTrigger key={id} value={id} className={TRIGGER}>
+                    <TabsTrigger
+                        key={id}
+                        value={id}
+                        className={TRIGGER}
+                        aria-controls={undefined}
+                    >
                         {t(MODE_LABEL_KEY[id])}
                         {dirty[id] && (
                             <>

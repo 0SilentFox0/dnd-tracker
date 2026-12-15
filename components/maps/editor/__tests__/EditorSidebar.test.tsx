@@ -45,7 +45,7 @@ function setup({
 }) {
     const selectMode = vi.fn();
 
-    render(
+    return render(
         <EditorSidebar
             draft={
                 {
@@ -115,6 +115,22 @@ describe('EditorSidebar', () => {
         expect(screen.queryByTestId('tool-tabs-bar')).toBeNull();
         expect(queryButton('maps.editor.tiles.undo')).toBeTruthy();
         expect(queryButton('maps.editor.tiles.save')).toBeNull();
+    });
+
+    it('has no dangling aria references', () => {
+        const { container } = setup({ mode: 'map' });
+
+        for (const attr of ['aria-controls', 'aria-labelledby'])
+            for (const el of container.querySelectorAll(`[${attr}]`))
+                for (const id of el.getAttribute(attr)!.split(' '))
+                    expect(document.getElementById(id)).not.toBeNull();
+    });
+
+    it('hides undo and redo in art mode until art is active', () => {
+        setup({ mode: 'art', artActive: false });
+
+        expect(queryButton('maps.editor.tiles.undo')).toBeNull();
+        expect(queryButton('maps.editor.tiles.redo')).toBeNull();
     });
 
     it('shows only cells in map mode while art is active', () => {

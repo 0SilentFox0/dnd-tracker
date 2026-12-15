@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Dices } from 'lucide-react';
 
@@ -21,6 +21,22 @@ import {
     type GenBiome,
 } from '@/lib/utils/battle/map-art/generate';
 
+function useReplayPop(selector: string, trigger: string) {
+    const ref = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!trigger) return;
+
+        ref.current?.querySelectorAll(selector).forEach((el) => {
+            el.classList.remove('motion-pop');
+            void (el as HTMLElement).offsetWidth;
+            el.classList.add('motion-pop');
+        });
+    }, [selector, trigger]);
+
+    return ref;
+}
+
 function ChipGroup<T extends string>({
     label,
     value,
@@ -38,21 +54,30 @@ function ChipGroup<T extends string>({
 }) {
     const labelId = useId();
 
+    const groupRef = useReplayPop(
+        '[data-pop]',
+        options
+            .filter((o) => o.pop)
+            .map((o) => o.id)
+            .join()
+    );
+
     return (
         <div className="space-y-1.5">
             <span id={labelId} className="hud-label block">
                 {label}
             </span>
             <div
+                ref={groupRef}
                 role="group"
                 aria-labelledby={labelId}
                 className="flex flex-wrap gap-1.5"
             >
                 {options.map((o) => (
                     <HudToggleChip
-                        key={`${o.id}-${o.pop}`}
+                        key={o.id}
                         active={value === o.id}
-                        className={o.pop ? 'motion-pop' : undefined}
+                        data-pop={o.pop ? '' : undefined}
                         onClick={() => onChange(o.id)}
                     >
                         {o.label}
@@ -89,6 +114,11 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
 
     const changed = (field: GenAdjustment['field']) =>
         adjusted.some((a) => a.field === field);
+
+    const roadRef = useReplayPop(
+        '[data-slot="switch-field"]',
+        changed('road') ? 'road' : ''
+    );
 
     const adjustedBiome = adjusted.find((a) => a.field === 'biome')?.to;
 
@@ -130,7 +160,7 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
                 }))}
                 onChange={(site) => actions.patch({ site })}
             />
-            <div role="status" className="text-sm text-hud-ink empty:hidden">
+            <div role="status" className="text-sm text-hud-ink empty:m-0">
                 {adjusted.map((a) => (
                     <p key={a.field}>{adjustmentText(t, a, params.biome)}</p>
                 ))}
@@ -151,14 +181,14 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
                     checked={params.water}
                     onCheckedChange={(water) => actions.patch({ water })}
                 />
-                <SwitchField
-                    key={`road-${changed('road')}`}
-                    className={changed('road') ? 'motion-pop' : undefined}
-                    id={`${id}-road`}
-                    label={t('road')}
-                    checked={params.road}
-                    onCheckedChange={(road) => actions.patch({ road })}
-                />
+                <div ref={roadRef}>
+                    <SwitchField
+                        id={`${id}-road`}
+                        label={t('road')}
+                        checked={params.road}
+                        onCheckedChange={(road) => actions.patch({ road })}
+                    />
+                </div>
             </div>
             <ChipGroup
                 label={t('time.label')}

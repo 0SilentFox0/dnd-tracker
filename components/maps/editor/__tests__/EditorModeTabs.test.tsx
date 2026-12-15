@@ -84,6 +84,16 @@ describe('EditorModeTabs', () => {
         ).toBeTruthy();
     });
 
+    it('has no dangling aria-controls', () => {
+        setup();
+
+        for (const tab of screen.getAllByRole('tab')) {
+            const target = tab.getAttribute('aria-controls');
+
+            if (target) expect(document.getElementById(target)).not.toBeNull();
+        }
+    });
+
     it('selects a mode on click', () => {
         const onSelect = setup();
 

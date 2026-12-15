@@ -31,7 +31,7 @@ export function panelsForMode({
     return artActive ? ['cells'] : ['background', 'cells', 'edges'];
 }
 
-export const modeOfPanel = (panel: EditorPanel): EditorMode =>
+const modeOfPanel = (panel: EditorPanel): EditorMode =>
     panel === 'art' || panel === 'objects' ? panel : 'map';
 
 type ArtHistory = Pick<
