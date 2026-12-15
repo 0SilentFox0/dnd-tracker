@@ -418,7 +418,12 @@ Campaign setting `critChoiceByDm` (off by default). Triggers: natural 20/1 on an
 - **Редактор:** чернетка (`usePlanDraft`) зберігає правки при оновленні сервера (повідомлення «план змінено на сервері» + «Перезавантажити»); після власного збереження (`submit`) нормалізовану сервером версію (завантажені URL, дефолти) приймає без сповіщення, невдале збереження (`unsubmit`) чернетку не втрачає. Вибір фону з бібліотеки (`useMapBackgroundPicker`) показує лише мапи з фоном і бере `BattleMapBrief.thumb` без окремого запиту повної мапи.
 - **Відкат:** знімки (`battle_snapshots`) несуть `planState` → відкат повертає `fired`/`pending`; самі тригери (правки ДМ) не відкочуються, а відкат пропускає `evaluatePlan`. `saveBattle` пише `plan` лише коли змінився.
 - **Музика:** дія `audio` повертається як `planAudio` (залежність `deps.planAudio` пайплайна) і пишеться після збереження тим самим шляхом, що `audio-handler` (через `after()`); відкат музику не відновлює.
+- **Помилки збереження:** сервер повертає 400 `{ error, issues }`. Відмова `planRefIssues` (`BATTLE_PLAN_INVALID_REF`) має issues `{ path, ref }` із шляхами до id учасника (`…when.participantId`, `…participantIds.<i>`); помилки Zod-схеми (порожній `participantIds` — шлях без індексу, порожній ref) — окремий вид. `isRefIssuePath` (`lib/utils/battle/plan/issues.ts`) вважає ref-помилкою лише `participantId` і `participantIds.<i>`, тож `PlanTriggerCard` показує «посилання на учасника» (`errors.invalidRef`) лише для них, решту — загальним `editor.invalid`. Порожній `participantId` (Zod `min(1)`) за шляхом не відрізнити, UI такого не дає створити.
 - **Клієнт:** `lib/hooks/battles/plan/` (`useBattlePlan`, `usePlanDraft`, `usePlanRoster`, `usePlanPendingQueue`), редактор — `components/battle/plan/` (налаштування бою + `DmQuickActionsPanel` з бейджем невирішених і секцією «Відкладені пункти» в DM-панелі), довідка `dm-battle-plan`, запис «Що нового» `2026-11-28-battle-plan`.
+
+## Skeleton налаштування бою
+
+`BattleSetupSkeleton` (`components/battle/skeleton`, `edit` прибирає кнопку «Старт») повторює `BattleSetupForm`: вузька сторінка, поле назви, чотири розтягнуті таби (`stretchTabs`), посилання «назад» зліва вгорі, кнопки в шапці (`actionsInHead`, слот `skeleton-form-action`). Обгортка сторінки — спільна константа `BATTLE_SETUP_PAGE_CLASS` (`components/battle/setup/form/battle-form-tabs.ts`), її беруть і форма, і skeleton, тож стани завантаження (route `loading`, внутрішній, edit) не розходяться з формою.
 
 ## Розстановка до старту
 
