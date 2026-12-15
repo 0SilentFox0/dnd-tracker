@@ -1,10 +1,11 @@
 'use client';
 
-import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 
 import type { PaletteGroup } from './palette-groups';
 
 import { HudIconButton } from '@/components/hud';
+import type { PaletteIcon } from '@/components/hud/icons/battle/palette';
 import { cn } from '@/lib/utils';
 
 export function PaletteGroupButton({
@@ -15,12 +16,12 @@ export function PaletteGroupButton({
     onClick,
 }: {
     group: PaletteGroup;
-    activeIcon?: LucideIcon;
+    activeIcon?: PaletteIcon;
     expanded: boolean;
     phone: boolean;
     onClick(): void;
 }) {
-    const Icon = activeIcon ?? group.icon;
+    const Icon: PaletteIcon = activeIcon ?? group.icon;
 
     const Marker = phone ? ChevronDown : ChevronRight;
 
@@ -34,21 +35,17 @@ export function PaletteGroupButton({
             data-palette-group={group.id}
             onClick={onClick}
             className={cn(
-                'relative rounded-lg border pointer-coarse:min-h-8 pointer-coarse:min-w-8',
-                group.active
-                    ? 'border-hud-accent bg-hud-accent text-hud-accent-ink'
-                    : cn(
-                          'border-transparent text-[var(--ink)]',
-                          expanded
-                              ? 'bg-white/15'
-                              : 'bg-[color-mix(in_srgb,var(--hud-bone)_5%,transparent)]'
-                      )
+                'hud-tool-cell pointer-coarse:min-h-0',
+                group.active && 'hud-frame-lit',
+                expanded &&
+                    !group.active &&
+                    'bg-[color-mix(in_srgb,var(--hud-accent)_16%,transparent)]'
             )}
         >
-            <Icon aria-hidden className="size-4" />
+            <Icon aria-hidden />
             <Marker
                 aria-hidden
-                className="absolute right-0 bottom-0 size-2.5 opacity-60"
+                className="absolute right-1 bottom-1 size-2.5 opacity-60"
             />
         </HudIconButton>
     );

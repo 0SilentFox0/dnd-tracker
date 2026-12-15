@@ -50,6 +50,12 @@ html[data-palette="tavern"] {
   --hud-accent: #c9b37a; --hud-accent-fg: #e6c25a; --hud-accent-2: #a38d4c; --hud-accent-ink: #1a140f;
   --hud-crimson: #b3312c; --hud-crimson-2: #7c1e1d; --hud-crimson-fg: #e66a58; --hud-crimson-ink: #fbefe9;
   --hud-hp: #b8352c; --hud-hp-2: #8a211c;
+  --hud-ember: #f0a040; --hud-move: #22b062; --hud-lit-ink: #ffe7a8;
+  --hud-fr-panel: url("/hud/frames/tavern/panel.svg"); --hud-fr-lit: url("/hud/frames/tavern/lit.svg"); --hud-fr-next: url("/hud/frames/tavern/next.svg"); --hud-fr-dock: url("/hud/frames/tavern/dock.svg");
+  --hud-act-bronze-1: #e9cd86; --hud-act-bronze-2: #7a5f2c; --hud-act-bronze-3: #4a3819; --hud-act-bronze-4: #d6b565;
+  --hud-act-gold-1: #ffe9a8; --hud-act-gold-2: #e6b84f; --hud-act-gold-3: #ffcf70;
+  --hud-act-core-1: #3a2a18; --hud-act-core-2: #1c140d; --hud-act-core-3: #0f0b07;
+  --hud-act-hot-1: #6b4418; --hud-act-hot-2: #2a1b0e; --hud-act-hot-3: #130d08;
   --skeleton: #2a2218; --skeleton-hi: #3a3024;
   --hud-sh: inset 0 1px 0 var(--hud-hi), 0 2px 6px -2px rgba(0, 0, 0, .5), 0 18px 40px -20px rgba(0, 0, 0, .85);
   --hud-sh-btn: 0 1px 0 rgba(0, 0, 0, .55), 0 4px 10px -4px rgba(0, 0, 0, .7);
@@ -65,6 +71,12 @@ html[data-palette="parchment"] {
   --hud-rule: rgba(55, 38, 20, .12); --hud-line: rgba(55, 38, 20, .25); --hud-hi: rgba(255, 255, 255, .75);
   --hud-crimson: #a12b28; --hud-crimson-2: #761d1b; --hud-crimson-fg: #a12b28; --hud-crimson-ink: #fff4ef;
   --hud-hp: #b0332a; --hud-hp-2: #84231d;
+  --hud-ember: #c2701c; --hud-move: #2f8a4c; --hud-lit-ink: #3a2606;
+  --hud-fr-panel: url("/hud/frames/parchment/panel.svg"); --hud-fr-lit: url("/hud/frames/parchment/lit.svg"); --hud-fr-next: url("/hud/frames/parchment/next.svg"); --hud-fr-dock: url("/hud/frames/parchment/dock.svg");
+  --hud-act-bronze-1: #c9a560; --hud-act-bronze-2: #6a4d12; --hud-act-bronze-3: #4a3608; --hud-act-bronze-4: #a98238;
+  --hud-act-gold-1: #fbe9b0; --hud-act-gold-2: #d9a441; --hud-act-gold-3: #f0cf85;
+  --hud-act-core-1: #fbf1d6; --hud-act-core-2: #efe0b8; --hud-act-core-3: #dcc98f;
+  --hud-act-hot-1: #ffe3a0; --hud-act-hot-2: #f2cd7a; --hud-act-hot-3: #d9a441;
   --flow-when: #1a548d; --flow-if: #6b5200; --flow-then: #9c2c1a; --flow-limit: #5f5548;
   --skeleton: #dbd0bc; --skeleton-hi: #f1ebdf;
   --hud-accent: #7a5a0e; --hud-accent-fg: #6f5110; --hud-accent-2: #5a420a; --hud-accent-ink: #fff8e6;

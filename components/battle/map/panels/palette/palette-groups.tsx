@@ -1,14 +1,4 @@
 import type { ReactNode } from 'react';
-import {
-    Brush,
-    CloudSun,
-    Fence,
-    type LucideIcon,
-    Map as MapIcon,
-    MapPin,
-    Palette,
-    Shapes,
-} from 'lucide-react';
 
 import {
     BACKGROUND_ICON,
@@ -30,6 +20,16 @@ import {
 } from '../palette-tools';
 
 import type { MapModeUi } from '@/components/battle/modes';
+import {
+    DrawGroupIcon,
+    EdgesGroupIcon,
+    EnvironmentGroupIcon,
+    LookGroupIcon,
+    MapGroupIcon,
+    ModeGroupIcon,
+    type PaletteIcon,
+    PlaceGroupIcon,
+} from '@/components/hud/icons/battle/palette';
 import type { BattleMapScene } from '@/lib/hooks/battle';
 import type { DmToolId } from '@/lib/utils/battle/dm-tools';
 
@@ -44,7 +44,7 @@ export type PaletteGroupId =
 
 export interface PaletteItem {
     id: PaletteItemId;
-    icon: LucideIcon;
+    icon: PaletteIcon;
     active: boolean;
     disabled?: boolean;
     disabledHint?: string;
@@ -54,21 +54,21 @@ export interface PaletteItem {
 
 export interface PaletteGroup {
     id: PaletteGroupId;
-    icon: LucideIcon;
+    icon: PaletteIcon;
     label: string;
     active: boolean;
     items: PaletteItem[];
     custom?: ReactNode;
 }
 
-export const GROUP_ICONS: Record<PaletteGroupId, LucideIcon> = {
-    place: MapPin,
-    draw: Brush,
-    edges: Fence,
-    environment: CloudSun,
-    look: Palette,
-    map: MapIcon,
-    mode: Shapes,
+export const GROUP_ICONS: Record<PaletteGroupId, PaletteIcon> = {
+    place: PlaceGroupIcon,
+    draw: DrawGroupIcon,
+    edges: EdgesGroupIcon,
+    environment: EnvironmentGroupIcon,
+    look: LookGroupIcon,
+    map: MapGroupIcon,
+    mode: ModeGroupIcon,
 };
 
 export interface PaletteGroupsContext {
@@ -129,7 +129,7 @@ export function buildPaletteGroups(
 
     const toggleItem = (
         id: DmToolId,
-        icon: LucideIcon,
+        icon: PaletteIcon,
         tool: { active: boolean; toggle(): void } | null | undefined
     ): PaletteItem | null =>
         shown.has(id) && tool
@@ -138,7 +138,7 @@ export function buildPaletteGroups(
 
     const lookItem = (
         id: LookItemId,
-        icon: LucideIcon,
+        icon: PaletteIcon,
         kind: 'paint' | 'light'
     ): PaletteItem | null =>
         lookTool && {

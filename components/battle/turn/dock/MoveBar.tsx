@@ -19,7 +19,7 @@ export function MoveBar({ used, max }: { used: number; max: number }) {
             </span>
             <span className="h-1.5 overflow-hidden rounded-full bg-black/45 ring-1 ring-black/30 max-md:h-1">
                 <span
-                    className="block h-full rounded-full bg-[#16a765]"
+                    className="block h-full rounded-full bg-hud-move"
                     style={{ width: `${max ? (left / max) * 100 : 0}%` }}
                 />
             </span>

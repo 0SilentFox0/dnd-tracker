@@ -2,7 +2,7 @@
 
 import { type KeyboardEvent, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, ChevronUp } from 'lucide-react';
 
 import {
     buildPaletteGroups,
@@ -15,10 +15,10 @@ import { PaletteItemButton } from './palette/PaletteItemButton';
 import { LOOK_NAME_KEYS, PLACE_ICON, STATE_EDGE_IDS } from './palette-tools';
 
 import { modeUiOf } from '@/components/battle/modes';
-import { HUD_GLASS, HudIconButton } from '@/components/hud';
+import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
 import {
     type BattleMapScene,
-    useDmToolsLayout,
+    useHudBlock,
     usePaletteFlyout,
 } from '@/lib/hooks/battle';
 import { useCoarsePointer } from '@/lib/hooks/common';
@@ -54,7 +54,7 @@ export function MapToolPalette({
 
     const tMaps = useTranslator('maps');
 
-    const { paletteOpen, setPaletteOpen } = useDmToolsLayout();
+    const { collapsed, allHidden, toggle } = useHudBlock('palette');
 
     const touch = useCoarsePointer();
 
@@ -84,25 +84,7 @@ export function MapToolPalette({
 
     if (!scene.placement || !scene.terrainTool) return null;
 
-    if (!paletteOpen)
-        return (
-            <div
-                className={cn(
-                    HUD_GLASS,
-                    'pointer-events-auto z-20 rounded-xl p-0.5',
-                    phone ? 'relative' : 'absolute top-14 left-3'
-                )}
-            >
-                <HudIconButton
-                    aria-label={t('show')}
-                    title={t('show')}
-                    onClick={() => setPaletteOpen(true)}
-                    className="rounded-lg bg-[color-mix(in_srgb,var(--hud-bone)_5%,transparent)] text-[var(--ink)] pointer-coarse:min-h-8 pointer-coarse:min-w-8"
-                >
-                    <PLACE_ICON className="size-4" aria-hidden />
-                </HudIconButton>
-            </div>
-        );
+    if (allHidden) return null;
 
     const groups = buildPaletteGroups(scene, {
         shown: new Set(visibleTools('map', mode, inUse).map((x) => x.id)),
@@ -127,6 +109,38 @@ export function MapToolPalette({
             },
         },
     });
+
+    if (collapsed) {
+        const current = groups
+            .flatMap((g) => g.items)
+            .find((item) => item.active);
+
+        const Icon = current?.icon ?? PLACE_ICON;
+
+        return (
+            <div
+                className={cn(
+                    HUD_FRAME_PANEL,
+                    'hud-tool-col pointer-events-auto z-20',
+                    phone
+                        ? 'hud-tool-col-phone relative'
+                        : 'absolute top-[4.5rem] left-3'
+                )}
+            >
+                <HudButton
+                    aria-label={t('show')}
+                    title={t('show')}
+                    onClick={toggle}
+                    className={cn(
+                        'hud-tool-cell pointer-coarse:min-h-0',
+                        current && 'hud-frame-lit'
+                    )}
+                >
+                    <Icon aria-hidden />
+                </HudButton>
+            </div>
+        );
+    }
 
     const direct = (g: (typeof groups)[number]) =>
         g.items.length === 1 && !g.custom;
@@ -164,21 +178,13 @@ export function MapToolPalette({
             aria-label={t('title')}
             onKeyDown={onKeyDown}
             className={cn(
-                HUD_GLASS,
-                'pointer-events-auto z-20 flex items-center gap-1 p-0.5',
+                HUD_FRAME_PANEL,
+                'hud-tool-col pointer-events-auto z-20 flex items-center',
                 phone
-                    ? 'relative w-fit max-w-full flex-row flex-wrap rounded-xl *:shrink-0 motion-safe:animate-[motion-reveal-from-start_var(--motion-slow)_var(--ease-out)]'
-                    : 'absolute top-14 left-3 flex-col rounded-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
+                    ? 'hud-tool-col-phone relative w-fit max-w-full flex-row flex-wrap *:shrink-0 motion-safe:animate-[motion-reveal-from-start_var(--motion-slow)_var(--ease-out)]'
+                    : 'hud-tool-col-v absolute top-[4.5rem] left-3 flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             )}
         >
-            <HudIconButton
-                aria-label={t('hide')}
-                title={t('hide')}
-                onClick={() => setPaletteOpen(false)}
-                className="shrink-0 text-[var(--ink)] hover:bg-white/10 pointer-coarse:min-h-8 pointer-coarse:min-w-8"
-            >
-                <ChevronLeft className="size-4" aria-hidden />
-            </HudIconButton>
             {groups.map((g) => (
                 <span key={g.id} className="relative">
                     {direct(g) ? (
@@ -196,6 +202,18 @@ export function MapToolPalette({
                 </span>
             ))}
             {phone && groups.map(flyoutOf)}
+            <HudButton
+                aria-label={t('hide')}
+                title={t('hide')}
+                onClick={toggle}
+                className="hud-tool-handle pointer-coarse:min-h-0"
+            >
+                {phone ? (
+                    <ChevronLeft className="size-4" aria-hidden />
+                ) : (
+                    <ChevronUp className="size-4" aria-hidden />
+                )}
+            </HudButton>
         </div>
     );
 }

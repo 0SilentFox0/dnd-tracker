@@ -141,7 +141,7 @@ describe('BattleMapPanel palette', () => {
         fireEvent.click(tile(view, 'Погода'));
 
         expect(view.queryByRole('group', { name: 'Середовище' })).toBeNull();
-        expect(tile(view, 'Середовище').className).toContain('bg-hud-accent');
+        expect(tile(view, 'Середовище').className).toContain('hud-frame-lit');
         expect(view.getByRole('button', { name: 'Дощ' })).toBeTruthy();
         expect(hud(view)).toBeNull();
     });
@@ -210,7 +210,7 @@ describe('BattleMapPanel palette', () => {
 
         const group = tile(view, 'Малювання');
 
-        expect(group.className).toContain('bg-hud-accent');
+        expect(group.className).toContain('hud-frame-lit');
         expect(group.querySelector('svg.lucide-flame')).toBeTruthy();
         expect(hud(view)?.textContent).toContain('Небезпека');
     });

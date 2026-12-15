@@ -6,7 +6,7 @@ import { createStorageValue, useStorageValue } from '@/lib/hooks/common';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { isTyping } from '@/lib/utils/world/is-typing';
 
-export type HudBlockKey = 'hero' | 'dock' | 'initiative' | 'tools';
+export type HudBlockKey = 'hero' | 'dock' | 'initiative' | 'tools' | 'palette';
 
 interface HudVisibility {
     all: boolean;

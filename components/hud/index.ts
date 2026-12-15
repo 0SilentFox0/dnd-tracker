@@ -1,3 +1,4 @@
+export { ActionButtonDefs } from './ActionButtonDefs';
 export { HUD_PRELOAD_FONTS, hudFontClassName } from './fonts';
 export { HudButton, HudIconButton } from './HudButton';
 export { HudFormMenu, type HudFormMenuItem } from './HudFormMenu';
@@ -11,5 +12,13 @@ export {
     spellLevelMetal,
 } from './metal';
 export * from './shell';
-export { HUD_GLASS, HUD_SURFACE } from './surface';
+export {
+    HUD_FRAME_DOCK,
+    HUD_FRAME_LIT,
+    HUD_FRAME_NEXT,
+    HUD_FRAME_PANEL,
+    HUD_GLASS,
+    HUD_SURFACE,
+    HUD_TILE,
+} from './surface';
 export { WaitingNotice } from './WaitingNotice';
