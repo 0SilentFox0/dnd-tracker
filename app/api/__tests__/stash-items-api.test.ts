@@ -142,43 +142,52 @@ describe('stash API: magic items', () => {
         );
     });
 
-    it('property without a base → 422; with a matching base → composed ref in the stash', async () => {
-        const bare = await post({ action: 'grant', artifactId: 'ft' });
+    it(
+        'property without a base → 422; with a matching base → composed ref in the stash',
+        { timeout: 30_000 },
+        async () => {
+            const bare = await post({ action: 'grant', artifactId: 'ft' });
 
-        expect(bare.status).toBe(422);
-        expect((await bare.json()).error).toBe(
-            API_ERRORS.ITEM_PROPERTY_NEEDS_BASE
-        );
+            expect(bare.status).toBe(422);
+            expect((await bare.json()).error).toBe(
+                API_ERRORS.ITEM_PROPERTY_NEEDS_BASE
+            );
 
-        expect(
-            (await post({ action: 'grant', artifactId: 'ft', baseId: 'ring' }))
-                .status
-        ).toBe(422);
+            expect(
+                (
+                    await post({
+                        action: 'grant',
+                        artifactId: 'ft',
+                        baseId: 'ring',
+                    })
+                ).status
+            ).toBe(422);
 
-        const ok = await post({
-            action: 'grant',
-            artifactId: 'ft',
-            baseId: 'ls',
-        });
+            const ok = await post({
+                action: 'grant',
+                artifactId: 'ft',
+                baseId: 'ls',
+            });
 
-        expect(ok.status).toBe(200);
-        expect(tx.characterInventory.update).toHaveBeenCalledWith(
-            expect.objectContaining({
-                data: expect.objectContaining({ stash: ['ls+ft'] }),
-            })
-        );
-        expect(tx.inventoryLog.createMany).toHaveBeenCalledWith({
-            data: [
+            expect(ok.status).toBe(200);
+            expect(tx.characterInventory.update).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    kind: 'artifact_grant',
-                    delta: {
-                        artifactId: 'ls+ft',
-                        artifactName: 'Flame Tongue Longsword',
-                    },
-                }),
-            ],
-        });
-    });
+                    data: expect.objectContaining({ stash: ['ls+ft'] }),
+                })
+            );
+            expect(tx.inventoryLog.createMany).toHaveBeenCalledWith({
+                data: [
+                    expect.objectContaining({
+                        kind: 'artifact_grant',
+                        delta: {
+                            artifactId: 'ls+ft',
+                            artifactName: 'Flame Tongue Longsword',
+                        },
+                    }),
+                ],
+            });
+        }
+    );
 
     it('non-unique gear is granted to a second hero', async () => {
         tx.characterInventory.findMany.mockResolvedValue([

@@ -188,7 +188,7 @@ export function CatalogRow({
                 className={cn(
                     'border-t border-hud-rule',
                     state
-                        ? 'flex h-[37px] items-stretch'
+                        ? 'flex h-9 items-stretch'
                         : 'grid grid-cols-2 divide-x divide-hud-rule'
                 )}
             >
