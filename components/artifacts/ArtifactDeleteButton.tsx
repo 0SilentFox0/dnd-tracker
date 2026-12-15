@@ -12,12 +12,14 @@ interface ArtifactDeleteButtonProps {
     campaignId: string;
     artifactId: string;
     className?: string;
+    onLeavingChange?: (leaving: boolean) => void;
 }
 
 export function ArtifactDeleteButton({
     campaignId,
     artifactId,
     className,
+    onLeavingChange,
 }: ArtifactDeleteButtonProps) {
     const t = useTranslations();
 
@@ -30,7 +32,16 @@ export function ArtifactDeleteButton({
             title: t('artifacts.list.confirmDelete'),
             confirmLabel: t('common.actions.delete'),
             destructive: true,
-            onConfirm: () => remove.mutateAsync(artifactId),
+            onConfirm: async () => {
+                onLeavingChange?.(true);
+
+                try {
+                    await remove.mutateAsync(artifactId);
+                } catch (error) {
+                    onLeavingChange?.(false);
+                    throw error;
+                }
+            },
         });
 
     return (

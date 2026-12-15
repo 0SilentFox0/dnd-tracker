@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Pencil } from 'lucide-react';
@@ -40,6 +41,8 @@ export function ArtifactCard({
 
     const tc = useTranslations('common.actions');
 
+    const [leaving, setLeaving] = useState(false);
+
     const setLabel = useItemSetLabel(artifact);
 
     const rarityLabel = artifact.rarity
@@ -60,7 +63,9 @@ export function ArtifactCard({
 
     if (variant === 'compact') {
         return (
-            <div className="h-full rounded-lg bg-hud-field p-2 shadow-[inset_0_0_0_1px_var(--color-hud-line)]">
+            <div
+                data-leaving={leaving}
+                className="motion-leave h-full rounded-lg bg-hud-field p-2 shadow-[inset_0_0_0_1px_var(--color-hud-line)]">
                 <div className="flex items-start gap-3">
                     <ZoomableEntityIcon
                         src={artifact.icon}
@@ -91,6 +96,7 @@ export function ArtifactCard({
                                 <ArtifactDeleteButton
                                     campaignId={campaignId}
                                     artifactId={artifact.id}
+                                    onLeavingChange={setLeaving}
                                     className="size-7"
                                 />
                             </div>
@@ -132,6 +138,7 @@ export function ArtifactCard({
                 href: `/campaigns/${campaignId}/dm/artifacts/${artifact.id}`,
                 label: artifact.name,
             }}
+            state={{ leaving }}
             className="space-y-2 p-4"
         >
             <div className="flex items-start gap-3">
@@ -180,6 +187,7 @@ export function ArtifactCard({
                 <ArtifactDeleteButton
                     campaignId={campaignId}
                     artifactId={artifact.id}
+                    onLeavingChange={setLeaving}
                 />
             </div>
         </HudCard>
