@@ -90,6 +90,40 @@ describe('HudFormPage', () => {
         expect(onSubmit).toHaveBeenCalledTimes(1);
     });
 
+    it('actionsInHead renders the actions once inside the header and no bottom bar', () => {
+        const { container } = render(
+            <HudFormPage
+                header={{ title: 'T' }}
+                options={{ actionsInHead: true }}
+                actions={<button type="submit">save</button>}
+            >
+                body
+            </HudFormPage>
+        );
+
+        const bars = container.querySelectorAll('.hud-form-actions');
+
+        expect(bars).toHaveLength(1);
+        expect(bars[0].closest('header')).not.toBeNull();
+        expect(screen.getAllByText('save')).toHaveLength(1);
+    });
+
+    it('without actionsInHead the actions stay a direct child below the body', () => {
+        const { container } = render(
+            <HudFormPage
+                header={{ title: 'T' }}
+                actions={<button type="submit">save</button>}
+            >
+                body
+            </HudFormPage>
+        );
+
+        const bar = container.querySelector('.hud-form-actions');
+
+        expect(bar?.closest('header')).toBeNull();
+        expect(bar?.parentElement).toBe(container.firstElementChild);
+    });
+
     it('renders the back link', () => {
         render(
             <HudFormPage

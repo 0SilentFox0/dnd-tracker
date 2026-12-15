@@ -19,7 +19,7 @@ function Harness({ initial }: { initial: Partial<BattleDetails> }) {
     });
 
     return (
-        <SetupHeader details={{ data, set }} campaignId="c1" isEdit={false} />
+        <SetupHeader details={{ data, set }} isEdit={false} />
     );
 }
 

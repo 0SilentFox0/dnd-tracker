@@ -31,13 +31,21 @@ export function HudFormPage({
     width?: 'narrow' | 'wide';
     actions?: ReactNode;
     side?: ReactNode;
-    options?: { flat?: boolean; sidePreview?: boolean };
+    options?: {
+        flat?: boolean;
+        sidePreview?: boolean;
+        actionsInHead?: boolean;
+    };
     children: ReactNode;
     className?: string;
 }) {
     const wide = width === 'wide';
 
-    const { flat = false, sidePreview = true } = options ?? {};
+    const {
+        flat = false,
+        sidePreview = true,
+        actionsInHead = false,
+    } = options ?? {};
 
     const { title, aside, back, menu, lead } = header;
 
@@ -76,6 +84,11 @@ export function HudFormPage({
                             {menu}
                         </span>
                     )}
+                    {actionsInHead && actions && (
+                        <div className="hud-form-actions min-w-0 items-center sm:ml-auto">
+                            {actions}
+                        </div>
+                    )}
                 </header>
                 {!flat && <div className="orn" aria-hidden />}
             </div>
@@ -84,7 +97,10 @@ export function HudFormPage({
                 <div className={cn(wide ? 'hud-form-body' : 'contents')}>
                     {children}
                 </div>
-                {actions && <div className="hud-form-actions">{actions}</div>}
+                {actions && !actionsInHead && (
+                    <div className="hud-form-actions">{actions}
+                    </div>
+                )}
                 {wide && side && <HudFormAside>{side}</HudFormAside>}
             </HudPortalClassProvider>
         </div>

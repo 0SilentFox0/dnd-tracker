@@ -7,19 +7,22 @@ import {
     floorMaterial,
     isFloorCode,
     OPENING_MATERIALS,
+    WALL_MATERIALS,
 } from '../materials';
 
 import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
+import enMaps from '@/messages/en/maps.json';
+import ukMaps from '@/messages/uk/maps.json';
 
 describe('map art materials', () => {
-    it('covers 93 ground and 8 wallfill tiles with unique catalog codes', () => {
+    it('covers 121 ground and 8 wallfill tiles with unique catalog codes', () => {
         const layer = (code: number) =>
             TILE_CATALOG.find((t) => t.id === code)?.layer;
 
         const codes = FLOOR_MATERIALS.map((m) => m.code);
 
         expect(new Set(codes).size).toBe(codes.length);
-        expect(codes.filter((c) => layer(c) === 'ground')).toHaveLength(93);
+        expect(codes.filter((c) => layer(c) === 'ground')).toHaveLength(121);
         expect(codes.filter((c) => layer(c) === 'wallfill')).toHaveLength(8);
     });
 
@@ -68,5 +71,14 @@ describe('map art materials', () => {
         expect(speed('water-deep-1').speed).toBeLessThan(speed('water-shallow-1').speed);
         expect(speed('water-shallow-1').speed).toBeLessThan(speed('lava-1').speed);
         expect(FLOOR_MATERIALS.find((m) => m.key === 'ice-1')!.animation).toBeUndefined();
+    });
+
+    it('every wall material has uk and en labels', () => {
+        for (const { id } of WALL_MATERIALS) {
+            const key = id as keyof typeof enMaps.editor.art.wallMaterial;
+
+            expect(enMaps.editor.art.wallMaterial[key]).toBeTruthy();
+            expect(ukMaps.editor.art.wallMaterial[key]).toBeTruthy();
+        }
     });
 });

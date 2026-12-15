@@ -1,9 +1,8 @@
 'use client';
 
 import { type ComponentProps, forwardRef, useState } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 
 import { battleFormId } from './battle-form-tabs';
 import { BattleFormBasicInfo, type SetupDetails } from './BattleFormBasicInfo';
@@ -21,7 +20,6 @@ import { cn } from '@/lib/utils';
 
 interface SetupHeaderProps {
     details: SetupDetails;
-    campaignId: string;
     isEdit: boolean;
     locked?: boolean;
 }
@@ -96,7 +94,6 @@ function DetailsControl({ details }: { details: SetupDetails }) {
 
 export function SetupHeader({
     details,
-    campaignId,
     isEdit,
     locked = false,
 }: SetupHeaderProps) {
@@ -112,13 +109,6 @@ export function SetupHeader({
 
     return (
         <div className="flex min-w-0 flex-col gap-2 px-4 pt-2 pb-3">
-            <Link
-                href={`/campaigns/${campaignId}/dm/battles`}
-                className="ds-interactive inline-flex w-fit items-center gap-1.5 rounded-lg text-sm text-hud-muted hover:text-hud-ink"
-            >
-                <ArrowLeft className="size-4" aria-hidden />
-                {t('backToList')}
-            </Link>
             <div inert={locked} className="flex min-w-0 items-start gap-3">
                 <div className="min-w-0 flex-1">
                     <Input

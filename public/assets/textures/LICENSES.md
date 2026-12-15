@@ -10,3 +10,36 @@ All files are CC0 1.0 (public domain) from [ambientCG](https://ambientcg.com), 1
 | floor-lava004-emission.webp | Lava004 | Emission |
 | wall-bricks059.webp | Bricks059 | Color |
 | wall-rock030.webp | Rock030 | Color |
+
+## Generated textures
+
+| File | License | Origin |
+| --- | --- | --- |
+| ash-field-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 1097718536 |
+| cracked-earth-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 246459109 |
+| cracked-earth-2.webp | CC0 1.0 (ambientCG) | Ground031 |
+| desert-dunes-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 1682355102 |
+| desert-dunes-2.webp | Proprietary generated asset | FLUX.1 schnell, seed 1075387287 |
+| desert-dunes-3.webp | Proprietary generated asset | FLUX.1 schnell, seed 291834274 |
+| dirt-road-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 1440553814 |
+| dungeon-dark-stone-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 104514600 |
+| dungeon-dark-stone-2.webp | Proprietary generated asset | FLUX.1 schnell, seed 224357095 |
+| dungeon-dark-stone-3.webp | Proprietary generated asset | FLUX.1 schnell, seed 11832476 |
+| jungle-floor-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 799816345 |
+| jungle-floor-2.webp | Proprietary generated asset | FLUX.1 schnell, seed 1447126601 |
+| peat-bog-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 1208206378 |
+| ruins-floor-1.webp | CC0 1.0 (ambientCG) | PavingStones138 |
+| ruins-floor-2.webp | CC0 1.0 (ambientCG) | PavingStones070 |
+| ruins-floor-3.webp | Proprietary generated asset | FLUX.1 schnell, seed 117734407 |
+| savanna-grass-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 380786062 |
+| savanna-grass-2.webp | Proprietary generated asset | FLUX.1 schnell, seed 1450435723 |
+| savanna-grass-3.webp | Proprietary generated asset | FLUX.1 schnell, seed 74659646 |
+| street-cobble-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 1757850378 |
+| street-cobble-2.webp | Proprietary generated asset | FLUX.1 schnell, seed 1762051724 |
+| street-cobble-3.webp | Proprietary generated asset | FLUX.1 schnell, seed 1885487931 |
+| tundra-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 78815512 |
+| tundra-2.webp | Proprietary generated asset | FLUX.1 schnell, seed 1307281654 |
+| tundra-3.webp | Proprietary generated asset | FLUX.1 schnell, seed 417555994 |
+| volcanic-rock-1.webp | Proprietary generated asset | FLUX.1 schnell, seed 614782978 |
+| volcanic-rock-2.webp | Proprietary generated asset | FLUX.1 schnell, seed 400793413 |
+| volcanic-rock-3.webp | Proprietary generated asset | FLUX.1 schnell, seed 1760127713 |

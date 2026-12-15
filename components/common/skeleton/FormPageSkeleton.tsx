@@ -50,6 +50,7 @@ export function FormPageSkeleton({
     actions = 1,
     panel = {},
     intro,
+    actionsInHead = false,
 }: {
     tabs?: number;
     layout?: 'rail' | 'tabs';
@@ -58,6 +59,7 @@ export function FormPageSkeleton({
     actions?: number;
     panel?: { sections?: number; fields?: number };
     intro?: ReactNode;
+    actionsInHead?: boolean;
 }) {
     const { back = false, side = false, lead = false } = chrome;
 
@@ -75,7 +77,7 @@ export function FormPageSkeleton({
         <div role="status" aria-busy="true" aria-label={t('form')}>
             <HudFormPage
                 width={width}
-                options={{ flat: true, sidePreview: false }}
+                options={{ flat: true, sidePreview: false, actionsInHead }}
                 header={{
                     title: <Bone className="h-8 w-56" />,
                     back: back

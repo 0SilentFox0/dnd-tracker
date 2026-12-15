@@ -76,6 +76,10 @@ The first mode: pure geometry/vision/generator, server wake-up in `afterMutation
 - **Клавіатура:** стрілки вгору/вниз (телефон: вліво/вправо) ходять по верхньому рівню, `→`/Enter/Space на групі з флайаутом відкривають його й фокусують перший інструмент, стрілки всередині ходять по інструментах, Esc повертає фокус на кнопку групи (`palette-keys.ts`).
 - Перелік `DM_TOOLS`: `weather`/`light` тепер у блоці `map` (simple), блок `atmosphere` лишив `playerView`, `fx`, `followTurn`. `light` — лише ambient; вигляд/лампи не мають `DmToolId`.
 
+## Групи текстур
+
+Підлоги/текстури групуються за типом (камінь, ґрунт, рослинність, вода, лід, вогонь, інтер'єр, магія, стіни): `TEXTURE_GROUPS` + `textureGroupOf` у `lib/constants/map-art/texture-groups.ts` (за родиною ключа без суфікса `-n`). Спільні `GroupedPalette` + `useGroupedItems` використовують редактор «Арт» і «Вигляд» у setup. Новий тайл у `FLOOR_MATERIALS` має бути призначений групі (інакше падає `texture-groups.test.ts`); мітки — `maps.editor.tiles.group.<id>`.
+
 ## Spell terrain (P4)
 
 Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they live in `map.terrain` / `map.spellZones` and are read by `grid/*` and `spell/zone-*`. Map modes neither import nor change them; the maze never fires zone triggers.
