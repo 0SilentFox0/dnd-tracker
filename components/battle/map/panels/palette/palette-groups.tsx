@@ -20,6 +20,7 @@ import {
     LOOK_PAINT_ICON,
     type LookItemId,
     MOTION_ICON,
+    MOVE_COLOR_ICON,
     type PaletteItemId,
     PLACE_ICON,
     TERRAIN_TOOLS,
@@ -97,6 +98,7 @@ export function buildPaletteGroups(
         fogTool,
         backgroundTool,
         motionTool,
+        moveColorTool,
         modeTools,
         mapUpdate,
         weatherTool,
@@ -191,6 +193,7 @@ export function buildPaletteGroups(
             [
                 toggleItem('background', BACKGROUND_ICON, backgroundTool),
                 toggleItem('motion', MOTION_ICON, motionTool),
+                toggleItem('moveColor', MOVE_COLOR_ICON, moveColorTool),
                 shown.has('updateMap') && mapUpdate
                     ? {
                           id: 'updateMap',
@@ -223,6 +226,7 @@ export function buildPaletteGroups(
         .filter((g) => g.items.length > 0 || g.custom)
         .map((g) => ({
             ...g,
-            active: g.id === 'mode' ? modeActive : g.items.some((i) => i.active),
+            active:
+                g.id === 'mode' ? modeActive : g.items.some((i) => i.active),
         }));
 }

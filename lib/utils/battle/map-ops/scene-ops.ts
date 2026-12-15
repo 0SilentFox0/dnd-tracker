@@ -81,6 +81,15 @@ export function applyMotion(
     return motion ? { ...rest, motion } : rest;
 }
 
+export function applyMoveColor(
+    map: BattleMapConfig,
+    color: string | null
+): BattleMapConfig {
+    const { moveColor: _previous, ...rest } = map;
+
+    return color ? { ...rest, moveColor: color.toLowerCase() } : rest;
+}
+
 export function applyBackground(
     map: BattleMapConfig,
     url: string | null
@@ -99,13 +108,13 @@ export function applyBackground(
 export const isSpellCell = (c: TerrainCell | undefined) =>
     Boolean(
         c &&
-        (c.zoneId ||
-            c.obscured ||
-            c.light ||
-            c.blocksSight ||
-            c.blocksFire ||
-            c.cover ||
-            c.seeThrough)
+            (c.zoneId ||
+                c.obscured ||
+                c.light ||
+                c.blocksSight ||
+                c.blocksFire ||
+                c.cover ||
+                c.seeThrough)
     );
 
 export function applyTerrainCells(
@@ -151,7 +160,9 @@ export function applyTerrainCells(
             ...(old?.obscured && { obscured: true as const }),
             ...(old?.light && {
                 light: old.light,
-                ...(old.lightTier !== undefined && { lightTier: old.lightTier }),
+                ...(old.lightTier !== undefined && {
+                    lightTier: old.lightTier,
+                }),
             }),
             ...(old?.blocksSight && { blocksSight: true as const }),
             ...(old?.seeThrough && { seeThrough: true as const }),

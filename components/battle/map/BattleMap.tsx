@@ -309,7 +309,13 @@ export function BattleMap({
                     : scrollsX
                       ? 'justify-start'
                       : 'justify-center',
-                cameraMode ? '' : scrollsY ? 'items-start' : phone ? 'items-end' : 'items-center',
+                cameraMode
+                    ? ''
+                    : scrollsY
+                      ? 'items-start'
+                      : phone
+                        ? 'items-end'
+                        : 'items-center',
                 className
             )}
         >
@@ -330,6 +336,7 @@ export function BattleMap({
                     ...(trajectory && {
                         '--attack-cursor': ATTACK_CURSOR[trajectory.kind],
                     }),
+                    ...(map.moveColor && { '--reach-stroke': map.moveColor }),
                 }}
                 {...bind}
             >

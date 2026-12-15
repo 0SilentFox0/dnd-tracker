@@ -21,7 +21,11 @@ import {
 } from '@/lib/hooks/battle';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
-const CARD_ONLY: ReadonlySet<PaletteItemId> = new Set(['weather', 'light']);
+const CARD_ONLY: ReadonlySet<PaletteItemId> = new Set([
+    'weather',
+    'light',
+    'moveColor',
+]);
 
 export function MapDmTools({
     scene,
@@ -63,13 +67,14 @@ export function MapDmTools({
         ? scene.terrainTool.brush.kind
         : null;
 
-    const name = active && !CARD_ONLY.has(active)
-        ? brush
-            ? tTerrain(brush)
-            : isLookItem(active)
-              ? tMaps(LOOK_NAME_KEYS[active])
-              : t(`${active}.name`)
-        : null;
+    const name =
+        active && !CARD_ONLY.has(active)
+            ? brush
+                ? tTerrain(brush)
+                : isLookItem(active)
+                  ? tMaps(LOOK_NAME_KEYS[active])
+                  : t(`${active}.name`)
+            : null;
 
     const palette = (
         <>

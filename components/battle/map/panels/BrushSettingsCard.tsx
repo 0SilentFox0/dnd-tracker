@@ -8,6 +8,7 @@ import { MapFogToolbar } from '../fog/MapFogToolbar';
 import { MapBackgroundPanel } from './MapBackgroundPanel';
 import { MapLightPicker } from './MapLightPicker';
 import { MapMotionPanel } from './MapMotionPanel';
+import { MapMoveColorPanel } from './MapMoveColorPanel';
 import { MapWeatherPicker } from './MapWeatherPicker';
 
 import { LookPanel } from '@/components/battle/map/look/LookPanel';
@@ -114,6 +115,7 @@ export function BrushSettingsCard({
         fogTool,
         backgroundTool,
         motionTool,
+        moveColorTool,
         modeTools,
         weatherTool,
         lightTool,
@@ -147,6 +149,9 @@ export function BrushSettingsCard({
             <MapBackgroundPanel key="background" tool={backgroundTool} />
         ),
         motionTool?.active && <MapMotionPanel key="motion" tool={motionTool} />,
+        moveColorTool?.active && (
+            <MapMoveColorPanel key="moveColor" tool={moveColorTool} />
+        ),
         weatherTool?.active && (
             <MapWeatherPicker key="weather" tool={weatherTool} />
         ),

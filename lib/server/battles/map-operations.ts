@@ -5,15 +5,13 @@ import {
     mapFogSchema,
     mapLightSchema,
     mapMotionSchema,
+    mapMoveColorSchema,
     mapTerrainSchema,
     mapUpdateSchema,
     mapWallsSchema,
     mapWeatherSchema,
 } from '@/lib/schemas/battles';
-import {
-    type Loader,
-    operation,
-} from '@/lib/server/battles/operation-factory';
+import { type Loader, operation } from '@/lib/server/battles/operation-factory';
 import { BattleAccess } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 
 const { DM, MEMBER } = BattleAccess;
@@ -118,6 +116,17 @@ export const MAP_OPERATIONS: Record<string, Loader> = {
             );
 
             return { schema: mapMotionSchema, mutate: mapMotionMutation };
+        },
+    }),
+    'map-move-color': operation({
+        access: DM,
+        rateLimitScope: 'mapMoveColor',
+        load: async () => {
+            const { mapMoveColorMutation } = await import(
+                '@/lib/server/battles/mutations/map-move-color/map-move-color-mutation'
+            );
+
+            return { schema: mapMoveColorSchema, mutate: mapMoveColorMutation };
         },
     }),
     'map-light': operation({

@@ -15,6 +15,7 @@ import {
     setupParticipantSchema,
     startZonesSchema,
 } from '@/lib/schemas/battle-starts';
+import { hexColorSchema } from '@/lib/schemas/common';
 import {
     cellKeySchema,
     edgeKeySchema,
@@ -186,6 +187,7 @@ export const battleMapObject = z.object({
     weather: weatherKindSchema.nullable().optional(),
     ambientLight: z.enum(LIGHT_LEVELS).optional(),
     motion: motionConfigSchema.nullable().optional(),
+    moveColor: hexColorSchema().optional(),
     walls: z.array(edgeKeySchema).max(MAP_LIMITS.inlineMaxEdges).optional(),
     bars: z.array(edgeKeySchema).max(MAP_LIMITS.inlineMaxEdges).optional(),
     doors: z
@@ -482,6 +484,10 @@ export const mapBackgroundBodySchema = z.object({
 
 export const mapMotionSchema = z.object({
     motion: motionConfigSchema.nullable(),
+});
+
+export const mapMoveColorSchema = z.object({
+    moveColor: hexColorSchema().nullable(),
 });
 
 const castSpellShape = {

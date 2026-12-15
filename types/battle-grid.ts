@@ -154,6 +154,7 @@ export interface BattleMapConfig {
     weather?: WeatherKind | null;
     ambientLight?: LightLevel;
     motion?: MapMotion | null;
+    moveColor?: string;
 }
 
 export interface DoorState {

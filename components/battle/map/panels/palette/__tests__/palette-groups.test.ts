@@ -36,6 +36,7 @@ const ALL: DmToolId[] = [
     'fog',
     'background',
     'motion',
+    'moveColor',
     'updateMap',
     'modeTools',
 ];
@@ -72,6 +73,7 @@ function scene(over: Partial<BattleMapScene> = {}) {
         lightTool: tool(),
         backgroundTool: tool(),
         motionTool: tool(),
+        moveColorTool: tool(),
         mapUpdate: { available: true, pending: false, run: vi.fn() },
         modeTools: null,
         lookTool: null,
@@ -139,6 +141,7 @@ describe('buildPaletteGroups', () => {
         expect(groups[4].items.map((i) => i.id)).toEqual([
             'background',
             'motion',
+            'moveColor',
             'updateMap',
         ]);
     });
@@ -190,7 +193,8 @@ describe('buildPaletteGroups', () => {
         const edges = buildPaletteGroups(scene(), {
             ...ctx(ALL),
             hints: {
-                edge: (id: DmToolId) => (id === 'edgeWall' ? 'linked' : undefined),
+                edge: (id: DmToolId) =>
+                    id === 'edgeWall' ? 'linked' : undefined,
                 upToDate: 'x',
                 look: LOOK,
             },
@@ -206,10 +210,7 @@ describe('buildPaletteGroups', () => {
 
     it('disables map update when nothing is available or while pending', () => {
         const items = (mapUpdate: object) =>
-            buildPaletteGroups(
-                scene({ mapUpdate } as never),
-                ctx(ALL)
-            )
+            buildPaletteGroups(scene({ mapUpdate } as never), ctx(ALL))
                 .find((g) => g.id === 'map')
                 ?.items.find((i) => i.id === 'updateMap');
 
@@ -232,6 +233,7 @@ describe('buildPaletteGroups', () => {
                 lightTool: null,
                 backgroundTool: null,
                 motionTool: null,
+                moveColorTool: null,
                 mapUpdate: null,
             } as never),
             ctx(ALL)

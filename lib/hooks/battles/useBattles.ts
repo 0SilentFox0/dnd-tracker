@@ -138,6 +138,7 @@ export const useMapUpdate = makeBattleHook(battleOps.mapUpdate);
 export const useMazeAction = makeBattleHook(battleOps.maze);
 export const useMazeMark = makeBattleHook(battleOps.mazeMark);
 export const useMapMotion = makeBattleHook(battleOps.mapMotion);
+export const useMapMoveColor = makeBattleHook(battleOps.mapMoveColor);
 export const useMapBackground = makeBattleHook(battleOps.mapBackground);
 export const useMapLight = makeBattleHook(battleOps.mapLight);
 export const useMapLook = makeBattleHook(battleOps.mapLook);

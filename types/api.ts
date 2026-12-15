@@ -18,6 +18,7 @@ import type {
     mapFogSchema,
     mapLightSchema,
     mapMotionSchema,
+    mapMoveColorSchema,
     mapTerrainSchema,
     mapUpdateSchema,
     mapWallsSchema,
@@ -255,6 +256,8 @@ export type MapLookData = z.infer<typeof mapLookBodySchema>;
 export type MapWeatherData = z.infer<typeof mapWeatherSchema>;
 
 export type MapMotionData = z.infer<typeof mapMotionSchema>;
+
+export type MapMoveColorData = z.infer<typeof mapMoveColorSchema>;
 
 export type AbilityActionData = z.infer<typeof abilityActionSchema>;
 

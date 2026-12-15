@@ -24,6 +24,7 @@ import type {
     MapLightData,
     MapLookData,
     MapMotionData,
+    MapMoveColorData,
     MapTerrainData,
     MapTerrainResponse,
     MapUpdateData,
@@ -198,6 +199,10 @@ export const battleOps = {
     mazeMark: op<MazeMarkData>({ path: '/maze-mark' }),
     mapMotion: op<MapMotionData>({
         path: '/map-motion',
+        retryOnConflict: true,
+    }),
+    mapMoveColor: op<MapMoveColorData>({
+        path: '/map-move-color',
         retryOnConflict: true,
     }),
     mapBackground: op<MapBackgroundData>({ path: '/map-background' }),

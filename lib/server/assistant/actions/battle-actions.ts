@@ -18,6 +18,7 @@ export const BATTLE_COMMANDS = [
     'map-light',
     'map-look',
     'map-motion',
+    'map-move-color',
     'map-terrain',
     'map-update',
     'map-walls',

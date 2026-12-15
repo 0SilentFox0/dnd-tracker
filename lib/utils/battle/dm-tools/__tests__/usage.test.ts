@@ -53,6 +53,7 @@ const ADVANCED: Record<DmBlockId, DmToolId[]> = {
         'background',
         'updateMap',
         'motion',
+        'moveColor',
         'modeTools',
     ],
     atmosphere: ['fx', 'followTurn'],

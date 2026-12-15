@@ -1,10 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
-import {
-    useMapLookController,
-    useMapLookTool,
-} from '@/lib/hooks/battle/look';
+import { useMapLookController, useMapLookTool } from '@/lib/hooks/battle/look';
 import { useExclusivePalettes } from '@/lib/hooks/battle/map-tools/useExclusivePalettes';
 import { useMapDmTools } from '@/lib/hooks/battle/map-tools/useMapDmTools';
 import { useMapEdgeSources } from '@/lib/hooks/battle/map-tools/useMapEdgeSources';
@@ -108,17 +105,24 @@ export function useMapSceneTools({
         closeModeTool?.();
     }, [placing, setPlacingOn, setPlacingId, closeTerrain, closeModeTool]);
 
-    const { weatherTool, lightTool, motionTool, backgroundTool, doors, mapUpdate } =
-        useMapDmTools({
-            isDM,
-            map,
-            battle,
-            actions,
-            current,
-            isMyTurn,
-            campaignId,
-            notify: show,
-        });
+    const {
+        weatherTool,
+        lightTool,
+        motionTool,
+        moveColorTool,
+        backgroundTool,
+        doors,
+        mapUpdate,
+    } = useMapDmTools({
+        isDM,
+        map,
+        battle,
+        actions,
+        current,
+        isMyTurn,
+        campaignId,
+        notify: show,
+    });
 
     useExclusivePalettes({
         mode: { active: !!toolSlot?.paletteOpen, close: closeModeTool },
@@ -126,6 +130,10 @@ export function useMapSceneTools({
         weather: { active: !!weatherTool?.active, close: weatherTool?.close },
         light: { active: !!lightTool?.active, close: lightTool?.close },
         motion: { active: !!motionTool?.active, close: motionTool?.close },
+        moveColor: {
+            active: !!moveColorTool?.active,
+            close: moveColorTool?.close,
+        },
         background: {
             active: !!backgroundTool?.active,
             close: backgroundTool?.close,
@@ -141,6 +149,7 @@ export function useMapSceneTools({
         weatherTool?.close();
         lightTool?.close();
         motionTool?.close();
+        moveColorTool?.close();
         backgroundTool?.close();
         fogTool?.close();
     }, [
@@ -151,6 +160,7 @@ export function useMapSceneTools({
         weatherTool,
         lightTool,
         motionTool,
+        moveColorTool,
         backgroundTool,
         fogTool,
     ]);
@@ -173,6 +183,7 @@ export function useMapSceneTools({
         weatherTool,
         lightTool,
         motionTool,
+        moveColorTool,
         backgroundTool,
         doors,
         mapUpdate,
