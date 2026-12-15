@@ -5,7 +5,12 @@ import { useTranslations } from 'next-intl';
 
 import { useCreateRace, useDeleteRace, useRaces } from './useRaces';
 
-import { useConfirm, useRailGroups, useSearch } from '@/lib/hooks/common';
+import {
+    useConfirm,
+    useLeavingIds,
+    useRailGroups,
+    useSearch,
+} from '@/lib/hooks/common';
 import {
     raceCatalogStats,
     raceCreatureType,
@@ -38,6 +43,8 @@ export function useRacesList(campaignId: string) {
 
     const [createOpen, setCreateOpen] = useState(false);
 
+    const leaving = useLeavingIds();
+
     const deleteRace = async (raceId: string) => {
         if (
             await confirm({
@@ -46,7 +53,8 @@ export function useRacesList(campaignId: string) {
                 destructive: true,
             })
         ) {
-            remove.mutate(raceId);
+            leaving.leave(raceId);
+            remove.mutate(raceId, { onError: () => leaving.restore(raceId) });
         }
     };
 
@@ -72,6 +80,7 @@ export function useRacesList(campaignId: string) {
         stats,
         total: allRaces.length,
         isLoading,
+        leavingIds: leaving.ids,
         search,
         createDialog: {
             open: createOpen,
