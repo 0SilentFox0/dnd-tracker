@@ -103,21 +103,28 @@ function DesktopActionColumn({
     return (
         <div
             ref={bindColumn}
-            className="pointer-events-none absolute right-[calc(0.75rem+var(--hud-dock-side-w,0px))] bottom-3 z-20 flex w-[min(370px,calc(100%-24px-var(--hud-dock-side-w,0px)))] flex-col items-stretch gap-2"
+            className="pointer-events-none absolute right-[calc(0.75rem+var(--hud-dock-side-w,0px))] bottom-3 z-20 flex w-[min(760px,calc(100%-24px-var(--hud-dock-side-w,0px)))] flex-col items-end gap-2"
         >
             <div
                 ref={setResultSlot}
-                className="pointer-events-auto empty:hidden"
+                className="pointer-events-auto w-[min(370px,100%)] empty:hidden"
             />
             {showAudio && (
                 <div className="pointer-events-auto flex justify-end empty:hidden">
                     <AudioDock placement="corner" />
                 </div>
             )}
-            <HudBlock block="dock" edge="bottom" align="end">
+            <HudBlock
+                compact
+                block="dock"
+                edge="bottom"
+                align="end"
+                className="relative"
+                detachedButton="top-0 right-1 -translate-y-full"
+            >
                 <div
                     ref={bindDock}
-                    className="pointer-events-none flex flex-col items-stretch gap-2 *:pointer-events-auto"
+                    className="pointer-events-none flex flex-col items-end gap-2 *:pointer-events-auto"
                 />
             </HudBlock>
         </div>
@@ -205,10 +212,12 @@ export function DesktopBattleLayout({
                     <TokenBubble mapBusy={mapBusy} />
                     {hero && (
                         <HudBlock
+                            compact
                             block="hero"
                             edge="bottom"
                             align="end"
                             className="pointer-events-none absolute bottom-3 left-3 z-20"
+                            detachedButton="top-0 left-[150px] aria-[expanded=false]:-top-3 aria-[expanded=false]:left-[84px]"
                         >
                             <HeroCluster hero={hero} />
                         </HudBlock>

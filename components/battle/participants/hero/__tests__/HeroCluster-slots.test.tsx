@@ -44,7 +44,7 @@ const slotButtons = () =>
     screen.queryAllByRole('button', { name: /^Рівень \d, \d з \d$/ });
 
 describe('HeroCluster spell slots', () => {
-    it('renders round slot buttons around the portrait, lowest usable level pressed by default', () => {
+    it('renders slot buttons in the ribbon column, lowest usable level pressed by default', () => {
         setup({
             slots: {
                 '1': { current: 0, max: 4 },
@@ -55,7 +55,6 @@ describe('HeroCluster spell slots', () => {
         const [first, second] = slotButtons();
 
         expect(first.getAttribute('aria-label')).toBe('Рівень 1, 0 з 4');
-        expect(first.style.left).not.toBe('');
         expect(first.getAttribute('aria-pressed')).toBe('false');
         expect(second.getAttribute('aria-pressed')).toBe('true');
 

@@ -2,15 +2,20 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Flag, Shield } from 'lucide-react';
 
 import { ActionsPopover } from './ActionsPopover';
-import { DockDiamond } from './DockDiamond';
-import { DockHp } from './DockHp';
+import { DockCell } from './DockCell';
 import { MoveBar } from './MoveBar';
 
-import { HudButton } from '@/components/hud';
+import {
+    ActionButtonDefs,
+    HUD_FRAME_DOCK,
+    HUD_FRAME_NEXT,
+    HudButton,
+} from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
-import { cn } from '@/lib/utils';
+import { useHudBlock } from '@/lib/hooks/battle';
 import type { TurnFlowState } from '@/lib/utils/battle/flows';
 
 export type DockStatus = {
@@ -19,6 +24,32 @@ export type DockStatus = {
     reactionAvailable: boolean | null;
     exhausted: boolean;
 };
+
+function ActionHexFrame() {
+    return (
+        <svg viewBox="0 0 148 148" aria-hidden className="hud-act-frame">
+            <path className="af-ray" d="M74 -22V14M74 134v36" />
+            <ellipse className="af-glow" cx="74" cy="74" rx="62" ry="58" />
+            <path
+                className="af-brace"
+                d="M30 37 44 12h60l14 25M30 111l14 25h60l14-25"
+            />
+            <path className="af-edge" d="M10 74 42 20h64l32 54-32 54H42z" />
+            <path className="af-core" d="M10 74 42 20h64l32 54-32 54H42z" />
+            <path className="af-out" d="M10 74 42 20h64l32 54-32 54H42z" />
+            <path className="af-in" d="M21 74 48 29h52l27 45-27 45H48z" />
+            <path className="af-hair" d="M28 74 52 35h44l24 39-24 39H52z" />
+            <path
+                className="af-gem"
+                d="M10 68l5 6-5 6-5-6zM138 68l5 6-5 6-5-6z"
+            />
+            <path
+                className="af-chev"
+                d="M60 17 74 3l14 14-14-6zM60 131l14 14 14-14-14 6z"
+            />
+        </svg>
+    );
+}
 
 export function ActionDock({
     status,
@@ -44,11 +75,42 @@ export function ActionDock({
 }) {
     const t = useTranslations('battle.dock');
 
-    const Icon = actionIcon.actions;
+    const { collapsed } = useHudBlock('dock');
 
     const spentLabel = t('spent');
 
     const { exhausted } = status;
+
+    const cells = [
+        {
+            key: 'action',
+            icon: actionIcon.attack,
+            label: t('action'),
+            spent: status.actionUsed,
+        },
+        ...(economy.bonusAction
+            ? [
+                  {
+                      key: 'bonus',
+                      icon: actionIcon.bonus,
+                      label: t('bonus'),
+                      spent: !status.bonusAvailable,
+                  },
+              ]
+            : []),
+        ...(economy.reaction && status.reactionAvailable !== null
+            ? [
+                  {
+                      key: 'reaction',
+                      icon: Shield,
+                      label: t('reaction'),
+                      spent: !status.reactionAvailable,
+                  },
+              ]
+            : []),
+    ];
+
+    const left = move ? Math.max(0, Math.floor(move.max - move.used + 1e-6)) : 0;
 
     const actionsButton = (
         <HudButton
@@ -56,84 +118,81 @@ export function ActionDock({
             data-ux-tile
             onClick={on.actions}
             data-tour={panel?.open ? undefined : 'battle.turn-controls'}
-            className={cn(
-                'group relative flex h-[71px] w-[82px] shrink-0 flex-col items-center justify-center gap-0.5 border-0 p-0 text-xs font-bold tracking-[.06em] uppercase [clip-path:polygon(25%_0,75%_0,100%_50%,75%_100%,25%_100%,0_50%)] focus-visible:text-white focus-visible:outline-none max-md:h-[58px] max-md:w-[66px] pointer-coarse:min-h-0',
-                'bg-gradient-to-br from-[#e4ca78] to-[#a9812f] focus-visible:from-[#fff1a8] focus-visible:to-[#e4ca78]',
-                exhausted ? 'text-[#211a14]' : 'text-[#ecd78d]'
-            )}
+            data-exhausted={exhausted || undefined}
+            aria-label={t('actions')}
+            className="hud-act group pointer-coarse:min-h-0"
         >
-            {!exhausted && (
-                <span
-                    aria-hidden
-                    className="absolute inset-[2px] -z-0 bg-gradient-to-br from-[#2e251d] to-[#191410] [clip-path:inherit]"
-                />
-            )}
-            <Icon className="relative size-5" aria-hidden />
-            <span className="hud-sc relative">{t('actions')}</span>
+            <ActionHexFrame />
+            <span aria-hidden className="hud-act-label hud-sc">
+                {t('actions')}
+            </span>
         </HudButton>
+    );
+
+    const button = panel ? (
+        <ActionsPopover
+            open={panel.open}
+            onOpenChange={panel.onOpenChange}
+            anchor={actionsButton}
+            title={panel.title}
+        >
+            {panel.content}
+        </ActionsPopover>
+    ) : (
+        actionsButton
     );
 
     return (
         <div
             data-slot="action-dock"
-            className="pointer-events-auto relative isolate flex w-full flex-col items-stretch gap-2 before:pointer-events-none before:absolute before:-inset-x-4 before:-inset-y-3 before:-z-10 before:bg-gradient-to-l before:from-black/60 before:via-black/35 before:to-transparent before:content-['']"
+            className="pointer-events-auto relative flex w-fit max-w-full flex-col items-end"
         >
-            {children}
-            {phase !== 'acting' && <DockHp />}
+            <ActionButtonDefs />
+            {children && (
+                <div className="mb-2 w-[min(370px,100%)] self-end empty:hidden">
+                    {children}
+                </div>
+            )}
             {phase === 'acting' && (
-                <div className="flex items-end gap-3 px-1 py-1 [text-shadow:0_1px_3px_#000,0_0_2px_#000] max-md:justify-end max-md:gap-2">
-                    <div className="flex min-w-0 flex-1 flex-col gap-2.5 max-md:max-w-[148px] max-md:flex-none max-md:gap-1.5">
-                        <div className="flex items-start gap-3 max-md:gap-2">
-                            <DockDiamond
-                                label={t('action')}
-                                spent={status.actionUsed}
-                                spentLabel={spentLabel}
-                            />
-                            {economy.bonusAction && (
-                                <DockDiamond
-                                    label={t('bonus')}
-                                    spent={!status.bonusAvailable}
-                                    spentLabel={spentLabel}
+                <div
+                    className="hud-dock"
+                    data-compact={collapsed || undefined}
+                >
+                    {collapsed ? (
+                        <div className={`${HUD_FRAME_DOCK} hud-dock-mini`}>
+                            {cells.map((c) => (
+                                <u
+                                    key={c.key}
+                                    data-spent={c.spent || undefined}
+                                    title={c.label}
                                 />
-                            )}
-                            {economy.reaction &&
-                                status.reactionAvailable !== null && (
-                                    <DockDiamond
-                                        label={t('reaction')}
-                                        spent={!status.reactionAvailable}
-                                        spentLabel={spentLabel}
-                                    />
-                                )}
+                            ))}
+                            {move && <b>{left}</b>}
                         </div>
-                        {move && <MoveBar {...move} />}
-                        <DockHp />
-                    </div>
-                    <div className="flex shrink-0 flex-col-reverse items-center gap-1.5">
-                        {panel ? (
-                            <ActionsPopover
-                                open={panel.open}
-                                onOpenChange={panel.onOpenChange}
-                                anchor={actionsButton}
-                                title={panel.title}
+                    ) : (
+                        <div className="flex flex-col items-end">
+                            <HudButton
+                                type="button"
+                                onClick={on.end}
+                                data-exhausted={exhausted || undefined}
+                                className={`${HUD_FRAME_NEXT} hud-dock-end hud-sc tracking-[.06em]`}
                             >
-                                {panel.content}
-                            </ActionsPopover>
-                        ) : (
-                            actionsButton
-                        )}
-                        <HudButton
-                            type="button"
-                            onClick={on.end}
-                            className={cn(
-                                'hud-sc min-h-10 rounded-xl border px-2 text-xs leading-tight tracking-[.06em] focus-visible:ring-2 focus-visible:outline-none',
-                                exhausted
-                                    ? 'border-[#ecd78d] bg-[#ecd78d] text-[#211a14]'
-                                    : 'border-[#ecd78d]/60 text-[#ecd78d]'
-                            )}
-                        >
-                            {t('endTurn')}
-                        </HudButton>
-                    </div>
+                                <Flag aria-hidden />
+                                {t('endTurn')}
+                            </HudButton>
+                            <div className={`${HUD_FRAME_DOCK} hud-dock-plate`}>
+                                {cells.map(({ key, ...cell }) => (
+                                    <DockCell
+                                        key={key}
+                                        spentLabel={spentLabel}
+                                        {...cell}
+                                    />
+                                ))}
+                                {move && <MoveBar {...move} />}
+                            </div>
+                        </div>
+                    )}
+                    {button}
                 </div>
             )}
         </div>

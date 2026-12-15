@@ -320,7 +320,6 @@
       "label": "Рівень {level}, {current} з {max}",
       "pactLabel": "Пактовий слот, рівень {level}, {current} з {max}",
       "recommended": "Рекомендовані закляття",
-      "recommendedTitle": "Рекомендовані · коло {level}",
       "recommendedHint": "Клік — обрати закляття (за потреби відкриється книга)"
     },
     "states": {
@@ -477,8 +476,7 @@
     "endTurn": "Кінець ходу",
     "waiting": "Хід: {name}",
     "move": "Рух",
-    "panelTitle": "Дії",
-    "moveCells": "Рух · {left} кл."
+    "panelTitle": "Дії"
   },
   "bubble": {
     "title": "Деталі: {name}",

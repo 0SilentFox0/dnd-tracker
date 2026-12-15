@@ -320,7 +320,6 @@
       "label": "Level {level}, {current} of {max}",
       "pactLabel": "Pact slot, level {level}, {current} of {max}",
       "recommended": "Recommended spells",
-      "recommendedTitle": "Recommended · level {level}",
       "recommendedHint": "Click to pick the spell (opens the book if a choice is needed)"
     },
     "states": {
@@ -477,8 +476,7 @@
     "endTurn": "End turn",
     "waiting": "Turn: {name}",
     "move": "Move",
-    "panelTitle": "Actions",
-    "moveCells": "Move · {left} cells"
+    "panelTitle": "Actions"
   },
   "bubble": {
     "title": "Details: {name}",

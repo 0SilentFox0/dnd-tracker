@@ -12,6 +12,8 @@ export interface PortraitProps {
     current?: boolean;
     me?: boolean;
     extra?: boolean;
+    /** no ring: the parent frames the portrait itself */
+    bare?: boolean;
     className?: string;
     /** FX anchor: the row/hero portrait, or its copy in the initiative track (used only when the row is off-screen). */
     fx?: 'main' | 'track' | 'detail';
@@ -23,6 +25,7 @@ export function Portrait({
     current,
     me,
     extra,
+    bare,
     className,
     fx,
 }: PortraitProps) {
@@ -42,7 +45,9 @@ export function Portrait({
             style={{
                 width: size,
                 height: size,
-                boxShadow: current
+                boxShadow: bare
+                    ? undefined
+                    : current
                     ? `0 0 0 2px var(--bone), 0 0 0 4px ${ring}`
                     : me
                       ? `0 0 0 2px ${ring}, 0 0 0 3px #000, 0 0 0 5px var(--hud-accent)`

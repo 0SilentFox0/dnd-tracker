@@ -1,9 +1,17 @@
 import { useTranslations } from 'next-intl';
 
+import { actionIcon } from '@/components/hud/icons/battle';
+
+const SEGMENTS = 6;
+
 export function MoveBar({ used, max }: { used: number; max: number }) {
     const t = useTranslations('battle.dock');
 
     const left = Math.max(0, max - used);
+
+    const lit = max ? Math.ceil((left / max) * SEGMENTS - 1e-6) : 0;
+
+    const Icon = actionIcon.move;
 
     return (
         <div
@@ -12,17 +20,20 @@ export function MoveBar({ used, max }: { used: number; max: number }) {
             aria-valuemin={0}
             aria-valuemax={max}
             aria-valuenow={left}
-            className="grid w-full min-w-16 grid-cols-[auto_1fr] items-center gap-2 text-xs text-[#e6dccb] max-md:gap-1 max-md:text-xs max-md:tabular-nums"
+            className="hud-dock-move"
         >
-            <span className="hud-sc font-bold tracking-[.08em] whitespace-nowrap uppercase">
-                {t('moveCells', { left: Math.floor(left + 1e-6) })}
+            <div className="hud-dock-move-head hud-sc">
+                <Icon aria-hidden />
+                <span>{t('move')}</span>
+            </div>
+            <span className="hud-dock-move-num">
+                {Math.floor(left + 1e-6)} / {Math.floor(max + 1e-6)}
             </span>
-            <span className="h-1.5 overflow-hidden rounded-full bg-black/45 ring-1 ring-black/30 max-md:h-1">
-                <span
-                    className="block h-full rounded-full bg-hud-move"
-                    style={{ width: `${max ? (left / max) * 100 : 0}%` }}
-                />
-            </span>
+            <div aria-hidden className="hud-dock-segs">
+                {Array.from({ length: SEGMENTS }, (_, i) => (
+                    <i key={i} data-off={i >= lit || undefined} />
+                ))}
+            </div>
         </div>
     );
 }

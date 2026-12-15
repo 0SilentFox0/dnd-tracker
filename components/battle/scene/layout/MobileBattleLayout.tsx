@@ -135,20 +135,24 @@ export function MobileBattleLayout({
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-2 px-2 pt-2 pb-1 *:pointer-events-auto">
                     {hero && (
                         <HudBlock
+                            compact
                             ignoreAll
                             block="hero"
                             edge="left"
-                            className="items-end gap-1"
+                            className="relative items-end gap-1"
+                            detachedButton="-top-2 left-[70px]"
                         >
                             <HeroCluster hero={hero} phone />
                         </HudBlock>
                     )}
                     <HudBlock
+                        compact
                         ignoreAll
                         block="dock"
                         edge="bottom"
                         align="end"
-                        className="min-w-0 flex-1"
+                        className="relative min-w-0 flex-1"
+                        detachedButton="top-0 right-1 -translate-y-full"
                     >
                         <div
                             ref={bindDock}

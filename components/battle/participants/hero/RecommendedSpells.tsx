@@ -14,10 +14,11 @@ import {
 import { ROMAN_NUMERALS } from '@/lib/constants/spells';
 import { useBattleSceneData, useBattleSceneIntents } from '@/lib/hooks/battle';
 import { useSpellLabels } from '@/lib/hooks/spells';
+import { cn } from '@/lib/utils';
 import { byName } from '@/lib/utils/common/text';
 import type { BookSpell } from '@/types/spells';
 
-const MAX_RECOMMENDED = 5;
+const MAX_RECOMMENDED = 4;
 
 // native spells first, then stronger dice, then name: stable and explainable
 const byStrength = (a: BookSpell, b: BookSpell) =>
@@ -29,12 +30,10 @@ const byStrength = (a: BookSpell, b: BookSpell) =>
 export function RecommendedSpells({
     spells,
     level,
-    compact = false,
     actionLeft = true,
 }: {
     spells: BookSpell[];
     level: number | null;
-    compact?: boolean;
     actionLeft?: boolean;
 }) {
     const t = useTranslations('battle.hero.slots');
@@ -59,52 +58,46 @@ export function RecommendedSpells({
     if (list.length === 0) return null;
 
     return (
-        <div
-            role="group"
-            aria-label={t('recommended')}
-            className="min-w-0 rounded-xl bg-gradient-to-t from-black/60 via-black/40 to-black/10 px-2 pt-1.5 pb-1"
-        >
-            <h3 className="hud-sc mb-1.5 text-xs tracking-[.06em] text-[#ecd78d] [text-shadow:0_1px_3px_#000,0_0_2px_#000]">
-                {level === null
-                    ? t('recommended')
-                    : t('recommendedTitle', {
-                          level: ROMAN_NUMERALS[level] ?? String(level),
-                      })}
-            </h3>
-            <TooltipProvider>
-                <div className="flex gap-1.5">
-                    {list.map((s) => (
-                        <Tooltip key={s.id}>
-                            <TooltipTrigger asChild>
-                                <HudButton
-                                    type="button"
-                                    aria-disabled={!canCast}
-                                    onClick={() =>
-                                        canCast &&
-                                        intents.requestSpellBook({
-                                            level: level ?? s.level,
-                                            spellId: s.id,
-                                        })
-                                    }
-                                    className={`flex min-w-0 flex-1 flex-col items-center justify-start gap-0.5 rounded-xl px-1 py-1 text-[#e6dccb] [text-shadow:0_1px_3px_#000,0_0_2px_#000] focus-visible:ring-2 focus-visible:outline-none ${canCast ? '' : 'opacity-50'}`}
-                                >
+        <TooltipProvider>
+            <div
+                role="group"
+                aria-label={t('recommended')}
+                className="hud-ribbon-cards"
+            >
+                {list.map((s) => (
+                    <Tooltip key={s.id}>
+                        <TooltipTrigger asChild>
+                            <HudButton
+                                type="button"
+                                aria-disabled={!canCast}
+                                onClick={() =>
+                                    canCast &&
+                                    intents.requestSpellBook({
+                                        level: level ?? s.level,
+                                        spellId: s.id,
+                                    })
+                                }
+                                className={cn(
+                                    'hud-spell-card min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2',
+                                    !canCast && 'opacity-50'
+                                )}
+                            >
+                                <span aria-hidden className="hud-spell-rn hud-sc">
+                                    {ROMAN_NUMERALS[s.level] ?? s.level}
+                                </span>
+                                <span className="hud-spell-art">
                                     <SpellIcon
                                         spell={s}
-                                        size={compact ? 44 : 66}
-                                        className={
-                                            compact
-                                                ? 'aspect-square size-11 shrink-0 object-cover'
-                                                : 'aspect-square size-[66px] shrink-0 object-cover'
-                                        }
-                                        iconClassName={
-                                            compact ? 'size-9' : 'size-14'
-                                        }
+                                        size={80}
+                                        className="aspect-square object-cover"
+                                        iconClassName="size-14"
                                     />
-                                    <span className="line-clamp-2 w-full text-center text-xs leading-tight break-words">
-                                        {s.name}
-                                    </span>
-                                </HudButton>
-                            </TooltipTrigger>
+                                </span>
+                                <span className="hud-spell-name hud-sc">
+                                    {s.name}
+                                </span>
+                            </HudButton>
+                        </TooltipTrigger>
                             <TooltipContent
                                 side="top"
                                 className="max-w-64 space-y-1 text-left"
@@ -134,9 +127,8 @@ export function RecommendedSpells({
                                 )}
                             </TooltipContent>
                         </Tooltip>
-                    ))}
-                </div>
-            </TooltipProvider>
-        </div>
+                ))}
+            </div>
+        </TooltipProvider>
     );
 }

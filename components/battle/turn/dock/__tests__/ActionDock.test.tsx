@@ -62,9 +62,9 @@ describe('ActionDock', () => {
     it('end turn is always available and highlighted once exhausted', () => {
         const { rerender } = render(<ActionDock {...base} />);
 
-        const idle = screen.getByText('Кінець ходу');
+        const idle = screen.getByText('Кінець ходу').closest('button');
 
-        expect(idle.className).not.toContain('bg-[#ecd78d]');
+        expect(idle?.hasAttribute('data-exhausted')).toBe(false);
 
         rerender(
             <ActionDock
@@ -73,22 +73,26 @@ describe('ActionDock', () => {
             />
         );
 
-        expect(screen.getByText('Кінець ходу').className).toContain(
-            'bg-[#ecd78d]'
-        );
+        expect(
+            screen
+                .getByText('Кінець ходу')
+                .closest('button')
+                ?.hasAttribute('data-exhausted')
+        ).toBe(true);
 
         fireEvent.click(screen.getByText('Кінець ходу'));
 
         expect(base.on.end).toHaveBeenCalled();
     });
 
-    it('has no glass backing and a hexagonal action button', () => {
+    it('has no glass backing and a hexagon action button', () => {
         const { container } = render(<ActionDock {...base} />);
 
         expect(container.querySelector('.hud-glass')).toBeNull();
         expect(
-            container.querySelector('[data-tour="battle.turn-controls"]')?.className
-        ).toContain('clip-path');
+            container.querySelector('[data-tour="battle.turn-controls"]')
+                ?.className
+        ).toContain('hud-act');
     });
 
     it('countdown keeps its content and hides the action bar', () => {
