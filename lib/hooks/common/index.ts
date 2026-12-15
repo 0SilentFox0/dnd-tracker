@@ -37,6 +37,7 @@ export { useFlip } from './useFlip';
 export { useCloudMotion, useFogCanvas } from './useFogCanvas';
 export { type FogQuality, useFogCompact, useFogQuality } from './useFogQuality';
 export { type GhostFlash, useGhostValue } from './useGhostValue';
+export { type ItemSection, useGroupedItems } from './useGroupedItems';
 export { useGroupOpen } from './useGroupOpen';
 export { useHydrated } from './useHydrated';
 export { useImageSize } from './useImageSize';

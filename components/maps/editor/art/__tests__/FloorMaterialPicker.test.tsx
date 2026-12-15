@@ -12,27 +12,39 @@ enableRealIntl();
 
 afterEach(cleanup);
 
-const tileButtons = (root: HTMLElement) =>
-    [...root.querySelectorAll('button[title]')];
-
 describe('FloorMaterialPicker', () => {
-    it('категорії звужують список, «Усі» повертає його', () => {
+    it('groups textures and opens only the group of the selected item', () => {
+        const stone = FLOOR_MATERIALS[0];
+
         const { container, getByRole } = render(
+            <FloorMaterialPicker selected={stone.code} onSelect={vi.fn()} />
+        );
+
+        const trigger = (name: string) =>
+            getByRole('button', { name: new RegExp(`^${name}\\s\\d+$`) });
+
+        expect(trigger('Камінь').getAttribute('aria-expanded')).toBe('true');
+        expect(trigger('Вода').getAttribute('aria-expanded')).toBe('false');
+        expect(container.querySelector('[aria-pressed="true"]')).toBeTruthy();
+
+        fireEvent.click(trigger('Вода'));
+
+        expect(trigger('Вода').getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('search opens every group with matches and hides the rest', () => {
+        const { getByRole, queryByRole } = render(
             <FloorMaterialPicker selected={0} onSelect={vi.fn()} />
         );
 
-        const all = tileButtons(container).length;
+        fireEvent.change(getByRole('searchbox'), { target: { value: 'лав' } });
 
-        fireEvent.click(getByRole('button', { name: 'Текстури' }));
-
-        const textures = tileButtons(container).length;
-
-        expect(textures).toBeGreaterThan(0);
-        expect(textures).toBeLessThan(all);
-
-        fireEvent.click(getByRole('button', { name: 'Усі' }));
-
-        expect(tileButtons(container)).toHaveLength(all);
+        expect(
+            getByRole('button', { name: /^Вогонь і попіл\s\d+$/ }).getAttribute(
+                'aria-expanded'
+            )
+        ).toBe('true');
+        expect(queryByRole('button', { name: /^Камінь\s\d+$/ })).toBeNull();
     });
 
     it('badges exactly the animated floor materials', () => {

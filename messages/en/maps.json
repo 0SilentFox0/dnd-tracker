@@ -86,10 +86,15 @@
       "search": "Search textures",
       "palette": "Texture palette",
       "paletteCount": "{count} available",
-      "category": {
-        "all": "All",
-        "textures": "Textures",
-        "ground": "Ground",
+      "group": {
+        "stone": "Stone",
+        "earth": "Earth and sand",
+        "vegetation": "Vegetation",
+        "water": "Water",
+        "ice-snow": "Ice and snow",
+        "fire": "Fire and ash",
+        "interior": "Interior",
+        "magic": "Magic",
         "walls": "Walls"
       },
       "noResults": "No textures match this search.",
