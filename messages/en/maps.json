@@ -193,7 +193,9 @@
         "cave": "Cave",
         "hedge": "Hedge",
         "ice": "Ice",
-        "wood": "Wood"
+        "wood": "Wood",
+        "bricks059": "Brick (textured)",
+        "rock030": "Rock (textured)"
       },
       "openingMaterials": {
         "wood": "Wooden door",
