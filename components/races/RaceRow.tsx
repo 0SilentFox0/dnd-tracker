@@ -25,6 +25,7 @@ interface RaceRowProps {
     race: Race;
     campaignId: string;
     onDelete?: (raceId: string) => void;
+    leaving?: boolean;
     useSkillSummary?: (
         campaignId: string,
         raceName: string
@@ -35,6 +36,7 @@ export function RaceRow({
     race,
     campaignId,
     onDelete,
+    leaving,
     useSkillSummary = useNoSkillSummary,
 }: RaceRowProps) {
     const t = useTranslations('races');
@@ -67,6 +69,7 @@ export function RaceRow({
 
     return (
         <CatalogRow
+            leaving={leaving}
             icon={<CatalogMedallion src={race.icon} name={race.name} />}
             title={race.name}
             eyebrow={raceCreatureType(race) ?? undefined}

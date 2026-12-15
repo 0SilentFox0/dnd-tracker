@@ -265,30 +265,37 @@ export function ArtPanel({
                     </section>
                 )}
             </div>
-            <section className={`${SECTION} sticky bottom-0 z-10 bg-hud-panel`}>
-                <BakeStatus save={artSave} />
-                <div className="flex flex-wrap gap-2">
-                    <span title={t('bakeHint')}>
+            <div
+                className="sticky bottom-0 z-10 bg-hud-panel pt-1"
+                data-testid="art-actions"
+            >
+                <section className={SECTION}>
+                    <BakeStatus save={artSave} />
+                    <div className="flex flex-wrap gap-2">
+                        <span title={t('bakeHint')}>
+                            <Button
+                                type="button"
+                                size="sm"
+                                disabled={
+                                    !artSave.needsBake || artSave.isSaving
+                                }
+                                onClick={() => artSave.save({ bake: true })}
+                            >
+                                {t('bake')}
+                            </Button>
+                        </span>
                         <Button
                             type="button"
                             size="sm"
-                            disabled={!artSave.needsBake || artSave.isSaving}
-                            onClick={() => artSave.save({ bake: true })}
+                            variant="outline"
+                            disabled={detach.isPending}
+                            onClick={onDetach}
                         >
-                            {t('bake')}
+                            {t('detach')}
                         </Button>
-                    </span>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={detach.isPending}
-                        onClick={onDetach}
-                    >
-                        {t('detach')}
-                    </Button>
-                </div>
-            </section>
+                    </div>
+                </section>
+            </div>
         </div>
     );
 }

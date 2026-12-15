@@ -39,6 +39,7 @@ function setup(groups: UnitRaceGroup[]) {
         units: groups.flatMap(g => g.tiers.flatMap(t => t.units)),
         view: { groups, chips: [] },
         filter: { query: '' },
+        leavingIds: new Set<string>(),
         actions: { deleteUnit: vi.fn(), drop },
     };
 

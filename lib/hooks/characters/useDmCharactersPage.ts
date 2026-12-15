@@ -10,7 +10,7 @@ import {
 } from './useCharacters';
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
-import { useConfirm, useNotify, useSearch } from '@/lib/hooks/common';
+import { useConfirm, useLeavingIds, useNotify, useSearch } from '@/lib/hooks/common';
 import type { CharacterListItem } from '@/types/characters';
 
 const EMPTY: CharacterListItem[] = [];
@@ -40,6 +40,8 @@ export function useDmCharactersPage(
 
     const deleteOne = useDeleteCharacter(campaignId);
 
+    const leaving = useLeavingIds();
+
     const levelUpMutation = useLevelUpCharacter(campaignId);
 
     const levelUp = (character: CharacterListItem) =>
@@ -53,7 +55,10 @@ export function useDmCharactersPage(
             description: t('deleteDescription', { name: character.name }),
             confirmLabel: tc('delete'),
             destructive: true,
-            onConfirm: () => deleteOne.mutateAsync(character.id),
+            onConfirm: () =>
+                leaving.guard(character.id, () =>
+                    deleteOne.mutateAsync(character.id)
+                ),
         });
 
     const removeAll = () => deleteAll.mutateAsync();
@@ -64,6 +69,7 @@ export function useDmCharactersPage(
         actions: { levelUp, confirmDelete, removeAll },
         status: {
             isDeletingAll: deleteAll.isPending,
+            leavingIds: leaving.ids,
             levelingUpId: levelUpMutation.isPending
                 ? levelUpMutation.variables
                 : undefined,

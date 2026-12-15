@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -30,6 +31,8 @@ export function ArtifactRow({
 
     const tc = useTranslations('common.actions');
 
+    const [leaving, setLeaving] = useState(false);
+
     const setLabel = useItemSetLabel(artifact);
 
     const writable = useCanEditContent();
@@ -50,6 +53,7 @@ export function ArtifactRow({
 
     return (
         <CatalogRow
+            leaving={leaving}
             icon={<CatalogMedallion src={artifact.icon} name={artifact.name} />}
             title={artifact.name}
             eyebrow={setLabel}
@@ -82,6 +86,7 @@ export function ArtifactRow({
                     <ArtifactDeleteButton
                         campaignId={campaignId}
                         artifactId={artifact.id}
+                        onLeavingChange={setLeaving}
                     />
                 ),
                 action: (

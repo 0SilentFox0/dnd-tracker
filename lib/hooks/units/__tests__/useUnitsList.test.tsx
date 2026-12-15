@@ -5,12 +5,13 @@ import { describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({
     units: [] as unknown[],
     races: [] as unknown[],
+    del: vi.fn(),
 }));
 
 vi.mock('@/lib/hooks/units/useUnits', () => ({
     useUnits: () => ({ data: state.units, isLoading: false }),
     useDeleteAllUnits: () => ({ mutateAsync: vi.fn() }),
-    useDeleteUnit: () => ({ mutate: vi.fn() }),
+    useDeleteUnit: () => ({ mutateAsync: state.del }),
     useUpdateUnit: () => ({ mutate: vi.fn() }),
 }));
 vi.mock('@/lib/hooks/units/useGroupLabel', () => ({
@@ -22,7 +23,12 @@ vi.mock('@/lib/hooks/campaigns', () => ({
 vi.mock('@/lib/hooks/races', () => ({
     useRaces: () => ({ data: state.races }),
 }));
-vi.mock('@/lib/hooks/common', () => ({
+vi.mock('@/lib/hooks/common', async () => ({
+    useLeavingIds: (
+        await vi.importActual<
+            typeof import('@/lib/hooks/common/useLeavingIds')
+        >('@/lib/hooks/common/useLeavingIds')
+    ).useLeavingIds,
     SEARCH_DEBOUNCE_MS: 0,
     useDebouncedValue: (v: string) => v,
 }));
@@ -50,5 +56,33 @@ describe('useUnitsList search', () => {
         act(() => result.current.filter.search(''));
 
         expect(result.current.view.groups).toHaveLength(all);
+    });
+
+    it('keeps each unit leaving until its own delete settles', async () => {
+        state.units = [unit('1', 'Goblin'), unit('2', 'Orc')];
+        state.del.mockReset();
+
+        let fail!: (e: Error) => void;
+
+        state.del
+            .mockImplementationOnce(
+                () => new Promise((_, reject) => (fail = reject))
+            )
+            .mockImplementationOnce(() => new Promise(() => {}));
+
+        const { result } = renderHook(() =>
+            useUnitsList('c', state.units as Unit[])
+        );
+
+        act(() => {
+            result.current.actions.deleteUnit('1');
+            result.current.actions.deleteUnit('2');
+        });
+        expect(result.current.leavingIds.has('1')).toBe(true);
+        expect(result.current.leavingIds.has('2')).toBe(true);
+
+        await act(async () => fail(new Error('boom')));
+        expect(result.current.leavingIds.has('1')).toBe(false);
+        expect(result.current.leavingIds.has('2')).toBe(true);
     });
 });

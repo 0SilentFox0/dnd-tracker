@@ -129,7 +129,11 @@ describe('ArtPanel', () => {
             });
 
             expect((bake as HTMLButtonElement).disabled).toBe(true);
-            expect(bake.closest('section')?.className).toContain('sticky');
+
+            const footer = bake.closest('[data-testid="art-actions"]');
+
+            expect(footer?.className).toContain('sticky');
+            expect(footer?.className).toContain('bg-hud-panel');
             expect(screen.queryByText('maps.editor.art.bakeStale')).toBeNull();
         } finally {
             save.needsBake = original;
