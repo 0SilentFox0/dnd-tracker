@@ -74,3 +74,31 @@ export function focusRatio(px: Uint8Array, w: number, h: number): number {
 
     return max === 0 ? 1 : max / Math.max(median, FLOOR);
 }
+
+export const TEXTURE_LIMITS = {
+    edgeSeam: 0.06,
+    lumaMean: { min: 0.18, max: 0.62 },
+    wallLumaMin: 0.1,
+    lumaSigma: 0.18,
+    focusRatio: 2,
+} as const;
+
+export function checkTextureLimits(
+    m: { seam: number; mean: number; sigma: number; focus: number },
+    layer: 'ground' | 'wallfill'
+): string[] {
+    const L = TEXTURE_LIMITS;
+
+    const failures: string[] = [];
+
+    if (m.seam > L.edgeSeam) failures.push('seam');
+
+    if (m.mean < (layer === 'wallfill' ? L.wallLumaMin : L.lumaMean.min) || m.mean > L.lumaMean.max)
+        failures.push('luma');
+
+    if (m.sigma > L.lumaSigma) failures.push('sigma');
+
+    if (m.focus > L.focusRatio) failures.push('focus');
+
+    return failures;
+}

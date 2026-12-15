@@ -216,6 +216,8 @@ acid-pool, bone-ash, brick-floor, carpet-red, cave-floor, checker-tile, cobblest
 | Ліцензія | рядок у `public/assets/textures/LICENSES.md` для кожного файлу: файл, джерело (`FLUX.1 schnell` / ambientCG ID), seed, дата; для штампів — аналогічна таблиця `public/assets/map-stamps/LICENSES.md` |
 | Каталог | id перших 154 тайлів незмінні; мітки uk/en для всіх нових ключів |
 
+**Калібрування (Task 3, `scripts/assets/textures/calibrate.ts`, 102 наявні тайли).** p50/p95: `edgeSeam` ground 0,035/0,115, wallfill 0,077/0,270, textures 0,041/0,439; luma mean ground 0,292/0,796, wallfill 0,336/0,649; σ ground 0,071/0,194; `focusRatio` ground 1,20/1,57 (max 2,49). Через p95 > 0,06 для seam взято стелю 0,06. `TEXTURE_LIMITS` у `metrics.ts`: seam ≤ 0,06, luma [0,18; 0,62] (стіни ≥ 0,10), σ ≤ 0,18, focus ≤ 2. 55 з 102 наявних тайлів (старі PNG + 2 ambientCG) цих порогів не проходять — вони в явному списку винятків у `calibrate.test.ts` з точними невдалими перевірками; нові тайли мають проходити без винятків.
+
 ## 8. Тести
 
 | Тест | Де | Що перевіряє |
