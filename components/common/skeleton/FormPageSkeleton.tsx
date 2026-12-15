@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Bone } from './Bone';
 
 import { HudFormPage } from '@/components/hud/form';
+import { cn } from '@/lib/utils';
 
 function FieldsSkeleton({ fields }: { fields: number }) {
     return (
@@ -51,6 +52,7 @@ export function FormPageSkeleton({
     panel = {},
     intro,
     actionsInHead = false,
+    className,
 }: {
     tabs?: number;
     layout?: 'rail' | 'tabs';
@@ -60,6 +62,7 @@ export function FormPageSkeleton({
     panel?: { sections?: number; fields?: number };
     intro?: ReactNode;
     actionsInHead?: boolean;
+    className?: string;
 }) {
     const { back = false, side = false, lead = false } = chrome;
 
@@ -70,13 +73,18 @@ export function FormPageSkeleton({
     const wide = width === 'wide';
 
     const tabBones = Array.from({ length: tabs }, (_, i) => (
-        <Bone key={i} slot="skeleton-form-tab" className="h-10 w-28 shrink-0 xl:w-full" />
+        <Bone
+            key={i}
+            slot="skeleton-form-tab"
+            className={cn('h-10 w-28 shrink-0', layout === 'rail' && 'xl:w-full')}
+        />
     ));
 
     return (
         <div role="status" aria-busy="true" aria-label={t('form')}>
             <HudFormPage
                 width={width}
+                className={className}
                 options={{ flat: true, sidePreview: false, actionsInHead }}
                 header={{
                     title: <Bone className="h-8 w-56" />,

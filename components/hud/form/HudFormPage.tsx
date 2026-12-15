@@ -73,8 +73,8 @@ export function HudFormPage({
                         {back.label}
                     </Link>
                 )}
-                <header className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-0">
-                    <h1 className="hud-sc text-2xl text-hud-ink">{title}</h1>
+                <header className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-0">
+                    <h1 className="hud-sc text-2xl text-hud-ink sm:max-w-full sm:shrink-0">{title}</h1>
                     {(aside || menu || (wide && side && sidePreview)) && (
                         <span className="flex items-center gap-2 text-xs text-hud-muted sm:text-sm sm:text-hud-soft">
                             {aside}

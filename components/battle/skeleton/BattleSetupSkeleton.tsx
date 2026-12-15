@@ -1,3 +1,4 @@
+import { BATTLE_SETUP_PAGE_CLASS } from '@/components/battle/setup/form/battle-form-tabs';
 import { Bone } from '@/components/common/skeleton';
 import { FormPageSkeleton } from '@/components/common/skeleton/FormPageSkeleton';
 
@@ -6,6 +7,7 @@ export function BattleSetupSkeleton({ edit = false }: { edit?: boolean }) {
     return (
         <FormPageSkeleton
             width="narrow"
+            className={BATTLE_SETUP_PAGE_CLASS}
             layout="tabs"
             tabs={4}
             actions={edit ? 2 : 3}
