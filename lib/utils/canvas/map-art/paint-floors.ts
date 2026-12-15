@@ -138,8 +138,6 @@ function paintRegions(env: PaintEnv, chunks: FloorChunks): void {
 function paintSoftEdges(env: PaintEnv, chunks: FloorChunks): void {
     const { map, grid, k, cellPx, clip, patterns } = env;
 
-    const metrics = gridMetrics(grid);
-
     for (let y = 0; y < map.rows; y++)
         for (let x = 0; x < map.cols; x++) {
             const a = { x, y };
@@ -166,7 +164,7 @@ function paintSoftEdges(env: PaintEnv, chunks: FloorChunks): void {
 
                 if (!other || other === code) continue;
 
-                paintStrip(env, key, metrics.cellRect(b), texture, patterns);
+                paintStrip(env, key, b, texture, patterns);
             }
         }
 }
@@ -212,7 +210,7 @@ export function edgeNoise(seed: string, x: number, y: number): number {
 function paintStrip(
     env: PaintEnv,
     key: string,
-    target: { x: number; y: number; width: number; height: number },
+    cell: GridPoint,
     texture: string,
     patterns: PaintEnv['patterns']
 ): void {
@@ -221,6 +219,8 @@ function paintStrip(
     const pattern = patterns.get(texture);
 
     if (!pattern) return;
+
+    const target = gridMetrics(grid).cellRect(cell);
 
     const [p, q] = edgeSegment(grid, key);
 
@@ -257,6 +257,9 @@ function paintStrip(
     });
 
     ctx.save();
+    ctx.beginPath();
+    addCellPath(ctx, grid, cell, k);
+    ctx.clip();
     ctx.fillStyle = pattern;
     ctx.globalAlpha = BAND_ALPHA;
 
