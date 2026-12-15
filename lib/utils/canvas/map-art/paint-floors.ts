@@ -175,10 +175,10 @@ const BAND_COUNT = 8;
 
 const BAND_ALPHA = 0.11;
 
-const BANDS = Array.from({ length: BAND_COUNT }, (_, i) => ({
-    depth: 1 - (i / BAND_COUNT) * 0.85,
-    alpha: BAND_ALPHA,
-}));
+const BAND_DEPTHS = Array.from(
+    { length: BAND_COUNT },
+    (_, i) => 1 - (i / BAND_COUNT) * 0.85
+);
 
 const SAMPLES = 8;
 
@@ -258,9 +258,9 @@ function paintStrip(
 
     ctx.save();
     ctx.fillStyle = pattern;
+    ctx.globalAlpha = BAND_ALPHA;
 
-    for (const band of BANDS) {
-        ctx.globalAlpha = band.alpha;
+    for (const bandDepth of BAND_DEPTHS) {
         ctx.beginPath();
         ctx.moveTo(p.x * k, p.y * k);
         ctx.lineTo(q.x * k, q.y * k);
@@ -269,7 +269,7 @@ function paintStrip(
             const { x, y, n, taper } = points[i];
 
             const off =
-                depth * band.depth * taper * (1 - NOISE + 2 * NOISE * n);
+                depth * bandDepth * taper * (1 - NOISE + 2 * NOISE * n);
 
             ctx.lineTo(x + nx * off, y + ny * off);
         }
