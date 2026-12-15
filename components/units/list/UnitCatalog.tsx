@@ -103,6 +103,7 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
                         campaignId={campaignId}
                         spellLookup={lookup}
                         open={isOpen(group.key)}
+                        leavingIds={list.leavingIds}
                         actions={{
                             onToggle: toggleOf(group.key),
                             onDeleteUnit: list.actions.deleteUnit,
