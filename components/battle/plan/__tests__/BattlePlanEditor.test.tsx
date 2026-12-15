@@ -118,6 +118,16 @@ describe('BattlePlanEditor', () => {
         ).toBeGreaterThan(0);
     });
 
+    it('shows a generic message for a non-ref issue', () => {
+        hooks.plan = planWith(newPlanTrigger('roundStart'));
+        hooks.issues = ['triggers.0.actions.0.text'];
+
+        mount();
+
+        expect(screen.queryByText(/Посилання на учасника/)).toBeNull();
+        expect(screen.getAllByText('Виправте підсвічені поля').length).toBeGreaterThan(0);
+    });
+
     it('keeps unsaved edits and offers a reload when the server triggers change', () => {
         const first = { ...newPlanTrigger('roundStart'), id: 't1' };
 

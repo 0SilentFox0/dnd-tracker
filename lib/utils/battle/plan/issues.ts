@@ -10,3 +10,6 @@ export function planIssuePaths(body: unknown): string[] {
         return Array.isArray(path) ? [path.join('.')] : [];
     });
 }
+
+export const isRefIssuePath = (path: string) =>
+    /(^|\.)participantIds?(\.\d+)?$/.test(path);
