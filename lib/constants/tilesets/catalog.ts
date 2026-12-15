@@ -13,6 +13,9 @@ interface Seed {
     assetFile?: string;
     assetUrl?: string;
     effectKind?: MapSpellEffect;
+    source?: TileDefinition['source'];
+    license?: string;
+    autotile?: TileDefinition['autotile'];
 }
 
 const ONE: Footprint = { cols: 1, rows: 1 };
@@ -157,6 +160,29 @@ const textureSeeds = (): Seed[] =>
         assetUrl: `${TEXTURE_DIR}/${key}.webp`,
     }));
 
+export const GENERATED_TEXTURES: readonly (readonly [
+    family: string,
+    layer: 'ground' | 'wallfill',
+    variants: number,
+])[] = [];
+
+const generatedTextureSeeds = (): Seed[] =>
+    GENERATED_TEXTURES.flatMap(([family, layer, variants]) =>
+        Array.from({ length: variants }, (_, i) => {
+            const key = `${family}-${i + 1}`;
+
+            return {
+                key,
+                layer,
+                assetFile: `${key}.webp`,
+                assetUrl: `${TEXTURE_DIR}/${key}.webp`,
+                source: 'generated' as const,
+                license: 'Proprietary generated asset',
+                autotile: layer === 'ground' ? 'ground-16' : 'none',
+            } satisfies Seed;
+        })
+    );
+
 const SEEDS: Seed[] = [
     ...LEGACY_GROUND,
     {
@@ -201,15 +227,18 @@ const SEEDS: Seed[] = [
         effectKind,
     })),
     ...textureSeeds(),
+    ...generatedTextureSeeds(),
 ];
 
 const assetOf = (key: string, layer: TileLayer): string =>
     `tiles_${layer === 'ground' ? key.replace(/-(\d+)$/, '_$1') : key}.png`;
 
-function toDefinition(seed: Seed, index: number): TileDefinition {
+export function toDefinition(seed: Seed, index: number): TileDefinition {
     const { key, layer, effectKind } = seed;
 
     const solid = layer === 'objects' && !seed.passable;
+
+    const source = seed.source ?? (seed.assetUrl ? 'cc0' : 'generated');
 
     return {
         id: index + 1,
@@ -221,15 +250,19 @@ function toDefinition(seed: Seed, index: number): TileDefinition {
                 ? null
                 : (seed.assetFile ?? assetOf(key, layer)),
         ...(seed.assetUrl && { assetUrl: seed.assetUrl }),
-        source: seed.assetUrl ? 'cc0' : 'generated',
-        license: seed.assetUrl
-            ? 'CC0 1.0 (ambientCG)'
-            : layer === 'effects'
-              ? 'Procedural CSS spell effect'
-              : 'Proprietary generated asset',
-        ...(seed.assetUrl && { attribution: 'ambientCG.com' }),
+        source,
+        license:
+            seed.license ??
+            (source === 'cc0'
+                ? 'CC0 1.0 (ambientCG)'
+                : layer === 'effects'
+                  ? 'Procedural CSS spell effect'
+                  : 'Proprietary generated asset'),
+        ...(source === 'cc0' && { attribution: 'ambientCG.com' }),
         footprint: seed.footprint ?? ONE,
-        autotile: layer === 'ground' && !seed.assetUrl ? 'ground-16' : 'none',
+        autotile:
+            seed.autotile ??
+            (layer === 'ground' && !seed.assetUrl ? 'ground-16' : 'none'),
         blocks: solid,
         blocksSight: solid,
         ...(effectKind && { effectKind }),

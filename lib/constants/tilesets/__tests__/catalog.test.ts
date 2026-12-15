@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     TILE_CATALOG,
     tileDefinition,
+    toDefinition,
     validateTileIdsForLayer,
 } from '../catalog';
 import snapshot from './catalog-snapshot.json';
@@ -54,6 +55,30 @@ describe('tile catalog', () => {
             edgeArt: 7,
             effects: 11,
         });
+    });
+
+    it('keeps the first 154 entries identical to the snapshot', () => {
+        expect(TILE_CATALOG.slice(0, 154)).toEqual(snapshot.slice(0, 154));
+    });
+
+    it('does not mark an explicitly generated texture as cc0', () => {
+        const def = toDefinition(
+            {
+                key: 'x-1',
+                layer: 'ground',
+                assetFile: 'x-1.webp',
+                assetUrl: '/assets/textures/x-1.webp',
+                source: 'generated',
+                license: 'Proprietary generated asset',
+                autotile: 'ground-16',
+            },
+            0
+        );
+
+        expect(def.source).toBe('generated');
+        expect(def.license).toBe('Proprietary generated asset');
+        expect(def.autotile).toBe('ground-16');
+        expect(def).not.toHaveProperty('attribution');
     });
 
     it('has Ukrainian and English labels for every tile', () => {
