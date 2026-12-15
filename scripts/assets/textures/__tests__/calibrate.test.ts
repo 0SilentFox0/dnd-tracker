@@ -61,6 +61,10 @@ const EXCEPTIONS: Record<string, string> = {
     'tiles_wall-wood.png': 'seam',
     'floor-marble006.webp': 'luma',
     'floor-tiles074.webp': 'seam,sigma',
+    // photographic ambientCG tiles: tileable, but opposite-edge difference exceeds the AI-tile seam limit
+    'cracked-earth-3.webp': 'seam',
+    'ruins-floor-1.webp': 'seam',
+    'ruins-floor-2.webp': 'seam',
 };
 
 

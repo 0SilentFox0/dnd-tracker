@@ -37,7 +37,7 @@ async function main(): Promise<number> {
     const rows = parseTextureCsv(readFileSync(CSV, 'utf8'));
 
     const todo = rows.filter(
-        (r) => r.source === 'flux' && (!only || only.includes(r.key))
+        (r) => !only || only.includes(r.key)
     );
 
     mkdirSync(OUT, { recursive: true });
