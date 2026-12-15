@@ -167,9 +167,9 @@ describe('BattleList', () => {
 
         fireEvent.click(clears[clears.length - 1]);
 
-        expect(
-            (screen.getByRole('searchbox') as HTMLInputElement).value
-        ).toBe('');
+        expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe(
+            ''
+        );
     });
 
     it('marks the first card with the tour anchor', () => {

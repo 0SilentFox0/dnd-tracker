@@ -45,7 +45,17 @@ export function useDeleteBattleCard(
                 }),
             onError: () => void notify(t('form.notify.deleteFailed')),
         });
-    }, [battleId, confirm, remove, router, notify, fade, onRemoved, t, tActions]);
+    }, [
+        battleId,
+        confirm,
+        remove,
+        router,
+        notify,
+        fade,
+        onRemoved,
+        t,
+        tActions,
+    ]);
 
     return { isDeleting: remove.isPending, leaving, onDelete };
 }

@@ -32,7 +32,9 @@ export function BattleList({
 }) {
     const t = useTranslations('battleSetup.list');
 
-    const [removedIds, setRemovedIds] = useState<ReadonlySet<string>>(new Set());
+    const [removedIds, setRemovedIds] = useState<ReadonlySet<string>>(
+        new Set()
+    );
 
     const battles = useMemo(
         () => allBattles.filter((b) => !removedIds.has(b.id)),
@@ -164,7 +166,7 @@ export function BattleList({
                                 key={b.id}
                                 battle={b}
                                 campaignId={campaignId}
-                            onRemoved={onRemoved}
+                                onRemoved={onRemoved}
                                 data-tour={tour(b.id)}
                             />
                         ))}

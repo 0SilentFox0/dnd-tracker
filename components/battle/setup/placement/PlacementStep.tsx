@@ -44,7 +44,10 @@ function zoneAnnouncement(e: NonNullable<ZoneKeyEvent>) {
         case 'cursor':
             return ['announce.cell', { x: e.x + 1, y: e.y + 1 }] as const;
         case 'anchor':
-            return ['zones.announce.anchor', { x: e.x + 1, y: e.y + 1 }] as const;
+            return [
+                'zones.announce.anchor',
+                { x: e.x + 1, y: e.y + 1 },
+            ] as const;
         case 'added':
             return ['zones.announce.added', { w: e.w, h: e.h }] as const;
         case 'cancelled':
@@ -122,8 +125,7 @@ export function PlacementStep({
 
     const { cursor } = input;
 
-    const hint =
-        cursor && selected ? placement.hint(cursor, selected) : null;
+    const hint = cursor && selected ? placement.hint(cursor, selected) : null;
 
     const selectedAt = selected ? positions[selected] : null;
 
@@ -142,7 +144,11 @@ export function PlacementStep({
         const at = cursor ?? selectedAt;
 
         if (!selected || !at)
-            return { selectedId: selected, zones: map?.startZones, hideHud: true };
+            return {
+                selectedId: selected,
+                zones: map?.startZones,
+                hideHud: true,
+            };
 
         const mark: BattleMapMark = selectedAt
             ? hint === 'outside-zone'
@@ -168,14 +174,17 @@ export function PlacementStep({
                       onTokenClick: input.map.tokenClick,
                       onCellHover: input.map.hover,
                   },
-        [zoning, zones.paint, input.map.placeAt, input.map.tokenClick, input.map.hover]
+        [
+            zoning,
+            zones.paint,
+            input.map.placeAt,
+            input.map.tokenClick,
+            input.map.hover,
+        ]
     );
 
     const wrapper = useMemo(
-        () =>
-            zoning
-                ? { onKeyDown: zoneKeys.onKeyDown }
-                : input.wrapper,
+        () => (zoning ? { onKeyDown: zoneKeys.onKeyDown } : input.wrapper),
         [zoning, zoneKeys.onKeyDown, input.wrapper]
     );
 
@@ -195,18 +204,18 @@ export function PlacementStep({
     const announcement = zoneNote
         ? t(zoneNote[0], zoneNote[1])
         : placedAt
-        ? t('announce.placed', {
-              name: faces.get(placedAt.key)?.name ?? '',
-              x: placedAt.cell.x + 1,
-              y: placedAt.cell.y + 1,
-          })
-        : input.announceCell
-          ? t('announce.cell', {
-                x: input.announceCell.x + 1,
-                y: input.announceCell.y + 1,
-            }) +
-            (hint === 'outside-zone' ? ` ${t('announce.outsideZone')}` : '')
-          : '';
+          ? t('announce.placed', {
+                name: faces.get(placedAt.key)?.name ?? '',
+                x: placedAt.cell.x + 1,
+                y: placedAt.cell.y + 1,
+            })
+          : input.announceCell
+            ? t('announce.cell', {
+                  x: input.announceCell.x + 1,
+                  y: input.announceCell.y + 1,
+              }) +
+              (hint === 'outside-zone' ? ` ${t('announce.outsideZone')}` : '')
+            : '';
 
     const placedCount = slots.length - unplaced.length;
 

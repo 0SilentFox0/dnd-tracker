@@ -47,7 +47,9 @@ export function UnplacedTray({
 
                 return (
                     <section key={side} aria-label={t(`side.${side}`)}>
-                        <h4 className="hud-label mb-1.5">{t(`side.${side}`)}</h4>
+                        <h4 className="hud-label mb-1.5">
+                            {t(`side.${side}`)}
+                        </h4>
                         <ul className="flex flex-wrap gap-2">
                             {items.map((s) => {
                                 const face = faces.get(s.key);
@@ -82,14 +84,18 @@ export function UnplacedTray({
                                             >
                                                 {face?.avatar ? (
                                                     <Image
-                                                        src={toMediaUrl(face.avatar)}
+                                                        src={toMediaUrl(
+                                                            face.avatar
+                                                        )}
                                                         alt=""
                                                         fill
                                                         sizes={`${TOKEN_PX}px`}
                                                         className="object-cover"
                                                     />
                                                 ) : (
-                                                    name.slice(0, 2)
+                                                    <span aria-hidden>
+                                                        {name.slice(0, 2)}
+                                                    </span>
                                                 )}
                                             </span>
                                             <span

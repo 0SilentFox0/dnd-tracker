@@ -268,8 +268,7 @@ function paintStrip(
         for (let i = SAMPLES; i >= 0; i--) {
             const { x, y, n, taper } = points[i];
 
-            const off =
-                depth * bandDepth * taper * (1 - NOISE + 2 * NOISE * n);
+            const off = depth * bandDepth * taper * (1 - NOISE + 2 * NOISE * n);
 
             ctx.lineTo(x + nx * off, y + ny * off);
         }
