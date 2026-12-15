@@ -353,7 +353,12 @@
     "cancel": "Cancel",
     "accept": "Accept",
     "apply": "Apply",
-    "villageHint": "A village needs a road and a terrain with settlements (meadow or snow).",
+    "adjusted": {
+      "road": "Road switched on for the village.",
+      "biome": "Terrain switched to “{biome}” for the village.",
+      "siteRoad": "Village removed: it needs a road.",
+      "siteBiome": "Village removed: “{biome}” has no villages."
+    },
     "issues": {
       "gridNotSquare": "The generator only works on a square grid.",
       "sizeOutOfRange": "The map side must be between 4 and 60 cells.",

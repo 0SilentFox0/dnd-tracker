@@ -3,16 +3,14 @@
 import { useMemo, useReducer } from 'react';
 
 import {
-    availableSites,
     GEN_DEFAULT_DIMS,
     GEN_DEFAULTS,
     GEN_SIDE,
-    GEN_SITES,
+    type GenAdjustment,
     generateOpenMap,
     type GenIssue,
     type GenParams,
-    type GenSite,
-    normalizeGenParams,
+    resolveGenPatch,
     validateGenParams,
 } from '@/lib/utils/battle/map-art/generate';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
@@ -32,6 +30,7 @@ interface State {
     params: GenParams;
     dims: MapDims;
     revision: number;
+    adjusted: GenAdjustment[];
 }
 
 type Action =
@@ -47,29 +46,27 @@ function reducer(state: State, action: Action): State {
 
     switch (action.type) {
         case 'patch': {
-            const { patch } = action;
-
-            const params = normalizeGenParams({
-                ...state.params,
-                ...patch,
-                ...(patch.site === 'village' &&
-                    patch.road === undefined && { road: true }),
-            });
+            const { params, adjusted } = resolveGenPatch(
+                state.params,
+                action.patch
+            );
 
             return sameParams(params, state.params)
                 ? state
-                : { ...state, revision, params };
+                : { ...state, revision, params, adjusted };
         }
         case 'seed':
             return {
                 ...state,
                 revision,
+                adjusted: [],
                 params: { ...state.params, seed: action.seed >>> 0 },
             };
         case 'dims':
             return {
                 ...state,
                 revision,
+                adjusted: [],
                 dims: { ...state.dims, ...action.side },
             };
     }
@@ -96,6 +93,7 @@ export function useMapGenerator({
               }
             : GEN_DEFAULT_DIMS,
         revision: 0,
+        adjusted: [],
     }));
 
     const { params, revision } = state;
@@ -121,16 +119,6 @@ export function useMapGenerator({
         };
     }, [params, dims, enabled]);
 
-    const { biome } = params;
-
-    const sites = useMemo(() => {
-        const open = availableSites({ biome, road: true });
-
-        return Object.fromEntries(
-            GEN_SITES.map((s) => [s, open.includes(s)])
-        ) as Record<GenSite, boolean>;
-    }, [biome]);
-
     const actions = useMemo(
         () => ({
             patch: (patch: Partial<Omit<GenParams, 'seed'>>) =>
@@ -149,11 +137,11 @@ export function useMapGenerator({
         () => ({
             params,
             size: { dims, editable },
-            sites,
+            adjusted: state.adjusted,
             draft: { ...result, revision } satisfies GeneratorDraft,
             actions,
         }),
-        [params, dims, editable, sites, result, revision, actions]
+        [params, dims, editable, state.adjusted, result, revision, actions]
     );
 }
 

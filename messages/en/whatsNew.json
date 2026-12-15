@@ -1,4 +1,8 @@
 {
+  "2026-12-16-map-gen-village": {
+    "title": "Village in the generator",
+    "body": "The village is always available in the map generator. It picks the road and terrain itself and shows what it changed."
+  },
   "2026-12-15-move-outline-color": {
     "title": "Move outline colour",
     "body": "The DM picks the turn outline colour on the map, shared by all players."
