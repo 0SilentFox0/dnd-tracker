@@ -34,6 +34,7 @@ describe('MapLibraryList', () => {
             createDialog: { open: false, setOpen: vi.fn(), isPending: false },
             catalog: { open: false, setOpen: vi.fn(), isPending: false },
             isLoading: false,
+            leavingIds: new Set<string>(),
         } as never);
         await renderWithIntl(<MapLibraryList campaignId="c1" />, {
             locale: 'en',
@@ -75,6 +76,7 @@ describe('MapLibraryList', () => {
             createDialog: { open: false, setOpen: vi.fn(), isPending: false },
             catalog: { open: false, setOpen: vi.fn(), isPending: false },
             isLoading: false,
+            leavingIds: new Set<string>(),
         } as never);
 
         const { container } = await renderWithIntl(

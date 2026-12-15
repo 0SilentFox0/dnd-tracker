@@ -5,6 +5,7 @@ import {
     mapFogSchema,
     mapLightSchema,
     mapMotionSchema,
+    mapMoveColorSchema,
     mapTerrainSchema,
     mapUpdateSchema,
     mapWallsSchema,
@@ -118,6 +119,17 @@ export const MAP_OPERATIONS: Record<string, Loader> = {
             );
 
             return { schema: mapMotionSchema, mutate: mapMotionMutation };
+        },
+    }),
+    'map-move-color': operation({
+        access: DM,
+        rateLimitScope: 'mapMoveColor',
+        load: async () => {
+            const { mapMoveColorMutation } = await import(
+                '@/lib/server/battles/mutations/map-move-color/map-move-color-mutation'
+            );
+
+            return { schema: mapMoveColorSchema, mutate: mapMoveColorMutation };
         },
     }),
     'map-light': operation({

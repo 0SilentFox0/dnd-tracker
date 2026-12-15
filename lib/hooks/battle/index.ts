@@ -104,6 +104,10 @@ export {
     useMapMotionTool,
 } from './map-tools/useMapMotionTool';
 export {
+    type MapMoveColorTool,
+    useMapMoveColorTool,
+} from './map-tools/useMapMoveColorTool';
+export {
     type MapTerrainTool,
     MAX_BARRIER_ROUNDS,
     type StateEdgeSource,

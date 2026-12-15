@@ -8,6 +8,7 @@ const state = (open: Partial<PaletteState> = {}): PaletteState => ({
     weather: false,
     light: false,
     motion: false,
+    moveColor: false,
     background: false,
     fog: false,
     ...open,

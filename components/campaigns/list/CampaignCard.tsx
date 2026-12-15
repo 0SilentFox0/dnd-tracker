@@ -25,7 +25,9 @@ export function CampaignCard({
 }: CampaignCardProps) {
     const t = useTranslations('campaigns.card');
 
-    const { removed, ask, isPending } = useDeleteCampaignCard(campaign);
+    const { removed, gone, ask, isPending } = useDeleteCampaignCard(campaign);
+
+    if (gone) return null;
 
     return (
         <HudCard

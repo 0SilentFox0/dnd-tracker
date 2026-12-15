@@ -1,4 +1,12 @@
 {
+  "2026-12-15-move-outline-color": {
+    "title": "Move outline colour",
+    "body": "The DM picks the turn outline colour on the map, shared by all players."
+  },
+  "2026-12-14-save-states": {
+    "title": "Saving and deleting",
+    "body": "Delete a campaign from its card, Save buttons show their status, and deleted cards fade out smoothly."
+  },
   "2026-12-14-battle-pre-placement": {
     "title": "Pre-battle placement",
     "body": "Battle setup has a new Placement tab: place heroes and creatures on the map, draw start zones for the party and enemies (own maps), or auto-place. Everything is applied when the battle starts; players see nothing before it."

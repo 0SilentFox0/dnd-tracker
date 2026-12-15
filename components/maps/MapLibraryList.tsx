@@ -95,6 +95,9 @@ export function MapLibraryList({ campaignId }: { campaignId: string }) {
                         {maps.map((map) => (
                             <HudCard
                                 key={map.id}
+                                state={{
+                                    leaving: library.leavingIds.has(map.id),
+                                }}
                                 link={{
                                     href: editorHref(map.id),
                                     label: map.name,

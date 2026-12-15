@@ -77,6 +77,28 @@ describe('BattleMap', () => {
         ).not.toBeNull();
     });
 
+    it('applies the DM move colour as --reach-stroke and leaves the theme otherwise', () => {
+        const themed = render(<BattleMap map={square} participants={[]} />);
+
+        const clip = (c: HTMLElement) =>
+            c.querySelector('[data-fx-clip]') as HTMLElement;
+
+        expect(
+            clip(themed.container).style.getPropertyValue('--reach-stroke')
+        ).toBe('');
+
+        const coloured = render(
+            <BattleMap
+                map={{ ...square, moveColor: '#38d6e8' }}
+                participants={[]}
+            />
+        );
+
+        expect(
+            clip(coloured.container).style.getPropertyValue('--reach-stroke')
+        ).toBe('#38d6e8');
+    });
+
     it('uses a fixed camera viewport for maps that grow beyond the tap size', () => {
         avail = { width: 375, height: 600 };
 
@@ -736,9 +758,9 @@ describe('BattleMap', () => {
                 ?.textContent;
         };
 
-        expect(wall.getAttribute('fill')).toBe('rgba(0,0,0,.6)');
+        expect(wall.getAttribute('fill')).toBe('rgba(56,42,30,.18)');
         expect(barrier.querySelectorAll('path')[0].getAttribute('fill')).toBe(
-            'rgba(0,0,0,.75)'
+            'rgba(0,0,0,.45)'
         );
         expect(
             barrier.querySelectorAll('path')[1].getAttribute('fill')

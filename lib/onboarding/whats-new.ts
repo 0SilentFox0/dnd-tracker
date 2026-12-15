@@ -5,7 +5,17 @@ import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
-    { id: '2026-12-14-battle-pre-placement', date: '2026-12-14', audience: 'dm' },
+    {
+        id: '2026-12-15-move-outline-color',
+        date: '2026-12-15',
+        audience: 'all',
+    },
+    { id: '2026-12-14-save-states', date: '2026-12-14', audience: 'all' },
+    {
+        id: '2026-12-14-battle-pre-placement',
+        date: '2026-12-14',
+        audience: 'dm',
+    },
     { id: '2026-12-14-map-toolbar', date: '2026-12-14', audience: 'dm' },
     { id: '2026-12-14-battle-polish', date: '2026-12-14', audience: 'all' },
     { id: '2026-12-13-torch-end-turn', date: '2026-12-13', audience: 'all' },

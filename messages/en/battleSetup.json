@@ -395,7 +395,8 @@
     }
   },
   "placement": {
-    "needMapAndRoster": "Add a map and a roster first",
+    "needMap": "Add a battle map first",
+    "needRoster": "Add participants to the battle first",
     "toolbar": "Placement",
     "auto": "Place automatically",
     "autoLoading": "The map is still loading",

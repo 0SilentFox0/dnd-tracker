@@ -81,6 +81,15 @@ export function applyMotion(
     return motion ? { ...rest, motion } : rest;
 }
 
+export function applyMoveColor(
+    map: BattleMapConfig,
+    color: string | null
+): BattleMapConfig {
+    const { moveColor: _previous, ...rest } = map;
+
+    return color ? { ...rest, moveColor: color.toLowerCase() } : rest;
+}
+
 export function applyBackground(
     map: BattleMapConfig,
     url: string | null

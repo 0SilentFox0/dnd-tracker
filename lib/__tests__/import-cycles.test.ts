@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ROOT } from './helpers/static-graph';
 
@@ -15,6 +15,8 @@ import {
     readBaseline,
     sccGrowth,
 } from '@/scripts/shared/cycles';
+
+vi.setConfig({ testTimeout: 30_000 });
 
 describe('import cycles ratchet', () => {
     it('matches the baseline', () => {

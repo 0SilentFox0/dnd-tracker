@@ -3,10 +3,12 @@ import {
     blockedSprite,
     cellBox,
     type PaintEnv,
+    type PixelRect,
     TEXTURE_PX,
     touchesBox,
 } from './assets';
 
+import { BLOCKED_LOOK } from '@/lib/constants/map-art/blocked-look';
 import { floorMaterial } from '@/lib/constants/map-art/materials';
 import {
     edgeCellsOf,
@@ -16,27 +18,35 @@ import {
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { HEX_H, hexCenter, hexVertices } from '@/lib/utils/battle/grid/hex';
 import { gridMetrics } from '@/lib/utils/battle/grid/layout';
-import { decodeFloors, type FloorChunks } from '@/lib/utils/battle/map-art/floors';
+import {
+    decodeFloors,
+    type FloorChunks,
+} from '@/lib/utils/battle/map-art/floors';
 import { floorRegionSeeds } from '@/lib/utils/battle/map-art/regions';
 import { CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { seedHash } from '@/lib/utils/battle/tiles/variant';
 import type { GridKind, GridPoint } from '@/types/battle-grid';
 
-const STRIP = 0.3;
+const STRIP = 0.4;
 
-const NOISE = 0.08;
+const NOISE = 0.55;
+
+const TAPER_MIN = 0.3;
 
 function codeAt(chunks: FloorChunks, x: number, y: number): number {
     if (x < 0 || y < 0) return 0;
 
     return (
-        chunks[chunkKey(Math.floor(x / CHUNK_SIDE), Math.floor(y / CHUNK_SIDE))]?.[
-            (y % CHUNK_SIDE) * CHUNK_SIDE + (x % CHUNK_SIDE)
-        ] ?? 0
+        chunks[
+            chunkKey(Math.floor(x / CHUNK_SIDE), Math.floor(y / CHUNK_SIDE))
+        ]?.[(y % CHUNK_SIDE) * CHUNK_SIDE + (x % CHUNK_SIDE)] ?? 0
     );
 }
 
-export function cellPoints(grid: GridKind, p: GridPoint): { x: number; y: number }[] {
+export function cellPoints(
+    grid: GridKind,
+    p: GridPoint
+): { x: number; y: number }[] {
     if (grid === 'hex') return hexVertices(p);
 
     const r = gridMetrics(grid).cellRect(p);
@@ -49,7 +59,12 @@ export function cellPoints(grid: GridKind, p: GridPoint): { x: number; y: number
     ];
 }
 
-function addCellPath(ctx: ArtCtx, grid: GridKind, p: GridPoint, k: number): void {
+function addCellPath(
+    ctx: ArtCtx,
+    grid: GridKind,
+    p: GridPoint,
+    k: number
+): void {
     cellPoints(grid, p).forEach((v, i) => {
         if (i === 0) ctx.moveTo(v.x * k, v.y * k);
         else ctx.lineTo(v.x * k, v.y * k);
@@ -144,7 +159,8 @@ function paintSoftEdges(env: PaintEnv, chunks: FloorChunks): void {
 
                 const b = c0.x === x && c0.y === y ? c1 : c0;
 
-                if (b.x < 0 || b.y < 0 || b.x >= map.cols || b.y >= map.rows) continue;
+                if (b.x < 0 || b.y < 0 || b.x >= map.cols || b.y >= map.rows)
+                    continue;
 
                 const other = codeAt(chunks, b.x, b.y);
 
@@ -155,6 +171,44 @@ function paintSoftEdges(env: PaintEnv, chunks: FloorChunks): void {
         }
 }
 
+const BAND_COUNT = 8;
+
+const BAND_ALPHA = 0.11;
+
+const BAND_DEPTHS = Array.from(
+    { length: BAND_COUNT },
+    (_, i) => 1 - (i / BAND_COUNT) * 0.85
+);
+
+const SAMPLES = 8;
+
+const LATTICE = 0.35;
+
+function lattice(seed: string, ix: number, iy: number): number {
+    return (seedHash(`${seed}:${ix}:${iy}`) % 1000) / 1000;
+}
+
+const smooth = (t: number): number => t * t * (3 - 2 * t);
+
+export function edgeNoise(seed: string, x: number, y: number): number {
+    const ix = Math.floor(x);
+
+    const iy = Math.floor(y);
+
+    const fx = smooth(x - ix);
+
+    const fy = smooth(y - iy);
+
+    const top =
+        lattice(seed, ix, iy) * (1 - fx) + lattice(seed, ix + 1, iy) * fx;
+
+    const bottom =
+        lattice(seed, ix, iy + 1) * (1 - fx) +
+        lattice(seed, ix + 1, iy + 1) * fx;
+
+    return top * (1 - fy) + bottom * fy;
+}
+
 function paintStrip(
     env: PaintEnv,
     key: string,
@@ -162,7 +216,7 @@ function paintStrip(
     texture: string,
     patterns: PaintEnv['patterns']
 ): void {
-    const { ctx, grid, k, cellPx } = env;
+    const { ctx, grid, k, cellPx, seed } = env;
 
     const pattern = patterns.get(texture);
 
@@ -185,33 +239,77 @@ function paintStrip(
 
     const depth = STRIP * cellPx;
 
+    const step = cellPx * LATTICE;
+
+    const points = Array.from({ length: SAMPLES + 1 }, (_, i) => {
+        const t = i / SAMPLES;
+
+        const x = (p.x + (q.x - p.x) * t) * k;
+
+        const y = (p.y + (q.y - p.y) * t) * k;
+
+        return {
+            x,
+            y,
+            n: edgeNoise(`${seed}:edge`, x / step, y / step),
+            taper: TAPER_MIN + (1 - TAPER_MIN) * Math.sin(Math.PI * t),
+        };
+    });
+
     ctx.save();
-    ctx.globalAlpha = 0.85;
     ctx.fillStyle = pattern;
-    ctx.beginPath();
-    ctx.moveTo(p.x * k, p.y * k);
-    ctx.lineTo(q.x * k, q.y * k);
+    ctx.globalAlpha = BAND_ALPHA;
 
-    for (let i = 5; i >= 0; i--) {
-        const t = i / 5;
+    for (const bandDepth of BAND_DEPTHS) {
+        ctx.beginPath();
+        ctx.moveTo(p.x * k, p.y * k);
+        ctx.lineTo(q.x * k, q.y * k);
 
-        const noise = ((seedHash(`${key}:${i}`) % 1000) / 1000 - 0.5) * 2 * NOISE * cellPx;
+        for (let i = SAMPLES; i >= 0; i--) {
+            const { x, y, n, taper } = points[i];
 
-        const off = depth + noise;
+            const off = depth * bandDepth * taper * (1 - NOISE + 2 * NOISE * n);
 
-        ctx.lineTo(
-            (p.x + (q.x - p.x) * t) * k + nx * off,
-            (p.y + (q.y - p.y) * t) * k + ny * off
-        );
+            ctx.lineTo(x + nx * off, y + ny * off);
+        }
+
+        ctx.closePath();
+        ctx.fill();
     }
 
-    ctx.closePath();
+    ctx.restore();
+}
+
+function paintBlockedCell(
+    env: PaintEnv,
+    cell: GridPoint,
+    box: PixelRect
+): void {
+    const { ctx, grid, k, cellPx } = env;
+
+    ctx.save();
+    ctx.beginPath();
+    addCellPath(ctx, grid, cell, k);
+    ctx.fillStyle = BLOCKED_LOOK.fill;
     ctx.fill();
+    ctx.clip();
+    ctx.strokeStyle = BLOCKED_LOOK.hatch;
+    ctx.lineWidth = Math.max(1, cellPx * BLOCKED_LOOK.width);
+    ctx.beginPath();
+
+    const gap = cellPx * BLOCKED_LOOK.spacing * Math.SQRT2;
+
+    for (let d = -box.height; d < box.width; d += gap) {
+        ctx.moveTo(box.x + d, box.y);
+        ctx.lineTo(box.x + d + box.height, box.y + box.height);
+    }
+
+    ctx.stroke();
     ctx.restore();
 }
 
 function paintBlocked(env: PaintEnv): void {
-    const { ctx, scene, grid, k, clip, assets, cellPx } = env;
+    const { ctx, scene, grid, k, clip, assets } = env;
 
     for (const [key, material] of Object.entries(scene.blocked)) {
         const cell = parseCellKey(key);
@@ -225,17 +323,7 @@ function paintBlocked(env: PaintEnv): void {
         const image = sprite ? assets.get(sprite) : undefined;
 
         if (material === null || !sprite) {
-            ctx.save();
-            ctx.globalAlpha = 0.55;
-            ctx.fillStyle = '#000000';
-            ctx.beginPath();
-            addCellPath(ctx, grid, cell, k);
-            ctx.fill();
-            ctx.globalAlpha = 1;
-            ctx.strokeStyle = '#000000';
-            ctx.lineWidth = Math.max(1, cellPx * 0.03);
-            ctx.stroke();
-            ctx.restore();
+            paintBlockedCell(env, cell, box);
 
             continue;
         }
@@ -247,7 +335,13 @@ function paintBlocked(env: PaintEnv): void {
 
             const side = HEX_H * k;
 
-            ctx.drawImage(image, c.x * k - side / 2, c.y * k - side / 2, side, side);
+            ctx.drawImage(
+                image,
+                c.x * k - side / 2,
+                c.y * k - side / 2,
+                side,
+                side
+            );
         } else ctx.drawImage(image, box.x, box.y, box.width, box.height);
     }
 }

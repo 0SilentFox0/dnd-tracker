@@ -40,6 +40,7 @@ export type DmToolId =
     | 'background'
     | 'updateMap'
     | 'motion'
+    | 'moveColor'
     | 'modeTools'
     | 'weather'
     | 'light'
@@ -106,6 +107,7 @@ export const DM_TOOLS: readonly DmToolDef[] = [
         'background',
         'updateMap',
         'motion',
+        'moveColor',
         'modeTools',
     ]),
     ...def('atmosphere', 'simple', ['playerView']),

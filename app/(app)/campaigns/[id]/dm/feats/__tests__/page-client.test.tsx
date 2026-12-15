@@ -35,6 +35,7 @@ function setList(over: Record<string, unknown> = {}) {
         feats: [feat],
         all: [feat],
         isLoading: false,
+        leavingIds: new Set<string>(),
         stats: { feats: 5, types: 2, repeatable: 1 },
         search: {
             query: { value: '', set: h.setQuery },

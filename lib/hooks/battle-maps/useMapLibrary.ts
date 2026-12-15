@@ -57,6 +57,7 @@ export function useMapLibrary(campaignId: string) {
         query,
         maps: list.items,
         isLoading: list.isLoading,
+        leavingIds: list.leavingIds,
         createDialog: {
             ...list.createDialog,
             isPending: mutations.create.isPending,

@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ArtAssets, ArtCtx } from '../assets';
+import { edgeNoise } from '../paint-floors';
 import { chunkPixelRect, paintScene } from '../paint-scene';
 
-import { DEFAULT_ART, FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
+import {
+    DEFAULT_ART,
+    FLOOR_MATERIALS,
+} from '@/lib/constants/map-art/materials';
 import { encodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
 
@@ -36,7 +40,11 @@ const assets: ArtAssets = { get: () => ({}) as CanvasImageSource };
 
 const map = { cols: 4, rows: 4, gridType: 'square' } as const;
 
-const paint = (ctx: ReturnType<typeof context>, scene = emptyScene(), extra = {}) =>
+const paint = (
+    ctx: ReturnType<typeof context>,
+    scene = emptyScene(),
+    extra = {}
+) =>
     paintScene(ctx as unknown as ArtCtx, {
         scene,
         map,
@@ -54,7 +62,8 @@ describe('paintScene', () => {
 
         const cells = new Uint16Array(256);
 
-        for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) cells[y * 16 + x] = DEFAULT_ART.floor;
+        for (let y = 0; y < 4; y++)
+            for (let x = 0; x < 4; x++) cells[y * 16 + x] = DEFAULT_ART.floor;
 
         scene.floors = encodeFloors({ '0:0': cells });
 
@@ -135,10 +144,22 @@ describe('paintScene', () => {
         const scene = emptyScene();
 
         scene.ambient = { tint: '#000000', darkness: 0.6 };
-        scene.lights = [{ id: 'a', x: 100, y: 100, radius: 200, color: '#ffaa00', intensity: 1 }];
+        scene.lights = [
+            {
+                id: 'a',
+                x: 100,
+                y: 100,
+                radius: 200,
+                color: '#ffaa00',
+                intensity: 1,
+            },
+        ];
 
         paint(ctx, scene, {
-            createLayer: () => ({ ctx: layer, canvas: {} as CanvasImageSource }),
+            createLayer: () => ({
+                ctx: layer,
+                canvas: {} as CanvasImageSource,
+            }),
         });
 
         expect(layer.createRadialGradient).not.toHaveBeenCalled();
@@ -149,14 +170,22 @@ describe('paintScene', () => {
 
 describe('chunkPixelRect', () => {
     it('clamps to the map', () => {
-        const r = chunkPixelRect(0, 0, { cols: 48, rows: 48, gridType: 'square' }, 64, 1);
+        const r = chunkPixelRect(
+            0,
+            0,
+            { cols: 48, rows: 48, gridType: 'square' },
+            64,
+            1
+        );
 
         expect(r.x).toBe(0);
         expect(r.width).toBe(17 * 64);
     });
 
     it('leaves animated floor cells unpainted when skipAnimated is set', () => {
-        const lava = FLOOR_MATERIALS.find((m) => m.key === 'floor-lava004')!.code;
+        const lava = FLOOR_MATERIALS.find(
+            (m) => m.key === 'floor-lava004'
+        )!.code;
 
         const scene = emptyScene();
 
@@ -177,7 +206,9 @@ describe('chunkPixelRect', () => {
         expect(skipped.fill).not.toHaveBeenCalled();
     });
     it('skips the texture bleed between different materials when hardEdges is set', () => {
-        const lava = FLOOR_MATERIALS.find((m) => m.key === 'floor-lava004')!.code;
+        const lava = FLOOR_MATERIALS.find(
+            (m) => m.key === 'floor-lava004'
+        )!.code;
 
         const cells = new Uint16Array(256);
 
@@ -198,6 +229,51 @@ describe('chunkPixelRect', () => {
 
         paint(hard, sceneOf(true), { skipAnimated: true });
 
-        expect(soft.fill.mock.calls.length).toBeGreaterThan(hard.fill.mock.calls.length);
+        expect(soft.fill.mock.calls.length).toBeGreaterThan(
+            hard.fill.mock.calls.length
+        );
+    });
+
+    it('feathers a soft edge with several fading bands, deterministically', () => {
+        const cells = new Uint16Array(256);
+
+        cells[0] = DEFAULT_ART.floor;
+        cells[1] = FLOOR_MATERIALS.find(
+            (m) => m.code !== DEFAULT_ART.floor && !m.animation
+        )!.code;
+
+        const scene = {
+            ...emptyScene(),
+            floors: encodeFloors({ '0:0': cells }),
+        };
+
+        const a = context();
+
+        const b = context();
+
+        paint(a, scene);
+        paint(b, scene);
+
+        expect(a.lineTo.mock.calls).toEqual(b.lineTo.mock.calls);
+        expect(a.fill.mock.calls.length).toBeGreaterThanOrEqual(2 + 8);
+    });
+
+    it('draws blocked cells as a light hatch instead of a black square', () => {
+        const scene = { ...emptyScene(), blocked: { '1:1': null } };
+
+        const ctx = context();
+
+        paint(ctx, scene);
+
+        expect(ctx.clip).toHaveBeenCalled();
+        expect(ctx.stroke).toHaveBeenCalledTimes(1);
+    });
+
+    it('edge noise is stable and bounded', () => {
+        const n = edgeNoise('s', 3.4, 7.9);
+
+        expect(n).toBe(edgeNoise('s', 3.4, 7.9));
+        expect(n).toBeGreaterThanOrEqual(0);
+        expect(n).toBeLessThanOrEqual(1);
     });
 });

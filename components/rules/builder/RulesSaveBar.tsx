@@ -35,12 +35,20 @@ function UnsavedStatus() {
 }
 
 /** Discard + Save; disabled while the draft is clean */
-export function RulesSaveActions({ status }: { status?: boolean }) {
+export function RulesSaveActions({
+    status,
+    saveStatus: external,
+}: {
+    status?: boolean;
+    saveStatus?: ReturnType<typeof useSaveStatus>;
+}) {
     const t = useTranslations('rulesBuilder');
 
     const { rules } = useRulesBuilder();
 
-    const saveStatus = useSaveStatus();
+    const own = useSaveStatus();
+
+    const saveStatus = external ?? own;
 
     const idle = !rules.isDirty || rules.isSaving;
 
@@ -68,11 +76,13 @@ export function RulesSaveActions({ status }: { status?: boolean }) {
     );
 }
 
-/** Dashboard strip: shown only with unsaved changes */
+/** Dashboard strip: shown with unsaved changes and during the saved flash */
 export function RulesUnsavedStrip() {
     const { rules } = useRulesBuilder();
 
-    if (!rules.isDirty) return null;
+    const saveStatus = useSaveStatus();
+
+    if (!rules.isDirty && saveStatus.status === 'idle') return null;
 
     return (
         <div
@@ -81,8 +91,8 @@ export function RulesUnsavedStrip() {
                 'flex flex-wrap items-center justify-between gap-3 px-4 py-2.5'
             )}
         >
-            <UnsavedStatus />
-            <RulesSaveActions />
+            {rules.isDirty ? <UnsavedStatus /> : <span />}
+            <RulesSaveActions saveStatus={saveStatus} />
         </div>
     );
 }

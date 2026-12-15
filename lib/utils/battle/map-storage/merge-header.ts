@@ -17,6 +17,7 @@ const BATTLE_KEYS: ReadonlySet<string> = new Set([
     'weather',
     'ambientLight',
     'motion',
+    'moveColor',
     ...MODE_MAP_KEYS,
 ]);
 

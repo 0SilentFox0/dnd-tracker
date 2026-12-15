@@ -15,6 +15,8 @@ export function headerForOtherMap(
 
     if (current?.motion) out.motion = current.motion;
 
+    if (current?.moveColor) out.moveColor = current.moveColor;
+
     return out;
 }
 

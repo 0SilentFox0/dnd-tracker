@@ -330,6 +330,7 @@ export function BattleMap({
                     ...(trajectory && {
                         '--attack-cursor': ATTACK_CURSOR[trajectory.kind],
                     }),
+                    ...(map.moveColor && { '--reach-stroke': map.moveColor }),
                 }}
                 {...bind}
             >

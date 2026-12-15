@@ -17,10 +17,12 @@ export function BattleRow({
     battle,
     campaignId,
     'data-tour': dataTour,
+    onRemoved,
 }: {
     battle: BattleListCardData;
     campaignId: string;
     'data-tour'?: string;
+    onRemoved?: (battleId: string) => void;
 }) {
     const t = useTranslations('battleSetup.list.card');
 
@@ -28,7 +30,8 @@ export function BattleRow({
 
     const { isDeleting, leaving, onDelete } = useDeleteBattleCard(
         campaignId,
-        battle.id
+        battle.id,
+        onRemoved
     );
 
     const { isResetting, onReset } = useResetBattleCard(

@@ -272,6 +272,7 @@ export const BATTLE_RATE_LIMITS = {
     maze: { limit: 60, windowSeconds: 10 },
     mazeMark: { limit: 30, windowSeconds: 10 },
     mapMotion: { limit: 20, windowSeconds: 10 },
+    mapMoveColor: { limit: 20, windowSeconds: 10 },
     mapBackground: { limit: 5, windowSeconds: 10 },
     mapLight: { limit: 10, windowSeconds: 10 },
     mapLook: { limit: 20, windowSeconds: 10 },

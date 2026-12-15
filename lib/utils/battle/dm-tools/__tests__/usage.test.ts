@@ -18,11 +18,17 @@ const NONE = {
     reserveCount: 0,
     hasControlled: false,
     hasMotion: false,
+    hasMoveColor: false,
     modeActive: false,
 };
 
 const SIMPLE: Record<DmBlockId, DmToolId[]> = {
-    battle: ['rollInitiative', 'completeBattle', 'battlePlan', 'battlePlanPending'],
+    battle: [
+        'rollInitiative',
+        'completeBattle',
+        'battlePlan',
+        'battlePlanPending',
+    ],
     party: ['addParticipant', 'pHp', 'pConditions', 'pKill', 'pRemove'],
     map: ['place', 'wall', 'difficult', 'hazard', 'erase', 'weather', 'light'],
     atmosphere: ['playerView'],
@@ -30,7 +36,12 @@ const SIMPLE: Record<DmBlockId, DmToolId[]> = {
 };
 
 const ADVANCED: Record<DmBlockId, DmToolId[]> = {
-    battle: ['reorderInitiative', 'buffEnemies', 'debuffEnemies', 'resetBattle'],
+    battle: [
+        'reorderInitiative',
+        'buffEnemies',
+        'debuffEnemies',
+        'resetBattle',
+    ],
     party: [
         'castSpell',
         'randomUnits',
@@ -53,14 +64,18 @@ const ADVANCED: Record<DmBlockId, DmToolId[]> = {
         'background',
         'updateMap',
         'motion',
+        'moveColor',
         'modeTools',
     ],
     atmosphere: ['fx', 'followTurn'],
     sound: [],
 };
 
-const ids = (block: DmBlockId, mode: 'simple' | 'advanced', used = toolsInUse(NONE)) =>
-    visibleTools(block, mode, used).map((t) => t.id);
+const ids = (
+    block: DmBlockId,
+    mode: 'simple' | 'advanced',
+    used = toolsInUse(NONE)
+) => visibleTools(block, mode, used).map((t) => t.id);
 
 const BLOCKS = Object.keys(SIMPLE) as DmBlockId[];
 
@@ -102,6 +117,7 @@ describe('toolsInUse', () => {
         ['lair', { hasLair: true }, 'party', ['pLair']],
         ['controlled', { hasControlled: true }, 'party', ['pControl']],
         ['motion', { hasMotion: true }, 'map', ['motion']],
+        ['moveColor', { hasMoveColor: true }, 'map', ['moveColor']],
         ['mode', { modeActive: true }, 'map', ['modeTools']],
     ])('%s stays visible in simple mode', (_, flags, block, expected) => {
         const used = toolsInUse({ ...NONE, ...flags });

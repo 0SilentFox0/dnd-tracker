@@ -16,16 +16,19 @@ export function BattleCard({
     battle,
     campaignId,
     'data-tour': dataTour,
+    onRemoved,
 }: {
     battle: BattleListCardData;
     campaignId: string;
     'data-tour'?: string;
+    onRemoved?: (battleId: string) => void;
 }) {
     const t = useTranslations('battleSetup.list.card');
 
     const { isDeleting, leaving, onDelete } = useDeleteBattleCard(
         campaignId,
-        battle.id
+        battle.id,
+        onRemoved
     );
 
     const editHref = `/campaigns/${campaignId}/dm/battles/${battle.id}`;

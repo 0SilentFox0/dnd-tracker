@@ -12,6 +12,7 @@ export interface CatalogRowProps {
     description?: string;
     slots?: { details?: ReactNode; aside?: ReactNode; action?: ReactNode };
     className?: string;
+    leaving?: boolean;
 }
 
 export function CatalogRow({
@@ -21,11 +22,13 @@ export function CatalogRow({
     description,
     slots,
     className,
+    leaving,
 }: CatalogRowProps) {
     const { details, aside, action } = slots ?? {};
 
     return (
         <HudCard
+            state={{ leaving }}
             className={cn(
                 ORNATE_CARD_CLASS,
                 'bg-[color-mix(in_srgb,var(--color-hud-panel)_86%,black)]',

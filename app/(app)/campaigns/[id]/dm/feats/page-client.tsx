@@ -128,6 +128,7 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                         key={feat.id}
                         feat={feat}
                         campaignId={campaignId}
+                        leaving={list.leavingIds.has(feat.id)}
                         onDelete={canEdit ? list.actions.deleteFeat : undefined}
                     />
                 ))
