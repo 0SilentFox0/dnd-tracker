@@ -265,7 +265,8 @@ export function ArtPanel({
                     </section>
                 )}
             </div>
-            <section className={`${SECTION} sticky bottom-0 z-10 bg-hud-panel`}>
+            <div className="sticky bottom-0 z-10 bg-hud-panel pt-1" data-testid="art-actions">
+            <section className={SECTION}>
                 <BakeStatus save={artSave} />
                 <div className="flex flex-wrap gap-2">
                     <span title={t('bakeHint')}>
@@ -289,6 +290,7 @@ export function ArtPanel({
                     </Button>
                 </div>
             </section>
+            </div>
         </div>
     );
 }
