@@ -38,9 +38,6 @@ type Action =
     | { type: 'seed'; seed: number }
     | { type: 'dims'; side: Side };
 
-const sameParams = (a: GenParams, b: GenParams) =>
-    (Object.keys(a) as (keyof GenParams)[]).every((k) => a[k] === b[k]);
-
 function reducer(state: State, action: Action): State {
     const revision = state.revision + 1;
 
@@ -51,7 +48,7 @@ function reducer(state: State, action: Action): State {
                 action.patch
             );
 
-            return sameParams(params, state.params)
+            return params === state.params
                 ? state
                 : { ...state, revision, params, adjusted };
         }

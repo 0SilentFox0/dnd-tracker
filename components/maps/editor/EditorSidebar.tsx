@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { ArtPanel } from './art/ArtPanel';
-import { MODE_LABEL_KEY, PANEL_ICONS, panelsForMode } from './editor-icons';
+import { MODE_LABEL_KEY, PANEL_ICONS } from './editor-icons';
 import { EditorModeTabs } from './EditorModeTabs';
 import { TilePalettePanel } from './TilePalettePanel';
 import { UvttImportSection } from './UvttImportSection';
@@ -26,10 +26,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { SaveButton } from '@/components/ui/save-button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
-import type {
-    EditorGenerator,
-    EditorMode,
-    EditorPanel,
+import {
+    type EditorGenerator,
+    type EditorMode,
+    type EditorPanel,
+    panelsForMode,
     useMapArtEditor,
     useMapArtSave,
     useMapEditorDraft,

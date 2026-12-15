@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { panelsForMode } from '../editor-icons';
+import { panelsForMode } from '@/lib/hooks/battle-maps';
 
 describe('panelsForMode', () => {
     it('map mode lists background, cells and edges without art', () => {

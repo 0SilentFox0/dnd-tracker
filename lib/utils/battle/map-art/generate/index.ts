@@ -5,5 +5,4 @@ export {
     type GenAdjustment,
     resolveGenPatch,
     validateGenParams,
-    villageBiomeFor,
 } from './validate';

@@ -14,8 +14,6 @@ import {
 
 import type { EditorMode, EditorPanel } from '@/lib/hooks/battle-maps';
 
-export { panelsForMode } from '@/lib/hooks/battle-maps';
-
 export const TILE_TOOLS = [
     { key: 'brush', icon: Brush },
     { key: 'line', icon: Minus },
