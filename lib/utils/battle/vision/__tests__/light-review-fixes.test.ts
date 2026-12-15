@@ -18,6 +18,15 @@ describe('headerForOtherMap', () => {
         expect(out.ambientLight).toBe('dim');
         expect(out.cols).toBe(20);
     });
+
+    it('carries the DM move colour to the other map', () => {
+        const out = headerForOtherMap(
+            testMap(10, 10, { moveColor: '#ff5d5d' }),
+            testMap(20, 20)
+        );
+
+        expect(out.moveColor).toBe('#ff5d5d');
+    });
 });
 
 describe('inLight in passives', () => {

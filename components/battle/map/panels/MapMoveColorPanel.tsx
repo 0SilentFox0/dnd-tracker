@@ -19,7 +19,7 @@ export function MapMoveColorPanel({ tool }: { tool: MapMoveColorTool }) {
                 <HudToggleChip
                     key={key}
                     aria-label={t(`moveColor.${key}`)}
-                    active={tool.current === hex}
+                    active={tool.current?.toLowerCase() === hex}
                     disabled={tool.pending}
                     onClick={() => tool.choose(hex)}
                     className="px-2 pointer-coarse:min-h-8"
