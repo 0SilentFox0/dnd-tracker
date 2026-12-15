@@ -104,17 +104,13 @@ describe('PlacementStep', () => {
     it('shows the hint without a map or roster', () => {
         render(<Harness map={null} />);
 
-        expect(
-            screen.getByText('battleSetup.placement.needMapAndRoster')
-        ).toBeTruthy();
+        expect(screen.getByText('battleSetup.placement.needMap')).toBeTruthy();
 
         cleanup();
 
         render(<Harness initial={[]} />);
 
-        expect(
-            screen.getByText('battleSetup.placement.needMapAndRoster')
-        ).toBeTruthy();
+        expect(screen.getByText('battleSetup.placement.needRoster')).toBeTruthy();
     });
 
     it('places a selected slot on a cell and shrinks the tray', () => {

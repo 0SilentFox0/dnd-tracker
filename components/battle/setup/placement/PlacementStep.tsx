@@ -180,7 +180,11 @@ export function PlacementStep({
     );
 
     if (!previewMap || slots.length === 0)
-        return <p className="text-sm text-hud-muted">{t('needMapAndRoster')}</p>;
+        return (
+            <p className="text-sm text-hud-muted">
+                {t(previewMap ? 'needRoster' : 'needMap')}
+            </p>
+        );
 
     const { placedAt } = input;
 

@@ -4,6 +4,7 @@ import { memo, useMemo } from 'react';
 import { Flame } from 'lucide-react';
 
 import {
+    BLOCKED_HATCH_ID,
     DIFFICULT_HATCH_ID,
     FLAME_ID,
     FLAME_SIZE,
@@ -15,6 +16,7 @@ import {
     ZONE_FILL,
 } from './grid-style';
 
+import { BLOCKED_LOOK } from '@/lib/constants/map-art/blocked-look';
 import {
     cellCenter,
     gridOf,
@@ -110,6 +112,22 @@ export const GridDefs = memo(function GridDefs() {
                     y2={unitOf(0.2)}
                     stroke={GRID_COLORS.difficultHatch}
                     strokeWidth={unitOf(0.035)}
+                />
+            </pattern>
+            <pattern
+                id={BLOCKED_HATCH_ID}
+                patternUnits="userSpaceOnUse"
+                width={unitOf(BLOCKED_LOOK.spacing)}
+                height={unitOf(BLOCKED_LOOK.spacing)}
+                patternTransform="rotate(45)"
+            >
+                <line
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2={unitOf(BLOCKED_LOOK.spacing)}
+                    stroke={GRID_COLORS.blockedHatch}
+                    strokeWidth={unitOf(BLOCKED_LOOK.width)}
                 />
             </pattern>
             <radialGradient id={HAZARD_GRADIENT_ID}>
@@ -338,11 +356,14 @@ export const GridStatic = memo(function GridStatic({
                 </g>
             )}
             {paths.blocked && (
-                <path
-                    data-blocked=""
-                    d={paths.blocked}
-                    fill={GRID_COLORS.blocked}
-                />
+                <>
+                    <path
+                        data-blocked=""
+                        d={paths.blocked}
+                        fill={GRID_COLORS.blocked}
+                    />
+                    <path d={paths.blocked} fill={`url(#${BLOCKED_HATCH_ID})`} />
+                </>
             )}
         </g>
     );

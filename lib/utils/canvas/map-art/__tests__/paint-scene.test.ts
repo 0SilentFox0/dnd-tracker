@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ArtAssets, ArtCtx } from '../assets';
+import { edgeNoise } from '../paint-floors';
 import { chunkPixelRect, paintScene } from '../paint-scene';
 
 import { DEFAULT_ART, FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
@@ -199,5 +200,43 @@ describe('chunkPixelRect', () => {
         paint(hard, sceneOf(true), { skipAnimated: true });
 
         expect(soft.fill.mock.calls.length).toBeGreaterThan(hard.fill.mock.calls.length);
+    });
+
+    it('feathers a soft edge with several fading bands, deterministically', () => {
+        const cells = new Uint16Array(256);
+
+        cells[0] = DEFAULT_ART.floor;
+        cells[1] = FLOOR_MATERIALS.find((m) => m.code !== DEFAULT_ART.floor && !m.animation)!.code;
+
+        const scene = { ...emptyScene(), floors: encodeFloors({ '0:0': cells }) };
+
+        const a = context();
+
+        const b = context();
+
+        paint(a, scene);
+        paint(b, scene);
+
+        expect(a.lineTo.mock.calls).toEqual(b.lineTo.mock.calls);
+        expect(a.fill.mock.calls.length).toBeGreaterThanOrEqual(2 + 3);
+    });
+
+    it('draws blocked cells as a light hatch instead of a black square', () => {
+        const scene = { ...emptyScene(), blocked: { '1:1': null } };
+
+        const ctx = context();
+
+        paint(ctx, scene);
+
+        expect(ctx.clip).toHaveBeenCalled();
+        expect(ctx.stroke).toHaveBeenCalledTimes(1);
+    });
+
+    it('edge noise is stable and bounded', () => {
+        const n = edgeNoise('s', 3.4, 7.9);
+
+        expect(n).toBe(edgeNoise('s', 3.4, 7.9));
+        expect(n).toBeGreaterThanOrEqual(0);
+        expect(n).toBeLessThanOrEqual(1);
     });
 });
