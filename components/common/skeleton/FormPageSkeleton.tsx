@@ -78,7 +78,11 @@ export function FormPageSkeleton({
         <Bone
             key={i}
             slot="skeleton-form-tab"
-            className={cn('h-10 w-28 shrink-0', layout === 'rail' && 'xl:w-full', stretchTabs && 'sm:w-auto sm:flex-1')}
+            className={cn(
+                'h-10 w-28 shrink-0',
+                layout === 'rail' && 'xl:w-full',
+                stretchTabs && 'sm:w-auto sm:flex-1'
+            )}
         />
     ));
 
@@ -93,14 +97,19 @@ export function FormPageSkeleton({
                     back: back
                         ? { href: '#', label: <Bone className="h-4 w-24" /> }
                         : undefined,
-                    lead: wide && lead ? (
-                        <Bone className="aspect-square w-full rounded-xl" />
-                    ) : undefined,
+                    lead:
+                        wide && lead ? (
+                            <Bone className="aspect-square w-full rounded-xl" />
+                        ) : undefined,
                 }}
                 actions={
                     <>
                         {Array.from({ length: actions }, (_, i) => (
-                            <Bone key={i} className="h-9 w-28" />
+                            <Bone
+                                key={i}
+                                slot="skeleton-form-action"
+                                className="h-9 w-28"
+                            />
                         ))}
                     </>
                 }
@@ -143,7 +152,10 @@ export function FormPageSkeleton({
                             {tabBones}
                         </div>
                         <div className="px-4 py-3 [.hud-form-wide_&]:max-sm:px-0">
-                            <PanelSkeleton sections={sections} fields={fields} />
+                            <PanelSkeleton
+                                sections={sections}
+                                fields={fields}
+                            />
                         </div>
                     </div>
                 )}

@@ -11,19 +11,30 @@ afterEach(cleanup);
 const bones = (c: HTMLElement, slot: string) =>
     c.querySelectorAll(`[data-slot="${slot}"]`).length;
 
-it('mirrors the setup form: four tabs, back link', () => {
+it('mirrors the setup form: four stretching tabs, back link', () => {
     const { container } = render(<BattleSetupSkeleton />);
 
     expect(bones(container, 'skeleton-form-tab')).toBe(4);
+    container
+        .querySelectorAll('[data-slot="skeleton-form-tab"]')
+        .forEach((tab) =>
+            expect(tab.classList.contains('sm:flex-1')).toBe(true)
+        );
     expect(container.querySelector('a[href="#"]')).not.toBeNull();
 });
 
 it('has one action less when editing', () => {
-    const create = render(<BattleSetupSkeleton />).container.querySelectorAll('.h-9.w-28').length;
+    const create = bones(
+        render(<BattleSetupSkeleton />).container,
+        'skeleton-form-action'
+    );
 
     cleanup();
 
-    const edit = render(<BattleSetupSkeleton edit />).container.querySelectorAll('.h-9.w-28').length;
+    const edit = bones(
+        render(<BattleSetupSkeleton edit />).container,
+        'skeleton-form-action'
+    );
 
     expect(create - edit).toBe(1);
 });

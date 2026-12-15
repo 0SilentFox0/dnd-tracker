@@ -11,5 +11,7 @@ export function planIssuePaths(body: unknown): string[] {
     });
 }
 
+/** `participantIds` without an index is a schema error (empty list), not an unresolved ref. */
 export const isRefIssuePath = (path: string) =>
-    /(^|\.)participantIds?(\.\d+)?$/.test(path);
+    /(^|\.)participantId$/.test(path) ||
+    /(^|\.)participantIds\.\d+$/.test(path);

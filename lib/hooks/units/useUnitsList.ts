@@ -78,16 +78,14 @@ export function useUnitsList(campaignId: string, initialUnits: Unit[]) {
 
     const removeAll = () => deleteAll.mutateAsync();
 
-    const { ids: leavingIds, leave, restore } = useLeavingIds();
+    const { ids: leavingIds, guard } = useLeavingIds();
 
-    const { mutate: removeUnit } = deleteOne;
+    const { mutateAsync: removeUnit } = deleteOne;
 
     const deleteUnit = useCallback(
-        (unitId: string) => {
-            leave(unitId);
-            removeUnit(unitId, { onError: () => restore(unitId) });
-        },
-        [leave, restore, removeUnit]
+        (unitId: string) =>
+            void guard(unitId, () => removeUnit(unitId)).catch(() => {}),
+        [guard, removeUnit]
     );
 
     const { mutate: updateUnit } = update;

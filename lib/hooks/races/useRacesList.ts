@@ -53,8 +53,9 @@ export function useRacesList(campaignId: string) {
                 destructive: true,
             })
         ) {
-            leaving.leave(raceId);
-            remove.mutate(raceId, { onError: () => leaving.restore(raceId) });
+            await leaving
+                .guard(raceId, () => remove.mutateAsync(raceId))
+                .catch(() => {});
         }
     };
 

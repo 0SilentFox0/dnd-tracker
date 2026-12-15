@@ -26,7 +26,7 @@ vi.mock('../useRaces', () => ({
         isLoading: false,
     }),
     useCreateRace: () => ({ mutate: vi.fn(), reset: vi.fn() }),
-    useDeleteRace: () => ({ mutate: del }),
+    useDeleteRace: () => ({ mutateAsync: del }),
 }));
 
 describe('useRacesList', () => {
@@ -58,10 +58,17 @@ describe('useRacesList', () => {
             ),
         });
 
-        await act(() => result.current.actions.deleteRace('a'));
-        expect(result.current.leavingIds.has('a')).toBe(true);
+        del.mockRejectedValueOnce(new Error('boom'));
+        del.mockImplementationOnce(() => new Promise(() => {}));
 
-        act(() => del.mock.calls[0][1].onError());
+        await act(async () => {
+            await result.current.actions.deleteRace('a');
+        });
         expect(result.current.leavingIds.has('a')).toBe(false);
+
+        await act(async () => {
+            void result.current.actions.deleteRace('b');
+        });
+        expect(result.current.leavingIds.has('b')).toBe(true);
     });
 });
