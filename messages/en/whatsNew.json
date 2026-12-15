@@ -1,7 +1,7 @@
 {
   "2026-12-14-save-states": {
-    "title": "Clearer saving and deleting",
-    "body": "You can delete a campaign straight from its card. Save buttons now show Saving… and Saved, and the Appearance & language page saves the time zone automatically with a text status. Deleted cards (battles, campaigns, maps, feats) fade out smoothly."
+    "title": "Saving and deleting",
+    "body": "Delete a campaign from its card, Save buttons show their status, and deleted cards fade out smoothly."
   },
   "2026-12-14-battle-pre-placement": {
     "title": "Pre-battle placement",

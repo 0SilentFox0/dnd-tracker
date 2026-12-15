@@ -51,7 +51,7 @@ export const SpellCard = memo(function SpellCard({
 
     return (
         <HudCard
-            data-tour={dataTour}
+            state={{ tour: dataTour }}
             link={{ href, label: spell.name }}
             className={cn(ORNATE_CARD_CLASS, CARD_BG)}
         >
@@ -70,7 +70,13 @@ export const SpellCard = memo(function SpellCard({
                 <EntityPortrait
                     src={model.icon}
                     name={model.name}
-                    fallback={<SpellIcon spell={spell} size={112} iconClassName="size-10" />}
+                    fallback={
+                        <SpellIcon
+                            spell={spell}
+                            size={112}
+                            iconClassName="size-10"
+                        />
+                    }
                     badge={
                         <HexBadge
                             value={model.level}
@@ -88,12 +94,17 @@ export const SpellCard = memo(function SpellCard({
                     </div>
                     {model.material && (
                         <p className="flex items-start gap-2 text-sm break-words text-hud-muted">
-                            <BookOpen aria-hidden className="mt-0.5 size-4 shrink-0" />
+                            <BookOpen
+                                aria-hidden
+                                className="mt-0.5 size-4 shrink-0"
+                            />
                             <span className="min-w-0">{model.material}</span>
                         </p>
                     )}
                     {model.lead && (
-                        <p className="line-clamp-4 text-base text-hud-ink/90">{model.lead}</p>
+                        <p className="line-clamp-4 text-base text-hud-ink/90">
+                            {model.lead}
+                        </p>
                     )}
                     <SpellCardMeta spell={spell} model={model} />
                     <SpellClasses classes={model.classes} />

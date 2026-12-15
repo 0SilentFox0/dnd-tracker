@@ -28,7 +28,7 @@ export function CatalogRow({
 
     return (
         <HudCard
-            leaving={leaving}
+            state={{ leaving }}
             className={cn(
                 ORNATE_CARD_CLASS,
                 'bg-[color-mix(in_srgb,var(--color-hud-panel)_86%,black)]',

@@ -22,8 +22,7 @@ export interface ImageUploadProps {
     fallbackText?: string;
     allowFile?: boolean;
     maxSide?: number;
-    placeholder?: string;
-    previewFallback?: string;
+    field?: { placeholder?: string; previewFallback?: string };
 }
 
 export function ImageUpload({
@@ -33,8 +32,7 @@ export function ImageUpload({
     fallbackText = '?',
     allowFile = true,
     maxSide,
-    placeholder,
-    previewFallback,
+    field,
 }: ImageUploadProps) {
     const t = useTranslations('common');
 
@@ -78,8 +76,8 @@ export function ImageUpload({
                 value={value}
                 onChange={onChange}
                 fallbackText={fallbackText}
-                placeholder={placeholder}
-                previewFallback={previewFallback}
+                placeholder={field?.placeholder}
+                previewFallback={field?.previewFallback}
             />
             {allowFile && (
                 <div className="flex flex-wrap items-center gap-2">

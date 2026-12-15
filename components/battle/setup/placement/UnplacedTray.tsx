@@ -67,7 +67,7 @@ export function UnplacedTray({
                                             onClick={() =>
                                                 onSelect(active ? null : s.key)
                                             }
-                                            className="h-auto w-16 flex-col gap-1 !rounded-md p-1"
+                                            className="h-auto w-16 flex-col gap-1 !rounded-lg p-1"
                                         >
                                             <span
                                                 className={cn(
