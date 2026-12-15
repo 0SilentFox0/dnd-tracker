@@ -35,6 +35,7 @@ export function useDmToolsUsage() {
             reserveCount: roster.reserve.length,
             hasControlled: dmControl.id !== null,
             hasMotion: !!map?.motion,
+            hasMoveColor: !!map?.moveColor,
             modeActive: !!activeModeWithConfig(map),
         });
     }, [map, mapState, roster, lair, dmControl.id]);

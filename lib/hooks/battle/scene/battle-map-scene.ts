@@ -4,6 +4,7 @@ import type { MapDoorsTool } from '@/lib/hooks/battle/map-tools/useMapDoors';
 import type { useMapFogTool } from '@/lib/hooks/battle/map-tools/useMapFogTool';
 import type { MapLightTool } from '@/lib/hooks/battle/map-tools/useMapLightTool';
 import type { MapMotionTool } from '@/lib/hooks/battle/map-tools/useMapMotionTool';
+import type { MapMoveColorTool } from '@/lib/hooks/battle/map-tools/useMapMoveColorTool';
 import type { MapTerrainTool } from '@/lib/hooks/battle/map-tools/useMapTerrainTool';
 import type { MapUpdateTool } from '@/lib/hooks/battle/map-tools/useMapUpdateTool';
 import type { MapWeatherTool } from '@/lib/hooks/battle/map-tools/useMapWeatherTool';
@@ -38,6 +39,7 @@ export interface BattleMapScene {
     weatherTool: MapWeatherTool | null;
     lightTool: MapLightTool | null;
     motionTool: MapMotionTool | null;
+    moveColorTool: MapMoveColorTool | null;
     backgroundTool: MapBackgroundTool | null;
     mapUpdate: MapUpdateTool | null;
     doors: MapDoorsTool;

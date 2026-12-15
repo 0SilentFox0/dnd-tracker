@@ -238,7 +238,19 @@
     "sensors": {
       "eye": "Spell sensor"
     },
-    "lightHint": "Without light or darkvision, enemies in the dark can't be targeted."
+    "lightHint": "Without light or darkvision, enemies in the dark can't be targeted.",
+    "moveColor": {
+      "cyan": "Cyan",
+      "blue": "Blue",
+      "violet": "Violet",
+      "pink": "Pink",
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "white": "White",
+      "reset": "Reset to theme",
+      "title": "Move colour"
+    }
   },
   "result": {
     "title": {

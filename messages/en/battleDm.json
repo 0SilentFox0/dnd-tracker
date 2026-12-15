@@ -412,6 +412,10 @@
     "battlePlanPending": {
       "name": "Postponed items",
       "hint": "Reopen postponed plan items"
+    },
+    "moveColor": {
+      "name": "Move colour",
+      "hint": "Turn outline colour"
     }
   },
   "blocks": {

@@ -1,4 +1,8 @@
 {
+  "2026-12-15-move-outline-color": {
+    "title": "Move outline colour",
+    "body": "The DM picks the turn outline colour on the map, shared by all players."
+  },
   "2026-12-14-save-states": {
     "title": "Saving and deleting",
     "body": "Delete a campaign from its card, Save buttons show their status, and deleted cards fade out smoothly."

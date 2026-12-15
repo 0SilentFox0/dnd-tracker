@@ -16,6 +16,7 @@ export interface DmToolUsageInput {
     reserveCount: number;
     hasControlled: boolean;
     hasMotion: boolean;
+    hasMoveColor: boolean;
     modeActive: boolean;
 }
 
@@ -48,6 +49,8 @@ export function toolsInUse(input: DmToolUsageInput): ReadonlySet<DmToolId> {
 
     if (input.hasMotion) used.add('motion');
 
+    if (input.hasMoveColor) used.add('moveColor');
+
     if (input.modeActive) used.add('modeTools');
 
     return used;
@@ -61,6 +64,8 @@ export function visibleTools(
     return DM_TOOLS.filter(
         (tool) =>
             tool.block === block &&
-            (mode === 'advanced' || tool.tier === 'simple' || inUse.has(tool.id))
+            (mode === 'advanced' ||
+                tool.tier === 'simple' ||
+                inUse.has(tool.id))
     );
 }

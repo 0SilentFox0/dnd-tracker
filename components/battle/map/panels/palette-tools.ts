@@ -11,6 +11,7 @@ import {
     type LucideIcon,
     MapPin,
     Move,
+    PaintBucket,
     Palette,
     RefreshCw,
     Scissors,
@@ -66,6 +67,8 @@ export const BACKGROUND_ICON = ImageIcon;
 
 export const MOTION_ICON = Move;
 
+export const MOVE_COLOR_ICON = PaintBucket;
+
 export const UPDATE_ICON = RefreshCw;
 
 export const WEATHER_ICON = CloudRain;
@@ -106,6 +109,8 @@ export function activeItemOf(scene: BattleMapScene): PaletteItemId | null {
     if (scene.backgroundTool?.active) return 'background';
 
     if (scene.motionTool?.active) return 'motion';
+
+    if (scene.moveColorTool?.active) return 'moveColor';
 
     if (scene.weatherTool?.active) return 'weather';
 

@@ -1,7 +1,7 @@
 {
     "lib/constants/api-errors.ts": 632,
     "lib/db/layer/read.ts": 511,
-    "lib/schemas/battles.ts": 601,
+    "lib/schemas/battles.ts": 607,
     "lib/server/battles/mutations/move/move-mutation.ts": 532,
     "lib/server/battles/store/save-battle.ts": 529,
     "lib/server/compendium-import/feature-resolution.ts": 570,
