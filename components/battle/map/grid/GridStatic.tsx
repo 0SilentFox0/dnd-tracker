@@ -250,6 +250,7 @@ export const GridStatic = memo(function GridStatic({
             {g.wall.length > 0 && (
                 <g data-terrain="wall">
                     <path d={paths.wall} fill={TERRAIN_FILL.wall} />
+                    <path d={paths.wall} fill={`url(#${BLOCKED_HATCH_ID})`} />
                 </g>
             )}
             {g.barrier.length > 0 && (
@@ -362,7 +363,10 @@ export const GridStatic = memo(function GridStatic({
                         d={paths.blocked}
                         fill={GRID_COLORS.blocked}
                     />
-                    <path d={paths.blocked} fill={`url(#${BLOCKED_HATCH_ID})`} />
+                    <path
+                        d={paths.blocked}
+                        fill={`url(#${BLOCKED_HATCH_ID})`}
+                    />
                 </>
             )}
         </g>

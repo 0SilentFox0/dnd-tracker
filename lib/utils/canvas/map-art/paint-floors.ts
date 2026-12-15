@@ -18,7 +18,10 @@ import {
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { HEX_H, hexCenter, hexVertices } from '@/lib/utils/battle/grid/hex';
 import { gridMetrics } from '@/lib/utils/battle/grid/layout';
-import { decodeFloors, type FloorChunks } from '@/lib/utils/battle/map-art/floors';
+import {
+    decodeFloors,
+    type FloorChunks,
+} from '@/lib/utils/battle/map-art/floors';
 import { floorRegionSeeds } from '@/lib/utils/battle/map-art/regions';
 import { CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { seedHash } from '@/lib/utils/battle/tiles/variant';
@@ -28,17 +31,22 @@ const STRIP = 0.4;
 
 const NOISE = 0.55;
 
+const TAPER_MIN = 0.3;
+
 function codeAt(chunks: FloorChunks, x: number, y: number): number {
     if (x < 0 || y < 0) return 0;
 
     return (
-        chunks[chunkKey(Math.floor(x / CHUNK_SIDE), Math.floor(y / CHUNK_SIDE))]?.[
-            (y % CHUNK_SIDE) * CHUNK_SIDE + (x % CHUNK_SIDE)
-        ] ?? 0
+        chunks[
+            chunkKey(Math.floor(x / CHUNK_SIDE), Math.floor(y / CHUNK_SIDE))
+        ]?.[(y % CHUNK_SIDE) * CHUNK_SIDE + (x % CHUNK_SIDE)] ?? 0
     );
 }
 
-export function cellPoints(grid: GridKind, p: GridPoint): { x: number; y: number }[] {
+export function cellPoints(
+    grid: GridKind,
+    p: GridPoint
+): { x: number; y: number }[] {
     if (grid === 'hex') return hexVertices(p);
 
     const r = gridMetrics(grid).cellRect(p);
@@ -51,7 +59,12 @@ export function cellPoints(grid: GridKind, p: GridPoint): { x: number; y: number
     ];
 }
 
-function addCellPath(ctx: ArtCtx, grid: GridKind, p: GridPoint, k: number): void {
+function addCellPath(
+    ctx: ArtCtx,
+    grid: GridKind,
+    p: GridPoint,
+    k: number
+): void {
     cellPoints(grid, p).forEach((v, i) => {
         if (i === 0) ctx.moveTo(v.x * k, v.y * k);
         else ctx.lineTo(v.x * k, v.y * k);
@@ -146,7 +159,8 @@ function paintSoftEdges(env: PaintEnv, chunks: FloorChunks): void {
 
                 const b = c0.x === x && c0.y === y ? c1 : c0;
 
-                if (b.x < 0 || b.y < 0 || b.x >= map.cols || b.y >= map.rows) continue;
+                if (b.x < 0 || b.y < 0 || b.x >= map.cols || b.y >= map.rows)
+                    continue;
 
                 const other = codeAt(chunks, b.x, b.y);
 
@@ -157,11 +171,14 @@ function paintSoftEdges(env: PaintEnv, chunks: FloorChunks): void {
         }
 }
 
-const BANDS = [
-    { depth: 1, alpha: 0.4 },
-    { depth: 0.68, alpha: 0.4 },
-    { depth: 0.36, alpha: 0.4 },
-] as const;
+const BAND_COUNT = 8;
+
+const BAND_ALPHA = 0.11;
+
+const BANDS = Array.from({ length: BAND_COUNT }, (_, i) => ({
+    depth: 1 - (i / BAND_COUNT) * 0.85,
+    alpha: BAND_ALPHA,
+}));
 
 const SAMPLES = 8;
 
@@ -182,9 +199,12 @@ export function edgeNoise(seed: string, x: number, y: number): number {
 
     const fy = smooth(y - iy);
 
-    const top = lattice(seed, ix, iy) * (1 - fx) + lattice(seed, ix + 1, iy) * fx;
+    const top =
+        lattice(seed, ix, iy) * (1 - fx) + lattice(seed, ix + 1, iy) * fx;
 
-    const bottom = lattice(seed, ix, iy + 1) * (1 - fx) + lattice(seed, ix + 1, iy + 1) * fx;
+    const bottom =
+        lattice(seed, ix, iy + 1) * (1 - fx) +
+        lattice(seed, ix + 1, iy + 1) * fx;
 
     return top * (1 - fy) + bottom * fy;
 }
@@ -228,7 +248,12 @@ function paintStrip(
 
         const y = (p.y + (q.y - p.y) * t) * k;
 
-        return { x, y, n: edgeNoise(`${seed}:edge`, x / step, y / step) };
+        return {
+            x,
+            y,
+            n: edgeNoise(`${seed}:edge`, x / step, y / step),
+            taper: TAPER_MIN + (1 - TAPER_MIN) * Math.sin(Math.PI * t),
+        };
     });
 
     ctx.save();
@@ -241,9 +266,10 @@ function paintStrip(
         ctx.lineTo(q.x * k, q.y * k);
 
         for (let i = SAMPLES; i >= 0; i--) {
-            const { x, y, n } = points[i];
+            const { x, y, n, taper } = points[i];
 
-            const off = depth * band.depth * (1 - NOISE + 2 * NOISE * n);
+            const off =
+                depth * band.depth * taper * (1 - NOISE + 2 * NOISE * n);
 
             ctx.lineTo(x + nx * off, y + ny * off);
         }
@@ -255,7 +281,11 @@ function paintStrip(
     ctx.restore();
 }
 
-function paintBlockedCell(env: PaintEnv, cell: GridPoint, box: PixelRect): void {
+function paintBlockedCell(
+    env: PaintEnv,
+    cell: GridPoint,
+    box: PixelRect
+): void {
     const { ctx, grid, k, cellPx } = env;
 
     ctx.save();
@@ -306,7 +336,13 @@ function paintBlocked(env: PaintEnv): void {
 
             const side = HEX_H * k;
 
-            ctx.drawImage(image, c.x * k - side / 2, c.y * k - side / 2, side, side);
+            ctx.drawImage(
+                image,
+                c.x * k - side / 2,
+                c.y * k - side / 2,
+                side,
+                side
+            );
         } else ctx.drawImage(image, box.x, box.y, box.width, box.height);
     }
 }

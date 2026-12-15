@@ -43,7 +43,7 @@ describe('GridStatic on hex', () => {
 
         const paths = container.querySelectorAll('[data-terrain="wall"] path');
 
-        expect(paths).toHaveLength(1);
+        expect(paths).toHaveLength(2);
         expect(paths[0].getAttribute('d')?.match(/z/g)).toHaveLength(2);
     });
 

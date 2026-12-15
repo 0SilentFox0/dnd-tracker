@@ -53,8 +53,12 @@ describe('GridStatic', () => {
             '3:3': { kind: 'barrier' },
         });
 
-        expect(container.querySelectorAll('[data-terrain="wall"] path')).toHaveLength(1);
-        expect(container.querySelectorAll('[data-terrain="barrier"] path')).toHaveLength(2);
+        expect(
+            container.querySelectorAll('[data-terrain="wall"] path')
+        ).toHaveLength(2);
+        expect(
+            container.querySelectorAll('[data-terrain="barrier"] path')
+        ).toHaveLength(2);
     });
 
     it('renders a flame per hazard cell, upright on a rotated map', () => {
@@ -77,7 +81,9 @@ describe('GridStatic', () => {
 
         const hidden = renderStatic({ '0:0': { kind: 'wall' } }, { blocked });
 
-        expect(hidden.container.querySelector('[data-terrain="wall"]')).toBeNull();
+        expect(
+            hidden.container.querySelector('[data-terrain="wall"]')
+        ).toBeNull();
         expect(hidden.container.querySelector('[data-blocked]')).toBeNull();
 
         cleanup();
@@ -99,13 +105,18 @@ describe('GridStatic', () => {
 
     it('skips the SVG hazard fill, embers and flames when the WebGL layer is live', () => {
         const terrain = {
-            '1:1': { kind: 'hazard' as const, damage: { dice: '1d6', type: 'fire' } },
+            '1:1': {
+                kind: 'hazard' as const,
+                damage: { dice: '1d6', type: 'fire' },
+            },
             '2:1': { kind: 'hazard' as const, untilRound: 3 },
         };
 
         const fallback = renderStatic(terrain);
 
-        expect(fallback.container.querySelector('[data-hazard-flame]')).not.toBeNull();
+        expect(
+            fallback.container.querySelector('[data-hazard-flame]')
+        ).not.toBeNull();
 
         cleanup();
 
@@ -130,7 +141,9 @@ describe('GridStatic light shading', () => {
             </svg>
         );
 
-        expect(dark.container.querySelector('[data-light="darkness"]')).not.toBeNull();
+        expect(
+            dark.container.querySelector('[data-light="darkness"]')
+        ).not.toBeNull();
         cleanup();
 
         const plain = renderStatic({ '1:1': { kind: 'hazard' } });

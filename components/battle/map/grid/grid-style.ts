@@ -34,8 +34,8 @@ export function markFill(mark: MarkValue): string {
 export const ZONE_FILL = 'rgba(160,130,210,.16)';
 
 export const TERRAIN_FILL = {
-    wall: 'rgba(0,0,0,.6)',
-    barrier: 'rgba(0,0,0,.75)',
+    wall: BLOCKED_LOOK.fill,
+    barrier: 'rgba(0,0,0,.45)',
     difficult: 'transparent',
     hazard: `url(#${HAZARD_GRADIENT_ID})`,
 } as const;
