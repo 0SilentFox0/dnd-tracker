@@ -1,0 +1,7 @@
+:root:fullscreen [data-show-console] {
+    display: none;
+}
+
+:root:fullscreen [data-show-layout] {
+    grid-template-columns: minmax(0, 1fr);
+}

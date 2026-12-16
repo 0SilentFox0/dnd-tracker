@@ -1,0 +1,88 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Lock, Music } from 'lucide-react';
+
+import { HudPill } from '@/components/hud/page';
+import { SlideThumb } from '@/components/show/SlideThumb';
+import type { ShowState, SlideDeck } from '@/types/show';
+
+export function ShowNowCard({
+    show,
+    deck,
+}: {
+    show: ShowState | null;
+    deck: SlideDeck | null;
+}) {
+    const t = useTranslations('show');
+
+    const slide = show?.slide ?? null;
+
+    const at = deck && slide ? deck.slides.findIndex((s) => s.id === slide.id) : -1;
+
+    const following = at >= 0 ? deck?.slides[at + 1] : undefined;
+
+    if (!show?.deckId || !slide)
+        return (
+            <p className="text-sm text-hud-muted">{t('rail.noDeck')}</p>
+        );
+
+    return (
+        <section className="min-w-0 space-y-2">
+            <header className="flex items-baseline justify-between gap-2">
+                <span className="hud-label">{t('rail.now')}</span>
+                <span className="min-w-0 truncate text-xs text-hud-muted">
+                    {show.deckTitle}
+                    {at >= 0 && deck ? ` · ${at + 1}/${deck.slides.length}` : ''}
+                </span>
+            </header>
+            <SlideThumb
+                slide={slide}
+                alt={slide.title ?? ''}
+                width={384}
+                height={216}
+                className="aspect-video w-full rounded-lg border border-hud-rule object-cover"
+            />
+            {slide.title && (
+                <p className="truncate text-sm font-semibold text-hud-ink">
+                    {slide.title}
+                </p>
+            )}
+            <div className="flex flex-wrap gap-1">
+                {slide.audience && slide.audience.length > 0 && (
+                    <HudPill icon={<Lock />}>{slide.audience.length}</HudPill>
+                )}
+                {slide.trackId && (
+                    <HudPill icon={<Music />}>
+                        <span className="sr-only">
+                            {t('deckStrip.hasTrack')}
+                        </span>
+                    </HudPill>
+                )}
+                {show.curtain && (
+                    <HudPill tone="accent">{t('transport.curtain')}</HudPill>
+                )}
+            </div>
+            {slide.caption && (
+                <p className="line-clamp-2 text-xs text-hud-muted">
+                    {slide.caption}
+                </p>
+            )}
+            <div className="flex items-center gap-2">
+                <span className="hud-label">{t('rail.next')}</span>
+                {show.nextImageUrl ? (
+                    <SlideThumb
+                        slide={{ imageUrl: show.nextImageUrl }}
+                        width={96}
+                        height={54}
+                        className="aspect-video h-9 rounded-sm border border-hud-rule object-cover"
+                    />
+                ) : (
+                    <span className="min-w-0 truncate text-xs text-hud-muted">
+                        {following?.title ?? '—'}
+                    </span>
+                )}
+            </div>
+        </section>
+    );
+}

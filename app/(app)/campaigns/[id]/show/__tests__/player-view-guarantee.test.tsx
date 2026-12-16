@@ -110,6 +110,8 @@ describe('show page player view: no DM text, no controls', () => {
 
         expect(dmTexts.filter((t) => html.includes(t))).toEqual([]);
 
+        expect(container.querySelector('[data-show-console]')).toBeNull();
+
         const names = screen
             .getAllByRole('button')
             .map((b) => b.getAttribute('aria-label') ?? b.textContent ?? '');

@@ -197,6 +197,15 @@
     "seed": "New text"
   },
   "rail": {
+    "title": "Console",
+    "now": "On screen",
+    "next": "Next",
+    "noDeck": "No deck open",
+    "world": "World map",
+    "sounds": "Sounds",
+    "open": "Console",
+    "hide": "Hide console",
+    "show": "Show console",
     "keys": "<kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>B</kbd> cover · <kbd>H</kbd> clean mode · <kbd>P</kbd> player view"
   }
 }

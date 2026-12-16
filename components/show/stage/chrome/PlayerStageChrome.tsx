@@ -3,15 +3,17 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { LogOut, Presentation } from 'lucide-react';
+import { LogOut, PanelRight, PanelRightClose, Presentation } from 'lucide-react';
 
 import './stage-chrome.css';
 import { AudioDock } from '@/components/audio/AudioDock';
 import { PlayerViewToggle } from '@/components/common/shell/PlayerViewToggle';
 import { DiceRoller } from '@/components/dice/DiceRoller';
+import { HudIconButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
 import { FullscreenButton } from '@/components/show/stage/FullscreenButton';
 import { useIdle } from '@/lib/hooks/common';
+import type { ShowHostMode } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 
 const HOST = '[data-show-stage-host]';
@@ -30,10 +32,12 @@ export function PlayerStageChrome({
     campaignId,
     isDM,
     playerView,
+    hostMode,
 }: {
     campaignId: string;
     isDM: boolean;
     playerView: { enabled: boolean; toggle: () => void };
+    hostMode?: { mode: ShowHostMode; toggle: () => void };
 }) {
     const t = useTranslations('show');
 
@@ -90,6 +94,23 @@ export function PlayerStageChrome({
             </div>
             <div className={cn(group, 'flex gap-2')}>
                 {!isDM && <DiceRoller onActiveChange={setDiceActive} />}
+                {effectiveDM && hostMode && (
+                    <HudIconButton
+                        aria-label={
+                            hostMode.mode === 'host'
+                                ? t('rail.hide')
+                                : t('rail.show')
+                        }
+                        onClick={hostMode.toggle}
+                        className="rounded-lg border border-hud-rule bg-hud-panel"
+                    >
+                        {hostMode.mode === 'host' ? (
+                            <PanelRightClose />
+                        ) : (
+                            <PanelRight />
+                        )}
+                    </HudIconButton>
+                )}
                 {isDM && (
                     <PlayerViewToggle
                         enabled={playerView.enabled}

@@ -1,12 +1,17 @@
 'use client';
 
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+
 import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
 import { PlayerStageChrome } from '@/components/show/stage/chrome/PlayerStageChrome';
+import { ShowControlBar } from '@/components/show/stage/rail/ShowControlBar';
+import { ShowControlRail } from '@/components/show/stage/rail/ShowControlRail';
 import { ShowBattleCall } from '@/components/show/stage/ShowBattleCall';
-import { ShowControlPanel } from '@/components/show/stage/ShowControlPanel';
 import { ShowStage } from '@/components/show/stage/ShowStage';
-import { SoundboardPanel } from '@/components/soundboard/SoundboardPanel';
+import { SideSheet } from '@/components/ui/side-sheet';
 import {
+    useMediaQuery,
     useNotify,
     usePlayerView,
     usePlayerViewKey,
@@ -15,6 +20,7 @@ import {
     usePusherShowSync,
     useShowAudioHost,
     useShowControl,
+    useShowHostMode,
     useShowKeys,
     useShowState,
 } from '@/lib/hooks/show';
@@ -29,7 +35,15 @@ export function ShowPageClient({
     isDM: boolean;
     userId: string;
 }) {
+    const t = useTranslations('show');
+
     const notify = useNotify();
+
+    const hostMode = useShowHostMode();
+
+    const wide = useMediaQuery('(min-width: 1280px)');
+
+    const [sheetOpen, setSheetOpen] = useState(false);
 
     usePusherShowSync(campaignId);
 
@@ -49,7 +63,11 @@ export function ShowPageClient({
 
     const immersive = !isDM;
 
-    useShowKeys(effectiveDM ? control : null);
+    useShowKeys(effectiveDM ? control : null, { KeyH: hostMode.toggle });
+
+    const consoleOn = effectiveDM && hostMode.mode === 'host';
+
+    const railOn = consoleOn && wide;
 
     const host = useShowAudioHost({
         campaignId,
@@ -62,48 +80,80 @@ export function ShowPageClient({
         <AudioPlayerProvider host={host}>
             <div
                 data-immersive-stage={immersive || undefined}
+                data-show-layout
                 className={cn(
-                    'flex flex-col',
                     immersive
-                        ? 'h-dvh'
-                        : 'min-h-[calc(100dvh-var(--app-header-h)-var(--rail-bottom-active,0px))]'
+                        ? 'flex h-dvh flex-col'
+                        : 'min-h-[calc(100dvh-var(--app-header-h)-var(--rail-bottom-active,0px))]',
+                    !immersive &&
+                        'grid grid-cols-[minmax(0,1fr)] transition-[grid-template-columns] duration-200 motion-reduce:transition-none',
+                    railOn &&
+                        'grid-cols-[minmax(0,1fr)_380px] min-[1600px]:grid-cols-[minmax(0,1fr)_420px] min-[2200px]:grid-cols-[minmax(0,1fr)_480px]'
                 )}
             >
-                <div
-                    data-show-stage-host
-                    className="relative min-h-[60dvh] flex-1 bg-[var(--palette-art-shadow)]"
-                >
-                    <ShowStage
-                        show={show}
-                        campaignId={campaignId}
-                        isDM={effectiveDM}
-                        readOnly={readOnly}
-                        userId={userId}
-                    />
-                    {show?.battle && (
-                        <ShowBattleCall
+                <div className="flex min-w-0 flex-col">
+                    <div
+                        data-show-stage-host
+                        className="relative min-h-[60dvh] flex-1 bg-[var(--palette-art-shadow)]"
+                    >
+                        <ShowStage
+                            show={show}
                             campaignId={campaignId}
-                            battle={show.battle}
-                            playerView={readOnly}
+                            isDM={effectiveDM}
+                            readOnly={readOnly}
+                            userId={userId}
+                        />
+                        {show?.battle && (
+                            <ShowBattleCall
+                                campaignId={campaignId}
+                                battle={show.battle}
+                                playerView={readOnly}
+                            />
+                        )}
+                        <PlayerStageChrome
+                            campaignId={campaignId}
+                            isDM={isDM}
+                            playerView={playerView}
+                            hostMode={hostMode}
+                        />
+                    </div>
+                    {consoleOn && (
+                        <ShowControlBar
+                            campaignId={campaignId}
+                            show={show}
+                            control={control}
+                            compact={!wide}
+                            onOpenPanel={() => setSheetOpen(true)}
                         />
                     )}
-                    <PlayerStageChrome
-                        campaignId={campaignId}
-                        isDM={isDM}
-                        playerView={playerView}
-                    />
                 </div>
-                {effectiveDM && (
-                    <div className="px-4 pt-2">
-                        <SoundboardPanel campaignId={campaignId} />
-                    </div>
+                {railOn && (
+                    <aside
+                        data-show-console
+                        className="ds-panel sticky top-[var(--app-header-h)] max-h-[calc(100dvh-var(--app-header-h))] self-start overflow-y-auto rounded-xl p-3"
+                    >
+                        <ShowControlRail
+                            campaignId={campaignId}
+                            show={show}
+                            control={control}
+                            layout="rail"
+                        />
+                    </aside>
                 )}
-                {effectiveDM && (
-                    <ShowControlPanel
-                        campaignId={campaignId}
-                        show={show}
-                        control={control}
-                    />
+                {consoleOn && !wide && (
+                    <SideSheet
+                        open={sheetOpen}
+                        onOpenChange={setSheetOpen}
+                        title={t('rail.title')}
+                        className="right-0 w-[min(92vw,420px)]"
+                    >
+                        <ShowControlRail
+                            campaignId={campaignId}
+                            show={show}
+                            control={control}
+                            layout="sheet"
+                        />
+                    </SideSheet>
                 )}
             </div>
         </AudioPlayerProvider>
