@@ -24,7 +24,27 @@ describe('sameSlideContent', () => {
         ['focus', { focus: { x: 0, y: 1 } }],
         ['kenBurns', { kenBurns: 'in' }],
         ['captionStyle', { captionStyle: { scrim: false } }],
+        [
+            'layers',
+            {
+                layers: [
+                    { id: 'layer-a1', type: 'drawing', start: 'auto', shapes: [] },
+                ],
+            },
+        ],
     ])('detects a %s difference', (_name, patch) => {
         expect(sameSlideContent(base, { ...base, ...patch })).toBe(false);
+    });
+});
+
+describe('sameSlideContent layers', () => {
+    it('equal deep clones are the same', () => {
+        const layers: Slide['layers'] = [
+            { id: 'layer-a1', type: 'drawing', start: 'auto', shapes: [] },
+        ];
+
+        expect(
+            sameSlideContent({ ...base, layers }, { ...base, layers: structuredClone(layers) })
+        ).toBe(true);
     });
 });

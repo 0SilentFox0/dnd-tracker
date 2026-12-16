@@ -180,3 +180,62 @@ describe('player payloads never carry DM-only slide fields', () => {
         );
     });
 });
+
+describe('player payloads never carry switched-off layers', () => {
+    const layered = {
+        id: 'slide-0001',
+        imageUrl: 'https://x.supabase.co/a.webp',
+        layers: [
+            { id: 'layer-auto1', type: 'drawing' as const, start: 'auto' as const, name: 'Plain', shapes: [] },
+            {
+                id: 'layer-image',
+                type: 'image' as const,
+                start: 'auto' as const,
+                appear: 'none' as const,
+                box: { x: 0, y: 0, w: 0.2, h: 0.2 },
+                src: { kind: 'content' as const, url: 'https://x.supabase.co/visible.webp', ref: { type: 'unit' as const, id: 'u1' } },
+            },
+            {
+                id: 'layer-secret',
+                type: 'image' as const,
+                start: 'manual' as const,
+                name: 'Traitor',
+                appear: 'fade' as const,
+                box: { x: 0.1, y: 0.1, w: 0.3, h: 0.3 },
+                src: { kind: 'content' as const, url: 'https://x.supabase.co/secret-overlay.webp', ref: { type: 'unit' as const, id: 'u2' } },
+            },
+        ],
+    };
+
+    const full = {
+        deckId: 'd1',
+        deckTitle: 'T',
+        slide: layered,
+        nextImageUrl: null,
+        audio: null,
+        cover: { deckId: 'd1', slide: layered },
+        trail: [{ slide: layered }],
+        seq: 1,
+    };
+
+    const outputs = [
+        ['toClientShow', toClientShow(full)],
+        ['playerShowView', playerShowView(full, ['h1'])],
+        ['playerShowView (fallback)', playerShowView({ ...full, slide: { ...layered, audience: ['other'] } }, ['h1'])],
+    ] as const;
+
+    it.each(outputs)('%s has no manual layer, name or ref', (_n, out) => {
+        const json = JSON.stringify(out);
+
+        expect(json).not.toContain('secret-overlay');
+        expect(json).not.toContain('Traitor');
+        expect(json).not.toContain('layer-secret');
+        expect(json).not.toContain('"ref"');
+    });
+
+    it('auto layers are still present', () => {
+        expect(JSON.stringify(toClientShow(full))).toContain('layer-image');
+        expect(JSON.stringify(playerShowView(full, ['h1']))).toContain('layer-auto1');
+        expect(JSON.stringify(toClientShow(full).cover)).toContain('visible.webp');
+    });
+});

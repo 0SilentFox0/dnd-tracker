@@ -1,4 +1,9 @@
 import { clamp } from '@/lib/utils/common/clamp';
+import {
+    applyLayerAction,
+    type LayerAction,
+} from '@/lib/utils/show/layers/draft-layers';
+import { reidLayers } from '@/lib/utils/show/layers/ids';
 import { sameSlideContent } from '@/lib/utils/show/same-slide';
 import { normalizeLook } from '@/lib/utils/show/slide-look';
 import type { Slide } from '@/types/show';
@@ -28,6 +33,8 @@ export type SlidePatch = Partial<
     kenBurns?: Slide['kenBurns'] | null;
 };
 
+export type { LayerAction };
+
 export type DeckDraftAction =
     | { type: 'reset'; draft: DeckDraft }
     | { type: 'saved'; sent: DeckDraft; saved: DeckDraft }
@@ -37,13 +44,16 @@ export type DeckDraftAction =
     | { type: 'move'; id: string; dir: -1 | 1 }
     | { type: 'moveTo'; id: string; index: number }
     | { type: 'duplicate'; id: string }
-    | { type: 'update'; id: string; patch: SlidePatch };
+    | { type: 'update'; id: string; patch: SlidePatch }
+    | { type: 'replace'; slide: Slide }
+    | LayerAction;
 
 export const newSlideId = () => `slide-${crypto.randomUUID()}`;
 
 export const cloneSlide = (slide: Slide): Slide => ({
     ...structuredClone(slide),
     id: newSlideId(),
+    ...(slide.layers && { layers: reidLayers(structuredClone(slide.layers)) }),
 });
 
 export const sameDraft = (a: DeckDraft, b: DeckDraft) =>
@@ -131,6 +141,28 @@ export function deckDraftReducer(
                 ...state,
                 slides: state.slides.map((s) =>
                     s.id === action.id ? patchSlide(s, action.patch) : s
+                ),
+            };
+        case 'replace':
+            return state.slides.some((s) => s.id === action.slide.id)
+                ? {
+                      ...state,
+                      slides: state.slides.map((s) =>
+                          s.id === action.slide.id ? action.slide : s
+                      ),
+                  }
+                : state;
+        case 'layerAdd':
+        case 'layerUpdate':
+        case 'layerRemove':
+        case 'layerMove':
+        case 'shapeAdd':
+        case 'shapeUpdate':
+        case 'shapeRemove':
+            return {
+                ...state,
+                slides: state.slides.map((s) =>
+                    s.id === action.slideId ? applyLayerAction(s, action) : s
                 ),
             };
         case 'move': {

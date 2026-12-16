@@ -1,6 +1,13 @@
+import { publicSlideFace } from '@/lib/utils/show/layers/visibility';
 import type { ShowState, Slide } from '@/types/show';
 
-export type StageMode = 'cover' | 'world' | 'puzzle' | 'text' | 'slide' | 'waiting';
+export type StageMode =
+    | 'cover'
+    | 'world'
+    | 'puzzle'
+    | 'text'
+    | 'slide'
+    | 'waiting';
 
 export const showsCover = (show: ShowState | null) =>
     !show?.slide || !!show.curtain;
@@ -29,7 +36,7 @@ export const isRestricted = (show: ShowState | null): boolean =>
 export function scrubSlide(slide: Slide): Slide {
     const { notes: _notes, hidden: _hidden, ...rest } = slide;
 
-    return rest;
+    return publicSlideFace(rest);
 }
 
 export function toClientShow(show: ShowState): ShowState {

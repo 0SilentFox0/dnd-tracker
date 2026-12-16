@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     isRestricted,
     playerShowView,
+    scrubSlide,
     stageMode,
     toClientShow,
 } from '../player-view';
@@ -289,5 +290,31 @@ describe('scrub of notes and hidden', () => {
 
         expect(out.slide?.id).toBe('slide-0001');
         expect(JSON.stringify(out)).not.toMatch(/secret|hidden/);
+    });
+});
+
+describe('layers in the public view', () => {
+    const layered: Slide = {
+        id: 'slide-0001',
+        imageUrl: 'https://a/1.webp',
+        layers: [
+            { id: 'layer-auto1', type: 'drawing', start: 'auto', name: 'Visible', shapes: [] },
+            {
+                id: 'layer-manual',
+                type: 'image',
+                start: 'manual',
+                name: 'Traitor',
+                appear: 'none',
+                box: { x: 0, y: 0, w: 0.2, h: 0.2 },
+                src: { kind: 'content', url: 'https://a/secret-overlay.webp', ref: { type: 'unit', id: 'u9' } },
+            },
+        ],
+    };
+
+    it('scrubSlide keeps auto layers and cuts manual ones', () => {
+        const out = scrubSlide(layered);
+
+        expect(out.layers?.map((l) => l.id)).toEqual(['layer-auto1']);
+        expect(JSON.stringify(out)).not.toMatch(/Visible|secret-overlay|Traitor/);
     });
 });

@@ -34,7 +34,7 @@ import {
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
-import { removedSlideUrls } from '@/lib/utils/show/deck-files';
+import { removedSlideUrls, slideImageUrls } from '@/lib/utils/show/deck-files';
 import {
     applyShowCommand,
     refreshShowSlide,
@@ -50,7 +50,7 @@ async function removeUnusedFiles(
     const removed = removedSlideUrls(
         slides.before,
         slides.remaining,
-        show?.slide?.imageUrl ? [show.slide.imageUrl] : []
+        slideImageUrls(show?.slide ? [show.slide] : [])
     );
 
     if (removed.length === 0) return;

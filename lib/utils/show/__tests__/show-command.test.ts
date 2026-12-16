@@ -337,6 +337,26 @@ describe('refreshShowSlide', () => {
         );
     });
 
+    it('public layer changes republish, manual-only layer changes do not', () => {
+        const mk = (layers: Slide['layers']): ShowDeck => ({
+            ...deck,
+            slides: [{ ...s(1), layers }, s(2, 't2'), s(3)],
+        });
+
+        const manual: Slide['layers'] = [
+            { id: 'layer-m001', type: 'drawing', start: 'manual', shapes: [] },
+        ];
+
+        const auto: Slide['layers'] = [
+            { id: 'layer-a001', type: 'drawing', start: 'auto', shapes: [] },
+        ];
+
+        const live = refreshShowSlide(showing(0), mk(manual), at);
+
+        expect(live).toBeNull();
+        expect(refreshShowSlide(showing(0), mk(auto), at)).not.toBeNull();
+    });
+
     it('нічого не змінилося або інший набір — null', () => {
         expect(refreshShowSlide(showing(0), deck, at)).toBeNull();
         expect(

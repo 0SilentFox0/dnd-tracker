@@ -42,10 +42,11 @@ describe('appendCopies', () => {
             img(i)
         );
 
-        const r = appendCopies(target, [img(1000), img(1001)], [
-            'slide-1000',
-            'slide-1001',
-        ]);
+        const r = appendCopies(
+            target,
+            [img(1000), img(1001)],
+            ['slide-1000', 'slide-1001']
+        );
 
         expect(r).toEqual({ ok: false, message: API_ERRORS.DECK_SLIDES_LIMIT });
     });
@@ -59,5 +60,38 @@ describe('appendCopies', () => {
             ok: false,
             message: 'show.validation.deckTooLarge',
         });
+    });
+
+    it('gives copied layers and shapes new ids', () => {
+        const layered = img(1, {
+            layers: [
+                {
+                    id: 'layer-a1',
+                    type: 'drawing',
+                    start: 'auto',
+                    shapes: [
+                        {
+                            id: 'shape-1',
+                            kind: 'rect',
+                            color: 'gold',
+                            width: 'm',
+                            box: { x: 0, y: 0, w: 0.1, h: 0.1 },
+                        },
+                    ],
+                },
+            ],
+        });
+
+        const r = appendCopies([], [layered], [layered.id]);
+
+        if (!r.ok) throw new Error('expected ok');
+
+        const layer = r.slides[0].layers?.[0];
+
+        expect(layer?.id).not.toBe('layer-a1');
+        expect(layer?.type === 'drawing' && layer.shapes[0].id).not.toBe(
+            'shape-1'
+        );
+        expect(layer?.type === 'drawing' && layer.shapes[0].kind).toBe('rect');
     });
 });

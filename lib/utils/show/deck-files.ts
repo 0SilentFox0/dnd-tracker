@@ -1,11 +1,38 @@
 import type { Slide } from '@/types/show';
 
-export const slideImageUrls = (slides: Pick<Slide, 'imageUrl'>[]): string[] =>
-    slides.flatMap((s) => (s.imageUrl ? [s.imageUrl] : []));
+type FileSlide = Pick<Slide, 'imageUrl' | 'layers'>;
+
+const overlayUrls = (slide: FileSlide): string[] =>
+    (slide.layers ?? []).flatMap((l) =>
+        l.type === 'image' && l.src.kind === 'upload' ? [l.src.url] : []
+    );
+
+export const slideImageUrls = (slides: FileSlide[]): string[] =>
+    slides.flatMap((s) => [
+        ...(s.imageUrl ? [s.imageUrl] : []),
+        ...overlayUrls(s),
+    ]);
+
+export function mapSlideUrls(
+    slide: Slide,
+    map: (url: string) => string
+): Slide {
+    const layers = slide.layers?.map((l) =>
+        l.type === 'image' && l.src.kind === 'upload'
+            ? { ...l, src: { ...l.src, url: map(l.src.url) } }
+            : l
+    );
+
+    return {
+        ...slide,
+        ...(slide.imageUrl && { imageUrl: map(slide.imageUrl) }),
+        ...(layers && { layers }),
+    };
+}
 
 export function removedSlideUrls(
-    before: Pick<Slide, 'imageUrl'>[],
-    after: Pick<Slide, 'imageUrl'>[],
+    before: FileSlide[],
+    after: FileSlide[],
     keep: Iterable<string>
 ): string[] {
     const kept = new Set([...slideImageUrls(after), ...keep]);

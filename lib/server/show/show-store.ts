@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import 'server-only';
+import { SHOW_EVENT_INLINE_MAX } from '@/lib/constants/show';
 import { prisma } from '@/lib/db';
 import { SHOW_STATE_EVENT, showChannelName } from '@/lib/pusher/channels';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
@@ -108,7 +109,8 @@ const unchangedOr = (
     prev: ShowState | null,
     next: ShowState,
     key: 'battle' | 'cover' | 'world'
-) => (prev && prev[key] === next[key] ? {} : { [key]: json(next[key] ?? null) });
+) =>
+    prev && prev[key] === next[key] ? {} : { [key]: json(next[key] ?? null) };
 
 /** Optimistic locking by seq; the row is created by the first write and never deleted. */
 export async function writeShowState(
@@ -159,10 +161,16 @@ export function publishShow(
     show: ShowState,
     options: { strict?: boolean } = {}
 ): Promise<void> {
+    const client = toClientShow(show);
+
+    const inline =
+        !isRestricted(show) &&
+        JSON.stringify(client).length <= SHOW_EVENT_INLINE_MAX;
+
     const event: ShowEvent = {
         campaignId,
         seq: show.seq,
-        ...(isRestricted(show) ? {} : { show: toClientShow(show) }),
+        ...(inline && { show: client }),
     };
 
     if (options.strict)

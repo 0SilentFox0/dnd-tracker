@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { type DeckDraft, deckDraftReducer, sameDraft } from '../deck-draft';
+import {
+    cloneSlide,
+    type DeckDraft,
+    deckDraftReducer,
+    sameDraft,
+} from '../deck-draft';
 
 const s = (id: string) => ({ id, imageUrl: `https://x/${id}.webp` });
 
@@ -367,5 +372,63 @@ describe('puzzle-слайд', () => {
                 })
             ).toBe(false);
         });
+    });
+});
+
+describe('layer actions in the reducer', () => {
+    const layer = {
+        id: 'layer-a1',
+        type: 'drawing' as const,
+        start: 'auto' as const,
+        shapes: [
+            {
+                id: 'shape-1',
+                kind: 'rect' as const,
+                color: 'gold' as const,
+                width: 'm' as const,
+                box: { x: 0.1, y: 0.1, w: 0.2, h: 0.2 },
+            },
+        ],
+    };
+
+    const withLayer: DeckDraft = {
+        title: 'Т',
+        slides: [{ ...s('a'), layers: [layer] }, s('b')],
+    };
+
+    it('applies layer actions to the target slide only', () => {
+        const next = deckDraftReducer(withLayer, {
+            type: 'layerUpdate',
+            slideId: 'a',
+            layerId: 'layer-a1',
+            patch: { name: 'X' },
+        });
+
+        expect(next.slides[0].layers?.[0].name).toBe('X');
+        expect(next.slides[1]).toBe(withLayer.slides[1]);
+    });
+
+    it('duplicate and cloneSlide re-id layers and shapes, keeping content', () => {
+        const dup = deckDraftReducer(withLayer, { type: 'duplicate', id: 'a' })
+            .slides[1];
+
+        const copy = cloneSlide(withLayer.slides[0]);
+
+        for (const c of [dup, copy]) {
+            const l = c.layers?.[0];
+
+            expect(l?.id).not.toBe('layer-a1');
+            expect(l?.type === 'drawing' && l.shapes[0].id).not.toBe('shape-1');
+            expect(l?.type === 'drawing' && l.shapes[0].kind).toBe('rect');
+        }
+    });
+
+    it('replace swaps by id and ignores unknown ids', () => {
+        const slide = { ...s('b'), title: 'new' };
+
+        expect(deckDraftReducer(withLayer, { type: 'replace', slide }).slides[1].title).toBe('new');
+        expect(
+            deckDraftReducer(withLayer, { type: 'replace', slide: s('zzz') })
+        ).toBe(withLayer);
     });
 });

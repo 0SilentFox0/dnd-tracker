@@ -28,5 +28,6 @@ export const sameSlideContent = (a: Slide | null, b: Slide) =>
     a.kenBurns === b.kenBurns &&
     sameJson(a.focus, b.focus) &&
     sameJson(a.captionStyle, b.captionStyle) &&
+    sameJson(a.layers, b.layers) &&
     sameJson(a.audience, b.audience) &&
     samePuzzleSpec(a.puzzle, b.puzzle);
