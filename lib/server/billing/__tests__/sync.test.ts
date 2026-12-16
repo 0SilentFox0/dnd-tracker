@@ -153,3 +153,27 @@ describe('syncSubscription duplicates', () => {
         expect(h.list).not.toHaveBeenCalled();
     });
 });
+
+describe('syncSubscription cancellation', () => {
+    beforeEach(() => h.db.billingCustomer.findUnique.mockResolvedValue(null));
+
+    it('treats a portal cancel_at as a scheduled cancellation ending access then', async () => {
+        await syncSubscription(
+            subscription({ status: 'trialing', cancel_at: 1_700_000_000 })
+        );
+
+        const { update } = h.db.subscription.upsert.mock.calls[0][0];
+
+        expect(update.cancelAtPeriodEnd).toBe(true);
+        expect(update.currentPeriodEnd).toEqual(new Date(1_700_000_000_000));
+    });
+
+    it('keeps the period end when nothing is scheduled', async () => {
+        await syncSubscription(subscription({ cancel_at: null }));
+
+        const { update } = h.db.subscription.upsert.mock.calls[0][0];
+
+        expect(update.cancelAtPeriodEnd).toBe(false);
+        expect(update.currentPeriodEnd).toEqual(new Date(1_800_000_000_000));
+    });
+});
