@@ -5,13 +5,17 @@ import { useTranslations } from 'next-intl';
 import { useProfile } from '../ProfileContext';
 
 import { HudSection } from '@/components/hud/form';
+import type { CharacterSheet } from '@/types/characters';
+
+export const sheetCharges = (sheet: CharacterSheet) =>
+    sheet.rest?.persist ? sheet.rest.charges : [];
 
 export function ChargesList() {
     const t = useTranslations('rest.charges');
 
     const { sheet } = useProfile();
 
-    const charges = sheet.rest?.persist ? sheet.rest.charges : [];
+    const charges = sheetCharges(sheet);
 
     if (charges.length === 0) return null;
 

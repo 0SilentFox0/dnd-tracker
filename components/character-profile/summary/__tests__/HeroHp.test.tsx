@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { HeroHp } from '@/components/campaigns/dashboard/HeroHp';
+import { HeroHp } from '@/components/character-profile/summary/HeroHp';
 
 afterEach(cleanup);
 

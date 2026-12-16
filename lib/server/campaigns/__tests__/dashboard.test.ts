@@ -7,6 +7,7 @@ const db = vi.hoisted(() => ({
     battleScene: { findMany: vi.fn() },
     battleParticipant: { findFirst: vi.fn() },
     worldMap: { count: vi.fn(), findFirst: vi.fn() },
+    worldReveal: { findMany: vi.fn() },
     campaign: { findUnique: vi.fn() },
 }));
 
@@ -183,7 +184,10 @@ describe('readDmDashboard', () => {
 });
 
 describe('readPlayerDashboard', () => {
-    beforeEach(() => db.worldMap.count.mockResolvedValue(0));
+    beforeEach(() => {
+        db.worldMap.findFirst.mockResolvedValue(null);
+        db.worldReveal.findMany.mockResolvedValue([]);
+    });
 
     it('без героя — порожній результат без запиту учасника', async () => {
         db.character.findFirst.mockResolvedValue(null);
@@ -191,7 +195,7 @@ describe('readPlayerDashboard', () => {
         expect(await readPlayerDashboard('c1', 'u1')).toEqual({
             hero: null,
             activeBattle: null,
-            hasWorld: false,
+            worldMap: null,
         });
         expect(db.battleParticipant.findFirst).not.toHaveBeenCalled();
     });
@@ -203,19 +207,64 @@ describe('readPlayerDashboard', () => {
         expect(await readPlayerDashboard('c1', 'u1')).toEqual({
             hero: { id: 'h1' },
             activeBattle: null,
-            hasWorld: false,
+            worldMap: null,
         });
     });
 
-    it('hasWorld — є коренева карта, також для гравця без героя', async () => {
-        db.worldMap.count.mockResolvedValue(2);
+    it('fogged root map carries the player reveals, also without a hero', async () => {
+        db.worldMap.findFirst.mockResolvedValue({
+            id: 'm1',
+            name: 'World',
+            imageUrl: '/w.webp',
+            fogEnabled: true,
+            width: 1000,
+            height: 500,
+            revealRadius: 0.04,
+        });
+        db.worldReveal.findMany.mockResolvedValue([
+            { shape: { t: 'p', x: 0.5, y: 0.5 } },
+        ]);
         db.character.findFirst.mockResolvedValue(null);
 
-        expect((await readPlayerDashboard('c1', 'u1')).hasWorld).toBe(true);
-        expect(db.worldMap.count).toHaveBeenCalledWith({
-            where: { campaignId: 'c1', parentMarkerId: null },
+        expect((await readPlayerDashboard('c1', 'u1')).worldMap).toEqual({
+            id: 'm1',
+            name: 'World',
+            imageUrl: '/w.webp',
+            fog: {
+                width: 1000,
+                height: 500,
+                radius: 0.04,
+                shapes: [{ t: 'p', x: 0.5, y: 0.5 }],
+            },
+        });
+        expect(db.worldReveal.findMany).toHaveBeenCalledWith({
+            where: {
+                map: { campaignId: 'c1', parentMarkerId: null },
+                character: { controlledBy: 'u1' },
+            },
+            select: { shape: true },
         });
     });
+
+    it('map without fog has no veil', async () => {
+        db.worldMap.findFirst.mockResolvedValue({
+            id: 'm1',
+            name: 'World',
+            imageUrl: '/w.webp',
+            fogEnabled: false,
+            width: 1000,
+            height: 500,
+            revealRadius: 0.04,
+        });
+        db.character.findFirst.mockResolvedValue(null);
+
+        expect((await readPlayerDashboard('c1', 'u1')).worldMap).toEqual({
+            id: 'm1',
+            name: 'World',
+            imageUrl: '/w.webp',
+        });
+    });
+
 
     it('герой у бою — hp з tempHp, where з кампанією й active', async () => {
         db.character.findFirst.mockResolvedValue({ id: 'h1' });

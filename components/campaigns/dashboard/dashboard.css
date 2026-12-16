@@ -61,3 +61,20 @@
     .campaign-dashboard .dashboard-hero { padding: 20px 16px; gap: 12px; }
     .dashboard-hero-settings { top: 12px; right: 12px; }
 }
+
+.world-preview-revealed {
+    mask-image: var(--reveal-mask);
+    -webkit-mask-image: var(--reveal-mask);
+    mask-size: cover;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: cover;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+}
+.world-preview-veil {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 35%, var(--color-hud-page) 100%);
+}

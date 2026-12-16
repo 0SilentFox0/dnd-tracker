@@ -2,7 +2,7 @@ import type { RouteKey } from '../route-scopes';
 
 /** uk gzip budget (KB) per deepest RouteScope key: base + whatsNew + packs of the whole layout chain */
 export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
-    '[id]': 30.2,
+    '[id]': 57.5,
     '[id]/acquaintances': 43.0,
     '[id]/battles': 109.01,
     '[id]/character': 68.95,

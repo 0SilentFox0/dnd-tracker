@@ -16,6 +16,7 @@ const labels = {
     collapse: 'collapse',
     skip: 'skip',
     settings: 'settings',
+    unread: 'new',
 };
 
 const leaf = (key: string, label: string) => ({
@@ -66,5 +67,17 @@ describe('BottomBar', () => {
         expect(screen.getByText('Music')).toBeTruthy();
         expect(screen.getByText('Races')).toBeTruthy();
         expect(screen.getByText('Feats')).toBeTruthy();
+    });
+
+    it('marks an unread leaf with a dot and a spoken suffix', () => {
+        const unread: RailViewGroup[] = [
+            { id: 'game', entries: [{ ...leaf('overview', 'Overview'), unread: true }] },
+        ];
+
+        render(<BottomBar groups={unread} activeKey={null} labels={labels} />);
+
+        const link = screen.getByRole('link', { name: 'Overview · new' });
+
+        expect(link.querySelector('[data-unread]')).toBeTruthy();
     });
 });
