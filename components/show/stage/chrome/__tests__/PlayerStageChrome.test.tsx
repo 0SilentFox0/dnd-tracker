@@ -21,26 +21,26 @@ vi.mock('@/components/dice/DiceRoller', () => ({
     ),
 }));
 
-vi.mock('@/components/show/stage/FullscreenButton', () => ({
-    FullscreenButton: () => <button type="button">fullscreen</button>,
-}));
-
 const playerView = { enabled: false, toggle: vi.fn() };
+
+const onIdleChange = vi.fn();
 
 const mount = (isDM: boolean, enabled = false) =>
     render(
-        <div data-show-stage-host>
-            <PlayerStageChrome
-                campaignId="c1"
-                isDM={isDM}
-                playerView={{ ...playerView, enabled }}
-            />
-        </div>
+        <PlayerStageChrome
+            campaignId="c1"
+            isDM={isDM}
+            playerView={{ ...playerView, enabled }}
+            onIdleChange={onIdleChange}
+        />
     );
 
 const chrome = () => document.querySelector('[data-show-chrome]')!;
 
-beforeEach(() => vi.useFakeTimers());
+beforeEach(() => {
+    vi.useFakeTimers();
+    onIdleChange.mockClear();
+});
 
 afterEach(() => {
     cleanup();
@@ -72,20 +72,36 @@ describe('PlayerStageChrome', () => {
     });
 
     it('player chrome hides after idle and returns on activity', () => {
-        const { container } = mount(false);
+        mount(false);
 
         expect(chrome().getAttribute('data-hidden')).toBeNull();
 
         idle();
 
         expect(chrome().getAttribute('data-hidden')).toBe('true');
-        expect(
-            container.querySelector('[data-show-stage-host]')!.hasAttribute('data-idle')
-        ).toBe(true);
+        expect(onIdleChange).toHaveBeenLastCalledWith(true);
 
         act(() => void window.dispatchEvent(new Event('pointermove')));
 
         expect(chrome().getAttribute('data-hidden')).toBeNull();
+        expect(onIdleChange).toHaveBeenLastCalledWith(false);
+    });
+
+    it('hidden chrome keeps a hit guard that wakes it and is gone afterwards', () => {
+        mount(false);
+
+        expect(document.querySelector('[data-show-chrome-guard]')).toBeNull();
+
+        idle();
+
+        const guard = document.querySelector('[data-show-chrome-guard]')!;
+
+        expect(guard).toBeTruthy();
+
+        fireEvent.pointerDown(guard);
+
+        expect(chrome().getAttribute('data-hidden')).toBeNull();
+        expect(document.querySelector('[data-show-chrome-guard]')).toBeNull();
     });
 
     it('pointer focus does not pin the chrome', () => {
@@ -126,10 +142,25 @@ describe('PlayerStageChrome', () => {
         expect(chrome().getAttribute('data-hidden')).toBe('true');
     });
 
-    it('does not pass a fullscreen target (document fullscreen)', () => {
+    it('fullscreen button targets the whole document', () => {
+        const request = vi.fn(() => Promise.resolve());
+
+        Object.defineProperty(document, 'fullscreenEnabled', {
+            value: true,
+            configurable: true,
+        });
+        Object.defineProperty(document.documentElement, 'requestFullscreen', {
+            value: request,
+            configurable: true,
+        });
         mount(false);
 
-        expect(screen.getByText('fullscreen')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'show.fullscreen.enter' }));
+
+        expect(request).toHaveBeenCalledOnce();
+
+        Reflect.deleteProperty(document, 'fullscreenEnabled');
+        Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
     });
 
     it('DM in player view auto-hides, effective DM never does', () => {

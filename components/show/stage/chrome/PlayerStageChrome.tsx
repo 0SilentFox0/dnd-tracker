@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { LogOut, PanelRight, PanelRightClose, Presentation } from 'lucide-react';
@@ -15,8 +15,6 @@ import { FullscreenButton } from '@/components/show/stage/FullscreenButton';
 import { useIdle } from '@/lib/hooks/common';
 import type { ShowHostMode } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
-
-const HOST = '[data-show-stage-host]';
 
 const IDLE_MS = 3000;
 
@@ -33,15 +31,15 @@ export function PlayerStageChrome({
     isDM,
     playerView,
     hostMode,
+    onIdleChange,
 }: {
     campaignId: string;
     isDM: boolean;
     playerView: { enabled: boolean; toggle: () => void };
     hostMode?: { mode: ShowHostMode; toggle: () => void };
+    onIdleChange?: (idle: boolean) => void;
 }) {
     const t = useTranslations('show');
-
-    const root = useRef<HTMLDivElement>(null);
 
     const [focused, setFocused] = useState(false);
 
@@ -54,18 +52,15 @@ export function PlayerStageChrome({
     const hidden = idle && !focused;
 
     useEffect(() => {
-        const host = root.current?.closest(HOST);
+        onIdleChange?.(hidden);
 
-        host?.toggleAttribute('data-idle', hidden);
-
-        return () => host?.removeAttribute('data-idle');
-    }, [hidden]);
+        return () => onIdleChange?.(false);
+    }, [hidden, onIdleChange]);
 
     const group = hidden ? 'pointer-events-none' : 'pointer-events-auto';
 
     return (
         <div
-            ref={root}
             data-show-chrome
             data-hidden={hidden || undefined}
             onFocus={(e) => setFocused(isKeyboardFocus(e.target))}
@@ -75,6 +70,12 @@ export function PlayerStageChrome({
                 hidden && 'opacity-0'
             )}
         >
+            {hidden && (
+                <div
+                    data-show-chrome-guard
+                    className="pointer-events-auto absolute -inset-3"
+                />
+            )}
             <div className={cn(group, 'flex items-center gap-2')}>
                 <AudioDock placement="corner" />
                 {!isDM && (

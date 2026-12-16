@@ -45,6 +45,8 @@ export function ShowPageClient({
 
     const [sheetOpen, setSheetOpen] = useState(false);
 
+    const [chromeIdle, setChromeIdle] = useState(false);
+
     usePusherShowSync(campaignId);
 
     const { show } = useShowState(campaignId);
@@ -83,7 +85,7 @@ export function ShowPageClient({
                 data-show-layout
                 className={cn(
                     immersive
-                        ? 'flex h-dvh flex-col'
+                        ? 'flex min-h-0 flex-1 flex-col'
                         : 'min-h-[calc(100dvh-var(--app-header-h)-var(--rail-bottom-active,0px))]',
                     !immersive &&
                         'grid grid-cols-[minmax(0,1fr)] transition-[grid-template-columns] duration-200 motion-reduce:transition-none',
@@ -94,6 +96,7 @@ export function ShowPageClient({
                 <div className="flex min-w-0 flex-col">
                     <div
                         data-show-stage-host
+                        data-idle={chromeIdle || undefined}
                         className="relative min-h-[60dvh] flex-1 bg-[var(--palette-art-shadow)]"
                     >
                         <ShowStage
@@ -115,6 +118,7 @@ export function ShowPageClient({
                             isDM={isDM}
                             playerView={playerView}
                             hostMode={hostMode}
+                            onIdleChange={setChromeIdle}
                         />
                     </div>
                     {consoleOn && (

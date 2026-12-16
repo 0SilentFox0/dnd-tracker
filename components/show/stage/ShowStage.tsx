@@ -60,7 +60,7 @@ export function ShowStage({
                         key={key}
                         className={cn(
                             'absolute inset-0 bg-[var(--palette-art-shadow)]',
-                            role === 'top' && 'motion-slide-in',
+                            role !== 'ending' && 'motion-slide-in',
                             role === 'ending' && 'motion-slide-out'
                         )}
                         style={{ animationDuration: `${SLIDE_CROSSFADE_MS}ms` }}

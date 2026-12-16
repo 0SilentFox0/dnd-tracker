@@ -160,4 +160,26 @@ describe('ShowStage: text slide', () => {
         expect(container.querySelector('img')).toBeNull();
         expect(screen.queryByText('ignored')).toBeNull();
     });
+
+    it('a slide change mid-fade keeps the outgoing layer animating', () => {
+        const a = show();
+
+        const { container, rerender } = render(
+            <ShowStage campaignId="c1" show={a} />
+        );
+
+        rerender(
+            <ShowStage
+                campaignId="c1"
+                show={show({
+                    slide: { ...a.slide, id: 'slide-0002', imageUrl: 'https://x.supabase.co/b.webp' },
+                })}
+            />
+        );
+
+        const layers = container.querySelectorAll('.show-stage > div[style*="animation-duration"]');
+
+        expect(layers.length).toBe(2);
+        layers.forEach((l) => expect(l.className).toContain('motion-slide-in'));
+    });
 });

@@ -11,6 +11,9 @@ html:has([data-immersive-stage]) [data-rail-bar] {
 }
 html:has([data-immersive-stage]) #campaign-content {
   padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
 }
 [data-show-stage-host][data-idle] {
   cursor: none;
