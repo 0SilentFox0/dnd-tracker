@@ -152,7 +152,9 @@ export function BattleMapSidebar({
                     {t(`panels.${active}`)}
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-hud-ink/80">
-                    {t(`panelDescription.${active}`)}
+                    {t(
+                        `panelDescription.${active === 'look' && editor.state.mode ? 'lookMotion' : active}`
+                    )}
                 </p>
             </div>
             {uvtt}
