@@ -2,7 +2,11 @@
 
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+    useMutation,
+    type UseMutationResult,
+    useQueryClient,
+} from '@tanstack/react-query';
 
 import { showKeys } from './keys';
 import { writeShowSnapshot } from './show-snapshot';
@@ -11,22 +15,22 @@ import { ApiError } from '@/lib/api/client';
 import { sendShow } from '@/lib/api/show';
 import { battleKeys } from '@/lib/hooks/battles';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import type { ShowCommand } from '@/types/show';
+import type { ShowCommand, ShowSnapshot } from '@/types/show';
 
 export interface ShowControl {
     send(cmd: ShowCommand): Promise<boolean>;
     pending: boolean;
 }
 
-export function useShowControl(
+export function useShowCommandMutation(
     campaignId: string,
     onFailure: (message: string) => void
-): ShowControl {
+): UseMutationResult<ShowSnapshot, Error, ShowCommand> {
     const t = useTranslations('show');
 
     const queryClient = useQueryClient();
 
-    const { mutateAsync, isPending } = useMutation({
+    return useMutation({
         mutationFn: (cmd: ShowCommand) => sendShow(campaignId, cmd),
         onSuccess: (fresh, cmd) => {
             writeShowSnapshot(queryClient, campaignId, fresh);
@@ -45,6 +49,16 @@ export function useShowControl(
             onFailure(errorMessage(error, t('errors.control')));
         },
     });
+}
+
+export function useShowControl(
+    campaignId: string,
+    onFailure: (message: string) => void
+): ShowControl {
+    const { mutateAsync, isPending } = useShowCommandMutation(
+        campaignId,
+        onFailure
+    );
 
     return useMemo(
         () => ({

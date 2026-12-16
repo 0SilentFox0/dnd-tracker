@@ -11,16 +11,24 @@ import { usePusherChannel } from '@/lib/hooks/common';
 import { armUnlock, handleSoundPlayEvent } from '@/lib/hooks/soundboard';
 import { worldKeys } from '@/lib/hooks/world/keys';
 import {
+    SHOW_EPHEMERAL_EVENT,
     SHOW_STATE_EVENT,
     showChannelName,
     WORLD_CHANGED_EVENT,
 } from '@/lib/pusher/channels';
+import { showEphemeralSchema } from '@/lib/schemas/show-layers';
+import { mergeShowEvent } from '@/lib/utils/show/merge-show';
 import type { ShowEvent, ShowSnapshot } from '@/types/show';
+import type { ShowEphemeral } from '@/types/show-layers';
 import type { WorldChangedEvent } from '@/types/world';
 
 const WORLD_THROTTLE_MS = 1000;
 
-export function usePusherShowSync(campaignId: string, enabled = true): void {
+export function usePusherShowSync(
+    campaignId: string,
+    enabled = true,
+    onEphemeral?: (event: ShowEphemeral) => void
+): void {
     const queryClient = useQueryClient();
 
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -51,29 +59,33 @@ export function usePusherShowSync(campaignId: string, enabled = true): void {
         enabled ? showChannelName(campaignId) : null,
         {
             [SHOW_STATE_EVENT]: (data) => {
-                const event = data as Partial<ShowEvent> | null;
+                const event = data as ShowEvent | null;
 
-                if (event?.show && typeof event.show.seq === 'number') {
-                    writeShowSnapshot(queryClient, campaignId, {
-                        show: event.show,
-                    });
+                if (!event) return;
 
-                    return;
-                }
-
-                // a restricted slide is not broadcast: re-read the own view
-                if (typeof event?.seq !== 'number') return;
-
-                const cachedSeq =
+                const merge = mergeShowEvent(
                     queryClient.getQueryData<ShowSnapshot>(
                         showKeys.state(campaignId)
-                    )?.show?.seq ?? -1;
+                    )?.show ?? null,
+                    event
+                );
 
-                if (event.seq > cachedSeq)
+                if (merge.kind === 'apply')
+                    writeShowSnapshot(queryClient, campaignId, {
+                        show: merge.show,
+                    });
+                else if (merge.kind === 'refetch')
                     void queryClient.invalidateQueries({
                         queryKey: showKeys.state(campaignId),
                     });
             },
+            ...(onEphemeral && {
+                [SHOW_EPHEMERAL_EVENT]: (data: unknown) => {
+                    const parsed = showEphemeralSchema.safeParse(data);
+
+                    if (parsed.success) onEphemeral(parsed.data);
+                },
+            }),
             [SOUNDBOARD_PLAY_EVENT]: (data) =>
                 handleSoundPlayEvent(campaignId, data),
             [WORLD_CHANGED_EVENT]: (data) => {

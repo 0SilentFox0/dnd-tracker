@@ -9,6 +9,14 @@ export { type SlideUndo, useSlideUndo } from './canvas/useSlideUndo';
 export { useZoneTools, type ZoneTools } from './canvas/useZoneTools';
 export { dragZone, type ZoneDraftState } from './canvas/zone-gestures';
 export { showKeys } from './keys';
+export {
+    type InkMode,
+    type ShowEphemeralView,
+    type ShowLiveActions,
+    useLiveInk,
+    useShowEphemeral,
+    useShowLive,
+} from './live';
 export { writeShowSnapshot } from './show-snapshot';
 export { type BattleLaunch, useBattleLaunch } from './useBattleLaunch';
 export { useCopySlides } from './useCopySlides';
@@ -22,7 +30,11 @@ export { usePusherShowSync } from './usePusherShowSync';
 export { type PuzzleControl, usePuzzleControl } from './usePuzzleControl';
 export { type DragState, usePuzzleDrag } from './usePuzzleDrag';
 export { useShowAudioHost } from './useShowAudioHost';
-export { type ShowControl, useShowControl } from './useShowControl';
+export {
+    type ShowControl,
+    useShowCommandMutation,
+    useShowControl,
+} from './useShowControl';
 export { type ShowHostMode, useShowHostMode } from './useShowHostMode';
 export { useShowKeys } from './useShowKeys';
 export { useShowState } from './useShowState';

@@ -26,7 +26,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     },
 }));
 
-const setup = () => {
+const setup = (onEphemeral?: (e: unknown) => void) => {
     const queryClient = new QueryClient();
 
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -37,7 +37,9 @@ const setup = () => {
         </QueryClientProvider>
     );
 
-    const hook = renderHook(() => usePusherShowSync('c1'), { wrapper });
+    const hook = renderHook(() => usePusherShowSync('c1', true, onEphemeral), {
+        wrapper,
+    });
 
     return { invalidate, queryClient, ...hook };
 };
@@ -167,6 +169,99 @@ describe('usePusherShowSync show-state', () => {
         captured.handlers['show-state']({ campaignId: 'c1' });
 
         expect(invalidate).not.toHaveBeenCalled();
+    });
+});
+
+describe('usePusherShowSync live deltas', () => {
+    const slide = { id: 'slide-aaaa', layers: [] };
+
+    const base = {
+        deckId: null,
+        deckTitle: null,
+        slide,
+        nextImageUrl: null,
+        audio: null,
+        seq: 5,
+    };
+
+    const seed = (queryClient: ReturnType<typeof setup>['queryClient']) =>
+        queryClient.setQueryData(showKeys.state('c1'), {
+            show: base,
+            clockOffsetMs: null,
+        });
+
+    const stroke = { id: 'stroke1', color: 'gold', width: 'm', pts: [0, 0, 1, 1] };
+
+    const readShow = (qc: ReturnType<typeof setup>['queryClient']) =>
+        qc.getQueryData<{ show: { seq: number; live?: { ink: unknown[] } } }>(
+            showKeys.state('c1')
+        )?.show;
+
+    it('дельта з baseSeq == кеш лягає без запиту', () => {
+        const { invalidate, queryClient } = setup();
+
+        seed(queryClient);
+        captured.handlers['show-state']({
+            campaignId: 'c1',
+            seq: 6,
+            baseSeq: 5,
+            delta: { type: 'ink', stroke },
+        });
+
+        expect(readShow(queryClient)?.seq).toBe(6);
+        expect(readShow(queryClient)?.live?.ink).toHaveLength(1);
+        expect(invalidate).not.toHaveBeenCalled();
+    });
+
+    it('розрив seq перечитує стан', () => {
+        const { invalidate, queryClient } = setup();
+
+        seed(queryClient);
+        captured.handlers['show-state']({
+            campaignId: 'c1',
+            seq: 8,
+            baseSeq: 7,
+            delta: { type: 'inkClear' },
+        });
+
+        expect(readShow(queryClient)?.seq).toBe(5);
+        expect(keysOf(invalidate)).toEqual([showKeys.state('c1')]);
+    });
+
+    it('застаріла дельта нічого не змінює', () => {
+        const { invalidate, queryClient } = setup();
+
+        seed(queryClient);
+        captured.handlers['show-state']({
+            campaignId: 'c1',
+            seq: 5,
+            baseSeq: 4,
+            delta: { type: 'inkClear' },
+        });
+
+        expect(readShow(queryClient)?.seq).toBe(5);
+        expect(invalidate).not.toHaveBeenCalled();
+    });
+
+    it('ефемерна подія доходить до onEphemeral лише валідна', () => {
+        const onEphemeral = vi.fn();
+
+        setup(onEphemeral);
+
+        const strike = { type: 'strike', slideId: 'slide-aaaa', layerId: 'layer1' };
+
+        captured.handlers['show-ephemeral'](strike);
+        captured.handlers['show-ephemeral']({ type: 'strike' });
+        captured.handlers['show-ephemeral'](null);
+
+        expect(onEphemeral).toHaveBeenCalledTimes(1);
+        expect(onEphemeral).toHaveBeenCalledWith(strike);
+    });
+
+    it('без onEphemeral подія не зв’язується', () => {
+        setup();
+
+        expect(captured.handlers['show-ephemeral']).toBeUndefined();
     });
 });
 
