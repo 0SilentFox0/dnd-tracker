@@ -55,10 +55,28 @@ const openMenu = (i: number) =>
     );
 
 describe('SlideFilmstrip', () => {
-    it('renders number, title, track badge and the add slot', () => {
+    it('alt+arrow on the kebab moves the slide and does not open the menu', () => {
+        const actions = setup('a', 'vertical');
+
+        fireEvent.keyDown(
+            screen.getAllByRole('button', { name: 'show.workspace.thumbMenu' })[0],
+            { key: 'ArrowDown', altKey: true }
+        );
+
+        expect(actions.dispatch).toHaveBeenCalledWith({
+            type: 'move',
+            id: 'a',
+            dir: 1,
+        });
+        expect(screen.queryByRole('menu')).toBeNull();
+    });
+
+    it('renders number, title, track badge and the add slot after the thumbs', () => {
         setup();
 
-        expect(screen.getByText('add-slot')).toBeTruthy();
+        const items = screen.getAllByRole('listitem');
+
+        expect(items[items.length - 1].textContent).toBe('add-slot');
         expect(screen.getByText('Tavern')).toBeTruthy();
         expect(screen.getAllByLabelText('show.grid.hasTrack')).toHaveLength(1);
     });

@@ -124,7 +124,7 @@ export function DeckEditorPageClient({
     return (
         <HudPage
             width="wide"
-            className="lg:flex lg:h-[calc(100dvh-var(--app-header-h,89px)-var(--rail-bottom-active,0px))] lg:flex-col lg:gap-3 lg:space-y-0 lg:py-3"
+            className="lg:grid lg:h-[calc(100dvh-var(--app-header-h,89px)-var(--rail-bottom-active,0px))] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-3 lg:space-y-0 lg:py-3"
         >
             <DeckEditorHeader
                 campaignId={campaignId}
@@ -137,11 +137,11 @@ export function DeckEditorPageClient({
                 }}
             />
             <div
-                className="flex flex-col gap-4 lg:min-h-0 lg:flex-1"
+                className="flex flex-col gap-4 lg:min-h-0"
                 data-tour="show.editor"
             >
-                <SlideDropZone drop={drop} className="lg:min-h-0 lg:flex-1">
-                    <div className="grid items-start gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[11rem_minmax(0,1fr)_20rem]">
+                <SlideDropZone drop={drop} className="lg:h-full lg:min-h-0">
+                    <div className="grid gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[11rem_minmax(0,1fr)_20rem]">
                         {wide && (
                             <div className="h-full min-h-0">{filmstrip}</div>
                         )}

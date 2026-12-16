@@ -56,13 +56,10 @@ export function SlideFilmstrip({
         <div
             className={
                 vertical
-                    ? 'flex h-full min-h-0 flex-col gap-2'
-                    : 'flex items-start gap-3'
+                    ? 'flex h-full min-h-0 flex-col'
+                    : 'flex items-start'
             }
         >
-            <div className="shrink-0 [&>*]:w-full" data-tour="show.add">
-                {add}
-            </div>
             <DndContext
                 sensors={sort.sensors}
                 collisionDetection={closestCenter}
@@ -105,6 +102,16 @@ export function SlideFilmstrip({
                                 }
                             />
                         ))}
+                        <li
+                            className={
+                                vertical
+                                    ? 'w-full shrink-0'
+                                    : 'w-40 shrink-0'
+                            }
+                            data-tour="show.add"
+                        >
+                            {add}
+                        </li>
                     </ol>
                 </SortableContext>
             </DndContext>

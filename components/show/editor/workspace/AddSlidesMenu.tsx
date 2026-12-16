@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
-    ChevronDown,
     ImagePlus,
     Link2,
     Plus,
@@ -124,10 +123,14 @@ export function AddSlidesMenu({
             />
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button type="button" variant="outline" disabled={full}>
-                        <Plus className="size-4" />
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        disabled={full}
+                        className="aspect-video h-auto w-full flex-col gap-1 rounded-lg border border-dashed border-hud-rule text-hud-muted hover:border-hud-accent hover:text-hud-ink focus-visible:border-hud-accent"
+                    >
+                        <Plus className="size-5" />
                         {t('workspace.add')}
-                        <ChevronDown className="size-4" />
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">

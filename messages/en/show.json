@@ -151,7 +151,7 @@
   },
   "deckEditor": {
     "title": "Slide deck",
-    "back": "← Back to decks",
+    "back": "Back to decks",
     "nameRequired": "Enter a deck name",
     "nameLabel": "Deck name",
     "emptyTitle": "No slides yet",
