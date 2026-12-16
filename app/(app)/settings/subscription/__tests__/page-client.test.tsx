@@ -1,0 +1,93 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { SubscriptionClient } from '../page-client';
+
+import { PLAN_LIMITS } from '@/lib/constants/plans';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
+import type { BillingState } from '@/types/billing';
+
+enableRealIntl();
+
+const checkout = vi.fn();
+
+const openPortal = vi.fn();
+
+let state: BillingState;
+
+vi.mock('@/lib/hooks/billing', () => ({
+    useBilling: () => ({ billing: state, isLoading: false, error: null }),
+    useCheckout: () => ({ checkout, isPending: false, error: null }),
+    useBillingPortal: () => ({ openPortal, isPending: false, error: null }),
+    useCheckoutReturn: () => null,
+}));
+
+afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+});
+
+const free = (over: Partial<BillingState> = {}): BillingState => ({
+    plan: 'free',
+    status: null,
+    interval: null,
+    currentPeriodEnd: null,
+    cancelAtPeriodEnd: false,
+    trialUsed: false,
+    limits: PLAN_LIMITS.free,
+    usage: { campaigns: 1 },
+    ...over,
+});
+
+const render = () =>
+    renderWithIntl(<SubscriptionClient />, {
+        locale: 'en',
+        namespaces: ['common', 'validation', 'billing'],
+    });
+
+describe('SubscriptionClient', () => {
+    it('offers the trial on Hero and starts a yearly checkout', async () => {
+        state = free();
+
+        await render();
+
+        fireEvent.click(screen.getByRole('button', { name: /14-day trial/ }));
+
+        expect(checkout).toHaveBeenCalledWith({ plan: 'hero', interval: 'year' });
+        expect(screen.getByText('Campaigns: 1 of 1')).toBeTruthy();
+    });
+
+    it('falls back to Upgrade once the trial is used', async () => {
+        state = free({ trialUsed: true });
+
+        await render();
+
+        expect(screen.queryByRole('button', { name: /trial/ })).toBeNull();
+        expect(screen.getAllByRole('button', { name: 'Upgrade' })).toHaveLength(2);
+    });
+
+    it('routes plan changes of a paying user through the portal', async () => {
+        state = free({
+            plan: 'hero',
+            status: 'active',
+            interval: 'month',
+            currentPeriodEnd: '2027-01-20T00:00:00.000Z',
+            cancelAtPeriodEnd: true,
+            limits: PLAN_LIMITS.hero,
+        });
+
+        await render();
+
+        expect(screen.getByText(/Cancels on/)).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: 'Current plan' })
+        ).toHaveProperty('disabled', true);
+
+        fireEvent.click(screen.getAllByRole('button', { name: 'Change in portal' })[0]);
+
+        expect(openPortal).toHaveBeenCalled();
+        expect(checkout).not.toHaveBeenCalled();
+    });
+});

@@ -18,6 +18,7 @@ import type battlePlan from './messages/uk/battlePlan.json';
 import type battleSetup from './messages/uk/battleSetup.json';
 import type battleTerms from './messages/uk/battleTerms.json';
 import type battleWizards from './messages/uk/battleWizards.json';
+import type billing from './messages/uk/billing.json';
 import type campaigns from './messages/uk/campaigns.json';
 import type characterProfile from './messages/uk/characterProfile.json';
 import type characters from './messages/uk/characters.json';
@@ -87,6 +88,7 @@ declare module 'next-intl' {
             classes: typeof classes;
             feats: typeof feats;
             backgrounds: typeof backgrounds;
+            billing: typeof billing;
             artifacts: typeof artifacts;
             music: typeof music;
             soundboard: typeof soundboard;

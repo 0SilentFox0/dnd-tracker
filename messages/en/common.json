@@ -293,5 +293,10 @@
     "whatsNewRead": "What's new",
     "joinBattle": "Join the battle",
     "watchShow": "Watch the show"
+  },
+  "planUpsell": {
+    "title": "Upgrade your plan",
+    "seePlans": "See plans",
+    "close": "Close"
   }
 }

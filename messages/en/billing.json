@@ -1,0 +1,74 @@
+{
+  "title": "Subscription",
+  "subtitle": "Plans and billing",
+  "current": {
+    "title": "Your plan",
+    "usage": "Campaigns: {used} of {limit}",
+    "manage": "Manage subscription",
+    "free": "You are on the free plan.",
+    "trialing": "Trial until {date}",
+    "active": "Renews on {date}",
+    "cancelsOn": "Cancels on {date}",
+    "pastDue": "Payment failed. Update your payment method to keep your plan."
+  },
+  "interval": {
+    "label": "Billing period",
+    "month": "Monthly",
+    "year": "Yearly",
+    "saving": "{months, plural, one {# month} other {# months}} free"
+  },
+  "plans": {
+    "free": {
+      "name": "Free",
+      "tagline": "For trying out a campaign"
+    },
+    "hero": {
+      "name": "Hero",
+      "tagline": "For a DM running several tables"
+    },
+    "legend": {
+      "name": "Legend",
+      "tagline": "Everything, with room to grow"
+    }
+  },
+  "price": {
+    "free": "0",
+    "perMonth": "{price} / month",
+    "perYear": "{price} / year"
+  },
+  "recommended": "Recommended",
+  "cta": {
+    "trial": "Start {days}-day trial",
+    "upgrade": "Upgrade",
+    "current": "Current plan",
+    "portal": "Change in portal"
+  },
+  "perks": {
+    "limits": {
+      "campaigns": "{count, plural, one {# campaign} other {# campaigns}} as DM",
+      "players": "Up to {count} players per campaign",
+      "worldMaps": "{count, plural, one {# world map} other {# world maps}}",
+      "battleMaps": "{count} battle maps per campaign",
+      "tracks": "{count} music tracks per campaign",
+      "decks": "{count, plural, one {# slide deck} other {# slide decks}} per campaign",
+      "sounds": "{count} sounds in the library"
+    },
+    "features": {
+      "customDice": "Custom dice styles",
+      "aiAssistant": "AI assistant (your own key)",
+      "aiImages": "AI image generation",
+      "mcpTokens": "MCP API tokens",
+      "templatePublish": "Publish templates"
+    }
+  },
+  "vat": "Prices include VAT. Only the DM pays; players always join for free.",
+  "checkout": {
+    "success": "Subscription activated. Thank you!",
+    "cancel": "Checkout cancelled. You were not charged."
+  },
+  "lock": {
+    "badge": "Hero",
+    "text": "Custom colors, materials and images come with the Hero plan.",
+    "link": "See plans"
+  }
+}
