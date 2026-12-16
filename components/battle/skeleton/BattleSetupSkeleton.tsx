@@ -6,14 +6,11 @@ import { FormPageSkeleton } from '@/components/common/skeleton/FormPageSkeleton'
 export function BattleSetupSkeleton({ edit = false }: { edit?: boolean }) {
     return (
         <FormPageSkeleton
-            width="narrow"
+            shape={{ width: 'narrow', layout: 'tabs', stretchTabs: true }}
             className={BATTLE_SETUP_PAGE_CLASS}
-            layout="tabs"
             tabs={4}
-            stretchTabs
             actions={edit ? 2 : 3}
-            actionsInHead
-            chrome={{ back: true }}
+            chrome={{ back: true, actionsInHead: true }}
             panel={{ sections: 1 }}
             intro={
                 <div className="space-y-2 px-4 pb-3">

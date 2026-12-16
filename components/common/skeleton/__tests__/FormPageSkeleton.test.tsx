@@ -20,7 +20,7 @@ it('rail layout: tab rail, panel fields, preview aside', () => {
 });
 
 it('tabs layout without side: no aside, no rail', () => {
-    const { container } = render(<FormPageSkeleton layout="tabs" chrome={{ lead: true }} tabs={4} />);
+    const { container } = render(<FormPageSkeleton shape={{ layout: 'tabs' }} chrome={{ lead: true }} tabs={4} />);
 
     expect(count(container, 'hud-tabs-list')).toBe(0);
     expect(count(container, 'skeleton-form-tab')).toBe(4);
@@ -29,7 +29,7 @@ it('tabs layout without side: no aside, no rail', () => {
 });
 
 it('narrow width drops the wide grid', () => {
-    const { container } = render(<FormPageSkeleton width="narrow" layout="tabs" />);
+    const { container } = render(<FormPageSkeleton shape={{ width: 'narrow', layout: 'tabs' }} />);
 
     expect(container.querySelectorAll('.hud-form-wide')).toHaveLength(0);
 });
