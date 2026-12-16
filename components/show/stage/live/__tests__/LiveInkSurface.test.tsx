@@ -29,4 +29,21 @@ describe('LiveInkSurface', () => {
         expect(ink.move).toHaveBeenCalledWith([0.5, 0.5]);
         expect(ink.end).toHaveBeenCalledTimes(1);
     });
+
+    it('ends an active stroke on unmount and ignores a second pointer', () => {
+        const ink = { begin: vi.fn(), move: vi.fn(), end: vi.fn() };
+
+        const { container, unmount } = render(<LiveInkSurface ink={ink} />);
+
+        const el = container.firstElementChild as HTMLElement;
+
+        fireEvent.pointerDown(el, { pointerId: 1 });
+        fireEvent.pointerDown(el, { pointerId: 2 });
+        fireEvent.pointerMove(el, { pointerId: 2, clientX: 5 });
+        expect(ink.begin).toHaveBeenCalledTimes(1);
+        expect(ink.move).not.toHaveBeenCalled();
+
+        unmount();
+        expect(ink.end).toHaveBeenCalledTimes(1);
+    });
 });

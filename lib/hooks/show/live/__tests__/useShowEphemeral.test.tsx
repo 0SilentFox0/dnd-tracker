@@ -73,6 +73,15 @@ describe('useShowEphemeral', () => {
         expect(result.current.strokes[0].chunks).toHaveLength(1);
     });
 
+    it('a late chunk of an already stored stroke is ignored', () => {
+        const { result } = renderHook(() =>
+            useShowEphemeral('slide-aaaa', [stored('m1')])
+        );
+
+        act(() => result.current.receive(ink({ strokeId: 'm1', mode: 'marker' })));
+        expect(result.current.strokes).toHaveLength(0);
+    });
+
     it('збережений штрих з тим самим id прибирає ефемерний; inkClear скидає маркери', () => {
         const { result, rerender } = renderHook(
             ({ s }: { s?: LiveStroke[] }) => useShowEphemeral('slide-aaaa', s),

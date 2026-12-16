@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { showKeys } from '../keys';
@@ -26,7 +26,21 @@ export function useShowLive(
 ): ShowLiveActions {
     const queryClient = useQueryClient();
 
-    const { mutateAsync } = useShowCommandMutation(campaignId, onFailure);
+    const quiet = useRef(false);
+
+    const lastMessage = useRef('');
+
+    const failure = useRef(onFailure);
+
+    useEffect(() => {
+        failure.current = onFailure;
+    });
+
+    const { mutateAsync } = useShowCommandMutation(campaignId, (message) => {
+        lastMessage.current = message;
+
+        if (!quiet.current) failure.current(message);
+    });
 
     const queue = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -36,8 +50,19 @@ export function useShowLive(
 
     return useMemo(() => {
         const command = (cmd: ShowCommand) => {
-            queue.current = queue.current.then(() =>
-                mutateAsync(cmd).catch((error: unknown) => {
+            const attempt = (retry: boolean): Promise<unknown> => {
+                quiet.current = retry;
+
+                return mutateAsync(cmd).catch((error: unknown) => {
+                    if (
+                        retry &&
+                        error instanceof ApiError &&
+                        error.status === 409
+                    )
+                        return attempt(false);
+
+                    if (retry) failure.current(lastMessage.current);
+
                     if (
                         error instanceof ApiError &&
                         error.errorKey === 'errors.slideLayerNotFound' &&
@@ -46,8 +71,10 @@ export function useShowLive(
                         void queryClient.invalidateQueries({
                             queryKey: showKeys.deck(campaignId, deckId),
                         });
-                })
-            );
+                });
+            };
+
+            queue.current = queue.current.then(() => attempt(true));
         };
 
         const relay = (e: ShowEphemeral) => {

@@ -208,6 +208,17 @@ describe('liveKept', () => {
         });
     });
 
+    it('drops a flipped id whose start changed', () => {
+        const edited = {
+            ...slide,
+            layers: [{ ...manual, start: 'auto' } as SlideLayer, auto],
+        };
+
+        expect(liveKept(prev, edited)).toEqual({
+            live: { ink: [stroke('stroke-001')] },
+        });
+    });
+
     it('drops live for another slide id', () => {
         expect(liveKept(prev, { ...slide, id: 'slide-0002' })).toEqual({});
     });

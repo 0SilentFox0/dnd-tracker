@@ -88,6 +88,32 @@ describe('useShowLive', () => {
         );
     });
 
+    it('retries a live command once on 409 without a toast', async () => {
+        api.sendShow
+            .mockRejectedValueOnce(new ApiError('x', 409, '/u', {}))
+            .mockResolvedValue({ show: null });
+
+        const onFailure = vi.fn();
+
+        const queryClient = new QueryClient();
+
+        const { result } = renderHook(
+            () => useShowLive('c1', { slideId: 'slide-aaaa', deckId: 'd1' }, onFailure),
+            {
+                wrapper: ({ children }: { children: ReactNode }) => (
+                    <QueryClientProvider client={queryClient}>
+                        {children}
+                    </QueryClientProvider>
+                ),
+            }
+        );
+
+        act(() => result.current.toggle('l1', true));
+
+        await vi.waitFor(() => expect(api.sendShow).toHaveBeenCalledTimes(2));
+        expect(onFailure).not.toHaveBeenCalled();
+    });
+
     it('strike постить ефемерну подію', () => {
         const { result } = setup();
 

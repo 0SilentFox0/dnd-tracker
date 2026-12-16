@@ -39,6 +39,34 @@ describe('useLiveInk', () => {
         expect(send.chunk).not.toHaveBeenCalled();
     });
 
+    it('a stroke is dropped when the mode becomes null', () => {
+        const send = { chunk: vi.fn(), ink: vi.fn() };
+
+        const { result, rerender } = renderHook(
+            ({ mode }: { mode: 'marker' | null }) =>
+                useLiveInk({
+                    mode,
+                    color: 'azure',
+                    slideId: 'slide-aaaa',
+                    send,
+                    local: vi.fn(),
+                }),
+            { initialProps: { mode: 'marker' as 'marker' | null } }
+        );
+
+        act(() => {
+            result.current.begin([0.1, 0.1]);
+            result.current.move([0.5, 0.5]);
+        });
+        rerender({ mode: null });
+        act(() => {
+            vi.advanceTimersByTime(400);
+            result.current.end();
+        });
+        expect(send.chunk).not.toHaveBeenCalled();
+        expect(send.ink).not.toHaveBeenCalled();
+    });
+
     it('3 рухи за 160 мс — один чанк, наступний починається з крапки неперервності', () => {
         const { result, send } = setup('laser');
 

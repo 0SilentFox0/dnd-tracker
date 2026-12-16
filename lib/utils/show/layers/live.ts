@@ -166,9 +166,18 @@ export function liveKept(
 ): Pick<ShowState, 'live'> | Record<string, never> {
     if (!prev.live || prev.slide?.id !== slide.id) return {};
 
-    const ids = new Set(slide.layers?.map((l) => l.id));
+    const startOf = (s: Slide) =>
+        new Map(
+            s.layers?.map((l) => [l.id, 'start' in l ? l.start : undefined])
+        );
 
-    const flipped = prev.live.flipped?.filter((id) => ids.has(id));
+    const was = startOf(prev.slide);
+
+    const now = startOf(slide);
+
+    const flipped = prev.live.flipped?.filter(
+        (id) => now.has(id) && was.get(id) === now.get(id)
+    );
 
     return liveField({ ink: prev.live.ink, flipped });
 }

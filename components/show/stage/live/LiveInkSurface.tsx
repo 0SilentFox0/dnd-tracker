@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 type Point = [number, number];
 
@@ -13,7 +13,20 @@ export function LiveInkSurface({
         end(): void;
     };
 }) {
-    const drawing = useRef(false);
+    const drawing = useRef<number | null>(null);
+
+    const endRef = useRef(ink.end);
+
+    useEffect(() => {
+        endRef.current = ink.end;
+    });
+
+    useEffect(
+        () => () => {
+            if (drawing.current !== null) endRef.current();
+        },
+        []
+    );
 
     const point = (e: React.PointerEvent<HTMLDivElement>): Point => {
         const r = e.currentTarget.getBoundingClientRect();
@@ -22,9 +35,9 @@ export function LiveInkSurface({
     };
 
     const finish = () => {
-        if (!drawing.current) return;
+        if (drawing.current === null) return;
 
-        drawing.current = false;
+        drawing.current = null;
         ink.end();
     };
 
@@ -33,15 +46,24 @@ export function LiveInkSurface({
             data-live-surface
             className="show-live-surface absolute inset-0"
             onPointerDown={(e) => {
-                drawing.current = true;
+                if (drawing.current !== null) return;
+
+                drawing.current = e.pointerId;
                 e.currentTarget.setPointerCapture?.(e.pointerId);
                 ink.begin(point(e));
             }}
             onPointerMove={(e) => {
-                if (drawing.current) ink.move(point(e));
+                if (drawing.current === e.pointerId) ink.move(point(e));
             }}
-            onPointerUp={finish}
-            onPointerCancel={finish}
+            onPointerUp={(e) => {
+                if (drawing.current === e.pointerId) finish();
+            }}
+            onPointerCancel={(e) => {
+                if (drawing.current === e.pointerId) finish();
+            }}
+            onLostPointerCapture={(e) => {
+                if (drawing.current === e.pointerId) finish();
+            }}
         />
     );
 }

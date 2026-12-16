@@ -82,11 +82,22 @@ export function useShowLiveDesk(o: {
         !!show?.slide?.imageUrl &&
         !show.curtain;
 
+    const restricted = !!show?.slide?.audience;
+
+    const relay = useMemo(
+        () => ({
+            ...live,
+            chunk: restricted ? () => undefined : live.chunk,
+            strike: restricted ? () => undefined : live.strike,
+        }),
+        [live, restricted]
+    );
+
     const surface = useLiveInk({
         mode,
         color,
         slideId,
-        send: live,
+        send: relay,
         local: ephemeral.local,
     });
 
@@ -112,8 +123,13 @@ export function useShowLiveDesk(o: {
         if (!dm) return NO_KEYS;
 
         const out: Record<string, () => void> = {
-            KeyL: () => setMode((m) => (m === 'laser' ? null : 'laser')),
-            KeyM: () => setMode((m) => (m === 'marker' ? null : 'marker')),
+            KeyL: () => {
+                if (available) setMode((m) => (m === 'laser' ? null : 'laser'));
+            },
+            KeyM: () => {
+                if (available)
+                    setMode((m) => (m === 'marker' ? null : 'marker'));
+            },
             KeyX: () => {
                 if (hasInk) live.clear();
             },
@@ -124,7 +140,7 @@ export function useShowLiveDesk(o: {
         });
 
         return out;
-    }, [dm, rows, hasInk, live]);
+    }, [dm, available, rows, hasInk, live]);
 
     const lightning = (layerId: string): EffectIntensity => {
         const l = show?.slide?.layers?.find((x) => x.id === layerId);
@@ -160,7 +176,7 @@ export function useShowLiveDesk(o: {
                   clear: live.clear,
               }
             : undefined,
-        panel: dm ? { rows, toggle: live.toggle, strike: live.strike } : undefined,
+        panel: dm ? { rows, toggle: live.toggle, strike: relay.strike } : undefined,
         keys,
         onEphemeral: ephemeral.receive,
     };

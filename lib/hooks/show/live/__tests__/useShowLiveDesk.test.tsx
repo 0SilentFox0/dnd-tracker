@@ -134,6 +134,24 @@ describe('useShowLiveDesk', () => {
         expect(bare.result.current.bar?.available).toBe(false);
     });
 
+    it('L and M do not arm the tool while it is unavailable', () => {
+        const { result } = setup(true, { ...show, curtain: true } as ShowState);
+
+        act(() => result.current.keys.KeyL());
+        act(() => result.current.keys.KeyM());
+        expect(result.current.bar?.mode).toBeNull();
+    });
+
+    it('does not relay ephemeral events on an audience slide', () => {
+        const { result } = setup(true, {
+            ...show,
+            slide: { ...show.slide, audience: ['u1'] },
+        } as unknown as ShowState);
+
+        act(() => result.current.panel?.strike('l3'));
+        expect(api.postShowEphemeral).not.toHaveBeenCalled();
+    });
+
     it('a player gets no bar, panel, surface or keys, but ephemeral strokes', () => {
         const { result } = setup(false);
 

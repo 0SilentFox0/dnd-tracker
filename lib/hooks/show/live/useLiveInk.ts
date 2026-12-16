@@ -14,7 +14,7 @@ import {
 } from '@/lib/constants/show';
 import { clamp } from '@/lib/utils/common/clamp';
 import { newStrokeId } from '@/lib/utils/show/layers/ids';
-import { simplifyStroke } from '@/lib/utils/show/layers/simplify';
+import { round4, simplifyStroke } from '@/lib/utils/show/layers/simplify';
 import type { InkColor } from '@/types/show-layers';
 
 export type InkMode = 'laser' | 'marker';
@@ -93,7 +93,7 @@ export function useLiveInk(o: Options): {
             mode: a.mode,
             color: a.color,
             width: 'm' as const,
-            pts: decimate(raw, EPHEMERAL_POINTS_MAX),
+            pts: decimate(raw, EPHEMERAL_POINTS_MAX).map(round4),
         };
 
         local(chunk);
@@ -166,7 +166,7 @@ export function useLiveInk(o: Options): {
             });
     }, [flush, stop]);
 
-    useEffect(() => stop, [stop, o.slideId]);
+    useEffect(() => stop, [stop, o.slideId, o.mode]);
 
     return { begin, move, end };
 }

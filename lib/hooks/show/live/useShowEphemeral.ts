@@ -36,6 +36,8 @@ export function useShowEphemeral(
 
     const ownIds = useRef(new Set<string>());
 
+    const storedIds = useRef(new Set<string>());
+
     const [seenSlide, setSeenSlide] = useState(slideId);
 
     if (seenSlide !== slideId) {
@@ -52,6 +54,8 @@ export function useShowEphemeral(
 
     useEffect(() => {
         const ids = new Set(storedInk?.map((s) => s.id));
+
+        storedIds.current = ids;
 
         setStrokes((prev) => {
             const wiped = prevStored.current > 0 && storedCount === 0;
@@ -87,7 +91,8 @@ export function useShowEphemeral(
             return;
         }
 
-        if (ownIds.current.has(e.strokeId)) return;
+        if (ownIds.current.has(e.strokeId) || storedIds.current.has(e.strokeId))
+            return;
 
         setStrokes((prev) => addChunk(prev, e, Date.now(), false));
     }, []);

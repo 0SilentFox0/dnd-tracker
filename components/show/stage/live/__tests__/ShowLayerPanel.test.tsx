@@ -61,15 +61,15 @@ describe('ShowLayerPanel', () => {
         expect(panel.toggle).toHaveBeenCalledWith('l-img', true);
     });
 
-    it('a reveal row says close when open and open when covered', () => {
+    it('a reveal row says open when covered and close when revealed', () => {
         model([{ layer: reveal, on: true, n: 1 }]);
 
-        expect(screen.getByRole('button', { name: 'close' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'open' })).toBeTruthy();
         cleanup();
 
         model([{ layer: reveal, on: false, n: 1 }]);
 
-        expect(screen.getByRole('button', { name: 'open' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'close' })).toBeTruthy();
     });
 
     it('a lightning row has a strike tile', () => {

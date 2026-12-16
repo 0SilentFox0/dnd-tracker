@@ -36,8 +36,8 @@ export function ShowLayerPanel({ panel }: { panel: LayerPanelModel }) {
 
                     const verb = reveal
                         ? on
-                            ? 'close'
-                            : 'open'
+                            ? 'open'
+                            : 'close'
                         : on
                           ? 'hide'
                           : 'show';
