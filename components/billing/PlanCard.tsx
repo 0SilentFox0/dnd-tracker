@@ -69,10 +69,11 @@ export function PlanCard({
                 </p>
             </header>
             <p className="text-2xl font-semibold">{price}</p>
-            <PlanPerkList plan={plan} />
+            <div className="flex-1">
+                <PlanPerkList plan={plan} />
+            </div>
             {cta !== 'none' && (
                 <Button
-                    className="mt-auto"
                     variant={current ? 'outline' : 'default'}
                     disabled={current || pending}
                     onClick={onSelect}

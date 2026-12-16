@@ -4,7 +4,7 @@ import {
     type PaidPlanId,
     PLAN_FEATURE_KEYS,
     PLAN_FEATURES,
-    PLAN_LIMIT_KEYS,
+    PLAN_IDS,
     PLAN_LIMITS,
     PLAN_PRICES,
     type PlanFeature,
@@ -13,21 +13,82 @@ import {
     type PriceCurrency,
 } from '@/lib/constants/plans';
 
-export type PlanPerk =
-    | { kind: 'limit'; key: PlanLimitKey; value: number }
-    | { kind: 'feature'; key: PlanFeature };
+const HEADLINE_LIMITS = ['campaigns', 'players'] as const;
 
-export function planPerks(plan: PlanId): PlanPerk[] {
-    const limits = PLAN_LIMIT_KEYS.map(
+export type PlanPerk =
+    | { kind: 'limit'; key: (typeof HEADLINE_LIMITS)[number]; value: number }
+    | { kind: 'feature'; key: PlanFeature }
+    | { kind: 'baseline'; key: 'customDice' };
+
+/** Card differentiators: headline limits plus the features the previous plan lacks. */
+export function planHighlights(plan: PlanId): {
+    inherits: PlanId | null;
+    perks: PlanPerk[];
+} {
+    const index = PLAN_IDS.indexOf(plan);
+
+    const previous = index > 0 ? PLAN_IDS[index - 1] : null;
+
+    const limits = HEADLINE_LIMITS.map(
         (key): PlanPerk => ({ kind: 'limit', key, value: PLAN_LIMITS[plan][key] })
     );
 
     const features = PLAN_FEATURE_KEYS.filter(
-        (key) => PLAN_FEATURES[plan][key]
+        (key) =>
+            PLAN_FEATURES[plan][key] &&
+            !(previous && PLAN_FEATURES[previous][key])
     ).map((key): PlanPerk => ({ kind: 'feature', key }));
 
-    return [...limits, ...features];
+    const baseline: PlanPerk[] =
+        !previous && !PLAN_FEATURES[plan].customDice
+            ? [{ kind: 'baseline', key: 'customDice' }]
+            : [];
+
+    return { inherits: previous, perks: [...limits, ...features, ...baseline] };
 }
+
+export type CompareRow =
+    | { kind: 'limit'; key: PlanLimitKey }
+    | { kind: 'feature'; key: PlanFeature };
+
+export const COMPARE_SECTIONS: readonly {
+    id: 'game' | 'storage' | 'ai' | 'sharing';
+    rows: readonly CompareRow[];
+}[] = [
+    {
+        id: 'game',
+        rows: [
+            { kind: 'limit', key: 'campaigns' },
+            { kind: 'limit', key: 'players' },
+            { kind: 'feature', key: 'customDice' },
+        ],
+    },
+    {
+        id: 'storage',
+        rows: [
+            { kind: 'limit', key: 'worldMaps' },
+            { kind: 'limit', key: 'battleMaps' },
+            { kind: 'limit', key: 'tracks' },
+            { kind: 'limit', key: 'decks' },
+            { kind: 'limit', key: 'sounds' },
+        ],
+    },
+    {
+        id: 'ai',
+        rows: [
+            { kind: 'feature', key: 'aiAssistant' },
+            { kind: 'feature', key: 'aiImages' },
+            { kind: 'feature', key: 'mcpTokens' },
+        ],
+    },
+    { id: 'sharing', rows: [{ kind: 'feature', key: 'templatePublish' }] },
+];
+
+export const compareValue = (
+    plan: PlanId,
+    row: CompareRow
+): number | boolean =>
+    row.kind === 'limit' ? PLAN_LIMITS[plan][row.key] : PLAN_FEATURES[plan][row.key];
 
 export const isPaidPlan = (plan: PlanId): plan is PaidPlanId =>
     (PAID_PLAN_IDS as readonly string[]).includes(plan);

@@ -56,7 +56,7 @@
 
 ## Клієнт
 
-`lib/api/billing.ts` → `lib/hooks/billing/` (`useBilling`, `useCheckout`, `useBillingPortal`, `useCheckoutReturn`, `usePlanFeature`) → `app/(app)/settings/subscription` + `components/billing/` (`PlanCard`, `CurrentPlanPanel`, `PlanPerkList`, `FeatureLock`). Переліки можливостей карток виводяться з `PLAN_LIMITS`/`PLAN_FEATURES` (`planPerks`), текст — `billing.json`.
+`lib/api/billing.ts` → `lib/hooks/billing/` (`useBilling`, `useCheckout`, `useBillingPortal`, `useCheckoutReturn`, `usePlanFeature`) → `app/(app)/settings/subscription` + `components/billing/` (`PlanCard`, `CurrentPlanPanel`, `PlanPerkList`, `FeatureLock`). Картки показують лише ключові відмінності (`planHighlights`: кампанії, гравці + фічі, яких немає в попередньому тарифі), нижче — таблиця порівняння `PlanCompareTable` (`COMPARE_SECTIONS`/`compareValue`); усі значення беруться з `PLAN_LIMITS`/`PLAN_FEATURES`. Секція «Сховище» — це ліміти власних завантажень користувача, а не контент від сервісу; текст — `billing.json`.
 
 **Upsell:** `request()` викликає глобальний `handleApiError`; для 403 з `errorKey` `errors.planLimit|planFeature` він шле подію `plan-upsell`, а `PlanUpsellListener` (`components/billing`, змонтований у `root-document`) показує діалог із перекладеним повідомленням і кнопкою «Переглянути тарифи» → `/settings/subscription`. Окремо на місцях нічого підключати не треба. Налаштування кубиків блокує власні контроли через `FeatureLock`, музика показує ліміт тарифу.
 

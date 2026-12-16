@@ -5,6 +5,7 @@ import { useTimeZone, useTranslations } from 'next-intl';
 
 import { CurrentPlanPanel } from '@/components/billing/CurrentPlanPanel';
 import { PlanCard, type PlanCta } from '@/components/billing/PlanCard';
+import { PlanCompareTable } from '@/components/billing/PlanCompareTable';
 import { ErrorState, FormAlert, LoadingState } from '@/components/common/states';
 import { HudFormPage, HudSection } from '@/components/hud/form';
 import { HudSegmented } from '@/components/hud/HudSegmented';
@@ -146,6 +147,7 @@ export function SubscriptionClient() {
                         </div>
                         <p className="mt-3 text-xs text-hud-faint">{t('vat')}</p>
                     </HudSection>
+                    <PlanCompareTable current={billing.plan} />
                 </div>
             )}
         </HudFormPage>

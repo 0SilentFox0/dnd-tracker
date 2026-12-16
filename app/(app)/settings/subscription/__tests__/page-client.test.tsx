@@ -171,4 +171,21 @@ describe('SubscriptionClient', () => {
         ).toBeTruthy();
         expect(screen.getAllByRole('button', { name: 'Upgrade' })).toHaveLength(1);
     });
+
+    it('shows Free instead of a bare 0 and a comparison with storage framed as uploads', async () => {
+        state = free();
+
+        await render();
+
+        expect(
+            screen.getAllByText('Free', { selector: 'p' }).length
+        ).toBeGreaterThanOrEqual(2);
+        expect(screen.queryByText('0')).toBeNull();
+        expect(screen.getByText('Compare plans')).toBeTruthy();
+        expect(screen.getByText('Storage for your files')).toBeTruthy();
+        expect(screen.getByText(/we don't provide them/)).toBeTruthy();
+        expect(screen.getByText('World maps you upload')).toBeTruthy();
+        expect(screen.getByText('up to 3')).toBeTruthy();
+        expect(screen.getByText('Everything in Hero, plus:')).toBeTruthy();
+    });
 });

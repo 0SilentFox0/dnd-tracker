@@ -31,11 +31,11 @@
     },
     "legend": {
       "name": "Legend",
-      "tagline": "Everything, with room to grow"
+      "tagline": "For busy DMs and creators"
     }
   },
   "price": {
-    "free": "0",
+    "free": "Free",
     "perMonth": "{price} / month",
     "perYear": "{price} / year"
   },
@@ -47,14 +47,13 @@
     "portal": "Change in portal"
   },
   "perks": {
+    "everythingIn": "Everything in {plan}, plus:",
     "limits": {
       "campaigns": "{count, plural, one {# campaign} other {# campaigns}} as DM",
-      "players": "Up to {count} players per campaign",
-      "worldMaps": "{count, plural, one {# world map} other {# world maps}}",
-      "battleMaps": "{count} battle maps per campaign",
-      "tracks": "{count} music tracks per campaign",
-      "decks": "{count, plural, one {# slide deck} other {# slide decks}} per campaign",
-      "sounds": "{count} sounds in the library"
+      "players": "Up to {count} players per campaign"
+    },
+    "baseline": {
+      "customDice": "Standard dice"
     },
     "features": {
       "customDice": "Custom dice styles",
@@ -73,5 +72,41 @@
     "badge": "Hero",
     "text": "Custom colors, materials and images come with the Hero plan.",
     "link": "See plans"
+  },
+  "compare": {
+    "title": "Compare plans",
+    "upTo": "up to {count}",
+    "count": "{count}",
+    "yes": "Included",
+    "no": "Not included",
+    "sections": {
+      "game": {
+        "title": "Game"
+      },
+      "storage": {
+        "title": "Storage for your files",
+        "note": "How many of your own files you can upload and keep. You add the maps, music, slides and sounds yourself; we don't provide them."
+      },
+      "ai": {
+        "title": "AI"
+      },
+      "sharing": {
+        "title": "Sharing"
+      }
+    },
+    "rows": {
+      "campaigns": "Campaigns as DM",
+      "players": "Players per campaign",
+      "customDice": "Custom dice styles",
+      "worldMaps": "World maps you upload",
+      "battleMaps": "Battle maps you upload (per campaign)",
+      "tracks": "Music tracks you upload (per campaign)",
+      "decks": "Slide decks you create (per campaign)",
+      "sounds": "Sounds you upload (library)",
+      "aiAssistant": "AI assistant (your own key)",
+      "aiImages": "AI image generation",
+      "mcpTokens": "MCP API tokens",
+      "templatePublish": "Publish templates"
+    }
   }
 }
