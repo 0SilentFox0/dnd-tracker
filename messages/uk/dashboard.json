@@ -1,7 +1,6 @@
 {
   "groups": {
     "libraries": "Бібліотеки",
-    "player": "Кампанія",
     "game": "Гра",
     "heroes": "Герої"
   },

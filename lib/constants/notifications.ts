@@ -13,7 +13,7 @@ export const NOTIFICATION_RETENTION_DAYS = 30;
 
 export const NOTIFICATIONS_LIST_LIMIT = 50;
 
-export const NOTIFICATION_TILE_TYPES: Readonly<
+export const NOTIFICATION_RAIL_TYPES: Readonly<
     Record<string, readonly NotificationType[]>
 > = {
     'my-character': ['level', 'item', 'spell', 'dmAnswer'],

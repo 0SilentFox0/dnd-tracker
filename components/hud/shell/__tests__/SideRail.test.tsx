@@ -16,6 +16,7 @@ const labels = {
     collapse: 'collapse',
     skip: 'skip',
     settings: 'settings',
+    unread: 'new',
 };
 
 const home = { href: '/campaigns', icon: MapIcon };
@@ -110,5 +111,26 @@ describe('SideRail', () => {
 
         expect(screen.getByText('Overview').className).toContain('opacity-0');
         expect(screen.getByRole('button', { name: 'expand' }).getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('marks an unread leaf with a dot and a spoken suffix', () => {
+        const unread: RailViewGroup[] = [
+            {
+                id: 'game',
+                entries: [
+                    { key: 'overview', href: '/c', icon: MapIcon, label: 'Overview', unread: true },
+                    { key: 'world', href: '/c/world', icon: MapIcon, label: 'World' },
+                ],
+            },
+        ];
+
+        render(<SideRail groups={unread} activeKey={null} {...props()} />);
+
+        const link = screen.getByRole('link', { name: 'Overview · new' });
+
+        expect(link.querySelector('[data-unread]')).toBeTruthy();
+        expect(
+            screen.getByRole('link', { name: 'World' }).querySelector('[data-unread]')
+        ).toBeNull();
     });
 });

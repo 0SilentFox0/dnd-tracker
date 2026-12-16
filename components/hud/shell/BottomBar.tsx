@@ -7,9 +7,11 @@ import { Ellipsis } from 'lucide-react';
 
 import {
     isViewFlyout,
+    railAriaLabel,
     type RailProps,
     type RailViewLeaf,
 } from './rail-types';
+import { UnreadDot } from './UnreadDot';
 
 import { HUD_SURFACE } from '@/components/hud/surface';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
@@ -65,10 +67,14 @@ export function BottomBar({ groups, activeKey, labels }: RailProps) {
                         <Link
                             key={leaf.key}
                             href={leaf.href}
+                            aria-label={railAriaLabel(leaf, labels.unread)}
                             aria-current={active ? 'page' : undefined}
-                            className={cn(CELL, active && ACTIVE)}
+                            className={cn(CELL, 'relative', active && ACTIVE)}
                         >
                             <Icon />
+                            {leaf.unread && (
+                                <UnreadDot className="top-1 left-[calc(50%+6px)]" />
+                            )}
                             <span className="max-w-full truncate">
                                 {leaf.label}
                             </span>
@@ -108,14 +114,18 @@ export function BottomBar({ groups, activeKey, labels }: RailProps) {
                                 <Link
                                     href={leaf.href}
                                     aria-current={active ? 'page' : undefined}
+                                    aria-label={railAriaLabel(leaf, labels.unread)}
                                     onClick={() => setOpen(false)}
                                     className={cn(
-                                        'ds-interactive flex min-h-11 items-center gap-2 rounded-lg border border-transparent px-2 text-hud-ink',
+                                        'ds-interactive relative flex min-h-11 items-center gap-2 rounded-lg border border-transparent px-2 text-hud-ink',
                                         active && ACTIVE
                                     )}
                                 >
                                     <Icon className="size-4 shrink-0" />
                                     <span className="truncate">{leaf.label}</span>
+                                    {leaf.unread && (
+                                        <UnreadDot className="top-2 left-5" />
+                                    )}
                                 </Link>
                             </li>
                         );

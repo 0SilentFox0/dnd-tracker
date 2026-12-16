@@ -178,7 +178,7 @@ export default async function CampaignDetailPage({
                     </div>
                 )}
 
-                {hasMembership && !demoCopy && (
+                {isDM && hasMembership && !demoCopy && (
                     <DashboardMembersPanel
                         campaignId={id}
                         campaign={{
@@ -194,18 +194,19 @@ export default async function CampaignDetailPage({
 
                 {!demoCopy && checklist}
 
-                <div className="min-w-0 lg:col-span-12">
-                    <DashboardGroups
-                        campaignId={id}
-                        isDM={isDM}
-                        pendingDrafts={dm?.pendingDrafts ?? 0}
-                        context={context}
-                        layout={{
-                            hiddenKeys,
-                            hostsDmBlocks: isDM && !isTemplate && !!dm,
-                        }}
-                    />
-                </div>
+                {isDM && (
+                    <div className="min-w-0 lg:col-span-12">
+                        <DashboardGroups
+                            campaignId={id}
+                            pendingDrafts={dm?.pendingDrafts ?? 0}
+                            context={context}
+                            layout={{
+                                hiddenKeys,
+                                hostsDmBlocks: !isTemplate && !!dm,
+                            }}
+                        />
+                    </div>
+                )}
             </div>
         </HudPage>
     );
