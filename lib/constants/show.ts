@@ -112,3 +112,21 @@ export const SLIDE_UNDO_LIMIT = 50;
 export const SHOW_EVENT_INLINE_MAX = 8000;
 
 export const SHOW_MEDIA_TAKE = 12;
+
+export const EFFECT_KINDS = [
+    'fog',
+    'rain',
+    'snow',
+    'embers',
+    'smoke',
+    'darkness',
+    'lightning',
+] as const;
+
+export const REVEAL_COVERS = ['dark', 'fog'] as const;
+
+export const EFFECT_INTENSITIES = [1, 2, 3] as const;
+
+export const ZONE_SHAPES = ['rect', 'ellipse', 'poly'] as const;
+
+export const ZONE_MIN_SPAN = 0.01;

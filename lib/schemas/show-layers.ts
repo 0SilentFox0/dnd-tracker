@@ -3,11 +3,14 @@ import { z } from 'zod';
 import {
     APPEARS,
     DRAW_SHAPES_MAX,
+    EFFECT_KINDS,
     INK_COLORS,
     INK_WIDTHS,
     LAYER_NAME_MAX,
     LAYER_TEXT_MAX,
     OVERLAY_REF_TYPES,
+    POLY_POINTS_MAX,
+    REVEAL_COVERS,
     SLIDE_LAYERS_BYTES,
     SLIDE_LAYERS_MAX,
     SLIDE_POINTS_MAX,
@@ -99,6 +102,13 @@ const sourceSchema = z.union([
     }),
 ]);
 
+const zoneSchema = z.union([
+    z.object({ shape: z.enum(['rect', 'ellipse']), box }),
+    z.object({ shape: z.literal('poly'), pts: pts(3, POLY_POINTS_MAX) }),
+]);
+
+const intensity = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+
 export const slideLayerSchema = z.discriminatedUnion('type', [
     z
         .object({
@@ -116,6 +126,19 @@ export const slideLayerSchema = z.discriminatedUnion('type', [
         src: sourceSchema,
         box,
         appear: z.enum(APPEARS),
+    }),
+    z.object({
+        ...layerBase,
+        type: z.literal('effect'),
+        kind: z.enum(EFFECT_KINDS),
+        zone: zoneSchema.optional(),
+        intensity,
+    }),
+    z.object({
+        ...layerBase,
+        type: z.literal('reveal'),
+        zone: zoneSchema,
+        cover: z.enum(REVEAL_COVERS),
     }),
 ]);
 

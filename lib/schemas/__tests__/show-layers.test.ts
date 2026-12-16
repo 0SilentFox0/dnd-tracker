@@ -177,16 +177,46 @@ describe('slide layers schema', () => {
 
         expect(slideLayerSchema.safeParse(ok).success).toBe(true);
     });
+});
 
-    it('rejects the effect type in P6b', () => {
-        expect(
-            slideLayerSchema.safeParse({
-                id: 'layer-001',
-                type: 'effect',
-                start: 'auto',
-                kind: 'fog',
-                intensity: 1,
-            }).success
-        ).toBe(false);
+describe('effect and reveal schema', () => {
+    const zone = { shape: 'rect', box: { x: 0.1, y: 0.1, w: 0.2, h: 0.2 } };
+
+    const effect = (extra = {}) => ({
+        id: 'layer-fx1',
+        type: 'effect',
+        start: 'auto',
+        kind: 'fog',
+        intensity: 2,
+        ...extra,
+    });
+
+    const poly = (n: number) => ({
+        shape: 'poly',
+        pts: Array.from({ length: n * 2 }, (_, i) => (i % 7) / 10),
+    });
+
+    it('accepts an effect without a zone and with one', () => {
+        expect(slideLayerSchema.safeParse(effect()).success).toBe(true);
+        expect(slideLayerSchema.safeParse(effect({ zone })).success).toBe(true);
+    });
+
+    it('rejects an unknown kind and intensity 4', () => {
+        expect(slideLayerSchema.safeParse(effect({ kind: 'hail' })).success).toBe(false);
+        expect(slideLayerSchema.safeParse(effect({ intensity: 4 })).success).toBe(false);
+    });
+
+    it('limits poly points to 3..32', () => {
+        expect(slideLayerSchema.safeParse(effect({ zone: poly(3) })).success).toBe(true);
+        expect(slideLayerSchema.safeParse(effect({ zone: poly(32) })).success).toBe(true);
+        expect(slideLayerSchema.safeParse(effect({ zone: poly(2) })).success).toBe(false);
+        expect(slideLayerSchema.safeParse(effect({ zone: poly(33) })).success).toBe(false);
+    });
+
+    it('requires a zone on a reveal', () => {
+        const reveal = { id: 'layer-rv1', type: 'reveal', start: 'auto', cover: 'dark' };
+
+        expect(slideLayerSchema.safeParse(reveal).success).toBe(false);
+        expect(slideLayerSchema.safeParse({ ...reveal, zone }).success).toBe(true);
     });
 });

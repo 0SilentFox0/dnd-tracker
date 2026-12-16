@@ -16,7 +16,9 @@ enableRealIntl();
 
 afterEach(cleanup);
 
-const NAMES: Record<CanvasToolId, string> = {
+type PaletteToolId = Exclude<CanvasToolId, 'zoneEffect' | 'zoneReveal'>;
+
+const NAMES: Record<PaletteToolId, string> = {
     select: 'Вибір',
     pen: 'Перо',
     line: 'Лінія',
@@ -38,7 +40,7 @@ const renderPalette = (e: LayerEditing) =>
     render(<CanvasToolPalette edit={e} />, { wrapper: IntlWrapper });
 
 describe('CanvasToolPalette', () => {
-    it.each(Object.keys(NAMES) as CanvasToolId[])(
+    it.each(Object.keys(NAMES) as PaletteToolId[])(
         '%s tile has a name, an icon, a tooltip with hotkey',
         async (id) => {
             renderPalette(edit('select'));

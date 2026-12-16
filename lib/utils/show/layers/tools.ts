@@ -7,7 +7,9 @@ export type CanvasToolId =
     | 'ellipse'
     | 'text'
     | 'eraser'
-    | 'overlay';
+    | 'overlay'
+    | 'zoneEffect'
+    | 'zoneReveal';
 
 export const CANVAS_TOOL_KEYS: Record<CanvasToolId, string> = {
     select: 'KeyV',
@@ -19,6 +21,8 @@ export const CANVAS_TOOL_KEYS: Record<CanvasToolId, string> = {
     text: 'KeyT',
     eraser: 'KeyE',
     overlay: 'KeyI',
+    zoneEffect: 'KeyZ',
+    zoneReveal: 'KeyH',
 };
 
 export const toolForCode = (code: string): CanvasToolId | null =>
@@ -36,3 +40,10 @@ export const DRAW_TOOLS: ReadonlySet<CanvasToolId> = new Set([
     'ellipse',
     'text',
 ]);
+
+export const ZONE_TOOLS: ReadonlySet<CanvasToolId> = new Set([
+    'zoneEffect',
+    'zoneReveal',
+]);
+
+export const ANIMATE_KEY = 'KeyM';

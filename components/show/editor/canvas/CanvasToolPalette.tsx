@@ -22,7 +22,10 @@ import {
     hotkeyLabel,
 } from '@/lib/utils/show/layers/tools';
 
-const TOOL_ICONS: Record<CanvasToolId, typeof PenToolIcon> = {
+const TOOL_ICONS: Record<
+    Exclude<CanvasToolId, 'zoneEffect' | 'zoneReveal'>,
+    typeof PenToolIcon
+> = {
     select: SelectToolIcon,
     pen: PenToolIcon,
     line: LineToolIcon,
@@ -44,7 +47,7 @@ export function CanvasToolPalette({ edit }: { edit: LayerEditing }) {
             label={te('tools.label')}
             className="w-auto flex-col flex-nowrap [--hud-cell:40px]"
         >
-            {(Object.keys(TOOL_ICONS) as CanvasToolId[]).map((id) => (
+            {(Object.keys(TOOL_ICONS) as (keyof typeof TOOL_ICONS)[]).map((id) => (
                 <HudToolTile
                     key={id}
                     compact

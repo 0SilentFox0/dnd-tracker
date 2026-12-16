@@ -331,7 +331,7 @@ describe('P6a slide fields', () => {
                             id: 'layer-fx001',
                             type: 'effect',
                             start: 'auto',
-                            kind: 'fog',
+                            kind: 'hail',
                             intensity: 1,
                         },
                         {
@@ -353,6 +353,40 @@ describe('P6a slide fields', () => {
             expect(out).toHaveLength(1);
             expect(out[0].layers?.map((l) => l.id)).toEqual(['layer-good1']);
             expect(warn).toHaveBeenCalledTimes(2);
+        });
+
+        it('readSlides keeps valid effect and reveal layers', () => {
+            const zone = { shape: 'rect', box: { x: 0.1, y: 0.1, w: 0.2, h: 0.2 } };
+
+            const out = readSlides([
+                slide('slide-0001', {
+                    layers: [
+                        { id: 'layer-fx001', type: 'effect', start: 'auto', kind: 'fog', intensity: 1 },
+                        { id: 'layer-rv001', type: 'reveal', start: 'auto', zone, cover: 'fog' },
+                    ],
+                }),
+            ]);
+
+            expect(out[0].layers?.map((l) => l.id)).toEqual(['layer-fx001', 'layer-rv001']);
+        });
+
+        it('rejects an effect layer on a text slide (imageOnly)', () => {
+            const r = saveDeckSchema.safeParse({
+                expectedUpdatedAt: T,
+                title: 'D',
+                slides: [
+                    {
+                        id: 'slide-0001',
+                        kind: 'text',
+                        text: 'hello',
+                        layers: [
+                            { id: 'layer-fx001', type: 'effect', start: 'auto', kind: 'fog', intensity: 1 },
+                        ],
+                    },
+                ],
+            });
+
+            expect(JSON.stringify(r)).toContain('show.validation.imageOnly');
         });
 
         it('readSlides omits layers when none survive', () => {

@@ -75,3 +75,21 @@ describe('publicSlideFace', () => {
         expect(publicSlideFace(plain)).toBe(plain);
     });
 });
+
+describe('publicSlideFace effects', () => {
+    it('strips a manual effect and keeps an auto reveal without its name', () => {
+        const zone = { shape: 'rect', box: { x: 0.1, y: 0.1, w: 0.2, h: 0.2 } } as const;
+
+        const face = publicSlideFace({
+            id: 'slide-0003',
+            imageUrl: 'https://x/c.webp',
+            layers: [
+                { id: 'l-fx001', type: 'effect', start: 'manual', kind: 'fog', intensity: 1, name: 'Mist' },
+                { id: 'l-rv001', type: 'reveal', start: 'auto', zone, cover: 'dark', name: 'Vault' },
+            ],
+        });
+
+        expect(face.layers?.map((l) => l.id)).toEqual(['l-rv001']);
+        expect(JSON.stringify(face)).not.toContain('Vault');
+    });
+});

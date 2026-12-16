@@ -1,7 +1,12 @@
-import { INK_WIDTH_FRACTION, TEXT_SIZE_FRACTION } from '@/lib/constants/show';
+import {
+    INK_WIDTH_FRACTION,
+    TEXT_SIZE_FRACTION,
+    ZONE_MIN_SPAN,
+} from '@/lib/constants/show';
 import { clamp } from '@/lib/utils/common/clamp';
 import { round4, segDist } from '@/lib/utils/show/layers/simplify';
-import type { Box, DrawShape, SlideLayer } from '@/types/show-layers';
+import { hitZone, layerZone } from '@/lib/utils/show/layers/zones';
+import type { Box, DrawShape, SlideLayer, Zone } from '@/types/show-layers';
 
 export interface Size {
     width: number;
@@ -157,6 +162,22 @@ export function hitLayer(
     aspect: number,
     tol: number
 ): { layerId: string; shapeId?: string } | null {
+    const hitZoned = (type: 'reveal' | 'effect') => {
+        for (let li = layers.length - 1; li >= 0; li--) {
+            const layer = layers[li];
+
+            const zone = layer.type === type ? layerZone(layer) : undefined;
+
+            if (zone && hitZone(zone, p)) return { layerId: layer.id };
+        }
+
+        return null;
+    };
+
+    const reveal = hitZoned('reveal');
+
+    if (reveal) return reveal;
+
     for (let li = layers.length - 1; li >= 0; li--) {
         const layer = layers[li];
 
@@ -166,6 +187,10 @@ export function hitLayer(
             if (hitShape(layer.shapes[i], p, aspect, tol))
                 return { layerId: layer.id, shapeId: layer.shapes[i].id };
     }
+
+    const effect = hitZoned('effect');
+
+    if (effect) return effect;
 
     for (let li = layers.length - 1; li >= 0; li--) {
         const layer = layers[li];
@@ -264,6 +289,36 @@ export function resizeBox(
     const y = top ? ay - h : ay;
 
     return { x: round4(x), y: round4(y), w: round4(w), h: round4(h) };
+}
+
+export function resizeZone(
+    zone: Zone,
+    handle: Handle,
+    to: [number, number],
+    opts: { square: boolean; aspect: number }
+): Zone {
+    return zone.shape === 'poly'
+        ? zone
+        : { shape: zone.shape, box: resizeBox(zone.box, handle, to, opts) };
+}
+
+export function zoneFromDrag(
+    shape: 'rect' | 'ellipse',
+    a: [number, number],
+    b: [number, number],
+    opts: { square: boolean; aspect: number }
+): Zone | null {
+    const left = b[0] < a[0];
+
+    const top = b[1] < a[1];
+
+    const handle = `${top ? 'n' : 's'}${left ? 'w' : 'e'}` as Handle;
+
+    const anchored = resizeBox({ x: a[0], y: a[1], w: 0, h: 0 }, handle, b, opts);
+
+    return anchored.w < ZONE_MIN_SPAN || anchored.h < ZONE_MIN_SPAN
+        ? null
+        : { shape, box: anchored };
 }
 
 export function initialOverlayBox(

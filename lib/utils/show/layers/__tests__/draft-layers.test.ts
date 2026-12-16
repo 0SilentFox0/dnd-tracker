@@ -226,3 +226,58 @@ describe('withPreview', () => {
         ).toEqual(['s2']);
     });
 });
+
+describe('zone layers', () => {
+    const zone = { shape: 'rect', box: { x: 0.1, y: 0.1, w: 0.2, h: 0.2 } } as const;
+
+    const moved = { shape: 'rect', box: { x: 0.5, y: 0.5, w: 0.2, h: 0.2 } } as const;
+
+    const effect: SlideLayer = {
+        id: 'layer-fx1',
+        type: 'effect',
+        start: 'auto',
+        kind: 'rain',
+        intensity: 2,
+        zone,
+    };
+
+    const reveal: SlideLayer = {
+        id: 'layer-rv1',
+        type: 'reveal',
+        start: 'auto',
+        zone,
+        cover: 'dark',
+    };
+
+    it('withPreview moveZone replaces the zone of effect and reveal only', () => {
+        const layers = [effect, reveal, drawing('layer-d1')];
+
+        const out = withPreview(layers, { kind: 'moveZone', layerId: 'layer-fx1', zone: moved });
+
+        expect(out[0]).toMatchObject({ zone: moved });
+        expect(out[1]).toBe(reveal);
+
+        const onDrawing = withPreview(layers, { kind: 'moveZone', layerId: 'layer-d1', zone: moved });
+
+        expect(onDrawing[2]).toBe(layers[2]);
+    });
+
+    it('layerUpdate applies zone on a reveal and ignores appear', () => {
+        const s = applyLayerAction(slide([reveal]), {
+            type: 'layerUpdate',
+            slideId: 'slide-0001',
+            layerId: 'layer-rv1',
+            patch: { zone: moved, appear: 'zoom' },
+        });
+
+        expect(s.layers?.[0]).toMatchObject({ zone: moved });
+        expect(s.layers?.[0]).not.toHaveProperty('appear');
+    });
+
+    it('duplicateLayer gives an effect a new id', () => {
+        const copy = duplicateLayer(effect);
+
+        expect(copy.id).not.toBe(effect.id);
+        expect(copy).toMatchObject({ kind: 'rain', zone });
+    });
+});

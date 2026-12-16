@@ -17,6 +17,8 @@ const CURSORS: Record<CanvasToolId, string> = {
     text: 'cursor-text',
     eraser: 'cursor-cell',
     overlay: 'cursor-default',
+    zoneEffect: 'cursor-crosshair',
+    zoneReveal: 'cursor-crosshair',
 };
 
 export function LayerEditSurface({ edit }: { edit: LayerEditing }) {

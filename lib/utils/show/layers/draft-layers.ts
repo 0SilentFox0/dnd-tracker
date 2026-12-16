@@ -7,6 +7,7 @@ import type {
     LayerPatch,
     ShapePatch,
     SlideLayer,
+    Zone,
 } from '@/types/show-layers';
 
 export type LayerAction =
@@ -38,6 +39,7 @@ export type LayerPreview =
     | { kind: 'shape'; layerId: string | null; shape: DrawShape }
     | { kind: 'moveShape'; layerId: string; shape: DrawShape }
     | { kind: 'moveBox'; layerId: string; box: Box }
+    | { kind: 'moveZone'; layerId: string; zone: Zone }
     | { kind: 'erase'; layerId: string; shapeIds: string[] };
 
 export function bucketOf(layer: SlideLayer): number {
@@ -253,6 +255,11 @@ export function withPreview(
         if (preview.kind === 'moveBox')
             return layer.type === 'image'
                 ? { ...layer, box: preview.box }
+                : layer;
+
+        if (preview.kind === 'moveZone')
+            return layer.type === 'effect' || layer.type === 'reveal'
+                ? { ...layer, zone: preview.zone }
                 : layer;
 
         if (layer.type !== 'drawing') return layer;

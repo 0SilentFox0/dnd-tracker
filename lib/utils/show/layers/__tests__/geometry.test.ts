@@ -5,10 +5,12 @@ import {
     imageRect,
     initialOverlayBox,
     resizeBox,
+    resizeZone,
     toImagePoint,
     translateShape,
+    zoneFromDrag,
 } from '@/lib/utils/show/layers/geometry';
-import type { DrawShape, SlideLayer } from '@/types/show-layers';
+import type { DrawShape, SlideLayer, Zone } from '@/types/show-layers';
 
 const line = (
     id: string,
@@ -158,5 +160,87 @@ describe('box ops', () => {
         expect(b.w).toBe(0.3);
         expect(b.x + b.w / 2).toBeCloseTo(0.5);
         expect(b.y + b.h / 2).toBeCloseTo(0.5);
+    });
+});
+
+describe('zone hit order and geometry', () => {
+    const zone = { shape: 'rect', box: { x: 0.2, y: 0.2, w: 0.4, h: 0.4 } } as const;
+
+    const layers: SlideLayer[] = [
+        {
+            id: 'layer-img',
+            type: 'image',
+            start: 'auto',
+            appear: 'none',
+            box: { x: 0.2, y: 0.2, w: 0.4, h: 0.4 },
+            src: { kind: 'upload', url: 'https://x.co/a.webp' },
+        },
+        { id: 'layer-fx', type: 'effect', start: 'auto', kind: 'fog', intensity: 2, zone },
+        {
+            id: 'layer-draw',
+            type: 'drawing',
+            start: 'auto',
+            shapes: [line('shape-1', [0.2, 0.4, 0.6, 0.4])],
+        },
+        { id: 'layer-rev', type: 'reveal', start: 'auto', zone, cover: 'dark' },
+    ];
+
+    it('reveal wins over a drawing at the same point', () => {
+        expect(hitLayer(layers, [0.4, 0.4], 2, 0.01)).toEqual({
+            layerId: 'layer-rev',
+        });
+    });
+
+    it('a zoned effect sits under drawings but over images', () => {
+        const noReveal = layers.slice(0, 3);
+
+        expect(hitLayer(noReveal, [0.4, 0.4], 2, 0.01)).toEqual({
+            layerId: 'layer-draw',
+            shapeId: 'shape-1',
+        });
+        expect(hitLayer(noReveal, [0.4, 0.55], 2, 0.01)).toEqual({
+            layerId: 'layer-fx',
+        });
+    });
+
+    it('a zoneless effect is never hit', () => {
+        const only: SlideLayer[] = [
+            { id: 'layer-fx', type: 'effect', start: 'auto', kind: 'rain', intensity: 1 },
+        ];
+
+        expect(hitLayer(only, [0.5, 0.5], 2, 0.01)).toBeNull();
+    });
+
+    it('zoneFromDrag returns null for a tiny drag', () => {
+        expect(
+            zoneFromDrag('rect', [0.5, 0.5], [0.505, 0.505], {
+                square: false,
+                aspect: 9 / 16,
+            })
+        ).toBeNull();
+    });
+
+    it('zoneFromDrag handles reverse drags and square', () => {
+        const opts = { square: false, aspect: 9 / 16 };
+
+        expect(zoneFromDrag('ellipse', [0.6, 0.6], [0.2, 0.3], opts)).toEqual({
+            shape: 'ellipse',
+            box: { x: 0.2, y: 0.3, w: 0.4, h: 0.3 },
+        });
+
+        const sq = zoneFromDrag('rect', [0.1, 0.1], [0.5, 0.3], {
+            square: true,
+            aspect: 16 / 9,
+        }) as { box: { w: number; h: number } };
+
+        expect((sq.box.h * 9) / 16 / sq.box.w).toBeCloseTo(1, 1);
+    });
+
+    it('resizeZone leaves a poly unchanged', () => {
+        const poly: Zone = { shape: 'poly', pts: [0, 0, 1, 0, 0.5, 1] };
+
+        expect(
+            resizeZone(poly, 'se', [0.9, 0.9], { square: false, aspect: 1 })
+        ).toBe(poly);
     });
 });

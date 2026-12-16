@@ -1,8 +1,12 @@
 import type {
     APPEARS,
+    EFFECT_INTENSITIES,
+    EFFECT_KINDS,
     INK_COLORS,
     INK_WIDTHS,
     OVERLAY_REF_TYPES,
+    REVEAL_COVERS,
+    ZONE_SHAPES,
 } from '@/lib/constants/show';
 
 export type LayerStart = 'auto' | 'manual';
@@ -38,14 +42,13 @@ export type OverlaySource =
           ref: { type: OverlayRefType; id: string };
       };
 
-export type EffectKind =
-    | 'fog'
-    | 'rain'
-    | 'snow'
-    | 'embers'
-    | 'smoke'
-    | 'darkness'
-    | 'lightning';
+export type EffectKind = (typeof EFFECT_KINDS)[number];
+
+export type RevealCover = (typeof REVEAL_COVERS)[number];
+
+export type EffectIntensity = (typeof EFFECT_INTENSITIES)[number];
+
+export type ZoneShape = (typeof ZONE_SHAPES)[number];
 
 interface LayerBase {
     id: string;
@@ -61,9 +64,9 @@ export type SlideLayer = LayerBase &
               type: 'effect';
               kind: EffectKind;
               zone?: Zone;
-              intensity: 1 | 2 | 3;
+              intensity: EffectIntensity;
           }
-        | { type: 'reveal'; zone: Zone; cover: 'dark' | 'fog' }
+        | { type: 'reveal'; zone: Zone; cover: RevealCover }
     );
 
 export type ShowMediaOption = {
@@ -80,8 +83,8 @@ export type LayerPatch = Partial<{
     appear: Appear;
     src: OverlaySource;
     zone: Zone;
-    intensity: 1 | 2 | 3;
-    cover: 'dark' | 'fog';
+    intensity: EffectIntensity;
+    cover: RevealCover;
 }>;
 
 export type ShapePatch = Partial<{
