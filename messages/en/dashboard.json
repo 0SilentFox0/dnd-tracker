@@ -1,6 +1,7 @@
 {
   "groups": {
     "libraries": "Libraries",
+    "player": "Campaign",
     "game": "Game",
     "heroes": "Heroes"
   },

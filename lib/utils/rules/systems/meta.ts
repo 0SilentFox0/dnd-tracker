@@ -20,6 +20,7 @@ import { WFRP_META } from '@/systems/wfrp/meta';
 
 export type SystemPageScope =
     | 'character'
+    | 'dashboard'
     | 'dmCharacters'
     | 'dmCharacter'
     | 'dmRules'
