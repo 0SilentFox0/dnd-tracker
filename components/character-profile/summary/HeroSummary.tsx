@@ -25,7 +25,7 @@ export function HeroSummary({
             campaignId={campaignId}
             characterId={characterId}
             sheet={sheet}
-            canEdit
+            canEdit={sheet.viewer.isDM}
         >
             <SheetRollProvider>
                 <HeroSummaryBody inBattle={inBattle} />
