@@ -102,18 +102,22 @@ export const ACTIVE_SUBSCRIPTION_STATUSES = [
     'past_due',
 ] as const;
 
-/** Prices in cents; USD mirrors EUR. */
+export const PRICE_CURRENCIES = ['eur', 'usd', 'pln'] as const;
+
+export type PriceCurrency = (typeof PRICE_CURRENCIES)[number];
+
+/** Minor units; EUR is the base currency, the others are Stripe `currency_options`. */
 export const PLAN_PRICES: Record<
     PaidPlanId,
-    Record<BillingInterval, { eur: number; usd: number }>
+    Record<BillingInterval, Record<PriceCurrency, number>>
 > = {
     hero: {
-        month: { eur: 599, usd: 599 },
-        year: { eur: 5900, usd: 5900 },
+        month: { eur: 599, usd: 599, pln: 2599 },
+        year: { eur: 5900, usd: 5900, pln: 24900 },
     },
     legend: {
-        month: { eur: 1199, usd: 1199 },
-        year: { eur: 11900, usd: 11900 },
+        month: { eur: 1199, usd: 1199, pln: 4999 },
+        year: { eur: 11900, usd: 11900, pln: 49900 },
     },
 };
 

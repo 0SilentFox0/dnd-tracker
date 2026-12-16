@@ -11,6 +11,7 @@ import {
     PAID_PLAN_IDS,
     type PaidPlanId,
     PLAN_PRICES,
+    PRICE_CURRENCIES,
     priceLookupKey,
 } from '@/lib/constants/plans';
 
@@ -38,6 +39,19 @@ async function ensureProduct(plan: PaidPlanId): Promise<Stripe.Product> {
     });
 }
 
+const extraCurrencies = PRICE_CURRENCIES.filter((c) => c !== 'eur');
+
+function priceMatches(price: Stripe.Price, amounts: Record<string, number>) {
+    return (
+        price.currency === 'eur' &&
+        price.unit_amount === amounts.eur &&
+        price.tax_behavior === 'inclusive' &&
+        extraCurrencies.every(
+            (c) => price.currency_options?.[c]?.unit_amount === amounts[c]
+        )
+    );
+}
+
 async function ensurePrice(
     product: Stripe.Product,
     plan: PaidPlanId,
@@ -45,32 +59,37 @@ async function ensurePrice(
 ): Promise<Stripe.Price> {
     const lookupKey = priceLookupKey(plan, interval);
 
-    const amount = PLAN_PRICES[plan][interval];
+    const amounts = PLAN_PRICES[plan][interval];
 
     const existing = (
-        await stripe.prices.list({ lookup_keys: [lookupKey], active: true })
+        await stripe.prices.list({
+            lookup_keys: [lookupKey],
+            active: true,
+            expand: ['data.currency_options'],
+        })
     ).data[0];
 
-    if (existing) {
-        if (existing.unit_amount !== amount.eur)
-            console.warn(
-                `${lookupKey}: price ${existing.id} has ${existing.unit_amount}, expected ${amount.eur}; create a new price and move the lookup_key (transfer_lookup_key) manually`
-            );
+    if (existing && priceMatches(existing, amounts)) return existing;
 
-        return existing;
-    }
-
-    return stripe.prices.create({
+    const created = await stripe.prices.create({
         product: product.id,
         currency: 'eur',
-        unit_amount: amount.eur,
+        unit_amount: amounts.eur,
         tax_behavior: 'inclusive',
-        currency_options: {
-            usd: { unit_amount: amount.usd, tax_behavior: 'inclusive' },
-        },
+        currency_options: Object.fromEntries(
+            extraCurrencies.map((c) => [
+                c,
+                { unit_amount: amounts[c], tax_behavior: 'inclusive' },
+            ])
+        ),
         recurring: { interval },
         lookup_key: lookupKey,
+        transfer_lookup_key: true,
     });
+
+    if (existing) await stripe.prices.update(existing.id, { active: false });
+
+    return created;
 }
 
 async function ensurePortal(
