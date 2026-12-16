@@ -306,6 +306,9 @@ export function editPreview(g: EditGesture): LayerPreview {
         : { kind: 'moveBox', layerId, box: next };
 }
 
+export const editChanged = (g: EditGesture) =>
+    JSON.stringify(editNext(g)) !== JSON.stringify(g.orig);
+
 function patchOf(shape: DrawShape): ShapePatch {
     switch (shape.kind) {
         case 'text':

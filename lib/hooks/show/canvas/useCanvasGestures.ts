@@ -11,6 +11,7 @@ import {
 
 import {
     editAction,
+    editChanged,
     eraseAlong,
     type Gesture,
     inkCommit,
@@ -371,7 +372,8 @@ export function useCanvasGestures(env: GestureEnv) {
 
                     return;
                 case 'edit':
-                    if (info.active) undo.run(editAction(g, slide.id));
+                    if (info.active && editChanged(g))
+                        undo.run(editAction(g, slide.id));
 
                     return;
                 case 'zone':

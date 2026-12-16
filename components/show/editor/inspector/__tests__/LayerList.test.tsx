@@ -121,6 +121,20 @@ describe('LayerList', () => {
         expect(names).toEqual(['Малюнок 1', 'Накладка 2', 'Накладка 1']);
     });
 
+    it('keeps the name on its own reserved column, apart from the action tiles', () => {
+        make([effect('e1')]);
+
+        const [row] = screen.getAllByRole('group');
+
+        const name = screen.getByText('Дощ').parentElement as HTMLElement;
+
+        const action = row.querySelector('[aria-label="Вище"]') as HTMLElement;
+
+        expect(name.className).toMatch(/min-w-\[/);
+        expect(name.contains(action)).toBe(false);
+        expect(row.className).toContain('flex-wrap');
+    });
+
     it('disables up on the top row of a bucket and moves otherwise', () => {
         const edit = make([image('i1'), image('i2')]);
 

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useLayerEditing } from '../useLayerEditing';
 
+import { applyLayerAction, withLayers } from '@/lib/utils/show/layers/draft-layers';
 import type { Slide } from '@/types/show';
 import type { DrawShape, SlideLayer } from '@/types/show-layers';
 
@@ -480,6 +481,135 @@ describe('useLayerEditing zone tools', () => {
             [200, 150],
             [400, 300],
         ]);
+
+    it('moving a zone with select is one layerUpdate and one undo step', () => {
+        const h = setup({ ...base, layers: [reveal] });
+
+        draw(h, [
+            [200, 100],
+            [250, 120],
+            [300, 150],
+        ]);
+
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(h.dispatch.mock.calls[0][0]).toMatchObject({
+            type: 'layerUpdate',
+            layerId: 'rv',
+        });
+        expect(h.result.current.undo.canUndo).toBe(true);
+
+        h.dispatch.mockClear();
+        act(() => h.result.current.undo.undo());
+
+        const [action] = h.dispatch.mock.calls[0];
+
+        expect(action.slide.layers).toEqual([reveal]);
+    });
+
+    it('flow: add effect, move it, undo restores the pre-move layers', () => {
+        const h = setup();
+
+        const apply = (s: Slide) => {
+            for (const [a] of h.dispatch.mock.calls)
+                if (a.type === 'layerAdd') s = withLayers(s, [...(s.layers ?? []), a.layer]);
+                else if (a.type === 'layerUpdate') s = applyLayerAction(s, a);
+                else if (a.type === 'replace') s = a.slide;
+
+            h.dispatch.mockClear();
+
+            return s;
+        };
+
+        act(() => h.result.current.tools.setTool('zoneEffect'));
+        dragZoneOn(h);
+        act(() => h.result.current.actions.addEffect('fog'));
+
+        const s = apply(base);
+
+        h.rerender(s);
+        act(() => h.result.current.tools.setTool('select'));
+        draw(h, [
+            [200, 150],
+            [250, 170],
+            [300, 190],
+        ]);
+
+        const moved = apply(s);
+
+        expect(moved).not.toEqual(s);
+        h.rerender(moved);
+        act(() => h.result.current.undo.undo());
+        expect(apply(moved)).toEqual(s);
+    });
+
+    it('poly zone: move and handle-less resize path still undo in one step', () => {
+        const poly: SlideLayer = {
+            id: 'pz',
+            type: 'effect',
+            kind: 'rain',
+            start: 'auto',
+            intensity: 2,
+            zone: { shape: 'poly', pts: [0.1, 0.1, 0.5, 0.1, 0.3, 0.6] },
+        } as SlideLayer;
+
+        const h = setup({ ...base, layers: [poly] });
+
+        draw(h, [
+            [300, 150],
+            [320, 160],
+            [400, 200],
+        ]);
+
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(h.result.current.undo.canUndo).toBe(true);
+    });
+
+    it('dragging a full-slide zone changes nothing and adds no undo step', () => {
+        const full: SlideLayer = {
+            ...reveal,
+            id: 'fz',
+            zone: { shape: 'rect', box: { x: 0, y: 0, w: 1, h: 1 } },
+        } as SlideLayer;
+
+        const h = setup({ ...base, layers: [full] });
+
+        draw(h, [
+            [200, 100],
+            [250, 120],
+            [300, 150],
+        ]);
+
+        expect(h.dispatch).not.toHaveBeenCalled();
+        expect(h.result.current.undo.canUndo).toBe(false);
+    });
+
+    it('resizing a zone by a handle is one layerUpdate and one undo step', () => {
+        const h = setup({ ...base, layers: [reveal] });
+
+        const { handlers } = h.result.current.surface;
+
+        act(() => handlers.onPointerDown(ptr(100, 50)));
+        act(() => handlers.onPointerUp(ptr(100, 50)));
+        h.dispatch.mockClear();
+
+        const handle = document.createElement('div');
+
+        handle.setAttribute('data-handle', 'se');
+
+        const at = (x: number, y: number) => ptr(x, y, { target: handle });
+
+        act(() => h.result.current.surface.handlers.onPointerDown(at(500, 250)));
+        act(() => h.result.current.surface.handlers.onPointerMove(at(560, 280)));
+        act(() => h.result.current.surface.handlers.onPointerMove(at(600, 300)));
+        act(() => h.result.current.surface.handlers.onPointerUp(at(600, 300)));
+
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(h.dispatch.mock.calls[0][0]).toMatchObject({
+            type: 'layerUpdate',
+            layerId: 'rv',
+        });
+        expect(h.result.current.undo.canUndo).toBe(true);
+    });
 
     it('a zone drag dispatches nothing until an effect is picked, then one layerAdd', () => {
         const h = setup();

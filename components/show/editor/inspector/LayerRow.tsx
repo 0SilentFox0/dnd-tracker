@@ -98,10 +98,11 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
             tabIndex={0}
             onKeyDown={onKeyDown}
             className={cn(
-                'flex items-center gap-1 rounded-lg px-1.5 py-1 outline-none focus-visible:ring-1 focus-visible:ring-hud-accent',
+                'flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-lg px-1.5 py-1 outline-none focus-visible:ring-1 focus-visible:ring-hud-accent',
                 selected ? 'text-hud-accent' : 'text-hud-ink'
             )}
         >
+            <div className="flex min-w-[9rem] flex-1 items-center gap-1">
             <Icon aria-hidden className="size-5 shrink-0" />
             {draft === null ? (
                 <HudButton
@@ -129,6 +130,8 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
                     className="h-8 min-w-0 flex-1"
                 />
             )}
+            </div>
+            <div className="ml-auto flex items-center gap-0.5">
             <HudToolTile
                 compact
                 icon={start === 'auto' ? Play : Hand}
@@ -179,6 +182,7 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
                 state={{ danger: true }}
                 onClick={() => actions.remove(id)}
             />
+            </div>
         </div>
     );
 }
