@@ -1,8 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { ArrowUp } from 'lucide-react';
 
-import { LevelUpBadge } from '../level-up/LevelUpBadge';
 import { useProfile } from '../ProfileContext';
 import { SheetXpBar } from '../sheet/SheetLevelCell';
 import { useSheetRoll } from '../sheet/SheetRollProvider';
@@ -10,12 +11,13 @@ import { HeroHp } from './HeroHp';
 import { HeroResources } from './HeroResources';
 
 import { systemUiOf } from '@/components/systems';
+import { Button } from '@/components/ui/button';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 
 export function HeroSummaryBody({ inBattle }: { inBattle: boolean }) {
     const { campaignId, sheet } = useProfile();
 
-    const router = useRouter();
+    const t = useTranslations('characterProfile.levelUp');
 
     const { system } = useCampaignSystem(campaignId, sheet.system);
 
@@ -38,12 +40,21 @@ export function HeroSummaryBody({ inBattle }: { inBattle: boolean }) {
                             ready={xp.levelUp}
                         />
                     )}
-                    <LevelUpBadge
-                        free={sheet.progression.freePoints}
-                        onOpen={() =>
-                            router.push(`/campaigns/${campaignId}/character`)
-                        }
-                    />
+                    {sheet.progression.freePoints > 0 && (
+                        <div className="flex items-center justify-between gap-3 rounded-lg border border-hud-accent/40 bg-hud-page/35 px-3 py-2">
+                            <span className="text-sm text-hud-ink">
+                                {t('freePoints', {
+                                    free: sheet.progression.freePoints,
+                                })}
+                            </span>
+                            <Button asChild size="sm">
+                                <Link href={`/campaigns/${campaignId}/character`}>
+                                    <ArrowUp aria-hidden />
+                                    {t('distribute')}
+                                </Link>
+                            </Button>
+                        </div>
+                    )}
                 </div>
             )}
             {!inBattle && hp && <HeroHp hp={hp} />}
