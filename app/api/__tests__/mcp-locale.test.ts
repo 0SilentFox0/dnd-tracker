@@ -7,6 +7,9 @@ const h = vi.hoisted(() => ({
     profile: 'uk' as string | null,
 }));
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/ai/api-tokens', () => ({
     verifyApiToken: vi.fn(async () => ({
         id: 't1',

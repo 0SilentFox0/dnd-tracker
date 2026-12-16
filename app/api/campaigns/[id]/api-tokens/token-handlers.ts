@@ -10,6 +10,7 @@ import { guarded } from '@/lib/ai/guarded';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignKind } from '@/lib/constants/campaigns';
 import { createApiTokenSchema } from '@/lib/schemas/ai';
+import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
@@ -28,6 +29,8 @@ export const createApiTokenHandler = (req: Request, campaignId: string) =>
         'create api token',
         () => requireNonDemoDM(campaignId),
         async (access) => {
+            assertFeature(await getCampaignPlan(campaignId), 'mcpTokens');
+
             const body = await parseBody(createApiTokenSchema, req);
 
             if (body instanceof NextResponse) return body;
@@ -60,6 +63,8 @@ export const rotateApiTokenHandler = (campaignId: string, tokenId: string) =>
         'rotate api token',
         () => requireNonDemoDM(campaignId),
         async (access) => {
+            assertFeature(await getCampaignPlan(campaignId), 'mcpTokens');
+
             const rotated = await rotateApiToken(
                 campaignId,
                 access.userId,

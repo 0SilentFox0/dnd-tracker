@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Compass, Map as MapIcon, Plus } from 'lucide-react';
+import { Compass, Lock, Map as MapIcon, Plus } from 'lucide-react';
 
 import { CampaignCover } from '@/components/campaigns/CampaignCover';
 import { JoinCampaignDialog } from '@/components/campaigns/join/JoinCampaignDialog';
@@ -16,11 +16,12 @@ import { CampaignRole } from '@/lib/constants/campaigns';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { RouteScope } from '@/lib/i18n/route-scope';
 import { getTranslator } from '@/lib/i18n/translator';
-import { canCreateCampaign } from '@/lib/server/campaigns/campaign-limit';
+import { getCampaignLimitStatus } from '@/lib/server/campaigns/campaign-limit';
 import {
     isDbUnreachable,
     listCampaignsForUser,
 } from '@/lib/server/campaigns/list-for-user';
+import { SUBSCRIPTION_HREF } from '@/lib/utils/billing/upsell';
 import { DEMO_FAILED_NOTICE } from '@/lib/utils/campaigns/notice';
 
 const COVER_CARD =
@@ -71,12 +72,12 @@ export default async function CampaignsPage({
 
     let data: Awaited<ReturnType<typeof listCampaignsForUser>>;
 
-    let canCreate: boolean;
+    let limit: Awaited<ReturnType<typeof getCampaignLimitStatus>>;
 
     try {
-        [data, canCreate] = await Promise.all([
+        [data, limit] = await Promise.all([
             listCampaignsForUser(userId),
-            canCreateCampaign(userId),
+            getCampaignLimitStatus(userId),
         ]);
     } catch (error: unknown) {
         console.error('Error fetching campaigns:', error);
@@ -112,6 +113,12 @@ export default async function CampaignsPage({
 
     const { campaigns, templates, demoCopyId } = data;
 
+    const canCreate = limit.allowed;
+
+    const limitText = limit.billing
+        ? t('limit.plan', { limit: limit.limit })
+        : t('page.limitReached');
+
     return renderPage(
         <HudPage className="hud-wide">
             <header className="mb-5 flex flex-col gap-4 border-b border-hud-line pt-1 pb-4 sm:mb-6 sm:pb-5 lg:flex-row lg:items-end lg:justify-between">
@@ -137,8 +144,16 @@ export default async function CampaignsPage({
                             </Link>
                         </Button>
                     ) : (
-                        <span className="text-sm text-hud-muted">
-                            {t('page.limitReached')}
+                        <span className="flex flex-wrap items-center gap-x-3 text-sm text-hud-muted">
+                            {limitText}
+                            {limit.billing && (
+                                <Link
+                                    href={SUBSCRIPTION_HREF}
+                                    className="text-hud-ink underline"
+                                >
+                                    {t('limit.seePlans')}
+                                </Link>
+                            )}
                         </span>
                     )}
                 </div>
@@ -245,13 +260,23 @@ export default async function CampaignsPage({
                         </CampaignCard>
                     );
                 })}
-                <Link
-                    href="/campaigns/new"
-                    className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-hud-line p-4 text-hud-ink hover:border-hud-muted"
-                >
-                    <Plus className="size-6" aria-hidden />
-                    {t('page.new')}
-                </Link>
+                {canCreate ? (
+                    <Link
+                        href="/campaigns/new"
+                        className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-hud-line p-4 text-hud-ink hover:border-hud-muted"
+                    >
+                        <Plus className="size-6" aria-hidden />
+                        {t('page.new')}
+                    </Link>
+                ) : (
+                    <div
+                        aria-disabled="true"
+                        className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-hud-line/50 p-4 text-center text-sm text-hud-muted"
+                    >
+                        <Lock className="size-5" aria-hidden />
+                        {limitText}
+                    </div>
+                )}
             </div>
 
             {templates.length > 0 && (

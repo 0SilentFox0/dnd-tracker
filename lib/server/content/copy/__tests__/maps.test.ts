@@ -10,6 +10,9 @@ const h = vi.hoisted(() => ({
     removeFiles: vi.fn(),
 }));
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/db', () => {
     const battleMap = {
         findMany: h.findMany,

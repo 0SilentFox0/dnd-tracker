@@ -3,6 +3,7 @@ import { invalidateAllReference } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignKind, isDemoCopy } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
@@ -18,6 +19,8 @@ const PUBLISH_TX_OPTIONS = { timeout: 120_000, maxWait: 10_000 };
 
 export async function publishTemplate(actor: Actor): Promise<PublishResult> {
     assertCan(actor, CONTENT_OPERATIONS['template.publish'].need);
+
+    assertFeature(await getCampaignPlan(actor.campaignId), 'templatePublish');
 
     const campaign = await prisma.campaign.findUnique({
         where: { id: actor.campaignId },

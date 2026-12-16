@@ -1,0 +1,116 @@
+{
+  "title": "Subscription",
+  "subtitle": "Plans and billing",
+  "loadFailed": "Could not load your subscription. Try again later.",
+  "current": {
+    "title": "Your plan",
+    "usage": "Campaigns: {used} of {limit}",
+    "manage": "Manage subscription",
+    "free": "You are on the free plan.",
+    "admin": "Admin access: every feature is unlocked.",
+    "open": "All features are open for now.",
+    "trialing": "Trial until {date}",
+    "active": "Renews on {date}",
+    "cancelsOn": "Cancels on {date}",
+    "pastDue": "Payment failed. Update your payment method to keep your plan.",
+    "grantedUntil": "{plan} — granted by the administrator (until {date})",
+    "grantedForever": "{plan} — granted by the administrator (no end date)"
+  },
+  "comingSoon": "Plans and payments are coming soon. Until then everything stays open and free.",
+  "interval": {
+    "label": "Billing period",
+    "month": "Monthly",
+    "year": "Yearly",
+    "saving": "{months, plural, one {# month} other {# months}} free"
+  },
+  "plans": {
+    "free": {
+      "name": "Free",
+      "tagline": "For trying out a campaign"
+    },
+    "hero": {
+      "name": "Hero",
+      "tagline": "For a DM running several tables"
+    },
+    "legend": {
+      "name": "Legend",
+      "tagline": "For busy DMs and creators"
+    }
+  },
+  "price": {
+    "free": "Free",
+    "perMonth": "{price} / month",
+    "perYear": "{price} / year"
+  },
+  "recommended": "Recommended",
+  "cta": {
+    "trial": "Start free trial",
+    "upgrade": "Upgrade",
+    "current": "Current plan",
+    "portal": "Change in portal",
+    "trialNote": "{days} days free, cancel anytime"
+  },
+  "perks": {
+    "everythingIn": "Everything in {plan}, plus:",
+    "limits": {
+      "campaigns": "{count, plural, one {# campaign} other {# campaigns}} as DM",
+      "players": "Up to {count} players per campaign"
+    },
+    "baseline": {
+      "customDice": "Standard dice"
+    },
+    "features": {
+      "customDice": "Custom dice styles",
+      "aiAssistant": "AI assistant (your own key)",
+      "aiImages": "AI image generation",
+      "mcpTokens": "MCP API tokens",
+      "templatePublish": "Publish templates"
+    }
+  },
+  "vat": "Prices include VAT. Only the DM pays; players always join for free.",
+  "checkout": {
+    "success": "Subscription activated. Thank you!",
+    "cancel": "Checkout cancelled. You were not charged."
+  },
+  "lock": {
+    "badge": "Hero",
+    "text": "Custom colors, materials and images come with the Hero plan.",
+    "link": "See plans"
+  },
+  "compare": {
+    "title": "Compare plans",
+    "upTo": "up to {count}",
+    "count": "{count}",
+    "yes": "Included",
+    "no": "Not included",
+    "sections": {
+      "game": {
+        "title": "Game"
+      },
+      "storage": {
+        "title": "Storage for your files",
+        "note": "How many of your own files you can upload and keep. You add the maps, music, slides and sounds yourself; we don't provide them."
+      },
+      "ai": {
+        "title": "AI"
+      },
+      "sharing": {
+        "title": "Sharing"
+      }
+    },
+    "rows": {
+      "campaigns": "Campaigns as DM",
+      "players": "Players per campaign",
+      "customDice": "Custom dice styles",
+      "worldMaps": "World maps you upload",
+      "battleMaps": "Battle maps you upload (per campaign)",
+      "tracks": "Music tracks you upload (per campaign)",
+      "decks": "Slide decks you create (per campaign)",
+      "sounds": "Sounds you upload (library)",
+      "aiAssistant": "AI assistant (your own key)",
+      "aiImages": "AI image generation",
+      "mcpTokens": "MCP API tokens",
+      "templatePublish": "Publish templates"
+    }
+  }
+}

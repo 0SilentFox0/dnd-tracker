@@ -16,7 +16,12 @@ describe('campaign limit', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         process.env.OPS_ADMIN_EMAILS = 'admin@example.com';
-        findUnique.mockResolvedValue({ id: 'u', email: 'user@example.com' });
+        process.env.BILLING_MODE = 'on';
+        findUnique.mockResolvedValue({
+            id: 'u',
+            email: 'user@example.com',
+            subscriptions: [],
+        });
     });
 
     it('allows the first campaign', async () => {
@@ -34,10 +39,75 @@ describe('campaign limit', () => {
         });
     });
 
+    it('raises the limit on a paid plan', async () => {
+        findUnique.mockResolvedValue({
+            id: 'u',
+            email: 'user@example.com',
+            subscriptions: [
+                {
+                    plan: 'hero',
+                    status: 'active',
+                    currentPeriodEnd: new Date(Date.now() + 86_400_000),
+                },
+            ],
+        });
+        count.mockResolvedValue(4);
+
+        expect(await canCreateCampaign('u')).toBe(true);
+
+        count.mockResolvedValue(5);
+
+        await expect(assertCanCreateCampaign('u')).rejects.toMatchObject({
+            status: 403,
+            params: { limit: 5 },
+        });
+    });
+
     it('lets admins create more', async () => {
-        findUnique.mockResolvedValue({ id: 'a', email: 'Admin@example.com' });
+        findUnique.mockResolvedValue({
+            id: 'a',
+            email: 'Admin@example.com',
+            subscriptions: [],
+        });
         count.mockResolvedValue(5);
 
         expect(await canCreateCampaign('a')).toBe(true);
+    });
+
+    describe('billing off', () => {
+        beforeEach(() => {
+            process.env.BILLING_MODE = 'off';
+        });
+
+        it('keeps the pre-billing limit of one with its own error', async () => {
+            count.mockResolvedValue(1);
+
+            expect(await canCreateCampaign('u')).toBe(false);
+            await expect(assertCanCreateCampaign('u')).rejects.toMatchObject({
+                message: 'errors.campaignLimit',
+                status: 403,
+            });
+        });
+
+        it('raises it with an admin grant and keeps the admin bypass', async () => {
+            count.mockResolvedValue(3);
+            findUnique.mockResolvedValue({
+                id: 'u',
+                email: 'user@example.com',
+                subscriptions: [],
+                planGrant: { plan: 'legend', expiresAt: null },
+            });
+
+            expect(await canCreateCampaign('u')).toBe(true);
+
+            findUnique.mockResolvedValue({
+                id: 'a',
+                email: 'admin@example.com',
+                subscriptions: [],
+            });
+            count.mockResolvedValue(50);
+
+            expect(await canCreateCampaign('a')).toBe(true);
+        });
     });
 });

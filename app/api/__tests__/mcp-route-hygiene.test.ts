@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET, POST } from '@/app/api/mcp/route';
+import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 
 const h = vi.hoisted(() => ({
     token: null as null | { scopes: string[] },
@@ -11,6 +12,9 @@ const h = vi.hoisted(() => ({
     createdOptions: null as null | { onEvent?: unknown },
 }));
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/ai/api-tokens', () => ({
     verifyApiToken: vi.fn(async () => {
         h.order.push('auth');
@@ -80,6 +84,18 @@ describe('MCP route hygiene', () => {
             expect(res.status).toBe(401);
             expect(res.headers.get('WWW-Authenticate')).toMatch(/^Bearer/);
         }
+        expect(h.handler).not.toHaveBeenCalled();
+    });
+
+    it('403 plan feature when the DM plan has no mcpTokens', async () => {
+        vi.mocked(getCampaignPlan).mockResolvedValueOnce('hero');
+
+        const res = await GET(request('GET', 'Bearer dndt_ok'));
+
+        expect(res.status).toBe(403);
+        expect(await res.json()).toMatchObject({
+            errorKey: 'errors.planFeature',
+        });
         expect(h.handler).not.toHaveBeenCalled();
     });
 

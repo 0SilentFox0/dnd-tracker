@@ -20,8 +20,7 @@ export function useDiceStyleDraft(initial: DiceStyle) {
 
     const actions = useMemo(
         () => ({
-            pickPreset: (id: DicePresetId) =>
-                setDraft((d) => applyPreset(id, d)),
+            pickPreset: (id: DicePresetId) => setDraft(applyPreset(id)),
             setFace: (key: DiceFaceKey, hex: string) =>
                 custom((d) => ({ faces: { ...d.faces, [key]: hex } })),
             setAllFaces: (hex: string) =>

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import '@/components/systems/install';
+import { FeatureLock } from '@/components/billing/FeatureLock';
 import { LoadingState } from '@/components/common/states';
 import { DiceImageField } from '@/components/dice-style/DiceImageField';
 import { DicePreview } from '@/components/dice-style/DicePreview';
@@ -19,6 +20,7 @@ import {
     useResetDiceStyle,
     useSaveDiceStyle,
 } from '@/lib/hooks/account';
+import { usePlanFeature } from '@/lib/hooks/billing';
 import { useSaveStatus } from '@/lib/hooks/common';
 import type { DiceStyle } from '@/types/dice-style';
 
@@ -32,6 +34,8 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
     const saveStatus = useSaveStatus();
 
     const resetting = useResetDiceStyle();
+
+    const custom = usePlanFeature('customDice');
 
     const onSave = async () => {
         const ok = await saveStatus.track(() => saving.save(draft));
@@ -94,18 +98,20 @@ function DiceStyleForm({ initial }: { initial: DiceStyle }) {
                             />
                         </HudSection>
                     </div>
-                    <div className="space-y-6">
-                        <HudSection title={t('colors.title')}>
-                            <FaceColors draft={draft} actions={actions} />
-                        </HudSection>
-                        <HudSection title={t('material.label')}>
-                            <MaterialPicker
-                                value={draft.material}
-                                onChange={actions.setMaterial}
-                            />
-                        </HudSection>
-                        <DiceImageField draft={draft} actions={actions} />
-                    </div>
+                    <FeatureLock locked={!custom.allowed}>
+                        <div className="space-y-6">
+                            <HudSection title={t('colors.title')}>
+                                <FaceColors draft={draft} actions={actions} />
+                            </HudSection>
+                            <HudSection title={t('material.label')}>
+                                <MaterialPicker
+                                    value={draft.material}
+                                    onChange={actions.setMaterial}
+                                />
+                            </HudSection>
+                            <DiceImageField draft={draft} actions={actions} />
+                        </div>
+                    </FeatureLock>
                 </div>
                 {(saving.error || resetting.error) && (
                     <p role="alert" className="text-sm text-destructive">

@@ -7,6 +7,7 @@ import {
     isDemoCopy,
 } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import { assertLimit, getUserPlan } from '@/lib/server/billing/entitlements';
 import { ensureDbUser, PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import type { AuthUserResult } from '@/lib/utils/api/api-auth';
 import { normalizeInviteCode } from '@/lib/utils/campaigns/invite-link';
@@ -111,7 +112,7 @@ export async function joinCampaignByCode(
 ) {
     const campaign = await prisma.campaign.findUnique({
         where: { inviteCode: normalizeInviteCode(inviteCode) },
-        include: { members: { select: { userId: true } } },
+        include: { members: { select: { userId: true, role: true } } },
         omit: { aiInstructions: true },
     });
 
@@ -120,14 +121,32 @@ export async function joinCampaignByCode(
     if (rejected || !campaign)
         return rejected ?? failure(API_ERRORS.CAMPAIGN_NOT_FOUND, 404);
 
+    const plan = await getUserPlan(campaign.dmUserId);
+
     await ensureDbUser(authUser);
 
-    const member = await prisma.campaignMember.create({
-        data: { campaignId: campaign.id, userId, role: CampaignRole.PLAYER },
-        include: {
-            campaign: { select: { id: true, name: true } },
-            user: { select: PUBLIC_USER_SELECT },
-        },
+    const member = await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`campaign-join:${campaign.id}`}))`;
+
+        assertLimit(
+            plan,
+            'players',
+            await tx.campaignMember.count({
+                where: { campaignId: campaign.id, role: CampaignRole.PLAYER },
+            })
+        );
+
+        return tx.campaignMember.create({
+            data: {
+                campaignId: campaign.id,
+                userId,
+                role: CampaignRole.PLAYER,
+            },
+            include: {
+                campaign: { select: { id: true, name: true } },
+                user: { select: PUBLIC_USER_SELECT },
+            },
+        });
     });
 
     await invalidateCampaignLists([

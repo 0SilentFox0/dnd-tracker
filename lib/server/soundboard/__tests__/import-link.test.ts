@@ -6,6 +6,9 @@ const h = vi.hoisted(() => ({
     upload: vi.fn(),
 }));
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/db', () => ({
     prisma: { soundLibraryItem: { count: h.count } },
 }));
@@ -99,7 +102,7 @@ describe('importSoundFromLink', () => {
 
         await expect(
             importSoundFromLink('u1', { url: 'https://x.example/a' })
-        ).rejects.toMatchObject({ message: API_ERRORS.SOUND_LIMIT });
+        ).rejects.toMatchObject({ message: API_ERRORS.PLAN_LIMIT });
         expect(h.fetch).not.toHaveBeenCalled();
     });
 });

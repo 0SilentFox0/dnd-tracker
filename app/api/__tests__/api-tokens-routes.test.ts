@@ -7,6 +7,10 @@ import { prisma } from '@/lib/db';
 import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
+
 fakeModule('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
 fakeModule('@/lib/db', () => {
     const prisma: Record<string, unknown> = {

@@ -2,10 +2,20 @@ import { Prisma } from '@prisma/client';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { UserDiceImageContentType } from '@/lib/constants/dice-style';
+import {
+    CLASSIC_DICE_STYLE,
+    type UserDiceImageContentType,
+} from '@/lib/constants/dice-style';
 import { prisma } from '@/lib/db';
+import {
+    assertFeature,
+    getUserPlan,
+    getUserPlans,
+} from '@/lib/server/billing/entitlements';
 import { userDiceImages } from '@/lib/supabase/user-dice-image-storage';
+import { hasFeature } from '@/lib/utils/billing/plan';
 import { parseStoredDiceStyle } from '@/lib/utils/dice-style/parse';
+import { isStandardDiceStyle } from '@/lib/utils/dice-style/presets';
 import type { Result } from '@/types/common';
 import type { CampaignDiceStyles, DiceStyle } from '@/types/dice-style';
 import type { SlideUploadTicket } from '@/types/show';
@@ -22,7 +32,14 @@ export async function getUserDiceStyle(
         select: { diceStyle: true },
     });
 
-    return parseStoredDiceStyle(user?.diceStyle);
+    const style = parseStoredDiceStyle(user?.diceStyle);
+
+    if (!style || isStandardDiceStyle(style)) return style;
+
+    // a lapsed plan keeps the stored style but must not render it
+    return hasFeature(await getUserPlan(userId), 'customDice')
+        ? style
+        : CLASSIC_DICE_STYLE;
 }
 
 export async function saveUserDiceStyle(
@@ -31,6 +48,9 @@ export async function saveUserDiceStyle(
 ): Promise<Result<DiceStyle>> {
     if (style.imageUrl !== null && !userDiceImages.ownedPath(userId, style.imageUrl))
         return { ok: false, message: API_ERRORS.INVALID_BODY };
+
+    if (!isStandardDiceStyle(style))
+        assertFeature(await getUserPlan(userId), 'customDice');
 
     const result = await prisma.user.updateMany({
         where: { id: userId },
@@ -81,16 +101,21 @@ export async function clearUserDiceStyle(
     return { ok: true, value: { ok: true } };
 }
 
-export const createUserDiceImageTicket = (
+export async function createUserDiceImageTicket(
     userId: string,
     contentType: UserDiceImageContentType
-): Promise<Result<SlideUploadTicket>> =>
-    userDiceImages.createTicket(userId, contentType);
+): Promise<Result<SlideUploadTicket>> {
+    assertFeature(await getUserPlan(userId), 'customDice');
+
+    return userDiceImages.createTicket(userId, contentType);
+}
 
 export async function commitUserDiceImage(
     userId: string,
     url: string
 ): Promise<Result<{ imageUrl: string }>> {
+    assertFeature(await getUserPlan(userId), 'customDice');
+
     const path = userDiceImages.ownedPath(userId, url);
 
     if (!path) return { ok: false, message: API_ERRORS.INVALID_BODY };
@@ -138,12 +163,20 @@ export async function getCampaignDiceStyles(
         select: { id: true, diceStyle: true },
     });
 
+    const plans = await getUserPlans(users.map((u) => u.id));
+
     const styles: Record<string, DiceStyle> = {};
 
     for (const u of users) {
         const style = parseStoredDiceStyle(u.diceStyle);
 
-        if (style) styles[u.id] = style;
+        if (!style) continue;
+
+        const locked =
+            !isStandardDiceStyle(style) &&
+            !hasFeature(plans.get(u.id) ?? 'free', 'customDice');
+
+        if (!locked) styles[u.id] = style;
     }
 
     return { dmUserId: campaign.dmUserId, styles };

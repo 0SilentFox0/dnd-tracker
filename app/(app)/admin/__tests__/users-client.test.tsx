@@ -25,7 +25,7 @@ const row = (over: Partial<AdminUserRow>): AdminUserRow => ({
     characters: 0,
     country: null,
     sharedIp: false,
-    subscription: null,
+    plan: { plan: 'free', source: 'free', grant: null },
     ...over,
 });
 
@@ -63,7 +63,7 @@ const render = () =>
 afterEach(cleanup);
 
 describe('UsersClient', () => {
-    it('shows the shared IP badge and a dash in the subscription column', async () => {
+    it('shows the shared IP badge and the plan in the subscription column', async () => {
         state.authMetaAvailable = true;
         state.rows = [row({ sharedIp: true })];
 
@@ -74,7 +74,7 @@ describe('UsersClient', () => {
         ).toBeTruthy();
         expect(
             container.querySelector('tbody td:last-child')?.textContent
-        ).toBe('—');
+        ).toBe('billing.plans.free.name');
     });
 
     it('shows n/a for auth-derived columns when auth meta is unavailable', async () => {

@@ -4,10 +4,20 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 
 const db = vi.hoisted(() => ({
     campaign: { findUnique: vi.fn() },
-    campaignMember: { create: vi.fn() },
+    campaignMember: { create: vi.fn(), count: vi.fn() },
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
 }));
 
+const plan = vi.hoisted(() => ({ getUserPlan: vi.fn() }));
+
 vi.mock('@/lib/db', () => ({ prisma: db }));
+vi.mock('@/lib/server/billing/entitlements', async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import('@/lib/server/billing/entitlements')
+    >()),
+    getUserPlan: plan.getUserPlan,
+}));
 vi.mock('@/lib/cache/campaign-list', () => ({
     invalidateCampaignLists: vi.fn(),
 }));
@@ -28,7 +38,14 @@ const campaign = (over: Record<string, unknown> = {}) => ({
     ...over,
 });
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+    vi.clearAllMocks();
+    db.$transaction.mockImplementation(async (cb: (tx: typeof db) => unknown) =>
+        cb(db)
+    );
+    db.campaignMember.count.mockResolvedValue(0);
+    plan.getUserPlan.mockResolvedValue('free');
+});
 
 describe('joinCampaignByCode', () => {
     it('looks the code up uppercase with an exact match', async () => {
@@ -52,6 +69,62 @@ describe('joinCampaignByCode', () => {
         expect(db.campaign.findUnique).toHaveBeenCalledWith(
             expect.objectContaining({ where: { inviteCode: 'O0O0O0' } })
         );
+    });
+});
+
+describe('joinCampaignByCode player limit', () => {
+    const withPlayers = (n: number) =>
+        campaign({
+            members: [
+                { userId: 'dm', role: 'dm' },
+                ...Array.from({ length: n }, (_, i) => ({
+                    userId: `p${i}`,
+                    role: 'player',
+                })),
+            ],
+        });
+
+    it('blocks the join over the DM plan limit', async () => {
+        db.campaign.findUnique.mockResolvedValue(withPlayers(7));
+        db.campaignMember.count.mockResolvedValue(7);
+
+        await expect(
+            joinCampaignByCode('u1', {} as never, 'X')
+        ).rejects.toMatchObject({ status: 403, params: { limit: 7 } });
+        expect(db.campaignMember.create).not.toHaveBeenCalled();
+    });
+
+    it('uses the DM plan, not the joining user plan', async () => {
+        plan.getUserPlan.mockResolvedValue('hero');
+        db.campaign.findUnique.mockResolvedValue(withPlayers(7));
+        db.campaignMember.count.mockResolvedValue(7);
+        db.campaignMember.create.mockResolvedValue({ id: 'm1' });
+
+        expect(
+            (await joinCampaignByCode('u1', {} as never, 'X')).ok
+        ).toBe(true);
+        expect(plan.getUserPlan).toHaveBeenCalledWith('dm');
+    });
+
+    it('counts players inside the transaction after taking the campaign lock', async () => {
+        const order: string[] = [];
+
+        db.campaign.findUnique.mockResolvedValue(campaign());
+        db.$executeRaw.mockImplementation(async () => order.push('lock'));
+        db.campaignMember.count.mockImplementation(async () => {
+            order.push('count');
+
+            return 0;
+        });
+        db.campaignMember.create.mockImplementation(async () => {
+            order.push('create');
+
+            return { id: 'm1' };
+        });
+
+        await joinCampaignByCode('u1', {} as never, 'X');
+
+        expect(order).toEqual(['lock', 'count', 'create']);
     });
 });
 

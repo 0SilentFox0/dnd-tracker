@@ -9,7 +9,7 @@ Expand-only migration `20261227000000_admin_panel`, every table has RLS enabled 
 - `user_access` (PK `userId`+`ip`): country, device, `firstSeen`, `lastSeen`, `days`; cascade on user. Pruned after 180 days by `lastSeen`.
 - `user_activity_days` (PK `userId`+`day` UTC date): cascade. Pruned after 400 days.
 - `account_deletions`: `by` (`self`|`admin`), `accountAgeDays`, `campaigns`, `emailHash` (HMAC-SHA256 of lower-cased email with `ADMIN_HASH_SECRET`, `null` without it). No FK, written inside the `deleteAccount` transaction.
-- `admin_actions`: `ban|unban|signout|delete`, `adminUserId`, `targetUserId` (no FK), `meta` json (ban duration, target email at deletion). Never pruned.
+- `admin_actions`: `ban|unban|signout|delete|plan_grant|plan_revoke`, `adminUserId`, `targetUserId` (no FK), `meta` json (ban duration, target email at deletion). Never pruned.
 
 Prune is `pruneAdminData` (`lib/server/admin/prune.ts`), called from the ops collector `/api/ops/collect`.
 
@@ -26,12 +26,17 @@ All `requirePlatformAdmin`, `privateJson`, `force-dynamic`, thin `route.ts` plus
 - `GET /api/admin/users?q&sort=created|active|campaigns&filter=all|banned|sharedIp|inactive|noCampaigns|aiKey&cursor`: 50 per page, cursor pagination.
 - `GET /api/admin/users/[id]`: header, owned and joined campaigns, templates (with deletion blockers), 90-day activity, IPs/devices with other accounts on the same IP, action log.
 - `POST /api/admin/users/[id]/{ban,unban,signout}` and `DELETE /api/admin/users/[id]`: see below.
+- `PUT|DELETE /api/admin/users/[id]/plan`: give a user a free Hero/Legend plan (`{plan, expiresAt?: ISO date | null, note?}`; a date-only value means end of that day UTC) or revoke it, through `runUserAction` (self-action 400, logged as `plan_grant`/`plan_revoke`). Logic in `lib/server/billing/grants.ts`; see "Gifted plan" in `billing.md`.
 - `GET /api/admin/campaigns/[id]`: read-only campaign summary (owner, members, counters, storage size, template clones/versions).
 - `GET /api/admin/security?days=7|30|90`: shared-IP groups (5+ accounts flagged as likely NAT/VPN), re-registrations (`emailHash` match against `account_deletions`), recent `admin_actions`. Grouping is `lib/utils/admin/shared-ip.ts`.
 
 ## Actions and limits
 
 `runUserAction` (`lib/server/admin/run-user-action.ts`) writes an `admin_actions` row only after the Supabase Admin call succeeds; an action on yourself is 400; Admin client unavailable (no service key / network) is 503 and nothing is logged. Ban sets `ban_duration` (24h, 168h, `876000h` = forever) and signs the user out; unban sets `none`; sign-out revokes sessions via the Admin API with `DELETE FROM auth.sessions` as fallback. Ban applies even if the following session removal fails (`meta.signedOut: false`). Delete preflights the Admin client (missing key is 503 before any DB change) and is `deleteAccount(id, { removeAuthUser }, { by: 'admin' })`; if the Supabase user removal fails after the DB commit, the row is still logged with `meta.authRemoved: false` and the answer is 503 (remove the auth user by hand). Delete is confirmed by typing the user's email; `AccountDeleteBlockedError` returns the blocking template clones. Limit: the session check is local JWT (`getClaims`), so an already issued access token keeps working until it expires (up to 1 h); only refresh stops. The UI says the action takes effect within an hour.
+
+## Gifted plans
+
+The users list query joins `plan_grants` and aggregates each user's `subscriptions` as JSON, then `effectivePlan` (same function as entitlements) computes `AdminUserRow.plan = { plan, source, grant }`; the "Subscription" column and the user page show it as a badge ("Legend · gift until 2027-03-01", "Hero · Stripe", "Free"). The user page has a "Plan" panel (`UserPlanGrant`: plan, optional end date, note; confirm before grant/update/revoke; hidden for your own account). Hooks: `useAdminUserActions().grantPlan|revokePlan`.
 
 ## `auth` schema
 

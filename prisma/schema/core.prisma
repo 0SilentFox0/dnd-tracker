@@ -34,6 +34,9 @@ model User {
   access              UserAccess[]
   activityDays        UserActivityDay[]
   feedback            Feedback[]
+  billingCustomer     BillingCustomer?
+  subscriptions       Subscription[]
+  planGrant           PlanGrant?
 
   @@map("users")
 }
@@ -1632,7 +1635,7 @@ model AdminAction {
   id           String   @id @default(cuid())
   at           DateTime @default(now())
   adminUserId  String
-  action       String // 'ban' | 'unban' | 'signout' | 'delete'
+  action       String // 'ban' | 'unban' | 'signout' | 'delete' | 'plan_grant' | 'plan_revoke'
   targetUserId String
   meta         Json     @default("{}")
 
@@ -1890,3 +1893,51 @@ model FeatBase {
 }
 
 // END GENERATED BASE MODELS
+
+model BillingCustomer {
+  userId                String   @id
+  stripeCustomerId      String   @unique
+  trialUsed             Boolean  @default(false)
+  currency              String?
+  openCheckoutSessionId String?
+  createdAt             DateTime @default(now())
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("billing_customers")
+}
+
+model Subscription {
+  id                String   @id
+  userId            String
+  plan              String
+  interval          String
+  status            String
+  currentPeriodEnd  DateTime
+  cancelAtPeriodEnd Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+model PlanGrant {
+  userId    String    @id
+  plan      String
+  expiresAt DateTime?
+  grantedBy String
+  note      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("plan_grants")
+}
+
+model StripeEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+
+  @@map("stripe_events")
+}

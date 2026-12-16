@@ -4,6 +4,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import '@/app/globals.css';
 import '@/app/fonts.css';
+import { PlanUpsellListener } from '@/components/billing/PlanUpsellListener';
 import { HUD_PRELOAD_FONTS, hudFontClassName } from '@/components/hud';
 import { HeaderGate } from '@/components/layout/HeaderGate';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -63,6 +64,7 @@ export async function RootDocument({
                             <ConfirmProvider>
                                 <HeaderGate />
                                 <NotificationsSyncGate />
+                                <PlanUpsellListener />
                                 <PageTransition>{children}</PageTransition>
                             </ConfirmProvider>
                         </ThemeProvider>

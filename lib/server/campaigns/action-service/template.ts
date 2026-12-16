@@ -6,6 +6,7 @@ import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { saveAsTemplateSchema } from '@/lib/schemas/templates';
+import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { assertCan } from '@/lib/server/content/access';
 import { parseInput } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
@@ -26,6 +27,8 @@ export async function saveCampaignAsTemplate(
     const data = parseInput(saveAsTemplateSchema, raw);
 
     await assertNotDemoCopy(actor.campaignId);
+
+    assertFeature(await getCampaignPlan(actor.campaignId), 'templatePublish');
 
     return withCampaignRuntimeWrite(actor.campaignId, async () => {
         const source =

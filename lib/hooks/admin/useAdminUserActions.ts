@@ -7,10 +7,13 @@ import { adminKeys } from './keys';
 import {
     banAdminUser,
     deleteAdminUser,
+    grantAdminUserPlan,
+    revokeAdminUserPlan,
     signOutAdminUser,
     unbanAdminUser,
 } from '@/lib/api/admin';
 import { ApiError } from '@/lib/api/client';
+import type { PlanGrantBody } from '@/types/admin';
 
 const blockedTemplateIds = (error: unknown): string[] => {
     if (!(error instanceof ApiError) || error.status !== 409) return [];
@@ -57,5 +60,13 @@ export function useAdminUserActions(id: string) {
             onSuccess,
         }),
         remove,
+        grantPlan: useMutation({
+            mutationFn: (body: PlanGrantBody) => grantAdminUserPlan(id, body),
+            onSuccess,
+        }),
+        revokePlan: useMutation({
+            mutationFn: () => revokeAdminUserPlan(id),
+            onSuccess,
+        }),
     };
 }

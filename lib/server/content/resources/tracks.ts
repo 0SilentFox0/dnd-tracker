@@ -11,7 +11,7 @@ import {
     updateTrackSchema,
 } from '@/lib/schemas/music';
 import {
-    isLibraryFull,
+    assertTrackRoom,
     listTracks,
     toCampaignTrack,
 } from '@/lib/server/audio/track-store';
@@ -132,8 +132,7 @@ export const tracksResource = defineResource<
         if (body.kind === 'file' && actor.via === 'token')
             throw new ContentError(API_ERRORS.TRACK_FILE_SESSION_ONLY, 403);
 
-        if (await isLibraryFull(actor.campaignId))
-            throw new ContentError(API_ERRORS.TRACK_LIMIT, 400);
+        await assertTrackRoom(actor.campaignId);
 
         const source = unwrap(
             body.kind === 'file'
@@ -149,8 +148,7 @@ export const tracksResource = defineResource<
         if (body.kind === 'file' && actor.via === 'token')
             throw new ContentError(API_ERRORS.TRACK_FILE_SESSION_ONLY, 403);
 
-        if (await isLibraryFull(actor.campaignId))
-            throw new ContentError(API_ERRORS.TRACK_LIMIT, 400);
+        await assertTrackRoom(actor.campaignId);
 
         const prepared = preparedSources.get(body);
 

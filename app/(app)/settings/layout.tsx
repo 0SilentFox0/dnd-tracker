@@ -11,7 +11,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
 
     return (
         <LocaleScope
-            namespaces={['common', 'gameTerms', 'validation', 'auth', 'ai', 'whatsNew', 'diceStyle']}
+            namespaces={['common', 'gameTerms', 'validation', 'auth', 'ai', 'whatsNew', 'diceStyle', 'billing']}
         >
             <AccountSeedProvider value={seed}>
                 <AccountShell dmTools={dmTools}>{children}</AccountShell>

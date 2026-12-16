@@ -1,4 +1,10 @@
 {
+  "limit": {
+    "title": "Campaign limit reached",
+    "back": "Back to campaigns",
+    "seePlans": "See plans",
+    "plan": "Plan limit: {limit} own campaigns plus the demo"
+  },
   "page": {
     "title": "My Campaigns",
     "new": "New Campaign",

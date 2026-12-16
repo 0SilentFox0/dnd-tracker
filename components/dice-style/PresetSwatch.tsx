@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
-import { CLASSIC_DICE_STYLE, DICE_PRESETS } from '@/lib/constants/dice-style';
+import { DICE_PRESETS } from '@/lib/constants/dice-style';
 import { applyPreset } from '@/lib/utils/dice-style';
 import type { DicePresetId } from '@/types/dice-style';
 
@@ -33,10 +33,7 @@ export function PresetSwatch({ preset }: { preset: DicePresetId }) {
         const timer = window.setTimeout(() => {
             void import('@/components/dice/preset-render')
                 .then(({ renderPresetD20 }) =>
-                    renderPresetD20({
-                        ...applyPreset(preset, CLASSIC_DICE_STYLE),
-                        imageUrl: null,
-                    })
+                    renderPresetD20(applyPreset(preset))
                 )
                 .then((url) => alive && setSrc(url))
                 .catch(() => undefined);

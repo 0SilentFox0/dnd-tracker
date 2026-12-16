@@ -7,11 +7,9 @@ import {
     toBrief,
 } from './shared';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { prisma } from '@/lib/db';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
-import { ContentError } from '@/lib/server/content/errors';
+import { assertLimit, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import type { BattleMapBrief } from '@/types/battle-map';
 
 export async function createMap(
@@ -22,21 +20,16 @@ export async function createMap(
 ): Promise<BattleMapBrief> {
     const { header, chunks, headerJson, payloadJson } = payloadOf(input);
 
+    const plan = await getCampaignPlan(campaignId);
+
     const row = await prisma.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`battle-map-create:${campaignId}`}))`;
 
-        if (
-            (await tx.battleMap.count({ where: { campaignId } })) >=
-            MAP_LIMITS.maxPerCampaign
-        )
-            throw new ContentError(
-                API_ERRORS.BATTLE_MAP_LIMIT,
-                409,
-                undefined,
-                {
-                    max: MAP_LIMITS.maxPerCampaign,
-                }
-            );
+        assertLimit(
+            plan,
+            'battleMaps',
+            await tx.battleMap.count({ where: { campaignId } })
+        );
 
         const created = await tx.battleMap.create({
             data: {

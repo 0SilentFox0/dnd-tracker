@@ -8,6 +8,7 @@ import { UserAccessTable } from '@/components/admin/UserAccessTable';
 import { UserActions } from '@/components/admin/UserActions';
 import { UserCampaigns } from '@/components/admin/UserCampaigns';
 import { UserHeader } from '@/components/admin/UserHeader';
+import { UserPlanGrant } from '@/components/admin/UserPlanGrant';
 import { formatDay } from '@/components/admin/UsersTable';
 import { QueryState } from '@/components/common/states';
 import { HudButton } from '@/components/hud/HudButton';
@@ -52,6 +53,14 @@ export function UserClient({ id, selfId }: { id: string; selfId: string }) {
                                 selfId={selfId}
                             />
                         </HudPanel>
+                        {d.user.id !== selfId && (
+                            <HudPanel className="space-y-3">
+                                <HudSectionTitle>
+                                    {t('plan.title')}
+                                </HudSectionTitle>
+                                <UserPlanGrant user={d.user} />
+                            </HudPanel>
+                        )}
                         <HudPanel className="space-y-3">
                             <HudSectionTitle>
                                 {t('user.activity')}

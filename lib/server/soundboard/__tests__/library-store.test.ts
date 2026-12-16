@@ -66,6 +66,9 @@ const h = vi.hoisted(() => {
     return { db, tx, remove: vi.fn(), owned: vi.fn(), verify: vi.fn() };
 });
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/db', () => ({ prisma: h.db }));
 vi.mock('@/lib/supabase/soundboard-storage', () => ({
     soundPathOwnedBy: h.owned,
@@ -232,8 +235,8 @@ describe('library store', () => {
                 source: 'upload',
             })
         ).rejects.toMatchObject({
-            message: API_ERRORS.SOUND_LIMIT,
-            status: 400,
+            message: API_ERRORS.PLAN_LIMIT,
+            status: 403,
         });
         expect(txItems.create).not.toHaveBeenCalled();
     });
@@ -247,7 +250,7 @@ describe('library store', () => {
                 durationMs: 500,
                 source: 'upload',
             })
-        ).rejects.toMatchObject({ message: API_ERRORS.SOUND_LIMIT });
+        ).rejects.toMatchObject({ message: API_ERRORS.PLAN_LIMIT });
         expect(txLock()).toHaveBeenCalledTimes(1);
         expectLockFirst(txItems.count, txItems.findFirst);
         expect(txItems.create).not.toHaveBeenCalled();

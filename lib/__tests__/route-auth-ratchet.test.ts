@@ -82,6 +82,8 @@ const PUBLIC_ROUTES = new Set([
     'app/api/csp-report/route.ts',
     'app/api/cron/assistant-cleanup/route.ts',
     'app/api/ops/collect/route.ts',
+    // guarded by the Stripe signature, not a session
+    'app/api/billing/webhook/route.ts',
 ]);
 
 const SECRET_GUARD = /CRON_SECRET|HEALTH_SECRET/;

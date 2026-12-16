@@ -6,11 +6,15 @@ import { listSummariesHandler } from '../summaries-handler';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
 const h = vi.hoisted(() => ({
+    plan: vi.fn(),
     available: vi.fn(),
     load: vi.fn(),
     configured: vi.fn(),
 }));
 
+vi.mock('@/lib/server/billing/entitlements', () => ({
+    getCampaignPlan: h.plan,
+}));
 vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: h.configured }));
 vi.mock('@/lib/ai/dm-model', () => ({ readDmSmartAvailability: h.available }));
 vi.mock('@/lib/server/scenario/summary-store', () => ({
@@ -28,6 +32,7 @@ describe('listSummariesHandler', () => {
             isDM: true,
         } as never);
         h.configured.mockReturnValue(true);
+        h.plan.mockResolvedValue('hero');
         h.available.mockResolvedValue(true);
         h.load.mockResolvedValue({
             summaries: { p1: { version: 1, stale: true } },
@@ -57,6 +62,14 @@ describe('listSummariesHandler', () => {
 
     it('is unavailable when the server has no AI secret even if keys exist', async () => {
         h.configured.mockReturnValue(false);
+
+        expect(
+            (await (await listSummariesHandler('c1')).json()).available
+        ).toBe(false);
+    });
+
+    it('is unavailable when the DM plan lacks the AI assistant', async () => {
+        h.plan.mockResolvedValue('free');
 
         expect(
             (await (await listSummariesHandler('c1')).json()).available
