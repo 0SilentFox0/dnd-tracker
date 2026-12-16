@@ -70,6 +70,7 @@ export function ShowStage({
                             variant="stage"
                             caption={false}
                             priority
+                            running={role === 'top'}
                         />
                     </div>
                 ))}

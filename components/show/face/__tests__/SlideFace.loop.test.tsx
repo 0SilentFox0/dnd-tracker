@@ -56,7 +56,13 @@ function Host() {
         <SlideFace
             slide={{ id: 's1', imageUrl: '/a.png', title: 'T' }}
             variant="canvas"
-            edit={{ hidden, preview: null, onFrame }}
+            edit={{
+                hidden,
+                preview: null,
+                animate: false,
+                surface: null,
+                onFrame,
+            }}
         />
     );
 }

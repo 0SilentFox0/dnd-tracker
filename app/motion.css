@@ -223,3 +223,15 @@
   .motion-layer-slide-up,
   .motion-layer-zoom { animation: none !important; }
 }
+
+@keyframes motion-lightning {
+  0% { opacity: 0; }
+  12% { opacity: var(--flash-peak, 0.6); }
+  30% { opacity: 0.12; }
+  45% { opacity: calc(var(--flash-peak, 0.6) * 0.7); }
+  100% { opacity: 0; }
+}
+.motion-lightning { animation: motion-lightning 450ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-lightning { animation: none; opacity: 0; }
+}

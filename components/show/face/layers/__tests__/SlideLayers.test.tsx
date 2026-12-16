@@ -12,6 +12,23 @@ vi.mock('next/image', () => ({
 
 afterEach(cleanup);
 
+const fog: SlideLayer = {
+    id: 'f1',
+    type: 'effect',
+    start: 'auto',
+    kind: 'fog',
+    intensity: 1,
+    zone: { shape: 'rect', box: { x: 0, y: 0, w: 0.5, h: 0.5 } },
+};
+
+const rain: SlideLayer = {
+    id: 'f2',
+    type: 'effect',
+    start: 'auto',
+    kind: 'rain',
+    intensity: 2,
+};
+
 const drawing: SlideLayer = {
     id: 'd1',
     type: 'drawing',
@@ -30,7 +47,12 @@ const image: SlideLayer = {
     appear: 'none',
 };
 
-const motion = { appear: false };
+const motion = {
+    appear: false,
+    fx: 'frame' as const,
+    density: 1,
+    editing: false,
+};
 
 describe('SlideLayers', () => {
     it('renders image layers below the drawing svg regardless of array order', () => {
@@ -44,19 +66,78 @@ describe('SlideLayers', () => {
         expect(kids[1].tagName.toLowerCase()).toBe('svg');
     });
 
-    it('renders nothing for effect layers', () => {
-        const effect: SlideLayer = {
+    it('renders no canvas without particle layers', () => {
+        const dark: SlideLayer = {
             id: 'e1',
             type: 'effect',
             start: 'auto',
-            kind: 'fog',
+            kind: 'darkness',
             intensity: 1,
         };
 
         const { container } = render(
-            <SlideLayers layers={[effect]} aspect={1} motion={motion} />
+            <SlideLayers layers={[dark]} aspect={1} motion={motion} />
         );
 
-        expect(container.innerHTML).toBe('');
+        expect(container.querySelector('canvas')).toBeNull();
+    });
+
+    it('frame mode mounts one canvas for particle layers', () => {
+        const { container } = render(
+            <SlideLayers layers={[fog, rain]} aspect={1} motion={motion} />
+        );
+
+        expect(container.querySelectorAll('canvas[data-slide-fx]')).toHaveLength(1);
+    });
+
+    it('static mode renders css tones with a clip-path and no canvas', () => {
+        const { container } = render(
+            <SlideLayers
+                layers={[fog, rain]}
+                aspect={1}
+                motion={{ ...motion, fx: 'static' }}
+            />
+        );
+
+        expect(container.querySelector('canvas')).toBeNull();
+
+        const tone = container.querySelector<HTMLElement>('.show-fx-tone--fog');
+
+        expect(tone?.style.clipPath).toContain('inset(');
+        expect(container.querySelectorAll('[class*="show-fx-tone"]')).toHaveLength(1);
+    });
+
+    it('orders darkness, overlay, canvas, drawing, masks', () => {
+        const dark: SlideLayer = {
+            id: 'k1',
+            type: 'effect',
+            start: 'auto',
+            kind: 'darkness',
+            intensity: 2,
+        };
+
+        const reveal: SlideLayer = {
+            id: 'r1',
+            type: 'reveal',
+            start: 'auto',
+            cover: 'dark',
+            zone: { shape: 'rect', box: { x: 0, y: 0, w: 0.5, h: 0.5 } },
+        };
+
+        const { container } = render(
+            <SlideLayers
+                layers={[reveal, drawing, fog, image, dark]}
+                aspect={1}
+                motion={motion}
+            />
+        );
+
+        const order = Array.from(container.children).map(
+            (c) =>
+                c.getAttribute('data-layer-id') ??
+                c.tagName.toLowerCase()
+        );
+
+        expect(order).toEqual(['k1', 'i1', 'canvas', 'svg', 'r1']);
     });
 });

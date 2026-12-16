@@ -67,3 +67,52 @@
   font-size: clamp(18px, 2.2cqw, 40px);
   line-height: 1.4;
 }
+
+.show-fx-darkness {
+  background:
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 30%,
+      color-mix(in srgb, var(--palette-art-shadow) 70%, transparent) 100%
+    ),
+    color-mix(in srgb, var(--palette-art-shadow) 55%, transparent);
+}
+.show-fx-tone--fog {
+  background:
+    radial-gradient(
+      ellipse at 30% 60%,
+      color-mix(in srgb, var(--stage-ink) 45%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--stage-ink-muted) 15%, transparent),
+      color-mix(in srgb, var(--stage-ink-muted) 40%, transparent)
+    );
+}
+.show-fx-tone--smoke {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--palette-art-shadow) 70%, var(--stage-ink-muted)),
+    transparent 75%
+  );
+}
+.show-reveal--dark {
+  background: var(--palette-art-shadow);
+}
+.show-reveal--fog {
+  background:
+    radial-gradient(
+      ellipse at 35% 40%,
+      color-mix(in srgb, var(--stage-ink) 55%, var(--palette-art-shadow)),
+      transparent 70%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--stage-ink-muted) 60%, var(--palette-art-shadow)),
+      color-mix(in srgb, var(--stage-ink) 40%, var(--palette-art-shadow))
+    );
+}
+.show-fx-flash {
+  background: color-mix(in srgb, var(--stage-ink) 70%, transparent);
+}

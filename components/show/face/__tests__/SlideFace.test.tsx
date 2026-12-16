@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SlideFace } from '../SlideFace';
@@ -248,6 +248,7 @@ describe('SlideFace layers', () => {
                 edit={{
                     hidden: new Set(['o1']),
                     preview: null,
+                    animate: false,
                     surface: <i data-testid="surface" />,
                 }}
             />
@@ -258,5 +259,87 @@ describe('SlideFace layers', () => {
         expect(
             container.querySelector('[data-image-frame] [data-testid="surface"]')
         ).not.toBeNull();
+    });
+});
+
+describe('SlideFace effects', () => {
+    const fx = {
+        ...image,
+        layers: [
+            {
+                id: 'f1',
+                type: 'effect' as const,
+                start: 'auto' as const,
+                kind: 'fog' as const,
+                intensity: 2 as const,
+            },
+            {
+                id: 'l1',
+                type: 'effect' as const,
+                start: 'auto' as const,
+                kind: 'lightning' as const,
+                intensity: 3 as const,
+            },
+        ],
+    };
+
+    const loaded = (ui: React.ReactElement) => {
+        const r = render(ui);
+
+        fireEvent.load(r.container.querySelector('img')!);
+
+        return r.container;
+    };
+
+    it('reduced motion: no canvas and no lightning', () => {
+        reducedMotion.value = true;
+        vi.useFakeTimers();
+
+        const c = loaded(<SlideFace slide={fx} variant="stage" />);
+
+        expect(c.querySelector('canvas')).toBeNull();
+        expect(c.querySelector('.show-fx-tone--fog')).not.toBeNull();
+        act(() => {
+            vi.advanceTimersByTime(16000);
+        });
+        vi.useRealTimers();
+        expect(c.querySelector('.motion-lightning')).toBeNull();
+    });
+
+    it('stage not running: frame canvas, no lightning', () => {
+        const c = loaded(<SlideFace slide={fx} variant="stage" running={false} />);
+
+        expect(c.querySelector('canvas[data-slide-fx]')).not.toBeNull();
+        expect(c.querySelector('.motion-lightning')).toBeNull();
+    });
+
+    it('canvas without animate: no lightning', () => {
+        const c = loaded(
+            <SlideFace
+                slide={fx}
+                variant="canvas"
+                edit={{
+                    hidden: new Set(),
+                    preview: null,
+                    animate: false,
+                    surface: null,
+                }}
+            />
+        );
+
+        expect(c.querySelector('canvas')).not.toBeNull();
+        expect(c.querySelector('.motion-lightning')).toBeNull();
+    });
+
+    it('stage running: lightning flashes after the schedule fires', () => {
+        vi.useFakeTimers();
+
+        const c = loaded(<SlideFace slide={fx} variant="stage" />);
+
+        act(() => {
+            vi.advanceTimersByTime(16000);
+        });
+        expect(c.querySelector('.motion-lightning')).not.toBeNull();
+        vi.useRealTimers();
     });
 });

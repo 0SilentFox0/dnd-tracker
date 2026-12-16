@@ -3,6 +3,8 @@
 import { type ReactNode,useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 
+import { LightningFlash } from './layers/CssAtmosphere';
+import { fxModeOf } from './layers/effect-map';
 import { ImageRectFrame } from './layers/ImageRectFrame';
 import { SlideLayers } from './layers/SlideLayers';
 import { SlideCaption } from './SlideCaption';
@@ -15,14 +17,26 @@ import { type LayerPreview,withPreview } from '@/lib/utils/show/layers/draft-lay
 import { imageRect, type Rect, type Size } from '@/lib/utils/show/layers/geometry';
 import { lookOf } from '@/lib/utils/show/slide-look';
 import type { Slide } from '@/types/show';
+import type { SlideLayer } from '@/types/show-layers';
 
 const SIZES = { stage: '100vw', canvas: '(min-width: 1024px) 60vw, 100vw' };
 
 export interface SlideFaceEdit {
     hidden: ReadonlySet<string>;
     preview: LayerPreview | null;
+    animate: boolean;
     surface: ReactNode;
     onFrame?(rect: Rect | null, natural: Size | null): void;
+}
+
+function maxLightning(layers: readonly SlideLayer[]): 1 | 2 | 3 | null {
+    let max: 1 | 2 | 3 | null = null;
+
+    for (const l of layers)
+        if (l.type === 'effect' && l.kind === 'lightning')
+            max = Math.max(max ?? 0, l.intensity) as 1 | 2 | 3;
+
+    return max;
 }
 
 export function SlideFace({
@@ -30,12 +44,14 @@ export function SlideFace({
     variant,
     priority = false,
     caption = true,
+    running = true,
     edit,
 }: {
     slide: Slide;
     variant: 'stage' | 'canvas';
     priority?: boolean;
     caption?: boolean;
+    running?: boolean;
     edit?: SlideFaceEdit;
 }) {
     const reduced = useReducedMotion();
@@ -80,6 +96,15 @@ export function SlideFace({
     );
 
     if (!slide.imageUrl) return <TextSlideView slide={slide} />;
+
+    const fx = fxModeOf({
+        reduced,
+        variant,
+        running,
+        animate: edit?.animate ?? false,
+    });
+
+    const lightning = fx === 'live' ? maxLightning(layers) : null;
 
     const cover = look.fit === 'cover';
 
@@ -128,6 +153,9 @@ export function SlideFace({
                                 aspect={natural.width / natural.height}
                                 motion={{
                                     appear: variant === 'stage' && !reduced,
+                                    fx,
+                                    density: variant === 'stage' ? 1 : 0.5,
+                                    editing: !!edit,
                                 }}
                             />
                             {edit?.surface}
@@ -135,6 +163,7 @@ export function SlideFace({
                     )}
                 </div>
             </div>
+            {lightning && <LightningFlash intensity={lightning} />}
             {caption && (
                 <SlideCaption slide={slide} animated={variant === 'stage'} />
             )}

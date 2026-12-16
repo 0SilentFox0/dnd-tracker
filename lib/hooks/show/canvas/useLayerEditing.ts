@@ -67,6 +67,7 @@ export interface LayerEditing {
     face: {
         hidden: ReadonlySet<string>;
         preview: LayerPreview | null;
+        animate: boolean;
         onFrame(rect: Rect | null, natural: Size | null): void;
     };
     surface: LayerEditSurfaceBindings;
@@ -432,7 +433,7 @@ export function useLayerEditing({
 
                 return next;
             }),
-        face: { hidden, preview, onFrame },
+        face: { hidden, preview, animate: false, onFrame },
         surface: {
             bind: bindSurface,
             handlers: {
