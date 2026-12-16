@@ -73,6 +73,26 @@ describe('getUserDiceStyle', () => {
 
         expect(await getUserDiceStyle('u1')).toEqual(CLASSIC_DICE_STYLE);
     });
+
+    it('falls back to the standard style for a custom one without the plan feature', async () => {
+        const custom = { ...CLASSIC_DICE_STYLE, preset: null, ink: '#123456' };
+
+        db.user.findUnique.mockResolvedValue({ diceStyle: custom });
+        plans.getUserPlan.mockResolvedValue('free');
+
+        expect(await getUserDiceStyle('u1')).toEqual(CLASSIC_DICE_STYLE);
+
+        plans.getUserPlan.mockResolvedValue('hero');
+
+        expect(await getUserDiceStyle('u1')).toEqual(custom);
+    });
+
+    it('keeps a standard preset on the free plan', async () => {
+        db.user.findUnique.mockResolvedValue({ diceStyle: CLASSIC_DICE_STYLE });
+        plans.getUserPlan.mockResolvedValue('free');
+
+        expect(await getUserDiceStyle('u1')).toEqual(CLASSIC_DICE_STYLE);
+    });
 });
 
 describe('saveUserDiceStyle', () => {

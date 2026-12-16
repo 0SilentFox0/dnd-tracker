@@ -2,7 +2,10 @@ import { Prisma } from '@prisma/client';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { UserDiceImageContentType } from '@/lib/constants/dice-style';
+import {
+    CLASSIC_DICE_STYLE,
+    type UserDiceImageContentType,
+} from '@/lib/constants/dice-style';
 import { prisma } from '@/lib/db';
 import {
     assertFeature,
@@ -29,7 +32,14 @@ export async function getUserDiceStyle(
         select: { diceStyle: true },
     });
 
-    return parseStoredDiceStyle(user?.diceStyle);
+    const style = parseStoredDiceStyle(user?.diceStyle);
+
+    if (!style || isStandardDiceStyle(style)) return style;
+
+    // a lapsed plan keeps the stored style but must not render it
+    return hasFeature(await getUserPlan(userId), 'customDice')
+        ? style
+        : CLASSIC_DICE_STYLE;
 }
 
 export async function saveUserDiceStyle(
