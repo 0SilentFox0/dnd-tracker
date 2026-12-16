@@ -36,6 +36,14 @@
 @keyframes motion-fade {
   from { opacity: 0; }
 }
+@keyframes motion-slide-in {
+  from { opacity: 0; }
+}
+@keyframes motion-slide-out {
+  to { opacity: 0; }
+}
+.motion-slide-in { animation: motion-slide-in 600ms var(--ease-in-out) backwards; }
+.motion-slide-out { animation: motion-slide-out 600ms var(--ease-in-out) forwards; }
 
 .motion-rise {
   animation: motion-rise var(--motion-slow) var(--ease-out) backwards;
@@ -108,6 +116,8 @@
     animation-delay: 0ms;
   }
   .motion-flash[data-flash] { animation: none; }
+  .motion-slide-in,
+  .motion-slide-out { animation-duration: var(--motion-fast) !important; }
   .motion-press,
   .motion-lift { transition: none; }
   .motion-press:active { transform: none; }

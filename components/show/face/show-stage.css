@@ -1,0 +1,30 @@
+.show-stage {
+  container-type: size;
+  background: var(--palette-art-shadow);
+}
+
+.show-caption {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--palette-art-shadow) 88%, transparent),
+    color-mix(in srgb, var(--palette-art-shadow) 50%, transparent) 55%,
+    transparent
+  );
+}
+.show-caption-title {
+  font-size: clamp(28px, 3.6cqw, 72px);
+  line-height: 1.1;
+}
+.show-caption-body {
+  font-size: clamp(16px, 1.6cqw, 32px);
+  line-height: 1.35;
+}
+
+.show-text-title {
+  font-size: clamp(28px, 3.4cqw, 64px);
+  line-height: 1.1;
+}
+.show-text-body {
+  font-size: clamp(18px, 2.2cqw, 40px);
+  line-height: 1.4;
+}

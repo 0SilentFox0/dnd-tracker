@@ -3,9 +3,10 @@
 import Image from 'next/image';
 
 import { ShowWaiting } from './ShowWaiting';
-import { SlideCaption } from './SlideCaption';
-import { TextSlideView } from './TextSlideView';
 
+import '@/components/show/face/show-stage.css';
+import { SlideCaption } from '@/components/show/face/SlideCaption';
+import { SlideFace } from '@/components/show/face/SlideFace';
 import { PuzzleStage } from '@/components/show/puzzle/PuzzleStage';
 import { ShowWorldStage } from '@/components/show/world/ShowWorldStage';
 import { SLIDE_CROSSFADE_MS } from '@/lib/constants/show';
@@ -59,21 +60,17 @@ export function ShowStage({
                         key={key}
                         className={cn(
                             'absolute inset-0',
-                            role === 'top' && 'animate-slide-in',
-                            role === 'ending' && 'animate-slide-out'
+                            role === 'top' && 'motion-slide-in',
+                            role === 'ending' && 'motion-slide-out'
                         )}
                         style={{ animationDuration: `${SLIDE_CROSSFADE_MS}ms` }}
                     >
-                        {slide.imageUrl ? (
-                            <Image
-                                {...imageProps(slide.imageUrl)}
-                                alt={slide.title ?? ''}
-                                className="object-contain"
-                                priority
-                            />
-                        ) : (
-                            <TextSlideView slide={slide} />
-                        )}
+                        <SlideFace
+                            slide={slide}
+                            variant="stage"
+                            caption={false}
+                            priority
+                        />
                     </div>
                 ))}
             {puzzle && (
