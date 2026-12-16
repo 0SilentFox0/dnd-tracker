@@ -14,6 +14,9 @@ import { currentContentWrite } from '@/lib/server/content/write-context';
 import * as storage from '@/lib/supabase/battle-music-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import * as oembed from '@/lib/utils/audio/youtube-oembed';
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/ai/api-tokens', async (orig) => ({
     ...(await orig<typeof apiTokens>()),
     verifyApiToken: vi.fn(),
@@ -317,9 +320,9 @@ describe('tracks API', () => {
             params()
         );
 
-        expect(created.status).toBe(400);
+        expect(created.status).toBe(403);
         expect(await created.json()).toMatchObject({
-            errorKey: API_ERRORS.TRACK_LIMIT,
+            errorKey: API_ERRORS.PLAN_LIMIT,
         });
         expect(
             (
@@ -332,7 +335,7 @@ describe('tracks API', () => {
                     params()
                 )
             ).status
-        ).toBe(400);
+        ).toBe(403);
         expect(storage.createTrackUploadTicket).not.toHaveBeenCalled();
     });
 

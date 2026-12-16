@@ -12,6 +12,9 @@ const trigger = vi.hoisted(() => vi.fn(async () => undefined));
 
 const afterCallbacks = vi.hoisted(() => [] as Array<() => unknown>);
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('next/server', async (orig) => ({
     ...(await orig<typeof import('next/server')>()),
     after: (cb: () => unknown) => afterCallbacks.push(cb),
@@ -197,7 +200,7 @@ describe('decks API', () => {
         expect((await put({ title: 'a', slides: [] })).status).toBe(403);
     });
 
-    it('POST: ліміт наборів — 400', async () => {
+    it('POST: ліміт наборів — 403', async () => {
         vi.mocked(prisma.slideDeck.aggregate).mockResolvedValueOnce({
             _count: 100,
             _max: { sortOrder: 99 },
@@ -213,7 +216,7 @@ describe('decks API', () => {
             { params: Promise.resolve({ id: 'c1' }) }
         );
 
-        expect(res.status).toBe(400);
+        expect(res.status).toBe(403);
     });
 
     it('PUT: чужий набір — 403', async () => {

@@ -19,6 +19,9 @@ const h = vi.hoisted(() => ({
     dictionary: {} as TranslationsV2,
 }));
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/db', async () => {
     const { createScopedDatabase } = await import(
         '@/lib/server/content/write-context'

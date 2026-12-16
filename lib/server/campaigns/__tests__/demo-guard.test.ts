@@ -6,6 +6,9 @@ const db = vi.hoisted(() => ({
     campaign: { findUnique: vi.fn() },
 }));
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/server/templates/export-campaign', () => ({
     exportCampaign: vi.fn(async () => ({ tables: {} })),
@@ -14,6 +17,7 @@ vi.mock('@/lib/server/templates/export-campaign', () => ({
 import { saveCampaignAsTemplate } from '../action-service';
 import { assertNotDemoCopy } from '../demo-guard';
 
+import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { ContentError } from '@/lib/server/content/errors';
 import { exportCampaignDownload } from '@/lib/server/templates/export-download';
 import { publishTemplate } from '@/lib/server/templates/publish-service';
@@ -95,6 +99,29 @@ describe('template export and publish on a demo copy', () => {
         ).rejects.toMatchObject({
             status: 403,
             message: API_ERRORS.DEMO_FEATURE_DISABLED,
+        });
+    });
+});
+
+describe('template features need the DM plan', () => {
+    const actor = {
+        campaignId: 'c1',
+        userId: 'u1',
+        isDM: true,
+        via: 'session' as const,
+        scopes: null,
+    };
+
+    it('save as template and publish are refused without templatePublish', async () => {
+        db.campaign.findUnique.mockResolvedValue({ demoOwnerId: null });
+        vi.mocked(getCampaignPlan).mockResolvedValue('hero');
+
+        await expect(
+            saveCampaignAsTemplate(actor, { name: 'T' })
+        ).rejects.toMatchObject({ status: 403, message: API_ERRORS.PLAN_FEATURE });
+        await expect(publishTemplate(actor)).rejects.toMatchObject({
+            status: 403,
+            message: API_ERRORS.PLAN_FEATURE,
         });
     });
 });

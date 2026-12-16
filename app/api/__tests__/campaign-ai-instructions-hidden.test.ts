@@ -3,6 +3,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CampaignStatus } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/cache/kv', () => ({
     kvGet: vi.fn(async () => null),
     kvSet: vi.fn(),

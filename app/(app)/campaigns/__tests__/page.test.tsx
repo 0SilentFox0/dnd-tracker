@@ -12,6 +12,10 @@ const findMany = vi.fn();
 
 const findUnique = vi.fn();
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
+
 fakeModule('@/lib/auth', () => ({
     getAuthUser: async () => ({ id: 'owner' }),
 }));
