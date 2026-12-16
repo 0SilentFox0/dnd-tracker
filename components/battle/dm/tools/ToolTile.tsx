@@ -2,9 +2,9 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import type { LucideIcon } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
+import type { PaletteIcon } from '@/components/hud/icons/battle/palette';
 import {
     Tooltip,
     TooltipContent,
@@ -18,7 +18,7 @@ const TOOLTIP_DELAY_MS = 280;
 
 interface ToolTileProps {
     tool: DmToolId;
-    icon: LucideIcon;
+    icon: PaletteIcon;
     onClick(): void;
     active?: boolean;
     disabled?: boolean;
@@ -57,17 +57,23 @@ export function ToolTile({
             aria-label={compact ? name : undefined}
             data-tour={dataTour}
             className={cn(
-                'flex items-center justify-center gap-2 rounded-lg border border-transparent px-2 text-sm',
                 compact
-                    ? 'size-8 px-0 pointer-coarse:min-h-8 pointer-coarse:min-w-8'
-                    : 'min-h-9 flex-1',
+                    ? 'hud-tool-cell pointer-coarse:min-h-0'
+                    : 'hud-tile flex min-h-12 min-w-[calc(50%-0.25rem)] flex-1 items-center justify-center gap-2.5 px-3 text-base',
                 active
-                    ? 'border-hud-accent bg-hud-accent text-hud-accent-ink'
-                    : 'bg-[color-mix(in_srgb,var(--hud-bone)_5%,transparent)] text-[var(--ink)]',
+                    ? 'hud-frame-lit'
+                    : !compact &&
+                          'bg-[color-mix(in_srgb,var(--palette-panel-2)_58%,transparent)] text-hud-ink',
                 danger && !active && 'text-hud-danger hover:bg-hud-danger/15'
             )}
         >
-            <Icon aria-hidden className="size-4 shrink-0" />
+            <Icon
+                aria-hidden
+                className={cn(
+                    !compact && 'size-6 shrink-0',
+                    !compact && !active && 'text-hud-accent'
+                )}
+            />
             {!compact && <span className="min-w-0 truncate">{name}</span>}
             {!!badge && (
                 <span className="rounded-sm bg-hud-accent px-1.5 text-xs font-bold text-hud-accent-ink">

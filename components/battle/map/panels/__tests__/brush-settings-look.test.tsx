@@ -140,7 +140,7 @@ describe('BrushSettingsCard environment and look panels', () => {
         );
 
         expect(card?.className).toContain(
-            'max-h-[max(8rem,calc(100%-3.5rem-14rem))]'
+            'max-h-[max(8rem,calc(100%-4.5rem-14rem))]'
         );
         expect(body?.className).toContain('overflow-y-auto');
         expect(

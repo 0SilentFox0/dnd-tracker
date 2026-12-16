@@ -39,13 +39,11 @@ export function PaletteItemButton({
             aria-pressed={item.active}
             onClick={select}
             className={cn(
-                'rounded-lg border pointer-coarse:min-h-8 pointer-coarse:min-w-8',
-                item.active
-                    ? 'border-hud-accent bg-hud-accent text-hud-accent-ink'
-                    : 'border-transparent bg-[color-mix(in_srgb,var(--hud-bone)_5%,transparent)] text-[var(--ink)]'
+                'hud-tool-cell pointer-coarse:min-h-0',
+                item.active && 'hud-frame-lit'
             )}
         >
-            <item.icon aria-hidden className="size-4" />
+            <item.icon aria-hidden />
         </HudIconButton>
     );
 }

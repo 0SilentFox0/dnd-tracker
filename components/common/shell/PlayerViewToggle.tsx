@@ -10,11 +10,13 @@ export function PlayerViewToggle({
     onToggle,
     labels,
     className,
+    showLabel = false,
 }: {
     enabled: boolean;
     onToggle: () => void;
     labels: { on: string; off: string };
     className?: string;
+    showLabel?: boolean;
 }) {
     const label = enabled ? labels.on : labels.off;
 
@@ -32,6 +34,7 @@ export function PlayerViewToggle({
             )}
         >
             <MonitorPlay className="size-4" />
+            {showLabel && label}
         </HudIconButton>
     );
 }

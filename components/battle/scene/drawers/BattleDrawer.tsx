@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
-import { HUD_GLASS, HUD_SURFACE, HudIconButton } from '@/components/hud';
+import { HUD_FRAME_PANEL, HUD_SURFACE, HudIconButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import type { SceneDrawerKey } from '@/lib/hooks/battle';
 import { DESKTOP_QUERY, useEscape, useMediaQuery } from '@/lib/hooks/common';
@@ -83,11 +83,11 @@ function SideSheet({
             aria-label={typeof title === 'string' ? title : undefined}
             hidden={!open}
             className={cn(
-                HUD_GLASS,
-                'absolute inset-y-0 right-0 z-40 flex w-[min(340px,100%)] flex-col rounded-none rounded-l-xl border-r-0 pt-14'
+                HUD_FRAME_PANEL,
+                'absolute top-14 right-3 bottom-3 z-40 flex w-[min(340px,calc(100%-1.5rem))] flex-col p-[11px]'
             )}
         >
-            <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-y border-white/15 pr-2 pl-4">
+            <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-hud-rule pr-1 pl-3">
                 <h2 className="hud-sc text-base font-bold tracking-[.1em] text-hud-ink">
                     {title}
                 </h2>
@@ -102,7 +102,7 @@ function SideSheet({
                     <X className="size-4" />
                 </HudIconButton>
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
         </section>
     );
 }

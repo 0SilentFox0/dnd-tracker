@@ -118,11 +118,13 @@
     "fxOff": "Action animations: off",
     "playerViewOn": "Player view: on",
     "playerViewOff": "Player view: off",
+    "dmView": "DM view",
     "playerViewHero": "Viewing as",
     "round": "Round {round}",
     "connected": "Connected",
     "connecting": "Connecting",
     "toCampaign": "To campaign",
+    "hideHud": "Hide interface (H)",
     "help": "Battle help",
     "complete": "Complete",
     "nextTurn": "Next turn",
@@ -320,7 +322,6 @@
       "label": "Level {level}, {current} of {max}",
       "pactLabel": "Pact slot, level {level}, {current} of {max}",
       "recommended": "Recommended spells",
-      "recommendedTitle": "Recommended · level {level}",
       "recommendedHint": "Click to pick the spell (opens the book if a choice is needed)"
     },
     "states": {
@@ -477,8 +478,7 @@
     "endTurn": "End turn",
     "waiting": "Turn: {name}",
     "move": "Move",
-    "panelTitle": "Actions",
-    "moveCells": "Move · {left} cells"
+    "panelTitle": "Actions"
   },
   "bubble": {
     "title": "Details: {name}",
@@ -514,7 +514,9 @@
       "hero": "Hero",
       "dock": "Turn",
       "initiative": "Initiative",
-      "tools": "Tools"
+      "tools": "Tools",
+      "palette": "Palette",
+      "dm": "DM panel"
     },
     "hotkey": "H hides or shows the whole interface"
   },

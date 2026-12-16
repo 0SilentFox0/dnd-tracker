@@ -141,7 +141,7 @@ describe('BattleMapPanel palette', () => {
         fireEvent.click(tile(view, 'Погода'));
 
         expect(view.queryByRole('group', { name: 'Середовище' })).toBeNull();
-        expect(tile(view, 'Середовище').className).toContain('bg-hud-accent');
+        expect(tile(view, 'Середовище').className).toContain('hud-frame-lit');
         expect(view.getByRole('button', { name: 'Дощ' })).toBeTruthy();
         expect(hud(view)).toBeNull();
     });
@@ -210,7 +210,7 @@ describe('BattleMapPanel palette', () => {
 
         const group = tile(view, 'Малювання');
 
-        expect(group.className).toContain('bg-hud-accent');
+        expect(group.className).toContain('hud-frame-lit');
         expect(group.querySelector('svg.lucide-flame')).toBeTruthy();
         expect(hud(view)?.textContent).toContain('Небезпека');
     });
@@ -328,7 +328,7 @@ describe('BattleMapPanel palette', () => {
         expect(busyValues(view).at(-1)).toBe(false);
     });
 
-    it('hiding the palette with an active brush stops the tool', () => {
+    it('collapsing the palette keeps the active brush', () => {
         const view = panel(true);
 
         openGroup(view, 'Малювання');
@@ -337,15 +337,8 @@ describe('BattleMapPanel palette', () => {
 
         fireEvent.click(view.getByRole('button', { name: 'Сховати палітру' }));
 
-        expect(busyValues(view).at(-1)).toBe(false);
+        expect(busyValues(view).at(-1)).toBe(true);
         expect(view.getByRole('button', { name: 'Палітра' })).toBeTruthy();
-        expect(hud(view)).toBeNull();
-
-        fireEvent.click(view.getByRole('button', { name: 'Палітра' }));
-        openGroup(view, 'Малювання');
-        expect(tile(view, 'Небезпека').getAttribute('aria-pressed')).toBe(
-            'false'
-        );
     });
 
     it('touch devices get no edges group', () => {

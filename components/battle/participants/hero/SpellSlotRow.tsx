@@ -1,84 +1,95 @@
 'use client';
 
-import { type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { HUD_GLASS, HudButton } from '@/components/hud';
+import { HudButton } from '@/components/hud';
 import { cn } from '@/lib/utils';
-import {
-    slotArcOffset,
-    slotRingOffset,
-    type SlotView,
-} from '@/lib/utils/battle/view';
-
-export interface SlotRing {
-    cx: number;
-    cy: number;
-    radius: number;
-    size: number;
-    arc?: boolean;
-}
+import { slotColumnCount } from '@/lib/utils/battle/hud/fit-label';
+import type { SlotView } from '@/lib/utils/battle/view';
 
 interface Props {
     slots: SlotView[];
     selected: number | null;
     onSelect(level: number): void;
-    ring?: SlotRing;
+    layout?: 'inline' | 'column';
 }
 
-export function SpellSlotRow({ slots, selected, onSelect, ring }: Props) {
+export function SpellSlotRow({
+    slots,
+    selected,
+    onSelect,
+    layout = 'inline',
+}: Props) {
     const t = useTranslations('battle.hero.slots');
 
     if (slots.length === 0) return null;
+
+    const column = layout === 'column';
+
+    const cols = slotColumnCount(slots.length);
 
     return (
         <div
             role="group"
             aria-label={t('title')}
-            className={
-                ring
-                    ? 'pointer-events-none absolute inset-0'
-                    : 'flex flex-wrap gap-1'
+            className={column ? 'hud-ribbon-slots' : 'flex flex-wrap gap-1'}
+            data-cols={column ? cols : undefined}
+            style={
+                column && cols === 2
+                    ? ({
+                          '--slot-rows': Math.ceil(slots.length / cols),
+                      } as React.CSSProperties)
+                    : undefined
             }
         >
-            {slots.map((s, i) => {
+            {slots.map((s) => {
                 const active =
                     selected === s.level &&
                     (!s.pact ||
                         !slots.some((o) => !o.pact && o.level === s.level));
 
-                let style: CSSProperties | undefined;
+                const label = t(s.pact ? 'pactLabel' : 'label', {
+                    level: s.level,
+                    current: s.current,
+                    max: s.max,
+                });
 
-                if (ring) {
-                    const o = ring.arc
-                        ? slotArcOffset(i, ring.radius)
-                        : slotRingOffset(i, slots.length, ring.radius);
-
-                    style = {
-                        left: ring.cx + o.x - ring.size / 2,
-                        top: ring.cy + o.y - ring.size / 2,
-                        width: ring.size,
-                        height: ring.size,
-                    };
-                }
+                if (column)
+                    return (
+                        <HudButton
+                            key={s.pact ? 'pact' : s.level}
+                            type="button"
+                            aria-pressed={active}
+                            aria-label={label}
+                            data-pact={s.pact || undefined}
+                            data-empty={s.current === 0}
+                            title={label}
+                            onClick={() => onSelect(s.level)}
+                            className="hud-slot focus-visible:outline-2 focus-visible:outline-offset-2"
+                        >
+                            <span className="hud-slot-roman hud-sc">
+                                {s.roman}
+                            </span>
+                            <span aria-hidden className="hud-slot-pips">
+                                {Array.from({ length: s.max }, (_, i) => (
+                                    <i
+                                        key={i}
+                                        data-used={i >= s.current || undefined}
+                                    />
+                                ))}
+                            </span>
+                        </HudButton>
+                    );
 
                 return (
                     <HudButton
                         key={s.pact ? 'pact' : s.level}
                         type="button"
-                        style={style}
                         aria-pressed={active}
-                        aria-label={t(s.pact ? 'pactLabel' : 'label', {
-                            level: s.level,
-                            current: s.current,
-                            max: s.max,
-                        })}
+                        aria-label={label}
                         onClick={() => onSelect(s.level)}
                         className={cn(
-                            'flex flex-col items-center justify-center rounded-full border text-[var(--ink)]',
-                            ring
-                                ? `${HUD_GLASS} pointer-events-auto absolute`
-                                : 'size-10',
+                            'flex size-10 flex-col items-center justify-center rounded-full border text-[var(--ink)]',
                             'focus-visible:ring-2 focus-visible:outline-none',
                             active
                                 ? 'border-hud-accent ring-1'

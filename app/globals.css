@@ -45,6 +45,8 @@
   --color-hud-crimson-2: var(--hud-crimson-2, #7c1e1d);
   --color-hud-crimson-fg: var(--hud-crimson-fg, #e66a58);
   --color-hud-crimson-ink: var(--hud-crimson-ink, #fbefe9);
+  --color-hud-ember: var(--hud-ember, #f0a040);
+  --color-hud-move: var(--hud-move, #22b062);
   --color-hud-hp: var(--hud-hp, #b8352c);
   --color-hud-hp-2: var(--hud-hp-2, #8a211c);
   --color-hud-panel: var(--palette-panel, #1a140f);

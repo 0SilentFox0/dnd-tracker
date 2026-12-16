@@ -17,7 +17,7 @@ import {
 import { HpInline } from './HpInline';
 import { ToolTile } from './ToolTile';
 
-import { SideDot } from '@/components/battle/hud';
+import { HealthBar, Portrait } from '@/components/battle/hud';
 import { ParticipantModeMark } from '@/components/battle/modes';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
@@ -169,7 +169,12 @@ export function ParticipantActions({
         );
 
     const icons = (
-        <div className="flex flex-wrap items-center gap-0.5">
+        <div
+            className={cn(
+                'flex flex-wrap items-center gap-0.5',
+                layout === 'row' && 'pl-[3.25rem] [--hud-cell:36px]'
+            )}
+        >
             {layout === 'row' &&
                 tile(
                     'pHp',
@@ -255,19 +260,27 @@ export function ParticipantActions({
     return (
         <div
             className={cn(
-                'flex flex-col gap-1 border-b border-white/[.08] py-1',
+                'flex flex-col gap-1 py-2 not-first:border-t not-first:border-hud-rule',
                 controlled && 'bg-hud-panel-2'
             )}
         >
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <SideDot side={participant.basicInfo.side} />
-                <div className="min-w-0 flex-1 basis-24">
-                    <div className="text-sm font-medium break-words text-[var(--ink)]">
+            <div className="flex items-center gap-3">
+                <Portrait participant={participant} size={44} />
+                <div className="min-w-0 flex-1">
+                    <div className="text-base leading-tight font-medium break-words text-hud-ink">
                         {name}
                         {marked && (
                             <ParticipantModeMark className="ml-1 inline size-4 text-[var(--hud-muted)]" />
                         )}
                     </div>
+                    <div className="hud-num text-sm font-bold text-hud-soft">
+                        {currentHp}/{maxHp}
+                    </div>
+                    <HealthBar
+                        exact
+                        participant={participant}
+                        className="mt-1"
+                    />
                     {scale && (
                         <div
                             className="text-xs break-words text-[var(--hud-muted)]"
@@ -285,17 +298,14 @@ export function ParticipantActions({
                         </div>
                     )}
                 </div>
-                <span className="hud-num text-xs text-[var(--hud-muted)]">
-                    {currentHp}/{maxHp}
-                </span>
-                {icons}
             </div>
+            {icons}
             {hp}
             {unitControl?.isAssignable(participant) &&
                 shown.has('pControl') && (
                     <Label
                         variant="plain"
-                        className="flex items-center gap-1.5 pl-5 text-xs text-[var(--hud-muted)]"
+                        className="flex items-center gap-1.5 pl-[3.25rem] text-xs text-[var(--hud-muted)]"
                     >
                         {t('controls')}
                         <SelectField

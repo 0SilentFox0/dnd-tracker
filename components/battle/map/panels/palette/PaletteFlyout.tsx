@@ -3,7 +3,7 @@
 import type { PaletteGroup } from './palette-groups';
 import { PaletteItemButton } from './PaletteItemButton';
 
-import { HUD_GLASS } from '@/components/hud';
+import { HUD_FRAME_PANEL } from '@/components/hud';
 import { cn } from '@/lib/utils';
 
 export function PaletteFlyout({
@@ -27,8 +27,9 @@ export function PaletteFlyout({
             aria-label={group.label}
             hidden={!open}
             className={cn(
-                HUD_GLASS,
-                'z-30 gap-1 rounded-xl p-0.5',
+                HUD_FRAME_PANEL,
+                'hud-tool-col z-30',
+                phone ? 'hud-tool-col-phone' : 'hud-tool-col-v',
                 !open
                     ? 'hidden'
                     : phone

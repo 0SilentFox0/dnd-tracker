@@ -16,7 +16,7 @@ export function HeroExtras({ hero }: { hero: BattleParticipant }) {
     if (!slot) return null;
 
     return createPortal(
-        <div className="flex flex-col items-stretch empty:hidden [&>*]:mt-1">
+        <div className="flex w-[min(370px,100%)] flex-col items-stretch self-end empty:hidden [&>*]:mt-1">
             {hero.battleData.pendingCast && (
                 <p className="text-sm text-[#e6dccb] [text-shadow:0_1px_3px_#000]">
                     {t('pendingCast', {

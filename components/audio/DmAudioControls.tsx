@@ -6,22 +6,26 @@ import { useTranslations } from 'next-intl';
 import { Pause, Play, SkipBack, SkipForward, Square } from 'lucide-react';
 
 import { DmPlaylist } from './DmPlaylist';
+import { AUDIO_SKIN } from './hud-skin';
 import { SeekBar } from './SeekBar';
 
 import { HudIconButton } from '@/components/hud';
 import { type PlayerAudioDm, usePlayerAudio } from '@/lib/hooks/audio';
+import { cn } from '@/lib/utils';
 
 function IconButton({
     label,
     onClick,
     disabled,
     primary = false,
+    framed = false,
     children,
 }: {
     label: string;
     onClick: () => void;
     disabled: boolean;
     primary?: boolean;
+    framed?: boolean;
     children: ReactNode;
 }) {
     return (
@@ -33,7 +37,11 @@ function IconButton({
             disabled={disabled}
             size={primary ? 'md' : 'sm'}
             className={
-                primary
+                framed
+                    ? primary
+                        ? AUDIO_SKIN.transportPrimary
+                        : AUDIO_SKIN.transport
+                    : primary
                     ? 'rounded-full border border-hud-accent-fg/60 bg-hud-accent-fg/15 text-hud-accent-fg hover:bg-hud-accent-fg/25 disabled:opacity-50'
                     : 'rounded-full border border-hud-rule hover:border-hud-accent-fg/60 hover:text-hud-accent-fg disabled:opacity-50'
             }
@@ -43,7 +51,13 @@ function IconButton({
     );
 }
 
-export function DmAudioControls({ dm }: { dm: PlayerAudioDm }) {
+export function DmAudioControls({
+    dm,
+    framed = false,
+}: {
+    dm: PlayerAudioDm;
+    framed?: boolean;
+}) {
     const t = useTranslations('music');
 
     const { state } = usePlayerAudio();
@@ -59,14 +73,18 @@ export function DmAudioControls({ dm }: { dm: PlayerAudioDm }) {
     const empty = library.tracks.length === 0;
 
     return (
-        <div className="mt-2 border-t border-hud-rule pt-2">
+        <div className="mt-2 border-t border-hud-rule pt-3">
             <div
                 data-tour="music.transport"
-                className="flex items-center justify-center gap-2"
+                className={cn(
+                    'flex items-center justify-center',
+                    framed ? 'gap-3' : 'gap-2'
+                )}
             >
                 <IconButton
                     label={t('dm.prev')}
                     onClick={() => send({ action: 'prev' })}
+                    framed={framed}
                     disabled={pending || empty}
                 >
                     <SkipBack className="size-4" />
@@ -82,6 +100,7 @@ export function DmAudioControls({ dm }: { dm: PlayerAudioDm }) {
                                   : { action: 'next' }
                         )
                     }
+                    framed={framed}
                     disabled={pending || (!hasTrack && empty)}
                     primary
                 >
@@ -94,6 +113,7 @@ export function DmAudioControls({ dm }: { dm: PlayerAudioDm }) {
                 <IconButton
                     label={t('dm.next')}
                     onClick={() => send({ action: 'next' })}
+                    framed={framed}
                     disabled={pending || empty}
                 >
                     <SkipForward className="size-4" />
@@ -101,6 +121,7 @@ export function DmAudioControls({ dm }: { dm: PlayerAudioDm }) {
                 <IconButton
                     label={t('dm.stop')}
                     onClick={() => send({ action: 'stop' })}
+                    framed={framed}
                     disabled={pending || !hasTrack}
                 >
                     <Square className="size-4" />
@@ -121,7 +142,7 @@ export function DmAudioControls({ dm }: { dm: PlayerAudioDm }) {
                     })}
                 </p>
             ) : (
-                <DmPlaylist dm={dm} />
+                <DmPlaylist dm={dm} framed={framed} />
             )}
         </div>
     );

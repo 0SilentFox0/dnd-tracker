@@ -10,6 +10,11 @@ import { DmReopenButton } from '../top/DmReopenButton';
 import '@/lib/test/install-systems';
 import { usePhoneDmDrawer } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import {
+    getHudVisibility,
+    resetHudVisibility,
+    toggleHudBlock,
+} from '@/lib/hooks/battle/scene/useHudVisibility';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
@@ -17,7 +22,10 @@ enableRealIntl();
 
 const MAP = { cols: 8, rows: 4, background: null, opacity: 0.3 };
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+    localStorage.clear();
+    resetHudVisibility();
+});
 
 afterEach(cleanup);
 
@@ -101,25 +109,23 @@ describe('BattleSettingsButton', () => {
 });
 
 describe('DmReopenButton', () => {
-    it('is hidden while the drawer is open and shown once it is closed', () => {
+    it('is hidden while the open panel is not covered', () => {
         const { wrapper } = fakeScene({ isDM: true });
 
         const view = render(<DmReopenButton />, { wrapper });
 
         expect(view.queryByRole('button')).toBeNull();
+    });
 
-        cleanup();
-        localStorage.setItem(
-            'dm-tools-layout',
-            JSON.stringify({ drawerOpen: false })
-        );
+    it('is the crown of the folded panel and unfolds it on click', () => {
+        const { wrapper } = fakeScene({ isDM: true });
 
+        toggleHudBlock('dm');
         render(<DmReopenButton />, { wrapper });
 
         fireEvent.click(screen.getByRole('button', { name: 'Інструменти ДМ' }));
-        expect(localStorage.getItem('dm-tools-layout')).toContain(
-            '"drawerOpen":true'
-        );
+
+        expect(getHudVisibility().collapsed.dm).toBe(false);
     });
 
     it('stays reachable while a side sheet covers the tools and reveals them on click', () => {
@@ -131,39 +137,17 @@ describe('DmReopenButton', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Інструменти ДМ' }));
         expect(onReveal).toHaveBeenCalledOnce();
-        expect(localStorage.getItem('dm-tools-layout')).toContain(
-            '"drawerOpen":true'
-        );
     });
 
-    it('player view hides it and the remembered state returns afterwards', () => {
-        localStorage.setItem(
-            'dm-tools-layout',
-            JSON.stringify({ drawerOpen: false })
-        );
-
-        const player = fakeScene({ isDM: true, playerView: true });
-
-        render(<DmReopenButton />, { wrapper: player.wrapper });
-        expect(screen.queryByRole('button')).toBeNull();
-
-        cleanup();
-
-        render(<DmReopenButton />, {
-            wrapper: fakeScene({ isDM: true }).wrapper,
+    it('player view hides it', () => {
+        render(<DmReopenButton covered />, {
+            wrapper: fakeScene({ isDM: true, playerView: true }).wrapper,
         });
-        expect(
-            screen.getByRole('button', { name: 'Інструменти ДМ' })
-        ).toBeTruthy();
+        expect(screen.queryByRole('button')).toBeNull();
     });
 
     it('is never shown to a player', () => {
-        localStorage.setItem(
-            'dm-tools-layout',
-            JSON.stringify({ drawerOpen: false })
-        );
-
-        render(<DmReopenButton />, {
+        render(<DmReopenButton covered />, {
             wrapper: fakeScene({ isDM: false }).wrapper,
         });
         expect(screen.queryByRole('button')).toBeNull();
@@ -178,10 +162,6 @@ describe('DmReopenButton on phone', () => {
     });
 
     it('shows the strip by default and opens the session-local drawer without touching the persisted state', () => {
-        localStorage.setItem(
-            'dm-tools-layout',
-            JSON.stringify({ drawerOpen: true })
-        );
 
         const view = render(<DmReopenButton phone />, {
             wrapper: fakeScene({ isDM: true }).wrapper,
@@ -192,8 +172,6 @@ describe('DmReopenButton on phone', () => {
         );
 
         expect(view.queryByRole('button')).toBeNull();
-        expect(localStorage.getItem('dm-tools-layout')).toContain(
-            '"drawerOpen":true'
-        );
+        expect(localStorage.getItem('dm-tools-layout')).toBeNull();
     });
 });

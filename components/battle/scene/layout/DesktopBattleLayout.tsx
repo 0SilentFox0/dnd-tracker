@@ -103,21 +103,27 @@ function DesktopActionColumn({
     return (
         <div
             ref={bindColumn}
-            className="pointer-events-none absolute right-[calc(0.75rem+var(--hud-dock-side-w,0px))] bottom-3 z-20 flex w-[min(370px,calc(100%-24px-var(--hud-dock-side-w,0px)))] flex-col items-stretch gap-2"
+            className="pointer-events-none absolute right-[calc(0.75rem+var(--hud-dock-side-w,0px))] bottom-3 z-20 flex w-[min(760px,calc(100%-24px-var(--hud-dock-side-w,0px)))] flex-col items-end gap-2"
         >
             <div
                 ref={setResultSlot}
-                className="pointer-events-auto empty:hidden"
+                className="pointer-events-auto w-[min(370px,100%)] empty:hidden"
             />
             {showAudio && (
                 <div className="pointer-events-auto flex justify-end empty:hidden">
                     <AudioDock placement="corner" />
                 </div>
             )}
-            <HudBlock block="dock" edge="bottom" align="end">
+            <HudBlock
+                block="dock"
+                edge="bottom"
+                align="end"
+                className="relative"
+                detachedButton="top-0 right-1 -translate-y-full"
+            >
                 <div
                     ref={bindDock}
-                    className="pointer-events-none flex flex-col items-stretch gap-2 *:pointer-events-auto"
+                    className="pointer-events-none flex flex-col items-end gap-2 *:pointer-events-auto"
                 />
             </HudBlock>
         </div>
@@ -162,7 +168,7 @@ export function DesktopBattleLayout({
 
     const dmActive = isDM && !readOnly;
 
-    const { rootRef, bindColumn, drawers, sideOpen, hudSideOpen } =
+    const { rootRef, bindColumn, drawers, sideOpen, sideWidth, dmWidth } =
         useDesktopHud(log, reserve.length, dmActive);
 
     return (
@@ -171,7 +177,8 @@ export function DesktopBattleLayout({
                 ref={rootRef}
                 style={
                     {
-                        '--hud-side-w': hudSideOpen ? '340px' : '0px',
+                        '--hud-side-w': `${sideWidth}px`,
+                        '--hud-dm-w': `${dmWidth}px`,
                         // The DM drawer stops above the action column instead of pushing it aside.
                         '--hud-dock-side-w': sideOpen ? '340px' : '0px',
                     } as React.CSSProperties
@@ -209,6 +216,7 @@ export function DesktopBattleLayout({
                             edge="bottom"
                             align="end"
                             className="pointer-events-none absolute bottom-3 left-3 z-20"
+                            detachedButton="top-0 left-[150px] aria-[expanded=false]:-top-3 aria-[expanded=false]:left-[84px]"
                         >
                             <HeroCluster hero={hero} />
                         </HudBlock>

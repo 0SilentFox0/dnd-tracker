@@ -6,10 +6,13 @@ import {
     ChevronDown,
     ChevronRight,
     Pencil,
+    Play,
     Plus,
     Search,
     X,
 } from 'lucide-react';
+
+import { AUDIO_SKIN } from './hud-skin';
 
 import { HudButton } from '@/components/hud';
 import { AddYoutubeTrackDialog } from '@/components/music/AddYoutubeTrackDialog';
@@ -36,12 +39,14 @@ function TrackRow({
     label,
     current,
     disabled,
+    framed,
     actions,
 }: {
     track: CampaignTrack;
     label: string;
     current: boolean;
     disabled: boolean;
+    framed: boolean;
     actions: { play(): void; rename?: (title: string) => void };
 }) {
     const t = useTranslations('music');
@@ -49,7 +54,12 @@ function TrackRow({
     const [editing, setEditing] = useState(false);
 
     return (
-        <li className="flex items-center gap-1">
+        <li
+            className={cn(
+                'flex items-center gap-1',
+                framed && AUDIO_SKIN.separator
+            )}
+        >
             {editing ? (
                 <TrackTitleInput
                     track={track}
@@ -65,12 +75,32 @@ function TrackRow({
                     onClick={actions.play}
                     title={track.title}
                     className={cn(
-                        'min-w-0 flex-1 truncate rounded-sm px-1.5 py-1 text-left hover:bg-white/10',
-                        current && 'bg-hud-accent-fg/10 text-hud-accent-fg'
+                        framed
+                            ? cn(
+                                  AUDIO_SKIN.row,
+                                  'flex items-center gap-3',
+                                  current && AUDIO_SKIN.rowCurrent
+                              )
+                            : 'min-w-0 flex-1 truncate rounded-sm px-1.5 py-1 text-left hover:bg-white/10',
+                        !framed &&
+                            current &&
+                            'bg-hud-accent-fg/10 text-hud-accent-fg'
                     )}
                 >
-                    {track.kind === 'youtube' ? '▶ ' : '♪ '}
-                    {label}
+                    {framed ? (
+                        <>
+                            <Play
+                                aria-hidden
+                                className="size-4 shrink-0 fill-current text-hud-accent-fg"
+                            />
+                            <span className="min-w-0 truncate">{label}</span>
+                        </>
+                    ) : (
+                        <>
+                            {track.kind === 'youtube' ? '▶ ' : '♪ '}
+                            {label}
+                        </>
+                    )}
                 </HudButton>
             )}
             {!editing && actions.rename && (
@@ -81,9 +111,13 @@ function TrackRow({
                     })}
                     title={t('playlist.rename')}
                     onClick={() => setEditing(true)}
-                    className="flex size-7 shrink-0 items-center justify-center text-hud-muted hover:text-hud-bone"
+                    className={
+                        framed
+                            ? AUDIO_SKIN.edit
+                            : 'flex size-7 shrink-0 items-center justify-center text-hud-muted hover:text-hud-bone'
+                    }
                 >
-                    <Pencil className="size-3.5" />
+                    <Pencil className={framed ? 'size-4' : 'size-3.5'} />
                 </HudButton>
             )}
         </li>
@@ -101,20 +135,25 @@ const KINDS: TrackKind[] = ['youtube', 'file'];
 function PlaylistFilters({
     view,
     total,
+    framed,
 }: {
     view: PlaylistView;
     total: number;
+    framed: boolean;
 }) {
     const t = useTranslations();
 
     const { data, set, active, reset } = view.filter;
 
     return (
-        <div className="mt-1 space-y-1">
+        <div className={cn('mt-1 space-y-1', framed && 'mt-2 space-y-2')}>
             <div className="relative flex items-center">
                 <Search
                     aria-hidden
-                    className="pointer-events-none absolute left-1.5 size-3.5 text-hud-muted"
+                    className={cn(
+                        'pointer-events-none absolute text-hud-muted',
+                        framed ? 'left-3 size-4' : 'left-1.5 size-3.5'
+                    )}
                 />
                 <Input
                     type="search"
@@ -122,7 +161,7 @@ function PlaylistFilters({
                     placeholder={t('music.search.placeholder')}
                     value={data.query}
                     onChange={(e) => set({ query: e.target.value })}
-                    className={cn(FIELD, 'w-full pl-6')}
+                    className={cn(framed ? AUDIO_SKIN.field : FIELD, !framed && 'w-full pl-6')}
                 />
             </div>
             <div className="flex items-center gap-1">
@@ -138,7 +177,7 @@ function PlaylistFilters({
                             label: trackGroupLabel(t, g),
                         }))}
                         className="flex-1"
-                        triggerClassName={SELECT}
+                        triggerClassName={framed ? AUDIO_SKIN.select : SELECT}
                     />
                 )}
                 <SelectField
@@ -154,7 +193,7 @@ function PlaylistFilters({
                         label: t(`music.playlist.kinds.${k}`),
                     }))}
                     className="flex-1"
-                    triggerClassName={SELECT}
+                    triggerClassName={framed ? AUDIO_SKIN.select : SELECT}
                 />
                 {active && (
                     <HudButton
@@ -180,7 +219,13 @@ function PlaylistFilters({
     );
 }
 
-export function DmPlaylist({ dm }: { dm: PlayerAudioDm }) {
+export function DmPlaylist({
+    dm,
+    framed = false,
+}: {
+    dm: PlayerAudioDm;
+    framed?: boolean;
+}) {
     const t = useTranslations();
 
     const { state, prefs } = usePlayerAudio();
@@ -202,6 +247,7 @@ export function DmPlaylist({ dm }: { dm: PlayerAudioDm }) {
             label={grouped ? trackLabelInGroup(tr.title) : tr.title}
             current={tr.id === state?.trackId}
             disabled={control.pending}
+            framed={framed}
             actions={{
                 play: () => control.send({ action: 'play', trackId: tr.id }),
                 ...(!dm.readOnly && {
@@ -217,14 +263,19 @@ export function DmPlaylist({ dm }: { dm: PlayerAudioDm }) {
                 type="button"
                 aria-expanded={open}
                 onClick={() => set(!open)}
-                className="flex w-full items-center gap-1 text-hud-muted hover:text-hud-bone"
+                className={cn(
+                    'flex w-full items-center gap-1',
+                    framed
+                        ? cn(AUDIO_SKIN.heading, 'gap-2 py-1 hover:text-hud-ink')
+                        : 'text-hud-muted hover:text-hud-bone'
+                )}
             >
                 {open ? (
                     <ChevronDown className="size-3.5" />
                 ) : (
                     <ChevronRight className="size-3.5" />
                 )}
-                <span className="hud-sc tracking-[.08em]">
+                <span className={framed ? undefined : 'hud-sc tracking-[.08em]'}>
                     {t('music.playlist.title')}
                 </span>
             </HudButton>
@@ -237,7 +288,10 @@ export function DmPlaylist({ dm }: { dm: PlayerAudioDm }) {
                                     pending={library.isBusy}
                                     onFile={(file) => void library.upload(file)}
                                     size="sm"
-                                    className="w-full"
+                                    className={cn(
+                                        'w-full',
+                                        framed && AUDIO_SKIN.bronzeButton
+                                    )}
                                 />
                                 <Button
                                     type="button"
@@ -245,7 +299,10 @@ export function DmPlaylist({ dm }: { dm: PlayerAudioDm }) {
                                     size="sm"
                                     disabled={library.isBusy}
                                     onClick={() => setYoutubeOpen(true)}
-                                    className="w-full"
+                                    className={cn(
+                                        'w-full',
+                                        framed && AUDIO_SKIN.bronzeButton
+                                    )}
                                 >
                                     <Plus />
                                     {t('music.youtube.add')}
@@ -262,6 +319,7 @@ export function DmPlaylist({ dm }: { dm: PlayerAudioDm }) {
                     <PlaylistFilters
                         view={view}
                         total={library.tracks.length}
+                        framed={framed}
                     />
                     {view.shownCount === 0 && (
                         <p className="mt-1 text-hud-muted">
@@ -270,7 +328,10 @@ export function DmPlaylist({ dm }: { dm: PlayerAudioDm }) {
                     )}
                     <ul
                         aria-label={t('music.playlist.title')}
-                        className="mt-1 max-h-64 overflow-y-auto"
+                        className={cn(
+                            'mt-1 max-h-64 overflow-y-auto',
+                            framed && 'mt-2 max-h-80'
+                        )}
                     >
                         {grouped
                             ? view.groups.map((g) => {
@@ -286,7 +347,11 @@ export function DmPlaylist({ dm }: { dm: PlayerAudioDm }) {
                                               onClick={() =>
                                                   view.collapsed.toggle(g.name)
                                               }
-                                              className="sticky top-0 z-[1] flex w-full items-center gap-1 bg-black/90 px-1 py-0.5 text-left text-hud-ink hover:text-hud-ink"
+                                              className={
+                                                  framed
+                                                      ? AUDIO_SKIN.group
+                                                      : 'sticky top-0 z-[1] flex w-full items-center gap-1 bg-black/90 px-1 py-0.5 text-left text-hud-ink hover:text-hud-ink'
+                                              }
                                           >
                                               {folded ? (
                                                   <ChevronRight className="size-3" />

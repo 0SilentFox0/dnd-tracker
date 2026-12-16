@@ -15,9 +15,9 @@ import {
 
 import {
     type BattleMapScene,
-    useDmToolsLayout,
     useDmToolsMode,
     useDmToolsUsage,
+    useHudBlock,
 } from '@/lib/hooks/battle';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
@@ -44,7 +44,7 @@ export function MapDmTools({
 
     const inUse = useDmToolsUsage();
 
-    const { paletteOpen } = useDmToolsLayout();
+    const { allHidden } = useHudBlock('palette');
 
     const { closeTools } = scene;
 
@@ -52,8 +52,8 @@ export function MapDmTools({
 
     // a hidden palette must not leave a tool grabbing map clicks
     useEffect(() => {
-        if ((!paletteOpen || readOnly) && busy) closeTools();
-    }, [paletteOpen, readOnly, busy, closeTools]);
+        if ((allHidden || readOnly) && busy) closeTools();
+    }, [allHidden, readOnly, busy, closeTools]);
 
     if (readOnly || !scene.placement) return null;
 
@@ -79,7 +79,7 @@ export function MapDmTools({
                 inUse={inUse}
                 phone={phone}
             />
-            {paletteOpen && (
+            {!allHidden && (
                 <BrushSettingsCard
                     scene={scene}
                     phone={phone}
@@ -98,7 +98,7 @@ export function MapDmTools({
             ) : (
                 palette
             )}
-            {name && paletteOpen && (
+            {name && !allHidden && (
                 <BrushHud name={name} phone={phone} onDone={closeTools} />
             )}
         </>

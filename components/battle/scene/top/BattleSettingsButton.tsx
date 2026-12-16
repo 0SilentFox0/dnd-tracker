@@ -2,11 +2,17 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Settings, Sparkles } from 'lucide-react';
+import { EyeOff, Settings, Sparkles } from 'lucide-react';
 
 import { BattlePlayerViewToggle } from '../BattlePlayerViewToggle';
 
-import { HUD_GLASS, HudButton, HudIconButton } from '@/components/hud';
+import {
+    HUD_BRONZE_TILE,
+    HUD_FRAME_PANEL,
+    HUD_TOP_TILE,
+    HudButton,
+    HudIconButton,
+} from '@/components/hud';
 import { HudChipTabs } from '@/components/hud/page/HudChipTabs';
 import {
     Popover,
@@ -18,15 +24,17 @@ import {
     type BattleViewMode,
     MAP_TAB,
     type MobileBattleTab,
+    toggleHudAll,
     useBattleSceneData,
     useFxEnabled,
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 
-const SECTION = 'hud-sc text-xs tracking-[.1em] text-[var(--hud-muted)]';
+const SECTION =
+    'hud-sc text-sm tracking-[.1em] text-[color-mix(in_srgb,var(--hud-accent-fg)_75%,var(--hud-muted))]';
 
 const LINK =
-    'hud-sc flex min-h-9 items-center rounded-lg px-2 text-sm text-hud-soft hover:bg-white/10 hover:text-hud-ink';
+    'flex min-h-10 w-full items-center rounded-sm px-2 text-base text-hud-text hover:bg-hud-accent/15 hover:text-hud-ink';
 
 interface BattleSettingsButtonProps {
     view?: { mode: BattleViewMode; set: (mode: BattleViewMode) => void };
@@ -65,8 +73,7 @@ export function BattleSettingsButton({
                     aria-label={td('settings')}
                     title={td('settings')}
                     className={cn(
-                        HUD_GLASS,
-                        'pointer-events-auto flex items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:outline-none',
+                        HUD_TOP_TILE,
                         "max-md:relative max-md:before:absolute max-md:before:-inset-1 max-md:before:content-[''] max-md:pointer-coarse:min-h-10 max-md:pointer-coarse:min-w-10"
                     )}
                 >
@@ -76,8 +83,8 @@ export function BattleSettingsButton({
             <PopoverContent
                 align="end"
                 className={cn(
-                    HUD_GLASS,
-                    'flex w-[260px] flex-col gap-3 p-3',
+                    HUD_FRAME_PANEL,
+                    'flex w-[280px] flex-col gap-3 p-[14px]',
                     'motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=open]:fade-in'
                 )}
             >
@@ -148,14 +155,29 @@ export function BattleSettingsButton({
                         aria-label={enabled ? t('fxOn') : t('fxOff')}
                         aria-pressed={enabled}
                         className={cn(
-                            'hover:bg-white/10',
+                            HUD_BRONZE_TILE,
                             enabled ? 'text-hud-accent-fg' : 'text-hud-muted'
                         )}
                     >
                         <Sparkles className="size-5" />
                     </HudIconButton>
-                    <BattlePlayerViewToggle className="size-10" />
                 </section>
+                <BattlePlayerViewToggle
+                    showLabel
+                    className={cn(
+                        HUD_BRONZE_TILE,
+                        'h-10 w-full justify-start gap-2 px-3 text-sm whitespace-nowrap'
+                    )}
+                />
+                {view && (
+                    <HudButton
+                        onClick={toggleHudAll}
+                        className={cn(LINK, 'gap-2')}
+                    >
+                        <EyeOff className="size-4" aria-hidden />
+                        {t('hideHud')}
+                    </HudButton>
+                )}
                 {onOpenReserve && hasMap && reserve.length > 0 && (
                     <HudButton
                         data-tour="battle.reserve"
@@ -166,7 +188,7 @@ export function BattleSettingsButton({
                         <span className="hud-num">{reserve.length}</span>
                     </HudButton>
                 )}
-                <nav className="flex flex-col">
+                <nav className="flex flex-col border-t border-hud-rule pt-2">
                     <Link
                         href={`/campaigns/${battle.campaignId}`}
                         className={LINK}
