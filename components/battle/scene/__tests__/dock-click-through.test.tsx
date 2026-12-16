@@ -57,7 +57,7 @@ describe('dock click-through', () => {
         expect(root?.className).toContain('pointer-events-none');
         expect(root?.className).toContain('*:pointer-events-auto');
         expect(screen.getByText('note').parentElement?.className).toContain(
-            'w-[min(460px,100%)]'
+            'w-[460px]'
         );
     });
 
