@@ -12,6 +12,7 @@ import {
     bindDeckRecord,
     createDeckRecord,
     deleteDeckRecord,
+    refreshShownDeck,
     saveDeckRecord,
 } from '@/lib/server/show/deck-operations';
 import {
@@ -59,23 +60,6 @@ async function removeUnusedFiles(
     const urls = removed.filter((url) => !elsewhere.has(url));
 
     if (urls.length > 0) await removeSlideFiles(campaignId, urls);
-}
-
-export async function refreshShownDeck(
-    campaignId: string,
-    show: ShowState | null,
-    saved: SlideDeck,
-    before: Slide[]
-): Promise<ShowState | null> {
-    const next =
-        show && refreshShowSlide(show, saved, { before, now: Date.now() });
-
-    // a conflict with a DM command is harmless: the next switch picks a fresh deck
-    if (!next || !(await writeShowState(campaignId, show, next))) return show;
-
-    await publishShow(campaignId, next);
-
-    return next;
 }
 
 const END_SHOW_ATTEMPTS = 3;

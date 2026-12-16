@@ -8,6 +8,7 @@ import { ShowPageClient } from '../page-client';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithConfirm as render } from '@/lib/i18n/test/render-uk';
 import { playerShowView, toClientShow } from '@/lib/utils/show/player-view';
+import { applyShowCommand } from '@/lib/utils/show/show-command';
 import show from '@/messages/uk/show.json';
 
 enableRealIntl();
@@ -149,5 +150,33 @@ describe('player payloads never carry DM-only slide fields', () => {
         expect(json).not.toContain('"notes"');
         expect(json).not.toContain('"hidden"');
         expect(json).not.toContain('NOTES-SECRET');
+    });
+
+    it('open on [s1, hidden s2] never serializes the hidden next image', () => {
+        const hiddenUrl = 'https://x.supabase.co/hidden.webp';
+
+        const res = applyShowCommand(
+            null,
+            { action: 'open', deckId: 'd1' },
+            {
+                now: 1,
+                library: [],
+                deck: {
+                    id: 'd1',
+                    title: 'T',
+                    slides: [
+                        { id: 'slide-0001', imageUrl: 'https://x.supabase.co/a.webp' },
+                        { id: 'slide-0002', imageUrl: hiddenUrl, hidden: true },
+                    ],
+                },
+            }
+        );
+
+        if (!res.ok) throw new Error(res.message);
+
+        expect(JSON.stringify(toClientShow(res.value))).not.toContain(hiddenUrl);
+        expect(JSON.stringify(playerShowView(res.value, ['h1']))).not.toContain(
+            hiddenUrl
+        );
     });
 });

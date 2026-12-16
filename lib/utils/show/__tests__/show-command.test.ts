@@ -1304,20 +1304,24 @@ describe('text slides', () => {
             expect(res.nextImageUrl).toBeNull();
         });
 
-        it('refreshShowSlide publishes when only notes changed', () => {
-            const prev = at(0);
+        it('refreshShowSlide skips notes-only and hidden-only edits (nothing player-visible changed)', () => {
+            const prev = { ...at(0), deckTitle: 'T', nextImageUrl: img(3) };
 
             const edited: ShowDeck = {
                 ...hdeck,
                 slides: [{ ...s(1), notes: 'secret' }, ...hdeck.slides.slice(1)],
             };
 
-            expect(
-                refreshShowSlide(prev, edited, {
-                    before: hdeck.slides,
-                    now: 5_000,
-                })?.slide?.notes
-            ).toBe('secret');
+            const ctx = { before: hdeck.slides, now: 5_000 };
+
+            expect(refreshShowSlide(prev, edited, ctx)).toBeNull();
+
+            const hiddenOnly: ShowDeck = {
+                ...hdeck,
+                slides: [{ ...s(1), hidden: true }, ...hdeck.slides.slice(1)],
+            };
+
+            expect(refreshShowSlide(prev, hiddenOnly, ctx)).toBeNull();
         });
     });
 });

@@ -8,6 +8,7 @@ import {
 } from '@/lib/utils/audio/audio-command';
 import { clamp } from '@/lib/utils/common/clamp';
 import { initPuzzle } from '@/lib/utils/puzzle/puzzle-command';
+import { scrubSlide } from '@/lib/utils/show/player-view';
 import { samePuzzleSpec,sameSlideContent } from '@/lib/utils/show/same-slide';
 import {
     firstVisibleIndex,
@@ -388,7 +389,7 @@ export function refreshShowSlide(
     const { slide, nextImageUrl } = slideAt(deck, at);
 
     if (
-        sameSlideContent(prev.slide, slide) &&
+        sameSlideContent(prev.slide && scrubSlide(prev.slide), scrubSlide(slide)) &&
         nextImageUrl === prev.nextImageUrl &&
         deck.title === prev.deckTitle
     )

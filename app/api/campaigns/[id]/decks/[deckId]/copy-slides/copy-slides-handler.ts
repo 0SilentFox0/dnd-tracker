@@ -1,11 +1,12 @@
 import { after, NextResponse } from 'next/server';
 
-import { refreshShownDeck } from '../../deck-handlers';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { copySlidesSchema, readSlides } from '@/lib/schemas/show';
 import { appendCopies } from '@/lib/server/show/copy-slides';
-import { saveDeckRecord } from '@/lib/server/show/deck-operations';
+import {
+    refreshShownDeck,
+    saveDeckRecord,
+} from '@/lib/server/show/deck-operations';
 import { loadOwnedDeck, toSlideDeck } from '@/lib/server/show/deck-store';
 import { readShowState } from '@/lib/server/show/show-store';
 import { errorResponse } from '@/lib/utils/api/api-response';
