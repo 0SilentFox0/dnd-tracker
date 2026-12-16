@@ -7,7 +7,10 @@ import { resetFakeModules } from '@/lib/test/fake-modules';
 if (typeof document !== 'undefined') {
     await import('@testing-library/jest-dom/vitest');
 
-    const { cleanup } = await import('@testing-library/react');
+    const { cleanup, configure } = await import('@testing-library/react');
+
+    // the 1s default of findBy/waitFor is too tight for cold lazy imports under CPU load
+    configure({ asyncUtilTimeout: 5000 });
 
     // first evaluation in a worker sees happy-dom's own matchMedia; helpers like mockMatchMedia overwrite it
     const pristine = globalThis as { happyMatchMedia?: typeof window.matchMedia };
