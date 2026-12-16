@@ -52,3 +52,18 @@ describe('immersive chrome selectors', () => {
         expect(css).not.toMatch(/class\*=|body > header|> aside/);
     });
 });
+
+describe('Ken Burns motion', () => {
+    const css = read('app/motion.css');
+
+    it.each(['in', 'out', 'left', 'right'])('motion-kb-%s has a keyframe and a class', (n) => {
+        expect(css).toContain(`@keyframes motion-kb-${n} {`);
+        expect(css).toContain(`.motion-kb-${n} {`);
+    });
+
+    it('reduced motion switches the animation off', () => {
+        const block = css.slice(css.lastIndexOf('.motion-kb-in,'));
+
+        expect(block).toContain('animation: none !important');
+    });
+});

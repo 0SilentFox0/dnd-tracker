@@ -5,12 +5,33 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SlideFace } from '../SlideFace';
 
 vi.mock('next/image', () => ({
-    default: (p: { src: string; alt: string; sizes: string }) => (
-        <img src={p.src} alt={p.alt} data-sizes={p.sizes} />
+    default: (p: {
+        src: string;
+        alt: string;
+        sizes: string;
+        className?: string;
+        style?: React.CSSProperties;
+    }) => (
+        <img
+            src={p.src}
+            alt={p.alt}
+            data-sizes={p.sizes}
+            className={p.className}
+            style={p.style}
+        />
     ),
 }));
 
-afterEach(cleanup);
+const reducedMotion = vi.hoisted(() => ({ value: false }));
+
+vi.mock('@/lib/hooks/common', () => ({
+    useReducedMotion: () => reducedMotion.value,
+}));
+
+afterEach(() => {
+    cleanup();
+    reducedMotion.value = false;
+});
 
 const image = {
     id: 's1',
@@ -82,5 +103,80 @@ describe('SlideFace stage ink', () => {
         expect(textRoot?.className).not.toContain('bg-hud-');
         expect(textRoot?.className).toContain('bg-[var(--palette-art-shadow)]');
         expect(container.innerHTML).not.toMatch(/hud-ink|hud-bone/);
+    });
+});
+
+describe('SlideFace look', () => {
+    it('cover applies object-cover and focus position', () => {
+        render(
+            <SlideFace
+                slide={{ ...image, fit: 'cover', focus: { x: 0.2, y: 0.8 } }}
+                variant="stage"
+            />
+        );
+
+        const img = screen.getByRole('img');
+
+        expect(img.className).toContain('object-cover');
+        expect(img.style.objectPosition).toBe('20% 80%');
+    });
+
+    it('default is object-contain with no object-position', () => {
+        render(<SlideFace slide={image} variant="stage" />);
+
+        const img = screen.getByRole('img');
+
+        expect(img.className).toContain('object-contain');
+        expect(img.style.objectPosition).toBe('');
+    });
+
+    it('Ken Burns wraps the image, and is dropped under reduced motion', () => {
+        const { container, unmount } = render(
+            <SlideFace slide={{ ...image, kenBurns: 'in' }} variant="canvas" />
+        );
+
+        expect(container.querySelector('.motion-kb-in')).not.toBeNull();
+        unmount();
+        reducedMotion.value = true;
+
+        const again = render(
+            <SlideFace slide={{ ...image, kenBurns: 'in' }} variant="canvas" />
+        );
+
+        expect(again.container.querySelector('[class*="motion-kb-"]')).toBeNull();
+    });
+
+    it('a text slide with legacy Ken Burns has no wrapper', () => {
+        const { container } = render(
+            <SlideFace slide={{ ...text, kenBurns: 'in' }} variant="stage" />
+        );
+
+        expect(container.querySelector('[class*="motion-kb-"]')).toBeNull();
+    });
+
+    it('caption style drives position, alignment and scrim', () => {
+        const { container, unmount } = render(
+            <SlideFace
+                slide={{
+                    ...image,
+                    captionStyle: { pos: 'top', align: 'end', scrim: false },
+                }}
+                variant="stage"
+            />
+        );
+
+        const cap = container.querySelector('.show-caption');
+
+        expect(cap?.className).toContain('top-0');
+        expect(cap?.className).toContain('text-right');
+        expect(cap?.className).toContain('show-caption--plain');
+        unmount();
+
+        const def = render(<SlideFace slide={image} variant="stage" />);
+
+        const dcap = def.container.querySelector('.show-caption');
+
+        expect(dcap?.className).toContain('bottom-0');
+        expect(dcap?.className).toContain('text-center');
     });
 });

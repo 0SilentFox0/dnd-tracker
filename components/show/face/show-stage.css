@@ -13,6 +13,21 @@
     transparent
   );
 }
+.show-caption--top {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--palette-art-shadow) 88%, transparent),
+    color-mix(in srgb, var(--palette-art-shadow) 50%, transparent) 55%,
+    transparent
+  );
+}
+.show-caption--center {
+  background: color-mix(in srgb, var(--palette-art-shadow) 40%, transparent);
+}
+.show-caption--plain {
+  background: none;
+  text-shadow: 0 1px 3px var(--palette-art-shadow), 0 0 18px var(--palette-art-shadow);
+}
 .show-caption-title {
   font-size: clamp(28px, 3.6cqw, 72px);
   line-height: 1.1;
