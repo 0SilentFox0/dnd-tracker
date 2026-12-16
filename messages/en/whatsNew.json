@@ -1,4 +1,8 @@
 {
+  "2026-12-16-slide-tools": {
+    "title": "Slide tools",
+    "body": "Slides get a menu: duplicate, replace the image, start the show from here, copy to another deck and hide during the show. Image slides can fill the frame around a focus point, move slowly and restyle their caption, and every slide can carry private notes that appear in your console."
+  },
   "2026-12-16-show-redesign": {
     "title": "Cinematic show stage",
     "body": "The show stage is now full screen for players: controls fade out when idle and slides crossfade smoothly. The DM gets a host console beside the stage (on screen, next slide, world map, sounds); press H for a clean stage. The DM deck editor is a workspace: a live slide canvas, an inspector, a filmstrip with drag-in images, keyboard shortcuts and undo for deleted slides."

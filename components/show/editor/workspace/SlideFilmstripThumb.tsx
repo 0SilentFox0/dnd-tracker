@@ -5,17 +5,11 @@ import { type RefObject, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import {
-    ChevronDown,
-    ChevronLeft,
-    ChevronRight,
-    ChevronUp,
-    Music,
-    Puzzle,
-    Trash2,
-} from 'lucide-react';
+import { EyeOff, Music, Puzzle } from 'lucide-react';
 
-import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
+import type { SlideMenuActions } from '../menu/slide-menu-items';
+import { SlideMenu } from '../menu/SlideMenu';
+
 import { HudButton } from '@/components/hud';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { useReducedMotion } from '@/lib/hooks/common';
@@ -37,6 +31,7 @@ export function SlideFilmstripThumb({
         select(id: string): void;
         move(id: string, dir: -1 | 1): void;
         remove(id: string): void;
+        menu?: Omit<SlideMenuActions, 'move' | 'remove'>;
     };
     scrollRef?: RefObject<HTMLDivElement | null>;
     vertical?: boolean;
@@ -115,7 +110,10 @@ export function SlideFilmstripThumb({
                         slide={slide}
                         width={320}
                         height={180}
-                        className="size-full object-contain"
+                        className={cn(
+                            'size-full object-contain',
+                            slide.hidden && 'opacity-50'
+                        )}
                         label
                     />
                     <span
@@ -128,6 +126,12 @@ export function SlideFilmstripThumb({
                     >
                         {index + 1}
                     </span>
+                    {slide.hidden && (
+                        <EyeOff
+                            aria-label={t('slideMenu.hiddenMark')}
+                            className="absolute top-1 left-7 size-3 text-[var(--stage-ink,var(--color-hud-bone))]"
+                        />
+                    )}
                     {slide.kind === 'puzzle' && (
                         <span
                             aria-label={t('grid.puzzle')}
@@ -146,33 +150,15 @@ export function SlideFilmstripThumb({
                     )}
                 </HudButton>
                 <div className="absolute top-0.5 right-0.5">
-                    <ActionsMenu
-                        label={t('workspace.thumbMenu')}
-                        triggerSize="icon"
+                    <SlideMenu
+                        slide={slide}
+                        actions={{
+                            ...actions.menu,
+                            move: actions.move,
+                            remove: actions.remove,
+                        }}
+                        position={{ vertical, first, last }}
                         triggerClassName="size-7 bg-hud-panel"
-                        actions={[
-                            {
-                                label: t(vertical ? 'grid.moveUp' : 'grid.moveLeft'),
-                                icon: vertical ? ChevronUp : ChevronLeft,
-                                disabled: first,
-                                onSelect: () => actions.move(slide.id, -1),
-                            },
-                            {
-                                label: t(
-                                    vertical ? 'grid.moveDown' : 'grid.moveRight'
-                                ),
-                                icon: vertical ? ChevronDown : ChevronRight,
-                                disabled: last,
-                                onSelect: () => actions.move(slide.id, 1),
-                            },
-                            {
-                                label: t('grid.remove'),
-                                icon: Trash2,
-                                destructive: true,
-                                separatorBefore: true,
-                                onSelect: () => actions.remove(slide.id),
-                            },
-                        ]}
                     />
                 </div>
                 {slide.title && (

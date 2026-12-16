@@ -9,6 +9,7 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 
+import type { SlideMenuActions } from '../menu/slide-menu-items';
 import { SlideFilmstripThumb } from './SlideFilmstripThumb';
 
 import { useScrollIntoViewOnChange } from '@/lib/hooks/common';
@@ -32,6 +33,7 @@ export function SlideFilmstrip({
         open(id: string): void;
         dispatch: Dispatch<DeckDraftAction>;
         remove(id: string): void;
+        menu?: Omit<SlideMenuActions, 'move' | 'remove'>;
     };
     add: ReactNode;
     orientation?: 'vertical' | 'horizontal';
@@ -42,13 +44,14 @@ export function SlideFilmstrip({
 
     const scrollRef = useScrollIntoViewOnChange(selectedId);
 
-    const { select, open, dispatch, remove } = actions;
+    const { select, open, dispatch, remove, menu } = actions;
 
     const sort = useFilmstripSort({ slides, dispatch, select });
 
     const thumbActions = {
         select: open,
         remove,
+        menu,
         move: (id: string, dir: -1 | 1) => dispatch({ type: 'move', id, dir }),
     };
 

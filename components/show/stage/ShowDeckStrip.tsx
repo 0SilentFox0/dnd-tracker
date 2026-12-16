@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { Lock, Music, Star, X } from 'lucide-react';
+import { EyeOff, Lock, Music, Star, X } from 'lucide-react';
 
 import { SHOW_TONE, ShowButton } from './show-ui';
 
@@ -197,7 +197,8 @@ export function ShowDeckStrip({
                                             'object-cover',
                                             grid
                                                 ? 'aspect-video h-auto w-full'
-                                                : 'h-[63px] w-28'
+                                                : 'h-[63px] w-28',
+                                            slide.hidden && 'opacity-50'
                                         )}
                                         label
                                     />
@@ -206,6 +207,12 @@ export function ShowDeckStrip({
                                         {slide.title ?? t('deckStrip.untitled')}
                                     </span>
                                 </HudButton>
+                                {slide.hidden && (
+                                    <EyeOff
+                                        aria-label={t('slideMenu.hiddenMark')}
+                                        className="absolute bottom-1 left-1 size-3 text-[var(--stage-ink,var(--color-hud-bone))] drop-shadow"
+                                    />
+                                )}
                                 {slide.audience && (
                                     <Lock
                                         aria-label={t('deckStrip.audience', {

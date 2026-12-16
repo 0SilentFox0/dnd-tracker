@@ -126,4 +126,41 @@ describe('SlideInspector', () => {
             patch: { title: 'Fresh2' },
         });
     });
+
+    it('hide switch dispatches hidden', () => {
+        const { dispatch } = setup('panel');
+
+        fireEvent.click(screen.getByRole('switch', { name: 'show.during.hidden' }));
+
+        expect(dispatch).toHaveBeenCalledWith({
+            type: 'update',
+            id: 's1',
+            patch: { hidden: true },
+        });
+    });
+
+    it('header menu duplicates the slide', () => {
+        const dispatch = vi.fn();
+
+        render(
+            <SlideInspector
+                campaignId="c1"
+                slide={{ slide, index: 0 }}
+                actions={{
+                    dispatch,
+                    close: vi.fn(),
+                    menu: {
+                        duplicate: (id) => dispatch({ type: 'duplicate', id }),
+                    },
+                }}
+                variant="panel"
+            />
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'show.slideMenu.duplicate' })
+        );
+
+        expect(dispatch).toHaveBeenCalledWith({ type: 'duplicate', id: 's1' });
+    });
 });

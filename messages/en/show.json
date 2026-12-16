@@ -91,7 +91,8 @@
       "moved": "Slide moved to position {index} of {count}.",
       "dropped": "Slide dropped at position {index} of {count}.",
       "cancelled": "Move cancelled. Slide {index} of {count} returned."
-    }
+    },
+    "slideSection": "Slide"
   },
   "addSlides": {
     "partial": "Added {added} of {picked}: a deck holds at most {max} slides",
@@ -208,6 +209,63 @@
     "open": "Console",
     "hide": "Hide console",
     "show": "Show console",
-    "keys": "<kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>B</kbd> cover · <kbd>H</kbd> clean mode · <kbd>P</kbd> player view"
+    "keys": "<kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>B</kbd> cover · <kbd>H</kbd> clean mode · <kbd>P</kbd> player view",
+    "notes": "DM notes",
+    "hidden": "Hidden"
+  },
+  "slideMenu": {
+    "label": "Slide actions",
+    "duplicate": "Duplicate",
+    "replaceImage": "Replace image…",
+    "startFrom": "Start show from here",
+    "copyTo": "Copy to deck…",
+    "hide": "Hide during show",
+    "unhide": "Show during show",
+    "hiddenMark": "Hidden during the show",
+    "copied": "Copied {count, plural, one {# slide} other {# slides}}"
+  },
+  "copySlides": {
+    "title": "Copy to another deck",
+    "deck": "Target deck",
+    "slides": "Slides",
+    "submit": "Copy",
+    "none": "No other decks"
+  },
+  "look": {
+    "title": "Look",
+    "fit": {
+      "label": "Fit",
+      "contain": "Fit whole image",
+      "cover": "Fill frame"
+    },
+    "focus": "Focus point",
+    "kenBurns": {
+      "label": "Slow motion",
+      "off": "No motion",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "left": "Pan left",
+      "right": "Pan right"
+    },
+    "captionPos": {
+      "label": "Caption position",
+      "bottom": "Bottom",
+      "top": "Top",
+      "center": "Center"
+    },
+    "captionAlign": {
+      "label": "Caption alignment",
+      "start": "Start",
+      "center": "Center",
+      "end": "End"
+    },
+    "scrim": "Caption backdrop"
+  },
+  "during": {
+    "title": "During the show",
+    "hidden": "Hide during show",
+    "hiddenHint": "Skipped by Next and Previous; still opens from the strip.",
+    "notes": "DM notes",
+    "notesHint": "Only you see these notes."
   }
 }

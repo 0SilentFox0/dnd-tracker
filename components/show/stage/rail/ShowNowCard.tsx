@@ -5,6 +5,7 @@ import { Lock, Music } from 'lucide-react';
 
 import { HudPill } from '@/components/hud/page';
 import { SlideThumb } from '@/components/show/SlideThumb';
+import { Disclosure } from '@/components/ui/disclosure';
 import type { ShowState, SlideDeck } from '@/types/show';
 
 export function ShowNowCard({
@@ -19,6 +20,8 @@ export function ShowNowCard({
     const slide = show?.slide ?? null;
 
     const at = deck && slide ? deck.slides.findIndex((s) => s.id === slide.id) : -1;
+
+    const current = at >= 0 ? deck?.slides[at] : undefined;
 
     const following = at >= 0 ? deck?.slides[at + 1] : undefined;
 
@@ -59,6 +62,9 @@ export function ShowNowCard({
                         </span>
                     </HudPill>
                 )}
+                {current?.hidden && (
+                    <HudPill tone="meta">{t('rail.hidden')}</HudPill>
+                )}
                 {show.curtain && (
                     <HudPill tone="accent">{t('transport.curtain')}</HudPill>
                 )}
@@ -67,6 +73,17 @@ export function ShowNowCard({
                 <p className="line-clamp-2 text-xs text-hud-muted">
                     {slide.caption}
                 </p>
+            )}
+            {current?.notes && (
+                <Disclosure
+                    defaultOpen
+                    summary={<span className="hud-label">{t('rail.notes')}</span>}
+                    triggerClassName="py-1"
+                >
+                    <p className="pb-2 text-sm whitespace-pre-wrap text-hud-ink">
+                        {current.notes}
+                    </p>
+                </Disclosure>
             )}
             <div className="flex items-center gap-2">
                 <span className="hud-label">{t('rail.next')}</span>

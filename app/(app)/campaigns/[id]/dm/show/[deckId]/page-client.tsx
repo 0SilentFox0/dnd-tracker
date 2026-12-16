@@ -8,6 +8,8 @@ import { Images } from 'lucide-react';
 import { ToastHost } from '@/components/common/shell/ToastHost';
 import { EmptyState } from '@/components/common/states';
 import { HudPage } from '@/components/hud/page';
+import { CopySlidesDialog } from '@/components/show/editor/menu/CopySlidesDialog';
+import type { SlideMenuActions } from '@/components/show/editor/menu/slide-menu-items';
 import { SlideDialog } from '@/components/show/editor/SlideDialog';
 import { AddSlidesMenu } from '@/components/show/editor/workspace/AddSlidesMenu';
 import { DeckEditorHeader } from '@/components/show/editor/workspace/DeckEditorHeader';
@@ -60,6 +62,8 @@ export function DeckEditorPageClient({
 
     const [dialogId, setDialogId] = useState<string | null>(null);
 
+    const [copyId, setCopyId] = useState<string | null>(null);
+
     const { draft, dispatch, dirty, saving } = editor;
 
     const { selected, selectedId, index } = workspace;
@@ -86,11 +90,26 @@ export function DeckEditorPageClient({
         },
     });
 
-    const startShow = async () => {
+    const startShow = async (slideId?: string) => {
         if (dirty && !(await editor.save())) return;
 
-        if (await control.send({ action: 'open', deckId: deck.id }))
+        if (await control.send({ action: 'open', deckId: deck.id, slideId }))
             router.push(`/campaigns/${campaignId}/show`);
+    };
+
+    const menu: SlideMenuActions = {
+        duplicate: (id) => dispatch({ type: 'duplicate', id }),
+        replaceImage: (id, file) => void editor.upload.replaceImage(id, file),
+        startFrom: (id) => void startShow(id),
+        copyTo: setCopyId,
+        toggleHidden: (id) =>
+            dispatch({
+                type: 'update',
+                id,
+                patch: {
+                    hidden: !draft.slides.find((s) => s.id === id)?.hidden,
+                },
+            }),
     };
 
     const choose = (id: string) => {
@@ -109,6 +128,7 @@ export function DeckEditorPageClient({
                 open: choose,
                 dispatch,
                 remove: workspace.removeWithUndo,
+                menu,
             }}
             add={
                 <AddSlidesMenu
@@ -167,7 +187,11 @@ export function DeckEditorPageClient({
                                         selected ? { slide: selected, index } : null
                                     }
                                     revision={editor.revision}
-                                    actions={{ dispatch, close: () => undefined }}
+                                    actions={{
+                                        dispatch,
+                                        close: () => undefined,
+                                        menu: { ...menu, remove: workspace.removeWithUndo },
+                                    }}
                                     variant="panel"
                                 />
                             </aside>
@@ -179,7 +203,25 @@ export function DeckEditorPageClient({
             <SlideDialog
                 campaignId={campaignId}
                 slide={dialogSlide}
-                actions={{ dispatch, close: () => setDialogId(null) }}
+                actions={{
+                    dispatch,
+                    close: () => setDialogId(null),
+                    menu: { ...menu, remove: workspace.removeWithUndo },
+                }}
+            />
+            <CopySlidesDialog
+                campaignId={campaignId}
+                source={
+                    copyId
+                        ? {
+                              deckId: deck.id,
+                              slides: draft.slides,
+                              slideId: copyId,
+                          }
+                        : null
+                }
+                onClose={() => setCopyId(null)}
+                beforeCopy={async () => !dirty || editor.save()}
             />
             <ToastHost
                 toasts={workspace.toasts}

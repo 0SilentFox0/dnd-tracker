@@ -224,4 +224,22 @@ describe('SlideFilmstrip sorting', () => {
 
         expect(result.current.over).toBe(false);
     });
+
+    it('marks a hidden slide', () => {
+        render(
+            <SlideFilmstrip
+                slides={[{ ...slides[0], hidden: true }, slides[1]]}
+                selectedId="a"
+                actions={{
+                    select: vi.fn(),
+                    open: vi.fn(),
+                    dispatch: vi.fn(),
+                    remove: vi.fn(),
+                }}
+                add={null}
+            />
+        );
+
+        expect(screen.getAllByLabelText('show.slideMenu.hiddenMark')).toHaveLength(1);
+    });
 });

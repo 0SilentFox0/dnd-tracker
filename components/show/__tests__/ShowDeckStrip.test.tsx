@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ShowDeckStrip } from '../stage/ShowDeckStrip';
@@ -17,6 +17,7 @@ const deck = {
             id: 'slide-0002',
             imageUrl: 'https://a/2.webp',
             audience: ['h1', 'h2'],
+            hidden: true,
         },
     ],
 };
@@ -75,5 +76,29 @@ describe('ShowDeckStrip orientation', () => {
         renderStrip();
 
         expect(screen.getByRole('list').className).toContain('overflow-x-auto');
+    });
+});
+
+describe('ShowDeckStrip hidden slides', () => {
+    it('dims a hidden slide, marks it and still opens it on click', () => {
+        const send = vi.fn();
+
+        render(
+            <ShowDeckStrip
+                campaignId="c1"
+                show={null}
+                control={{ send } as unknown as ShowControl}
+            />
+        );
+
+        expect(screen.getAllByLabelText('show.slideMenu.hiddenMark')).toHaveLength(1);
+
+        fireEvent.click(screen.getByLabelText(/show.slide/, { selector: '[aria-label*="2"]' }));
+
+        expect(send).toHaveBeenCalledWith({
+            action: 'open',
+            deckId: 'd1',
+            slideId: 'slide-0002',
+        });
     });
 });

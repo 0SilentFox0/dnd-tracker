@@ -55,4 +55,19 @@ describe('ShowNowCard', () => {
 
         expect(screen.getByText('rail.noDeck')).toBeTruthy();
     });
+
+    it('shows notes and the hidden badge from the deck, not the scrubbed show', () => {
+        const withNotes = {
+            id: 'd1',
+            slides: [
+                { id: 's1' },
+                { id: 's2', title: 'Two', notes: 'Secret door', hidden: true },
+            ],
+        } as unknown as SlideDeck;
+
+        render(<ShowNowCard show={base} deck={withNotes} />);
+
+        expect(screen.getByText('Secret door')).toBeTruthy();
+        expect(screen.getByText('rail.hidden')).toBeTruthy();
+    });
 });

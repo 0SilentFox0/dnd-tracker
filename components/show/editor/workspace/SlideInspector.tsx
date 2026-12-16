@@ -3,48 +3,34 @@
 import { type Dispatch, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { AudiencePicker } from '../AudiencePicker';
-import { PuzzlePreview } from '../PuzzlePreview';
-import { TrackPicker } from '../TrackPicker';
-
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
-import { Textarea } from '@/components/ui/textarea';
 import {
-    PUZZLE_MAX_PIECES,
-    PUZZLE_MIN_PIECES,
-    SLIDE_CAPTION_MAX,
-    SLIDE_TEXT_MAX,
-    SLIDE_TITLE_MAX,
-} from '@/lib/constants/show';
-import { randomPuzzleSeed } from '@/lib/utils/puzzle/generate';
+    type Fields,
+    fieldsOf,
+    isValid,
+    patchOf,
+    toPatch,
+} from '../inspector/slide-fields';
+import { SlideFieldsSection } from '../inspector/SlideFieldsSection';
+import { SlideLookSection } from '../inspector/SlideLookSection';
+import { SlideNotesField } from '../inspector/SlideNotesField';
+import type { SlideMenuActions } from '../menu/slide-menu-items';
+import { SlideMenu } from '../menu/SlideMenu';
+
+import { Button } from '@/components/ui/button';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
-import type { PuzzleCut, Slide } from '@/types/show';
+import type { Slide } from '@/types/show';
 
 export interface SlideInspectorProps {
     campaignId: string;
     slide: { slide: Slide; index: number } | null;
-    actions: { dispatch: Dispatch<DeckDraftAction>; close(): void };
+    actions: {
+        dispatch: Dispatch<DeckDraftAction>;
+        close(): void;
+        menu?: SlideMenuActions;
+    };
     variant: 'panel' | 'dialog';
     revision?: number;
 }
-
-interface Fields {
-    title: string;
-    caption: string;
-    text: string;
-    trackId: Slide['trackId'];
-    puzzle: Slide['puzzle'];
-    audience: Slide['audience'];
-}
-
-const CUTS: PuzzleCut[] = ['classic', 'organic', 'straight'];
-
-const isValid = (f: Fields, isText: boolean) =>
-    f.audience?.length !== 0 && !(isText && !f.text.trim());
 
 function InspectorForm({
     campaignId,
@@ -60,33 +46,7 @@ function InspectorForm({
 
     const live = variant === 'panel';
 
-    const [fields, setFields] = useState<Fields>({
-        title: slide.title ?? '',
-        caption: slide.caption ?? '',
-        text: slide.text ?? '',
-        trackId: slide.trackId,
-        puzzle: slide.puzzle,
-        audience: slide.audience,
-    });
-
-    const { title, caption, text, trackId, puzzle, audience } = fields;
-
-    const toPatch = (f: Fields) => ({
-        title: f.title.trim(),
-        caption: f.caption.trim(),
-        text: isText ? f.text.trim() : undefined,
-        trackId: f.trackId,
-        puzzle: f.puzzle,
-        audience: f.audience,
-    });
-
-    const patchOf = (change: Partial<Fields>, next: Fields) => {
-        const full = toPatch(next);
-
-        return Object.fromEntries(
-            Object.entries(full).filter(([k]) => k in change)
-        );
-    };
+    const [fields, setFields] = useState<Fields>(() => fieldsOf(slide));
 
     const set = (change: Partial<Fields>) => {
         const next = { ...fields, ...change };
@@ -97,7 +57,7 @@ function InspectorForm({
             actions.dispatch({
                 type: 'update',
                 id: slide.id,
-                patch: patchOf(change, next),
+                patch: patchOf(change, next, isText),
             });
     };
 
@@ -105,131 +65,39 @@ function InspectorForm({
         actions.dispatch({
             type: 'update',
             id: slide.id,
-            patch: toPatch(fields),
+            patch: toPatch(fields, isText),
         });
         actions.close();
     };
 
     return (
         <div className="flex flex-col gap-3">
-            {isText ? (
-                <div>
-                    <Textarea
-                        aria-label={t('slideDialog.text')}
-                        placeholder={t('slideDialog.text')}
-                        maxLength={SLIDE_TEXT_MAX}
-                        rows={live ? 6 : 8}
-                        value={text}
-                        onChange={(e) => set({ text: e.target.value })}
-                    />
-                    <p className="mt-1 text-right text-xs text-hud-muted">
-                        {text.length}/{SLIDE_TEXT_MAX}
-                    </p>
-                </div>
-            ) : puzzle ? (
-                <>
-                    {!live && (
-                        <PuzzlePreview
-                            spec={puzzle}
-                            imageUrl={slide.imageUrl ?? ''}
-                        />
-                    )}
-                    <div className="flex flex-wrap items-center gap-2">
-                        {CUTS.map((cut) => (
-                            <Button
-                                key={cut}
-                                type="button"
-                                size="sm"
-                                variant={
-                                    puzzle.cut === cut ? 'default' : 'outline'
-                                }
-                                aria-pressed={puzzle.cut === cut}
-                                onClick={() =>
-                                    set({ puzzle: { ...puzzle, cut } })
-                                }
-                            >
-                                {t(`slideDialog.cuts.${cut}`)}
-                            </Button>
-                        ))}
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                                set({
-                                    puzzle: {
-                                        ...puzzle,
-                                        seed: randomPuzzleSeed(),
-                                    },
-                                })
-                            }
-                        >
-                            {t('slideDialog.shuffle')}
-                        </Button>
-                    </div>
-                    <Label
-                        variant="plain"
-                        className="flex items-center gap-3 text-sm text-hud-bone"
-                    >
-                        {t('slideDialog.pieces', { count: puzzle.count })}
-                        <Slider
-                            aria-label={t('slideDialog.piecesLabel')}
-                            min={PUZZLE_MIN_PIECES}
-                            max={PUZZLE_MAX_PIECES}
-                            value={puzzle.count}
-                            onValueChange={(v) =>
-                                set({ puzzle: { ...puzzle, count: v } })
-                            }
-                            className="flex-1"
-                        />
-                    </Label>
-                </>
-            ) : (
-                !live && (
-                    <div className="aspect-video w-full overflow-hidden rounded-sm bg-black">
-                        <OptimizedImage
-                            src={slide.imageUrl ?? ''}
-                            alt=""
-                            width={640}
-                            height={360}
-                            className="size-full object-contain"
-                        />
-                    </div>
-                )
-            )}
-            <Input
-                aria-label={t('slideDialog.title')}
-                placeholder={t('slideDialog.title')}
-                maxLength={SLIDE_TITLE_MAX}
-                value={title}
-                onChange={(e) => set({ title: e.target.value })}
-            />
-            {!isText && (
-                <div>
-                    <Textarea
-                        aria-label={t('slideDialog.caption')}
-                        placeholder={t('slideDialog.caption')}
-                        maxLength={SLIDE_CAPTION_MAX}
-                        value={caption}
-                        onChange={(e) => set({ caption: e.target.value })}
-                    />
-                    <p className="mt-1 text-right text-xs text-hud-muted">
-                        {caption.length}/{SLIDE_CAPTION_MAX}
-                    </p>
-                </div>
-            )}
-            <TrackPicker
+            <div className="flex items-center justify-between gap-2">
+                <h3 className="hud-label">{t('workspace.slideSection')}</h3>
+                {actions.menu && (
+                    <SlideMenu slide={slide} actions={actions.menu} />
+                )}
+            </div>
+            <SlideFieldsSection
                 campaignId={campaignId}
-                value={trackId}
-                onChange={(v) => set({ trackId: v })}
+                slide={slide}
+                fields={fields}
+                set={set}
+                live={live}
             />
-            {!puzzle && (
-                <AudiencePicker
-                    campaignId={campaignId}
-                    value={audience}
-                    onChange={(v) => set({ audience: v })}
-                />
-            )}
+            <SlideLookSection slide={slide} dispatch={actions.dispatch} />
+            <SlideNotesField
+                slide={slide}
+                notes={fields.notes}
+                onNotesChange={(notes) => set({ notes })}
+                onHiddenChange={(hidden) =>
+                    actions.dispatch({
+                        type: 'update',
+                        id: slide.id,
+                        patch: { hidden },
+                    })
+                }
+            />
             {!live && (
                 <div className="flex gap-2">
                     <Button
