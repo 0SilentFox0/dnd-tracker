@@ -12,6 +12,11 @@ import type { DashboardHero, PlayerDashboardData } from '@/types/campaigns';
 const mocks = vi.hoisted(() => ({ system: vi.fn() }));
 
 vi.mock('@/lib/hooks/systems', () => ({ useRuleSystem: mocks.system }));
+vi.mock('@/components/character-profile/summary/HeroSummary', () => ({
+    HeroSummary: (p: { inBattle: boolean }) => (
+        <div data-testid="summary" data-in-battle={String(p.inBattle)} />
+    ),
+}));
 
 afterEach(cleanup);
 
@@ -83,12 +88,22 @@ describe('PlayerHeroCard', () => {
                 'dashboard.hero.stats {"level":3,"armorClass":14,"speed":30}'
             )
         ).toBeTruthy();
-        expect(
-            screen
-                .getByRole('link', { name: 'dashboard.hero.open' })
-                .getAttribute('href')
-        ).toBe('/campaigns/c1/character');
+        expect(screen.queryByText('dashboard.hero.open')).toBeNull();
         expect(screen.queryByText('dashboard.hero.toBattle')).toBeNull();
+        expect(screen.getByTestId('summary').dataset.inBattle).toBe('false');
+    });
+
+    it('avatar and name link to the hero page', () => {
+        render(<PlayerHeroCard campaignId="c1" data={data()} />);
+
+        const links = screen
+            .getAllByRole('link')
+            .filter(
+                (l) => l.getAttribute('href') === '/campaigns/c1/character'
+            );
+
+        expect(links).toHaveLength(2);
+        expect(screen.getAllByRole('link', { name: 'Зехір' })).toHaveLength(2);
     });
 
     it('empty avatar string falls back to the initial', () => {
