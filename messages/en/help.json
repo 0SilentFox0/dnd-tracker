@@ -597,29 +597,5 @@
         "b1": "Open the dice settings"
       }
     }
-  },
-  "plans": {
-    "title": "Plans and billing",
-    "summary": "What Free, Hero and Legend include and who pays.",
-    "sections": {
-      "s0": {
-        "heading": "Only the DM pays",
-        "b0": "A campaign's limits come from its DM's plan. Players always join for free, up to the player limit of the DM's plan."
-      },
-      "s1": {
-        "heading": "What the plans include",
-        "b0": "Higher plans raise limits and unlock features:",
-        "b1": {
-          "i0": "Free: 1 campaign, 7 players, standard dice.",
-          "i1": "Hero: 5 campaigns, 10 players, custom dice, AI assistant.",
-          "i2": "Legend: 25 campaigns, 15 players, AI images, MCP tokens, template publishing."
-        }
-      },
-      "s2": {
-        "heading": "Trial and cancelling",
-        "b0": "Hero starts with a 14-day free trial, once per account. You can change or cancel the plan any time in the billing portal; your data is never deleted when you downgrade.",
-        "b1": "Open subscription"
-      }
-    }
   }
 }

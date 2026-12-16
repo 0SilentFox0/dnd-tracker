@@ -16,7 +16,7 @@ import {
     MAX_TRACK_MB,
     TRACK_FORMATS_LABEL,
 } from '@/lib/constants/music';
-import { PLAN_LIMITS } from '@/lib/constants/plans';
+import { OPEN_LIMITS } from '@/lib/constants/plans';
 import { useBilling } from '@/lib/hooks/billing';
 import { useMusicLibrary } from '@/lib/hooks/music';
 import { listGroupPrefixes } from '@/lib/utils/audio/playlist-groups';
@@ -35,7 +35,7 @@ export function DMMusicPageClient({
 
     const { billing } = useBilling();
 
-    const maxTracks = billing?.limits.tracks ?? PLAN_LIMITS.free.tracks;
+    const maxTracks = billing?.limits.tracks ?? OPEN_LIMITS.tracks;
 
     const [youtubeOpen, setYoutubeOpen] = useState(false);
 

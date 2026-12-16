@@ -1,8 +1,4 @@
 {
-  "2026-12-16-billing-plans": {
-    "title": "Plans: Free, Hero and Legend",
-    "body": "Subscriptions are here. Free keeps one campaign; Hero and Legend raise campaign and player limits and unlock custom dice, the AI assistant and more. Try Hero free for 14 days."
-  },
   "2026-12-16-battle-hud-frames": {
     "title": "New battle interface",
     "body": "Framed battle panels, a hero medallion with HP and a turn timer, and a hexagonal actions button. The DM panel has tabs (Battle, Party, Scene, Music, Sounds) and folds into the crown button. The H key hides the whole interface."

@@ -177,3 +177,16 @@ describe('syncSubscription cancellation', () => {
         expect(update.currentPeriodEnd).toEqual(new Date(1_800_000_000_000));
     });
 });
+
+describe('syncSubscription far cancel_at', () => {
+    beforeEach(() => h.db.billingCustomer.findUnique.mockResolvedValue(null));
+
+    it('does not flag a cancel_at beyond the current period', async () => {
+        await syncSubscription(subscription({ cancel_at: 1_900_000_000 }));
+
+        const { update } = h.db.subscription.upsert.mock.calls[0][0];
+
+        expect(update.cancelAtPeriodEnd).toBe(false);
+        expect(update.currentPeriodEnd).toEqual(new Date(1_800_000_000_000));
+    });
+});

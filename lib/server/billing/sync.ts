@@ -114,7 +114,9 @@ export async function syncSubscription(sub: Stripe.Subscription): Promise<void> 
             Math.min(item.current_period_end, sub.cancel_at ?? Infinity) * 1000
         ),
         // the portal schedules cancellation via cancel_at on newer API versions
-        cancelAtPeriodEnd: sub.cancel_at_period_end || sub.cancel_at != null,
+        cancelAtPeriodEnd:
+            sub.cancel_at_period_end ||
+            (sub.cancel_at != null && sub.cancel_at <= item.current_period_end),
     };
 
     await prisma.subscription.upsert({

@@ -93,3 +93,11 @@ pnpm build && pnpm start
 ```
 
 Сценарії: друга кампанія на Free блокується (діалог upsell) → Checkout Hero (картка 4242…) → вебхук → тариф Hero → друга кампанія створюється; Portal → скасування наприкінці періоду → «Скасовується <дата>»; `stripe trigger customer.subscription.deleted` → знову Free, дані на місці; картка `4000 0000 0000 0341` → `past_due`.
+
+## Чекліст запуску оплати
+
+1. Прогнати `scripts/billing/setup-stripe.ts` з бойовими ключами (продукти, ціни, податковий код, портал).
+2. На Vercel: бойові `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (endpoint `/api/billing/webhook` у Dashboard), `STRIPE_PORTAL_CONFIGURATION`, `STRIPE_MANAGED_PAYMENTS`.
+3. Dashboard → Subscriptions → retries: «cancel subscription after all retries fail».
+4. Повернути новину в «Що нового» і статтю довідки `plans`: вони прибрані, поки оплата вимкнена; узяти з коміту `82504e5a7` (`lib/onboarding/whats-new.ts`, `lib/onboarding/help/player.ts`, ключі в `messages/*/{whatsNew,help}.json`).
+5. `BILLING_MODE=admins` → перевірка на проді → `BILLING_MODE=on`.
