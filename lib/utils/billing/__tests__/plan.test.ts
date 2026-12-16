@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+
+import { hasFeature, limitsOf, resolvePlan } from '../plan';
+
+import { PLAN_LIMITS } from '@/lib/constants/plans';
+
+const now = new Date('2026-12-16T00:00:00Z');
+
+const future = new Date('2027-01-16T00:00:00Z');
+
+const past = new Date('2026-12-01T00:00:00Z');
+
+const sub = (plan: string, status: string, end = future) => ({
+    plan,
+    status,
+    currentPeriodEnd: end,
+});
+
+describe('resolvePlan', () => {
+    it('is free without subscriptions', () => {
+        expect(resolvePlan([], now)).toBe('free');
+    });
+
+    it.each(['active', 'trialing', 'past_due'])('%s grants the plan', (s) => {
+        expect(resolvePlan([sub('hero', s)], now)).toBe('hero');
+    });
+
+    it.each(['canceled', 'incomplete', 'incomplete_expired', 'unpaid'])(
+        '%s is free',
+        (s) => {
+            expect(resolvePlan([sub('legend', s)], now)).toBe('free');
+        }
+    );
+
+    it('picks the highest plan', () => {
+        expect(
+            resolvePlan([sub('hero', 'active'), sub('legend', 'trialing')], now)
+        ).toBe('legend');
+    });
+
+    it('ignores an active subscription whose period ended', () => {
+        expect(resolvePlan([sub('hero', 'active', past)], now)).toBe('free');
+    });
+
+    it('keeps past_due after the period end', () => {
+        expect(resolvePlan([sub('hero', 'past_due', past)], now)).toBe('hero');
+    });
+
+    it('ignores unknown plans', () => {
+        expect(resolvePlan([sub('platinum', 'active')], now)).toBe('free');
+    });
+});
+
+describe('limitsOf / hasFeature', () => {
+    it('returns the table values', () => {
+        expect(limitsOf('free')).toBe(PLAN_LIMITS.free);
+        expect(limitsOf('free').players).toBe(7);
+        expect(limitsOf('hero').campaigns).toBe(5);
+    });
+
+    it('gates features by plan', () => {
+        expect(hasFeature('free', 'customDice')).toBe(false);
+        expect(hasFeature('hero', 'customDice')).toBe(true);
+        expect(hasFeature('hero', 'aiImages')).toBe(false);
+        expect(hasFeature('legend', 'templatePublish')).toBe(true);
+    });
+});

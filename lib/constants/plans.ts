@@ -1,0 +1,138 @@
+import { MAP_LIMITS } from './map-limits';
+import { MAX_TRACKS_PER_CAMPAIGN } from './music';
+import { MAX_DECKS_PER_CAMPAIGN } from './show';
+import { MAX_LIBRARY_SOUNDS } from './soundboard';
+import { MAX_WORLD_MAPS } from './world';
+
+export const PLAN_IDS = ['free', 'hero', 'legend'] as const;
+
+export type PlanId = (typeof PLAN_IDS)[number];
+
+export const PAID_PLAN_IDS = ['hero', 'legend'] as const;
+
+export type PaidPlanId = (typeof PAID_PLAN_IDS)[number];
+
+export const BILLING_INTERVALS = ['month', 'year'] as const;
+
+export type BillingInterval = (typeof BILLING_INTERVALS)[number];
+
+export const PLAN_RANK: Record<PlanId, number> = {
+    free: 0,
+    hero: 1,
+    legend: 2,
+};
+
+export const PLAN_LIMIT_KEYS = [
+    'campaigns',
+    'players',
+    'worldMaps',
+    'battleMaps',
+    'tracks',
+    'decks',
+    'sounds',
+] as const;
+
+export type PlanLimitKey = (typeof PLAN_LIMIT_KEYS)[number];
+
+export type PlanLimits = Record<PlanLimitKey, number>;
+
+const MAX_PLAN_CAPS = {
+    worldMaps: MAX_WORLD_MAPS,
+    battleMaps: MAP_LIMITS.maxPerCampaign,
+    tracks: MAX_TRACKS_PER_CAMPAIGN,
+    decks: MAX_DECKS_PER_CAMPAIGN,
+    sounds: MAX_LIBRARY_SOUNDS,
+} as const;
+
+export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
+    free: {
+        campaigns: 1,
+        players: 7,
+        worldMaps: 3,
+        battleMaps: 10,
+        tracks: 20,
+        decks: 5,
+        sounds: 30,
+    },
+    hero: { campaigns: 5, players: 10, ...MAX_PLAN_CAPS },
+    legend: { campaigns: 25, players: 15, ...MAX_PLAN_CAPS },
+};
+
+export const PLAN_FEATURE_KEYS = [
+    'customDice',
+    'aiAssistant',
+    'aiImages',
+    'mcpTokens',
+    'templatePublish',
+] as const;
+
+export type PlanFeature = (typeof PLAN_FEATURE_KEYS)[number];
+
+export const PLAN_FEATURES: Record<PlanId, Record<PlanFeature, boolean>> = {
+    free: {
+        customDice: false,
+        aiAssistant: false,
+        aiImages: false,
+        mcpTokens: false,
+        templatePublish: false,
+    },
+    hero: {
+        customDice: true,
+        aiAssistant: true,
+        aiImages: false,
+        mcpTokens: false,
+        templatePublish: false,
+    },
+    legend: {
+        customDice: true,
+        aiAssistant: true,
+        aiImages: true,
+        mcpTokens: true,
+        templatePublish: true,
+    },
+};
+
+export const TRIAL_PLAN: PaidPlanId = 'hero';
+
+export const TRIAL_DAYS = 14;
+
+export const ACTIVE_SUBSCRIPTION_STATUSES = [
+    'active',
+    'trialing',
+    'past_due',
+] as const;
+
+/** Prices in cents; USD mirrors EUR. */
+export const PLAN_PRICES: Record<
+    PaidPlanId,
+    Record<BillingInterval, { eur: number; usd: number }>
+> = {
+    hero: {
+        month: { eur: 599, usd: 599 },
+        year: { eur: 5900, usd: 5900 },
+    },
+    legend: {
+        month: { eur: 1199, usd: 1199 },
+        year: { eur: 11900, usd: 11900 },
+    },
+};
+
+export type PriceLookupKey = `${PaidPlanId}_${'monthly' | 'yearly'}`;
+
+export function priceLookupKey(
+    plan: PaidPlanId,
+    interval: BillingInterval
+): PriceLookupKey {
+    return `${plan}_${interval === 'month' ? 'monthly' : 'yearly'}`;
+}
+
+export function parsePriceLookupKey(
+    key: string | null | undefined
+): { plan: PaidPlanId; interval: BillingInterval } | null {
+    for (const plan of PAID_PLAN_IDS)
+        for (const interval of BILLING_INTERVALS)
+            if (priceLookupKey(plan, interval) === key)
+                return { plan, interval };
+
+    return null;
+}
