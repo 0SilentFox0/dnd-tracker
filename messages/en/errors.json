@@ -602,6 +602,7 @@
   "spellProfileConflict": "The spell profile was changed in another tab — reload it",
   "planLimit": "Your plan allows up to {limit} of these. Upgrade your subscription to add more",
   "planFeature": "{feature, select, customDice {Custom dice} aiAssistant {The AI assistant} aiImages {AI images} mcpTokens {API tokens} templatePublish {Template publishing} other {This feature}} is not available on your plan. Upgrade your subscription to use it",
+  "billingDisabled": "Payments are not available yet",
   "billingNotConfigured": "Payments are not configured yet",
   "billingAlreadySubscribed": "You already have an active subscription. Manage it in the billing portal",
   "billingWebhookInvalid": "Invalid webhook signature",

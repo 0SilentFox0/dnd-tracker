@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
     stripe: {
@@ -44,7 +44,12 @@ const customer = (over: Record<string, unknown> = {}) => ({
     ...over,
 });
 
+afterEach(() => {
+    vi.unstubAllEnvs();
+});
+
 beforeEach(() => {
+    vi.stubEnv('BILLING_MODE', 'on');
     vi.resetAllMocks();
     h.db.subscription.findMany.mockResolvedValue([]);
     h.db.billingCustomer.findUnique.mockResolvedValue(customer());

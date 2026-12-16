@@ -7,7 +7,7 @@ import {
 import { prisma } from '@/lib/db';
 import { getUserPlanInfo } from '@/lib/server/billing/entitlements';
 import { countOwnedCampaigns } from '@/lib/server/campaigns/campaign-limit';
-import { limitsOf, resolvePlan } from '@/lib/utils/billing/plan';
+import { resolvePlan } from '@/lib/utils/billing/plan';
 import type { BillingState } from '@/types/billing';
 
 const parseCurrency = (value: string | null | undefined): PriceCurrency | null =>
@@ -16,7 +16,7 @@ const parseCurrency = (value: string | null | undefined): PriceCurrency | null =
         : null;
 
 export async function getBillingState(userId: string): Promise<BillingState> {
-    const [{ plan, source, isAdmin, grant }, subscriptions, customer, campaigns] = await Promise.all([
+    const [{ plan, source, isAdmin, grant, access }, subscriptions, customer, campaigns] = await Promise.all([
         getUserPlanInfo(userId),
         prisma.subscription.findMany({ where: { userId } }),
         prisma.billingCustomer.findUnique({
@@ -49,7 +49,9 @@ export async function getBillingState(userId: string): Promise<BillingState> {
         trialUsed: customer?.trialUsed ?? false,
         isAdmin,
         currency: parseCurrency(customer?.currency),
-        limits: limitsOf(plan),
+        mode: access.billing ? 'on' : 'off',
+        limits: access.limits,
+        features: access.features,
         usage: { campaigns },
     };
 }

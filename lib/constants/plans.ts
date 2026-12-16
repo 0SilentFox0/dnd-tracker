@@ -58,6 +58,19 @@ export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
     legend: { campaigns: 25, players: 15, ...MAX_PLAN_CAPS },
 };
 
+export const UNLIMITED = Number.MAX_SAFE_INTEGER;
+
+export const BILLING_MODES = ['off', 'admins', 'on'] as const;
+
+export type BillingMode = (typeof BILLING_MODES)[number];
+
+/** Pre-billing production access: old caps, one owned campaign, players unlimited. */
+export const OPEN_LIMITS: PlanLimits = {
+    campaigns: 1,
+    players: UNLIMITED,
+    ...MAX_PLAN_CAPS,
+};
+
 export const PLAN_FEATURE_KEYS = [
     'customDice',
     'aiAssistant',
@@ -90,6 +103,14 @@ export const PLAN_FEATURES: Record<PlanId, Record<PlanFeature, boolean>> = {
         mcpTokens: true,
         templatePublish: true,
     },
+};
+
+export const OPEN_FEATURES: Record<PlanFeature, boolean> = {
+    customDice: true,
+    aiAssistant: true,
+    aiImages: true,
+    mcpTokens: true,
+    templatePublish: true,
 };
 
 export const TRIAL_PLAN: PaidPlanId = 'hero';

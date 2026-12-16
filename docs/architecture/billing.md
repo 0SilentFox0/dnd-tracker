@@ -16,7 +16,18 @@
 - Ціни: `PLAN_PRICES` у мінорних одиницях, EUR — базова валюта, USD і PLN — `currency_options` у Stripe. Checkout сам локалізує списання за країною покупця; сторінка показує EUR/USD/PLN за часовою зоною (`currencyForTimeZone`).
 - Пробний період: 14 днів Hero (`TRIAL_DAYS`), один раз на користувача (`billing_customers.trialUsed`); Legend ніколи не безкоштовний.
 - «Стелі» Hero/Legend — наявні константи (`MAX_WORLD_MAPS`, `MAP_LIMITS`, `MAX_TRACKS_PER_CAMPAIGN`, …); їх не показуємо з цих файлів напряму, а через `limitsOf(plan)`.
-- Адміни (`isAdmin`) мають Legend; решті адмін може подарувати тариф (див. «Подарований тариф»).
+- Адміни (`isAdmin`) мають Legend (у режимі `on`); решті адмін може подарувати тариф (див. «Подарований тариф»).
+
+## Режими (`BILLING_MODE`)
+
+Серверна змінна `off | admins | on`, невалідна або порожня = `off` (`lib/server/billing/mode.ts`; чиста логіка — `resolveAccess` у `lib/utils/billing/plan.ts`, повертає `PlanAccess {plan, source, limits, features, billing}`; `getUserPlan`/`getCampaignPlan` віддають його, а `assertLimit`/`assertFeature`/`limitsOf`/`hasFeature` приймають і `PlanId`, і `PlanAccess`).
+
+- `off`: поведінка як до білінгу для всіх: усі функції відкриті, стелі завантажень = старі константи (`OPEN_LIMITS`), гравців без ліміту (`UNLIMITED`), власних кампаній 1 (помилка `errors.campaignLimit`, без upsell), адмін без ліміту кампаній. Подарунки й живі підписки піднімають кожен ліміт до `max(відкритий, тарифний)`. Checkout і portal дають 404 `errors.billingDisabled`, вебхук працює. Сторінка підписки: без цін, лише «скоро» й поточний доступ.
+- `admins`: адміни мають повний реальний білінг без Legend-обходу (Free → Checkout → Hero); решта як `off`.
+- `on`: усі на реальних тарифах, адміни = Legend.
+- `GET /api/billing/me` віддає `mode` (`off|on`, як бачить цей користувач) і `features`.
+
+**Розгортання на prod:** задеплоїти з `BILLING_MODE=off`; далі `admins` із тестовими ключами `sk_test` для перевірки на prod; потім бойові ключі + `on`.
 
 ## Модель даних (міграція `add_billing`, expand-only, RLS увімкнено)
 

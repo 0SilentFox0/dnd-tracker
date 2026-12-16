@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SubscriptionClient } from '../page-client';
 
-import { PLAN_LIMITS } from '@/lib/constants/plans';
+import { PLAN_FEATURES, PLAN_LIMITS } from '@/lib/constants/plans';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { BillingState } from '@/types/billing';
@@ -40,7 +40,9 @@ const free = (over: Partial<BillingState> = {}): BillingState => ({
     trialUsed: false,
     isAdmin: false,
     currency: null,
+    mode: 'on',
     limits: PLAN_LIMITS.free,
+    features: PLAN_FEATURES.free,
     usage: { campaigns: 1 },
     ...over,
 });
@@ -116,6 +118,7 @@ describe('SubscriptionClient', () => {
     it('shows an admin note instead of upgrade buttons', async () => {
         state = free({
             plan: 'legend',
+            source: 'admin',
             isAdmin: true,
             limits: PLAN_LIMITS.legend,
         });
@@ -189,5 +192,34 @@ describe('SubscriptionClient', () => {
         expect(screen.getByText('World maps you upload')).toBeTruthy();
         expect(screen.getByText('up to 3')).toBeTruthy();
         expect(screen.getByText('Everything in Hero, plus:')).toBeTruthy();
+    });
+
+    it('off mode: no prices or checkout, a coming-soon note and the current access', async () => {
+        state = free({ mode: 'off', features: PLAN_FEATURES.legend });
+
+        await render();
+
+        expect(screen.getByText(/Plans and payments are coming soon/)).toBeTruthy();
+        expect(screen.getByText('All features are open for now.')).toBeTruthy();
+        expect(screen.queryByRole('button', { name: /Upgrade|trial/ })).toBeNull();
+        expect(screen.queryByText('Compare plans')).toBeNull();
+    });
+
+    it('off mode: shows the grant, never a manage button', async () => {
+        state = free({
+            mode: 'off',
+            plan: 'legend',
+            source: 'grant',
+            grant: { plan: 'legend', expiresAt: null },
+            status: 'active',
+            limits: PLAN_LIMITS.legend,
+        });
+
+        await render();
+
+        expect(
+            screen.getByText('Legend — granted by the administrator (no end date)')
+        ).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Manage subscription' })).toBeNull();
     });
 });

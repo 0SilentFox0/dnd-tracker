@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
     create: vi.fn(),
@@ -16,7 +16,12 @@ vi.mock('../stripe', () => ({
 
 import { createPortalSession } from '../portal';
 
+afterEach(() => {
+    vi.unstubAllEnvs();
+});
+
 beforeEach(() => {
+    vi.stubEnv('BILLING_MODE', 'on');
     h.warn.mockClear();
     h.create.mockClear();
     h.create.mockResolvedValue({ url: 'https://portal.test' });

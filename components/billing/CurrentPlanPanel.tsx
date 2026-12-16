@@ -2,6 +2,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { FormAlert } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
+import { UNLIMITED } from '@/lib/constants/plans';
 import { isPaidPlan } from '@/lib/utils/billing/plan-display';
 import type { BillingState } from '@/types/billing';
 
@@ -22,7 +23,10 @@ export function CurrentPlanPanel({
           })
         : '';
 
-    const paid = isPaidPlan(billing.plan) && billing.status !== null;
+    const paid =
+        billing.mode === 'on' &&
+        isPaidPlan(billing.plan) &&
+        billing.status !== null;
 
     const granted =
         billing.source === 'grant' && billing.grant
@@ -38,10 +42,13 @@ export function CurrentPlanPanel({
                   })
             : null;
 
-    const statusLine = billing.isAdmin
+    const statusLine =
+        billing.source === 'admin'
         ? t('current.admin')
         : granted
           ? granted
+          : billing.mode === 'off'
+          ? t('current.open')
           : !paid
           ? t('current.free')
           : billing.cancelAtPeriodEnd
@@ -73,12 +80,14 @@ export function CurrentPlanPanel({
             {billing.status === 'past_due' && (
                 <FormAlert>{t('current.pastDue')}</FormAlert>
             )}
-            <p className="text-sm">
-                {t('current.usage', {
-                    used: billing.usage.campaigns,
-                    limit: billing.limits.campaigns,
-                })}
-            </p>
+            {billing.limits.campaigns < UNLIMITED && (
+                <p className="text-sm">
+                    {t('current.usage', {
+                        used: billing.usage.campaigns,
+                        limit: billing.limits.campaigns,
+                    })}
+                </p>
+            )}
         </div>
     );
 }

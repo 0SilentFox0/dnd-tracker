@@ -7,6 +7,7 @@
     "manage": "Manage subscription",
     "free": "You are on the free plan.",
     "admin": "Admin access: every feature is unlocked.",
+    "open": "All features are open for now.",
     "trialing": "Trial until {date}",
     "active": "Renews on {date}",
     "cancelsOn": "Cancels on {date}",
@@ -14,6 +15,7 @@
     "grantedUntil": "{plan} — granted by the administrator (until {date})",
     "grantedForever": "{plan} — granted by the administrator (no end date)"
   },
+  "comingSoon": "Plans and payments are coming soon. Until then everything stays open and free.",
   "interval": {
     "label": "Billing period",
     "month": "Monthly",

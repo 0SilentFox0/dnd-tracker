@@ -1,6 +1,7 @@
 import type {
     BillingInterval,
     PaidPlanId,
+    PlanFeature,
     PlanId,
     PlanLimits,
     PriceCurrency,
@@ -18,7 +19,9 @@ export interface BillingState {
     trialUsed: boolean;
     isAdmin: boolean;
     currency: PriceCurrency | null;
+    mode: 'off' | 'on';
     limits: PlanLimits;
+    features: Record<PlanFeature, boolean>;
     usage: { campaigns: number };
 }
 

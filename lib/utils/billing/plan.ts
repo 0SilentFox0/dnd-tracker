@@ -1,12 +1,18 @@
 import {
     ACTIVE_SUBSCRIPTION_STATUSES,
+    type BillingMode,
+    OPEN_FEATURES,
+    OPEN_LIMITS,
     PAST_DUE_GRACE_DAYS,
+    PLAN_FEATURE_KEYS,
     PLAN_FEATURES,
+    PLAN_LIMIT_KEYS,
     PLAN_LIMITS,
     PLAN_RANK,
     type PlanFeature,
     type PlanId,
     type PlanLimits,
+    UNLIMITED,
 } from '@/lib/constants/plans';
 import { DAY_MS } from '@/lib/constants/time';
 
@@ -73,7 +79,77 @@ export function effectivePlan(
     };
 }
 
-export const limitsOf = (plan: PlanId): PlanLimits => PLAN_LIMITS[plan];
+export interface PlanAccess {
+    plan: PlanId;
+    source: PlanSource;
+    limits: PlanLimits;
+    features: Record<PlanFeature, boolean>;
+    /** false: billing is off for this user, access is the pre-billing open one */
+    billing: boolean;
+}
 
-export const hasFeature = (plan: PlanId, feature: PlanFeature): boolean =>
-    PLAN_FEATURES[plan][feature];
+export type Entitlement = PlanId | PlanAccess;
+
+export const isBillingActive = (mode: BillingMode, isAdmin: boolean): boolean =>
+    mode === 'on' || (mode === 'admins' && isAdmin);
+
+export interface AccessInput {
+    mode: BillingMode;
+    isAdmin: boolean;
+    subscriptions: readonly SubscriptionLike[];
+    grant: GrantLike | null | undefined;
+    now: Date;
+}
+
+export function resolveAccess(input: AccessInput): PlanAccess {
+    const { mode, isAdmin, subscriptions, grant, now } = input;
+
+    const billing = isBillingActive(mode, isAdmin);
+
+    if (billing && isAdmin && mode === 'on')
+        return planAccess('legend', 'admin', true);
+
+    const earned = effectivePlan(subscriptions, grant, now);
+
+    if (billing) return planAccess(earned.plan, earned.source, true);
+
+    const limits = { ...OPEN_LIMITS };
+
+    if (isAdmin) limits.campaigns = UNLIMITED;
+
+    for (const key of PLAN_LIMIT_KEYS)
+        limits[key] = Math.max(limits[key], PLAN_LIMITS[earned.plan][key]);
+
+    const features = { ...OPEN_FEATURES };
+
+    for (const key of PLAN_FEATURE_KEYS)
+        features[key] = features[key] || PLAN_FEATURES[earned.plan][key];
+
+    return {
+        plan: isAdmin ? 'legend' : earned.plan,
+        source: isAdmin ? 'admin' : earned.source,
+        limits,
+        features,
+        billing: false,
+    };
+}
+
+function planAccess(
+    plan: PlanId,
+    source: PlanSource,
+    billing: boolean
+): PlanAccess {
+    return {
+        plan,
+        source,
+        limits: PLAN_LIMITS[plan],
+        features: PLAN_FEATURES[plan],
+        billing,
+    };
+}
+
+export const limitsOf = (plan: Entitlement): PlanLimits =>
+    typeof plan === 'string' ? PLAN_LIMITS[plan] : plan.limits;
+
+export const hasFeature = (plan: Entitlement, feature: PlanFeature): boolean =>
+    (typeof plan === 'string' ? PLAN_FEATURES[plan] : plan.features)[feature];

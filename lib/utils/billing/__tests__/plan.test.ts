@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { effectivePlan, hasFeature, limitsOf, resolvePlan } from '../plan';
+import {
+    effectivePlan,
+    hasFeature,
+    limitsOf,
+    resolveAccess,
+    resolvePlan,
+} from '../plan';
 
-import { PAST_DUE_GRACE_DAYS, PLAN_LIMITS } from '@/lib/constants/plans';
+import { PAST_DUE_GRACE_DAYS, PLAN_LIMITS, UNLIMITED } from '@/lib/constants/plans';
 import { DAY_MS } from '@/lib/constants/time';
 
 const now = new Date('2026-12-16T00:00:00Z');
@@ -119,5 +125,88 @@ describe('effectivePlan', () => {
     it('ignores an unknown grant plan', () => {
         expect(effectivePlan([], grant('free'), now).plan).toBe('free');
         expect(effectivePlan([], grant('gold'), now).plan).toBe('free');
+    });
+});
+
+describe('resolveAccess', () => {
+    const grant = (plan: string) => ({ plan, expiresAt: null });
+
+    const access = (
+        over: Partial<Parameters<typeof resolveAccess>[0]> = {}
+    ) =>
+        resolveAccess({
+            mode: 'off',
+            isAdmin: false,
+            subscriptions: [],
+            grant: null,
+            now,
+            ...over,
+        });
+
+    it('off: everyone gets the pre-billing access', () => {
+        const a = access();
+
+        expect(a).toMatchObject({ plan: 'free', source: 'free', billing: false });
+        expect(a.limits.campaigns).toBe(1);
+        expect(a.limits.players).toBe(UNLIMITED);
+        expect(a.limits.worldMaps).toBe(PLAN_LIMITS.legend.worldMaps);
+        expect(Object.values(a.features).every(Boolean)).toBe(true);
+    });
+
+    it('off: admin keeps the unlimited campaigns bypass', () => {
+        const a = access({ isAdmin: true });
+
+        expect(a).toMatchObject({ plan: 'legend', source: 'admin' });
+        expect(a.limits.campaigns).toBe(UNLIMITED);
+    });
+
+    it('off: a grant or subscription raises limits per key, features stay open', () => {
+        const granted = access({ grant: grant('legend') });
+
+        expect(granted).toMatchObject({ plan: 'legend', source: 'grant' });
+        expect(granted.limits.campaigns).toBe(25);
+        expect(granted.limits.players).toBe(UNLIMITED);
+        expect(access({ grant: grant('hero') }).limits.campaigns).toBe(5);
+        expect(access({ subscriptions: [sub('hero', 'active')] }).limits.campaigns).toBe(5);
+    });
+
+    it('off: an expired grant is ignored', () => {
+        const expired = { plan: 'legend', expiresAt: new Date('2026-01-01') };
+
+        expect(access({ grant: expired }).limits.campaigns).toBe(1);
+    });
+
+    it('admins: only admins get real billing, without the legend bypass', () => {
+        const admin = access({ mode: 'admins', isAdmin: true });
+
+        expect(admin).toMatchObject({ plan: 'free', source: 'free', billing: true });
+        expect(admin.limits).toEqual(PLAN_LIMITS.free);
+        expect(admin.features.customDice).toBe(false);
+        expect(
+            access({ mode: 'admins', isAdmin: true, subscriptions: [sub('hero', 'active')] })
+                .plan
+        ).toBe('hero');
+        expect(access({ mode: 'admins' })).toMatchObject({ billing: false });
+        expect(access({ mode: 'admins' }).limits.campaigns).toBe(1);
+    });
+
+    it('on: real plans, admins bypass to legend', () => {
+        expect(access({ mode: 'on' }).limits).toEqual(PLAN_LIMITS.free);
+        expect(access({ mode: 'on', grant: grant('hero') })).toMatchObject({
+            plan: 'hero',
+            source: 'grant',
+            billing: true,
+        });
+        expect(access({ mode: 'on', isAdmin: true })).toMatchObject({
+            plan: 'legend',
+            source: 'admin',
+        });
+    });
+
+    it('limitsOf and hasFeature accept a plan id or an access', () => {
+        expect(limitsOf('hero').campaigns).toBe(5);
+        expect(limitsOf(access()).campaigns).toBe(1);
+        expect(hasFeature('free', 'customDice')).toBe(false);
+        expect(hasFeature(access(), 'customDice')).toBe(true);
     });
 });

@@ -35,7 +35,7 @@ const RECOMMENDED: PlanId = TRIAL_PLAN;
 function ctaFor(plan: PlanId, billing: BillingState): PlanCta {
     if (plan === billing.plan) return 'current';
 
-    if (billing.isAdmin) return 'none';
+    if (billing.source === 'admin') return 'none';
 
     if (billing.source === 'grant' && PLAN_RANK[plan] <= PLAN_RANK[billing.plan])
         return 'none';
@@ -100,6 +100,15 @@ export function SubscriptionClient() {
                             pending,
                         }}
                     />
+                    {billing.mode === 'off' ? (
+                        <p
+                            role="status"
+                            className="ds-inset px-4 py-3 text-sm text-hud-soft"
+                        >
+                            {t('comingSoon')}
+                        </p>
+                    ) : (
+                        <>
                     <HudSection>
                         <div className="mb-4 flex flex-wrap items-center gap-3">
                             <HudSegmented
@@ -148,6 +157,8 @@ export function SubscriptionClient() {
                         <p className="mt-3 text-xs text-hud-faint">{t('vat')}</p>
                     </HudSection>
                     <PlanCompareTable current={billing.plan} />
+                        </>
+                    )}
                 </div>
             )}
         </HudFormPage>

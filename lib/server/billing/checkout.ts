@@ -17,6 +17,7 @@ import {
     isEndedStripeStatus,
     listCustomerSubscriptions,
 } from '@/lib/server/billing/customer-subscriptions';
+import { assertBillingActive } from '@/lib/server/billing/mode';
 import {
     BillingNotConfiguredError,
     getStripe,
@@ -92,6 +93,8 @@ export async function createCheckoutSession(
     input: CheckoutInput
 ): Promise<{ url: string }> {
     const { userId, email, plan, interval, origin } = input;
+
+    await assertBillingActive(userId);
 
     const stripe = getStripe();
 

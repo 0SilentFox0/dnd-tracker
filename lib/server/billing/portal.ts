@@ -1,6 +1,7 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { assertBillingActive } from '@/lib/server/billing/mode';
 import { getStripe } from '@/lib/server/billing/stripe';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { logger } from '@/lib/utils/common/logger';
@@ -11,6 +12,8 @@ export async function createPortalSession(
     userId: string,
     origin: string
 ): Promise<{ url: string }> {
+    await assertBillingActive(userId);
+
     const stripe = getStripe();
 
     const customer = await prisma.billingCustomer.findUnique({

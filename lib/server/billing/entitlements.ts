@@ -9,14 +9,17 @@ import type {
     PlanLimitKey,
 } from '@/lib/constants/plans';
 import { prisma } from '@/lib/db';
+import { billingMode } from '@/lib/server/billing/mode';
 import { isAdmin } from '@/lib/utils/api/admin-access';
 import { ContentError } from '@/lib/utils/api/content-error';
 import {
-    effectivePlan,
+    type Entitlement,
     hasFeature,
     isGrantActive,
     limitsOf,
+    type PlanAccess,
     type PlanSource,
+    resolveAccess,
 } from '@/lib/utils/billing/plan';
 
 const PLAN_USER_SELECT = {
@@ -35,6 +38,7 @@ export interface UserPlanInfo {
     source: PlanSource;
     isAdmin: boolean;
     grant: { plan: PaidPlanId; expiresAt: Date | null } | null;
+    access: PlanAccess;
 }
 
 const toGrant = (user: PlanUser): UserPlanInfo['grant'] =>
@@ -46,13 +50,22 @@ const toGrant = (user: PlanUser): UserPlanInfo['grant'] =>
         : null;
 
 function planInfoOf(user: PlanUser, now: Date): UserPlanInfo {
-    if (isAdmin(user))
-        return { plan: 'legend', source: 'admin', isAdmin: true, grant: null };
+    const admin = isAdmin(user);
+
+    const access = resolveAccess({
+        mode: billingMode(),
+        isAdmin: admin,
+        subscriptions: user.subscriptions,
+        grant: user.planGrant,
+        now,
+    });
 
     return {
-        ...effectivePlan(user.subscriptions, user.planGrant, now),
-        isAdmin: false,
-        grant: toGrant(user),
+        plan: access.plan,
+        source: access.source,
+        isAdmin: admin,
+        grant: access.source === 'admin' ? null : toGrant(user),
+        access,
     };
 }
 
@@ -63,18 +76,21 @@ export async function getUserPlanInfo(userId: string): Promise<UserPlanInfo> {
     });
 
     if (!user)
-        return { plan: 'free', source: 'free', isAdmin: false, grant: null };
+        return planInfoOf(
+            { id: userId, email: '', subscriptions: [], planGrant: null },
+            new Date()
+        );
 
     return planInfoOf(user, new Date());
 }
 
-export async function getUserPlan(userId: string): Promise<PlanId> {
-    return (await getUserPlanInfo(userId)).plan;
+export async function getUserPlan(userId: string): Promise<PlanAccess> {
+    return (await getUserPlanInfo(userId)).access;
 }
 
 export async function getUserPlans(
     userIds: string[]
-): Promise<Map<string, PlanId>> {
+): Promise<Map<string, PlanAccess>> {
     const users = await prisma.user.findMany({
         where: { id: { in: userIds } },
         select: PLAN_USER_SELECT,
@@ -83,11 +99,13 @@ export async function getUserPlans(
     const now = new Date();
 
     return new Map(
-        users.map((u) => [u.id, planInfoOf(u, now).plan])
+        users.map((u) => [u.id, planInfoOf(u, now).access])
     );
 }
 
-export async function getCampaignPlan(campaignId: string): Promise<PlanId> {
+export async function getCampaignPlan(
+    campaignId: string
+): Promise<Entitlement> {
     const campaign = await prisma.campaign.findUnique({
         where: { id: campaignId },
         select: { dmUserId: true },
@@ -97,19 +115,22 @@ export async function getCampaignPlan(campaignId: string): Promise<PlanId> {
 }
 
 export function assertLimit(
-    plan: PlanId,
+    plan: Entitlement,
     key: PlanLimitKey,
     currentCount: number
 ): void {
     const limit = limitsOf(plan)[key];
 
-    if (currentCount >= limit)
-        throw new ContentError(API_ERRORS.PLAN_LIMIT, 403, undefined, {
-            limit,
-        });
+    if (currentCount < limit) return;
+
+    // billing off: the pre-billing message, no upsell
+    if (typeof plan !== 'string' && !plan.billing && key === 'campaigns')
+        throw new ContentError(API_ERRORS.CAMPAIGN_LIMIT, 403);
+
+    throw new ContentError(API_ERRORS.PLAN_LIMIT, 403, undefined, { limit });
 }
 
-export function assertFeature(plan: PlanId, feature: PlanFeature): void {
+export function assertFeature(plan: Entitlement, feature: PlanFeature): void {
     if (!hasFeature(plan, feature))
         throw new ContentError(API_ERRORS.PLAN_FEATURE, 403, undefined, {
             feature,
