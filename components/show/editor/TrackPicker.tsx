@@ -39,10 +39,12 @@ export function TrackPicker({
     campaignId,
     value,
     onChange,
+    listClassName,
 }: {
     campaignId: string;
     value: string | undefined;
     onChange(trackId: string | undefined): void;
+    listClassName?: string;
 }) {
     const t = useTranslations('music.trackPicker');
 
@@ -68,7 +70,12 @@ export function TrackPicker({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
             />
-            <div className="max-h-56 overflow-y-auto rounded-sm border border-hud-rule p-1">
+            <div
+                className={cn(
+                    'max-h-56 overflow-y-auto rounded-sm border border-hud-rule p-1',
+                    listClassName
+                )}
+            >
                 <Row
                     selected={value === undefined}
                     onClick={() => onChange(undefined)}

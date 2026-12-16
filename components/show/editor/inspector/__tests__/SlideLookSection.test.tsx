@@ -41,6 +41,27 @@ describe('SlideLookSection', () => {
         expect(container.innerHTML).toBe('');
     });
 
+    it('shows a visible label above every row and titles the motion buttons', () => {
+        const { container } = render(
+            <SlideLookSection slide={image} dispatch={vi.fn()} />
+        );
+
+        const labels = Array.from(
+            container.querySelectorAll('p.hud-label')
+        ).map((p) => p.textContent);
+
+        expect(labels).toEqual([
+            'showEditor.look.fit.label',
+            'showEditor.look.kenBurns.label',
+            'showEditor.look.captionPos.label',
+            'showEditor.look.captionAlign.label',
+        ]);
+
+        expect(
+            container.querySelector('[title="showEditor.look.kenBurns.in"]')
+        ).not.toBeNull();
+    });
+
     it('dispatches fit cover and clears fit and focus on contain', () => {
         const dispatch = vi.fn();
 

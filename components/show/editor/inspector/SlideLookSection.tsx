@@ -23,11 +23,22 @@ const BURNS: { value: Burns; icon: typeof Ban }[] = [
 ];
 
 const iconLabel = (Icon: typeof Ban, label: string): ReactNode => (
-    <>
+    <span title={label} className="inline-flex">
         <Icon className="size-3.5" aria-hidden />
         <span className="sr-only">{label}</span>
-    </>
+    </span>
 );
+
+const SWITCH_LABEL = '[&_[data-slot=label]]:text-sm';
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <div className="flex flex-col gap-1.5">
+            <p className="hud-label">{label}</p>
+            {children}
+        </div>
+    );
+}
 
 export function SlideLookSection({
     slide,
@@ -62,22 +73,24 @@ export function SlideLookSection({
     return (
         <section className="flex flex-col gap-3">
             <h3 className="hud-label">{te('look.title')}</h3>
-            <HudSegmented
-                id={`${id}-fit`}
-                label={te('look.fit.label')}
-                value={look.fit}
-                options={[
-                    { value: 'contain', label: te('look.fit.contain') },
-                    { value: 'cover', label: te('look.fit.cover') },
-                ]}
-                onValueChange={(fit) =>
-                    update(
-                        fit === 'cover'
-                            ? { fit }
-                            : { fit: undefined, focus: undefined }
-                    )
-                }
-            />
+            <Row label={te('look.fit.label')}>
+                <HudSegmented
+                    id={`${id}-fit`}
+                    label={te('look.fit.label')}
+                    value={look.fit}
+                    options={[
+                        { value: 'contain', label: te('look.fit.contain') },
+                        { value: 'cover', label: te('look.fit.cover') },
+                    ]}
+                    onValueChange={(fit) =>
+                        update(
+                            fit === 'cover'
+                                ? { fit }
+                                : { fit: undefined, focus: undefined }
+                        )
+                    }
+                />
+            </Row>
             {look.fit === 'cover' && (
                 <FocusPicker
                     slide={slide}
@@ -85,40 +98,52 @@ export function SlideLookSection({
                     onChange={(focus) => update({ focus })}
                 />
             )}
-            <HudSegmented<Burns>
-                id={`${id}-burns`}
-                label={te('look.kenBurns.label')}
-                value={look.kenBurns ?? 'off'}
-                options={BURNS.map((b) => ({
-                    value: b.value,
-                    label: iconLabel(b.icon, te(`look.kenBurns.${b.value}`)),
-                }))}
-                onValueChange={(v) =>
-                    update({ kenBurns: v === 'off' ? undefined : v })
-                }
-            />
-            <HudSegmented
-                id={`${id}-pos`}
-                label={te('look.captionPos.label')}
-                value={look.caption.pos}
-                options={(['bottom', 'top', 'center'] as const).map((v) => ({
-                    value: v,
-                    label: te(`look.captionPos.${v}`),
-                }))}
-                onValueChange={(pos) => caption({ pos })}
-            />
-            <HudSegmented
-                id={`${id}-align`}
-                label={te('look.captionAlign.label')}
-                value={look.caption.align}
-                options={(['start', 'center', 'end'] as const).map((v) => ({
-                    value: v,
-                    label: te(`look.captionAlign.${v}`),
-                }))}
-                onValueChange={(align) => caption({ align })}
-            />
+            <Row label={te('look.kenBurns.label')}>
+                <HudSegmented<Burns>
+                    id={`${id}-burns`}
+                    label={te('look.kenBurns.label')}
+                    value={look.kenBurns ?? 'off'}
+                    options={BURNS.map((b) => ({
+                        value: b.value,
+                        label: iconLabel(
+                            b.icon,
+                            te(`look.kenBurns.${b.value}`)
+                        ),
+                    }))}
+                    onValueChange={(v) =>
+                        update({ kenBurns: v === 'off' ? undefined : v })
+                    }
+                />
+            </Row>
+            <Row label={te('look.captionPos.label')}>
+                <HudSegmented
+                    id={`${id}-pos`}
+                    label={te('look.captionPos.label')}
+                    value={look.caption.pos}
+                    options={(['bottom', 'top', 'center'] as const).map(
+                        (v) => ({
+                            value: v,
+                            label: te(`look.captionPos.${v}`),
+                        })
+                    )}
+                    onValueChange={(pos) => caption({ pos })}
+                />
+            </Row>
+            <Row label={te('look.captionAlign.label')}>
+                <HudSegmented
+                    id={`${id}-align`}
+                    label={te('look.captionAlign.label')}
+                    value={look.caption.align}
+                    options={(['start', 'center', 'end'] as const).map((v) => ({
+                        value: v,
+                        label: te(`look.captionAlign.${v}`),
+                    }))}
+                    onValueChange={(align) => caption({ align })}
+                />
+            </Row>
             <SwitchField
                 id={`${id}-scrim`}
+                className={SWITCH_LABEL}
                 label={te('look.scrim')}
                 checked={look.caption.scrim}
                 onCheckedChange={(scrim) => caption({ scrim })}

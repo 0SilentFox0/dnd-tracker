@@ -208,23 +208,29 @@ export function ShowDeckStrip({
                                     </span>
                                 </HudButton>
                                 {slide.hidden && (
-                                    <EyeOff
+                                    <span
+                                        role="img"
                                         aria-label={t('hiddenMark')}
-                                        className="absolute bottom-1 left-1 size-3 text-[var(--stage-ink,var(--color-hud-bone))] drop-shadow"
-                                    />
+                                        className="absolute bottom-1 left-1 rounded-sm bg-hud-panel p-0.5 text-hud-bone"
+                                    >
+                                        <EyeOff
+                                            className="size-3"
+                                            aria-hidden
+                                        />
+                                    </span>
                                 )}
                                 {slide.audience && (
                                     <Lock
                                         aria-label={t('deckStrip.audience', {
                                             count: slide.audience.length,
                                         })}
-                                        className="absolute right-1 bottom-1 size-3 text-[var(--stage-ink,var(--color-hud-bone))] drop-shadow"
+                                        className="absolute right-1 bottom-1 size-3 text-hud-bone drop-shadow"
                                     />
                                 )}
                                 {slide.trackId && (
                                     <Music
                                         aria-label={t('deckStrip.hasTrack')}
-                                        className="absolute top-1 right-1 size-3 text-[var(--stage-ink,var(--color-hud-bone))] drop-shadow"
+                                        className="absolute top-1 right-1 size-3 text-hud-bone drop-shadow"
                                     />
                                 )}
                                 {!slide.audience && (

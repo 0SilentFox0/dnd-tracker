@@ -25,8 +25,8 @@ export function SlideCanvas({
     if (!slide) return null;
 
     return (
-        <div className="min-h-0 lg:flex lg:h-full lg:items-center lg:justify-center lg:[container-type:size]">
-            <div className="hud-frame w-full rounded-lg p-2 [--hud-accent:var(--hud-muted)] lg:w-[min(100cqw,calc((100cqh-1rem)*16/9+1rem))]">
+        <div className="flex min-h-0 flex-col items-center gap-2 lg:[container-type:size] lg:h-full lg:justify-center">
+            <div className="hud-frame w-full rounded-lg p-2 [--hud-accent:var(--hud-muted)] lg:w-[min(100cqw,calc((100cqh-3.5rem)*16/9+1rem))]">
                 <div className="show-stage relative aspect-video w-full overflow-hidden rounded-sm">
                     {slide.puzzle ? (
                         <div className="absolute inset-0 flex items-center justify-center">
@@ -38,31 +38,29 @@ export function SlideCanvas({
                     ) : (
                         <SlideFace slide={slide} variant="canvas" />
                     )}
-                    <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--palette-art-shadow)_75%,transparent)] px-1 text-[var(--stage-ink)]">
-                        <HudIconButton
-                            aria-label={te('workspace.prev')}
-                            className="text-[var(--stage-ink)]"
-                            disabled={index <= 0}
-                            onClick={() => onStep(-1)}
-                        >
-                            <ChevronLeft className="size-4" />
-                        </HudIconButton>
-                        <span
-                            aria-live="polite"
-                            className="min-w-14 text-center text-sm tabular-nums"
-                        >
-                            {te('workspace.counter', { index: index + 1, count })}
-                        </span>
-                        <HudIconButton
-                            aria-label={te('workspace.next')}
-                            className="text-[var(--stage-ink)]"
-                            disabled={index >= count - 1}
-                            onClick={() => onStep(1)}
-                        >
-                            <ChevronRight className="size-4" />
-                        </HudIconButton>
-                    </div>
                 </div>
+            </div>
+            <div className="flex items-center gap-1 rounded-full border border-hud-rule px-1 text-hud-bone">
+                <HudIconButton
+                    aria-label={te('workspace.prev')}
+                    disabled={index <= 0}
+                    onClick={() => onStep(-1)}
+                >
+                    <ChevronLeft className="size-4" />
+                </HudIconButton>
+                <span
+                    aria-live="polite"
+                    className="min-w-14 text-center text-sm tabular-nums"
+                >
+                    {te('workspace.counter', { index: index + 1, count })}
+                </span>
+                <HudIconButton
+                    aria-label={te('workspace.next')}
+                    disabled={index >= count - 1}
+                    onClick={() => onStep(1)}
+                >
+                    <ChevronRight className="size-4" />
+                </HudIconButton>
             </div>
         </div>
     );

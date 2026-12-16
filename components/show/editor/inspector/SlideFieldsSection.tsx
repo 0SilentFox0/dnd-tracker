@@ -155,6 +155,7 @@ export function SlideFieldsSection({
             <TrackPicker
                 campaignId={campaignId}
                 value={trackId}
+                listClassName="max-h-40"
                 onChange={(v) => set({ trackId: v })}
             />
             {!puzzle && (

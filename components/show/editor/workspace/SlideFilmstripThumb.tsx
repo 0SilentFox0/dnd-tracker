@@ -60,7 +60,9 @@ export function SlideFilmstripThumb({
 
         moved.current = false;
 
-        li.current?.querySelector<HTMLElement>('[aria-label][aria-current], button')?.focus();
+        li.current
+            ?.querySelector<HTMLElement>('[aria-label][aria-current], button')
+            ?.focus();
     }, [index]);
 
     const onKeyDownCapture = (e: KeyboardEvent<HTMLLIElement>) => {
@@ -88,7 +90,9 @@ export function SlideFilmstripThumb({
                 transition: reducedMotion ? undefined : transition,
             }}
             className={cn(
-                vertical ? 'relative w-full shrink-0' : 'relative w-40 shrink-0',
+                vertical
+                    ? 'relative w-full shrink-0'
+                    : 'relative w-40 shrink-0',
                 isDragging && 'z-10 opacity-70'
             )}
         >
@@ -127,10 +131,13 @@ export function SlideFilmstripThumb({
                         {index + 1}
                     </span>
                     {slide.hidden && (
-                        <EyeOff
+                        <span
+                            role="img"
                             aria-label={t('hiddenMark')}
-                            className="absolute top-1 left-7 size-3 text-[var(--stage-ink,var(--color-hud-bone))]"
-                        />
+                            className="absolute top-1 left-7 rounded-sm bg-hud-panel p-0.5 text-hud-bone"
+                        >
+                            <EyeOff className="size-3" aria-hidden />
+                        </span>
                     )}
                     {slide.kind === 'puzzle' && (
                         <span

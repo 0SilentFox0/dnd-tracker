@@ -24,6 +24,7 @@ export function SlideNotesField({
         <section className="flex flex-col gap-3">
             <h3 className="hud-label">{te('during.title')}</h3>
             <SwitchField
+                className="[&_[data-slot=label]]:text-sm"
                 id={`slide-hidden-${slide.id}`}
                 label={te('during.hidden')}
                 description={te('during.hiddenHint')}
