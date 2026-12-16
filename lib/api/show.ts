@@ -7,6 +7,7 @@ import type {
     ShowResponse,
     ShowSnapshot,
 } from '@/types/show';
+import type { ShowMediaOption } from '@/types/show-layers';
 
 export const getShow = (campaignId: string): Promise<ShowSnapshot> =>
     withClock((onResponse) =>
@@ -32,4 +33,13 @@ export const sendPuzzle = (
         campaignPost<ShowResponse>(campaignId, '/show/puzzle', cmd, {
             onResponse,
         })
+    );
+
+export const searchShowMedia = (
+    campaignId: string,
+    params: { q: string } | { ref: string }
+): Promise<ShowMediaOption[]> =>
+    campaignGet<ShowMediaOption[]>(
+        campaignId,
+        `/show/media?${new URLSearchParams(params)}`
     );

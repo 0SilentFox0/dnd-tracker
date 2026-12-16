@@ -4,6 +4,7 @@ export {
     type LayerEditing,
     useLayerEditing,
 } from './canvas/useLayerEditing';
+export { useShowMediaSearch } from './canvas/useShowMediaSearch';
 export { type SlideUndo, useSlideUndo } from './canvas/useSlideUndo';
 export { showKeys } from './keys';
 export { writeShowSnapshot } from './show-snapshot';

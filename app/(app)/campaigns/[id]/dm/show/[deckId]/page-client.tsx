@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/common/states';
 import { HudPage } from '@/components/hud/page';
 import { CopySlidesDialog } from '@/components/show/editor/menu/CopySlidesDialog';
 import type { SlideMenuActions } from '@/components/show/editor/menu/slide-menu-items';
+import { OverlayPickerDialog } from '@/components/show/editor/overlay/OverlayPickerDialog';
 import { SlideDialog } from '@/components/show/editor/SlideDialog';
 import { AddSlidesMenu } from '@/components/show/editor/workspace/AddSlidesMenu';
 import { DeckEditorHeader } from '@/components/show/editor/workspace/DeckEditorHeader';
@@ -196,6 +197,7 @@ export function DeckEditorPageClient({
                                         dispatch,
                                         close: () => undefined,
                                         menu: { ...menu, remove: workspace.removeWithUndo },
+                                        layers: layerEdit,
                                     }}
                                     variant="panel"
                                 />
@@ -212,6 +214,36 @@ export function DeckEditorPageClient({
                     dispatch,
                     close: () => setDialogId(null),
                     menu: { ...menu, remove: workspace.removeWithUndo },
+                    layers: layerEdit,
+                }}
+            />
+            <OverlayPickerDialog
+                campaignId={campaignId}
+                open={layerEdit.overlayPicker.open}
+                onOpenChange={layerEdit.overlayPicker.setOpen}
+                onPick={{
+                    upload: async (file) => {
+                        const up = await editor.upload.uploadOverlay(file);
+
+                        if (!up) return;
+
+                        layerEdit.actions.addOverlay(
+                            { kind: 'upload', url: up.url },
+                            up.aspect
+                        );
+                        layerEdit.overlayPicker.setOpen(false);
+                    },
+                    content: (o) => {
+                        layerEdit.actions.addOverlay(
+                            {
+                                kind: 'content',
+                                url: o.imageUrl,
+                                ref: { type: o.type, id: o.id },
+                            },
+                            null
+                        );
+                        layerEdit.overlayPicker.setOpen(false);
+                    },
                 }}
             />
             <CopySlidesDialog

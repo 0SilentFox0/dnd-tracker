@@ -1,0 +1,79 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { RefreshCw } from 'lucide-react';
+
+import { HudToolTile } from '@/components/hud/tool/HudToolTile';
+import { SelectField } from '@/components/ui/select-field';
+import { APPEARS } from '@/lib/constants/show';
+import type { LayerEditing } from '@/lib/hooks/show';
+import type { ShowMediaOption, SlideLayer } from '@/types/show-layers';
+
+export interface LayerPropsProps {
+    layer: SlideLayer;
+    edit: LayerEditing;
+    media: {
+        lookup(ref: {
+            type: 'character' | 'unit' | 'artifact' | 'acquaintance';
+            id: string;
+        }): Promise<ShowMediaOption | null>;
+        notify(msg: string): void;
+    };
+}
+
+export function LayerProps({ layer, edit, media }: LayerPropsProps) {
+    const te = useTranslations('showEditor');
+
+    if (layer.type === 'drawing')
+        return (
+            <p className="text-sm text-hud-muted">
+                {te('layers.shapeCount', { count: layer.shapes.length })}
+            </p>
+        );
+
+    if (layer.type !== 'image') return null;
+
+    const { src } = layer;
+
+    const refresh = async () => {
+        if (src.kind !== 'content') return;
+
+        const fresh = await media.lookup(src.ref);
+
+        if (!fresh) return media.notify(te('layers.refreshFailed'));
+
+        edit.actions.update(layer.id, {
+            src: { ...src, url: fresh.imageUrl },
+        });
+    };
+
+    return (
+        <div className="flex items-center gap-2">
+            <SelectField
+                aria-label={te('layers.appear')}
+                value={layer.appear}
+                onValueChange={(value) =>
+                    edit.actions.update(layer.id, {
+                        appear: value as (typeof APPEARS)[number],
+                    })
+                }
+                options={APPEARS.map((value) => ({
+                    value,
+                    label: te(`layers.appearOptions.${value}`),
+                }))}
+                className="min-w-0 flex-1"
+            />
+            {src.kind === 'content' && (
+                <HudToolTile
+                    compact
+                    icon={RefreshCw}
+                    label={{
+                        name: te('layers.refresh.name'),
+                        hint: te('layers.refresh.hint'),
+                    }}
+                    onClick={() => void refresh()}
+                />
+            )}
+        </div>
+    );
+}

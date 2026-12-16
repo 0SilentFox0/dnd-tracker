@@ -3,6 +3,7 @@
 import { type Dispatch, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { LayerList } from '../inspector/LayerList';
 import {
     type Fields,
     fieldsOf,
@@ -16,12 +17,15 @@ import { SlideNotesField } from '../inspector/SlideNotesField';
 import type { SlideMenuActions } from '../menu/slide-menu-items';
 import { SlideMenu } from '../menu/SlideMenu';
 
+import { HudTabs } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
+import type { LayerEditing } from '@/lib/hooks/show';
 import {
     type DeckDraftAction,
     patchSlide,
     type SlidePatch,
 } from '@/lib/utils/show/deck-draft';
+import { isImageSlide } from '@/lib/utils/show/slide-look';
 import type { Slide } from '@/types/show';
 
 export interface SlideInspectorProps {
@@ -31,6 +35,7 @@ export interface SlideInspectorProps {
         dispatch: Dispatch<DeckDraftAction>;
         close(): void;
         menu?: SlideMenuActions;
+        layers?: LayerEditing;
     };
     variant: 'panel' | 'dialog';
     revision?: number;
@@ -67,6 +72,8 @@ function InspectorForm({
             });
     };
 
+    const [tab, setTab] = useState<'slide' | 'layers'>('slide');
+
     const [staged, setStaged] = useState<SlidePatch>({});
 
     const shown: Slide = live ? slide : patchSlide(slide, staged);
@@ -87,14 +94,8 @@ function InspectorForm({
         actions.close();
     };
 
-    return (
-        <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-                <h3 className="hud-label">{te('workspace.slideSection')}</h3>
-                {actions.menu && (
-                    <SlideMenu slide={slide} actions={actions.menu} />
-                )}
-            </div>
+    const sections = (
+        <>
             <SlideFieldsSection
                 campaignId={campaignId}
                 slide={slide}
@@ -115,6 +116,53 @@ function InspectorForm({
                     })
                 }
             />
+        </>
+    );
+
+    return (
+        <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+                <h3 className="hud-label">{te('workspace.slideSection')}</h3>
+                {actions.menu && (
+                    <SlideMenu slide={slide} actions={actions.menu} />
+                )}
+            </div>
+            {actions.layers && isImageSlide(slide) ? (
+                <HudTabs
+                    value={tab}
+                    onValueChange={setTab}
+                    styles={{ variant: 'panel' }}
+                    tabs={[
+                        {
+                            id: 'slide',
+                            label: te('layers.tabSlide'),
+                            content: (
+                                <div className="flex flex-col gap-3 pt-3">
+                                    {sections}
+                                </div>
+                            ),
+                        },
+                        {
+                            id: 'layers',
+                            label: te('layers.tabLayers', {
+                                n: slide.layers?.length ?? 0,
+                            }),
+                            content: (
+                                <div className="pt-3">
+                                    <LayerList
+                                        slide={shown}
+                                        edit={actions.layers}
+                                        campaignId={campaignId}
+                                        phone={!live}
+                                    />
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
+            ) : (
+                sections
+            )}
             {!live && (
                 <div className="flex gap-2">
                     <Button

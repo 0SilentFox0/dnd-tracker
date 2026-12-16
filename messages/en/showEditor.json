@@ -163,5 +163,79 @@
     "points": "This slide has too many drawn points",
     "shapes": "This layer has too many shapes",
     "deck": "The deck is too large to save. Remove drawings or overlays."
+  },
+  "layers": {
+    "tabSlide": "Slide",
+    "tabLayers": "Layers ({n})",
+    "label": "Slide layers",
+    "empty": "No layers yet. Draw something or add an overlay.",
+    "phoneHint": "Drawing is available on a wide screen",
+    "groupDrawings": "Drawings",
+    "groupOverlays": "Overlays",
+    "defaultName": {
+      "drawing": "Drawing {n}",
+      "image": "Overlay {n}"
+    },
+    "renameLabel": "Layer name",
+    "select": {
+      "name": "Select layer",
+      "hint": "Click to select; double-click to rename"
+    },
+    "start": {
+      "auto": {
+        "name": "Shown at once",
+        "hint": "Visible as soon as the slide opens; click to reveal manually"
+      },
+      "manual": {
+        "name": "Shown manually",
+        "hint": "Hidden until you reveal it; click to show at once"
+      }
+    },
+    "preview": {
+      "hide": {
+        "name": "Hide in the editor",
+        "hint": "Preview only; not saved"
+      },
+      "show": {
+        "name": "Show in the editor",
+        "hint": "Preview only; not saved"
+      }
+    },
+    "moveUp": {
+      "name": "Move up",
+      "hint": "Raise the layer (Alt+↑)"
+    },
+    "moveDown": {
+      "name": "Move down",
+      "hint": "Lower the layer (Alt+↓)"
+    },
+    "more": "Layer actions",
+    "duplicate": "Duplicate",
+    "remove": "Delete",
+    "appear": "Appearance",
+    "appearOptions": {
+      "none": "None",
+      "fade": "Fade",
+      "slide-left": "From the left",
+      "slide-right": "From the right",
+      "slide-up": "From below",
+      "zoom": "Zoom"
+    },
+    "refresh": {
+      "name": "Refresh from source",
+      "hint": "Take the current image from the campaign"
+    },
+    "refreshFailed": "Could not find the image source",
+    "shapeCount": "Shapes: {count}"
+  },
+  "overlay": {
+    "title": "Overlay",
+    "tabUpload": "Upload",
+    "tabCampaign": "From campaign",
+    "upload": "Choose file",
+    "uploadHint": "The image is placed over the slide",
+    "searchLabel": "Search campaign images",
+    "empty": "Nothing found",
+    "loading": "Loading"
   }
 }
