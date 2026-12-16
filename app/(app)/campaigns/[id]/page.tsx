@@ -157,7 +157,18 @@ export default async function CampaignDetailPage({
 
                 {player && !isTemplate && (
                     <aside className="min-w-0 lg:col-span-4">
-                        <ActiveQuests campaignId={id} isDM={isDM} />
+                        <div className="flex h-full flex-col gap-4">
+                            <ActiveQuests campaignId={id} isDM={isDM} />
+                            {player.worldMap && (
+                                <div className="min-h-0 flex-1 [&>*]:h-full">
+                                    <CampaignWorldPreview
+                                        href={`/campaigns/${id}/world`}
+                                        worldMap={player.worldMap}
+                                        veiled={player.worldMap.fogEnabled}
+                                    />
+                                </div>
+                            )}
+                        </div>
                     </aside>
                 )}
 
@@ -165,7 +176,7 @@ export default async function CampaignDetailPage({
                     <>
                         <div className="min-w-0 lg:col-span-6 [&>*]:h-full">
                             <CampaignWorldPreview
-                                campaignId={id}
+                                href={`/campaigns/${id}/dm/world`}
                                 worldMap={dm.worldMap}
                             />
                         </div>

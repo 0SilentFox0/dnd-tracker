@@ -4,14 +4,18 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
-import type { DmDashboardData } from '@/types/campaigns';
+import { cn } from '@/lib/utils';
+import type { WorldMapPreview } from '@/types/campaigns';
 
 export function CampaignWorldPreview({
-    campaignId,
+    href,
     worldMap,
+    veiled = false,
 }: {
-    campaignId: string;
-    worldMap: DmDashboardData['worldMap'];
+    href: string;
+    worldMap: WorldMapPreview | null;
+    /** Player view of a fogged map: never show unexplored land in the clear */
+    veiled?: boolean;
 }) {
     const t = useTranslations('common');
 
@@ -19,7 +23,7 @@ export function CampaignWorldPreview({
 
     return (
         <Link
-            href={`/campaigns/${campaignId}/dm/world`}
+            href={href}
             aria-label={
                 worldMap
                     ? `${t('gameNavigation.world')}: ${worldMap.name}`
@@ -46,13 +50,22 @@ export function CampaignWorldPreview({
                             alt=""
                             width={900}
                             height={520}
-                            className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                            className={cn(
+                                'absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]',
+                                veiled && 'scale-110 blur-md brightness-50 saturate-50 group-hover:scale-[1.12]'
+                            )}
                             fallback={
                                 <span className="flex h-full items-center justify-center bg-hud-raised text-sm text-hud-muted">
                                     {worldMap.name}
                                 </span>
                             }
                         />
+                        {veiled && (
+                            <span
+                                aria-hidden
+                                className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,var(--color-hud-page)_95%)]"
+                            />
+                        )}
                     </div>
                 ) : (
                     <div className="flex min-h-88 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-hud-rule bg-hud-page/30 px-4 text-center text-sm text-hud-muted">

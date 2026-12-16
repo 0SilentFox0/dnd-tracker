@@ -240,10 +240,12 @@ export async function readPlayerDashboard(
     campaignId: string,
     userId: string
 ): Promise<PlayerDashboardData> {
-    const [hasWorld, stored] = await Promise.all([
-        prisma.worldMap
-            .count({ where: ROOT_WORLD_MAP(campaignId) })
-            .then((n) => n > 0),
+    const [worldMap, stored] = await Promise.all([
+        prisma.worldMap.findFirst({
+            where: ROOT_WORLD_MAP(campaignId),
+            orderBy: { createdAt: 'asc' },
+            select: { id: true, name: true, imageUrl: true, fogEnabled: true },
+        }),
         prisma.character.findFirst({
             where: {
                 campaignId,
@@ -268,7 +270,9 @@ export async function readPlayerDashboard(
         }),
     ]);
 
-    if (!stored) return { hero: null, activeBattle: null, hasWorld };
+    const hasWorld = !!worldMap;
+
+    if (!stored) return { hero: null, activeBattle: null, hasWorld, worldMap };
 
     const { characteristics: _characteristics, ...hero } =
         withStoredColumns(stored);
@@ -278,6 +282,7 @@ export async function readPlayerDashboard(
     return {
         hero,
         hasWorld,
+        worldMap,
         activeBattle: participant
             ? {
                   battleId: participant.battleId,

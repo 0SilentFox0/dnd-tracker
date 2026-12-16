@@ -183,7 +183,7 @@ describe('readDmDashboard', () => {
 });
 
 describe('readPlayerDashboard', () => {
-    beforeEach(() => db.worldMap.count.mockResolvedValue(0));
+    beforeEach(() => db.worldMap.findFirst.mockResolvedValue(null));
 
     it('без героя — порожній результат без запиту учасника', async () => {
         db.character.findFirst.mockResolvedValue(null);
@@ -192,6 +192,7 @@ describe('readPlayerDashboard', () => {
             hero: null,
             activeBattle: null,
             hasWorld: false,
+            worldMap: null,
         });
         expect(db.battleParticipant.findFirst).not.toHaveBeenCalled();
     });
@@ -204,16 +205,24 @@ describe('readPlayerDashboard', () => {
             hero: { id: 'h1' },
             activeBattle: null,
             hasWorld: false,
+            worldMap: null,
         });
     });
 
-    it('hasWorld — є коренева карта, також для гравця без героя', async () => {
-        db.worldMap.count.mockResolvedValue(2);
+    it('root map preview with fog flag, also for a player without a hero', async () => {
+        const map = { id: 'm1', name: 'World', imageUrl: '/w.webp', fogEnabled: true };
+
+        db.worldMap.findFirst.mockResolvedValue(map);
         db.character.findFirst.mockResolvedValue(null);
 
-        expect((await readPlayerDashboard('c1', 'u1')).hasWorld).toBe(true);
-        expect(db.worldMap.count).toHaveBeenCalledWith({
+        const res = await readPlayerDashboard('c1', 'u1');
+
+        expect(res.hasWorld).toBe(true);
+        expect(res.worldMap).toEqual(map);
+        expect(db.worldMap.findFirst).toHaveBeenCalledWith({
             where: { campaignId: 'c1', parentMarkerId: null },
+            orderBy: { createdAt: 'asc' },
+            select: { id: true, name: true, imageUrl: true, fogEnabled: true },
         });
     });
 

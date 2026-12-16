@@ -175,7 +175,7 @@ export interface DmDashboardData {
         armorClass: number;
         speed: number;
     }[];
-    worldMap: { id: string; name: string; imageUrl: string } | null;
+    worldMap: WorldMapPreview | null;
 }
 
 export interface DashboardHero {
@@ -198,10 +198,18 @@ export interface HeroHpValue {
     temp: number;
 }
 
+export interface WorldMapPreview {
+    id: string;
+    name: string;
+    imageUrl: string;
+    fogEnabled?: boolean;
+}
+
 export interface PlayerDashboardData {
     hero: DashboardHero | null;
     activeBattle: { battleId: string; hp: HeroHpValue } | null;
     hasWorld: boolean;
+    worldMap: WorldMapPreview | null;
 }
 
 export interface ConditionUsage {
