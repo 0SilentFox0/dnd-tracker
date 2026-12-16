@@ -13,6 +13,7 @@ export async function seedExtras(tx: Tx, { campaignId, ids }: SeedCtx) {
                 id: ids.tracks.ambience,
                 title: '1 hour of Ambient Fantasy Music | Enchanted Forest',
                 youtubeId: 'uHD_AnjCRtc',
+                category: 'Ambience',
             },
             ...tracksList,
         ].map((track, index) => ({

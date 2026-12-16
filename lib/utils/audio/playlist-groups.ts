@@ -22,6 +22,11 @@ export interface TrackGroup<T> {
 
 export const BATTLE_TRACK_GROUP = '__battle';
 
+export interface CategorizedTrack {
+    title: string;
+    category?: string | null;
+}
+
 const BATTLE_TITLE = new RegExp(`^${BATTLE_TITLE_KEYWORD}(\\s|$)`, 'u');
 
 const separatorAt = (title: string) => title.indexOf(TRACK_GROUP_SEPARATOR);
@@ -46,6 +51,16 @@ export function trackGroupName(title: string): string {
     const group = at > 0 ? title.slice(0, at).trim() : '';
 
     return !group || group === OTHER_TITLE_KEYWORD ? OTHER_TRACK_GROUP : group;
+}
+
+export function trackCategoryOf(track: CategorizedTrack): string {
+    return track.category?.trim() || trackGroupName(track.title);
+}
+
+export function trackLabelOf(track: CategorizedTrack): string {
+    return track.category?.trim()
+        ? track.title
+        : trackLabelInGroup(track.title);
 }
 
 export function trackGroupLabelKey(
@@ -77,8 +92,8 @@ export function trackLabelInGroup(title: string): string {
     );
 }
 
-export function listTrackGroups(tracks: { title: string }[]): string[] {
-    const names = [...new Set(tracks.map((t) => trackGroupName(t.title)))];
+export function listTrackGroups(tracks: CategorizedTrack[]): string[] {
+    const names = [...new Set(tracks.map(trackCategoryOf))];
 
     return [
         ...names.filter((n) => n !== OTHER_TRACK_GROUP),
@@ -86,7 +101,7 @@ export function listTrackGroups(tracks: { title: string }[]): string[] {
     ];
 }
 
-export function filterTracks<T extends { title: string; kind: TrackKind }>(
+export function filterTracks<T extends CategorizedTrack & { kind: TrackKind }>(
     tracks: T[],
     filter: PlaylistFilter
 ): T[] {
@@ -95,8 +110,7 @@ export function filterTracks<T extends { title: string; kind: TrackKind }>(
     return tracks.filter((t) => {
         if (filter.kind && t.kind !== filter.kind) return false;
 
-        if (filter.group && trackGroupName(t.title) !== filter.group)
-            return false;
+        if (filter.group && trackCategoryOf(t) !== filter.group) return false;
 
         const title = normalizeSearchText(t.title);
 
@@ -104,13 +118,13 @@ export function filterTracks<T extends { title: string; kind: TrackKind }>(
     });
 }
 
-export function groupTracks<T extends { title: string }>(
+export function groupTracks<T extends CategorizedTrack>(
     tracks: T[]
 ): TrackGroup<T>[] {
     const byName = new Map<string, T[]>();
 
     for (const t of tracks) {
-        const name = trackGroupName(t.title);
+        const name = trackCategoryOf(t);
 
         byName.set(name, [...(byName.get(name) ?? []), t]);
     }
@@ -145,10 +159,14 @@ export function joinTrackTitle(group: string, name: string): string {
         : n;
 }
 
-export function listGroupPrefixes(tracks: { title: string }[]): string[] {
+export function listGroupPrefixes(tracks: CategorizedTrack[]): string[] {
     return [
         ...new Set(
-            tracks.map((t) => splitTrackTitle(t.title).group).filter(Boolean)
+            tracks
+                .map(
+                    (t) => t.category?.trim() || splitTrackTitle(t.title).group
+                )
+                .filter(Boolean)
         ),
     ];
 }

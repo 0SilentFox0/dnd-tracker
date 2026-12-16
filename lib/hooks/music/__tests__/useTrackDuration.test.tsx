@@ -34,6 +34,8 @@ const track = (over: Partial<CampaignTrack> = {}): CampaignTrack => ({
     durationSec: null,
     sortOrder: 0,
     createdAt: '',
+    category: null,
+    isFavorite: false,
     ...over,
 });
 

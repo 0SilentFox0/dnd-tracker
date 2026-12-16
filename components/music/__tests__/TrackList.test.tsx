@@ -21,6 +21,8 @@ const track = (
     durationSec: 61,
     sortOrder: 0,
     createdAt: '',
+    category: null,
+    isFavorite: false,
 });
 
 const previewOf = (over: Partial<TrackPreview> = {}): TrackPreview => ({

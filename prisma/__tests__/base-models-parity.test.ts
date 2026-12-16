@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CONTENT_MODELS } from '@/scripts/db/gen-base-models';
 
-const LOCAL_ONLY = ['campaignId', 'sourceId', 'sourceHash'];
+const LOCAL_ONLY = ['campaignId', 'sourceId', 'sourceHash', 'isFavorite'];
 
 const VERSIONED = ['sourceCampaignId', 'validFrom', 'validTo'];
 

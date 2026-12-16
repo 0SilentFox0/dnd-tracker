@@ -31,6 +31,7 @@ const NOT_HASHED = new Set([
     'sourceId',
     'sourceHash',
     'slug',
+    'isFavorite',
 ]);
 
 const lower = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);

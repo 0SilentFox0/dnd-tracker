@@ -9,6 +9,8 @@ export interface CampaignTrack {
     durationSec: number | null;
     sortOrder: number;
     createdAt: string;
+    category: string | null;
+    isFavorite: boolean;
 }
 
 export type BattleAudioTrack = Pick<
@@ -69,4 +71,13 @@ export interface UpdateTrackData {
     title?: string;
     url?: string;
     durationSec?: number | null;
+    category?: string | null;
+    isFavorite?: boolean;
+}
+
+export interface TrackPlaylist {
+    id: string;
+    name: string;
+    sortOrder: number;
+    trackIds: string[];
 }

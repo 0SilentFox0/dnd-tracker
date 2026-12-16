@@ -1,9 +1,13 @@
-import { joinTrackTitle, splitTrackTitle } from './playlist-groups';
+import {
+    OTHER_TRACK_GROUP,
+    splitTrackTitle,
+} from './playlist-groups';
 import { trackLink } from './track-link';
 import { parseYoutubeId } from './youtube-id';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { TRACK_TITLE_MAX } from '@/lib/constants/music';
+import { TRACK_CATEGORY_MAX, TRACK_TITLE_MAX } from '@/lib/constants/music';
+import { OTHER_TITLE_KEYWORD } from '@/lib/constants/track-title-conventions';
 import type { CampaignTrack, UpdateTrackData } from '@/types/audio';
 
 export interface TrackDraft {
@@ -13,15 +17,18 @@ export interface TrackDraft {
     durationSec: string;
 }
 
-type TrackDraftError = { title?: string; url?: string; durationSec?: string };
+type TrackDraftError = { title?: string; category?: string; url?: string; durationSec?: string };
 
 export type TrackPatchResult =
     | { ok: true; patch: UpdateTrackData }
     | { ok: false; error: TrackDraftError };
 
 export function trackToDraft(track: CampaignTrack): TrackDraft {
+    const category = track.category?.trim();
+
     return {
-        ...splitTrackTitle(track.title),
+        group: category ?? splitTrackTitle(track.title).group,
+        name: category ? track.title : splitTrackTitle(track.title).name,
         url: trackLink(track) ?? '',
         durationSec: track.durationSec ? String(track.durationSec) : '',
     };
@@ -35,11 +42,27 @@ export function buildTrackPatch(
 
     const error: TrackDraftError = {};
 
-    const title = joinTrackTitle(draft.group, draft.name);
+    const title = draft.name.trim();
 
-    if (title.length > TRACK_TITLE_MAX)
-        error.title = API_ERRORS.TRACK_TITLE_TOO_LONG;
-    else if (title && title !== track.title) patch.title = title;
+    const group = draft.group.trim();
+
+    const initial = trackToDraft(track);
+
+    if (title !== initial.name || group !== initial.group) {
+        const category =
+            group === OTHER_TITLE_KEYWORD || group === OTHER_TRACK_GROUP
+                ? null
+                : group || null;
+
+        if (title.length > TRACK_TITLE_MAX)
+            error.title = API_ERRORS.TRACK_TITLE_TOO_LONG;
+        else if (title && title !== track.title) patch.title = title;
+
+        if (category && category.length > TRACK_CATEGORY_MAX)
+            error.category = API_ERRORS.TRACK_CATEGORY_TOO_LONG;
+        else if (category !== (track.category?.trim() || null))
+            patch.category = category;
+    }
 
     if (
         track.kind === 'youtube' &&

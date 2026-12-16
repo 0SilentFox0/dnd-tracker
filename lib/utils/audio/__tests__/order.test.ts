@@ -52,3 +52,16 @@ describe('moveTrackInGroup', () => {
         expect(moveTrackInGroup(tracks, 'zzz', 1)).toBeNull();
     });
 });
+
+describe('moveTrackInGroup by category', () => {
+    it('groups by the explicit category before the title prefix', () => {
+        const tracks = [
+            { id: 'a', title: 'One', category: 'Mood' },
+            { id: 'b', title: 'Люди - Two', category: null },
+            { id: 'c', title: 'Three', category: 'Mood' },
+        ];
+
+        expect(moveTrackInGroup(tracks, 'a', 1)).toEqual(['c', 'b', 'a']);
+        expect(moveTrackInGroup(tracks, 'b', 1)).toBeNull();
+    });
+});

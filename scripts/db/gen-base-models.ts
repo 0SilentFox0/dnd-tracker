@@ -25,7 +25,12 @@ const BEGIN = '// BEGIN GENERATED BASE MODELS (scripts/db/gen-base-models.ts)';
 
 const END = '// END GENERATED BASE MODELS';
 
-const DROPPED = new Set(['campaignId', 'sourceId', 'sourceHash']);
+const DROPPED = new Set([
+    'campaignId',
+    'sourceId',
+    'sourceHash',
+    'isFavorite',
+]);
 
 const VERSION_FIELDS = [
     'sourceCampaignId String',

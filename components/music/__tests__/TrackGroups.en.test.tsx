@@ -32,6 +32,8 @@ const track = (id: string, title: string): CampaignTrack => ({
     durationSec: 61,
     sortOrder: 0,
     createdAt: '',
+    category: null,
+    isFavorite: false,
 });
 
 describe('TrackGroups en', () => {

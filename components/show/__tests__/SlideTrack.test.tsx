@@ -16,6 +16,8 @@ const tracks: CampaignTrack[] = [
         durationSec: 125,
         sortOrder: 0,
         createdAt: '',
+        category: null,
+        isFavorite: false,
     },
 ];
 

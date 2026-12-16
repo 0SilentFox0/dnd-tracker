@@ -15,6 +15,8 @@ const youtube: CampaignTrack = {
     durationSec: null,
     sortOrder: 0,
     createdAt: '',
+    category: null,
+    isFavorite: false,
 };
 
 const file: CampaignTrack = {
@@ -55,14 +57,21 @@ describe('buildTrackPatch', () => {
             })
         ).toEqual({
             ok: true,
-            patch: { title: 'Люди - Битва 1', durationSec: null },
+            patch: {
+                title: 'Битва 1',
+                category: 'Люди',
+                durationSec: null,
+            },
         });
     });
 
     it('зміна групи переносить трек; «Інше» чи порожня група знімають префікс; задовга назва — помилка', () => {
         expect(
             buildTrackPatch(file, { ...trackToDraft(file), group: 'Ельфи' })
-        ).toEqual({ ok: true, patch: { title: 'Ельфи - Битва' } });
+        ).toEqual({
+            ok: true,
+            patch: { title: 'Битва', category: 'Ельфи' },
+        });
         expect(
             buildTrackPatch(file, { ...trackToDraft(file), group: 'Інше' })
         ).toEqual({ ok: true, patch: { title: 'Битва' } });
@@ -72,12 +81,39 @@ describe('buildTrackPatch', () => {
         expect(
             buildTrackPatch(file, {
                 ...trackToDraft(file),
-                group: 'x'.repeat(120),
+                group: 'x'.repeat(41),
+            })
+        ).toMatchObject({
+            ok: false,
+            error: { category: API_ERRORS.TRACK_CATEGORY_TOO_LONG },
+        });
+        expect(
+            buildTrackPatch(file, {
+                ...trackToDraft(file),
+                name: 'x'.repeat(121),
             })
         ).toMatchObject({
             ok: false,
             error: { title: API_ERRORS.TRACK_TITLE_TOO_LONG },
         });
+    });
+
+    it('a track with a category keeps its title whole; changing the category is a one-field patch', () => {
+        const categorized = { ...file, title: 'Битва', category: 'Люди' };
+
+        expect(trackToDraft(categorized)).toMatchObject({
+            group: 'Люди',
+            name: 'Битва',
+        });
+        expect(
+            buildTrackPatch(categorized, trackToDraft(categorized))
+        ).toEqual({ ok: true, patch: {} });
+        expect(
+            buildTrackPatch(categorized, {
+                ...trackToDraft(categorized),
+                group: 'Ельфи',
+            })
+        ).toEqual({ ok: true, patch: { category: 'Ельфи' } });
     });
 
     it('нове посилання YouTube іде патчем, те саме відео — ні', () => {

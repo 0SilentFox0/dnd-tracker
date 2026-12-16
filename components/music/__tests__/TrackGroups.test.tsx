@@ -36,6 +36,8 @@ const track = (id: string, title: string): CampaignTrack => ({
     durationSec: null,
     sortOrder: 0,
     createdAt: '',
+    category: null,
+    isFavorite: false,
 });
 
 const tracks = [
