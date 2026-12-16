@@ -6,12 +6,17 @@ import { classifyTests, TEST_EXCLUDE } from './vitest.projects';
 const tests = classifyTests(__dirname);
 
 // isolated files re-evaluate every module per file, so they import @/lib/test/install-systems only where needed
-const project = (name: keyof typeof tests, isolate: boolean) => ({
+const project = (
+    name: keyof typeof tests,
+    isolate: boolean,
+    testTimeout?: number
+) => ({
     extends: true as const,
     test: {
         name,
         include: tests[name],
         isolate,
+        testTimeout,
         provide: { installSystems: name !== 'isolated' },
     },
 });
@@ -62,7 +67,8 @@ export default defineConfig({
             project('unit', false),
             project('dom', false),
             project('isolated', true),
-            project('ratchets', true),
+            // repo-wide ESLint config loads and import-graph scans run 1s+ alone and several times that under load
+            project('ratchets', true, 30_000),
         ],
         coverage: {
             provider: 'v8',

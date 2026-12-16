@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 
-import { buildSheetFor, loadSheetCharacter } from './sheet-handler';
+import {
+    buildSheetFor,
+    loadSheetCharacter,
+    type SheetView,
+} from './sheet-handler';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -19,13 +23,22 @@ export type KnownAccess = {
     allowPlayerEdit?: boolean;
 };
 
+export const parseSheetView = (value: string | null): SheetView =>
+    value === 'summary' ? 'summary' : 'full';
+
 /** `GET …/sheet` with its access rules; the profile pages reuse it for the first HTML (`known` skips the repeated membership query). */
 export async function readCharacterSheet(
     {
         id,
         characterId,
         known,
-    }: { id: string; characterId: string; known?: KnownAccess },
+        view,
+    }: {
+        id: string;
+        characterId: string;
+        known?: KnownAccess;
+        view?: SheetView;
+    },
     actor?: Actor
 ): Promise<NextResponse> {
     try {
@@ -61,7 +74,8 @@ export async function readCharacterSheet(
                     allowPlayerEdit:
                         known?.allowPlayerEdit ??
                         access?.campaign.allowPlayerEdit,
-                }
+                },
+                { view }
             )
         );
     } catch (error) {

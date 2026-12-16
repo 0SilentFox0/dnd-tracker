@@ -12,6 +12,13 @@ const db = vi.hoisted(() => ({
 vi.mock('@/lib/server/scenario/player-story', () => ({
     loadStoryChapters: vi.fn(async () => []),
 }));
+vi.mock('@/lib/server/spells/book-spells-by-ids', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    loadBookSpellsByIds: vi.fn(
+        (await importOriginal<{ loadBookSpellsByIds: unknown }>())
+            .loadBookSpellsByIds as never
+    ),
+}));
 vi.mock('@/lib/db', () => {
     const model = (name: string) =>
         new Proxy(
@@ -47,6 +54,8 @@ import {
     buildSheetFor,
     loadSheetCharacter,
 } from '@/lib/server/characters/core/sheet-handler';
+import { loadStoryChapters } from '@/lib/server/scenario/player-story';
+import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 
 const rage = {
     id: 'r',
@@ -245,6 +254,32 @@ describe('лист персонажа: запити до БД', () => {
         });
         expect(sheet.spells.map((s) => s.id)).toEqual(['sp1']);
         expect(sheet.items.artifacts.map((a) => a.name)).toEqual(['Кольчуга']);
+    });
+
+    it('summary-вид не читає заклинання, глави й артефакти, але дає ті самі навички, рятунки й характеристики', async () => {
+        const viewer = { isDM: false, isOwner: true };
+
+        const campaign = { maxLevel: 20, rules: DEFAULT_RULES };
+
+        const full = await buildSheetFor(character as never, viewer, campaign);
+
+        vi.mocked(loadStoryChapters).mockClear();
+        vi.mocked(loadBookSpellsByIds).mockClear();
+
+        const summary = await buildSheetFor(
+            character as never,
+            viewer,
+            campaign,
+            { view: 'summary' }
+        );
+
+        expect(loadBookSpellsByIds).not.toHaveBeenCalled();
+        expect(loadStoryChapters).not.toHaveBeenCalled();
+        expect(summary.spells).toEqual([]);
+        expect(summary.items.artifacts).toEqual([]);
+        expect(summary.skills).toEqual(full.skills);
+        expect(summary.saves).toEqual(full.saves);
+        expect(summary.abilities).toEqual(full.abilities);
     });
 
     it('сети й їх члени читаються двома окремими запитами за setId', async () => {

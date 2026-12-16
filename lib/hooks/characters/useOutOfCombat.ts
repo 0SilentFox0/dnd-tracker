@@ -158,7 +158,10 @@ export function useSlotToggle(campaignId: string, characterId: string) {
 
     const queryClient = useQueryClient();
 
-    const key = characterKeys.sheet(campaignId, characterId);
+    const keys = [
+        characterKeys.sheet(campaignId, characterId),
+        characterKeys.sheetSummary(campaignId, characterId),
+    ];
 
     const mutation = useCrudMutation({
         mutationFn: (body: ResourcesEditBody) =>
@@ -166,18 +169,26 @@ export function useSlotToggle(campaignId: string, characterId: string) {
         invalidateKeys: heroKeys(campaignId, characterId),
         errorText: t('failed'),
         onMutate: async ({ slotsSpent }) => {
-            await queryClient.cancelQueries({ queryKey: key });
+            await Promise.all(
+                keys.map((queryKey) => queryClient.cancelQueries({ queryKey }))
+            );
 
-            const previous = queryClient.getQueryData<CharacterSheet>(key);
+            const previous = keys.map((key) =>
+                queryClient.getQueryData<CharacterSheet>(key)
+            );
 
-            queryClient.setQueryData<CharacterSheet>(key, (old) =>
-                old ? withSlotsSpent(old, slotsSpent ?? {}) : old
+            keys.forEach((key) =>
+                queryClient.setQueryData<CharacterSheet>(key, (old) =>
+                    old ? withSlotsSpent(old, slotsSpent ?? {}) : old
+                )
             );
 
             return { previous };
         },
         onError: (_e, _v, context) =>
-            queryClient.setQueryData(key, context?.previous),
+            keys.forEach((key, i) =>
+                queryClient.setQueryData(key, context?.previous[i])
+            ),
     });
 
     return {

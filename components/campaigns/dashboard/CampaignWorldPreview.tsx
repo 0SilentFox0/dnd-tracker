@@ -14,9 +14,11 @@ const IMAGE = 'absolute inset-0 size-full object-cover';
 export function CampaignWorldPreview({
     href,
     worldMap,
+    flush = false,
 }: {
     href: string;
     worldMap: WorldMapPreview | null;
+    flush?: boolean;
 }) {
     const t = useTranslations('common');
 
@@ -37,7 +39,11 @@ export function CampaignWorldPreview({
             className="group block h-full rounded-xl outline-offset-2 focus-visible:outline-2"
         >
             <section
-                className="flex h-full flex-col border-b border-hud-rule pb-4 transition-colors group-hover:border-hud-muted"
+                className={cn(
+                    'flex h-full flex-col transition-colors',
+                    !flush &&
+                        'border-b border-hud-rule pb-4 group-hover:border-hud-muted'
+                )}
                 data-tour="dashboard.world-map"
             >
                 <h2 className="hud-sc mb-3 flex items-baseline justify-between gap-2 text-sm tracking-[.06em] text-hud-ink">

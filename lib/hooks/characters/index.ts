@@ -19,6 +19,7 @@ export {
     useUpdateCharacter,
 } from './useCharacters';
 export { useCharacterSheet } from './useCharacterSheet';
+export { useCharacterSheetSummary } from './useCharacterSheetSummary';
 export {
     type CharactersListView,
     useCharactersListView,
