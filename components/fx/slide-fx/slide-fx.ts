@@ -17,6 +17,10 @@ import { traceZone, zoneBox } from './zone-path';
 
 const MAX_PUFFS = 16;
 
+const MAX_SLIDE_PUFFS = 48;
+
+const isPuff = (kind: ParticleKind) => kind === 'fog' || kind === 'smoke';
+
 export const SLIDE_EFFECTS: Record<ParticleKind, WeatherEffect> = {
     fog: WEATHER_EFFECTS.fog,
     rain: WEATHER_EFFECTS.rain,
@@ -41,14 +45,25 @@ export function allocateParticles(
             density * INTENSITY_SCALE[e.intensity]
         );
 
-        return [e.id, e.kind === 'fog' || e.kind === 'smoke' ? Math.min(n, MAX_PUFFS) : n] as const;
+        return [e.id, isPuff(e.kind) ? Math.min(n, MAX_PUFFS) : n] as const;
     });
 
-    const total = raw.reduce((s, [, n]) => s + n, 0);
+    const puffs = effects.reduce(
+        (s, e, i) => (isPuff(e.kind) ? s + raw[i][1] : s),
+        0
+    );
+
+    const kp = puffs > MAX_SLIDE_PUFFS ? MAX_SLIDE_PUFFS / puffs : 1;
+
+    const scaled = raw.map(
+        ([id, n], i) => [id, isPuff(effects[i].kind) ? n * kp : n] as const
+    );
+
+    const total = scaled.reduce((s, [, n]) => s + n, 0);
 
     const k = total > SLIDE_FX_MAX_PARTICLES ? SLIDE_FX_MAX_PARTICLES / total : 1;
 
-    return new Map(raw.map(([id, n]) => [id, Math.floor(n * k)]));
+    return new Map(scaled.map(([id, n]) => [id, Math.floor(n * k)]));
 }
 
 export interface SlideFx {

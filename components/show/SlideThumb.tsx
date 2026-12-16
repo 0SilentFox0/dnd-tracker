@@ -1,4 +1,6 @@
-import { useState } from 'react';
+'use client';
+
+import { type CSSProperties, useState } from 'react';
 import { Type } from 'lucide-react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
@@ -26,21 +28,37 @@ export function SlideThumb({
     alt?: string;
     layers?: { fit: 'contain' | 'cover' };
 }) {
-    const [natural, setNatural] = useState<Size | null>(null);
+    const [measured, setMeasured] = useState<{
+        url: string;
+        size: Size;
+    } | null>(null);
+
+    const natural =
+        measured && measured.url === slide.imageUrl ? measured.size : null;
 
     if (slide.imageUrl && layers && slide.layers?.length)
         return (
-            <span className={cn('relative block overflow-hidden', className)}>
+            <span
+                className={cn('relative block overflow-hidden', className)}
+                style={
+                    {
+                        '--thumb-focus': `${(slide.focus?.x ?? 0.5) * 100}% ${(slide.focus?.y ?? 0.5) * 100}%`,
+                    } as CSSProperties
+                }
+            >
                 <OptimizedImage
                     src={slide.imageUrl}
                     alt={alt}
                     width={width}
                     height={height}
-                    className={`size-full object-${layers.fit}`}
-                    onNaturalSize={setNatural}
+                    className={`size-full object-${layers.fit} [object-position:var(--thumb-focus)]`}
+                    onNaturalSize={(size) =>
+                        setMeasured({ url: slide.imageUrl ?? '', size })
+                    }
                 />
                 <ThumbLayers
-                    slide={{ id: '', ...slide }}
+                    layers={slide.layers ?? []}
+                    focus={slide.focus}
                     fit={layers.fit}
                     natural={natural}
                 />

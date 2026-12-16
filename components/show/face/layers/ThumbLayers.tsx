@@ -3,32 +3,36 @@
 import { ImageRectFrame } from './ImageRectFrame';
 import { SlideLayers } from './SlideLayers';
 
+import '../show-stage.css';
 import { useElementSize } from '@/lib/hooks/common';
 import { imageRect, type Size } from '@/lib/utils/show/layers/geometry';
 import { publicSlideFace } from '@/lib/utils/show/layers/visibility';
 import type { Slide } from '@/types/show';
+import type { SlideLayer } from '@/types/show-layers';
 
 const STATIC = { appear: false, fx: 'static', density: 0, editing: false } as const;
 
 export function ThumbLayers({
-    slide,
+    layers,
+    focus,
     fit,
     natural,
 }: {
-    slide: Slide;
+    layers: SlideLayer[];
+    focus?: Slide['focus'];
     fit: 'contain' | 'cover';
     natural: Size | null;
 }) {
     const { ref, size } = useElementSize<HTMLDivElement>();
 
-    const rect = natural ? imageRect(size, natural, fit, slide.focus) : null;
+    const rect = natural ? imageRect(size, natural, fit, focus) : null;
 
     return (
-        <div ref={ref} className="pointer-events-none absolute inset-0">
+        <div ref={ref} className="show-ink-scope pointer-events-none absolute inset-0">
             {rect && natural && (
                 <ImageRectFrame rect={rect}>
                     <SlideLayers
-                        layers={publicSlideFace(slide).layers ?? []}
+                        layers={publicSlideFace({ layers }).layers ?? []}
                         aspect={natural.width / natural.height}
                         motion={STATIC}
                     />

@@ -37,16 +37,28 @@ const slide: Slide = {
 describe('ThumbLayers', () => {
     it('renders nothing inside until the natural size is known', () => {
         const { container } = render(
-            <ThumbLayers slide={slide} fit="contain" natural={null} />
+            <ThumbLayers layers={slide.layers ?? []} fit="contain" natural={null} />
         );
 
         expect(container.querySelector('[data-image-frame]')).toBeNull();
     });
 
+    it('scopes the ink variables so thumbnails outside a stage resolve them', () => {
+        const { container } = render(
+            <ThumbLayers
+                layers={slide.layers ?? []}
+                fit="contain"
+                natural={{ width: 1600, height: 900 }}
+            />
+        );
+
+        expect(container.firstElementChild?.classList.contains('show-ink-scope')).toBe(true);
+    });
+
     it('draws fog as a static tone and never a canvas', () => {
         const { container } = render(
             <ThumbLayers
-                slide={slide}
+                layers={slide.layers ?? []}
                 fit="contain"
                 natural={{ width: 1600, height: 900 }}
             />

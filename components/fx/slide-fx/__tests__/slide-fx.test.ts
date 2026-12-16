@@ -41,6 +41,18 @@ describe('allocateParticles', () => {
         expect([...counts.values()].reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(600);
     });
 
+    it('caps the slide total of fog and smoke puffs at 48', () => {
+        const effects: SlideFxEffect[] = Array.from({ length: 24 }, (_, i) => ({
+            id: `fx-${i}`,
+            kind: i % 2 ? 'fog' : 'smoke',
+            intensity: 3,
+        }));
+
+        const counts = allocateParticles(effects, size, 1);
+
+        expect([...counts.values()].reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(48);
+    });
+
     it('scales a zone by its area', () => {
         const full = allocateParticles([rain('a', { intensity: 2 })], small, 0.5).get('a') ?? 0;
 

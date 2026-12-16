@@ -9,7 +9,9 @@ import { chordBlocked } from '@/lib/hooks/common/shortcut-guard';
 import {
     ANIMATE_KEY,
     type CanvasToolId,
+    shapeForCode,
     toolForCode,
+    ZONE_TOOLS,
 } from '@/lib/utils/show/layers/tools';
 import type { EffectKind } from '@/types/show-layers';
 
@@ -59,6 +61,24 @@ export function handleCanvasKey(e: KeyboardEvent<HTMLElement>, env: KeyEnv) {
         return;
     }
 
+    if (!mod && (e.key === 'Delete' || e.key === 'Backspace')) {
+        if (zones.draft?.kind === 'poly') {
+            e.preventDefault();
+
+            const pts = zones.draft.pts.slice(0, -2);
+
+            zones.setDraft(pts.length ? { ...zones.draft, pts } : null);
+
+            return;
+        }
+
+        if (zones.picker) {
+            e.preventDefault();
+
+            return;
+        }
+    }
+
     if (selection && !mod && (e.key === 'Delete' || e.key === 'Backspace')) {
         e.preventDefault();
 
@@ -72,6 +92,14 @@ export function handleCanvasKey(e: KeyboardEvent<HTMLElement>, env: KeyEnv) {
 
     if (zones.picker && /^Digit[1-7]$/.test(e.code)) {
         env.addEffect(EFFECT_KINDS[Number(e.code.slice(5)) - 1]);
+
+        return;
+    }
+
+    const shape = shapeForCode(e.code);
+
+    if (shape && ZONE_TOOLS.has(env.tool)) {
+        zones.setShape(shape);
 
         return;
     }

@@ -30,17 +30,18 @@ export function dragZone(
 export function polyAdd(
     pts: number[],
     p: Point,
-    closeTol: number
+    closeTol: number,
+    aspect = 1
 ): { pts: number[]; closed: boolean } {
-    if (
-        pts.length >= 6 &&
-        Math.hypot(p[0] - pts[0], p[1] - pts[1]) <= closeTol
-    )
+    const dist = (x: number, y: number) =>
+        Math.hypot(p[0] - x, (p[1] - y) / aspect);
+
+    if (pts.length >= 6 && dist(pts[0], pts[1]) <= closeTol)
         return { pts, closed: true };
 
     const n = pts.length;
 
-    if (n && Math.hypot(p[0] - pts[n - 2], p[1] - pts[n - 1]) < SAME_POINT)
+    if (n && dist(pts[n - 2], pts[n - 1]) < SAME_POINT)
         return { pts, closed: false };
 
     const next = [...pts, p[0], p[1]];
@@ -120,7 +121,8 @@ export function zoneRelease(
     const next = polyAdd(
         ctx.draft?.kind === 'poly' ? ctx.draft.pts : [],
         g.to,
-        ctx.closeTol
+        ctx.closeTol,
+        ctx.aspect
     );
 
     return next.closed

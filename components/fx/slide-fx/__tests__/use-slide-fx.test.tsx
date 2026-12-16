@@ -3,7 +3,12 @@ import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SLIDE_EFFECTS } from '../slide-fx';
-import type { SlideFxEffect } from '../types';
+import {
+    fxDpr,
+    SLIDE_FX_MAX_DPR,
+    SLIDE_FX_MAX_PIXELS,
+    type SlideFxEffect,
+} from '../types';
 import { useSlideFx } from '../use-slide-fx';
 
 import {
@@ -84,5 +89,19 @@ describe('useSlideFx', () => {
         rerender({ effects: [{ ...effect }] });
 
         expect(create.mock.calls.length).toBe(before);
+    });
+});
+
+describe('fxDpr', () => {
+    it('keeps the DPR cap for a normal stage', () => {
+        expect(fxDpr(1920, 1080, 3)).toBe(SLIDE_FX_MAX_DPR);
+        expect(fxDpr(800, 450, 1)).toBe(1);
+    });
+
+    it('caps the backing-store area for a tall cover frame', () => {
+        const dpr = fxDpr(1920, 2880, 2);
+
+        expect(dpr).toBeLessThan(SLIDE_FX_MAX_DPR);
+        expect(1920 * 2880 * dpr * dpr).toBeLessThanOrEqual(SLIDE_FX_MAX_PIXELS + 1);
     });
 });

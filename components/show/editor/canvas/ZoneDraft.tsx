@@ -46,10 +46,11 @@ export function ZoneDraft({ edit }: { edit: LayerEditing }) {
         body = (
             <>
                 <polyline points={points} {...STROKE} />
-                <circle
+                <ellipse
                     cx={draft.pts[0]}
                     cy={draft.pts[1]}
-                    r={0.006}
+                    rx={0.006}
+                    ry={0.006 * edit.surface.aspect}
                     fill="var(--hud-accent)"
                 />
             </>

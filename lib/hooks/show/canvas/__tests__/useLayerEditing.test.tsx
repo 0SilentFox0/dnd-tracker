@@ -543,6 +543,80 @@ describe('useLayerEditing zone tools', () => {
         expect(h.dispatch.mock.calls[0][0].layer.zone.shape).toBe('poly');
     });
 
+    it('Digit1..3 switch the zone shape only while a zone tool is active', () => {
+        const h = setup();
+
+        act(() => h.result.current.onKey(key('Digit3')));
+        expect(h.result.current.zones.shape).toBe('rect');
+
+        act(() => h.result.current.tools.setTool('zoneReveal'));
+        act(() => h.result.current.onKey(key('Digit3')));
+        expect(h.result.current.zones.shape).toBe('poly');
+
+        act(() => h.result.current.onKey(key('Digit2')));
+        expect(h.result.current.zones.shape).toBe('ellipse');
+    });
+
+    it('Backspace drops the last polygon vertex and is prevented', () => {
+        const h = setup();
+
+        act(() => h.result.current.tools.setTool('zoneReveal'));
+        act(() => h.result.current.zones.setShape('poly'));
+        draw(h, [[100, 100]]);
+        draw(h, [[500, 100]]);
+
+        const e = key('Backspace');
+
+        act(() => h.result.current.onKey(e));
+
+        expect(e.preventDefault).toHaveBeenCalled();
+        expect(h.result.current.zones.draft).toMatchObject({
+            kind: 'poly',
+            pts: expect.arrayContaining([expect.any(Number)]),
+        });
+        expect(
+            (h.result.current.zones.draft as { pts: number[] }).pts
+        ).toHaveLength(2);
+    });
+
+    it('Backspace with the effect picker open is prevented and keeps the picker', () => {
+        const h = setup();
+
+        act(() => h.result.current.tools.setTool('zoneEffect'));
+        dragZoneOn(h);
+
+        const e = key('Backspace');
+
+        act(() => h.result.current.onKey(e));
+
+        expect(e.preventDefault).toHaveBeenCalled();
+        expect(h.result.current.zones.picker).not.toBeNull();
+    });
+
+    it('changing the shape mid-polygon clears the draft', () => {
+        const h = setup();
+
+        act(() => h.result.current.tools.setTool('zoneReveal'));
+        act(() => h.result.current.zones.setShape('poly'));
+        draw(h, [[100, 100]]);
+        expect(h.result.current.zones.draft).not.toBeNull();
+
+        act(() => h.result.current.zones.setShape('rect'));
+        expect(h.result.current.zones.draft).toBeNull();
+    });
+
+    it('Escape cancels a polygon draft', () => {
+        const h = setup();
+
+        act(() => h.result.current.tools.setTool('zoneReveal'));
+        act(() => h.result.current.zones.setShape('poly'));
+        draw(h, [[100, 100]]);
+        act(() => h.result.current.onKey(key('Escape')));
+
+        expect(h.result.current.zones.draft).toBeNull();
+        expect(h.dispatch).not.toHaveBeenCalled();
+    });
+
     it('with 24 layers the zone tools are blocked', () => {
         const layers = Array.from({ length: 24 }, (_, i) => ({
             ...overlay,

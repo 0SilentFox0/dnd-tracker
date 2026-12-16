@@ -61,6 +61,14 @@ export function useZoneTools(slideId: string | null): ZoneTools {
 
     const reset = useCallback(() => patch({ draft: null, picker: null }), [patch]);
 
+    const setShapeAndReset = useCallback(
+        (s: ZoneShape) => {
+            setShape(s);
+            patch({ draft: null });
+        },
+        [patch]
+    );
+
     const toggleAnimate = useCallback(() => {
         if (!reduced) setOn((v) => !v);
     }, [reduced]);
@@ -68,7 +76,7 @@ export function useZoneTools(slideId: string | null): ZoneTools {
     return useMemo(
         () => ({
             shape,
-            setShape,
+            setShape: setShapeAndReset,
             draft: current?.draft ?? null,
             setDraft,
             picker: current?.picker ?? null,
@@ -78,6 +86,6 @@ export function useZoneTools(slideId: string | null): ZoneTools {
             canAnimate: !reduced,
             reset,
         }),
-        [shape, current, setDraft, openPicker, on, reduced, toggleAnimate, reset]
+        [shape, current, setDraft, openPicker, setShapeAndReset, on, reduced, toggleAnimate, reset]
     );
 }

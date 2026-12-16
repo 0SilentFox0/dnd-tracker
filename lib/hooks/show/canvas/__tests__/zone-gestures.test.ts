@@ -43,6 +43,13 @@ describe('polyAdd', () => {
         expect(polyAdd(pts, [0.9, 0.2], 0.001).closed).toBe(true);
     });
 
+    it('measures the close tolerance in pixels on a wide frame', () => {
+        const closeTol = 0.01;
+
+        expect(polyAdd(tri, [0.1, 0.1 + 0.015], closeTol, 16 / 9).closed).toBe(true);
+        expect(polyAdd(tri, [0.1, 0.1 + 0.015], closeTol, 1).closed).toBe(false);
+    });
+
     it('ignores a repeated point', () => {
         expect(polyAdd([0.2, 0.2], [0.2, 0.2], 0.01).pts).toEqual([0.2, 0.2]);
     });

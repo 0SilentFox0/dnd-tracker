@@ -112,4 +112,46 @@ describe('SlideThumb', () => {
         expect(frame?.querySelector('canvas')).toBeNull();
         expect(container.querySelector('canvas')).toBeNull();
     });
+
+    it('positions the image by the slide focus so layers line up', () => {
+        const { container } = render(
+            <SlideThumb
+                slide={{ ...layered, layers: [...layered.layers], focus: { x: 0.2, y: 0.8 } }}
+                width={64}
+                height={36}
+                layers={{ fit: 'cover' }}
+            />
+        );
+
+        expect(
+            (container.querySelector('span.relative') as HTMLElement).style.getPropertyValue(
+                '--thumb-focus'
+            )
+        ).toBe('20% 80%');
+    });
+
+    it('drops the measured size when the image url changes', () => {
+        const slide = { ...layered, layers: [...layered.layers] };
+
+        const { container, rerender } = render(
+            <SlideThumb slide={slide} width={64} height={36} layers={{ fit: 'contain' }} />
+        );
+
+        act(() => {
+            fireEvent.load(container.querySelector('img') as HTMLElement);
+        });
+
+        expect(container.querySelector('[data-image-frame]')).not.toBeNull();
+
+        rerender(
+            <SlideThumb
+                slide={{ ...slide, imageUrl: 'https://x/b.webp' }}
+                width={64}
+                height={36}
+                layers={{ fit: 'contain' }}
+            />
+        );
+
+        expect(container.querySelector('[data-image-frame]')).toBeNull();
+    });
 });

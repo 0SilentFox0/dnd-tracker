@@ -15,10 +15,10 @@ const publicLayer = (layer: SlideLayer): SlideLayer => {
         : rest;
 };
 
-export function publicSlideFace(
-    slide: Slide,
+export function publicSlideFace<T extends Pick<Slide, 'layers'>>(
+    slide: T,
     flipped: readonly string[] = []
-): Slide {
+): T {
     if (!slide.layers) return slide;
 
     const { layers, ...rest } = slide;
@@ -27,5 +27,5 @@ export function publicSlideFace(
         .filter((l) => layerVisible(l, flipped))
         .map(publicLayer);
 
-    return visible.length ? { ...rest, layers: visible } : rest;
+    return (visible.length ? { ...rest, layers: visible } : rest) as T;
 }

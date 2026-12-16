@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 import { createSlideFx, type SlideFx } from './slide-fx';
-import { SLIDE_FX_MAX_DPR, type SlideFxEffect } from './types';
+import { fxDpr, type SlideFxEffect } from './types';
 
 import { fitCanvas } from '@/lib/utils/canvas/canvas-size';
 import { subscribe } from '@/lib/utils/canvas/ticker';
@@ -49,7 +49,7 @@ export function useSlideFx(
                 canvas,
                 width,
                 height,
-                Math.min(window.devicePixelRatio || 1, SLIDE_FX_MAX_DPR)
+                fxDpr(width, height, window.devicePixelRatio || 1)
             );
 
             g.setTransform(dpr, 0, 0, dpr, 0, 0);

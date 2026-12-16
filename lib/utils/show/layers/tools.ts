@@ -1,3 +1,5 @@
+import type { ZoneShape } from '@/types/show-layers';
+
 export type CanvasToolId =
     | 'select'
     | 'pen'
@@ -30,7 +32,7 @@ export const toolForCode = (code: string): CanvasToolId | null =>
         (id) => CANVAS_TOOL_KEYS[id] === code
     ) ?? null;
 
-export const hotkeyLabel = (code: string) => code.replace(/^Key/, '');
+export const hotkeyLabel = (code: string) => code.replace(/^(Key|Digit)/, '');
 
 export const DRAW_TOOLS: ReadonlySet<CanvasToolId> = new Set([
     'pen',
@@ -47,3 +49,14 @@ export const ZONE_TOOLS: ReadonlySet<CanvasToolId> = new Set([
 ]);
 
 export const ANIMATE_KEY = 'KeyM';
+
+export const ZONE_SHAPE_KEYS: Record<ZoneShape, string> = {
+    rect: 'Digit1',
+    ellipse: 'Digit2',
+    poly: 'Digit3',
+};
+
+export const shapeForCode = (code: string): ZoneShape | null =>
+    (Object.keys(ZONE_SHAPE_KEYS) as ZoneShape[]).find(
+        (s) => ZONE_SHAPE_KEYS[s] === code
+    ) ?? null;
