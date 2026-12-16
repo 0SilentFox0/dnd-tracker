@@ -44,26 +44,28 @@ function PanelSkeleton({
 
 /** Same frame as `HudFormPage` + `HudForm`: head, tab rail or bar, field panel, optional preview aside and actions */
 export function FormPageSkeleton({
-    tabs = {},
+    tabs = 5,
+    stretchTabs = false,
+    layout = 'rail',
     width = 'wide',
     chrome = {},
-    actions = {},
+    actions = 1,
     panel = {},
     intro,
+    actionsInHead = false,
     className,
 }: {
-    tabs?: { count?: number; layout?: 'rail' | 'tabs'; stretch?: boolean };
+    tabs?: number;
+    layout?: 'rail' | 'tabs';
+    stretchTabs?: boolean;
     width?: 'wide' | 'narrow';
     chrome?: { back?: boolean; side?: boolean; lead?: boolean };
-    actions?: { count?: number; inHead?: boolean };
+    actions?: number;
     panel?: { sections?: number; fields?: number };
     intro?: ReactNode;
+    actionsInHead?: boolean;
     className?: string;
 }) {
-    const { count: tabCount = 5, layout = 'rail', stretch = false } = tabs;
-
-    const { count: actionCount = 1, inHead: actionsInHead = false } = actions;
-
     const { back = false, side = false, lead = false } = chrome;
 
     const { sections = 2, fields = 6 } = panel;
@@ -72,14 +74,14 @@ export function FormPageSkeleton({
 
     const wide = width === 'wide';
 
-    const tabBones = Array.from({ length: tabCount }, (_, i) => (
+    const tabBones = Array.from({ length: tabs }, (_, i) => (
         <Bone
             key={i}
             slot="skeleton-form-tab"
             className={cn(
                 'h-10 w-28 shrink-0',
                 layout === 'rail' && 'xl:w-full',
-                stretch && 'sm:w-auto sm:flex-1'
+                stretchTabs && 'sm:w-auto sm:flex-1'
             )}
         />
     ));
@@ -102,7 +104,7 @@ export function FormPageSkeleton({
                 }}
                 actions={
                     <>
-                        {Array.from({ length: actionCount }, (_, i) => (
+                        {Array.from({ length: actions }, (_, i) => (
                             <Bone
                                 key={i}
                                 slot="skeleton-form-action"

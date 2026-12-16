@@ -10,7 +10,7 @@ const count = (c: HTMLElement, slot: string) =>
     c.querySelectorAll(`[data-slot="${slot}"]`).length;
 
 it('rail layout: tab rail, panel fields, preview aside', () => {
-    const { container } = render(<FormPageSkeleton tabs={{ count: 6 }} chrome={{ back: true, side: true }} />);
+    const { container } = render(<FormPageSkeleton tabs={6} chrome={{ back: true, side: true }} />);
 
     expect(container.querySelector('[role="status"]')?.getAttribute('aria-busy')).toBe('true');
     expect(count(container, 'hud-tabs-list')).toBe(1);
@@ -20,7 +20,7 @@ it('rail layout: tab rail, panel fields, preview aside', () => {
 });
 
 it('tabs layout without side: no aside, no rail', () => {
-    const { container } = render(<FormPageSkeleton tabs={{ count: 4, layout: 'tabs' }} chrome={{ lead: true }} />);
+    const { container } = render(<FormPageSkeleton layout="tabs" chrome={{ lead: true }} tabs={4} />);
 
     expect(count(container, 'hud-tabs-list')).toBe(0);
     expect(count(container, 'skeleton-form-tab')).toBe(4);
@@ -29,7 +29,7 @@ it('tabs layout without side: no aside, no rail', () => {
 });
 
 it('narrow width drops the wide grid', () => {
-    const { container } = render(<FormPageSkeleton width="narrow" tabs={{ layout: 'tabs' }} />);
+    const { container } = render(<FormPageSkeleton width="narrow" layout="tabs" />);
 
     expect(container.querySelectorAll('.hud-form-wide')).toHaveLength(0);
 });
