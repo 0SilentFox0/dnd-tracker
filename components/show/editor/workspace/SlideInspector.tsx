@@ -17,7 +17,11 @@ import type { SlideMenuActions } from '../menu/slide-menu-items';
 import { SlideMenu } from '../menu/SlideMenu';
 
 import { Button } from '@/components/ui/button';
-import type { DeckDraftAction, SlidePatch } from '@/lib/utils/show/deck-draft';
+import {
+    type DeckDraftAction,
+    patchSlide,
+    type SlidePatch,
+} from '@/lib/utils/show/deck-draft';
 import type { Slide } from '@/types/show';
 
 export interface SlideInspectorProps {
@@ -65,7 +69,7 @@ function InspectorForm({
 
     const [staged, setStaged] = useState<SlidePatch>({});
 
-    const shown: Slide = live ? slide : { ...slide, ...staged };
+    const shown: Slide = live ? slide : patchSlide(slide, staged);
 
     const dispatchLook: Dispatch<DeckDraftAction> = (action) => {
         if (live || action.type !== 'update' || action.id !== slide.id)

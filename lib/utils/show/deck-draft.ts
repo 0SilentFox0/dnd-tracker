@@ -79,7 +79,7 @@ function rebaseOnSaved(
     return changed ? { ...state, slides } : state;
 }
 
-function patchSlide(slide: Slide, patch: SlidePatch): Slide {
+export function patchSlide(slide: Slide, patch: SlidePatch): Slide {
     const next = { ...slide, ...patch } as Slide & Record<string, unknown>;
 
     for (const key of Object.keys(patch))

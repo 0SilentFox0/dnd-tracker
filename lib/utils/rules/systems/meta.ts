@@ -38,6 +38,7 @@ export type PackKey =
     | 'contentTransfer'
     | 'story'
     | 'mapStamps'
+    | 'showEditor'
     | 'worldLocation'
     | 'richPage'
     | 'battle'
