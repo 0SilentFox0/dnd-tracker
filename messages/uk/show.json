@@ -68,6 +68,10 @@
     "moveRight": "Посунути вправо",
     "remove": "Видалити слайд"
   },
+  "workspace": {
+    "removed": "Слайд видалено",
+    "undo": "Скасувати"
+  },
   "addSlides": {
     "partial": "Додано {added} з {picked}: у наборі максимум {max} слайдів",
     "images": "Додати картинки",

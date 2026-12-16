@@ -1,3 +1,4 @@
+import { clamp } from '@/lib/utils/common/clamp';
 import type { Slide } from '@/types/show';
 
 export interface DeckDraft {
@@ -6,7 +7,10 @@ export interface DeckDraft {
 }
 
 type SlidePatch = Partial<
-    Pick<Slide, 'title' | 'caption' | 'text' | 'trackId' | 'puzzle' | 'audience'>
+    Pick<
+        Slide,
+        'title' | 'caption' | 'text' | 'trackId' | 'puzzle' | 'audience'
+    >
 >;
 
 export type DeckDraftAction =
@@ -16,6 +20,7 @@ export type DeckDraftAction =
     | { type: 'add'; slides: Slide[] }
     | { type: 'remove'; id: string }
     | { type: 'move'; id: string; dir: -1 | 1 }
+    | { type: 'moveTo'; id: string; index: number }
     | { type: 'update'; id: string; patch: SlidePatch };
 
 export const newSlideId = () => `slide-${crypto.randomUUID()}`;
@@ -108,6 +113,22 @@ export function deckDraftReducer(
             const slides = [...state.slides];
 
             [slides[at], slides[to]] = [slides[to], slides[at]];
+
+            return { ...state, slides };
+        }
+
+        case 'moveTo': {
+            const at = state.slides.findIndex((s) => s.id === action.id);
+
+            const to = clamp(action.index, 0, state.slides.length - 1);
+
+            if (at === -1 || at === to) return state;
+
+            const slides = [...state.slides];
+
+            const [moved] = slides.splice(at, 1);
+
+            slides.splice(to, 0, moved);
 
             return { ...state, slides };
         }

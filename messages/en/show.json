@@ -68,6 +68,10 @@
     "moveRight": "Move right",
     "remove": "Delete slide"
   },
+  "workspace": {
+    "removed": "Slide removed",
+    "undo": "Undo"
+  },
   "addSlides": {
     "partial": "Added {added} of {picked}: a deck holds at most {max} slides",
     "images": "Add images",

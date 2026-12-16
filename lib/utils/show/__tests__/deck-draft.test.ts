@@ -223,4 +223,59 @@ describe('puzzle-слайд', () => {
             )
         ).toBe(false);
     });
+
+    describe('moveTo', () => {
+        const ids = (d: DeckDraft) => d.slides.map((x) => x.id);
+
+        it('moves forward and backward', () => {
+            expect(
+                ids(
+                    deckDraftReducer(draft, {
+                        type: 'moveTo',
+                        id: 'a',
+                        index: 2,
+                    })
+                )
+            ).toEqual(['b', 'c', 'a']);
+            expect(
+                ids(
+                    deckDraftReducer(draft, {
+                        type: 'moveTo',
+                        id: 'c',
+                        index: 0,
+                    })
+                )
+            ).toEqual(['c', 'a', 'b']);
+        });
+
+        it('clamps the index', () => {
+            expect(
+                ids(
+                    deckDraftReducer(draft, {
+                        type: 'moveTo',
+                        id: 'c',
+                        index: -5,
+                    })
+                )
+            ).toEqual(['c', 'a', 'b']);
+            expect(
+                ids(
+                    deckDraftReducer(draft, {
+                        type: 'moveTo',
+                        id: 'a',
+                        index: 99,
+                    })
+                )
+            ).toEqual(['b', 'c', 'a']);
+        });
+
+        it('is a referential no-op for unknown id or same index', () => {
+            expect(
+                deckDraftReducer(draft, { type: 'moveTo', id: 'x', index: 1 })
+            ).toBe(draft);
+            expect(
+                deckDraftReducer(draft, { type: 'moveTo', id: 'b', index: 1 })
+            ).toBe(draft);
+        });
+    });
 });

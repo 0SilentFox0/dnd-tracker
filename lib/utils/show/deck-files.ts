@@ -22,3 +22,13 @@ export function isUnsupportedSlideFile(
 
     return file.type !== '' && !file.type.startsWith('image/');
 }
+
+export function takeWithinLimit<T>(
+    picked: T[],
+    count: number,
+    max: number
+): { files: T[]; cut: boolean } {
+    const files = picked.slice(0, Math.max(max - count, 0));
+
+    return { files, cut: files.length < picked.length };
+}
