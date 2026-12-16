@@ -5,39 +5,57 @@ import type { DmBlockId } from '@/lib/utils/battle/dm-tools';
 
 export type DmLayoutBlockId = Exclude<DmBlockId, 'map'>;
 
+export type DmTab = DmLayoutBlockId | 'log';
+
+export const DM_TABS: readonly DmTab[] = [
+    'battle',
+    'party',
+    'atmosphere',
+    'sound',
+    'log',
+];
+
 export interface DmToolsLayout {
-    drawerOpen: boolean;
-    paletteOpen: boolean;
-    blocks: Record<DmLayoutBlockId, boolean>;
+    activeTab: DmTab;
+    backTab: DmTab;
 }
 
-const DEFAULTS: DmToolsLayout = {
-    drawerOpen: true,
-    paletteOpen: true,
-    blocks: { battle: true, party: true, atmosphere: false, sound: false },
-};
+const DEFAULTS: DmToolsLayout = { activeTab: 'battle', backTab: 'battle' };
 
-const flag = (value: unknown, fallback: boolean) =>
-    typeof value === 'boolean' ? value : fallback;
+const isTab = (value: unknown): value is DmTab =>
+    DM_TABS.includes(value as DmTab);
+
+// pre-tabs state stored one open flag per block; the first open block becomes the tab
+function legacyTab(blocks: unknown): DmTab | undefined {
+    if (typeof blocks !== 'object' || blocks === null) return undefined;
+
+    const flags = blocks as Partial<Record<DmLayoutBlockId, unknown>>;
+
+    return DM_TABS.find((id) => id !== 'log' && flags[id as DmLayoutBlockId] === true);
+}
 
 function parse(raw: string | null): DmToolsLayout {
     if (!raw) return DEFAULTS;
 
     try {
-        const data = JSON.parse(raw) as Partial<DmToolsLayout> | null;
+        const data = JSON.parse(raw) as {
+            activeTab?: unknown;
+            backTab?: unknown;
+            blocks?: unknown;
+        } | null;
 
-        const blocks: Partial<Record<DmLayoutBlockId, unknown>> =
-            data?.blocks ?? {};
+        const activeTab = isTab(data?.activeTab)
+            ? data.activeTab
+            : (legacyTab(data?.blocks) ?? DEFAULTS.activeTab);
 
         return {
-            drawerOpen: flag(data?.drawerOpen, DEFAULTS.drawerOpen),
-            paletteOpen: flag(data?.paletteOpen, DEFAULTS.paletteOpen),
-            blocks: {
-                battle: flag(blocks.battle, DEFAULTS.blocks.battle),
-                party: flag(blocks.party, DEFAULTS.blocks.party),
-                atmosphere: flag(blocks.atmosphere, DEFAULTS.blocks.atmosphere),
-                sound: flag(blocks.sound, DEFAULTS.blocks.sound),
-            },
+            activeTab,
+            backTab:
+                isTab(data?.backTab) && data.backTab !== 'log'
+                    ? data.backTab
+                    : activeTab === 'log'
+                      ? DEFAULTS.backTab
+                      : activeTab,
         };
     } catch {
         return DEFAULTS;
@@ -49,22 +67,17 @@ const layoutStore = createStorageValue('dm-tools-layout', DEFAULTS, {
     serialize: JSON.stringify,
 });
 
+function setActiveTab(activeTab: DmTab) {
+    const { activeTab: current, backTab } = layoutStore.get();
+
+    layoutStore.set({
+        activeTab,
+        backTab: activeTab === 'log' && current !== 'log' ? current : backTab,
+    });
+}
+
 export function useDmToolsLayout() {
     const layout = useStorageValue(layoutStore, DEFAULTS);
 
-    return {
-        ...layout,
-        setDrawerOpen: (drawerOpen: boolean) =>
-            layoutStore.set({ ...layoutStore.get(), drawerOpen }),
-        setPaletteOpen: (paletteOpen: boolean) =>
-            layoutStore.set({ ...layoutStore.get(), paletteOpen }),
-        toggleBlock: (id: DmLayoutBlockId) => {
-            const current = layoutStore.get();
-
-            layoutStore.set({
-                ...current,
-                blocks: { ...current.blocks, [id]: !current.blocks[id] },
-            });
-        },
-    };
+    return { ...layout, setActiveTab };
 }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Settings, Sparkles } from 'lucide-react';
+import { EyeOff, Settings, Sparkles } from 'lucide-react';
 
 import { BattlePlayerViewToggle } from '../BattlePlayerViewToggle';
 
@@ -18,6 +18,7 @@ import {
     type BattleViewMode,
     MAP_TAB,
     type MobileBattleTab,
+    toggleHudAll,
     useBattleSceneData,
     useFxEnabled,
 } from '@/lib/hooks/battle';
@@ -156,6 +157,15 @@ export function BattleSettingsButton({
                     </HudIconButton>
                     <BattlePlayerViewToggle className="size-10" />
                 </section>
+                {view && (
+                    <HudButton
+                        onClick={toggleHudAll}
+                        className={cn(LINK, 'gap-2')}
+                    >
+                        <EyeOff className="size-4" aria-hidden />
+                        {t('hideHud')}
+                    </HudButton>
+                )}
                 {onOpenReserve && hasMap && reserve.length > 0 && (
                     <HudButton
                         data-tour="battle.reserve"

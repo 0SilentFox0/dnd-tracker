@@ -59,15 +59,21 @@ export function ToolTile({
             className={cn(
                 compact
                     ? 'hud-tool-cell pointer-coarse:min-h-0'
-                    : 'flex min-h-9 flex-1 items-center justify-center gap-2 rounded-lg border border-transparent px-2 text-sm',
+                    : 'hud-tile flex min-h-12 min-w-[calc(50%-0.25rem)] flex-1 items-center justify-center gap-2.5 px-3 text-base',
                 active
                     ? 'hud-frame-lit'
                     : !compact &&
-                          'bg-[color-mix(in_srgb,var(--hud-bone)_5%,transparent)] text-[var(--ink)]',
+                          'bg-[color-mix(in_srgb,var(--palette-panel-2)_58%,transparent)] text-hud-ink',
                 danger && !active && 'text-hud-danger hover:bg-hud-danger/15'
             )}
         >
-            <Icon aria-hidden className={cn(!compact && 'size-4 shrink-0')} />
+            <Icon
+                aria-hidden
+                className={cn(
+                    !compact && 'size-6 shrink-0',
+                    !compact && !active && 'text-hud-accent'
+                )}
+            />
             {!compact && <span className="min-w-0 truncate">{name}</span>}
             {!!badge && (
                 <span className="rounded-sm bg-hud-accent px-1.5 text-xs font-bold text-hud-accent-ink">

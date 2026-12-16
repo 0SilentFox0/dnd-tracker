@@ -6,7 +6,7 @@ import { HUD_GLASS, HudIconButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import {
     useBattleSceneData,
-    useDmToolsLayout,
+    useHudBlock,
     usePhoneDmDrawer,
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
@@ -28,15 +28,14 @@ export function DmReopenButton({
         viewer: { isDM, readOnly },
     } = useBattleSceneData();
 
-    const layout = useDmToolsLayout();
-
     const phoneDrawer = usePhoneDmDrawer();
 
-    const drawerOpen = phone ? phoneDrawer.open : layout.drawerOpen;
+    const dmBlock = useHudBlock('dm');
 
-    const setDrawerOpen = phone ? phoneDrawer.setOpen : layout.setDrawerOpen;
+    // on desktop the panel never closes: it folds to its tab strip, so only a covering sheet hides it
+    const hidden = phone ? phoneDrawer.open && !covered : !covered;
 
-    if (!isDM || readOnly || (drawerOpen && !covered)) return null;
+    if (!isDM || readOnly || (!phone && dmBlock.allHidden) || hidden) return null;
 
     return (
         <HudIconButton
@@ -47,7 +46,8 @@ export function DmReopenButton({
             onClick={() => {
                 if (covered) onReveal?.();
 
-                setDrawerOpen(true);
+                if (phone) phoneDrawer.setOpen(true);
+                else if (dmBlock.collapsed) dmBlock.toggle();
             }}
             className={cn(
                 HUD_GLASS,

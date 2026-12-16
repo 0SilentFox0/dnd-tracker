@@ -7,7 +7,7 @@ import {
     screen,
     waitFor,
 } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type HudTab, HudTabs } from '@/components/hud/form';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
@@ -281,5 +281,43 @@ describe('HudTabs rail', () => {
         expect(document.querySelector('[data-tab-id="b"]')?.textContent).toBe(
             'B'
         );
+    });
+
+    it('panel variant: lit active tab, icon-only compact strip reports every click', () => {
+        const onValueChange = vi.fn();
+
+        const tabs = [
+            { id: 'a', label: 'Перший', content: <p>тіло А</p> },
+            { id: 'b', label: 'Другий', content: <p>тіло Б</p> },
+        ];
+
+        const { rerender } = render(
+            <HudTabs
+                tabs={tabs}
+                value="a"
+                onValueChange={onValueChange}
+                styles={{ variant: 'panel' }}
+            />
+        );
+
+        expect(
+            screen.getByRole('tab', { name: 'Перший' }).className
+        ).toContain('hud-frame-lit');
+        expect(screen.getByText('тіло А')).toBeTruthy();
+
+        rerender(
+            <HudTabs
+                tabs={tabs}
+                value="a"
+                onValueChange={onValueChange}
+                styles={{ variant: 'panel', compact: true }}
+            />
+        );
+
+        expect(screen.queryByText('тіло А')).toBeNull();
+
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Перший' }));
+
+        expect(onValueChange).toHaveBeenCalledWith('a');
     });
 });

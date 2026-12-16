@@ -420,12 +420,21 @@
   },
   "blocks": {
     "battle": "Battle",
-    "party": "Participants",
+    "party": "Party",
     "map": "Map",
     "atmosphere": "Atmosphere",
-    "sound": "Sound"
+    "sound": "Sound",
+    "log": "Log"
+  },
+  "heads": {
+    "battle": "Battle control",
+    "party": "Participants",
+    "atmosphere": "Atmosphere",
+    "sound": "Sound and music",
+    "log": "Event log"
   },
   "drawer": {
+    "actionSet": "Action set",
     "title": "DM tools",
     "hide": "Hide",
     "reopen": "DM tools",

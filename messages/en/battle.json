@@ -123,6 +123,7 @@
     "connected": "Connected",
     "connecting": "Connecting",
     "toCampaign": "To campaign",
+    "hideHud": "Hide interface (H)",
     "help": "Battle help",
     "complete": "Complete",
     "nextTurn": "Next turn",
@@ -512,7 +513,9 @@
       "hero": "Hero",
       "dock": "Turn",
       "initiative": "Initiative",
-      "tools": "Tools"
+      "tools": "Tools",
+      "palette": "Palette",
+      "dm": "DM panel"
     },
     "hotkey": "H hides or shows the whole interface"
   },

@@ -35,6 +35,10 @@ import { DmToolsDrawer } from '../DmToolsDrawer';
 import '@/components/systems/registry';
 import { useDmParticipantActions } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import {
+    getHudVisibility,
+    resetHudVisibility,
+} from '@/lib/hooks/battle/scene/useHudVisibility';
 
 enableRealIntl();
 
@@ -83,6 +87,7 @@ const setMode = (mode: 'simple' | 'advanced') =>
 
 beforeEach(() => {
     localStorage.clear();
+    resetHudVisibility();
     planMock.pending = [];
     onOpenPlan.mockClear();
     planMock.reopen.mockClear();
@@ -91,41 +96,61 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('DmToolsDrawer', () => {
-    it('renders the four accordion blocks', () => {
+    it('renders the five tabs and shows the battle one first', () => {
         setup();
 
+        expect(
+            screen.getAllByRole('tab').map((el) => el.textContent)
+        ).toEqual(['Бій', 'Загін', 'Атмосфера', 'Звук', 'Журнал']);
         expect(
             [...document.querySelectorAll('[data-block]')].map((el) =>
                 el.getAttribute('data-block')
             )
-        ).toEqual(['battle', 'party', 'atmosphere', 'sound']);
+        ).toEqual(['battle']);
     });
 
-    it('hide closes the drawer and makes the content inert', () => {
+    it('switching a tab swaps the body and is remembered', () => {
         setup();
 
-        expect(panel().hasAttribute('inert')).toBe(false);
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Загін' }));
 
-        fireEvent.click(screen.getByRole('button', { name: 'Сховати' }));
-
-        expect(panel().hasAttribute('inert')).toBe(true);
+        expect(
+            document.querySelector('[data-block="party"]')
+        ).not.toBeNull();
         expect(
             JSON.parse(localStorage.getItem('dm-tools-layout') ?? '{}')
-                .drawerOpen
-        ).toBe(false);
+                .activeTab
+        ).toBe('party');
     });
 
-    it('Esc closes the drawer only when it comes from inside it', () => {
+    it('fold keeps only the tab icons; a click on any tab expands again', () => {
+        setup();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Сховати: Панель ДМ' })
+        );
+
+        expect(getHudVisibility().collapsed.dm).toBe(true);
+        expect(document.querySelector('[data-block]')).toBeNull();
+        expect(screen.getAllByRole('tab')).toHaveLength(5);
+
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Бій' }));
+
+        expect(getHudVisibility().collapsed.dm).toBe(false);
+        expect(document.querySelector('[data-block="battle"]')).not.toBeNull();
+    });
+
+    it('Esc folds the panel only when it comes from inside it', () => {
         setup();
 
         fireEvent.keyDown(document, { key: 'Escape' });
         fireEvent.keyDown(window, { key: 'Escape' });
 
-        expect(panel().hasAttribute('inert')).toBe(false);
+        expect(getHudVisibility().collapsed.dm).toBeFalsy();
 
         fireEvent.keyDown(panel(), { key: 'Escape' });
 
-        expect(panel().hasAttribute('inert')).toBe(true);
+        expect(getHudVisibility().collapsed.dm).toBe(true);
     });
 
     it('Esc inside the drawer still reaches window listeners (spell aim cancel)', () => {

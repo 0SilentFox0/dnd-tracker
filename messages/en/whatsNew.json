@@ -1,4 +1,8 @@
 {
+  "2026-12-16-battle-hud-frames": {
+    "title": "New battle interface",
+    "body": "Framed battle panels, a hero medallion with HP and a hexagonal actions button. The DM panel now has tabs (Battle, Party, Atmosphere, Sound, Log) and folds to a row of icons. The H key hides the whole interface."
+  },
   "2026-12-15-move-outline-color": {
     "title": "Move outline colour",
     "body": "The DM picks the turn outline colour on the map, shared by all players."

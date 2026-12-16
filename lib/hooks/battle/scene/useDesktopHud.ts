@@ -2,8 +2,14 @@
 
 import { useCallback, useRef } from 'react';
 
-import { useDmToolsLayout } from '@/lib/hooks/battle/dm/useDmToolsLayout';
+import { useHudBlock } from '@/lib/hooks/battle/scene/useHudVisibility';
 import { useSceneDrawers } from '@/lib/hooks/battle/scene/useSceneDrawers';
+
+const SIDE_SHEET_W = 340;
+
+const DM_PANEL_W = 392;
+
+const DM_STRIP_W = 264;
 
 export function useDesktopHud(
     log: Parameters<typeof useSceneDrawers>[0],
@@ -34,9 +40,15 @@ export function useDesktopHud(
     const sideOpen =
         active !== null && !(active === 'reserve' && reserveCount === 0);
 
-    const { drawerOpen } = useDmToolsLayout();
+    const dm = useHudBlock('dm');
 
-    const hudSideOpen = sideOpen || (dmActive && drawerOpen);
+    const sideWidth = sideOpen
+        ? SIDE_SHEET_W
+        : dmActive && !dm.allHidden
+          ? dm.collapsed
+              ? DM_STRIP_W
+              : DM_PANEL_W
+          : 0;
 
-    return { rootRef, bindColumn, drawers, sideOpen, hudSideOpen };
+    return { rootRef, bindColumn, drawers, sideOpen, sideWidth };
 }

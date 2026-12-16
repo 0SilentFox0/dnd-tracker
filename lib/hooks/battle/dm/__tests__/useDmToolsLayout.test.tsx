@@ -12,14 +12,10 @@ afterEach(() => {
 const load = async () =>
     (await import('@/lib/hooks/battle/dm/useDmToolsLayout')).useDmToolsLayout;
 
-const DEFAULTS = {
-    drawerOpen: true,
-    paletteOpen: true,
-    blocks: { battle: true, party: true, atmosphere: false, sound: false },
-};
+const DEFAULTS = { activeTab: 'battle', backTab: 'battle' };
 
 describe('useDmToolsLayout', () => {
-    it('starts with defaults', async () => {
+    it('starts on the battle tab', async () => {
         const useDmToolsLayout = await load();
 
         expect(renderHook(() => useDmToolsLayout()).result.current).toMatchObject(
@@ -27,29 +23,41 @@ describe('useDmToolsLayout', () => {
         );
     });
 
-    it('persists toggles across remount', async () => {
+    it('persists the tab across remount and remembers where the log was opened from', async () => {
         const useDmToolsLayout = await load();
 
         const first = renderHook(() => useDmToolsLayout());
 
-        act(() => first.result.current.setDrawerOpen(false));
-        act(() => first.result.current.setPaletteOpen(false));
-        act(() => first.result.current.toggleBlock('sound'));
+        act(() => first.result.current.setActiveTab('party'));
+        act(() => first.result.current.setActiveTab('log'));
         first.unmount();
 
         expect(renderHook(() => useDmToolsLayout()).result.current).toMatchObject(
-            {
-                drawerOpen: false,
-                paletteOpen: false,
-                blocks: { ...DEFAULTS.blocks, sound: true },
-            }
+            { activeTab: 'log', backTab: 'party' }
         );
-        expect(JSON.parse(localStorage.getItem('dm-tools-layout') ?? '')).toMatchObject({
-            drawerOpen: false,
-        });
+        expect(
+            JSON.parse(localStorage.getItem('dm-tools-layout') ?? '')
+        ).toMatchObject({ activeTab: 'log', backTab: 'party' });
     });
 
-    it('bad JSON gives defaults; partial data is completed', async () => {
+    it('migrates the pre-tabs block flags to the first open block', async () => {
+        localStorage.setItem(
+            'dm-tools-layout',
+            JSON.stringify({
+                drawerOpen: false,
+                paletteOpen: false,
+                blocks: { battle: false, party: false, sound: true },
+            })
+        );
+
+        const useDmToolsLayout = await load();
+
+        expect(
+            renderHook(() => useDmToolsLayout()).result.current
+        ).toMatchObject({ activeTab: 'sound' });
+    });
+
+    it('bad JSON and unknown tabs give defaults', async () => {
         localStorage.setItem('dm-tools-layout', '{nope');
 
         const useDmToolsLayout = await load();
@@ -61,15 +69,12 @@ describe('useDmToolsLayout', () => {
         vi.resetModules();
         localStorage.setItem(
             'dm-tools-layout',
-            JSON.stringify({ paletteOpen: false, blocks: { sound: 'x' } })
+            JSON.stringify({ activeTab: 'nope', blocks: { sound: 'x' } })
         );
 
         const again = await load();
 
-        expect(renderHook(() => again()).result.current).toMatchObject({
-            ...DEFAULTS,
-            paletteOpen: false,
-        });
+        expect(renderHook(() => again()).result.current).toMatchObject(DEFAULTS);
     });
 
     it('keeps working in memory when storage throws', async () => {
@@ -81,8 +86,8 @@ describe('useDmToolsLayout', () => {
 
         const { result } = renderHook(() => useDmToolsLayout());
 
-        act(() => result.current.toggleBlock('atmosphere'));
+        act(() => result.current.setActiveTab('atmosphere'));
 
-        expect(result.current.blocks.atmosphere).toBe(true);
+        expect(result.current.activeTab).toBe('atmosphere');
     });
 });
