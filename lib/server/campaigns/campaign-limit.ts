@@ -8,6 +8,16 @@ export const MAX_OWNED_CAMPAIGNS = 1;
 
 export const CAMPAIGN_LIMIT_ERROR = 'errors.campaignLimit';
 
+export function countOwnedCampaigns(userId: string): Promise<number> {
+    return prisma.campaign.count({
+        where: {
+            dmUserId: userId,
+            kind: CampaignKind.CAMPAIGN,
+            demoOwnerId: null,
+        },
+    });
+}
+
 export async function canCreateCampaign(userId: string): Promise<boolean> {
     const user = await prisma.user.findUnique({
         where: { id: userId },
@@ -16,13 +26,7 @@ export async function canCreateCampaign(userId: string): Promise<boolean> {
 
     if (user && isAdmin(user)) return true;
 
-    const owned = await prisma.campaign.count({
-        where: {
-            dmUserId: userId,
-            kind: CampaignKind.CAMPAIGN,
-            demoOwnerId: null,
-        },
-    });
+    const owned = await countOwnedCampaigns(userId);
 
     return owned < MAX_OWNED_CAMPAIGNS;
 }
