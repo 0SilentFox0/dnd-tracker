@@ -10,6 +10,19 @@ let pathname = '/campaigns/c1';
 
 vi.mock('next/navigation', () => ({ usePathname: () => pathname }));
 
+const notifications = vi.hoisted(() => ({
+    data: undefined as unknown,
+    useNotifications: vi.fn(),
+}));
+
+vi.mock('@/lib/hooks/notifications', () => ({
+    useNotifications: (...args: unknown[]) => {
+        notifications.useNotifications(...args);
+
+        return { data: notifications.data };
+    },
+}));
+
 afterEach(cleanup);
 
 const groups = campaignRailGroups({
@@ -30,7 +43,8 @@ const rail = {
         expand: 'expand',
         collapse: 'collapse',
         skip: 'skip',
-    settings: 'settings',
+        settings: 'settings',
+        unread: 'new',
     },
     names: { overview: 'Overview', world: 'World', journal: 'Journal' },
 };
@@ -101,5 +115,55 @@ describe('CampaignRailFrame expansion', () => {
 
         expect(frame.style.getPropertyValue('--side-rail-w')).toBe('14rem');
         expect(screen.getByRole('link', { name: 'skip' }) ?? null).toBeTruthy();
+    });
+
+    it('DM rail never asks for notifications', () => {
+        pathname = '/campaigns/c1';
+        render(<CampaignRailFrame rail={rail} initialExpanded={false}>x</CampaignRailFrame>);
+
+        expect(notifications.useNotifications).toHaveBeenLastCalledWith('', {
+            enabled: false,
+        });
+    });
+
+    it('marks the player character entry when an item notification is unread', () => {
+        pathname = '/campaigns/c1';
+        notifications.data = [
+            { id: 'n1', type: 'item', refId: 'a1', href: '/h', createdAt: 'x' },
+        ];
+
+        const playerGroups = campaignRailGroups({
+            id: 'c1',
+            isDM: false,
+            context: { isTemplate: false, classesEnabled: false },
+            hasWorld: false,
+            acquaintancesEnabled: true,
+            demoCopy: false,
+        });
+
+        render(
+            <CampaignRailFrame
+                rail={{
+                    ...rail,
+                    groups: playerGroups,
+                    notifyCampaignId: 'c1',
+                    names: {
+                        ...rail.names,
+                        'my-character': 'Hero',
+                        acquaintances: 'People',
+                    },
+                }}
+                initialExpanded={false}
+            >
+                x
+            </CampaignRailFrame>
+        );
+
+        expect(screen.getAllByRole('link', { name: 'Hero · new' }).length).toBeGreaterThan(0);
+        expect(screen.getAllByRole('link', { name: 'People' }).length).toBeGreaterThan(0);
+        expect(notifications.useNotifications).toHaveBeenLastCalledWith('c1', {
+            enabled: true,
+        });
+        notifications.data = undefined;
     });
 });

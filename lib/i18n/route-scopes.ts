@@ -155,7 +155,7 @@ const SYSTEM_EDIT = [...EDITOR, 'contentTransfer'] as const;
 export const ROUTE_SCOPES = {
     list: ['campaigns'],
     new: ['campaigns'],
-    '[id]': ['dashboard', 'rules'],
+    '[id]': ['dashboard', 'characterSheet', 'abilityDisplay', 'rules'],
     '[id]/character': ['characterSheet', 'abilityDisplay', 'rules'],
     '[id]/character/draft': ['characterSheet', 'contentLibrary'],
     '[id]/character/new': ['characterSheet', 'contentLibrary'],
@@ -297,7 +297,19 @@ const SPELL_GROUP_EDIT_DROP = [
     ...PACKS.abilityDisplay,
 ] as const satisfies readonly Namespace[];
 
+/** The player hero card reads only the stats/rolls part of the sheet pack */
+const HERO_CARD_KEEP: readonly Namespace[] = [
+    'characterProfile',
+    'rest',
+    'skills',
+];
+
+const HERO_CARD_DROP = (PACKS.characterSheet as readonly Namespace[]).filter(
+    (ns) => !HERO_CARD_KEEP.includes(ns)
+);
+
 const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
+    '[id]': HERO_CARD_DROP,
     '[id]/dm/spells': SPELL_LIST_DROP,
     '[id]/dm/spells/[spellId]': SPELL_VIEW_DROP,
     '[id]/dm/spell-groups/[groupId]': SPELL_GROUP_EDIT_DROP,
@@ -310,6 +322,7 @@ const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
 };
 
 const ROUTE_SYSTEM_PAGE: Partial<Record<RouteKey, SystemScopeSlot>> = {
+    '[id]': 'dashboard',
     '[id]/character': 'character',
     '[id]/character/draft': 'draft',
     '[id]/character/new': 'draft',

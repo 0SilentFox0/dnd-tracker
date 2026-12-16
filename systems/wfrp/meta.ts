@@ -62,6 +62,7 @@ export const WFRP_META = {
         },
         pages: {
             character: ['wfrpDowntime', 'wfrpCorruption', 'wfrpCareers'],
+            dashboard: ['wfrpCorruption'],
             draft: ['wfrpCreation', 'wfrpStory'],
             dmCharacter: ['wfrpDowntime', 'wfrpCorruption'],
             dmCharacters: ['wfrpDowntime'],

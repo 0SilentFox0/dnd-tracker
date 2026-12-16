@@ -134,15 +134,15 @@ export function AbilityCard({
                 className="motion-press grid min-h-11 justify-items-center gap-1 px-1 pt-3.5 pb-3 hover:bg-hud-raised"
             >
                 {canRoll && <span className="sr-only">{t('roll')}: </span>}
-                <small className="hud-title flex max-w-full items-center gap-1.5 text-base text-hud-text lg:text-xl">
+                <small className="hud-title flex max-w-full items-center gap-1.5 text-base text-hud-text @4xl:text-xl">
                     {Icon && (
                         <Icon
                             aria-hidden
-                            className="size-5 shrink-0 text-hud-muted max-sm:hidden"
+                            className="size-5 shrink-0 text-hud-muted @max-md:hidden"
                         />
                     )}
-                    <span className="truncate max-sm:hidden">{label}</span>
-                    <span className="sm:hidden">
+                    <span className="truncate @max-md:hidden">{label}</span>
+                    <span className="@md:hidden">
                         {tg(`abilities.${a.key}.short`)}
                     </span>
                 </small>

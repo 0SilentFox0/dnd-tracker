@@ -1,25 +1,34 @@
 'use client';
 
+import { type CSSProperties, useMemo } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
-import type { DmDashboardData } from '@/types/campaigns';
+import { cn } from '@/lib/utils';
+import { revealMaskUrl } from '@/lib/utils/world/reveal-mask-svg';
+import type { WorldMapPreview } from '@/types/campaigns';
+
+const IMAGE = 'absolute inset-0 size-full object-cover';
 
 export function CampaignWorldPreview({
-    campaignId,
+    href,
     worldMap,
 }: {
-    campaignId: string;
-    worldMap: DmDashboardData['worldMap'];
+    href: string;
+    worldMap: WorldMapPreview | null;
 }) {
     const t = useTranslations('common');
 
     const tDashboard = useTranslations('dashboard');
 
+    const fog = worldMap?.fog;
+
+    const mask = useMemo(() => (fog ? revealMaskUrl(fog) : null), [fog]);
+
     return (
         <Link
-            href={`/campaigns/${campaignId}/dm/world`}
+            href={href}
             aria-label={
                 worldMap
                     ? `${t('gameNavigation.world')}: ${worldMap.name}`
@@ -41,18 +50,36 @@ export function CampaignWorldPreview({
                 </h2>
                 {worldMap ? (
                     <div className="hud-frame relative min-h-88 flex-1 overflow-hidden rounded-lg">
-                        <OptimizedImage
-                            src={worldMap.imageUrl}
-                            alt=""
-                            width={900}
-                            height={520}
-                            className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                            fallback={
-                                <span className="flex h-full items-center justify-center bg-hud-raised text-sm text-hud-muted">
-                                    {worldMap.name}
-                                </span>
-                            }
-                        />
+                        <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.02]">
+                            <OptimizedImage
+                                src={worldMap.imageUrl}
+                                alt=""
+                                width={900}
+                                height={520}
+                                className={cn(
+                                    IMAGE,
+                                    fog && 'blur-md brightness-50 saturate-50'
+                                )}
+                                fallback={
+                                    <span className="flex h-full items-center justify-center bg-hud-raised text-sm text-hud-muted">
+                                        {worldMap.name}
+                                    </span>
+                                }
+                            />
+                            {mask && (
+                                <OptimizedImage
+                                    src={worldMap.imageUrl}
+                                    alt=""
+                                    width={900}
+                                    height={520}
+                                    className={cn(IMAGE, 'world-preview-revealed')}
+                                    style={{ '--reveal-mask': mask } as CSSProperties}
+                                />
+                            )}
+                        </div>
+                        {fog && (
+                            <span aria-hidden className="world-preview-veil" />
+                        )}
                     </div>
                 ) : (
                     <div className="flex min-h-88 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-hud-rule bg-hud-page/30 px-4 text-center text-sm text-hud-muted">

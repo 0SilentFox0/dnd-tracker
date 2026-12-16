@@ -16,9 +16,11 @@ import {
     isRailHiddenRoute,
     shouldUseGameShell,
 } from '@/components/layout/game-shell-route';
+import { NOTIFICATION_RAIL_TYPES } from '@/lib/constants/notifications';
 import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
 import { RAIL_ICONS } from '@/lib/constants/rail-icons';
 import { BRAND, LANDING_PATH } from '@/lib/constants/site';
+import { useNotifications } from '@/lib/hooks/notifications';
 import type { Locale } from '@/lib/i18n/config';
 import { cn } from '@/lib/utils';
 import {
@@ -27,6 +29,8 @@ import {
     type RailEntry,
     type RailGroup,
 } from '@/lib/utils/campaigns/rail-model';
+import { hasUnread } from '@/lib/utils/notifications/select';
+import type { PlayerNotification } from '@/types/notifications';
 
 const persistExpanded = (value: boolean) => {
     document.cookie = `${RAIL_EXPANDED_COOKIE}=${value ? '1' : '0'}; path=/; max-age=31536000; samesite=lax`;
@@ -34,12 +38,14 @@ const persistExpanded = (value: boolean) => {
 
 const toView = (
     entry: RailEntry,
-    names: Record<string, string>
+    names: Record<string, string>,
+    notifications: PlayerNotification[] | undefined
 ): RailViewEntry => {
     const decorate = <T extends { key: string }>(e: T) => ({
         ...e,
         icon: RAIL_ICONS[e.key] ?? RAIL_ICONS.overview,
         label: names[e.key] ?? e.key,
+        unread: hasUnread(notifications, NOTIFICATION_RAIL_TYPES[e.key] ?? []),
     });
 
     return isFlyout(entry)
@@ -56,6 +62,7 @@ export function CampaignRailFrame({
         groups: RailGroup[];
         labels: RailLabels;
         names: Record<string, string>;
+        notifyCampaignId?: string;
     };
     initialExpanded: boolean;
     children: ReactNode;
@@ -70,9 +77,16 @@ export function CampaignRailFrame({
 
     const hidden = isRailHiddenRoute(pathname);
 
+    const { data: notifications } = useNotifications(
+        rail.notifyCampaignId ?? '',
+        { enabled: !!rail.notifyCampaignId }
+    );
+
     const view: RailViewGroup[] = rail.groups.map((g) => ({
         id: g.id,
-        entries: g.entries.map((e) => toView(e, rail.names)),
+        entries: g.entries.map((e) =>
+            toView(e, rail.names, notifications)
+        ),
     }));
 
     const props = {
