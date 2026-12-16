@@ -194,3 +194,10 @@ trader-wagon-open.webp,"Trader's wagon",settlement,vehicle,object,2,2,soft,rect:
 water-barrels-row.webp,"Barrel row",settlement,market,object,2,1,soft,rect:2x0.9,,"a row of ale barrels on a low rack.",2
 well-wishing.webp,"Fountain basin",settlement,water,object,1,1,soft,ellipse:0.9x0.9,,"a small round stone basin with water and coins at the bottom.",2
 tent-merchant.webp,"Merchant tent",settlement,market,object,2,2,soft,rect:1.8x1.8,1,"a large striped merchant tent with open flaps and rugs.",2
+roots-floor.webp,"Floor roots",dungeon,decor,decal,2,2,none,,,"thick twisted brown tree roots breaking through a round patch of light brown earth and pale cracked stone, with small pebbles around them.",2
+sewer-grate.webp,"Sewer grate",dungeon,decor,decal,1,1,none,,,"a round rusty iron sewer grate set in a stone floor with dark water glinting below the bars.",2
+drain-channel.webp,"Drain channel",dungeon,decor,decal,2,1,none,,,"a narrow stone drainage channel cut into the floor with a trickle of murky water and green slime on the edges.",2
+mine-rails.webp,"Mine rails",dungeon,decor,decal,2,1,none,,,"a straight piece of old mine cart track, two rusty iron rails on rotting wooden sleepers over packed dirt.",2
+ore-vein.webp,"Ore vein",dungeon,decor,decal,1,1,none,,,"a vein of glittering gold and silver ore running through dark rough rock, with small chipped fragments.",2
+pipe-broken.webp,"Broken pipe",dungeon,structure,object,2,1,soft,rect:2x0.5,,"a corroded iron pipe lying across the floor, snapped in the middle with a jagged end and rust stains.",2
+mine-cart.webp,"Mine cart",dungeon,vehicle,object,1,1,soft,rect:1x0.8,,"an old rusty iron mine cart on four small wheels, half filled with grey ore chunks, seen from above.",2

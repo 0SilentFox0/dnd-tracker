@@ -159,7 +159,14 @@
     "trader-wagon-open": "Trader's wagon",
     "water-barrels-row": "Barrel row",
     "well-wishing": "Fountain basin",
-    "tent-merchant": "Merchant tent"
+    "tent-merchant": "Merchant tent",
+    "roots-floor": "Floor roots",
+    "sewer-grate": "Sewer grate",
+    "drain-channel": "Drain channel",
+    "mine-rails": "Mine rails",
+    "ore-vein": "Ore vein",
+    "pipe-broken": "Broken pipe",
+    "mine-cart": "Mine cart"
   },
   "category": {
     "altar": "Altar",

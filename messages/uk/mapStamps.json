@@ -159,7 +159,14 @@
     "trader-wagon-open": "Візок торговця",
     "water-barrels-row": "Ряд бочок",
     "well-wishing": "Чаша фонтану",
-    "tent-merchant": "Намет торговця"
+    "tent-merchant": "Намет торговця",
+    "roots-floor": "Коріння в підлозі",
+    "sewer-grate": "Каналізаційна решітка",
+    "drain-channel": "Стічний жолоб",
+    "mine-rails": "Шахтні рейки",
+    "ore-vein": "Рудна жила",
+    "pipe-broken": "Зламана труба",
+    "mine-cart": "Вагонетка"
   },
   "category": {
     "altar": "Вівтар",
