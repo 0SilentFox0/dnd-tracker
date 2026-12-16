@@ -23,4 +23,5 @@ export {
     HUD_TILE,
     HUD_TOP_TILE,
 } from './surface';
+export { HudToolTile, type HudToolTileProps } from './tool/HudToolTile';
 export { WaitingNotice } from './WaitingNotice';

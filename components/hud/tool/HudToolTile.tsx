@@ -1,0 +1,106 @@
+'use client';
+
+import type { ReactNode } from 'react';
+
+import { HudButton } from '../HudButton';
+import type { PaletteIcon } from '../icons/battle/palette';
+
+import './hud-tool.css';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
+
+const TOOLTIP_DELAY_MS = 280;
+
+export interface HudToolTileProps {
+    label: { name: string; hint: string; hotkey?: string };
+    icon: PaletteIcon;
+    onClick(): void;
+    state?: {
+        active?: boolean;
+        disabled?: boolean;
+        disabledHint?: string;
+        danger?: boolean;
+    };
+    compact?: boolean;
+    badge?: number;
+    'data-tour'?: string;
+}
+
+export function HudToolTile({
+    label,
+    icon: Icon,
+    onClick,
+    state,
+    compact = false,
+    badge,
+    'data-tour': dataTour,
+}: HudToolTileProps) {
+    const { name, hotkey } = label;
+
+    const { active, disabled, disabledHint, danger } = state ?? {};
+
+    const button: ReactNode = (
+        <HudButton
+            onClick={onClick}
+            disabled={disabled}
+            aria-pressed={active}
+            aria-label={compact ? name : undefined}
+            data-tour={dataTour}
+            className={cn(
+                compact
+                    ? 'hud-tool-cell pointer-coarse:min-h-0'
+                    : 'hud-tile flex min-h-12 min-w-[calc(50%-0.25rem)] flex-1 items-center justify-center gap-2.5 px-3 text-base',
+                active
+                    ? 'hud-frame-lit'
+                    : !compact &&
+                          'bg-[color-mix(in_srgb,var(--palette-panel-2)_58%,transparent)] text-hud-ink',
+                danger && !active && 'text-hud-danger hover:bg-hud-danger/15'
+            )}
+        >
+            <Icon
+                aria-hidden
+                className={cn(
+                    !compact && 'size-6 shrink-0',
+                    !compact && !active && 'text-hud-accent'
+                )}
+            />
+            {!compact && <span className="min-w-0 truncate">{name}</span>}
+            {!!badge && (
+                <span className="rounded-sm bg-hud-accent px-1.5 text-xs font-bold text-hud-accent-ink">
+                    {badge}
+                </span>
+            )}
+        </HudButton>
+    );
+
+    const hint = disabled && disabledHint ? disabledHint : label.hint;
+
+    return (
+        <TooltipProvider delayDuration={TOOLTIP_DELAY_MS}>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    {disabled ? (
+                        <span className="inline-flex" tabIndex={0}>
+                            {button}
+                        </span>
+                    ) : (
+                        button
+                    )}
+                </TooltipTrigger>
+                <TooltipContent>
+                    {compact ? `${name} — ${hint}` : hint}
+                    {hotkey && (
+                        <kbd className="ml-2 rounded-sm border border-white/25 px-1.5 text-xs">
+                            {hotkey}
+                        </kbd>
+                    )}
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+    );
+}

@@ -7,6 +7,7 @@ import { Play } from 'lucide-react';
 import { FxLabPanel } from './FxLabPanel';
 
 import '@/components/battle/hud/battle-hud.css';
+import '@/components/hud/tool/hud-tool.css';
 import '@/components/fx/fx.css';
 import './fx-lab.css';
 import { AuraCanvas } from '@/components/fx/auras/AuraCanvas';

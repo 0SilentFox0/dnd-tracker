@@ -1,6 +1,7 @@
 'use client';
 
 import '@/components/battle/hud/battle-hud.css';
+import '@/components/hud/tool/hud-tool.css';
 import { BattleMap } from '@/components/battle/map/BattleMap';
 import { HudButton } from '@/components/hud';
 import { HudChipTabs, HudPanel } from '@/components/hud/page';

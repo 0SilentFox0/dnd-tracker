@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import '@/components/hud/hud.css';
 import '@/components/battle/hud/battle-hud.css';
+import '@/components/hud/tool/hud-tool.css';
 import { BattleSceneProvider } from '@/components/battle/scene/BattleSceneProvider';
 import { BattleScreen } from '@/components/battle/scene/BattleScreen';
 import { ErrorState, LoadingState } from '@/components/common/states';

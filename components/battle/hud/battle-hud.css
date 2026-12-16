@@ -33,7 +33,7 @@ html[data-palette="parchment"] .hud-glass {
   box-shadow: 0 10px 30px rgba(74, 61, 42, 0.25);
 }
 
-.hud-frame-panel, .hud-frame-lit, .hud-frame-next, .hud-frame-dock {
+.hud-frame-panel, .hud-frame-next, .hud-frame-dock {
   border: 0 solid transparent;
   border-radius: 0;
   background: none;
@@ -46,15 +46,6 @@ html[data-palette="parchment"] .hud-glass {
   color: var(--hud-text);
   filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--palette-art-shadow) 70%, transparent));
 }
-
-.hud-frame-lit {
-  border-image: var(--hud-fr-lit) 20 fill / 20px stretch;
-  color: var(--hud-lit-ink);
-  text-shadow: 0 0 10px color-mix(in srgb, var(--hud-ember) 50%, transparent);
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--hud-ember) 45%, transparent));
-}
-
-.hud-frame-lit:hover { filter: brightness(1.12) drop-shadow(0 0 9px color-mix(in srgb, var(--hud-ember) 55%, transparent)); }
 
 .hud-frame-next {
   border-image: var(--hud-fr-next) 50% 36 fill / 50% 36px stretch;
@@ -112,30 +103,6 @@ html[data-palette="parchment"] .hud-glass {
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--hud-line), transparent);
 }
-
-.hud-tool-cell {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--hud-cell, 48px);
-  height: var(--hud-cell, 48px);
-  padding: 0;
-  border: 0 solid transparent;
-  border-radius: 6px;
-  background: none;
-  color: var(--hud-ink);
-}
-
-.hud-tool-cell > svg:first-child {
-  width: calc(var(--hud-cell, 48px) * .56);
-  height: calc(var(--hud-cell, 48px) * .56);
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55));
-}
-
-.hud-tool-cell:hover:not(:disabled):not(.hud-frame-lit) { background: color-mix(in srgb, var(--hud-accent) 16%, transparent); }
-
-.hud-tool-cell.hud-frame-lit { color: var(--hud-lit-ink); border-radius: 0; }
 
 .hud-tool-handle {
   display: flex;
