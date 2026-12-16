@@ -36,7 +36,7 @@ export function SlideLookSection({
     slide: Slide;
     dispatch: Dispatch<DeckDraftAction>;
 }) {
-    const t = useTranslations('show');
+    const te = useTranslations('showEditor');
 
     if (!isImageSlide(slide) || slide.puzzle) return null;
 
@@ -61,14 +61,14 @@ export function SlideLookSection({
 
     return (
         <section className="flex flex-col gap-3">
-            <h3 className="hud-label">{t('look.title')}</h3>
+            <h3 className="hud-label">{te('look.title')}</h3>
             <HudSegmented
                 id={`${id}-fit`}
-                label={t('look.fit.label')}
+                label={te('look.fit.label')}
                 value={look.fit}
                 options={[
-                    { value: 'contain', label: t('look.fit.contain') },
-                    { value: 'cover', label: t('look.fit.cover') },
+                    { value: 'contain', label: te('look.fit.contain') },
+                    { value: 'cover', label: te('look.fit.cover') },
                 ]}
                 onValueChange={(fit) =>
                     update(
@@ -87,11 +87,11 @@ export function SlideLookSection({
             )}
             <HudSegmented<Burns>
                 id={`${id}-burns`}
-                label={t('look.kenBurns.label')}
+                label={te('look.kenBurns.label')}
                 value={look.kenBurns ?? 'off'}
                 options={BURNS.map((b) => ({
                     value: b.value,
-                    label: iconLabel(b.icon, t(`look.kenBurns.${b.value}`)),
+                    label: iconLabel(b.icon, te(`look.kenBurns.${b.value}`)),
                 }))}
                 onValueChange={(v) =>
                     update({ kenBurns: v === 'off' ? undefined : v })
@@ -99,27 +99,27 @@ export function SlideLookSection({
             />
             <HudSegmented
                 id={`${id}-pos`}
-                label={t('look.captionPos.label')}
+                label={te('look.captionPos.label')}
                 value={look.caption.pos}
                 options={(['bottom', 'top', 'center'] as const).map((v) => ({
                     value: v,
-                    label: t(`look.captionPos.${v}`),
+                    label: te(`look.captionPos.${v}`),
                 }))}
                 onValueChange={(pos) => caption({ pos })}
             />
             <HudSegmented
                 id={`${id}-align`}
-                label={t('look.captionAlign.label')}
+                label={te('look.captionAlign.label')}
                 value={look.caption.align}
                 options={(['start', 'center', 'end'] as const).map((v) => ({
                     value: v,
-                    label: t(`look.captionAlign.${v}`),
+                    label: te(`look.captionAlign.${v}`),
                 }))}
                 onValueChange={(align) => caption({ align })}
             />
             <SwitchField
                 id={`${id}-scrim`}
-                label={t('look.scrim')}
+                label={te('look.scrim')}
                 checked={look.caption.scrim}
                 onCheckedChange={(scrim) => caption({ scrim })}
             />

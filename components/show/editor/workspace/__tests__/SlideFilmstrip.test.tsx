@@ -50,7 +50,7 @@ const setup = (
 
 const openMenu = (i: number) =>
     fireEvent.pointerDown(
-        screen.getAllByRole('button', { name: 'show.workspace.thumbMenu' })[i],
+        screen.getAllByRole('button', { name: 'showEditor.workspace.thumbMenu' })[i],
         { button: 0, ctrlKey: false }
     );
 
@@ -59,7 +59,7 @@ describe('SlideFilmstrip', () => {
         const actions = setup('a', 'vertical');
 
         fireEvent.keyDown(
-            screen.getAllByRole('button', { name: 'show.workspace.thumbMenu' })[0],
+            screen.getAllByRole('button', { name: 'showEditor.workspace.thumbMenu' })[0],
             { key: 'ArrowDown', altKey: true }
         );
 
@@ -120,7 +120,7 @@ describe.each(['vertical', 'horizontal'] as const)(
             setup('a', orientation);
 
             const list = screen.getByRole('list', {
-                name: 'show.workspace.filmstrip',
+                name: 'showEditor.workspace.filmstrip',
             });
 
             const slot = screen.getByText('add-slot');
@@ -240,6 +240,6 @@ describe('SlideFilmstrip sorting', () => {
             />
         );
 
-        expect(screen.getAllByLabelText('show.slideMenu.hiddenMark')).toHaveLength(1);
+        expect(screen.getAllByLabelText('show.hiddenMark')).toHaveLength(1);
     });
 });

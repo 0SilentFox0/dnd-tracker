@@ -15,7 +15,7 @@ export function SlideDropZone({
     className?: string;
     children: ReactNode;
 }) {
-    const t = useTranslations('show');
+    const te = useTranslations('showEditor');
 
     return (
         <div
@@ -29,7 +29,7 @@ export function SlideDropZone({
             {children}
             {drop.over && (
                 <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-hud-panel/80 text-sm text-hud-accent-fg">
-                    {t('workspace.dropHere')}
+                    {te('workspace.dropHere')}
                 </div>
             )}
         </div>

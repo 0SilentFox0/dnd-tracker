@@ -27,6 +27,8 @@ export function DeckEditorHeader({
 }) {
     const t = useTranslations('show');
 
+    const te = useTranslations('showEditor');
+
     const { draft, dispatch, dirty, saving } = editor;
 
     const status = usePendingSaveStatus({ isPending: saving, failed: false });
@@ -58,7 +60,7 @@ export function DeckEditorHeader({
                 {nameMissing
                     ? t('deckEditor.nameRequired')
                     : dirty && !saving
-                      ? t('workspace.unsaved')
+                      ? te('workspace.unsaved')
                       : null}
             </span>
             <SaveButton

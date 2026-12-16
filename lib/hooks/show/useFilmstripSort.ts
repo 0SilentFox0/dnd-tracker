@@ -26,7 +26,7 @@ export function useFilmstripSort({
     dispatch: Dispatch<DeckDraftAction>;
     select(id: string): void;
 }) {
-    const t = useTranslations('show');
+    const te = useTranslations('showEditor');
 
     const reducedMotion = useReducedMotion();
 
@@ -69,24 +69,24 @@ export function useFilmstripSort({
 
         const announcements: Announcements = {
             onDragStart: ({ active }) =>
-                t('workspace.sort.pickedUp', params(active.id)),
+                te('workspace.sort.pickedUp', params(active.id)),
             onDragOver: ({ active, over }) =>
                 over
-                    ? t('workspace.sort.moved', params(over.id))
-                    : t('workspace.sort.pickedUp', params(active.id)),
+                    ? te('workspace.sort.moved', params(over.id))
+                    : te('workspace.sort.pickedUp', params(active.id)),
             onDragEnd: ({ active, over }) =>
-                t('workspace.sort.dropped', params(over?.id ?? active.id)),
+                te('workspace.sort.dropped', params(over?.id ?? active.id)),
             onDragCancel: ({ active }) =>
-                t('workspace.sort.cancelled', params(active.id)),
+                te('workspace.sort.cancelled', params(active.id)),
         };
 
         return {
             announcements,
             screenReaderInstructions: {
-                draggable: t('workspace.sort.instructions'),
+                draggable: te('workspace.sort.instructions'),
             },
         };
-    }, [ids, t]);
+    }, [ids, te]);
 
     return { sensors, ids, onDragEnd, accessibility, reducedMotion };
 }

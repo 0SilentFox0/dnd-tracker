@@ -96,7 +96,7 @@ describe('CopySlidesDialog', () => {
 
         fireEvent.click(screen.getByText('Other (1)'));
         fireEvent.click(screen.getAllByRole('checkbox')[0]);
-        fireEvent.click(screen.getByText('show.copySlides.submit'));
+        fireEvent.click(screen.getByText('showEditor.copySlides.submit'));
 
         await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
 
@@ -116,7 +116,7 @@ describe('CopySlidesDialog', () => {
         fireEvent.click(screen.getAllByRole('checkbox')[1]);
 
         expect(
-            (screen.getByText('show.copySlides.submit') as HTMLButtonElement)
+            (screen.getByText('showEditor.copySlides.submit') as HTMLButtonElement)
                 .disabled
         ).toBe(true);
     });

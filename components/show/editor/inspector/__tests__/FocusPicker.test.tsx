@@ -24,7 +24,7 @@ describe('FocusPicker', () => {
             />
         );
 
-        const el = screen.getByLabelText('show.look.focus');
+        const el = screen.getByLabelText('showEditor.look.focus');
 
         el.getBoundingClientRect = () =>
             ({ left: 100, top: 50, width: 400, height: 200 }) as DOMRect;
@@ -45,7 +45,7 @@ describe('FocusPicker', () => {
             />
         );
 
-        fireEvent.keyDown(screen.getByLabelText('show.look.focus'), {
+        fireEvent.keyDown(screen.getByLabelText('showEditor.look.focus'), {
             key: 'ArrowRight',
         });
 

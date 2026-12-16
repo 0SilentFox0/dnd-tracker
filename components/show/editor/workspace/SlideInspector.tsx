@@ -40,6 +40,8 @@ function InspectorForm({
 }: Omit<SlideInspectorProps, 'slide' | 'revision'> & { slide: Slide }) {
     const t = useTranslations('show');
 
+    const te = useTranslations('showEditor');
+
     const tc = useTranslations('common');
 
     const isText = slide.kind === 'text';
@@ -73,7 +75,7 @@ function InspectorForm({
     return (
         <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-                <h3 className="hud-label">{t('workspace.slideSection')}</h3>
+                <h3 className="hud-label">{te('workspace.slideSection')}</h3>
                 {actions.menu && (
                     <SlideMenu slide={slide} actions={actions.menu} />
                 )}
@@ -125,12 +127,12 @@ export function SlideInspector({
     revision = 0,
     ...rest
 }: SlideInspectorProps) {
-    const t = useTranslations('show');
+    const te = useTranslations('showEditor');
 
     if (!slide)
         return (
             <p className="p-4 text-sm text-hud-muted">
-                {t('workspace.inspectorEmpty')}
+                {te('workspace.inspectorEmpty')}
             </p>
         );
 

@@ -27,10 +27,12 @@ export interface SlideMenuActions {
 }
 
 type ShowT = ReturnType<typeof useTranslations<'show'>>;
+type EditorT = ReturnType<typeof useTranslations<'showEditor'>>;
 
 export function slideMenuItems(
     slide: Slide,
     t: ShowT,
+    te: EditorT,
     actions: SlideMenuActions,
     opts: {
         vertical?: boolean;
@@ -43,29 +45,29 @@ export function slideMenuItems(
 
     const items: (ActionsMenuItem | false)[] = [
         !!actions.duplicate && {
-            label: t('slideMenu.duplicate'),
+            label: te('slideMenu.duplicate'),
             icon: Copy,
             onSelect: () => actions.duplicate?.(id),
         },
         !!actions.replaceImage &&
             !!slide.imageUrl &&
             slide.kind !== 'text' && {
-                label: t('slideMenu.replaceImage'),
+                label: te('slideMenu.replaceImage'),
                 icon: ImageUp,
                 onSelect: () => opts.pickFile?.(),
             },
         !!actions.startFrom && {
-            label: t('slideMenu.startFrom'),
+            label: te('slideMenu.startFrom'),
             icon: Play,
             onSelect: () => actions.startFrom?.(id),
         },
         !!actions.copyTo && {
-            label: t('slideMenu.copyTo'),
+            label: te('slideMenu.copyTo'),
             icon: CopyPlus,
             onSelect: () => actions.copyTo?.(id),
         },
         !!actions.toggleHidden && {
-            label: t(slide.hidden ? 'slideMenu.unhide' : 'slideMenu.hide'),
+            label: te(slide.hidden ? 'slideMenu.unhide' : 'slideMenu.hide'),
             icon: slide.hidden ? Eye : EyeOff,
             onSelect: () => actions.toggleHidden?.(id),
         },

@@ -20,7 +20,7 @@ export function SlideCanvas({
     count: number;
     onStep(dir: -1 | 1): void;
 }) {
-    const t = useTranslations('show');
+    const te = useTranslations('showEditor');
 
     if (!slide) return null;
 
@@ -40,7 +40,7 @@ export function SlideCanvas({
                     )}
                     <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--palette-art-shadow)_75%,transparent)] px-1 text-[var(--stage-ink)]">
                         <HudIconButton
-                            aria-label={t('workspace.prev')}
+                            aria-label={te('workspace.prev')}
                             className="text-[var(--stage-ink)]"
                             disabled={index <= 0}
                             onClick={() => onStep(-1)}
@@ -51,10 +51,10 @@ export function SlideCanvas({
                             aria-live="polite"
                             className="min-w-14 text-center text-sm tabular-nums"
                         >
-                            {t('workspace.counter', { index: index + 1, count })}
+                            {te('workspace.counter', { index: index + 1, count })}
                         </span>
                         <HudIconButton
-                            aria-label={t('workspace.next')}
+                            aria-label={te('workspace.next')}
                             className="text-[var(--stage-ink)]"
                             disabled={index >= count - 1}
                             onClick={() => onStep(1)}

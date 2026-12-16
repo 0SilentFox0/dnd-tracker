@@ -25,6 +25,7 @@ describe('slideMenuItems', () => {
         const items = slideMenuItems(
             { id: 's2', kind: 'text', text: 'x' },
             t,
+            t,
             actions()
         );
 
@@ -32,14 +33,19 @@ describe('slideMenuItems', () => {
     });
 
     it('shows the unhide label for a hidden slide', () => {
-        const items = slideMenuItems({ ...image, hidden: true }, t, actions());
+        const items = slideMenuItems(
+            { ...image, hidden: true },
+            t,
+            t,
+            actions()
+        );
 
         expect(labels(items)).toContain('slideMenu.unhide');
         expect(labels(items)).not.toContain('slideMenu.hide');
     });
 
     it('disables move at the edges', () => {
-        const items = slideMenuItems(image, t, actions(), {
+        const items = slideMenuItems(image, t, t, actions(), {
             first: true,
             last: true,
         });
@@ -55,7 +61,7 @@ describe('slideMenuItems', () => {
 
         const pickFile = vi.fn();
 
-        const items = slideMenuItems(image, t, a, { pickFile });
+        const items = slideMenuItems(image, t, t, a, { pickFile });
 
         items.forEach((i) => i.onSelect?.({} as never));
 

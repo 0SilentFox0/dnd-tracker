@@ -18,29 +18,29 @@ export function SlideNotesField({
     onNotesChange(notes: string): void;
     onHiddenChange(hidden: boolean): void;
 }) {
-    const t = useTranslations('show');
+    const te = useTranslations('showEditor');
 
     return (
         <section className="flex flex-col gap-3">
-            <h3 className="hud-label">{t('during.title')}</h3>
+            <h3 className="hud-label">{te('during.title')}</h3>
             <SwitchField
                 id={`slide-hidden-${slide.id}`}
-                label={t('during.hidden')}
-                description={t('during.hiddenHint')}
+                label={te('during.hidden')}
+                description={te('during.hiddenHint')}
                 checked={!!slide.hidden}
                 onCheckedChange={onHiddenChange}
             />
             <div>
                 <Textarea
-                    aria-label={t('during.notes')}
-                    placeholder={t('during.notes')}
+                    aria-label={te('during.notes')}
+                    placeholder={te('during.notes')}
                     maxLength={SLIDE_NOTES_MAX}
                     rows={4}
                     value={notes}
                     onChange={(e) => onNotesChange(e.target.value)}
                 />
                 <p className="mt-1 text-xs text-hud-muted">
-                    {t('during.notesHint')}
+                    {te('during.notesHint')}
                 </p>
             </div>
         </section>

@@ -23,9 +23,11 @@ export function SlideMenu({
 }) {
     const t = useTranslations('show');
 
+    const te = useTranslations('showEditor');
+
     const [input, setInput] = useState<HTMLInputElement | null>(null);
 
-    const items = slideMenuItems(slide, t, actions, {
+    const items = slideMenuItems(slide, t, te, actions, {
         ...position,
         pickFile: () => input?.click(),
     });
@@ -36,12 +38,12 @@ export function SlideMenu({
                 <HiddenFileInput
                     ref={setInput}
                     accept={SLIDE_FILE_ACCEPT}
-                    inputLabel={t('slideMenu.replaceImage')}
+                    inputLabel={te('slideMenu.replaceImage')}
                     onFile={(file) => actions.replaceImage?.(slide.id, file)}
                 />
             )}
             <ActionsMenu
-                label={t('workspace.thumbMenu')}
+                label={te('workspace.thumbMenu')}
                 triggerSize="icon"
                 triggerClassName={triggerClassName}
                 actions={items}

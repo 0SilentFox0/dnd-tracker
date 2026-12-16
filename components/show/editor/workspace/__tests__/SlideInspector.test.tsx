@@ -93,7 +93,7 @@ describe('SlideInspector', () => {
             />
         );
 
-        expect(screen.getByText('show.workspace.inspectorEmpty')).toBeTruthy();
+        expect(screen.getByText('showEditor.workspace.inspectorEmpty')).toBeTruthy();
     });
 
     it('panel resyncs after an external reset and dispatches only the changed field', () => {
@@ -130,7 +130,7 @@ describe('SlideInspector', () => {
     it('hide switch dispatches hidden', () => {
         const { dispatch } = setup('panel');
 
-        fireEvent.click(screen.getByRole('switch', { name: 'show.during.hidden' }));
+        fireEvent.click(screen.getByRole('switch', { name: 'showEditor.during.hidden' }));
 
         expect(dispatch).toHaveBeenCalledWith({
             type: 'update',
@@ -158,7 +158,7 @@ describe('SlideInspector', () => {
         );
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'show.slideMenu.duplicate' })
+            screen.getByRole('button', { name: 'showEditor.slideMenu.duplicate' })
         );
 
         expect(dispatch).toHaveBeenCalledWith({ type: 'duplicate', id: 's1' });

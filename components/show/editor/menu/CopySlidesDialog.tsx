@@ -32,6 +32,8 @@ function CopyForm({
 }) {
     const t = useTranslations('show');
 
+    const te = useTranslations('showEditor');
+
     const notify = useNotify();
 
     const { data: decks = [] } = useDecks(campaignId);
@@ -53,7 +55,7 @@ function CopyForm({
             .filter((id) => checked.includes(id));
 
         if (await copy(target, { fromDeckId: source.deckId, slideIds })) {
-            void notify(t('slideMenu.copied', { count: slideIds.length }));
+            void notify(te('slideMenu.copied', { count: slideIds.length }));
             onClose();
         }
     };
@@ -63,23 +65,23 @@ function CopyForm({
             hud
             open
             onOpenChange={(open) => !open && onClose()}
-            title={t('copySlides.title')}
+            title={te('copySlides.title')}
             footer={
                 <Button
                     type="button"
                     disabled={!target || checked.length === 0 || pending}
                     onClick={() => void submit()}
                 >
-                    {t('copySlides.submit')}
+                    {te('copySlides.submit')}
                 </Button>
             }
         >
             <div className="flex flex-col gap-3">
                 <SelectField
-                    aria-label={t('copySlides.deck')}
+                    aria-label={te('copySlides.deck')}
                     value={target}
                     onValueChange={setTarget}
-                    placeholder={t('copySlides.deck')}
+                    placeholder={te('copySlides.deck')}
                     options={decks
                         .filter((d) => d.id !== source.deckId)
                         .map((d) => ({
@@ -89,10 +91,10 @@ function CopyForm({
                 />
                 {decks.every((d) => d.id === source.deckId) && (
                     <p className="text-sm text-hud-muted">
-                        {t('copySlides.none')}
+                        {te('copySlides.none')}
                     </p>
                 )}
-                <p className="hud-label">{t('copySlides.slides')}</p>
+                <p className="hud-label">{te('copySlides.slides')}</p>
                 <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
                     {source.slides.map((slide, i) => (
                         <li key={slide.id}>

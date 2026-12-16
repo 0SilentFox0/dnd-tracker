@@ -128,7 +128,7 @@ export function SlideFilmstripThumb({
                     </span>
                     {slide.hidden && (
                         <EyeOff
-                            aria-label={t('slideMenu.hiddenMark')}
+                            aria-label={t('hiddenMark')}
                             className="absolute top-1 left-7 size-3 text-[var(--stage-ink,var(--color-hud-bone))]"
                         />
                     )}

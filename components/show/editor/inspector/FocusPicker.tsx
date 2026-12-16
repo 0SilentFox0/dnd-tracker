@@ -22,7 +22,7 @@ export function FocusPicker({
     value: Point;
     onChange(v: Point): void;
 }) {
-    const t = useTranslations('show');
+    const te = useTranslations('showEditor');
 
     const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -57,7 +57,7 @@ export function FocusPicker({
         <div
             role="group"
             tabIndex={0}
-            aria-label={t('look.focus')}
+            aria-label={te('look.focus')}
             onPointerDown={onPointerDown}
             onKeyDown={onKeyDown}
             className="relative aspect-video w-full cursor-crosshair overflow-hidden rounded-lg border border-hud-rule focus-visible:ring-2 focus-visible:ring-hud-accent"

@@ -11,7 +11,7 @@ import { clamp } from '@/lib/utils/common/clamp';
 import type { Slide } from '@/types/show';
 
 export function useDeckWorkspace(editor: ReturnType<typeof useDeckEditor>) {
-    const t = useTranslations('show');
+    const te = useTranslations('showEditor');
 
     const { draft, dispatch, revision } = editor;
 
@@ -103,9 +103,9 @@ export function useDeckWorkspace(editor: ReturnType<typeof useDeckEditor>) {
             undoIds.current.add(toastId);
             push({
                 id: toastId,
-                text: t('workspace.removed'),
+                text: te('workspace.removed'),
                 action: {
-                    label: t('workspace.undo'),
+                    label: te('workspace.undo'),
                     onClick: () => {
                         undoIds.current.delete(toastId);
 
@@ -124,7 +124,7 @@ export function useDeckWorkspace(editor: ReturnType<typeof useDeckEditor>) {
                 },
             });
         },
-        [slides, selectedId, dispatch, push, t]
+        [slides, selectedId, dispatch, push, te]
     );
 
     return {

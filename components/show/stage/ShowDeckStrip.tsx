@@ -209,7 +209,7 @@ export function ShowDeckStrip({
                                 </HudButton>
                                 {slide.hidden && (
                                     <EyeOff
-                                        aria-label={t('slideMenu.hiddenMark')}
+                                        aria-label={t('hiddenMark')}
                                         className="absolute bottom-1 left-1 size-3 text-[var(--stage-ink,var(--color-hud-bone))] drop-shadow"
                                     />
                                 )}

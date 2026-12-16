@@ -91,7 +91,7 @@ describe('ShowDeckStrip hidden slides', () => {
             />
         );
 
-        expect(screen.getAllByLabelText('show.slideMenu.hiddenMark')).toHaveLength(1);
+        expect(screen.getAllByLabelText('show.hiddenMark')).toHaveLength(1);
 
         fireEvent.click(screen.getByLabelText(/show.slide/, { selector: '[aria-label*="2"]' }));
 

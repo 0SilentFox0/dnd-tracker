@@ -38,7 +38,7 @@ export function SlideFilmstrip({
     add: ReactNode;
     orientation?: 'vertical' | 'horizontal';
 }) {
-    const t = useTranslations('show');
+    const te = useTranslations('showEditor');
 
     const vertical = orientation === 'vertical';
 
@@ -79,7 +79,7 @@ export function SlideFilmstrip({
                     }
                 >
                     <ol
-                        aria-label={t('workspace.filmstrip')}
+                        aria-label={te('workspace.filmstrip')}
                         className={
                             vertical
                                 ? 'flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1'

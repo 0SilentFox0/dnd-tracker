@@ -48,7 +48,7 @@ describe('SlideLookSection', () => {
             <SlideLookSection slide={image} dispatch={dispatch} />
         );
 
-        fireEvent.click(radio('show.look.fit.cover'));
+        fireEvent.click(radio('showEditor.look.fit.cover'));
 
         expect(dispatch).toHaveBeenCalledWith({
             type: 'update',
@@ -63,9 +63,9 @@ describe('SlideLookSection', () => {
             />
         );
 
-        expect(screen.getByLabelText('show.look.focus')).toBeTruthy();
+        expect(screen.getByLabelText('showEditor.look.focus')).toBeTruthy();
 
-        fireEvent.click(radio('show.look.fit.contain'));
+        fireEvent.click(radio('showEditor.look.fit.contain'));
 
         expect(dispatch).toHaveBeenLastCalledWith({
             type: 'update',
@@ -84,7 +84,7 @@ describe('SlideLookSection', () => {
             />
         );
 
-        fireEvent.click(radio('show.look.kenBurns.off'));
+        fireEvent.click(radio('showEditor.look.kenBurns.off'));
 
         expect(dispatch).toHaveBeenCalledWith({
             type: 'update',

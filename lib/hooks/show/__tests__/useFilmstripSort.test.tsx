@@ -57,6 +57,6 @@ describe('useFilmstripSort', () => {
             over: { id: 'b' },
         } as never);
 
-        expect(text).toContain('show.workspace.sort.moved');
+        expect(text).toContain('showEditor.workspace.sort.moved');
     });
 });

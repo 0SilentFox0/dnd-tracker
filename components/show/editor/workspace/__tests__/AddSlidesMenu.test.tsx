@@ -67,7 +67,7 @@ const open = (
     );
 
     fireEvent.pointerDown(
-        screen.getByRole('button', { name: /show.workspace.add/ }),
+        screen.getByRole('button', { name: /showEditor.workspace.add/ }),
         { button: 0, ctrlKey: false }
     );
 
@@ -118,7 +118,7 @@ describe('AddSlidesMenu', () => {
         expect(
             (
                 screen.getByRole('button', {
-                    name: /show.workspace.add/,
+                    name: /showEditor.workspace.add/,
                 }) as HTMLButtonElement
             ).disabled
         ).toBe(true);

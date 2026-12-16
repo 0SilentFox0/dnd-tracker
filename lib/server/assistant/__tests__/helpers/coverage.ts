@@ -1178,6 +1178,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/decks/[deckId]/copy-slides',
+        methods: ['POST'],
+        task: 18,
+        adapter: 'show-slide-copy',
+        state: 'handoff',
+    },
+    {
         route: 'campaigns/[id]/decks/generate-image',
         methods: ['POST'],
         task: 12,

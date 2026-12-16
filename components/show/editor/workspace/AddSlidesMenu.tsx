@@ -41,6 +41,8 @@ export function AddSlidesMenu({
 }) {
     const t = useTranslations('show');
 
+    const te = useTranslations('showEditor');
+
     const tc = useTranslations('common');
 
     const notify = useNotify();
@@ -130,7 +132,7 @@ export function AddSlidesMenu({
                         className="aspect-video w-full [&]:h-auto flex-col gap-1 rounded-lg border border-dashed border-hud-rule text-hud-muted hover:border-hud-accent hover:text-hud-ink focus-visible:border-hud-accent"
                     >
                         <Plus className="size-5" />
-                        {t('workspace.add')}
+                        {te('workspace.add')}
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
@@ -160,7 +162,7 @@ export function AddSlidesMenu({
                         onSelect={() => setLinking(true)}
                     >
                         <Link2 className="mr-2 size-4" />
-                        {t('workspace.byUrl')}
+                        {te('workspace.byUrl')}
                     </DropdownMenuItem>
                     {providers.length > 0 && (
                         <DropdownMenuItem
@@ -177,7 +179,7 @@ export function AddSlidesMenu({
                 hud
                 open={linking}
                 onOpenChange={setLinking}
-                title={t('workspace.urlTitle')}
+                title={te('workspace.urlTitle')}
                 footer={
                     <Button
                         type="submit"
