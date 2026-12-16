@@ -41,10 +41,11 @@
   },
   "recommended": "Recommended",
   "cta": {
-    "trial": "Start {days}-day trial",
+    "trial": "Start free trial",
     "upgrade": "Upgrade",
     "current": "Current plan",
-    "portal": "Change in portal"
+    "portal": "Change in portal",
+    "trialNote": "{days} days free, cancel anytime"
   },
   "perks": {
     "everythingIn": "Everything in {plan}, plus:",

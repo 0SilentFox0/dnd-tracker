@@ -72,15 +72,19 @@ export function PlanCard({
             <div className="flex-1">
                 <PlanPerkList plan={plan} />
             </div>
+            {cta === 'trial' && (
+                <p className="text-center text-xs text-hud-muted">
+                    {t('cta.trialNote', { days: TRIAL_DAYS })}
+                </p>
+            )}
             {cta !== 'none' && (
                 <Button
+                    className="h-auto min-h-10 whitespace-normal py-2 text-center"
                     variant={current ? 'outline' : 'default'}
                     disabled={current || pending}
                     onClick={onSelect}
                 >
-                    {cta === 'trial'
-                        ? t('cta.trial', { days: TRIAL_DAYS })
-                        : t(`cta.${cta}`)}
+                    {t(`cta.${cta}`)}
                 </Button>
             )}
         </article>

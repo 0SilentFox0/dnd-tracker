@@ -57,7 +57,9 @@ describe('SubscriptionClient', () => {
 
         await render();
 
-        fireEvent.click(screen.getByRole('button', { name: /14-day trial/ }));
+        expect(screen.getByText('14 days free, cancel anytime')).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: /free trial/ }));
 
         expect(checkout).toHaveBeenCalledWith({
             plan: 'hero',
@@ -72,7 +74,7 @@ describe('SubscriptionClient', () => {
 
         await render();
 
-        expect(screen.queryByRole('button', { name: /trial/ })).toBeNull();
+        expect(screen.queryByRole('button', { name: /free trial/ })).toBeNull();
         expect(screen.getAllByRole('button', { name: 'Upgrade' })).toHaveLength(2);
     });
 
@@ -104,7 +106,7 @@ describe('SubscriptionClient', () => {
 
         await render();
 
-        fireEvent.click(screen.getByRole('button', { name: /14-day trial/ }));
+        fireEvent.click(screen.getByRole('button', { name: /free trial/ }));
 
         expect(checkout).toHaveBeenCalledWith(
             expect.objectContaining({ currency: 'pln' })
@@ -144,7 +146,7 @@ describe('SubscriptionClient', () => {
             screen.getByText(/Legend — granted by the administrator \(until/)
         ).toBeTruthy();
         expect(screen.queryByRole('button', { name: 'Upgrade' })).toBeNull();
-        expect(screen.queryByRole('button', { name: /trial/ })).toBeNull();
+        expect(screen.queryByRole('button', { name: /free trial/ })).toBeNull();
         expect(
             screen.queryByRole('button', { name: 'Change in portal' })
         ).toBeNull();

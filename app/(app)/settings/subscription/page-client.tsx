@@ -73,7 +73,7 @@ export function SubscriptionClient() {
 
     return (
         <HudFormPage
-            width="wide"
+            className="subscription-page max-w-none"
             header={{ title: t('title'), aside: t('subtitle') }}
         >
             {isLoading && <LoadingState />}
@@ -127,7 +127,7 @@ export function SubscriptionClient() {
                                 })}
                             </HudPill>
                         </div>
-                        <div className="grid gap-4 md:grid-cols-3">
+                        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4">
                             {PLAN_IDS.map((plan) => {
                                 const cta = ctaFor(plan, billing);
 
