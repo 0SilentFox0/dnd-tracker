@@ -267,7 +267,7 @@ function alphaBounds(img: Rgba): Box | null {
     return x1 < 0 ? null : { x0, y0, x1, y1, area: 0 };
 }
 
-const raw = (img: Rgba) =>
+export const raw = (img: Rgba) =>
     sharp(Buffer.from(img.data.buffer, img.data.byteOffset, img.data.length), {
         raw: { width: img.width, height: img.height, channels: 4 },
     });

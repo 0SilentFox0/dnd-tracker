@@ -12,7 +12,14 @@ import sharp from 'sharp';
 import type { StampRow } from './csv';
 import { parseStampsCsv, rowToDef } from './csv';
 import { STAMP_STYLE_CORE } from './prompts';
-import { components, crop, keyMagenta, neutralizeShadow,normalize } from './slice';
+import {
+    components,
+    crop,
+    keyMagenta,
+    neutralizeShadow,
+    normalize,
+    raw,
+} from './slice';
 import { validateStampBytes } from './validate';
 
 const ROOT = process.cwd();
@@ -57,10 +64,12 @@ export const BATCH_C_IDS = [
     'swamp-bog',
 ];
 
+const csvRows = parseStampsCsv(
+    readFileSync(join(ROOT, 'docs/assets/stamp-prompts/stamps.csv'), 'utf8')
+);
+
 const rowOf = (id: string): StampRow => {
-    const row = parseStampsCsv(
-        readFileSync(join(ROOT, 'docs/assets/stamp-prompts/stamps.csv'), 'utf8')
-    ).find((r) => rowToDef(r).id === id);
+    const row = csvRows.find((r) => rowToDef(r).id === id);
 
     if (!row) throw new Error(`no csv row for ${id}`);
 
@@ -203,9 +212,7 @@ async function slice(ids: string[], dir: string, write: boolean) {
         let part = crop(keyed, union, 2);
 
         if (part.width > part.height !== row.cols > row.rows && row.cols !== row.rows) {
-            const turned = await sharp(Buffer.from(part.data), {
-                raw: { width: part.width, height: part.height, channels: 4 },
-            })
+            const turned = await raw(part)
                 .rotate(90)
                 .raw()
                 .toBuffer({ resolveWithObject: true });
