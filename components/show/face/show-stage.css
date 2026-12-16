@@ -1,3 +1,20 @@
+.show-stage,
+.show-ink-scope {
+  --ink-gold: #d9a441;
+  --ink-ember: #d4542f;
+  --ink-ivory: #efe5d2;
+  --ink-shadow: #1c1815;
+  --ink-azure: #4f93c9;
+}
+
+.show-ink-text {
+  font-family: var(--font-hud-sc), Georgia, serif;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--ink-shadow);
+  stroke-width: 0.08em;
+}
+
 .show-stage {
   container-type: size;
   background: var(--palette-art-shadow);

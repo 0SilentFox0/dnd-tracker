@@ -196,3 +196,30 @@
   .motion-kb-left,
   .motion-kb-right { animation: none !important; }
 }
+
+@keyframes motion-layer-fade { from { opacity: 0; } }
+@keyframes motion-layer-slide-left { from { opacity: 0; transform: translateX(-8%); } }
+@keyframes motion-layer-slide-right { from { opacity: 0; transform: translateX(8%); } }
+@keyframes motion-layer-slide-up { from { opacity: 0; transform: translateY(8%); } }
+@keyframes motion-layer-zoom { from { opacity: 0; transform: scale(0.85); } }
+.motion-layer-fade,
+.motion-layer-slide-left,
+.motion-layer-slide-right,
+.motion-layer-slide-up,
+.motion-layer-zoom {
+  animation-duration: 600ms;
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: both;
+}
+.motion-layer-fade { animation-name: motion-layer-fade; }
+.motion-layer-slide-left { animation-name: motion-layer-slide-left; }
+.motion-layer-slide-right { animation-name: motion-layer-slide-right; }
+.motion-layer-slide-up { animation-name: motion-layer-slide-up; }
+.motion-layer-zoom { animation-name: motion-layer-zoom; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-layer-fade,
+  .motion-layer-slide-left,
+  .motion-layer-slide-right,
+  .motion-layer-slide-up,
+  .motion-layer-zoom { animation: none !important; }
+}

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SlideFace } from '../SlideFace';
@@ -11,6 +11,7 @@ vi.mock('next/image', () => ({
         sizes: string;
         className?: string;
         style?: React.CSSProperties;
+        onLoad?: (e: { currentTarget: unknown }) => void;
     }) => (
         <img
             src={p.src}
@@ -18,6 +19,11 @@ vi.mock('next/image', () => ({
             data-sizes={p.sizes}
             className={p.className}
             style={p.style}
+            onLoad={() =>
+                p.onLoad?.({
+                    currentTarget: { naturalWidth: 1600, naturalHeight: 900 },
+                })
+            }
         />
     ),
 }));
@@ -26,6 +32,10 @@ const reducedMotion = vi.hoisted(() => ({ value: false }));
 
 vi.mock('@/lib/hooks/common', () => ({
     useReducedMotion: () => reducedMotion.value,
+    useElementSize: () => ({
+        ref: { current: null },
+        size: { width: 1000, height: 1000 },
+    }),
 }));
 
 afterEach(() => {
@@ -178,5 +188,75 @@ describe('SlideFace look', () => {
 
         expect(dcap?.className).toContain('bottom-0');
         expect(dcap?.className).toContain('text-center');
+    });
+});
+
+describe('SlideFace layers', () => {
+    const layered = {
+        ...image,
+        layers: [
+            {
+                id: 'o1',
+                type: 'image' as const,
+                start: 'auto' as const,
+                src: { kind: 'upload' as const, url: '/o.png' },
+                box: { x: 0, y: 0, w: 0.5, h: 0.5 },
+                appear: 'zoom' as const,
+            },
+        ],
+    };
+
+    it('renders no frame before the image has loaded', () => {
+        const { container } = render(
+            <SlideFace slide={layered} variant="stage" />
+        );
+
+        expect(container.querySelector('[data-image-frame]')).toBeNull();
+    });
+
+    it('places the frame at the contained image rect after load', () => {
+        const { container } = render(
+            <SlideFace slide={layered} variant="stage" />
+        );
+
+        fireEvent.load(container.querySelector('img')!);
+
+        const frame = container.querySelector<HTMLElement>('[data-image-frame]');
+
+        expect(frame?.style.top).toBe('218.75px');
+        expect(frame?.querySelector('[data-layer-id="o1"]')).not.toBeNull();
+        expect(frame?.querySelector('.motion-layer-zoom')).not.toBeNull();
+    });
+
+    it('drops appear classes under reduced motion', () => {
+        reducedMotion.value = true;
+
+        const { container } = render(
+            <SlideFace slide={layered} variant="stage" />
+        );
+
+        fireEvent.load(container.querySelector('img')!);
+        expect(container.querySelector('[data-layer-id="o1"]')).not.toBeNull();
+        expect(container.querySelector('[class*="motion-layer-"]')).toBeNull();
+    });
+
+    it('skips edit-hidden layers and renders the surface inside the frame', () => {
+        const { container } = render(
+            <SlideFace
+                slide={layered}
+                variant="canvas"
+                edit={{
+                    hidden: new Set(['o1']),
+                    preview: null,
+                    surface: <i data-testid="surface" />,
+                }}
+            />
+        );
+
+        fireEvent.load(container.querySelector('img')!);
+        expect(container.querySelector('[data-layer-id="o1"]')).toBeNull();
+        expect(
+            container.querySelector('[data-image-frame] [data-testid="surface"]')
+        ).not.toBeNull();
     });
 });
