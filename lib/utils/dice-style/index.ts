@@ -1,5 +1,5 @@
 export { diceOwnerResolver } from './owner';
-export { applyPreset } from './presets';
+export { applyPreset, isStandardDiceStyle } from './presets';
 export {
     faceColor,
     glowIntensity,

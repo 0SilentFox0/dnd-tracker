@@ -6,6 +6,7 @@ import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
 import {
     clearUserDiceStyle,
     commitUserDiceImage,
+    createUserDiceImageTicket,
     getCampaignDiceStyles,
     getUserDiceStyle,
     saveUserDiceStyle,
@@ -23,8 +24,20 @@ const images = vi.hoisted(() => ({
     createTicket: vi.fn(),
 }));
 
+const plans = vi.hoisted(() => ({
+    getUserPlan: vi.fn(),
+    getUserPlans: vi.fn(),
+}));
+
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
+vi.mock('@/lib/server/billing/entitlements', async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import('@/lib/server/billing/entitlements')
+    >()),
+    getUserPlan: plans.getUserPlan,
+    getUserPlans: plans.getUserPlans,
+}));
 vi.mock('@/lib/supabase/user-dice-image-storage', () => ({
     userDiceImages: images,
 }));
@@ -33,6 +46,14 @@ const mine = (name: string) => `https://p.supabase.co/x/u1/${name}`;
 
 beforeEach(() => {
     vi.clearAllMocks();
+    plans.getUserPlan.mockResolvedValue('hero');
+    plans.getUserPlans.mockResolvedValue(
+        new Map([
+            ['dm', 'hero'],
+            ['p1', 'hero'],
+            ['p2', 'hero'],
+        ])
+    );
     images.ownedPath.mockImplementation((id: string, url: string) =>
         url.includes(`/${id}/`) ? `${id}/${url.split('/').pop()}` : null
     );
@@ -86,6 +107,28 @@ describe('saveUserDiceStyle', () => {
         });
     });
 
+    it('lets a free user save a standard preset', async () => {
+        plans.getUserPlan.mockResolvedValue('free');
+        db.user.updateMany.mockResolvedValue({ count: 1 });
+
+        expect((await saveUserDiceStyle('u1', CLASSIC_DICE_STYLE)).ok).toBe(
+            true
+        );
+    });
+
+    it.each([
+        ['an image', { imageUrl: mine('a.webp') }],
+        ['no preset', { preset: null }],
+        ['edited colors', { ink: '#123456' }],
+    ])('blocks a free user saving %s', async (_name, patch) => {
+        plans.getUserPlan.mockResolvedValue('free');
+
+        await expect(
+            saveUserDiceStyle('u1', { ...CLASSIC_DICE_STYLE, ...patch })
+        ).rejects.toMatchObject({ status: 403 });
+        expect(db.user.updateMany).not.toHaveBeenCalled();
+    });
+
     it('keeps the saved image and removes every other object', async () => {
         db.user.updateMany.mockResolvedValue({ count: 1 });
         images.list.mockResolvedValue([
@@ -124,6 +167,20 @@ describe('clearUserDiceStyle', () => {
             data: { diceStyle: Prisma.DbNull },
         });
         expect(images.removeNames).toHaveBeenCalledWith('u1', ['a.webp']);
+    });
+});
+
+describe('dice image plan gate', () => {
+    it('blocks commit and ticket without customDice', async () => {
+        plans.getUserPlan.mockResolvedValue('free');
+
+        await expect(
+            commitUserDiceImage('u1', mine('a.webp'))
+        ).rejects.toMatchObject({ status: 403 });
+        await expect(
+            createUserDiceImageTicket('u1', 'image/webp')
+        ).rejects.toMatchObject({ status: 403 });
+        expect(images.createTicket).not.toHaveBeenCalled();
     });
 });
 
@@ -184,6 +241,29 @@ describe('getCampaignDiceStyles', () => {
         expect(await getCampaignDiceStyles('c1')).toEqual({
             dmUserId: 'dm',
             styles: { p1: CLASSIC_DICE_STYLE },
+        });
+    });
+
+    it('serves the standard style for a user without customDice', async () => {
+        const custom = { ...CLASSIC_DICE_STYLE, imageUrl: mine('a.webp') };
+
+        db.campaign.findUnique.mockResolvedValue({ dmUserId: 'dm' });
+        db.user.findMany.mockResolvedValue([
+            { id: 'dm', diceStyle: custom },
+            { id: 'p1', diceStyle: custom },
+            { id: 'p2', diceStyle: CLASSIC_DICE_STYLE },
+        ]);
+        plans.getUserPlans.mockResolvedValue(
+            new Map([
+                ['dm', 'hero'],
+                ['p1', 'free'],
+                ['p2', 'free'],
+            ])
+        );
+
+        expect(await getCampaignDiceStyles('c1')).toEqual({
+            dmUserId: 'dm',
+            styles: { dm: custom, p2: CLASSIC_DICE_STYLE },
         });
     });
 });

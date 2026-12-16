@@ -10,16 +10,18 @@ import { isAdmin } from '@/lib/utils/api/admin-access';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { hasFeature, limitsOf, resolvePlan } from '@/lib/utils/billing/plan';
 
+const PLAN_USER_SELECT = {
+    id: true,
+    email: true,
+    subscriptions: {
+        select: { plan: true, status: true, currentPeriodEnd: true },
+    },
+} as const;
+
 export async function getUserPlan(userId: string): Promise<PlanId> {
     const user = await prisma.user.findUnique({
         where: { id: userId },
-        select: {
-            id: true,
-            email: true,
-            subscriptions: {
-                select: { plan: true, status: true, currentPeriodEnd: true },
-            },
-        },
+        select: PLAN_USER_SELECT,
     });
 
     if (!user) return 'free';
@@ -27,6 +29,24 @@ export async function getUserPlan(userId: string): Promise<PlanId> {
     if (isAdmin(user)) return 'legend';
 
     return resolvePlan(user.subscriptions, new Date());
+}
+
+export async function getUserPlans(
+    userIds: string[]
+): Promise<Map<string, PlanId>> {
+    const users = await prisma.user.findMany({
+        where: { id: { in: userIds } },
+        select: PLAN_USER_SELECT,
+    });
+
+    const now = new Date();
+
+    return new Map(
+        users.map((u) => [
+            u.id,
+            isAdmin(u) ? 'legend' : resolvePlan(u.subscriptions, now),
+        ])
+    );
 }
 
 export async function getCampaignPlan(campaignId: string): Promise<PlanId> {
