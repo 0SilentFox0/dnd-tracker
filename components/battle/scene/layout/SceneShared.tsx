@@ -19,7 +19,6 @@ import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattleSceneChrome,
     useBattleSceneData,
-    useDmLogTab,
     useSceneDrawers,
 } from '@/lib/hooks/battle';
 
@@ -73,16 +72,6 @@ export function SceneTopButtons({
 }) {
     const { log } = useBattleSceneChrome();
 
-    const {
-        battle,
-        viewer: { isDM, readOnly },
-    } = useBattleSceneData();
-
-    const dmLog = useDmLogTab();
-
-    const inPanel =
-        !phone && isDM && !readOnly && battle.status !== BattleStatus.PREPARED;
-
     return (
         <div ref={ref} className={className}>
             <DmReopenButton
@@ -95,14 +84,8 @@ export function SceneTopButtons({
                 onOpenReserve={() => drawers.toggle('reserve')}
             />
             <BattleLogButton
-                open={inPanel ? dmLog.open : log.open}
-                onToggle={() => {
-                    if (!inPanel) return drawers.toggle('log');
-
-                    if (drawers.active) drawers.toggle(drawers.active);
-
-                    dmLog.toggleLog();
-                }}
+                open={log.open}
+                onToggle={() => drawers.toggle('log')}
             />
         </div>
     );

@@ -32,8 +32,6 @@ export interface HudTabsStyles {
     content?: string;
     trigger?: string;
     variant?: 'default' | 'sheet' | 'rail' | 'panel';
-    /** panel variant: icon-only toolbar with hidden panels; every click reports its tab, even the current one */
-    compact?: boolean;
     rail?: { from?: 'lg' | 'xl'; mobile?: 'row' | 'list' };
 }
 
@@ -75,8 +73,6 @@ export function HudTabs<T extends string>({
     const rail = styles.variant === 'rail';
 
     const panel = styles.variant === 'panel';
-
-    const compact = panel && !!styles.compact;
 
     const mounted = keepMounted || panel;
 
@@ -120,7 +116,7 @@ export function HudTabs<T extends string>({
     return (
         <Tabs
             data-slot="hud-tabs"
-            value={compact ? '' : value}
+            value={value}
             onValueChange={(v) => onValueChange(v as T)}
             orientation={vertical ? 'vertical' : 'horizontal'}
         >
@@ -128,8 +124,6 @@ export function HudTabs<T extends string>({
                 <PanelTabList
                     tabs={shown}
                     value={value}
-                    compact={compact}
-                    onSelect={(id) => onValueChange(id as T)}
                     triggerClass={styles.trigger}
                 />
             ) : rail ? (
@@ -245,7 +239,6 @@ export function HudTabs<T extends string>({
             <div
                 ref={panels}
                 data-slot="hud-tabs-panels"
-                hidden={compact}
                 className={cn(sheet && 'min-h-[55svh]')}
                 {...(sheet ? swipe : {})}
             >
@@ -256,9 +249,7 @@ export function HudTabs<T extends string>({
                         data-tab-id={tab.id}
                         data-dir={sheet ? dir : undefined}
                         forceMount={mounted ? true : undefined}
-                        {...(panel && {
-                            hidden: compact || tab.id !== value,
-                        })}
+                        {...(panel && { hidden: tab.id !== value })}
                         className={cn(
                             rail || panel
                                 ? 'mt-0 py-1'

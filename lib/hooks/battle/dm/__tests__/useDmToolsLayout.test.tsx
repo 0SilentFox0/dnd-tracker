@@ -12,7 +12,7 @@ afterEach(() => {
 const load = async () =>
     (await import('@/lib/hooks/battle/dm/useDmToolsLayout')).useDmToolsLayout;
 
-const DEFAULTS = { activeTab: 'battle', backTab: 'battle' };
+const DEFAULTS = { activeTab: 'battle' };
 
 describe('useDmToolsLayout', () => {
     it('starts on the battle tab', async () => {
@@ -23,21 +23,33 @@ describe('useDmToolsLayout', () => {
         );
     });
 
-    it('persists the tab across remount and remembers where the log was opened from', async () => {
+    it('persists the tab across remount', async () => {
         const useDmToolsLayout = await load();
 
         const first = renderHook(() => useDmToolsLayout());
 
         act(() => first.result.current.setActiveTab('party'));
-        act(() => first.result.current.setActiveTab('log'));
         first.unmount();
 
         expect(renderHook(() => useDmToolsLayout()).result.current).toMatchObject(
-            { activeTab: 'log', backTab: 'party' }
+            { activeTab: 'party' }
         );
         expect(
             JSON.parse(localStorage.getItem('dm-tools-layout') ?? '')
-        ).toMatchObject({ activeTab: 'log', backTab: 'party' });
+        ).toMatchObject({ activeTab: 'party' });
+    });
+
+    it('migrates the removed log tab to battle', async () => {
+        localStorage.setItem(
+            'dm-tools-layout',
+            JSON.stringify({ activeTab: 'log', backTab: 'party' })
+        );
+
+        const useDmToolsLayout = await load();
+
+        expect(renderHook(() => useDmToolsLayout()).result.current).toEqual(
+            expect.objectContaining({ activeTab: 'battle' })
+        );
     });
 
     it('migrates the pre-tabs block flags to the first open block', async () => {

@@ -77,7 +77,7 @@ export function MapFogControls({
                     'z-20 flex max-w-full flex-wrap items-center gap-1.5 text-xs',
                     phone
                         ? 'shrink-0 px-1 pb-1'
-                        : 'absolute top-[3.75rem] right-[calc(0.5rem+var(--hud-side-w,0px))]'
+                        : 'absolute top-[3.75rem] right-[calc(0.5rem+max(var(--hud-side-w,0px),var(--hud-dm-w,0px)))]'
                 )}
             >
                 {isDM && slot === undefined && preview}

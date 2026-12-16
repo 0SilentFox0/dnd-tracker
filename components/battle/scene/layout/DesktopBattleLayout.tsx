@@ -168,7 +168,7 @@ export function DesktopBattleLayout({
 
     const dmActive = isDM && !readOnly;
 
-    const { rootRef, bindColumn, drawers, sideOpen, sideWidth } =
+    const { rootRef, bindColumn, drawers, sideOpen, sideWidth, dmWidth } =
         useDesktopHud(log, reserve.length, dmActive);
 
     return (
@@ -178,6 +178,7 @@ export function DesktopBattleLayout({
                 style={
                     {
                         '--hud-side-w': `${sideWidth}px`,
+                        '--hud-dm-w': `${dmWidth}px`,
                         // The DM drawer stops above the action column instead of pushing it aside.
                         '--hud-dock-side-w': sideOpen ? '340px' : '0px',
                     } as React.CSSProperties

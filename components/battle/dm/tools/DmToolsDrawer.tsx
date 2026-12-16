@@ -6,7 +6,6 @@ import {
     AudioLines,
     CloudSunRain,
     Music,
-    ScrollText,
     Swords,
     Users,
 } from 'lucide-react';
@@ -16,7 +15,6 @@ import { BattleBlock } from './BattleBlock';
 import { PartyBlock } from './PartyBlock';
 import { MusicBlock, SoundboardBlock } from './SoundBlock';
 
-import { BattleLog } from '@/components/battle/log/BattleLog';
 import { BattleDrawer } from '@/components/battle/scene/drawers/BattleDrawer';
 import { HudBlock } from '@/components/battle/scene/layout/HudBlock';
 import { HUD_FRAME_PANEL } from '@/components/hud';
@@ -24,7 +22,6 @@ import { HudTabs } from '@/components/hud/form/HudTabs';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import {
     type BattlePageDialogs,
-    DM_STRIP_W,
     DM_TABS,
     type DmTab,
     useBattleSceneData,
@@ -55,7 +52,6 @@ const TAB_ICONS = {
     atmosphere: <CloudSunRain />,
     music: <Music />,
     soundboard: <AudioLines />,
-    log: <ScrollText />,
 } satisfies Record<DmTab, ReactNode>;
 
 const TAB_TOURS: Partial<Record<DmTab, string>> = {
@@ -71,8 +67,7 @@ function DmToolsTabs({
     onOpen,
     onComplete,
     previewHost,
-    compact,
-}: DmToolsDrawerProps & { compact: boolean }) {
+}: DmToolsDrawerProps) {
     const t = useTranslations('battleDm');
 
     const { mode, setMode } = useDmToolsMode();
@@ -80,8 +75,6 @@ function DmToolsTabs({
     const inUse = useDmToolsUsage();
 
     const { activeTab, setActiveTab } = useDmToolsLayout();
-
-    const hud = useHudBlock('dm');
 
     const common = { mode, inUse };
 
@@ -105,7 +98,6 @@ function DmToolsTabs({
         atmosphere: <AtmosphereBlock {...common} previewHost={previewHost} />,
         music: <MusicBlock />,
         soundboard: <SoundboardBlock />,
-        log: <BattleLog />,
     };
 
     const tabs = DM_TABS.map((id) => ({
@@ -118,14 +110,7 @@ function DmToolsTabs({
                 <h3 className="hud-sc flex items-center gap-2.5 px-3.5 pt-3 pb-2 text-xl font-semibold text-hud-ink after:ml-1.5 after:h-px after:flex-1 after:bg-gradient-to-r after:from-hud-rule after:to-transparent before:size-[7px] before:rotate-45 before:bg-hud-accent-fg">
                     {t(`heads.${id}`)}
                 </h3>
-                <div
-                    className={cn(
-                        'px-1 pb-2',
-                        id !== 'log' && 'flex flex-wrap gap-1'
-                    )}
-                >
-                    {body[id]}
-                </div>
+                <div className="flex flex-wrap gap-1 px-1 pb-2">{body[id]}</div>
             </section>
         ),
     }));
@@ -135,19 +120,13 @@ function DmToolsTabs({
             <HudTabs
                 tabs={tabs}
                 value={activeTab}
-                onValueChange={(id) => {
-                    setActiveTab(id);
-
-                    if (compact) hud.toggle();
-                }}
+                onValueChange={setActiveTab}
                 keepMounted
                 styles={{
                     variant: 'panel',
-                    compact,
                     content: 'min-h-0 max-h-[26rem] overflow-y-auto',
                 }}
             />
-            {!compact && (
                 <div className="mt-1 flex items-center justify-end gap-2 border-t border-hud-rule pt-2 text-xs text-hud-muted">
                     <span>{t('drawer.actionSet')}</span>
                     <HudSegmented<DmToolsMode>
@@ -161,7 +140,6 @@ function DmToolsTabs({
                         ]}
                     />
                 </div>
-            )}
         </>
     );
 }
@@ -187,7 +165,7 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
                 onOpenChange={phoneDrawer.setOpen}
                 title={t('title')}
             >
-                <DmToolsTabs {...props} compact={false} />
+                <DmToolsTabs {...props} />
             </BattleDrawer>
         );
 
@@ -200,7 +178,8 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
             detachedButton="-top-2 -left-3"
             className={cn(
                 'absolute top-14 right-3 z-40 max-h-[max(16rem,calc(100%-5.25rem-var(--hud-dock-h,0px)))] max-w-[calc(100%-1.5rem)]',
-                hud.collapsed ? 'w-auto' : 'w-[392px]',
+                'w-[392px]',
+                hud.collapsed && 'hidden',
                 'motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-200',
                 !open && 'invisible translate-x-4 opacity-0'
             )}
@@ -209,7 +188,6 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
                 data-slot="dm-tools-drawer"
                 aria-label={t('title')}
                 inert={!open}
-                style={hud.collapsed ? { width: DM_STRIP_W } : undefined}
                 onKeyDown={(e) => {
                     if (e.key !== 'Escape' || e.defaultPrevented) return;
 
@@ -217,11 +195,10 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
                 }}
                 className={cn(
                     HUD_FRAME_PANEL,
-                    'pointer-events-auto flex min-h-0 flex-col overflow-y-auto',
-                    hud.collapsed ? 'p-2' : 'p-[11px] pb-4'
+                    'pointer-events-auto flex min-h-0 flex-col overflow-y-auto p-[11px] pb-4'
                 )}
             >
-                <DmToolsTabs {...props} compact={hud.collapsed} />
+                <DmToolsTabs {...props} />
             </section>
         </HudBlock>
     );

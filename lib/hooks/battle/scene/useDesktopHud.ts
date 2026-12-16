@@ -9,8 +9,6 @@ const SIDE_SHEET_W = 340;
 
 const DM_PANEL_W = 392;
 
-export const DM_STRIP_W = 314;
-
 export function useDesktopHud(
     log: Parameters<typeof useSceneDrawers>[0],
     reserveCount: number,
@@ -42,13 +40,9 @@ export function useDesktopHud(
 
     const dm = useHudBlock('dm');
 
-    const sideWidth = sideOpen
-        ? SIDE_SHEET_W
-        : dmActive && !dm.allHidden
-          ? dm.collapsed
-              ? DM_STRIP_W
-              : DM_PANEL_W
-          : 0;
+    const sideWidth = sideOpen ? SIDE_SHEET_W : 0;
 
-    return { rootRef, bindColumn, drawers, sideOpen, sideWidth };
+    const dmWidth = dmActive && !dm.hidden ? DM_PANEL_W : 0;
+
+    return { rootRef, bindColumn, drawers, sideOpen, sideWidth, dmWidth };
 }

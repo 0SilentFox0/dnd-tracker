@@ -424,16 +424,14 @@
     "map": "Мапа",
     "atmosphere": "Світ",
     "music": "Музика",
-    "soundboard": "Звуки",
-    "log": "Журнал"
+    "soundboard": "Звуки"
   },
   "heads": {
     "battle": "Керування боєм",
     "party": "Учасники",
     "atmosphere": "Атмосфера",
     "music": "Музика",
-    "soundboard": "Саундборд",
-    "log": "Журнал подій"
+    "soundboard": "Саундборд"
   },
   "drawer": {
     "actionSet": "Набір дій",

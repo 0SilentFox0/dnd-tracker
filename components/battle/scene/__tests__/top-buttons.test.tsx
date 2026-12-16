@@ -10,6 +10,11 @@ import { DmReopenButton } from '../top/DmReopenButton';
 import '@/lib/test/install-systems';
 import { usePhoneDmDrawer } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import {
+    getHudVisibility,
+    resetHudVisibility,
+    toggleHudBlock,
+} from '@/lib/hooks/battle/scene/useHudVisibility';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
@@ -17,7 +22,10 @@ enableRealIntl();
 
 const MAP = { cols: 8, rows: 4, background: null, opacity: 0.3 };
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+    localStorage.clear();
+    resetHudVisibility();
+});
 
 afterEach(cleanup);
 
@@ -101,12 +109,23 @@ describe('BattleSettingsButton', () => {
 });
 
 describe('DmReopenButton', () => {
-    it('is hidden while nothing covers the panel, because it only folds to its tabs', () => {
+    it('is hidden while the open panel is not covered', () => {
         const { wrapper } = fakeScene({ isDM: true });
 
         const view = render(<DmReopenButton />, { wrapper });
 
         expect(view.queryByRole('button')).toBeNull();
+    });
+
+    it('is the crown of the folded panel and unfolds it on click', () => {
+        const { wrapper } = fakeScene({ isDM: true });
+
+        toggleHudBlock('dm');
+        render(<DmReopenButton />, { wrapper });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Інструменти ДМ' }));
+
+        expect(getHudVisibility().collapsed.dm).toBe(false);
     });
 
     it('stays reachable while a side sheet covers the tools and reveals them on click', () => {

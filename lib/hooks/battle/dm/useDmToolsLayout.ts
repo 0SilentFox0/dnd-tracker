@@ -8,8 +8,7 @@ export type DmLayoutBlockId = Exclude<DmBlockId, 'map'>;
 export type DmTab =
     | Exclude<DmLayoutBlockId, 'sound'>
     | 'music'
-    | 'soundboard'
-    | 'log';
+    | 'soundboard';
 
 export const DM_TABS: readonly DmTab[] = [
     'battle',
@@ -17,18 +16,17 @@ export const DM_TABS: readonly DmTab[] = [
     'atmosphere',
     'music',
     'soundboard',
-    'log',
 ];
 
-// the single `sound` tab was split into music + soundboard
-const migrate = (value: unknown) => (value === 'sound' ? 'music' : value);
+// `sound` was split into music + soundboard; the log tab moved to the top-right log button
+const migrate = (value: unknown) =>
+    value === 'sound' ? 'music' : value === 'log' ? 'battle' : value;
 
 export interface DmToolsLayout {
     activeTab: DmTab;
-    backTab: DmTab;
 }
 
-const DEFAULTS: DmToolsLayout = { activeTab: 'battle', backTab: 'battle' };
+const DEFAULTS: DmToolsLayout = { activeTab: 'battle' };
 
 const isTab = (value: unknown): value is DmTab =>
     DM_TABS.includes(value as DmTab);
@@ -42,7 +40,7 @@ function legacyTab(blocks: unknown): DmTab | undefined {
     const open = (id: string) =>
         flags[(id === 'music' ? 'sound' : id) as DmLayoutBlockId] === true;
 
-    return DM_TABS.find((id) => id !== 'log' && id !== 'soundboard' && open(id));
+    return DM_TABS.find((id) => id !== 'soundboard' && open(id));
 }
 
 function parse(raw: string | null): DmToolsLayout {
@@ -51,27 +49,16 @@ function parse(raw: string | null): DmToolsLayout {
     try {
         const data = JSON.parse(raw) as {
             activeTab?: unknown;
-            backTab?: unknown;
             blocks?: unknown;
         } | null;
 
         const stored = migrate(data?.activeTab);
 
-        const storedBack = migrate(data?.backTab);
-
         const activeTab = isTab(stored)
             ? stored
             : (legacyTab(data?.blocks) ?? DEFAULTS.activeTab);
 
-        return {
-            activeTab,
-            backTab:
-                isTab(storedBack) && storedBack !== 'log'
-                    ? storedBack
-                    : activeTab === 'log'
-                      ? DEFAULTS.backTab
-                      : activeTab,
-        };
+        return { activeTab };
     } catch {
         return DEFAULTS;
     }
@@ -83,12 +70,7 @@ const layoutStore = createStorageValue('dm-tools-layout', DEFAULTS, {
 });
 
 function setActiveTab(activeTab: DmTab) {
-    const { activeTab: current, backTab } = layoutStore.get();
-
-    layoutStore.set({
-        activeTab,
-        backTab: activeTab === 'log' && current !== 'log' ? current : backTab,
-    });
+    layoutStore.set({ activeTab });
 }
 
 export function useDmToolsLayout() {

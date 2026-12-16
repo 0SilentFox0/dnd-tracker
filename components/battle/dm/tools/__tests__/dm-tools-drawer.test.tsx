@@ -6,7 +6,6 @@ import {
     render,
     screen,
     waitFor,
-    within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -97,17 +96,17 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('DmToolsDrawer', () => {
-    it('renders the six tabs and shows the battle one first', () => {
+    it('renders the five tabs and shows the battle one first', () => {
         setup();
 
         expect(
             screen.getAllByRole('tab').map((el) => el.textContent)
-        ).toEqual(['Бій', 'Загін', 'Світ', 'Музика', 'Звуки', 'Журнал']);
+        ).toEqual(['Бій', 'Загін', 'Світ', 'Музика', 'Звуки']);
         expect(
             [...document.querySelectorAll('[data-block]')].map((el) =>
                 el.getAttribute('data-block')
             )
-        ).toEqual(['battle', 'party', 'atmosphere', 'music', 'soundboard', 'log']);
+        ).toEqual(['battle', 'party', 'atmosphere', 'music', 'soundboard']);
         expect(
             document.querySelector('[data-block="music"]')?.closest('[hidden]')
         ).not.toBeNull();
@@ -130,7 +129,7 @@ describe('DmToolsDrawer', () => {
         ).toBe('party');
     });
 
-    it('fold keeps only the tab icons; a click on any tab expands again', () => {
+    it('fold hides the panel but keeps every body mounted', () => {
         setup();
 
         fireEvent.click(
@@ -138,21 +137,12 @@ describe('DmToolsDrawer', () => {
         );
 
         expect(getHudVisibility().collapsed.dm).toBe(true);
-        expect(
-            document.querySelector('[data-block="music"]')?.closest('[hidden]')
-        ).not.toBeNull();
-        expect(
-            within(screen.getByRole('toolbar')).getAllByRole('button')
-        ).toHaveLength(6);
-
-        fireEvent.click(
-            within(screen.getByRole('toolbar')).getByRole('button', {
-                name: 'Бій',
-            })
+        expect(document.querySelector('[data-hud-block="dm"]')).toHaveProperty(
+            'className',
+            expect.stringContaining('hidden')
         );
-
-        expect(getHudVisibility().collapsed.dm).toBe(false);
-        expect(document.querySelector('[data-block="battle"]')).not.toBeNull();
+        expect(document.querySelector('[data-block="music"]')).not.toBeNull();
+        expect(screen.queryByRole('toolbar')).toBeNull();
     });
 
     it('Esc folds the panel only when it comes from inside it', () => {

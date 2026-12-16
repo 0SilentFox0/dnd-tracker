@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { HUD_GLASS, HudIconButton } from '@/components/hud';
+import { HUD_TOP_TILE, HudIconButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import {
     useBattleSceneData,
@@ -32,10 +32,12 @@ export function DmReopenButton({
 
     const dmBlock = useHudBlock('dm');
 
-    // on desktop the panel never closes: it folds to its tab strip, so only a covering sheet hides it
-    const hidden = phone ? phoneDrawer.open && !covered : !covered;
+    const hidden = phone
+        ? phoneDrawer.open && !covered
+        : !covered && !dmBlock.collapsed;
 
-    if (!isDM || readOnly || (!phone && dmBlock.allHidden) || hidden) return null;
+    if (!isDM || readOnly || (!phone && dmBlock.allHidden) || hidden)
+        return null;
 
     return (
         <HudIconButton
@@ -50,8 +52,7 @@ export function DmReopenButton({
                 else if (dmBlock.collapsed) dmBlock.toggle();
             }}
             className={cn(
-                HUD_GLASS,
-                'pointer-events-auto flex items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:outline-none',
+                HUD_TOP_TILE,
                 "max-md:relative max-md:before:absolute max-md:before:-inset-1 max-md:before:content-[''] max-md:pointer-coarse:min-h-10 max-md:pointer-coarse:min-w-10",
                 'motion-safe:animate-in motion-safe:duration-200 motion-safe:zoom-in-90 motion-safe:fade-in'
             )}

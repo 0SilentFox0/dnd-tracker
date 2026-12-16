@@ -13,6 +13,7 @@ export {
 } from './metal';
 export * from './shell';
 export {
+    HUD_BRONZE_TILE,
     HUD_FRAME_DOCK,
     HUD_FRAME_LIT,
     HUD_FRAME_NEXT,
@@ -20,5 +21,6 @@ export {
     HUD_GLASS,
     HUD_SURFACE,
     HUD_TILE,
+    HUD_TOP_TILE,
 } from './surface';
 export { WaitingNotice } from './WaitingNotice';

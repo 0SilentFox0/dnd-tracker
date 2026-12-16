@@ -6,7 +6,6 @@ import {
     render,
     screen,
     waitFor,
-    within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -284,19 +283,17 @@ describe('HudTabs rail', () => {
         );
     });
 
-    it('panel variant: lit active tab, icon-only compact strip reports every click', () => {
-        const onValueChange = vi.fn();
-
+    it('panel variant: lit active tab', () => {
         const tabs = [
             { id: 'a', label: 'Перший', content: <p>тіло А</p> },
             { id: 'b', label: 'Другий', content: <p>тіло Б</p> },
         ];
 
-        const { rerender } = render(
+        render(
             <HudTabs
                 tabs={tabs}
                 value="a"
-                onValueChange={onValueChange}
+                onValueChange={vi.fn()}
                 styles={{ variant: 'panel' }}
             />
         );
@@ -305,27 +302,5 @@ describe('HudTabs rail', () => {
             screen.getByRole('tab', { name: 'Перший' }).className
         ).toContain('hud-frame-lit');
         expect(screen.getByText('тіло А')).toBeTruthy();
-
-        rerender(
-            <HudTabs
-                tabs={tabs}
-                value="a"
-                onValueChange={onValueChange}
-                styles={{ variant: 'panel', compact: true }}
-            />
-        );
-
-        expect(screen.queryByRole('tab')).toBeNull();
-        expect(
-            screen.getByText('тіло А').closest('[hidden]')
-        ).not.toBeNull();
-
-        fireEvent.click(
-            within(screen.getByRole('toolbar')).getByRole('button', {
-                name: 'Перший',
-            })
-        );
-
-        expect(onValueChange).toHaveBeenCalledWith('a');
     });
 });

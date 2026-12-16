@@ -44,7 +44,6 @@ export { type GlideFrame, useTokenGlide } from './camera/useTokenGlide';
 export { useAddParticipantForm } from './dm/useAddParticipantForm';
 export { AUTO_SOURCE, useConditionsForm } from './dm/useConditionsForm';
 export { useDmCaster } from './dm/useDmCaster';
-export { useDmLogTab } from './dm/useDmLogTab';
 export {
     type DmParticipantActions,
     useDmParticipantActions,
@@ -169,7 +168,7 @@ export {
     useBattleViewMode,
 } from './scene/useBattleViewMode';
 export { useCarriedLights } from './scene/useCarriedLights';
-export { DM_STRIP_W, useDesktopHud } from './scene/useDesktopHud';
+export { useDesktopHud } from './scene/useDesktopHud';
 export {
     type HudBlockKey,
     toggleHudAll,
