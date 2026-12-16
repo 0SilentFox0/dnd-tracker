@@ -24,7 +24,11 @@ export const STAMP_MAX_BYTES = 200 * 1024;
 
 export function keyMagenta(
     img: Rgba,
-    { threshold = 90, soft = 40 }: { threshold?: number; soft?: number } = {}
+    {
+        threshold = 90,
+        soft = 40,
+        bg = MAGENTA,
+    }: { threshold?: number; soft?: number; bg?: readonly number[] } = {}
 ): Rgba {
     const { width, height } = img;
 
@@ -34,9 +38,9 @@ export function keyMagenta(
         const i = p * 4;
 
         const dist = Math.hypot(
-            data[i] - MAGENTA[0],
-            data[i + 1] - MAGENTA[1],
-            data[i + 2] - MAGENTA[2]
+            data[i] - bg[0],
+            data[i + 1] - bg[1],
+            data[i + 2] - bg[2]
         );
 
         if (dist <= threshold) data[i + 3] = 0;
@@ -82,6 +86,64 @@ export function keyMagenta(
     }
 
     for (const p of transparent) data[p * 4 + 3] = 0;
+
+    return { width, height, data };
+}
+
+const SHADOW_DEPTH = 24;
+
+const magentaTint = (d: Uint8Array, i: number) =>
+    d[i] > d[i + 1] * 1.8 && d[i + 2] > d[i + 1] * 1.6;
+
+export function neutralizeShadow(img: Rgba, depth = SHADOW_DEPTH): Rgba {
+    const { width, height } = img;
+
+    const data = new Uint8Array(img.data);
+
+    const seen = new Uint8Array(width * height);
+
+    let frontier: number[] = [];
+
+    for (let p = 0; p < width * height; p++)
+        if (data[p * 4 + 3] === 0) frontier.push(p);
+
+    for (let step = 0; step < depth && frontier.length; step++) {
+        const next: number[] = [];
+
+        for (const p of frontier) {
+            const x = p % width;
+
+            const y = (p - x) / width;
+
+            for (const [dx, dy] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+            ]) {
+                const nx = x + dx;
+
+                const ny = y + dy;
+
+                if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+
+                const n = ny * width + nx;
+
+                if (
+                    data[n * 4 + 3] === 0 ||
+                    seen[n] ||
+                    !magentaTint(data, n * 4)
+                )
+                    continue;
+
+                seen[n] = 1;
+                data[n * 4] = data[n * 4 + 2] = data[n * 4 + 1];
+                next.push(n);
+            }
+        }
+
+        frontier = next;
+    }
 
     return { width, height, data };
 }
@@ -236,9 +298,13 @@ export async function normalize(
 
     const high = await fitted.clone().webp({ quality: 85 }).toBuffer();
 
-    return high.length > STAMP_MAX_BYTES
-        ? fitted.webp({ quality: 70 }).toBuffer()
-        : high;
+    if (high.length <= STAMP_MAX_BYTES) return high;
+
+    const mid = await fitted.clone().webp({ quality: 70 }).toBuffer();
+
+    return mid.length <= STAMP_MAX_BYTES
+        ? mid
+        : fitted.webp({ quality: 55 }).toBuffer();
 }
 
 export async function sliceSheet(
