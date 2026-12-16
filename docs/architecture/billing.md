@@ -73,7 +73,7 @@
 
 ## Env
 
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (резерв; hosted Checkout не потребує), `STRIPE_AUTOMATIC_TAX` (`true` вмикає Stripe Tax у Checkout; ціни інклюзивні), `STRIPE_PORTAL_CONFIGURATION` (**обов'язково для зміни тарифу в порталі**: без конфігурації зі `subscription_update` портал дає лише скасування; `portal.ts` один раз логує попередження, якщо змінної немає). Ключі лише в `.env.local`/Vercel, не в git.
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (резерв; hosted Checkout не потребує), `STRIPE_MANAGED_PAYMENTS` (за замовчуванням `true`: Stripe — merchant of record і сам рахує податки, у Checkout йде `managed_payments.enabled=true`, а `automatic_tax`/`customer_update` не надсилаються, бо Stripe їх забороняє; `false` — `managed_payments.enabled=false`), `STRIPE_AUTOMATIC_TAX` (діє лише при `STRIPE_MANAGED_PAYMENTS=false`: `true` вмикає Stripe Tax у Checkout; ціни інклюзивні). Параметри Checkout збирає `checkout-params.ts`. Для Managed Payments потрібні API ≥ 2025-03-31 і tax code продуктів (`setup-stripe.ts` ставить `txcd_10103000`, SaaS personal use; без нього Checkout дає «product tax code is missing»); портал (`setup-stripe.ts`) обмежень MP у документації не має, `STRIPE_PORTAL_CONFIGURATION` (**обов'язково для зміни тарифу в порталі**: без конфігурації зі `subscription_update` портал дає лише скасування; `portal.ts` один раз логує попередження, якщо змінної немає). Ключі лише в `.env.local`/Vercel, не в git.
 
 ## Налаштування Stripe
 

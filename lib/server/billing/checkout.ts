@@ -9,10 +9,9 @@ import {
     PRICE_CURRENCIES,
     type PriceCurrency,
     priceLookupKey,
-    TRIAL_DAYS,
-    TRIAL_PLAN,
 } from '@/lib/constants/plans';
 import { prisma } from '@/lib/db';
+import { buildCheckoutParams } from '@/lib/server/billing/checkout-params';
 import {
     isEndedStripeStatus,
     listCustomerSubscriptions,
@@ -133,27 +132,17 @@ export async function createCheckoutSession(
 
     await expirePreviousSession(stripe, customer.openCheckoutSessionId);
 
-    const automaticTax = process.env.STRIPE_AUTOMATIC_TAX === 'true';
-
-    const session = await stripe.checkout.sessions.create({
-        mode: 'subscription',
-        customer: stripeCustomerId,
-        client_reference_id: userId,
-        metadata: { userId },
-        currency,
-        line_items: [{ price: price.id, quantity: 1 }],
-        subscription_data: {
-            metadata: { userId },
-            // the trial is a Hero perk: Legend is never free
-            ...(trialEligible &&
-                plan === TRIAL_PLAN && { trial_period_days: TRIAL_DAYS }),
-        },
-        automatic_tax: { enabled: automaticTax },
-        // Stripe Tax needs the address on an existing customer
-        ...(automaticTax && { customer_update: { address: 'auto' } }),
-        success_url: `${origin}/settings/subscription?checkout=success`,
-        cancel_url: `${origin}/settings/subscription?checkout=cancel`,
-    });
+    const session = await stripe.checkout.sessions.create(
+        buildCheckoutParams({
+            userId,
+            customerId: stripeCustomerId,
+            priceId: price.id,
+            plan,
+            currency,
+            trialEligible,
+            origin,
+        })
+    );
 
     await prisma.billingCustomer.update({
         where: { userId },

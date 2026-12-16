@@ -28,13 +28,21 @@ if (!key) throw new Error('STRIPE_SECRET_KEY is not set');
 
 const stripe = new Stripe(key);
 
+// Managed Payments needs an eligible tax code: SaaS, personal use
+const TAX_CODE = 'txcd_10103000';
+
 async function ensureProduct(plan: PaidPlanId): Promise<Stripe.Product> {
     for await (const product of stripe.products.list({ active: true })) {
-        if (product.metadata.planId === plan) return product;
+        if (product.metadata.planId !== plan) continue;
+
+        return product.tax_code === TAX_CODE
+            ? product
+            : stripe.products.update(product.id, { tax_code: TAX_CODE });
     }
 
     return stripe.products.create({
         name: PRODUCT_NAMES[plan],
+        tax_code: TAX_CODE,
         metadata: { planId: plan },
     });
 }
