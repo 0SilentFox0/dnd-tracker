@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
     deckSceneSchema,
@@ -136,7 +136,9 @@ describe('show schemas', () => {
         expect(readSlides([slide('slide-0001')])).toHaveLength(1);
         expect(readSlides({ nope: true })).toEqual([]);
         expect(readSlides(null)).toEqual([]);
-        expect(readSlides([slide('slide-0001'), { id: 'bad' }])).toHaveLength(1);
+        expect(readSlides([slide('slide-0001'), { id: 'bad' }])).toHaveLength(
+            1
+        );
     });
 });
 
@@ -231,7 +233,9 @@ describe('text slide schema', () => {
         ).toBe(false);
         expect(
             parse([
-                textSlide('slide-0001', { imageUrl: slide('slide-0001').imageUrl }),
+                textSlide('slide-0001', {
+                    imageUrl: slide('slide-0001').imageUrl,
+                }),
             ]).success
         ).toBe(false);
     });
@@ -242,10 +246,13 @@ describe('text slide schema', () => {
 });
 
 describe('P6a slide fields', () => {
-    const parse = (slides: unknown[]) => saveDeckSchema.safeParse({ title: 'T', slides, expectedUpdatedAt: T });
+    const parse = (slides: unknown[]) =>
+        saveDeckSchema.safeParse({ title: 'T', slides, expectedUpdatedAt: T });
 
     it('rejects notes over the limit and trims empty notes', () => {
-        expect(parse([slide('slide-0001', { notes: 'x'.repeat(2001) })]).success).toBe(false);
+        expect(
+            parse([slide('slide-0001', { notes: 'x'.repeat(2001) })]).success
+        ).toBe(false);
 
         const r = parse([slide('slide-0001', { notes: '   ' })]);
 
@@ -253,7 +260,9 @@ describe('P6a slide fields', () => {
     });
 
     it('rejects image-only look on a text slide', () => {
-        const r = parse([{ id: 'slide-0001', kind: 'text', text: 't', kenBurns: 'in' }]);
+        const r = parse([
+            { id: 'slide-0001', kind: 'text', text: 't', kenBurns: 'in' },
+        ]);
 
         expect(r.success).toBe(false);
         expect(JSON.stringify(r)).toContain('show.validation.imageOnly');
@@ -270,7 +279,9 @@ describe('P6a slide fields', () => {
                 }),
             ]).success
         ).toBe(true);
-        expect(parse([slide('slide-0001', { focus: { x: 2, y: 0 } })]).success).toBe(false);
+        expect(
+            parse([slide('slide-0001', { focus: { x: 2, y: 0 } })]).success
+        ).toBe(false);
     });
 
     it('accepts a full deck of maximal slides (3 MB cap is a backstop)', () => {
@@ -282,5 +293,106 @@ describe('P6a slide fields', () => {
         );
 
         expect(parse(full).success).toBe(true);
+    });
+
+    describe('layers', () => {
+        const layer = (id: string) => ({
+            id,
+            type: 'drawing',
+            start: 'auto',
+            shapes: [],
+        });
+
+        it('rejects layers on text and puzzle slides (imageOnly)', () => {
+            const r = saveDeckSchema.safeParse({
+                expectedUpdatedAt: T,
+                title: 'D',
+                slides: [
+                    {
+                        id: 'slide-0001',
+                        kind: 'text',
+                        text: 'hello',
+                        layers: [layer('layer-001')],
+                    },
+                ],
+            });
+
+            expect(r.success).toBe(false);
+        });
+
+        it('readSlides keeps the slide and drops only the bad layers', () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+            const out = readSlides([
+                slide('slide-0001', {
+                    layers: [
+                        layer('layer-good1'),
+                        {
+                            id: 'layer-fx001',
+                            type: 'effect',
+                            start: 'auto',
+                            kind: 'fog',
+                            intensity: 1,
+                        },
+                        {
+                            ...layer('layer-odd01'),
+                            shapes: [
+                                {
+                                    id: 'shape-001',
+                                    kind: 'stroke',
+                                    color: 'gold',
+                                    width: 's',
+                                    pts: [0.1, 0.2, 0.3],
+                                },
+                            ],
+                        },
+                    ],
+                }),
+            ]);
+
+            expect(out).toHaveLength(1);
+            expect(out[0].layers?.map((l) => l.id)).toEqual(['layer-good1']);
+            expect(warn).toHaveBeenCalledTimes(2);
+        });
+
+        it('readSlides omits layers when none survive', () => {
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+            const out = readSlides([
+                slide('slide-0001', { layers: [{ id: 'x', type: 'effect' }] }),
+            ]);
+
+            expect(out[0]).not.toHaveProperty('layers');
+        });
+
+        it('rejects a deck over DECK_BYTES_MAX', () => {
+            const heavy = Array.from({ length: 24 }, (_, i) => ({
+                id: `layer-${String(i).padStart(4, '0')}`,
+                type: 'drawing',
+                start: 'auto',
+                shapes: Array.from({ length: 12 }, (_, k) => ({
+                    id: `shape-${String(k).padStart(4, '0')}`,
+                    kind: 'rect',
+                    color: 'gold',
+                    width: 'm',
+                    box: { x: 0.1234, y: 0.1234, w: 0.2345, h: 0.2345 },
+                })),
+            }));
+
+            const r = saveDeckSchema.safeParse({
+                expectedUpdatedAt: T,
+                title: 'D',
+                slides: Array.from({ length: 100 }, (_, i) =>
+                    slide(`slide-${String(i).padStart(4, '0')}`, {
+                        layers: heavy,
+                    })
+                ),
+            });
+
+            expect(r.success).toBe(false);
+            expect(r.error?.issues.map((i) => i.message)).toContain(
+                'show.validation.deckTooLarge'
+            );
+        });
     });
 });

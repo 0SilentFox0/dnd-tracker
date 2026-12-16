@@ -171,7 +171,10 @@
     "deckTooLarge": "Колода завелика",
     "duplicateSlideId": "Повторюваний id слайда",
     "textParams": "Текстовий слайд має містити лише текст",
-    "imageRequired": "Слайду потрібне зображення"
+    "imageRequired": "Слайду потрібне зображення",
+    "duplicateLayerId": "Дубльований id шару або фігури",
+    "layerPoints": "Забагато точок малюнка на слайді",
+    "layersTooLarge": "Шари слайда завеликі"
   },
   "textSlide": {
     "seed": "Новий текст"

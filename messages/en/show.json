@@ -171,7 +171,10 @@
     "deckTooLarge": "The deck is too large",
     "duplicateSlideId": "Duplicate slide id",
     "textParams": "A text slide carries text only",
-    "imageRequired": "A slide needs an image"
+    "imageRequired": "A slide needs an image",
+    "duplicateLayerId": "Duplicate layer or shape id",
+    "layerPoints": "Too many drawing points on the slide",
+    "layersTooLarge": "The slide layers are too large"
   },
   "textSlide": {
     "seed": "New text"

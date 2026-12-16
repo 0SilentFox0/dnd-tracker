@@ -58,3 +58,57 @@ export const PUZZLE_HOLD_MS = 30_000;
 export const PUZZLE_SNAP = 0.25;
 
 export const PUZZLE_KEEPALIVE_MS = 10_000;
+
+export const INK_COLORS = [
+    'gold',
+    'ember',
+    'ivory',
+    'shadow',
+    'azure',
+] as const;
+
+export const INK_WIDTHS = ['s', 'm', 'l'] as const;
+
+export const APPEARS = [
+    'none',
+    'fade',
+    'slide-left',
+    'slide-right',
+    'slide-up',
+    'zoom',
+] as const;
+
+export const OVERLAY_REF_TYPES = [
+    'character',
+    'unit',
+    'artifact',
+    'acquaintance',
+] as const;
+
+export const INK_WIDTH_FRACTION = { s: 0.003, m: 0.006, l: 0.012 } as const;
+
+export const TEXT_SIZE_FRACTION = { s: 0.025, m: 0.04, l: 0.06 } as const;
+
+export const SLIDE_LAYERS_MAX = 24;
+
+export const DRAW_SHAPES_MAX = 200;
+
+export const STROKE_POINTS_MAX = 512;
+
+export const SLIDE_POINTS_MAX = 4000;
+
+export const SLIDE_LAYERS_BYTES = 48 * 1024;
+
+export const LAYER_NAME_MAX = 40;
+
+export const LAYER_TEXT_MAX = 80;
+
+export const POLY_POINTS_MAX = 32;
+
+export const INK_SIMPLIFY_EPS = 0.0015;
+
+export const SLIDE_UNDO_LIMIT = 50;
+
+export const SHOW_EVENT_INLINE_MAX = 8000;
+
+export const SHOW_MEDIA_TAKE = 12;

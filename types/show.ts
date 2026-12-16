@@ -1,3 +1,5 @@
+import type { SlideLayer } from './show-layers';
+
 import type { BattleAudioCommand, BattleAudioState } from '@/types/audio';
 
 export type PuzzleCut = 'classic' | 'organic' | 'straight';
@@ -64,6 +66,7 @@ export interface Slide {
         align?: 'start' | 'end';
         scrim?: false;
     };
+    layers?: SlideLayer[];
 }
 
 export type SlideKenBurns = NonNullable<Slide['kenBurns']>;
