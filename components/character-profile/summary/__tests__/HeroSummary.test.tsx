@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/characters', () => ({
-    useCharacterSheet: () => ({ data: mocks.sheet }),
+    useCharacterSheetSummary: () => ({ data: mocks.sheet }),
     useSlotToggle: () => ({ isPending: false, setCurrent: vi.fn() }),
 }));
 vi.mock('@/lib/hooks/systems', () => ({

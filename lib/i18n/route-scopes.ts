@@ -357,6 +357,12 @@ export function routeNamespaces(
     ];
 }
 
+interface RoleScopeConfig {
+    packs: readonly PackKey[];
+    drop: readonly Namespace[];
+    systemPage?: SystemScopeSlot;
+}
+
 export const ROLE_SCOPES = {
     '[id]': {
         player: {
@@ -365,19 +371,7 @@ export const ROLE_SCOPES = {
             systemPage: 'dashboard',
         },
     },
-} as const satisfies Partial<
-    Record<
-        RouteKey,
-        Record<
-            string,
-            {
-                packs: readonly PackKey[];
-                drop: readonly Namespace[];
-                systemPage?: SystemScopeSlot;
-            }
-        >
-    >
->;
+} as const satisfies Partial<Record<RouteKey, Record<string, RoleScopeConfig>>>;
 
 export type RoleScopeRoute = keyof typeof ROLE_SCOPES;
 
@@ -389,16 +383,9 @@ export function roleNamespaces<R extends RoleScopeRoute>(
     role: RoleOf<R>,
     system: SystemScopeInput | null
 ): readonly Namespace[] {
-    const scope = (
-        ROLE_SCOPES[route] as Record<
-            string,
-            {
-                packs: readonly PackKey[];
-                drop: readonly Namespace[];
-                systemPage?: SystemScopeSlot;
-            }
-        >
-    )[role as string];
+    const scope = (ROLE_SCOPES[route] as Record<string, RoleScopeConfig>)[
+        role as string
+    ];
 
     const drop = new Set<Namespace>(scope.drop);
 

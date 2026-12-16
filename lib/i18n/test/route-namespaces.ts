@@ -514,6 +514,7 @@ export function routeGraph(page: string): RouteGraph {
 
     const graph = reach(roots, true, undefined, {
         skip: (f) => {
+            // role roots are wrapper-only (enforced by a test); their children are walked by roleGraph
             if (roleRoots.has(f)) return true;
 
             const found = roleRootsOf(f);

@@ -56,9 +56,11 @@ export function useLevelUpCelebration(campaignId: string, characterId: string) {
 
     const dismiss = () => {
         setDismissedFor(opened?.to ?? level);
-        queryClient.setQueryData<CharacterSheet>(
+        [
             characterKeys.sheet(campaignId, characterId),
-            (old) =>
+            characterKeys.sheetSummary(campaignId, characterId),
+        ].forEach((key) =>
+            queryClient.setQueryData<CharacterSheet>(key, (old) =>
                 old
                     ? {
                           ...old,
@@ -68,6 +70,7 @@ export function useLevelUpCelebration(campaignId: string, characterId: string) {
                           },
                       }
                     : old
+            )
         );
     };
 

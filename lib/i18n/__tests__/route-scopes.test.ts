@@ -20,6 +20,7 @@ import {
 import { isExempt } from '../test/route-scope-allow';
 import {
     ENTRIES,
+    GRAPHS,
     ROLE_GRAPHS,
     systemReads,
 } from '../test/system-reads';
@@ -554,6 +555,8 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
 ];
 
+const ROLE_CASES = ROLE_GRAPHS.map((g) => [`${g.route}:${g.role}`, g] as const);
+
 const scopeOf = (routes: readonly string[]) =>
     new Set<string>([
         ...ALWAYS,
@@ -663,7 +666,7 @@ describe('campaign route scopes', () => {
         expect([...new Set(declared)].sort()).toEqual(expected.sort());
     });
 
-    it.each(ROLE_GRAPHS.map((g) => [`${g.route}:${g.role}`, g] as const))(
+    it.each(ROLE_CASES)(
         'role %s reads only namespaces in its scope',
         (_name, g) => {
             const scope = new Set<string>([
@@ -689,7 +692,7 @@ describe('campaign route scopes', () => {
         }
     );
 
-    it.each(ROLE_GRAPHS.map((g) => [`${g.route}:${g.role}`, g] as const))(
+    it.each(ROLE_CASES)(
         'role %s has no unused namespaces',
         (_name, g) => {
             const read = new Set<string>([
@@ -708,6 +711,26 @@ describe('campaign route scopes', () => {
             expect(unused).toEqual([]);
         }
     );
+
+    it('role roots are reached only from pages scoped to their route', () => {
+        const bad = PAGES.flatMap((page) => {
+            const { declaredRoutes, roleRoots } = GRAPHS.get(page)!;
+
+            return roleRoots
+                .filter((r) => declaredRoutes.at(-1) !== r.route)
+                .map((r) => `${page} -> ${r.file} (${r.route})`);
+        });
+
+        expect(bad).toEqual([]);
+    });
+
+    it('role roots are wrapper-only', () => {
+        const own = ROLE_GRAPHS.flatMap((g) =>
+            collectUses([g.file]).map((u) => `${u.ns} in ${g.file}`)
+        );
+
+        expect(own).toEqual([]);
+    });
 
     it('the campaign shell reads only the base namespaces', () => {
         const files = [
