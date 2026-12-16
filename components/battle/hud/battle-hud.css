@@ -99,6 +99,8 @@ html[data-palette="parchment"] .hud-glass {
 
 .hud-tool-col-phone { --hud-cell: 40px; padding: 5px; }
 
+@media (max-height: 640px) { .hud-tool-col-v { --hud-cell: 40px; } }
+
 .hud-tool-col-v > * { position: relative; }
 
 .hud-tool-col-v > * + *:not(.hud-tool-handle)::before {

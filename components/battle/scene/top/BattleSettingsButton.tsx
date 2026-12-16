@@ -161,7 +161,10 @@ export function BattleSettingsButton({
                     >
                         <Sparkles className="size-5" />
                     </HudIconButton>
-                    <BattlePlayerViewToggle className={cn(HUD_BRONZE_TILE, 'size-10')} />
+                    <BattlePlayerViewToggle
+                        showLabel
+                        className={cn(HUD_BRONZE_TILE, 'h-10 gap-1.5 px-2 text-sm')}
+                    />
                 </section>
                 {view && (
                     <HudButton

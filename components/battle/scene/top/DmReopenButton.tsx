@@ -36,13 +36,15 @@ export function DmReopenButton({
         ? phoneDrawer.open && !covered
         : !covered && !dmBlock.collapsed;
 
-    if (!isDM || readOnly || (!phone && dmBlock.allHidden) || hidden)
-        return null;
+    if (!isDM || readOnly || (!phone && dmBlock.allHidden)) return null;
 
     return (
         <HudIconButton
             size="md"
-            data-tour="battle.dm-open"
+            data-tour={hidden ? undefined : 'battle.dm-open'}
+            aria-hidden={hidden || undefined}
+            tabIndex={hidden ? -1 : undefined}
+            disabled={hidden}
             aria-label={t(phone ? 'strip' : 'reopen')}
             title={t(phone ? 'strip' : 'reopen')}
             onClick={() => {
@@ -53,6 +55,7 @@ export function DmReopenButton({
             }}
             className={cn(
                 HUD_TOP_TILE,
+                hidden && 'invisible',
                 "max-md:relative max-md:before:absolute max-md:before:-inset-1 max-md:before:content-[''] max-md:pointer-coarse:min-h-10 max-md:pointer-coarse:min-w-10",
                 'motion-safe:animate-in motion-safe:duration-200 motion-safe:zoom-in-90 motion-safe:fade-in'
             )}

@@ -118,6 +118,7 @@
     "fxOff": "Action animations: off",
     "playerViewOn": "Player view: on",
     "playerViewOff": "Player view: off",
+    "dmView": "DM view",
     "playerViewHero": "Viewing as",
     "round": "Round {round}",
     "connected": "Connected",

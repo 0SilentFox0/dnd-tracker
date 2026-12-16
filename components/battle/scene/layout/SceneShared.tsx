@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { AwaitingDmBanner } from '../banners/AwaitingDmBanner';
 import { BattleOverBanner } from '../banners/BattleOverBanner';
 import { BattleDrawer } from '../drawers/BattleDrawer';
+import { BattleDmViewTile } from '../top/BattleDmViewTile';
 import { BattleLogButton } from '../top/BattleLogButton';
 import { BattleSettingsButton } from '../top/BattleSettingsButton';
 import { DmReopenButton } from '../top/DmReopenButton';
@@ -79,6 +80,7 @@ export function SceneTopButtons({
                 covered={covered}
                 onReveal={() => drawers.active && drawers.toggle(drawers.active)}
             />
+            <BattleDmViewTile phone={phone} />
             <BattleSettingsButton
                 {...settings}
                 onOpenReserve={() => drawers.toggle('reserve')}

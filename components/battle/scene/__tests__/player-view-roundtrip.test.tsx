@@ -124,3 +124,32 @@ describe.each([
         expect(s.value.playerView.toggle).toHaveBeenCalledOnce();
     });
 });
+
+describe.each([
+    ['desktop', true],
+    ['phone', false],
+])('DM view way back on %s', (_, wide) => {
+    beforeEach(() => {
+        media.wide = wide;
+    });
+
+    it('a labelled DM view tile shows only while the DM is in player view', async () => {
+        const s = mount({ playerView: true });
+
+        const tile = await screen.findByRole('button', { name: 'Вигляд ДМ' });
+
+        fireEvent.click(tile);
+        expect(s.value.playerView.toggle).toHaveBeenCalledOnce();
+    });
+
+    it('no tile for a DM outside player view or for a real player', async () => {
+        mount({ isDM: true });
+        await screen.findByRole('button', { name: 'Налаштування' });
+        expect(screen.queryByRole('button', { name: 'Вигляд ДМ' })).toBeNull();
+        cleanup();
+
+        mount({ isDM: false });
+        await screen.findByRole('button', { name: 'Налаштування' });
+        expect(screen.queryByRole('button', { name: 'Вигляд ДМ' })).toBeNull();
+    });
+});
