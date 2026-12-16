@@ -424,16 +424,7 @@ html[data-palette="parchment"] .hud-glass {
 
 .hud-slot[data-pact="true"] .hud-slot-pips > i { border-radius: 50%; transform: none; }
 
-.hud-ribbon-timer {
-  position: absolute;
-  left: 56px;
-  right: 14px;
-  bottom: 4px;
-  height: 2px;
-  background: var(--hud-rule);
-}
 
-.hud-ribbon-timer > i { display: block; height: 100%; background: var(--hud-ember); transition: width .5s linear; }
 
 @media (max-width: 1399.98px) { .hud-ribbon-slots { display: none; } }
 
@@ -616,5 +607,3 @@ html[data-palette="parchment"] .hud-glass {
   .hud-dock[data-compact] .hud-act { zoom: .7; }
   .hud-dock-end { height: 34px; padding: 0 22px; font-size: 14.5px; }
 }
-
-.hud-timer-under > .hud-ribbon-timer { left: 14px; right: 14px; bottom: 0; }

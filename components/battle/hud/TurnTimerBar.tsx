@@ -7,7 +7,7 @@ import { useTurnCountdown } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 import { clamp } from '@/lib/utils/common/clamp';
 
-export function TurnTimerBar({ line = false }: { line?: boolean }) {
+export function TurnTimerBar() {
     const t = useTranslations('battle.topBar');
 
     const { secondsLeft, totalSeconds } = useTurnCountdown();
@@ -15,20 +15,6 @@ export function TurnTimerBar({ line = false }: { line?: boolean }) {
     if (secondsLeft === null || !totalSeconds) return null;
 
     const elapsed = clamp(((totalSeconds - secondsLeft) / totalSeconds) * 100, 0, 100);
-
-    if (line)
-        return (
-            <div
-                role="progressbar"
-                aria-label={t('turnTimer')}
-                aria-valuemin={0}
-                aria-valuemax={totalSeconds}
-                aria-valuenow={totalSeconds - secondsLeft}
-                className="hud-ribbon-timer"
-            >
-                <i style={{ width: `${100 - elapsed}%` }} />
-            </div>
-        );
 
     return (
         <div

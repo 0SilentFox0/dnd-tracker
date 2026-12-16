@@ -58,11 +58,9 @@ export const HeroCluster = memo(function HeroCluster({
         >
             <div className="flex flex-col">
                 <HeroMedallion hero={hero} small={small} />
-                {!showRibbon && (
-                    <div className="hud-timer-under relative h-0.5 empty:hidden">
-                        <TurnTimerBar line />
-                    </div>
-                )}
+                <div className="px-3 empty:hidden">
+                    <TurnTimerBar />
+                </div>
             </div>
             {showRibbon && (
                 <div className="hud-ribbon">
@@ -83,7 +81,6 @@ export const HeroCluster = memo(function HeroCluster({
                         onSelect={setLevel}
                         layout="column"
                     />
-                    <TurnTimerBar line />
                 </div>
             )}
         </div>
