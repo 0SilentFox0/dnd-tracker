@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
 import {
+    DECK_BYTES_MAX,
     DECK_TITLE_MAX,
     MAX_SLIDE_BYTES,
     MAX_SLIDES_PER_DECK,
     PUZZLE_MAX_PIECES,
     PUZZLE_MIN_PIECES,
     SLIDE_AUDIENCE_MAX,
-    DECK_BYTES_MAX,
     SLIDE_CAPTION_MAX,
     SLIDE_NOTES_MAX,
     SLIDE_TEXT_MAX,
@@ -117,6 +117,11 @@ export const slidesSchema = z
         (slides) => JSON.stringify(slides).length <= DECK_BYTES_MAX,
         'show.validation.deckTooLarge'
     );
+
+export const copySlidesSchema = z.object({
+    fromDeckId: z.string().min(1).max(64),
+    slideIds: z.array(slideIdSchema).min(1).max(MAX_SLIDES_PER_DECK),
+});
 
 const deckTitleSchema = z.string().trim().min(1).max(DECK_TITLE_MAX);
 

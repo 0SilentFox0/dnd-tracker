@@ -61,7 +61,7 @@ async function removeUnusedFiles(
     if (urls.length > 0) await removeSlideFiles(campaignId, urls);
 }
 
-async function refreshShownDeck(
+export async function refreshShownDeck(
     campaignId: string,
     show: ShowState | null,
     saved: SlideDeck,

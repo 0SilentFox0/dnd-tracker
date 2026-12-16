@@ -114,6 +114,11 @@ export interface CreateDeckData {
     title: string;
 }
 
+export interface CopySlidesData {
+    fromDeckId: string;
+    slideIds: string[];
+}
+
 export interface SaveDeckData {
     title: string;
     slides: Slide[];

@@ -17,7 +17,7 @@ import {
     useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { imageSizeOf } from '@/lib/utils/common/image-decode';
+import { imageSizeOf, loadImage } from '@/lib/utils/common/image-decode';
 import { fitWithin } from '@/lib/utils/common/image-resize';
 import { randomPuzzleSeed } from '@/lib/utils/puzzle/generate';
 import {
@@ -160,6 +160,52 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
         return id;
     }, [t]);
 
+    const replaceImage = useCallback(
+        async (id: string, source: File | string) => {
+            const current = draft.slides.find((s) => s.id === id);
+
+            if (!current) return;
+
+            const imageUrl =
+                typeof source === 'string'
+                    ? source.trim()
+                    : (await upload([source]))[0]?.imageUrl;
+
+            if (!imageUrl) return;
+
+            let puzzle = current.puzzle;
+
+            if (puzzle) {
+                const size =
+                    typeof source === 'string'
+                        ? await loadImage(imageUrl).then((img) => ({
+                              width: img.naturalWidth,
+                              height: img.naturalHeight,
+                          }))
+                        : await imageSizeOf(source);
+
+                const fit = fitWithin(
+                    size.width,
+                    size.height,
+                    SLIDE_MAX_EDGE_PX
+                );
+
+                puzzle = {
+                    ...puzzle,
+                    imageWidth: fit.width,
+                    imageHeight: fit.height,
+                };
+            }
+
+            dispatch({
+                type: 'update',
+                id,
+                patch: { imageUrl, ...(puzzle && { puzzle }) },
+            });
+        },
+        [draft.slides, upload]
+    );
+
     const fail = (e: unknown) => {
         void notify(errorMessage(e, t('errors.save')));
 
@@ -224,6 +270,13 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
         revision,
         save,
         saving: mutation.isPending,
-        upload: { addFiles, addUrl, addPuzzle, addText, progress },
+        upload: {
+            addFiles,
+            addUrl,
+            addPuzzle,
+            addText,
+            replaceImage,
+            progress,
+        },
     };
 }

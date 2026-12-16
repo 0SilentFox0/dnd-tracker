@@ -1,0 +1,118 @@
+// @vitest-environment happy-dom
+import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { useDeckEditor } from '../useDeckEditor';
+
+import { ConfirmContext } from '@/lib/hooks/common';
+import type { SlideDeck } from '@/types/show';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/lib/api/decks', () => ({
+    saveDeck: vi.fn(),
+    getDeck: vi.fn(),
+    uploadSlideImage: vi.fn(),
+}));
+vi.mock('../useSlideUpload', () => ({
+    useSlideUpload: () => ({
+        upload: async () => [{ id: 'slide-new0001', imageUrl: 'https://x/new.webp' }],
+        progress: null,
+    }),
+}));
+vi.mock('@/lib/utils/common/image-decode', () => ({
+    imageSizeOf: async () => ({ width: 4000, height: 2000 }),
+    loadImage: async () => ({ naturalWidth: 800, naturalHeight: 400 }),
+}));
+
+const deck: SlideDeck = {
+    id: 'd1',
+    title: 'T',
+    scenarioPageId: null,
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    slides: [
+        {
+            id: 'slide-0001',
+            imageUrl: 'https://x/1.webp',
+            title: 'A',
+            caption: 'B',
+            audience: ['p1'],
+        },
+        {
+            id: 'slide-0002',
+            kind: 'puzzle',
+            imageUrl: 'https://x/2.webp',
+            puzzle: {
+                cut: 'classic',
+                count: 24,
+                seed: 1,
+                imageWidth: 10,
+                imageHeight: 10,
+            },
+        },
+    ],
+};
+
+function setup() {
+    const client = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+    });
+
+    const wrapper = ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>
+            <ConfirmContext.Provider value={async () => true}>
+                {children}
+            </ConfirmContext.Provider>
+        </QueryClientProvider>
+    );
+
+    return renderHook(() => useDeckEditor('c1', deck), { wrapper });
+}
+
+describe('useDeckEditor.upload.replaceImage', () => {
+    it('file on an image slide swaps only the image', async () => {
+        const { result } = setup();
+
+        await act(() =>
+            result.current.upload.replaceImage(
+                'slide-0001',
+                new File(['x'], 'a.png', { type: 'image/png' })
+            )
+        );
+
+        expect(result.current.draft.slides[0]).toEqual({
+            ...deck.slides[0],
+            imageUrl: 'https://x/new.webp',
+        });
+    });
+
+    it('file on a puzzle slide also patches the puzzle size', async () => {
+        const { result } = setup();
+
+        await act(() =>
+            result.current.upload.replaceImage(
+                'slide-0002',
+                new File(['x'], 'a.png', { type: 'image/png' })
+            )
+        );
+
+        const s = result.current.draft.slides[1];
+
+        expect(s.imageUrl).toBe('https://x/new.webp');
+        expect(s.puzzle?.imageWidth).toBeGreaterThan(10);
+        expect(
+            (s.puzzle?.imageWidth ?? 0) / (s.puzzle?.imageHeight ?? 1)
+        ).toBeCloseTo(2, 1);
+    });
+
+    it('url is trimmed', async () => {
+        const { result } = setup();
+
+        await act(() =>
+            result.current.upload.replaceImage('slide-0001', ' https://y/z.png ')
+        );
+
+        expect(result.current.draft.slides[0].imageUrl).toBe('https://y/z.png');
+    });
+});
