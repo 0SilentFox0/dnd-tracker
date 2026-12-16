@@ -10,8 +10,6 @@ export type TrackScope =
 
 export type TrackSort = 'order' | 'name' | 'duration';
 
-export type TrackViewMode = 'grid' | 'list';
-
 export const ALL_SCOPE: TrackScope = { kind: 'all' };
 
 interface ViewTrack extends CategorizedTrack {

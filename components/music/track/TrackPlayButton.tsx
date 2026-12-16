@@ -24,14 +24,14 @@ export function TrackPlayButton({
             data-tour={tour ? 'music.play' : undefined}
             onClick={onToggle}
             className={cn(
-                'grid size-10 shrink-0 place-items-center rounded-full bg-hud-field text-hud-ink',
-                playing && 'text-hud-accent-fg ring-2 ring-hud-accent'
+                'grid size-12 shrink-0 place-items-center rounded-full bg-hud-field text-hud-ink ring-2 ring-hud-accent-2 hover:ring-hud-accent',
+                playing && 'text-hud-accent-fg ring-hud-accent'
             )}
         >
             {playing ? (
-                <Pause className="size-5" />
+                <Pause className="size-5 fill-current" />
             ) : (
-                <Play className="size-5" />
+                <Play className="size-5 fill-current" />
             )}
         </HudButton>
     );

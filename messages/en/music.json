@@ -135,11 +135,6 @@
     "name": "By name",
     "duration": "By duration"
   },
-  "view": {
-    "label": "View",
-    "grid": "Tiles",
-    "list": "List"
-  },
   "rail": {
     "favorites": "Favorites",
     "playlists": "Playlists",

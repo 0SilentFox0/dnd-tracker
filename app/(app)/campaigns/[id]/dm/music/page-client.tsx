@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Clock, Heart, Layers, LayoutGrid, List, Music } from 'lucide-react';
+import { Clock, Heart, Layers, Music } from 'lucide-react';
 
 import { CatalogArt } from '@/components/common/catalog/CatalogArt';
 import { CatalogShell } from '@/components/common/catalog/CatalogShell';
@@ -10,7 +10,6 @@ import { SearchInput } from '@/components/common/fields/SearchInput';
 import { EmptyState, LoadingState } from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
-import { HudIconButton } from '@/components/hud';
 import { AddTrackMenu } from '@/components/music/AddTrackMenu';
 import { AddYoutubeTrackDialog } from '@/components/music/AddYoutubeTrackDialog';
 import { EditTrackDialog } from '@/components/music/EditTrackDialog';
@@ -23,11 +22,12 @@ import {
 import type { TrackItemProps } from '@/components/music/track/track-item';
 import { TrackCard } from '@/components/music/track/TrackCard';
 import { TrackCollection } from '@/components/music/track/TrackCollection';
-import { TrackRow } from '@/components/music/track/TrackRow';
 import {
     SECTION_TRACK_LIMIT,
     TrackSection,
 } from '@/components/music/track/TrackSection';
+import { TrackSectionHeader } from '@/components/music/track/TrackSectionHeader';
+import { TrackCategoryIcon } from '@/components/music/TrackCategoryIcon';
 import { SelectField } from '@/components/ui/select-field';
 import {
     MAX_TRACK_MB,
@@ -97,8 +97,6 @@ export function DMMusicPageClient({
             ? collections.playlists.find((p) => p.id === scope.id)
             : undefined;
 
-    const Item = view.view.value === 'grid' ? TrackCard : TrackRow;
-
     const renderTrack = (track: CampaignTrack) => {
         const props: TrackItemProps = {
             track,
@@ -133,13 +131,37 @@ export function DMMusicPageClient({
             },
         };
 
-        return <Item key={track.id} {...props} />;
+        return <TrackCard key={track.id} {...props} />;
     };
 
     const durationLabel = t('page.durationValue', {
         hours: Math.floor(stats.durationSec / 3600),
         minutes: Math.floor((stats.durationSec % 3600) / 60),
     });
+
+    const scopeHeader = () => {
+        if (scope.kind === 'category')
+            return (
+                <TrackSectionHeader
+                    icon={
+                        <TrackCategoryIcon name={scope.name} className="size-6" />
+                    }
+                    title={trackGroupLabel(tr, scope.name)}
+                    count={view.visible.length}
+                />
+            );
+
+        if (scope.kind === 'favorites')
+            return (
+                <TrackSectionHeader
+                    icon={<Heart className="size-6" />}
+                    title={t('rail.favorites')}
+                    count={view.visible.length}
+                />
+            );
+
+        return null;
+    };
 
     const body = () => {
         if (view.visible.length === 0)
@@ -163,7 +185,6 @@ export function DMMusicPageClient({
                     name={g.name}
                     label={trackGroupLabel(tr, g.name)}
                     tracks={g.tracks}
-                    view={view.view.value}
                     onShowAll={() =>
                         view.scope.set({ kind: 'category', name: g.name })
                     }
@@ -172,9 +193,10 @@ export function DMMusicPageClient({
             ));
 
         return (
-            <TrackCollection view={view.view.value}>
-                {view.visible.map(renderTrack)}
-            </TrackCollection>
+            <>
+                {scopeHeader()}
+                <TrackCollection>{view.visible.map(renderTrack)}</TrackCollection>
+            </>
         );
     };
 
@@ -255,26 +277,6 @@ export function DMMusicPageClient({
                             }))}
                             className="w-48"
                         />
-                        <div role="group" aria-label={t('view.label')} className="flex">
-                            <HudIconButton
-                                size="md"
-                                tone={view.view.value === 'grid' ? 'gold' : 'muted'}
-                                aria-pressed={view.view.value === 'grid'}
-                                aria-label={t('view.grid')}
-                                onClick={() => view.view.set('grid')}
-                            >
-                                <LayoutGrid className="size-4" />
-                            </HudIconButton>
-                            <HudIconButton
-                                size="md"
-                                tone={view.view.value === 'list' ? 'gold' : 'muted'}
-                                aria-pressed={view.view.value === 'list'}
-                                aria-label={t('view.list')}
-                                onClick={() => view.view.set('list')}
-                            >
-                                <List className="size-4" />
-                            </HudIconButton>
-                        </div>
                     </div>
                 ) : undefined
             }
@@ -328,6 +330,7 @@ export function DMMusicPageClient({
                     {activePlaylist && (
                         <PlaylistBar
                             name={activePlaylist.name}
+                            count={view.visible.length}
                             actions={{
                                 onRename: () =>
                                     setPlaylistDialog({

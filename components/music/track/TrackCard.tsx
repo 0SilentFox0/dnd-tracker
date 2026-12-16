@@ -8,7 +8,7 @@ import { TrackActionButtons } from './TrackActionButtons';
 import { TrackMeta } from './TrackMeta';
 import { TrackPlayButton } from './TrackPlayButton';
 
-import { HudCard } from '@/components/hud/page';
+import { trackLabelOf } from '@/lib/utils/audio/playlist-groups';
 
 const STAGGER_MS = 30;
 
@@ -19,7 +19,9 @@ export function TrackCard(props: TrackItemProps) {
 
     const t = useTranslations();
 
-    const first = state.index === 0;
+    const label = trackLabelOf(track);
+
+    const prefix = track.title.slice(0, track.title.length - label.length);
 
     return (
         <li
@@ -33,22 +35,23 @@ export function TrackCard(props: TrackItemProps) {
                 animationDelay: `${Math.min(state.index, STAGGER_MAX) * STAGGER_MS}ms`,
             }}
         >
-            <HudCard
-                tone={state.playing ? 'active' : 'default'}
-                className="flex h-full flex-col gap-2 p-3"
+            <div
+                className={
+                    state.playing ? 'hud-frame-card-lit' : 'hud-frame-card'
+                }
             >
                 <div className="flex items-center gap-3">
                     <TrackPlayButton
                         playing={state.playing}
                         onToggle={actions.onToggle}
-                        tour={first}
+                        tour={state.index === 0}
                     />
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex min-w-0 flex-1 flex-col">
                         <TrackTitleInput
-                            key={track.title}
-                            track={track}
-                            onRename={actions.onRename}
-                            className="h-10 w-full"
+                            key={label}
+                            track={{ title: label }}
+                            onRename={(title) => actions.onRename(prefix + title)}
+                            className="hud-sc h-10 w-full border-transparent bg-transparent px-1 text-xl shadow-none focus-visible:border-hud-accent focus-visible:bg-hud-field"
                         />
                         <TrackMeta
                             track={track}
@@ -57,6 +60,10 @@ export function TrackCard(props: TrackItemProps) {
                             onDuration={actions.onDuration}
                         />
                     </div>
+                    <span
+                        aria-hidden
+                        className="h-10 w-px shrink-0 bg-hud-faint-deco"
+                    />
                     <TrackActionButtons {...props} />
                 </div>
                 {state.playing && state.progress !== null && (
@@ -66,7 +73,7 @@ export function TrackCard(props: TrackItemProps) {
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-valuenow={Math.round(state.progress * 100)}
-                        className="h-1 overflow-hidden rounded-sm bg-hud-field"
+                        className="absolute inset-x-2 -bottom-2 h-1 overflow-hidden rounded-sm bg-hud-field"
                     >
                         <div
                             className="h-full bg-hud-accent"
@@ -74,7 +81,7 @@ export function TrackCard(props: TrackItemProps) {
                         />
                     </div>
                 )}
-            </HudCard>
+            </div>
         </li>
     );
 }

@@ -97,5 +97,8 @@ describe('DMMusicPageClient', () => {
 
         expect(screen.queryByRole('region', { name: 'Rest' })).toBeNull();
         expect(screen.getAllByRole('textbox', { name: 'Track title' }).length).toBe(10);
+        expect(screen.getByRole('heading', { name: 'Fight' })).toBeInTheDocument();
+        expect(screen.getByText('(10 tracks)')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'All tracks in “Fight”' })).toBeNull();
     });
 });

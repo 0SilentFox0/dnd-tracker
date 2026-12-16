@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 
-import { createStorageValue, useStorageValue } from '@/lib/hooks/common';
 import {
     filterTracks,
     groupTracks,
@@ -17,7 +16,6 @@ import {
     sortTracks,
     type TrackScope,
     type TrackSort,
-    type TrackViewMode,
 } from '@/lib/utils/audio/track-view';
 import type { CampaignTrack, TrackPlaylist } from '@/types/audio';
 
@@ -30,7 +28,6 @@ export interface PlaylistView {
     };
     scope: { value: TrackScope; set(scope: TrackScope): void };
     sort: { value: TrackSort; set(sort: TrackSort): void };
-    view: { value: TrackViewMode; set(mode: TrackViewMode): void };
     visible: CampaignTrack[];
     categories: { name: string; count: number }[];
     favoritesCount: number;
@@ -49,11 +46,6 @@ const NO_FILTER: PlaylistFilter = { query: '', group: null, kind: null };
 
 const NO_PLAYLISTS: TrackPlaylist[] = [];
 
-const viewStore = createStorageValue<TrackViewMode>('music-view-mode', 'grid', {
-    parse: (raw) => (raw === 'list' ? 'list' : 'grid'),
-    serialize: (mode) => mode,
-});
-
 export function usePlaylistView(
     tracks: CampaignTrack[],
     options: { playlists?: TrackPlaylist[] } = {}
@@ -65,8 +57,6 @@ export function usePlaylistView(
     const [pickedScope, setScope] = useState<TrackScope>(ALL_SCOPE);
 
     const [sort, setSort] = useState<TrackSort>('order');
-
-    const view = useStorageValue(viewStore, 'grid');
 
     const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
         () => new Set()
@@ -136,7 +126,6 @@ export function usePlaylistView(
     return {
         scope: { value: scope, set: setScope },
         sort: { value: sort, set: setSort },
-        view: { value: view, set: viewStore.set },
         visible: shown,
         categories,
         favoritesCount: tracks.filter((t) => t.isFavorite).length,

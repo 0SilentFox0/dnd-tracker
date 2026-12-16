@@ -1,23 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { cn } from '@/lib/utils';
-import type { TrackViewMode } from '@/lib/utils/audio/track-view';
-
-export function TrackCollection({
-    view,
-    children,
-}: {
-    view: TrackViewMode;
-    children: ReactNode;
-}) {
+export function TrackCollection({ children }: { children: ReactNode }) {
     return (
-        <ol
-            className={cn(
-                view === 'grid'
-                    ? 'grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3'
-                    : 'flex flex-col gap-1'
-            )}
-        >
+        <ol className="grid grid-cols-1 gap-4 min-[1100px]:grid-cols-2">
             {children}
         </ol>
     );

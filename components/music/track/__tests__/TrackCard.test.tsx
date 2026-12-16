@@ -132,4 +132,26 @@ describe('TrackCard', () => {
         fireEvent.click(screen.getByText('common.actions.delete'));
         expect(actions.onDelete).toHaveBeenCalledOnce();
     });
+
+    it('uses the lit frame only while playing', () => {
+        setup();
+        expect(document.querySelector('.hud-frame-card')).not.toBeNull();
+        expect(document.querySelector('.hud-frame-card-lit')).toBeNull();
+        cleanup();
+
+        setup({ playing: true, progress: 0.2 });
+        expect(document.querySelector('.hud-frame-card-lit')).not.toBeNull();
+    });
+
+    it('shows the title without the category prefix and keeps it on rename', () => {
+        const actions = setup({ track: { title: 'People - City' } });
+
+        const input = screen.getByRole('textbox', { name: 'music.list.titleName' });
+
+        expect(input).toHaveValue('City');
+
+        fireEvent.change(input, { target: { value: 'Town' } });
+        fireEvent.blur(input);
+        expect(actions.onRename).toHaveBeenCalledWith('People - Town');
+    });
 });

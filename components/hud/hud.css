@@ -336,3 +336,51 @@ body:has(.game-shell-header) .shell-header-placeholder { display: none; }
 .gold-plaque > * { position: relative; }
 .gold-inner { position: relative; }
 .gold-inner::before { content: ""; position: absolute; inset: 4px; pointer-events: none; border: 1px solid color-mix(in srgb, var(--hud-accent-ink) 45%, transparent); border-radius: inherit; }
+
+.orn-gold { background: color-mix(in srgb, var(--hud-accent-2) 75%, transparent); }
+
+.hud-frame-card, .hud-frame-card-lit {
+  position: relative;
+  border: 14px solid transparent;
+  border-width: 14px 22px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--hud-text);
+  transition: filter .15s;
+}
+
+.hud-frame-card {
+  border-image: var(--hud-fr-card) 20 28 fill / 14px 22px stretch;
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--palette-art-shadow) 60%, transparent));
+}
+
+.hud-frame-card-lit {
+  border-image: var(--hud-fr-card-lit) 20 28 fill / 14px 22px stretch;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--hud-ember) 55%, transparent));
+}
+
+.hud-frame-card:hover, .hud-frame-card:focus-within {
+  filter: brightness(1.15) drop-shadow(0 0 6px color-mix(in srgb, var(--hud-ember) 35%, transparent));
+}
+
+.hud-frame-card-lit:hover, .hud-frame-card-lit:focus-within {
+  filter: brightness(1.12) drop-shadow(0 0 11px color-mix(in srgb, var(--hud-ember) 65%, transparent));
+}
+
+.hud-frame-card::before, .hud-frame-card-lit::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -10px;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--hud-accent-2) 45%, transparent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 0L19 13L32 16L19 19L16 32L13 19L0 16L13 13Z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 0L19 13L32 16L19 19L16 32L13 19L0 16L13 13Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+.hud-frame-card-lit::before { background: color-mix(in srgb, var(--hud-ember) 60%, transparent); }
