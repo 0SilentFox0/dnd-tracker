@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react';
 
 import { chordBlocked } from '@/lib/hooks/common/shortcut-guard';
 
+const SORTING = '[aria-roledescription="sortable"][aria-pressed="true"]';
+
 export interface DeckEditorKeyActions {
     step(dir: -1 | 1): void;
     move(dir: -1 | 1): void;
@@ -20,7 +22,12 @@ export function useDeckEditorKeys(actions: DeckEditorKeyActions): void {
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
-            if (chordBlocked(e) || (e.target as HTMLElement | null)?.closest?.('[role="menu"]'))
+            if (
+                e.defaultPrevented ||
+                chordBlocked(e) ||
+                (e.target as HTMLElement | null)?.closest?.('[role="menu"]') ||
+                document.querySelector(SORTING)
+            )
                 return;
 
             const { step, move, remove, save } = latest.current;
@@ -44,7 +51,7 @@ export function useDeckEditorKeys(actions: DeckEditorKeyActions): void {
                 return e.altKey ? move(dir) : step(dir);
             }
 
-            if (!e.altKey && (e.key === 'Delete' || e.key === 'Backspace')) {
+            if (!e.altKey && !e.repeat && (e.key === 'Delete' || e.key === 'Backspace')) {
                 e.preventDefault();
                 remove();
             }

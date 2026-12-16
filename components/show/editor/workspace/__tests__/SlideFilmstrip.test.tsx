@@ -25,7 +25,12 @@ const slides = [
 ];
 
 const setup = (selectedId: string | null = 'a') => {
-    const actions = { select: vi.fn(), dispatch: vi.fn(), remove: vi.fn() };
+    const actions = {
+        select: vi.fn(),
+        open: vi.fn(),
+        dispatch: vi.fn(),
+        remove: vi.fn(),
+    };
 
     render(
         <SlideFilmstrip
@@ -65,12 +70,13 @@ describe('SlideFilmstrip', () => {
         expect(second.getAttribute('aria-current')).toBe('true');
     });
 
-    it('clicking a thumb selects it', () => {
-        const { select } = setup();
+    it('clicking a thumb opens it', () => {
+        const { open, select } = setup();
 
         fireEvent.click(screen.getByRole('button', { name: 'show.slide {"index":2}' }));
 
-        expect(select).toHaveBeenCalledWith('b');
+        expect(open).toHaveBeenCalledWith('b');
+        expect(select).not.toHaveBeenCalled();
     });
 
     it('menu: move right dispatches move, delete calls remove', () => {
@@ -90,7 +96,7 @@ describe('SlideFilmstrip', () => {
 
 describe('SlideFilmstrip sorting', () => {
     it('thumbs are sortable and a click still selects', () => {
-        const { select } = setup();
+        const { open } = setup();
 
         const [first] = screen.getAllByRole('button', { name: /show\.slide / });
 
@@ -98,7 +104,16 @@ describe('SlideFilmstrip sorting', () => {
 
         fireEvent.click(first);
 
-        expect(select).toHaveBeenCalledWith('a');
+        expect(open).toHaveBeenCalledWith('a');
+    });
+
+    it('Enter on a thumb is not swallowed by the keyboard sensor, Space is', () => {
+        setup();
+
+        const [first] = screen.getAllByRole('button', { name: /show\.slide / });
+
+        expect(fireEvent.keyDown(first, { key: 'Enter', code: 'Enter' })).toBe(true);
+        expect(fireEvent.keyDown(first, { key: ' ', code: 'Space' })).toBe(false);
     });
 
     it('an in-page drag does not highlight the file drop zone', () => {

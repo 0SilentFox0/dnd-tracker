@@ -25,6 +25,7 @@ export function SlideFilmstrip({
     selectedId: string | null;
     actions: {
         select(id: string): void;
+        open(id: string): void;
         dispatch: Dispatch<DeckDraftAction>;
         remove(id: string): void;
     };
@@ -34,12 +35,12 @@ export function SlideFilmstrip({
 
     const scrollRef = useScrollIntoViewOnChange(selectedId);
 
-    const { select, dispatch, remove } = actions;
+    const { select, open, dispatch, remove } = actions;
 
     const sort = useFilmstripSort({ slides, dispatch, select });
 
     const thumbActions = {
-        select,
+        select: open,
         remove,
         move: (id: string, dir: -1 | 1) => dispatch({ type: 'move', id, dir }),
     };

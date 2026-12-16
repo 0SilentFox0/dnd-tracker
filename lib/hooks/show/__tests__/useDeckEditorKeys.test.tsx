@@ -56,6 +56,49 @@ describe('useDeckEditorKeys', () => {
         expect(actions.save).toHaveBeenCalledTimes(2);
     });
 
+    it('ignores already-handled events, alertdialogs and active sorts', () => {
+        const { actions } = setup();
+
+        const handled = new KeyboardEvent('keydown', {
+            key: 'ArrowRight',
+            cancelable: true,
+        });
+
+        handled.preventDefault();
+        window.dispatchEvent(handled);
+        expect(actions.step).not.toHaveBeenCalled();
+
+        const alert = document.createElement('div');
+
+        alert.setAttribute('role', 'alertdialog');
+        document.body.append(alert);
+        fireEvent.keyDown(window, { key: 's', ctrlKey: true });
+        fireEvent.keyDown(window, { key: 'Delete' });
+        alert.remove();
+        expect(actions.save).not.toHaveBeenCalled();
+        expect(actions.remove).not.toHaveBeenCalled();
+
+        const thumb = document.createElement('button');
+
+        thumb.setAttribute('aria-roledescription', 'sortable');
+        thumb.setAttribute('aria-pressed', 'true');
+        document.body.append(thumb);
+        fireEvent.keyDown(window, { key: 'Delete' });
+        fireEvent.keyDown(window, { key: 'ArrowRight' });
+        thumb.remove();
+        expect(actions.remove).not.toHaveBeenCalled();
+        expect(actions.step).not.toHaveBeenCalled();
+    });
+
+    it('Delete key-repeat removes only once', () => {
+        const { actions } = setup();
+
+        fireEvent.keyDown(window, { key: 'Delete' });
+        fireEvent.keyDown(window, { key: 'Delete', repeat: true });
+
+        expect(actions.remove).toHaveBeenCalledTimes(1);
+    });
+
     it('is ignored while typing in an input', () => {
         const { actions, getByTestId } = setup();
 

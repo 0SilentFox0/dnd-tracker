@@ -11,10 +11,12 @@ const hasFiles = (e: DragEvent) =>
 
 export function useSlideFileDrop({
     count,
+    busy = false,
     addFiles,
     notify,
 }: {
     count: number;
+    busy?: boolean;
     addFiles(files: File[]): void | Promise<void>;
     notify(message: string): void | Promise<void>;
 }) {
@@ -24,12 +26,15 @@ export function useSlideFileDrop({
 
     const depth = useRef(0);
 
-    const onDragEnter = useCallback((e: DragEvent) => {
-        if (!hasFiles(e)) return;
+    const onDragEnter = useCallback(
+        (e: DragEvent) => {
+            if (busy || !hasFiles(e)) return;
 
-        depth.current += 1;
-        setOver(true);
-    }, []);
+            depth.current += 1;
+            setOver(true);
+        },
+        [busy]
+    );
 
     const onDragOver = useCallback((e: DragEvent) => {
         if (hasFiles(e)) e.preventDefault();
@@ -50,6 +55,8 @@ export function useSlideFileDrop({
             e.preventDefault();
             depth.current = 0;
             setOver(false);
+
+            if (busy) return;
 
             const picked = Array.from(e.dataTransfer.files).filter((f) =>
                 f.type.startsWith('image/')
@@ -72,7 +79,7 @@ export function useSlideFileDrop({
 
             if (files.length) void addFiles(files);
         },
-        [count, addFiles, notify, t]
+        [count, busy, addFiles, notify, t]
     );
 
     return {

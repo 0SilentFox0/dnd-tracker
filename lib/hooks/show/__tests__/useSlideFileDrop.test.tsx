@@ -20,13 +20,13 @@ const evt = (types: string[], files: File[] = []) =>
         preventDefault: vi.fn(),
     }) as unknown as DragEvent;
 
-function setup(count = 0) {
+function setup(count = 0, busy = false) {
     const addFiles = vi.fn();
 
     const notify = vi.fn();
 
     const hook = renderHook(() =>
-        useSlideFileDrop({ count, addFiles, notify })
+        useSlideFileDrop({ count, busy, addFiles, notify })
     );
 
     return { ...hook, addFiles, notify };
@@ -58,6 +58,18 @@ describe('useSlideFileDrop', () => {
 
         act(() => handlers.onDragLeave(evt(['Files'])));
         expect(result.current.over).toBe(false);
+    });
+
+    it('ignores drops and highlighting while an upload is in progress', () => {
+        const { result, addFiles } = setup(0, true);
+
+        act(() => result.current.handlers.onDragEnter(evt(['Files'])));
+        expect(result.current.over).toBe(false);
+
+        act(() =>
+            result.current.handlers.onDrop(evt(['Files'], [png('a.png')]))
+        );
+        expect(addFiles).not.toHaveBeenCalled();
     });
 
     it('drops only images', () => {

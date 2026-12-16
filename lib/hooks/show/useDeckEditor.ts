@@ -58,10 +58,13 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
 
     const dirty = !sameDraft(draft, saved.draft);
 
+    const [revision, setRevision] = useState(0);
+
     const adopt = (fresh: SlideDeck) => {
         const next = { draft: draftOf(fresh), updatedAt: fresh.updatedAt };
 
         setSaved(next);
+        setRevision((r) => r + 1);
         dispatch({ type: 'reset', draft: next.draft });
     };
 
@@ -77,6 +80,7 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
         }) => saveDeck(campaignId, deck.id, { ...sent, expectedUpdatedAt }),
         onSuccess: (fresh, { sent }) => {
             setSaved({ draft: draftOf(fresh), updatedAt: fresh.updatedAt });
+            setRevision((r) => r + 1);
             dispatch({ type: 'saved', sent, saved: draftOf(fresh) });
             queryClient.setQueryData(showKeys.deck(campaignId, deck.id), fresh);
             void queryClient.invalidateQueries({
@@ -217,6 +221,7 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
         draft,
         dispatch,
         dirty,
+        revision,
         save,
         saving: mutation.isPending,
         upload: { addFiles, addUrl, addPuzzle, addText, progress },

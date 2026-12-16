@@ -51,6 +51,7 @@ export function DeckEditorPageClient({
 
     const drop = useSlideFileDrop({
         count: editor.draft.slides.length,
+        busy: editor.upload.progress !== null,
         addFiles: editor.upload.addFiles,
         notify,
     });
@@ -134,6 +135,7 @@ export function DeckEditorPageClient({
                                     slide={
                                         selected ? { slide: selected, index } : null
                                     }
+                                    revision={editor.revision}
                                     actions={{ dispatch, close: () => undefined }}
                                     variant="panel"
                                 />
@@ -144,7 +146,8 @@ export function DeckEditorPageClient({
                         slides={draft.slides}
                         selectedId={selectedId}
                         actions={{
-                            select: choose,
+                            select: workspace.select,
+                            open: choose,
                             dispatch,
                             remove: workspace.removeWithUndo,
                         }}

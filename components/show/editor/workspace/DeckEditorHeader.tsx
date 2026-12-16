@@ -35,7 +35,6 @@ export function DeckEditorHeader({
 
     return (
         <header
-            data-tour="show.header"
             className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-hud-rule bg-hud-panel px-4 py-3"
         >
             <Button asChild variant="ghost" size="sm" data-tour="show.back">

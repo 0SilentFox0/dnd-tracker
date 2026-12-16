@@ -95,4 +95,35 @@ describe('SlideInspector', () => {
 
         expect(screen.getByText('show.workspace.inspectorEmpty')).toBeTruthy();
     });
+
+    it('panel resyncs after an external reset and dispatches only the changed field', () => {
+        const actions = { dispatch: vi.fn(), close: vi.fn() };
+
+        const view = (s: { id: string; title?: string }, revision: number) => (
+            <SlideInspector
+                campaignId="c1"
+                slide={{ slide: s, index: 0 }}
+                actions={actions}
+                variant="panel"
+                revision={revision}
+            />
+        );
+
+        const { rerender } = render(view({ ...slide, title: 'Old' }, 0));
+
+        const input = () =>
+            screen.getByLabelText('show.slideDialog.title') as HTMLInputElement;
+
+        expect(input().value).toBe('Old');
+
+        rerender(view({ ...slide, title: 'Fresh' }, 1));
+        expect(input().value).toBe('Fresh');
+
+        fireEvent.change(input(), { target: { value: 'Fresh2' } });
+        expect(actions.dispatch).toHaveBeenCalledWith({
+            type: 'update',
+            id: 's1',
+            patch: { title: 'Fresh2' },
+        });
+    });
 });

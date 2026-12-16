@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { useDeckWorkspace } from '../useDeckWorkspace';
 
+import { MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
 import { deckDraftReducer } from '@/lib/utils/show/deck-draft';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
@@ -12,16 +13,26 @@ vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 const s = (id: string) => ({ id, imageUrl: `https://x/${id}.webp` });
 
 function setup(ids: string[]) {
-    return renderHook(() => {
+    let revision = 0;
+
+    const hook = renderHook(() => {
         const [draft, dispatch] = useReducer(deckDraftReducer, {
             title: 'T',
             slides: ids.map(s),
         });
 
-        const editor = { draft, dispatch } as never;
+        const editor = { draft, dispatch, revision } as never;
 
-        return { draft, workspace: useDeckWorkspace(editor) };
+        return { draft, dispatch, workspace: useDeckWorkspace(editor) };
     });
+
+    return {
+        ...hook,
+        bump: () => {
+            revision += 1;
+            hook.rerender();
+        },
+    };
 }
 
 describe('useDeckWorkspace', () => {
@@ -76,5 +87,48 @@ describe('useDeckWorkspace', () => {
             'c',
         ]);
         expect(result.current.workspace.selectedId).toBe('b');
+    });
+
+    it('expires pending undos after a save or reset', () => {
+        const { result, bump } = setup(['a', 'b', 'c']);
+
+        act(() => result.current.workspace.removeWithUndo('b'));
+        expect(result.current.workspace.toasts).toHaveLength(1);
+
+        act(() => bump());
+        expect(result.current.workspace.toasts).toHaveLength(0);
+    });
+
+    it('undo refuses a duplicate id and a full deck', () => {
+        const { result } = setup(['a', 'b']);
+
+        act(() => result.current.workspace.removeWithUndo('b'));
+
+        const [toast] = result.current.workspace.toasts;
+
+        act(() =>
+            result.current.dispatch({ type: 'add', slides: [s('b')] })
+        );
+        act(() => toast.action?.onClick());
+        expect(result.current.draft.slides.map((x) => x.id)).toEqual([
+            'a',
+            'b',
+        ]);
+
+        const full = setup(
+            Array.from({ length: MAX_SLIDES_PER_DECK }, (_, i) => `s${i}`)
+        );
+
+        act(() => full.result.current.workspace.removeWithUndo('s0'));
+
+        const [t2] = full.result.current.workspace.toasts;
+
+        act(() =>
+            full.result.current.dispatch({ type: 'add', slides: [s('x')] })
+        );
+        act(() => t2.action?.onClick());
+        expect(full.result.current.draft.slides).toHaveLength(
+            MAX_SLIDES_PER_DECK
+        );
     });
 });

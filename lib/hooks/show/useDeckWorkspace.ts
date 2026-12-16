@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { useDeckEditor } from './useDeckEditor';
 
+import { MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
 import { useToasts } from '@/lib/hooks/common';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { Slide } from '@/types/show';
@@ -12,11 +13,25 @@ import type { Slide } from '@/types/show';
 export function useDeckWorkspace(editor: ReturnType<typeof useDeckEditor>) {
     const t = useTranslations('show');
 
-    const { draft, dispatch } = editor;
+    const { draft, dispatch, revision } = editor;
 
     const { slides } = draft;
 
     const { toasts, push, dismiss } = useToasts();
+
+    const latest = useRef(slides);
+
+    const undoIds = useRef(new Set<string>());
+
+    useEffect(() => {
+        latest.current = slides;
+    });
+
+    // A save or reset rebases the draft: the server may already have deleted the removed image, so pending undos expire.
+    useEffect(() => {
+        undoIds.current.forEach(dismiss);
+        undoIds.current.clear();
+    }, [revision, dismiss]);
 
     const [chosen, setChosen] = useState<string | null>(null);
 
@@ -65,12 +80,25 @@ export function useDeckWorkspace(editor: ReturnType<typeof useDeckEditor>) {
                 setLastIndex(clamp(at, 0, slides.length - 2));
             }
 
+            const toastId = `removed:${id}`;
+
+            undoIds.current.add(toastId);
             push({
-                id: `removed:${id}`,
+                id: toastId,
                 text: t('workspace.removed'),
                 action: {
                     label: t('workspace.undo'),
                     onClick: () => {
+                        undoIds.current.delete(toastId);
+
+                        const now = latest.current;
+
+                        if (
+                            now.some((s) => s.id === id) ||
+                            now.length >= MAX_SLIDES_PER_DECK
+                        )
+                            return;
+
                         dispatch({ type: 'add', slides: [slide] });
                         dispatch({ type: 'moveTo', id, index: at });
                         setChosen(id);

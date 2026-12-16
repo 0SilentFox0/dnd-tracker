@@ -29,6 +29,7 @@ export interface SlideInspectorProps {
     slide: { slide: Slide; index: number } | null;
     actions: { dispatch: Dispatch<DeckDraftAction>; close(): void };
     variant: 'panel' | 'dialog';
+    revision?: number;
 }
 
 interface Fields {
@@ -50,7 +51,7 @@ function InspectorForm({
     slide,
     actions,
     variant,
-}: Omit<SlideInspectorProps, 'slide'> & { slide: Slide }) {
+}: Omit<SlideInspectorProps, 'slide' | 'revision'> & { slide: Slide }) {
     const t = useTranslations('show');
 
     const tc = useTranslations('common');
@@ -79,6 +80,14 @@ function InspectorForm({
         audience: f.audience,
     });
 
+    const patchOf = (change: Partial<Fields>, next: Fields) => {
+        const full = toPatch(next);
+
+        return Object.fromEntries(
+            Object.entries(full).filter(([k]) => k in change)
+        );
+    };
+
     const set = (change: Partial<Fields>) => {
         const next = { ...fields, ...change };
 
@@ -88,7 +97,7 @@ function InspectorForm({
             actions.dispatch({
                 type: 'update',
                 id: slide.id,
-                patch: toPatch(next),
+                patch: patchOf(change, next),
             });
     };
 
@@ -243,7 +252,11 @@ function InspectorForm({
     );
 }
 
-export function SlideInspector({ slide, ...rest }: SlideInspectorProps) {
+export function SlideInspector({
+    slide,
+    revision = 0,
+    ...rest
+}: SlideInspectorProps) {
     const t = useTranslations('show');
 
     if (!slide)
@@ -253,5 +266,11 @@ export function SlideInspector({ slide, ...rest }: SlideInspectorProps) {
             </p>
         );
 
-    return <InspectorForm key={slide.slide.id} slide={slide.slide} {...rest} />;
+    return (
+        <InspectorForm
+            key={`${slide.slide.id}:${revision}`}
+            slide={slide.slide}
+            {...rest}
+        />
+    );
 }

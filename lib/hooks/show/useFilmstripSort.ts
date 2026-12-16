@@ -37,6 +37,11 @@ export function useFilmstripSort({
         }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
+            keyboardCodes: {
+                start: ['Space'],
+                cancel: ['Escape'],
+                end: ['Space', 'Enter', 'Tab'],
+            },
         })
     );
 
