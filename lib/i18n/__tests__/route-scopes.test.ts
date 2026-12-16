@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
     CAMPAIGN_BASE,
+    ROLE_SCOPES,
+    roleNamespaces,
+    type RoleScopeRoute,
     ROUTE_SCOPES,
     type RouteKey,
     routeNamespaces,
@@ -15,7 +18,11 @@ import {
     routeGraph,
 } from '../test/route-namespaces';
 import { isExempt } from '../test/route-scope-allow';
-import { ENTRIES, systemReads } from '../test/system-reads';
+import {
+    ENTRIES,
+    ROLE_GRAPHS,
+    systemReads,
+} from '../test/system-reads';
 
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
@@ -645,6 +652,62 @@ describe('campaign route scopes', () => {
 
         expect(stale).toEqual([]);
     }, 30_000);
+
+    it('every role scope has a root that declares it', () => {
+        const declared = ROLE_GRAPHS.map((g) => `${g.route}:${g.role}`);
+
+        const expected = Object.entries(ROLE_SCOPES).flatMap(([route, roles]) =>
+            Object.keys(roles).map((role) => `${route}:${role}`)
+        );
+
+        expect([...new Set(declared)].sort()).toEqual(expected.sort());
+    });
+
+    it.each(ROLE_GRAPHS.map((g) => [`${g.route}:${g.role}`, g] as const))(
+        'role %s reads only namespaces in its scope',
+        (_name, g) => {
+            const scope = new Set<string>([
+                ...scopeOf([g.route]),
+                ...roleNamespaces(
+                    g.route as RoleScopeRoute,
+                    g.role as never,
+                    null
+                ),
+            ]);
+
+            const bad = g.uses.filter(
+                (u) =>
+                    !scope.has(u.ns) &&
+                    (u.kind === 'hook' ||
+                        u.kind === 'server' ||
+                        !isExempt(u.file, g.file))
+            );
+
+            expect(bad.map((u) => `${u.ns} (${u.kind}) in ${u.file}`)).toEqual(
+                []
+            );
+        }
+    );
+
+    it.each(ROLE_GRAPHS.map((g) => [`${g.route}:${g.role}`, g] as const))(
+        'role %s has no unused namespaces',
+        (_name, g) => {
+            const read = new Set<string>([
+                ...g.uses.map((u) => u.ns),
+                ...ENTRIES.flatMap(({ moduleIds }) =>
+                    systemReads(g.file, moduleIds, g.files).map((u) => u.ns)
+                ),
+            ]);
+
+            const unused = roleNamespaces(
+                g.route as RoleScopeRoute,
+                g.role as never,
+                null
+            ).filter((ns) => !read.has(ns));
+
+            expect(unused).toEqual([]);
+        }
+    );
 
     it('the campaign shell reads only the base namespaces', () => {
         const files = [

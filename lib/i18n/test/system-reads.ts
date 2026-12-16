@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { CAMPAIGN_BASE } from '../route-scopes';
 import { ROOT_NAMESPACES } from '../scopes';
-import { campaignPages, collectUses, type NsUse, reach, routeGraph } from './route-namespaces';
+import { campaignPages, collectUses, type NsUse, reach, roleGraph, routeGraph } from './route-namespaces';
 import { slotFilesOf } from './system-slots';
 
 import { composition } from '@/lib/utils/rules/systems/catalog';
@@ -57,11 +57,10 @@ const textOf = (file: string) => readFileSync(file, 'utf8');
 /** Slot components a page's core graph can render for one system, as `slot -> files`. */
 export const renderedSlots = (
     page: string,
-    moduleIds: readonly string[]
+    moduleIds: readonly string[],
+    graphFiles: ReadonlySet<string> = GRAPHS.get(page)!.files
 ): Map<string, { moduleId: string; files: string[] }> => {
-    const g = GRAPHS.get(page)!;
-
-    const hosts = hostFiles(g.files).map((f) => ({ f, text: textOf(f) }));
+    const hosts = hostFiles(graphFiles).map((f) => ({ f, text: textOf(f) }));
 
     const out = new Map<string, { moduleId: string; files: string[] }>();
 
@@ -108,11 +107,16 @@ export const renderedSlots = (
 /** Namespace reads of the system components a page can render for one system composition. */
 export const systemReads = (
     page: string,
-    moduleIds: readonly string[]
+    moduleIds: readonly string[],
+    graphFiles?: ReadonlySet<string>
 ): (NsUse & { slot: string })[] => {
     const out: (NsUse & { slot: string })[] = [];
 
-    for (const [slot, { moduleId, files }] of renderedSlots(page, moduleIds)) {
+    for (const [slot, { moduleId, files }] of renderedSlots(
+        page,
+        moduleIds,
+        graphFiles
+    )) {
         const reached = reach(files, false, undefined, {
             mode: 'client',
             skip: (f) =>
@@ -125,3 +129,11 @@ export const systemReads = (
 
     return out;
 };
+
+export const ROLE_GRAPHS = [
+    ...new Map(
+        [...GRAPHS.values()]
+            .flatMap((g) => g.roleRoots)
+            .map((r) => [`${r.file}|${r.route}|${r.role}`, roleGraph(r)])
+    ).values(),
+];

@@ -445,6 +445,14 @@ export interface RouteGraph {
     uses: NsUse[];
     declaredRoutes: string[];
     usesBase: boolean;
+    roleRoots: RoleRoot[];
+}
+
+export interface RoleRoot { file: string; route: string; role: string }
+
+export interface RoleGraph extends RoleRoot {
+    files: ReadonlySet<string>;
+    uses: NsUse[];
 }
 
 const countsUse = (u: Use, file: string) =>
@@ -473,12 +481,50 @@ export function collectUses(files: Iterable<string>): NsUse[] {
 
 const ROUTE_ATTR = /<RouteScope[^>]*route=["']([^"']+)["']/g;
 
+const ROLE_TAG = /<RoleScope\b[^>]*>/g;
+
+const attrOf = (tag: string, name: string) =>
+    new RegExp(`\\b${name}=["']([^"']+)["']`).exec(tag)?.[1];
+
+const roleRootsOf = (file: string): RoleRoot[] =>
+    [...read(file).matchAll(ROLE_TAG)].flatMap(([tag]) => {
+        const route = attrOf(tag, 'route');
+
+        const role = attrOf(tag, 'role');
+
+        return route && role ? [{ file, route, role }] : [];
+    });
+
+export function roleGraph(root: RoleRoot): RoleGraph {
+    const graph = reach([root.file], true);
+
+    const clientFiles = [...graph]
+        .filter(([, modes]) => modes.has('client'))
+        .map(([f]) => f);
+
+    return { ...root, files: new Set(graph.keys()), uses: collectUses(clientFiles) };
+}
+
 export function routeGraph(page: string): RouteGraph {
     const roots = rootsOf(page);
 
     const chain = roots.filter((r) => r.endsWith('/layout.tsx'));
 
-    const graph = reach(roots, true);
+    const roleRoots = new Map<string, RoleRoot[]>();
+
+    const graph = reach(roots, true, undefined, {
+        skip: (f) => {
+            if (roleRoots.has(f)) return true;
+
+            const found = roleRootsOf(f);
+
+            if (!found.length) return false;
+
+            roleRoots.set(f, found);
+
+            return true;
+        },
+    });
 
     const clientFiles = [...graph].filter(([, modes]) => modes.has('client')).map(([f]) => f);
 
@@ -491,5 +537,6 @@ export function routeGraph(page: string): RouteGraph {
         uses: collectUses(clientFiles),
         declaredRoutes,
         usesBase: chain.includes('app/(app)/campaigns/layout.tsx'),
+        roleRoots: [...roleRoots.values()].flat(),
     };
 }

@@ -11,13 +11,12 @@ import { DashboardMembersPanel } from '@/components/campaigns/dashboard/Dashboar
 import { DashboardNotices } from '@/components/campaigns/dashboard/DashboardNotices';
 import { DmPartyCard } from '@/components/campaigns/dashboard/DmPartyCard';
 import { DmPrepPanel } from '@/components/campaigns/dashboard/DmPrepPanel';
-import { PlayerHeroCard } from '@/components/campaigns/dashboard/PlayerHeroCard';
+import { PlayerHeroSection } from '@/components/campaigns/dashboard/PlayerHeroSection';
 import { HudPage } from '@/components/hud/page';
 import { GameShell } from '@/components/layout/GameShell';
 import { DemoTourMenu } from '@/components/onboarding/DemoTourMenu';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
 import { ActiveQuests } from '@/components/quests/ActiveQuests';
-import { SystemGate } from '@/components/systems/SystemGate';
 import { dashboardHiddenKeys } from '@/lib/constants/campaign-dashboard';
 import { isDemoCopy } from '@/lib/constants/campaigns';
 import { onboardingKeys } from '@/lib/hooks/onboarding';
@@ -136,9 +135,11 @@ export default async function CampaignDetailPage({
                         />
                     )}
                     {player && (
-                        <SystemGate system={rules.system}>
-                            <PlayerHeroCard campaignId={id} data={player} />
-                        </SystemGate>
+                        <PlayerHeroSection
+                            campaignId={id}
+                            data={player}
+                            system={rules.system}
+                        />
                     )}
                 </div>
 
@@ -164,6 +165,7 @@ export default async function CampaignDetailPage({
                                     <CampaignWorldPreview
                                         href={`/campaigns/${id}/world`}
                                         worldMap={player.worldMap}
+                                        flush
                                     />
                                 </div>
                             )}
