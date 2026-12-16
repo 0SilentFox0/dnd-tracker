@@ -76,6 +76,11 @@ describe('SlideFace stage ink', () => {
         expect(screen.getByText('Warm light').className).toContain('--stage-ink-muted');
         rerender(<SlideFace slide={text} variant="stage" />);
         expect(screen.getByText('Chapter').className).toContain('--stage-ink');
+
+        const textRoot = screen.getByText('Chapter').closest('.absolute');
+
+        expect(textRoot?.className).not.toContain('bg-hud-');
+        expect(textRoot?.className).toContain('bg-[var(--palette-art-shadow)]');
         expect(container.innerHTML).not.toMatch(/hud-ink|hud-bone/);
     });
 });
