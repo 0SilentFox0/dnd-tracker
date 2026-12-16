@@ -80,4 +80,30 @@ describe('useIdle', () => {
 
         expect(remove).toHaveBeenCalledWith('keydown', expect.any(Function));
     });
+
+    it('focusin counts as activity', () => {
+        const { result } = renderHook(() => useIdle(1000));
+
+        advance(800);
+        act(() => void window.dispatchEvent(new Event('focusin')));
+        advance(800);
+
+        expect(result.current).toBe(false);
+    });
+
+    it('is not stale-idle after being re-enabled', () => {
+        const { result, rerender } = renderHook(
+            ({ on }) => useIdle(1000, on),
+            { initialProps: { on: true } }
+        );
+
+        advance(1000);
+
+        expect(result.current).toBe(true);
+
+        rerender({ on: false });
+        rerender({ on: true });
+
+        expect(result.current).toBe(false);
+    });
 });

@@ -9,7 +9,16 @@ vi.mock('@/components/audio/AudioDock', () => ({
 }));
 
 vi.mock('@/components/dice/DiceRoller', () => ({
-    DiceRoller: () => <div data-testid="dice-roller" />,
+    DiceRoller: ({ onActiveChange }: { onActiveChange?: (a: boolean) => void }) => (
+        <div data-testid="dice-roller">
+            <button type="button" onClick={() => onActiveChange?.(true)}>
+                dice-open
+            </button>
+            <button type="button" onClick={() => onActiveChange?.(false)}>
+                dice-close
+            </button>
+        </div>
+    ),
 }));
 
 vi.mock('@/components/show/stage/FullscreenButton', () => ({
@@ -29,7 +38,7 @@ const mount = (isDM: boolean, enabled = false) =>
         </div>
     );
 
-const chrome = () => screen.getByTestId('audio-dock').parentElement!.parentElement!;
+const chrome = () => document.querySelector('[data-show-chrome]')!;
 
 beforeEach(() => vi.useFakeTimers());
 
@@ -79,13 +88,48 @@ describe('PlayerStageChrome', () => {
         expect(chrome().getAttribute('data-hidden')).toBeNull();
     });
 
-    it('focus inside keeps the chrome visible', () => {
+    it('pointer focus does not pin the chrome', () => {
         mount(false);
 
-        fireEvent.focus(screen.getByRole('link', { name: 'show.exit' }));
+        const link = screen.getByRole('link', { name: 'show.exit' });
+
+        vi.spyOn(link, 'matches').mockReturnValue(false);
+        fireEvent.focus(link);
+        idle();
+
+        expect(chrome().getAttribute('data-hidden')).toBe('true');
+    });
+
+    it('keyboard focus pins the chrome', () => {
+        mount(false);
+
+        const link = screen.getByRole('link', { name: 'show.exit' });
+
+        vi.spyOn(link, 'matches').mockReturnValue(true);
+        fireEvent.focus(link);
         idle();
 
         expect(chrome().getAttribute('data-hidden')).toBeNull();
+    });
+
+    it('stays visible while the dice panel is active', () => {
+        mount(false);
+
+        fireEvent.click(screen.getByText('dice-open'));
+        idle();
+
+        expect(chrome().getAttribute('data-hidden')).toBeNull();
+
+        fireEvent.click(screen.getByText('dice-close'));
+        idle();
+
+        expect(chrome().getAttribute('data-hidden')).toBe('true');
+    });
+
+    it('does not pass a fullscreen target (document fullscreen)', () => {
+        mount(false);
+
+        expect(screen.getByText('fullscreen')).toBeTruthy();
     });
 
     it('DM in player view auto-hides, effective DM never does', () => {

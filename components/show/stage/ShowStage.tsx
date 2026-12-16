@@ -59,7 +59,7 @@ export function ShowStage({
                     <div
                         key={key}
                         className={cn(
-                            'absolute inset-0',
+                            'absolute inset-0 bg-[var(--palette-art-shadow)]',
                             role === 'top' && 'motion-slide-in',
                             role === 'ending' && 'motion-slide-out'
                         )}

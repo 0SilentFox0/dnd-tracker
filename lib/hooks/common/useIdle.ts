@@ -7,6 +7,7 @@ const ACTIVITY_EVENTS = [
     'pointerdown',
     'keydown',
     'touchstart',
+    'focusin',
 ] as const;
 
 export function useIdle(ms: number, enabled = true): boolean {
@@ -35,6 +36,7 @@ export function useIdle(ms: number, enabled = true): boolean {
 
         return () => {
             clearTimeout(timer);
+            setIdle(false);
             ACTIVITY_EVENTS.forEach((e) =>
                 window.removeEventListener(e, onActivity)
             );

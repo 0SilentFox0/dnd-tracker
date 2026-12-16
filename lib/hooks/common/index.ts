@@ -42,7 +42,6 @@ export { useGroupOpen } from './useGroupOpen';
 export { useHydrated } from './useHydrated';
 export { useIdle } from './useIdle';
 export { useImageSize } from './useImageSize';
-export { useImmersive } from './useImmersive';
 export { flipDelta, useIndicatorFlip } from './useIndicatorFlip';
 export { useInView } from './useInView';
 export { DESKTOP_QUERY, useIsCompact, useIsMobile } from './useIsMobile';

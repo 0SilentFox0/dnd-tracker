@@ -59,4 +59,11 @@ describe('SlideFace', () => {
         );
         expect(document.querySelector('.animate-in')).toBeNull();
     });
+
+    it('text measure is set on the font-sized elements, not the wrapper', () => {
+        const { container } = render(<SlideFace slide={text} variant="stage" />);
+
+        expect(container.innerHTML).not.toContain('max-w-[60ch]');
+        expect(container.querySelector('.show-text-body')).toBeTruthy();
+    });
 });

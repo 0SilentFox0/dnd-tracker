@@ -20,6 +20,11 @@
   line-height: 1.35;
 }
 
+.show-text-title,
+.show-text-body {
+  max-width: 60ch;
+  margin-inline: auto;
+}
 .show-text-title {
   font-size: clamp(28px, 3.4cqw, 64px);
   line-height: 1.1;

@@ -17,7 +17,7 @@ export function SlideCaption({
             className={cn(
                 'show-caption pointer-events-none absolute inset-x-0 bottom-0 px-6 pt-16 pb-8 text-center',
                 animated &&
-                    'animate-in duration-700 fade-in slide-in-from-bottom-2'
+                    'animate-in duration-700 fade-in slide-in-from-bottom-2 motion-reduce:slide-in-from-bottom-0'
             )}
         >
             {slide.title && (

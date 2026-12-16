@@ -18,6 +18,14 @@ const HOST = '[data-show-stage-host]';
 
 const IDLE_MS = 3000;
 
+const isKeyboardFocus = (el: EventTarget) => {
+    try {
+        return (el as Element).matches(':focus-visible');
+    } catch {
+        return false;
+    }
+};
+
 export function PlayerStageChrome({
     campaignId,
     isDM,
@@ -33,9 +41,11 @@ export function PlayerStageChrome({
 
     const [focused, setFocused] = useState(false);
 
+    const [diceActive, setDiceActive] = useState(false);
+
     const effectiveDM = isDM && !playerView.enabled;
 
-    const idle = useIdle(IDLE_MS, !effectiveDM);
+    const idle = useIdle(IDLE_MS, !effectiveDM && !diceActive);
 
     const hidden = idle && !focused;
 
@@ -52,8 +62,9 @@ export function PlayerStageChrome({
     return (
         <div
             ref={root}
+            data-show-chrome
             data-hidden={hidden || undefined}
-            onFocus={() => setFocused(true)}
+            onFocus={(e) => setFocused(isKeyboardFocus(e.target))}
             onBlur={() => setFocused(false)}
             className={cn(
                 'pointer-events-none absolute inset-x-3 top-3 z-20 flex items-start justify-between gap-2 transition-opacity duration-300 motion-reduce:transition-none',
@@ -78,7 +89,7 @@ export function PlayerStageChrome({
                 )}
             </div>
             <div className={cn(group, 'flex gap-2')}>
-                {!isDM && <DiceRoller />}
+                {!isDM && <DiceRoller onActiveChange={setDiceActive} />}
                 {isDM && (
                     <PlayerViewToggle
                         enabled={playerView.enabled}
@@ -90,12 +101,7 @@ export function PlayerStageChrome({
                         className="rounded-lg border border-hud-rule bg-hud-panel"
                     />
                 )}
-                <FullscreenButton
-                    target={() =>
-                        (root.current?.closest(HOST) as HTMLElement | null) ??
-                        document.documentElement
-                    }
-                />
+                <FullscreenButton />
             </div>
         </div>
     );

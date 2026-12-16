@@ -1,16 +1,15 @@
-/* the bottom bar is portaled to body, so it is matched by its height token */
-html[data-immersive] body > header,
-html[data-immersive] [data-rail-frame] > aside,
-html[data-immersive] nav[class*="rail-bottom-h"] {
+html:has([data-immersive-stage]) [data-app-header],
+html:has([data-immersive-stage]) [data-side-rail],
+html:has([data-immersive-stage]) [data-bottom-bar] {
   display: none;
 }
-html[data-immersive] body {
+html:has([data-immersive-stage]) body {
   --app-header-h: 0px;
 }
-html[data-immersive] [data-rail-bar] {
+html:has([data-immersive-stage]) [data-rail-bar] {
   --rail-bottom-active: 0px;
 }
-html[data-immersive] #campaign-content {
+html:has([data-immersive-stage]) #campaign-content {
   padding-bottom: 0;
 }
 [data-show-stage-host][data-idle] {

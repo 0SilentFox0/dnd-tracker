@@ -30,4 +30,25 @@ describe('show stage motion classes', () => {
     it('no legacy animate-slide-* classes remain', () => {
         expect(stage).not.toMatch(/animate-slide-(in|out)/);
     });
+
+    it('crossfade layers carry the letterbox background', () => {
+        expect(stage).toContain("'absolute inset-0 bg-[var(--palette-art-shadow)]'");
+    });
+});
+
+describe('immersive chrome selectors', () => {
+    const css = read('components/show/stage/chrome/stage-chrome.css');
+
+    it.each([
+        ['data-app-header', 'components/hud/shell/HudShellHeader.tsx'],
+        ['data-side-rail', 'components/layout/CampaignRailFrame.tsx'],
+        ['data-bottom-bar', 'components/hud/shell/BottomBar.tsx'],
+    ])('%s is used by the css and set in the DOM source', (attr, file) => {
+        expect(css).toContain(`[${attr}]`);
+        expect(read(file)).toContain(attr);
+    });
+
+    it('does not rely on class or tag shape', () => {
+        expect(css).not.toMatch(/class\*=|body > header|> aside/);
+    });
 });

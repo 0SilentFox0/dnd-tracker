@@ -1,6 +1,5 @@
 'use client';
 
-
 import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
 import { PlayerStageChrome } from '@/components/show/stage/chrome/PlayerStageChrome';
 import { ShowBattleCall } from '@/components/show/stage/ShowBattleCall';
@@ -8,7 +7,6 @@ import { ShowControlPanel } from '@/components/show/stage/ShowControlPanel';
 import { ShowStage } from '@/components/show/stage/ShowStage';
 import { SoundboardPanel } from '@/components/soundboard/SoundboardPanel';
 import {
-    useImmersive,
     useNotify,
     usePlayerView,
     usePlayerViewKey,
@@ -51,8 +49,6 @@ export function ShowPageClient({
 
     const immersive = !isDM;
 
-    useImmersive(immersive);
-
     useShowKeys(effectiveDM ? control : null);
 
     const host = useShowAudioHost({
@@ -65,6 +61,7 @@ export function ShowPageClient({
     return (
         <AudioPlayerProvider host={host}>
             <div
+                data-immersive-stage={immersive || undefined}
                 className={cn(
                     'flex flex-col',
                     immersive

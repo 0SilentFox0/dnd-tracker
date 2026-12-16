@@ -180,23 +180,15 @@ describe('ShowPageClient player view', () => {
         expect(keys).toHaveBeenLastCalledWith(null);
     });
 
-    it('immersive marker: player sets it, DM does not, removed on unmount', () => {
-        const { unmount } = mount(false);
+    it('immersive marker is server-rendered for players only', () => {
+        const { container, unmount } = mount(false);
 
-        expect(document.documentElement.hasAttribute('data-immersive')).toBe(
-            true
-        );
+        expect(container.querySelector('[data-immersive-stage]')).toBeTruthy();
 
         unmount();
 
-        expect(document.documentElement.hasAttribute('data-immersive')).toBe(
-            false
-        );
+        const dm = mount(true);
 
-        mount(true);
-
-        expect(document.documentElement.hasAttribute('data-immersive')).toBe(
-            false
-        );
+        expect(dm.container.querySelector('[data-immersive-stage]')).toBeNull();
     });
 });
