@@ -32,7 +32,7 @@ export function CanvasEditor({
             onPointerDown={focusScope}
             className="flex min-w-0 items-start gap-2 outline-none"
         >
-            <div className="flex shrink-0 flex-col gap-2">
+            <div className="flex w-24 shrink-0 flex-col gap-2">
                 <CanvasToolPalette edit={edit} />
                 {DRAW_TOOLS.has(tools.tool) && <InkStyleBar tools={tools} />}
             </div>

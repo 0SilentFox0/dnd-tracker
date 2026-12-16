@@ -125,3 +125,52 @@ describe('AddSlidesMenu', () => {
         ).toBe(true);
     });
 });
+
+describe('AddSlidesMenu by link', () => {
+    const openLink = () => {
+        const r = open();
+
+        fireEvent.click(
+            screen.getByRole('menuitem', { name: /showEditor.workspace.byUrl/ })
+        );
+
+        return {
+            ...r,
+            input: screen.getByLabelText('show.addSlides.urlLabel'),
+        };
+    };
+
+    it('rejects an http link inline and does not add', () => {
+        const { upload, input } = openLink();
+
+        fireEvent.change(input, { target: { value: 'http://example.com/a.png' } });
+
+        expect(screen.getByRole('alert')).toBeTruthy();
+
+        fireEvent.submit(input.closest('form') as HTMLFormElement);
+
+        expect(upload.addUrl).not.toHaveBeenCalled();
+    });
+
+    it('adds an https link exactly once on submit', () => {
+        const { upload, input } = openLink();
+
+        fireEvent.change(input, { target: { value: 'https://example.com/a.png' } });
+
+        expect(screen.queryByRole('alert')).toBeNull();
+
+        fireEvent.submit(input.closest('form') as HTMLFormElement);
+
+        expect(upload.addUrl).toHaveBeenCalledTimes(1);
+    });
+
+    it('the Add button adds exactly once', () => {
+        const { upload, input } = openLink();
+
+        fireEvent.change(input, { target: { value: 'https://example.com/a.png' } });
+
+        fireEvent.click(screen.getByRole('button', { name: /actions.add/ }));
+
+        expect(upload.addUrl).toHaveBeenCalledTimes(1);
+    });
+});

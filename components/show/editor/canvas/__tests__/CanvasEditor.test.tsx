@@ -106,4 +106,32 @@ describe('CanvasEditor', () => {
 
         expect(screen.getByRole('toolbar', { name: 'showEditor.ink.label' })).toBeTruthy();
     });
+    it('the tool column class does not depend on the active tool', () => {
+        function Harness() {
+            const edit = useLayerEditing({
+                editor: { dispatch: vi.fn(), epoch: 0 },
+                slide,
+                notify: vi.fn(),
+            });
+
+            return (
+                <>
+                    <button onClick={() => edit.tools.setTool('pen')}>pen</button>
+                    <CanvasEditor slide={slide} edit={edit} />
+                </>
+            );
+        }
+
+        const { container } = render(<Harness />);
+
+        const column = () =>
+            (container.children[1] as HTMLElement).children[0] as HTMLElement;
+
+        const before = column().className;
+
+        fireEvent.click(screen.getByText('pen'));
+
+        expect(column().className).toBe(before);
+        expect(before).toContain('w-24');
+    });
 });

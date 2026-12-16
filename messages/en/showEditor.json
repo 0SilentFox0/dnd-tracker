@@ -13,6 +13,7 @@
     "byUrl": "By link",
     "filmstrip": "Slides",
     "urlTitle": "Add by link",
+    "urlInvalid": "Only https links are allowed",
     "sort": {
       "instructions": "Press space to pick up a slide, arrow keys to move it, space to drop, escape to cancel.",
       "pickedUp": "Picked up slide {index} of {count}.",

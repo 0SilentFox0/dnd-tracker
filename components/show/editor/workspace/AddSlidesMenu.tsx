@@ -25,7 +25,8 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MAX_SLIDES_PER_DECK, SLIDE_FILE_ACCEPT } from '@/lib/constants/show';
 import { useNotify } from '@/lib/hooks/common';
 import { type useDeckEditor, useGenerateSlide } from '@/lib/hooks/show';
-import { isHttpUrl } from '@/lib/utils/common/image-url';
+import { imageUrlSchema } from '@/lib/schemas/show-layers';
+import { isHttpsUrl } from '@/lib/utils/common/image-url';
 import { takeWithinLimit } from '@/lib/utils/show/deck-files';
 
 export function AddSlidesMenu({
@@ -63,7 +64,13 @@ export function AddSlidesMenu({
 
     const disabled = full || upload.progress !== null;
 
+    const urlValid = imageUrlSchema.safeParse(url).success && isHttpsUrl(url);
+
+    const showUrlError = url.trim() !== '' && !urlValid;
+
     const addUrl = () => {
+        if (!urlValid) return;
+
         upload.addUrl(url);
         setUrl('');
         setLinking(false);
@@ -184,7 +191,7 @@ export function AddSlidesMenu({
                     <Button
                         type="submit"
                         form="add-slide-url-form"
-                        disabled={!isHttpUrl(url)}
+                        disabled={!urlValid}
                     >
                         {tc('actions.add')}
                     </Button>
@@ -195,7 +202,7 @@ export function AddSlidesMenu({
                     onSubmit={(e) => {
                         e.preventDefault();
 
-                        if (isHttpUrl(url)) addUrl();
+                        addUrl();
                     }}
                 >
                     <Input
@@ -203,7 +210,13 @@ export function AddSlidesMenu({
                         placeholder={t('addSlides.urlLabel')}
                         value={url}
                         onChange={(e) => setUrl(e.target.value)}
+                        aria-invalid={showUrlError || undefined}
                     />
+                    {showUrlError && (
+                        <p role="alert" className="mt-1 text-xs text-hud-muted">
+                            {te('workspace.urlInvalid')}
+                        </p>
+                    )}
                 </form>
             </ResponsiveDialog>
             <GenerateSlideDialog
