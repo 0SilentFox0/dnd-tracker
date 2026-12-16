@@ -135,7 +135,6 @@ export function MobileBattleLayout({
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-2 px-2 pt-2 pb-1 *:pointer-events-auto">
                     {hero && (
                         <HudBlock
-                            compact
                             ignoreAll
                             block="hero"
                             edge="left"
@@ -146,7 +145,6 @@ export function MobileBattleLayout({
                         </HudBlock>
                     )}
                     <HudBlock
-                        compact
                         ignoreAll
                         block="dock"
                         edge="bottom"

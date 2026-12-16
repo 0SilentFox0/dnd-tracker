@@ -32,8 +32,7 @@ export function HeroMedallion({
                     onOpenDetails={() => select(hero.basicInfo.id)}
                     fx="main"
                     size={PORTRAIT}
-                    bare
-                    me
+                    className="!shadow-none"
                 />
             </div>
             {levels && (

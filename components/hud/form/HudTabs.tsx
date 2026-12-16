@@ -136,7 +136,7 @@ export function HudTabs<T extends string>({
                             title={compact ? String(tab.label) : undefined}
                             className={cn(
                                 HUD_TILE,
-                                'hud-sc h-[76px] min-w-0 flex-col gap-0.5 rounded-[5px] border-0 bg-transparent px-0 text-[15px] tracking-[.04em] text-hud-soft data-[state=active]:bg-transparent data-[state=active]:text-hud-ink',
+                                'hud-sc h-[76px] min-w-0 flex-col gap-0.5 rounded-sm border-0 bg-transparent px-0 text-sm tracking-[.04em] text-hud-soft data-[state=active]:bg-transparent data-[state=active]:text-hud-ink',
                                 compact && 'h-11',
                                 !compact && value === tab.id && HUD_FRAME_LIT,
                                 styles.trigger

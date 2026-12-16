@@ -78,7 +78,7 @@ export function RecommendedSpells({
                                     })
                                 }
                                 className={cn(
-                                    'hud-spell-card min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2',
+                                    'hud-spell-card focus-visible:outline-2 focus-visible:outline-offset-2',
                                     !canCast && 'opacity-50'
                                 )}
                             >

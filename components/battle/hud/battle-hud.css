@@ -63,6 +63,19 @@ html[data-palette="parchment"] .hud-glass {
   transition: filter .15s;
 }
 
+.hud-frame-next {
+  height: 50px;
+  font-size: 19px;
+}
+
+@media (max-width: 767px) {
+  .hud-frame-next {
+    height: 36px;
+    font-size: 15px;
+    line-height: 1rem;
+  }
+}
+
 .hud-frame-next:hover:not(:disabled) { filter: brightness(1.25); }
 
 .hud-frame-dock {
@@ -289,6 +302,7 @@ html[data-palette="parchment"] .hud-glass {
 
 .hud-spell-card {
   position: relative;
+  min-height: 0;
   width: 112px;
   padding: 20px 0 0;
   background: none;

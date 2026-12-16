@@ -115,7 +115,6 @@ function DesktopActionColumn({
                 </div>
             )}
             <HudBlock
-                compact
                 block="dock"
                 edge="bottom"
                 align="end"
@@ -212,7 +211,6 @@ export function DesktopBattleLayout({
                     <TokenBubble mapBusy={mapBusy} />
                     {hero && (
                         <HudBlock
-                            compact
                             block="hero"
                             edge="bottom"
                             align="end"

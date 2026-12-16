@@ -81,7 +81,7 @@ export function RoundBadge({ className }: { className?: string }) {
                         aria-label={hint}
                         title={hint}
                         onClick={() => actions.nextTurn.mutate({})}
-                        className="hud-frame-next hud-sc pointer-events-auto relative flex h-[50px] items-center gap-2.5 px-9 text-[19px] tracking-[.06em] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 max-md:h-9 max-md:gap-1.5 max-md:px-4 max-md:text-[15px] max-md:leading-4"
+                        className="hud-frame-next hud-sc pointer-events-auto relative flex items-center gap-2.5 px-9 tracking-[.06em] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 max-md:gap-1.5 max-md:px-4"
                     >
                         {pending ? (
                             <Loader2

@@ -181,7 +181,6 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
 
     return (
         <HudBlock
-            compact
             block="dm"
             edge="top"
             detachedButton="-top-2 -left-3"

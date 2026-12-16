@@ -25,7 +25,6 @@ export function HudBlock({
     align = 'start',
     className,
     detachedButton,
-    compact,
     ignoreAll,
     children,
 }: {
@@ -33,10 +32,8 @@ export function HudBlock({
     edge: 'top' | 'bottom' | 'left' | 'right';
     align?: 'start' | 'center' | 'end';
     className?: string;
-    /** icon-only button placed by these classes instead of in the flow */
+    /** round fold handle placed by these classes; children stay rendered when collapsed (they draw their own compact state) */
     detachedButton?: string;
-    /** keeps the children rendered when collapsed (they draw their own compact state) and uses a round fold handle */
-    compact?: boolean;
     ignoreAll?: boolean;
     children: ReactNode;
 }) {
@@ -59,6 +56,8 @@ export function HudBlock({
           ? ChevronUp
           : ChevronDown;
 
+    const compact = Boolean(detachedButton);
+
     const buttonFirst = edge === 'bottom' || edge === 'right';
 
     const button = (
@@ -77,18 +76,16 @@ export function HudBlock({
                       )
                     : cn(
                           'pointer-events-auto flex h-10 items-center justify-center gap-1 rounded-xl text-[var(--ink)] focus-visible:ring-2 focus-visible:outline-none',
-                          detachedButton
-                              ? `${HUD_GLASS} size-8 rounded-lg ${detachedButton}`
-                              : collapsed
-                                ? `${HUD_GLASS} hud-sc px-3 text-sm tracking-[.08em]`
-                                : 'w-10 border border-white/15 bg-black/30 hover:bg-white/10',
+                          collapsed
+                              ? `${HUD_GLASS} hud-sc px-3 text-sm tracking-[.08em]`
+                              : 'w-10 border border-white/15 bg-black/30 hover:bg-white/10',
                           align === 'end' && 'self-end',
                           align === 'center' && 'self-center'
                       )
             }
         >
             <Chevron aria-hidden className={compact ? undefined : 'size-4'} />
-            {collapsed && !detachedButton && name}
+            {collapsed && !compact && name}
         </HudButton>
     );
 
