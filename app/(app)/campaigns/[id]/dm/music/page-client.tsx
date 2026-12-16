@@ -14,9 +14,10 @@ import { UploadTrackButton } from '@/components/music/UploadTrackButton';
 import { Button } from '@/components/ui/button';
 import {
     MAX_TRACK_MB,
-    MAX_TRACKS_PER_CAMPAIGN,
     TRACK_FORMATS_LABEL,
 } from '@/lib/constants/music';
+import { PLAN_LIMITS } from '@/lib/constants/plans';
+import { useBilling } from '@/lib/hooks/billing';
 import { useMusicLibrary } from '@/lib/hooks/music';
 import { listGroupPrefixes } from '@/lib/utils/audio/playlist-groups';
 import type { CampaignTrack } from '@/types/audio';
@@ -32,11 +33,15 @@ export function DMMusicPageClient({
 
     const library = useMusicLibrary(campaignId, initialTracks);
 
+    const { billing } = useBilling();
+
+    const maxTracks = billing?.limits.tracks ?? PLAN_LIMITS.free.tracks;
+
     const [youtubeOpen, setYoutubeOpen] = useState(false);
 
     const [editing, setEditing] = useState<CampaignTrack | null>(null);
 
-    const full = library.tracks.length >= MAX_TRACKS_PER_CAMPAIGN;
+    const full = library.tracks.length >= maxTracks;
 
     return (
         <HudPage width="list">
@@ -44,7 +49,7 @@ export function DMMusicPageClient({
                 title={t('page.title')}
                 subtitle={t('page.subtitle', {
                     count: library.tracks.length,
-                    max: MAX_TRACKS_PER_CAMPAIGN,
+                    max: maxTracks,
                     formats: TRACK_FORMATS_LABEL,
                     mb: MAX_TRACK_MB,
                 })}

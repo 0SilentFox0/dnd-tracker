@@ -17,6 +17,9 @@ const save = vi.fn(async () => undefined);
 vi.mock('@/components/dice/DiceStage', () => ({
     DiceStage: () => <div data-testid="stage" />,
 }));
+vi.mock('@/lib/hooks/billing', () => ({
+    usePlanFeature: () => ({ allowed: true }),
+}));
 vi.mock('@/lib/hooks/account', async (importActual) => ({
     ...(await importActual<typeof import('@/lib/hooks/account')>()),
     useDiceStyle: () => ({
