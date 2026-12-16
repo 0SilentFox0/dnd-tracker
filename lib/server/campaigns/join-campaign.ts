@@ -7,6 +7,7 @@ import {
     isDemoCopy,
 } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import { assertLimit, getUserPlan } from '@/lib/server/billing/entitlements';
 import { ensureDbUser, PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import type { AuthUserResult } from '@/lib/utils/api/api-auth';
 import { normalizeInviteCode } from '@/lib/utils/campaigns/invite-link';
@@ -111,7 +112,7 @@ export async function joinCampaignByCode(
 ) {
     const campaign = await prisma.campaign.findUnique({
         where: { inviteCode: normalizeInviteCode(inviteCode) },
-        include: { members: { select: { userId: true } } },
+        include: { members: { select: { userId: true, role: true } } },
         omit: { aiInstructions: true },
     });
 
@@ -119,6 +120,12 @@ export async function joinCampaignByCode(
 
     if (rejected || !campaign)
         return rejected ?? failure(API_ERRORS.CAMPAIGN_NOT_FOUND, 404);
+
+    const players = campaign.members.filter(
+        (m) => m.role === CampaignRole.PLAYER
+    ).length;
+
+    assertLimit(await getUserPlan(campaign.dmUserId), 'players', players);
 
     await ensureDbUser(authUser);
 
