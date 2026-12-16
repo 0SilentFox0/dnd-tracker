@@ -15,10 +15,13 @@ import { ROMAN_NUMERALS } from '@/lib/constants/spells';
 import { useBattleSceneData, useBattleSceneIntents } from '@/lib/hooks/battle';
 import { useSpellLabels } from '@/lib/hooks/spells';
 import { cn } from '@/lib/utils';
+import { fitLabelSize } from '@/lib/utils/battle/hud/fit-label';
 import { byName } from '@/lib/utils/common/text';
 import type { BookSpell } from '@/types/spells';
 
 const MAX_RECOMMENDED = 4;
+
+const NAME_FIT = { maxPx: 12, minPx: 7, boxPx: 106 };
 
 // native spells first, then stronger dice, then name: stable and explainable
 const byStrength = (a: BookSpell, b: BookSpell) =>
@@ -93,7 +96,14 @@ export function RecommendedSpells({
                                         iconClassName="size-14"
                                     />
                                 </span>
-                                <span className="hud-spell-name hud-sc">
+                                <span
+                                    className="hud-spell-name hud-sc"
+                                    style={
+                                        {
+                                            '--fit': `${fitLabelSize(s.name, NAME_FIT)}px`,
+                                        } as React.CSSProperties
+                                    }
+                                >
                                     {s.name}
                                 </span>
                             </HudButton>

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import { cn } from '@/lib/utils';
+import { slotColumnCount } from '@/lib/utils/battle/hud/fit-label';
 import type { SlotView } from '@/lib/utils/battle/view';
 
 interface Props {
@@ -25,11 +26,21 @@ export function SpellSlotRow({
 
     const column = layout === 'column';
 
+    const cols = slotColumnCount(slots.length);
+
     return (
         <div
             role="group"
             aria-label={t('title')}
             className={column ? 'hud-ribbon-slots' : 'flex flex-wrap gap-1'}
+            data-cols={column ? cols : undefined}
+            style={
+                column && cols === 2
+                    ? ({
+                          '--slot-rows': Math.ceil(slots.length / cols),
+                      } as React.CSSProperties)
+                    : undefined
+            }
         >
             {slots.map((s) => {
                 const active =
@@ -52,6 +63,7 @@ export function SpellSlotRow({
                             aria-label={label}
                             data-pact={s.pact || undefined}
                             data-empty={s.current === 0}
+                            title={label}
                             onClick={() => onSelect(s.level)}
                             className="hud-slot focus-visible:outline-2 focus-visible:outline-offset-2"
                         >

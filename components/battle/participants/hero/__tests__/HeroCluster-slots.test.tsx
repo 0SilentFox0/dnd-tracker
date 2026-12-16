@@ -64,6 +64,25 @@ describe('HeroCluster spell slots', () => {
         expect(second.getAttribute('aria-pressed')).toBe('false');
     });
 
+    it.each([
+        [5, '1'],
+        [9, '2'],
+    ])('lays out %i slot levels in %s column(s)', (levels, cols) => {
+        setup({
+            slots: Object.fromEntries(
+                Array.from({ length: levels }, (_, i) => [
+                    String(i + 1),
+                    { current: 1, max: 2 },
+                ])
+            ),
+        });
+
+        expect(slotButtons()).toHaveLength(levels);
+        expect(
+            screen.getByRole('group', { name: /слот/i }).getAttribute('data-cols')
+        ).toBe(cols);
+    });
+
     it('renders no slot row for a hero without slots, avatar stays', () => {
         setup({ slots: {} });
 

@@ -364,10 +364,10 @@ html[data-palette="parchment"] .hud-glass {
   margin-top: 6px;
   padding: 0 3px;
   overflow: hidden;
-  font-size: 15.5px;
+  font-size: var(--fit, 12px);
+  letter-spacing: -0.01em;
   line-height: 1.05;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .hud-ribbon-slots {
@@ -379,6 +379,20 @@ html[data-palette="parchment"] .hud-glass {
   margin-left: 4px;
   padding-left: 18px;
 }
+
+.hud-ribbon-slots[data-cols="2"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--slot-rows), auto);
+  column-gap: 12px;
+  row-gap: 2px;
+}
+
+.hud-ribbon-slots[data-cols="2"] .hud-slot-roman { width: 22px; font-size: 12px; }
+
+.hud-ribbon-slots[data-cols="2"] .hud-slot-pips { gap: 3px; }
+
+.hud-ribbon-slots[data-cols="2"] .hud-slot-pips > i { width: 6px; height: 6px; }
 
 .hud-slot {
   display: flex;
