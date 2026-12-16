@@ -184,6 +184,15 @@ describe('useMapGenerator', () => {
         expect(result.current.draft.issues.map((i) => i.code)).toContain('gridNotSquare');
     });
 
+    it('reports a hex grid for editable initial dims', () => {
+        const { result } = setup({ initialDims: { cols: 20, rows: 12, gridType: 'hex' } });
+
+        expect(result.current.size.editable).toBe(true);
+        expect(result.current.size.dims.gridType).toBe('hex');
+        expect(result.current.draft.scene).toBeNull();
+        expect(result.current.draft.issues.map((i) => i.code)).toContain('gridNotSquare');
+    });
+
     it('builds the same scene for the same seed and params', () => {
         const a = setup();
 

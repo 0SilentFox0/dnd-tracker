@@ -166,7 +166,11 @@ function OwnMap({
                 campaignId={campaignId}
                 onSaved={generate.onDone}
                 onCancel={() => setGenerating(false)}
-                initialDims={{ cols: map.cols, rows: map.rows }}
+                initialDims={{
+                    cols: map.cols,
+                    rows: map.rows,
+                    gridType: map.gridType,
+                }}
             />
         );
 

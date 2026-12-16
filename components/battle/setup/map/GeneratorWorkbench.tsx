@@ -8,6 +8,7 @@ import { GeneratorPanel } from '@/components/battle/map/panels/generator/Generat
 import { MapWorkbench } from '@/components/maps/editor/MapWorkbench';
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
 import { useGeneratorSetup } from '@/lib/hooks/battle-maps';
+import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 
 const NO_PARTICIPANTS: never[] = [];
 
@@ -30,7 +31,7 @@ export function GeneratorWorkbench({
     campaignId: string;
     onSaved: (mapId: string) => void;
     onCancel: () => void;
-    initialDims: { cols: number; rows: number };
+    initialDims: MapDims;
 }) {
     const t = useTranslations('battleSetup.map');
 

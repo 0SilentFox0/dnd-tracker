@@ -77,7 +77,7 @@ export function useMapGenerator({
     enabled = true,
 }: {
     fixedDims?: MapDims;
-    initialDims?: Pick<MapDims, 'cols' | 'rows'>;
+    initialDims?: Pick<MapDims, 'cols' | 'rows'> & Partial<Pick<MapDims, 'gridType'>>;
     enabled?: boolean;
 } = {}) {
     const [state, dispatch] = useReducer(reducer, undefined, () => ({
@@ -87,6 +87,7 @@ export function useMapGenerator({
                   ...GEN_DEFAULT_DIMS,
                   cols: clampSide(initialDims.cols),
                   rows: clampSide(initialDims.rows),
+                  gridType: initialDims.gridType ?? GEN_DEFAULT_DIMS.gridType,
               }
             : GEN_DEFAULT_DIMS,
         revision: 0,

@@ -25,16 +25,18 @@ const key = (k: string) => `maps.generator.${k}`;
 
 function Harness({
     fixedDims,
+    initialDims,
     onAccept = vi.fn(),
     pending = false,
     onCancel = vi.fn(),
 }: {
     fixedDims?: MapDims;
+    initialDims?: MapDims;
     onAccept?: () => void;
     pending?: boolean;
     onCancel?: () => void;
 }) {
-    const generator = useMapGenerator({ fixedDims });
+    const generator = useMapGenerator({ fixedDims, initialDims });
 
     return (
         <GeneratorPanel
@@ -48,6 +50,27 @@ function Harness({
 const chip = (name: string) => screen.getByRole('button', { name: key(name) });
 
 describe('GeneratorPanel', () => {
+    it('blocks accept with an error for a hex setup map', () => {
+        const onAccept = vi.fn();
+
+        render(
+            <Harness
+                initialDims={{ cols: 20, rows: 12, gridType: 'hex' }}
+                onAccept={onAccept}
+            />
+        );
+
+        expect(screen.getByRole('alert').textContent).toContain(
+            key('issues.gridNotSquare')
+        );
+
+        const accept = screen.getByRole('button', { name: 'Go' });
+
+        expect((accept as HTMLButtonElement).disabled).toBe(true);
+        fireEvent.click(accept);
+        expect(onAccept).not.toHaveBeenCalled();
+    });
+
     it('keeps focus on a switch when its value is adjusted', () => {
         render(<Harness />);
 
