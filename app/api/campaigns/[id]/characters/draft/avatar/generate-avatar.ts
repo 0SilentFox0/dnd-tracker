@@ -24,7 +24,7 @@ export async function generateDraftAvatar(
     request: Request,
     campaignId: string
 ): Promise<NextResponse> {
-    const guard = await guardDraftAi(campaignId);
+    const guard = await guardDraftAi(campaignId, 'aiImages');
 
     if (guard instanceof NextResponse) return guard;
 

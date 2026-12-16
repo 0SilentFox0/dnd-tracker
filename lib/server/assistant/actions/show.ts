@@ -17,6 +17,10 @@ import {
     saveDeckSchema,
     showCommandSchema,
 } from '@/lib/schemas/show';
+import {
+    assertFeature,
+    getCampaignPlan,
+} from '@/lib/server/billing/entitlements';
 import { ContentError } from '@/lib/server/content/errors';
 import {
     prepareShowAction,
@@ -100,19 +104,36 @@ export const SHOW_ACTIONS: readonly AssistantActionDef[] = Object.entries(
         )
             ? 'always'
             : 'standard',
-        prepare: (caller, raw) =>
-            prepareShowAction(caller, operation, input.parse(raw) as ShowInput),
+        prepare: async (caller, raw) => {
+            if (operation === 'generate')
+                assertFeature(
+                    await getCampaignPlan(caller.actor.campaignId),
+                    'aiImages'
+                );
+
+            return prepareShowAction(
+                caller,
+                operation,
+                input.parse(raw) as ShowInput
+            );
+        },
         ...(['generate', 'decks.save'].includes(operation) && {
             external: async (caller, raw, signal) => {
                 const value = input.parse(raw) as ShowInput;
 
-                if (operation === 'generate')
+                if (operation === 'generate') {
+                    assertFeature(
+                        await getCampaignPlan(caller.actor.campaignId),
+                        'aiImages'
+                    );
+
                     return generateSlideImage({
                         ...generateSlideImageSchema.parse(value.body),
                         campaignId: caller.actor.campaignId,
                         userId: caller.actor.userId,
                         abortSignal: signal,
                     });
+                }
 
                 const saved = saveDeckSchema.parse(value.body);
 
