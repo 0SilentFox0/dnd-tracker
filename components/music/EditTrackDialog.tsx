@@ -71,9 +71,9 @@ function EditTrackForm({
                 variant="plain"
                 className="flex flex-col gap-1 text-xs text-hud-muted"
             >
-                {tr('music.edit.group')}
+                {tr('music.edit.category')}
                 <Input
-                    aria-label={tr('music.edit.group')}
+                    aria-label={tr('music.edit.category')}
                     list={GROUPS_ID}
                     placeholder={other}
                     maxLength={TRACK_TITLE_MAX}
@@ -87,7 +87,7 @@ function EditTrackForm({
                         <option key={g} value={g} />
                     ))}
                 </datalist>
-                <span>{tr('music.edit.groupHint', { other, battle })}</span>
+                <span>{tr('music.edit.categoryHint', { other, battle })}</span>
             </Label>
             <Label
                 variant="plain"

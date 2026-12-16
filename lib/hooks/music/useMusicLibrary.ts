@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { trackKeys } from './keys';
+import { trackKeys, trackPlaylistKeys } from './keys';
 import { useRenameTrack } from './useRenameTrack';
 import { useTracks } from './useTracks';
 
@@ -114,7 +114,8 @@ export function useMusicLibrary(
 
     const { mutate: deleteMutate } = useCrudMutation({
         mutationFn: (id: string) => deleteTrack(campaignId, id),
-        invalidateKeys,
+        // playlist items cascade with the track
+        invalidateKeys: [...invalidateKeys, trackPlaylistKeys.list(campaignId)],
         onError,
     });
 

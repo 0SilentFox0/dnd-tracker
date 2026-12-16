@@ -12,6 +12,7 @@ export interface RailItem {
     label: string;
     count: number;
     icon?: ReactNode;
+    divider?: boolean;
     children?: RailItem[];
 }
 
@@ -26,6 +27,7 @@ interface GroupRailProps {
     onSelect: (key: string | null) => void;
     allLabel: string;
     drop?: RailDrop;
+    total?: number;
 }
 
 const ALL_VALUE = '__all__';
@@ -134,7 +136,12 @@ function renderItems(
             !!item.children?.some(child => child.key === ctx.selected);
 
         return (
-            <div key={item.key}>
+            <div
+                key={item.key}
+                className={cn(
+                    item.divider && 'mt-2 border-t border-hud-faint-deco pt-2'
+                )}
+            >
                 <RailRow
                     label={item.label}
                     count={item.count}
@@ -165,6 +172,7 @@ export function GroupRail({
     onSelect,
     allLabel,
     drop,
+    total: totalOverride,
 }: GroupRailProps) {
     const [expanded, setExpanded] = useState<string[]>([]);
 
@@ -175,7 +183,8 @@ export function GroupRail({
                 : [...current, key]
         );
 
-    const total = items.reduce((sum, item) => sum + item.count, 0);
+    const total =
+        totalOverride ?? items.reduce((sum, item) => sum + item.count, 0);
 
     const options = [
         { value: ALL_VALUE, label: `${allLabel} (${total})` },

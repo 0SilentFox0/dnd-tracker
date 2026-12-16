@@ -1,6 +1,8 @@
 import {
+    BATTLE_TRACK_GROUP,
     OTHER_TRACK_GROUP,
     splitTrackTitle,
+    trackGroupName,
 } from './playlist-groups';
 import { trackLink } from './track-link';
 import { parseYoutubeId } from './youtube-id';
@@ -26,9 +28,12 @@ export type TrackPatchResult =
 export function trackToDraft(track: CampaignTrack): TrackDraft {
     const category = track.category?.trim();
 
+    // a battle title keeps its faction prefix and the reserved battle group instead of moving into `category`
+    const whole = !!category || trackGroupName(track.title) === BATTLE_TRACK_GROUP;
+
     return {
-        group: category ?? splitTrackTitle(track.title).group,
-        name: category ? track.title : splitTrackTitle(track.title).name,
+        group: category ?? (whole ? '' : splitTrackTitle(track.title).group),
+        name: whole ? track.title : splitTrackTitle(track.title).name,
         url: trackLink(track) ?? '',
         durationSec: track.durationSec ? String(track.durationSec) : '',
     };

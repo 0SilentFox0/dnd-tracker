@@ -8,7 +8,7 @@ import type { CampaignTrack } from '@/types/audio';
 
 const youtube: CampaignTrack = {
     id: 'y',
-    title: 'Люди - Битва',
+    title: 'Люди - Марш',
     kind: 'youtube',
     url: null,
     youtubeId: 'dQw4w9WgXcQ',
@@ -70,14 +70,14 @@ describe('buildTrackPatch', () => {
             buildTrackPatch(file, { ...trackToDraft(file), group: 'Ельфи' })
         ).toEqual({
             ok: true,
-            patch: { title: 'Битва', category: 'Ельфи' },
+            patch: { title: 'Марш', category: 'Ельфи' },
         });
         expect(
             buildTrackPatch(file, { ...trackToDraft(file), group: 'Інше' })
-        ).toEqual({ ok: true, patch: { title: 'Битва' } });
+        ).toEqual({ ok: true, patch: { title: 'Марш' } });
         expect(
             buildTrackPatch(file, { ...trackToDraft(file), group: '' })
-        ).toEqual({ ok: true, patch: { title: 'Битва' } });
+        ).toEqual({ ok: true, patch: { title: 'Марш' } });
         expect(
             buildTrackPatch(file, {
                 ...trackToDraft(file),
@@ -114,6 +114,22 @@ describe('buildTrackPatch', () => {
                 group: 'Ельфи',
             })
         ).toEqual({ ok: true, patch: { category: 'Ельфи' } });
+    });
+
+    it('a battle title keeps its name and the reserved battle group: no category is invented', () => {
+        const battle = { ...file, title: 'Орки - Битва 2' };
+
+        expect(trackToDraft(battle)).toMatchObject({
+            group: '',
+            name: 'Орки - Битва 2',
+        });
+        expect(buildTrackPatch(battle, trackToDraft(battle))).toEqual({
+            ok: true,
+            patch: {},
+        });
+        expect(
+            buildTrackPatch(battle, { ...trackToDraft(battle), group: 'Бої' })
+        ).toEqual({ ok: true, patch: { category: 'Бої' } });
     });
 
     it('нове посилання YouTube іде патчем, те саме відео — ні', () => {
