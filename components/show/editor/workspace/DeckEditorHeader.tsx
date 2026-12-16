@@ -12,6 +12,7 @@ import { SaveButton } from '@/components/ui/save-button';
 import { DECK_TITLE_MAX } from '@/lib/constants/show';
 import { usePendingSaveStatus } from '@/lib/hooks/common';
 import type { useDeckEditor } from '@/lib/hooks/show';
+import { cn } from '@/lib/utils';
 import type { SlideDeck } from '@/types/show';
 
 export function DeckEditorHeader({
@@ -56,7 +57,18 @@ export function DeckEditorHeader({
                 className="min-w-48 flex-1 sm:max-w-sm"
             />
             <DeckSceneSelect campaignId={campaignId} deck={deck} />
-            <span role="status" className="ml-auto text-xs text-hud-muted">
+            {editor.deckTooLarge && (
+                <span role="alert" className="ml-auto text-xs text-hud-danger">
+                    {te('budget.deck')}
+                </span>
+            )}
+            <span
+                role="status"
+                className={cn(
+                    'text-xs text-hud-muted',
+                    !editor.deckTooLarge && 'ml-auto'
+                )}
+            >
                 {nameMissing
                     ? t('deckEditor.nameRequired')
                     : dirty && !saving
@@ -67,7 +79,7 @@ export function DeckEditorHeader({
                 type="button"
                 status={status}
                 dirty={dirty}
-                disabled={nameMissing}
+                disabled={nameMissing || editor.deckTooLarge}
                 onClick={() => void editor.save()}
             />
             <Button

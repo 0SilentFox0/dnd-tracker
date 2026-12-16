@@ -23,6 +23,7 @@ import {
     useDeckEditor,
     useDeckEditorKeys,
     useDeckWorkspace,
+    useLayerEditing,
     useShowControl,
     useSlideFileDrop,
 } from '@/lib/hooks/show';
@@ -68,6 +69,8 @@ export function DeckEditorPageClient({
 
     const { selected, selectedId, index } = workspace;
 
+    const layerEdit = useLayerEditing({ editor, slide: selected, notify });
+
     const dialogIndex = draft.slides.findIndex((s) => s.id === dialogId);
 
     const dialogSlide =
@@ -75,7 +78,8 @@ export function DeckEditorPageClient({
             ? null
             : { slide: draft.slides[dialogIndex], index: dialogIndex };
 
-    const canSave = dirty && !saving && !!draft.title.trim();
+    const canSave =
+        dirty && !saving && !!draft.title.trim() && !editor.deckTooLarge;
 
     useDeckEditorKeys({
         step: workspace.step,
@@ -171,6 +175,7 @@ export function DeckEditorPageClient({
                                 index={index}
                                 count={draft.slides.length}
                                 onStep={workspace.step}
+                                edit={wide ? layerEdit : undefined}
                             />
                         ) : (
                             <EmptyState

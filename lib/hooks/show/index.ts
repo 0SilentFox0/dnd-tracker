@@ -1,3 +1,10 @@
+export type { SelectionFrame } from './canvas/layer-gestures';
+export { type CanvasTools, useCanvasTools } from './canvas/useCanvasTools';
+export {
+    type LayerEditing,
+    useLayerEditing,
+} from './canvas/useLayerEditing';
+export { type SlideUndo, useSlideUndo } from './canvas/useSlideUndo';
 export { showKeys } from './keys';
 export { writeShowSnapshot } from './show-snapshot';
 export { type BattleLaunch, useBattleLaunch } from './useBattleLaunch';

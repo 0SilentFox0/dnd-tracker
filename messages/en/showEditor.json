@@ -75,5 +75,93 @@
     "hiddenHint": "Skipped by Next and Previous; still opens from the strip.",
     "notes": "DM notes",
     "notesHint": "Only you see these notes."
+  },
+  "tools": {
+    "label": "Canvas tools",
+    "select": {
+      "name": "Select",
+      "hint": "Pick, move and resize drawings and overlays"
+    },
+    "pen": {
+      "name": "Pen",
+      "hint": "Draw a freehand line"
+    },
+    "line": {
+      "name": "Line",
+      "hint": "Drag, or click two points"
+    },
+    "arrow": {
+      "name": "Arrow",
+      "hint": "Drag, or click two points"
+    },
+    "rect": {
+      "name": "Rectangle",
+      "hint": "Drag a box; hold Shift for a square"
+    },
+    "ellipse": {
+      "name": "Ellipse",
+      "hint": "Drag a box; hold Shift for a circle"
+    },
+    "text": {
+      "name": "Text",
+      "hint": "Click to place a label"
+    },
+    "eraser": {
+      "name": "Eraser",
+      "hint": "Drag across drawings to erase them"
+    },
+    "overlay": {
+      "name": "Overlay",
+      "hint": "Place an image over the slide"
+    }
+  },
+  "ink": {
+    "label": "Ink style",
+    "colors": {
+      "gold": {
+        "name": "Gold",
+        "hint": "Gold ink"
+      },
+      "ember": {
+        "name": "Ember",
+        "hint": "Red ink"
+      },
+      "ivory": {
+        "name": "Ivory",
+        "hint": "Light ink"
+      },
+      "shadow": {
+        "name": "Shadow",
+        "hint": "Dark ink"
+      },
+      "azure": {
+        "name": "Azure",
+        "hint": "Blue ink"
+      }
+    },
+    "widths": {
+      "s": {
+        "name": "Thin",
+        "hint": "Fine stroke"
+      },
+      "m": {
+        "name": "Medium",
+        "hint": "Regular stroke"
+      },
+      "l": {
+        "name": "Thick",
+        "hint": "Bold stroke"
+      }
+    }
+  },
+  "textTool": {
+    "label": "Label text",
+    "placeholder": "Type a label"
+  },
+  "budget": {
+    "layers": "This slide has reached the layer limit",
+    "points": "This slide has too many drawn points",
+    "shapes": "This layer has too many shapes",
+    "deck": "The deck is too large to save. Remove drawings or overlays."
   }
 }

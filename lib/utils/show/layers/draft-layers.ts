@@ -224,6 +224,18 @@ export function withPreview(
 ): SlideLayer[] {
     if (!preview) return layers;
 
+    if (preview.kind === 'erase')
+        return layers.map((layer) =>
+            layer.type === 'drawing'
+                ? {
+                      ...layer,
+                      shapes: layer.shapes.filter(
+                          (s) => !preview.shapeIds.includes(s.id)
+                      ),
+                  }
+                : layer
+        );
+
     if (preview.kind === 'shape' && preview.layerId === null)
         return [
             ...layers,
@@ -253,13 +265,6 @@ export function withPreview(
                     ...layer,
                     shapes: layer.shapes.map((s) =>
                         s.id === preview.shape.id ? preview.shape : s
-                    ),
-                };
-            case 'erase':
-                return {
-                    ...layer,
-                    shapes: layer.shapes.filter(
-                        (s) => !preview.shapeIds.includes(s.id)
                     ),
                 };
         }

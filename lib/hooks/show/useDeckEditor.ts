@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useReducer, useState } from 'react';
+import { useCallback, useMemo, useReducer, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -10,7 +10,7 @@ import { useSlideUpload } from './useSlideUpload';
 
 import { ApiError } from '@/lib/api/client';
 import { getDeck, saveDeck } from '@/lib/api/decks';
-import { SLIDE_MAX_EDGE_PX } from '@/lib/constants/show';
+import { DECK_BYTES_MAX, SLIDE_MAX_EDGE_PX } from '@/lib/constants/show';
 import {
     useConfirm,
     useNotify,
@@ -27,6 +27,7 @@ import {
     sameDraft,
 } from '@/lib/utils/show/deck-draft';
 import { isUnsupportedSlideFile } from '@/lib/utils/show/deck-files';
+import { deckBytes } from '@/lib/utils/show/layers/budget';
 import type { SlideDeck } from '@/types/show';
 
 const draftOf = (deck: SlideDeck): DeckDraft => ({
@@ -58,13 +59,21 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
 
     const dirty = !sameDraft(draft, saved.draft);
 
+    const deckTooLarge = useMemo(
+        () => deckBytes(draft) > DECK_BYTES_MAX,
+        [draft]
+    );
+
     const [revision, setRevision] = useState(0);
+
+    const [epoch, setEpoch] = useState(0);
 
     const adopt = (fresh: SlideDeck) => {
         const next = { draft: draftOf(fresh), updatedAt: fresh.updatedAt };
 
         setSaved(next);
         setRevision((r) => r + 1);
+        setEpoch((n) => n + 1);
         dispatch({ type: 'reset', draft: next.draft });
     };
 
@@ -147,6 +156,31 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
                 slides: [{ id: newSlideId(), imageUrl: url.trim() }],
             }),
         []
+    );
+
+    const uploadOverlay = useCallback(
+        async (file: File) => {
+            if (isUnsupportedSlideFile(file)) {
+                notify(t('errors.unsupportedFormat', { name: file.name }));
+
+                return null;
+            }
+
+            try {
+                const { width, height } = await imageSizeOf(file);
+
+                const [slide] = await upload([file]);
+
+                return slide?.imageUrl
+                    ? { url: slide.imageUrl, aspect: width / height }
+                    : null;
+            } catch {
+                void notify(t('errors.action'));
+
+                return null;
+            }
+        },
+        [upload, notify, t]
     );
 
     const addText = useCallback(() => {
@@ -276,6 +310,8 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
         dispatch,
         dirty,
         revision,
+        epoch,
+        deckTooLarge,
         save,
         saving: mutation.isPending,
         upload: {
@@ -284,6 +320,7 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
             addPuzzle,
             addText,
             replaceImage,
+            uploadOverlay,
             progress,
         },
     };

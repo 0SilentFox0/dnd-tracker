@@ -45,6 +45,7 @@ const makeUpload = () => ({
     addPuzzle: vi.fn(),
     addText: vi.fn(() => 'slide-new'),
     replaceImage: vi.fn(),
+    uploadOverlay: vi.fn(),
     progress: null,
 });
 
