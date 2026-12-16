@@ -13,6 +13,7 @@ import {
     findBlockingTemplates,
 } from '@/lib/server/account/template-guard';
 import { reassignUserParticipants } from '@/lib/server/battles/reassign-user-participants';
+import { cancelUserSubscriptions } from '@/lib/server/billing/customer-subscriptions';
 import {
     deleteCampaignRows,
     deleteTemplateBaseRows,
@@ -25,6 +26,7 @@ type Deps = {
     removeFiles?: (plan: StoragePlan) => Promise<void>;
     planStorage?: typeof planUserStorage;
     reassignParticipants?: typeof reassignUserParticipants;
+    cancelSubscriptions?: typeof cancelUserSubscriptions;
 };
 
 const TX_OPTIONS = { timeout: 60_000, maxWait: 10_000 };
@@ -49,6 +51,8 @@ export async function deleteAccount(
     const removeAuthUser = deps.removeAuthUser ?? removeAuthUserById;
 
     const removeFiles = deps.removeFiles ?? removeStoragePlan;
+
+    await (deps.cancelSubscriptions ?? cancelUserSubscriptions)(userId);
 
     const result = await prisma.$transaction(async (tx) => {
         // locks block concurrent clones/syncs of these templates (FK key-share) until commit

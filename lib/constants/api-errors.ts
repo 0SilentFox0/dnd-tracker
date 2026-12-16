@@ -32,6 +32,7 @@ export const API_ERRORS = {
     BILLING_NOT_CONFIGURED: 'errors.billingNotConfigured',
     BILLING_ALREADY_SUBSCRIBED: 'errors.billingAlreadySubscribed',
     BILLING_WEBHOOK_INVALID: 'errors.billingWebhookInvalid',
+    BILLING_CANCEL_FAILED: 'errors.billingCancelFailed',
     TEMPLATE_CONTENT_LOCALE: 'errors.templateContentLocale',
     SRD_CANONICAL_UNAVAILABLE: 'errors.srdCanonicalUnavailable',
     TEMPLATE_NOT_READY: 'errors.templateNotReady',

@@ -606,5 +606,6 @@
   "planFeature": "{feature, select, customDice {Власні кубики} aiAssistant {ШІ-асистент} aiImages {ШІ-зображення} mcpTokens {API-токени} templatePublish {Публікація шаблонів} other {Ця функція}} недоступно на вашому тарифі. Оновіть підписку, щоб користуватися",
   "billingNotConfigured": "Оплата ще не налаштована",
   "billingAlreadySubscribed": "У вас уже є активна підписка. Керуйте нею в порталі оплати",
-  "billingWebhookInvalid": "Недійсний підпис вебхука"
+  "billingWebhookInvalid": "Недійсний підпис вебхука",
+  "billingCancelFailed": "Не вдалося скасувати підписку, тому акаунт не видалено. Спробуйте пізніше"
 }

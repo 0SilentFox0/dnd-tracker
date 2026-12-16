@@ -606,5 +606,6 @@
   "planFeature": "{feature, select, customDice {Custom dice} aiAssistant {The AI assistant} aiImages {AI images} mcpTokens {API tokens} templatePublish {Template publishing} other {This feature}} is not available on your plan. Upgrade your subscription to use it",
   "billingNotConfigured": "Payments are not configured yet",
   "billingAlreadySubscribed": "You already have an active subscription. Manage it in the billing portal",
-  "billingWebhookInvalid": "Invalid webhook signature"
+  "billingWebhookInvalid": "Invalid webhook signature",
+  "billingCancelFailed": "Could not cancel your subscription, so the account was not deleted. Try again later"
 }
