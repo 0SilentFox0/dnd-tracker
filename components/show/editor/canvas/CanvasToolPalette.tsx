@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudToolbar } from '@/components/hud';
 import {
+    AnimateIcon,
     ArrowToolIcon,
     EllipseToolIcon,
     EraserToolIcon,
@@ -13,19 +14,19 @@ import {
     RectToolIcon,
     SelectToolIcon,
     TextToolIcon,
+    ZoneEffectToolIcon,
+    ZoneRevealToolIcon,
 } from '@/components/hud/icons/show';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import type { LayerEditing } from '@/lib/hooks/show';
 import {
+    ANIMATE_KEY,
     CANVAS_TOOL_KEYS,
     type CanvasToolId,
     hotkeyLabel,
 } from '@/lib/utils/show/layers/tools';
 
-const TOOL_ICONS: Record<
-    Exclude<CanvasToolId, 'zoneEffect' | 'zoneReveal'>,
-    typeof PenToolIcon
-> = {
+const TOOL_ICONS: Record<CanvasToolId, typeof PenToolIcon> = {
     select: SelectToolIcon,
     pen: PenToolIcon,
     line: LineToolIcon,
@@ -35,17 +36,19 @@ const TOOL_ICONS: Record<
     text: TextToolIcon,
     eraser: EraserToolIcon,
     overlay: OverlayToolIcon,
+    zoneEffect: ZoneEffectToolIcon,
+    zoneReveal: ZoneRevealToolIcon,
 };
 
 export function CanvasToolPalette({ edit }: { edit: LayerEditing }) {
     const te = useTranslations('showEditor');
 
-    const { tools, blocked } = edit;
+    const { tools, blocked, zones } = edit;
 
     return (
         <HudToolbar
             label={te('tools.label')}
-            className="w-auto flex-col flex-nowrap [--hud-cell:40px]"
+            className="grid w-fit grid-cols-2 [--hud-cell:40px]"
         >
             {(Object.keys(TOOL_ICONS) as (keyof typeof TOOL_ICONS)[]).map((id) => (
                 <HudToolTile
@@ -65,6 +68,22 @@ export function CanvasToolPalette({ edit }: { edit: LayerEditing }) {
                     onClick={() => tools.setTool(id)}
                 />
             ))}
+            <span aria-hidden className="col-span-2 h-px bg-hud-rule" />
+            <HudToolTile
+                compact
+                icon={AnimateIcon}
+                label={{
+                    name: te('tools.animate.name'),
+                    hint: te('tools.animate.hint'),
+                    hotkey: hotkeyLabel(ANIMATE_KEY),
+                }}
+                state={{
+                    active: zones.animate,
+                    disabled: !zones.canAnimate,
+                    disabledHint: te('tools.animate.reduced'),
+                }}
+                onClick={zones.toggleAnimate}
+            />
         </HudToolbar>
     );
 }

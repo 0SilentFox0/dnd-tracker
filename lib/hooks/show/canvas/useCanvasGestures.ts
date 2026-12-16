@@ -23,6 +23,14 @@ import {
 } from './layer-gestures';
 import type { CanvasTools } from './useCanvasTools';
 import type { SlideUndo } from './useSlideUndo';
+import type { ZoneTools } from './useZoneTools';
+import {
+    POLY_CLOSE_PX,
+    polyClose,
+    type ZoneGesture,
+    type ZoneOutcome,
+    zoneRelease,
+} from './zone-gestures';
 
 import { usePointerDrag } from '@/lib/hooks/common/usePointerDrag';
 import { layerBudget } from '@/lib/utils/show/layers/budget';
@@ -35,7 +43,9 @@ import {
     toImagePoint,
 } from '@/lib/utils/show/layers/geometry';
 import { newShapeId } from '@/lib/utils/show/layers/ids';
+import { ZONE_TOOLS } from '@/lib/utils/show/layers/tools';
 import type { Slide } from '@/types/show';
+import type { SlideLayer } from '@/types/show-layers';
 
 export interface FrameInfo {
     rect: Rect;
@@ -54,11 +64,13 @@ export interface GestureEnv {
     hidden: ReadonlySet<string>;
     tools: CanvasTools;
     undo: SlideUndo;
+    zones: Pick<ZoneTools, 'shape' | 'draft' | 'setDraft' | 'openPicker'>;
     frame: MutableRefObject<FrameInfo | null>;
     surfaceRef: RefObject<HTMLDivElement | null>;
     ui: {
         setPreview(p: LayerPreview | null): void;
         setText(t: TextDraft | null): void;
+        addLayer(layer: SlideLayer): void;
         notify(reason: 'layers' | 'points' | 'shapes' | 'bytes'): void;
     };
 }
@@ -149,6 +161,20 @@ export function useCanvasGestures(env: GestureEnv) {
         } else if (g.kind === 'edit') {
             g.to = p;
             g.square = e.shiftKey;
+        } else if (g.kind === 'zone') {
+            g.to = p;
+            g.square = e.shiftKey;
+
+            if (g.shape !== 'poly' && active)
+                c.zones.setDraft({
+                    kind: 'drag',
+                    shape: g.shape,
+                    from: g.from,
+                    to: p,
+                    square: g.square,
+                });
+
+            return;
         }
 
         if (g.kind === 'edit' && !active) return;
@@ -161,6 +187,40 @@ export function useCanvasGestures(env: GestureEnv) {
             })
         );
     }
+
+    const apply = (o: ZoneOutcome) => {
+        const { zones, ui } = latest.current;
+
+        zones.setDraft(o && 'draft' in o ? o.draft : null);
+
+        if (o && 'layer' in o) ui.addLayer(o.layer);
+        else if (o && 'picker' in o) zones.openPicker(o.picker);
+    };
+
+    const zoneEnd = (g: ZoneGesture, active: boolean) => {
+        const c = read();
+
+        const info = latest.current.frame.current;
+
+        if (!c || !info) return;
+
+        apply(
+            zoneRelease(g, active, {
+                aspect: c.aspect,
+                draft: c.zones.draft,
+                closeTol: POLY_CLOSE_PX / info.rect.width,
+            })
+        );
+    };
+
+    const closePoly = () => {
+        const c = read();
+
+        if (c && ZONE_TOOLS.has(c.tools.tool))
+            apply(
+                polyClose(c.tools.tool as ZoneGesture['tool'], c.zones.draft)
+            );
+    };
 
     const drag = usePointerDrag<HTMLDivElement>({
         threshold: 3,
@@ -206,6 +266,15 @@ export function useCanvasGestures(env: GestureEnv) {
                     kind: 'erase',
                     last: p,
                     hits: eraseAlong(layers, { from: p, to: p }, { aspect, tol }),
+                };
+            else if (ZONE_TOOLS.has(tool))
+                gesture.current = {
+                    kind: 'zone',
+                    tool: tool as 'zoneEffect' | 'zoneReveal',
+                    shape: c.zones.shape,
+                    from: p,
+                    to: p,
+                    square: e.shiftKey,
                 };
             else if (tool === 'select') {
                 const handle = (e.target as Element).closest?.('[data-handle]');
@@ -303,6 +372,10 @@ export function useCanvasGestures(env: GestureEnv) {
                     return;
                 case 'edit':
                     if (info.active) undo.run(editAction(g, slide.id));
+
+                    return;
+                case 'zone':
+                    zoneEnd(g, info.active);
             }
         },
     });
@@ -311,6 +384,14 @@ export function useCanvasGestures(env: GestureEnv) {
         drag.handlers.onPointerMove(e);
 
         const c = read();
+
+        const zd = c?.zones.draft;
+
+        if (c && zd?.kind === 'poly' && ZONE_TOOLS.has(c.tools.tool)) {
+            c.zones.setDraft({ ...zd, cursor: c.point(e) });
+
+            return;
+        }
 
         const start = pending.current;
 
@@ -341,6 +422,8 @@ export function useCanvasGestures(env: GestureEnv) {
     const doubleClick = (e: MouseEvent<HTMLDivElement>) => {
         const c = read();
 
+        if (c && ZONE_TOOLS.has(c.tools.tool)) return closePoly();
+
         if (!c || c.tools.tool !== 'select') return;
 
         const hit = hitLayer(c.layers, c.point(e), c.aspect, c.tol);
@@ -364,6 +447,7 @@ export function useCanvasGestures(env: GestureEnv) {
     return {
         handlers: { ...drag.handlers, onPointerMove: hover },
         onDoubleClick: doubleClick,
+        closePoly,
         reset: () => {
             pending.current = null;
             gesture.current = null;

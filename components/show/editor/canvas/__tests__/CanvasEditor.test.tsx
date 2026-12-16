@@ -134,4 +134,31 @@ describe('CanvasEditor', () => {
         expect(column().className).toBe(before);
         expect(before).toContain('w-24');
     });
+
+    it('shows the zone shape bar only for the zone tools', () => {
+        function Harness() {
+            const edit = useLayerEditing({
+                editor: { dispatch: vi.fn(), epoch: 0 },
+                slide,
+                notify: vi.fn(),
+            });
+
+            return (
+                <>
+                    <button onClick={() => edit.tools.setTool('zoneReveal')}>
+                        zone
+                    </button>
+                    <CanvasEditor slide={slide} edit={edit} />
+                </>
+            );
+        }
+
+        render(<Harness />);
+
+        expect(screen.getAllByRole('toolbar')).toHaveLength(1);
+
+        fireEvent.click(screen.getByText('zone'));
+
+        expect(screen.getAllByRole('toolbar')).toHaveLength(2);
+    });
 });

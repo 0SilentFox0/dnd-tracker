@@ -464,3 +464,138 @@ describe('useLayerEditing actions', () => {
         expect(h.result.current.hidden.has('o1')).toBe(false);
     });
 });
+
+describe('useLayerEditing zone tools', () => {
+    const reveal: SlideLayer = {
+        id: 'rv',
+        type: 'reveal',
+        start: 'auto',
+        zone: { shape: 'rect', box: { x: 0.1, y: 0.1, w: 0.4, h: 0.4 } },
+        cover: 'dark',
+    };
+
+    const dragZoneOn = (h: ReturnType<typeof setup>) =>
+        draw(h, [
+            [100, 100],
+            [200, 150],
+            [400, 300],
+        ]);
+
+    it('a zone drag dispatches nothing until an effect is picked, then one layerAdd', () => {
+        const h = setup();
+
+        act(() => h.result.current.tools.setTool('zoneEffect'));
+        dragZoneOn(h);
+
+        expect(h.dispatch).not.toHaveBeenCalled();
+        expect(h.result.current.zones.picker?.zone?.shape).toBe('rect');
+
+        act(() => h.result.current.actions.addEffect('fog'));
+
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(h.dispatch.mock.calls[0][0]).toMatchObject({
+            type: 'layerAdd',
+            layer: { type: 'effect', kind: 'fog' },
+        });
+        expect(h.result.current.zones.picker).toBeNull();
+    });
+
+    it('Digit3 with the picker open adds snow', () => {
+        const h = setup();
+
+        act(() => h.result.current.tools.setTool('zoneEffect'));
+        dragZoneOn(h);
+        act(() => h.result.current.onKey(key('Digit3')));
+
+        expect(h.dispatch.mock.calls[0][0].layer.kind).toBe('snow');
+    });
+
+    it('a reveal drag dispatches one layerAdd reveal', () => {
+        const h = setup();
+
+        act(() => h.result.current.tools.setTool('zoneReveal'));
+        dragZoneOn(h);
+
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(h.dispatch.mock.calls[0][0].layer.type).toBe('reveal');
+    });
+
+    it('a click with the reveal tool dispatches nothing', () => {
+        const h = setup();
+
+        act(() => h.result.current.tools.setTool('zoneReveal'));
+        draw(h, [[300, 200]]);
+
+        expect(h.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('polygon clicks then Enter add one reveal', () => {
+        const h = setup();
+
+        act(() => h.result.current.tools.setTool('zoneReveal'));
+        act(() => h.result.current.zones.setShape('poly'));
+        draw(h, [[100, 100]]);
+        draw(h, [[500, 100]]);
+        draw(h, [[500, 400]]);
+        act(() => h.result.current.onKey(key('Enter')));
+
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(h.dispatch.mock.calls[0][0].layer.zone.shape).toBe('poly');
+    });
+
+    it('with 24 layers the zone tools are blocked', () => {
+        const layers = Array.from({ length: 24 }, (_, i) => ({
+            ...overlay,
+            id: `o${i}`,
+        }));
+
+        const h = setup({ ...base, layers });
+
+        expect(h.result.current.blocked.has('zoneEffect')).toBe(true);
+        expect(h.result.current.blocked.has('zoneReveal')).toBe(true);
+    });
+
+    it('KeyM toggles face.animate', () => {
+        const h = setup();
+
+        expect(h.result.current.face.animate).toBe(false);
+
+        act(() => h.result.current.onKey(key('KeyM')));
+
+        expect(h.result.current.face.animate).toBe(true);
+    });
+
+    it('Delete with a reveal selected removes the layer', () => {
+        const h = setup({ ...base, layers: [reveal] });
+
+        act(() => h.result.current.tools.select({ layerId: 'rv' }));
+
+        const e = key('Delete');
+
+        act(() => h.result.current.onKey(e));
+
+        expect(e.preventDefault).toHaveBeenCalled();
+        expect(h.dispatch.mock.calls[0][0]).toMatchObject({
+            type: 'layerRemove',
+            layerId: 'rv',
+        });
+    });
+
+    it('moving a zone commits a single layerUpdate zone', () => {
+        const h = setup({ ...base, layers: [reveal] });
+
+        draw(h, [
+            [150, 100],
+            [200, 100],
+            [300, 150],
+            [350, 150],
+        ]);
+
+        expect(h.dispatch).toHaveBeenCalledTimes(1);
+        expect(h.dispatch.mock.calls[0][0]).toMatchObject({
+            type: 'layerUpdate',
+            layerId: 'rv',
+            patch: { zone: { shape: 'rect' } },
+        });
+    });
+});

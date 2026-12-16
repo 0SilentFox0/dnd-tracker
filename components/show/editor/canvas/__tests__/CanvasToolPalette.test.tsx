@@ -16,9 +16,7 @@ enableRealIntl();
 
 afterEach(cleanup);
 
-type PaletteToolId = Exclude<CanvasToolId, 'zoneEffect' | 'zoneReveal'>;
-
-const NAMES: Record<PaletteToolId, string> = {
+const NAMES: Record<CanvasToolId, string> = {
     select: 'Вибір',
     pen: 'Перо',
     line: 'Лінія',
@@ -28,21 +26,28 @@ const NAMES: Record<PaletteToolId, string> = {
     text: 'Текст',
     eraser: 'Гумка',
     overlay: 'Накладка',
+    zoneEffect: 'Зона ефекту',
+    zoneReveal: 'Прихована зона',
 };
 
-const edit = (tool: CanvasToolId, blocked: CanvasToolId[] = []) =>
+const edit = (
+    tool: CanvasToolId,
+    blocked: CanvasToolId[] = [],
+    zones: object = {}
+) =>
     ({
         tools: { tool, setTool: vi.fn() },
         blocked: new Set(blocked),
+        zones: { animate: false, canAnimate: true, toggleAnimate: vi.fn(), ...zones },
     }) as unknown as LayerEditing;
 
 const renderPalette = (e: LayerEditing) =>
     render(<CanvasToolPalette edit={e} />, { wrapper: IntlWrapper });
 
 describe('CanvasToolPalette', () => {
-    it.each(Object.keys(NAMES) as PaletteToolId[])(
+    it.each(Object.keys(NAMES) as CanvasToolId[])(
         '%s tile has a name, an icon, a tooltip with hotkey',
-        async (id) => {
+        async (id: CanvasToolId) => {
             renderPalette(edit('select'));
 
             const button = screen.getByRole('button', { name: NAMES[id] });
@@ -78,5 +83,43 @@ describe('CanvasToolPalette', () => {
         expect(
             (screen.getByRole('button', { name: 'Накладка' }) as HTMLButtonElement).disabled
         ).toBe(true);
+    });
+
+    it('renders 11 tools plus the Animation tile', () => {
+        renderPalette(edit('select'));
+
+        expect(screen.getAllByRole('button')).toHaveLength(12);
+    });
+
+    it('the Animation tile toggles and shows its hotkey', async () => {
+        const e = edit('select', [], { animate: true });
+
+        renderPalette(e);
+
+        const tile = screen.getByRole('button', { name: 'Анімація' });
+
+        expect(tile.getAttribute('aria-pressed')).toBe('true');
+
+        fireEvent.click(tile);
+
+        expect(e.zones.toggleAnimate).toHaveBeenCalled();
+
+        fireEvent.focus(tile);
+
+        await screen.findAllByText(/Анімація/);
+
+        expect([...document.querySelectorAll('kbd')].map((k) => k.textContent)).toContain('M');
+    });
+
+    it('disables the Animation tile with a hint under reduced motion', async () => {
+        renderPalette(edit('select', [], { canAnimate: false }));
+
+        const tile = screen.getByRole('button', { name: 'Анімація' });
+
+        expect((tile as HTMLButtonElement).disabled).toBe(true);
+
+        fireEvent.focus(tile);
+
+        expect((await screen.findAllByText(/зменшення руху/)).length).toBeGreaterThan(0);
     });
 });

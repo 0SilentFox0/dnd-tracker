@@ -6,6 +6,8 @@ export {
 } from './canvas/useLayerEditing';
 export { useShowMediaSearch } from './canvas/useShowMediaSearch';
 export { type SlideUndo, useSlideUndo } from './canvas/useSlideUndo';
+export { useZoneTools, type ZoneTools } from './canvas/useZoneTools';
+export { dragZone, type ZoneDraftState } from './canvas/zone-gestures';
 export { showKeys } from './keys';
 export { writeShowSnapshot } from './show-snapshot';
 export { type BattleLaunch, useBattleLaunch } from './useBattleLaunch';

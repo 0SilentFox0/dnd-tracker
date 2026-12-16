@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { handleCanvasKey } from './canvas-keys';
 import {
     type SelectionFrame,
     selectionFrame,
@@ -24,8 +25,9 @@ import {
 } from './useCanvasGestures';
 import { type CanvasTools, useCanvasTools } from './useCanvasTools';
 import { type SlideUndo, useSlideUndo } from './useSlideUndo';
+import { useZoneTools, type ZoneTools } from './useZoneTools';
+import { effectLayer } from './zone-gestures';
 
-import { chordBlocked } from '@/lib/hooks/common/shortcut-guard';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
 import { type LayerBudget, layerBudget } from '@/lib/utils/show/layers/budget';
 import {
@@ -38,12 +40,14 @@ import {
     type Size,
 } from '@/lib/utils/show/layers/geometry';
 import { newLayerId, newShapeId } from '@/lib/utils/show/layers/ids';
-import {
-    type CanvasToolId,
-    toolForCode,
-} from '@/lib/utils/show/layers/tools';
+import type { CanvasToolId } from '@/lib/utils/show/layers/tools';
 import type { Slide } from '@/types/show';
-import type { LayerPatch, OverlaySource, SlideLayer } from '@/types/show-layers';
+import type {
+    EffectKind,
+    LayerPatch,
+    OverlaySource,
+    SlideLayer,
+} from '@/types/show-layers';
 
 export interface LayerEditSurfaceBindings {
     bind(el: HTMLDivElement | null): void;
@@ -55,6 +59,7 @@ export interface LayerEditSurfaceBindings {
         onDoubleClick(e: MouseEvent<HTMLDivElement>): void;
     };
     selection: SelectionFrame | null;
+    aspect: number;
 }
 
 export interface LayerEditing {
@@ -74,7 +79,9 @@ export interface LayerEditing {
     text: TextDraft | null;
     commitText(value: string | null): void;
     overlayPicker: { open: boolean; setOpen(o: boolean): void };
+    zones: ZoneTools;
     actions: {
+        addEffect(kind: EffectKind): void;
         addOverlay(src: OverlaySource, aspect: number | null): void;
         update(layerId: string, patch: LayerPatch): void;
         remove(layerId: string): void;
@@ -94,6 +101,8 @@ const ALL_TOOLS: CanvasToolId[] = [
     'text',
     'eraser',
     'overlay',
+    'zoneEffect',
+    'zoneReveal',
 ];
 
 export function useLayerEditing({
@@ -110,6 +119,8 @@ export function useLayerEditing({
     const slideId = slide?.id ?? null;
 
     const base = useCanvasTools(slideId);
+
+    const zones = useZoneTools(slideId);
 
     const undo = useSlideUndo(editor, slide);
 
@@ -173,14 +184,33 @@ export function useLayerEditing({
         [base, selection]
     );
 
+    const { run } = undo;
+
+    const addLayer = (layer: SlideLayer) => {
+        if (!slide) return;
+
+        if (!budget?.canAddLayer) return notify(te('budget.layers'));
+
+        const action = { type: 'layerAdd', slideId: slide.id, layer } as const;
+
+        const reason = budget.violationAfter([action]);
+
+        if (reason) return notify(te(`budget.${reason}`));
+
+        run(action);
+        base.select({ layerId: layer.id });
+    };
+
     const gestures = useCanvasGestures({
         slide,
         hidden,
         tools,
         undo,
+        zones,
         frame,
         surfaceRef,
         ui: {
+            addLayer,
             setPreview: (value) => setShown({ slideId, value }),
             setText,
             notify: (reason) => notify(te(`budget.${reason}`)),
@@ -191,6 +221,7 @@ export function useLayerEditing({
 
     const setTool = (t: CanvasToolId) => {
         reset();
+        zones.reset();
         setText(null);
 
         if (toolBlocked(t, budget, drawingSelected))
@@ -236,24 +267,15 @@ export function useLayerEditing({
         return n ? n.width / n.height : 1;
     };
 
-    const { run } = undo;
-
-    const addLayer = (layer: SlideLayer) => {
-        if (!slide) return;
-
-        if (!budget?.canAddLayer) return notify(te('budget.layers'));
-
-        const action = { type: 'layerAdd', slideId: slide.id, layer } as const;
-
-        const reason = budget.violationAfter([action]);
-
-        if (reason) return notify(te(`budget.${reason}`));
-
-        run(action);
-        base.select({ layerId: layer.id });
-    };
-
     const actions: LayerEditing['actions'] = {
+        addEffect: (kind) => {
+            const picked = zones.picker;
+
+            if (!picked) return;
+
+            zones.openPicker(null);
+            addLayer(effectLayer(kind, picked.zone));
+        },
         addOverlay: (src, overlayAspect) => {
             addLayer({
                 id: newLayerId(),
@@ -352,59 +374,27 @@ export function useLayerEditing({
         });
     };
 
-    const onKey = (e: KeyboardEvent<HTMLElement>) => {
-        if (
-            (e.target as Element | null)?.closest?.('input, textarea') ||
-            chordBlocked(e.nativeEvent)
-        )
-            return;
+    const onKey = (e: KeyboardEvent<HTMLElement>) =>
+        handleCanvasKey(e, {
+            undo,
+            tool: base.tool,
+            selection,
+            zones,
+            textOpen: !!draftRef.current,
+            cancelText: () => setText(null),
+            deselect: () => base.select(null),
+            setTool,
+            reset,
+            removeShape: ({ layerId, shapeId }) => {
+                if (!slide) return;
 
-        const mod = e.ctrlKey || e.metaKey;
-
-        if (mod && !e.altKey && e.code === 'KeyZ') {
-            e.preventDefault();
-
-            if (e.shiftKey) undo.redo();
-            else undo.undo();
-
-            return;
-        }
-
-        if (e.code === 'Escape') {
-            if (draftRef.current) setText(null);
-            else if (selection) base.select(null);
-            else if (base.tool !== 'select') setTool('select');
-            else reset();
-
-            return;
-        }
-
-        if (
-            selection &&
-            !mod &&
-            (e.key === 'Delete' || e.key === 'Backspace')
-        ) {
-            e.preventDefault();
-
-            if (selection.shapeId && slide) {
-                run({
-                    type: 'shapeRemove',
-                    slideId: slide.id,
-                    layerId: selection.layerId,
-                    shapeId: selection.shapeId,
-                });
+                run({ type: 'shapeRemove', slideId: slide.id, layerId, shapeId });
                 base.select(null);
-            } else actions.remove(selection.layerId);
-
-            return;
-        }
-
-        if (mod || e.altKey || e.shiftKey) return;
-
-        const tool = toolForCode(e.code);
-
-        if (tool) setTool(tool);
-    };
+            },
+            removeLayer: actions.remove,
+            addEffect: actions.addEffect,
+            closePoly: gestures.closePoly,
+        });
 
     const selectionBox = useMemo(
         () =>
@@ -433,7 +423,7 @@ export function useLayerEditing({
 
                 return next;
             }),
-        face: { hidden, preview, animate: false, onFrame },
+        face: { hidden, preview, animate: zones.animate, onFrame },
         surface: {
             bind: bindSurface,
             handlers: {
@@ -441,10 +431,14 @@ export function useLayerEditing({
                 onDoubleClick: gestures.onDoubleClick,
             },
             selection: selectionBox,
+            aspect: frameInfo
+                ? frameInfo.natural.width / frameInfo.natural.height
+                : 1,
         },
         text: draft,
         commitText,
         overlayPicker: { open: pickerOpen, setOpen: setPickerOpen },
+        zones,
         actions,
         onKey,
     };

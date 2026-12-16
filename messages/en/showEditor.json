@@ -114,6 +114,19 @@
     "overlay": {
       "name": "Overlay",
       "hint": "Place an image over the slide"
+    },
+    "zoneEffect": {
+      "name": "Effect zone",
+      "hint": "Drag a zone, then pick an effect; click for the whole slide"
+    },
+    "zoneReveal": {
+      "name": "Hidden zone",
+      "hint": "Drag a zone to hide it until revealed"
+    },
+    "animate": {
+      "name": "Animation",
+      "hint": "Play effects live in the editor",
+      "reduced": "Disabled: reduced motion is on"
     }
   },
   "ink": {
@@ -244,5 +257,53 @@
     "searchLabel": "Search campaign images",
     "empty": "Nothing found",
     "loading": "Loading"
+  },
+  "zones": {
+    "label": "Zone shape",
+    "rect": {
+      "name": "Rectangle",
+      "hint": "Drag a box"
+    },
+    "ellipse": {
+      "name": "Ellipse",
+      "hint": "Drag a box"
+    },
+    "poly": {
+      "name": "Polygon",
+      "hint": "Click points; click the first or press Enter to close"
+    }
+  },
+  "effects": {
+    "fog": {
+      "name": "Fog",
+      "hint": "Drifting mist"
+    },
+    "rain": {
+      "name": "Rain",
+      "hint": "Falling rain"
+    },
+    "snow": {
+      "name": "Snow",
+      "hint": "Falling snow"
+    },
+    "embers": {
+      "name": "Embers",
+      "hint": "Rising sparks and ash"
+    },
+    "smoke": {
+      "name": "Smoke",
+      "hint": "Rolling smoke"
+    },
+    "darkness": {
+      "name": "Darkness",
+      "hint": "Dim the scene"
+    },
+    "lightning": {
+      "name": "Lightning",
+      "hint": "Random flashes over the whole slide"
+    }
+  },
+  "effectPicker": {
+    "label": "Effect"
   }
 }

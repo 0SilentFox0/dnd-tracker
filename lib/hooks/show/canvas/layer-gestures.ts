@@ -9,13 +9,19 @@ import {
     type Handle,
     hitShape,
     resizeBox,
+    resizeZone,
     round4,
     shapeBounds,
     translateShape,
 } from '@/lib/utils/show/layers/geometry';
 import { newLayerId } from '@/lib/utils/show/layers/ids';
 import { simplifyStroke } from '@/lib/utils/show/layers/simplify';
-import { type CanvasToolId, DRAW_TOOLS } from '@/lib/utils/show/layers/tools';
+import { type CanvasToolId, DRAW_TOOLS, ZONE_TOOLS } from '@/lib/utils/show/layers/tools';
+import {
+    layerZone,
+    translateZone,
+    zoneBounds,
+} from '@/lib/utils/show/layers/zones';
 import type {
     Box,
     DrawShape,
@@ -23,6 +29,8 @@ import type {
     InkWidth,
     ShapePatch,
     SlideLayer,
+    Zone,
+    ZoneShape,
 } from '@/types/show-layers';
 
 export type Point = [number, number];
@@ -57,9 +65,17 @@ export type Gesture =
           to: Point;
           square: boolean;
           aspect: number;
-          orig: DrawShape | Box;
+          orig: DrawShape | Box | Zone;
       }
-    | { kind: 'text'; at: Point };
+    | { kind: 'text'; at: Point }
+    | {
+          kind: 'zone';
+          tool: 'zoneEffect' | 'zoneReveal';
+          shape: ZoneShape;
+          from: Point;
+          to: Point;
+          square: boolean;
+      };
 
 type InkGesture = Extract<Gesture, { kind: 'ink' }>;
 
@@ -76,7 +92,11 @@ export function toolBlocked(
 ): boolean {
     if (!budget || budget.canAddLayer) return false;
 
-    return tool === 'overlay' || (DRAW_TOOLS.has(tool) && !drawingSelected);
+    return (
+        tool === 'overlay' ||
+        ZONE_TOOLS.has(tool) ||
+        (DRAW_TOOLS.has(tool) && !drawingSelected)
+    );
 }
 
 const cornerHandle = (sx: number, sy: number, ex: number, ey: number) =>
@@ -213,7 +233,7 @@ export function startEdit(
             ? layer.shapes.find((s) => s.id === target.shapeId)
             : layer?.type === 'image'
               ? layer.box
-              : undefined;
+              : layer && layerZone(layer);
 
     return orig
         ? {
@@ -227,9 +247,11 @@ export function startEdit(
         : null;
 }
 
-const isShape = (v: DrawShape | Box): v is DrawShape => 'kind' in v;
+const isShape = (v: DrawShape | Box | Zone): v is DrawShape => 'kind' in v;
 
-function editNext(g: EditGesture): DrawShape | Box {
+const isZone = (v: DrawShape | Box | Zone): v is Zone => 'shape' in v;
+
+function editNext(g: EditGesture): DrawShape | Box | Zone {
     const dx = g.to[0] - g.origin[0];
 
     const dy = g.to[1] - g.origin[1];
@@ -237,6 +259,11 @@ function editNext(g: EditGesture): DrawShape | Box {
     const opts = { square: g.square, aspect: g.aspect };
 
     const { orig, handle } = g;
+
+    if (isZone(orig))
+        return handle
+            ? resizeZone(orig, handle, g.to, opts)
+            : translateZone(orig, dx, dy);
 
     if (!isShape(orig)) {
         if (handle) return resizeBox(orig, handle, g.to, opts);
@@ -270,9 +297,13 @@ function editNext(g: EditGesture): DrawShape | Box {
 export function editPreview(g: EditGesture): LayerPreview {
     const next = editNext(g);
 
+    const { layerId } = g.target;
+
+    if (isZone(next)) return { kind: 'moveZone', layerId, zone: next };
+
     return isShape(next)
-        ? { kind: 'moveShape', layerId: g.target.layerId, shape: next }
-        : { kind: 'moveBox', layerId: g.target.layerId, box: next };
+        ? { kind: 'moveShape', layerId, shape: next }
+        : { kind: 'moveBox', layerId, box: next };
 }
 
 function patchOf(shape: DrawShape): ShapePatch {
@@ -291,6 +322,9 @@ export function editAction(g: EditGesture, slideId: string): LayerAction {
     const next = editNext(g);
 
     const { layerId, shapeId } = g.target;
+
+    if (isZone(next))
+        return { type: 'layerUpdate', slideId, layerId, patch: { zone: next } };
 
     return isShape(next) && shapeId
         ? {
@@ -330,7 +364,7 @@ export function previewOf(
                 : null;
         case 'edit':
             return editPreview(g);
-        case 'text':
+        default:
             return null;
     }
 }
@@ -366,6 +400,17 @@ export function selectionFrame(
 
     if (layer?.type === 'image')
         return { box: layer.box, handles: corners(layer.box) };
+
+    const zone = layer && layerZone(layer);
+
+    if (zone) {
+        const box = zoneBounds(zone);
+
+        return {
+            box,
+            handles: zone.shape === 'poly' ? [] : corners(box),
+        };
+    }
 
     if (layer?.type !== 'drawing') return null;
 

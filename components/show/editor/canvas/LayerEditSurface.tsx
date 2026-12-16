@@ -1,7 +1,9 @@
 'use client';
 
+import { EffectPicker } from './EffectPicker';
 import { SelectionHandles } from './SelectionHandles';
 import { TextShapeEditor } from './TextShapeEditor';
+import { ZoneDraft } from './ZoneDraft';
 
 import type { LayerEditing } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
@@ -37,7 +39,9 @@ export function LayerEditSurface({ edit }: { edit: LayerEditing }) {
             {...handlers}
         >
             {selection && <SelectionHandles frame={selection} />}
+            <ZoneDraft edit={edit} />
             <TextShapeEditor edit={edit} />
+            <EffectPicker edit={edit} />
         </div>
     );
 }

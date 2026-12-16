@@ -4,11 +4,13 @@ import { describe, expect, it } from 'vitest';
 
 import * as icons from '..';
 
-const all = Object.entries(icons);
+const all = Object.entries(icons).filter(
+    (e): e is [string, (typeof icons.AnimateIcon)] => typeof e[1] === 'function'
+);
 
 describe('show icons', () => {
-    it('exports twelve icons', () => {
-        expect(all).toHaveLength(12);
+    it('exports twenty-five icons', () => {
+        expect(all).toHaveLength(25);
     });
 
     it.each(all)('%s renders an aria-hidden svg', (_name, Icon) => {

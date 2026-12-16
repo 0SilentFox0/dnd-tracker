@@ -9,4 +9,22 @@ export {
     SelectToolIcon,
     TextToolIcon,
 } from './CanvasToolIcons';
+export {
+    DarknessEffectIcon,
+    EFFECT_ICONS,
+    EmbersEffectIcon,
+    FogEffectIcon,
+    LightningEffectIcon,
+    RainEffectIcon,
+    SmokeEffectIcon,
+    SnowEffectIcon,
+} from './EffectIcons';
 export { InkWidthLIcon, InkWidthMIcon, InkWidthSIcon } from './InkIcons';
+export {
+    AnimateIcon,
+    ZoneEffectToolIcon,
+    ZoneEllipseIcon,
+    ZonePolyIcon,
+    ZoneRectIcon,
+    ZoneRevealToolIcon,
+} from './ZoneIcons';
