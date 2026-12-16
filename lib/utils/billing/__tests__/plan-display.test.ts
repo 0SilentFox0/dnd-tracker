@@ -10,6 +10,7 @@ import {
     compareValue,
     currencyForTimeZone,
     planHighlights,
+    statusKey,
     yearlySavedMonths,
 } from '@/lib/utils/billing/plan-display';
 
@@ -72,5 +73,37 @@ describe('yearlySavedMonths', () => {
     it('is two free months on the paid plans', () => {
         expect(yearlySavedMonths('hero', 'eur')).toBe(2);
         expect(yearlySavedMonths('legend', 'eur')).toBe(2);
+    });
+});
+
+describe('statusKey', () => {
+    const base = {
+        source: 'subscription',
+        grant: null,
+        mode: 'on',
+        cancelAtPeriodEnd: false,
+        status: 'active',
+        currentPeriodEnd: '2027-01-01T00:00:00.000Z',
+    } as const;
+
+    it.each([
+        [{ source: 'admin' }, true, 'admin'],
+        [
+            { source: 'grant', grant: { plan: 'hero', expiresAt: '2027-02-01T00:00:00.000Z' } },
+            false,
+            'grantedUntil',
+        ],
+        [{ source: 'grant', grant: { plan: 'hero', expiresAt: null } }, false, 'grantedForever'],
+        [{ mode: 'off' }, false, 'open'],
+        [{ source: 'free', status: null }, false, 'free'],
+        [{ cancelAtPeriodEnd: true }, true, 'cancelsOn'],
+        [{ status: 'trialing' }, true, 'trialing'],
+        [{}, true, 'active'],
+    ] as const)('%j paid=%s -> %s', (patch, paid, key) => {
+        expect(statusKey({ ...base, ...patch } as never, paid).key).toBe(key);
+    });
+
+    it('carries the grant expiry or the period end', () => {
+        expect(statusKey(base as never, true).date).toBe(base.currentPeriodEnd);
     });
 });

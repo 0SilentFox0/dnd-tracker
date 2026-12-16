@@ -4,6 +4,7 @@ import { FormAlert } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { UNLIMITED } from '@/lib/constants/plans';
 import { isPaidPlan } from '@/lib/utils/billing/plan';
+import { statusKey } from '@/lib/utils/billing/plan-display';
 import type { BillingState } from '@/types/billing';
 
 export function CurrentPlanPanel({
@@ -17,13 +18,6 @@ export function CurrentPlanPanel({
 
     const format = useFormatter();
 
-    const formatDate = (iso: string) =>
-        format.dateTime(new Date(iso), { dateStyle: 'medium' });
-
-    const date = billing.currentPeriodEnd
-        ? formatDate(billing.currentPeriodEnd)
-        : '';
-
     const planName = t(`plans.${billing.plan}.name`);
 
     const paid =
@@ -31,29 +25,14 @@ export function CurrentPlanPanel({
         isPaidPlan(billing.plan) &&
         billing.status !== null;
 
-    const granted =
-        billing.source === 'grant' && billing.grant
-            ? billing.grant.expiresAt
-                ? t('current.grantedUntil', {
-                      plan: planName,
-                      date: formatDate(billing.grant.expiresAt),
-                  })
-                : t('current.grantedForever', { plan: planName })
-            : null;
+    const line = statusKey(billing, paid);
 
-    const statusLine =
-        billing.source === 'admin'
-            ? t('current.admin')
-            : (granted ??
-              (billing.mode === 'off'
-                  ? t('current.open')
-                  : !paid
-                    ? t('current.free')
-                    : billing.cancelAtPeriodEnd
-                      ? t('current.cancelsOn', { date })
-                      : billing.status === 'trialing'
-                        ? t('current.trialing', { date })
-                        : t('current.active', { date })));
+    const statusLine = t(`current.${line.key}`, {
+        plan: planName,
+        date: line.date
+            ? format.dateTime(new Date(line.date), { dateStyle: 'medium' })
+            : '',
+    });
 
     return (
         <div className="ds-panel space-y-3 p-5">

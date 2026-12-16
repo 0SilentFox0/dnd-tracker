@@ -15,7 +15,7 @@ export default async function SubscriptionPage() {
     const billing = await getBillingState(userId);
 
     return (
-        <PrefetchedQuery queryKey={billingKeys.me} data={billing}>
+        <PrefetchedQuery queryKey={billingKeys.me()} data={billing}>
             <SubscriptionClient />
         </PrefetchedQuery>
     );

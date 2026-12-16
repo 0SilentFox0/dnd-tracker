@@ -16,8 +16,6 @@ import {
     MAX_TRACK_MB,
     TRACK_FORMATS_LABEL,
 } from '@/lib/constants/music';
-import { OPEN_LIMITS } from '@/lib/constants/plans';
-import { useBilling } from '@/lib/hooks/billing';
 import { useMusicLibrary } from '@/lib/hooks/music';
 import { listGroupPrefixes } from '@/lib/utils/audio/playlist-groups';
 import type { CampaignTrack } from '@/types/audio';
@@ -25,17 +23,15 @@ import type { CampaignTrack } from '@/types/audio';
 export function DMMusicPageClient({
     campaignId,
     initialTracks,
+    maxTracks,
 }: {
     campaignId: string;
     initialTracks: CampaignTrack[];
+    maxTracks: number;
 }) {
     const t = useTranslations('music');
 
     const library = useMusicLibrary(campaignId, initialTracks);
-
-    const { billing } = useBilling();
-
-    const maxTracks = billing?.limits.tracks ?? OPEN_LIMITS.tracks;
 
     const [youtubeOpen, setYoutubeOpen] = useState(false);
 

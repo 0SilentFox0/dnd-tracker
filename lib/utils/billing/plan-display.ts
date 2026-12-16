@@ -11,6 +11,7 @@ import {
     type PlanLimitKey,
     type PriceCurrency,
 } from '@/lib/constants/plans';
+import type { BillingState } from '@/types/billing';
 
 const HEADLINE_LIMITS = ['campaigns', 'players'] as const;
 
@@ -111,4 +112,50 @@ export function yearlySavedMonths(
     const { month, year } = PLAN_PRICES[plan];
 
     return Math.floor((month[currency] * 12 - year[currency]) / month[currency]);
+}
+
+export type StatusLine = {
+    key:
+        | 'admin'
+        | 'grantedUntil'
+        | 'grantedForever'
+        | 'open'
+        | 'free'
+        | 'cancelsOn'
+        | 'trialing'
+        | 'active';
+    /** ISO date the message refers to */
+    date: string | null;
+};
+
+export function statusKey(
+    billing: Pick<
+        BillingState,
+        | 'source'
+        | 'grant'
+        | 'mode'
+        | 'cancelAtPeriodEnd'
+        | 'status'
+        | 'currentPeriodEnd'
+    >,
+    paid: boolean
+): StatusLine {
+    const periodEnd = billing.currentPeriodEnd;
+
+    if (billing.source === 'admin') return { key: 'admin', date: null };
+
+    if (billing.source === 'grant' && billing.grant)
+        return billing.grant.expiresAt
+            ? { key: 'grantedUntil', date: billing.grant.expiresAt }
+            : { key: 'grantedForever', date: null };
+
+    if (billing.mode === 'off') return { key: 'open', date: null };
+
+    if (!paid) return { key: 'free', date: null };
+
+    if (billing.cancelAtPeriodEnd) return { key: 'cancelsOn', date: periodEnd };
+
+    if (billing.status === 'trialing') return { key: 'trialing', date: periodEnd };
+
+    return { key: 'active', date: periodEnd };
 }

@@ -1,6 +1,7 @@
 {
   "title": "Subscription",
   "subtitle": "Plans and billing",
+  "loadFailed": "Could not load your subscription. Try again later.",
   "current": {
     "title": "Your plan",
     "usage": "Campaigns: {used} of {limit}",
