@@ -24,9 +24,25 @@ export function CurrentPlanPanel({
 
     const paid = isPaidPlan(billing.plan) && billing.status !== null;
 
+    const granted =
+        billing.source === 'grant' && billing.grant
+            ? billing.grant.expiresAt
+                ? t('current.grantedUntil', {
+                      plan: t(`plans.${billing.plan}.name`),
+                      date: format.dateTime(new Date(billing.grant.expiresAt), {
+                          dateStyle: 'medium',
+                      }),
+                  })
+                : t('current.grantedForever', {
+                      plan: t(`plans.${billing.plan}.name`),
+                  })
+            : null;
+
     const statusLine = billing.isAdmin
         ? t('current.admin')
-        : !paid
+        : granted
+          ? granted
+          : !paid
           ? t('current.free')
           : billing.cancelAtPeriodEnd
             ? t('current.cancelsOn', { date })

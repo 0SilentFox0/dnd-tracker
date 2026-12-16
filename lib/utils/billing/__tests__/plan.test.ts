@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { hasFeature, limitsOf, resolvePlan } from '../plan';
+import { effectivePlan, hasFeature, limitsOf, resolvePlan } from '../plan';
 
 import { PAST_DUE_GRACE_DAYS, PLAN_LIMITS } from '@/lib/constants/plans';
 import { DAY_MS } from '@/lib/constants/time';
@@ -72,5 +72,52 @@ describe('limitsOf / hasFeature', () => {
         expect(hasFeature('hero', 'customDice')).toBe(true);
         expect(hasFeature('hero', 'aiImages')).toBe(false);
         expect(hasFeature('legend', 'templatePublish')).toBe(true);
+    });
+});
+
+describe('effectivePlan', () => {
+    const grant = (plan: string, expiresAt: Date | null = null) => ({
+        plan,
+        expiresAt,
+    });
+
+    it('is free without subscription and grant', () => {
+        expect(effectivePlan([], null, now)).toEqual({
+            plan: 'free',
+            source: 'free',
+        });
+    });
+
+    it('uses a grant without an end date', () => {
+        expect(effectivePlan([], grant('legend'), now)).toEqual({
+            plan: 'legend',
+            source: 'grant',
+        });
+    });
+
+    it('uses a grant until it expires, exclusive at the boundary', () => {
+        expect(effectivePlan([], grant('hero', future), now).plan).toBe('hero');
+        expect(effectivePlan([], grant('hero', now), now).plan).toBe('free');
+        expect(effectivePlan([], grant('hero', past), now).plan).toBe('free');
+    });
+
+    it('lets the higher plan win', () => {
+        expect(
+            effectivePlan([sub('hero', 'active')], grant('legend'), now)
+        ).toEqual({ plan: 'legend', source: 'grant' });
+    });
+
+    it('keeps the subscription when the grant is lower or equal', () => {
+        expect(
+            effectivePlan([sub('legend', 'active')], grant('hero'), now)
+        ).toEqual({ plan: 'legend', source: 'subscription' });
+        expect(
+            effectivePlan([sub('hero', 'active')], grant('hero'), now)
+        ).toEqual({ plan: 'hero', source: 'subscription' });
+    });
+
+    it('ignores an unknown grant plan', () => {
+        expect(effectivePlan([], grant('free'), now).plan).toBe('free');
+        expect(effectivePlan([], grant('gold'), now).plan).toBe('free');
     });
 });

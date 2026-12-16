@@ -16,7 +16,7 @@
 - Ціни: `PLAN_PRICES` у мінорних одиницях, EUR — базова валюта, USD і PLN — `currency_options` у Stripe. Checkout сам локалізує списання за країною покупця; сторінка показує EUR/USD/PLN за часовою зоною (`currencyForTimeZone`).
 - Пробний період: 14 днів Hero (`TRIAL_DAYS`), один раз на користувача (`billing_customers.trialUsed`); Legend ніколи не безкоштовний.
 - «Стелі» Hero/Legend — наявні константи (`MAX_WORLD_MAPS`, `MAP_LIMITS`, `MAX_TRACKS_PER_CAMPAIGN`, …); їх не показуємо з цих файлів напряму, а через `limitsOf(plan)`.
-- Адміни (`isAdmin`) мають Legend.
+- Адміни (`isAdmin`) мають Legend; решті адмін може подарувати тариф (див. «Подарований тариф»).
 
 ## Модель даних (міграція `add_billing`, expand-only, RLS увімкнено)
 
@@ -25,6 +25,16 @@
 - `stripe_events` — `id` = id події, `type`, `processedAt`: ідемпотентність вебхука.
 
 План користувача = `resolvePlan(subs, now)` (`lib/utils/billing/plan.ts`): `active|trialing|past_due` → тариф, прострочений `currentPeriodEnd` → Free; `past_due` дає тариф лише до `currentPeriodEnd + PAST_DUE_GRACE_DAYS` (7 днів). У Stripe Dashboard (Billing → Subscriptions and emails → retries) дію після невдалих повторів треба поставити «cancel the subscription», інакше `unpaid`/`past_due` без вебхука не закриються самі.
+
+## Подарований тариф (admin grants)
+
+Адмін платформи може безкоштовно дати користувачу Hero/Legend (опційно до дати) і відкликати. Stripe не задіяний.
+
+- Таблиця `plan_grants` (міграція `plan_grants`, RLS увімкнено): `userId` PK → users (cascade), `plan` (`hero|legend`), `expiresAt` (null = без терміну), `grantedBy`, `note` (≤200). Один подарунок на користувача.
+- `effectivePlan(subs, grant, now)` (`lib/utils/billing/plan.ts`): вищий із тарифу підписки й непрострочного подарунка (`expiresAt > now`, межа виключна); при рівності перемагає підписка. Повертає `source`: `subscription | grant | free | admin`.
+- `getUserPlanInfo`/`getUserPlan`/`getCampaignPlan`/`getUserPlans` (`entitlements.ts`) читають подарунок тим самим запитом, що й підписки (без N+1).
+- `GET /api/billing/me` додатково віддає `source` і `grant: {plan, expiresAt} | null`. Сторінка підписки показує «<план> — надано адміністратором (до <дата>)», не пропонує checkout для планів ≤ подарованого, а «Керувати підпискою» лишається, якщо є жива підписка Stripe (щоб її скасувати).
+- Checkout (`409` при живій підписці) подарунок не враховує: перевіряє лише власні підписки.
 
 ## Потоки
 

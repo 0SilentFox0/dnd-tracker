@@ -12,6 +12,7 @@ import { HudPill } from '@/components/hud/page';
 import {
     type BillingInterval,
     PLAN_IDS,
+    PLAN_RANK,
     type PlanId,
     TRIAL_PLAN,
 } from '@/lib/constants/plans';
@@ -34,6 +35,9 @@ function ctaFor(plan: PlanId, billing: BillingState): PlanCta {
     if (plan === billing.plan) return 'current';
 
     if (billing.isAdmin) return 'none';
+
+    if (billing.source === 'grant' && PLAN_RANK[plan] <= PLAN_RANK[billing.plan])
+        return 'none';
 
     if (billing.status !== null) return 'portal';
 

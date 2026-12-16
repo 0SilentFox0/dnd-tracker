@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { AdminPlanBadge } from '@/components/admin/AdminPlanBadge';
 import { HudPill } from '@/components/hud/page';
 import type { AdminUserRow } from '@/types/admin';
 
@@ -96,8 +97,8 @@ export function UsersTable({
                                     )}
                                 </span>
                             </td>
-                            <td className="px-3 py-2.5">
-                                {t('noSubscription')}
+                            <td className="px-3 py-2.5 whitespace-nowrap">
+                                <AdminPlanBadge plan={r.plan} />
                             </td>
                         </tr>
                     ))}

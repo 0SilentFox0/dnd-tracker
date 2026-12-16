@@ -2,7 +2,13 @@ import { type Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 
-export type AdminActionKind = 'ban' | 'unban' | 'signout' | 'delete';
+export type AdminActionKind =
+    | 'ban'
+    | 'unban'
+    | 'signout'
+    | 'delete'
+    | 'plan_grant'
+    | 'plan_revoke';
 
 export async function logAdminAction(
     input: {

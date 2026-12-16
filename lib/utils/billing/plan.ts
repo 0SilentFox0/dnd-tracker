@@ -16,8 +16,19 @@ export interface SubscriptionLike {
     currentPeriodEnd: Date;
 }
 
+export interface GrantLike {
+    plan: string;
+    expiresAt: Date | null;
+}
+
+export type PlanSource = 'subscription' | 'grant' | 'free' | 'admin';
+
 const isPaidPlan = (plan: string): plan is Exclude<PlanId, 'free'> =>
     plan === 'hero' || plan === 'legend';
+
+export const isGrantActive = (grant: GrantLike, now: Date): boolean =>
+    isPaidPlan(grant.plan) &&
+    (grant.expiresAt === null || grant.expiresAt.getTime() > now.getTime());
 
 const isLive = (status: string): boolean =>
     (ACTIVE_SUBSCRIPTION_STATUSES as readonly string[]).includes(status);
@@ -40,6 +51,26 @@ export function resolvePlan(
     }
 
     return best;
+}
+
+export function effectivePlan(
+    subscriptions: readonly SubscriptionLike[],
+    grant: GrantLike | null | undefined,
+    now: Date
+): { plan: PlanId; source: PlanSource } {
+    const subscribed = resolvePlan(subscriptions, now);
+
+    if (
+        grant &&
+        isGrantActive(grant, now) &&
+        PLAN_RANK[grant.plan as PlanId] > PLAN_RANK[subscribed]
+    )
+        return { plan: grant.plan as PlanId, source: 'grant' };
+
+    return {
+        plan: subscribed,
+        source: subscribed === 'free' ? 'free' : 'subscription',
+    };
 }
 
 export const limitsOf = (plan: PlanId): PlanLimits => PLAN_LIMITS[plan];

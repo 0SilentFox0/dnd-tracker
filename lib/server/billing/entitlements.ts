@@ -1,6 +1,9 @@
+import type { Prisma } from '@prisma/client';
+
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type {
+    PaidPlanId,
     PlanFeature,
     PlanId,
     PlanLimitKey,
@@ -8,7 +11,13 @@ import type {
 import { prisma } from '@/lib/db';
 import { isAdmin } from '@/lib/utils/api/admin-access';
 import { ContentError } from '@/lib/utils/api/content-error';
-import { hasFeature, limitsOf, resolvePlan } from '@/lib/utils/billing/plan';
+import {
+    effectivePlan,
+    hasFeature,
+    isGrantActive,
+    limitsOf,
+    type PlanSource,
+} from '@/lib/utils/billing/plan';
 
 const PLAN_USER_SELECT = {
     id: true,
@@ -16,24 +25,47 @@ const PLAN_USER_SELECT = {
     subscriptions: {
         select: { plan: true, status: true, currentPeriodEnd: true },
     },
+    planGrant: { select: { plan: true, expiresAt: true } },
 } as const;
 
-export async function getUserPlanInfo(
-    userId: string
-): Promise<{ plan: PlanId; isAdmin: boolean }> {
+type PlanUser = Prisma.UserGetPayload<{ select: typeof PLAN_USER_SELECT }>;
+
+export interface UserPlanInfo {
+    plan: PlanId;
+    source: PlanSource;
+    isAdmin: boolean;
+    grant: { plan: PaidPlanId; expiresAt: Date | null } | null;
+}
+
+const toGrant = (user: PlanUser): UserPlanInfo['grant'] =>
+    user.planGrant && isGrantActive(user.planGrant, new Date())
+        ? {
+              plan: user.planGrant.plan as PaidPlanId,
+              expiresAt: user.planGrant.expiresAt,
+          }
+        : null;
+
+function planInfoOf(user: PlanUser, now: Date): UserPlanInfo {
+    if (isAdmin(user))
+        return { plan: 'legend', source: 'admin', isAdmin: true, grant: null };
+
+    return {
+        ...effectivePlan(user.subscriptions, user.planGrant, now),
+        isAdmin: false,
+        grant: toGrant(user),
+    };
+}
+
+export async function getUserPlanInfo(userId: string): Promise<UserPlanInfo> {
     const user = await prisma.user.findUnique({
         where: { id: userId },
         select: PLAN_USER_SELECT,
     });
 
-    if (!user) return { plan: 'free', isAdmin: false };
+    if (!user)
+        return { plan: 'free', source: 'free', isAdmin: false, grant: null };
 
-    if (isAdmin(user)) return { plan: 'legend', isAdmin: true };
-
-    return {
-        plan: resolvePlan(user.subscriptions, new Date()),
-        isAdmin: false,
-    };
+    return planInfoOf(user, new Date());
 }
 
 export async function getUserPlan(userId: string): Promise<PlanId> {
@@ -51,10 +83,7 @@ export async function getUserPlans(
     const now = new Date();
 
     return new Map(
-        users.map((u) => [
-            u.id,
-            isAdmin(u) ? 'legend' : resolvePlan(u.subscriptions, now),
-        ])
+        users.map((u) => [u.id, planInfoOf(u, now).plan])
     );
 }
 

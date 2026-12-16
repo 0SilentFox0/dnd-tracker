@@ -110,8 +110,7 @@
     "sharedIp": "Shared IP",
     "banned": "Banned",
     "showMore": "Show more",
-    "empty": "No users found",
-    "noSubscription": "—"
+    "empty": "No users found"
   },
   "user": {
     "back": "All users",
@@ -201,7 +200,9 @@
       "ban": "Ban",
       "unban": "Unban",
       "signout": "Sign out",
-      "delete": "Delete"
+      "delete": "Delete",
+      "plan_grant": "Plan grant",
+      "plan_revoke": "Plan revoke"
     },
     "actionsChart": "Admin actions per day",
     "actionsPerDay": "actions per day",
@@ -238,5 +239,31 @@
       "rejected": "Rejected"
     },
     "close": "Close"
+  },
+  "plan": {
+    "title": "Plan",
+    "current": "Current plan",
+    "source": {
+      "subscription": "Stripe",
+      "grant": "gift",
+      "admin": "admin"
+    },
+    "giftUntil": "gift until {date}",
+    "giftForever": "gift, no end date",
+    "planLabel": "Plan",
+    "expiresLabel": "Valid until (empty = no end date)",
+    "noteLabel": "Note (optional)",
+    "noteLine": "Note: {note}",
+    "grant": "Grant plan",
+    "update": "Update gift",
+    "revoke": "Revoke gift",
+    "grantTitle": "Give {name} the {plan} plan?",
+    "grantTextUntil": "The plan is free and valid until {date}. Stripe is not involved.",
+    "grantTextForever": "The plan is free and has no end date. Stripe is not involved.",
+    "revokeTitle": "Revoke the gifted plan from {name}?",
+    "revokeText": "The user returns to the plan from their own subscription, or Free.",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "failed": "The action failed. Try again."
   }
 }

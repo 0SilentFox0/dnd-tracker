@@ -10,7 +10,9 @@
     "trialing": "Trial until {date}",
     "active": "Renews on {date}",
     "cancelsOn": "Cancels on {date}",
-    "pastDue": "Payment failed. Update your payment method to keep your plan."
+    "pastDue": "Payment failed. Update your payment method to keep your plan.",
+    "grantedUntil": "{plan} — granted by the administrator (until {date})",
+    "grantedForever": "{plan} — granted by the administrator (no end date)"
   },
   "interval": {
     "label": "Billing period",

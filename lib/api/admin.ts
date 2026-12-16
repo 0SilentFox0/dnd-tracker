@@ -1,5 +1,6 @@
 import { request } from './client';
 
+import type { PaidPlanId } from '@/lib/constants/plans';
 import type {
     AdminCampaignSummary,
     AdminOverview,
@@ -62,3 +63,15 @@ export const deleteAdminUser = (id: string, email: string) =>
 
 export const getAdminSecurity = (days: number) =>
     request<AdminSecurity>(`/api/admin/security?days=${days}`);
+
+export const grantAdminUserPlan = (
+    id: string,
+    body: { plan: PaidPlanId; expiresAt: string | null; note: string | null }
+) =>
+    request<{ ok: true }>(`${userUrl(id)}/plan`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+    });
+
+export const revokeAdminUserPlan = (id: string) =>
+    request<{ ok: true }>(`${userUrl(id)}/plan`, { method: 'DELETE' });

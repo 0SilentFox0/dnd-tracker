@@ -5,9 +5,12 @@ import type {
     PlanLimits,
     PriceCurrency,
 } from '@/lib/constants/plans';
+import type { PlanSource } from '@/lib/utils/billing/plan';
 
 export interface BillingState {
     plan: PlanId;
+    source: PlanSource;
+    grant: { plan: PaidPlanId; expiresAt: string | null } | null;
     status: string | null;
     interval: BillingInterval | null;
     currentPeriodEnd: string | null;

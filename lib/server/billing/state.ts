@@ -16,7 +16,7 @@ const parseCurrency = (value: string | null | undefined): PriceCurrency | null =
         : null;
 
 export async function getBillingState(userId: string): Promise<BillingState> {
-    const [{ plan, isAdmin }, subscriptions, customer, campaigns] = await Promise.all([
+    const [{ plan, source, isAdmin, grant }, subscriptions, customer, campaigns] = await Promise.all([
         getUserPlanInfo(userId),
         prisma.subscription.findMany({ where: { userId } }),
         prisma.billingCustomer.findUnique({
@@ -29,11 +29,19 @@ export async function getBillingState(userId: string): Promise<BillingState> {
     const now = new Date();
 
     const current = subscriptions
-        .filter((s) => resolvePlan([s], now) === plan)
+        .filter((s) => {
+            const own = resolvePlan([s], now);
+
+            return source === 'grant' ? own !== 'free' : own === plan;
+        })
         .sort((a, b) => b.currentPeriodEnd.getTime() - a.currentPeriodEnd.getTime())[0];
 
     return {
         plan,
+        source,
+        grant: grant
+            ? { plan: grant.plan, expiresAt: grant.expiresAt?.toISOString() ?? null }
+            : null,
         status: current?.status ?? null,
         interval: (current?.interval as BillingInterval | undefined) ?? null,
         currentPeriodEnd: current?.currentPeriodEnd.toISOString() ?? null,

@@ -36,6 +36,7 @@ model User {
   feedback            Feedback[]
   billingCustomer     BillingCustomer?
   subscriptions       Subscription[]
+  planGrant           PlanGrant?
 
   @@map("users")
 }
@@ -1634,7 +1635,7 @@ model AdminAction {
   id           String   @id @default(cuid())
   at           DateTime @default(now())
   adminUserId  String
-  action       String // 'ban' | 'unban' | 'signout' | 'delete'
+  action       String // 'ban' | 'unban' | 'signout' | 'delete' | 'plan_grant' | 'plan_revoke'
   targetUserId String
   meta         Json     @default("{}")
 
@@ -1918,6 +1919,19 @@ model Subscription {
 
   @@index([userId])
   @@map("subscriptions")
+}
+
+model PlanGrant {
+  userId    String    @id
+  plan      String
+  expiresAt DateTime?
+  grantedBy String
+  note      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("plan_grants")
 }
 
 model StripeEvent {

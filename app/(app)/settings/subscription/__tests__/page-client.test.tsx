@@ -31,6 +31,8 @@ afterEach(() => {
 
 const free = (over: Partial<BillingState> = {}): BillingState => ({
     plan: 'free',
+    source: 'free',
+    grant: null,
     status: null,
     interval: null,
     currentPeriodEnd: null,
@@ -123,5 +125,50 @@ describe('SubscriptionClient', () => {
         expect(
             screen.queryByRole('button', { name: 'Change in portal' })
         ).toBeNull();
+    });
+
+    it('shows a gifted plan, offers no checkout at or below it, keeps the portal for a Stripe sub', async () => {
+        state = free({
+            plan: 'legend',
+            source: 'grant',
+            grant: { plan: 'legend', expiresAt: '2999-03-01T23:59:59.999Z' },
+            status: 'active',
+            interval: 'month',
+            currentPeriodEnd: '2999-01-01T00:00:00.000Z',
+            limits: PLAN_LIMITS.legend,
+        });
+
+        await render();
+
+        expect(
+            screen.getByText(/Legend — granted by the administrator \(until/)
+        ).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Upgrade' })).toBeNull();
+        expect(screen.queryByRole('button', { name: /trial/ })).toBeNull();
+        expect(
+            screen.queryByRole('button', { name: 'Change in portal' })
+        ).toBeNull();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Manage subscription' })
+        );
+
+        expect(openPortal).toHaveBeenCalled();
+    });
+
+    it('still offers a higher plan than the gifted one', async () => {
+        state = free({
+            plan: 'hero',
+            source: 'grant',
+            grant: { plan: 'hero', expiresAt: null },
+            limits: PLAN_LIMITS.hero,
+        });
+
+        await render();
+
+        expect(
+            screen.getByText('Hero — granted by the administrator (no end date)')
+        ).toBeTruthy();
+        expect(screen.getAllByRole('button', { name: 'Upgrade' })).toHaveLength(1);
     });
 });
