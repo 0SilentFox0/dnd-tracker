@@ -27,12 +27,25 @@ export function verifyWebhook(
     }
 }
 
+/** Events can arrive out of order, so the stored state is always Stripe's current one. */
+async function freshSubscription(
+    sub: Stripe.Subscription
+): Promise<Stripe.Subscription> {
+    try {
+        return await getStripe().subscriptions.retrieve(sub.id);
+    } catch (error) {
+        if ((error as { statusCode?: number }).statusCode === 404) return sub;
+
+        throw error;
+    }
+}
+
 async function dispatch(event: Stripe.Event): Promise<void> {
     switch (event.type) {
         case 'customer.subscription.created':
         case 'customer.subscription.updated':
         case 'customer.subscription.deleted':
-            await syncSubscription(event.data.object);
+            await syncSubscription(await freshSubscription(event.data.object));
 
             return;
         case 'checkout.session.completed': {
@@ -40,12 +53,14 @@ async function dispatch(event: Stripe.Event): Promise<void> {
 
             if (!subscription) return;
 
-            const sub =
+            const id =
                 typeof subscription === 'string'
-                    ? await getStripe().subscriptions.retrieve(subscription)
-                    : subscription;
+                    ? subscription
+                    : subscription.id;
 
-            await syncSubscription(sub);
+            await syncSubscription(
+                await getStripe().subscriptions.retrieve(id)
+            );
 
             return;
         }

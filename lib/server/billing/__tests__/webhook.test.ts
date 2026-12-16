@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
+    retrieve: vi.fn(),
     db: {
         stripeEvent: { create: vi.fn(), delete: vi.fn() },
         subscription: { upsert: vi.fn() },
@@ -12,6 +13,17 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: h.db }));
+vi.mock('../stripe', async (importActual) => {
+    const actual = await importActual<typeof import('../stripe')>();
+
+    return {
+        ...actual,
+        getStripe: () => ({
+            subscriptions: { retrieve: h.retrieve },
+            webhooks: Stripe.webhooks,
+        }),
+    };
+});
 
 import { syncSubscription } from '../sync';
 import { handleStripeEvent, verifyWebhook } from '../webhook';
@@ -49,6 +61,7 @@ beforeEach(() => {
     process.env.STRIPE_SECRET_KEY = 'sk_test_x';
     process.env.STRIPE_WEBHOOK_SECRET = SECRET;
     h.db.user.findUnique.mockResolvedValue({ id: 'u1' });
+    h.retrieve.mockImplementation(async () => subscription());
 });
 
 describe('verifyWebhook', () => {
@@ -146,6 +159,34 @@ describe('handleStripeEvent', () => {
         expect(h.db.stripeEvent.create).toHaveBeenCalledWith({
             data: { id: 'evt_1', type: 'customer.subscription.updated' },
         });
+        expect(h.db.subscription.upsert).toHaveBeenCalledOnce();
+    });
+
+    it('stores Stripe\'s current state, not a stale event payload', async () => {
+        h.retrieve.mockResolvedValue(subscription({ status: 'canceled' }));
+
+        await handleStripeEvent(
+            event(
+                'customer.subscription.updated',
+                subscription({ status: 'active' })
+            )
+        );
+
+        expect(h.retrieve).toHaveBeenCalledWith('sub_1');
+        expect(h.db.subscription.upsert).toHaveBeenCalledWith(
+            expect.objectContaining({
+                update: expect.objectContaining({ status: 'canceled' }),
+            })
+        );
+    });
+
+    it('falls back to the payload when the subscription is gone', async () => {
+        h.retrieve.mockRejectedValue({ statusCode: 404 });
+
+        await handleStripeEvent(
+            event('customer.subscription.deleted', subscription())
+        );
+
         expect(h.db.subscription.upsert).toHaveBeenCalledOnce();
     });
 
