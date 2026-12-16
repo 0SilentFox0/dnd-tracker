@@ -15,15 +15,15 @@ import enMaps from '@/messages/en/maps.json';
 import ukMaps from '@/messages/uk/maps.json';
 
 describe('map art materials', () => {
-    it('covers 121 ground and 8 wallfill tiles with unique catalog codes', () => {
+    it('covers 133 ground and 21 wallfill tiles with unique catalog codes', () => {
         const layer = (code: number) =>
             TILE_CATALOG.find((t) => t.id === code)?.layer;
 
         const codes = FLOOR_MATERIALS.map((m) => m.code);
 
         expect(new Set(codes).size).toBe(codes.length);
-        expect(codes.filter((c) => layer(c) === 'ground')).toHaveLength(121);
-        expect(codes.filter((c) => layer(c) === 'wallfill')).toHaveLength(8);
+        expect(codes.filter((c) => layer(c) === 'ground')).toHaveLength(133);
+        expect(codes.filter((c) => layer(c) === 'wallfill')).toHaveLength(21);
     });
 
     it('uses battle-tiles or ambientCG textures', () => {

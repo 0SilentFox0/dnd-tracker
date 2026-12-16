@@ -49,8 +49,8 @@ describe('tile catalog', () => {
             effects: TILE_CATALOG.filter((tile) => tile.layer === 'effects')
                 .length,
         }).toEqual({
-            ground: 121,
-            wallfill: 8,
+            ground: 133,
+            wallfill: 21,
             objects: 35,
             edgeArt: 7,
             effects: 11,

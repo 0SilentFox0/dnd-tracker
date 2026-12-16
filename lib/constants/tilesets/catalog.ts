@@ -177,6 +177,21 @@ export const GENERATED_TEXTURES: readonly (readonly [
     ['street-cobble', 'ground', 3],
     ['ruins-floor', 'ground', 3],
     ['dungeon-dark-stone', 'ground', 3],
+    ['water-murky', 'ground', 1],
+    ['sewer-water', 'ground', 2],
+    ['sea-floor', 'ground', 2],
+    ['sewer-floor', 'ground', 1],
+    ['mine-floor', 'ground', 2],
+    ['crystal-floor', 'ground', 3],
+    ['glow-moss', 'ground', 1],
+    ['wall-mine-timber', 'wallfill', 1],
+    ['wall-stone-ruin', 'wallfill', 1],
+    ['wall-crystal', 'wallfill', 2],
+    ['wall-earthen', 'wallfill', 2],
+    ['wall-ice-cave', 'wallfill', 2],
+    ['wall-castle', 'wallfill', 2],
+    ['wall-sewer', 'wallfill', 1],
+    ['wall-dungeon-dark', 'wallfill', 2],
 ];
 
 const CC0_GENERATED_KEYS = new Set([
