@@ -593,16 +593,16 @@ html[data-palette="parchment"] .hud-glass {
 @media (prefers-reduced-motion: reduce) { .hud-act { animation: none; } }
 
 @media (max-width: 1023.98px) {
-  .hud-dock-plate { padding: 6px 50px 6px 16px; margin-right: -44px; }
-  .hud-dock-cell { width: 32px; padding: 2px 0; }
+  .hud-dock-plate { gap: 4px; padding: 9px 46px 9px 22px; margin-right: -40px; }
+  .hud-dock-cell { width: 38px; padding: 3px 0; gap: 2px; }
   .hud-dock-label, .hud-dock-move-head > span { display: none; }
   .hud-dock-cell svg { width: 22px; height: 22px; }
   .hud-dock-count { font-size: 13px; letter-spacing: 0; }
-  .hud-dock-move { width: 68px; padding: 2px 6px; }
+  .hud-dock-move { width: 74px; padding: 3px 10px; }
   .hud-dock-move-head svg { width: 20px; height: 20px; }
   .hud-dock-move-num { font-size: 15px; }
   .hud-dock-segs > i { height: 5px; }
-  .hud-act { width: 100px; height: 100px; }
+  .hud-act { width: 90px; height: 90px; }
   .hud-act-label { font-size: 23px; }
   .hud-dock[data-compact] .hud-act { zoom: .7; }
   .hud-dock-end { height: 34px; padding: 0 22px; font-size: 14.5px; }
