@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     BATTLE_TRACK_GROUP,
+    categoryDropPatch,
     filterTracks,
     groupTracks,
     joinTrackTitle,
@@ -200,5 +201,32 @@ describe('trackCategoryOf / trackLabelOf', () => {
             filterTracks(tracks, { query: '', group: 'Mood', kind: null })
         ).toHaveLength(2);
         expect(listGroupPrefixes(tracks)).toEqual(['Mood', 'Люди']);
+    });
+});
+
+describe('categoryDropPatch', () => {
+    it('strips a legacy prefix so the label follows the new category', () => {
+        expect(
+            categoryDropPatch({ title: 'Таверна - Пісня' }, 'Подорож')
+        ).toEqual({ category: 'Подорож', title: 'Пісня' });
+    });
+
+    it('moves a legacy-titled track to Other by clearing the category and prefix', () => {
+        expect(
+            categoryDropPatch({ title: 'Таверна - Пісня' }, OTHER_TRACK_GROUP)
+        ).toEqual({ category: null, title: 'Пісня' });
+    });
+
+    it('leaves the title of an explicitly categorised track alone', () => {
+        expect(
+            categoryDropPatch({ title: 'Пісня', category: 'A' }, 'B')
+        ).toEqual({ category: 'B' });
+    });
+
+    it('refuses battle targets and legacy battle tracks', () => {
+        expect(categoryDropPatch({ title: 'x' }, BATTLE_TRACK_GROUP)).toBeNull();
+        expect(
+            categoryDropPatch({ title: 'Битва - Орки' }, 'Подорож')
+        ).toBeNull();
     });
 });

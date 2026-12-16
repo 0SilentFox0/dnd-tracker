@@ -78,7 +78,9 @@ export function MusicRail({
                 onSelect={(key) => key !== 'playlists' && actions.onSelect(scopeOfKey(key))}
                 allLabel={t('music.page.railAll')}
                 drop={{
-                    accepts: (e) => e.dataTransfer.types.includes(TRACK_DRAG_TYPE),
+                    accepts: (e, key) =>
+                        (key.startsWith('cat:') || key.startsWith('pl:')) &&
+                        e.dataTransfer.types.includes(TRACK_DRAG_TYPE),
                     onDrop: (key, e) =>
                         actions.onDropTrack(
                             scopeOfKey(key),

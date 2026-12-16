@@ -17,7 +17,7 @@ export interface RailItem {
 }
 
 export interface RailDrop {
-    accepts: (e: DragEvent) => boolean;
+    accepts: (e: DragEvent, key: string) => boolean;
     onDrop: (key: string, e: DragEvent) => void;
 }
 
@@ -106,12 +106,12 @@ function dropFor(key: string, drop?: RailDrop) {
 
     return {
         onDragOver: (e: DragEvent) => {
-            if (!drop.accepts(e)) return;
+            if (!drop.accepts(e, key)) return;
 
             e.preventDefault();
         },
         onDrop: (e: DragEvent) => {
-            if (!drop.accepts(e)) return;
+            if (!drop.accepts(e, key)) return;
 
             e.preventDefault();
             drop.onDrop(key, e);

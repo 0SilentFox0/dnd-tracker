@@ -62,3 +62,15 @@ describe('bundle: species profile', () => {
         expect(races.nullableJson).toContain('profile');
     });
 });
+
+describe('bundle: track table', () => {
+    it('keeps category but never copies the per-campaign favorite flag', () => {
+        const { columns } = BUNDLE_TABLES.find((t) => t.key === 'tracks')!;
+
+        expect(columns).toContain('category');
+        expect(columns).not.toContain('isFavorite');
+        expect(pick({ title: 'x', isFavorite: true }, columns)).not.toHaveProperty(
+            'isFavorite'
+        );
+    });
+});

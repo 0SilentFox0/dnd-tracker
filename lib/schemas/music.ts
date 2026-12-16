@@ -85,5 +85,8 @@ export const setTrackPlaylistItemsSchema = z.object({
     trackIds: z
         .array(z.string().min(1).max(64))
         .max(MAX_TRACKS_PER_CAMPAIGN)
-        .refine((ids) => new Set(ids).size === ids.length),
+        .refine(
+            (ids) => new Set(ids).size === ids.length,
+            'music.validation.duplicateTrackIds'
+        ),
 });

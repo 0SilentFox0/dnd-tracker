@@ -56,6 +56,7 @@ const EXCLUDED_COLUMNS = new Set([
     'updatedAt',
     'sourceId',
     'sourceHash',
+    'isFavorite',
 ]);
 
 const CORE_MODELS: ReadonlyArray<

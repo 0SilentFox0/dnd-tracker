@@ -119,7 +119,8 @@
     "found": "Found {shown} of {total}"
   },
   "validation": {
-    "nothingToChange": "Nothing to change"
+    "nothingToChange": "Nothing to change",
+    "duplicateTrackIds": "A track is repeated in the playlist"
   },
   "demo": {
     "title": "Music",

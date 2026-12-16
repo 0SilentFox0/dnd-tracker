@@ -170,3 +170,18 @@ export function listGroupPrefixes(tracks: CategorizedTrack[]): string[] {
         ),
     ];
 }
+
+/** Patch for dropping a track on a category; null when the move is not allowed. */
+export function categoryDropPatch(
+    track: CategorizedTrack,
+    target: string
+): { category: string | null; title?: string } | null {
+    if (target === BATTLE_TRACK_GROUP || trackCategoryOf(track) === BATTLE_TRACK_GROUP)
+        return null;
+
+    const category = target === OTHER_TRACK_GROUP ? null : target;
+
+    const label = trackLabelOf(track);
+
+    return label === track.title ? { category } : { category, title: label };
+}

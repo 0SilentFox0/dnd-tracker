@@ -46,6 +46,11 @@ export function TrackTitleInput({
             autoFocus={!!onClose}
             defaultValue={track.title}
             maxLength={TRACK_TITLE_MAX}
+            draggable={false}
+            onDragStart={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            }}
             onBlur={(e) => finish(e.currentTarget, e.currentTarget.value)}
             onKeyDown={(e) => {
                 if (e.key === 'Enter') {

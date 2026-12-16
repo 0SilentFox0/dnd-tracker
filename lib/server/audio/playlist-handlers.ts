@@ -67,25 +67,30 @@ export function createPlaylistHandler(req: Request, campaignId: string) {
 
         if (body instanceof NextResponse) return body;
 
-        const [count, last] = await Promise.all([
-            prisma.campaignTrackPlaylist.count({ where: { campaignId } }),
-            prisma.campaignTrackPlaylist.aggregate({
-                where: { campaignId },
-                _max: { sortOrder: true },
-            }),
-        ]);
+        const row = await prisma.$transaction(async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`track-playlists:${campaignId}`}))`;
 
-        if (count >= MAX_PLAYLISTS_PER_CAMPAIGN)
-            return errorResponse(API_ERRORS.PLAYLIST_LIMIT, 400);
+            const [count, last] = await Promise.all([
+                tx.campaignTrackPlaylist.count({ where: { campaignId } }),
+                tx.campaignTrackPlaylist.aggregate({
+                    where: { campaignId },
+                    _max: { sortOrder: true },
+                }),
+            ]);
 
-        const row = await prisma.campaignTrackPlaylist.create({
-            data: {
-                campaignId,
-                name: body.name,
-                sortOrder: (last._max.sortOrder ?? -1) + 1,
-            },
-            include: PLAYLIST_INCLUDE,
+            if (count >= MAX_PLAYLISTS_PER_CAMPAIGN) return null;
+
+            return tx.campaignTrackPlaylist.create({
+                data: {
+                    campaignId,
+                    name: body.name,
+                    sortOrder: (last._max.sortOrder ?? -1) + 1,
+                },
+                include: PLAYLIST_INCLUDE,
+            });
         });
+
+        if (!row) return errorResponse(API_ERRORS.PLAYLIST_LIMIT, 400);
 
         return NextResponse.json(toTrackPlaylist(row), { status: 201 });
     });

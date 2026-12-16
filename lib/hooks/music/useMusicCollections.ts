@@ -54,11 +54,6 @@ export function useMusicCollections(
 
     const toggleFavorite = useToggleFavorite(campaignId, onError);
 
-    const itemsOf = useCallback(
-        (id: string) => playlists.find((p) => p.id === id)?.trackIds ?? [],
-        [playlists]
-    );
-
     return useMemo(
         () => ({
             playlists,
@@ -79,27 +74,20 @@ export function useMusicCollections(
                     )
                         await actions.remove(playlist.id);
                 },
-                addTrack: (playlistId, trackId) => {
-                    const ids = itemsOf(playlistId);
-
-                    if (!ids.includes(trackId))
-                        void actions.setItems(playlistId, [...ids, trackId]);
-                },
-                removeTrack: (playlistId, trackId) =>
-                    void actions.setItems(
-                        playlistId,
-                        itemsOf(playlistId).filter((id) => id !== trackId)
+                addTrack: (playlistId, trackId) =>
+                    void actions.setItems(playlistId, (ids) =>
+                        ids.includes(trackId) ? ids : [...ids, trackId]
                     ),
-                moveTrack: (playlistId, trackId, dir) => {
-                    const ids = itemsOf(playlistId);
-
-                    void actions.setItems(
-                        playlistId,
+                removeTrack: (playlistId, trackId) =>
+                    void actions.setItems(playlistId, (ids) =>
+                        ids.filter((id) => id !== trackId)
+                    ),
+                moveTrack: (playlistId, trackId, dir) =>
+                    void actions.setItems(playlistId, (ids) =>
                         moveTrack(ids, ids.indexOf(trackId), dir)
-                    );
-                },
+                    ),
             },
         }),
-        [playlists, toggleFavorite, actions, confirm, t, itemsOf]
+        [playlists, toggleFavorite, actions, confirm, t]
     );
 }

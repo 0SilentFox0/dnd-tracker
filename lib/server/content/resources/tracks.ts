@@ -207,6 +207,12 @@ export const tracksResource = defineResource<
         await prisma.campaignTrack.deleteMany({
             where: { id: existing.id, campaignId: actor.campaignId },
         });
+        await prisma.campaignTrackPlaylistItem.deleteMany({
+            where: {
+                trackId: existing.id,
+                playlist: { campaignId: actor.campaignId },
+            },
+        });
 
         const { url } = existing;
 

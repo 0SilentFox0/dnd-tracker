@@ -2,10 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
     update: vi.fn(),
+    deleteMany: vi.fn(),
+    itemDeleteMany: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
-    prisma: { campaignTrack: { update: mocks.update } },
+    prisma: {
+        campaignTrack: { update: mocks.update, deleteMany: mocks.deleteMany },
+        campaignTrackPlaylistItem: { deleteMany: mocks.itemDeleteMany },
+    },
 }));
 vi.mock('@/lib/supabase/battle-music-storage', () => ({}));
 vi.mock('@/lib/server/billing/entitlements', () => ({}));
@@ -22,6 +27,14 @@ beforeEach(() => {
 });
 
 describe('tracks resource', () => {
+    it('removing a track drops its playlist items of this campaign only', async () => {
+        await tracksResource.remove(actor, { id: 'base1', kind: 'youtube' } as never);
+
+        expect(mocks.itemDeleteMany).toHaveBeenCalledWith({
+            where: { trackId: 'base1', playlist: { campaignId: 'c1' } },
+        });
+    });
+
     it('writes category (blank becomes null) and isFavorite on update', async () => {
         await tracksResource.update(actor, existing, {
             category: '',

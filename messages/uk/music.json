@@ -119,7 +119,8 @@
     "found": "Знайдено {shown} з {total}"
   },
   "validation": {
-    "nothingToChange": "Немає що змінювати"
+    "nothingToChange": "Немає що змінювати",
+    "duplicateTrackIds": "Трек повторюється в плейлисті"
   },
   "demo": {
     "title": "Музика",

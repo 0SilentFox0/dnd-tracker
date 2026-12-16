@@ -64,4 +64,16 @@ describe('MusicRail', () => {
             't1'
         );
     });
+
+    it('ignores drops on the favorites row', () => {
+        const actions = setup();
+
+        fireEvent.drop(screen.getByRole('treeitem', { name: /music.rail.favorites/ }), {
+            dataTransfer: {
+                types: ['application/x-critnest-track'],
+                getData: () => 't1',
+            },
+        });
+        expect(actions.onDropTrack).not.toHaveBeenCalled();
+    });
 });

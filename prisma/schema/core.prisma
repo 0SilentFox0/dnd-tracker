@@ -487,22 +487,21 @@ model BattleScene {
 }
 
 model CampaignTrack {
-  id            String                      @id @default(cuid())
-  campaignId    String
-  title         String
-  kind          String
-  url           String?
-  youtubeId     String?
-  durationSec   Int?
-  sortOrder     Int                         @default(0)
-  createdAt     DateTime                    @default(now())
-  campaign      Campaign                    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  sourceId      String?
-  sourceHash    String?
-  slug          String?
-  category      String?
-  isFavorite    Boolean                     @default(false)
-  playlistItems CampaignTrackPlaylistItem[]
+  id          String   @id @default(cuid())
+  campaignId  String
+  title       String
+  kind        String
+  url         String?
+  youtubeId   String?
+  durationSec Int?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  sourceId    String?
+  sourceHash  String?
+  slug        String?
+  category    String?
+  isFavorite  Boolean  @default(false)
 
   @@index([campaignId, sortOrder])
   @@index([campaignId, sourceId])
@@ -527,7 +526,6 @@ model CampaignTrackPlaylistItem {
   trackId    String                @map("track_id")
   sortOrder  Int                   @default(0) @map("sort_order")
   playlist   CampaignTrackPlaylist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
-  track      CampaignTrack         @relation(fields: [trackId], references: [id], onDelete: Cascade)
 
   @@id([playlistId, trackId])
   @@index([trackId])

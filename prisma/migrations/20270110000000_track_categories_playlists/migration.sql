@@ -30,8 +30,6 @@ ALTER TABLE "campaign_track_playlists" ADD CONSTRAINT "campaign_track_playlists_
 
 ALTER TABLE "campaign_track_playlist_items" ADD CONSTRAINT "campaign_track_playlist_items_playlist_id_fkey" FOREIGN KEY ("playlist_id") REFERENCES "campaign_track_playlists"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-ALTER TABLE "campaign_track_playlist_items" ADD CONSTRAINT "campaign_track_playlist_items_track_id_fkey" FOREIGN KEY ("track_id") REFERENCES "campaign_tracks"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
 ALTER TABLE "campaign_track_playlists" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "campaign_track_playlist_items" ENABLE ROW LEVEL SECURITY;

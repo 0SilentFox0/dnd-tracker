@@ -9,10 +9,7 @@ import { useTrackPreview } from './useTrackPreview';
 // deep import: the audio barrel reaches back into `lib/hooks/music` through usePlayerAudio
 import { usePlaylistView } from '@/lib/hooks/audio/usePlaylistView';
 import { moveTrackInGroup } from '@/lib/utils/audio/order';
-import {
-    BATTLE_TRACK_GROUP,
-    OTHER_TRACK_GROUP,
-} from '@/lib/utils/audio/playlist-groups';
+import { categoryDropPatch } from '@/lib/utils/audio/playlist-groups';
 import type { TrackScope } from '@/lib/utils/audio/track-view';
 import type { CampaignTrack } from '@/types/audio';
 
@@ -75,13 +72,13 @@ export function useMusicPage(campaignId: string, initial: CampaignTrack[]) {
 
             if (target.kind === 'playlist')
                 collections.actions.addTrack(target.id, trackId);
-            else if (
-                target.kind === 'category' &&
-                target.name !== BATTLE_TRACK_GROUP
-            )
-                void library.update(trackId, {
-                    category: target.name === OTHER_TRACK_GROUP ? null : target.name,
-                });
+            else if (target.kind === 'category') {
+                const track = library.tracks.find((t) => t.id === trackId);
+
+                const patch = track && categoryDropPatch(track, target.name);
+
+                if (patch) void library.update(trackId, patch);
+            }
         },
         [collections.actions, library]
     );

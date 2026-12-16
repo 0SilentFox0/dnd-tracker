@@ -6,7 +6,7 @@
 
 - `campaign_tracks.category TEXT NULL` — вільна назва категорії. Читання з запасним варіантом: порожня категорія береться з префікса назви (`«Група - Назва»`, `trackGroupName`); бойові треки HoMM (`BATTLE_TITLE_KEYWORD`) йдуть у службову групу `__battle`, без префікса — `__other`. Усе читання йде через `trackCategoryOf(track)` / `trackLabelOf(track)` (`lib/utils/audio/playlist-groups.ts`), а не через `title` напряму.
 - `campaign_tracks.isFavorite BOOLEAN` — стан кампанії, **не входить у базову модель** (`campaign_tracks_base` має лише `category`); у шарах контенту поле лежить у `NOT_HASHED` (`lib/db/layer/config.ts`), тож перемикання зірочки не рахується зміною відносно шаблону.
-- `campaign_track_playlists` (`campaignId`, `name`, `sortOrder`) і `campaign_track_playlist_items` (`playlistId`, `trackId`, `sortOrder`, PK за парою), каскадне видалення; обидві таблиці з RLS. Міграція expand-only.
+- `campaign_track_playlists` (`campaignId`, `name`, `sortOrder`) і `campaign_track_playlist_items` (`playlistId`, `trackId`, `sortOrder`, PK за парою), каскадне видалення playlist → items; обидві таблиці з RLS. `trackId` — публічний id треку (у шаровій кампанії це base id) без FK на `campaign_tracks`, бо та таблиця шарова; видалення треку прибирає його items у `tracksResource.remove`. `isFavorite` — поле кампанії, у бандли шаблонів не потрапляє (`EXCLUDED_COLUMNS`). Міграція expand-only.
 - Плейлисти **не копіюються** між кампаніями (ні в копіюванні контенту, ні в шаблонах); категорії копіюються з треками. Міграція шаблонів на `category` відкладена до наступної публікації — до того шаблони живуть на префіксі назви.
 
 ## Маршрути

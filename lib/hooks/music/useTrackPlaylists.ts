@@ -1,6 +1,7 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { trackPlaylistKeys } from './keys';
 
@@ -18,7 +19,10 @@ export interface TrackPlaylistActions {
     create: (name: string) => Promise<boolean>;
     rename: (id: string, name: string) => Promise<boolean>;
     remove: (id: string) => Promise<boolean>;
-    setItems: (id: string, trackIds: string[]) => Promise<boolean>;
+    setItems: (
+        id: string,
+        next: string[] | ((current: string[]) => string[])
+    ) => Promise<boolean>;
 }
 
 export function useTrackPlaylists(
@@ -30,6 +34,10 @@ export function useTrackPlaylists(
     actions: TrackPlaylistActions;
 } {
     const { enabled = true, onError } = options;
+
+    const queryClient = useQueryClient();
+
+    const listKey = trackPlaylistKeys.list(campaignId);
 
     const { data, isLoading } = useQuery<TrackPlaylist[]>({
         queryKey: trackPlaylistKeys.list(campaignId),
@@ -59,12 +67,48 @@ export function useTrackPlaylists(
         onError,
     });
 
-    const setItems = useCrudMutation({
-        mutationFn: ({ id, trackIds }: { id: string; trackIds: string[] }) =>
-            setTrackPlaylistItems(campaignId, id, trackIds),
-        invalidateKeys,
-        onError,
+    const applyItems = useCallback(
+        (id: string, trackIds: string[]) =>
+            queryClient.setQueryData<TrackPlaylist[]>(listKey, (list) =>
+                list?.map((p) => (p.id === id ? { ...p, trackIds } : p))
+            ),
+        [queryClient, listKey]
+    );
+
+    const { mutateOk: mutateItems } = useCrudMutation({
+        mutationFn: ({
+            id,
+            trackIds,
+        }: {
+            id: string;
+            trackIds: string[];
+            previous: string[];
+        }) => setTrackPlaylistItems(campaignId, id, trackIds),
+        onError: (error, vars) => {
+            applyItems(vars.id, vars.previous);
+            onError?.(error);
+        },
     });
+
+    const setItems = useCallback(
+        (
+            id: string,
+            next: string[] | ((current: string[]) => string[])
+        ) => {
+            const previous =
+                queryClient
+                    .getQueryData<TrackPlaylist[]>(listKey)
+                    ?.find((p) => p.id === id)?.trackIds ?? [];
+
+            const trackIds = typeof next === 'function' ? next(previous) : next;
+
+            void queryClient.cancelQueries({ queryKey: listKey });
+            applyItems(id, trackIds);
+
+            return mutateItems({ id, trackIds, previous });
+        },
+        [queryClient, listKey, applyItems, mutateItems]
+    );
 
     return {
         playlists: data ?? [],
@@ -73,7 +117,7 @@ export function useTrackPlaylists(
             create: create.mutateOk,
             rename: (id, name) => rename.mutateOk({ id, name }),
             remove: remove.mutateOk,
-            setItems: (id, trackIds) => setItems.mutateOk({ id, trackIds }),
+            setItems,
         },
     };
 }

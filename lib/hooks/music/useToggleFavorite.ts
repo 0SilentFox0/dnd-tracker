@@ -28,7 +28,8 @@ export function useToggleFavorite(
     const { mutate } = useCrudMutation({
         mutationFn: ({ id, isFavorite }: { id: string; isFavorite: boolean }) =>
             updateTrack(campaignId, id, { isFavorite }),
-        onMutate: ({ id, isFavorite }) => {
+        onMutate: async ({ id, isFavorite }) => {
+            await queryClient.cancelQueries({ queryKey: key });
             patch(id, isFavorite);
 
             return { id, was: !isFavorite };
@@ -38,7 +39,11 @@ export function useToggleFavorite(
 
             onError?.(error);
         },
-        invalidateKeys: [key],
+        onSuccess: (row) => {
+            queryClient.setQueryData<CampaignTrack[]>(key, (tracks) =>
+                tracks?.map((t) => (t.id === row.id ? { ...t, ...row } : t))
+            );
+        },
     });
 
     return useCallback(

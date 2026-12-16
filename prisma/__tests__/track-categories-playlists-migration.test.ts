@@ -25,7 +25,7 @@ describe('track categories and playlists migration', () => {
         );
     });
 
-    it('playlists cascade from the campaign, items cascade from playlist and track', () => {
+    it('playlists cascade from the campaign, items cascade from playlist and keep no FK to the layered tracks table', () => {
         expect(sql).toMatch(/CREATE TABLE "campaign_track_playlists"/);
         expect(sql).toMatch(
             /CREATE INDEX "campaign_track_playlists_campaign_id_sort_order_idx" ON "campaign_track_playlists"\("campaign_id", "sort_order"\)/
@@ -39,9 +39,8 @@ describe('track categories and playlists migration', () => {
         expect(sql).toMatch(
             /_playlist_id_fkey" FOREIGN KEY \("playlist_id"\) REFERENCES "campaign_track_playlists"\("id"\) ON DELETE CASCADE/
         );
-        expect(sql).toMatch(
-            /_track_id_fkey" FOREIGN KEY \("track_id"\) REFERENCES "campaign_tracks"\("id"\) ON DELETE CASCADE/
-        );
+        expect(sql).not.toMatch(/_track_id_fkey/);
+        expect(sql).toMatch(/INDEX "campaign_track_playlist_items_track_id_idx"/);
     });
 
     it.each(['campaign_track_playlists', 'campaign_track_playlist_items'])(

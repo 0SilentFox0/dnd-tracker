@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
     item: { deleteMany: vi.fn(), createMany: vi.fn() },
     trackCount: vi.fn(),
     transaction: vi.fn(),
+    executeRaw: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -24,6 +25,7 @@ vi.mock('@/lib/db', () => ({
         campaignTrackPlaylistItem: mocks.item,
         campaignTrack: { count: mocks.trackCount },
         $transaction: mocks.transaction,
+        $executeRaw: mocks.executeRaw,
     },
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
@@ -59,7 +61,14 @@ const json = async (res: Response) => ({
 beforeEach(() => {
     vi.resetAllMocks();
     mocks.dm.mockResolvedValue({ userId: 'dm', isDM: true });
-    mocks.transaction.mockResolvedValue([]);
+    mocks.transaction.mockImplementation(async (arg: unknown) =>
+        typeof arg === 'function'
+            ? (arg as (tx: unknown) => unknown)({
+                  campaignTrackPlaylist: mocks.playlist,
+                  $executeRaw: mocks.executeRaw,
+              })
+            : []
+    );
 });
 
 describe('track playlist routes', () => {
@@ -217,5 +226,37 @@ describe('track playlist routes', () => {
         );
 
         expect(duplicate.status).toBe(400);
+    });
+
+    it('stores public (base) track ids of a layered campaign verbatim', async () => {
+        mocks.playlist.findUnique.mockResolvedValue({
+            id: 'p1',
+            campaignId: 'c1',
+        });
+        mocks.trackCount.mockResolvedValue(1);
+        mocks.playlist.findUniqueOrThrow.mockResolvedValue(row(['base-id']));
+
+        const { status } = await json(
+            await setPlaylistItemsHandler(
+                request({ trackIds: ['base-id'] }),
+                'c1',
+                'p1'
+            )
+        );
+
+        expect(status).toBe(200);
+        expect(mocks.item.createMany).toHaveBeenCalledWith({
+            data: [{ playlistId: 'p1', trackId: 'base-id', sortOrder: 0 }],
+        });
+    });
+
+    it('answers 400 at the playlist limit', async () => {
+        mocks.playlist.count.mockResolvedValue(1000);
+        mocks.playlist.aggregate.mockResolvedValue({ _max: { sortOrder: 0 } });
+
+        const res = await createPlaylistHandler(request({ name: 'x' }), 'c1');
+
+        expect(res.status).toBe(400);
+        expect(mocks.playlist.create).not.toHaveBeenCalled();
     });
 });
