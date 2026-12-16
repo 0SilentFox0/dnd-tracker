@@ -55,11 +55,13 @@ export function ShowDeckStrip({
     show,
     control,
     sceneId,
+    orientation = 'row',
 }: {
     campaignId: string;
     show: ShowState | null;
     control: ShowControl;
     sceneId?: string;
+    orientation?: 'row' | 'grid';
 }) {
     const t = useTranslations('show');
 
@@ -73,12 +75,14 @@ export function ShowDeckStrip({
 
     const currentId = show?.slide?.id;
 
+    const grid = orientation === 'grid';
+
     useEffect(() => {
         currentRef.current?.scrollIntoView?.({
-            inline: 'center',
+            inline: grid ? 'nearest' : 'center',
             block: 'nearest',
         });
-    }, [currentId, deck]);
+    }, [currentId, deck, grid]);
 
     const cover = show?.cover;
 
@@ -135,7 +139,13 @@ export function ShowDeckStrip({
                 )}
             </div>
             {deck && (
-                <ol className="flex gap-2 overflow-x-auto pb-1">
+                <ol
+                    className={
+                        grid
+                            ? 'grid grid-cols-3 gap-2'
+                            : 'flex gap-2 overflow-x-auto pb-1'
+                    }
+                >
                     {deck.slides.map((slide, i) => {
                         const current =
                             show?.deckId === deck.id && slide.id === currentId;
@@ -148,7 +158,10 @@ export function ShowDeckStrip({
                             <li
                                 key={slide.id}
                                 ref={current ? currentRef : undefined}
-                                className="group relative w-28 shrink-0"
+                                className={cn(
+                                    'group relative',
+                                    grid ? 'w-full' : 'w-28 shrink-0'
+                                )}
                             >
                                 <HudButton
                                     type="button"
@@ -180,10 +193,15 @@ export function ShowDeckStrip({
                                         slide={slide}
                                         width={128}
                                         height={72}
-                                        className="h-[63px] w-28 object-cover"
+                                        className={cn(
+                                            'object-cover',
+                                            grid
+                                                ? 'aspect-video h-auto w-full'
+                                                : 'h-[63px] w-28'
+                                        )}
                                         label
                                     />
-                                    <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/80 to-transparent px-1.5 pt-3 pb-0.5 text-xs text-white opacity-0 transition group-hover:opacity-100">
+                                    <span className="absolute inset-x-0 bottom-0 truncate bg-[color-mix(in_srgb,var(--palette-art-shadow)_80%,transparent)] px-1.5 py-0.5 text-xs text-[var(--stage-ink,var(--color-hud-bone))] opacity-0 transition group-hover:opacity-100">
                                         {i + 1}.{' '}
                                         {slide.title ?? t('deckStrip.untitled')}
                                     </span>
@@ -193,13 +211,13 @@ export function ShowDeckStrip({
                                         aria-label={t('deckStrip.audience', {
                                             count: slide.audience.length,
                                         })}
-                                        className="absolute right-1 bottom-1 size-3 text-white drop-shadow"
+                                        className="absolute right-1 bottom-1 size-3 text-[var(--stage-ink,var(--color-hud-bone))] drop-shadow"
                                     />
                                 )}
                                 {slide.trackId && (
                                     <Music
                                         aria-label={t('deckStrip.hasTrack')}
-                                        className="absolute top-1 right-1 size-3 text-white drop-shadow"
+                                        className="absolute top-1 right-1 size-3 text-[var(--stage-ink,var(--color-hud-bone))] drop-shadow"
                                     />
                                 )}
                                 {!slide.audience && (
@@ -228,7 +246,7 @@ export function ShowDeckStrip({
                                             )
                                         }
                                         className={cn(
-                                            'absolute top-0.5 left-0.5 rounded-sm p-0.5 text-amber-300 drop-shadow transition',
+                                            'absolute top-0.5 left-0.5 rounded-sm p-0.5 text-hud-accent-fg drop-shadow transition',
                                             !isCover &&
                                                 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
                                         )}

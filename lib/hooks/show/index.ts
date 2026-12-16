@@ -12,6 +12,7 @@ export { type PuzzleControl, usePuzzleControl } from './usePuzzleControl';
 export { type DragState, usePuzzleDrag } from './usePuzzleDrag';
 export { useShowAudioHost } from './useShowAudioHost';
 export { type ShowControl, useShowControl } from './useShowControl';
+export { type ShowHostMode, useShowHostMode } from './useShowHostMode';
 export { useShowKeys } from './useShowKeys';
 export { useShowState } from './useShowState';
 export { useSlideFileDrop } from './useSlideFileDrop';

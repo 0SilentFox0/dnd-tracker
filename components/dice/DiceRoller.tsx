@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { type DiceThrowSpec, styleDice } from '@/lib/utils/battle/fx/dice';
 
 const stepClass =
-    'flex size-8 items-center justify-center rounded-full border border-hud-rule hover:bg-white/10 disabled:opacity-50';
+    'flex size-8 items-center justify-center rounded-full border border-hud-rule hover:bg-hud-panel-2 disabled:opacity-50';
 
 export function DiceRoller({
     onActiveChange,
@@ -61,7 +61,7 @@ export function DiceRoller({
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
                 aria-label={t('open')}
-                className="flex size-9 items-center justify-center rounded-full border border-hud-rule bg-black/70 text-hud-bone hover:bg-black/90"
+                className="flex size-9 items-center justify-center rounded-full border border-hud-rule bg-hud-panel text-hud-bone hover:bg-hud-panel-2"
             >
                 <Dices className="size-4" />
             </HudButton>
@@ -69,7 +69,7 @@ export function DiceRoller({
                 <div
                     role="dialog"
                     aria-label={t('dialog')}
-                    className="absolute top-11 right-0 w-64 space-y-3 rounded-lg border border-hud-rule bg-black/85 p-3 text-hud-bone shadow-2xl backdrop-blur"
+                    className="absolute top-11 right-0 w-64 space-y-3 rounded-lg border border-hud-rule bg-hud-panel p-3 text-hud-bone shadow-2xl"
                 >
                     <div className="grid grid-cols-3 gap-1.5">
                         {ROLLER_SIDES.map((s) => (
@@ -79,7 +79,7 @@ export function DiceRoller({
                                 aria-pressed={s === sides}
                                 onClick={() => pick.set({ sides: s })}
                                 className={cn(
-                                    'h-9 rounded-sm border border-hud-rule text-sm font-semibold hover:bg-white/10',
+                                    'h-9 rounded-sm border border-hud-rule text-sm font-semibold hover:bg-hud-panel-2',
                                     s === sides &&
                                         'border-hud-accent bg-hud-panel-2 text-hud-ink'
                                 )}

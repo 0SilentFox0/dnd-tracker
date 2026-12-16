@@ -50,3 +50,30 @@ describe('ShowDeckStrip: аудиторія', () => {
         ).toHaveLength(1);
     });
 });
+
+describe('ShowDeckStrip orientation', () => {
+    const renderStrip = (orientation?: 'row' | 'grid') =>
+        render(
+            <ShowDeckStrip
+                campaignId="c1"
+                show={null}
+                control={{ send: vi.fn() } as unknown as ShowControl}
+                orientation={orientation}
+            />
+        );
+
+    it('grid lays thumbs out without horizontal scroll', () => {
+        renderStrip('grid');
+
+        const list = screen.getByRole('list');
+
+        expect(list.className).toContain('grid');
+        expect(list.className).not.toContain('overflow-x-auto');
+    });
+
+    it('row is the default', () => {
+        renderStrip();
+
+        expect(screen.getByRole('list').className).toContain('overflow-x-auto');
+    });
+});
