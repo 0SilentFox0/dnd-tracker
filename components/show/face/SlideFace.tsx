@@ -3,21 +3,28 @@
 import { type ReactNode,useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 
-import { LightningFlash } from './layers/CssAtmosphere';
+import { LightningFlash, StrikeFlash } from './layers/CssAtmosphere';
 import { fxModeOf } from './layers/effect-map';
 import { ImageRectFrame } from './layers/ImageRectFrame';
 import { SlideLayers } from './layers/SlideLayers';
+import { LiveInkSvg } from './LiveInkSvg';
 import { SlideCaption } from './SlideCaption';
 import { TextSlideView } from './TextSlideView';
 
 import { useElementSize, useReducedMotion } from '@/lib/hooks/common';
+import { useLayerExits } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 import { isSupabaseStorageUrl, toMediaUrl } from '@/lib/utils/common/image-url';
 import { type LayerPreview,withPreview } from '@/lib/utils/show/layers/draft-layers';
 import { imageRect, type Rect, type Size } from '@/lib/utils/show/layers/geometry';
+import type { InkStroke } from '@/lib/utils/show/layers/live-ink';
 import { lookOf } from '@/lib/utils/show/slide-look';
 import type { Slide } from '@/types/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type {
+    EffectIntensity,
+    LiveStroke,
+    SlideLayer,
+} from '@/types/show-layers';
 
 const SIZES = { stage: '100vw', canvas: '(min-width: 1024px) 60vw, 100vw' };
 
@@ -27,6 +34,13 @@ export interface SlideFaceEdit {
     animate: boolean;
     surface: ReactNode;
     onFrame?(rect: Rect | null, natural: Size | null): void;
+}
+
+export interface SlideFaceLive {
+    stored: readonly LiveStroke[];
+    ephemeral: readonly InkStroke[];
+    strike: { n: number; intensity: EffectIntensity } | null;
+    surface?: ReactNode;
 }
 
 function maxLightning(layers: readonly SlideLayer[]): 1 | 2 | 3 | null {
@@ -46,6 +60,7 @@ export function SlideFace({
     caption = true,
     running = true,
     edit,
+    live,
 }: {
     slide: Slide;
     variant: 'stage' | 'canvas';
@@ -53,6 +68,7 @@ export function SlideFace({
     caption?: boolean;
     running?: boolean;
     edit?: SlideFaceEdit;
+    live?: SlideFaceLive;
 }) {
     const reduced = useReducedMotion();
 
@@ -94,6 +110,11 @@ export function SlideFace({
                 : (slide.layers ?? []),
         [slide.layers, edit]
     );
+
+    const exits = useLayerExits(layers, {
+        key: slide.id,
+        enabled: variant === 'stage' && !edit && !reduced,
+    });
 
     if (!slide.imageUrl) return <TextSlideView slide={slide} />;
 
@@ -149,21 +170,36 @@ export function SlideFace({
                     {rect && natural && (
                         <ImageRectFrame rect={rect}>
                             <SlideLayers
-                                layers={layers}
+                                layers={exits.layers}
                                 aspect={natural.width / natural.height}
                                 motion={{
                                     appear: variant === 'stage' && !reduced,
                                     fx,
                                     density: variant === 'stage' ? 1 : 0.5,
                                     editing: !!edit,
+                                    exiting: exits.exiting,
                                 }}
                             />
+                            {live && (
+                                <LiveInkSvg
+                                    ink={live}
+                                    aspect={natural.width / natural.height}
+                                    motion={{ stretch: !reduced }}
+                                />
+                            )}
+                            {live?.surface}
                             {edit?.surface}
                         </ImageRectFrame>
                     )}
                 </div>
             </div>
             {lightning && <LightningFlash intensity={lightning} />}
+            {fx === 'live' && live?.strike && (
+                <StrikeFlash
+                    key={live.strike.n}
+                    intensity={live.strike.intensity}
+                />
+            )}
             {caption && (
                 <SlideCaption slide={slide} animated={variant === 'stage'} />
             )}

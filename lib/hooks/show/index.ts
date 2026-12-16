@@ -13,6 +13,7 @@ export {
     type InkMode,
     type ShowEphemeralView,
     type ShowLiveActions,
+    useLayerExits,
     useLiveInk,
     useShowEphemeral,
     useShowLive,

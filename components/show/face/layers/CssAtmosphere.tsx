@@ -4,6 +4,7 @@ import { CSS_OPACITY, type EffectLayer } from './effect-map';
 
 import { useFlashSchedule } from '@/components/fx/slide-fx/use-flash-schedule';
 import { layerZone, zoneClipPath } from '@/lib/utils/show/layers/zones';
+import type { EffectIntensity } from '@/types/show-layers';
 
 function clipOf(layer: EffectLayer) {
     const zone = layerZone(layer);
@@ -39,18 +40,21 @@ export function StaticTone({ layer }: { layer: EffectLayer }) {
     );
 }
 
-export function LightningFlash({ intensity }: { intensity: 1 | 2 | 3 }) {
-    const count = useFlashSchedule(true);
-
-    if (count === 0) return null;
-
+export function StrikeFlash({ intensity }: { intensity: EffectIntensity }) {
     return (
         <div
-            key={count}
             className="show-fx-flash motion-lightning pointer-events-none absolute inset-0"
             style={
                 { '--flash-peak': CSS_OPACITY[intensity] } as React.CSSProperties
             }
         />
     );
+}
+
+export function LightningFlash({ intensity }: { intensity: EffectIntensity }) {
+    const count = useFlashSchedule(true);
+
+    if (count === 0) return null;
+
+    return <StrikeFlash key={count} intensity={intensity} />;
 }

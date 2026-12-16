@@ -67,3 +67,18 @@ describe('Ken Burns motion', () => {
         expect(block).toContain('animation: none !important');
     });
 });
+
+describe('live exit and laser motion', () => {
+    const css = read('app/motion.css');
+
+    it.each(['.motion-layer-exit {', '.motion-reveal-exit {', '@keyframes show-laser-fade {', '@keyframes motion-layer-exit {'])(
+        'defines %s',
+        (needle) => expect(css).toContain(needle)
+    );
+
+    it('reduced motion switches exit fades off', () => {
+        expect(css).toMatch(
+            /\.motion-layer-exit,\s*\.motion-reveal-exit \{ animation: none !important/
+        );
+    });
+});

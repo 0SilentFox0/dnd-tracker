@@ -6,7 +6,7 @@ import { ShowWaiting } from './ShowWaiting';
 
 import '@/components/show/face/show-stage.css';
 import { SlideCaption } from '@/components/show/face/SlideCaption';
-import { SlideFace } from '@/components/show/face/SlideFace';
+import { SlideFace, type SlideFaceLive } from '@/components/show/face/SlideFace';
 import { PuzzleStage } from '@/components/show/puzzle/PuzzleStage';
 import { ShowWorldStage } from '@/components/show/world/ShowWorldStage';
 import { SLIDE_CROSSFADE_MS } from '@/lib/constants/show';
@@ -29,12 +29,14 @@ export function ShowStage({
     isDM = false,
     userId = '',
     readOnly = false,
+    live,
 }: {
     show: ShowState | null;
     campaignId: string;
     isDM?: boolean;
     userId?: string;
     readOnly?: boolean;
+    live?: SlideFaceLive;
 }) {
     const current = visibleSlide(show);
 
@@ -71,6 +73,7 @@ export function ShowStage({
                             caption={false}
                             priority
                             running={role === 'top'}
+                            live={role === 'top' ? live : undefined}
                         />
                     </div>
                 ))}

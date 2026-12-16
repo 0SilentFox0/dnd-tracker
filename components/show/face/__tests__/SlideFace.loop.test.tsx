@@ -26,10 +26,11 @@ vi.mock('next/image', () => ({
     ),
 }));
 
-vi.mock('@/lib/hooks/common', async () => {
+vi.mock('@/lib/hooks/common', async (orig) => {
     const size = { width: 1000, height: 1000 };
 
     return {
+        ...(await orig<typeof import('@/lib/hooks/common')>()),
         useReducedMotion: () => false,
         useElementSize: () => ({ ref: { current: null }, size }),
     };

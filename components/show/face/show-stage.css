@@ -116,3 +116,13 @@
 .show-fx-flash {
   background: color-mix(in srgb, var(--stage-ink) 70%, transparent);
 }
+
+.show-laser {
+  stroke: var(--ink-ember);
+  filter: drop-shadow(0 0 0.4em var(--ink-ember));
+  animation: show-laser-fade 1500ms linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .show-laser { animation: none; }
+}
+.show-live-surface { cursor: crosshair; touch-action: none; }

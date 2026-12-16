@@ -224,6 +224,15 @@
   .motion-layer-zoom { animation: none !important; }
 }
 
+@keyframes motion-layer-exit { to { opacity: 0; } }
+.motion-layer-exit { animation: motion-layer-exit 300ms ease-out forwards; }
+.motion-reveal-exit { animation: motion-layer-exit 600ms ease-out forwards; }
+@keyframes show-laser-fade { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .motion-layer-exit,
+  .motion-reveal-exit { animation: none !important; }
+}
+
 @keyframes motion-lightning {
   0% { opacity: 0; }
   12% { opacity: var(--flash-peak, 0.6); }

@@ -8,9 +8,11 @@ import type { SlideLayer } from '@/types/show-layers';
 export function OverlayImage({
     layer,
     appear,
+    exiting = false,
 }: {
     layer: Extract<SlideLayer, { type: 'image' }>;
     appear: boolean;
+    exiting?: boolean;
 }) {
     const { box, src } = layer;
 
@@ -19,7 +21,11 @@ export function OverlayImage({
             data-layer-id={layer.id}
             className={cn(
                 'absolute',
-                appear && layer.appear !== 'none' && `motion-layer-${layer.appear}`
+                exiting
+                    ? 'motion-layer-exit'
+                    : appear &&
+                          layer.appear !== 'none' &&
+                          `motion-layer-${layer.appear}`
             )}
             style={{
                 left: `${box.x * 100}%`,

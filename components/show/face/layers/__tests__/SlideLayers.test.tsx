@@ -140,4 +140,32 @@ describe('SlideLayers', () => {
 
         expect(order).toEqual(['k1', 'i1', 'canvas', 'svg', 'r1']);
     });
+
+    it('exiting ids reach images and reveals; without exiting the markup has no exit class', () => {
+        const reveal: SlideLayer = {
+            id: 'r1',
+            type: 'reveal',
+            start: 'auto',
+            cover: 'dark',
+            zone: { shape: 'rect', box: { x: 0, y: 0, w: 0.5, h: 0.5 } },
+        };
+
+        const plain = render(
+            <SlideLayers layers={[image, reveal]} aspect={1} motion={motion} />
+        );
+
+        expect(plain.container.querySelector('[class*="-exit"]')).toBeNull();
+        plain.unmount();
+
+        const { container } = render(
+            <SlideLayers
+                layers={[image, reveal]}
+                aspect={1}
+                motion={{ ...motion, exiting: new Set(['i1', 'r1']) }}
+            />
+        );
+
+        expect(container.querySelector('.motion-layer-exit')).not.toBeNull();
+        expect(container.querySelector('.motion-reveal-exit')).not.toBeNull();
+    });
 });

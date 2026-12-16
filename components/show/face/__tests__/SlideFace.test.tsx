@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SlideFace } from '../SlideFace';
+import { SlideFace, type SlideFaceLive } from '../SlideFace';
 
 vi.mock('next/image', () => ({
     default: (p: {
@@ -30,7 +30,8 @@ vi.mock('next/image', () => ({
 
 const reducedMotion = vi.hoisted(() => ({ value: false }));
 
-vi.mock('@/lib/hooks/common', () => ({
+vi.mock('@/lib/hooks/common', async (orig) => ({
+    ...(await orig<typeof import('@/lib/hooks/common')>()),
     useReducedMotion: () => reducedMotion.value,
     useElementSize: () => ({
         ref: { current: null },
@@ -341,5 +342,80 @@ describe('SlideFace effects', () => {
         });
         expect(c.querySelector('.motion-lightning')).not.toBeNull();
         vi.useRealTimers();
+    });
+});
+
+describe('SlideFace live', () => {
+    const layered = { ...image, layers: [] };
+
+    const live = (over: Partial<SlideFaceLive> = {}): SlideFaceLive => ({
+        stored: [],
+        ephemeral: [],
+        strike: null,
+        ...over,
+    });
+
+    const loaded = (ui: React.ReactElement) => {
+        const r = render(ui);
+
+        fireEvent.load(r.container.querySelector('img')!);
+
+        return r;
+    };
+
+    it('without live there is no live ink', () => {
+        const { container } = loaded(
+            <SlideFace slide={layered} variant="stage" />
+        );
+
+        expect(container.querySelector('[data-live-ink]')).toBeNull();
+    });
+
+    it('stored ink draws a polyline inside the frame, surface after it', () => {
+        const { container } = loaded(
+            <SlideFace
+                slide={layered}
+                variant="stage"
+                live={live({
+                    stored: [
+                        { id: 'k1', color: 'gold', width: 'm', pts: [0, 0, 1, 1] },
+                    ],
+                    surface: <i data-testid="live-surface" />,
+                })}
+            />
+        );
+
+        expect(
+            container.querySelector('[data-image-frame] [data-live-ink] polyline')
+        ).not.toBeNull();
+        expect(
+            container.querySelector('[data-image-frame] [data-testid="live-surface"]')
+        ).not.toBeNull();
+    });
+
+    it('strike flashes in live fx mode, keyed by n; none under reduced motion', () => {
+        const strike = { n: 1, intensity: 2 as const };
+
+        const a = loaded(
+            <SlideFace slide={layered} variant="stage" live={live({ strike })} />
+        );
+
+        expect(a.container.querySelectorAll('.show-fx-flash')).toHaveLength(1);
+        a.unmount();
+
+        const canvas = loaded(
+            <SlideFace slide={layered} variant="canvas" live={live({ strike })} />
+        );
+
+        expect(canvas.container.querySelector('.show-fx-flash')).toBeNull();
+        canvas.unmount();
+
+        reducedMotion.value = true;
+
+        const b = loaded(
+            <SlideFace slide={layered} variant="stage" live={live({ strike })} />
+        );
+
+        expect(b.container.querySelector('.show-fx-flash')).toBeNull();
     });
 });

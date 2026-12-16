@@ -2,7 +2,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { DarknessLayer, LightningFlash, StaticTone } from '../CssAtmosphere';
+import { DarknessLayer, LightningFlash, StaticTone, StrikeFlash } from '../CssAtmosphere';
 import { CSS_OPACITY, type EffectLayer } from '../effect-map';
 
 afterEach(() => {
@@ -65,5 +65,18 @@ describe('LightningFlash', () => {
             vi.advanceTimersByTime(16000);
         });
         expect(container.querySelector('.motion-lightning')).not.toBeNull();
+    });
+});
+
+describe('StrikeFlash', () => {
+    it('renders one flash with the intensity peak', () => {
+        const { container } = render(<StrikeFlash intensity={3} />);
+
+        const el = container.firstElementChild as HTMLElement;
+
+        expect(el.className).toContain('show-fx-flash');
+        expect(el.style.getPropertyValue('--flash-peak')).toBe(
+            String(CSS_OPACITY[3])
+        );
     });
 });

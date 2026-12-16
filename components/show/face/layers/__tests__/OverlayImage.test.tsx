@@ -58,4 +58,13 @@ describe('OverlayImage', () => {
 
         expect(b.container.querySelector('[class*="motion-layer"]')).toBeNull();
     });
+
+    it('exiting swaps the appear class for the exit fade', () => {
+        const { container } = render(
+            <OverlayImage layer={layer('zoom')} appear exiting />
+        );
+
+        expect(container.querySelector('.motion-layer-exit')).not.toBeNull();
+        expect(container.querySelector('.motion-layer-zoom')).toBeNull();
+    });
 });

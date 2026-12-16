@@ -55,4 +55,19 @@ describe('RevealMasks', () => {
         rerender(<RevealMasks layers={[layer(zones[0], 'dark')]} editing={false} />);
         expect(container.firstElementChild?.className).not.toContain('opacity-70');
     });
+
+    it('exiting ids get the reveal exit class', () => {
+        const { container } = render(
+            <RevealMasks
+                layers={[layer(zones[0], 'dark', 'a'), layer(zones[0], 'dark', 'b')]}
+                editing={false}
+                exiting={new Set(['b'])}
+            />
+        );
+
+        expect(container.querySelectorAll('.motion-reveal-exit')).toHaveLength(1);
+        expect(
+            container.querySelector('[data-layer-id="b"]')?.className
+        ).toContain('motion-reveal-exit');
+    });
 });

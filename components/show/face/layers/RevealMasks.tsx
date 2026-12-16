@@ -6,9 +6,11 @@ import { zoneClipPath } from '@/lib/utils/show/layers/zones';
 export function RevealMasks({
     layers,
     editing,
+    exiting,
 }: {
     layers: RevealLayer[];
     editing: boolean;
+    exiting?: ReadonlySet<string>;
 }) {
     return (
         <>
@@ -19,7 +21,8 @@ export function RevealMasks({
                     className={cn(
                         'pointer-events-none absolute inset-0',
                         `show-reveal--${l.cover}`,
-                        editing && 'opacity-70'
+                        editing && 'opacity-70',
+                        exiting?.has(l.id) && 'motion-reveal-exit'
                     )}
                     style={{ clipPath: zoneClipPath(l.zone) }}
                 />

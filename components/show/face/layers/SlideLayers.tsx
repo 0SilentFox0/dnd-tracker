@@ -25,6 +25,7 @@ export function SlideLayers({
         fx: FxMode;
         density: number;
         editing: boolean;
+        exiting?: ReadonlySet<string>;
     };
 }) {
     const sorted = layers
@@ -52,7 +53,12 @@ export function SlideLayers({
                     <DarknessLayer key={l.id} layer={l} />
                 ))}
             {images.map((l) => (
-                <OverlayImage key={l.id} layer={l} appear={motion.appear} />
+                <OverlayImage
+                    key={l.id}
+                    layer={l}
+                    appear={motion.appear}
+                    exiting={motion.exiting?.has(l.id)}
+                />
             ))}
             {motion.fx === 'static'
                 ? effects.map((l) => <StaticTone key={l.id} layer={l} />)
@@ -66,7 +72,11 @@ export function SlideLayers({
                 <DrawingSvg layers={drawings} aspect={aspect} />
             )}
             {reveals.length > 0 && (
-                <RevealMasks layers={reveals} editing={motion.editing} />
+                <RevealMasks
+                    layers={reveals}
+                    editing={motion.editing}
+                    exiting={motion.exiting}
+                />
             )}
         </>
     );
