@@ -120,13 +120,13 @@ describe('useMazeTools', () => {
         expect(tools().state.tool).toBe('paint');
     });
 
-    it('«Усе»: вибір підлоги одразу шле look без paint і зон', () => {
+    it('fillAll шле look без paint і зон', () => {
         const { tools, mutate } = setup({
             look: { floor: 1, wall: 'stone', paint: { '0:0': 'r1:AA' } },
         });
 
-        act(() => tools().look.setBrush('all'));
         act(() => tools().look.pickFloor(7));
+        act(() => tools().look.fillAll());
 
         expect(mutate.mock.calls[0][0].look).toEqual({
             floor: 7,

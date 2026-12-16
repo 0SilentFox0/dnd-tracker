@@ -62,6 +62,9 @@ const ANIMATIONS: Readonly<Record<string, MaterialAnimation>> = {
     'water-deep-1': deep,
     'water-deep-2': deep,
     'water-deep-3': deep,
+    'water-murky-1': shallow,
+    'sewer-water-1': deep,
+    'sewer-water-2': deep,
 };
 
 export const FLOOR_MATERIALS: readonly FloorMaterial[] = TILE_CATALOG.filter(
@@ -82,6 +85,19 @@ export const WALL_MATERIALS: readonly WallMaterial[] = [
     ['wood', 'wall-wood'],
     ['bricks059', 'wall-bricks059'],
     ['rock030', 'wall-rock030'],
+    ['mine-timber-1', 'wall-mine-timber-1'],
+    ['stone-ruin-1', 'wall-stone-ruin-1'],
+    ['crystal-1', 'wall-crystal-1'],
+    ['crystal-2', 'wall-crystal-2'],
+    ['earthen-1', 'wall-earthen-1'],
+    ['earthen-2', 'wall-earthen-2'],
+    ['ice-cave-1', 'wall-ice-cave-1'],
+    ['ice-cave-2', 'wall-ice-cave-2'],
+    ['castle-1', 'wall-castle-1'],
+    ['castle-2', 'wall-castle-2'],
+    ['sewer-1', 'wall-sewer-1'],
+    ['dungeon-dark-1', 'wall-dungeon-dark-1'],
+    ['dungeon-dark-2', 'wall-dungeon-dark-2'],
 ].map(([id, key]) => ({ id, texture: texture(key) }));
 
 export const OPENING_MATERIALS: readonly OpeningMaterial[] = [

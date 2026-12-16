@@ -12,6 +12,7 @@ import {
 } from '@/lib/constants/battle-motion';
 import type { MapMotionTool } from '@/lib/hooks/battle';
 import { useReducedMotion } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
 
 const SLIDER_DEBOUNCE_MS = 250;
 
@@ -20,7 +21,19 @@ const PRESET_KEYS = ['slow', 'medium', 'fast', 'veryFast'] as const;
 const ACTION =
     'h-7 bg-black/60 px-2 text-xs text-hud-muted hover:text-hud-bone';
 
-export function MapMotionPanel({ tool }: { tool: MapMotionTool }) {
+const SURFACE = {
+    overlay:
+        'max-w-[calc(100%-1rem)] rounded-lg border border-hud-rule bg-black/70 p-1.5',
+    panel: 'ds-inset rounded-lg p-2',
+} as const;
+
+export function MapMotionPanel({
+    tool,
+    surface = 'overlay',
+}: {
+    tool: MapMotionTool;
+    surface?: keyof typeof SURFACE;
+}) {
     const t = useTranslations('battle.map');
 
     const reduced = useReducedMotion();
@@ -59,7 +72,10 @@ export function MapMotionPanel({ tool }: { tool: MapMotionTool }) {
         <div
             role="group"
             aria-label={t('tools.motion')}
-            className="flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-1.5 rounded-lg border border-hud-rule bg-black/70 p-1.5 text-xs text-hud-bone"
+            className={cn(
+                'flex flex-wrap items-center gap-1.5 text-xs text-hud-bone',
+                SURFACE[surface]
+            )}
         >
             {(['x', 'y'] as const).map((axis) => (
                 <HudToggleChip

@@ -201,9 +201,9 @@
       "cells": "Cells",
       "edges": "Walls and doors",
       "mode": "Map type",
-      "motion": "Motion",
       "look": "Look"
     },
+    "lookMotion": "Background motion",
     "panelDescription": {
       "grid": "Grid type, map size in cells and grid opacity.",
       "background": "Map image and the default background.",
@@ -211,8 +211,7 @@
       "cells": "Mark blocked cells and hazardous areas.",
       "edges": "Draw walls, bars and doors along cell edges.",
       "mode": "A special map mode, such as a maze.",
-      "motion": "Movement animation on the map.",
-      "look": "Terrain type, floor and wall textures, lamps."
+      "look": "Terrain type, floor and wall textures, lamps, background motion."
     },
     "quickStart": {
       "title": "Get started",

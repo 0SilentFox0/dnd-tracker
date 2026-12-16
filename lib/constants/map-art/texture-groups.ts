@@ -30,6 +30,8 @@ const FAMILIES: Readonly<Record<Exclude<TextureGroupId, 'walls'>, readonly strin
         'floor-tiles074',
         'floor-marble006',
         'cave-floor',
+        'sewer-floor',
+        'mine-floor',
     ],
     earth: [
         'dirt',
@@ -53,11 +55,18 @@ const FAMILIES: Readonly<Record<Exclude<TextureGroupId, 'walls'>, readonly strin
         'swamp',
         'peat-bog',
     ],
-    water: ['water-shallow', 'water-deep', 'acid-pool'],
+    water: [
+        'water-shallow',
+        'water-deep',
+        'acid-pool',
+        'water-murky',
+        'sewer-water',
+        'sea-floor',
+    ],
     'ice-snow': ['ice', 'snow'],
     fire: ['lava', 'floor-lava004', 'ash-field', 'bone-ash'],
     interior: ['wood-planks', 'wood-planks-light', 'carpet-red'],
-    magic: ['magic-glyphs'],
+    magic: ['magic-glyphs', 'crystal-floor', 'glow-moss'],
 };
 
 const GROUP_BY_FAMILY: ReadonlyMap<string, TextureGroupId> = new Map(

@@ -5,7 +5,7 @@ export type LookLightPresetId = keyof typeof LOOK_LIGHT_PRESETS;
 
 export type LookLightParams = Omit<MapLight, 'x' | 'y'>;
 
-export type LookBrush = 'cell' | 'zone' | 'all';
+export type LookBrush = 'cell' | 'zone';
 
 export interface LookController {
     look: MapLook | undefined;
@@ -43,6 +43,7 @@ export interface LookTools {
     zoneFrom: GridPoint | null;
     setBrush(brush: LookBrush): void;
     pickFloor(code: number): void;
+    fillAll(): void;
     pickWall(id: string): void;
     reset(): void;
     clickZone(p: GridPoint): void;

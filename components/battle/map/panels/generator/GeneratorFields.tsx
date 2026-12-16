@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Dices } from 'lucide-react';
 
@@ -17,7 +17,25 @@ import {
     GEN_SIDE,
     GEN_SITES,
     GEN_TIMES,
+    type GenAdjustment,
+    type GenBiome,
 } from '@/lib/utils/battle/map-art/generate';
+
+function useReplayPop(selector: string, trigger: string) {
+    const ref = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!trigger) return;
+
+        ref.current?.querySelectorAll(selector).forEach((el) => {
+            el.classList.remove('motion-pop');
+            void (el as HTMLElement).offsetWidth;
+            el.classList.add('motion-pop');
+        });
+    }, [selector, trigger]);
+
+    return ref;
+}
 
 function ChipGroup<T extends string>({
     label,
@@ -30,12 +48,19 @@ function ChipGroup<T extends string>({
     options: {
         id: T;
         label: string;
-        disabled?: boolean;
-        describedBy?: string;
+        pop?: boolean;
     }[];
     onChange: (id: T) => void;
 }) {
     const labelId = useId();
+
+    const groupRef = useReplayPop(
+        '[data-pop]',
+        options
+            .filter((o) => o.pop)
+            .map((o) => o.id)
+            .join()
+    );
 
     return (
         <div className="space-y-1.5">
@@ -43,6 +68,7 @@ function ChipGroup<T extends string>({
                 {label}
             </span>
             <div
+                ref={groupRef}
                 role="group"
                 aria-labelledby={labelId}
                 className="flex flex-wrap gap-1.5"
@@ -51,8 +77,7 @@ function ChipGroup<T extends string>({
                     <HudToggleChip
                         key={o.id}
                         active={value === o.id}
-                        disabled={o.disabled}
-                        aria-describedby={o.describedBy}
+                        data-pop={o.pop ? '' : undefined}
                         onClick={() => onChange(o.id)}
                     >
                         {o.label}
@@ -63,12 +88,39 @@ function ChipGroup<T extends string>({
     );
 }
 
+function adjustmentText(
+    t: ReturnType<typeof useTranslations<'maps.generator'>>,
+    a: GenAdjustment,
+    biome: GenBiome
+): string {
+    switch (a.field) {
+        case 'road':
+            return t('adjusted.road');
+        case 'biome':
+            return t('adjusted.biome', { biome: t(`biomes.${a.to}`) });
+        case 'site':
+            return a.reason === 'road'
+                ? t('adjusted.siteRoad')
+                : t('adjusted.siteBiome', { biome: t(`biomes.${biome}`) });
+    }
+}
+
 export function GeneratorFields({ generator }: { generator: MapGenerator }) {
     const t = useTranslations('maps.generator');
 
     const id = useId();
 
-    const { params, size, sites, actions } = generator;
+    const { params, size, adjusted, actions } = generator;
+
+    const changed = (field: GenAdjustment['field']) =>
+        adjusted.some((a) => a.field === field);
+
+    const roadRef = useReplayPop(
+        '[data-slot="switch-field"]',
+        changed('road') ? 'road' : ''
+    );
+
+    const adjustedBiome = adjusted.find((a) => a.field === 'biome')?.to;
 
     return (
         <div className="space-y-4">
@@ -78,6 +130,7 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
                 options={GEN_BIOMES.map((b) => ({
                     id: b,
                     label: t(`biomes.${b}`),
+                    pop: b === adjustedBiome,
                 }))}
                 onChange={(biome) => actions.patch({ biome })}
             />
@@ -103,19 +156,15 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
                 options={GEN_SITES.map((s) => ({
                     id: s,
                     label: t(`sites.${s}`),
-                    disabled: !sites[s],
-                    describedBy:
-                        s === 'village' && !sites.village
-                            ? `${id}-village-hint`
-                            : undefined,
+                    pop: s === 'none' && changed('site'),
                 }))}
                 onChange={(site) => actions.patch({ site })}
             />
-            {!sites.village && (
-                <p id={`${id}-village-hint`} className="text-sm text-hud-ink">
-                    {t('villageHint')}
-                </p>
-            )}
+            <div role="status" className="text-sm text-hud-ink empty:m-0">
+                {adjusted.map((a) => (
+                    <p key={a.field}>{adjustmentText(t, a, params.biome)}</p>
+                ))}
+            </div>
             <ChipGroup
                 label={t('density.label')}
                 value={params.density}
@@ -132,12 +181,14 @@ export function GeneratorFields({ generator }: { generator: MapGenerator }) {
                     checked={params.water}
                     onCheckedChange={(water) => actions.patch({ water })}
                 />
-                <SwitchField
-                    id={`${id}-road`}
-                    label={t('road')}
-                    checked={params.road}
-                    onCheckedChange={(road) => actions.patch({ road })}
-                />
+                <div ref={roadRef}>
+                    <SwitchField
+                        id={`${id}-road`}
+                        label={t('road')}
+                        checked={params.road}
+                        onCheckedChange={(road) => actions.patch({ road })}
+                    />
+                </div>
             </div>
             <ChipGroup
                 label={t('time.label')}

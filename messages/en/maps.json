@@ -31,7 +31,6 @@
     "back": "Back to maps",
     "workspaceTitle": "Map editor",
     "name": "Map name",
-    "save": "Save",
     "saved": "Map saved",
     "conflict": "The map was changed elsewhere — reload the page to get the latest version, then redo your edits",
     "saveFailed": "Failed to save the map",
@@ -39,10 +38,6 @@
     "desktopOnly": "The map editor is desktop-only — open this page on a computer",
     "sidebar": "Map editor panels",
     "toolsBar": "Tools",
-    "groups": {
-      "map": "Map setup",
-      "paint": "Painting and details"
-    },
     "edges": "Walls and bars",
     "import": {
       "button": "Import UVTT",
@@ -195,7 +190,20 @@
         "ice": "Ice",
         "wood": "Wood",
         "bricks059": "Brick (textured)",
-        "rock030": "Rock (textured)"
+        "rock030": "Rock (textured)",
+        "mine-timber-1": "Mine timber 1",
+        "stone-ruin-1": "Ruin stone 1",
+        "crystal-1": "Crystal 1",
+        "crystal-2": "Crystal 2",
+        "earthen-1": "Earthen 1",
+        "earthen-2": "Earthen 2",
+        "ice-cave-1": "Ice cave 1",
+        "ice-cave-2": "Ice cave 2",
+        "castle-1": "Castle 1",
+        "castle-2": "Castle 2",
+        "sewer-1": "Sewer 1",
+        "dungeon-dark-1": "Dark dungeon 1",
+        "dungeon-dark-2": "Dark dungeon 2"
       },
       "openingMaterials": {
         "wood": "Wooden door",
@@ -280,7 +288,14 @@
       "done": "Done",
       "toolHint": "Esc to clear",
       "clearTool": "Clear tool"
-    }
+    },
+    "modes": {
+      "label": "Editor mode",
+      "map": "Map",
+      "unsaved": "unsaved changes",
+      "objectsHint": "Objects are saved separately from the map."
+    },
+    "saveMap": "Save map"
   },
   "catalog": {
     "title": "Map catalog",
@@ -353,7 +368,12 @@
     "cancel": "Cancel",
     "accept": "Accept",
     "apply": "Apply",
-    "villageHint": "A village needs a road and a terrain with settlements (meadow or snow).",
+    "adjusted": {
+      "road": "Road switched on for the village.",
+      "biome": "Terrain switched to “{biome}” for the village.",
+      "siteRoad": "Village removed: it needs a road.",
+      "siteBiome": "Village removed: “{biome}” has no villages."
+    },
     "issues": {
       "gridNotSquare": "The generator only works on a square grid.",
       "sizeOutOfRange": "The map side must be between 4 and 60 cells.",

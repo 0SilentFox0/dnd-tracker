@@ -1,0 +1,14 @@
+# S4 batch C handoff (new session prompt)
+
+```
+Ти сесія S4-C (батч C: 36 штампів = 25 декалей + 4 підземні об'єкти + 7 нових). Українською. Worktree ../dnd-tracker-s4, гілка feat/map-textures-c (B вже змерджено в локальний main c77b8f6f3, не пушено; змерджи main у гілку перед роботою). Не пуш; мердж у локальний main лише після мого «так». Правила: CLAUDE.md проєкту і глобальні (Sonnet виконує, Opus лише огляд; test:related; ESLint по папках; один повний test:run лише перед мерджем; egress жорстко).
+
+Прочитай: docs/superpowers/specs/2026-12-14-map-textures-design.md (§2.5, §5.3), plans/2026-12-15-map-textures-plan.md (Task 6, Task 7), scripts/assets/stamps/{run,prompts,slice,validate,build}.ts, docs/assets/stamp-prompts/{README.md,stamps.csv}. Це ІНШИЙ конвеєр, ніж текстури: аркуші по 9 штампів на маджентовому фоні (sheetsOf/sheetPrompt), `assets:stamps slice <sheet.png> --biome --priority --sheet [--map] [--write]`, потім `build`/`--check`. Автоматичного generate.py для штампів немає: сам напиши тонкий драйвер на Draw Things (127.0.0.1:7860, pixelwave_flux_1_schnell, 8 кроків; взяти request() з scripts/assets/textures/generate.py) або перевір, чи FLUX тримає сітку 3×3 на 1024; якщо ні, генеруй по 1 об'єкту й клей аркуш/пиши slice-обхід. Спершу 1 аркуш (9 шт) → покажи.
+
+СКОУП (spec §5.3): 25 наявних CSV-декалей без файлів (усі 17 priority-1 + 8 priority-2 nature/settlement/building), 4 об'єкти stalagmite/crystal-cluster/glowing-mushrooms/fungus-giant, 7 нових рядків stamps.csv (biome dungeon): roots-floor, sewer-grate, drain-channel, mine-rails, ore-vein (decal), pipe-broken, mine-cart (object) + мітки uk/en у messages/*/mapStamps.json. Результат: STAMP_DATA +36, build.ts --check, public/assets/map-stamps/LICENSES.md, ліміти slice.ts (≤200 KiB, ціль ≤40 KiB).
+
+УРОКИ З A/B: ЛИШЕ один процес генерації (pgrep -fl generate; Bash run_in_background); метрики на фінальних файлах; слабкі викидай; перед підключенням покажи контакт-лист одним скріном (scale ≤0,6); тест-контракти без винятків для нових; i18n-бюджети маршрутів (lib/i18n/test/route-budgets.ts) ростуть від нових міток — перерахуй після повного test:run; НЕ роби `git stash`/`stash pop` у спільному репо (у stash лежать чужі WIP); gamma-підйом яскравості темних PNG допустимий (див. batch B коміт).
+
+ПІСЛЯ батчу C: Task 7 (бюджет-тест, один повний test:run, pnpm cycles, tsc, /simplify 1 агент, огляд Opus 1 агент, architecture/map-modes.md + docs/STATUS.md, рядок S4 у .superpowers/coord, «Delete» в шапці ~800px, 90 PNG→WebP окремо). Мердж лише після «так».
+Відкрито з B: (1) browser-check B не зроблено: збірка в ../dnd-tracker-s4 є, сервер на :3001 (порт 3000 займає s8-c), потрібен логін власника aspizhav@gmail.com; групи «Вода/Магія/Камінь/Стіни» — перевірити нові тайли з назвами; (2) props-budget (FormPageSkeleton, 10 props) червоний у main — не з S4, перевірити чи виправила сесія-власник.
+```

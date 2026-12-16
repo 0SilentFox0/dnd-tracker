@@ -124,7 +124,9 @@
   "look": {
     "tabs": "Look",
     "wall": "Walls",
-    "applyAll": "Whole map",
+    "brush": "Brush",
+    "fillAll": "Fill the whole map",
+    "fillAllHint": "Replaces all floor with the selected texture",
     "applyCell": "Cell",
     "applyZone": "Zone",
     "reset": "Reset",

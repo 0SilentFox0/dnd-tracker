@@ -1,7 +1,19 @@
 {
   "2026-12-16-battle-hud-frames": {
     "title": "New battle interface",
-    "body": "Framed battle panels, a hero medallion with HP and a hexagonal actions button. The DM panel now has tabs (Battle, Party, Atmosphere, Sound, Log) and folds to a row of icons. The H key hides the whole interface."
+    "body": "Framed battle panels, a hero medallion with HP and a turn timer, and a hexagonal actions button. The DM panel has tabs (Battle, Party, Scene, Music, Sounds) and folds into the crown button. The H key hides the whole interface."
+  },
+  "2026-12-16-map-editor-modes": {
+    "title": "Editor modes",
+    "body": "Map editor: Map, Art and Objects modes, each with its own labelled save."
+  },
+  "2026-12-16-map-look-flat": {
+    "title": "Look: fewer switches",
+    "body": "Floor, walls and lamps are one switch away, \"Fill the whole map\" is its own button, and background motion now lives inside Look."
+  },
+  "2026-12-16-map-gen-village": {
+    "title": "Village in the generator",
+    "body": "The village is always available in the map generator. It picks the road and terrain itself and shows what it changed."
   },
   "2026-12-15-move-outline-color": {
     "title": "Move outline colour",
