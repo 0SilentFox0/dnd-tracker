@@ -191,17 +191,13 @@ describe('BattleMapSidebar', () => {
     });
 
     it('has no separate motion tab', () => {
-        renderSidebar(
-            makeEditor({}, { motionTool: { active: false } }).editor
-        );
+        renderSidebar(makeEditor({}, { motionTool: { active: false } }).editor);
 
         expect(tab('motion')).toBeNull();
     });
 
     it('keeps only the look tab in the environment group', () => {
-        renderSidebar(
-            makeEditor({}, { motionTool: { active: false } }).editor
-        );
+        renderSidebar(makeEditor({}, { motionTool: { active: false } }).editor);
 
         expect(tab('look')).toBeTruthy();
     });
@@ -222,7 +218,13 @@ describe('BattleMapSidebar', () => {
     it('expands the motion disclosure when the map has motion', () => {
         renderSidebar(
             makeEditor(
-                { map: { cols: 20, rows: 12, motion: { axis: 'x', speed: 1 } } },
+                {
+                    map: {
+                        cols: 20,
+                        rows: 12,
+                        motion: { axis: 'x', speed: 1 },
+                    },
+                },
                 { motionTool: { active: true } }
             ).editor,
             'look'
@@ -250,6 +252,23 @@ describe('BattleMapSidebar', () => {
         expect(
             screen.getByRole('button', { name: 'battleSetup.map.lookMotion' })
         ).toBeTruthy();
+    });
+
+    it('describes only motion in the look tab of a mode map', () => {
+        modes.ui = { maze: { SetupToggle: Toggle, hidesTerrain: true } };
+
+        renderSidebar(
+            makeEditor({ mode: 'maze' }, { motionTool: { active: false } })
+                .editor,
+            'look'
+        );
+
+        expect(
+            screen.getByText('battleSetup.map.panelDescription.lookMotion')
+        ).toBeTruthy();
+        expect(
+            screen.queryByText('battleSetup.map.panelDescription.look')
+        ).toBeNull();
     });
 
     it('splits grid, background and margins into own sections without calibration', () => {
