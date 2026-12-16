@@ -17,6 +17,7 @@ import { HudTabs } from '@/components/hud/form/HudTabs';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import {
     type BattlePageDialogs,
+    DM_TABS,
     type DmTab,
     useBattleSceneData,
     type useDmParticipantActions,
@@ -95,7 +96,7 @@ function DmToolsTabs({
         log: <BattleLog />,
     };
 
-    const tabs = (Object.keys(body) as DmTab[]).map((id) => ({
+    const tabs = DM_TABS.map((id) => ({
         id,
         label: t(`blocks.${id}`),
         icon: TAB_ICONS[id],
