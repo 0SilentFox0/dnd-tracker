@@ -1,0 +1,74 @@
+# Підписки (Stripe): Free / Hero / Legend
+
+План: `docs/superpowers/plans/2026-12-16-billing-stripe-plan.md`. **Платить лише ДМ**: ліміти й функції кампанії беруться з тарифу її ДМ (`campaign.dmUserId`), гравці завжди безкоштовні.
+
+## Тарифи й ліміти (єдине джерело — `lib/constants/plans.ts`)
+
+| | Free | Hero | Legend |
+|---|---|---|---|
+| Ціна (EUR, з ПДВ) | 0 | 5,99/міс · 59/рік | 11,99/міс · 119/рік |
+| Кампанії (ДМ) | 1 | 5 | 25 |
+| Гравці в кампанії (без ДМ) | 7 | 10 | 15 |
+| Світові мапи / бойові мапи / треки / колоди / звуки | 3 / 10 / 20 / 5 / 30 | поточні стелі | поточні стелі |
+| Власні кубики, AI-асистент | — | так | так |
+| AI-зображення, MCP-токени, публікація шаблонів | — | — | так |
+
+- Ціни: `PLAN_PRICES` у мінорних одиницях, EUR — базова валюта, USD і PLN — `currency_options` у Stripe. Checkout сам локалізує списання за країною покупця; сторінка показує EUR/USD/PLN за часовою зоною (`currencyForTimeZone`).
+- Пробний період: 14 днів Hero (`TRIAL_DAYS`), один раз на користувача (`billing_customers.trialUsed`); Legend ніколи не безкоштовний.
+- «Стелі» Hero/Legend — наявні константи (`MAX_WORLD_MAPS`, `MAP_LIMITS`, `MAX_TRACKS_PER_CAMPAIGN`, …); їх не показуємо з цих файлів напряму, а через `limitsOf(plan)`.
+- Адміни (`isAdmin`) мають Legend.
+
+## Модель даних (міграція `add_billing`, expand-only, RLS увімкнено)
+
+- `billing_customers` — `userId` PK, `stripeCustomerId` unique, `trialUsed`.
+- `subscriptions` — `id` = id підписки Stripe, `userId`, `plan` (`hero|legend`), `interval`, `status`, `currentPeriodEnd`, `cancelAtPeriodEnd`.
+- `stripe_events` — `id` = id події, `type`, `processedAt`: ідемпотентність вебхука.
+
+План користувача = `resolvePlan(subs, now)` (`lib/utils/billing/plan.ts`): `active|trialing|past_due` → тариф, прострочений `currentPeriodEnd` (крім `past_due`) → Free.
+
+## Потоки
+
+- **Checkout:** `POST /api/billing/checkout {plan, interval}` → `createCheckoutSession` (клієнт Stripe створюється ліниво, 503 без ключа; `409`, якщо вже є підписка) → `{ url }`, клієнт робить `location.assign`. Повернення — `/settings/subscription?checkout=success|cancel`; `useCheckoutReturn` інвалідує `billingKeys` (і ще раз через 4 с, бо вебхук може запізнитись).
+- **Portal:** `POST /api/billing/portal` → `{ url }`; зміна/скасування тарифу, рахунки. Якщо підписка вже є, картки тарифів ведуть у портал, а не в Checkout.
+- **Стан:** `GET /api/billing/me` (`getBillingState`) → `{ plan, status, interval, currentPeriodEnd, cancelAtPeriodEnd, trialUsed, limits, usage }`; сторінка підписки засіває кеш через `PrefetchedQuery`.
+- **Вебхук:** `POST /api/billing/webhook`, підпис перевіряє `stripe.webhooks.constructEvent` по сирому тілу; шлях виключено з same-origin перевірки в `lib/supabase/middleware.ts`. Події: `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed` (лише лог). Спершу вставка в `stripe_events` (P2002 → дубль, пропуск), при помилці обробки рядок видаляється, щоб ретрай Stripe спрацював. **Вебхук завжди перечитує підписку зі Stripe** (`subscriptions.retrieve`), а не довіряє payload: події приходять не по порядку.
+
+## Де застосовуються ліміти (сервер)
+
+Лише через `lib/server/billing/entitlements.ts` (`getUserPlan`, `getCampaignPlan`, `assertLimit`, `assertFeature` → `ContentError` `errors.planLimit|planFeature`, 403):
+
+- кампанії: `campaigns/campaign-limit.ts` (також імпорт і копіювання контенту); гравці: `campaigns/join-campaign.ts`;
+- кубики: `users/dice-style.ts` (`isStandardDiceStyle` — стиль стандартний, лише якщо збігається з пресетом точно; у кампанії власні стилі користувачів без функції показуються стандартними);
+- завантаження: світові мапи (`world/map-handlers.ts`, асистент `writers-maps.ts`), бойові мапи (`battle-maps/library-service/create.ts`), музика (`audio/track-store.ts`, ресурс `tracks`), колоди (`show/deck-operations.ts`, `slide-ops.ts`), звуки (`soundboard/library-store.ts`), копіювання контенту (`content/copy/*`);
+- функції: AI (`ai-handlers/guard.ts`, `images.ts`), MCP-токени й `/api/mcp`, публікація шаблонів (`templates/publish-service.ts`, `action-service/template.ts`).
+
+Пониження тарифу нічого не видаляє: понад ліміт блокується лише створення нового.
+
+## Клієнт
+
+`lib/api/billing.ts` → `lib/hooks/billing/` (`useBilling`, `useCheckout`, `useBillingPortal`, `useCheckoutReturn`, `usePlanFeature`) → `app/(app)/settings/subscription` + `components/billing/` (`PlanCard`, `CurrentPlanPanel`, `PlanPerkList`, `FeatureLock`). Переліки можливостей карток виводяться з `PLAN_LIMITS`/`PLAN_FEATURES` (`planPerks`), текст — `billing.json`.
+
+**Upsell:** `request()` викликає глобальний `handleApiError`; для 403 з `errorKey` `errors.planLimit|planFeature` він шле подію `plan-upsell`, а `PlanUpsellListener` (`components/billing`, змонтований у `root-document`) показує діалог із перекладеним повідомленням і кнопкою «Переглянути тарифи» → `/settings/subscription`. Окремо на місцях нічого підключати не треба. Налаштування кубиків блокує власні контроли через `FeatureLock`, музика показує ліміт тарифу.
+
+## Env
+
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (резерв; hosted Checkout не потребує), `STRIPE_AUTOMATIC_TAX` (`true` вмикає Stripe Tax у Checkout; ціни інклюзивні), `STRIPE_PORTAL_CONFIGURATION` (необов'язково). Ключі лише в `.env.local`/Vercel, не в git.
+
+## Налаштування Stripe
+
+Ідемпотентний скрипт створює продукти, ціни за `lookup_key` (`hero_monthly`, `hero_yearly`, `legend_monthly`, `legend_yearly`; EUR + `currency_options`) і конфігурацію Customer Portal:
+
+```bash
+pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/billing/setup-stripe.ts
+```
+
+Друкує id конфігурації порталу для `STRIPE_PORTAL_CONFIGURATION`. Спершу — sandbox.
+
+## Локальна перевірка (Stripe CLI)
+
+```bash
+stripe listen --forward-to localhost:3000/api/billing/webhook   # друкує whsec_..., кладемо в STRIPE_WEBHOOK_SECRET
+pnpm build && pnpm start
+```
+
+Сценарії: друга кампанія на Free блокується (діалог upsell) → Checkout Hero (картка 4242…) → вебхук → тариф Hero → друга кампанія створюється; Portal → скасування наприкінці періоду → «Скасовується <дата>»; `stripe trigger customer.subscription.deleted` → знову Free, дані на місці; картка `4000 0000 0000 0341` → `past_due`.
