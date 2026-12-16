@@ -79,7 +79,6 @@ export function PlanCard({
             )}
             {cta !== 'none' && (
                 <Button
-                    className="h-auto min-h-10 whitespace-normal py-2 text-center"
                     variant={current ? 'outline' : 'default'}
                     disabled={current || pending}
                     onClick={onSelect}
