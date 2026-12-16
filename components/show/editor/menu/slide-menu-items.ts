@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 
 import type { ActionsMenuItem } from '@/components/common/entity/ActionsMenu';
-import { isImageSlide } from '@/lib/utils/show/slide-look';
 import type { Slide } from '@/types/show';
 
 export interface SlideMenuActions {
@@ -49,7 +48,8 @@ export function slideMenuItems(
             onSelect: () => actions.duplicate?.(id),
         },
         !!actions.replaceImage &&
-            isImageSlide(slide) && {
+            !!slide.imageUrl &&
+            slide.kind !== 'text' && {
                 label: t('slideMenu.replaceImage'),
                 icon: ImageUp,
                 onSelect: () => opts.pickFile?.(),

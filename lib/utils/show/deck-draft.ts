@@ -85,8 +85,10 @@ function patchSlide(slide: Slide, patch: SlidePatch): Slide {
     for (const key of Object.keys(patch))
         if (next[key] === undefined || next[key] === '') delete next[key];
 
-    if (!patch.hidden) delete next.hidden;
-    else next.hidden = true;
+    if ('hidden' in patch) {
+        if (patch.hidden) next.hidden = true;
+        else delete next.hidden;
+    }
 
     if ((next.fit as string) === 'contain') delete next.fit;
 

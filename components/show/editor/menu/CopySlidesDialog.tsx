@@ -87,6 +87,11 @@ function CopyForm({
                             label: `${d.title} (${d.slideCount})`,
                         }))}
                 />
+                {decks.every((d) => d.id === source.deckId) && (
+                    <p className="text-sm text-hud-muted">
+                        {t('copySlides.none')}
+                    </p>
+                )}
                 <p className="hud-label">{t('copySlides.slides')}</p>
                 <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
                     {source.slides.map((slide, i) => (

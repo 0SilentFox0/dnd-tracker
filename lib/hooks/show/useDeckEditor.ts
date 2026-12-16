@@ -176,13 +176,21 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
             let puzzle = current.puzzle;
 
             if (puzzle) {
-                const size =
-                    typeof source === 'string'
-                        ? await loadImage(imageUrl).then((img) => ({
-                              width: img.naturalWidth,
-                              height: img.naturalHeight,
-                          }))
-                        : await imageSizeOf(source);
+                let size: { width: number; height: number };
+
+                try {
+                    size =
+                        typeof source === 'string'
+                            ? await loadImage(imageUrl).then((img) => ({
+                                  width: img.naturalWidth,
+                                  height: img.naturalHeight,
+                              }))
+                            : await imageSizeOf(source);
+                } catch {
+                    void notify(t('errors.action'));
+
+                    return;
+                }
 
                 const fit = fitWithin(
                     size.width,
@@ -203,7 +211,7 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
                 patch: { imageUrl, ...(puzzle && { puzzle }) },
             });
         },
-        [draft.slides, upload]
+        [draft.slides, upload, notify, t]
     );
 
     const fail = (e: unknown) => {

@@ -41,7 +41,7 @@ export function SlideCanvas({
                     <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--palette-art-shadow)_75%,transparent)] px-1 text-[var(--stage-ink)]">
                         <HudIconButton
                             aria-label={t('workspace.prev')}
-                            className="size-7 text-[var(--stage-ink)]"
+                            className="text-[var(--stage-ink)]"
                             disabled={index <= 0}
                             onClick={() => onStep(-1)}
                         >
@@ -55,7 +55,7 @@ export function SlideCanvas({
                         </span>
                         <HudIconButton
                             aria-label={t('workspace.next')}
-                            className="size-7 text-[var(--stage-ink)]"
+                            className="text-[var(--stage-ink)]"
                             disabled={index >= count - 1}
                             onClick={() => onStep(1)}
                         >

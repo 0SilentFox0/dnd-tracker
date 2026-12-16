@@ -5,10 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ShowPageClient } from '../page-client';
 
-import { playerShowView, toClientShow } from '@/lib/utils/show/player-view';
-
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithConfirm as render } from '@/lib/i18n/test/render-uk';
+import { playerShowView, toClientShow } from '@/lib/utils/show/player-view';
 import show from '@/messages/uk/show.json';
 
 enableRealIntl();

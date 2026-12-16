@@ -6,6 +6,7 @@ import { Lock, Music } from 'lucide-react';
 import { HudPill } from '@/components/hud/page';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { Disclosure } from '@/components/ui/disclosure';
+import { nextVisibleSlide } from '@/lib/utils/show/slide-nav';
 import type { ShowState, SlideDeck } from '@/types/show';
 
 export function ShowNowCard({
@@ -23,7 +24,7 @@ export function ShowNowCard({
 
     const current = at >= 0 ? deck?.slides[at] : undefined;
 
-    const following = at >= 0 ? deck?.slides[at + 1] : undefined;
+    const following = at >= 0 && deck ? nextVisibleSlide(deck.slides, at) : undefined;
 
     if (!show?.deckId || !slide)
         return (

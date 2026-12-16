@@ -127,7 +127,7 @@ export function AddSlidesMenu({
                         type="button"
                         variant="ghost"
                         disabled={full}
-                        className="aspect-video h-auto w-full flex-col gap-1 rounded-lg border border-dashed border-hud-rule text-hud-muted hover:border-hud-accent hover:text-hud-ink focus-visible:border-hud-accent"
+                        className="aspect-video w-full [&]:h-auto flex-col gap-1 rounded-lg border border-dashed border-hud-rule text-hud-muted hover:border-hud-accent hover:text-hud-ink focus-visible:border-hud-accent"
                     >
                         <Plus className="size-5" />
                         {t('workspace.add')}

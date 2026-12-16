@@ -7,13 +7,13 @@ import {
     commandNeedsLibrary,
 } from '@/lib/utils/audio/audio-command';
 import { clamp } from '@/lib/utils/common/clamp';
-import { sameSlideContent, samePuzzleSpec } from '@/lib/utils/show/same-slide';
+import { initPuzzle } from '@/lib/utils/puzzle/puzzle-command';
+import { samePuzzleSpec,sameSlideContent } from '@/lib/utils/show/same-slide';
 import {
     firstVisibleIndex,
     nextVisibleSlide,
     stepIndex,
 } from '@/lib/utils/show/slide-nav';
-import { initPuzzle } from '@/lib/utils/puzzle/puzzle-command';
 import type { BattleAudioState } from '@/types/audio';
 import type { Result } from '@/types/common';
 import type {

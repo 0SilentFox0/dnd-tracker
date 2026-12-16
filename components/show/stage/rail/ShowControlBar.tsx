@@ -6,6 +6,7 @@ import './show-console.css';
 import { ShowDeckStrip } from '@/components/show/stage/ShowDeckStrip';
 import { ShowTransport } from '@/components/show/stage/ShowTransport';
 import { Button } from '@/components/ui/button';
+import { useCoarsePointer } from '@/lib/hooks/common';
 import type { ShowControl } from '@/lib/hooks/show';
 import type { ShowState } from '@/types/show';
 
@@ -24,6 +25,8 @@ export function ShowControlBar({
 }) {
     const t = useTranslations('show');
 
+    const coarse = useCoarsePointer();
+
     if (compact)
         return (
             <div
@@ -34,6 +37,7 @@ export function ShowControlBar({
                     campaignId={campaignId}
                     show={show}
                     control={control}
+                    size={coarse ? 'lg' : 'sm'}
                 />
                 <Button variant="outline" onClick={onOpenPanel}>
                     {t('rail.open')}

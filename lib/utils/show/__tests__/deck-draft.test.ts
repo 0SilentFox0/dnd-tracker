@@ -320,6 +320,45 @@ describe('puzzle-слайд', () => {
             expect('kenBurns' in next).toBe(false);
         });
 
+        it('update without hidden or look keys keeps them', () => {
+            const look = {
+                ...s('a'),
+                hidden: true as const,
+                fit: 'cover' as const,
+                focus: { x: 0.1, y: 0.1 },
+                kenBurns: 'in' as const,
+                captionStyle: { pos: 'top' as const },
+                notes: 'n',
+            };
+
+            const next = deckDraftReducer(
+                { title: 'Т', slides: [look] },
+                { type: 'update', id: 'a', patch: { title: 'x' } }
+            ).slides[0];
+
+            expect(next).toEqual({ ...look, title: 'x' });
+        });
+
+        it('hidden:true sets and hidden:false removes the flag', () => {
+            const base = { title: 'Т', slides: [s('a')] };
+
+            const hidden = deckDraftReducer(base, {
+                type: 'update',
+                id: 'a',
+                patch: { hidden: true },
+            });
+
+            expect(hidden.slides[0].hidden).toBe(true);
+
+            const shown = deckDraftReducer(hidden, {
+                type: 'update',
+                id: 'a',
+                patch: { hidden: false },
+            });
+
+            expect('hidden' in shown.slides[0]).toBe(false);
+        });
+
         it('sameDraft detects a notes change', () => {
             expect(
                 sameDraft(draft, {

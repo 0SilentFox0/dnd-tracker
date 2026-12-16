@@ -120,7 +120,7 @@ export function SlideFieldsSection({
                 </>
             ) : (
                 !live && (
-                    <div className="aspect-video w-full overflow-hidden rounded-sm bg-black">
+                    <div className="aspect-video w-full overflow-hidden rounded-sm bg-[var(--palette-art-shadow)]">
                         <OptimizedImage
                             src={slide.imageUrl ?? ''}
                             alt=""
