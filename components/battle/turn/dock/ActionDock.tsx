@@ -151,7 +151,7 @@ export function ActionDock({
             <ActionButtonDefs />
             {children && (
                 <div
-                    className={`${HUD_FRAME_PANEL} mb-2 w-[460px] max-w-full self-end text-base empty:hidden`}
+                    className={`${HUD_FRAME_PANEL} mb-2 w-[460px] max-w-full self-end overflow-hidden px-6 pt-3 pb-6 text-base break-words empty:hidden`}
                 >
                     {children}
                 </div>
