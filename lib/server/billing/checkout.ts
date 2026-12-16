@@ -6,7 +6,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     type BillingInterval,
     type PaidPlanId,
-    PRICE_CURRENCIES,
+    parsePriceCurrency,
     type PriceCurrency,
     priceLookupKey,
 } from '@/lib/constants/plans';
@@ -71,11 +71,7 @@ async function customerCurrency(
 ): Promise<PriceCurrency | null> {
     const customer = await stripe.customers.retrieve(stripeCustomerId);
 
-    if (customer.deleted || !customer.currency) return null;
-
-    return (PRICE_CURRENCIES as readonly string[]).includes(customer.currency)
-        ? (customer.currency as PriceCurrency)
-        : null;
+    return customer.deleted ? null : parsePriceCurrency(customer.currency);
 }
 
 async function expirePreviousSession(

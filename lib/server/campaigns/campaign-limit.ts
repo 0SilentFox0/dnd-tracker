@@ -20,13 +20,19 @@ export interface CampaignLimitStatus {
     billing: boolean;
 }
 
-export async function getCampaignLimitStatus(
-    userId: string
-): Promise<CampaignLimitStatus> {
+const loadQuota = async (userId: string) => {
     const [plan, owned] = await Promise.all([
         getUserPlan(userId),
         countOwnedCampaigns(userId),
     ]);
+
+    return { plan, owned };
+};
+
+export async function getCampaignLimitStatus(
+    userId: string
+): Promise<CampaignLimitStatus> {
+    const { plan, owned } = await loadQuota(userId);
 
     const limit = limitsOf(plan).campaigns;
 
@@ -36,11 +42,9 @@ export async function getCampaignLimitStatus(
 export async function canCreateCampaign(userId: string): Promise<boolean> {
     return (await getCampaignLimitStatus(userId)).allowed;
 }
+
 export async function assertCanCreateCampaign(userId: string): Promise<void> {
-    const [plan, owned] = await Promise.all([
-        getUserPlan(userId),
-        countOwnedCampaigns(userId),
-    ]);
+    const { plan, owned } = await loadQuota(userId);
 
     assertLimit(plan, 'campaigns', owned);
 }

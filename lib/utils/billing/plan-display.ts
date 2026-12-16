@@ -1,6 +1,5 @@
 import {
     type BillingInterval,
-    PAID_PLAN_IDS,
     type PaidPlanId,
     PLAN_FEATURE_KEYS,
     PLAN_FEATURES,
@@ -89,9 +88,6 @@ export const compareValue = (
     row: CompareRow
 ): number | boolean =>
     row.kind === 'limit' ? PLAN_LIMITS[plan][row.key] : PLAN_FEATURES[plan][row.key];
-
-export const isPaidPlan = (plan: PlanId): plan is PaidPlanId =>
-    (PAID_PLAN_IDS as readonly string[]).includes(plan);
 
 /** Default display currency; the page sends the shown one to Checkout unless the customer already has one. */
 export function currencyForTimeZone(timeZone: string | undefined): PriceCurrency {

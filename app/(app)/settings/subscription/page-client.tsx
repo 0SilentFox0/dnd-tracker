@@ -23,9 +23,9 @@ import {
     useCheckout,
     useCheckoutReturn,
 } from '@/lib/hooks/billing';
+import { isPaidPlan } from '@/lib/utils/billing/plan';
 import {
     currencyForTimeZone,
-    isPaidPlan,
     yearlySavedMonths,
 } from '@/lib/utils/billing/plan-display';
 import type { BillingState } from '@/types/billing';

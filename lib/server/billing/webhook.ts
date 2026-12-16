@@ -4,7 +4,11 @@ import type Stripe from 'stripe';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { getStripe, getWebhookSecret } from '@/lib/server/billing/stripe';
+import {
+    getStripe,
+    getWebhookSecret,
+    isStripeNotFound,
+} from '@/lib/server/billing/stripe';
 import { syncSubscription } from '@/lib/server/billing/sync';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { logger } from '@/lib/utils/common/logger';
@@ -34,7 +38,7 @@ async function freshSubscription(
     try {
         return await getStripe().subscriptions.retrieve(sub.id);
     } catch (error) {
-        if ((error as { statusCode?: number }).statusCode === 404) return sub;
+        if (isStripeNotFound(error)) return sub;
 
         throw error;
     }

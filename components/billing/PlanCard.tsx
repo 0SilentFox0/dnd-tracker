@@ -10,7 +10,8 @@ import {
     TRIAL_DAYS,
 } from '@/lib/constants/plans';
 import { cn } from '@/lib/utils';
-import { isPaidPlan, priceMajor } from '@/lib/utils/billing/plan-display';
+import { isPaidPlan } from '@/lib/utils/billing/plan';
+import { priceMajor } from '@/lib/utils/billing/plan-display';
 
 export type PlanCta = 'trial' | 'upgrade' | 'portal' | 'current' | 'none';
 

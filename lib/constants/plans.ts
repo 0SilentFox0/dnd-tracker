@@ -129,6 +129,13 @@ export const PRICE_CURRENCIES = ['eur', 'usd', 'pln'] as const;
 
 export type PriceCurrency = (typeof PRICE_CURRENCIES)[number];
 
+export const parsePriceCurrency = (
+    value: string | null | undefined
+): PriceCurrency | null =>
+    (PRICE_CURRENCIES as readonly string[]).includes(value ?? '')
+        ? (value as PriceCurrency)
+        : null;
+
 /** Minor units; EUR is the base currency, the others are Stripe `currency_options`. */
 export const PLAN_PRICES: Record<
     PaidPlanId,

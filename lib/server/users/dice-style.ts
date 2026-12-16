@@ -172,11 +172,11 @@ export async function getCampaignDiceStyles(
 
         if (!style) continue;
 
-        const custom =
+        const locked =
             !isStandardDiceStyle(style) &&
             !hasFeature(plans.get(u.id) ?? 'free', 'customDice');
 
-        if (!custom) styles[u.id] = style;
+        if (!locked) styles[u.id] = style;
     }
 
     return { dmUserId: campaign.dmUserId, styles };

@@ -3,7 +3,7 @@ import type Stripe from 'stripe';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { getStripe } from '@/lib/server/billing/stripe';
+import { getStripe, isStripeNotFound } from '@/lib/server/billing/stripe';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { logger } from '@/lib/utils/common/logger';
 
@@ -50,8 +50,7 @@ export async function cancelUserSubscriptions(userId: string): Promise<void> {
             try {
                 await stripe.subscriptions.cancel(sub.id);
             } catch (error) {
-                if ((error as { statusCode?: number }).statusCode === 404)
-                    continue;
+                if (isStripeNotFound(error)) continue;
 
                 throw error;
             }

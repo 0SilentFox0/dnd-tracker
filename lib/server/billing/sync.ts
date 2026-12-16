@@ -8,6 +8,7 @@ import {
 import { prisma } from '@/lib/db';
 import { listCustomerSubscriptions } from '@/lib/server/billing/customer-subscriptions';
 import { getStripe } from '@/lib/server/billing/stripe';
+import { isLiveStatus } from '@/lib/utils/billing/plan';
 import { logger } from '@/lib/utils/common/logger';
 
 const customerIdOf = (sub: Stripe.Subscription): string =>
@@ -28,9 +29,6 @@ async function resolveUserId(sub: Stripe.Subscription): Promise<string | null> {
 
     return bound?.userId ?? claimed;
 }
-
-const isLiveStatus = (status: string): boolean =>
-    (ACTIVE_SUBSCRIPTION_STATUSES as readonly string[]).includes(status);
 
 /** A second live subscription is always a mistake (double checkout); the older one wins. */
 async function cancelDuplicateSubscriptions(

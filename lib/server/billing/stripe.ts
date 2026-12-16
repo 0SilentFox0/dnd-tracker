@@ -11,6 +11,9 @@ export class BillingNotConfiguredError extends ContentError {
     }
 }
 
+export const isStripeNotFound = (error: unknown): boolean =>
+    (error as { statusCode?: number }).statusCode === 404;
+
 let client: Stripe | null = null;
 
 export function getStripe(): Stripe {

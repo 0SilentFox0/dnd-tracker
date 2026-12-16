@@ -3,6 +3,8 @@ import {
     type BillingMode,
     OPEN_FEATURES,
     OPEN_LIMITS,
+    PAID_PLAN_IDS,
+    type PaidPlanId,
     PAST_DUE_GRACE_DAYS,
     PLAN_FEATURE_KEYS,
     PLAN_FEATURES,
@@ -29,14 +31,14 @@ export interface GrantLike {
 
 export type PlanSource = 'subscription' | 'grant' | 'free' | 'admin';
 
-const isPaidPlan = (plan: string): plan is Exclude<PlanId, 'free'> =>
-    plan === 'hero' || plan === 'legend';
+export const isPaidPlan = (plan: string): plan is PaidPlanId =>
+    (PAID_PLAN_IDS as readonly string[]).includes(plan);
 
 export const isGrantActive = (grant: GrantLike, now: Date): boolean =>
     isPaidPlan(grant.plan) &&
     (grant.expiresAt === null || grant.expiresAt.getTime() > now.getTime());
 
-const isLive = (status: string): boolean =>
+export const isLiveStatus = (status: string): boolean =>
     (ACTIVE_SUBSCRIPTION_STATUSES as readonly string[]).includes(status);
 
 export function resolvePlan(
@@ -46,7 +48,7 @@ export function resolvePlan(
     let best: PlanId = 'free';
 
     for (const sub of subscriptions) {
-        if (!isPaidPlan(sub.plan) || !isLive(sub.status)) continue;
+        if (!isPaidPlan(sub.plan) || !isLiveStatus(sub.status)) continue;
 
         // a missed renewal webhook must not grant access forever; past_due gets a bounded retry window
         const grace = sub.status === 'past_due' ? PAST_DUE_GRACE_DAYS * DAY_MS : 0;

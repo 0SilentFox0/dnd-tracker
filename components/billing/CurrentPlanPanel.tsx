@@ -3,7 +3,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { FormAlert } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { UNLIMITED } from '@/lib/constants/plans';
-import { isPaidPlan } from '@/lib/utils/billing/plan-display';
+import { isPaidPlan } from '@/lib/utils/billing/plan';
 import type { BillingState } from '@/types/billing';
 
 export function CurrentPlanPanel({
@@ -17,11 +17,14 @@ export function CurrentPlanPanel({
 
     const format = useFormatter();
 
+    const formatDate = (iso: string) =>
+        format.dateTime(new Date(iso), { dateStyle: 'medium' });
+
     const date = billing.currentPeriodEnd
-        ? format.dateTime(new Date(billing.currentPeriodEnd), {
-              dateStyle: 'medium',
-          })
+        ? formatDate(billing.currentPeriodEnd)
         : '';
+
+    const planName = t(`plans.${billing.plan}.name`);
 
     const paid =
         billing.mode === 'on' &&
@@ -32,30 +35,25 @@ export function CurrentPlanPanel({
         billing.source === 'grant' && billing.grant
             ? billing.grant.expiresAt
                 ? t('current.grantedUntil', {
-                      plan: t(`plans.${billing.plan}.name`),
-                      date: format.dateTime(new Date(billing.grant.expiresAt), {
-                          dateStyle: 'medium',
-                      }),
+                      plan: planName,
+                      date: formatDate(billing.grant.expiresAt),
                   })
-                : t('current.grantedForever', {
-                      plan: t(`plans.${billing.plan}.name`),
-                  })
+                : t('current.grantedForever', { plan: planName })
             : null;
 
     const statusLine =
         billing.source === 'admin'
-        ? t('current.admin')
-        : granted
-          ? granted
-          : billing.mode === 'off'
-          ? t('current.open')
-          : !paid
-          ? t('current.free')
-          : billing.cancelAtPeriodEnd
-            ? t('current.cancelsOn', { date })
-            : billing.status === 'trialing'
-              ? t('current.trialing', { date })
-              : t('current.active', { date });
+            ? t('current.admin')
+            : (granted ??
+              (billing.mode === 'off'
+                  ? t('current.open')
+                  : !paid
+                    ? t('current.free')
+                    : billing.cancelAtPeriodEnd
+                      ? t('current.cancelsOn', { date })
+                      : billing.status === 'trialing'
+                        ? t('current.trialing', { date })
+                        : t('current.active', { date })));
 
     return (
         <div className="ds-panel space-y-3 p-5">
@@ -63,7 +61,7 @@ export function CurrentPlanPanel({
                 <div>
                     <p className="hud-label">{t('current.title')}</p>
                     <p className="hud-sc text-2xl text-hud-accent-fg">
-                        {t(`plans.${billing.plan}.name`)}
+                        {planName}
                     </p>
                     <p className="text-sm text-hud-muted">{statusLine}</p>
                 </div>
