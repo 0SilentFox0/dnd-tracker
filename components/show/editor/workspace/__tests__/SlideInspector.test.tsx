@@ -127,6 +127,48 @@ describe('SlideInspector', () => {
         });
     });
 
+    it('dialog stages look and hidden: Cancel dispatches nothing, Done applies them', () => {
+        const { dispatch, close } = setup('dialog');
+
+        const hide = () =>
+            fireEvent.click(
+                screen.getByRole('switch', { name: 'showEditor.during.hidden' })
+            );
+
+        hide();
+        fireEvent.click(
+            screen.getByRole('radio', { name: 'showEditor.look.fit.cover' })
+        );
+
+        expect(
+            screen
+                .getByRole('switch', { name: 'showEditor.during.hidden' })
+                .getAttribute('aria-checked')
+        ).toBe('true');
+
+        fireEvent.click(screen.getByText('common.actions.cancel'));
+
+        expect(dispatch).not.toHaveBeenCalled();
+        expect(close).toHaveBeenCalled();
+
+        cleanup();
+
+        const second = setup('dialog');
+
+        hide();
+        fireEvent.click(
+            screen.getByRole('radio', { name: 'showEditor.look.fit.cover' })
+        );
+        fireEvent.click(screen.getByText('show.slideDialog.done'));
+
+        expect(second.dispatch).toHaveBeenCalledTimes(1);
+        expect(second.dispatch).toHaveBeenCalledWith({
+            type: 'update',
+            id: 's1',
+            patch: expect.objectContaining({ hidden: true, fit: 'cover' }),
+        });
+    });
+
     it('hide switch dispatches hidden', () => {
         const { dispatch } = setup('panel');
 

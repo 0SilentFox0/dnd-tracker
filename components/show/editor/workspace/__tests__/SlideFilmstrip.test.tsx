@@ -71,6 +71,23 @@ describe('SlideFilmstrip', () => {
         expect(screen.queryByRole('menu')).toBeNull();
     });
 
+    it('alt+arrow on a focused unselected thumb moves that slide, not the selected one', () => {
+        const actions = setup('a', 'vertical');
+
+        const items = screen.getAllByRole('listitem');
+
+        const main = items[1].querySelector('button')!;
+
+        fireEvent.keyDown(main, { key: 'ArrowUp', altKey: true });
+
+        expect(actions.dispatch).toHaveBeenCalledTimes(1);
+        expect(actions.dispatch).toHaveBeenCalledWith({
+            type: 'move',
+            id: 'b',
+            dir: -1,
+        });
+    });
+
     it('renders number, title and track badge', () => {
         setup();
 

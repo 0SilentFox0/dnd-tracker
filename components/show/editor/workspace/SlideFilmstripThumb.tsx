@@ -70,12 +70,10 @@ export function SlideFilmstripThumb({
 
         moved.current = true;
 
-        if (e.target !== e.currentTarget.querySelector('button')) {
-            e.preventDefault();
-            e.stopPropagation();
-            actions.move(slide.id, e.key === 'ArrowUp' ? -1 : 1);
-            e.currentTarget.querySelector('button')?.focus();
-        }
+        e.preventDefault();
+        e.stopPropagation();
+        actions.move(slide.id, e.key === 'ArrowUp' ? -1 : 1);
+        e.currentTarget.querySelector('button')?.focus();
     };
 
     return (

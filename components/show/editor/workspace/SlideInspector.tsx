@@ -17,7 +17,7 @@ import type { SlideMenuActions } from '../menu/slide-menu-items';
 import { SlideMenu } from '../menu/SlideMenu';
 
 import { Button } from '@/components/ui/button';
-import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
+import type { DeckDraftAction, SlidePatch } from '@/lib/utils/show/deck-draft';
 import type { Slide } from '@/types/show';
 
 export interface SlideInspectorProps {
@@ -63,11 +63,22 @@ function InspectorForm({
             });
     };
 
+    const [staged, setStaged] = useState<SlidePatch>({});
+
+    const shown: Slide = live ? slide : { ...slide, ...staged };
+
+    const dispatchLook: Dispatch<DeckDraftAction> = (action) => {
+        if (live || action.type !== 'update' || action.id !== slide.id)
+            return actions.dispatch(action);
+
+        setStaged((prev) => ({ ...prev, ...action.patch }));
+    };
+
     const done = () => {
         actions.dispatch({
             type: 'update',
             id: slide.id,
-            patch: toPatch(fields, isText),
+            patch: { ...staged, ...toPatch(fields, isText) },
         });
         actions.close();
     };
@@ -87,13 +98,13 @@ function InspectorForm({
                 set={set}
                 live={live}
             />
-            <SlideLookSection slide={slide} dispatch={actions.dispatch} />
+            <SlideLookSection slide={shown} dispatch={dispatchLook} />
             <SlideNotesField
-                slide={slide}
+                slide={shown}
                 notes={fields.notes}
                 onNotesChange={(notes) => set({ notes })}
                 onHiddenChange={(hidden) =>
-                    actions.dispatch({
+                    dispatchLook({
                         type: 'update',
                         id: slide.id,
                         patch: { hidden },
