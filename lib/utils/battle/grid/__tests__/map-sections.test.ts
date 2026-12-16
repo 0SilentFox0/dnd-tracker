@@ -17,16 +17,21 @@ const find = (f: typeof base, id: string) =>
     battleMapSections(f).find((s) => s.id === id);
 
 describe('battleMapSections', () => {
-    it('enables core sections and hides mode/motion by default', () => {
+    it('enables core sections and hides mode by default', () => {
         const list = battleMapSections(base);
 
         expect(find(base, 'mode')?.status).toBe('hidden');
-        expect(find(base, 'motion')?.status).toBe('hidden');
         expect(
             list
-                .filter((s) => s.id !== 'mode' && s.id !== 'motion')
+                .filter((s) => s.id !== 'mode')
                 .every((s) => s.status === 'enabled')
         ).toBe(true);
+    });
+
+    it('has no motion section', () => {
+        expect(battleMapSections(base).map((s) => s.id)).not.toContain(
+            'motion'
+        );
     });
 
     it('disables edges on touch but keeps cells', () => {
@@ -52,11 +57,10 @@ describe('battleMapSections', () => {
         });
     });
 
-    it('enables mode and motion when available', () => {
-        const f = { ...base, hasModes: true, hasMotion: true };
-
-        expect(find(f, 'mode')?.status).toBe('enabled');
-        expect(find(f, 'motion')?.status).toBe('enabled');
+    it('enables mode when available', () => {
+        expect(find({ ...base, hasModes: true }, 'mode')?.status).toBe(
+            'enabled'
+        );
     });
 });
 
@@ -75,6 +79,19 @@ describe('look section', () => {
         expect(find({ ...base, modeActive: true }, 'look')?.status).toBe(
             'hidden'
         );
+    });
+
+    it('stays enabled in a mode when motion is available', () => {
+        expect(
+            find({ ...base, modeActive: true, hasMotion: true }, 'look')?.status
+        ).toBe('enabled');
+    });
+
+    it('is hidden in a mode without motion', () => {
+        expect(
+            find({ ...base, modeActive: true, hasMotion: false }, 'look')
+                ?.status
+        ).toBe('hidden');
     });
 });
 

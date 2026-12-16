@@ -24,6 +24,7 @@ function fakeLook(patch: Partial<LookTools> = {}) {
         pickFloor: vi.fn(),
         pickWall: vi.fn(),
         reset: vi.fn(),
+        fillAll: vi.fn(),
         clickZone: vi.fn(),
         clickLight: vi.fn(),
         light: {
@@ -88,14 +89,56 @@ describe('LookPanel', () => {
         expect(queryByRole('button', { name: 'Лава · 1' })).toBeNull();
     });
 
-    it('brush scope is visible only on the floor tab', () => {
-        const { getByRole, queryByRole } = setup(fakeLook());
+    it('has a single top-level radiogroup', () => {
+        const { getByRole, queryAllByRole } = setup(fakeLook());
 
-        expect(queryByRole('radio', { name: 'Вся карта' })).toBeTruthy();
+        expect(getByRole('radiogroup', { name: 'Вигляд' })).toBeTruthy();
+        expect(queryAllByRole('radiogroup')).toHaveLength(2);
 
         fireEvent.click(getByRole('radio', { name: 'Стіни' }));
 
-        expect(queryByRole('radio', { name: 'Вся карта' })).toBeNull();
+        expect(queryAllByRole('radiogroup')).toHaveLength(1);
+    });
+
+    it('the brush group has two options and a proper name', () => {
+        const { getByRole } = setup(fakeLook());
+
+        const group = getByRole('radiogroup', { name: 'Пензель' });
+
+        expect(
+            [...group.querySelectorAll('[role="radio"]')].map(
+                (r) => r.textContent
+            )
+        ).toEqual(['Клітинка', 'Зона']);
+    });
+
+    it('fill-all calls fillAll and is disabled when there is nothing to change', () => {
+        const look = fakeLook({ fillAll: vi.fn() });
+
+        const { getByRole, unmount } = setup(look);
+
+        const btn = getByRole('button', { name: 'Залити всю карту' });
+
+        expect((btn as HTMLButtonElement).disabled).toBe(true);
+
+        unmount();
+
+        const other = fakeLook({ fillAll: vi.fn(), floor: 4 });
+
+        const next = setup(other);
+
+        fireEvent.click(next.getByRole('button', { name: 'Залити всю карту' }));
+
+        expect(other.fillAll).toHaveBeenCalledTimes(1);
+    });
+
+    it('walls and lamps have no brush', () => {
+        const { getByRole, queryByRole } = setup(fakeLook());
+
+        fireEvent.click(getByRole('radio', { name: 'Стіни' }));
+
+        expect(queryByRole('radiogroup', { name: 'Пензель' })).toBeNull();
+        expect(queryByRole('button', { name: 'Залити всю карту' })).toBeNull();
     });
 
     it('клік по плитці підлоги викликає pickFloor', () => {
@@ -121,14 +164,14 @@ describe('LookPanel', () => {
         expect(look.pickFloor).not.toHaveBeenCalled();
     });
 
-    it('пензель обирається сегментом, «Вся карта» серед варіантів', () => {
+    it('пензель обирається сегментом', () => {
         const look = fakeLook();
 
         const { getByRole } = setup(look);
 
-        fireEvent.click(getByRole('radio', { name: 'Вся карта' }));
+        fireEvent.click(getByRole('radio', { name: 'Зона' }));
 
-        expect(look.setBrush).toHaveBeenCalledWith('all');
+        expect(look.setBrush).toHaveBeenCalledWith('zone');
     });
 
     it('пресети світла лише в режимі «light», а текстур там немає', () => {

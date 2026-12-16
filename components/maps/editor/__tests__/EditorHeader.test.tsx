@@ -10,9 +10,7 @@ vi.mock('next-intl', () => ({
 
 afterEach(cleanup);
 
-function setup(over: { tileDirty?: boolean; tilePending?: boolean } = {}) {
-    const tileSave = vi.fn();
-
+function setup() {
     render(
         <EditorHeader
             campaignId="c1"
@@ -27,26 +25,6 @@ function setup(over: { tileDirty?: boolean; tilePending?: boolean } = {}) {
                     },
                 } as never
             }
-            workspace={
-                {
-                    tileEditor: {
-                        canUndo: true,
-                        canRedo: true,
-                        undo: vi.fn(),
-                        redo: vi.fn(),
-                        isDirty: over.tileDirty ?? true,
-                    },
-                    paintingTiles: true,
-                    paintingArt: false,
-                } as never
-            }
-            tileSave={
-                {
-                    save: tileSave,
-                    isPending: over.tilePending ?? false,
-                    isError: false,
-                } as never
-            }
             art={
                 {
                     editor: { active: false, isDirty: false },
@@ -55,37 +33,23 @@ function setup(over: { tileDirty?: boolean; tilePending?: boolean } = {}) {
             }
         />
     );
-
-    return tileSave;
 }
 
 describe('EditorHeader', () => {
-    it('labels undo and redo distinctly from cancel', () => {
+    it('labels the main save button as saving the map', () => {
         setup();
 
         expect(
-            screen.getByRole('button', { name: 'maps.editor.tiles.undo' })
-        ).toBeTruthy();
-        expect(
-            screen.getByRole('button', { name: 'maps.editor.tiles.redo' })
+            screen.getByRole('button', { name: 'maps.editor.saveMap' })
         ).toBeTruthy();
     });
 
-    it('disables the objects save button while clean', () => {
-        setup({ tileDirty: false });
+    it('has no tile save, undo or redo buttons', () => {
+        setup();
 
-        const btn = screen.getByRole('button', {
-            name: 'maps.editor.tiles.save',
-        });
-
-        expect((btn as HTMLButtonElement).disabled).toBe(true);
-    });
-
-    it('marks the objects save button busy while saving', () => {
-        setup({ tilePending: true });
-
-        expect(
-            document.querySelector('button[data-status="saving"]')
-        ).toBeTruthy();
+        for (const key of ['tiles.save', 'tiles.undo', 'tiles.redo'])
+            expect(
+                screen.queryByRole('button', { name: `maps.editor.${key}` })
+            ).toBeNull();
     });
 });

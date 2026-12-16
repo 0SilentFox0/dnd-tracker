@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 
 import { ArtPanel } from './art/ArtPanel';
-import { PANEL_ICONS, panelsFor } from './editor-icons';
+import { MODE_LABEL_KEY, PANEL_ICONS } from './editor-icons';
+import { EditorModeTabs } from './EditorModeTabs';
 import { TilePalettePanel } from './TilePalettePanel';
 import { UvttImportSection } from './UvttImportSection';
 import { useWorkbenchAside } from './workbench-aside';
@@ -22,27 +23,98 @@ import {
     MapToolTabs,
     type ToolTabGroup,
 } from '@/components/battle/setup/map/shared/MapToolTabs';
+import { Button } from '@/components/ui/button';
+import { SaveButton } from '@/components/ui/save-button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
-import type {
-    EditorGenerator,
-    EditorPanel,
+import {
+    type EditorGenerator,
+    type EditorMode,
+    type EditorPanel,
+    panelsForMode,
     useMapArtEditor,
     useMapArtSave,
     useMapEditorDraft,
     useMapEditorWorkspace,
+    useTileSave,
     useUvttImport,
 } from '@/lib/hooks/battle-maps';
+import { type SaveStatus, usePendingSaveStatus } from '@/lib/hooks/common';
+
+function ModeActions({
+    mode,
+    artActive,
+    history,
+    tiles,
+}: {
+    mode: EditorMode;
+    artActive: boolean;
+    history: {
+        canUndo: boolean;
+        canRedo: boolean;
+        undo: () => void;
+        redo: () => void;
+    };
+    tiles: { status: SaveStatus; dirty: boolean; onSave: () => void };
+}) {
+    const t = useTranslations('maps.editor');
+
+    const tTiles = useTranslations('maps.editor.tiles');
+
+    if (mode === 'map' || (mode === 'art' && !artActive)) return null;
+
+    return (
+        <div className="mt-2 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+                <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={!history.canUndo}
+                    onClick={history.undo}
+                >
+                    {tTiles('undo')}
+                </Button>
+                <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={!history.canRedo}
+                    onClick={history.redo}
+                >
+                    {tTiles('redo')}
+                </Button>
+                {mode === 'objects' && (
+                    <SaveButton
+                        type="button"
+                        size="sm"
+                        status={tiles.status}
+                        label={tTiles('save')}
+                        dirty={tiles.dirty}
+                        onClick={tiles.onSave}
+                    />
+                )}
+            </div>
+            {mode === 'objects' && (
+                <p className="text-xs text-hud-muted">
+                    {t('modes.objectsHint')}
+                </p>
+            )}
+        </div>
+    );
+}
 
 export function EditorSidebar({
     draft,
     workspace,
     uvtt,
+    tileSave,
     art,
     onSelectPanel,
 }: {
     draft: ReturnType<typeof useMapEditorDraft>;
     workspace: ReturnType<typeof useMapEditorWorkspace>;
     uvtt: ReturnType<typeof useUvttImport>;
+    tileSave: ReturnType<typeof useTileSave>;
     art: {
         editor: ReturnType<typeof useMapArtEditor>;
         save: ReturnType<typeof useMapArtSave>;
@@ -55,30 +127,30 @@ export function EditorSidebar({
 
     const { editor } = draft;
 
-    const { panel } = workspace;
+    const { panel, mode, tileEditor } = workspace;
 
     const hex = editor.state.grid === 'hex';
 
-    const panels = panelsFor({ hex, artActive: art.editor.active });
-
-    const item = (id: EditorPanel) => ({
-        id,
-        label: t(`panels.${id}`),
-        icon: PANEL_ICONS[id],
-    });
+    const panels = panelsForMode({ hex, artActive: art.editor.active, mode });
 
     const groups: ToolTabGroup[] = [
         {
-            key: 'map',
-            label: t('groups.map'),
-            items: panels.filter((p) => p === 'background').map(item),
-        },
-        {
-            key: 'paint',
-            label: t('groups.paint'),
-            items: panels.filter((p) => p !== 'background').map(item),
+            key: mode,
+            label: t(MODE_LABEL_KEY[mode]),
+            items: panels.map((id) => ({
+                id,
+                label: t(`panels.${id}`),
+                icon: PANEL_ICONS[id],
+            })),
         },
     ];
+
+    const tileStatus = usePendingSaveStatus({
+        isPending: tileSave.isPending,
+        failed: tileSave.isError,
+    });
+
+    const scrollRoot = useWorkbenchAside();
 
     return (
         <Tabs
@@ -86,13 +158,35 @@ export function EditorSidebar({
             onValueChange={(value) => onSelectPanel(value as EditorPanel)}
             className="min-w-0"
         >
-            <MapToolTabs
-                groups={groups}
-                active={panel}
-                ariaLabel={t('sidebar')}
-                scrollRoot={useWorkbenchAside()}
-                toolsLabel={t('toolsBar')}
+            <EditorModeTabs
+                mode={mode}
+                modes={workspace.modes}
+                dirty={{
+                    map: draft.isDirty,
+                    art: art.editor.isDirty,
+                    objects: tileEditor.isDirty,
+                }}
+                onSelect={workspace.selectMode}
             />
+            <ModeActions
+                mode={mode}
+                artActive={art.editor.active}
+                history={mode === 'objects' ? tileEditor : art.editor}
+                tiles={{
+                    status: tileStatus,
+                    dirty: tileEditor.isDirty,
+                    onSave: tileSave.save,
+                }}
+            />
+            {panels.length > 1 && (
+                <MapToolTabs
+                    groups={groups}
+                    active={panel}
+                    ariaLabel={t('sidebar')}
+                    scrollRoot={scrollRoot}
+                    toolsLabel={t('toolsBar')}
+                />
+            )}
             {hex && (
                 <p className="mt-2 text-xs text-hud-muted">{t('hexHint')}</p>
             )}
@@ -104,7 +198,7 @@ export function EditorSidebar({
                     {t(`panelDescription.${panel}`)}
                 </p>
             </div>
-            <TabsContent value="background">
+            <TabsContent value="background" aria-labelledby={undefined}>
                 <UvttImportSection
                     error={uvtt.error}
                     warnings={uvtt.warnings}
@@ -112,13 +206,13 @@ export function EditorSidebar({
                 />
                 <MapBackgroundSection editor={editor} />
             </TabsContent>
-            <TabsContent value="cells">
+            <TabsContent value="cells" aria-labelledby={undefined}>
                 <MapCellToolsSection
                     editor={editor}
                     tools={art.editor.active ? ART_CELL_TOOLS : undefined}
                 />
             </TabsContent>
-            <TabsContent value="edges">
+            <TabsContent value="edges" aria-labelledby={undefined}>
                 <div className="space-y-2">
                     <ToolButtons
                         tools={EDGE_TOOLS}
@@ -128,7 +222,7 @@ export function EditorSidebar({
                     <DoorToolOptions editor={editor} />
                 </div>
             </TabsContent>
-            <TabsContent value="art">
+            <TabsContent value="art" aria-labelledby={undefined}>
                 <ArtPanel
                     art={art.editor}
                     artSave={art.save}
@@ -137,7 +231,7 @@ export function EditorSidebar({
                 />
             </TabsContent>
             {!hex && (
-                <TabsContent value="objects">
+                <TabsContent value="objects" aria-labelledby={undefined}>
                     <TilePalettePanel workspace={workspace} />
                 </TabsContent>
             )}

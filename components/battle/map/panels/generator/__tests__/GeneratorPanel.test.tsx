@@ -4,7 +4,6 @@ import {
     fireEvent,
     render,
     screen,
-    within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -26,16 +25,18 @@ const key = (k: string) => `maps.generator.${k}`;
 
 function Harness({
     fixedDims,
+    initialDims,
     onAccept = vi.fn(),
     pending = false,
     onCancel = vi.fn(),
 }: {
     fixedDims?: MapDims;
+    initialDims?: MapDims;
     onAccept?: () => void;
     pending?: boolean;
     onCancel?: () => void;
 }) {
-    const generator = useMapGenerator({ fixedDims });
+    const generator = useMapGenerator({ fixedDims, initialDims });
 
     return (
         <GeneratorPanel
@@ -49,104 +50,81 @@ function Harness({
 const chip = (name: string) => screen.getByRole('button', { name: key(name) });
 
 describe('GeneratorPanel', () => {
-    it('enables the village chip by biome only and switches the road on when picked', () => {
+    it('blocks accept with an error for a hex setup map', () => {
+        const onAccept = vi.fn();
+
+        render(
+            <Harness
+                initialDims={{ cols: 20, rows: 12, gridType: 'hex' }}
+                onAccept={onAccept}
+            />
+        );
+
+        expect(screen.getByRole('alert').textContent).toContain(
+            key('issues.gridNotSquare')
+        );
+
+        const accept = screen.getByRole('button', { name: 'Go' });
+
+        expect((accept as HTMLButtonElement).disabled).toBe(true);
+        fireEvent.click(accept);
+        expect(onAccept).not.toHaveBeenCalled();
+    });
+
+    it('keeps focus on a switch when its value is adjusted', () => {
         render(<Harness />);
-
-        expect(chip('sites.village')).toBeDisabled();
-
-        fireEvent.click(chip('biomes.meadow'));
-
-        expect(chip('sites.village')).toBeEnabled();
 
         const road = screen.getByRole('switch', { name: key('road') });
 
-        expect(road).not.toBeChecked();
+        road.focus();
+        fireEvent.click(chip('sites.village'));
+
+        expect(screen.getByRole('switch', { name: key('road') })).toBe(road);
+        expect(document.activeElement).toBe(road);
+        expect(road.closest('[data-slot="switch-field"]')).toHaveClass(
+            'motion-pop'
+        );
+    });
+
+    it('keeps the status region in the tree while empty', () => {
+        render(<Harness />);
+
+        const status = screen.getByRole('status');
+
+        expect(status).toBeEmptyDOMElement();
+        expect(status.className).not.toMatch(/hidden/);
+    });
+
+    it('village chip is enabled for every biome', () => {
+        render(<Harness />);
+
+        for (const b of ['forest', 'meadow', 'swamp', 'snow']) {
+            fireEvent.click(chip(`biomes.${b}`));
+
+            expect(chip('sites.village')).toBeEnabled();
+        }
+    });
+
+    it('shows a status line with what changed', () => {
+        render(<Harness />);
 
         fireEvent.click(chip('sites.village'));
 
+        const status = screen.getByRole('status');
+
+        expect(status).toHaveTextContent(key('adjusted.road'));
+        expect(status).toHaveTextContent(key('adjusted.biome'));
         expect(chip('sites.village')).toHaveAttribute('aria-pressed', 'true');
-        expect(road).toBeChecked();
+        expect(chip('biomes.meadow')).toHaveAttribute('aria-pressed', 'true');
     });
 
-    it('groups the chips under their label', () => {
+    it('status line disappears after the next change', () => {
         render(<Harness />);
 
-        const group = screen.getByRole('group', { name: key('labels.biome') });
-
-        expect(
-            within(group).getByRole('button', { name: key('biomes.swamp') })
-        ).toBeInTheDocument();
-        expect(
-            screen.getByRole('group', { name: key('labels.site') })
-        ).toBeInTheDocument();
-        expect(
-            screen.getByRole('group', { name: key('density.label') })
-        ).toBeInTheDocument();
-    });
-
-    it('selects a biome chip', () => {
-        render(<Harness />);
-
-        fireEvent.click(chip('biomes.swamp'));
-
-        expect(chip('biomes.swamp')).toHaveAttribute('aria-pressed', 'true');
-        expect(chip('biomes.forest')).toHaveAttribute('aria-pressed', 'false');
-    });
-
-    it('resets a chosen village when the road is switched off', () => {
-        render(<Harness />);
-
-        fireEvent.click(chip('biomes.meadow'));
-        fireEvent.click(screen.getByRole('switch', { name: key('road') }));
         fireEvent.click(chip('sites.village'));
+        fireEvent.click(chip('density.dense'));
 
-        expect(chip('sites.village')).toHaveAttribute('aria-pressed', 'true');
-
-        fireEvent.click(screen.getByRole('switch', { name: key('road') }));
-
-        expect(chip('sites.none')).toHaveAttribute('aria-pressed', 'true');
-    });
-
-    it('regenerates with a new seed', () => {
-        vi.spyOn(Math, 'random').mockReturnValueOnce(0.1).mockReturnValue(0.7);
-
-        render(<Harness />);
-
-        const seed = screen.getByLabelText(key('seed')) as HTMLInputElement;
-
-        const before = seed.value;
-
-        fireEvent.click(
-            screen.getByRole('button', { name: key('regenerate') })
-        );
-
-        expect(
-            (screen.getByLabelText(key('seed')) as HTMLInputElement).value
-        ).not.toBe(before);
-    });
-
-    it('hides the size fields when the size is fixed', () => {
-        render(
-            <Harness fixedDims={{ cols: 20, rows: 20, gridType: 'square' }} />
-        );
-
-        expect(screen.queryByLabelText(key('cols'))).toBeNull();
-    });
-
-    it('shows the size fields when the size is free', () => {
-        render(<Harness />);
-
-        expect(screen.getByLabelText(key('cols'))).toBeInTheDocument();
-        expect(screen.getByLabelText(key('rows'))).toBeInTheDocument();
-    });
-
-    it('reports an issue and disables accept without a scene', () => {
-        render(<Harness fixedDims={{ cols: 20, rows: 20, gridType: 'hex' }} />);
-
-        expect(screen.getByRole('alert')).toHaveTextContent(
-            key('issues.gridNotSquare')
-        );
-        expect(screen.getByRole('button', { name: 'Go' })).toBeDisabled();
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
 
     it('calls onAccept once', () => {
@@ -178,18 +156,6 @@ describe('GeneratorPanel', () => {
         fireEvent.click(screen.getByRole('button', { name: key('cancel') }));
 
         expect(onCancel).toHaveBeenCalledTimes(1);
-    });
-
-    it('links the disabled village chip to its visible reason', () => {
-        render(<Harness />);
-
-        const village = chip('sites.village');
-
-        const hint = document.getElementById(
-            village.getAttribute('aria-describedby') ?? ''
-        );
-
-        expect(hint).toHaveTextContent(key('villageHint'));
     });
 
     it('keeps a back-to-tools button at the top', () => {

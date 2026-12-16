@@ -54,12 +54,20 @@ export function useLook({
 
     const pickFloor = useCallback(
         (floor: number) => {
-            if (paint.brush === 'all')
-                setLook({ ...current, floor, paint: undefined, zones: [] });
-
             open({ tool: 'paint', paint: { ...paint, floor } });
         },
-        [setLook, current, open, paint]
+        [open, paint]
+    );
+
+    const fillAll = useCallback(
+        () =>
+            setLook({
+                ...current,
+                floor: paint.floor,
+                paint: undefined,
+                zones: [],
+            }),
+        [setLook, current, paint.floor]
     );
 
     const pickWall = useCallback(
@@ -135,6 +143,7 @@ export function useLook({
             zoneFrom,
             setBrush,
             pickFloor,
+            fillAll,
             pickWall,
             reset,
             clickZone,
@@ -149,6 +158,7 @@ export function useLook({
             zoneFrom,
             setBrush,
             pickFloor,
+            fillAll,
             pickWall,
             reset,
             clickZone,

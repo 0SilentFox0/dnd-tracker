@@ -237,6 +237,10 @@ describe('MapEditorScreen', () => {
         );
 
         fireEvent.mouseDown(
+            screen.getByRole('tab', { name: 'maps.editor.modes.map' })
+        );
+
+        fireEvent.mouseDown(
             screen.getByRole('tab', { name: 'maps.editor.panels.background' })
         );
 
@@ -465,9 +469,10 @@ describe('MapEditorScreen', () => {
         expect(
             screen.queryByRole('tab', { name: 'maps.editor.panels.edges' })
         ).toBeNull();
-        expect(
-            screen.getByRole('tab', { name: 'maps.editor.panels.cells' })
-        ).toBeTruthy();
+        fireEvent.mouseDown(
+            screen.getByRole('tab', { name: 'maps.editor.modes.map' })
+        );
+        expect(screen.getByText('battleSetup.map.tools.wall')).toBeTruthy();
         expect(
             screen.getByRole('tab', { name: 'maps.editor.panels.objects' })
         ).toBeTruthy();
@@ -504,7 +509,7 @@ describe('MapEditorScreen', () => {
         act(() => battleMapCapture.current?.actions.onStroke([{ x: 1, y: 1 }]));
 
         const save = screen.getByRole('button', {
-            name: 'maps.editor.save',
+            name: 'maps.editor.saveMap',
         }) as HTMLButtonElement;
 
         expect(save.disabled).toBe(false);
@@ -535,6 +540,10 @@ describe('MapEditorScreen', () => {
                     <MapEditorScreen campaignId="c1" mapId="m1" />
                 </ConfirmContext.Provider>
             </QueryClientProvider>
+        );
+
+        fireEvent.mouseDown(
+            screen.getByRole('tab', { name: 'maps.editor.modes.map' })
         );
 
         fireEvent.mouseDown(
@@ -574,7 +583,7 @@ describe('MapEditorScreen', () => {
         expect(tileSaveMutation).not.toHaveBeenCalled();
         expect(
             screen
-                .getByRole('button', { name: 'maps.editor.save' })
+                .getByRole('button', { name: 'maps.editor.saveMap' })
                 .hasAttribute('disabled')
         ).toBe(false);
     });
@@ -602,6 +611,10 @@ describe('MapEditorScreen', () => {
                     <MapEditorScreen campaignId="c1" mapId="m1" />
                 </ConfirmContext.Provider>
             </QueryClientProvider>
+        );
+
+        fireEvent.mouseDown(
+            screen.getByRole('tab', { name: 'maps.editor.modes.map' })
         );
 
         fireEvent.mouseDown(

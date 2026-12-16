@@ -148,6 +148,23 @@ describe('MapStage', () => {
         ).not.toBeNull();
     });
 
+    describe('bleed backing', () => {
+        it('puts an opaque backing under the sources so the blurred bleed cannot glow through empty cells', () => {
+            const { container } = render(<MapStage {...props()} />);
+
+            const backing = container.querySelector('[data-map-backing]');
+
+            const source = container.querySelector('[data-map-bleed-source]');
+
+            expect(backing).not.toBeNull();
+            expect(backing?.className).toContain('bg-black');
+            expect(
+                backing!.compareDocumentPosition(source!) &
+                    Node.DOCUMENT_POSITION_FOLLOWING
+            ).toBeTruthy();
+        });
+    });
+
     describe('hazard FX layer', () => {
         const hazardMap: BattleMapConfig = {
             ...map,

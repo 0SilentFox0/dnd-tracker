@@ -8,7 +8,6 @@ export const BATTLE_MAP_SECTIONS = [
     'edges',
     'look',
     'mode',
-    'motion',
 ] as const;
 
 export type BattleMapSection = (typeof BATTLE_MAP_SECTIONS)[number];
@@ -47,11 +46,12 @@ function stateOf(
                 ? { id, status: 'disabled', reason: 'edgesDesktopOnly' }
                 : { id, status: 'enabled' };
         case 'look':
-            return { id, status: f.modeActive ? 'hidden' : 'enabled' };
+            return {
+                id,
+                status: !f.modeActive || f.hasMotion ? 'enabled' : 'hidden',
+            };
         case 'mode':
             return { id, status: f.hasModes ? 'enabled' : 'hidden' };
-        case 'motion':
-            return { id, status: f.hasMotion ? 'enabled' : 'hidden' };
         default:
             return { id, status: 'enabled' };
     }

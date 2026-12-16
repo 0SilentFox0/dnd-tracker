@@ -21,12 +21,11 @@ import type {
 } from '@/lib/hooks/battle';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
-const BRUSHES = ['cell', 'zone', 'all'] as const satisfies readonly LookBrush[];
+const BRUSHES = ['cell', 'zone'] as const satisfies readonly LookBrush[];
 
 const BRUSH_KEYS = {
     cell: 'applyCell',
     zone: 'applyZone',
-    all: 'applyAll',
 } as const satisfies Record<LookBrush, string>;
 
 type LookMode = TextureTarget | 'lamps';
@@ -57,6 +56,13 @@ export function LookPanel({
     const { params, preset } = look.light;
 
     const lights = tool === 'light';
+
+    const { current } = look;
+
+    const nothingToFill =
+        look.floor === current.floor &&
+        !current.paint &&
+        !current.zones?.length;
 
     const paint = tool === 'paint';
 
@@ -95,7 +101,7 @@ export function LookPanel({
                     {target === 'floor' && (
                         <HudSegmented
                             id="look-brush"
-                            label={t('applyZone')}
+                            label={t('brush')}
                             value={look.brush}
                             onValueChange={look.setBrush}
                             options={BRUSHES.map((value) => ({
@@ -161,9 +167,22 @@ export function LookPanel({
                 </section>
             )}
             {paint && (
-                <Button size="sm" variant="outline" onClick={look.reset}>
-                    {t('reset')}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                    {target === 'floor' && (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={nothingToFill}
+                            title={t('fillAllHint')}
+                            onClick={look.fillAll}
+                        >
+                            {t('fillAll')}
+                        </Button>
+                    )}
+                    <Button size="sm" variant="outline" onClick={look.reset}>
+                        {t('reset')}
+                    </Button>
+                </div>
             )}
         </div>
     );

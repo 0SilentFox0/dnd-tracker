@@ -243,6 +243,10 @@ function MapStageImpl({
                 height: size.height * pxPerUnit,
             }}
         >
+            <div
+                data-map-backing
+                className="pointer-events-none absolute inset-0 bg-black"
+            />
             <div data-map-bleed-source className="contents">
                 {stageArt && (
                     <ArtCanvas map={map} art={stageArt} cellPx={cellPx} />

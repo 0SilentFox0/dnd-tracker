@@ -26,44 +26,75 @@ describe('useMapGenerator', () => {
         act(() => result.current.actions.patch({ biome: 'meadow', road: true, site: 'village' }));
 
         expect(result.current.params.site).toBe('village');
-        expect(result.current.sites.village).toBe(true);
         expect(result.current.draft.scene).not.toBeNull();
     });
 
-    it('turns the road on when a village is picked without one', () => {
+    it('village in forest yields a valid scene', () => {
         const { result } = setup();
-
-        act(() => result.current.actions.patch({ biome: 'meadow' }));
-
-        expect(result.current.params.road).toBe(false);
-        expect(result.current.sites.village).toBe(true);
 
         act(() => result.current.actions.patch({ site: 'village' }));
 
-        expect(result.current.params.site).toBe('village');
-        expect(result.current.params.road).toBe(true);
+        expect(result.current.params).toMatchObject({
+            biome: 'meadow',
+            road: true,
+            site: 'village',
+        });
         expect(result.current.draft.issues).toEqual([]);
         expect(result.current.draft.scene).not.toBeNull();
     });
 
-    it('drops a village when the road is turned off', () => {
+    it('exposes adjustments of the last patch', () => {
         const { result } = setup();
 
-        act(() => result.current.actions.patch({ biome: 'meadow', road: true, site: 'village' }));
+        act(() => result.current.actions.patch({ site: 'village' }));
+
+        expect(result.current.adjusted).toEqual([
+            { field: 'road', to: true },
+            { field: 'biome', to: 'meadow' },
+        ]);
+
         act(() => result.current.actions.patch({ road: false }));
 
         expect(result.current.params.site).toBe('none');
+        expect(result.current.adjusted).toEqual([
+            { field: 'site', to: 'none', reason: 'road' },
+        ]);
         expect(result.current.draft.scene).not.toBeNull();
     });
 
-    it('drops a village when the biome has none', () => {
+    it('drops a village when the biome has none and reports it', () => {
         const { result } = setup();
 
         act(() => result.current.actions.patch({ biome: 'meadow', road: true, site: 'village' }));
-        act(() => result.current.actions.patch({ biome: 'forest' }));
+        act(() => result.current.actions.patch({ biome: 'swamp' }));
 
         expect(result.current.params.site).toBe('none');
-        expect(result.current.draft.scene).not.toBeNull();
+        expect(result.current.adjusted).toEqual([
+            { field: 'site', to: 'none', reason: 'biome' },
+        ]);
+    });
+
+    it('clears adjustments on the next patch, seed and dims change', () => {
+        const { result } = setup();
+
+        const adjust = () =>
+            act(() => result.current.actions.patch({ site: 'village' }));
+
+        adjust();
+        act(() => result.current.actions.patch({ density: 'dense' }));
+        expect(result.current.adjusted).toEqual([]);
+
+        act(() => result.current.actions.patch({ site: 'none' }));
+        act(() => result.current.actions.patch({ biome: 'forest' }));
+        adjust();
+        act(() => result.current.actions.setSeed(7));
+        expect(result.current.adjusted).toEqual([]);
+
+        act(() => result.current.actions.patch({ site: 'none' }));
+        act(() => result.current.actions.patch({ biome: 'forest' }));
+        adjust();
+        act(() => result.current.actions.setDims({ cols: 25 }));
+        expect(result.current.adjusted).toEqual([]);
     });
 
     it('keeps the draft when a patch changes nothing', () => {
@@ -149,6 +180,15 @@ describe('useMapGenerator', () => {
 
         expect(result.current.size.editable).toBe(false);
         expect(result.current.size.dims.cols).toBe(20);
+        expect(result.current.draft.scene).toBeNull();
+        expect(result.current.draft.issues.map((i) => i.code)).toContain('gridNotSquare');
+    });
+
+    it('reports a hex grid for editable initial dims', () => {
+        const { result } = setup({ initialDims: { cols: 20, rows: 12, gridType: 'hex' } });
+
+        expect(result.current.size.editable).toBe(true);
+        expect(result.current.size.dims.gridType).toBe('hex');
         expect(result.current.draft.scene).toBeNull();
         expect(result.current.draft.issues.map((i) => i.code)).toContain('gridNotSquare');
     });

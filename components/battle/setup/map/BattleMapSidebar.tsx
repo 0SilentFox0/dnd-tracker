@@ -11,7 +11,6 @@ import {
     Palette,
     Shapes,
     Square,
-    Waves,
 } from 'lucide-react';
 
 import { EdgesSection } from './sections/EdgesSection';
@@ -26,6 +25,7 @@ import { MapToolTabs, type ToolTabGroup } from './shared/MapToolTabs';
 import { LookSection } from '@/components/battle/map/look/LookSection';
 import { MapMotionPanel } from '@/components/battle/map/panels/MapMotionPanel';
 import { useWorkbenchAside } from '@/components/maps/editor/workbench-aside';
+import { Disclosure } from '@/components/ui/disclosure';
 import { Tabs } from '@/components/ui/tabs';
 import type { BattleMapEditor, BattleMapSections } from '@/lib/hooks/battles';
 import type { BattleMapSection } from '@/lib/utils/battle/grid/map-sections';
@@ -36,7 +36,7 @@ const GROUPS: {
 }[] = [
     { key: 'map', sections: ['grid', 'background', 'margins', 'mode'] },
     { key: 'draw', sections: ['cells', 'edges'] },
-    { key: 'environment', sections: ['look', 'motion'] },
+    { key: 'environment', sections: ['look'] },
 ];
 
 const ICONS: Record<BattleMapSection, LucideIcon> = {
@@ -47,8 +47,35 @@ const ICONS: Record<BattleMapSection, LucideIcon> = {
     edges: DoorOpen,
     look: Palette,
     mode: Shapes,
-    motion: Waves,
 };
+
+function LookBody({ editor }: { editor: BattleMapEditor }) {
+    const t = useTranslations('battleSetup.map');
+
+    const { motionTool } = editor;
+
+    return (
+        <div className="space-y-4">
+            {!editor.state.mode && (
+                <>
+                    <MapBiomeField
+                        value={editor.state.map.biome}
+                        onChange={editor.actions.setBiome}
+                    />
+                    <LookSection tool={editor.look} />
+                </>
+            )}
+            {motionTool && (
+                <Disclosure
+                    summary={t('lookMotion')}
+                    defaultOpen={!!editor.state.map.motion}
+                >
+                    <MapMotionPanel tool={motionTool} surface="panel" />
+                </Disclosure>
+            )}
+        </div>
+    );
+}
 
 function SectionBody({
     editor,
@@ -69,21 +96,9 @@ function SectionBody({
         case 'edges':
             return <EdgesSection editor={editor} />;
         case 'look':
-            return (
-                <div className="space-y-4">
-                    <MapBiomeField
-                        value={editor.state.map.biome}
-                        onChange={editor.actions.setBiome}
-                    />
-                    <LookSection tool={editor.look} />
-                </div>
-            );
+            return <LookBody editor={editor} />;
         case 'mode':
             return <ModeSection editor={editor} />;
-        case 'motion':
-            return editor.motionTool ? (
-                <MapMotionPanel tool={editor.motionTool} />
-            ) : null;
     }
 }
 
