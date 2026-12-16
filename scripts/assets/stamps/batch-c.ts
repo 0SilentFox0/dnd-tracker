@@ -26,7 +26,7 @@ const ROOT = process.cwd();
 
 const API = 'http://127.0.0.1:7860/sdapi/v1/txt2img';
 
-export const BATCH_C_IDS = [
+const BATCH_C_IDS = [
     'skeleton-sprawled',
     'summoning-circle',
     'spike-trap',

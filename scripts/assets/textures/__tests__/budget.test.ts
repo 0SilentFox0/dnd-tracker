@@ -1,10 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-
-import { GENERATED_TEXTURES } from '@/lib/constants/tilesets/catalog';
 
 import { parseTextureCsv } from '../csv';
 import { TILE_MAX_BYTES, TILE_SIZE } from '../encode';
@@ -15,6 +12,8 @@ import {
     focusRatio,
     lumaStats,
 } from '../metrics';
+
+import { GENERATED_TEXTURES } from '@/lib/constants/tilesets/catalog';
 
 const OUT = join(process.cwd(), 'public/assets/textures');
 

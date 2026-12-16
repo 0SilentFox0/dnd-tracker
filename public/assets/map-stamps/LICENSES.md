@@ -1,6 +1,6 @@
 # Map stamps
 
-Generated locally with FLUX.1 schnell via Draw Things (one object per 1024px image, magenta-keyed, then defringed and encoded to WebP by `scripts/assets/stamps/`). Prompts: `docs/assets/stamp-prompts/stamps.csv`.
+Generated locally with FLUX.1 schnell via Draw Things (one object per 1024px image, magenta-keyed, then shadow-neutralized (and, for some files, defringed once) and encoded to WebP by `scripts/assets/stamps/`). Prompts: `docs/assets/stamp-prompts/stamps.csv`.
 
 | File | License | Origin |
 | --- | --- | --- |
