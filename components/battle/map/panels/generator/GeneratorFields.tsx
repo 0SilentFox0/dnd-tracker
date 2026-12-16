@@ -89,7 +89,7 @@ function ChipGroup<T extends string>({
 }
 
 function adjustmentText(
-    t: ReturnType<typeof useTranslations>,
+    t: ReturnType<typeof useTranslations<'maps.generator'>>,
     a: GenAdjustment,
     biome: GenBiome
 ): string {
