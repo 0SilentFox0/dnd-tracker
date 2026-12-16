@@ -20,6 +20,10 @@ export const SLIDE_CAPTION_MAX = 200;
 
 export const SLIDE_TEXT_MAX = 1500;
 
+export const SLIDE_NOTES_MAX = 2000;
+
+export const DECK_BYTES_MAX = 3 * 1024 * 1024;
+
 export const SLIDE_MAX_EDGE_PX = 1920;
 
 export const SLIDE_UPLOAD_QUALITY = 0.8;

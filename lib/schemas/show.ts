@@ -7,7 +7,9 @@ import {
     PUZZLE_MAX_PIECES,
     PUZZLE_MIN_PIECES,
     SLIDE_AUDIENCE_MAX,
+    DECK_BYTES_MAX,
     SLIDE_CAPTION_MAX,
+    SLIDE_NOTES_MAX,
     SLIDE_TEXT_MAX,
     SLIDE_TITLE_MAX,
     SLIDE_UPLOAD_TYPES,
@@ -64,6 +66,20 @@ const slideSchema = z
             .max(SLIDE_AUDIENCE_MAX)
             .refine((ids) => new Set(ids).size === ids.length)
             .optional(),
+        notes: optionalText(SLIDE_NOTES_MAX),
+        hidden: z.literal(true).optional(),
+        fit: z.literal('cover').optional(),
+        focus: z
+            .object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })
+            .optional(),
+        kenBurns: z.enum(['in', 'out', 'left', 'right']).optional(),
+        captionStyle: z
+            .object({
+                pos: z.enum(['top', 'center']).optional(),
+                align: z.enum(['start', 'end']).optional(),
+                scrim: z.literal(false).optional(),
+            })
+            .optional(),
     })
     .refine(
         (s) => (s.kind === 'puzzle') === (s.puzzle !== undefined),
@@ -80,6 +96,14 @@ const slideSchema = z
     .refine(
         (s) => !(s.kind === 'puzzle' && s.audience),
         'show.validation.puzzleAudience'
+    )
+    .refine(
+        (s) =>
+            !s.kind ||
+            (s.fit === undefined &&
+                s.focus === undefined &&
+                s.kenBurns === undefined),
+        'show.validation.imageOnly'
     );
 
 export const slidesSchema = z
@@ -88,6 +112,10 @@ export const slidesSchema = z
     .refine(
         (slides) => new Set(slides.map((s) => s.id)).size === slides.length,
         'show.validation.duplicateSlideId'
+    )
+    .refine(
+        (slides) => JSON.stringify(slides).length <= DECK_BYTES_MAX,
+        'show.validation.deckTooLarge'
     );
 
 const deckTitleSchema = z.string().trim().min(1).max(DECK_TITLE_MAX);

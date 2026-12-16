@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useCoarsePointer,useConfirm } from '@/lib/hooks/common';
 import { type ShowControl, useDeck } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
+import { stepIndex } from '@/lib/utils/show/slide-nav';
 import type { ShowState } from '@/types/show';
 
 export function ShowTransport({
@@ -50,12 +51,12 @@ export function ShowTransport({
             void control.send({ action: 'end' });
     };
 
-    const prevDisabled = !running || control.pending || at === 0;
+    const edge = (dir: -1 | 1) =>
+        !!deck && at >= 0 && stepIndex(deck.slides, at, dir) === at;
 
-    const nextDisabled =
-        !running ||
-        control.pending ||
-        (!!deck && at === deck.slides.length - 1);
+    const prevDisabled = !running || control.pending || edge(-1);
+
+    const nextDisabled = !running || control.pending || edge(1);
 
     const counter = at >= 0 ? `${at + 1}/${deck?.slides.length}` : '—';
 

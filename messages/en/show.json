@@ -189,6 +189,8 @@
     "httpUrl": "An http(s) link is required",
     "puzzleParams": "A puzzle and its parameters go together",
     "puzzleAudience": "A puzzle cannot be limited to heroes",
+    "imageOnly": "Fit, focus and Ken Burns apply to image slides only",
+    "deckTooLarge": "The deck is too large",
     "duplicateSlideId": "Duplicate slide id",
     "textParams": "A text slide carries text only",
     "imageRequired": "A slide needs an image"

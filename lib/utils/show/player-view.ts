@@ -26,13 +26,26 @@ const sees = (slide: Slide, heroIds: readonly string[]) =>
 export const isRestricted = (show: ShowState | null): boolean =>
     !!show?.slide?.audience;
 
+export function scrubSlide(slide: Slide): Slide {
+    const { notes: _notes, hidden: _hidden, ...rest } = slide;
+
+    return rest;
+}
+
 export function toClientShow(show: ShowState): ShowState {
     const { trail: _trail, ...client } = show;
 
-    return client;
+    return {
+        ...client,
+        ...(client.slide && { slide: scrubSlide(client.slide) }),
+        ...(client.cover && {
+            cover: { ...client.cover, slide: scrubSlide(client.cover.slide) },
+        }),
+    };
 }
 
-const publicSlide = ({ audience: _audience, ...slide }: Slide): Slide => slide;
+const publicSlide = ({ audience: _audience, ...slide }: Slide): Slide =>
+    scrubSlide(slide);
 
 export function playerShowView(
     show: ShowState,

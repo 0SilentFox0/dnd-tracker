@@ -240,3 +240,47 @@ describe('text slide schema', () => {
         expect(parse([{ id: 'slide-0001' }]).success).toBe(false);
     });
 });
+
+describe('P6a slide fields', () => {
+    const parse = (slides: unknown[]) => saveDeckSchema.safeParse({ title: 'T', slides, expectedUpdatedAt: T });
+
+    it('rejects notes over the limit and trims empty notes', () => {
+        expect(parse([slide('slide-0001', { notes: 'x'.repeat(2001) })]).success).toBe(false);
+
+        const r = parse([slide('slide-0001', { notes: '   ' })]);
+
+        expect(r.success && r.data.slides[0].notes).toBeUndefined();
+    });
+
+    it('rejects image-only look on a text slide', () => {
+        const r = parse([{ id: 'slide-0001', kind: 'text', text: 't', kenBurns: 'in' }]);
+
+        expect(r.success).toBe(false);
+        expect(JSON.stringify(r)).toContain('show.validation.imageOnly');
+    });
+
+    it('accepts captionStyle and look on an image slide', () => {
+        expect(
+            parse([
+                slide('slide-0001', {
+                    captionStyle: { pos: 'top', scrim: false },
+                    fit: 'cover',
+                    focus: { x: 0.3, y: 1 },
+                    hidden: true,
+                }),
+            ]).success
+        ).toBe(true);
+        expect(parse([slide('slide-0001', { focus: { x: 2, y: 0 } })]).success).toBe(false);
+    });
+
+    it('accepts a full deck of maximal slides (3 MB cap is a backstop)', () => {
+        const full = Array.from({ length: 100 }, (_, i) =>
+            slide(`slide-${String(i).padStart(4, '0')}`, {
+                notes: 'n'.repeat(2000),
+                caption: 'c'.repeat(200),
+            })
+        );
+
+        expect(parse(full).success).toBe(true);
+    });
+});

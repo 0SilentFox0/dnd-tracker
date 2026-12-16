@@ -1,4 +1,6 @@
 import { clamp } from '@/lib/utils/common/clamp';
+import { sameSlideContent } from '@/lib/utils/show/same-slide';
+import { normalizeLook } from '@/lib/utils/show/slide-look';
 import type { Slide } from '@/types/show';
 
 export interface DeckDraft {
@@ -6,12 +8,25 @@ export interface DeckDraft {
     slides: Slide[];
 }
 
-type SlidePatch = Partial<
+export type SlidePatch = Partial<
     Pick<
         Slide,
-        'title' | 'caption' | 'text' | 'trackId' | 'puzzle' | 'audience'
+        | 'title'
+        | 'caption'
+        | 'text'
+        | 'trackId'
+        | 'puzzle'
+        | 'audience'
+        | 'imageUrl'
+        | 'notes'
+        | 'focus'
+        | 'captionStyle'
     >
->;
+> & {
+    hidden?: boolean;
+    fit?: 'cover' | 'contain';
+    kenBurns?: Slide['kenBurns'] | null;
+};
 
 export type DeckDraftAction =
     | { type: 'reset'; draft: DeckDraft }
@@ -21,26 +36,21 @@ export type DeckDraftAction =
     | { type: 'remove'; id: string }
     | { type: 'move'; id: string; dir: -1 | 1 }
     | { type: 'moveTo'; id: string; index: number }
+    | { type: 'duplicate'; id: string }
     | { type: 'update'; id: string; patch: SlidePatch };
 
 export const newSlideId = () => `slide-${crypto.randomUUID()}`;
 
-const sameSlide = (a: Slide, b: Slide) =>
-    a.id === b.id &&
-    a.imageUrl === b.imageUrl &&
-    a.title === b.title &&
-    a.caption === b.caption &&
-    a.text === b.text &&
-    a.trackId === b.trackId &&
-    a.kind === b.kind &&
-    JSON.stringify(a.puzzle) === JSON.stringify(b.puzzle) &&
-    JSON.stringify(a.audience) === JSON.stringify(b.audience);
+export const cloneSlide = (slide: Slide): Slide => ({
+    ...structuredClone(slide),
+    id: newSlideId(),
+});
 
 export const sameDraft = (a: DeckDraft, b: DeckDraft) =>
     a === b ||
     (a.title === b.title &&
         a.slides.length === b.slides.length &&
-        a.slides.every((s, i) => sameSlide(s, b.slides[i])));
+        a.slides.every((s, i) => sameSlideContent(s, b.slides[i])));
 
 function rebaseOnSaved(
     state: DeckDraft,
@@ -70,12 +80,19 @@ function rebaseOnSaved(
 }
 
 function patchSlide(slide: Slide, patch: SlidePatch): Slide {
-    const next: Slide = { ...slide, ...patch };
+    const next = { ...slide, ...patch } as Slide & Record<string, unknown>;
 
-    for (const key of Object.keys(patch) as (keyof SlidePatch)[])
+    for (const key of Object.keys(patch))
         if (next[key] === undefined || next[key] === '') delete next[key];
 
-    return next;
+    if (!patch.hidden) delete next.hidden;
+    else next.hidden = true;
+
+    if ((next.fit as string) === 'contain') delete next.fit;
+
+    if (next.kenBurns === null) delete next.kenBurns;
+
+    return normalizeLook(next);
 }
 
 export function deckDraftReducer(
@@ -96,6 +113,17 @@ export function deckDraftReducer(
                 ...state,
                 slides: state.slides.filter((s) => s.id !== action.id),
             };
+        case 'duplicate': {
+            const at = state.slides.findIndex((s) => s.id === action.id);
+
+            if (at === -1) return state;
+
+            const slides = [...state.slides];
+
+            slides.splice(at + 1, 0, cloneSlide(slides[at]));
+
+            return { ...state, slides };
+        }
         case 'update':
             return {
                 ...state,

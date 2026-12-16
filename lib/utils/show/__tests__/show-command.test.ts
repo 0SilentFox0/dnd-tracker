@@ -1206,4 +1206,118 @@ describe('text slides', () => {
                 ?.slide?.text
         ).toBe('New');
     });
+
+    describe('hidden slides', () => {
+        const hid = (n: number): Slide => ({ ...s(n), hidden: true });
+
+        const hdeck: ShowDeck = {
+            id: 'd1',
+            title: 'T',
+            slides: [s(1), hid(2), s(3), hid(4)],
+        };
+
+        const hctx = { now: 5_000, deck: hdeck, library };
+
+        const at = (n: number): ShowState => ({
+            ...showing(0),
+            slide: hdeck.slides[n],
+        });
+
+        it('next and prev skip hidden slides', () => {
+            const next = ok(applyShowCommand(at(0), { action: 'next' }, hctx));
+
+            expect(next.slide?.id).toBe('slide-0003');
+
+            const prev = ok(applyShowCommand(next, { action: 'prev' }, hctx));
+
+            expect(prev.slide?.id).toBe('slide-0001');
+        });
+
+        it('next with only hidden slides ahead does not move', () => {
+            const cur = at(2);
+
+            const res = ok(applyShowCommand(cur, { action: 'next' }, hctx));
+
+            expect(res).toBe(cur);
+        });
+
+        it('nextImageUrl skips a hidden slide', () => {
+            const res = ok(
+                applyShowCommand(
+                    null,
+                    { action: 'open', deckId: 'd1', slideId: 'slide-0001' },
+                    hctx
+                )
+            );
+
+            expect(res.nextImageUrl).toBe(img(3));
+
+            const last = ok(
+                applyShowCommand(
+                    null,
+                    { action: 'open', deckId: 'd1', slideId: 'slide-0003' },
+                    hctx
+                )
+            );
+
+            expect(last.nextImageUrl).toBeNull();
+        });
+
+        it('open with a hidden slideId opens it', () => {
+            expect(
+                ok(
+                    applyShowCommand(
+                        null,
+                        { action: 'open', deckId: 'd1', slideId: 'slide-0002' },
+                        hctx
+                    )
+                ).slide?.id
+            ).toBe('slide-0002');
+        });
+
+        it('open without slideId starts at the first visible slide', () => {
+            const lead: ShowDeck = { ...hdeck, slides: [hid(1), s(2)] };
+
+            expect(
+                ok(
+                    applyShowCommand(
+                        null,
+                        { action: 'open', deckId: 'd1' },
+                        { ...hctx, deck: lead }
+                    )
+                ).slide?.id
+            ).toBe('slide-0002');
+        });
+
+        it('open without slideId on an all-hidden deck opens slide 0', () => {
+            const all: ShowDeck = { ...hdeck, slides: [hid(1), hid(2)] };
+
+            const res = ok(
+                applyShowCommand(
+                    null,
+                    { action: 'open', deckId: 'd1' },
+                    { ...hctx, deck: all }
+                )
+            );
+
+            expect(res.slide?.id).toBe('slide-0001');
+            expect(res.nextImageUrl).toBeNull();
+        });
+
+        it('refreshShowSlide publishes when only notes changed', () => {
+            const prev = at(0);
+
+            const edited: ShowDeck = {
+                ...hdeck,
+                slides: [{ ...s(1), notes: 'secret' }, ...hdeck.slides.slice(1)],
+            };
+
+            expect(
+                refreshShowSlide(prev, edited, {
+                    before: hdeck.slides,
+                    now: 5_000,
+                })?.slide?.notes
+            ).toBe('secret');
+        });
+    });
 });

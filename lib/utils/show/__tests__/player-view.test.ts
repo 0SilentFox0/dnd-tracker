@@ -262,3 +262,32 @@ describe('text slides', () => {
         expect(view.slide).toEqual(text);
     });
 });
+
+describe('scrub of notes and hidden', () => {
+    const noted = { ...slide, notes: 'secret', hidden: true as const };
+
+    it('toClientShow drops them from slide and cover.slide', () => {
+        const out = toClientShow({
+            ...base,
+            slide: noted,
+            cover: { deckId: 'd', slide: noted },
+        });
+
+        expect(JSON.stringify(out)).not.toMatch(/secret|hidden/);
+        expect(out.slide?.imageUrl).toBe(slide.imageUrl);
+    });
+
+    it('playerShowView trail fallback drops them', () => {
+        const out = playerShowView(
+            {
+                ...base,
+                slide: { id: 'slide-0002', audience: ['h1'] },
+                trail: [{ slide: noted }],
+            },
+            ['h2']
+        );
+
+        expect(out.slide?.id).toBe('slide-0001');
+        expect(JSON.stringify(out)).not.toMatch(/secret|hidden/);
+    });
+});

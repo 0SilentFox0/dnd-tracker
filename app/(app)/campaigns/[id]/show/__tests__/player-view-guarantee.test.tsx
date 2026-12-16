@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ShowPageClient } from '../page-client';
 
+import { playerShowView, toClientShow } from '@/lib/utils/show/player-view';
+
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithConfirm as render } from '@/lib/i18n/test/render-uk';
 import show from '@/messages/uk/show.json';
@@ -119,5 +121,34 @@ describe('show page player view: no DM text, no controls', () => {
         expect(names.filter((n) => !ALLOWED.some((re) => re.test(n)))).toEqual(
             []
         );
+    });
+});
+
+describe('player payloads never carry DM-only slide fields', () => {
+    const secret = {
+        id: 'slide-0001',
+        imageUrl: 'https://x.supabase.co/a.webp',
+        notes: 'NOTES-SECRET',
+        hidden: true as const,
+    };
+
+    const full = {
+        deckId: 'd1',
+        deckTitle: 'T',
+        slide: secret,
+        nextImageUrl: null,
+        audio: null,
+        cover: { deckId: 'd1', slide: secret },
+        trail: [{ slide: secret }],
+        seq: 1,
+    };
+
+    it.each([
+        ['toClientShow', JSON.stringify(toClientShow(full))],
+        ['playerShowView', JSON.stringify(playerShowView(full, ['h1']))],
+    ])('%s output has no notes or hidden', (_n, json) => {
+        expect(json).not.toContain('"notes"');
+        expect(json).not.toContain('"hidden"');
+        expect(json).not.toContain('NOTES-SECRET');
     });
 });

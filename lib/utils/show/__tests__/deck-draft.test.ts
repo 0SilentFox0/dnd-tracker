@@ -278,4 +278,55 @@ describe('puzzle-слайд', () => {
             ).toBe(draft);
         });
     });
+
+    describe('P6a fields', () => {
+        it('duplicate inserts a copy after the original with a new id', () => {
+            const src = { ...s('a'), notes: 'n', focus: { x: 0.2, y: 0.3 } };
+
+            const next = deckDraftReducer(
+                { title: 'Т', slides: [src, s('b')] },
+                { type: 'duplicate', id: 'a' }
+            );
+
+            expect(next.slides).toHaveLength(3);
+            expect(next.slides[1].id).not.toBe('a');
+            expect(next.slides[1]).toEqual({ ...src, id: next.slides[1].id });
+            expect(next.slides[1].focus).not.toBe(src.focus);
+            expect(next.slides[2].id).toBe('b');
+        });
+
+        it('duplicate of an unknown id is a no-op', () => {
+            expect(
+                deckDraftReducer(draft, { type: 'duplicate', id: 'x' })
+            ).toBe(draft);
+        });
+
+        it('update strips default values', () => {
+            const withLook = {
+                title: 'Т',
+                slides: [{ ...s('a'), hidden: true as const, fit: 'cover' as const, focus: { x: 0.1, y: 0.1 }, kenBurns: 'in' as const }],
+            };
+
+            const next = deckDraftReducer(withLook, {
+                type: 'update',
+                id: 'a',
+                patch: { hidden: false, fit: 'contain', kenBurns: null },
+            }).slides[0];
+
+            expect(next).toEqual(s('a'));
+            expect('hidden' in next).toBe(false);
+            expect('fit' in next).toBe(false);
+            expect('focus' in next).toBe(false);
+            expect('kenBurns' in next).toBe(false);
+        });
+
+        it('sameDraft detects a notes change', () => {
+            expect(
+                sameDraft(draft, {
+                    ...draft,
+                    slides: [{ ...draft.slides[0], notes: 'x' }, ...draft.slides.slice(1)],
+                })
+            ).toBe(false);
+        });
+    });
 });

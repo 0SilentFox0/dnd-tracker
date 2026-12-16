@@ -54,7 +54,21 @@ export interface Slide {
     kind?: 'puzzle' | 'text';
     puzzle?: PuzzleSpec;
     audience?: string[];
+    notes?: string;
+    hidden?: true;
+    fit?: 'cover';
+    focus?: { x: number; y: number };
+    kenBurns?: 'in' | 'out' | 'left' | 'right';
+    captionStyle?: {
+        pos?: 'top' | 'center';
+        align?: 'start' | 'end';
+        scrim?: false;
+    };
 }
+
+export type SlideKenBurns = NonNullable<Slide['kenBurns']>;
+
+export type SlideCaptionStyle = NonNullable<Slide['captionStyle']>;
 
 export interface SlideTrailEntry {
     slide: Slide;

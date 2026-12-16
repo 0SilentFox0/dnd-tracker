@@ -7,11 +7,16 @@ import {
     commandNeedsLibrary,
 } from '@/lib/utils/audio/audio-command';
 import { clamp } from '@/lib/utils/common/clamp';
+import { sameSlideContent, samePuzzleSpec } from '@/lib/utils/show/same-slide';
+import {
+    firstVisibleIndex,
+    nextVisibleSlide,
+    stepIndex,
+} from '@/lib/utils/show/slide-nav';
 import { initPuzzle } from '@/lib/utils/puzzle/puzzle-command';
 import type { BattleAudioState } from '@/types/audio';
 import type { Result } from '@/types/common';
 import type {
-    PuzzleSpec,
     ShowBattle,
     ShowCommand,
     ShowState,
@@ -60,13 +65,13 @@ function targetIndex(
     if (cmd.action === 'open')
         return cmd.slideId
             ? deck.slides.findIndex((s) => s.id === cmd.slideId)
-            : 0;
+            : firstVisibleIndex(deck.slides);
 
     const at = deck.slides.findIndex((s) => s.id === prev?.slide?.id);
 
     return at === -1
-        ? 0
-        : clamp(at + (cmd.action === 'next' ? 1 : -1), 0, deck.slides.length - 1);
+        ? firstVisibleIndex(deck.slides)
+        : stepIndex(deck.slides, at, cmd.action === 'next' ? 1 : -1);
 }
 
 export function targetSlideTrack(
@@ -104,16 +109,6 @@ function autoTrack(
     return played.ok ? played.value : audio;
 }
 
-const samePuzzleSpec = (a?: PuzzleSpec, b?: PuzzleSpec) =>
-    a === b ||
-    (!!a &&
-        !!b &&
-        a.cut === b.cut &&
-        a.count === b.count &&
-        a.seed === b.seed &&
-        a.imageWidth === b.imageWidth &&
-        a.imageHeight === b.imageHeight);
-
 const puzzleKept = (prev: ShowState | null, slide: Slide) =>
     prev?.puzzle &&
     prev.slide?.id === slide.id &&
@@ -127,7 +122,7 @@ const puzzleFor = (slide: Slide) =>
         : {};
 
 const slideAt = (deck: ShowDeck, index: number) => {
-    const next = deck.slides[index + 1];
+    const next = nextVisibleSlide(deck.slides, index);
 
     return {
         slide: deck.slides[index],
@@ -368,22 +363,6 @@ export function applyShowCommand(
     }
 }
 
-const sameAudience = (a?: string[], b?: string[]) =>
-    a === b ||
-    (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i]));
-
-const sameSlide = (a: Slide | null, b: Slide) =>
-    !!a &&
-    a.id === b.id &&
-    a.imageUrl === b.imageUrl &&
-    a.title === b.title &&
-    a.caption === b.caption &&
-    a.text === b.text &&
-    a.trackId === b.trackId &&
-    a.kind === b.kind &&
-    sameAudience(a.audience, b.audience) &&
-    samePuzzleSpec(a.puzzle, b.puzzle);
-
 export function refreshShowSlide(
     prev: ShowState,
     deck: ShowDeck,
@@ -409,7 +388,7 @@ export function refreshShowSlide(
     const { slide, nextImageUrl } = slideAt(deck, at);
 
     if (
-        sameSlide(prev.slide, slide) &&
+        sameSlideContent(prev.slide, slide) &&
         nextImageUrl === prev.nextImageUrl &&
         deck.title === prev.deckTitle
     )
