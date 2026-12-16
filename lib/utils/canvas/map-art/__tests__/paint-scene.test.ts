@@ -258,6 +258,61 @@ describe('chunkPixelRect', () => {
         expect(a.fill.mock.calls.length).toBeGreaterThanOrEqual(2 + 8);
     });
 
+    it.each(['square', 'hex'] as const)(
+        'clips every soft-edge band to the neighbour cell (%s)',
+        (gridType) => {
+            const cells = new Uint16Array(256);
+
+            cells[0] = DEFAULT_ART.floor;
+            cells[1] = FLOOR_MATERIALS.find(
+                (m) => m.code !== DEFAULT_ART.floor && !m.animation
+            )!.code;
+
+            const scene = {
+                ...emptyScene(),
+                floors: encodeFloors({ '0:0': cells }),
+            };
+
+            const ctx = context() as ReturnType<typeof context> & {
+                globalAlpha: number;
+            };
+
+            ctx.globalAlpha = 1;
+
+            let clipped = false;
+
+            const unclippedBands: number[] = [];
+
+            let bands = 0;
+
+            ctx.clip.mockImplementation(() => {
+                clipped = true;
+            });
+            ctx.restore.mockImplementation(() => {
+                clipped = false;
+                ctx.globalAlpha = 1;
+            });
+            ctx.fill.mockImplementation(() => {
+                if (ctx.globalAlpha >= 0.5) return;
+
+                bands++;
+
+                if (!clipped) unclippedBands.push(1);
+            });
+
+            paintScene(ctx as unknown as ArtCtx, {
+                scene,
+                map: { cols: 4, rows: 4, gridType },
+                cellPx: 64,
+                seed: 's',
+                assets,
+            });
+
+            expect(bands).toBeGreaterThanOrEqual(8);
+            expect(unclippedBands).toEqual([]);
+        }
+    );
+
     it('draws blocked cells as a light hatch instead of a black square', () => {
         const scene = { ...emptyScene(), blocked: { '1:1': null } };
 

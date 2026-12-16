@@ -18,9 +18,11 @@ import { SetupSummary } from './SetupSummary';
 
 import {
     BATTLE_FORM_TAB,
+    BATTLE_SETUP_PAGE_CLASS,
     battleFormId,
     type BattleFormTabId,
 } from '@/components/battle/setup/form/battle-form-tabs';
+import { BattleSetupSkeleton } from '@/components/battle/skeleton/BattleSetupSkeleton';
 import { HudFormMenu } from '@/components/hud';
 import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
@@ -36,39 +38,12 @@ import {
 } from '@/lib/hooks/battles';
 import { isMeaningfulMap } from '@/lib/utils/battle/grid';
 
-// no sticky footer any more: the phone roster bar sits at the viewport bottom
-const PAGE_CLASS = 'max-w-page max-sm:[--hud-form-footer-h:0px]';
-
 const SUBMIT_FIT =
     'min-w-0 flex-1 basis-0 truncate px-3 sm:flex-none sm:basis-auto';
 
 interface BattleSetupFormProps {
     campaignId: string;
     battleId?: string;
-}
-
-function SetupLoading({ isEdit }: { isEdit: boolean }) {
-    const t = useTranslations('battleSetup.form');
-
-    return (
-        <HudFormPage
-            header={{ title: isEdit ? t('title.edit') : t('title.create') }}
-            className={PAGE_CLASS}
-        >
-            <div
-                role="status"
-                aria-label={t('loading')}
-                className="grid min-w-0 gap-4 px-4 py-3 md:grid-cols-[minmax(0,1.35fr)_minmax(22rem,1fr)]"
-            >
-                {[0, 1].map((i) => (
-                    <div
-                        key={i}
-                        className="ds-skeleton h-[28rem] min-w-0 rounded-xl"
-                    />
-                ))}
-            </div>
-        </HudFormPage>
-    );
 }
 
 function mapSummary(setup: BattleSetup) {
@@ -191,7 +166,7 @@ function BattleSetupLayout({
 
     const isEdit = !!battleId;
 
-    if (setup.loading) return <SetupLoading isEdit={isEdit} />;
+    if (setup.loading) return <BattleSetupSkeleton edit={isEdit} />;
 
     const { participants, details, form, libraryMap } = setup;
 
@@ -316,7 +291,7 @@ function BattleSetupLayout({
                     />
                 ),
             }}
-            className={PAGE_CLASS}
+            className={BATTLE_SETUP_PAGE_CLASS}
             options={{ actionsInHead: true }}
             actions={
                 <>
@@ -392,7 +367,7 @@ function EditBattleSetup({
 }) {
     const { initial, loading } = useBattleSetupInitial(campaignId, battleId);
 
-    if (loading) return <SetupLoading isEdit />;
+    if (loading) return <BattleSetupSkeleton edit />;
 
     return (
         <BattleSetupLayout

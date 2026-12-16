@@ -10,13 +10,14 @@ import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import { describeTrigger } from '@/lib/utils/battle/plan/describe';
+import { isRefIssuePath } from '@/lib/utils/battle/plan/issues';
 import type { PlanTrigger } from '@/types/battle-plan';
 
 export interface PlanTriggerCardProps {
     trigger: PlanTrigger;
     fired: number;
     names: (ref: string) => string;
-    invalid?: boolean;
+    issues?: string[];
     position: { first: boolean; last: boolean };
     actions: {
         onChange: (patch: Partial<PlanTrigger>) => void;
@@ -30,13 +31,15 @@ export function PlanTriggerCard({
     trigger,
     fired,
     names,
-    invalid,
+    issues = [],
     position,
     actions,
 }: PlanTriggerCardProps) {
     const t = useTranslations('battlePlan');
 
     const tr = useTranslator();
+
+    const invalid = issues.length > 0;
 
     const summary = describeTrigger(trigger, names);
 
@@ -66,7 +69,9 @@ export function PlanTriggerCard({
                     </p>
                     {invalid && (
                         <p role="alert" className="text-xs text-hud-crimson-fg">
-                            {t('errors.invalidRef')}
+                            {issues.some(isRefIssuePath)
+                                ? t('errors.invalidRef')
+                                : t('editor.invalid')}
                         </p>
                     )}
                 </div>

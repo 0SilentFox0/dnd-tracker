@@ -25,6 +25,7 @@ interface DmCharacterCardProps {
     character: CharacterListItem;
     campaignId: string;
     busy: boolean;
+    leaving?: boolean;
     maxLevel?: number;
     actions: { onLevelUp?: () => void; onDelete: () => void };
     compact?: boolean;
@@ -34,6 +35,7 @@ export function DmCharacterCard({
     character,
     campaignId,
     busy,
+    leaving,
     maxLevel = 20,
     actions,
     compact = false,
@@ -108,6 +110,7 @@ export function DmCharacterCard({
                 href: `/campaigns/${campaignId}/dm/characters/${character.id}`,
                 label: character.name,
             }}
+            state={{ leaving }}
             className={
                 compact ? 'flex items-center gap-3 p-2' : 'space-y-3 p-3'
             }

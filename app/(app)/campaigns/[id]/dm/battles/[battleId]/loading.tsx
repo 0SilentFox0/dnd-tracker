@@ -1,4 +1,5 @@
-/** Full-screen scene: no generic skeleton, the page backdrop shows until the scene mounts */
+import { BattleSetupSkeleton } from '@/components/battle/skeleton/BattleSetupSkeleton';
+
 export default function Loading() {
-    return null;
+    return <BattleSetupSkeleton edit />;
 }

@@ -28,6 +28,7 @@ interface UnitCardProps {
     unit: Unit;
     campaignId: string;
     spellLookup?: SpellLookup;
+    leaving?: boolean;
     actions?: { onDelete?: (unitId: string) => void };
 }
 
@@ -35,6 +36,7 @@ export const UnitCard = memo(function UnitCard({
     unit,
     campaignId,
     spellLookup,
+    leaving,
     actions,
 }: UnitCardProps) {
     const t = useTranslations('units.card');
@@ -66,7 +68,11 @@ export const UnitCard = memo(function UnitCard({
     };
 
     return (
-        <HudCard link={{ href, label: unit.name }} className={ORNATE_CARD_CLASS}>
+        <HudCard
+            link={{ href, label: unit.name }}
+            state={{ leaving }}
+            className={ORNATE_CARD_CLASS}
+        >
             <OrnateCorners />
             {writable && (
                 <div

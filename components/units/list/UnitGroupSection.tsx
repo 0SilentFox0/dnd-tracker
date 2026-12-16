@@ -26,6 +26,7 @@ interface UnitGroupSectionProps {
     campaignId: string;
     spellLookup: SpellLookup;
     open: boolean;
+    leavingIds?: ReadonlySet<string>;
     actions: {
         onToggle?: () => void;
         onDeleteUnit?: (unitId: string) => void;
@@ -38,6 +39,7 @@ export const UnitGroupSection = memo(function UnitGroupSection({
     campaignId,
     spellLookup,
     open,
+    leavingIds,
     actions,
 }: UnitGroupSectionProps) {
     const t = useTranslations('units.group');
@@ -135,6 +137,7 @@ export const UnitGroupSection = memo(function UnitGroupSection({
                                 unit={unit}
                                 campaignId={campaignId}
                                 spellLookup={spellLookup}
+                                leaving={leavingIds?.has(unit.id)}
                                 actions={cardActions}
                             />
                         ))}

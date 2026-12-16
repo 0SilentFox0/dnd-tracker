@@ -73,7 +73,10 @@ export function useDeckMutations(campaignId: string) {
     return {
         create: (title: string) => create.mutateAsync(title).catch(() => null),
         remove: (deckId: string) =>
-            remove.mutateAsync(deckId).catch(() => undefined),
+            remove.mutateAsync(deckId).then(
+                () => true,
+                () => false
+            ),
         pending: create.isPending || remove.isPending,
     };
 }

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Bone } from './Bone';
 
 import { HudFormPage } from '@/components/hud/form';
+import { cn } from '@/lib/utils';
 
 function FieldsSkeleton({ fields }: { fields: number }) {
     return (
@@ -44,6 +45,7 @@ function PanelSkeleton({
 /** Same frame as `HudFormPage` + `HudForm`: head, tab rail or bar, field panel, optional preview aside and actions */
 export function FormPageSkeleton({
     tabs = 5,
+    stretchTabs = false,
     layout = 'rail',
     width = 'wide',
     chrome = {},
@@ -51,15 +53,18 @@ export function FormPageSkeleton({
     panel = {},
     intro,
     actionsInHead = false,
+    className,
 }: {
     tabs?: number;
     layout?: 'rail' | 'tabs';
+    stretchTabs?: boolean;
     width?: 'wide' | 'narrow';
     chrome?: { back?: boolean; side?: boolean; lead?: boolean };
     actions?: number;
     panel?: { sections?: number; fields?: number };
     intro?: ReactNode;
     actionsInHead?: boolean;
+    className?: string;
 }) {
     const { back = false, side = false, lead = false } = chrome;
 
@@ -70,27 +75,41 @@ export function FormPageSkeleton({
     const wide = width === 'wide';
 
     const tabBones = Array.from({ length: tabs }, (_, i) => (
-        <Bone key={i} slot="skeleton-form-tab" className="h-10 w-28 shrink-0 xl:w-full" />
+        <Bone
+            key={i}
+            slot="skeleton-form-tab"
+            className={cn(
+                'h-10 w-28 shrink-0',
+                layout === 'rail' && 'xl:w-full',
+                stretchTabs && 'sm:w-auto sm:flex-1'
+            )}
+        />
     ));
 
     return (
         <div role="status" aria-busy="true" aria-label={t('form')}>
             <HudFormPage
                 width={width}
+                className={className}
                 options={{ flat: true, sidePreview: false, actionsInHead }}
                 header={{
                     title: <Bone className="h-8 w-56" />,
                     back: back
                         ? { href: '#', label: <Bone className="h-4 w-24" /> }
                         : undefined,
-                    lead: wide && lead ? (
-                        <Bone className="aspect-square w-full rounded-xl" />
-                    ) : undefined,
+                    lead:
+                        wide && lead ? (
+                            <Bone className="aspect-square w-full rounded-xl" />
+                        ) : undefined,
                 }}
                 actions={
                     <>
                         {Array.from({ length: actions }, (_, i) => (
-                            <Bone key={i} className="h-9 w-28" />
+                            <Bone
+                                key={i}
+                                slot="skeleton-form-action"
+                                className="h-9 w-28"
+                            />
                         ))}
                     </>
                 }
@@ -133,7 +152,10 @@ export function FormPageSkeleton({
                             {tabBones}
                         </div>
                         <div className="px-4 py-3 [.hud-form-wide_&]:max-sm:px-0">
-                            <PanelSkeleton sections={sections} fields={fields} />
+                            <PanelSkeleton
+                                sections={sections}
+                                fields={fields}
+                            />
                         </div>
                     </div>
                 )}
