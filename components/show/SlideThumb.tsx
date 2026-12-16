@@ -36,7 +36,7 @@ export function SlideThumb({
     const natural =
         measured && measured.url === slide.imageUrl ? measured.size : null;
 
-    if (slide.imageUrl && layers && slide.layers?.length)
+    if (slide.imageUrl && layers)
         return (
             <span
                 className={cn('relative block overflow-hidden', className)}
@@ -51,7 +51,10 @@ export function SlideThumb({
                     alt={alt}
                     width={width}
                     height={height}
-                    className={`size-full object-${layers.fit} [object-position:var(--thumb-focus)]`}
+                    className={cn(
+                        'size-full [object-position:var(--thumb-focus)]',
+                        layers.fit === 'cover' ? 'object-cover' : 'object-contain'
+                    )}
                     onNaturalSize={(size) =>
                         setMeasured({ url: slide.imageUrl ?? '', size })
                     }

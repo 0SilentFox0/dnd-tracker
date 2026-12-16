@@ -7,14 +7,17 @@ import { SlideThumb } from '../SlideThumb';
 vi.mock('@/components/common/entity/OptimizedImage', () => ({
     OptimizedImage: ({
         src,
+        className,
         onNaturalSize,
     }: {
         src: string;
+        className?: string;
         onNaturalSize?(s: { width: number; height: number }): void;
     }) => (
         <img
             src={src}
             alt=""
+            className={className}
             onLoad={() => onNaturalSize?.({ width: 1600, height: 900 })}
         />
     ),
@@ -128,6 +131,36 @@ describe('SlideThumb', () => {
                 '--thumb-focus'
             )
         ).toBe('20% 80%');
+    });
+
+    it.each([
+        ['cover', 'object-cover'],
+        ['contain', 'object-contain'],
+    ] as const)('uses a static %s class on the image', (fit, cls) => {
+        const { container } = render(
+            <SlideThumb
+                slide={{ ...layered, layers: [...layered.layers] }}
+                width={64}
+                height={36}
+                layers={{ fit }}
+            />
+        );
+
+        expect(container.querySelector('img')?.className).toContain(cls);
+    });
+
+    it('applies fit and focus to a slide without layers too', () => {
+        const { container } = render(
+            <SlideThumb
+                slide={{ imageUrl: 'https://x/a.webp', focus: { x: 0, y: 0 } }}
+                width={64}
+                height={36}
+                layers={{ fit: 'cover' }}
+            />
+        );
+
+        expect(container.querySelector('img')?.className).toContain('object-cover');
+        expect(container.querySelector('span.relative')).not.toBeNull();
     });
 
     it('drops the measured size when the image url changes', () => {

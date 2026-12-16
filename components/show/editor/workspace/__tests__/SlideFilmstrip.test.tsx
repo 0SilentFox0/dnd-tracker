@@ -14,7 +14,9 @@ import { SlideFilmstrip } from '../SlideFilmstrip';
 import { useSlideFileDrop } from '@/lib/hooks/show';
 
 vi.mock('@/components/common/entity/OptimizedImage', () => ({
-    OptimizedImage: ({ alt }: { alt: string }) => <img alt={alt} />,
+    OptimizedImage: ({ alt, className }: { alt: string; className?: string }) => (
+        <img alt={alt} className={className} />
+    ),
 }));
 
 afterEach(cleanup);
@@ -258,5 +260,26 @@ describe('SlideFilmstrip sorting', () => {
         );
 
         expect(screen.getAllByLabelText('show.hiddenMark')).toHaveLength(1);
+    });
+
+    it('renders a cover slide with an object-cover image', () => {
+        render(
+            <SlideFilmstrip
+                slides={[{ ...slides[0], fit: 'cover' }, slides[1]]}
+                selectedId="a"
+                actions={{
+                    select: vi.fn(),
+                    open: vi.fn(),
+                    dispatch: vi.fn(),
+                    remove: vi.fn(),
+                }}
+                add={null}
+            />
+        );
+
+        const imgs = document.querySelectorAll('img');
+
+        expect(imgs[0].className).toContain('object-cover');
+        expect(imgs[1].className).toContain('object-contain');
     });
 });

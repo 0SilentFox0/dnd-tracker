@@ -117,7 +117,7 @@ export function SlideFilmstripThumb({
                             slide.hidden && 'opacity-50'
                         )}
                         label
-                        layers={{ fit: 'contain' }}
+                        layers={{ fit: slide.fit ?? 'contain' }}
                     />
                     <span
                         className={cn(
