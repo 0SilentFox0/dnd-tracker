@@ -181,6 +181,13 @@ Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they
 - **Тайли:** до Ч2 у тайлових шарах лишаються лише `objects`; конвертер `scripts/maps/convert-tiles-to-art.ts` переносить `ground`/`wallfill` у сцену, `objects` — у штампи (`t<x>-<y>`, ідемпотентно; клітинки блокування/погляду зливаються в `header.blocked`/`sightBlocked` тією ж транзакцією), `edge-art` і `effects` відкидає. `--objects` додає штампи до вже наявного арту; запечені карти пропускає (`needs re-bake`), доки не `--include-baked`.
 - **Обмеження v1:** стіна, прибрана в бою (`removedEdges`), лишається намальованою на запеченому фоні.
 
+## Текстури й штампи S4 (генерація)
+
+- **Джерела:** підлоги/стіни — `docs/assets/texture-prompts/textures.csv` → `scripts/assets/textures/` (FLUX.1 schnell через Draw Things + ≤10 ambientCG CC0), 256×256 WebP; штампи — `docs/assets/stamp-prompts/stamps.csv` → `scripts/assets/stamps/`. Ліцензії: `public/assets/{textures,map-stamps}/LICENSES.md` (текстури генеруються `renderLicenses`).
+- **Append-only id:** ключі текстур і id штампів лише додаються; рядок CSV без файла дозволений (штамп просто не потрапляє в `STAMP_DATA`): `summoning-circle` (модель завжди малює літери, текст у штампах заборонений) і `fungus-giant` (малюється збоку) лишені без файла. `pnpm exec tsx scripts/assets/stamps/build.ts [--check]` перебудовує `stamps-data.ts`.
+- **Конвеєр штампів — по одному об'єкту, не аркушами 3×3** (FLUX schnell не тримає сітку, темний фон, ~16 хв/аркуш): `scripts/assets/stamps/batch-c.ts gen|slice` — 1024², ~2 хв на об'єкт, магентовий фон береться з кутів, `keyMagenta` + `neutralizeShadow` (пурпурова кайма тіні), автоповорот до cols/rows, `normalize` → WebP (q85/70/55 під ліміт). Лишкову кайму знімають локальним пост-процесом по краю (BFS ≤26 px).
+- **Бюджети (тести):** текстура ≤24 KiB, сума ≤1.5 MiB (`scripts/assets/textures/__tests__/budget.test.ts`, також метрики на закомічених ассетах, манифест↔каталог, `LICENSES.md`); штамп ≤200 KiB, сума ≤2 MiB (зараз ≈1.9 MiB; великі килими/гнізда 95–175 KiB), кожен файл має рядок у CSV і запис у `STAMP_DATA` (`scripts/assets/stamps/__tests__/budget.test.ts`).
+
 ## Штампи (Ч2)
 
 Вільні декоративні об'єкти арт-сцени (`scene.stamps`), що замінили тайлові `objects`.
