@@ -9,7 +9,7 @@ const SIDE_SHEET_W = 340;
 
 const DM_PANEL_W = 392;
 
-const DM_STRIP_W = 264;
+export const DM_STRIP_W = 264;
 
 export function useDesktopHud(
     log: Parameters<typeof useSceneDrawers>[0],

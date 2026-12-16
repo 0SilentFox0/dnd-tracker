@@ -17,6 +17,7 @@ import { HudTabs } from '@/components/hud/form/HudTabs';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import {
     type BattlePageDialogs,
+    DM_STRIP_W,
     DM_TABS,
     type DmTab,
     useBattleSceneData,
@@ -51,6 +52,7 @@ const TAB_ICONS = {
 
 const TAB_TOURS: Partial<Record<DmTab, string>> = {
     battle: 'battle.dm-actions',
+    party: 'battle.dm-party',
     sound: 'battle.dm-sound',
 };
 
@@ -101,7 +103,7 @@ function DmToolsTabs({
         label: t(`blocks.${id}`),
         icon: TAB_ICONS[id],
         tour: TAB_TOURS[id],
-        content: compact ? null : (
+        content: (
             <section data-block={id} className="min-h-0">
                 <h3 className="hud-sc flex items-center gap-2.5 px-3.5 pt-3 pb-2 text-xl font-semibold text-hud-ink after:ml-1.5 after:h-px after:flex-1 after:bg-gradient-to-r after:from-hud-rule after:to-transparent before:size-[7px] before:rotate-45 before:bg-hud-accent-fg">
                     {t(`heads.${id}`)}
@@ -128,6 +130,7 @@ function DmToolsTabs({
 
                     if (compact) hud.toggle();
                 }}
+                keepMounted
                 styles={{
                     variant: 'panel',
                     compact,
@@ -196,6 +199,7 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
                 data-slot="dm-tools-drawer"
                 aria-label={t('title')}
                 inert={!open}
+                style={hud.collapsed ? { width: DM_STRIP_W } : undefined}
                 onKeyDown={(e) => {
                     if (e.key !== 'Escape' || e.defaultPrevented) return;
 

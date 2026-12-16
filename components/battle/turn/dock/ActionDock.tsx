@@ -145,11 +145,11 @@ export function ActionDock({
     return (
         <div
             data-slot="action-dock"
-            className="pointer-events-auto relative flex w-fit max-w-full flex-col items-end"
+            className="pointer-events-none relative flex w-fit max-w-full flex-col items-end *:pointer-events-auto"
         >
             <ActionButtonDefs />
             {children && (
-                <div className="mb-2 w-[min(370px,100%)] self-end empty:hidden">
+                <div className="mb-2 w-[370px] max-w-full self-end empty:hidden">
                     {children}
                 </div>
             )}

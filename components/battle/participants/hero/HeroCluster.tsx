@@ -49,6 +49,8 @@ export const HeroCluster = memo(function HeroCluster({
 
     const level = pickedLevel ?? defaultSlotLevel(slots);
 
+    if (phone && collapsed) return null;
+
     return (
         <div
             data-tour="battle.hero"

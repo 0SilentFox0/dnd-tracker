@@ -45,6 +45,22 @@ describe('dock click-through', () => {
         expect(props.on.actions).toHaveBeenCalled();
     });
 
+    it('dock root lets clicks through; only its children capture them', () => {
+        const { container } = render(
+            <ActionDock {...props}>
+                <p>note</p>
+            </ActionDock>
+        );
+
+        const root = container.querySelector('[data-slot="action-dock"]');
+
+        expect(root?.className).toContain('pointer-events-none');
+        expect(root?.className).toContain('*:pointer-events-auto');
+        expect(screen.getByText('note').parentElement?.className).toContain(
+            'w-[370px]'
+        );
+    });
+
     it('zoom buttons stay clickable and sit in the top-right row beside the rail', () => {
         const onZoomIn = vi.fn();
 

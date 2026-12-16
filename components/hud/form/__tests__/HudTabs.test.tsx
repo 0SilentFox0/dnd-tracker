@@ -6,6 +6,7 @@ import {
     render,
     screen,
     waitFor,
+    within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -314,9 +315,16 @@ describe('HudTabs rail', () => {
             />
         );
 
-        expect(screen.queryByText('тіло А')).toBeNull();
+        expect(screen.queryByRole('tab')).toBeNull();
+        expect(
+            screen.getByText('тіло А').closest('[hidden]')
+        ).not.toBeNull();
 
-        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Перший' }));
+        fireEvent.click(
+            within(screen.getByRole('toolbar')).getByRole('button', {
+                name: 'Перший',
+            })
+        );
 
         expect(onValueChange).toHaveBeenCalledWith('a');
     });

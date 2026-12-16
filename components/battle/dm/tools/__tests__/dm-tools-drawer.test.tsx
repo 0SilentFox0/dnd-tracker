@@ -6,6 +6,7 @@ import {
     render,
     screen,
     waitFor,
+    within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -106,7 +107,13 @@ describe('DmToolsDrawer', () => {
             [...document.querySelectorAll('[data-block]')].map((el) =>
                 el.getAttribute('data-block')
             )
-        ).toEqual(['battle']);
+        ).toEqual(['battle', 'party', 'atmosphere', 'sound', 'log']);
+        expect(
+            document.querySelector('[data-block="sound"]')?.closest('[hidden]')
+        ).not.toBeNull();
+        expect(
+            document.querySelector('[data-block="battle"]')?.closest('[hidden]')
+        ).toBeNull();
     });
 
     it('switching a tab swaps the body and is remembered', () => {
@@ -131,10 +138,18 @@ describe('DmToolsDrawer', () => {
         );
 
         expect(getHudVisibility().collapsed.dm).toBe(true);
-        expect(document.querySelector('[data-block]')).toBeNull();
-        expect(screen.getAllByRole('tab')).toHaveLength(5);
+        expect(
+            document.querySelector('[data-block="sound"]')?.closest('[hidden]')
+        ).not.toBeNull();
+        expect(
+            within(screen.getByRole('toolbar')).getAllByRole('button')
+        ).toHaveLength(5);
 
-        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Бій' }));
+        fireEvent.click(
+            within(screen.getByRole('toolbar')).getByRole('button', {
+                name: 'Бій',
+            })
+        );
 
         expect(getHudVisibility().collapsed.dm).toBe(false);
         expect(document.querySelector('[data-block="battle"]')).not.toBeNull();

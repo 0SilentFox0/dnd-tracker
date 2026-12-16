@@ -186,10 +186,12 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         }),
         step('battle', 'dm-actions', { optional: true, placement: 'left' }),
         step('battle', 'initiative-roll', {
+            clickFromTarget: 'battle.dm-actions',
             optional: true,
             placement: 'left',
         }),
         step('battle', 'dm-participants', {
+            clickFromTarget: 'battle.dm-party',
             optional: true,
             placement: 'left',
         }),

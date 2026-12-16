@@ -32,7 +32,7 @@ export interface HudTabsStyles {
     content?: string;
     trigger?: string;
     variant?: 'default' | 'sheet' | 'rail' | 'panel';
-    /** panel variant: icon-only strip with no active tab and no panels; every click reports its tab, even the current one */
+    /** panel variant: icon-only toolbar with hidden panels; every click reports its tab, even the current one */
     compact?: boolean;
     rail?: { from?: 'lg' | 'xl'; mobile?: 'row' | 'list' };
 }
@@ -77,6 +77,8 @@ export function HudTabs<T extends string>({
     const panel = styles.variant === 'panel';
 
     const compact = panel && !!styles.compact;
+
+    const mounted = keepMounted || panel;
 
     const railFrom = styles.rail?.from ?? 'xl';
 
@@ -127,6 +129,7 @@ export function HudTabs<T extends string>({
                     tabs={shown}
                     value={value}
                     compact={compact}
+                    onSelect={(id) => onValueChange(id as T)}
                     triggerClass={styles.trigger}
                 />
             ) : rail ? (
@@ -239,10 +242,10 @@ export function HudTabs<T extends string>({
                     )}
                 </div>
             )}
-            {!compact && (
             <div
                 ref={panels}
                 data-slot="hud-tabs-panels"
+                hidden={compact}
                 className={cn(sheet && 'min-h-[55svh]')}
                 {...(sheet ? swipe : {})}
             >
@@ -252,13 +255,16 @@ export function HudTabs<T extends string>({
                         value={tab.id}
                         data-tab-id={tab.id}
                         data-dir={sheet ? dir : undefined}
-                        forceMount={keepMounted ? true : undefined}
+                        forceMount={mounted ? true : undefined}
+                        {...(panel && {
+                            hidden: compact || tab.id !== value,
+                        })}
                         className={cn(
                             rail || panel
                                 ? 'mt-0 py-1'
                                 : 'mt-0 px-4 py-3 [.hud-form-wide_&]:max-sm:px-0',
                             sheet && 'motion-panel',
-                            keepMounted && 'data-[state=inactive]:hidden',
+                            mounted && 'data-[state=inactive]:hidden',
                             styles.content
                         )}
                     >
@@ -266,7 +272,6 @@ export function HudTabs<T extends string>({
                     </TabsContent>
                 ))}
             </div>
-            )}
         </Tabs>
     );
 }

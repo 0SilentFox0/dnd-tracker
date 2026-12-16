@@ -1,4 +1,8 @@
 /* Two account palettes (DS section 13) share one token surface. Battle participants and school hues remain semantic. */
+:root {
+  --hud-fr-panel: url("/hud/frames/tavern/panel.svg"); --hud-fr-lit: url("/hud/frames/tavern/lit.svg"); --hud-fr-next: url("/hud/frames/tavern/next.svg"); --hud-fr-dock: url("/hud/frames/tavern/dock.svg");
+}
+
 html[data-palette] {
   --palette-art-ink: #efe5d2;
   --palette-art-shadow: #110e0b;
