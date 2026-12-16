@@ -32,7 +32,7 @@ export async function getBillingState(userId: string): Promise<BillingState> {
         .filter((s) => {
             const own = resolvePlan([s], now);
 
-            return source === 'grant' ? own !== 'free' : own === plan;
+            return own !== 'free' && (source === 'grant' || own === plan);
         })
         .sort((a, b) => b.currentPeriodEnd.getTime() - a.currentPeriodEnd.getTime())[0];
 
