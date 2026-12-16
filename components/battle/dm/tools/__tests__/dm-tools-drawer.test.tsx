@@ -97,19 +97,19 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('DmToolsDrawer', () => {
-    it('renders the five tabs and shows the battle one first', () => {
+    it('renders the six tabs and shows the battle one first', () => {
         setup();
 
         expect(
             screen.getAllByRole('tab').map((el) => el.textContent)
-        ).toEqual(['Бій', 'Загін', 'Атмосфера', 'Звук', 'Журнал']);
+        ).toEqual(['Бій', 'Загін', 'Світ', 'Музика', 'Звуки', 'Журнал']);
         expect(
             [...document.querySelectorAll('[data-block]')].map((el) =>
                 el.getAttribute('data-block')
             )
-        ).toEqual(['battle', 'party', 'atmosphere', 'sound', 'log']);
+        ).toEqual(['battle', 'party', 'atmosphere', 'music', 'soundboard', 'log']);
         expect(
-            document.querySelector('[data-block="sound"]')?.closest('[hidden]')
+            document.querySelector('[data-block="music"]')?.closest('[hidden]')
         ).not.toBeNull();
         expect(
             document.querySelector('[data-block="battle"]')?.closest('[hidden]')
@@ -139,11 +139,11 @@ describe('DmToolsDrawer', () => {
 
         expect(getHudVisibility().collapsed.dm).toBe(true);
         expect(
-            document.querySelector('[data-block="sound"]')?.closest('[hidden]')
+            document.querySelector('[data-block="music"]')?.closest('[hidden]')
         ).not.toBeNull();
         expect(
             within(screen.getByRole('toolbar')).getAllByRole('button')
-        ).toHaveLength(5);
+        ).toHaveLength(6);
 
         fireEvent.click(
             within(screen.getByRole('toolbar')).getByRole('button', {

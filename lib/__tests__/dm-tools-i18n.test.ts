@@ -25,7 +25,14 @@ describe('dm tools i18n', () => {
     ])('%s has block, drawer and palette texts', (_, messages) => {
         const m = messages as unknown as Record<string, Record<string, string>>;
 
-        for (const id of ['battle', 'party', 'map', 'atmosphere', 'sound'])
+        for (const id of [
+            'battle',
+            'party',
+            'map',
+            'atmosphere',
+            'music',
+            'soundboard',
+        ])
             expect(m.blocks[id]).toBeTruthy();
 
         for (const key of ['title', 'hide', 'reopen', 'simple', 'advanced'])

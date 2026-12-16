@@ -422,15 +422,17 @@
     "battle": "Battle",
     "party": "Party",
     "map": "Map",
-    "atmosphere": "Atmosphere",
-    "sound": "Sound",
+    "atmosphere": "Scene",
+    "music": "Music",
+    "soundboard": "Sounds",
     "log": "Log"
   },
   "heads": {
     "battle": "Battle control",
     "party": "Participants",
     "atmosphere": "Atmosphere",
-    "sound": "Sound and music",
+    "music": "Music",
+    "soundboard": "Soundboard",
     "log": "Event log"
   },
   "drawer": {

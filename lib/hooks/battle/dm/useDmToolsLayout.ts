@@ -5,15 +5,23 @@ import type { DmBlockId } from '@/lib/utils/battle/dm-tools';
 
 export type DmLayoutBlockId = Exclude<DmBlockId, 'map'>;
 
-export type DmTab = DmLayoutBlockId | 'log';
+export type DmTab =
+    | Exclude<DmLayoutBlockId, 'sound'>
+    | 'music'
+    | 'soundboard'
+    | 'log';
 
 export const DM_TABS: readonly DmTab[] = [
     'battle',
     'party',
     'atmosphere',
-    'sound',
+    'music',
+    'soundboard',
     'log',
 ];
+
+// the single `sound` tab was split into music + soundboard
+const migrate = (value: unknown) => (value === 'sound' ? 'music' : value);
 
 export interface DmToolsLayout {
     activeTab: DmTab;
@@ -31,7 +39,10 @@ function legacyTab(blocks: unknown): DmTab | undefined {
 
     const flags = blocks as Partial<Record<DmLayoutBlockId, unknown>>;
 
-    return DM_TABS.find((id) => id !== 'log' && flags[id as DmLayoutBlockId] === true);
+    const open = (id: string) =>
+        flags[(id === 'music' ? 'sound' : id) as DmLayoutBlockId] === true;
+
+    return DM_TABS.find((id) => id !== 'log' && id !== 'soundboard' && open(id));
 }
 
 function parse(raw: string | null): DmToolsLayout {
@@ -44,15 +55,19 @@ function parse(raw: string | null): DmToolsLayout {
             blocks?: unknown;
         } | null;
 
-        const activeTab = isTab(data?.activeTab)
-            ? data.activeTab
+        const stored = migrate(data?.activeTab);
+
+        const storedBack = migrate(data?.backTab);
+
+        const activeTab = isTab(stored)
+            ? stored
             : (legacyTab(data?.blocks) ?? DEFAULTS.activeTab);
 
         return {
             activeTab,
             backTab:
-                isTab(data?.backTab) && data.backTab !== 'log'
-                    ? data.backTab
+                isTab(storedBack) && storedBack !== 'log'
+                    ? storedBack
                     : activeTab === 'log'
                       ? DEFAULTS.backTab
                       : activeTab,

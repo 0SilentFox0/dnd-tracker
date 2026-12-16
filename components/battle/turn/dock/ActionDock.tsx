@@ -12,6 +12,7 @@ import {
     ActionButtonDefs,
     HUD_FRAME_DOCK,
     HUD_FRAME_NEXT,
+    HUD_FRAME_PANEL,
     HudButton,
 } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
@@ -149,7 +150,9 @@ export function ActionDock({
         >
             <ActionButtonDefs />
             {children && (
-                <div className="mb-2 w-[370px] max-w-full self-end empty:hidden">
+                <div
+                    className={`${HUD_FRAME_PANEL} mb-2 w-[min(460px,100%)] self-end text-base empty:hidden`}
+                >
                     {children}
                 </div>
             )}

@@ -28,8 +28,9 @@ export function AudioPlayerPanel({
         <section
             aria-label={t('player.label')}
             className={cn(
-                'rounded-lg border border-hud-rule bg-gradient-to-b from-hud-panel-2 to-hud-panel p-3 text-xs text-hud-bone shadow-lg',
-                view.full ? 'w-full' : 'w-56',
+                view.full
+                    ? 'w-full text-sm text-hud-bone'
+                    : 'w-56 rounded-lg border border-hud-rule bg-gradient-to-b from-hud-panel-2 to-hud-panel p-3 text-xs text-hud-bone shadow-lg',
                 view.capped &&
                     'max-h-[50dvh] min-h-0 overflow-y-auto overscroll-contain pt-0'
             )}
@@ -105,7 +106,10 @@ export function AudioPlayerPanel({
                     />
                 </div>
             ) : (
-                <UnlockSoundButton className="mt-2 w-full" />
+                <UnlockSoundButton
+                    className="mt-2 w-full"
+                    framed={view.full}
+                />
             )}
             {sound.failed && (
                 <p role="alert" className="mt-1 text-[var(--enemy)]">
@@ -113,7 +117,7 @@ export function AudioPlayerPanel({
                 </p>
             )}
             {children}
-            {dm && <DmAudioControls dm={dm} />}
+            {dm && <DmAudioControls dm={dm} framed={view.full} />}
         </section>
     );
 }

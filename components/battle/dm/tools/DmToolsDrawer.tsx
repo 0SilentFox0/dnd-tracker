@@ -2,12 +2,19 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { CloudSun, Music, ScrollText, Swords, Users } from 'lucide-react';
+import {
+    AudioLines,
+    CloudSunRain,
+    Music,
+    ScrollText,
+    Swords,
+    Users,
+} from 'lucide-react';
 
 import { AtmosphereBlock } from './AtmosphereBlock';
 import { BattleBlock } from './BattleBlock';
 import { PartyBlock } from './PartyBlock';
-import { SoundBlock } from './SoundBlock';
+import { MusicBlock, SoundboardBlock } from './SoundBlock';
 
 import { BattleLog } from '@/components/battle/log/BattleLog';
 import { BattleDrawer } from '@/components/battle/scene/drawers/BattleDrawer';
@@ -45,15 +52,17 @@ export interface DmToolsDrawerProps {
 const TAB_ICONS = {
     battle: <Swords />,
     party: <Users />,
-    atmosphere: <CloudSun />,
-    sound: <Music />,
+    atmosphere: <CloudSunRain />,
+    music: <Music />,
+    soundboard: <AudioLines />,
     log: <ScrollText />,
 } satisfies Record<DmTab, ReactNode>;
 
 const TAB_TOURS: Partial<Record<DmTab, string>> = {
     battle: 'battle.dm-actions',
     party: 'battle.dm-party',
-    sound: 'battle.dm-sound',
+    music: 'battle.dm-music',
+    soundboard: 'battle.dm-soundboard',
 };
 
 function DmToolsTabs({
@@ -94,7 +103,8 @@ function DmToolsTabs({
             />
         ),
         atmosphere: <AtmosphereBlock {...common} previewHost={previewHost} />,
-        sound: <SoundBlock />,
+        music: <MusicBlock />,
+        soundboard: <SoundboardBlock />,
         log: <BattleLog />,
     };
 

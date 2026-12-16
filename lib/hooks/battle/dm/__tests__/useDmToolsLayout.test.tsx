@@ -54,7 +54,7 @@ describe('useDmToolsLayout', () => {
 
         expect(
             renderHook(() => useDmToolsLayout()).result.current
-        ).toMatchObject({ activeTab: 'sound' });
+        ).toMatchObject({ activeTab: 'music' });
     });
 
     it('bad JSON and unknown tabs give defaults', async () => {

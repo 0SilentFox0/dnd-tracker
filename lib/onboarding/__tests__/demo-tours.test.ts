@@ -67,10 +67,10 @@ describe('demo visual tours', () => {
         expect(by('music', 'tools')).toMatchObject({
             clickFromTarget: 'battle.start',
             slow: true,
-            target: '[data-tour="battle.dm-sound"]',
+            target: '[data-tour="battle.dm-music"]',
         });
         expect(by('music', 'dock')).toMatchObject({
-            clickFromTarget: 'battle.dm-sound',
+            clickFromTarget: 'battle.dm-music',
             optional: true,
         });
 
@@ -92,7 +92,7 @@ describe('demo visual tours', () => {
             optional: true,
         });
         expect(by('battle', 'audio')).toMatchObject({
-            clickFromTarget: 'battle.dm-sound',
+            clickFromTarget: 'battle.dm-music',
             target: '[data-tour="music.dock"]',
         });
         expect(by('libraries', 'dashboard')).toMatchObject({
