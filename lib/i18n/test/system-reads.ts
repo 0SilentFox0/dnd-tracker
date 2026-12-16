@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 
 import { CAMPAIGN_BASE } from '../route-scopes';
 import { ROOT_NAMESPACES } from '../scopes';
-import { campaignPages, collectUses, type NsUse, reach, roleGraph, routeGraph } from './route-namespaces';
+import type { RoleRoot } from './role-roots';
+import { campaignPages, collectUses, type NsUse, reach, routeGraph } from './route-namespaces';
 import { slotFilesOf } from './system-slots';
 
 import { composition } from '@/lib/utils/rules/systems/catalog';
@@ -42,6 +43,21 @@ export const ENTRIES: Entry[] = SYSTEM_META.flatMap((meta) =>
         return [];
     }
 });
+
+export interface RoleGraph extends RoleRoot {
+    files: ReadonlySet<string>;
+    uses: NsUse[];
+}
+
+export function roleGraph(root: RoleRoot): RoleGraph {
+    const graph = reach([root.file], true);
+
+    const clientFiles = [...graph]
+        .filter(([, modes]) => modes.has('client'))
+        .map(([f]) => f);
+
+    return { ...root, files: new Set(graph.keys()), uses: collectUses(clientFiles) };
+}
 
 export const PAGES = campaignPages();
 
