@@ -11,12 +11,16 @@ export { dragZone, type ZoneDraftState } from './canvas/zone-gestures';
 export { showKeys } from './keys';
 export {
     type InkMode,
+    type LayerPanelModel,
+    type LiveInkBarModel,
     type ShowEphemeralView,
     type ShowLiveActions,
+    type ShowLiveDesk,
     useLayerExits,
     useLiveInk,
     useShowEphemeral,
     useShowLive,
+    useShowLiveDesk,
 } from './live';
 export { writeShowSnapshot } from './show-snapshot';
 export { type BattleLaunch, useBattleLaunch } from './useBattleLaunch';

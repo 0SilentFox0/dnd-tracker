@@ -1,4 +1,8 @@
 {
+  "2026-12-16-show-live": {
+    "title": "Live layers, laser and marker",
+    "body": "Switch slide layers from the console (keys 1–9), reveal hidden zones and strike lightning. Point with the laser (L) and draw with the marker (M); X clears the marker."
+  },
   "2026-12-16-slide-layers": {
     "title": "Drawings, overlays and effects on slides",
     "body": "Draw and place portraits on image slides; add fog, rain, snow, embers, smoke, darkness or lightning to the whole slide or a zone; cover parts of the picture with hidden zones; and press M in the editor to preview the animation."

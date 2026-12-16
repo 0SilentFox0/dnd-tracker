@@ -3,11 +3,12 @@
 import { useTranslations } from 'next-intl';
 
 import './show-console.css';
+import { LiveInkBar } from '@/components/show/stage/live/LiveInkBar';
 import { ShowDeckStrip } from '@/components/show/stage/ShowDeckStrip';
 import { ShowTransport } from '@/components/show/stage/ShowTransport';
 import { Button } from '@/components/ui/button';
 import { useCoarsePointer } from '@/lib/hooks/common';
-import type { ShowControl } from '@/lib/hooks/show';
+import type { LiveInkBarModel, ShowControl } from '@/lib/hooks/show';
 import type { ShowState } from '@/types/show';
 
 export function ShowControlBar({
@@ -16,12 +17,14 @@ export function ShowControlBar({
     control,
     compact,
     onOpenPanel,
+    live,
 }: {
     campaignId: string;
     show: ShowState | null;
     control: ShowControl;
     compact?: boolean;
     onOpenPanel?: () => void;
+    live?: LiveInkBarModel;
 }) {
     const t = useTranslations('show');
 
@@ -39,6 +42,7 @@ export function ShowControlBar({
                     control={control}
                     size={coarse ? 'lg' : 'sm'}
                 />
+                {live && <LiveInkBar bar={live} />}
                 <Button variant="outline" onClick={onOpenPanel}>
                     {t('rail.open')}
                 </Button>
@@ -59,6 +63,7 @@ export function ShowControlBar({
                 control={control}
                 size="lg"
             />
+            {live && <LiveInkBar bar={live} />}
         </div>
     );
 }

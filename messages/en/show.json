@@ -193,5 +193,52 @@
     "notes": "DM notes",
     "hidden": "Hidden"
   },
-  "hiddenMark": "Hidden during the show"
+  "hiddenMark": "Hidden during the show",
+  "live": {
+    "title": "Layers",
+    "empty": "No layers on this slide",
+    "show": "Show",
+    "hide": "Hide",
+    "open": "Reveal",
+    "close": "Cover",
+    "strike": {
+      "name": "Strike",
+      "hint": "One lightning flash now"
+    },
+    "names": {
+      "drawing": "Drawing {n}",
+      "image": "Overlay {n}",
+      "reveal": "Hidden zone {n}"
+    },
+    "effects": {
+      "fog": "Fog",
+      "rain": "Rain",
+      "snow": "Snow",
+      "embers": "Embers",
+      "smoke": "Smoke",
+      "darkness": "Darkness",
+      "lightning": "Lightning"
+    },
+    "ink": {
+      "label": "Live ink",
+      "laser": {
+        "name": "Laser",
+        "hint": "Points and fades"
+      },
+      "marker": {
+        "name": "Marker",
+        "hint": "Stays until cleared or the slide changes"
+      },
+      "clear": {
+        "name": "Clear",
+        "hint": "Remove marker strokes"
+      },
+      "colors": {
+        "gold": "Gold",
+        "ember": "Ember",
+        "azure": "Azure"
+      },
+      "unavailable": "Drawing works on an image slide without the curtain"
+    }
+  }
 }

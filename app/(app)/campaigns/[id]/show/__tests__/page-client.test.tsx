@@ -22,6 +22,19 @@ const extras = vi.hoisted(() => ({
 
 const stage = vi.fn();
 
+const desk = vi.hoisted(() => ({
+    current: {} as Record<string, unknown>,
+}));
+
+const inertDesk = (dm: boolean) => ({
+    stage: undefined,
+    surface: null,
+    bar: dm ? { marker: 'bar' } : undefined,
+    panel: dm ? { marker: 'panel' } : undefined,
+    keys: dm ? { KeyL: () => undefined } : {},
+    onEphemeral: () => undefined,
+});
+
 vi.mock('@/lib/hooks/show', async () => ({
     ...(await import('@/lib/hooks/show/useShowHostMode')),
     usePusherShowSync: () => undefined,
@@ -29,6 +42,10 @@ vi.mock('@/lib/hooks/show', async () => ({
         show: { slide: null, battle: { id: 'b1', name: 'Бій' } },
     }),
     useShowControl: () => ({ send, pending: false }),
+    useShowLiveDesk: (o: { dm: boolean }) => ({
+        ...inertDesk(o.dm),
+        ...desk.current,
+    }),
     useShowKeys: (c: unknown, extra: unknown) => {
         extras.current = extra as Record<string, () => void>;
 
@@ -65,8 +82,17 @@ vi.mock('@/components/show/stage/FullscreenButton', () => ({
 }));
 
 vi.mock('@/components/show/stage/rail/ShowControlBar', () => ({
-    ShowControlBar: (p: { compact?: boolean; onOpenPanel?: () => void }) => (
-        <div data-show-console data-testid="control-bar" data-compact={!!p.compact}>
+    ShowControlBar: (p: {
+        compact?: boolean;
+        onOpenPanel?: () => void;
+        live?: unknown;
+    }) => (
+        <div
+            data-show-console
+            data-testid="control-bar"
+            data-compact={!!p.compact}
+            data-live={!!p.live}
+        >
             <button type="button" onClick={p.onOpenPanel}>
                 console
             </button>
@@ -75,8 +101,8 @@ vi.mock('@/components/show/stage/rail/ShowControlBar', () => ({
 }));
 
 vi.mock('@/components/show/stage/rail/ShowControlRail', () => ({
-    ShowControlRail: (p: { layout: string }) => (
-        <div data-testid={`rail-${p.layout}`} />
+    ShowControlRail: (p: { layout: string; live?: unknown }) => (
+        <div data-testid={`rail-${p.layout}`} data-live={!!p.live} />
     ),
 }));
 
@@ -114,6 +140,7 @@ beforeEach(() => {
                 removeEventListener: () => {},
             }) as unknown as MediaQueryList
     );
+    desk.current = {};
     [send, keys, host, stage].forEach((m) => m.mockClear());
 });
 
@@ -166,6 +193,43 @@ describe('ShowPageClient host console', () => {
         );
 
         expect(document.querySelector('[data-show-console]')).toBeNull();
+    });
+});
+
+describe('ShowPageClient live desk', () => {
+    it('DM: the bar and the rail get the live models, desk keys join KeyH', () => {
+        mount();
+
+        expect(screen.getByTestId('control-bar').dataset.live).toBe('true');
+        expect(screen.getByTestId('rail-rail').dataset.live).toBe('true');
+        expect(Object.keys(extras.current)).toEqual(
+            expect.arrayContaining(['KeyH', 'KeyL'])
+        );
+    });
+
+    it('a player render has no live bar or panel and no stage live', () => {
+        mount(false);
+
+        expect(screen.queryByTestId('control-bar')).toBeNull();
+        expect(stage).toHaveBeenLastCalledWith(
+            expect.objectContaining({ live: undefined })
+        );
+    });
+
+    it('passes the stage live model with the ink surface when there is one', () => {
+        desk.current = {
+            stage: { stored: [], ephemeral: [], strike: null },
+            surface: { begin: vi.fn(), move: vi.fn(), end: vi.fn() },
+        };
+
+        mount();
+
+        const { live } = stage.mock.lastCall?.[0] as {
+            live: { surface: unknown; stored: unknown[] };
+        };
+
+        expect(live.stored).toEqual([]);
+        expect(live.surface).toBeTruthy();
     });
 });
 

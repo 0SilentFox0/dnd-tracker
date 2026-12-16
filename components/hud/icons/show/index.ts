@@ -21,6 +21,14 @@ export {
 } from './EffectIcons';
 export { InkWidthLIcon, InkWidthMIcon, InkWidthSIcon } from './InkIcons';
 export {
+    InkClearIcon,
+    LaserIcon,
+    LayerHiddenIcon,
+    LayerShownIcon,
+    MarkerIcon,
+    StrikeIcon,
+} from './LiveIcons';
+export {
     AnimateIcon,
     ZoneEffectToolIcon,
     ZoneEllipseIcon,

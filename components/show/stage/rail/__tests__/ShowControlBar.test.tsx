@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ShowControlBar } from '../ShowControlBar';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { ShowControl } from '@/lib/hooks/show';
+import type { LiveInkBarModel, ShowControl } from '@/lib/hooks/show';
 import type { ShowState } from '@/types/show';
 
 vi.mock('next-intl', () => ({
@@ -21,6 +21,9 @@ vi.mock('@/lib/hooks/show', () => ({
     useDeck: () => ({
         data: { id: 'd1', slides: [{ id: 's1' }, { id: 's2' }] },
     }),
+}));
+vi.mock('@/components/show/stage/live/LiveInkBar', () => ({
+    LiveInkBar: () => <div data-testid="ink-bar" />,
 }));
 vi.mock('@/components/show/stage/ShowDeckStrip', () => ({
     ShowDeckStrip: () => <ol data-testid="deck-strip" />,
@@ -81,5 +84,23 @@ describe('ShowControlBar', () => {
         await waitFor(() =>
             expect(control.send).toHaveBeenCalledWith({ action: 'end' })
         );
+    });
+
+    it('renders the ink bar in both layouts only with a live model', () => {
+        const live = {} as LiveInkBarModel;
+
+        setup(at('s1'));
+
+        expect(screen.queryByTestId('ink-bar')).toBeNull();
+        cleanup();
+
+        setup(at('s1'), { live });
+
+        expect(screen.getByTestId('ink-bar')).toBeTruthy();
+        cleanup();
+
+        setup(at('s1'), { live, compact: true });
+
+        expect(screen.getByTestId('ink-bar')).toBeTruthy();
     });
 });

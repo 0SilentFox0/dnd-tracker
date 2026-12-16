@@ -6,6 +6,12 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-16-show-live',
+        date: '2026-12-16',
+        audience: 'dm',
+        href: '/help/dm-scenario-show',
+    },
+    {
         id: '2026-12-16-slide-layers',
         date: '2026-12-16',
         audience: 'dm',

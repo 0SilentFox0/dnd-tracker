@@ -9,8 +9,8 @@ const all = Object.entries(icons).filter(
 );
 
 describe('show icons', () => {
-    it('exports twenty-five icons', () => {
-        expect(all).toHaveLength(25);
+    it('exports thirty-one icons', () => {
+        expect(all).toHaveLength(31);
     });
 
     it.each(all)('%s renders an aria-hidden svg', (_name, Icon) => {

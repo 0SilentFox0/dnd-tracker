@@ -14,13 +14,8 @@ import {
 } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
-import {
-    EFFECT_ICONS,
-    OverlayToolIcon,
-    PenToolIcon,
-    ZoneRevealToolIcon,
-} from '@/components/hud/icons/show';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
+import { layerIcon } from '@/components/show/layer-icon';
 import { Input } from '@/components/ui/input';
 import { LAYER_NAME_MAX } from '@/lib/constants/show';
 import type { LayerEditing } from '@/lib/hooks/show';
@@ -82,14 +77,7 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
 
     const start = layer.start === 'auto' ? 'auto' : 'manual';
 
-    const Icon =
-        layer.type === 'effect'
-            ? EFFECT_ICONS[layer.kind]
-            : layer.type === 'reveal'
-              ? ZoneRevealToolIcon
-              : layer.type === 'drawing'
-                ? PenToolIcon
-                : OverlayToolIcon;
+    const Icon = layerIcon(layer);
 
     return (
         <div

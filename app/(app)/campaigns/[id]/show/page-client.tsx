@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
 import { PlayerStageChrome } from '@/components/show/stage/chrome/PlayerStageChrome';
+import { LiveInkSurface } from '@/components/show/stage/live/LiveInkSurface';
 import { ShowControlBar } from '@/components/show/stage/rail/ShowControlBar';
 import { ShowControlRail } from '@/components/show/stage/rail/ShowControlRail';
 import { ShowBattleCall } from '@/components/show/stage/ShowBattleCall';
@@ -22,6 +23,7 @@ import {
     useShowControl,
     useShowHostMode,
     useShowKeys,
+    useShowLiveDesk,
     useShowState,
 } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
@@ -47,8 +49,6 @@ export function ShowPageClient({
 
     const [chromeIdle, setChromeIdle] = useState(false);
 
-    usePusherShowSync(campaignId);
-
     const { show } = useShowState(campaignId);
 
     const control = useShowControl(campaignId, notify);
@@ -63,9 +63,29 @@ export function ShowPageClient({
 
     const effectiveDM = isDM && !readOnly;
 
+    const desk = useShowLiveDesk({
+        campaignId,
+        show,
+        dm: effectiveDM,
+        notify,
+    });
+
+    usePusherShowSync(campaignId, true, desk.onEphemeral);
+
+    const stage = (desk.stage || desk.surface) && {
+        stored: [],
+        ephemeral: [],
+        strike: null,
+        ...desk.stage,
+        surface: desk.surface && <LiveInkSurface ink={desk.surface} />,
+    };
+
     const immersive = !isDM;
 
-    useShowKeys(effectiveDM ? control : null, { KeyH: hostMode.toggle });
+    useShowKeys(effectiveDM ? control : null, {
+        KeyH: hostMode.toggle,
+        ...desk.keys,
+    });
 
     const consoleOn = effectiveDM && hostMode.mode === 'host';
 
@@ -105,6 +125,7 @@ export function ShowPageClient({
                             isDM={effectiveDM}
                             readOnly={readOnly}
                             userId={userId}
+                            live={stage || undefined}
                         />
                         {show?.battle && (
                             <ShowBattleCall
@@ -128,6 +149,7 @@ export function ShowPageClient({
                             control={control}
                             compact={!wide}
                             onOpenPanel={() => setSheetOpen(true)}
+                            live={desk.bar}
                         />
                     )}
                 </div>
@@ -141,6 +163,7 @@ export function ShowPageClient({
                             show={show}
                             control={control}
                             layout="rail"
+                            live={desk.panel}
                         />
                     </aside>
                 )}
@@ -156,6 +179,7 @@ export function ShowPageClient({
                             show={show}
                             control={control}
                             layout="sheet"
+                            live={desk.panel}
                         />
                     </SideSheet>
                 )}
