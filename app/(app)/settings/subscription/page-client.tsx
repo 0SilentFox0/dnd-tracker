@@ -33,6 +33,8 @@ const RECOMMENDED: PlanId = TRIAL_PLAN;
 function ctaFor(plan: PlanId, billing: BillingState): PlanCta {
     if (plan === billing.plan) return 'current';
 
+    if (billing.isAdmin) return 'none';
+
     if (billing.status !== null) return 'portal';
 
     if (plan === TRIAL_PLAN && !billing.trialUsed) return 'trial';
@@ -53,13 +55,15 @@ export function SubscriptionClient() {
 
     const [interval, setInterval] = useState<BillingInterval>('year');
 
-    const currency = currencyForTimeZone(useTimeZone());
+    const zoneCurrency = currencyForTimeZone(useTimeZone());
+
+    const currency = billing?.currency ?? zoneCurrency;
 
     const pending = checkout.isPending || portal.isPending;
 
     const select = (plan: PlanId, cta: PlanCta) => {
         if (cta === 'portal') portal.openPortal();
-        else if (isPaidPlan(plan)) checkout.checkout({ plan, interval });
+        else if (isPaidPlan(plan)) checkout.checkout({ plan, interval, currency });
     };
 
     return (

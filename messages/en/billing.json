@@ -6,6 +6,7 @@
     "usage": "Campaigns: {used} of {limit}",
     "manage": "Manage subscription",
     "free": "You are on the free plan.",
+    "admin": "Admin access: every feature is unlocked.",
     "trialing": "Trial until {date}",
     "active": "Renews on {date}",
     "cancelsOn": "Cancels on {date}",

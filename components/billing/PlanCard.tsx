@@ -12,7 +12,7 @@ import {
 import { cn } from '@/lib/utils';
 import { isPaidPlan, priceMajor } from '@/lib/utils/billing/plan-display';
 
-export type PlanCta = 'trial' | 'upgrade' | 'portal' | 'current';
+export type PlanCta = 'trial' | 'upgrade' | 'portal' | 'current' | 'none';
 
 export function PlanCard({
     plan,
@@ -70,16 +70,18 @@ export function PlanCard({
             </header>
             <p className="text-2xl font-semibold">{price}</p>
             <PlanPerkList plan={plan} />
-            <Button
-                className="mt-auto"
-                variant={current ? 'outline' : 'default'}
-                disabled={current || pending}
-                onClick={onSelect}
-            >
-                {cta === 'trial'
-                    ? t('cta.trial', { days: TRIAL_DAYS })
-                    : t(`cta.${cta}`)}
-            </Button>
+            {cta !== 'none' && (
+                <Button
+                    className="mt-auto"
+                    variant={current ? 'outline' : 'default'}
+                    disabled={current || pending}
+                    onClick={onSelect}
+                >
+                    {cta === 'trial'
+                        ? t('cta.trial', { days: TRIAL_DAYS })
+                        : t(`cta.${cta}`)}
+                </Button>
+            )}
         </article>
     );
 }

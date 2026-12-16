@@ -24,13 +24,15 @@ export function CurrentPlanPanel({
 
     const paid = isPaidPlan(billing.plan) && billing.status !== null;
 
-    const statusLine = !paid
-        ? t('current.free')
-        : billing.cancelAtPeriodEnd
-          ? t('current.cancelsOn', { date })
-          : billing.status === 'trialing'
-            ? t('current.trialing', { date })
-            : t('current.active', { date });
+    const statusLine = billing.isAdmin
+        ? t('current.admin')
+        : !paid
+          ? t('current.free')
+          : billing.cancelAtPeriodEnd
+            ? t('current.cancelsOn', { date })
+            : billing.status === 'trialing'
+              ? t('current.trialing', { date })
+              : t('current.active', { date });
 
     return (
         <div className="ds-panel space-y-3 p-5">

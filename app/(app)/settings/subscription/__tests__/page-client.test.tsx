@@ -36,6 +36,8 @@ const free = (over: Partial<BillingState> = {}): BillingState => ({
     currentPeriodEnd: null,
     cancelAtPeriodEnd: false,
     trialUsed: false,
+    isAdmin: false,
+    currency: null,
     limits: PLAN_LIMITS.free,
     usage: { campaigns: 1 },
     ...over,
@@ -55,7 +57,11 @@ describe('SubscriptionClient', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /14-day trial/ }));
 
-        expect(checkout).toHaveBeenCalledWith({ plan: 'hero', interval: 'year' });
+        expect(checkout).toHaveBeenCalledWith({
+            plan: 'hero',
+            interval: 'year',
+            currency: 'eur',
+        });
         expect(screen.getByText('Campaigns: 1 of 1')).toBeTruthy();
     });
 
@@ -89,5 +95,33 @@ describe('SubscriptionClient', () => {
 
         expect(openPortal).toHaveBeenCalled();
         expect(checkout).not.toHaveBeenCalled();
+    });
+
+    it("sends the customer's existing currency to checkout", async () => {
+        state = free({ currency: 'pln' });
+
+        await render();
+
+        fireEvent.click(screen.getByRole('button', { name: /14-day trial/ }));
+
+        expect(checkout).toHaveBeenCalledWith(
+            expect.objectContaining({ currency: 'pln' })
+        );
+    });
+
+    it('shows an admin note instead of upgrade buttons', async () => {
+        state = free({
+            plan: 'legend',
+            isAdmin: true,
+            limits: PLAN_LIMITS.legend,
+        });
+
+        await render();
+
+        expect(screen.getByText(/Admin access/)).toBeTruthy();
+        expect(screen.queryByRole('button', { name: /Upgrade|trial/ })).toBeNull();
+        expect(
+            screen.queryByRole('button', { name: 'Change in portal' })
+        ).toBeNull();
     });
 });
