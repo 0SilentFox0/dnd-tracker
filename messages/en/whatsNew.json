@@ -1,4 +1,8 @@
 {
+  "2026-12-16-show-redesign": {
+    "title": "Cinematic show stage",
+    "body": "The show stage is now full screen for players: controls fade out when idle and slides crossfade smoothly."
+  },
   "2026-12-16-battle-hud-frames": {
     "title": "New battle interface",
     "body": "Framed battle panels, a hero medallion with HP and a turn timer, and a hexagonal actions button. The DM panel has tabs (Battle, Party, Scene, Music, Sounds) and folds into the crown button. The H key hides the whole interface."

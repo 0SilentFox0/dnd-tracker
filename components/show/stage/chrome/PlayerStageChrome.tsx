@@ -1,0 +1,102 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { LogOut, Presentation } from 'lucide-react';
+
+import './stage-chrome.css';
+import { AudioDock } from '@/components/audio/AudioDock';
+import { PlayerViewToggle } from '@/components/common/shell/PlayerViewToggle';
+import { DiceRoller } from '@/components/dice/DiceRoller';
+import { HudPill } from '@/components/hud/page';
+import { FullscreenButton } from '@/components/show/stage/FullscreenButton';
+import { useIdle } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
+
+const HOST = '[data-show-stage-host]';
+
+const IDLE_MS = 3000;
+
+export function PlayerStageChrome({
+    campaignId,
+    isDM,
+    playerView,
+}: {
+    campaignId: string;
+    isDM: boolean;
+    playerView: { enabled: boolean; toggle: () => void };
+}) {
+    const t = useTranslations('show');
+
+    const root = useRef<HTMLDivElement>(null);
+
+    const [focused, setFocused] = useState(false);
+
+    const effectiveDM = isDM && !playerView.enabled;
+
+    const idle = useIdle(IDLE_MS, !effectiveDM);
+
+    const hidden = idle && !focused;
+
+    useEffect(() => {
+        const host = root.current?.closest(HOST);
+
+        host?.toggleAttribute('data-idle', hidden);
+
+        return () => host?.removeAttribute('data-idle');
+    }, [hidden]);
+
+    const group = hidden ? 'pointer-events-none' : 'pointer-events-auto';
+
+    return (
+        <div
+            ref={root}
+            data-hidden={hidden || undefined}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            className={cn(
+                'pointer-events-none absolute inset-x-3 top-3 z-20 flex items-start justify-between gap-2 transition-opacity duration-300 motion-reduce:transition-none',
+                hidden && 'opacity-0'
+            )}
+        >
+            <div className={cn(group, 'flex items-center gap-2')}>
+                <AudioDock placement="corner" />
+                {!isDM && (
+                    <>
+                        <HudPill tone="accent" icon={<Presentation />} className="h-8">
+                            {t('modeBadge')}
+                        </HudPill>
+                        <Link
+                            href={`/campaigns/${campaignId}`}
+                            className="hud-body ds-interactive inline-flex h-8 items-center gap-1 rounded-lg border border-hud-rule bg-hud-panel px-3 text-sm font-semibold text-hud-ink hover:bg-hud-panel-2"
+                        >
+                            <LogOut className="size-4" />
+                            {t('exit')}
+                        </Link>
+                    </>
+                )}
+            </div>
+            <div className={cn(group, 'flex gap-2')}>
+                {!isDM && <DiceRoller />}
+                {isDM && (
+                    <PlayerViewToggle
+                        enabled={playerView.enabled}
+                        onToggle={playerView.toggle}
+                        labels={{
+                            on: t('playerView.on'),
+                            off: t('playerView.off'),
+                        }}
+                        className="rounded-lg border border-hud-rule bg-hud-panel"
+                    />
+                )}
+                <FullscreenButton
+                    target={() =>
+                        (root.current?.closest(HOST) as HTMLElement | null) ??
+                        document.documentElement
+                    }
+                />
+            </div>
+        </div>
+    );
+}

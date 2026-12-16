@@ -53,7 +53,7 @@ export function ShowStage({
             : null;
 
     return (
-        <div className="absolute inset-0 overflow-hidden bg-black">
+        <div className="show-stage absolute inset-0 overflow-hidden">
             {!puzzle &&
                 layers.map(({ slide, key, role }) => (
                     <div

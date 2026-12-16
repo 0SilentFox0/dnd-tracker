@@ -1,0 +1,18 @@
+/* the bottom bar is portaled to body, so it is matched by its height token */
+html[data-immersive] body > header,
+html[data-immersive] [data-rail-frame] > aside,
+html[data-immersive] nav[class*="rail-bottom-h"] {
+  display: none;
+}
+html[data-immersive] body {
+  --app-header-h: 0px;
+}
+html[data-immersive] [data-rail-bar] {
+  --rail-bottom-active: 0px;
+}
+html[data-immersive] #campaign-content {
+  padding-bottom: 0;
+}
+[data-show-stage-host][data-idle] {
+  cursor: none;
+}
