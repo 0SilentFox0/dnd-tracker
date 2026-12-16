@@ -51,10 +51,16 @@ export function SlideFace({
     const natural =
         loaded && loaded.url === slide.imageUrl ? loaded.size : null;
 
+    const focusX = look.focus.x;
+
+    const focusY = look.focus.y;
+
     const rect = useMemo(
         () =>
-            natural ? imageRect(size, natural, look.fit, look.focus) : null,
-        [size, natural, look.fit, look.focus]
+            natural
+                ? imageRect(size, natural, look.fit, { x: focusX, y: focusY })
+                : null,
+        [size, natural, look.fit, focusX, focusY]
     );
 
     const onFrame = edit?.onFrame;

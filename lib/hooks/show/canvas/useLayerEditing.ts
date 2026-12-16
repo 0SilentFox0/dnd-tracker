@@ -207,8 +207,24 @@ export function useLayerEditing({
 
     const onFrame = useCallback(
         (rect: Rect | null, natural: Size | null) => {
-            frame.current = rect && natural ? { rect, natural } : null;
-            setFrameInfo(frame.current);
+            const next = rect && natural ? { rect, natural } : null;
+
+            const prev = frame.current;
+
+            if (
+                prev &&
+                next &&
+                prev.natural.width === next.natural.width &&
+                prev.natural.height === next.natural.height &&
+                prev.rect.left === next.rect.left &&
+                prev.rect.top === next.rect.top &&
+                prev.rect.width === next.rect.width &&
+                prev.rect.height === next.rect.height
+            )
+                return;
+
+            frame.current = next;
+            setFrameInfo(next);
         },
         []
     );
