@@ -12,7 +12,7 @@
     "file": "components/battle/map/fog/FogSurface.tsx"
   },
   {
-    "file": "components/battle/map/weather/types.ts"
+    "file": "components/fx/weather/types.ts"
   },
   {
     "file": "components/fx/animations/slow.ts"

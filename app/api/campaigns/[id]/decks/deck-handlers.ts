@@ -35,11 +35,8 @@ import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { removedSlideUrls, slideImageUrls } from '@/lib/utils/show/deck-files';
-import {
-    applyShowCommand,
-    refreshShowSlide,
-} from '@/lib/utils/show/show-command';
-import type { ShowState, Slide, SlideDeck } from '@/types/show';
+import { applyShowCommand } from '@/lib/utils/show/show-command';
+import type { ShowState, Slide } from '@/types/show';
 
 async function removeUnusedFiles(
     campaignId: string,
