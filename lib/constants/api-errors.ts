@@ -1,3 +1,4 @@
+import { BILLING_API_ERRORS } from './api-errors-billing';
 import { OOC_API_ERRORS } from './api-errors-ooc';
 import { ZONE_MOVE_API_ERRORS } from './api-errors-zone-move';
 import { BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE } from './battle';
@@ -9,7 +10,6 @@ import {
     TRACK_TITLE_MAX,
 } from './music';
 import {
-    MAX_DECKS_PER_CAMPAIGN,
     MAX_SLIDE_MB,
     MAX_SLIDES_PER_DECK,
 } from './show';
@@ -23,16 +23,11 @@ import {
 export const API_ERRORS = {
     ...OOC_API_ERRORS,
     ...ZONE_MOVE_API_ERRORS,
+    ...BILLING_API_ERRORS,
     UNAUTHORIZED: 'errors.unauthorized',
     FORBIDDEN: 'errors.forbidden',
     NOT_FOUND: 'errors.notFound',
     CAMPAIGN_NOT_FOUND: 'errors.campaignNotFound',
-    PLAN_LIMIT: 'errors.planLimit',
-    PLAN_FEATURE: 'errors.planFeature',
-    BILLING_NOT_CONFIGURED: 'errors.billingNotConfigured',
-    BILLING_ALREADY_SUBSCRIBED: 'errors.billingAlreadySubscribed',
-    BILLING_WEBHOOK_INVALID: 'errors.billingWebhookInvalid',
-    BILLING_CANCEL_FAILED: 'errors.billingCancelFailed',
     TEMPLATE_CONTENT_LOCALE: 'errors.templateContentLocale',
     SRD_CANONICAL_UNAVAILABLE: 'errors.srdCanonicalUnavailable',
     TEMPLATE_NOT_READY: 'errors.templateNotReady',
@@ -212,7 +207,6 @@ export const API_ERRORS = {
     DECK_NOT_FOUND: 'errors.deckNotFound',
     DECK_CONFLICT: 'errors.deckConflict',
     DECK_SLIDES_LIMIT: 'errors.deckSlidesLimit',
-    DECK_LIMIT: 'errors.deckLimit',
     SLIDE_NOT_FOUND: 'errors.slideNotFound',
     SLIDE_FILE_INVALID: 'errors.slideFileInvalid',
     SLIDE_IMAGE_FAILED: 'errors.slideImageFailed',
@@ -300,7 +294,6 @@ export const API_ERRORS = {
     WORLD_NESTED_EXISTS: 'validation.worldNestedExists',
     WORLD_MOVE_CYCLE: 'validation.worldMoveCycle',
     WORLD_ROOT_IMMOVABLE: 'validation.worldRootImmovable',
-    WORLD_MAPS_LIMIT: 'errors.worldMapsLimit',
     WORLD_MARKERS_LIMIT: 'errors.worldMarkersLimit',
     WORLD_IMAGE_FOREIGN: 'errors.worldImageForeign',
     WORLD_POLYGON_INVALID: 'errors.worldPolygonInvalid',
@@ -630,7 +623,6 @@ export const API_ERROR_PARAMS: Partial<Record<ApiErrorKey, ErrorParams>> = {
     },
     [API_ERRORS.DECK_SLIDES_LIMIT]: { max: MAX_SLIDES_PER_DECK },
     [API_ERRORS.BATTLE_MAP_LIMIT]: { max: MAP_LIMITS.maxPerCampaign },
-    [API_ERRORS.DECK_LIMIT]: { max: MAX_DECKS_PER_CAMPAIGN },
     [API_ERRORS.SLIDE_FILE_INVALID]: { maxMb: MAX_SLIDE_MB },
     [API_ERRORS.BATTLE_ROLLBACK_EXPIRED]: {
         kept: BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE,
