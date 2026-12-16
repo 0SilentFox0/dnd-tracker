@@ -32,7 +32,6 @@
     "components/maps/editor/art/StampPalette.tsx": 1,
     "components/maps/editor/TilePalettePanel.tsx": 1,
     "components/maps/MapCatalogDialog.tsx": 1,
-    "components/music/TrackList.tsx": 1,
     "components/onboarding/DemoTourMenu.tsx": 1,
     "components/onboarding/OnboardingHint.tsx": 1,
     "components/profile/ProfileAccountActions.tsx": 2,

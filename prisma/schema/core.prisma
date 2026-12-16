@@ -43,38 +43,38 @@ model User {
 
 model Campaign {
   quests               Quest[]
-  id                   String                @id @default(cuid())
-  contentVersion       Int                   @default(0)
+  id                   String                  @id @default(cuid())
+  contentVersion       Int                     @default(0)
   sourceSync           CampaignSourceSync?
   name                 String
   description          String?
   coverImage           String?
-  inviteCode           String                @unique
+  inviteCode           String                  @unique
   dmUserId             String
-  maxLevel             Int                   @default(20)
-  xpMultiplier         Float                 @default(2.5)
-  allowPlayerEdit      Boolean               @default(true)
-  critChoiceByDm       Boolean               @default(false)
-  acquaintancesEnabled Boolean               @default(false)
-  mapLibraryEnabled    Boolean               @default(true)
-  status               String                @default("active")
-  createdAt            DateTime              @default(now())
-  updatedAt            DateTime              @updatedAt
-  friendlyFire         Boolean               @default(false)
-  rules                Json                  @default("{}")
-  kind                 String                @default("campaign")
-  visibility           String                @default("private")
+  maxLevel             Int                     @default(20)
+  xpMultiplier         Float                   @default(2.5)
+  allowPlayerEdit      Boolean                 @default(true)
+  critChoiceByDm       Boolean                 @default(false)
+  acquaintancesEnabled Boolean                 @default(false)
+  mapLibraryEnabled    Boolean                 @default(true)
+  status               String                  @default("active")
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+  friendlyFire         Boolean                 @default(false)
+  rules                Json                    @default("{}")
+  kind                 String                  @default("campaign")
+  visibility           String                  @default("private")
   createdFromId        String?
   aiInstructions       String?
   credits              String?
   locale               String?
-  gameMinutes          Int                   @default(0)
+  gameMinutes          Int                     @default(0)
   templateKey          String?
   artifacts            Artifact[]
   battles              BattleScene[]
   battleMaps           BattleMap[]
   members              CampaignMember[]
-  dm                   User                  @relation("DMCampaigns", fields: [dmUserId], references: [id])
+  dm                   User                    @relation("DMCampaigns", fields: [dmUserId], references: [id])
   characters           Character[]
   mainSkills           MainSkill[]
   races                Race[]
@@ -87,6 +87,7 @@ model Campaign {
   spellGroups          SpellGroup[]
   spells               Spell[]
   tracks               CampaignTrack[]
+  trackPlaylists       CampaignTrackPlaylist[]
   slideDecks           SlideDeck[]
   show                 CampaignShow?
   units                Unit[]
@@ -499,10 +500,36 @@ model CampaignTrack {
   sourceId    String?
   sourceHash  String?
   slug        String?
+  category    String?
+  isFavorite  Boolean  @default(false)
 
   @@index([campaignId, sortOrder])
   @@index([campaignId, sourceId])
   @@map("campaign_tracks")
+}
+
+model CampaignTrackPlaylist {
+  id         String                      @id @default(cuid())
+  campaignId String                      @map("campaign_id")
+  name       String
+  sortOrder  Int                         @default(0) @map("sort_order")
+  createdAt  DateTime                    @default(now()) @map("created_at")
+  campaign   Campaign                    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  items      CampaignTrackPlaylistItem[]
+
+  @@index([campaignId, sortOrder])
+  @@map("campaign_track_playlists")
+}
+
+model CampaignTrackPlaylistItem {
+  playlistId String                @map("playlist_id")
+  trackId    String                @map("track_id")
+  sortOrder  Int                   @default(0) @map("sort_order")
+  playlist   CampaignTrackPlaylist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+
+  @@id([playlistId, trackId])
+  @@index([trackId])
+  @@map("campaign_track_playlist_items")
 }
 
 model SoundLibraryItem {
@@ -1644,6 +1671,54 @@ model AdminAction {
   @@map("admin_actions")
 }
 
+model BillingCustomer {
+  userId                String   @id
+  stripeCustomerId      String   @unique
+  trialUsed             Boolean  @default(false)
+  currency              String?
+  openCheckoutSessionId String?
+  createdAt             DateTime @default(now())
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("billing_customers")
+}
+
+model Subscription {
+  id                String   @id
+  userId            String
+  plan              String
+  interval          String
+  status            String
+  currentPeriodEnd  DateTime
+  cancelAtPeriodEnd Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+model PlanGrant {
+  userId    String    @id
+  plan      String
+  expiresAt DateTime?
+  grantedBy String
+  note      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("plan_grants")
+}
+
+model StripeEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+
+  @@map("stripe_events")
+}
+
 // BEGIN GENERATED BASE MODELS (scripts/db/gen-base-models.ts)
 
 model UnitBase {
@@ -1803,6 +1878,7 @@ model CampaignTrackBase {
   sortOrder        Int      @default(0)
   createdAt        DateTime @default(now())
   slug             String?
+  category         String?
   sourceCampaignId String
   validFrom        Int
   validTo          Int?
@@ -1893,51 +1969,3 @@ model FeatBase {
 }
 
 // END GENERATED BASE MODELS
-
-model BillingCustomer {
-  userId                String   @id
-  stripeCustomerId      String   @unique
-  trialUsed             Boolean  @default(false)
-  currency              String?
-  openCheckoutSessionId String?
-  createdAt             DateTime @default(now())
-  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("billing_customers")
-}
-
-model Subscription {
-  id                String   @id
-  userId            String
-  plan              String
-  interval          String
-  status            String
-  currentPeriodEnd  DateTime
-  cancelAtPeriodEnd Boolean  @default(false)
-  updatedAt         DateTime @updatedAt
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@map("subscriptions")
-}
-
-model PlanGrant {
-  userId    String    @id
-  plan      String
-  expiresAt DateTime?
-  grantedBy String
-  note      String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("plan_grants")
-}
-
-model StripeEvent {
-  id          String   @id
-  type        String
-  processedAt DateTime @default(now())
-
-  @@map("stripe_events")
-}

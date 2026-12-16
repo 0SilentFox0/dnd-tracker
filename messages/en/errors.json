@@ -177,6 +177,8 @@
   "systemStatsInvalid": "The item system stats are invalid",
   "trackNotFound": "Track not found",
   "trackLimit": "The library already has {max} tracks — delete some",
+  "trackPlaylistNotFound": "Playlist not found",
+  "trackPlaylistLimit": "A campaign has reached its playlist limit",
   "soundNotFound": "Sound not found",
   "soundLimit": "The soundboard already has {max} sounds — delete some",
   "presetNotFound": "Preset not found",

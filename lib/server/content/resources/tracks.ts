@@ -108,7 +108,7 @@ export const tracksResource = defineResource<
     z.infer<typeof updateTrackSchema>
 >({
     kind: 'tracks',
-    listFields: ['kind', 'durationSec'],
+    listFields: ['kind', 'durationSec', 'category', 'isFavorite'],
     idParam: 'trackId',
     label: 'Battle music',
     description:
@@ -179,6 +179,7 @@ export const tracksResource = defineResource<
             data: {
                 campaignId: actor.campaignId,
                 ...source,
+                category: body.category || null,
                 sortOrder: (last._max.sortOrder ?? -1) + 1,
             },
         });
@@ -190,6 +191,9 @@ export const tracksResource = defineResource<
         const data = {
             title: body.title,
             durationSec: body.durationSec,
+            isFavorite: body.isFavorite,
+            category:
+                body.category === undefined ? undefined : body.category || null,
             youtubeId:
                 body.url === undefined ? undefined : parseYoutubeId(body.url),
         };
@@ -202,6 +206,12 @@ export const tracksResource = defineResource<
     async remove(actor, existing) {
         await prisma.campaignTrack.deleteMany({
             where: { id: existing.id, campaignId: actor.campaignId },
+        });
+        await prisma.campaignTrackPlaylistItem.deleteMany({
+            where: {
+                trackId: existing.id,
+                playlist: { campaignId: actor.campaignId },
+            },
         });
 
         const { url } = existing;

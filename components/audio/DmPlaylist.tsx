@@ -30,7 +30,7 @@ import {
 import { cn } from '@/lib/utils';
 import {
     trackGroupLabel,
-    trackLabelInGroup,
+    trackLabelOf,
 } from '@/lib/utils/audio/playlist-groups';
 import type { CampaignTrack, TrackKind } from '@/types/audio';
 
@@ -244,7 +244,7 @@ export function DmPlaylist({
         <TrackRow
             key={tr.id}
             track={tr}
-            label={grouped ? trackLabelInGroup(tr.title) : tr.title}
+            label={grouped ? trackLabelOf(tr) : tr.title}
             current={tr.id === state?.trackId}
             disabled={control.pending}
             framed={framed}

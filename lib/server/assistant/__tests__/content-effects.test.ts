@@ -62,6 +62,9 @@ describe('content durable effects', () => {
                     return { count: 1 };
                 },
             },
+            campaignTrackPlaylistItem: {
+                deleteMany: async () => ({ count: 0 }),
+            },
         };
 
         // The actual resource imports the process prisma proxy; its current scope

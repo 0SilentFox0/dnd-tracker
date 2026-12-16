@@ -8,7 +8,23 @@
     "subtitle": "{count} of {max} {max, plural, one {track} other {tracks}} · {formats} up to {mb} MB",
     "loading": "Loading tracks…",
     "emptyTitle": "No tracks yet",
-    "emptyDescription": "Upload {formats} or add a YouTube link — the DM plays them in battle."
+    "emptyDescription": "Upload {formats} or add a YouTube link — the DM plays them in battle.",
+    "countOf": "{shown} of {total} {total, plural, one {track} other {tracks}}",
+    "add": "Add track",
+    "addFile": "File",
+    "addYoutube": "YouTube",
+    "railLabel": "Track categories",
+    "railAll": "All",
+    "sortLabel": "Sort",
+    "emptyFavorites": "No favorite tracks yet — press the heart on a track",
+    "emptyPlaylist": "This playlist has no tracks yet — add them from the “⋯” menu or drag a track onto the playlist",
+    "stats": {
+      "tracks": "Tracks",
+      "categories": "Categories",
+      "duration": "Total duration",
+      "favorites": "Favorites"
+    },
+    "durationValue": "{hours}h {minutes}m"
   },
   "upload": {
     "fileLabel": "Track file",
@@ -26,19 +42,17 @@
   },
   "edit": {
     "title": "Edit track",
-    "group": "Group",
-    "groupHint": "Pick an existing one or type a new one. Empty means “{other}”. All “Race - Battle N” tracks are shown in the “{battle}” group.",
     "name": "Title",
     "link": "Link",
-    "duration": "Duration, s"
+    "duration": "Duration, s",
+    "category": "Category",
+    "categoryHint": "Pick an existing one or type a new one. Empty means “{other}”. All “Race - Battle N” tracks are shown in the “{battle}” category."
   },
   "search": {
     "label": "Search tracks",
     "placeholder": "Search…"
   },
   "list": {
-    "expandAll": "Expand all",
-    "collapseAll": "Collapse all",
     "nothingFound": "Nothing found",
     "play": "Listen",
     "pause": "Pause",
@@ -105,7 +119,8 @@
     "found": "Found {shown} of {total}"
   },
   "validation": {
-    "nothingToChange": "Nothing to change"
+    "nothingToChange": "Nothing to change",
+    "duplicateTrackIds": "A track is repeated in the playlist"
   },
   "demo": {
     "title": "Music",
@@ -114,5 +129,41 @@
   "trackPicker": {
     "search": "Search tracks",
     "none": "No track"
+  },
+  "sort": {
+    "order": "Own order",
+    "name": "By name",
+    "duration": "By duration"
+  },
+  "rail": {
+    "favorites": "Favorites",
+    "playlists": "Playlists",
+    "newPlaylist": "New playlist"
+  },
+  "section": {
+    "count": "({count} {count, plural, one {track} other {tracks}})",
+    "showAll": "All",
+    "showAllLabel": "All tracks in “{name}”"
+  },
+  "card": {
+    "favoriteAdd": "Add to favorites",
+    "favoriteRemove": "Remove from favorites",
+    "menu": "Track actions",
+    "addToPlaylist": "Add to playlist",
+    "noPlaylists": "No playlists yet",
+    "openSource": "Open source",
+    "removeFromPlaylist": "Remove from playlist",
+    "edit": "Edit"
+  },
+  "playlists": {
+    "createTitle": "New playlist",
+    "renameTitle": "Rename playlist",
+    "nameLabel": "Playlist name",
+    "create": "Create",
+    "rename": "Rename",
+    "delete": "Delete playlist",
+    "deleteTitle": "Delete playlist “{name}”?",
+    "deleteNote": "The tracks stay in the library.",
+    "actions": "Playlist actions"
   }
 }

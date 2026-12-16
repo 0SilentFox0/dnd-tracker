@@ -13,21 +13,25 @@ export const demoTracks = (ids: DemoIds) =>
         {
             id: ids.tracks.campfire,
             title: 'Campfire in the Forest',
+            category: 'Ambience',
             youtubeId: '8KrLtLr-Gy8',
         },
         {
             id: ids.tracks.choir,
             title: 'Choir of the Grove',
+            category: 'Ambience',
             youtubeId: '1FRMWSraCfY',
         },
         {
             id: ids.tracks.whisper,
             title: 'Whispers in the Roots',
+            category: 'Mystery',
             youtubeId: '8T-f-e6hZZg',
         },
         {
             id: ids.tracks.battle,
             title: 'Epic Evil 2',
+            category: 'Battle',
             youtubeId: '4NDfNmfdhTM',
         },
     ] as const;

@@ -1,4 +1,4 @@
-import { trackGroupName } from './playlist-groups';
+import { type CategorizedTrack, trackCategoryOf } from './playlist-groups';
 
 export function moveTrack(ids: string[], index: number, dir: -1 | 1): string[] {
     const to = index + dir;
@@ -13,7 +13,7 @@ export function moveTrack(ids: string[], index: number, dir: -1 | 1): string[] {
 }
 
 export function moveTrackInGroup(
-    tracks: { id: string; title: string }[],
+    tracks: (CategorizedTrack & { id: string })[],
     id: string,
     dir: -1 | 1
 ): string[] | null {
@@ -23,10 +23,10 @@ export function moveTrackInGroup(
 
     if (from < 0) return null;
 
-    const group = trackGroupName(tracks[from].title);
+    const group = trackCategoryOf(tracks[from]);
 
     for (let to = from + dir; to >= 0 && to < tracks.length; to += dir) {
-        if (trackGroupName(tracks[to].title) === group) {
+        if (trackCategoryOf(tracks[to]) === group) {
             [ids[from], ids[to]] = [ids[to], ids[from]];
 
             return ids;

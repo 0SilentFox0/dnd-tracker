@@ -41,6 +41,8 @@ const file = (id: string): CampaignTrack => ({
     durationSec: 10,
     sortOrder: 0,
     createdAt: '',
+    category: null,
+    isFavorite: false,
 });
 
 beforeEach(() => {

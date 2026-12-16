@@ -1,4 +1,5 @@
 import { BILLING_API_ERRORS } from './api-errors-billing';
+import { MUSIC_API_ERRORS } from './api-errors-music';
 import { OOC_API_ERRORS } from './api-errors-ooc';
 import { ZONE_MOVE_API_ERRORS } from './api-errors-zone-move';
 import { BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE } from './battle';
@@ -9,10 +10,7 @@ import {
     TRACK_FORMATS_LABEL,
     TRACK_TITLE_MAX,
 } from './music';
-import {
-    MAX_SLIDE_MB,
-    MAX_SLIDES_PER_DECK,
-} from './show';
+import { MAX_SLIDE_MB, MAX_SLIDES_PER_DECK } from './show';
 import {
     MAX_LIBRARY_SOUNDS,
     MAX_PRESETS,
@@ -22,6 +20,7 @@ import {
 
 export const API_ERRORS = {
     ...OOC_API_ERRORS,
+    ...MUSIC_API_ERRORS,
     ...ZONE_MOVE_API_ERRORS,
     ...BILLING_API_ERRORS,
     UNAUTHORIZED: 'errors.unauthorized',

@@ -326,3 +326,14 @@ describe('scoped transactions', () => {
         expect(seen).toHaveLength(1);
     });
 });
+
+describe('track layer fields', () => {
+    const { hashColumns, baseFields } = layeredModels().CampaignTrack;
+
+    it('category is hashed and in the base; isFavorite is local-only and not hashed', () => {
+        expect(hashColumns).toContain('category');
+        expect(baseFields.has('category')).toBe(true);
+        expect(hashColumns).not.toContain('isFavorite');
+        expect(baseFields.has('isFavorite')).toBe(false);
+    });
+});

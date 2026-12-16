@@ -49,6 +49,7 @@ vi.mock('@/lib/db', () => ({
             delete: vi.fn(),
             deleteMany: vi.fn(),
         },
+        campaignTrackPlaylistItem: { deleteMany: vi.fn() },
         $transaction: vi.fn(async (callback: unknown) =>
             typeof callback === 'function'
                 ? callback({
@@ -191,6 +192,7 @@ describe('tracks API', () => {
             data: {
                 campaignId: 'camp1',
                 kind: 'file',
+                category: null,
                 title: 'Бій',
                 url: 'https://s/battle-music/x.mp3',
                 youtubeId: null,

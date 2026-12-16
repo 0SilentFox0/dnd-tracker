@@ -8,6 +8,12 @@ export const MAX_TRACKS_PER_CAMPAIGN = 200;
 
 export const TRACK_TITLE_MAX = 120;
 
+export const TRACK_CATEGORY_MAX = 40;
+
+export const TRACK_PLAYLIST_NAME_MAX = 60;
+
+export const MAX_PLAYLISTS_PER_CAMPAIGN = 50;
+
 export const TRACK_CACHE_SECONDS = '31536000';
 
 export const AUDIO_FORMATS = {

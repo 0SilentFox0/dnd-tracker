@@ -1570,6 +1570,20 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/track-playlists',
+        methods: ['GET', 'POST'],
+        task: 0,
+        adapter: 'music playlists, DM UI only, not assistant-exposed',
+        state: 'planned',
+    },
+    {
+        route: 'campaigns/[id]/track-playlists/[playlistId]',
+        methods: ['DELETE', 'PATCH', 'PUT'],
+        task: 0,
+        adapter: 'music playlists, DM UI only, not assistant-exposed',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/tracks/upload-url',
         methods: ['POST'],
         task: 13,

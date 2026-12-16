@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     BATTLE_TRACK_GROUP,
+    categoryDropPatch,
     filterTracks,
     groupTracks,
     joinTrackTitle,
@@ -9,9 +10,11 @@ import {
     listTrackGroups,
     OTHER_TRACK_GROUP,
     splitTrackTitle,
+    trackCategoryOf,
     trackGroupLabelKey,
     trackGroupName,
     trackLabelInGroup,
+    trackLabelOf,
 } from '@/lib/utils/audio/playlist-groups';
 
 const t = (title: string, kind: 'file' | 'youtube' = 'youtube') => ({
@@ -152,5 +155,78 @@ describe('trackGroupLabelKey', () => {
             'music.groups.battle'
         );
         expect(trackGroupLabelKey('Люди')).toBeNull();
+    });
+});
+
+describe('trackCategoryOf / trackLabelOf', () => {
+    it('explicit category wins and the title stays whole', () => {
+        const track = { title: 'Люди - Тема', category: 'Ambience' };
+
+        expect(trackCategoryOf(track)).toBe('Ambience');
+        expect(trackLabelOf(track)).toBe('Люди - Тема');
+    });
+
+    it('empty category falls back to the title prefix', () => {
+        for (const category of [null, undefined, '  ']) {
+            const track = { title: 'Люди - Тема', category };
+
+            expect(trackCategoryOf(track)).toBe('Люди');
+            expect(trackLabelOf(track)).toBe('Тема');
+        }
+
+        expect(trackCategoryOf({ title: 'Бій у таверні' })).toBe(
+            OTHER_TRACK_GROUP
+        );
+    });
+
+    it('battle titles keep the reserved group when there is no category', () => {
+        expect(trackCategoryOf({ title: 'Люди - Битва 1' })).toBe(
+            BATTLE_TRACK_GROUP
+        );
+        expect(
+            trackCategoryOf({ title: 'Битва 1', category: 'Люди' })
+        ).toBe('Люди');
+    });
+
+    it('group, filter and list use the category', () => {
+        const tracks = [
+            { title: 'A', kind: 'youtube' as const, category: 'Mood' },
+            { title: 'Люди - B', kind: 'youtube' as const, category: null },
+            { title: 'C', kind: 'youtube' as const, category: 'Mood' },
+        ];
+
+        expect(listTrackGroups(tracks)).toEqual(['Mood', 'Люди']);
+        expect(groupTracks(tracks).map((g) => g.tracks.length)).toEqual([2, 1]);
+        expect(
+            filterTracks(tracks, { query: '', group: 'Mood', kind: null })
+        ).toHaveLength(2);
+        expect(listGroupPrefixes(tracks)).toEqual(['Mood', 'Люди']);
+    });
+});
+
+describe('categoryDropPatch', () => {
+    it('strips a legacy prefix so the label follows the new category', () => {
+        expect(
+            categoryDropPatch({ title: 'Таверна - Пісня' }, 'Подорож')
+        ).toEqual({ category: 'Подорож', title: 'Пісня' });
+    });
+
+    it('moves a legacy-titled track to Other by clearing the category and prefix', () => {
+        expect(
+            categoryDropPatch({ title: 'Таверна - Пісня' }, OTHER_TRACK_GROUP)
+        ).toEqual({ category: null, title: 'Пісня' });
+    });
+
+    it('leaves the title of an explicitly categorised track alone', () => {
+        expect(
+            categoryDropPatch({ title: 'Пісня', category: 'A' }, 'B')
+        ).toEqual({ category: 'B' });
+    });
+
+    it('refuses battle targets and legacy battle tracks', () => {
+        expect(categoryDropPatch({ title: 'x' }, BATTLE_TRACK_GROUP)).toBeNull();
+        expect(
+            categoryDropPatch({ title: 'Битва - Орки' }, 'Подорож')
+        ).toBeNull();
     });
 });

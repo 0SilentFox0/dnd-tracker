@@ -1,0 +1,56 @@
+{
+  "boss": [
+    "бос",
+    "boss"
+  ],
+  "combat": [
+    "бій",
+    "бою",
+    "битв",
+    "battle",
+    "combat",
+    "fight",
+    "war"
+  ],
+  "travel": [
+    "подорож",
+    "дорог",
+    "шлях",
+    "travel",
+    "road",
+    "journey"
+  ],
+  "town": [
+    "міст",
+    "таверн",
+    "сел",
+    "town",
+    "tavern",
+    "city",
+    "village"
+  ],
+  "dungeon": [
+    "підземел",
+    "печер",
+    "dungeon",
+    "cave",
+    "crypt"
+  ],
+  "ambient": [
+    "амбіє",
+    "ембіє",
+    "ambient",
+    "природ",
+    "ліс",
+    "nature",
+    "forest"
+  ],
+  "rest": [
+    "відпочин",
+    "спокі",
+    "rest",
+    "camp",
+    "calm",
+    "peace"
+  ]
+}

@@ -41,6 +41,8 @@ export const campaignTrack = (
     ...fileTrack,
     sortOrder: 0,
     createdAt: '',
+    category: null,
+    isFavorite: false,
     ...over,
 });
 

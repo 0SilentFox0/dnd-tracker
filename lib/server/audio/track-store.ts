@@ -28,6 +28,8 @@ export function toCampaignTrack(row: TrackRow): CampaignTrack {
         ...toBattleAudioTrack(row),
         sortOrder: row.sortOrder,
         createdAt: row.createdAt.toISOString(),
+        category: row.category,
+        isFavorite: row.isFavorite,
     };
 }
 

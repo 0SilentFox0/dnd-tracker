@@ -177,6 +177,8 @@
   "systemStatsInvalid": "Системні стати предмета некоректні",
   "trackNotFound": "Трек не знайдено",
   "trackLimit": "У бібліотеці вже {max} треків — видаліть зайві",
+  "trackPlaylistNotFound": "Плейлист не знайдено",
+  "trackPlaylistLimit": "У кампанії досягнуто ліміту плейлистів",
   "soundNotFound": "Звук не знайдено",
   "soundLimit": "На саундборді вже {max} звуків — видаліть зайві",
   "presetNotFound": "Пресет не знайдено",
