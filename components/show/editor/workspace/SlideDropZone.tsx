@@ -8,9 +8,11 @@ import { cn } from '@/lib/utils';
 
 export function SlideDropZone({
     drop,
+    className,
     children,
 }: {
     drop: ReturnType<typeof useSlideFileDrop>;
+    className?: string;
     children: ReactNode;
 }) {
     const t = useTranslations('show');
@@ -20,7 +22,8 @@ export function SlideDropZone({
             {...drop.handlers}
             className={cn(
                 'relative flex min-w-0 flex-col gap-4 rounded-xl border border-transparent',
-                drop.over && 'border-dashed border-hud-accent'
+                drop.over && 'border-dashed border-hud-accent',
+                className
             )}
         >
             {children}

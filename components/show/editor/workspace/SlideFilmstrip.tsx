@@ -2,10 +2,11 @@
 
 import type { Dispatch, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { closestCenter, DndContext } from '@dnd-kit/core';
+import { closestCenter, DndContext, type Modifier } from '@dnd-kit/core';
 import {
     horizontalListSortingStrategy,
     SortableContext,
+    verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 
 import { SlideFilmstripThumb } from './SlideFilmstripThumb';
@@ -15,11 +16,14 @@ import { useFilmstripSort } from '@/lib/hooks/show';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
 import type { Slide } from '@/types/show';
 
+const lockX: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+
 export function SlideFilmstrip({
     slides,
     selectedId,
     actions,
     add,
+    orientation = 'horizontal',
 }: {
     slides: Slide[];
     selectedId: string | null;
@@ -30,8 +34,11 @@ export function SlideFilmstrip({
         remove(id: string): void;
     };
     add: ReactNode;
+    orientation?: 'vertical' | 'horizontal';
 }) {
     const t = useTranslations('show');
+
+    const vertical = orientation === 'vertical';
 
     const scrollRef = useScrollIntoViewOnChange(selectedId);
 
@@ -46,8 +53,14 @@ export function SlideFilmstrip({
     };
 
     return (
-        <div className="flex items-start gap-3">
-            <div className="shrink-0" data-tour="show.add">
+        <div
+            className={
+                vertical
+                    ? 'flex h-full min-h-0 flex-col gap-2'
+                    : 'flex items-start gap-3'
+            }
+        >
+            <div className="shrink-0 [&>*]:w-full" data-tour="show.add">
                 {add}
             </div>
             <DndContext
@@ -55,14 +68,23 @@ export function SlideFilmstrip({
                 collisionDetection={closestCenter}
                 onDragEnd={sort.onDragEnd}
                 accessibility={sort.accessibility}
+                modifiers={vertical ? [lockX] : undefined}
             >
                 <SortableContext
                     items={sort.ids}
-                    strategy={horizontalListSortingStrategy}
+                    strategy={
+                        vertical
+                            ? verticalListSortingStrategy
+                            : horizontalListSortingStrategy
+                    }
                 >
                     <ol
                         aria-label={t('workspace.filmstrip')}
-                        className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-2"
+                        className={
+                            vertical
+                                ? 'flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1'
+                                : 'flex min-w-0 flex-1 gap-2 overflow-x-auto pb-2'
+                        }
                     >
                         {slides.map((slide, i) => (
                             <SlideFilmstripThumb
@@ -75,6 +97,7 @@ export function SlideFilmstrip({
                                     last: i === slides.length - 1,
                                 }}
                                 actions={thumbActions}
+                                vertical={vertical}
                                 scrollRef={
                                     slide.id === selectedId
                                         ? scrollRef

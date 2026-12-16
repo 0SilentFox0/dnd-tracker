@@ -43,7 +43,11 @@ export function useDeckEditorKeys(actions: DeckEditorKeyActions): void {
             if (mod || e.shiftKey) return;
 
             const dir =
-                e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+                e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+                    ? -1
+                    : e.key === 'ArrowRight' || e.key === 'ArrowDown'
+                      ? 1
+                      : 0;
 
             if (dir) {
                 e.preventDefault();

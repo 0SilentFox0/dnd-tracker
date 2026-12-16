@@ -99,8 +99,33 @@ export function DeckEditorPageClient({
         if (!wide) setDialogId(id);
     };
 
+    const filmstrip = (
+        <SlideFilmstrip
+            orientation={wide ? 'vertical' : 'horizontal'}
+            slides={draft.slides}
+            selectedId={selectedId}
+            actions={{
+                select: workspace.select,
+                open: choose,
+                dispatch,
+                remove: workspace.removeWithUndo,
+            }}
+            add={
+                <AddSlidesMenu
+                    campaignId={campaignId}
+                    upload={editor.upload}
+                    count={draft.slides.length}
+                    onTextAdded={choose}
+                />
+            }
+        />
+    );
+
     return (
-        <HudPage width="wide">
+        <HudPage
+            width="wide"
+            className="lg:flex lg:h-[calc(100dvh-var(--app-header-h,89px)-var(--rail-bottom-active,0px))] lg:flex-col lg:gap-3 lg:space-y-0 lg:py-3"
+        >
             <DeckEditorHeader
                 campaignId={campaignId}
                 deck={live}
@@ -111,9 +136,15 @@ export function DeckEditorPageClient({
                         saving || control.pending || draft.slides.length === 0,
                 }}
             />
-            <div className="flex flex-col gap-4" data-tour="show.editor">
-                <SlideDropZone drop={drop}>
-                    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div
+                className="flex flex-col gap-4 lg:min-h-0 lg:flex-1"
+                data-tour="show.editor"
+            >
+                <SlideDropZone drop={drop} className="lg:min-h-0 lg:flex-1">
+                    <div className="grid items-start gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[11rem_minmax(0,1fr)_20rem]">
+                        {wide && (
+                            <div className="h-full min-h-0">{filmstrip}</div>
+                        )}
                         {selected ? (
                             <SlideCanvas
                                 slide={selected}
@@ -129,7 +160,7 @@ export function DeckEditorPageClient({
                             />
                         )}
                         {wide && (
-                            <aside className="ds-panel max-h-[70vh] overflow-y-auto rounded-xl p-3">
+                            <aside className="ds-panel h-full min-h-0 overflow-y-auto rounded-xl p-3">
                                 <SlideInspector
                                     campaignId={campaignId}
                                     slide={
@@ -142,24 +173,7 @@ export function DeckEditorPageClient({
                             </aside>
                         )}
                     </div>
-                    <SlideFilmstrip
-                        slides={draft.slides}
-                        selectedId={selectedId}
-                        actions={{
-                            select: workspace.select,
-                            open: choose,
-                            dispatch,
-                            remove: workspace.removeWithUndo,
-                        }}
-                        add={
-                            <AddSlidesMenu
-                                campaignId={campaignId}
-                                upload={editor.upload}
-                                count={draft.slides.length}
-                                onTextAdded={choose}
-                            />
-                        }
-                    />
+                    {!wide && filmstrip}
                 </SlideDropZone>
             </div>
             <SlideDialog

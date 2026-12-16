@@ -4,7 +4,15 @@ import type { RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ChevronLeft, ChevronRight, Music, Puzzle, Trash2 } from 'lucide-react';
+import {
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    ChevronUp,
+    Music,
+    Puzzle,
+    Trash2,
+} from 'lucide-react';
 
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { HudButton } from '@/components/hud';
@@ -19,6 +27,7 @@ export function SlideFilmstripThumb({
     position,
     actions,
     scrollRef,
+    vertical = false,
 }: {
     slide: Slide;
     index: number;
@@ -29,6 +38,7 @@ export function SlideFilmstripThumb({
         remove(id: string): void;
     };
     scrollRef?: RefObject<HTMLDivElement | null>;
+    vertical?: boolean;
 }) {
     const t = useTranslations('show');
 
@@ -53,7 +63,7 @@ export function SlideFilmstripThumb({
                 transition: reducedMotion ? undefined : transition,
             }}
             className={cn(
-                'relative w-40 shrink-0',
+                vertical ? 'relative w-full shrink-0' : 'relative w-40 shrink-0',
                 isDragging && 'z-10 opacity-70'
             )}
         >
@@ -112,14 +122,16 @@ export function SlideFilmstripThumb({
                         triggerClassName="size-7 bg-hud-panel"
                         actions={[
                             {
-                                label: t('grid.moveLeft'),
-                                icon: ChevronLeft,
+                                label: t(vertical ? 'grid.moveUp' : 'grid.moveLeft'),
+                                icon: vertical ? ChevronUp : ChevronLeft,
                                 disabled: first,
                                 onSelect: () => actions.move(slide.id, -1),
                             },
                             {
-                                label: t('grid.moveRight'),
-                                icon: ChevronRight,
+                                label: t(
+                                    vertical ? 'grid.moveDown' : 'grid.moveRight'
+                                ),
+                                icon: vertical ? ChevronDown : ChevronRight,
                                 disabled: last,
                                 onSelect: () => actions.move(slide.id, 1),
                             },

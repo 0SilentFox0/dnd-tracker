@@ -38,6 +38,18 @@ describe('useDeckEditorKeys', () => {
         expect(actions.move.mock.calls).toEqual([[1], [-1]]);
     });
 
+    it('vertical arrows step, Alt+vertical arrows move', () => {
+        const { actions } = setup();
+
+        fireEvent.keyDown(window, { key: 'ArrowDown' });
+        fireEvent.keyDown(window, { key: 'ArrowUp' });
+        fireEvent.keyDown(window, { key: 'ArrowDown', altKey: true });
+        fireEvent.keyDown(window, { key: 'ArrowUp', altKey: true });
+
+        expect(actions.step.mock.calls).toEqual([[1], [-1]]);
+        expect(actions.move.mock.calls).toEqual([[1], [-1]]);
+    });
+
     it('Delete and Backspace remove', () => {
         const { actions } = setup();
 

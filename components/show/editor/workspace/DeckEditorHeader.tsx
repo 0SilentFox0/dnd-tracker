@@ -35,7 +35,7 @@ export function DeckEditorHeader({
 
     return (
         <header
-            className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-hud-rule bg-hud-panel px-4 py-3"
+            className="sticky top-[var(--app-header-h,0px)] z-20 flex flex-wrap items-center gap-3 border-b border-hud-rule bg-hud-panel px-4 py-3 lg:shrink-0"
         >
             <Button asChild variant="ghost" size="sm" data-tour="show.back">
                 <Link href={`/campaigns/${campaignId}/dm/show`}>

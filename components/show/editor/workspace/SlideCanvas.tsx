@@ -25,7 +25,7 @@ export function SlideCanvas({
     if (!slide) return null;
 
     return (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 lg:mx-auto lg:w-full lg:max-w-[calc((100dvh-var(--app-header-h,89px)-var(--rail-bottom-active,0px)-12rem)*16/9)]">
             <div className="hud-frame rounded-lg p-2 [--hud-accent:var(--hud-muted)]">
                 <div className="show-stage relative aspect-video w-full overflow-hidden rounded-sm">
                     {slide.puzzle ? (
@@ -43,6 +43,7 @@ export function SlideCanvas({
             <div className="flex items-center justify-center gap-3">
                 <HudIconButton
                     aria-label={t('workspace.prev')}
+                    className="text-hud-soft"
                     disabled={index <= 0}
                     onClick={() => onStep(-1)}
                 >
@@ -50,12 +51,13 @@ export function SlideCanvas({
                 </HudIconButton>
                 <span
                     aria-live="polite"
-                    className="min-w-16 text-center text-sm text-hud-muted tabular-nums"
+                    className="min-w-16 text-center text-sm text-hud-soft tabular-nums"
                 >
                     {t('workspace.counter', { index: index + 1, count })}
                 </span>
                 <HudIconButton
                     aria-label={t('workspace.next')}
+                    className="text-hud-soft"
                     disabled={index >= count - 1}
                     onClick={() => onStep(1)}
                 >

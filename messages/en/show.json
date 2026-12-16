@@ -66,6 +66,8 @@
     "hasTrack": "Has a track",
     "moveLeft": "Move left",
     "moveRight": "Move right",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
     "remove": "Delete slide"
   },
   "workspace": {

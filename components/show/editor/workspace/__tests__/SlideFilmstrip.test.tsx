@@ -24,7 +24,10 @@ const slides = [
     { id: 'b', imageUrl: 'https://x.supabase.co/b.webp', trackId: 't1' },
 ];
 
-const setup = (selectedId: string | null = 'a') => {
+const setup = (
+    selectedId: string | null = 'a',
+    orientation?: 'vertical' | 'horizontal'
+) => {
     const actions = {
         select: vi.fn(),
         open: vi.fn(),
@@ -38,6 +41,7 @@ const setup = (selectedId: string | null = 'a') => {
             selectedId={selectedId}
             actions={actions}
             add={<span>add-slot</span>}
+            orientation={orientation}
         />
     );
 
@@ -91,6 +95,17 @@ describe('SlideFilmstrip', () => {
         fireEvent.click(screen.getByRole('menuitem', { name: 'show.grid.remove' }));
 
         expect(remove).toHaveBeenCalledWith('b');
+    });
+});
+
+describe('SlideFilmstrip vertical', () => {
+    it('menu offers move up/down', () => {
+        const { dispatch } = setup('a', 'vertical');
+
+        openMenu(1);
+        fireEvent.click(screen.getByRole('menuitem', { name: 'show.grid.moveUp' }));
+
+        expect(dispatch).toHaveBeenCalledWith({ type: 'move', id: 'b', dir: -1 });
     });
 });
 
