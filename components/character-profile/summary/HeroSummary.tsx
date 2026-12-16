@@ -5,7 +5,7 @@ import { SheetRollProvider } from '../sheet/SheetRollProvider';
 import { HeroSummaryBody } from './HeroSummaryBody';
 
 import { LoadingState } from '@/components/common/states';
-import { useCharacterSheet } from '@/lib/hooks/characters';
+import { useCharacterSheetSummary } from '@/lib/hooks/characters';
 
 export function HeroSummary({
     campaignId,
@@ -16,7 +16,7 @@ export function HeroSummary({
     characterId: string;
     inBattle: boolean;
 }) {
-    const { data: sheet } = useCharacterSheet(campaignId, characterId);
+    const { data: sheet } = useCharacterSheetSummary(campaignId, characterId);
 
     if (!sheet) return <LoadingState variant="cards" count={2} />;
 

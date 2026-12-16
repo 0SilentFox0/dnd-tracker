@@ -38,6 +38,8 @@ import {
 import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
 import type { CharacterSheet, SheetArtifact } from '@/types/characters';
 
+export type SheetView = 'full' | 'summary';
+
 export const loadSheetCharacter = async (characterId: string) => {
     const row = await prisma.character.findUnique({
         where: { id: characterId },
@@ -151,28 +153,33 @@ async function loadSheetChoices(
 export async function buildSheetFor(
     character: SheetCharacter,
     viewer: CharacterSheet['viewer'],
-    campaign: { maxLevel: number; rules: Ruleset; allowPlayerEdit?: boolean }
+    campaign: { maxLevel: number; rules: Ruleset; allowPlayerEdit?: boolean },
+    options: { view?: SheetView } = {}
 ): Promise<CharacterSheet> {
+    const summary = options.view === 'summary';
+
     const { context, race, tree, progress, participant } =
         await buildCharacterParticipant(character, campaign);
 
     const known = participant.spellcasting.knownSpells ?? [];
 
-    const [spells, rows, chapters] = await Promise.all([
-        loadBookSpellsByIds(character.campaignId, known),
-        loadEquippedArtifactRows(character, context.artifactsById ?? {}, {
-            rules: campaign.rules,
-        }),
-        loadStoryChapters(character.id, character.campaignId),
-    ]);
+    const [spells, rows, chapters] = summary
+        ? [[], [], []]
+        : await Promise.all([
+              loadBookSpellsByIds(character.campaignId, known),
+              loadEquippedArtifactRows(character, context.artifactsById ?? {}, {
+                  rules: campaign.rules,
+              }),
+              loadStoryChapters(character.id, character.campaignId),
+          ]);
 
-    const itemsOn = campaign.rules.items.enabled;
+    const itemsOn = campaign.rules.items.enabled && !summary;
 
     const attuned = attunedRefs(character.inventory);
 
     const raw = context.artifactsById ?? {};
 
-    const artifacts = sheetArtifacts(rows, raw, itemsOn, attuned);
+    const artifacts = summary ? [] : sheetArtifacts(rows, raw, itemsOn, attuned);
 
     const personal = character.personalSkillId
         ? context.skillsById?.[character.personalSkillId]

@@ -30,6 +30,8 @@ export const characterKeys = {
         characterId
             ? (['character-sheet', campaignId, characterId] as const)
             : (['character-sheet', campaignId] as const),
+    sheetSummary: (campaignId: string, characterId: string) =>
+        [...characterKeys.sheet(campaignId, characterId), 'summary'] as const,
 };
 
 /** Keys every character create/update/delete affects: lists, the hero roster and the party power in battle balance. */
