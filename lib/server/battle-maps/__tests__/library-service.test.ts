@@ -220,6 +220,9 @@ const db = vi.hoisted(() => {
     };
 });
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/db', () => ({ prisma: db.api }));
 
 const storage = vi.hoisted(() => ({
@@ -365,13 +368,13 @@ describe('battle map library service', () => {
         );
     });
 
-    it('create beyond the per-campaign quota is a 409 with the limit', async () => {
+    it('create beyond the per-campaign quota is a 403 plan limit', async () => {
         db.api.battleMap.count.mockResolvedValueOnce(MAP_LIMITS.maxPerCampaign);
 
         await expect(createMap('c1', input())).rejects.toMatchObject({
-            status: 409,
-            message: 'errors.battleMapLimit',
-            params: { max: MAP_LIMITS.maxPerCampaign },
+            status: 403,
+            message: 'errors.planLimit',
+            params: { limit: MAP_LIMITS.maxPerCampaign },
         });
         expect(db.api.battleMap.create).not.toHaveBeenCalled();
     });

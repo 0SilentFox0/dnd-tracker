@@ -6,13 +6,14 @@ import type { ApplyResult, Tx } from './types';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     DECK_TITLE_MAX,
-    MAX_DECKS_PER_CAMPAIGN,
     MAX_SLIDES_PER_DECK,
 } from '@/lib/constants/show';
 import { type Locale } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
 import { slidesSchema } from '@/lib/schemas/show';
+import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { toSlideDeck } from '@/lib/server/show/deck-store';
+import { limitsOf } from '@/lib/utils/billing/plan';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { AddSlideAiOp } from '@/types/ai';
 
@@ -63,8 +64,11 @@ export async function applySlideOps(
             _max: { sortOrder: true },
         });
 
-        if (existing._count >= MAX_DECKS_PER_CAMPAIGN)
-            return { ok: false, status: 409, error: API_ERRORS.DECK_LIMIT };
+        if (
+            existing._count >=
+            limitsOf(await getCampaignPlan(campaignId)).decks
+        )
+            return { ok: false, status: 403, error: API_ERRORS.PLAN_LIMIT };
 
         deck = await tx.slideDeck.create({
             data: {

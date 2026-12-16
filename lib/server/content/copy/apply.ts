@@ -12,8 +12,8 @@ import {
 import 'server-only';
 import { invalidateReference } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_TRACKS_PER_CAMPAIGN } from '@/lib/constants/music';
 import { prisma } from '@/lib/db';
+import { freeTrackSlots } from '@/lib/server/audio/track-store';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
@@ -55,9 +55,8 @@ export async function applyCopy(args: {
 
     const active = await loadActiveTables(args.targetActor);
 
-    const trackRoom = async (db: Prisma.TransactionClient | typeof prisma) =>
-        MAX_TRACKS_PER_CAMPAIGN -
-        (await db.campaignTrack.count({ where: { campaignId } }));
+    const trackRoom = (db: Prisma.TransactionClient | typeof prisma) =>
+        freeTrackSlots(campaignId, db);
 
     const draft = await buildCopyPlan({
         source: args.source,

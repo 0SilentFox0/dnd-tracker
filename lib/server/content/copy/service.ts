@@ -8,8 +8,8 @@ import 'server-only';
 import { capacity } from '@/lib/config/capacity';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { ContentKind } from '@/lib/constants/content-kinds';
-import { MAX_TRACKS_PER_CAMPAIGN } from '@/lib/constants/music';
 import { prisma } from '@/lib/db';
+import { freeTrackSlots } from '@/lib/server/audio/track-store';
 import { assertCan } from '@/lib/server/content/access';
 import { BundleInvalidError } from '@/lib/server/templates/bundle';
 import { exportCampaign, exportNames } from '@/lib/server/templates/export-campaign';
@@ -82,11 +82,7 @@ export async function copyContent(args: {
                         target: await exportNames(prisma, target.id),
                         targetActor,
                         selected: contentItems,
-                        trackRoom:
-                            MAX_TRACKS_PER_CAMPAIGN -
-                            (await prisma.campaignTrack.count({
-                                where: { campaignId: target.id },
-                            })),
+                        trackRoom: await freeTrackSlots(target.id),
                     });
 
                     return {

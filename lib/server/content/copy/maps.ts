@@ -3,7 +3,6 @@ import { type Prisma } from '@prisma/client';
 import 'server-only';
 import {
     BATTLE_MAP_BACKGROUND_FORMATS,
-    MAP_LIMITS,
 } from '@/lib/constants/map-limits';
 import { prisma } from '@/lib/db';
 import {
@@ -11,8 +10,10 @@ import {
     removeBattleMapBackgroundFiles,
 } from '@/lib/server/battle-maps/background-upload';
 import { campaignMapMaxSide } from '@/lib/server/battle-maps/campaign-limits';
+import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
 import { copyStorageObject } from '@/lib/supabase/copy-object';
+import { limitsOf } from '@/lib/utils/billing/plan';
 
 export type MapCopySkipReason =
     | 'exists'
@@ -102,14 +103,17 @@ export async function copyMaps(args: {
 
     if (sources.length === 0) return result;
 
-    const [existing, maxSide, startCount] = await Promise.all([
+    const [existing, maxSide, startCount, plan] = await Promise.all([
         prisma.battleMap.findMany({
             where: { campaignId: targetCampaignId },
             select: { name: true },
         }),
         campaignMapMaxSide(targetCampaignId),
         prisma.battleMap.count({ where: { campaignId: targetCampaignId } }),
+        getCampaignPlan(targetCampaignId),
     ]);
+
+    const mapLimit = limitsOf(plan).battleMaps;
 
     const names = new Set(existing.map((m) => normalized(m.name)));
 
@@ -126,7 +130,7 @@ export async function copyMaps(args: {
         }
 
         if (
-            count >= MAP_LIMITS.maxPerCampaign ||
+            count >= mapLimit ||
             Math.max(map.cols, map.rows) > maxSide
         ) {
             skip('limit');
@@ -166,7 +170,7 @@ export async function copyMaps(args: {
                 if (
                     (await tx.battleMap.count({
                         where: { campaignId: targetCampaignId },
-                    })) >= MAP_LIMITS.maxPerCampaign
+                    })) >= mapLimit
                 )
                     return null;
 
