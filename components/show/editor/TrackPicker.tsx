@@ -9,7 +9,12 @@ import { Input } from '@/components/ui/input';
 import { SEARCH_DEBOUNCE_MS, useDebouncedValue } from '@/lib/hooks/common';
 import { useTrackPreview, useTracks } from '@/lib/hooks/music';
 import { cn } from '@/lib/utils';
-import { filterTracks, groupTracks } from '@/lib/utils/audio/playlist-groups';
+import {
+    filterTracks,
+    groupTracks,
+    trackGroupLabel,
+    trackLabelOf,
+} from '@/lib/utils/audio/playlist-groups';
 
 function Row({
     selected,
@@ -48,6 +53,8 @@ export function TrackPicker({
 
     const tList = useTranslations('music.list');
 
+    const tRoot = useTranslations();
+
     const preview = useTrackPreview();
 
     const { data: tracks = [] } = useTracks(campaignId);
@@ -78,7 +85,7 @@ export function TrackPicker({
                 {groups.map((group) => (
                     <div key={group.name}>
                         <p className="px-2 pt-2 text-xs text-hud-muted uppercase">
-                            {group.name}
+                            {trackGroupLabel(tRoot, group.name)}
                         </p>
                         {group.tracks.map((track) => (
                             <div
@@ -114,7 +121,7 @@ export function TrackPicker({
                                         selected={value === track.id}
                                         onClick={() => onChange(track.id)}
                                     >
-                                        {track.title}
+                                        {trackLabelOf(track)}
                                     </Row>
                                 </div>
                             </div>

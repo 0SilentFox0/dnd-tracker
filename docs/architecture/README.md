@@ -9,6 +9,7 @@ Details that used to live in `CLAUDE.md`. Read the file of the subsystem you are
 | [map-modes.md](map-modes.md) | Map mode registry, maze, look/lights for any battle, Art maps and the open-terrain generator |
 | [abilities.md](abilities.md) | Unified ability model (skills, races, artifacts, sets, units) |
 | [show.md](show.md) | Slide show «Показ» and the host-agnostic music player |
+| [music.md](music.md) | Бібліотека музики: категорії треків, обране, плейлисти кампанії, UI каталогу |
 | [content-api.md](content-api.md) | Content API: resource/operation registry, service with access checks, REST factory, tokens, OpenAPI, MCP content tools |
 | [characters.md](characters.md) | Підсумок героя (stash, журнал), чернетки гравця, аватари, AI на ключі DM для гравців |
 | [ai.md](ai.md) | AI assistant: BYOK keys, tool registry (chat + MCP), proposals, context |

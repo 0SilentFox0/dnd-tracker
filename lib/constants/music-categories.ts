@@ -1,3 +1,4 @@
+import keywords from '@/lib/constants/music-category-keywords.json';
 import {
     BATTLE_TRACK_GROUP,
     OTHER_TRACK_GROUP,
@@ -13,15 +14,7 @@ export type MusicIconKey =
     | 'rest'
     | 'note';
 
-const KEYWORDS: [MusicIconKey, string[]][] = [
-    ['boss', ['бос', 'boss']],
-    ['combat', ['бій', 'бою', 'битв', 'battle', 'combat', 'fight', 'war']],
-    ['travel', ['подорож', 'дорог', 'шлях', 'travel', 'road', 'journey']],
-    ['town', ['міст', 'таверн', 'сел', 'town', 'tavern', 'city', 'village']],
-    ['dungeon', ['підземел', 'печер', 'dungeon', 'cave', 'crypt']],
-    ['ambient', ['амбіє', 'ембіє', 'ambient', 'природ', 'ліс', 'nature', 'forest']],
-    ['rest', ['відпочин', 'спокі', 'rest', 'camp', 'calm', 'peace']],
-];
+const KEYWORDS = Object.entries(keywords) as [MusicIconKey, string[]][];
 
 export function trackCategoryIconKey(name: string): MusicIconKey {
     if (name === BATTLE_TRACK_GROUP) return 'combat';

@@ -1,0 +1,22 @@
+# Бібліотека музики
+
+Треки кампанії (`campaign_tracks`), їхні категорії, обране й плейлисти. Плеєр у бою/показі — [show.md](show.md), CRUD треків — фабрика контенту ([content-api.md](content-api.md), `lib/server/content/resources/tracks.ts`).
+
+## Дані
+
+- `campaign_tracks.category TEXT NULL` — вільна назва категорії. Читання з запасним варіантом: порожня категорія береться з префікса назви (`«Група - Назва»`, `trackGroupName`); бойові треки HoMM (`BATTLE_TITLE_KEYWORD`) йдуть у службову групу `__battle`, без префікса — `__other`. Усе читання йде через `trackCategoryOf(track)` / `trackLabelOf(track)` (`lib/utils/audio/playlist-groups.ts`), а не через `title` напряму.
+- `campaign_tracks.isFavorite BOOLEAN` — стан кампанії, **не входить у базову модель** (`campaign_tracks_base` має лише `category`); у шарах контенту поле лежить у `NOT_HASHED` (`lib/db/layer/config.ts`), тож перемикання зірочки не рахується зміною відносно шаблону.
+- `campaign_track_playlists` (`campaignId`, `name`, `sortOrder`) і `campaign_track_playlist_items` (`playlistId`, `trackId`, `sortOrder`, PK за парою), каскадне видалення; обидві таблиці з RLS. Міграція expand-only.
+- Плейлисти **не копіюються** між кампаніями (ні в копіюванні контенту, ні в шаблонах); категорії копіюються з треками. Міграція шаблонів на `category` відкладена до наступної публікації — до того шаблони живуть на префіксі назви.
+
+## Маршрути
+
+`app/api/campaigns/[id]/track-playlists` (GET, POST) і `.../[playlistId]` (PATCH — перейменування, DELETE, PUT — повний список треків у порядку); хендлери — `lib/server/audio/playlist-handlers.ts`. Клієнт: `lib/api/track-playlists.ts` → `useTrackPlaylists`, `useToggleFavorite` (`lib/hooks/music`). Категорія й `isFavorite` змінюються звичайним PATCH треку.
+
+## UI
+
+- Сторінка `dm/music`: `useMusicPage` + `useMusicCollections` (`lib/hooks/music`), `MusicRail` (рейка категорій/обране/плейлисти на `GroupRail`), `PlaylistBar`, `PlaylistNameDialog`, `AddTrackMenu`.
+- Треки: `components/music/track/` — `TrackCollection` → `TrackSection` → `TrackCard` (сітка) або `TrackRow` (у плейлисті, ручний порядок); `TrackPlayButton`, `TrackMeta`, `TrackMenu`, `TrackActionButtons`; іконка категорії — `TrackCategoryIcon` + `trackCategoryIconKey` (`lib/constants/music-categories.ts`, ключові слова uk записані `\u`-escape, щоб не потрапляти в i18n-виключення).
+- Плеєр бою (`components/audio/DmPlaylist.tsx`) і вибір треку в показі (`components/show/editor/TrackPicker.tsx`) групують і підписують треки теж через `trackCategoryOf`/`trackLabelOf`; фільтри обраного/плейлистів у бойовому плеєрі не додані.
+- Маркери демо-туру `music.library|play|source` лишилися (`source` — бейдж джерела першого треку з посиланням).
+- Замінені `TrackGroups`/`TrackList`.
