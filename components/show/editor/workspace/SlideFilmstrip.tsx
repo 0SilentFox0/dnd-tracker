@@ -109,7 +109,7 @@ export function SlideFilmstrip({
                 </SortableContext>
             </DndContext>
             <div
-                className={vertical ? 'shrink-0 pt-2' : 'w-40 shrink-0 pl-2'}
+                className={vertical ? 'shrink-0 pt-2 pb-3' : 'w-40 shrink-0 pl-2'}
                 data-tour="show.add"
             >
                 {add}

@@ -30,7 +30,7 @@ export function SlideCanvas({
     if (!slide) return null;
 
     return (
-        <div className="flex min-h-0 flex-col items-center gap-2 lg:[container-type:size] lg:h-full lg:justify-center">
+        <div className="flex min-h-0 flex-col items-center gap-2 lg:[container-type:size] lg:h-full lg:justify-start">
             {edit && isImageSlide(slide) ? (
                 <CanvasEditor slide={slide} edit={edit} />
             ) : (

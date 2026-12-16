@@ -149,7 +149,7 @@ export function DeckEditorPageClient({
     return (
         <HudPage
             width="wide"
-            className="lg:grid lg:h-[calc(100dvh-var(--app-header-h,89px)-var(--rail-bottom-active,0px))] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-3 lg:space-y-0 lg:py-3"
+            className="lg:grid lg:h-[calc(100dvh-var(--app-header-h,89px)-var(--rail-bottom-active,0px)-1.5rem)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-3 lg:space-y-0 lg:py-3"
         >
             <DeckEditorHeader
                 campaignId={campaignId}
