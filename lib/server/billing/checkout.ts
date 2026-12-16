@@ -1,13 +1,22 @@
+import { type BillingCustomer, Prisma } from '@prisma/client';
+import type Stripe from 'stripe';
+
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     type BillingInterval,
     type PaidPlanId,
+    PRICE_CURRENCIES,
+    type PriceCurrency,
     priceLookupKey,
     TRIAL_DAYS,
     TRIAL_PLAN,
 } from '@/lib/constants/plans';
 import { prisma } from '@/lib/db';
+import {
+    isEndedStripeStatus,
+    listCustomerSubscriptions,
+} from '@/lib/server/billing/customer-subscriptions';
 import {
     BillingNotConfiguredError,
     getStripe,
@@ -20,27 +29,63 @@ export interface CheckoutInput {
     email: string | null;
     plan: PaidPlanId;
     interval: BillingInterval;
+    currency: PriceCurrency;
     origin: string;
 }
 
 async function ensureCustomer(
     userId: string,
     email: string | null
-): Promise<{ stripeCustomerId: string; trialUsed: boolean }> {
+): Promise<BillingCustomer> {
     const existing = await prisma.billingCustomer.findUnique({
         where: { userId },
     });
 
     if (existing) return existing;
 
-    const customer = await getStripe().customers.create({
-        ...(email && { email }),
-        metadata: { userId },
-    });
+    const customer = await getStripe().customers.create(
+        { ...(email && { email }), metadata: { userId } },
+        { idempotencyKey: `customer-create-${userId}` }
+    );
 
-    return prisma.billingCustomer.create({
-        data: { userId, stripeCustomerId: customer.id },
-    });
+    try {
+        return await prisma.billingCustomer.create({
+            data: { userId, stripeCustomerId: customer.id },
+        });
+    } catch (error) {
+        if (
+            !(
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2002'
+            )
+        )
+            throw error;
+
+        return prisma.billingCustomer.findUniqueOrThrow({ where: { userId } });
+    }
+}
+
+async function customerCurrency(
+    stripe: Stripe,
+    stripeCustomerId: string
+): Promise<PriceCurrency | null> {
+    const customer = await stripe.customers.retrieve(stripeCustomerId);
+
+    if (customer.deleted || !customer.currency) return null;
+
+    return (PRICE_CURRENCIES as readonly string[]).includes(customer.currency)
+        ? (customer.currency as PriceCurrency)
+        : null;
+}
+
+async function expirePreviousSession(
+    stripe: Stripe,
+    sessionId: string | null
+): Promise<void> {
+    if (!sessionId) return;
+
+    // already expired or completed
+    await stripe.checkout.sessions.expire(sessionId).catch(() => undefined);
 }
 
 export async function createCheckoutSession(
@@ -68,7 +113,22 @@ export async function createCheckoutSession(
 
     if (!price) throw new BillingNotConfiguredError();
 
-    const { stripeCustomerId, trialUsed } = await ensureCustomer(userId, email);
+    const customer = await ensureCustomer(userId, email);
+
+    const { stripeCustomerId } = customer;
+
+    const past = await listCustomerSubscriptions(stripe, stripeCustomerId);
+
+    if (past.some((sub) => !isEndedStripeStatus(sub.status)))
+        throw new ContentError(API_ERRORS.BILLING_ALREADY_SUBSCRIBED, 409);
+
+    const trialEligible =
+        !customer.trialUsed && !past.some((sub) => sub.trial_start);
+
+    const currency =
+        (await customerCurrency(stripe, stripeCustomerId)) ?? input.currency;
+
+    await expirePreviousSession(stripe, customer.openCheckoutSessionId);
 
     const automaticTax = process.env.STRIPE_AUTOMATIC_TAX === 'true';
 
@@ -77,11 +137,12 @@ export async function createCheckoutSession(
         customer: stripeCustomerId,
         client_reference_id: userId,
         metadata: { userId },
+        currency,
         line_items: [{ price: price.id, quantity: 1 }],
         subscription_data: {
             metadata: { userId },
             // the trial is a Hero perk: Legend is never free
-            ...(!trialUsed &&
+            ...(trialEligible &&
                 plan === TRIAL_PLAN && { trial_period_days: TRIAL_DAYS }),
         },
         automatic_tax: { enabled: automaticTax },
@@ -89,6 +150,11 @@ export async function createCheckoutSession(
         ...(automaticTax && { customer_update: { address: 'auto' } }),
         success_url: `${origin}/settings/subscription?checkout=success`,
         cancel_url: `${origin}/settings/subscription?checkout=cancel`,
+    });
+
+    await prisma.billingCustomer.update({
+        where: { userId },
+        data: { openCheckoutSessionId: session.id },
     });
 
     if (!session.url) throw new BillingNotConfiguredError();

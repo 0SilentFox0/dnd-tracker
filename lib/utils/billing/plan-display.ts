@@ -32,7 +32,7 @@ export function planPerks(plan: PlanId): PlanPerk[] {
 export const isPaidPlan = (plan: PlanId): plan is PaidPlanId =>
     (PAID_PLAN_IDS as readonly string[]).includes(plan);
 
-/** Display currency only; Checkout localizes the actual charge by the buyer's location. */
+/** Default display currency; the page sends the shown one to Checkout unless the customer already has one. */
 export function currencyForTimeZone(timeZone: string | undefined): PriceCurrency {
     if (timeZone === 'Europe/Warsaw') return 'pln';
 

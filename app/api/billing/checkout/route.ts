@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
-import { BILLING_INTERVALS, PAID_PLAN_IDS } from '@/lib/constants/plans';
+import {
+    BILLING_INTERVALS,
+    PAID_PLAN_IDS,
+    PRICE_CURRENCIES,
+} from '@/lib/constants/plans';
 import { createCheckoutSession } from '@/lib/server/billing/checkout';
 import { requireAuthUser } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -12,6 +16,7 @@ export const dynamic = 'force-dynamic';
 const checkoutSchema = z.object({
     plan: z.enum(PAID_PLAN_IDS),
     interval: z.enum(BILLING_INTERVALS),
+    currency: z.enum(PRICE_CURRENCIES).default('eur'),
 });
 
 export async function POST(req: Request) {

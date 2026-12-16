@@ -18,17 +18,26 @@ const PLAN_USER_SELECT = {
     },
 } as const;
 
-export async function getUserPlan(userId: string): Promise<PlanId> {
+export async function getUserPlanInfo(
+    userId: string
+): Promise<{ plan: PlanId; isAdmin: boolean }> {
     const user = await prisma.user.findUnique({
         where: { id: userId },
         select: PLAN_USER_SELECT,
     });
 
-    if (!user) return 'free';
+    if (!user) return { plan: 'free', isAdmin: false };
 
-    if (isAdmin(user)) return 'legend';
+    if (isAdmin(user)) return { plan: 'legend', isAdmin: true };
 
-    return resolvePlan(user.subscriptions, new Date());
+    return {
+        plan: resolvePlan(user.subscriptions, new Date()),
+        isAdmin: false,
+    };
+}
+
+export async function getUserPlan(userId: string): Promise<PlanId> {
+    return (await getUserPlanInfo(userId)).plan;
 }
 
 export async function getUserPlans(

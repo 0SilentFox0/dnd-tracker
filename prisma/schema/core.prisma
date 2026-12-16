@@ -1894,11 +1894,13 @@ model FeatBase {
 // END GENERATED BASE MODELS
 
 model BillingCustomer {
-  userId           String   @id
-  stripeCustomerId String   @unique
-  trialUsed        Boolean  @default(false)
-  createdAt        DateTime @default(now())
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                String   @id
+  stripeCustomerId      String   @unique
+  trialUsed             Boolean  @default(false)
+  currency              String?
+  openCheckoutSessionId String?
+  createdAt             DateTime @default(now())
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("billing_customers")
 }

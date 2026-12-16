@@ -1,22 +1,73 @@
 import type Stripe from 'stripe';
 
 import 'server-only';
-import { parsePriceLookupKey } from '@/lib/constants/plans';
+import {
+    ACTIVE_SUBSCRIPTION_STATUSES,
+    parsePriceLookupKey,
+} from '@/lib/constants/plans';
 import { prisma } from '@/lib/db';
+import { listCustomerSubscriptions } from '@/lib/server/billing/customer-subscriptions';
+import { getStripe } from '@/lib/server/billing/stripe';
 import { logger } from '@/lib/utils/common/logger';
 
 const customerIdOf = (sub: Stripe.Subscription): string =>
     typeof sub.customer === 'string' ? sub.customer : sub.customer.id;
 
 async function resolveUserId(sub: Stripe.Subscription): Promise<string | null> {
-    if (sub.metadata?.userId) return sub.metadata.userId;
-
-    const customer = await prisma.billingCustomer.findUnique({
+    const bound = await prisma.billingCustomer.findUnique({
         where: { stripeCustomerId: customerIdOf(sub) },
         select: { userId: true },
     });
 
-    return customer?.userId ?? null;
+    const claimed = sub.metadata?.userId || null;
+
+    if (bound && claimed && bound.userId !== claimed)
+        logger.warn('[billing] subscription metadata disagrees with the customer binding', {
+            subscriptionId: sub.id,
+        });
+
+    return bound?.userId ?? claimed;
+}
+
+const isLiveStatus = (status: string): boolean =>
+    (ACTIVE_SUBSCRIPTION_STATUSES as readonly string[]).includes(status);
+
+/** A second live subscription is always a mistake (double checkout); the older one wins. */
+async function cancelDuplicateSubscriptions(
+    userId: string,
+    sub: Stripe.Subscription
+): Promise<void> {
+    const others = await prisma.subscription.count({
+        where: {
+            userId,
+            id: { not: sub.id },
+            status: { in: [...ACTIVE_SUBSCRIPTION_STATUSES] },
+        },
+    });
+
+    if (!others) return;
+
+    const stripe = getStripe();
+
+    const live = (
+        await listCustomerSubscriptions(stripe, customerIdOf(sub))
+    )
+        .filter((s) => isLiveStatus(s.status))
+        .sort((a, b) => a.created - b.created);
+
+    for (const duplicate of live.slice(1)) {
+        logger.warn('[billing] cancelling a duplicate subscription', {
+            userId,
+            subscriptionId: duplicate.id,
+        });
+
+        await stripe.subscriptions.cancel(duplicate.id);
+
+        await prisma.subscription.updateMany({
+            where: { id: duplicate.id },
+            data: { status: 'canceled' },
+        });
+    }
 }
 
 export async function syncSubscription(sub: Stripe.Subscription): Promise<void> {
@@ -50,6 +101,10 @@ export async function syncSubscription(sub: Stripe.Subscription): Promise<void> 
         return;
     }
 
+    // the trial is a Hero perk: Legend is never free
+    if (sub.status === 'trialing' && tier.plan === 'legend')
+        await getStripe().subscriptions.update(sub.id, { trial_end: 'now' });
+
     const data = {
         userId: user.id,
         plan: tier.plan,
@@ -73,7 +128,14 @@ export async function syncSubscription(sub: Stripe.Subscription): Promise<void> 
             userId: user.id,
             stripeCustomerId: customerId,
             trialUsed: !!sub.trial_end,
+            currency: sub.currency,
         },
-        update: sub.trial_end ? { trialUsed: true } : {},
+        update: {
+            currency: sub.currency,
+            ...(sub.trial_end && { trialUsed: true }),
+        },
     });
+
+    if (isLiveStatus(sub.status))
+        await cancelDuplicateSubscriptions(user.id, sub);
 }

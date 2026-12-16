@@ -96,6 +96,8 @@ export const TRIAL_PLAN: PaidPlanId = 'hero';
 
 export const TRIAL_DAYS = 14;
 
+export const PAST_DUE_GRACE_DAYS = 7;
+
 export const ACTIVE_SUBSCRIPTION_STATUSES = [
     'active',
     'trialing',

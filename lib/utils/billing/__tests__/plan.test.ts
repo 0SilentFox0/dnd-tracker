@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { hasFeature, limitsOf, resolvePlan } from '../plan';
 
-import { PLAN_LIMITS } from '@/lib/constants/plans';
+import { PAST_DUE_GRACE_DAYS, PLAN_LIMITS } from '@/lib/constants/plans';
+import { DAY_MS } from '@/lib/constants/time';
 
 const now = new Date('2026-12-16T00:00:00Z');
 
@@ -42,8 +43,16 @@ describe('resolvePlan', () => {
         expect(resolvePlan([sub('hero', 'active', past)], now)).toBe('free');
     });
 
-    it('keeps past_due after the period end', () => {
-        expect(resolvePlan([sub('hero', 'past_due', past)], now)).toBe('hero');
+    it('keeps past_due within the grace window after the period end', () => {
+        const recent = new Date(now.getTime() - (PAST_DUE_GRACE_DAYS - 1) * DAY_MS);
+
+        expect(resolvePlan([sub('hero', 'past_due', recent)], now)).toBe('hero');
+    });
+
+    it('drops past_due once the grace window has passed', () => {
+        const stale = new Date(now.getTime() - (PAST_DUE_GRACE_DAYS + 1) * DAY_MS);
+
+        expect(resolvePlan([sub('hero', 'past_due', stale)], now)).toBe('free');
     });
 
     it('ignores unknown plans', () => {

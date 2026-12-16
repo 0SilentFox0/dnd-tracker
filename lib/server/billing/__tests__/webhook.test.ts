@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({
     retrieve: vi.fn(),
     db: {
         stripeEvent: { create: vi.fn(), delete: vi.fn() },
-        subscription: { upsert: vi.fn() },
+        subscription: { upsert: vi.fn(), count: vi.fn(), updateMany: vi.fn() },
         billingCustomer: { findUnique: vi.fn(), upsert: vi.fn() },
         user: { findUnique: vi.fn() },
     },
@@ -58,6 +58,7 @@ const event = (type: string, object: unknown): Stripe.Event =>
 beforeEach(() => {
     vi.resetAllMocks();
     h.db.stripeEvent.create.mockResolvedValue({});
+    h.db.subscription.count.mockResolvedValue(0);
     process.env.STRIPE_SECRET_KEY = 'sk_test_x';
     process.env.STRIPE_WEBHOOK_SECRET = SECRET;
     h.db.user.findUnique.mockResolvedValue({ id: 'u1' });

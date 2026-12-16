@@ -1,5 +1,6 @@
 import {
     ACTIVE_SUBSCRIPTION_STATUSES,
+    PAST_DUE_GRACE_DAYS,
     PLAN_FEATURES,
     PLAN_LIMITS,
     PLAN_RANK,
@@ -7,6 +8,7 @@ import {
     type PlanId,
     type PlanLimits,
 } from '@/lib/constants/plans';
+import { DAY_MS } from '@/lib/constants/time';
 
 export interface SubscriptionLike {
     plan: string;
@@ -29,8 +31,10 @@ export function resolvePlan(
     for (const sub of subscriptions) {
         if (!isPaidPlan(sub.plan) || !isLive(sub.status)) continue;
 
-        // a missed renewal webhook must not grant access forever; past_due is Stripe's retry window
-        if (sub.status !== 'past_due' && sub.currentPeriodEnd < now) continue;
+        // a missed renewal webhook must not grant access forever; past_due gets a bounded retry window
+        const grace = sub.status === 'past_due' ? PAST_DUE_GRACE_DAYS * DAY_MS : 0;
+
+        if (sub.currentPeriodEnd.getTime() + grace < now.getTime()) continue;
 
         if (PLAN_RANK[sub.plan] > PLAN_RANK[best]) best = sub.plan;
     }

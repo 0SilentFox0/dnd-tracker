@@ -24,7 +24,7 @@
 - `subscriptions` — `id` = id підписки Stripe, `userId`, `plan` (`hero|legend`), `interval`, `status`, `currentPeriodEnd`, `cancelAtPeriodEnd`.
 - `stripe_events` — `id` = id події, `type`, `processedAt`: ідемпотентність вебхука.
 
-План користувача = `resolvePlan(subs, now)` (`lib/utils/billing/plan.ts`): `active|trialing|past_due` → тариф, прострочений `currentPeriodEnd` (крім `past_due`) → Free.
+План користувача = `resolvePlan(subs, now)` (`lib/utils/billing/plan.ts`): `active|trialing|past_due` → тариф, прострочений `currentPeriodEnd` → Free; `past_due` дає тариф лише до `currentPeriodEnd + PAST_DUE_GRACE_DAYS` (7 днів). У Stripe Dashboard (Billing → Subscriptions and emails → retries) дію після невдалих повторів треба поставити «cancel the subscription», інакше `unpaid`/`past_due` без вебхука не закриються самі.
 
 ## Потоки
 
@@ -52,7 +52,7 @@
 
 ## Env
 
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (резерв; hosted Checkout не потребує), `STRIPE_AUTOMATIC_TAX` (`true` вмикає Stripe Tax у Checkout; ціни інклюзивні), `STRIPE_PORTAL_CONFIGURATION` (необов'язково). Ключі лише в `.env.local`/Vercel, не в git.
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (резерв; hosted Checkout не потребує), `STRIPE_AUTOMATIC_TAX` (`true` вмикає Stripe Tax у Checkout; ціни інклюзивні), `STRIPE_PORTAL_CONFIGURATION` (**обов'язково для зміни тарифу в порталі**: без конфігурації зі `subscription_update` портал дає лише скасування; `portal.ts` один раз логує попередження, якщо змінної немає). Ключі лише в `.env.local`/Vercel, не в git.
 
 ## Налаштування Stripe
 

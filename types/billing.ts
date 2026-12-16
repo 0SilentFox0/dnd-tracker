@@ -3,6 +3,7 @@ import type {
     PaidPlanId,
     PlanId,
     PlanLimits,
+    PriceCurrency,
 } from '@/lib/constants/plans';
 
 export interface BillingState {
@@ -12,6 +13,8 @@ export interface BillingState {
     currentPeriodEnd: string | null;
     cancelAtPeriodEnd: boolean;
     trialUsed: boolean;
+    isAdmin: boolean;
+    currency: PriceCurrency | null;
     limits: PlanLimits;
     usage: { campaigns: number };
 }
@@ -19,6 +22,7 @@ export interface BillingState {
 export interface CheckoutRequest {
     plan: PaidPlanId;
     interval: BillingInterval;
+    currency: PriceCurrency;
 }
 
 export interface BillingRedirect {
