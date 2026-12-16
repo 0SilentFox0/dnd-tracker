@@ -55,10 +55,7 @@ export function DeckEditorHeader({
                 className="min-w-48 flex-1 sm:max-w-sm"
             />
             <DeckSceneSelect campaignId={campaignId} deck={deck} />
-            <span
-                role="status"
-                className="ml-auto text-xs text-hud-muted"
-            >
+            <span role="status" className="ml-auto text-xs text-hud-muted">
                 {nameMissing
                     ? t('deckEditor.nameRequired')
                     : dirty && !saving

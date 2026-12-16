@@ -5,6 +5,7 @@ export { useDeckEditor } from './useDeckEditor';
 export { useDeckEditorKeys } from './useDeckEditorKeys';
 export { useDeck, useDeckMutations, useDecks, useDeckScene } from './useDecks';
 export { useDeckWorkspace } from './useDeckWorkspace';
+export { useFilmstripSort } from './useFilmstripSort';
 export { useGenerateSlide } from './useGenerateSlide';
 export { usePusherShowSync } from './usePusherShowSync';
 export { type PuzzleControl, usePuzzleControl } from './usePuzzleControl';

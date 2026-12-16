@@ -82,7 +82,14 @@
     "byUrl": "By link",
     "filmstrip": "Slides",
     "urlTitle": "Add by link",
-    "unnamed": "Untitled deck"
+    "unnamed": "Untitled deck",
+    "sort": {
+      "instructions": "Press space to pick up a slide, arrow keys to move it, space to drop, escape to cancel.",
+      "pickedUp": "Picked up slide {index} of {count}.",
+      "moved": "Slide moved to position {index} of {count}.",
+      "dropped": "Slide dropped at position {index} of {count}.",
+      "cancelled": "Move cancelled. Slide {index} of {count} returned."
+    }
   },
   "addSlides": {
     "partial": "Added {added} of {picked}: a deck holds at most {max} slides",

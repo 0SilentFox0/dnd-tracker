@@ -1,8 +1,17 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    renderHook,
+    screen,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SlideFilmstrip } from '../SlideFilmstrip';
+
+import { useSlideFileDrop } from '@/lib/hooks/show';
 
 vi.mock('@/components/common/entity/OptimizedImage', () => ({
     OptimizedImage: ({ alt }: { alt: string }) => <img alt={alt} />,
@@ -76,5 +85,33 @@ describe('SlideFilmstrip', () => {
         fireEvent.click(screen.getByRole('menuitem', { name: 'show.grid.remove' }));
 
         expect(remove).toHaveBeenCalledWith('b');
+    });
+});
+
+describe('SlideFilmstrip sorting', () => {
+    it('thumbs are sortable and a click still selects', () => {
+        const { select } = setup();
+
+        const [first] = screen.getAllByRole('button', { name: /show\.slide / });
+
+        expect(first.getAttribute('aria-roledescription')).toBe('sortable');
+
+        fireEvent.click(first);
+
+        expect(select).toHaveBeenCalledWith('a');
+    });
+
+    it('an in-page drag does not highlight the file drop zone', () => {
+        const { result } = renderHook(() =>
+            useSlideFileDrop({ count: 2, addFiles: vi.fn(), notify: vi.fn() })
+        );
+
+        act(() =>
+            result.current.handlers.onDragEnter({
+                dataTransfer: { types: ['text/plain'] },
+            } as never)
+        );
+
+        expect(result.current.over).toBe(false);
     });
 });

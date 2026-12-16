@@ -135,7 +135,9 @@ function InspectorForm({
                                     puzzle.cut === cut ? 'default' : 'outline'
                                 }
                                 aria-pressed={puzzle.cut === cut}
-                                onClick={() => set({ puzzle: { ...puzzle, cut } })}
+                                onClick={() =>
+                                    set({ puzzle: { ...puzzle, cut } })
+                                }
                             >
                                 {t(`slideDialog.cuts.${cut}`)}
                             </Button>

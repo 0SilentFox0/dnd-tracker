@@ -1,11 +1,17 @@
 'use client';
 
-import type { Dispatch, ReactNode, Ref } from 'react';
+import type { Dispatch, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { closestCenter, DndContext } from '@dnd-kit/core';
+import {
+    horizontalListSortingStrategy,
+    SortableContext,
+} from '@dnd-kit/sortable';
 
 import { SlideFilmstripThumb } from './SlideFilmstripThumb';
 
 import { useScrollIntoViewOnChange } from '@/lib/hooks/common';
+import { useFilmstripSort } from '@/lib/hooks/show';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
 import type { Slide } from '@/types/show';
 
@@ -30,6 +36,8 @@ export function SlideFilmstrip({
 
     const { select, dispatch, remove } = actions;
 
+    const sort = useFilmstripSort({ slides, dispatch, select });
+
     const thumbActions = {
         select,
         remove,
@@ -41,29 +49,41 @@ export function SlideFilmstrip({
             <div className="shrink-0" data-tour="show.add">
                 {add}
             </div>
-            <ol
-                aria-label={t('workspace.filmstrip')}
-                className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-2"
+            <DndContext
+                sensors={sort.sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={sort.onDragEnd}
+                accessibility={sort.accessibility}
             >
-                {slides.map((slide, i) => (
-                    <SlideFilmstripThumb
-                        key={slide.id}
-                        slide={slide}
-                        index={i}
-                        position={{
-                            selected: slide.id === selectedId,
-                            first: i === 0,
-                            last: i === slides.length - 1,
-                        }}
-                        actions={thumbActions}
-                        scrollRef={
-                            slide.id === selectedId
-                                ? (scrollRef as Ref<HTMLLIElement>)
-                                : undefined
-                        }
-                    />
-                ))}
-            </ol>
+                <SortableContext
+                    items={sort.ids}
+                    strategy={horizontalListSortingStrategy}
+                >
+                    <ol
+                        aria-label={t('workspace.filmstrip')}
+                        className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-2"
+                    >
+                        {slides.map((slide, i) => (
+                            <SlideFilmstripThumb
+                                key={slide.id}
+                                slide={slide}
+                                index={i}
+                                position={{
+                                    selected: slide.id === selectedId,
+                                    first: i === 0,
+                                    last: i === slides.length - 1,
+                                }}
+                                actions={thumbActions}
+                                scrollRef={
+                                    slide.id === selectedId
+                                        ? scrollRef
+                                        : undefined
+                                }
+                            />
+                        ))}
+                    </ol>
+                </SortableContext>
+            </DndContext>
         </div>
     );
 }
