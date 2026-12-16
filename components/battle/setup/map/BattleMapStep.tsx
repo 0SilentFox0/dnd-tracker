@@ -166,7 +166,11 @@ function OwnMap({
                 campaignId={campaignId}
                 onSaved={generate.onDone}
                 onCancel={() => setGenerating(false)}
-                initialDims={{ cols: map.cols, rows: map.rows }}
+                initialDims={{
+                    cols: map.cols,
+                    rows: map.rows,
+                    gridType: map.gridType,
+                }}
             />
         );
 
@@ -178,15 +182,7 @@ function OwnMap({
                 label: t('fullscreen'),
             }}
             layout={LEFT_RAIL}
-            onEscape={() => {
-                if (toolChip.onEscape()) return true;
-
-                if (sections.active !== 'motion') return false;
-
-                select('grid');
-
-                return true;
-            }}
+            onEscape={toolChip.onEscape}
             toolbar={
                 <div className="flex flex-wrap items-center gap-2">
                     <ActiveToolChip

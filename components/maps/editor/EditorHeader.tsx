@@ -14,10 +14,8 @@ import type {
     useMapArtEditor,
     useMapArtSave,
     useMapEditorDraft,
-    useMapEditorWorkspace,
-    useTileSave,
 } from '@/lib/hooks/battle-maps';
-import { usePendingSaveStatus, useSaveStatus } from '@/lib/hooks/common';
+import { useSaveStatus } from '@/lib/hooks/common';
 import { MIN_SIDE } from '@/lib/utils/battle/grid';
 
 export function BackLink({ campaignId }: { campaignId: string }) {
@@ -36,14 +34,10 @@ export function BackLink({ campaignId }: { campaignId: string }) {
 export function EditorHeader({
     campaignId,
     draft,
-    workspace,
-    tileSave,
     art,
 }: {
     campaignId: string;
     draft: ReturnType<typeof useMapEditorDraft>;
-    workspace: ReturnType<typeof useMapEditorWorkspace>;
-    tileSave: ReturnType<typeof useTileSave>;
     art: {
         editor: ReturnType<typeof useMapArtEditor>;
         save: ReturnType<typeof useMapArtSave>;
@@ -53,15 +47,11 @@ export function EditorHeader({
 
     const tMap = useTranslations('battleSetup.map');
 
-    const tTiles = useTranslations('maps.editor.tiles');
-
     const tArt = useTranslations('maps.editor.art');
 
     const { editor } = draft;
 
     const { map } = editor.state;
-
-    const { tileEditor, paintingTiles, paintingArt } = workspace;
 
     const { editor: artEditor, save: artSave } = art;
 
@@ -74,11 +64,6 @@ export function EditorHeader({
     const canSave = draft.canSave || (artEditor.active && artEditor.isDirty);
 
     const mainSave = useSaveStatus();
-
-    const tileStatus = usePendingSaveStatus({
-        isPending: tileSave.isPending,
-        failed: tileSave.isError,
-    });
 
     return (
         <div className="flex shrink-0 flex-wrap items-end gap-3 rounded-lg border border-hud-rule bg-background/60 p-3 shadow-sm">
@@ -125,7 +110,7 @@ export function EditorHeader({
                 type="button"
                 size="sm"
                 status={mainSave.status}
-                label={t('save')}
+                label={t('saveMap')}
                 dirty={canSave && !(artEditor.active && artSave.isSaving)}
                 onClick={() =>
                     void mainSave.track(() =>
@@ -137,58 +122,6 @@ export function EditorHeader({
                 <span className="text-xs text-hud-muted" aria-live="polite">
                     {tArt(`phase.${artSave.phase}`)}
                 </span>
-            )}
-            {paintingArt && (
-                <>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={!artEditor.canUndo}
-                        onClick={artEditor.undo}
-                    >
-                        {tTiles('undo')}
-                    </Button>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={!artEditor.canRedo}
-                        onClick={artEditor.redo}
-                    >
-                        {tTiles('redo')}
-                    </Button>
-                </>
-            )}
-            {paintingTiles && (
-                <>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={!tileEditor.canUndo}
-                        onClick={tileEditor.undo}
-                    >
-                        {tTiles('undo')}
-                    </Button>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={!tileEditor.canRedo}
-                        onClick={tileEditor.redo}
-                    >
-                        {tTiles('redo')}
-                    </Button>
-                    <SaveButton
-                        type="button"
-                        size="sm"
-                        status={tileStatus}
-                        label={tTiles('save')}
-                        dirty={tileEditor.isDirty}
-                        onClick={tileSave.save}
-                    />
-                </>
             )}
         </div>
     );

@@ -283,13 +283,7 @@ function EditorContent({
 
     return (
         <div className="flex h-[calc(100dvh-var(--app-header-h,89px)-3.5rem-var(--rail-bottom-active,0px))] min-h-0 flex-col gap-3 overflow-hidden p-3">
-            <EditorHeader
-                campaignId={campaignId}
-                draft={draft}
-                workspace={workspace}
-                tileSave={tileSave}
-                art={art}
-            />
+            <EditorHeader campaignId={campaignId} draft={draft} art={art} />
             {tileSave.isError && paintingTiles && (
                 <p role="alert" className="shrink-0 text-sm text-destructive">
                     {t('tiles.saveFailed')}
@@ -335,6 +329,7 @@ function EditorContent({
                         draft={draft}
                         workspace={workspace}
                         uvtt={uvtt}
+                        tileSave={tileSave}
                         art={art}
                         onSelectPanel={goToPanel}
                     />

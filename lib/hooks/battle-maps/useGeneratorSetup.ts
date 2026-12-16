@@ -6,12 +6,13 @@ import { useGeneratedMapSave } from './useGeneratedMapSave';
 import { useMapGenerator } from './useMapGenerator';
 
 import { useNotify } from '@/lib/hooks/common';
+import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import { errorMessage } from '@/lib/utils/common/error-message';
 
 export function useGeneratorSetup(
     campaignId: string,
     onSaved: (mapId: string) => void,
-    initialDims?: { cols: number; rows: number }
+    initialDims?: MapDims
 ) {
     const t = useTranslations('maps');
 

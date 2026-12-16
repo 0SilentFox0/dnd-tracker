@@ -24,7 +24,12 @@ export { useMapArtSave } from './useMapArtSave';
 export { useMapBackgroundPicker } from './useMapBackgroundPicker';
 export { useMapCatalog } from './useMapCatalog';
 export { useMapEditorDraft } from './useMapEditorDraft';
-export { type EditorPanel, useMapEditorWorkspace } from './useMapEditorWorkspace';
+export {
+    type EditorMode,
+    type EditorPanel,
+    panelsForMode,
+    useMapEditorWorkspace,
+} from './useMapEditorWorkspace';
 export { type MapGenerator, useMapGenerator } from './useMapGenerator';
 export { type NewMapForm, useMapLibrary } from './useMapLibrary';
 export { useSaveMapToLibrary } from './useSaveMapToLibrary';
@@ -32,4 +37,4 @@ export { ALL_CATEGORIES, useStampPalette } from './useStampPalette';
 export { pickStamp, useStampSelection } from './useStampSelection';
 export { useTileEditor } from './useTileEditor';
 export { useTileSave } from './useTileSave';
-export { useUvttImport,type UvttImportFailure } from './useUvttImport';
+export { useUvttImport, type UvttImportFailure } from './useUvttImport';

@@ -70,7 +70,7 @@ vi.mock('@/components/battle/map/panels/generator/GeneratorPanel', () => ({
     ),
 }));
 
-const DIMS = { cols: 20, rows: 12 };
+const DIMS = { cols: 20, rows: 12, gridType: 'hex' } as const;
 
 afterEach(() => {
     cleanup();

@@ -5,6 +5,9 @@ import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
+    { id: '2026-12-16-map-editor-modes', date: '2026-12-16', audience: 'dm' },
+    { id: '2026-12-16-map-look-flat', date: '2026-12-16', audience: 'dm' },
+    { id: '2026-12-16-map-gen-village', date: '2026-12-16', audience: 'dm' },
     {
         id: '2026-12-15-move-outline-color',
         date: '2026-12-15',

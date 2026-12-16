@@ -11,6 +11,29 @@ import type { BattleMapFull, BattleMapTileChunks } from '@/types/battle-map';
 
 export type EditorPanel = 'background' | 'cells' | 'edges' | 'art' | 'objects';
 
+export type EditorMode = 'map' | 'art' | 'objects';
+
+const ALL_MODES: EditorMode[] = ['map', 'art', 'objects'];
+
+export function panelsForMode({
+    hex,
+    artActive,
+    mode,
+}: {
+    hex: boolean;
+    artActive: boolean;
+    mode: EditorMode;
+}): EditorPanel[] {
+    if (mode === 'art') return ['art'];
+
+    if (mode === 'objects') return hex ? [] : ['objects'];
+
+    return artActive ? ['cells'] : ['background', 'cells', 'edges'];
+}
+
+const modeOfPanel = (panel: EditorPanel): EditorMode =>
+    panel === 'art' || panel === 'objects' ? panel : 'map';
+
 type ArtHistory = Pick<
     ReturnType<typeof useMapArtEditor>,
     'active' | 'isDirty' | 'undo' | 'redo' | 'setTool'
@@ -32,11 +55,27 @@ export function useMapEditorWorkspace(
 
     const hex = draft.editor.state.grid === 'hex';
 
-    const [panel, setPanel] = useState<EditorPanel>(() => {
-        if (art.active || !source.map.background) return 'art';
+    const modes = hex ? ALL_MODES.filter((m) => m !== 'objects') : ALL_MODES;
 
-        return 'background';
+    const [mode, setMode] = useState<EditorMode>(() =>
+        art.active || !source.map.background ? 'art' : 'map'
+    );
+
+    const [lastPanels, setLastPanels] = useState<
+        Record<EditorMode, EditorPanel>
+    >({
+        map: 'background',
+        art: 'art',
+        objects: 'objects',
     });
+
+    const available = panelsForMode({ hex, artActive: art.active, mode });
+
+    const remembered = lastPanels[mode];
+
+    const panel = available.includes(remembered)
+        ? remembered
+        : (available[0] ?? remembered);
 
     const paintingTiles = !hex && panel === 'objects';
 
@@ -78,19 +117,34 @@ export function useMapEditorWorkspace(
 
     useUnsavedChangesGuard(draft.isDirty || tileEditor.isDirty || art.isDirty);
 
+    const resetTools = () => {
+        setTool(null);
+        setArtTool(null);
+    };
+
+    const selectMode = (next: EditorMode) => {
+        if (!modes.includes(next) || next === mode) return;
+
+        resetTools();
+        setMode(next);
+    };
+
     const selectPanel = (next: EditorPanel) => {
         if (hex && next === 'objects') return;
 
-        if (panel !== next) {
-            setTool(null);
-            setArtTool(null);
-        }
+        if (panel !== next) resetTools();
 
-        setPanel(next);
+        const nextMode = modeOfPanel(next);
+
+        setMode(nextMode);
+        setLastPanels((prev) => ({ ...prev, [nextMode]: next }));
     };
 
     return {
         tileEditor,
+        mode,
+        modes,
+        selectMode,
         panel,
         selectPanel,
         paintingTiles,

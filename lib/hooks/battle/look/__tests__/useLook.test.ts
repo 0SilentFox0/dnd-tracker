@@ -71,27 +71,23 @@ describe('useLook', () => {
         expect(result.current.current.floor).toBeTypeOf('number');
     });
 
-    it('pickFloor on the "all" brush resets paint and zones', () => {
-        const { result, controller, toolState } = setup({
+    it('fillAll replaces floor and clears paint and zones', () => {
+        const { result, controller } = setup({
             look: { ...BASE, paint: { w: 1, h: 1, cells: [] } as never, zones: [] },
-            state: { paint: { brush: 'all', floor: 7 } },
+            state: { paint: { brush: 'cell', floor: 7 } },
         });
 
-        act(() => result.current.pickFloor(4));
+        act(() => result.current.fillAll());
 
         expect(controller.setLook).toHaveBeenCalledWith({
             ...BASE,
-            floor: 4,
+            floor: 7,
             paint: undefined,
             zones: [],
         });
-        expect(toolState.open).toHaveBeenCalledWith({
-            tool: 'paint',
-            paint: { brush: 'all', floor: 4 },
-        });
     });
 
-    it('pickFloor on another brush only selects the floor', () => {
+    it('pickFloor never fills the map', () => {
         const { result, controller, toolState } = setup();
 
         act(() => result.current.pickFloor(4));

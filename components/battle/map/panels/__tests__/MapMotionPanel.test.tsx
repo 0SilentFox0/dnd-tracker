@@ -4,9 +4,11 @@ import { act, cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BattleMapPanel } from '../BattleMapPanel';
+import { MapMotionPanel } from '../MapMotionPanel';
 
 import '@/lib/test/install-systems';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import type { MapMotionTool } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
@@ -180,5 +182,35 @@ describe('MapMotionPanel', () => {
         const { getByText } = panel(moving);
 
         expect(getByText(/зменшення руху/i)).toBeTruthy();
+    });
+});
+
+describe('MapMotionPanel surface', () => {
+    const tool = {
+        current: null,
+        pending: false,
+        setAxis: vi.fn(),
+        setSpeed: vi.fn(),
+        reverse: vi.fn(),
+        togglePaused: vi.fn(),
+        turnOff: vi.fn(),
+    } as unknown as MapMotionTool;
+
+    it('keeps the overlay look by default', () => {
+        const { getByRole } = render(<MapMotionPanel tool={tool} />);
+
+        expect(getByRole('group').className).toContain('bg-black/70');
+    });
+
+    it('panel surface drops the overlay classes', () => {
+        const { getByRole } = render(
+            <MapMotionPanel tool={tool} surface="panel" />
+        );
+
+        const { className } = getByRole('group');
+
+        expect(className).not.toContain('bg-black/70');
+        expect(className).not.toContain('max-w-');
+        expect(className).toContain('ds-inset');
     });
 });

@@ -1,5 +1,5 @@
 import { BIOMES } from './biomes';
-import { GEN_SITES, type GenIssue, type GenParams, type GenSite } from './types';
+import { GEN_BIOMES, type GenBiome, type GenIssue, type GenParams } from './types';
 
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
@@ -24,16 +24,48 @@ export function validateGenParams(p: GenParams, dims: MapDims): GenIssue[] {
     return issues;
 }
 
-export function availableSites(p: Pick<GenParams, 'biome' | 'road'>): GenSite[] {
-    const { sites } = BIOMES[p.biome];
+export type GenAdjustment =
+    | { field: 'road'; to: true }
+    | { field: 'biome'; to: GenBiome }
+    | { field: 'site'; to: 'none'; reason: 'road' | 'biome' };
 
-    return GEN_SITES.filter(
-        (s) =>
-            s === 'none' ||
-            (sites.includes(s) && (s !== 'village' || p.road))
-    );
+export function villageBiomeFor(biome: GenBiome): GenBiome {
+    if (BIOMES[biome].sites.includes('village')) return biome;
+
+    return GEN_BIOMES.find((b) => BIOMES[b].sites.includes('village')) ?? biome;
 }
 
-export function normalizeGenParams(p: GenParams): GenParams {
-    return availableSites(p).includes(p.site) ? p : { ...p, site: 'none' };
+export function resolveGenPatch(
+    prev: GenParams,
+    patch: Partial<Omit<GenParams, 'seed'>>
+): { params: GenParams; adjusted: GenAdjustment[] } {
+    const next: GenParams = { ...prev, ...patch };
+
+    const adjusted: GenAdjustment[] = [];
+
+    if (next.site === 'village' && patch.site === 'village') {
+        if (!next.road) {
+            next.road = true;
+            adjusted.push({ field: 'road', to: true });
+        }
+
+        const biome = villageBiomeFor(next.biome);
+
+        if (biome !== next.biome) {
+            next.biome = biome;
+            adjusted.push({ field: 'biome', to: biome });
+        }
+    } else if (next.site === 'village' && !next.road) {
+        next.site = 'none';
+        adjusted.push({ field: 'site', to: 'none', reason: 'road' });
+    } else if (next.site !== 'none' && !BIOMES[next.biome].sites.includes(next.site)) {
+        next.site = 'none';
+        adjusted.push({ field: 'site', to: 'none', reason: 'biome' });
+    }
+
+    const same = (Object.keys(prev) as (keyof GenParams)[]).every(
+        (k) => prev[k] === next[k]
+    );
+
+    return { params: same ? prev : next, adjusted: same ? [] : adjusted };
 }

@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { GEN_DEFAULTS } from '../types';
-import {
-    availableSites,
-    normalizeGenParams,
-    validateGenParams,
-} from '../validate';
+import { resolveGenPatch, validateGenParams, villageBiomeFor } from '../validate';
 
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 
@@ -41,32 +37,57 @@ describe('validateGenParams', () => {
     });
 });
 
-describe('availableSites', () => {
-    it.each([
-        [{ biome: 'forest', road: true }, ['none', 'camp']],
-        [{ biome: 'meadow', road: false }, ['none', 'camp']],
-        [{ biome: 'meadow', road: true }, ['none', 'camp', 'village']],
-    ] as const)('%j', (p, expected) => {
-        expect(availableSites(p)).toEqual(expected);
+describe('villageBiomeFor', () => {
+    it('keeps a village biome and falls back to the first one in GEN_BIOMES', () => {
+        expect(villageBiomeFor('snow')).toBe('snow');
+        expect(villageBiomeFor('meadow')).toBe('meadow');
+        expect(villageBiomeFor('forest')).toBe('meadow');
+        expect(villageBiomeFor('swamp')).toBe('meadow');
     });
 });
 
-describe('normalizeGenParams', () => {
-    it('drops a village without a road', () => {
-        const p = { ...GEN_DEFAULTS, biome: 'meadow', site: 'village', road: false } as const;
+describe('resolveGenPatch', () => {
+    it('picks village in forest -> meadow + road, two adjustments', () => {
+        const { params, adjusted } = resolveGenPatch(GEN_DEFAULTS, { site: 'village' });
 
-        expect(normalizeGenParams(p).site).toBe('none');
+        expect(params).toMatchObject({ biome: 'meadow', road: true, site: 'village' });
+        expect(adjusted).toEqual([
+            { field: 'road', to: true },
+            { field: 'biome', to: 'meadow' },
+        ]);
     });
 
-    it('drops a village in a biome without villages', () => {
-        const p = { ...GEN_DEFAULTS, biome: 'forest', site: 'village', road: true } as const;
+    it('picks village in snow without road -> road only', () => {
+        const prev = { ...GEN_DEFAULTS, biome: 'snow' } as const;
 
-        expect(normalizeGenParams(p).site).toBe('none');
+        const { params, adjusted } = resolveGenPatch(prev, { site: 'village' });
+
+        expect(params).toMatchObject({ biome: 'snow', road: true, site: 'village' });
+        expect(adjusted).toEqual([{ field: 'road', to: true }]);
     });
 
-    it('keeps a camp and returns the same reference when nothing changes', () => {
-        const p = { ...GEN_DEFAULTS, site: 'camp' } as const;
+    it('road off with village -> site none, reason road', () => {
+        const prev = { ...GEN_DEFAULTS, biome: 'meadow', road: true, site: 'village' } as const;
 
-        expect(normalizeGenParams(p)).toBe(p);
+        const { params, adjusted } = resolveGenPatch(prev, { road: false });
+
+        expect(params.site).toBe('none');
+        expect(adjusted).toEqual([{ field: 'site', to: 'none', reason: 'road' }]);
+    });
+
+    it('biome swamp with village -> site none, reason biome', () => {
+        const prev = { ...GEN_DEFAULTS, biome: 'meadow', road: true, site: 'village' } as const;
+
+        const { params, adjusted } = resolveGenPatch(prev, { biome: 'swamp' });
+
+        expect(params).toMatchObject({ biome: 'swamp', site: 'none' });
+        expect(adjusted).toEqual([{ field: 'site', to: 'none', reason: 'biome' }]);
+    });
+
+    it('no-op patch -> same params reference, no adjustments', () => {
+        const { params, adjusted } = resolveGenPatch(GEN_DEFAULTS, { biome: 'forest' });
+
+        expect(params).toBe(GEN_DEFAULTS);
+        expect(adjusted).toEqual([]);
     });
 });
