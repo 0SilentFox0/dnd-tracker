@@ -22,6 +22,20 @@ export function useDeckEditorKeys(actions: DeckEditorKeyActions): void {
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
+            const mod = e.ctrlKey || e.metaKey;
+
+            const isSave = mod && !e.altKey && e.key.toLowerCase() === 's';
+
+            // swallow the browser "save page" dialog even where the shortcut is blocked
+            if (isSave && !e.defaultPrevented) {
+                e.preventDefault();
+
+                if (!chordBlocked(e) && !document.querySelector(SORTING))
+                    latest.current.save();
+
+                return;
+            }
+
             if (
                 e.defaultPrevented ||
                 chordBlocked(e) ||
@@ -30,15 +44,7 @@ export function useDeckEditorKeys(actions: DeckEditorKeyActions): void {
             )
                 return;
 
-            const { step, move, remove, save } = latest.current;
-
-            const mod = e.ctrlKey || e.metaKey;
-
-            if (mod && !e.altKey && e.key.toLowerCase() === 's') {
-                e.preventDefault();
-
-                return save();
-            }
+            const { step, move, remove } = latest.current;
 
             if (mod || e.shiftKey) return;
 

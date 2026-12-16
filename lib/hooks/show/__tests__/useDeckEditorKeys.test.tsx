@@ -124,4 +124,22 @@ describe('useDeckEditorKeys', () => {
         expect(actions.remove).not.toHaveBeenCalled();
         expect(actions.save).not.toHaveBeenCalled();
     });
+
+    it('Ctrl/Cmd+S never reaches the browser, even where it does not save', () => {
+        const { actions, getByTestId } = setup();
+
+        expect(
+            fireEvent.keyDown(getByTestId('field'), { key: 's', metaKey: true })
+        ).toBe(false);
+
+        const dialog = document.createElement('div');
+
+        dialog.setAttribute('role', 'dialog');
+        document.body.append(dialog);
+
+        expect(fireEvent.keyDown(window, { key: 's', ctrlKey: true })).toBe(false);
+
+        dialog.remove();
+        expect(actions.save).not.toHaveBeenCalled();
+    });
 });
