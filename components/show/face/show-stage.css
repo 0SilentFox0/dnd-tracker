@@ -1,6 +1,8 @@
 .show-stage {
   container-type: size;
   background: var(--palette-art-shadow);
+  --stage-ink: #efe5d2;
+  --stage-ink-muted: #e6dccb;
 }
 
 .show-caption {

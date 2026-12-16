@@ -67,3 +67,15 @@ describe('SlideFace', () => {
         expect(container.querySelector('.show-text-body')).toBeTruthy();
     });
 });
+
+describe('SlideFace stage ink', () => {
+    it('uses palette-independent stage ink for caption and text slide', () => {
+        const { container, rerender } = render(<SlideFace slide={image} variant="stage" />);
+
+        expect(screen.getByRole('heading').className).toContain('--stage-ink');
+        expect(screen.getByText('Warm light').className).toContain('--stage-ink-muted');
+        rerender(<SlideFace slide={text} variant="stage" />);
+        expect(screen.getByText('Chapter').className).toContain('--stage-ink');
+        expect(container.innerHTML).not.toMatch(/hud-ink|hud-bone/);
+    });
+});

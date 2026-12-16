@@ -7,13 +7,13 @@ export function TextSlideView({ slide }: { slide: Slide }) {
         <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-hud-panel-2 px-8 py-12">
             <div className="w-full text-center">
                 {slide.title && (
-                    <h2 className="show-text-title hud-sc mb-6 tracking-[.08em] text-hud-ink">
+                    <h2 className="show-text-title hud-sc mb-6 tracking-[.08em] text-[var(--stage-ink)]">
                         {slide.title}
                     </h2>
                 )}
                 <MarkdownLite
                     text={slide.text ?? ''}
-                    className="show-text-body space-y-4 text-hud-bone [&_table]:text-left"
+                    className="show-text-body space-y-4 text-[var(--stage-ink-muted)] [&_table]:text-left"
                 />
             </div>
         </div>

@@ -21,12 +21,12 @@ export function SlideCaption({
             )}
         >
             {slide.title && (
-                <h2 className="show-caption-title hud-sc tracking-[.08em] text-hud-ink">
+                <h2 className="show-caption-title hud-sc tracking-[.08em] text-[var(--stage-ink)]">
                     {slide.title}
                 </h2>
             )}
             {slide.caption && (
-                <p className="show-caption-body mx-auto mt-2 max-w-[60ch] text-hud-bone">
+                <p className="show-caption-body mx-auto mt-2 max-w-[60ch] text-[var(--stage-ink-muted)]">
                     {slide.caption}
                 </p>
             )}
