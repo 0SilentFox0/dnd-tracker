@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 
 const hoisted = vi.hoisted(() => ({
     session: vi.fn(),
@@ -9,6 +10,9 @@ const hoisted = vi.hoisted(() => ({
     rotateApiToken: vi.fn(),
 }));
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/auth', () => ({ getSessionUserId: hoisted.session }));
 vi.mock('@/lib/db', () => ({
     prisma: { campaign: { findUnique: hoisted.findCampaign } },
@@ -74,6 +78,23 @@ describe('api token handlers on a demo copy', () => {
         found(null);
 
         expect((await createApiTokenHandler(request(), 'c1')).status).toBe(201);
+    });
+
+    it('create and rotate need the mcpTokens feature of the DM plan', async () => {
+        found(null);
+        vi.mocked(getCampaignPlan).mockResolvedValue('hero');
+
+        for (const res of [
+            await createApiTokenHandler(request(), 'c1'),
+            await rotateApiTokenHandler('c1', 't'),
+        ]) {
+            expect(res.status).toBe(403);
+            expect(await res.json()).toMatchObject({
+                errorKey: API_ERRORS.PLAN_FEATURE,
+            });
+        }
+        expect(hoisted.createApiToken).not.toHaveBeenCalled();
+        expect(hoisted.rotateApiToken).not.toHaveBeenCalled();
     });
 
     it('rejects an anonymous caller with 401', async () => {
