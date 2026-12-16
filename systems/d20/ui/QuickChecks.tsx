@@ -12,15 +12,15 @@ const QUICK_SKILLS = [
     'stealth',
     'athletics',
     'investigation',
-];
+] as const;
 
 export function QuickChecks(roll: RollProps) {
     const { sheet } = useProfile();
 
     const t = useTranslations('characterProfile.skills');
 
-    const skills = QUICK_SKILLS.flatMap((key) =>
-        sheet.skills.filter((s) => s.key === key)
+    const skills = QUICK_SKILLS.flatMap(
+        (key) => sheet.skills.find((s) => s.key === key) ?? []
     );
 
     if (skills.length === 0) return null;

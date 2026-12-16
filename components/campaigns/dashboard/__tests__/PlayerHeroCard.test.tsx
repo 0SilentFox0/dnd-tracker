@@ -49,7 +49,6 @@ const data = (
 ): PlayerDashboardData => ({
     hero: { ...hero, ...over },
     activeBattle,
-    hasWorld: false,
     worldMap: null,
 });
 
@@ -58,7 +57,7 @@ describe('PlayerHeroCard', () => {
         render(
             <PlayerHeroCard
                 campaignId="c1"
-                data={{ hero: null, activeBattle: null, hasWorld: false, worldMap: null }}
+                data={{ hero: null, activeBattle: null, worldMap: null }}
             />
         );
 

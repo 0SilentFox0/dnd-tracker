@@ -85,7 +85,7 @@ export function CampaignRailFrame({
     const view: RailViewGroup[] = rail.groups.map((g) => ({
         id: g.id,
         entries: g.entries.map((e) =>
-            toView(e, rail.names, rail.notifyCampaignId ? notifications : undefined)
+            toView(e, rail.names, notifications)
         ),
     }));
 

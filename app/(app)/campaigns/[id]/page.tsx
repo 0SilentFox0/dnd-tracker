@@ -65,7 +65,7 @@ export default async function CampaignDetailPage({
 
     const hiddenKeys = dashboardHiddenKeys({
         isDM,
-        hasWorld: !!player?.hasWorld,
+        hasWorld: !!player?.worldMap,
         acquaintancesEnabled: campaign.acquaintancesEnabled,
         demoCopy,
     });
@@ -77,7 +77,7 @@ export default async function CampaignDetailPage({
         isDM,
         context,
         activeBattleId: player?.activeBattle?.battleId,
-        hasWorld: !!player?.hasWorld,
+        hasWorld: !!player?.worldMap,
         label: (section) => tCommon(`gameNavigation.${section}`),
     });
 
@@ -164,7 +164,6 @@ export default async function CampaignDetailPage({
                                     <CampaignWorldPreview
                                         href={`/campaigns/${id}/world`}
                                         worldMap={player.worldMap}
-                                        veiled={player.worldMap.fogEnabled}
                                     />
                                 </div>
                             )}

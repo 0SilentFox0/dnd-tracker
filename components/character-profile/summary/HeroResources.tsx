@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
-import { ChargesList } from '../rest/ChargesList';
+import { ChargesList, sheetCharges } from '../rest/ChargesList';
 import { SlotPips } from '../tabs/SlotPips';
 
 export function HeroResources() {
@@ -13,7 +13,7 @@ export function HeroResources() {
 
     const slots = sheet.slots.filter((s) => s.count > 0);
 
-    const hasCharges = !!sheet.rest?.persist && sheet.rest.charges.length > 0;
+    const hasCharges = sheetCharges(sheet).length > 0;
 
     if (slots.length === 0 && !sheet.pact && !hasCharges) return null;
 

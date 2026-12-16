@@ -298,17 +298,15 @@ const SPELL_GROUP_EDIT_DROP = [
 ] as const satisfies readonly Namespace[];
 
 /** The player hero card reads only the stats/rolls part of the sheet pack */
-const HERO_CARD_DROP = [
-    'characters',
-    'races',
-    'classes',
-    'feats',
-    'backgrounds',
-    'artifacts',
-    'choices',
-    'spells',
-    'spellEditor',
-] as const satisfies readonly Namespace[];
+const HERO_CARD_KEEP: readonly Namespace[] = [
+    'characterProfile',
+    'rest',
+    'skills',
+];
+
+const HERO_CARD_DROP = (PACKS.characterSheet as readonly Namespace[]).filter(
+    (ns) => !HERO_CARD_KEEP.includes(ns)
+);
 
 const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
     '[id]': HERO_CARD_DROP,

@@ -39,11 +39,14 @@ export function DashboardGroups({
 
     const hostsDmBlocks = layout?.hostsDmBlocks ?? false;
 
-    const sections = useMemo(() => dmDashboardSectionsFor(context), [context]);
+    const hiddenKeys = layout?.hiddenKeys;
 
     const base = useMemo(
-        () => sections.filter((s) => !layout?.hiddenKeys?.includes(s.key)),
-        [sections, layout?.hiddenKeys]
+        () =>
+            dmDashboardSectionsFor(context).filter(
+                (s) => !hiddenKeys?.includes(s.key)
+            ),
+        [context, hiddenKeys]
     );
 
     const tile = (s: DashboardSection) => {
@@ -71,22 +74,20 @@ export function DashboardGroups({
         );
     };
 
-    const hosted = hostsDmBlocks ? DM_HOSTED_SECTION_KEYS : [];
-
     const mainItems = base.filter(
-        (s) => s.group !== 'libraries' && !hosted.includes(s.key)
+        (s) =>
+            s.group !== 'libraries' &&
+            !(hostsDmBlocks && DM_HOSTED_SECTION_KEYS.includes(s.key))
     );
 
+    if (mainItems.length === 0) return null;
+
     return (
-        <div className="space-y-4">
-            {mainItems.length > 0 && (
-                <div
-                    className="space-y-3 border-b border-hud-rule pb-4"
-                    data-tour="dashboard.sections"
-                >
-                    <div className={GRID}>{mainItems.map(tile)}</div>
-                </div>
-            )}
+        <div
+            className="space-y-3 border-b border-hud-rule pb-4"
+            data-tour="dashboard.sections"
+        >
+            <div className={GRID}>{mainItems.map(tile)}</div>
         </div>
     );
 }

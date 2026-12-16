@@ -26,15 +26,40 @@ describe('CampaignWorldPreview', () => {
         );
     });
 
-    it('veils a fogged map for players', async () => {
+    it('veils a fogged map and shows the revealed land through a mask', async () => {
         const { container } = await render(
             <CampaignWorldPreview
                 href="/campaigns/c1/world"
-                worldMap={map}
-                veiled
+                worldMap={{
+                    ...map,
+                    fog: {
+                        width: 1000,
+                        height: 500,
+                        radius: 0.04,
+                        shapes: [{ t: 'p', x: 0.5, y: 0.5 }],
+                    },
+                }}
             />
         );
 
-        expect(container.querySelector('img')?.className).toContain('blur');
+        const [veiled, revealed] = container.querySelectorAll('img');
+
+        expect(veiled.className).toContain('blur');
+        expect(revealed.className).toContain('world-preview-revealed');
+        expect(revealed.getAttribute('style')).toContain('--reveal-mask');
+    });
+
+    it('fogged map with nothing revealed is fully veiled', async () => {
+        const { container } = await render(
+            <CampaignWorldPreview
+                href="/campaigns/c1/world"
+                worldMap={{
+                    ...map,
+                    fog: { width: 1000, height: 500, radius: 0.04, shapes: [] },
+                }}
+            />
+        );
+
+        expect(container.querySelectorAll('img')).toHaveLength(1);
     });
 });

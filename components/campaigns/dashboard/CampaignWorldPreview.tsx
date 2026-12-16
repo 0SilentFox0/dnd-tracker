@@ -1,25 +1,30 @@
 'use client';
 
+import { type CSSProperties, useMemo } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { cn } from '@/lib/utils';
+import { revealMaskUrl } from '@/lib/utils/world/reveal-mask-svg';
 import type { WorldMapPreview } from '@/types/campaigns';
+
+const IMAGE = 'absolute inset-0 size-full object-cover';
 
 export function CampaignWorldPreview({
     href,
     worldMap,
-    veiled = false,
 }: {
     href: string;
     worldMap: WorldMapPreview | null;
-    /** Player view of a fogged map: never show unexplored land in the clear */
-    veiled?: boolean;
 }) {
     const t = useTranslations('common');
 
     const tDashboard = useTranslations('dashboard');
+
+    const fog = worldMap?.fog;
+
+    const mask = useMemo(() => (fog ? revealMaskUrl(fog) : null), [fog]);
 
     return (
         <Link
@@ -45,26 +50,35 @@ export function CampaignWorldPreview({
                 </h2>
                 {worldMap ? (
                     <div className="hud-frame relative min-h-88 flex-1 overflow-hidden rounded-lg">
-                        <OptimizedImage
-                            src={worldMap.imageUrl}
-                            alt=""
-                            width={900}
-                            height={520}
-                            className={cn(
-                                'absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]',
-                                veiled && 'scale-110 blur-md brightness-50 saturate-50 group-hover:scale-[1.12]'
-                            )}
-                            fallback={
-                                <span className="flex h-full items-center justify-center bg-hud-raised text-sm text-hud-muted">
-                                    {worldMap.name}
-                                </span>
-                            }
-                        />
-                        {veiled && (
-                            <span
-                                aria-hidden
-                                className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,var(--color-hud-page)_95%)]"
+                        <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.02]">
+                            <OptimizedImage
+                                src={worldMap.imageUrl}
+                                alt=""
+                                width={900}
+                                height={520}
+                                className={cn(
+                                    IMAGE,
+                                    fog && 'blur-md brightness-50 saturate-50'
+                                )}
+                                fallback={
+                                    <span className="flex h-full items-center justify-center bg-hud-raised text-sm text-hud-muted">
+                                        {worldMap.name}
+                                    </span>
+                                }
                             />
+                            {mask && (
+                                <OptimizedImage
+                                    src={worldMap.imageUrl}
+                                    alt=""
+                                    width={900}
+                                    height={520}
+                                    className={cn(IMAGE, 'world-preview-revealed')}
+                                    style={{ '--reveal-mask': mask } as CSSProperties}
+                                />
+                            )}
+                        </div>
+                        {fog && (
+                            <span aria-hidden className="world-preview-veil" />
                         )}
                     </div>
                 ) : (
