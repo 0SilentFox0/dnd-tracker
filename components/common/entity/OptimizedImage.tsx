@@ -15,6 +15,7 @@ interface OptimizedImageProps {
     height: number;
     className?: string;
     fallback?: React.ReactNode;
+    onNaturalSize?(size: { width: number; height: number }): void;
 }
 
 export function OptimizedImage({
@@ -24,6 +25,7 @@ export function OptimizedImage({
     height,
     className,
     fallback,
+    onNaturalSize,
 }: OptimizedImageProps) {
     const normalizedSrc = normalizeImageUrl(src);
 
@@ -44,6 +46,12 @@ export function OptimizedImage({
             className={className}
             referrerPolicy="no-referrer"
             unoptimized={!isSupabaseStorageUrl(normalizedSrc)}
+            onLoad={(e) =>
+                onNaturalSize?.({
+                    width: e.currentTarget.naturalWidth,
+                    height: e.currentTarget.naturalHeight,
+                })
+            }
             onError={() => setFailedSrc(normalizedSrc)}
         />
     );

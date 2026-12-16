@@ -1,4 +1,8 @@
 {
+  "2026-12-16-slide-layers": {
+    "title": "Drawings, overlays and effects on slides",
+    "body": "Draw and place portraits on image slides; add fog, rain, snow, embers, smoke, darkness or lightning to the whole slide or a zone; cover parts of the picture with hidden zones; and press M in the editor to preview the animation."
+  },
   "2026-12-16-slide-tools": {
     "title": "Slide tools",
     "body": "Slides get a menu: duplicate, replace the image, start the show from here, copy to another deck and hide during the show. Image slides can fill the frame around a focus point, move slowly and restyle their caption, and every slide can carry private notes that appear in your console."

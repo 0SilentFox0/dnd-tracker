@@ -201,6 +201,7 @@ export function ShowDeckStrip({
                                             slide.hidden && 'opacity-50'
                                         )}
                                         label
+                                        layers={{ fit: 'cover' }}
                                     />
                                     <span className="absolute inset-x-0 bottom-0 truncate bg-[color-mix(in_srgb,var(--palette-art-shadow)_80%,transparent)] px-1.5 py-0.5 text-xs text-[var(--stage-ink,var(--color-hud-bone))] opacity-0 transition group-hover:opacity-100">
                                         {i + 1}.{' '}

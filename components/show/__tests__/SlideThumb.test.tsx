@@ -1,12 +1,44 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SlideThumb } from '../SlideThumb';
 
 vi.mock('@/components/common/entity/OptimizedImage', () => ({
-    OptimizedImage: ({ src }: { src: string }) => <img src={src} alt="" />,
+    OptimizedImage: ({
+        src,
+        onNaturalSize,
+    }: {
+        src: string;
+        onNaturalSize?(s: { width: number; height: number }): void;
+    }) => (
+        <img
+            src={src}
+            alt=""
+            onLoad={() => onNaturalSize?.({ width: 1600, height: 900 })}
+        />
+    ),
 }));
+
+vi.stubGlobal(
+    'ResizeObserver',
+    class {
+        observe() {}
+        disconnect() {}
+    }
+);
+
+vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+    width: 160,
+    height: 90,
+    x: 0,
+    y: 0,
+    top: 0,
+    left: 0,
+    right: 160,
+    bottom: 90,
+    toJSON: () => ({}),
+});
 
 afterEach(cleanup);
 
@@ -32,5 +64,52 @@ describe('SlideThumb', () => {
         );
 
         expect(screen.getByText('one two three')).toBeTruthy();
+    });
+
+    const layered = {
+        imageUrl: 'https://x/a.webp',
+        layers: [
+            { id: 'f', type: 'effect', start: 'manual', kind: 'rain', intensity: 2 },
+            {
+                id: 'r',
+                type: 'reveal',
+                start: 'auto',
+                zone: { shape: 'rect', box: { x: 0, y: 0, w: 0.5, h: 0.5 } },
+                cover: 'dark',
+            },
+        ],
+    } as const;
+
+    it('renders no wrapper without the layers prop', () => {
+        const { container } = render(
+            <SlideThumb slide={{ ...layered, layers: [...layered.layers] }} width={64} height={36} />
+        );
+
+        expect(container.querySelector('span.relative')).toBeNull();
+        expect(container.querySelector('[data-image-frame]')).toBeNull();
+    });
+
+    it('draws only the opening state statically after the image loads', () => {
+        const { container } = render(
+            <SlideThumb
+                slide={{ ...layered, layers: [...layered.layers] }}
+                width={64}
+                height={36}
+                layers={{ fit: 'contain' }}
+            />
+        );
+
+        expect(container.querySelector('[data-image-frame]')).toBeNull();
+
+        act(() => {
+            fireEvent.load(container.querySelector('img') as HTMLElement);
+        });
+
+        const frame = container.querySelector('[data-image-frame]');
+
+        expect(frame?.querySelector('[data-layer-id="r"]')).not.toBeNull();
+        expect(container.querySelector('[data-layer-id="f"]')).toBeNull();
+        expect(frame?.querySelector('canvas')).toBeNull();
+        expect(container.querySelector('canvas')).toBeNull();
     });
 });

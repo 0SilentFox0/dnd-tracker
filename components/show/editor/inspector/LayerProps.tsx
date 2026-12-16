@@ -3,11 +3,17 @@
 import { useTranslations } from 'next-intl';
 import { RefreshCw } from 'lucide-react';
 
+import { HudSegmented } from '@/components/hud';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { SelectField } from '@/components/ui/select-field';
 import { APPEARS } from '@/lib/constants/show';
 import type { LayerEditing } from '@/lib/hooks/show';
-import type { ShowMediaOption, SlideLayer } from '@/types/show-layers';
+import type {
+    EffectIntensity,
+    RevealCover,
+    ShowMediaOption,
+    SlideLayer,
+} from '@/types/show-layers';
 
 export interface LayerPropsProps {
     layer: SlideLayer;
@@ -29,6 +35,45 @@ export function LayerProps({ layer, edit, media }: LayerPropsProps) {
             <p className="text-sm text-hud-muted">
                 {te('layers.shapeCount', { count: layer.shapes.length })}
             </p>
+        );
+
+    if (layer.type === 'effect')
+        return (
+            <HudSegmented
+                id={`fx-int-${layer.id}`}
+                label={te('layers.intensity')}
+                value={String(layer.intensity)}
+                options={(['1', '2', '3'] as const).map((value, i) => ({
+                    value,
+                    label: te(
+                        `layers.intensityOptions.${(['low', 'mid', 'high'] as const)[i]}`
+                    ),
+                }))}
+                onValueChange={(v) =>
+                    edit.actions.update(layer.id, {
+                        intensity: Number(v) as EffectIntensity,
+                    })
+                }
+            />
+        );
+
+    if (layer.type === 'reveal')
+        return (
+            <div className="flex flex-col gap-2">
+                <HudSegmented
+                    id={`cover-${layer.id}`}
+                    label={te('layers.cover')}
+                    value={layer.cover}
+                    options={(['dark', 'fog'] as const).map((value) => ({
+                        value,
+                        label: te(`layers.coverOptions.${value}`),
+                    }))}
+                    onValueChange={(cover: RevealCover) =>
+                        edit.actions.update(layer.id, { cover })
+                    }
+                />
+                <p className="text-sm text-hud-muted">{te('layers.revealHint')}</p>
+            </div>
         );
 
     if (layer.type !== 'image') return null;

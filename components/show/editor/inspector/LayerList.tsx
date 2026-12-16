@@ -11,15 +11,23 @@ import { bucketOf } from '@/lib/utils/show/layers/draft-layers';
 import type { Slide } from '@/types/show';
 import type { SlideLayer } from '@/types/show-layers';
 
-type Editable = SlideLayer & { type: 'drawing' | 'image' };
-
-const isEditable = (l: SlideLayer): l is Editable =>
-    l.type === 'drawing' || l.type === 'image';
-
 const GROUPS = [
-    { type: 'drawing', title: 'groupDrawings' },
-    { type: 'image', title: 'groupOverlays' },
+    { bucket: 6, title: 'groupReveals' },
+    { bucket: 5, title: 'groupDrawings' },
+    { bucket: 4, title: 'groupEffects' },
+    { bucket: 3, title: 'groupOverlays' },
+    { bucket: 2, title: 'groupAtmosphere' },
 ] as const;
+
+function defaultName(
+    te: ReturnType<typeof useTranslations<'showEditor'>>,
+    layer: SlideLayer,
+    n: number
+) {
+    return layer.type === 'effect'
+        ? te(`effects.${layer.kind}.name`)
+        : te(`layers.defaultName.${layer.type}`, { n });
+}
 
 export function LayerList({
     slide,
@@ -38,7 +46,7 @@ export function LayerList({
 
     const { lookup } = useShowMediaSearch(campaignId, '', false);
 
-    const layers = (slide.layers ?? []).filter(isEditable);
+    const layers = slide.layers ?? [];
 
     const selectedId = edit.tools.selection?.layerId;
 
@@ -52,19 +60,13 @@ export function LayerList({
             {layers.length === 0 && (
                 <p className="text-sm text-hud-muted">{te('layers.empty')}</p>
             )}
-            {GROUPS.map(({ type, title }) => {
-                const peers = layers.filter((l) => l.type === type);
+            {GROUPS.map(({ bucket, title }) => {
+                const peers = layers.filter((l) => bucketOf(l) === bucket);
 
                 if (!peers.length) return null;
 
-                const bucket = bucketOf(peers[0]);
-
-                const inBucket = (slide.layers ?? []).filter(
-                    (l) => bucketOf(l) === bucket
-                );
-
                 return (
-                    <section key={type} className="flex flex-col gap-0.5">
+                    <section key={bucket} className="flex flex-col gap-0.5">
                         <h4 className="hud-label">{te(`layers.${title}`)}</h4>
                         {[...peers].reverse().map((layer) => (
                             <LayerRow
@@ -72,14 +74,11 @@ export function LayerList({
                                 layer={layer}
                                 label={
                                     layer.name ??
-                                    te(`layers.defaultName.${layer.type}`, {
-                                        n:
-                                            peers.indexOf(layer) + 1,
-                                    })
+                                    defaultName(te, layer, peers.indexOf(layer) + 1)
                                 }
                                 place={{
-                                    index: inBucket.indexOf(layer),
-                                    count: inBucket.length,
+                                    index: peers.indexOf(layer),
+                                    count: peers.length,
                                 }}
                                 selected={layer.id === selectedId}
                                 edit={edit}

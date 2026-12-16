@@ -65,7 +65,52 @@ const make = (layers: SlideLayer[], hidden: string[] = []) => {
     return edit;
 };
 
+const effect = (id: string, kind: 'rain' | 'darkness' = 'rain'): SlideLayer => ({
+    id,
+    type: 'effect',
+    start: 'auto',
+    kind,
+    intensity: 2,
+});
+
+const reveal = (id: string): SlideLayer => ({
+    id,
+    type: 'reveal',
+    start: 'auto',
+    zone: { shape: 'rect', box },
+    cover: 'dark',
+});
+
 describe('LayerList', () => {
+    it('groups by bucket: reveals, drawings, effects, overlays, atmosphere', () => {
+        make([
+            effect('k', 'darkness'),
+            image('i1'),
+            effect('e1'),
+            drawing('d1'),
+            reveal('r1'),
+        ]);
+
+        expect(
+            screen.getAllByRole('heading').map((h) => h.textContent)
+        ).toEqual(['Приховані зони', 'Малюнки', 'Ефекти', 'Накладки', 'Атмосфера']);
+    });
+
+    it('labels an effect with its name and icon and moves it by bucket index', () => {
+        const edit = make([effect('e1'), effect('e2')]);
+
+        const [topRow, bottomRow] = screen.getAllByRole('group');
+
+        expect(topRow.getAttribute('aria-label')).toBe('Дощ');
+        expect(topRow.querySelector('svg')).not.toBeNull();
+
+        fireEvent.click(
+            bottomRow.querySelector('[aria-label="Вище"]') as HTMLElement
+        );
+
+        expect(edit.actions.move).toHaveBeenCalledWith('e1', 1);
+    });
+
     it('lists drawings above overlays and names them by type index', () => {
         make([image('i1'), drawing('d1'), image('i2')]);
 

@@ -36,7 +36,7 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/dm/races/[raceId]': 83.8,
     '[id]/dm/rules': 45.5,
     '[id]/dm/scenario': 53.48,
-    '[id]/dm/show': 45.1,
+    '[id]/dm/show': 45.4,
     '[id]/dm/skills': 83.7,
     '[id]/dm/skills/[skillId]': 83.7,
     '[id]/dm/skills/new': 83.7,

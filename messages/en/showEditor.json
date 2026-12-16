@@ -189,7 +189,8 @@
     "groupOverlays": "Overlays",
     "defaultName": {
       "drawing": "Drawing {n}",
-      "image": "Overlay {n}"
+      "image": "Overlay {n}",
+      "reveal": "Hidden zone {n}"
     },
     "renameLabel": "Layer name",
     "select": {
@@ -246,7 +247,22 @@
       "hint": "Take the current image from the campaign"
     },
     "refreshFailed": "Could not find the image source",
-    "shapeCount": "Shapes: {count}"
+    "shapeCount": "Shapes: {count}",
+    "groupReveals": "Hidden zones",
+    "groupEffects": "Effects",
+    "groupAtmosphere": "Atmosphere",
+    "intensity": "Intensity",
+    "cover": "Cover",
+    "revealHint": "Players can still find the hidden part in the page data. Put real secrets in a separate overlay started manually: it is not sent until you show it.",
+    "intensityOptions": {
+      "low": "Low",
+      "mid": "Medium",
+      "high": "High"
+    },
+    "coverOptions": {
+      "dark": "Darkness",
+      "fog": "Fog"
+    }
   },
   "overlay": {
     "title": "Overlay",
