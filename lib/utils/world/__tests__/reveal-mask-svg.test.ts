@@ -29,5 +29,7 @@ describe('revealMaskUrl', () => {
         expect(svg).toContain('<circle cx="500" cy="250" r="40"/>');
         expect(svg).toContain('x1="100" y1="100" x2="300" y2="200"');
         expect(svg).toContain('stroke-width="80"');
+        // the default filter region (bbox ±10%) would clip the feather into a square
+        expect(svg).toContain('filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="500"');
     });
 });

@@ -30,7 +30,7 @@ export function revealMaskUrl({
 
     const svg =
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">` +
-        `<filter id="f"><feGaussianBlur stdDeviation="${round(r * FEATHER)}"/></filter>` +
+        `<filter id="f" filterUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}"><feGaussianBlur stdDeviation="${round(r * FEATHER)}"/></filter>` +
         `<g filter="url(#f)" fill="#fff">${marks}</g>` +
         `</svg>`;
 
