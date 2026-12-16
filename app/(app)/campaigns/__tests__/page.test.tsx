@@ -12,6 +12,8 @@ const findMany = vi.fn();
 
 const findUnique = vi.fn();
 
+const count = vi.fn(async () => 0);
+
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
@@ -24,7 +26,7 @@ fakeModule('@/lib/db', () => ({
         campaign: {
             findMany: (...args: unknown[]) => findMany(...args),
             findUnique: (...args: unknown[]) => findUnique(...args),
-            count: async () => 0,
+            count: (...args: unknown[]) => count(...(args as [])),
         },
         user: { findUnique: async () => ({ id: 'owner', email: null }) },
     },
@@ -129,5 +131,40 @@ describe('campaign owner template tiles', () => {
             status: CampaignStatus.ACTIVE,
             members: { some: { userId: 'owner' } },
         });
+    });
+
+    it('replaces the New campaign card with a non-link note at the limit', async () => {
+        findMany.mockReset().mockResolvedValue([]);
+        findUnique.mockResolvedValue(null);
+        count.mockResolvedValue(25);
+
+        const hrefs: string[] = [];
+
+        let disabled = 0;
+
+        const visit = (node: ReactNode) => {
+            if (!isValidElement(node)) return;
+
+            const element = node as ReactElement<{
+                href?: string;
+                children?: ReactNode;
+                'aria-disabled'?: string;
+            }>;
+
+            if (element.type === Link && element.props.href)
+                hrefs.push(element.props.href);
+
+            if (element.props['aria-disabled'] === 'true') disabled += 1;
+
+            for (const child of ([] as ReactNode[]).concat(
+                element.props.children ?? []
+            ))
+                visit(child);
+        };
+
+        visit(await CampaignsPage({ searchParams: Promise.resolve({}) }));
+
+        expect(hrefs).not.toContain('/campaigns/new');
+        expect(disabled).toBe(1);
     });
 });

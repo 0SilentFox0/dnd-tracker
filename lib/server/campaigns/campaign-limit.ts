@@ -14,15 +14,28 @@ export function countOwnedCampaigns(userId: string): Promise<number> {
     });
 }
 
-export async function canCreateCampaign(userId: string): Promise<boolean> {
+export interface CampaignLimitStatus {
+    allowed: boolean;
+    limit: number;
+    billing: boolean;
+}
+
+export async function getCampaignLimitStatus(
+    userId: string
+): Promise<CampaignLimitStatus> {
     const [plan, owned] = await Promise.all([
         getUserPlan(userId),
         countOwnedCampaigns(userId),
     ]);
 
-    return owned < limitsOf(plan).campaigns;
+    const limit = limitsOf(plan).campaigns;
+
+    return { allowed: owned < limit, limit, billing: plan.billing === true };
 }
 
+export async function canCreateCampaign(userId: string): Promise<boolean> {
+    return (await getCampaignLimitStatus(userId)).allowed;
+}
 export async function assertCanCreateCampaign(userId: string): Promise<void> {
     const [plan, owned] = await Promise.all([
         getUserPlan(userId),
