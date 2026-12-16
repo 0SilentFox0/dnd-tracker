@@ -211,7 +211,8 @@
       "cells": "Mark blocked cells and hazardous areas.",
       "edges": "Draw walls, bars and doors along cell edges.",
       "mode": "A special map mode, such as a maze.",
-      "look": "Terrain type, floor and wall textures, lamps, background motion."
+      "look": "Terrain type, floor and wall textures, lamps, background motion.",
+      "lookMotion": "Background motion."
     },
     "quickStart": {
       "title": "Get started",

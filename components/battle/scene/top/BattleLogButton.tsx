@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { HUD_GLASS, HudIconButton } from '@/components/hud';
+import { HUD_TOP_TILE, HudIconButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import { cn } from '@/lib/utils';
 
@@ -45,10 +45,9 @@ export function BattleLogButton({
             aria-pressed={open}
             onClick={onToggle}
             className={cn(
-                HUD_GLASS,
-                'pointer-events-auto flex items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:outline-none',
+                HUD_TOP_TILE,
                 "max-md:relative max-md:pointer-coarse:min-h-10 max-md:pointer-coarse:min-w-10 max-md:before:absolute max-md:before:-inset-1 max-md:before:content-['']",
-                open && 'border-hud-accent text-hud-accent-fg!'
+                open && 'text-hud-accent-fg!'
             )}
         >
             <LogIcon className="size-6 max-md:size-5" aria-hidden />

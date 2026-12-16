@@ -45,28 +45,38 @@ function PanelSkeleton({
 /** Same frame as `HudFormPage` + `HudForm`: head, tab rail or bar, field panel, optional preview aside and actions */
 export function FormPageSkeleton({
     tabs = 5,
-    stretchTabs = false,
-    layout = 'rail',
-    width = 'wide',
+    shape = {},
     chrome = {},
     actions = 1,
     panel = {},
     intro,
-    actionsInHead = false,
     className,
 }: {
     tabs?: number;
-    layout?: 'rail' | 'tabs';
-    stretchTabs?: boolean;
-    width?: 'wide' | 'narrow';
-    chrome?: { back?: boolean; side?: boolean; lead?: boolean };
+    shape?: {
+        layout?: 'rail' | 'tabs';
+        width?: 'wide' | 'narrow';
+        stretchTabs?: boolean;
+    };
+    chrome?: {
+        back?: boolean;
+        side?: boolean;
+        lead?: boolean;
+        actionsInHead?: boolean;
+    };
     actions?: number;
     panel?: { sections?: number; fields?: number };
     intro?: ReactNode;
-    actionsInHead?: boolean;
     className?: string;
 }) {
-    const { back = false, side = false, lead = false } = chrome;
+    const { layout = 'rail', width = 'wide', stretchTabs = false } = shape;
+
+    const {
+        back = false,
+        side = false,
+        lead = false,
+        actionsInHead = false,
+    } = chrome;
 
     const { sections = 2, fields = 6 } = panel;
 

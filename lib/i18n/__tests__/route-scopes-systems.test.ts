@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { type RouteKey, routeNamespaces } from '../route-scopes';
+import {
+    roleNamespaces,
+    type RoleScopeRoute,
+    type RouteKey,
+    routeNamespaces,
+} from '../route-scopes';
 import { isExempt, isSystemReadAllowed } from '../test/route-scope-allow';
 import {
     ALWAYS_CORE,
     ENTRIES,
     GRAPHS,
     PAGES,
+    ROLE_GRAPHS,
     systemReads,
 } from '../test/system-reads';
 
@@ -35,5 +41,35 @@ describe('system UI reads only namespaces in its route scope', () => {
 
             expect([...new Set(bad)].sort(), `${page} [${key}]`).toEqual([]);
         });
+    }
+
+    for (const { key, moduleIds } of ENTRIES) {
+        it.each(ROLE_GRAPHS.map((g) => [`${g.route}:${g.role}`, g] as const))(
+            `role %s (${key})`,
+            (_name, g) => {
+                const route = g.route as RoleScopeRoute;
+
+                const scope = new Set<string>([
+                    ...ALWAYS_CORE,
+                    ...routeNamespaces(route, { key }),
+                    ...roleNamespaces(route, g.role as never, { key }),
+                ]);
+
+                const bad = systemReads(g.file, moduleIds, g.files)
+                    .filter(
+                        (u) =>
+                            !scope.has(u.ns) &&
+                            !isSystemReadAllowed(u.ns, u.file) &&
+                            (u.kind === 'hook' ||
+                                u.kind === 'server' ||
+                                !isExempt(u.file, g.file))
+                    )
+                    .map(
+                        (u) => `${u.ns} (${u.kind}) in ${u.file} via ${u.slot}`
+                    );
+
+                expect([...new Set(bad)].sort()).toEqual([]);
+            }
+        );
     }
 });

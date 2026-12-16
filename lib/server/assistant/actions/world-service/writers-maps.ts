@@ -6,9 +6,9 @@ import { TargetsState } from './state-common';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_WORLD_MAPS } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
 import { createWorldMapSchema } from '@/lib/schemas/world';
+import { assertLimit, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { ContentError } from '@/lib/server/content/errors';
 import { toWorldMap } from '@/lib/server/world/map-store';
 import { ownedWorldMapPath } from '@/lib/supabase/world-map-storage';
@@ -49,11 +49,11 @@ async function assertCanCreateMap(
     if (!ownedWorldMapPath(campaignId, body.imageUrl))
         throw new ContentError(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
-    if (
-        (await prisma.worldMap.count({ where: { campaignId } })) >=
-        MAX_WORLD_MAPS
-    )
-        throw new ContentError(API_ERRORS.WORLD_MAPS_LIMIT, 409);
+    assertLimit(
+        await getCampaignPlan(campaignId),
+        'worldMaps',
+        await prisma.worldMap.count({ where: { campaignId } })
+    );
 
     if (body.parentMarkerId) {
         const parent = await requireOwnedMarker(

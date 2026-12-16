@@ -23,6 +23,13 @@ describe('hud visibility store', () => {
         expect(getHudVisibility().collapsed.hero).toBe(false);
     });
 
+    it('folds the DM panel on its own', () => {
+        toggleHudBlock('dm');
+
+        expect(getHudVisibility().collapsed.dm).toBe(true);
+        expect(getHudVisibility().collapsed.hero).toBeUndefined();
+    });
+
     it('toggles all blocks without touching per-block state', () => {
         toggleHudBlock('dock');
 

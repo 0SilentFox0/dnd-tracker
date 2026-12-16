@@ -367,11 +367,7 @@ afterEach(cleanup);
 
         syncStorage({
             'dm-tools-mode': 'advanced',
-            'dm-tools-layout': JSON.stringify({
-                drawerOpen: true,
-                paletteOpen: true,
-                blocks: { battle: true, party: true },
-            }),
+            'dm-tools-layout': JSON.stringify({ activeTab: 'battle' }),
         });
 
         expect(

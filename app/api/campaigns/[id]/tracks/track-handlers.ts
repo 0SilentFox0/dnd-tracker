@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
 import type { z } from 'zod';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     reorderTracksSchema,
     trackUploadRequestSchema,
 } from '@/lib/schemas/music';
-import { isLibraryFull } from '@/lib/server/audio/track-store';
+import { assertTrackRoom } from '@/lib/server/audio/track-store';
 import { runContentOperation } from '@/lib/server/content/operation-service';
 import { createTrackUploadTicket } from '@/lib/supabase/battle-music-storage';
 import type { Actor } from '@/lib/utils/api/actor';
@@ -37,8 +36,7 @@ export async function issueUploadTicketHandler(
 
         if (!file.ok) return errorResponse(file.message, 400);
 
-        if (await isLibraryFull(campaignId))
-            return errorResponse(API_ERRORS.TRACK_LIMIT, 400);
+        await assertTrackRoom(campaignId);
 
         const ticket = await createTrackUploadTicket(campaignId, file.value);
 

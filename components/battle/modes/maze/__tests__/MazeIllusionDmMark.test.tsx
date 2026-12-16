@@ -92,10 +92,12 @@ describe('позначка підміни в інтерфейсі ДМ', () => {
     it('панель ДМ: рядки партнерів з маскою, гоблін без', () => {
         const { Wrapper } = dmScene();
 
-        render(
-            <DmDrawer />,
-            { wrapper: Wrapper }
+        localStorage.setItem(
+            'dm-tools-layout',
+            JSON.stringify({ activeTab: 'party' })
         );
+
+        render(<DmDrawer />, { wrapper: Wrapper });
 
         expect(screen.getAllByLabelText('Підміна')).toHaveLength(2);
     });

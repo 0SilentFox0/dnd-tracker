@@ -2,12 +2,12 @@ import { after, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_WORLD_MAPS } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
 import {
     createWorldMapSchema,
     updateWorldMapSchema,
 } from '@/lib/schemas/world';
+import { assertLimit, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { clearShowWorld } from '@/lib/server/show/show-store';
 import { listEnemies } from '@/lib/server/world/enemy-store';
 import { listDmLayers } from '@/lib/server/world/layer-store';
@@ -116,11 +116,11 @@ export function createWorldMapHandler(req: Request, campaignId: string) {
         if (!ownedWorldMapPath(campaignId, body.imageUrl))
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
-        if (
-            (await prisma.worldMap.count({ where: { campaignId } })) >=
-            MAX_WORLD_MAPS
-        )
-            return errorResponse(API_ERRORS.WORLD_MAPS_LIMIT, 409);
+        assertLimit(
+            await getCampaignPlan(campaignId),
+            'worldMaps',
+            await prisma.worldMap.count({ where: { campaignId } })
+        );
 
         if (body.parentMarkerId) {
             const marker = await ownedMarker(campaignId, body.parentMarkerId);

@@ -66,6 +66,7 @@ const SITE_NAMESPACES = [
     'help',
     'feedback',
     'diceStyle',
+    'billing',
     'quests',
     'ai',
     'assistant',

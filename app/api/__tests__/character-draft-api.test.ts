@@ -25,6 +25,10 @@ const tx = vi.hoisted(() => ({
     characterInventory: { create: vi.fn() },
 }));
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
+
 vi.mock('@/lib/db', () => ({
     prisma: {
         character: { findUnique: vi.fn(), update: vi.fn(), count: vi.fn() },

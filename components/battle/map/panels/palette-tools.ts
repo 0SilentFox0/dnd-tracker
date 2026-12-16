@@ -9,7 +9,6 @@ import {
     Image as ImageIcon,
     Lightbulb,
     type LucideIcon,
-    MapPin,
     Move,
     PaintBucket,
     Palette,
@@ -21,6 +20,7 @@ import {
     Wrench,
 } from 'lucide-react';
 
+import { PlaceGroupIcon } from '@/components/hud/icons/battle/palette';
 import type { BattleMapScene } from '@/lib/hooks/battle';
 import type { TerrainBrush } from '@/lib/hooks/battle';
 import type { DmToolId } from '@/lib/utils/battle/dm-tools';
@@ -37,7 +37,7 @@ const brush = (id: DmToolId, icon: LucideIcon, kind: TerrainBrush) => ({
     brush: kind,
 });
 
-export const PLACE_ICON = MapPin;
+export const PLACE_ICON = PlaceGroupIcon;
 
 export const TERRAIN_TOOLS: BrushTool[] = [
     brush('wall', BrickWall, 'wall'),

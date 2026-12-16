@@ -137,13 +137,13 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         }),
         step('music', 'tools', {
             clickFromTarget: 'battle.start',
-            anchor: 'battle.dm-sound',
+            anchor: 'battle.dm-music',
             optional: true,
             slow: true,
             placement: 'left',
         }),
         step('music', 'dock', {
-            clickFromTarget: 'battle.dm-sound',
+            clickFromTarget: 'battle.dm-music',
             anchor: 'music.dock',
             optional: true,
             placement: 'left',
@@ -186,15 +186,17 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         }),
         step('battle', 'dm-actions', { optional: true, placement: 'left' }),
         step('battle', 'initiative-roll', {
+            clickFromTarget: 'battle.dm-actions',
             optional: true,
             placement: 'left',
         }),
         step('battle', 'dm-participants', {
+            clickFromTarget: 'battle.dm-party',
             optional: true,
             placement: 'left',
         }),
         step('battle', 'audio', {
-            clickFromTarget: 'battle.dm-sound',
+            clickFromTarget: 'battle.dm-music',
             anchor: 'music.dock',
             optional: true,
             placement: 'left',

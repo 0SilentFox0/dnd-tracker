@@ -422,12 +422,21 @@
   },
   "blocks": {
     "battle": "Бій",
-    "party": "Учасники",
+    "party": "Загін",
     "map": "Мапа",
+    "atmosphere": "Світ",
+    "music": "Музика",
+    "soundboard": "Звуки"
+  },
+  "heads": {
+    "battle": "Керування боєм",
+    "party": "Учасники",
     "atmosphere": "Атмосфера",
-    "sound": "Звук"
+    "music": "Музика",
+    "soundboard": "Саундборд"
   },
   "drawer": {
+    "actionSet": "Набір дій",
     "title": "Інструменти ДМ",
     "hide": "Сховати",
     "reopen": "Інструменти ДМ",

@@ -7,7 +7,7 @@ import {
     screen,
     waitFor,
 } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type HudTab, HudTabs } from '@/components/hud/form';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
@@ -281,5 +281,26 @@ describe('HudTabs rail', () => {
         expect(document.querySelector('[data-tab-id="b"]')?.textContent).toBe(
             'B'
         );
+    });
+
+    it('panel variant: lit active tab', () => {
+        const tabs = [
+            { id: 'a', label: 'Перший', content: <p>тіло А</p> },
+            { id: 'b', label: 'Другий', content: <p>тіло Б</p> },
+        ];
+
+        render(
+            <HudTabs
+                tabs={tabs}
+                value="a"
+                onValueChange={vi.fn()}
+                styles={{ variant: 'panel' }}
+            />
+        );
+
+        expect(
+            screen.getByRole('tab', { name: 'Перший' }).className
+        ).toContain('hud-frame-lit');
+        expect(screen.getByText('тіло А')).toBeTruthy();
     });
 });

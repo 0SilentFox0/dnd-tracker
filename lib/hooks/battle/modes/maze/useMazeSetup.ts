@@ -63,15 +63,31 @@ export function useMazeSetup({
         [map, look, onChange]
     );
 
+    const fillAll = useCallback(
+        () => setLook({ paint: undefined, zones: [] }),
+        [setLook]
+    );
+
+    const nothingToFill = !look.paint && !look.zones?.length;
+
     const setPlaceAll = useCallback(
         (placeAll: boolean) => {
             setForm((f) => ({ ...f, placeAll }));
 
-            if (map.maze)
-                onChange({ ...map, maze: { ...map.maze, placeAll } });
+            if (map.maze) onChange({ ...map, maze: { ...map.maze, placeAll } });
         },
         [map, onChange]
     );
 
-    return { form, setForm, look, setLook, generate, setPlaceAll, error };
+    return {
+        form,
+        setForm,
+        look,
+        setLook,
+        fillAll,
+        nothingToFill,
+        generate,
+        setPlaceAll,
+        error,
+    };
 }

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { CAMPAIGN_BASE } from '../route-scopes';
 import { ROOT_NAMESPACES } from '../scopes';
+import type { RoleRoot } from './role-roots';
 import { campaignPages, collectUses, type NsUse, reach, routeGraph } from './route-namespaces';
 import { slotFilesOf } from './system-slots';
 
@@ -43,6 +44,21 @@ export const ENTRIES: Entry[] = SYSTEM_META.flatMap((meta) =>
     }
 });
 
+export interface RoleGraph extends RoleRoot {
+    files: ReadonlySet<string>;
+    uses: NsUse[];
+}
+
+export function roleGraph(root: RoleRoot): RoleGraph {
+    const graph = reach([root.file], true);
+
+    const clientFiles = [...graph]
+        .filter(([, modes]) => modes.has('client'))
+        .map(([f]) => f);
+
+    return { ...root, files: new Set(graph.keys()), uses: collectUses(clientFiles) };
+}
+
 export const PAGES = campaignPages();
 
 export const GRAPHS = new Map(PAGES.map((page) => [page, routeGraph(page)]));
@@ -57,11 +73,10 @@ const textOf = (file: string) => readFileSync(file, 'utf8');
 /** Slot components a page's core graph can render for one system, as `slot -> files`. */
 export const renderedSlots = (
     page: string,
-    moduleIds: readonly string[]
+    moduleIds: readonly string[],
+    graphFiles: ReadonlySet<string> = GRAPHS.get(page)!.files
 ): Map<string, { moduleId: string; files: string[] }> => {
-    const g = GRAPHS.get(page)!;
-
-    const hosts = hostFiles(g.files).map((f) => ({ f, text: textOf(f) }));
+    const hosts = hostFiles(graphFiles).map((f) => ({ f, text: textOf(f) }));
 
     const out = new Map<string, { moduleId: string; files: string[] }>();
 
@@ -108,11 +123,16 @@ export const renderedSlots = (
 /** Namespace reads of the system components a page can render for one system composition. */
 export const systemReads = (
     page: string,
-    moduleIds: readonly string[]
+    moduleIds: readonly string[],
+    graphFiles?: ReadonlySet<string>
 ): (NsUse & { slot: string })[] => {
     const out: (NsUse & { slot: string })[] = [];
 
-    for (const [slot, { moduleId, files }] of renderedSlots(page, moduleIds)) {
+    for (const [slot, { moduleId, files }] of renderedSlots(
+        page,
+        moduleIds,
+        graphFiles
+    )) {
         const reached = reach(files, false, undefined, {
             mode: 'client',
             skip: (f) =>
@@ -125,3 +145,11 @@ export const systemReads = (
 
     return out;
 };
+
+export const ROLE_GRAPHS = [
+    ...new Map(
+        [...GRAPHS.values()]
+            .flatMap((g) => g.roleRoots)
+            .map((r) => [`${r.file}|${r.route}|${r.role}`, roleGraph(r)])
+    ).values(),
+];

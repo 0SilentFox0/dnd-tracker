@@ -1,33 +1,50 @@
 import 'server-only';
 import { CampaignKind } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
-import { isAdmin } from '@/lib/utils/api/admin-access';
-import { ContentError } from '@/lib/utils/api/content-error';
+import { assertLimit, getUserPlan } from '@/lib/server/billing/entitlements';
+import { limitsOf } from '@/lib/utils/billing/plan';
 
-export const MAX_OWNED_CAMPAIGNS = 1;
-
-export const CAMPAIGN_LIMIT_ERROR = 'errors.campaignLimit';
-
-export async function canCreateCampaign(userId: string): Promise<boolean> {
-    const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { id: true, email: true },
-    });
-
-    if (user && isAdmin(user)) return true;
-
-    const owned = await prisma.campaign.count({
+export function countOwnedCampaigns(userId: string): Promise<number> {
+    return prisma.campaign.count({
         where: {
             dmUserId: userId,
             kind: CampaignKind.CAMPAIGN,
             demoOwnerId: null,
         },
     });
+}
 
-    return owned < MAX_OWNED_CAMPAIGNS;
+export interface CampaignLimitStatus {
+    allowed: boolean;
+    limit: number;
+    billing: boolean;
+}
+
+const loadQuota = async (userId: string) => {
+    const [plan, owned] = await Promise.all([
+        getUserPlan(userId),
+        countOwnedCampaigns(userId),
+    ]);
+
+    return { plan, owned };
+};
+
+export async function getCampaignLimitStatus(
+    userId: string
+): Promise<CampaignLimitStatus> {
+    const { plan, owned } = await loadQuota(userId);
+
+    const limit = limitsOf(plan).campaigns;
+
+    return { allowed: owned < limit, limit, billing: plan.billing === true };
+}
+
+export async function canCreateCampaign(userId: string): Promise<boolean> {
+    return (await getCampaignLimitStatus(userId)).allowed;
 }
 
 export async function assertCanCreateCampaign(userId: string): Promise<void> {
-    if (!(await canCreateCampaign(userId)))
-        throw new ContentError(CAMPAIGN_LIMIT_ERROR, 403);
+    const { plan, owned } = await loadQuota(userId);
+
+    assertLimit(plan, 'campaigns', owned);
 }

@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { HeroHp } from '@/components/campaigns/dashboard/HeroHp';
+import { HeroHp } from '@/components/character-profile/summary/HeroHp';
+import { HeroSummary } from '@/components/character-profile/summary/HeroSummary';
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
@@ -45,9 +46,11 @@ export function PlayerHeroCard({
 
     const pending = hero.status === CharacterStatus.PENDING;
 
+    const href = `${base}/character`;
+
     const initial = (
         <span
-            className="flex size-[88px] shrink-0 items-center justify-center rounded-full bg-hud-rule text-2xl text-hud-ink"
+            className="flex size-[120px] shrink-0 items-center justify-center rounded-full bg-hud-rule text-4xl text-hud-ink"
             aria-hidden
         >
             {hero.name.trim().charAt(0).toUpperCase()}
@@ -56,27 +59,35 @@ export function PlayerHeroCard({
 
     return (
         <section
-            className="border-b border-hud-rule pb-4"
+            className="ds-panel flex min-w-0 flex-col gap-4 rounded-xl p-4 sm:p-5"
             data-tour="dashboard.hero"
         >
-            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
-                {hero.avatar ? (
-                    <OptimizedImage
-                        src={hero.avatar}
-                        alt={hero.name}
-                        width={88}
-                        height={88}
-                        className="size-[88px] shrink-0 rounded-full border-2 border-hud-line object-cover shadow-[0_0_0_4px_var(--color-hud-page)]"
-                        fallback={initial}
-                    />
-                ) : (
-                    <span className="rounded-full border-2 border-hud-line shadow-[0_0_0_4px_var(--color-hud-page)]">
-                        {initial}
-                    </span>
-                )}
+            <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+                <Link
+                    href={href}
+                    aria-label={hero.name}
+                    className="ds-interactive shrink-0 rounded-full"
+                >
+                    {hero.avatar ? (
+                        <OptimizedImage
+                            src={hero.avatar}
+                            alt=""
+                            width={120}
+                            height={120}
+                            className="size-24 shrink-0 rounded-full border-2 border-hud-line object-cover sm:size-[120px]"
+                            fallback={initial}
+                        />
+                    ) : (
+                        <span className="block rounded-full border-2 border-hud-line">
+                            {initial}
+                        </span>
+                    )}
+                </Link>
                 <div className="min-w-0 flex-1">
                     <h2 className="hud-sc text-xl break-words text-hud-ink sm:text-2xl">
-                        {hero.name}
+                        <Link href={href} className="ds-interactive">
+                            {hero.name}
+                        </Link>
                     </h2>
                     <p className="truncate text-sm text-hud-muted">
                         {hero.race}
@@ -91,26 +102,27 @@ export function PlayerHeroCard({
                             speed: hero.speed,
                         })}
                     </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
+                        {pending && !hero.reviewNote && (
+                            <HudPill tone="meta">{t('pending')}</HudPill>
+                        )}
+                        {pending && hero.reviewNote && (
+                            <HudPill tone="accent">{t('returned')}</HudPill>
+                        )}
+                        {hero.seenLevel != null &&
+                            hero.seenLevel < hero.level && (
+                                <HudPill tone="accent">{t('newLevel')}</HudPill>
+                            )}
+                    </div>
                 </div>
             </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-                {pending && !hero.reviewNote && (
-                    <HudPill tone="meta">{t('pending')}</HudPill>
-                )}
-                {pending && hero.reviewNote && (
-                    <HudPill tone="accent">{t('returned')}</HudPill>
-                )}
-                {hero.seenLevel != null && hero.seenLevel < hero.level && (
-                    <HudPill tone="accent">{t('newLevel')}</HudPill>
-                )}
-            </div>
             {pending && hero.reviewNote && (
-                <p className="mt-3 rounded-lg border border-hud-rule bg-hud-page/35 p-3 text-sm break-words text-hud-muted">
+                <p className="rounded-lg border border-hud-rule bg-hud-page/35 p-3 text-sm break-words text-hud-muted">
                     {hero.reviewNote}
                 </p>
             )}
             {activeBattle && (
-                <div className="mt-4 flex flex-col gap-3 rounded-lg border border-hud-line bg-hud-page/35 p-3 sm:flex-row sm:items-center">
+                <div className="flex flex-col gap-3 rounded-lg border border-hud-line bg-hud-page/35 p-3 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
                         <HeroHp hp={activeBattle.hp} />
                     </div>
@@ -121,9 +133,11 @@ export function PlayerHeroCard({
                     </Button>
                 </div>
             )}
-            <Button asChild variant="outline" className="mt-3 w-full sm:w-auto">
-                <Link href={`${base}/character`}>{t('open')}</Link>
-            </Button>
+            <HeroSummary
+                campaignId={campaignId}
+                characterId={hero.id}
+                inBattle={!!activeBattle}
+            />
         </section>
     );
 }

@@ -14,7 +14,6 @@ import { UploadTrackButton } from '@/components/music/UploadTrackButton';
 import { Button } from '@/components/ui/button';
 import {
     MAX_TRACK_MB,
-    MAX_TRACKS_PER_CAMPAIGN,
     TRACK_FORMATS_LABEL,
 } from '@/lib/constants/music';
 import { useMusicLibrary } from '@/lib/hooks/music';
@@ -24,9 +23,11 @@ import type { CampaignTrack } from '@/types/audio';
 export function DMMusicPageClient({
     campaignId,
     initialTracks,
+    maxTracks,
 }: {
     campaignId: string;
     initialTracks: CampaignTrack[];
+    maxTracks: number;
 }) {
     const t = useTranslations('music');
 
@@ -36,7 +37,7 @@ export function DMMusicPageClient({
 
     const [editing, setEditing] = useState<CampaignTrack | null>(null);
 
-    const full = library.tracks.length >= MAX_TRACKS_PER_CAMPAIGN;
+    const full = library.tracks.length >= maxTracks;
 
     return (
         <HudPage width="list">
@@ -44,7 +45,7 @@ export function DMMusicPageClient({
                 title={t('page.title')}
                 subtitle={t('page.subtitle', {
                     count: library.tracks.length,
-                    max: MAX_TRACKS_PER_CAMPAIGN,
+                    max: maxTracks,
                     formats: TRACK_FORMATS_LABEL,
                     mb: MAX_TRACK_MB,
                 })}

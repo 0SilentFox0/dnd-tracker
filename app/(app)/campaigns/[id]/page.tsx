@@ -11,13 +11,12 @@ import { DashboardMembersPanel } from '@/components/campaigns/dashboard/Dashboar
 import { DashboardNotices } from '@/components/campaigns/dashboard/DashboardNotices';
 import { DmPartyCard } from '@/components/campaigns/dashboard/DmPartyCard';
 import { DmPrepPanel } from '@/components/campaigns/dashboard/DmPrepPanel';
-import { PlayerHeroCard } from '@/components/campaigns/dashboard/PlayerHeroCard';
+import { PlayerHeroSection } from '@/components/campaigns/dashboard/PlayerHeroSection';
 import { HudPage } from '@/components/hud/page';
 import { GameShell } from '@/components/layout/GameShell';
 import { DemoTourMenu } from '@/components/onboarding/DemoTourMenu';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
 import { ActiveQuests } from '@/components/quests/ActiveQuests';
-import { SystemGate } from '@/components/systems/SystemGate';
 import { dashboardHiddenKeys } from '@/lib/constants/campaign-dashboard';
 import { isDemoCopy } from '@/lib/constants/campaigns';
 import { onboardingKeys } from '@/lib/hooks/onboarding';
@@ -65,7 +64,7 @@ export default async function CampaignDetailPage({
 
     const hiddenKeys = dashboardHiddenKeys({
         isDM,
-        hasWorld: !!player?.hasWorld,
+        hasWorld: !!player?.worldMap,
         acquaintancesEnabled: campaign.acquaintancesEnabled,
         demoCopy,
     });
@@ -77,7 +76,7 @@ export default async function CampaignDetailPage({
         isDM,
         context,
         activeBattleId: player?.activeBattle?.battleId,
-        hasWorld: !!player?.hasWorld,
+        hasWorld: !!player?.worldMap,
         label: (section) => tCommon(`gameNavigation.${section}`),
     });
 
@@ -136,9 +135,11 @@ export default async function CampaignDetailPage({
                         />
                     )}
                     {player && (
-                        <SystemGate system={rules.system}>
-                            <PlayerHeroCard campaignId={id} data={player} />
-                        </SystemGate>
+                        <PlayerHeroSection
+                            campaignId={id}
+                            data={player}
+                            system={rules.system}
+                        />
                     )}
                 </div>
 
@@ -157,7 +158,18 @@ export default async function CampaignDetailPage({
 
                 {player && !isTemplate && (
                     <aside className="min-w-0 lg:col-span-4">
-                        <ActiveQuests campaignId={id} isDM={isDM} />
+                        <div className="flex h-full flex-col gap-4">
+                            <ActiveQuests campaignId={id} isDM={isDM} />
+                            {player.worldMap && (
+                                <div className="min-h-0 flex-1 [&>*]:h-full">
+                                    <CampaignWorldPreview
+                                        href={`/campaigns/${id}/world`}
+                                        worldMap={player.worldMap}
+                                        flush
+                                    />
+                                </div>
+                            )}
+                        </div>
                     </aside>
                 )}
 
@@ -165,7 +177,7 @@ export default async function CampaignDetailPage({
                     <>
                         <div className="min-w-0 lg:col-span-6 [&>*]:h-full">
                             <CampaignWorldPreview
-                                campaignId={id}
+                                href={`/campaigns/${id}/dm/world`}
                                 worldMap={dm.worldMap}
                             />
                         </div>
@@ -178,7 +190,7 @@ export default async function CampaignDetailPage({
                     </div>
                 )}
 
-                {hasMembership && !demoCopy && (
+                {isDM && hasMembership && !demoCopy && (
                     <DashboardMembersPanel
                         campaignId={id}
                         campaign={{
@@ -194,18 +206,19 @@ export default async function CampaignDetailPage({
 
                 {!demoCopy && checklist}
 
-                <div className="min-w-0 lg:col-span-12">
-                    <DashboardGroups
-                        campaignId={id}
-                        isDM={isDM}
-                        pendingDrafts={dm?.pendingDrafts ?? 0}
-                        context={context}
-                        layout={{
-                            hiddenKeys,
-                            hostsDmBlocks: isDM && !isTemplate && !!dm,
-                        }}
-                    />
-                </div>
+                {isDM && (
+                    <div className="min-w-0 lg:col-span-12">
+                        <DashboardGroups
+                            campaignId={id}
+                            pendingDrafts={dm?.pendingDrafts ?? 0}
+                            context={context}
+                            layout={{
+                                hiddenKeys,
+                                hostsDmBlocks: !isTemplate && !!dm,
+                            }}
+                        />
+                    </div>
+                )}
             </div>
         </HudPage>
     );

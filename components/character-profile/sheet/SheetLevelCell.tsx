@@ -38,7 +38,7 @@ export function SheetLevelCell({
     );
 }
 
-function SheetXpBar({
+export function SheetXpBar({
     level,
     xp,
     ready,

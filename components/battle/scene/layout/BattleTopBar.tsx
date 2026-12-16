@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 
-import { HUD_GLASS, HudButton } from '@/components/hud';
+import { HudButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
@@ -40,48 +40,61 @@ export function RoundBadge({ className }: { className?: string }) {
     return (
         <span
             data-tour="battle.topbar"
-            className={cn(
-                `${HUD_GLASS} hud-sc flex items-center gap-2 border-l-2 border-l-hud-accent text-sm text-hud-soft max-md:gap-1.5 max-md:text-xs`,
-                className
-            )}
+            className={cn('flex items-center', className)}
         >
-            {t('round', { round: currentRound })}
-            <i
-                role="img"
-                aria-label={t(
-                    connection === 'connected' ? 'connected' : 'connecting'
-                )}
-                title={t(
-                    connection === 'connected' ? 'connected' : 'connecting'
-                )}
-                className={cn(
-                    'size-1.5 rounded-full',
-                    connection === 'connected'
-                        ? 'bg-[#9fb98a]'
-                        : 'animate-[hud-pulse_1.2s_infinite] bg-[#f0b44c]'
-                )}
-            />
-            {canAdvance && (
-                <HudButton
-                    type="button"
-                    disabled={pending}
-                    data-tour="battle.next-turn"
-                    aria-label={hint}
-                    title={hint}
-                    onClick={() => actions.nextTurn.mutate({})}
-                    className="hud-sc pointer-events-auto relative -my-1 -mr-1.5 flex items-center gap-1.5 rounded-lg px-2.5 text-sm tracking-[.06em] text-hud-ink before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:bg-hud-panel-2 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 max-md:my-0 max-md:-mr-1 max-md:px-1.5 max-md:py-0.5 max-md:text-xs max-md:leading-4 md:h-8 md:pointer-coarse:min-h-8"
-                >
-                    {pending ? (
-                        <Loader2
-                            className="size-3.5 animate-spin"
-                            aria-hidden
-                        />
-                    ) : (
-                        <NextTurnIcon className="size-3.5" aria-hidden />
+            <span className="hud-frame-panel hud-sc flex h-[50px] items-center gap-2.5 px-6 text-xl text-hud-ink max-md:h-9 max-md:gap-1.5 max-md:px-4 max-md:text-base">
+                {t('round', { round: currentRound })}
+                <i
+                    role="img"
+                    aria-label={t(
+                        connection === 'connected' ? 'connected' : 'connecting'
                     )}
-                    <span className="max-md:hidden">{t('nextTurn')}</span>
-                    <span className="md:hidden">{t('nextTurnShort')}</span>
-                </HudButton>
+                    title={t(
+                        connection === 'connected' ? 'connected' : 'connecting'
+                    )}
+                    className={cn(
+                        'size-1.5 rounded-full',
+                        connection === 'connected'
+                            ? 'bg-hud-good'
+                            : 'animate-[hud-pulse_1.2s_infinite] bg-hud-ember'
+                    )}
+                />
+            </span>
+            {canAdvance && (
+                <>
+                    <svg
+                        viewBox="0 0 22 40"
+                        aria-hidden
+                        className="relative z-[1] -mx-[7px] h-10 w-[22px] shrink-0 fill-hud-inset stroke-hud-accent stroke-[1.2] max-md:h-7 max-md:w-4"
+                    >
+                        <path d="M11 6 17 20 11 34 5 20z" />
+                        <path
+                            d="M11 12.5 14.2 20 11 27.5 7.8 20z"
+                            className="fill-hud-ember stroke-none"
+                        />
+                        <path d="M11 0v6M11 34v6M1 20h4M17 20h4" />
+                    </svg>
+                    <HudButton
+                        type="button"
+                        disabled={pending}
+                        data-tour="battle.next-turn"
+                        aria-label={hint}
+                        title={hint}
+                        onClick={() => actions.nextTurn.mutate({})}
+                        className="hud-frame-next hud-sc pointer-events-auto relative flex items-center gap-2.5 px-9 tracking-[.06em] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 max-md:gap-1.5 max-md:px-4"
+                    >
+                        {pending ? (
+                            <Loader2
+                                className="size-4 animate-spin"
+                                aria-hidden
+                            />
+                        ) : (
+                            <NextTurnIcon className="size-4" aria-hidden />
+                        )}
+                        <span className="max-md:hidden">{t('nextTurn')}</span>
+                        <span className="md:hidden">{t('nextTurnShort')}</span>
+                    </HudButton>
+                </>
             )}
         </span>
     );
@@ -91,6 +104,6 @@ export function BattleTopBar() {
     useTurnTimer();
 
     return (
-        <RoundBadge className="pointer-events-none absolute top-3 left-3 z-20 rounded-xl px-3 py-1.5 max-md:top-1 max-md:left-2 max-md:h-8 max-md:rounded-xl max-md:px-2 max-md:py-0" />
+        <RoundBadge className="pointer-events-none absolute top-3 left-3 z-20 max-md:top-1.5 max-md:left-1.5" />
     );
 }

@@ -195,7 +195,6 @@
   "deckNotFound": "Slide deck not found",
   "deckConflict": "The deck was changed elsewhere — refresh the page",
   "deckSlidesLimit": "The deck already has {max} slides — pick another deck",
-  "deckLimit": "The campaign already has {max} decks — delete some",
   "slideNotFound": "Slide not found",
   "slideFileInvalid": "A WebP or JPEG image up to {maxMb} MB is required",
   "showDeckEmpty": "The deck has no slides",
@@ -287,7 +286,6 @@
   "worldLocationConflict": "The location page was changed in another tab — reload it",
   "unitProfileConflict": "The unit profile was changed in another tab — reload it",
   "worldRootExists": "The root map already exists",
-  "worldMapsLimit": "Too many maps",
   "worldMarkersLimit": "Too many markers on the map",
   "worldImageForeign": "The map image must be uploaded to this campaign's storage",
   "worldLinkForeign": "The battle or track does not belong to this campaign",
@@ -601,5 +599,12 @@
   "battleForcedFlee": "Under compulsion you can only move away from the source",
   "teleportOutOfRange": "The destination is beyond the spell's movement distance",
   "passengerInvalid": "The passenger must be an adjacent ally",
-  "spellProfileConflict": "The spell profile was changed in another tab — reload it"
+  "spellProfileConflict": "The spell profile was changed in another tab — reload it",
+  "planLimit": "Your plan allows up to {limit} of these. Upgrade your subscription to add more",
+  "planFeature": "{feature, select, customDice {Custom dice} aiAssistant {The AI assistant} aiImages {AI images} mcpTokens {API tokens} templatePublish {Template publishing} other {This feature}} is not available on your plan. Upgrade your subscription to use it",
+  "billingDisabled": "Payments are not available yet",
+  "billingNotConfigured": "Payments are not configured yet",
+  "billingAlreadySubscribed": "You already have an active subscription. Manage it in the billing portal",
+  "billingWebhookInvalid": "Invalid webhook signature",
+  "billingCancelFailed": "Could not cancel your subscription, so the account was not deleted. Try again later"
 }

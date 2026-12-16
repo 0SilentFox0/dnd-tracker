@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import '@/components/systems/registry';
 import '@/lib/test/install-systems';
+import { HeroMedallion } from '@/components/battle/participants/hero/HeroMedallion';
 import { ParticipantDetails } from '@/components/battle/participants/ParticipantDetails';
-import { DockHp } from '@/components/battle/turn/dock/DockHp';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
@@ -18,23 +18,26 @@ enableRealIntl();
 describe('hpLabel: підпис HP за системою', () => {
     afterEach(cleanup);
 
-    it('DockHp: d20 — лише фігура, wfrp — «Рани» перед фігурою', () => {
+    it('HeroMedallion: d20 — лише фігура, wfrp — «Рани» перед фігурою', () => {
         for (const [system, text] of [
             [undefined, '20 / 20'],
             ['wfrp', 'Рани 20 / 20'],
         ] as const) {
-            const { wrapper } = fakeScene({ system });
+            const { wrapper, me } = fakeScene({ system });
 
-            const { container } = render(<DockHp />, { wrapper });
+            const { container } = render(
+                <HeroMedallion hero={me} small={false} />,
+                { wrapper }
+            );
 
             expect(
-                container.querySelector('[data-slot="dock-hp"]')?.textContent
+                container.querySelector('[data-slot="hero-hp"]')?.textContent
             ).toBe(text);
             cleanup();
         }
     });
 
-    it('ParticipantDetails: той самий підпис, що й у dock', () => {
+    it('ParticipantDetails: той самий підпис, що й у медальйоні', () => {
         for (const [system, wounds] of [
             [undefined, false],
             ['wfrp', true],

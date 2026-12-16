@@ -19,9 +19,9 @@ export function AbilitiesSection({ roll }: { roll: RollProps }) {
     return (
         <section
             aria-label={t('abilities')}
-            className="overflow-hidden rounded-sm border border-hud-line bg-hud-rule shadow-sm"
+            className="@container overflow-hidden rounded-sm border border-hud-line bg-hud-rule shadow-sm"
         >
-            <div className="grid grid-cols-3 gap-px lg:grid-cols-6">
+            <div className="grid grid-cols-3 gap-px @4xl:grid-cols-6">
                 {sheet.abilities.map((a, i) => (
                     <AbilityCard
                         key={a.key}

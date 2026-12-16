@@ -9,6 +9,9 @@ import * as apiAuth from '@/lib/utils/api/api-auth';
 
 const afterCallbacks = vi.hoisted(() => [] as Array<() => unknown>);
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));
@@ -304,12 +307,12 @@ describe('world API', () => {
             ).toBe(400);
         });
 
-        it('ліміт карт — 409', async () => {
+        it('ліміт карт — 403', async () => {
             vi.mocked(prisma.worldMap.count).mockResolvedValue(200);
 
             expect(
                 (await (await maps()).POST(json('POST', body()), ctx())).status
-            ).toBe(409);
+            ).toBe(403);
         });
 
         it('вкладена до маркера з childMap — 409', async () => {

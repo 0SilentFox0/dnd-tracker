@@ -12,6 +12,11 @@ vi.mock('@/lib/ai/dm-model', () => ({
     readDmAiAvailability: hoisted.availability,
     pickDmTextModel: vi.fn(),
 }));
+vi.mock('@/lib/server/billing/entitlements', async () => {
+    const { entitlementsStub } = await import('@/lib/test/mock-entitlements');
+
+    return entitlementsStub();
+});
 vi.mock('@/lib/server/characters/draft-store', () => ({
     countActiveCharactersOf: vi.fn(async () => 0),
 }));

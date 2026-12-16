@@ -3,9 +3,8 @@
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
-import { DockHp } from './DockHp';
-
 import { useSceneSlot } from '@/components/battle/scene/layout/SceneSlots';
+import { HUD_FRAME_PANEL } from '@/components/hud';
 
 export function DockWaiting({ name }: { name: string }) {
     const t = useTranslations('battle.dock');
@@ -17,9 +16,8 @@ export function DockWaiting({ name }: { name: string }) {
     return createPortal(
         <div
             role="status"
-            className="pointer-events-auto flex flex-col gap-2 px-2 py-1 text-[#e6dccb] [text-shadow:0_1px_3px_#000,0_0_2px_#000]"
+            className={`${HUD_FRAME_PANEL} pointer-events-auto self-end px-6 py-3`}
         >
-            <DockHp />
             <span className="hud-sc text-base tracking-[.08em]">
                 {t('waiting', { name })}
             </span>

@@ -3,6 +3,7 @@ import type { SYNC_SCOPES, SYNC_STATUSES } from '@/lib/constants/source-sync';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
+import type { RevealShape } from '@/types/world';
 
 export interface Campaign {
     id: string;
@@ -175,7 +176,7 @@ export interface DmDashboardData {
         armorClass: number;
         speed: number;
     }[];
-    worldMap: { id: string; name: string; imageUrl: string } | null;
+    worldMap: WorldMapPreview | null;
 }
 
 export interface DashboardHero {
@@ -198,10 +199,23 @@ export interface HeroHpValue {
     temp: number;
 }
 
+export interface WorldMapPreview {
+    id: string;
+    name: string;
+    imageUrl: string;
+    /** Player view of a fogged map: what the player's heroes have revealed */
+    fog?: {
+        width: number;
+        height: number;
+        radius: number;
+        shapes: RevealShape[];
+    };
+}
+
 export interface PlayerDashboardData {
     hero: DashboardHero | null;
     activeBattle: { battleId: string; hp: HeroHpValue } | null;
-    hasWorld: boolean;
+    worldMap: WorldMapPreview | null;
 }
 
 export interface ConditionUsage {

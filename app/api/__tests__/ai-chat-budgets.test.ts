@@ -4,6 +4,9 @@ import { POST } from '@/app/api/campaigns/[id]/ai/threads/[threadId]/chat/route'
 import { runChat } from '@/lib/ai/chat/run-chat';
 import { AI_RATE_LIMITS } from '@/lib/constants/ai';
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));

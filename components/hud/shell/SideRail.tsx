@@ -4,11 +4,13 @@ import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 import {
     isViewFlyout,
+    railAriaLabel,
     type RailIcon,
     type RailViewFlyout,
     type RailViewLeaf,
     type SideRailProps,
 } from './rail-types';
+import { UnreadDot } from './UnreadDot';
 
 import {
     DropdownMenu,
@@ -89,20 +91,23 @@ function RailLink({
     leaf,
     active,
     expanded,
+    unreadLabel,
 }: {
     leaf: RailViewLeaf;
     active: boolean;
     expanded: boolean;
+    unreadLabel: string;
 }) {
     return (
         <WithTip label={leaf.label} show={!expanded}>
             <Link
                 href={leaf.href}
-                aria-label={leaf.label}
+                aria-label={railAriaLabel(leaf, unreadLabel)}
                 aria-current={active ? 'page' : undefined}
-                className={cn(ITEM, active && ACTIVE)}
+                className={cn(ITEM, 'relative', active && ACTIVE)}
             >
                 <Row icon={leaf.icon} label={leaf.label} expanded={expanded} />
+                {leaf.unread && <UnreadDot className="top-2 left-8" />}
             </Link>
         </WithTip>
     );
@@ -186,7 +191,7 @@ export function SideRail({
                 aria-label={labels.nav}
                 className="flex min-h-full flex-col gap-3 px-3 pb-3"
             >
-                <div className="-mx-3 box-border flex h-[var(--rail-top)] shrink-0 items-center border-b border-hud-rule px-3">
+                <div className="-mx-3 box-border flex h-[var(--rail-top)] shrink-0 items-center px-3">
                     <WithTip label={brand.label} show={!expanded}>
                         <a
                             href={brand.href}
@@ -236,6 +241,7 @@ export function SideRail({
                                     leaf={entry}
                                     active={entry.key === activeKey}
                                     expanded={expanded}
+                                    unreadLabel={labels.unread}
                                 />
                             )
                         )}

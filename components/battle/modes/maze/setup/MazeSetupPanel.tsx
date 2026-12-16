@@ -44,8 +44,17 @@ export function MazeSetupPanel({
 
     const text = useText();
 
-    const { form, setForm, look, setLook, generate, setPlaceAll, error } =
-        useMazeSetup({ map, onChange });
+    const {
+        form,
+        setForm,
+        look,
+        setLook,
+        fillAll,
+        nothingToFill,
+        generate,
+        setPlaceAll,
+        error,
+    } = useMazeSetup({ map, onChange });
 
     const [target, setTarget] = useState<TextureTarget>('floor');
 
@@ -134,6 +143,18 @@ export function MazeSetupPanel({
                         )
                     }
                 />
+                {target === 'floor' && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={nothingToFill}
+                        title={tLook('fillAllHint')}
+                        onClick={fillAll}
+                    >
+                        {tLook('fillAll')}
+                    </Button>
+                )}
             </div>
         </div>
     );

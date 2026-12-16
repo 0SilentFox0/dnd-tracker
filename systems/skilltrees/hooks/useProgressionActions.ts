@@ -39,7 +39,10 @@ export function useProgressionActions(campaignId: string, characterId: string) {
 
     const key = skillKeys.progression(campaignId, characterId);
 
-    const sheetKey = characterKeys.sheet(campaignId, characterId);
+    const sheetKeys = [
+        characterKeys.sheet(campaignId, characterId),
+        characterKeys.sheetSummary(campaignId, characterId),
+    ];
 
     const patchSheet = (unlocked: string[]) => {
         const dto = queryClient.getQueryData<CharacterProgressionDto>(key);
@@ -55,20 +58,29 @@ export function useProgressionActions(campaignId: string, characterId: string) {
                 dto.level
             ).free;
 
-            queryClient.setQueryData<CharacterSheet>(sheetKey, (old) =>
-                old
-                    ? {
-                          ...old,
-                          progression: { ...old.progression, freePoints: free },
-                      }
-                    : old
+            sheetKeys.forEach((sheetKey) =>
+                queryClient.setQueryData<CharacterSheet>(sheetKey, (old) =>
+                    old
+                        ? {
+                              ...old,
+                              progression: {
+                                  ...old.progression,
+                                  freePoints: free,
+                              },
+                          }
+                        : old
+                )
             );
         }
 
         if (sheetRefresh.current) clearTimeout(sheetRefresh.current);
 
         sheetRefresh.current = setTimeout(
-            () => void queryClient.invalidateQueries({ queryKey: sheetKey }),
+            () =>
+                sheetKeys.forEach(
+                    (queryKey) =>
+                        void queryClient.invalidateQueries({ queryKey })
+                ),
             SHEET_REFRESH_DELAY_MS
         );
     };

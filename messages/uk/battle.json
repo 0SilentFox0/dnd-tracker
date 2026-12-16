@@ -118,11 +118,13 @@
     "fxOff": "Анімації дій: вимк.",
     "playerViewOn": "Вигляд гравця: увімк.",
     "playerViewOff": "Вигляд гравця: вимк.",
+    "dmView": "Вигляд ДМ",
     "playerViewHero": "Бачить",
     "round": "Раунд {round}",
     "connected": "Підключено",
     "connecting": "Підключення",
     "toCampaign": "До кампанії",
+    "hideHud": "Сховати інтерфейс (H)",
     "help": "Довідка з бою",
     "complete": "Завершити",
     "nextTurn": "Наступний хід",
@@ -320,7 +322,6 @@
       "label": "Рівень {level}, {current} з {max}",
       "pactLabel": "Пактовий слот, рівень {level}, {current} з {max}",
       "recommended": "Рекомендовані закляття",
-      "recommendedTitle": "Рекомендовані · коло {level}",
       "recommendedHint": "Клік — обрати закляття (за потреби відкриється книга)"
     },
     "states": {
@@ -477,8 +478,7 @@
     "endTurn": "Кінець ходу",
     "waiting": "Хід: {name}",
     "move": "Рух",
-    "panelTitle": "Дії",
-    "moveCells": "Рух · {left} кл."
+    "panelTitle": "Дії"
   },
   "bubble": {
     "title": "Деталі: {name}",
@@ -514,7 +514,9 @@
       "hero": "Герой",
       "dock": "Хід",
       "initiative": "Ініціатива",
-      "tools": "Інструменти"
+      "tools": "Інструменти",
+      "palette": "Палітра",
+      "dm": "Панель ДМ"
     },
     "hotkey": "H ховає або показує весь інтерфейс"
   },

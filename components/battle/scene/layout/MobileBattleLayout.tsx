@@ -24,6 +24,7 @@ import {
     useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
+    useHudBlock,
     useMobileBattleTabs,
     useSceneChrome,
     useSceneDrawers,
@@ -85,6 +86,8 @@ export function MobileBattleLayout({
 
     const dmActive = isDM && !readOnly;
 
+    const { collapsed: heroCollapsed } = useHudBlock('hero');
+
     const turnKey =
         hero && isMyTurn ? myTurnKey(hero, battle.currentRound) : null;
 
@@ -112,7 +115,7 @@ export function MobileBattleLayout({
                     <div className="pointer-events-none absolute inset-x-2 top-1 bottom-[7.5rem] z-20">
                         <InitiativeSheet
                             onReorder={onReorder}
-                            className="absolute top-[3.25rem] left-0 size-9 pointer-coarse:min-h-9 pointer-coarse:min-w-9"
+                            className="absolute top-[3.25rem] left-0 pointer-coarse:min-h-10 pointer-coarse:min-w-10"
                         />
                     </div>
                     <SceneNotices />
@@ -132,13 +135,18 @@ export function MobileBattleLayout({
                         className="pointer-events-none absolute inset-x-0 bottom-24 z-20 flex flex-col items-center *:pointer-events-auto"
                     />
                 </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-2 px-2 pt-2 pb-1 *:pointer-events-auto">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-2 px-2 pt-2 pb-[max(0.25rem,env(safe-area-inset-bottom))] *:pointer-events-auto">
                     {hero && (
                         <HudBlock
                             ignoreAll
                             block="hero"
                             edge="left"
-                            className="items-end gap-1"
+                            className="relative min-h-6 items-end gap-1"
+                            detachedButton={
+                                heroCollapsed
+                                    ? 'bottom-0 left-0'
+                                    : 'top-0 left-[70px]'
+                            }
                         >
                             <HeroCluster hero={hero} phone />
                         </HudBlock>
@@ -148,7 +156,8 @@ export function MobileBattleLayout({
                         block="dock"
                         edge="bottom"
                         align="end"
-                        className="min-w-0 flex-1"
+                        className="relative min-w-0 flex-1"
+                        detachedButton="top-0 right-1 -translate-y-full"
                     >
                         <div
                             ref={bindDock}

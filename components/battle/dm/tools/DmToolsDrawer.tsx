@@ -1,24 +1,35 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronRight, CloudSun, Music, Swords, Users } from 'lucide-react';
+import {
+    AudioLines,
+    CloudSunRain,
+    Music,
+    Swords,
+    Users,
+} from 'lucide-react';
 
 import { AtmosphereBlock } from './AtmosphereBlock';
 import { BattleBlock } from './BattleBlock';
-import { DmBlock } from './DmBlock';
 import { PartyBlock } from './PartyBlock';
-import { SoundBlock } from './SoundBlock';
+import { MusicBlock, SoundboardBlock } from './SoundBlock';
 
 import { BattleDrawer } from '@/components/battle/scene/drawers/BattleDrawer';
-import { HUD_GLASS, HudIconButton } from '@/components/hud';
+import { HudBlock } from '@/components/battle/scene/layout/HudBlock';
+import { HUD_FRAME_PANEL } from '@/components/hud';
+import { HudTabs } from '@/components/hud/form/HudTabs';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import {
     type BattlePageDialogs,
+    DM_TABS,
+    type DmTab,
     useBattleSceneData,
     type useDmParticipantActions,
     useDmToolsLayout,
     useDmToolsMode,
     useDmToolsUsage,
+    useHudBlock,
     usePhoneDmDrawer,
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
@@ -30,73 +41,106 @@ export interface DmToolsDrawerProps {
     onOpen: { castSpell(): void; plan(): void };
     onComplete?: () => void;
     phone?: boolean;
-    // a side sheet (log, reserve) is open over the same corner
+    // a side sheet (reserve) is open over the same corner
     covered?: boolean;
     previewHost?: (el: HTMLDivElement | null) => void;
 }
 
-function DmToolsBlocks({
+const TAB_ICONS = {
+    battle: <Swords />,
+    party: <Users />,
+    atmosphere: <CloudSunRain />,
+    music: <Music />,
+    soundboard: <AudioLines />,
+} satisfies Record<DmTab, ReactNode>;
+
+const TAB_TOURS: Partial<Record<DmTab, string>> = {
+    battle: 'battle.dm-actions',
+    party: 'battle.dm-party',
+    music: 'battle.dm-music',
+    soundboard: 'battle.dm-soundboard',
+};
+
+function DmToolsTabs({
     dm,
     dialogs,
     onOpen,
     onComplete,
     previewHost,
 }: DmToolsDrawerProps) {
-    const { mode } = useDmToolsMode();
+    const t = useTranslations('battleDm');
+
+    const { mode, setMode } = useDmToolsMode();
 
     const inUse = useDmToolsUsage();
 
-    const layout = useDmToolsLayout();
+    const { activeTab, setActiveTab } = useDmToolsLayout();
 
     const common = { mode, inUse };
 
+    const body: Record<DmTab, ReactNode> = {
+        battle: (
+            <BattleBlock
+                {...common}
+                initiative={dm.initiative}
+                onComplete={onComplete}
+                onOpenPlan={onOpen.plan}
+            />
+        ),
+        party: (
+            <PartyBlock
+                {...common}
+                dm={dm}
+                dialogs={dialogs}
+                onOpenCastSpell={onOpen.castSpell}
+            />
+        ),
+        atmosphere: <AtmosphereBlock {...common} previewHost={previewHost} />,
+        music: <MusicBlock />,
+        soundboard: <SoundboardBlock />,
+    };
+
+    const tabs = DM_TABS.map((id) => ({
+        id,
+        label: t(`blocks.${id}`),
+        icon: TAB_ICONS[id],
+        tour: TAB_TOURS[id],
+        content: (
+            <section data-block={id} className="min-h-0">
+                <h3 className="hud-sc flex items-center gap-2.5 px-3.5 pt-3 pb-2 text-xl font-semibold text-hud-ink after:ml-1.5 after:h-px after:flex-1 after:bg-gradient-to-r after:from-hud-rule after:to-transparent before:size-[7px] before:rotate-45 before:bg-hud-accent-fg">
+                    {t(`heads.${id}`)}
+                </h3>
+                <div className="flex flex-wrap gap-1 px-1 pb-2">{body[id]}</div>
+            </section>
+        ),
+    }));
+
     return (
-        <div className="flex flex-col gap-1">
-            <DmBlock
-                id="battle"
-                data-tour="battle.dm-actions"
-                icon={Swords}
-                open={layout.blocks.battle}
-                onToggle={() => layout.toggleBlock('battle')}
-            >
-                <BattleBlock
-                    {...common}
-                    initiative={dm.initiative}
-                    onComplete={onComplete}
-                    onOpenPlan={onOpen.plan}
-                />
-            </DmBlock>
-            <DmBlock
-                id="party"
-                icon={Users}
-                open={layout.blocks.party}
-                onToggle={() => layout.toggleBlock('party')}
-            >
-                <PartyBlock
-                    {...common}
-                    dm={dm}
-                    dialogs={dialogs}
-                    onOpenCastSpell={onOpen.castSpell}
-                />
-            </DmBlock>
-            <DmBlock
-                id="atmosphere"
-                icon={CloudSun}
-                open={layout.blocks.atmosphere}
-                onToggle={() => layout.toggleBlock('atmosphere')}
-            >
-                <AtmosphereBlock {...common} previewHost={previewHost} />
-            </DmBlock>
-            <DmBlock
-                id="sound"
-                data-tour="battle.dm-sound"
-                icon={Music}
-                open={layout.blocks.sound}
-                onToggle={() => layout.toggleBlock('sound')}
-            >
-                <SoundBlock />
-            </DmBlock>
-        </div>
+        <>
+            <HudTabs
+                tabs={tabs}
+                value={activeTab}
+                onValueChange={setActiveTab}
+                keepMounted
+                styles={{
+                    variant: 'panel',
+                    content: 'min-h-0 max-h-[26rem] overflow-y-auto',
+                }}
+            />
+                <div className="mt-1 flex items-center justify-end gap-2 border-t border-hud-rule pt-2 text-xs text-hud-muted">
+                    <span>{t('drawer.actionSet')}</span>
+                    <HudSegmented<DmToolsMode>
+                        id="dm-tools-mode"
+                        label={t('drawer.actionSet')}
+                        value={mode}
+                        onValueChange={setMode}
+                        options={[
+                            { value: 'simple', label: t('drawer.simple') },
+                            { value: 'advanced', label: t('drawer.advanced') },
+                        ]}
+                    />
+                </div>
+        </>
     );
 }
 
@@ -105,17 +149,11 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
 
     const { viewer } = useBattleSceneData();
 
-    const layout = useDmToolsLayout();
-
-    const { mode, setMode } = useDmToolsMode();
-
     const phoneDrawer = usePhoneDmDrawer();
 
+    const hud = useHudBlock('dm');
+
     const { phone, covered } = props;
-
-    const open = (phone ? phoneDrawer.open : layout.drawerOpen) && !covered;
-
-    const setOpen = phone ? phoneDrawer.setOpen : layout.setDrawerOpen;
 
     if (!viewer.isDM || viewer.readOnly) return null;
 
@@ -123,63 +161,45 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
         return (
             <BattleDrawer
                 drawer="dm"
-                open={open}
-                onOpenChange={setOpen}
+                open={phoneDrawer.open && !covered}
+                onOpenChange={phoneDrawer.setOpen}
                 title={t('title')}
             >
-                <DmToolsBlocks {...props} />
+                <DmToolsTabs {...props} />
             </BattleDrawer>
         );
 
-    return (
-        <section
-            data-slot="dm-tools-drawer"
-            aria-label={t('title')}
-            inert={!open}
-            onKeyDown={(e) => {
-                if (e.key !== 'Escape' || e.defaultPrevented) return;
+    const open = !covered;
 
-                setOpen(false);
-            }}
+    return (
+        <HudBlock
+            block="dm"
+            edge="top"
+            detachedButton="-top-2 -left-3"
             className={cn(
-                HUD_GLASS,
-                'absolute top-14 right-3 z-40 flex max-h-[max(16rem,calc(100%-5.25rem-var(--hud-dock-h,0px)))] w-[340px] max-w-[calc(100%-1.5rem)] flex-col',
+                'absolute top-14 right-3 z-40 max-h-[max(16rem,calc(100%-5.25rem-var(--hud-dock-h,0px)))] max-w-[calc(100%-1.5rem)]',
+                'w-[392px]',
+                hud.collapsed && 'hidden',
                 'motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-200',
-                open
-                    ? 'translate-x-0 opacity-100'
-                    : 'invisible translate-x-4 opacity-0'
+                !open && 'invisible translate-x-4 opacity-0'
             )}
         >
-            <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-white/15 pr-2 pl-4">
-                <h2 className="hud-sc min-w-0 truncate text-base font-bold tracking-[.1em] text-hud-ink">
-                    {t('title')}
-                </h2>
-                <div className="shrink-0">
-                    <HudSegmented<DmToolsMode>
-                        id="dm-tools-mode"
-                        label={t('title')}
-                        value={mode}
-                        onValueChange={setMode}
-                        options={[
-                            { value: 'simple', label: t('simple') },
-                            { value: 'advanced', label: t('advanced') },
-                        ]}
-                    />
-                </div>
-                <HudIconButton
-                    type="button"
-                    data-tour="battle.dm-close"
-                    aria-label={t('hide')}
-                    title={t('hide')}
-                    onClick={() => setOpen(false)}
-                    className="text-[var(--ink)] hover:bg-white/10"
-                >
-                    <ChevronRight className="size-4" />
-                </HudIconButton>
-            </header>
-            <div className="min-h-0 flex-1 overflow-y-auto p-2">
-                <DmToolsBlocks {...props} />
-            </div>
-        </section>
+            <section
+                data-slot="dm-tools-drawer"
+                aria-label={t('title')}
+                inert={!open}
+                onKeyDown={(e) => {
+                    if (e.key !== 'Escape' || e.defaultPrevented) return;
+
+                    if (!hud.collapsed) hud.toggle();
+                }}
+                className={cn(
+                    HUD_FRAME_PANEL,
+                    'pointer-events-auto flex min-h-0 flex-col overflow-y-auto p-[11px] pb-4'
+                )}
+            >
+                <DmToolsTabs {...props} />
+            </section>
+        </HudBlock>
     );
 }

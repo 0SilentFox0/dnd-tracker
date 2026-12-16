@@ -1,21 +1,22 @@
 import { redirect } from 'next/navigation';
 
-import { HudFormPage } from '@/components/hud/form';
+import { SubscriptionClient } from './page-client';
+
 import { getSessionUserId } from '@/lib/auth';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
+import { billingKeys } from '@/lib/hooks/billing';
+import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
+import { getBillingState } from '@/lib/server/billing/state';
 
 export default async function SubscriptionPage() {
-    if (!(await getSessionUserId()))
-        redirect('/sign-in?next=/settings/subscription');
+    const userId = await getSessionUserId();
 
-    const t = await getTranslator(await getRequestLocale(), 'auth');
+    if (!userId) redirect('/sign-in?next=/settings/subscription');
+
+    const billing = await getBillingState(userId);
 
     return (
-        <HudFormPage header={{ title: t('settings.subscription.title') }}>
-            <p className="px-4 py-3 text-hud-muted sm:px-0">
-                {t('settings.subscription.soon')}
-            </p>
-        </HudFormPage>
+        <PrefetchedQuery queryKey={billingKeys.me()} data={billing}>
+            <SubscriptionClient />
+        </PrefetchedQuery>
     );
 }

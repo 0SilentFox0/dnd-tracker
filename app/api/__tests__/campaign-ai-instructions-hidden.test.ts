@@ -3,6 +3,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CampaignStatus } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/cache/kv', () => ({
     kvGet: vi.fn(async () => null),
     kvSet: vi.fn(),
@@ -28,8 +31,12 @@ vi.mock('@/lib/db', () => ({
             findFirst: vi.fn(),
             findMany: vi.fn(),
         },
-        campaignMember: { create: vi.fn() },
+        campaignMember: { create: vi.fn(), count: vi.fn(async () => 0) },
         character: { findUnique: vi.fn() },
+        $executeRaw: vi.fn(),
+        $transaction: vi.fn(async (fn: (tx: object) => unknown) =>
+            fn((await import('@/lib/db')).prisma)
+        ),
     },
 }));
 

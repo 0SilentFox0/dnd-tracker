@@ -35,6 +35,10 @@ import { DmToolsDrawer } from '../DmToolsDrawer';
 import '@/components/systems/registry';
 import { useDmParticipantActions } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import {
+    getHudVisibility,
+    resetHudVisibility,
+} from '@/lib/hooks/battle/scene/useHudVisibility';
 
 enableRealIntl();
 
@@ -83,6 +87,7 @@ const setMode = (mode: 'simple' | 'advanced') =>
 
 beforeEach(() => {
     localStorage.clear();
+    resetHudVisibility();
     planMock.pending = [];
     onOpenPlan.mockClear();
     planMock.reopen.mockClear();
@@ -91,41 +96,66 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('DmToolsDrawer', () => {
-    it('renders the four accordion blocks', () => {
+    it('renders the five tabs and shows the battle one first', () => {
         setup();
 
+        expect(
+            screen.getAllByRole('tab').map((el) => el.textContent)
+        ).toEqual(['Бій', 'Загін', 'Світ', 'Музика', 'Звуки']);
         expect(
             [...document.querySelectorAll('[data-block]')].map((el) =>
                 el.getAttribute('data-block')
             )
-        ).toEqual(['battle', 'party', 'atmosphere', 'sound']);
+        ).toEqual(['battle', 'party', 'atmosphere', 'music', 'soundboard']);
+        expect(
+            document.querySelector('[data-block="music"]')?.closest('[hidden]')
+        ).not.toBeNull();
+        expect(
+            document.querySelector('[data-block="battle"]')?.closest('[hidden]')
+        ).toBeNull();
     });
 
-    it('hide closes the drawer and makes the content inert', () => {
+    it('switching a tab swaps the body and is remembered', () => {
         setup();
 
-        expect(panel().hasAttribute('inert')).toBe(false);
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Загін' }));
 
-        fireEvent.click(screen.getByRole('button', { name: 'Сховати' }));
-
-        expect(panel().hasAttribute('inert')).toBe(true);
+        expect(
+            document.querySelector('[data-block="party"]')
+        ).not.toBeNull();
         expect(
             JSON.parse(localStorage.getItem('dm-tools-layout') ?? '{}')
-                .drawerOpen
-        ).toBe(false);
+                .activeTab
+        ).toBe('party');
     });
 
-    it('Esc closes the drawer only when it comes from inside it', () => {
+    it('fold hides the panel but keeps every body mounted', () => {
+        setup();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Сховати: Панель ДМ' })
+        );
+
+        expect(getHudVisibility().collapsed.dm).toBe(true);
+        expect(document.querySelector('[data-hud-block="dm"]')).toHaveProperty(
+            'className',
+            expect.stringContaining('hidden')
+        );
+        expect(document.querySelector('[data-block="music"]')).not.toBeNull();
+        expect(screen.queryByRole('toolbar')).toBeNull();
+    });
+
+    it('Esc folds the panel only when it comes from inside it', () => {
         setup();
 
         fireEvent.keyDown(document, { key: 'Escape' });
         fireEvent.keyDown(window, { key: 'Escape' });
 
-        expect(panel().hasAttribute('inert')).toBe(false);
+        expect(getHudVisibility().collapsed.dm).toBeFalsy();
 
         fireEvent.keyDown(panel(), { key: 'Escape' });
 
-        expect(panel().hasAttribute('inert')).toBe(true);
+        expect(getHudVisibility().collapsed.dm).toBe(true);
     });
 
     it('Esc inside the drawer still reaches window listeners (spell aim cancel)', () => {

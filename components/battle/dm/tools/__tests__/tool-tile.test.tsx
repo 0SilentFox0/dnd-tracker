@@ -3,7 +3,6 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { Eye } from 'lucide-react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { DmBlock } from '../DmBlock';
 import { ToolTile } from '../ToolTile';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
@@ -62,37 +61,5 @@ describe('ToolTile', () => {
 
         expect(onClick).not.toHaveBeenCalled();
         expect(button.hasAttribute('disabled')).toBe(true);
-    });
-});
-
-describe('DmBlock', () => {
-    it('reflects open in aria-expanded and calls onToggle', () => {
-        const onToggle = vi.fn();
-
-        const { rerender } = render(
-            <DmBlock id="battle" icon={Eye} open={false} onToggle={onToggle}>
-                <span>x</span>
-            </DmBlock>
-        );
-
-        const header = screen.getByRole('button', { name: /Бій/ });
-
-        expect(header.getAttribute('aria-expanded')).toBe('false');
-
-        fireEvent.click(header);
-
-        expect(onToggle).toHaveBeenCalledOnce();
-
-        rerender(
-            <DmBlock id="battle" icon={Eye} open onToggle={onToggle}>
-                <span>x</span>
-            </DmBlock>
-        );
-
-        expect(
-            screen
-                .getByRole('button', { name: /Бій/ })
-                .getAttribute('aria-expanded')
-        ).toBe('true');
     });
 });

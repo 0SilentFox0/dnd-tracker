@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
 import 'server-only';
+import type { PaidPlanId } from '@/lib/constants/plans';
 import { DAY_MS } from '@/lib/constants/time';
 import { prisma } from '@/lib/db';
 import type { adminUsersQuerySchema } from '@/lib/schemas/admin';
@@ -10,7 +11,9 @@ import {
     readAuthMeta,
     readBannedIds,
 } from '@/lib/server/admin/auth-meta';
-import type { AdminUserRow, AdminUsersPage } from '@/types/admin';
+import { isAdmin } from '@/lib/utils/api/admin-access';
+import { effectivePlan, isGrantActive } from '@/lib/utils/billing/plan';
+import type { AdminUserPlan, AdminUserRow, AdminUsersPage } from '@/types/admin';
 
 type Query = z.input<typeof adminUsersQuerySchema>;
 
@@ -27,6 +30,10 @@ type Raw = {
     characters: number;
     country: string | null;
     sharedIp: boolean;
+    grantPlan: string | null;
+    grantExpiresAt: Date | null;
+    grantNote: string | null;
+    subs: { plan: string; status: string; currentPeriodEnd: string }[];
 };
 
 const PAGE_SIZE = 50;
@@ -135,8 +142,16 @@ const fetchRows = (where: Prisma.Sql, order: Prisma.Sql, limit: number) => {
                         select 1 from user_access a2
                         where a2.ip = a.ip and a2."userId" <> u.id
                             and a2."lastSeen" > now() - interval '30 days')
-                ) as "sharedIp"
+                ) as "sharedIp",
+                pg.plan as "grantPlan",
+                pg."expiresAt" as "grantExpiresAt",
+                pg.note as "grantNote",
+                (select coalesce(json_agg(json_build_object(
+                    'plan', s.plan, 'status', s.status,
+                    'currentPeriodEnd', s."currentPeriodEnd")), '[]'::json)
+                    from subscriptions s where s."userId" = u.id) as subs
             from users u
+            left join plan_grants pg on pg."userId" = u.id
             left join camp on camp.uid = u.id
             left join mem on mem.uid = u.id
             left join chars on chars.uid = u.id
@@ -147,8 +162,36 @@ const fetchRows = (where: Prisma.Sql, order: Prisma.Sql, limit: number) => {
         limit ${limit}`;
 };
 
+const planOf = (r: Raw, now: Date): AdminUserPlan => {
+    const grant =
+        r.grantPlan !== null
+            ? { plan: r.grantPlan, expiresAt: r.grantExpiresAt }
+            : null;
+
+    const active = grant && isGrantActive(grant, now) ? grant : null;
+
+    const grantView = active
+        ? {
+              plan: active.plan as PaidPlanId,
+              expiresAt: active.expiresAt?.toISOString() ?? null,
+              note: r.grantNote,
+          }
+        : null;
+
+    if (isAdmin(r)) return { plan: 'legend', source: 'admin', grant: grantView };
+
+    const subscriptions = r.subs.map((s) => ({
+        ...s,
+        currentPeriodEnd: new Date(s.currentPeriodEnd),
+    }));
+
+    return { ...effectivePlan(subscriptions, grant, now), grant: grantView };
+};
+
 const toRows = async (raw: Raw[]): Promise<AdminUserRow[]> => {
     const meta = await readAuthMeta(raw.map((r) => r.id));
+
+    const now = new Date();
 
     return raw.map((r) => ({
         id: r.id,
@@ -167,7 +210,7 @@ const toRows = async (raw: Raw[]): Promise<AdminUserRow[]> => {
         characters: r.characters,
         country: r.country,
         sharedIp: r.sharedIp,
-        subscription: null,
+        plan: planOf(r, now),
     }));
 };
 

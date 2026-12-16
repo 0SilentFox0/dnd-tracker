@@ -177,7 +177,7 @@ export function BrushSettingsCard({
             className={
                 phone
                     ? 'pointer-events-auto relative z-20 flex min-h-0 w-full flex-col gap-1.5'
-                    : 'pointer-events-auto absolute top-14 left-[4.5rem] z-20 flex max-h-[max(8rem,calc(100%-3.5rem-14rem))] max-w-[min(420px,calc(100%-5.5rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
+                    : 'pointer-events-auto absolute top-[4.5rem] left-[calc(0.75rem+var(--hud-palette-w)+0.5rem)] z-20 flex max-h-[max(8rem,calc(100%-4.5rem-14rem))] max-w-[min(420px,calc(100%-var(--hud-palette-w)-2rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             }
         >
             <HudButton

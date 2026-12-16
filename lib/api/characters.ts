@@ -101,6 +101,15 @@ export const removeSheetEffect = (
 export const getCharacterSheet = (campaignId: string, characterId: string) =>
     campaignGet<CharacterSheet>(campaignId, `/characters/${characterId}/sheet`);
 
+export const getCharacterSheetSummary = (
+    campaignId: string,
+    characterId: string
+) =>
+    campaignGet<CharacterSheet>(
+        campaignId,
+        `/characters/${characterId}/sheet?view=summary`
+    );
+
 export async function getCharacters(
     campaignId: string,
     opts?: {

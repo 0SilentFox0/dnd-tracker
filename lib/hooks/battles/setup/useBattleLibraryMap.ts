@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
-import { useBattleMaps } from '@/lib/hooks/battle-maps';
+import { useBattleMaps, useMapLibrarySync } from '@/lib/hooks/battle-maps';
 import { useImportCatalogMap } from '@/lib/hooks/battle-maps/useImportCatalogMap';
 import { useMapLibraryEnabled } from '@/lib/hooks/campaigns';
 import { useConfirm } from '@/lib/hooks/common';
@@ -31,6 +31,8 @@ export function useBattleLibraryMap(
     const enabled = useMapLibraryEnabled(campaignId);
 
     const query = useBattleMaps(campaignId, enabled || !!linked);
+
+    useMapLibrarySync(campaignId, enabled || !!linked);
 
     const catalogImport = useImportCatalogMap(campaignId);
 

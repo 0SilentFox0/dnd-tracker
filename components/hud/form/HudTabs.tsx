@@ -3,6 +3,7 @@
 import { Fragment, type ReactNode, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { PanelTabList } from './PanelTabList';
 import { SheetTabList } from './SheetTabList';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -24,12 +25,13 @@ export interface HudTab<T extends string = string> {
     wide?: boolean;
     group?: string;
     hidden?: boolean;
+    tour?: string;
 }
 
 export interface HudTabsStyles {
     content?: string;
     trigger?: string;
-    variant?: 'default' | 'sheet' | 'rail';
+    variant?: 'default' | 'sheet' | 'rail' | 'panel';
     rail?: { from?: 'lg' | 'xl'; mobile?: 'row' | 'list' };
 }
 
@@ -69,6 +71,10 @@ export function HudTabs<T extends string>({
     const sheet = styles.variant === 'sheet';
 
     const rail = styles.variant === 'rail';
+
+    const panel = styles.variant === 'panel';
+
+    const mounted = keepMounted || panel;
 
     const railFrom = styles.rail?.from ?? 'xl';
 
@@ -114,7 +120,13 @@ export function HudTabs<T extends string>({
             onValueChange={(v) => onValueChange(v as T)}
             orientation={vertical ? 'vertical' : 'horizontal'}
         >
-            {rail ? (
+            {panel ? (
+                <PanelTabList
+                    tabs={shown}
+                    value={value}
+                    triggerClass={styles.trigger}
+                />
+            ) : rail ? (
                 <>
                     {header}
                     <TabsList
@@ -236,13 +248,14 @@ export function HudTabs<T extends string>({
                         value={tab.id}
                         data-tab-id={tab.id}
                         data-dir={sheet ? dir : undefined}
-                        forceMount={keepMounted ? true : undefined}
+                        forceMount={mounted ? true : undefined}
+                        {...(panel && { hidden: tab.id !== value })}
                         className={cn(
-                            rail
+                            rail || panel
                                 ? 'mt-0 py-1'
                                 : 'mt-0 px-4 py-3 [.hud-form-wide_&]:max-sm:px-0',
                             sheet && 'motion-panel',
-                            keepMounted && 'data-[state=inactive]:hidden',
+                            mounted && 'data-[state=inactive]:hidden',
                             styles.content
                         )}
                     >

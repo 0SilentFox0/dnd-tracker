@@ -8,9 +8,11 @@ import { boundMcpRequest } from '@/lib/ai/mcp-request';
 import { registerMcpTools, toolsFor } from '@/lib/ai/tools';
 import { AI_RATE_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { verifyBearer } from '@/lib/utils/api/actor';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { bearerToken } from '@/lib/utils/api/bearer';
+import { handleApiError } from '@/lib/utils/api/error-handler';
 import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
 
 export const maxDuration = 300;
@@ -24,6 +26,12 @@ async function handler(req: Request): Promise<Response> {
             auth.headers.set('WWW-Authenticate', 'Bearer realm="mcp"');
 
         return auth;
+    }
+
+    try {
+        assertFeature(await getCampaignPlan(auth.campaignId), 'mcpTokens');
+    } catch (error) {
+        return handleApiError(error, { action: 'mcp' });
     }
 
     const tools = toolsFor(auth.scopes);

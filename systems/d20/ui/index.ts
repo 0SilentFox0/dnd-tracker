@@ -20,6 +20,7 @@ import { FormulasSection } from './rules/FormulasSection';
 import { InitiativeSection } from './rules/InitiativeSection';
 import { SavesSection } from './rules/SavesSection';
 import { HeroStats } from './HeroStats';
+import { QuickChecks } from './QuickChecks';
 import { RollDialogBody } from './RollDialogBody';
 import { StatsFields } from './StatsFields';
 import { StatsTab } from './StatsTab';
@@ -49,6 +50,7 @@ export const D20_MODULE_UI: SystemUi = {
     dmPages: { classes: ClassesPage, backgrounds: BackgroundsPage },
     HeroStats,
     StatsTab,
+    QuickChecks,
     RollDialogBody,
     StatsFields,
     UnitStatsFields,

@@ -276,6 +276,7 @@ export interface SystemUi {
     SpellMagicFields?: ComponentType<SpellMagicFieldsProps>;
     HeroStats: ComponentType;
     StatsTab: ComponentType<StatsTabProps>;
+    QuickChecks?: ComponentType<Pick<StatsTabProps, 'onRoll' | 'canRoll'>>;
     RollDialogBody: ComponentType<RollDialogBodyProps>;
     StatsFields: ComponentType<StatsFieldsProps>;
     UnitStatsFields: ComponentType<UnitStatsFieldsProps>;

@@ -54,6 +54,7 @@ async function railLabels(groups: RailGroup[]) {
             collapse: common('gameNavigation.rail.collapse'),
             skip: common('gameNavigation.rail.skip'),
             settings: common('gameNavigation.rail.settings'),
+            unread: common('notifications.new'),
         },
         names: Object.fromEntries(
             railKeys(groups).map((key) => [
@@ -111,7 +112,12 @@ export default async function CampaignLayout({
 
     const member = campaign?.members[0];
 
-    let rail: Awaited<ReturnType<typeof railLabels>> & { groups: RailGroup[] } | null = null;
+    let rail:
+        | (Awaited<ReturnType<typeof railLabels>> & {
+              groups: RailGroup[];
+              notifyCampaignId?: string;
+          })
+        | null = null;
 
     if (campaign && member && userId) {
         const isDM = member.role === CampaignRole.DM;
@@ -130,7 +136,11 @@ export default async function CampaignLayout({
             demoCopy: isCopy,
         });
 
-        rail = { groups, ...(await railLabels(groups)) };
+        rail = {
+            groups,
+            notifyCampaignId: isDM ? undefined : id,
+            ...(await railLabels(groups)),
+        };
     }
 
     return (

@@ -58,6 +58,12 @@ describe('generateDraftAvatar', () => {
         });
     });
 
+    it('asks the guard for the aiImages feature', async () => {
+        await post();
+
+        expect(guardDraftAi).toHaveBeenCalledWith('camp', 'aiImages');
+    });
+
     it('returns the generated url and rate-limits under the draft-avatar scope', async () => {
         const res = await post();
 

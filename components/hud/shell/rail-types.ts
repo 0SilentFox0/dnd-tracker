@@ -7,6 +7,7 @@ export interface RailViewLeaf {
     href: string;
     icon: RailIcon;
     label: string;
+    unread?: boolean;
 }
 
 export interface RailViewFlyout {
@@ -31,6 +32,7 @@ export interface RailLabels {
     collapse: string;
     skip: string;
     settings: string;
+    unread: string;
 }
 
 export interface RailProps {
@@ -45,6 +47,9 @@ export interface SideRailProps extends RailProps {
     brand: { href: string; label: string; mark: ReactNode };
     expansion: { expanded: boolean; onToggle: () => void };
 }
+
+export const railAriaLabel = (leaf: RailViewLeaf, unread: string) =>
+    leaf.unread ? `${leaf.label} · ${unread}` : leaf.label;
 
 export const isViewFlyout = (e: RailViewEntry): e is RailViewFlyout =>
     'items' in e;

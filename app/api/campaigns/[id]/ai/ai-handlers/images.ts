@@ -11,6 +11,7 @@ import {
     discardGeneratedImageSchema,
     generateSlideImageSchema,
 } from '@/lib/schemas/ai';
+import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
@@ -20,6 +21,8 @@ export const generateSlideImageHandler = (req: Request, campaignId: string) =>
         'generate slide image',
         () => aiGuard(campaignId),
         async (access) => {
+            assertFeature(await getCampaignPlan(campaignId), 'aiImages');
+
             const body = await parseBody(
                 generateSlideImageSchema,
                 req,

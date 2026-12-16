@@ -44,7 +44,7 @@ const slotButtons = () =>
     screen.queryAllByRole('button', { name: /^Рівень \d, \d з \d$/ });
 
 describe('HeroCluster spell slots', () => {
-    it('renders round slot buttons around the portrait, lowest usable level pressed by default', () => {
+    it('renders slot buttons in the ribbon column, lowest usable level pressed by default', () => {
         setup({
             slots: {
                 '1': { current: 0, max: 4 },
@@ -55,7 +55,6 @@ describe('HeroCluster spell slots', () => {
         const [first, second] = slotButtons();
 
         expect(first.getAttribute('aria-label')).toBe('Рівень 1, 0 з 4');
-        expect(first.style.left).not.toBe('');
         expect(first.getAttribute('aria-pressed')).toBe('false');
         expect(second.getAttribute('aria-pressed')).toBe('true');
 
@@ -63,6 +62,25 @@ describe('HeroCluster spell slots', () => {
 
         expect(first.getAttribute('aria-pressed')).toBe('true');
         expect(second.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it.each([
+        [5, '1'],
+        [9, '2'],
+    ])('lays out %i slot levels in %s column(s)', (levels, cols) => {
+        setup({
+            slots: Object.fromEntries(
+                Array.from({ length: levels }, (_, i) => [
+                    String(i + 1),
+                    { current: 1, max: 2 },
+                ])
+            ),
+        });
+
+        expect(slotButtons()).toHaveLength(levels);
+        expect(
+            screen.getByRole('group', { name: /слот/i }).getAttribute('data-cols')
+        ).toBe(cols);
     });
 
     it('renders no slot row for a hero without slots, avatar stays', () => {

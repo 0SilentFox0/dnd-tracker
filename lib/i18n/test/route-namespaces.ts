@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
+import { type RoleRoot, roleRootCollector } from './role-roots';
+
 const ROOT = process.cwd();
 
 const read = (f: string) => readFileSync(join(ROOT, f), 'utf8');
@@ -117,7 +119,7 @@ const splitTop = (s: string): string[] => {
 const STR = /^\s*(["'`])([\w.]*)\1\s*$/;
 
 export const REEXPORTS = new Map<string, { target: string; star: boolean; map: string[] }[]>();
-export function parse(file: string, from?: string): Info {
+export function parse(file: string): Info {
     const reexports: { target: string; star: boolean; map: string[] }[] = [];
 
     const hit = cache.get(file);
@@ -301,7 +303,6 @@ export function parse(file: string, from?: string): Info {
 
     cache.set(file, info);
     REEXPORTS.set(file, reexports);
-    void from;
 
     return info;
 }
@@ -445,6 +446,7 @@ export interface RouteGraph {
     uses: NsUse[];
     declaredRoutes: string[];
     usesBase: boolean;
+    roleRoots: RoleRoot[];
 }
 
 const countsUse = (u: Use, file: string) =>
@@ -478,7 +480,9 @@ export function routeGraph(page: string): RouteGraph {
 
     const chain = roots.filter((r) => r.endsWith('/layout.tsx'));
 
-    const graph = reach(roots, true);
+    const roleRoots = roleRootCollector();
+
+    const graph = reach(roots, true, undefined, { skip: roleRoots.skip });
 
     const clientFiles = [...graph].filter(([, modes]) => modes.has('client')).map(([f]) => f);
 
@@ -491,5 +495,6 @@ export function routeGraph(page: string): RouteGraph {
         uses: collectUses(clientFiles),
         declaredRoutes,
         usesBase: chain.includes('app/(app)/campaigns/layout.tsx'),
+        roleRoots: roleRoots.found(),
     };
 }

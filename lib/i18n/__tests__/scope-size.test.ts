@@ -6,13 +6,16 @@ import { loadMessages, loadStaticMessages, trimWhatsNew } from '../messages';
 import {
     CAMPAIGN_BASE,
     CAMPAIGN_BASE_LIMIT_KB,
+    ROLE_SCOPES,
+    roleNamespaces,
+    type RoleScopeRoute,
     ROUTE_SCOPES,
     type RouteKey,
     routeNamespaces,
 } from '../route-scopes';
 import { ROOT_NAMESPACES } from '../scopes';
 import { logScope, systemPackScope, systemScope } from '../system-scope';
-import { ROUTE_BUDGETS_KB } from '../test/route-budgets';
+import { ROLE_BUDGETS_KB, ROUTE_BUDGETS_KB } from '../test/route-budgets';
 import { campaignPages, routeGraph } from '../test/route-namespaces';
 
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
@@ -94,6 +97,20 @@ const SCOPES = [
         namespaces,
         limit: ROUTE_BUDGETS_KB[route as RouteKey],
     })),
+    ...Object.entries(ROLE_SCOPES).flatMap(([route, roles]) =>
+        Object.keys(roles).map((role) => {
+            const key = `${route}:${role}`;
+
+            return {
+                name: `route ${key}`,
+                namespaces: [
+                    ...ROUTES.get(route)!.namespaces,
+                    ...roleNamespaces(route as RoleScopeRoute, role as never, null),
+                ],
+                limit: ROLE_BUDGETS_KB[key],
+            };
+        })
+    ),
     ...systemScopes,
 ];
 
@@ -121,6 +138,14 @@ describe('message scope size', () => {
 
         for (const key of ROUTES.keys())
             expect(ROUTE_SCOPES).toHaveProperty([key]);
+
+        expect(Object.keys(ROLE_BUDGETS_KB).sort()).toEqual(
+            Object.entries(ROLE_SCOPES)
+                .flatMap(([route, roles]) =>
+                    Object.keys(roles).map((role) => `${route}:${role}`)
+                )
+                .sort()
+        );
     });
 
     it('root chunk (root namespaces, both locales) stays under the budget', async () => {

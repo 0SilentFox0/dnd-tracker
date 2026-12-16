@@ -8,6 +8,14 @@ import { prisma } from '@/lib/db';
 import { latestPublishedVersion } from '@/lib/server/templates/publish';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
 import type { DmDashboardData, PlayerDashboardData } from '@/types/campaigns';
+import type { RevealShape } from '@/types/world';
+
+const ROOT_WORLD_MAP = (campaignId: string) => ({
+    campaignId,
+    parentMarkerId: null,
+});
+
+const WORLD_PREVIEW_SELECT = { id: true, name: true, imageUrl: true } as const;
 
 export async function sourceUpdateState(
     campaignId: string
@@ -168,9 +176,9 @@ export async function readDmDashboard(
             },
         }),
         prisma.worldMap.findFirst({
-            where: { campaignId, parentMarkerId: null },
+            where: ROOT_WORLD_MAP(campaignId),
             orderBy: { createdAt: 'asc' },
-            select: { id: true, name: true, imageUrl: true },
+            select: WORLD_PREVIEW_SELECT,
         }),
         readLastScene(campaignId),
     ]);
@@ -193,10 +201,6 @@ export async function readDmDashboard(
     };
 }
 
-const ROOT_WORLD_MAP = (campaignId: string) => ({
-    campaignId,
-    parentMarkerId: null,
-});
 
 const findActiveParticipant = (campaignId: string, heroId: string) =>
     prisma.battleParticipant.findFirst({
@@ -240,10 +244,25 @@ export async function readPlayerDashboard(
     campaignId: string,
     userId: string
 ): Promise<PlayerDashboardData> {
-    const [hasWorld, stored] = await Promise.all([
-        prisma.worldMap
-            .count({ where: ROOT_WORLD_MAP(campaignId) })
-            .then((n) => n > 0),
+    const [map, revealRows, stored] = await Promise.all([
+        prisma.worldMap.findFirst({
+            where: ROOT_WORLD_MAP(campaignId),
+            orderBy: { createdAt: 'asc' },
+            select: {
+                ...WORLD_PREVIEW_SELECT,
+                fogEnabled: true,
+                width: true,
+                height: true,
+                revealRadius: true,
+            },
+        }),
+        prisma.worldReveal.findMany({
+            where: {
+                map: ROOT_WORLD_MAP(campaignId),
+                character: { controlledBy: userId },
+            },
+            select: { shape: true },
+        }),
         prisma.character.findFirst({
             where: {
                 campaignId,
@@ -268,7 +287,21 @@ export async function readPlayerDashboard(
         }),
     ]);
 
-    if (!stored) return { hero: null, activeBattle: null, hasWorld };
+    const worldMap = map && {
+        id: map.id,
+        name: map.name,
+        imageUrl: map.imageUrl,
+        ...(map.fogEnabled && {
+            fog: {
+                width: map.width,
+                height: map.height,
+                radius: map.revealRadius,
+                shapes: revealRows.map((r) => r.shape as RevealShape),
+            },
+        }),
+    };
+
+    if (!stored) return { hero: null, activeBattle: null, worldMap };
 
     const { characteristics: _characteristics, ...hero } =
         withStoredColumns(stored);
@@ -277,7 +310,7 @@ export async function readPlayerDashboard(
 
     return {
         hero,
-        hasWorld,
+        worldMap,
         activeBattle: participant
             ? {
                   battleId: participant.battleId,

@@ -107,6 +107,7 @@
     "emptyBook": "For now the hero trusts their sword and bow more"
   },
   "skills": {
+    "quick": "Key skills",
     "personal": "Personal skill",
     "race": "Race: {race}"
   },

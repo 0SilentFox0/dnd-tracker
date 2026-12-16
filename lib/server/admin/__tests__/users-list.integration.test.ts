@@ -80,6 +80,50 @@ describe.skipIf(!isLocalDevDatabaseEnv())('listAdminUsers', () => {
         });
     });
 
+    it('resolves the effective plan from subscriptions and grants', async () => {
+        const end = new Date(Date.now() + 30 * DAY);
+
+        await db.subscription.create({
+            data: {
+                id: `sub-${tag}`,
+                userId: uid(10),
+                plan: 'hero',
+                interval: 'month',
+                status: 'active',
+                currentPeriodEnd: end,
+            },
+        });
+        await db.planGrant.createMany({
+            data: [
+                { userId: uid(10), plan: 'legend', grantedBy: 'x', note: 'n' },
+                { userId: uid(11), plan: 'hero', grantedBy: 'x', expiresAt: end },
+                {
+                    userId: uid(12),
+                    plan: 'legend',
+                    grantedBy: 'x',
+                    expiresAt: new Date(Date.now() - DAY),
+                },
+            ],
+        });
+
+        const byId = new Map(
+            (await all({ q: tag })).map((r) => [r.id, r.plan])
+        );
+
+        expect(byId.get(uid(10))).toMatchObject({
+            plan: 'legend',
+            source: 'grant',
+            grant: { plan: 'legend', expiresAt: null, note: 'n' },
+        });
+        expect(byId.get(uid(11))).toMatchObject({ plan: 'hero', source: 'grant' });
+        expect(byId.get(uid(12))).toEqual({
+            plan: 'free',
+            source: 'free',
+            grant: null,
+        });
+        expect(byId.get(uid(13))?.source).toBe('free');
+    });
+
     afterAll(async () => {
         await cleanup();
         await db.$disconnect();

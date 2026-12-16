@@ -9,11 +9,11 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     BUILTIN_SOUNDS,
-    MAX_LIBRARY_SOUNDS,
     PRESET_SLOTS,
     STARTER_PRESETS,
 } from '@/lib/constants/soundboard';
 import { prisma } from '@/lib/db';
+import { assertLimit, getUserPlan } from '@/lib/server/billing/entitlements';
 import { lockUserSounds } from '@/lib/server/soundboard/user-lock';
 import {
     removeSoundObject,
@@ -152,10 +152,7 @@ export async function assertLibraryRoom(
 ): Promise<void> {
     const count = await db.soundLibraryItem.count({ where: { userId } });
 
-    if (count >= MAX_LIBRARY_SOUNDS)
-        throw new ContentError(API_ERRORS.SOUND_LIMIT, 400, undefined, {
-            max: MAX_LIBRARY_SOUNDS,
-        });
+    assertLimit(await getUserPlan(userId), 'sounds', count);
 }
 
 export async function createLibrarySound(

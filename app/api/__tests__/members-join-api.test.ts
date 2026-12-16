@@ -7,7 +7,12 @@ const db = vi.hoisted(() => ({
     $transaction: async (callback: (tx: object) => unknown) =>
         callback({
             $queryRaw: async () => [{ id: 'c1' }],
+            $executeRaw: async () => 0,
             campaign: { update: async () => ({ contentVersion: 1 }) },
+            campaignMember: {
+                count: async () => 0,
+                create: (args: unknown) => db.campaignMember.create(args),
+            },
         }),
     campaign: { findFirst: vi.fn(), findUnique: vi.fn() },
     campaignMember: {
@@ -30,6 +35,9 @@ const kvDel = vi.hoisted(() => vi.fn());
 
 const rate = vi.hoisted(() => ({ checkRateLimit: vi.fn() }));
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/cache/kv', () => ({ kvDel }));
 vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({

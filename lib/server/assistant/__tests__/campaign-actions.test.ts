@@ -39,6 +39,9 @@ const h = vi.hoisted(() => ({
     export: vi.fn(async () => ({ settings: {}, formatVersion: 1 })),
 }));
 
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/server/templates/dictionaries', () => ({
     templateTranslationsFor: (_key: string, locale: string) =>
         locale === 'uk' ? h.dictionary : {},

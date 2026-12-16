@@ -23,8 +23,13 @@ import { safeNextPath } from '@/lib/utils/auth/next-path';
 /** CSRF defense: mutating /api/* requests must be same-origin (Origin or Sec-Fetch-Site). A missing Origin is rejected except `Sec-Fetch-Site: same-origin|none`, Bearer calls and NO_ORIGIN_PREFIXES; `/api/pusher/auth` stays covered since the client is always same-origin. */
 const SIGN_OUT_PATH = '/auth/signout';
 
-/** Non-browser calls without a cookie session: MCP (Bearer) and cron (Bearer CRON_SECRET). */
-const NO_ORIGIN_PREFIXES = ['/api/mcp/', '/api/cron/', '/api/csp-report/'];
+/** Non-browser calls without a cookie session: MCP (Bearer), cron (Bearer CRON_SECRET) and the Stripe webhook (signature-verified). */
+const NO_ORIGIN_PREFIXES = [
+    '/api/mcp/',
+    '/api/cron/',
+    '/api/csp-report/',
+    '/api/billing/webhook/',
+];
 
 export function rejectCrossOriginMutation(
     request: NextRequest

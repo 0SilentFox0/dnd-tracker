@@ -2,8 +2,8 @@ import { Prisma } from '@prisma/client';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_DECKS_PER_CAMPAIGN } from '@/lib/constants/show';
 import { prisma } from '@/lib/db';
+import { assertLimit, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { toInputJson } from '@/lib/utils/common/json';
@@ -18,8 +18,7 @@ export async function createDeckRecord(campaignId: string, title: string) {
             _max: { sortOrder: true },
         });
 
-        if (existing._count >= MAX_DECKS_PER_CAMPAIGN)
-            throw new ContentError(API_ERRORS.DECK_LIMIT, 400);
+        assertLimit(await getCampaignPlan(campaignId), 'decks', existing._count);
 
         return prisma.slideDeck.create({
             data: {

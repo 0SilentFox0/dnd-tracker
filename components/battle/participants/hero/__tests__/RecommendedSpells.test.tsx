@@ -58,7 +58,7 @@ describe('RecommendedSpells', () => {
         });
     });
 
-    it('shows at most 5 spells of the level, native and stronger first', () => {
+    it('shows at most 4 spells of the level, native and stronger first', () => {
         turn.isMyTurn = true;
 
         const spells = book(
@@ -115,8 +115,10 @@ describe('RecommendedSpells', () => {
 
         render(<RecommendedSpells spells={spells} level={1} />);
 
-        expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(
-            ['C strong', 'D mid', 'B weak', 'A manual', 'F manual']
+        expect(screen
+                .getAllByRole('button')
+                .map((b) => b.querySelector('.hud-spell-name')?.textContent)).toEqual(
+            ['C strong', 'D mid', 'B weak', 'A manual']
         );
     });
 
@@ -142,7 +144,9 @@ describe('RecommendedSpells', () => {
 
         render(<RecommendedSpells spells={spells} level={null} />);
 
-        expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(
+        expect(screen
+                .getAllByRole('button')
+                .map((b) => b.querySelector('.hud-spell-name')?.textContent)).toEqual(
             ['High', 'Low']
         );
 

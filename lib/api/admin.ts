@@ -8,6 +8,7 @@ import type {
     AdminUserDetail,
     AdminUsersPage,
     AdminUsersQuery,
+    PlanGrantBody,
 } from '@/types/admin';
 
 export const getAdminMe = () => request<{ isAdmin: boolean }>('/api/admin/me');
@@ -62,3 +63,15 @@ export const deleteAdminUser = (id: string, email: string) =>
 
 export const getAdminSecurity = (days: number) =>
     request<AdminSecurity>(`/api/admin/security?days=${days}`);
+
+export const grantAdminUserPlan = (
+    id: string,
+    body: PlanGrantBody
+) =>
+    request<{ ok: true }>(`${userUrl(id)}/plan`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+    });
+
+export const revokeAdminUserPlan = (id: string) =>
+    request<{ ok: true }>(`${userUrl(id)}/plan`, { method: 'DELETE' });
