@@ -38,7 +38,12 @@ export function UserPlanGrant({ user }: { user: AdminUserDetail['user'] }) {
 
     const busy = actions.grantPlan.isPending || actions.revokePlan.isPending;
 
-    const failed = actions.grantPlan.isError || actions.revokePlan.isError;
+    const error = actions.grantPlan.error ?? actions.revokePlan.error;
+
+    const resetFields = () => {
+        setDate('');
+        setNote('');
+    };
 
     const submit = async () => {
         const ok = await confirm({
@@ -54,11 +59,14 @@ export function UserPlanGrant({ user }: { user: AdminUserDetail['user'] }) {
         });
 
         if (ok)
-            actions.grantPlan.mutate({
-                plan,
-                expiresAt: date || null,
-                note: note.trim() || null,
-            });
+            actions.grantPlan.mutate(
+                {
+                    plan,
+                    expiresAt: date || null,
+                    note: note.trim() || null,
+                },
+                { onSuccess: resetFields }
+            );
     };
 
     const revoke = async () => {
@@ -69,7 +77,7 @@ export function UserPlanGrant({ user }: { user: AdminUserDetail['user'] }) {
             cancelLabel: t('cancel'),
         });
 
-        if (ok) actions.revokePlan.mutate();
+        if (ok) actions.revokePlan.mutate(undefined, { onSuccess: resetFields });
     };
 
     return (
@@ -130,9 +138,9 @@ export function UserPlanGrant({ user }: { user: AdminUserDetail['user'] }) {
                     </Button>
                 )}
             </div>
-            {failed && (
+            {error && (
                 <p role="alert" className="text-sm text-destructive">
-                    {t('failed')}
+                    {error.message || t('failed')}
                 </p>
             )}
         </div>

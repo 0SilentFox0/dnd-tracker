@@ -2,6 +2,7 @@ import 'server-only';
 import {
     type BillingInterval,
     parsePriceCurrency,
+    type SubscriptionStatus,
 } from '@/lib/constants/plans';
 import { prisma } from '@/lib/db';
 import { getUserPlanInfo } from '@/lib/server/billing/entitlements';
@@ -36,7 +37,7 @@ export async function getBillingState(userId: string): Promise<BillingState> {
         grant: grant
             ? { plan: grant.plan, expiresAt: grant.expiresAt?.toISOString() ?? null }
             : null,
-        status: current?.status ?? null,
+        status: (current?.status as SubscriptionStatus | undefined) ?? null,
         interval: (current?.interval as BillingInterval | undefined) ?? null,
         currentPeriodEnd: current?.currentPeriodEnd.toISOString() ?? null,
         cancelAtPeriodEnd: current?.cancelAtPeriodEnd ?? false,

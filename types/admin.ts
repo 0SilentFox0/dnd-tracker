@@ -4,9 +4,12 @@ import type { PaidPlanId, PlanId } from '@/lib/constants/plans';
 import type {
     adminRangeSchema,
     adminUsersQuerySchema,
+    planGrantSchema,
 } from '@/lib/schemas/admin';
 import type { CohortRow } from '@/lib/utils/admin/cohorts';
 import type { PlanSource } from '@/lib/utils/billing/plan';
+
+export type PlanGrantBody = z.input<typeof planGrantSchema>;
 
 export type AdminRange = z.infer<typeof adminRangeSchema>;
 

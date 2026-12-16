@@ -13,7 +13,7 @@ import {
     unbanAdminUser,
 } from '@/lib/api/admin';
 import { ApiError } from '@/lib/api/client';
-import type { PaidPlanId } from '@/lib/constants/plans';
+import type { PlanGrantBody } from '@/types/admin';
 
 const blockedTemplateIds = (error: unknown): string[] => {
     if (!(error instanceof ApiError) || error.status !== 409) return [];
@@ -61,11 +61,7 @@ export function useAdminUserActions(id: string) {
         }),
         remove,
         grantPlan: useMutation({
-            mutationFn: (body: {
-                plan: PaidPlanId;
-                expiresAt: string | null;
-                note: string | null;
-            }) => grantAdminUserPlan(id, body),
+            mutationFn: (body: PlanGrantBody) => grantAdminUserPlan(id, body),
             onSuccess,
         }),
         revokePlan: useMutation({

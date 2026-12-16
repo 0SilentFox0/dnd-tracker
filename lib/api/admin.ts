@@ -1,6 +1,5 @@
 import { request } from './client';
 
-import type { PaidPlanId } from '@/lib/constants/plans';
 import type {
     AdminCampaignSummary,
     AdminOverview,
@@ -9,6 +8,7 @@ import type {
     AdminUserDetail,
     AdminUsersPage,
     AdminUsersQuery,
+    PlanGrantBody,
 } from '@/types/admin';
 
 export const getAdminMe = () => request<{ isAdmin: boolean }>('/api/admin/me');
@@ -66,7 +66,7 @@ export const getAdminSecurity = (days: number) =>
 
 export const grantAdminUserPlan = (
     id: string,
-    body: { plan: PaidPlanId; expiresAt: string | null; note: string | null }
+    body: PlanGrantBody
 ) =>
     request<{ ok: true }>(`${userUrl(id)}/plan`, {
         method: 'PUT',

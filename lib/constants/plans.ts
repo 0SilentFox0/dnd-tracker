@@ -125,6 +125,14 @@ export const ACTIVE_SUBSCRIPTION_STATUSES = [
     'past_due',
 ] as const;
 
+export type SubscriptionStatus =
+    | (typeof ACTIVE_SUBSCRIPTION_STATUSES)[number]
+    | 'canceled'
+    | 'incomplete'
+    | 'incomplete_expired'
+    | 'unpaid'
+    | 'paused';
+
 export const PRICE_CURRENCIES = ['eur', 'usd', 'pln'] as const;
 
 export type PriceCurrency = (typeof PRICE_CURRENCIES)[number];

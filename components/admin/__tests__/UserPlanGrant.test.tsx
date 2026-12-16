@@ -18,8 +18,8 @@ const m = vi.hoisted(() => ({
 
 vi.mock('@/lib/hooks/admin', () => ({
     useAdminUserActions: () => ({
-        grantPlan: { mutate: m.grant, isPending: false, isError: false },
-        revokePlan: { mutate: m.revoke, isPending: false, isError: false },
+        grantPlan: { mutate: m.grant, isPending: false, error: null },
+        revokePlan: { mutate: m.revoke, isPending: false, error: null },
     }),
 }));
 vi.mock('@/lib/hooks/common', async (importOriginal) => ({
@@ -52,11 +52,10 @@ describe('UserPlanGrant', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Grant plan' }));
 
         await waitFor(() =>
-            expect(m.grant).toHaveBeenCalledWith({
-                plan: 'legend',
-                expiresAt: null,
-                note: null,
-            })
+            expect(m.grant).toHaveBeenCalledWith(
+                { plan: 'legend', expiresAt: null, note: null },
+                expect.objectContaining({ onSuccess: expect.any(Function) })
+            )
         );
     });
 
