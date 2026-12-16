@@ -71,12 +71,9 @@ describe('SlideFilmstrip', () => {
         expect(screen.queryByRole('menu')).toBeNull();
     });
 
-    it('renders number, title, track badge and the add slot after the thumbs', () => {
+    it('renders number, title and track badge', () => {
         setup();
 
-        const items = screen.getAllByRole('listitem');
-
-        expect(items[items.length - 1].textContent).toBe('add-slot');
         expect(screen.getByText('Tavern')).toBeTruthy();
         expect(screen.getAllByLabelText('show.grid.hasTrack')).toHaveLength(1);
     });
@@ -113,6 +110,71 @@ describe('SlideFilmstrip', () => {
         fireEvent.click(screen.getByRole('menuitem', { name: 'show.grid.remove' }));
 
         expect(remove).toHaveBeenCalledWith('b');
+    });
+});
+
+describe.each(['vertical', 'horizontal'] as const)(
+    'SlideFilmstrip add slot (%s)',
+    (orientation) => {
+        it('is outside the scrolling list', () => {
+            setup('a', orientation);
+
+            const list = screen.getByRole('list', {
+                name: 'show.workspace.filmstrip',
+            });
+
+            const slot = screen.getByText('add-slot');
+
+            expect(list.contains(slot)).toBe(false);
+            expect(slot.closest('[data-tour="show.add"]')).not.toBeNull();
+        });
+    }
+);
+
+describe('SlideFilmstrip scrolling', () => {
+    const original = Element.prototype.scrollIntoView;
+
+    afterEach(() => {
+        Element.prototype.scrollIntoView = original;
+    });
+
+    it('selecting a new slide scrolls it into view', () => {
+        const scroll = vi.fn();
+
+        Element.prototype.scrollIntoView = scroll;
+
+        const props = {
+            actions: {
+                select: vi.fn(),
+                open: vi.fn(),
+                dispatch: vi.fn(),
+                remove: vi.fn(),
+            },
+            add: <span>add-slot</span>,
+        };
+
+        const { rerender } = render(
+            <SlideFilmstrip slides={slides} selectedId="a" {...props} />
+        );
+
+        scroll.mockClear();
+
+        const extra = { id: 'c', imageUrl: 'https://x.supabase.co/c.webp' };
+
+        rerender(
+            <SlideFilmstrip
+                slides={[...slides, extra]}
+                selectedId="c"
+                {...props}
+            />
+        );
+
+        expect(scroll).toHaveBeenCalled();
+        expect(
+            (scroll.mock.contexts.at(-1) as HTMLElement).contains(
+                screen.getByRole('button', { name: 'show.slide {"index":3}' })
+            )
+        ).toBe(true);
     });
 });
 

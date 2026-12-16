@@ -35,6 +35,24 @@ export function useDeckWorkspace(editor: ReturnType<typeof useDeckEditor>) {
 
     const [chosen, setChosen] = useState<string | null>(null);
 
+    const seen = useRef({
+        ids: new Set(slides.map((s) => s.id)),
+        revision,
+    });
+
+    // New ids without a revision bump are local additions; a remote reset or save must not steal the selection.
+    useEffect(() => {
+        const prev = seen.current;
+
+        if (prev.revision === revision) {
+            const added = slides.filter((s) => !prev.ids.has(s.id));
+
+            if (added.length) setChosen(added[added.length - 1].id);
+        }
+
+        seen.current = { ids: new Set(slides.map((s) => s.id)), revision };
+    }, [slides, revision]);
+
     const [lastIndex, setLastIndex] = useState(0);
 
     const found = slides.findIndex((s) => s.id === chosen);

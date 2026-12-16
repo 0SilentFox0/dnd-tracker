@@ -45,6 +45,29 @@ describe('useDeckWorkspace', () => {
         expect(empty.index).toBe(-1);
     });
 
+    it('selects the last added slide', () => {
+        const { result } = setup(['a']);
+
+        act(() =>
+            result.current.dispatch({ type: 'add', slides: [s('b'), s('c')] })
+        );
+        expect(result.current.workspace.selectedId).toBe('c');
+    });
+
+    it('a reset with a revision bump does not steal the selection', () => {
+        const { result, bump } = setup(['a', 'b']);
+
+        act(() => result.current.workspace.select('b'));
+        act(() => {
+            result.current.dispatch({
+                type: 'reset',
+                draft: { title: 'T', slides: ['a', 'b', 'z'].map(s) },
+            });
+            bump();
+        });
+        expect(result.current.workspace.selectedId).toBe('b');
+    });
+
     it('steps without wrapping', () => {
         const { result } = setup(['a', 'b', 'c']);
 

@@ -102,19 +102,15 @@ export function SlideFilmstrip({
                                 }
                             />
                         ))}
-                        <li
-                            className={
-                                vertical
-                                    ? 'w-full shrink-0'
-                                    : 'w-40 shrink-0'
-                            }
-                            data-tour="show.add"
-                        >
-                            {add}
-                        </li>
                     </ol>
                 </SortableContext>
             </DndContext>
+            <div
+                className={vertical ? 'shrink-0 pt-2' : 'w-40 shrink-0 pl-2'}
+                data-tour="show.add"
+            >
+                {add}
+            </div>
         </div>
     );
 }
