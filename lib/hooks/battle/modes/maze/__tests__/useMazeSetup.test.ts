@@ -7,17 +7,63 @@ import { useMazeSetup } from '../useMazeSetup';
 import { DEFAULT_MAP_BACKGROUND } from '@/lib/constants/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-const MAP = { cols: 12, rows: 8, background: DEFAULT_MAP_BACKGROUND } as BattleMapConfig;
+const MAP = {
+    cols: 12,
+    rows: 8,
+    background: DEFAULT_MAP_BACKGROUND,
+} as BattleMapConfig;
 
 describe('useMazeSetup', () => {
     it('regenerates with the new size', () => {
         const onChange = vi.fn();
 
-        const { result } = renderHook(() => useMazeSetup({ map: MAP, onChange }));
+        const { result } = renderHook(() =>
+            useMazeSetup({ map: MAP, onChange })
+        );
 
         act(() => result.current.setForm((f) => ({ ...f, size: 10 })));
         act(() => result.current.generate());
 
         expect(onChange.mock.calls[0][0]).toMatchObject({ cols: 10, rows: 10 });
+    });
+
+    it('fills the whole maze by dropping painted cells and zones', () => {
+        const onChange = vi.fn();
+
+        const map = {
+            ...MAP,
+            maze: {
+                look: {
+                    floor: 3,
+                    wall: 'a',
+                    paint: { '0,0': 'x' },
+                    zones: [{}],
+                },
+            },
+        } as unknown as BattleMapConfig;
+
+        const { result } = renderHook(() => useMazeSetup({ map, onChange }));
+
+        expect(result.current.nothingToFill).toBe(false);
+
+        act(() => result.current.fillAll());
+
+        const { look } = onChange.mock.calls[0][0].maze;
+
+        expect(look).toMatchObject({ floor: 3, wall: 'a', zones: [] });
+        expect(look.paint).toBeUndefined();
+    });
+
+    it('has nothing to fill on a uniform maze', () => {
+        const map = {
+            ...MAP,
+            maze: { look: { floor: 3, wall: 'a' } },
+        } as unknown as BattleMapConfig;
+
+        const { result } = renderHook(() =>
+            useMazeSetup({ map, onChange: vi.fn() })
+        );
+
+        expect(result.current.nothingToFill).toBe(true);
     });
 });

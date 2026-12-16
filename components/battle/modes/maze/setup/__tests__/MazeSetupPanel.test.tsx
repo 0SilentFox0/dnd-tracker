@@ -91,4 +91,19 @@ describe('MazeSetupPanel', () => {
 
         expect(onChange.mock.calls.at(-1)![0].maze.placeAll).toBe(true);
     });
+
+    it('fills the whole maze with the chosen floor', () => {
+        const onChange = vi.fn();
+
+        const map = {
+            ...PLAIN,
+            maze: { walls: [1], look: { floor: 2, wall: 'a', zones: [{}] } },
+        } as unknown as BattleMapConfig;
+
+        render(<MazeSetupPanel map={map} onChange={onChange} />);
+
+        fireEvent.click(screen.getByRole('button', { name: /fillAll$/ }));
+
+        expect(onChange.mock.calls[0][0].maze.look.zones).toEqual([]);
+    });
 });

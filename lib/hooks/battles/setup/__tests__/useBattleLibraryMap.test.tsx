@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
     }[],
     confirm: vi.fn(async () => true),
     importEntry: vi.fn(async () => ({ id: 'imported-map' })),
+    sync: vi.fn(),
 }));
 
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
@@ -19,6 +20,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
 }));
 vi.mock('@/lib/hooks/battle-maps', () => ({
     useBattleMaps: () => ({ data: h.maps }),
+    useMapLibrarySync: h.sync,
 }));
 vi.mock('@/lib/hooks/battle-maps/useImportCatalogMap', () => ({
     useImportCatalogMap: () => ({
@@ -184,3 +186,17 @@ describe('useBattleLibraryMap canGenerate', () => {
     });
 });
 
+describe('useBattleLibraryMap sync', () => {
+    it('listens to other tabs only while the library is in play', () => {
+        h.enabled = true;
+        run({});
+        expect(h.sync).toHaveBeenLastCalledWith('c', true);
+
+        h.enabled = false;
+        run({});
+        expect(h.sync).toHaveBeenLastCalledWith('c', false);
+
+        run({ linked });
+        expect(h.sync).toHaveBeenLastCalledWith('c', true);
+    });
+});
