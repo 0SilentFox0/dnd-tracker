@@ -34,6 +34,8 @@ model User {
   access              UserAccess[]
   activityDays        UserActivityDay[]
   feedback            Feedback[]
+  billingCustomer     BillingCustomer?
+  subscriptions       Subscription[]
 
   @@map("users")
 }
@@ -1890,3 +1892,36 @@ model FeatBase {
 }
 
 // END GENERATED BASE MODELS
+
+model BillingCustomer {
+  userId           String   @id
+  stripeCustomerId String   @unique
+  trialUsed        Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("billing_customers")
+}
+
+model Subscription {
+  id                String   @id
+  userId            String
+  plan              String
+  interval          String
+  status            String
+  currentPeriodEnd  DateTime
+  cancelAtPeriodEnd Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+model StripeEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+
+  @@map("stripe_events")
+}
