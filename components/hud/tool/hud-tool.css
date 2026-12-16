@@ -38,3 +38,8 @@
 .hud-tool-cell:hover:not(:disabled):not(.hud-frame-lit) { background: color-mix(in srgb, var(--hud-accent) 16%, transparent); }
 
 .hud-tool-cell.hud-frame-lit { color: var(--hud-lit-ink); border-radius: 0; }
+
+.hud-tile.hud-frame-lit {
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 var(--hud-hi), inset 0 0 0 1px color-mix(in srgb, var(--hud-accent) 8%, transparent);
+}

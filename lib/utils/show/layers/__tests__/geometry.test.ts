@@ -135,6 +135,17 @@ describe('box ops', () => {
         expect(b.x).toBe(0.1);
     });
 
+    it('square resize stays inside the frame on a wide image', () => {
+        const b = resizeBox({ x: 0.1, y: 0.2, w: 0.1, h: 0.1 }, 'se', [0.9, 0.3], {
+            square: true,
+            aspect: 3,
+        });
+
+        expect(b.y + b.h).toBeLessThanOrEqual(1);
+        expect(b.h).toBeLessThanOrEqual(1);
+        expect(b.x + b.w).toBeLessThanOrEqual(1);
+    });
+
     it('translateShape clamps to the image', () => {
         const moved = translateShape(line('s1', [0.2, 0.2, 0.4, 0.4]), 5, 5);
 

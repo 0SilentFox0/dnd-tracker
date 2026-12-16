@@ -136,6 +136,8 @@ describe('LayerList', () => {
             'Сховати в редакторі',
             'Вище',
             'Нижче',
+            'Дублювати',
+            'Видалити',
         ];
 
         for (const name of tiles) {
@@ -150,9 +152,7 @@ describe('LayerList', () => {
         expect(
             (await screen.findAllByText(/Вище — Перенести шар угору/)).length
         ).toBeGreaterThan(0);
-        expect(
-            row.querySelector('[aria-label="Дії з шаром"]')
-        ).not.toBeNull();
+        expect(row.querySelector('[aria-label="Дії з шаром"]')).toBeNull();
     });
 
     it('shows the empty state and the phone hint', () => {

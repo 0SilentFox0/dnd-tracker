@@ -165,7 +165,8 @@ export function publishShow(
 
     const inline =
         !isRestricted(show) &&
-        JSON.stringify(client).length <= SHOW_EVENT_INLINE_MAX;
+        Buffer.byteLength(JSON.stringify(client), 'utf8') <=
+            SHOW_EVENT_INLINE_MAX;
 
     const event: ShowEvent = {
         campaignId,

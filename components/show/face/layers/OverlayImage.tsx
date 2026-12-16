@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
 import { cn } from '@/lib/utils';
+import { clamp } from '@/lib/utils/common/clamp';
 import { isSupabaseStorageUrl, toMediaUrl } from '@/lib/utils/common/image-url';
 import type { SlideLayer } from '@/types/show-layers';
 
@@ -30,7 +31,7 @@ export function OverlayImage({
             <Image
                 src={toMediaUrl(src.url)}
                 fill
-                sizes="30vw"
+                sizes={`${clamp(Math.ceil(box.w * 100), 1, 100)}vw`}
                 unoptimized={!isSupabaseStorageUrl(src.url)}
                 alt=""
                 className="object-contain"

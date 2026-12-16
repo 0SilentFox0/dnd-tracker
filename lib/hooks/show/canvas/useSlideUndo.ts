@@ -5,7 +5,9 @@ import { type Dispatch, useEffect, useLayoutEffect, useRef } from 'react';
 import { SLIDE_UNDO_LIMIT } from '@/lib/constants/show';
 import { useUndoStack } from '@/lib/hooks/common/useUndoStack';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
+import { withLayers } from '@/lib/utils/show/layers/draft-layers';
 import type { Slide } from '@/types/show';
+import type { SlideLayer } from '@/types/show-layers';
 
 export interface SlideUndo {
     run(...actions: DeckDraftAction[]): void;
@@ -19,7 +21,7 @@ export function useSlideUndo(
     editor: { dispatch: Dispatch<DeckDraftAction>; epoch: number },
     slide: Slide | null
 ): SlideUndo {
-    const stack = useUndoStack<Slide>({ limit: SLIDE_UNDO_LIMIT });
+    const stack = useUndoStack<SlideLayer[]>({ limit: SLIDE_UNDO_LIMIT });
 
     const current = useRef(slide);
 
@@ -37,14 +39,17 @@ export function useSlideUndo(
     const run = (...actions: DeckDraftAction[]) => {
         if (!current.current || !actions.length) return;
 
-        stack.push(current.current);
+        stack.push(current.current.layers ?? []);
         actions.forEach((a) => dispatch(a));
     };
 
-    const step = (pop: (counterpart: Slide) => Slide | undefined) => {
-        const entry = current.current && pop(current.current);
+    const step = (pop: (counterpart: SlideLayer[]) => SlideLayer[] | undefined) => {
+        const now = current.current;
 
-        if (entry) dispatch({ type: 'replace', slide: entry });
+        const entry = now && pop(now.layers ?? []);
+
+        if (now && entry)
+            dispatch({ type: 'replace', slide: withLayers(now, entry) });
     };
 
     return {

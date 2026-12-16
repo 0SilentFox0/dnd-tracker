@@ -67,6 +67,23 @@ describe('publishShow size guard', () => {
         expect(payload()).toEqual({ campaignId: 'c1', seq: 5 });
     });
 
+    it('counts UTF-8 bytes, not chars', async () => {
+        const cyrillic = stateWith({
+            id: 'slide-0001',
+            imageUrl: 'https://x/a.webp',
+            caption: '\u044f'.repeat(4500),
+        });
+
+        const json = JSON.stringify(cyrillic);
+
+        expect(json.length).toBeLessThan(8000);
+        expect(Buffer.byteLength(json)).toBeGreaterThan(8000);
+
+        await publishShow('c1', cyrillic);
+
+        expect(payload()).toEqual({ campaignId: 'c1', seq: 5 });
+    });
+
     it('inlines a small slide', async () => {
         await publishShow('c1', stateWith(drawing(2)));
 

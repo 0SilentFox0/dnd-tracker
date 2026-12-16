@@ -13,7 +13,6 @@ import {
     Trash2,
 } from 'lucide-react';
 
-import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { HudButton } from '@/components/hud';
 import { OverlayToolIcon, PenToolIcon } from '@/components/hud/icons/show';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
@@ -52,7 +51,7 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
         setDraft(null);
     };
 
-    const named = (key: 'moveUp' | 'moveDown') => ({
+    const named = (key: 'moveUp' | 'moveDown' | 'duplicate' | 'remove') => ({
         name: te(`layers.${key}.name`),
         hint: te(`layers.${key}.hint`),
     });
@@ -155,21 +154,18 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
                 state={{ disabled: bottom }}
                 onClick={() => actions.move(id, place.index - 1)}
             />
-            <ActionsMenu
-                label={te('layers.more')}
-                actions={[
-                    {
-                        label: te('layers.duplicate'),
-                        icon: Copy,
-                        onSelect: () => actions.duplicate(id),
-                    },
-                    {
-                        label: te('layers.remove'),
-                        icon: Trash2,
-                        destructive: true,
-                        onSelect: () => actions.remove(id),
-                    },
-                ]}
+            <HudToolTile
+                compact
+                icon={Copy}
+                label={named('duplicate')}
+                onClick={() => actions.duplicate(id)}
+            />
+            <HudToolTile
+                compact
+                icon={Trash2}
+                label={named('remove')}
+                state={{ danger: true }}
+                onClick={() => actions.remove(id)}
             />
         </div>
     );

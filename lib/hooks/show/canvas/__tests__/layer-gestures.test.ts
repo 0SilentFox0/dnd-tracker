@@ -148,6 +148,54 @@ describe('inkCommit', () => {
     });
 });
 
+describe('inkCommit byte budget', () => {
+    it('refuses a stroke that would push the layers over the byte cap', () => {
+        const realistic = (id: string, n: number): DrawShape => ({
+            id,
+            kind: 'stroke',
+            color: 'gold',
+            width: 'm',
+            pts: Array.from({ length: n * 2 }, (_, i) =>
+                Number((0.1234 + (i % 9) * 0.0111).toFixed(4))
+            ),
+        });
+
+        const slide: Slide = {
+            id: 'sl',
+            imageUrl: '/a.png',
+            layers: [
+                drawing(
+                    'l1',
+                    Array.from({ length: 6 }, (_, i) => realistic(`s${i}`, 510))
+                ),
+                ...[1, 2].map(
+                    (n): SlideLayer => ({
+                        id: `img${n}`,
+                        type: 'image',
+                        start: 'auto',
+                        src: { kind: 'upload', url: `/o${'a'.repeat(1990)}.png` },
+                        box: { x: 0.1, y: 0.1, w: 0.3, h: 0.4 },
+                        appear: 'none',
+                    })
+                ),
+            ],
+        };
+
+        const bytes = layerBudget(slide).bytes;
+
+        expect(bytes).toBeGreaterThan(40000);
+        expect(bytes).toBeLessThan(49152);
+
+        const c = inkCommit(realistic('new', 512), {
+            slideId: 'sl',
+            budget: layerBudget(slide),
+            drawLayerId: 'l1',
+        });
+
+        expect(c).toEqual({ ok: false, reason: 'bytes' });
+    });
+});
+
 describe('eraseAlong', () => {
     it('collects both shapes crossed by one path', () => {
         const layers = [drawing('l1', [rect('a', 0.1), rect('b', 0.6)])];

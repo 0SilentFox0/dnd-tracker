@@ -2,6 +2,7 @@ import 'server-only';
 import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
 import { SHOW_MEDIA_TAKE } from '@/lib/constants/show';
 import { prisma } from '@/lib/db';
+import { imageUrlSchema } from '@/lib/schemas/show-layers';
 import type { OverlayRefType, ShowMediaOption } from '@/types/show-layers';
 
 type Ref = { type: OverlayRefType; id: string };
@@ -16,7 +17,7 @@ const toOptions = (
     rows: { id: string; name: string; imageUrl: string | null }[]
 ): ShowMediaOption[] =>
     rows.flatMap((r) =>
-        r.imageUrl && r.imageUrl.trim() !== ''
+        r.imageUrl && imageUrlSchema.safeParse(r.imageUrl).success
             ? [{ type, id: r.id, label: r.name, imageUrl: r.imageUrl }]
             : []
     );

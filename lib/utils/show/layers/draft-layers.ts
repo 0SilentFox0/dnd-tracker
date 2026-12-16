@@ -102,7 +102,7 @@ const LAYER_KEYS: Record<SlideLayer['type'], readonly (keyof LayerPatch)[]> = {
 };
 
 function patchLayer(layer: SlideLayer, patch: LayerPatch): SlideLayer {
-    const next: Record<string, unknown> = { ...layer };
+    const next: SlideLayer = { ...layer };
 
     if ('name' in patch) {
         if (patch.name) next.name = patch.name;
@@ -110,9 +110,9 @@ function patchLayer(layer: SlideLayer, patch: LayerPatch): SlideLayer {
     }
 
     for (const key of LAYER_KEYS[layer.type])
-        if (patch[key] !== undefined) next[key] = patch[key];
+        if (patch[key] !== undefined) Object.assign(next, { [key]: patch[key] });
 
-    return next as unknown as SlideLayer;
+    return next;
 }
 
 function patchShape(shape: DrawShape, patch: ShapePatch): DrawShape {
@@ -131,7 +131,7 @@ function patchShape(shape: DrawShape, patch: ShapePatch): DrawShape {
     return next as DrawShape;
 }
 
-const withLayers = (slide: Slide, layers: SlideLayer[]): Slide => {
+export const withLayers = (slide: Slide, layers: SlideLayer[]): Slide => {
     const { layers: _old, ...rest } = slide;
 
     return layers.length ? { ...rest, layers } : rest;

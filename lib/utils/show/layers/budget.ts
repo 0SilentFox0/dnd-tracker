@@ -4,6 +4,7 @@ import {
     SLIDE_LAYERS_MAX,
     SLIDE_POINTS_MAX,
 } from '@/lib/constants/show';
+import { applyLayerAction, type LayerAction } from '@/lib/utils/show/layers/draft-layers';
 import type { Slide } from '@/types/show';
 import type { DrawShape, SlideLayer } from '@/types/show-layers';
 
@@ -40,6 +41,21 @@ export interface LayerBudget {
     canAddLayer: boolean;
     canAddPoints(n: number): boolean;
     canAddShape(layerId: string): boolean;
+    violationAfter(actions: LayerAction[]): BudgetReason | null;
+}
+
+export type BudgetReason = 'layers' | 'points' | 'bytes';
+
+export function layersViolation(
+    layers: readonly SlideLayer[]
+): BudgetReason | null {
+    if (layers.length > SLIDE_LAYERS_MAX) return 'layers';
+
+    if (layerPoints(layers) > SLIDE_POINTS_MAX) return 'points';
+
+    return layers.length && layersBytes(layers) > SLIDE_LAYERS_BYTES
+        ? 'bytes'
+        : null;
 }
 
 export function layerBudget(slide: Slide): LayerBudget {
@@ -55,8 +71,11 @@ export function layerBudget(slide: Slide): LayerBudget {
         bytes,
         canAddLayer:
             layers.length < SLIDE_LAYERS_MAX && bytes < SLIDE_LAYERS_BYTES,
-        canAddPoints: (n) =>
-            points + n <= SLIDE_POINTS_MAX && bytes < SLIDE_LAYERS_BYTES,
+        canAddPoints: (n) => points + n <= SLIDE_POINTS_MAX,
+        violationAfter: (actions) =>
+            layersViolation(
+                actions.reduce(applyLayerAction, slide).layers ?? []
+            ),
         canAddShape: (layerId) => {
             const layer = layers.find((l) => l.id === layerId);
 

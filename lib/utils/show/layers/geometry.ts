@@ -246,7 +246,13 @@ export function resizeBox(
     let h = Math.abs(ty - ay);
 
     if (opts.square) {
-        w = Math.max(w, h / opts.aspect);
+        const maxW = left ? ax : 1 - ax;
+
+        const maxH = top ? ay : 1 - ay;
+
+        const wanted = Math.max(w, h / opts.aspect);
+
+        w = Math.min(wanted, maxW, maxH / opts.aspect);
         h = w * opts.aspect;
     }
 

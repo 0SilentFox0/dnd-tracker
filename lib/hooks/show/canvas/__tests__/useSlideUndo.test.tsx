@@ -40,28 +40,41 @@ describe('useSlideUndo', () => {
         expect(result.current.canUndo).toBe(false);
     });
 
-    it('undo dispatches replace with the previous slide and redo restores it', () => {
-        const { result, dispatch, rerender } = setup(slide('s1', 'a'));
+    it('undo and redo swap only the layers and keep inspector edits', () => {
+        const layer = {
+            id: 'layer-a1',
+            type: 'drawing' as const,
+            start: 'auto' as const,
+            shapes: [],
+        };
+
+        const before = slide('s1', 'a');
+
+        const { result, dispatch, rerender } = setup(before);
 
         act(() => result.current.run(rename));
-        rerender({ s: slide('s1', 'b'), epoch: 0 });
+        rerender({ s: { ...before, layers: [layer] }, epoch: 0 });
+
+        const edited = { ...before, caption: 'typed later', layers: [layer] };
+
+        rerender({ s: edited, epoch: 0 });
         dispatch.mockClear();
 
         act(() => result.current.undo());
 
         expect(dispatch).toHaveBeenCalledWith({
             type: 'replace',
-            slide: slide('s1', 'a'),
+            slide: { ...before, caption: 'typed later' },
         });
         expect(result.current.canRedo).toBe(true);
 
-        rerender({ s: slide('s1', 'a'), epoch: 0 });
+        rerender({ s: { ...before, caption: 'typed later' }, epoch: 0 });
         dispatch.mockClear();
         act(() => result.current.redo());
 
         expect(dispatch).toHaveBeenCalledWith({
             type: 'replace',
-            slide: slide('s1', 'b'),
+            slide: edited,
         });
     });
 

@@ -161,6 +161,7 @@
   "budget": {
     "layers": "This slide has reached the layer limit",
     "points": "This slide has too many drawn points",
+    "bytes": "This slide is too large. Remove some drawings or overlays.",
     "shapes": "This layer has too many shapes",
     "deck": "The deck is too large to save. Remove drawings or overlays."
   },
@@ -209,9 +210,14 @@
       "name": "Move down",
       "hint": "Lower the layer (Alt+↓)"
     },
-    "more": "Layer actions",
-    "duplicate": "Duplicate",
-    "remove": "Delete",
+    "duplicate": {
+      "name": "Duplicate",
+      "hint": "Copy the layer"
+    },
+    "remove": {
+      "name": "Delete",
+      "hint": "Delete the layer (Del)"
+    },
     "appear": "Appearance",
     "appearOptions": {
       "none": "None",

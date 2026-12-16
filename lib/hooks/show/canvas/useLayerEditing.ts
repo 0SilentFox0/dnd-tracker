@@ -226,7 +226,13 @@ export function useLayerEditing({
 
         if (!budget?.canAddLayer) return notify(te('budget.layers'));
 
-        run({ type: 'layerAdd', slideId: slide.id, layer });
+        const action = { type: 'layerAdd', slideId: slide.id, layer } as const;
+
+        const reason = budget.violationAfter([action]);
+
+        if (reason) return notify(te(`budget.${reason}`));
+
+        run(action);
         base.select({ layerId: layer.id });
     };
 
@@ -305,12 +311,18 @@ export function useLayerEditing({
             if (!budget?.canAddShape(selectedLayer.id))
                 return notify(te('budget.shapes'));
 
-            run({
+            const action = {
                 type: 'shapeAdd',
                 slideId: slide.id,
                 layerId: selectedLayer.id,
                 shape,
-            });
+            } as const;
+
+            const reason = budget.violationAfter([action]);
+
+            if (reason) return notify(te(`budget.${reason}`));
+
+            run(action);
 
             return;
         }

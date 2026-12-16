@@ -52,26 +52,27 @@ describe('show media search', () => {
         );
     });
 
-    it('maps image fields and drops blank urls', async () => {
+    it('maps image fields and drops blank urls and urls the slide schema rejects', async () => {
         db.character.findMany.mockResolvedValue([
-            { id: 'h', name: 'Hero', avatar: 'a.png' },
+            { id: 'h', name: 'Hero', avatar: 'https://x.co/a.png' },
             { id: 'b', name: 'Blank', avatar: '  ' },
+            { id: 'rel', name: 'Rel', avatar: '/avatars/x.png' },
         ]);
         db.artifact.findMany.mockResolvedValue([
-            { id: 'r', name: 'Ring', icon: 'r.png' },
+            { id: 'r', name: 'Ring', icon: 'https://x.co/r.png' },
         ]);
         db.acquaintance.findMany.mockResolvedValue([
-            { id: 'q', name: 'Bob', avatarUrl: 'q.png' },
+            { id: 'q', name: 'Bob', avatarUrl: 'https://x.co/q.png' },
         ]);
         db.unit.findMany.mockResolvedValue([
-            { id: 'u', name: 'Imp', avatar: 'u.png' },
+            { id: 'u', name: 'Imp', avatar: 'https://x.co/u.png' },
         ]);
 
         expect(await searchShowMedia('c1', '')).toEqual([
-            { type: 'character', id: 'h', label: 'Hero', imageUrl: 'a.png' },
-            { type: 'unit', id: 'u', label: 'Imp', imageUrl: 'u.png' },
-            { type: 'artifact', id: 'r', label: 'Ring', imageUrl: 'r.png' },
-            { type: 'acquaintance', id: 'q', label: 'Bob', imageUrl: 'q.png' },
+            { type: 'character', id: 'h', label: 'Hero', imageUrl: 'https://x.co/a.png' },
+            { type: 'unit', id: 'u', label: 'Imp', imageUrl: 'https://x.co/u.png' },
+            { type: 'artifact', id: 'r', label: 'Ring', imageUrl: 'https://x.co/r.png' },
+            { type: 'acquaintance', id: 'q', label: 'Bob', imageUrl: 'https://x.co/q.png' },
         ]);
         expect(db.unit.findMany.mock.calls[0][0].where.name).toBeUndefined();
     });
@@ -88,7 +89,7 @@ describe('show media search', () => {
         db.artifact.findFirst.mockResolvedValue({
             id: 'r',
             name: 'Ring',
-            icon: 'new.png',
+            icon: 'https://x.co/new.png',
         });
 
         expect(
@@ -97,7 +98,7 @@ describe('show media search', () => {
             type: 'artifact',
             id: 'r',
             label: 'Ring',
-            imageUrl: 'new.png',
+            imageUrl: 'https://x.co/new.png',
         });
     });
 });

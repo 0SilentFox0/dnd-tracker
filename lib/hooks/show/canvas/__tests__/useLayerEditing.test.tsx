@@ -421,6 +421,25 @@ describe('useLayerEditing budget gating', () => {
     });
 });
 
+describe('useLayerEditing duplicate budget', () => {
+    it('refuses a duplicate that would exceed the byte cap, with a notice', () => {
+        const layers: SlideLayer[] = Array.from({ length: 23 }, (_, i) => ({
+            ...overlay,
+            id: `big${i}`,
+            src: { kind: 'upload', url: `/o${'a'.repeat(1990)}.png` },
+        }));
+
+        const h = setup({ ...base, layers });
+
+        expect(h.result.current.budget?.bytes).toBeLessThan(49152);
+
+        act(() => h.result.current.actions.duplicate('big0'));
+
+        expect(h.dispatch).not.toHaveBeenCalled();
+        expect(h.notify).toHaveBeenCalledWith('showEditor.budget.bytes');
+    });
+});
+
 describe('useLayerEditing actions', () => {
     it('addOverlay adds an image layer and returns to select', () => {
         const h = setup();

@@ -59,7 +59,7 @@ export interface GestureEnv {
     ui: {
         setPreview(p: LayerPreview | null): void;
         setText(t: TextDraft | null): void;
-        notify(reason: 'layers' | 'points' | 'shapes'): void;
+        notify(reason: 'layers' | 'points' | 'shapes' | 'bytes'): void;
     };
 }
 

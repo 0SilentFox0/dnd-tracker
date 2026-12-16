@@ -7,7 +7,9 @@ import { OverlayImage } from '../OverlayImage';
 import type { SlideLayer } from '@/types/show-layers';
 
 vi.mock('next/image', () => ({
-    default: (p: { src: string }) => <img src={p.src} alt="" />,
+    default: (p: { src: string; sizes?: string }) => (
+        <img src={p.src} data-sizes={p.sizes} alt="" />
+    ),
 }));
 
 afterEach(cleanup);
@@ -36,6 +38,14 @@ describe('OverlayImage', () => {
         expect(el.style.width).toBe('30%');
         expect(el.style.height).toBe('40%');
         expect(el.className).not.toContain('motion-layer');
+    });
+
+    it('derives sizes from the box width', () => {
+        const { container } = render(
+            <OverlayImage layer={layer('none')} appear={false} />
+        );
+
+        expect(container.querySelector('img')?.dataset.sizes).toBe('30vw');
     });
 
     it('applies the appear class only when appear is on', () => {

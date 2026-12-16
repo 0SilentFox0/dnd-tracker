@@ -1,5 +1,5 @@
 import { clamp } from '@/lib/utils/common/clamp';
-import type { LayerBudget } from '@/lib/utils/show/layers/budget';
+import type { BudgetReason, LayerBudget } from '@/lib/utils/show/layers/budget';
 import {
     type LayerAction,
     type LayerPreview,
@@ -67,7 +67,7 @@ type EditGesture = Extract<Gesture, { kind: 'edit' }>;
 
 export type Commit =
     | { ok: true; actions: LayerAction[]; select?: Target }
-    | { ok: false; reason: 'layers' | 'points' | 'shapes' };
+    | { ok: false; reason: BudgetReason | 'shapes' };
 
 export function toolBlocked(
     tool: CanvasToolId,
@@ -134,19 +134,19 @@ export function inkCommit(
 
     if (!budget.canAddPoints(points)) return { ok: false, reason: 'points' };
 
+    const withinBudget = (actions: LayerAction[], select?: Target): Commit => {
+        const reason = budget.violationAfter(actions);
+
+        return reason
+            ? { ok: false, reason }
+            : { ok: true, actions, ...(select && { select }) };
+    };
+
     if (drawLayerId) {
         return budget.canAddShape(drawLayerId)
-            ? {
-                  ok: true,
-                  actions: [
-                      {
-                          type: 'shapeAdd',
-                          slideId,
-                          layerId: drawLayerId,
-                          shape,
-                      },
-                  ],
-              }
+            ? withinBudget([
+                  { type: 'shapeAdd', slideId, layerId: drawLayerId, shape },
+              ])
             : { ok: false, reason: 'shapes' };
     }
 
@@ -154,9 +154,8 @@ export function inkCommit(
 
     const layerId = newLayerId();
 
-    return {
-        ok: true,
-        actions: [
+    return withinBudget(
+        [
             {
                 type: 'layerAdd',
                 slideId,
@@ -168,8 +167,8 @@ export function inkCommit(
                 },
             },
         ],
-        select: { layerId },
-    };
+        { layerId }
+    );
 }
 
 export function eraseAlong(
