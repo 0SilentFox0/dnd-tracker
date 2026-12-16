@@ -8,7 +8,7 @@ import {
 } from '@/lib/utils/audio/audio-command';
 import { clamp } from '@/lib/utils/common/clamp';
 import { initPuzzle } from '@/lib/utils/puzzle/puzzle-command';
-import { scrubSlide } from '@/lib/utils/show/player-view';
+import { applyLiveCommand, liveKept } from '@/lib/utils/show/layers/live';
 import { samePuzzleSpec,sameSlideContent } from '@/lib/utils/show/same-slide';
 import {
     firstVisibleIndex,
@@ -319,6 +319,10 @@ export function applyShowCommand(
     ctx: Ctx
 ): Outcome {
     switch (cmd.action) {
+        case 'layer':
+        case 'ink':
+        case 'inkClear':
+            return applyLiveCommand(prev, cmd);
         case 'open':
         case 'next':
         case 'prev':
@@ -364,6 +368,9 @@ export function applyShowCommand(
     }
 }
 
+const dmFree = ({ notes: _notes, hidden: _hidden, ...slide }: Slide): Slide =>
+    slide;
+
 export function refreshShowSlide(
     prev: ShowState,
     deck: ShowDeck,
@@ -389,13 +396,13 @@ export function refreshShowSlide(
     const { slide, nextImageUrl } = slideAt(deck, at);
 
     if (
-        sameSlideContent(prev.slide && scrubSlide(prev.slide), scrubSlide(slide)) &&
+        sameSlideContent(prev.slide && dmFree(prev.slide), dmFree(slide)) &&
         nextImageUrl === prev.nextImageUrl &&
         deck.title === prev.deckTitle
     )
         return null;
 
-    const { puzzle: _puzzle, ...rest } = prev;
+    const { puzzle: _puzzle, live: _live, ...rest } = prev;
 
     return {
         ...rest,
@@ -403,6 +410,7 @@ export function refreshShowSlide(
         slide,
         nextImageUrl,
         ...(puzzleKept(prev, slide) ?? puzzleFor(slide)),
+        ...liveKept(prev, slide),
         trail: nextTrail(prev.trail, slide),
         seq: prev.seq + 1,
     };

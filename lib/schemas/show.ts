@@ -17,6 +17,7 @@ import {
 import { battleAudioCommandSchema } from '@/lib/schemas/music';
 import {
     imageUrlSchema,
+    liveStrokeSchema,
     slideLayerSchema,
     slideLayersSchema,
 } from '@/lib/schemas/show-layers';
@@ -184,6 +185,25 @@ export const showCommandSchema = z.discriminatedUnion('action', [
         slideId: slideIdSchema,
     }),
     z.object({ action: z.literal('clearCover') }),
+]);
+
+export const showLiveCommandSchema = z.discriminatedUnion('action', [
+    z.object({
+        action: z.literal('layer'),
+        layerId: z.string().min(1).max(64),
+        on: z.boolean(),
+    }),
+    z.object({
+        action: z.literal('ink'),
+        slideId: slideIdSchema,
+        stroke: liveStrokeSchema,
+    }),
+    z.object({ action: z.literal('inkClear') }),
+]);
+
+export const showRouteCommandSchema = z.discriminatedUnion('action', [
+    ...showCommandSchema.options,
+    ...showLiveCommandSchema.options,
 ]);
 
 export const deckSceneSchema = z.object({

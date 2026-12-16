@@ -1,4 +1,9 @@
-import type { SlideLayer } from './show-layers';
+import type {
+    ShowLive,
+    ShowLiveCommand,
+    ShowLiveDelta,
+    SlideLayer,
+} from './show-layers';
 
 import type { BattleAudioCommand, BattleAudioState } from '@/types/audio';
 
@@ -140,6 +145,7 @@ export interface ShowState {
     world?: ShowWorld;
     puzzle?: PuzzleState;
     trail?: SlideTrailEntry[];
+    live?: ShowLive;
     seq: number;
 }
 
@@ -154,7 +160,8 @@ export type ShowCommand =
     | { action: 'world'; mapId: string; focusMarkerId?: string }
     | { action: 'worldOff' }
     | { action: 'setCover'; deckId: string; slideId: string }
-    | { action: 'clearCover' };
+    | { action: 'clearCover' }
+    | ShowLiveCommand;
 
 export interface ShowResponse {
     show: ShowState | null;
@@ -170,6 +177,8 @@ export interface ShowEvent {
     campaignId: string;
     show?: ShowState;
     seq: number;
+    baseSeq?: number;
+    delta?: ShowLiveDelta;
 }
 
 export interface SlideUploadRequest {

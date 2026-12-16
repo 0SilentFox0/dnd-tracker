@@ -130,3 +130,21 @@ export const EFFECT_INTENSITIES = [1, 2, 3] as const;
 export const ZONE_SHAPES = ['rect', 'ellipse', 'poly'] as const;
 
 export const ZONE_MIN_SPAN = 0.01;
+
+export const LIVE_STROKES_MAX = 40;
+
+export const LIVE_STROKE_POINTS_MAX = 256;
+
+export const EPHEMERAL_POINTS_MAX = 64;
+
+export const INK_CHUNK_MS = 160;
+
+export const LASER_FADE_MS = 1500;
+
+export const MARKER_PENDING_MS = 10_000;
+
+export const LAYER_EXIT_MS = { image: 300, reveal: 600 } as const;
+
+export const LIVE_INK_COLORS = ['gold', 'ember', 'azure'] as const;
+
+export const LASER_COLOR = 'ember';

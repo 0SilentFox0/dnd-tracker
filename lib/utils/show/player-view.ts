@@ -33,26 +33,29 @@ const sees = (slide: Slide, heroIds: readonly string[]) =>
 export const isRestricted = (show: ShowState | null): boolean =>
     !!show?.slide?.audience;
 
-export function scrubSlide(slide: Slide): Slide {
+export function scrubSlide(slide: Slide, flipped?: readonly string[]): Slide {
     const { notes: _notes, hidden: _hidden, ...rest } = slide;
 
-    return publicSlideFace(rest);
+    return publicSlideFace(rest, flipped);
 }
 
 export function toClientShow(show: ShowState): ShowState {
-    const { trail: _trail, ...client } = show;
+    const { trail: _trail, live, ...client } = show;
 
     return {
         ...client,
-        ...(client.slide && { slide: scrubSlide(client.slide) }),
+        ...(client.slide && { slide: scrubSlide(client.slide, live?.flipped) }),
+        ...(live?.ink.length && { live: { ink: live.ink } }),
         ...(client.cover && {
             cover: { ...client.cover, slide: scrubSlide(client.cover.slide) },
         }),
     };
 }
 
-const publicSlide = ({ audience: _audience, ...slide }: Slide): Slide =>
-    scrubSlide(slide);
+const publicSlide = (
+    { audience: _audience, ...slide }: Slide,
+    flipped?: readonly string[]
+): Slide => scrubSlide(slide, flipped);
 
 export function playerShowView(
     show: ShowState,
@@ -63,7 +66,9 @@ export function playerShowView(
     const current = show.slide;
 
     if (!current || sees(current, heroIds))
-        return current ? { ...client, slide: publicSlide(current) } : client;
+        return current
+            ? { ...client, slide: publicSlide(current, show.live?.flipped) }
+            : client;
 
     const trail = show.trail ?? [];
 
@@ -78,7 +83,7 @@ export function playerShowView(
         show.audio?.trackId &&
         skipped.some((s) => s.trackId === show.audio?.trackId);
 
-    const { puzzle: _puzzle, ...rest } = client;
+    const { puzzle: _puzzle, live: _live, ...rest } = client;
 
     return {
         ...rest,

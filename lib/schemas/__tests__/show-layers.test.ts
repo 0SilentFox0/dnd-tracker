@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { slideLayerSchema, slideLayersSchema } from '@/lib/schemas/show-layers';
+import {
+    liveStrokeSchema,
+    showEphemeralSchema,
+    slideLayerSchema,
+    slideLayersSchema,
+} from '@/lib/schemas/show-layers';
 
 const URL_ =
     'https://x.supabase.co/storage/v1/object/public/scene-slides/c1/o.webp';
@@ -218,5 +223,35 @@ describe('effect and reveal schema', () => {
 
         expect(slideLayerSchema.safeParse(reveal).success).toBe(false);
         expect(slideLayerSchema.safeParse({ ...reveal, zone }).success).toBe(true);
+    });
+});
+
+describe('live schemas', () => {
+    const pts = (n: number) => Array.from({ length: n * 2 }, () => 0.5);
+
+    it('caps a stored stroke at 256 points', () => {
+        const stroke = (n: number) => ({ id: 'stroke-001', color: 'gold', width: 'm', pts: pts(n) });
+
+        expect(liveStrokeSchema.safeParse(stroke(256)).success).toBe(true);
+        expect(liveStrokeSchema.safeParse(stroke(257)).success).toBe(false);
+    });
+
+    it('caps an ephemeral chunk at 64 points', () => {
+        const chunk = (n: number) => ({
+            type: 'ink',
+            slideId: 'slide-0001',
+            strokeId: 'stroke-001',
+            i: 0,
+            mode: 'laser',
+            color: 'ember',
+            width: 'm',
+            pts: pts(n),
+        });
+
+        expect(showEphemeralSchema.safeParse(chunk(64)).success).toBe(true);
+        expect(showEphemeralSchema.safeParse(chunk(65)).success).toBe(false);
+        expect(
+            showEphemeralSchema.safeParse({ type: 'strike', slideId: 'slide-0001', layerId: 'layer-001' }).success
+        ).toBe(true);
     });
 });

@@ -197,6 +197,7 @@
   "deckSlidesLimit": "У наборі вже {max} слайдів — оберіть інший набір",
   "deckLimit": "У кампанії вже {max} наборів — видаліть зайві",
   "slideNotFound": "Слайд не знайдено",
+  "slideLayerNotFound": "Шар слайда не знайдено",
   "slideFileInvalid": "Потрібна картинка WebP або JPEG до {maxMb} МБ",
   "showDeckEmpty": "У наборі немає слайдів",
   "showNotRunning": "Показ не запущено",

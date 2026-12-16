@@ -318,3 +318,53 @@ describe('layers in the public view', () => {
         expect(JSON.stringify(out)).not.toMatch(/Visible|secret-overlay|Traitor/);
     });
 });
+
+describe('live state in the client view', () => {
+    const manual = {
+        id: 'layer-man01',
+        type: 'image' as const,
+        start: 'manual' as const,
+        appear: 'none' as const,
+        box: { x: 0, y: 0, w: 0.2, h: 0.2 },
+        src: { kind: 'upload' as const, url: 'https://a/secret.webp' },
+    };
+
+    const stroke = { id: 'stroke-001', color: 'gold' as const, width: 'm' as const, pts: [0.1, 0.1, 0.2, 0.2] };
+
+    const state = (live?: ShowState['live'], audience?: string[]): ShowState => ({
+        ...base,
+        slide: { ...slide, layers: [manual], ...(audience && { audience }) },
+        trail: [{ slide: { id: 'slide-0000', imageUrl: 'https://a/0.webp' } }],
+        ...(live && { live }),
+    });
+
+    it('toClientShow applies flipped and never leaks it', () => {
+        const hidden = JSON.stringify(toClientShow(state({ ink: [], flipped: [] })));
+
+        expect(hidden).not.toContain('secret.webp');
+
+        const shown = toClientShow(state({ ink: [stroke], flipped: ['layer-man01'] }));
+
+        expect(JSON.stringify(shown)).toContain('secret.webp');
+        expect(JSON.stringify(shown)).not.toContain('flipped');
+        expect(shown.live).toEqual({ ink: [stroke] });
+    });
+
+    it('omits an empty live', () => {
+        expect(toClientShow(state({ ink: [], flipped: ['layer-man01'] })).live).toBeUndefined();
+    });
+
+    it('playerShowView keeps the flipped layer and drops live on a trail fallback', () => {
+        const live = { ink: [stroke], flipped: ['layer-man01'] };
+
+        const seen = playerShowView(state(live, ['h1']), ['h1']);
+
+        expect(JSON.stringify(seen)).toContain('secret.webp');
+        expect(JSON.stringify(seen)).not.toContain('flipped');
+
+        const fallback = playerShowView(state(live, ['h1']), ['h2']);
+
+        expect(fallback.live).toBeUndefined();
+        expect(JSON.stringify(fallback)).not.toContain('secret.webp');
+    });
+});

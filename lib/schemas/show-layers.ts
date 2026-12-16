@@ -4,10 +4,13 @@ import {
     APPEARS,
     DRAW_SHAPES_MAX,
     EFFECT_KINDS,
+    EPHEMERAL_POINTS_MAX,
     INK_COLORS,
     INK_WIDTHS,
     LAYER_NAME_MAX,
     LAYER_TEXT_MAX,
+    LIVE_STROKE_POINTS_MAX,
+    LIVE_STROKES_MAX,
     OVERLAY_REF_TYPES,
     POLY_POINTS_MAX,
     REVEAL_COVERS,
@@ -164,3 +167,33 @@ export const slideLayersSchema = z
                 message: 'show.validation.layersTooLarge',
             });
     });
+
+const slideRef = z.string().regex(/^[A-Za-z0-9_-]{8,64}$/);
+
+export const liveStrokeSchema = z.object({
+    ...inkBase,
+    pts: pts(2, LIVE_STROKE_POINTS_MAX),
+});
+
+export const storedShowLiveSchema = z.object({
+    ink: z.array(liveStrokeSchema).max(LIVE_STROKES_MAX),
+    flipped: z.array(idSchema).max(SLIDE_LAYERS_MAX).optional(),
+});
+
+export const showEphemeralSchema = z.discriminatedUnion('type', [
+    z.object({
+        type: z.literal('ink'),
+        slideId: slideRef,
+        strokeId: idSchema,
+        i: z.number().int().min(0).max(10_000),
+        mode: z.enum(['laser', 'marker']),
+        color: z.enum(INK_COLORS),
+        width: z.enum(INK_WIDTHS),
+        pts: pts(1, EPHEMERAL_POINTS_MAX),
+    }),
+    z.object({
+        type: z.literal('strike'),
+        slideId: slideRef,
+        layerId: idSchema,
+    }),
+]);

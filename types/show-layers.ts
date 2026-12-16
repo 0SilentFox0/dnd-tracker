@@ -96,3 +96,38 @@ export type ShapePatch = Partial<{
     color: InkColor;
     width: InkWidth;
 }>;
+
+export interface LiveStroke {
+    id: string;
+    color: InkColor;
+    width: InkWidth;
+    pts: number[];
+}
+
+export interface ShowLive {
+    ink: LiveStroke[];
+    flipped?: string[];
+}
+
+export type ShowLiveCommand =
+    | { action: 'layer'; layerId: string; on: boolean }
+    | { action: 'ink'; slideId: string; stroke: LiveStroke }
+    | { action: 'inkClear' };
+
+export type ShowLiveDelta =
+    | { type: 'layers'; layers: SlideLayer[] }
+    | { type: 'ink'; stroke: LiveStroke }
+    | { type: 'inkClear' };
+
+export type ShowEphemeral =
+    | {
+          type: 'ink';
+          slideId: string;
+          strokeId: string;
+          i: number;
+          mode: 'laser' | 'marker';
+          color: InkColor;
+          width: InkWidth;
+          pts: number[];
+      }
+    | { type: 'strike'; slideId: string; layerId: string };

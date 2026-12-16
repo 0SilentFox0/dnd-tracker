@@ -5,6 +5,7 @@ import {
     readSlides,
     saveDeckSchema,
     showCommandSchema,
+    showRouteCommandSchema,
     slideUploadRequestSchema,
 } from '@/lib/schemas/show';
 
@@ -428,5 +429,22 @@ describe('P6a slide fields', () => {
                 'show.validation.deckTooLarge'
             );
         });
+    });
+});
+
+describe('showRouteCommandSchema', () => {
+    const stroke = { id: 'stroke-001', color: 'gold', width: 'm', pts: [0.1, 0.1, 0.2, 0.2] };
+
+    it('accepts live actions that showCommandSchema rejects', () => {
+        for (const cmd of [
+            { action: 'layer', layerId: 'layer-001', on: true },
+            { action: 'ink', slideId: 'slide-0001', stroke },
+            { action: 'inkClear' },
+        ]) {
+            expect(showRouteCommandSchema.safeParse(cmd).success).toBe(true);
+            expect(showCommandSchema.safeParse(cmd).success).toBe(false);
+        }
+
+        expect(showRouteCommandSchema.safeParse({ action: 'next' }).success).toBe(true);
     });
 });

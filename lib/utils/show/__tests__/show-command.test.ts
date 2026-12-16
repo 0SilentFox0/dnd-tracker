@@ -337,7 +337,7 @@ describe('refreshShowSlide', () => {
         );
     });
 
-    it('public layer changes republish, manual-only layer changes do not', () => {
+    it('any layer change republishes, notes-only changes do not', () => {
         const mk = (layers: Slide['layers']): ShowDeck => ({
             ...deck,
             slides: [{ ...s(1), layers }, s(2, 't2'), s(3)],
@@ -351,10 +351,15 @@ describe('refreshShowSlide', () => {
             { id: 'layer-a001', type: 'drawing', start: 'auto', shapes: [] },
         ];
 
-        const live = refreshShowSlide(showing(0), mk(manual), at);
-
-        expect(live).toBeNull();
+        expect(refreshShowSlide(showing(0), mk(manual), at)).not.toBeNull();
         expect(refreshShowSlide(showing(0), mk(auto), at)).not.toBeNull();
+
+        const withNotes: ShowDeck = {
+            ...deck,
+            slides: [{ ...s(1), notes: 'n' }, s(2, 't2'), s(3)],
+        };
+
+        expect(refreshShowSlide(showing(0), withNotes, at)).toBeNull();
     });
 
     it('нічого не змінилося або інший набір — null', () => {
@@ -1343,5 +1348,79 @@ describe('text slides', () => {
 
             expect(refreshShowSlide(prev, hiddenOnly, ctx)).toBeNull();
         });
+    });
+});
+
+describe('live state lifecycle', () => {
+    const lv = (id: string, start: 'auto' | 'manual'): NonNullable<Slide['layers']>[number] => ({
+        id,
+        type: 'drawing',
+        start,
+        shapes: [],
+    });
+
+    const stroke = { id: 'stroke-001', color: 'gold' as const, width: 'm' as const, pts: [0.1, 0.1, 0.2, 0.2] };
+
+    const layeredDeck: ShowDeck = {
+        ...deck,
+        slides: [{ ...s(1), layers: [lv('layer-m001', 'manual'), lv('layer-a001', 'auto')] }, s(2), s(3)],
+    };
+
+    const live = (): ShowState => ({
+        ...showing(0),
+        slide: layeredDeck.slides[0],
+        live: { ink: [stroke], flipped: ['layer-m001', 'layer-gone'] },
+    });
+
+    const run = (cmd: Parameters<typeof applyShowCommand>[1], d = layeredDeck) =>
+        applyShowCommand(live(), cmd, { ...ctx, deck: d });
+
+    it('moving to another slide or reopening the same one drops live', () => {
+        const next = run({ action: 'next' });
+
+        expect(next.ok && next.value.live).toBeUndefined();
+
+        const reopen = run({ action: 'open', deckId: 'd1', slideId: 'slide-0001' });
+
+        expect(reopen.ok && reopen.value.live).toBeUndefined();
+    });
+
+    it('curtain, world and audio keep live', () => {
+        const curtain = run({ action: 'curtain', on: true });
+
+        expect(curtain.ok && curtain.value.live).toEqual(live().live);
+
+        const world = run({ action: 'world', mapId: 'm1' });
+
+        expect(world.ok && world.value.live).toEqual(live().live);
+
+        const play = run({ action: 'audio', command: { action: 'play', trackId: 't1' } });
+
+        expect(play.ok && play.value.live).toEqual(live().live);
+    });
+
+    it('end drops live', () => {
+        const ended = run({ action: 'end' });
+
+        expect(ended.ok && ended.value.live).toBeUndefined();
+    });
+
+    it('refresh keeps live for the same slide and prunes flipped ids', () => {
+        const refreshed = refreshShowSlide(live(), { ...layeredDeck, title: 'New' }, {
+            before: layeredDeck.slides,
+            now: 1,
+        });
+
+        expect(refreshed?.live).toEqual({ ink: [stroke], flipped: ['layer-m001'] });
+    });
+
+    it('refresh drops live when the shown slide was removed', () => {
+        const refreshed = refreshShowSlide(
+            live(),
+            { ...layeredDeck, slides: [s(2), s(3)] },
+            { before: layeredDeck.slides, now: 1 }
+        );
+
+        expect(refreshed?.live).toBeUndefined();
     });
 });

@@ -197,6 +197,7 @@
   "deckSlidesLimit": "The deck already has {max} slides — pick another deck",
   "deckLimit": "The campaign already has {max} decks — delete some",
   "slideNotFound": "Slide not found",
+  "slideLayerNotFound": "Slide layer not found",
   "slideFileInvalid": "A WebP or JPEG image up to {maxMb} MB is required",
   "showDeckEmpty": "The deck has no slides",
   "showNotRunning": "The show is not running",

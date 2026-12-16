@@ -23,3 +23,5 @@ export function reidLayers(
         }),
     }));
 }
+
+export const newStrokeId = () => token('k');
