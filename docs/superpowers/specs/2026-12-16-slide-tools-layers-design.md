@@ -1,4 +1,4 @@
-# Інструменти слайда й шари (P6a–P6e): дизайн
+# Інструменти слайда й шари (P6a–P6d): дизайн
 
 _2026-12-16, гілка `feat/show-redesign`. Рішення власника: `.superpowers/sdd/2026-12-16-show-redesign-plan/p6-decisions.md` (обовʼязкові, тут лише конкретизуються). Основа: план `docs/superpowers/plans/2026-12-16-show-redesign-plan.md` (P2 «пульт ведучого», сигнатури `ShowControlRail`/`ShowNowCard`/`ShowControlBar`), `docs/architecture/show.md`._
 
@@ -47,8 +47,7 @@ type DrawShape = { id: string; color: InkColor; width: InkWidth } & (
 
 type OverlaySource =
   | { kind: 'upload'; url: string }                                          // bucket scene-slides
-  | { kind: 'content'; url: string; ref: { type: OverlayRefType; id: string } } // знімок URL + посилання
-  | { kind: 'sticker'; id: string };                                         // URL із констант (P6e)
+  | { kind: 'content'; url: string; ref: { type: OverlayRefType; id: string } }; // знімок URL + посилання
 type OverlayRefType = 'character' | 'unit' | 'artifact' | 'acquaintance';
 type Appear = 'none' | 'fade' | 'slide-left' | 'slide-right' | 'slide-up' | 'zoom';
 
@@ -64,7 +63,6 @@ type SlideLayer = LayerBase & (
 
 - **Малюнок — це група фігур.** Шар `drawing` вмикається й вимикається цілим. Перо, фігури й текст додаються у вибраний шар малюнка, а якщо такого немає, створюється «Малюнок N».
 - **Вміст кампанії зберігаємо знімком URL плюс `ref`.** Рендеру не потрібен пошук (гравцям недоступні ДМ-маршрути). `ref` дає дію «Оновити з джерела» в інспекторі. Після копіювання кампанії `ref` може застаріти, але знімок URL далі показується.
-- **Наліпка зберігає лише `id`.** URL береться з `STICKERS` (P6e), тож перейменування файлу не ламає колоди. Невідомий `id` не рендериться.
 - **`reveal`:** «увімкнений» = зона закрита. `start: 'auto'` означає, що зона закрита з відкриття слайда (типовий fog-of-war), а відкриває її ДМ.
 
 ### 1.3 Ліміти (константи в `lib/constants/show.ts`)
@@ -103,7 +101,7 @@ type SlideLayer = LayerBase & (
 ```
 
 - Дії з шарами винесено в `lib/utils/show/layers/draft-layers.ts` (чисті функції). Редʼюсер лише делегує, тож `deck-draft.ts` лишається < 250 рядків.
-- **Файли колоди** (`lib/utils/show/deck-files.ts`): `slideImageUrls` збирає і `imageUrl`, і `src.url` шарів з `kind: 'upload'`. Тоді `persistSlideImages` (віддзеркалення зовнішніх URL), `removedSlideUrls`/`queueRemoved` (прибирання) і `urlsUsedElsewhere` (спільний URL після копіювання в іншу колоду) автоматично покривають накладки. URL `content` і `sticker` колоді не належать, тож ніколи не видаляються.
+- **Файли колоди** (`lib/utils/show/deck-files.ts`): `slideImageUrls` збирає і `imageUrl`, і `src.url` шарів з `kind: 'upload'`. Тоді `persistSlideImages` (віддзеркалення зовнішніх URL), `removedSlideUrls`/`queueRemoved` (прибирання) і `urlsUsedElsewhere` (спільний URL після копіювання в іншу колоду) автоматично покривають накладки. URL `content` колоді не належить, тож ніколи не видаляються.
 
 ## 2. Безпека гравців
 
@@ -228,7 +226,7 @@ useSlideFx(canvas: HTMLCanvasElement | null, effects: SlideFxEffect[], opts: { r
 
 ## 5. Редактор
 
-**Палітра інструментів** — вертикальний `HudToolbar` біля лівого краю полотна (за зразком `MapToolPalette`). Лише для слайдів-зображень і лише на ≥ 1024 px: у `SlideDialog` на телефоні шари тільки переглядаються (список, вмикання й видалення без малювання).
+**Палітра інструментів** — вертикальний `HudToolbar` біля лівого краю полотна (за зразком `MapToolPalette`). Лише для слайдів-зображень і лише на ≥ 1024 px: у `SlideDialog` на телефоні шари тільки переглядаються (список, вмикання й видалення без малювання; типове рішення, власник окремо не уточнював).
 
 | Інструмент | Клавіша (`e.code`) | Дія |
 |---|---|---|
@@ -240,7 +238,7 @@ useSlideFx(canvas: HTMLCanvasElement | null, effects: SlideFxEffect[], opts: { r
 | Гумка | `KeyE` | видаляє **цілу фігуру** під курсором (векторні дані, піксельного стирання немає) |
 | Зона ефекту | `KeyZ` | прямокутник, еліпс або полігон → поповер вибору `EffectKind` |
 | Зона приховування | `KeyH` | те саме → шар `reveal` |
-| Накладка | `KeyI` | `OverlayPickerDialog`: «Завантажити» / «Кампанія» / «Наліпки» (P6e) |
+| Накладка | `KeyI` | `OverlayPickerDialog`: «Завантажити» / «Кампанія» |
 
 - **Рядок стилю.** Для пера, фігур і тексту під палітрою зʼявляється `InkStyleBar`: 5 кольорів і 3 товщини.
 - **`Esc`** повертає до «Вибору» або знімає виділення.
@@ -294,21 +292,7 @@ useSlideFx(canvas: HTMLCanvasElement | null, effects: SlideFxEffect[], opts: { r
   - `useLiveInk({ mode, color, slideId, send })`: pointer, тротлінг, RDP;
   - `useShowEphemeral(campaignId, slideId)`: підписка на `show-ephemeral`, локальні штрихи, згасання.
 
-## 7. Бібліотека наліпок (P6e)
-
-- **Джерело — локальний FLUX.**
-  - **Чому не `react-icons/gi`.** game-icons.net — CC BY 3.0, а атрибуція на публічному екрані показу незручна. До того ж це одноколірні гліфи, а не «руни, печатки, стяги» з об'ємом.
-  - **Чому не наявні набори.** `public/fx/sprites` — це 5 FX-спрайтів. Grim-іконки — непрозорі картки під правила.
-  - **Конвеєр як у штампів мапи** (`scripts/assets/stamps`): `docs/assets/sticker-prompts/stickers.csv` → генерація FLUX schnell локально (як план заміни HOMM-іконок) → обрізка альфи (`slice.ts`) → `public/assets/stickers/<id>.webp` → згенерований `lib/constants/show/stickers-data.ts` (`{ id, category: 'rune' | 'seal' | 'banner' | 'frame' | 'mark', nameKey, file, aspect }`) + `--check` у тесті.
-- **Зберігання — `public/` (статика).**
-  - CDN Vercel кешує, а egress Supabase не витрачається.
-  - Колоди тримають лише `id`.
-  - Бюджет: ~40 наліпок × ≤ 60 KB ≈ 2.4 MB у репозиторії.
-  - Supabase storage не потрібен: наліпки не належать кампанії.
-- **Ліцензія.** Згенеровані локально зображення — власні. У `public/assets/stickers/LICENSES.md` пишемо модель і дату генерації (як `textures/LICENSES.md`), без сторонніх авторів.
-- **UI.** Вкладка «Наліпки» в `OverlayPickerDialog`: сітка за категоріями + `SearchInput` (`useSearch` за перекладеною назвою).
-
-## 8. Фази, файли, ризики, тести
+## 7. Фази, файли, ризики, тести
 
 Кожна фаза має окремий план і окреме злиття. Перед злиттям фази — `pnpm test:changed main`, eslint по теках, `pnpm cycles`, ratchet-и. Повний `pnpm test:run` — у P6b (переїзд погоди зачіпає бій) і в кінці P6d.
 
@@ -320,7 +304,7 @@ useSlideFx(canvas: HTMLCanvasElement | null, effects: SlideFxEffect[], opts: { r
 **P6b — модель шарів, редактор полотна, малювання, накладки.**
 - **Обсяг:** §1.2–1.4 для шарів `drawing` і `image` (`effect`/`reveal` — у P6c); читання шарів з відкиданням невалідних; `deck-files` з накладками; рендер кошиків 1, 3, 5 (+ обгортка, геометрія, поява); палітра (вибір, перо, фігури, текст, гумка, накладка); вкладка «Шари»; `useSlideUndo`; пошук вмісту кампанії; переїзд `weather` → `components/fx/weather` (без зміни поведінки бою).
 - **Файли:** `types/show-layers.ts`; `lib/schemas/show-layers.ts` (схема шарів; `lib/schemas/show.ts` імпортує її); `lib/utils/show/layers/{geometry,simplify,draft-layers,budget,visibility,ids}.ts`; `components/show/face/layers/{SlideLayers,ImageRectFrame,OverlayImage,DrawingSvg}.tsx`; `components/show/editor/canvas/{CanvasToolPalette,InkStyleBar,LayerEditSurface,SelectionHandles,TextShapeEditor}.tsx`; `components/show/editor/inspector/{LayerList,LayerRow,LayerProps}.tsx`; `components/show/editor/overlay/OverlayPickerDialog.tsx`; `lib/hooks/show/canvas/{useCanvasTools,useLayerEditing,useSlideUndo}.ts`; `lib/hooks/show/useShowMediaSearch.ts`; `lib/server/show/media-search.ts` + маршрут `show/media`.
-- **Тести:** `geometry` (contain/cover/focus → прямокутник, зворотне перетворення pointer → 0..1); `simplify` (RDP: прямі зводяться до двох точок, ліміт точок); схема (кожен ліміт, `SLIDE_LAYERS_BYTES`, `DECK_BYTES_MAX`, `readSlides` відкидає лише поганий шар); `draft-layers` (усі дії, `duplicate` перегенеровує id шарів); `deck-files` (URL накладки upload потрапляє в прибирання, content/sticker — ні); `useSlideUndo`, `useLayerEditing` (один dispatch на перетягування); `DrawingSvg` і `OverlayImage` (рендер, клас появи); `media-search` (лише з картинкою, лише своя кампанія); тести погоди бою проходять після переїзду.
+- **Тести:** `geometry` (contain/cover/focus → прямокутник, зворотне перетворення pointer → 0..1); `simplify` (RDP: прямі зводяться до двох точок, ліміт точок); схема (кожен ліміт, `SLIDE_LAYERS_BYTES`, `DECK_BYTES_MAX`, `readSlides` відкидає лише поганий шар); `draft-layers` (усі дії, `duplicate` перегенеровує id шарів); `deck-files` (URL накладки upload потрапляє в прибирання, content — ні); `useSlideUndo`, `useLayerEditing` (один dispatch на перетягування); `DrawingSvg` і `OverlayImage` (рендер, клас появи); `media-search` (лише з картинкою, лише своя кампанія); тести погоди бою проходять після переїзду.
 
 **P6c — ефекти й зони приховування.**
 - **Обсяг:** `effect` і `reveal` у схемі й редакторі (інструменти зон, поповер вибору ефекту, полігон); `createSlideFx`/`useSlideFx`, `smoke`, CSS `darkness`/`lightning`, маски `reveal`; reduced motion; «▶ Анімація» в редакторі; статичний рендер для мініатюр (без полотна).
@@ -332,17 +316,12 @@ useSlideFx(canvas: HTMLCanvasElement | null, effects: SlideFxEffect[], opts: { r
 - **Файли:** `lib/utils/show/layers/live.ts`; `app/api/campaigns/[id]/show/ephemeral/*`; `components/show/stage/live/{ShowLayerPanel,LiveInkBar,LiveInkSurface,LiveInkSvg}.tsx`; `lib/hooks/show/live/{useShowLive,useLiveInk,useShowEphemeral}.ts`; `lib/pusher/channels.ts` (`SHOW_EPHEMERAL_EVENT`).
 - **Тести:** `applyLiveCommand` (flip/unflip, FIFO-ліміт, невідомий шар → помилка, `seq + 1`); `applyLiveDelta` + `mergeShowEvent` (збіг `baseSeq` → дельта, розбіжність → інвалідація); `moveTo` скидає `live`, `curtain` зберігає, `refreshShowSlide` чистить `flipped`; `publicSlideFace` (дельта `layers` після ввімкнення несе опис, публічний стан до того — ні; `flipped` не йде клієнтам); запобіжник 8000 байт; хендлер `ephemeral` (гравець → 403, ліміт); `useShowEphemeral` (згасання лазера, заміна за `strokeId`, чужий `slideId` відкинуто); клавіші 1–9 / L / M / X.
 
-**P6e — наліпки.**
-- **Обсяг:** конвеєр і ассети (§7), `STICKERS`, вкладка в пікері, рендер `src.kind === 'sticker'`.
-- **Тести:** `stickers-data --check`, кожен `file` існує, невідомий `id` не рендериться.
-
 **Що перевикористовуємо:**
 - рендер і мініатюри: `SlideFace`, `SlideCaption`, `useSlideLayers`, `OptimizedImage`, `SlideThumb`;
 - хуки: `usePointerDrag`, `useUndoStack`, `useReducedMotion`, `useShowKeys`, `useShowControl`, `useSlideUpload`, `useSearch`;
 - UI-кіт: `HudToolbar`, `HudToggleChip`, `HudSegmented`, `HudTabs`, `ActionsMenu`, `ResponsiveDialog`, `SwitchField`, `SearchInput`;
 - погода й canvas: `WEATHER_EFFECTS` (з переїздом), `fitCanvas`, `ticker`;
 - шаблони: `searchScenarioMentions` (для пошуку медіа), `persistSlideImages`/`urlsUsedElsewhere`, `checkRateLimit`;
-- конвеєр штампів (`scripts/assets/stamps`).
 
 Нове пишемо лише там, де аналогів немає: геометрія зображення, RDP (наявного немає), редактор векторних шарів, живий стан і ефемерний канал.
 
@@ -352,11 +331,11 @@ useSlideFx(canvas: HTMLCanvasElement | null, effects: SlideFxEffect[], opts: { r
 - **`props-budget`.** Пропси групуються (`{ slide, live, variant, motion }`, `actions`, `tool`).
 - **`raw-controls`.** Кнопки — `HudButton`/`HudIconButton`. Поверхня полотна — `div`/`svg` з pointer-обробниками, не `<button>`.
 - **`ui-scale`.** Розміри тексту на сцені — CSS `clamp` у `show-stage.css` (задокументований виняток). Кольори чорнила — змінні `--ink-*` там же, незалежні від палітри, як `--stage-ink`. У TSX hex немає.
-- **i18n.** Ключі `show.{slideMenu,look,layers,tools,effects,live,stickers}.*` в обох мовах і `show.validation.*` для нових refine. Кирилиці в коді немає.
+- **i18n.** Ключі `show.{slideMenu,look,layers,tools,effects,live}.*` в обох мовах і `show.validation.*` для нових refine. Кирилиці в коді немає.
 - **Літерали систем.** Ядро не згадує системи; перевірок `kind` систем немає.
 - **`ui-layers`.** `fx` не імпортує `@/types/show*`: рендерер отримує нейтральні типи (`ParticleKind`, `Path2DSource`), а відображення `EffectKind → ParticleKind` живе в `components/show/face/layers`.
 - **`whatsNew`.** Запис у P6a, P6c і P6d (P6b іде разом з P6c, якщо зливаються поспіль) + ключі в `messages/*/whatsNew.json`.
-- **Egress.** Шари збільшують GET колоди й `/show`: типово < 5 KB, гірший випадок 48 KB на слайд. Списки колод (`SlideDeckSummary`) шарів не містять. Наліпки йдуть зі статики.
+- **Egress.** Шари збільшують GET колоди й `/show`: типово < 5 KB, гірший випадок 48 KB на слайд. Списки колод (`SlideDeckSummary`) шарів не містять.
 - **Спільні компоненти.** `ScenarioShowDock` і мініатюри отримують лише опційні пропси. Мініатюри рендерять шари статично (без полотна й анімацій), щоб кіноплівка на 100 слайдів не запускала 100 тікерів.
 
 **Перевірка в браузері** (кінець кожної фази, через субагента Sonnet, ДМ + гравець одночасно, tavern/parchment, uk/en, 1280/1920/390):
@@ -364,3 +343,11 @@ useSlideFx(canvas: HTMLCanvasElement | null, effects: SlideFxEffect[], opts: { r
 - P6b: малювання й накладки, undo, збереження, 409.
 - P6c: ефекти на 1920 без падіння fps (Performance), reduced motion.
 - P6d: перемикачі, лазер і маркер у гравця з затримкою < 0.5 с, заміна слайда скидає розмітку, вирізаний портрет відсутній у відповіді `/show` до ввімкнення.
+
+## 8. Рішення власника (2026-12-16)
+
+1. **Зони `reveal`.** Достатньо візуального приховування. Витік через devtools прийнятий; підказка в редакторі про ручну накладку для справжніх таємниць лишається (§2).
+2. **Прихований слайд.** Якщо ДМ відкрив його явно, гравці його бачать. `hidden` лише змушує «Далі/Назад» його пропускати.
+3. **Лазер і маркер.** Живі штрихи йдуть через серверне реле (як у §3), а не через client events Pusher.
+4. **Наліпок немає.** Бібліотеку наліпок скасовано повністю: фази P6e, джерела накладок `sticker`, `id` наліпок у моделі даних, ассетів і ліцензій. Джерела накладок: завантаження й вміст кампанії.
+5. **Полотно на телефонах (типове рішення, окремо не питали).** Малювання й редагування шарів лише від 1024 px; на телефоні шари можна переглядати, вмикати й видаляти.
