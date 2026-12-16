@@ -7,7 +7,7 @@ import { SlideDialog } from '../editor/SlideDialog';
 vi.mock('@/components/common/entity/OptimizedImage', () => ({
     OptimizedImage: () => null,
 }));
-vi.mock('../editor/TrackPicker', () => ({ TrackPicker: () => null }));
+vi.mock('@/components/music/TrackPicker', () => ({ TrackPicker: () => null }));
 
 vi.mock('@/lib/hooks/characters', () => ({
     useCharacterRoster: () => ({

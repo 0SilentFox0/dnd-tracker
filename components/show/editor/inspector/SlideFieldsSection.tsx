@@ -4,10 +4,10 @@ import { useTranslations } from 'next-intl';
 
 import { AudiencePicker } from '../AudiencePicker';
 import { PuzzlePreview } from '../PuzzlePreview';
-import { TrackPicker } from '../TrackPicker';
 import type { Fields } from './slide-fields';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { TrackPicker } from '@/components/music/TrackPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

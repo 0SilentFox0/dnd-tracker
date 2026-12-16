@@ -2,8 +2,9 @@
 
 import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, Search } from 'lucide-react';
 
+import { AUDIO_SKIN } from '@/components/audio/hud-skin';
 import { HudButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
 import { SEARCH_DEBOUNCE_MS, useDebouncedValue } from '@/lib/hooks/common';
@@ -26,8 +27,9 @@ function Row({
             aria-pressed={selected}
             onClick={onClick}
             className={cn(
-                'w-full rounded-sm px-2 py-1.5 text-left text-sm text-hud-bone hover:bg-white/10',
-                selected && 'bg-hud-panel-2 text-hud-accent-fg'
+                AUDIO_SKIN.row,
+                'block w-full',
+                selected && AUDIO_SKIN.rowCurrent
             )}
         >
             {children}
@@ -64,15 +66,23 @@ export function TrackPicker({
 
     return (
         <div className="space-y-2">
-            <Input
-                aria-label={t('search')}
-                placeholder={t('search')}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-            />
+            <div className="relative flex items-center">
+                <Search
+                    aria-hidden
+                    className="pointer-events-none absolute left-3 size-4 text-hud-muted"
+                />
+                <Input
+                    type="search"
+                    aria-label={t('search')}
+                    placeholder={t('search')}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    className={AUDIO_SKIN.field}
+                />
+            </div>
             <div
                 className={cn(
-                    'max-h-56 overflow-y-auto rounded-sm border border-hud-rule p-1',
+                    'max-h-56 overflow-y-auto rounded-sm border border-hud-rule',
                     listClassName
                 )}
             >
@@ -84,13 +94,14 @@ export function TrackPicker({
                 </Row>
                 {groups.map((group) => (
                     <div key={group.name}>
-                        <p className="px-2 pt-2 text-xs text-hud-muted uppercase">
-                            {group.name}
-                        </p>
+                        <p className={AUDIO_SKIN.group}>{group.name}</p>
                         {group.tracks.map((track) => (
                             <div
                                 key={track.id}
-                                className="flex items-center gap-1"
+                                className={cn(
+                                    'flex items-center gap-1',
+                                    AUDIO_SKIN.separator
+                                )}
                             >
                                 <HudButton
                                     type="button"
@@ -99,7 +110,7 @@ export function TrackPicker({
                                         preview.playingId === track.id
                                     }
                                     className={cn(
-                                        'shrink-0 rounded-sm p-1.5 text-hud-bone hover:bg-white/10',
+                                        AUDIO_SKIN.edit,
                                         preview.failedId === track.id &&
                                             'text-destructive'
                                     )}

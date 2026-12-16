@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TrackPicker } from '../TrackPicker';
 
+import { AUDIO_SKIN } from '@/components/audio/hud-skin';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import music from '@/messages/uk/music.json';
 import show from '@/messages/uk/show.json';
@@ -50,5 +51,18 @@ describe('TrackPicker', () => {
 
         expect(toggle).toHaveBeenCalled();
         expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('uses the battle playlist skin for the current row', () => {
+        render(
+            <NextIntlClientProvider locale="uk" messages={{ music, show }}>
+                <TrackPicker campaignId="c" value="t1" onChange={vi.fn()} />
+            </NextIntlClientProvider>
+        );
+
+        const row = screen.getByRole('button', { name: 'Таверна', pressed: true });
+
+        expect(row.className).toContain(AUDIO_SKIN.rowCurrent);
+        expect(screen.getByRole('searchbox').className).toContain('pl-9');
     });
 });

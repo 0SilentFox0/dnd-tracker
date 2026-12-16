@@ -7,7 +7,7 @@ import { SlideInspector } from '../SlideInspector';
 vi.mock('@/components/common/entity/OptimizedImage', () => ({
     OptimizedImage: () => null,
 }));
-vi.mock('../../TrackPicker', () => ({ TrackPicker: () => null }));
+vi.mock('@/components/music/TrackPicker', () => ({ TrackPicker: () => null }));
 vi.mock('../../AudiencePicker', () => ({ AudiencePicker: () => null }));
 vi.mock('../../inspector/LayerList', () => ({ LayerList: () => null }));
 

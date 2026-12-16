@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { ActionFormProps } from './types';
 
 import { HudToggleChip } from '@/components/hud';
-import { TrackPicker } from '@/components/show/editor/TrackPicker';
+import { TrackPicker } from '@/components/music/TrackPicker';
 
 export function AudioAction({
     action,
