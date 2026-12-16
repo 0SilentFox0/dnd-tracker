@@ -70,7 +70,19 @@
   },
   "workspace": {
     "removed": "Slide removed",
-    "undo": "Undo"
+    "undo": "Undo",
+    "thumbMenu": "Slide actions",
+    "dropHere": "Drop images to add slides",
+    "unsaved": "Unsaved changes",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "counter": "{index} / {count}",
+    "inspectorEmpty": "Select a slide to edit it",
+    "add": "Add",
+    "byUrl": "By link",
+    "filmstrip": "Slides",
+    "urlTitle": "Add by link",
+    "unnamed": "Untitled deck"
   },
   "addSlides": {
     "partial": "Added {added} of {picked}: a deck holds at most {max} slides",

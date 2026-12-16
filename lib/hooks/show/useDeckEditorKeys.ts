@@ -1,0 +1,57 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+import { chordBlocked } from '@/lib/hooks/common/shortcut-guard';
+
+export interface DeckEditorKeyActions {
+    step(dir: -1 | 1): void;
+    move(dir: -1 | 1): void;
+    remove(): void;
+    save(): void;
+}
+
+export function useDeckEditorKeys(actions: DeckEditorKeyActions): void {
+    const latest = useRef(actions);
+
+    useEffect(() => {
+        latest.current = actions;
+    });
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (chordBlocked(e) || (e.target as HTMLElement | null)?.closest?.('[role="menu"]'))
+                return;
+
+            const { step, move, remove, save } = latest.current;
+
+            const mod = e.ctrlKey || e.metaKey;
+
+            if (mod && !e.altKey && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+
+                return save();
+            }
+
+            if (mod || e.shiftKey) return;
+
+            const dir =
+                e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+
+            if (dir) {
+                e.preventDefault();
+
+                return e.altKey ? move(dir) : step(dir);
+            }
+
+            if (!e.altKey && (e.key === 'Delete' || e.key === 'Backspace')) {
+                e.preventDefault();
+                remove();
+            }
+        };
+
+        window.addEventListener('keydown', onKey);
+
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
+}

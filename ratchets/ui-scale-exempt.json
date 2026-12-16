@@ -37,7 +37,6 @@
     "components/onboarding/OnboardingHint.tsx": 1,
     "components/profile/ProfileAccountActions.tsx": 2,
     "components/quests/QuestListItem.tsx": 1,
-    "components/show/editor/SlideGrid.tsx": 1,
     "components/show/stage/FullscreenButton.tsx": 1,
     "components/soundboard/library/PresetEditor.tsx": 1,
     "components/spells/book/LevelBookmarks.tsx": 1,

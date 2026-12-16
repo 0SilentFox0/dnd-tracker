@@ -1,0 +1,119 @@
+'use client';
+
+import type { Ref } from 'react';
+import { useTranslations } from 'next-intl';
+import { ChevronLeft, ChevronRight, Music, Puzzle, Trash2 } from 'lucide-react';
+
+import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
+import { HudButton } from '@/components/hud';
+import { SlideThumb } from '@/components/show/SlideThumb';
+import { cn } from '@/lib/utils';
+import type { Slide } from '@/types/show';
+
+export function SlideFilmstripThumb({
+    slide,
+    index,
+    position,
+    actions,
+    scrollRef,
+}: {
+    slide: Slide;
+    index: number;
+    position: { selected: boolean; first: boolean; last: boolean };
+    actions: {
+        select(id: string): void;
+        move(id: string, dir: -1 | 1): void;
+        remove(id: string): void;
+    };
+    scrollRef?: Ref<HTMLLIElement>;
+}) {
+    const t = useTranslations('show');
+
+    const { selected, first, last } = position;
+
+    return (
+        <li ref={scrollRef} className="relative w-40 shrink-0">
+            <HudButton
+                aria-label={t('slide', { index: index + 1 })}
+                aria-current={selected || undefined}
+                onClick={() => actions.select(slide.id)}
+                className={cn(
+                    'relative block aspect-video w-full overflow-hidden rounded-lg border bg-black',
+                    selected
+                        ? 'border-hud-accent ring-1 ring-hud-accent'
+                        : 'border-hud-rule'
+                )}
+            >
+                <SlideThumb
+                    slide={slide}
+                    width={320}
+                    height={180}
+                    className="size-full object-contain"
+                    label
+                />
+                <span
+                    className={cn(
+                        'absolute top-1 left-1 rounded-sm px-1.5 text-xs',
+                        selected
+                            ? 'bg-hud-accent text-hud-accent-ink'
+                            : 'bg-hud-panel text-hud-bone'
+                    )}
+                >
+                    {index + 1}
+                </span>
+                {slide.kind === 'puzzle' && (
+                    <span
+                        aria-label={t('grid.puzzle')}
+                        className="absolute bottom-1 left-1 rounded-sm bg-hud-panel p-0.5 text-hud-ink"
+                    >
+                        <Puzzle className="size-3.5" />
+                    </span>
+                )}
+                {slide.trackId && (
+                    <span
+                        aria-label={t('grid.hasTrack')}
+                        className="absolute bottom-1 right-1 rounded-sm bg-hud-panel p-0.5 text-hud-ink"
+                    >
+                        <Music className="size-3.5" />
+                    </span>
+                )}
+            </HudButton>
+            <div className="absolute top-0.5 right-0.5">
+                <ActionsMenu
+                    label={t('workspace.thumbMenu')}
+                    triggerSize="icon"
+                    triggerClassName="size-7 bg-hud-panel"
+                    actions={[
+                        {
+                            label: t('grid.moveLeft'),
+                            icon: ChevronLeft,
+                            disabled: first,
+                            onSelect: () => actions.move(slide.id, -1),
+                        },
+                        {
+                            label: t('grid.moveRight'),
+                            icon: ChevronRight,
+                            disabled: last,
+                            onSelect: () => actions.move(slide.id, 1),
+                        },
+                        {
+                            label: t('grid.remove'),
+                            icon: Trash2,
+                            destructive: true,
+                            separatorBefore: true,
+                            onSelect: () => actions.remove(slide.id),
+                        },
+                    ]}
+                />
+            </div>
+            {slide.title && (
+                <p
+                    className="mt-1 truncate text-xs text-hud-bone"
+                    title={slide.title}
+                >
+                    {slide.title}
+                </p>
+            )}
+        </li>
+    );
+}

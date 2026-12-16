@@ -2,6 +2,7 @@ export { showKeys } from './keys';
 export { writeShowSnapshot } from './show-snapshot';
 export { type BattleLaunch, useBattleLaunch } from './useBattleLaunch';
 export { useDeckEditor } from './useDeckEditor';
+export { useDeckEditorKeys } from './useDeckEditorKeys';
 export { useDeck, useDeckMutations, useDecks, useDeckScene } from './useDecks';
 export { useDeckWorkspace } from './useDeckWorkspace';
 export { useGenerateSlide } from './useGenerateSlide';

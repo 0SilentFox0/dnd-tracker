@@ -1,7 +1,7 @@
 {
   "2026-12-16-show-redesign": {
     "title": "Cinematic show stage",
-    "body": "The show stage is now full screen for players: controls fade out when idle and slides crossfade smoothly."
+    "body": "The show stage is now full screen for players: controls fade out when idle and slides crossfade smoothly. The DM deck editor is a workspace: a live slide canvas, an inspector, a filmstrip with drag-in images, keyboard shortcuts and undo for deleted slides."
   },
   "2026-12-16-battle-hud-frames": {
     "title": "New battle interface",
