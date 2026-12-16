@@ -9,7 +9,7 @@ import {
     screen,
     within,
 } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 
@@ -26,6 +26,9 @@ const wrapper = ({ children }: { children: ReactNode }) => (
         <ConfirmProvider>{children}</ConfirmProvider>
     </QueryClientProvider>
 );
+
+// ConfirmProvider loads the dialog via next/dynamic; a cold import under load outlasts findBy's 1s
+beforeAll(() => import('@/components/ui/responsive-dialog'));
 
 afterEach(cleanup);
 
