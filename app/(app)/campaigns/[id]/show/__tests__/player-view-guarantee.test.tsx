@@ -239,3 +239,59 @@ describe('player payloads never carry switched-off layers', () => {
         expect(JSON.stringify(toClientShow(full).cover)).toContain('visible.webp');
     });
 });
+
+describe('player payloads follow live layer toggles', () => {
+    const url = 'https://x.supabase.co/secret-overlay.webp';
+
+    const deck = {
+        id: 'd1',
+        title: 'T',
+        slides: [
+            {
+                id: 'slide-0001',
+                imageUrl: 'https://x.supabase.co/a.webp',
+                layers: [
+                    {
+                        id: 'layer-secret',
+                        type: 'image' as const,
+                        start: 'manual' as const,
+                        appear: 'fade' as const,
+                        box: { x: 0.1, y: 0.1, w: 0.3, h: 0.3 },
+                        src: { kind: 'upload' as const, url },
+                    },
+                ],
+            },
+        ],
+    };
+
+    const run = (
+        prev: Parameters<typeof applyShowCommand>[0],
+        cmd: Parameters<typeof applyShowCommand>[1]
+    ) => {
+        const res = applyShowCommand(prev, cmd, { now: 1, library: [], deck });
+
+        if (!res.ok) throw new Error(res.message);
+
+        return res.value;
+    };
+
+    it('hides a manual overlay until layer on and never serializes flipped', () => {
+        const opened = run(null, { action: 'open', deckId: 'd1' });
+
+        for (const view of [toClientShow, (s: typeof opened) => playerShowView(s, ['h1'])]) {
+            const json = JSON.stringify(view(opened));
+
+            expect(json).not.toContain(url);
+            expect(json).not.toContain('layer-secret');
+        }
+
+        const shown = run(opened, { action: 'layer', layerId: 'layer-secret', on: true });
+
+        for (const view of [toClientShow, (s: typeof shown) => playerShowView(s, ['h1'])]) {
+            const json = JSON.stringify(view(shown));
+
+            expect(json).toContain(url);
+            expect(json).not.toContain('flipped');
+        }
+    });
+});

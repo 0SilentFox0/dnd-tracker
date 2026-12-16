@@ -1451,6 +1451,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'planned',
     },
     {
+        route: 'campaigns/[id]/show/ephemeral',
+        methods: ['POST'],
+        task: 0,
+        adapter: 'DM-only live relay without assistant adapter',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/show/media',
         methods: ['GET'],
         task: 0,

@@ -13,6 +13,7 @@ import {
     storedShowWorldSchema,
     storedSlideTrailSchema,
 } from '@/lib/schemas/show';
+import { storedShowLiveSchema } from '@/lib/schemas/show-layers';
 import { isRestricted, toClientShow } from '@/lib/utils/show/player-view';
 import {
     withoutBattle,
@@ -20,6 +21,7 @@ import {
 } from '@/lib/utils/show/show-command';
 import type { BattleAudioState } from '@/types/audio';
 import type { PuzzleState, ShowEvent, ShowState, Slide } from '@/types/show';
+import type { ShowLive, ShowLiveDelta } from '@/types/show-layers';
 
 const SHOW_SELECT = {
     deckId: true,
@@ -37,18 +39,23 @@ const SHOW_SELECT = {
 
 type ShowRow = Prisma.CampaignShowGetPayload<{ select: typeof SHOW_SELECT }>;
 
-type StoredSlide = Slide & { puzzleState?: PuzzleState };
+type StoredSlide = Slide & { puzzleState?: PuzzleState; liveState?: unknown };
 
-/** Puzzle state lives inside the slide JSONB under `puzzleState` (the slide `puzzle` holds the slicing params). */
+/** Puzzle and live state live inside the slide JSONB under `puzzleState` / `liveState` (the slide `puzzle` holds the slicing params). */
 function splitSlide(raw: unknown): {
     slide: Slide | null;
     puzzle?: PuzzleState;
+    live?: ShowLive;
 } {
     if (!raw) return { slide: null };
 
-    const { puzzleState, ...slide } = raw as StoredSlide;
+    const { puzzleState, liveState, ...slide } = raw as StoredSlide;
 
-    return { slide, ...(puzzleState ? { puzzle: puzzleState } : {}) };
+    return {
+        slide,
+        ...(puzzleState ? { puzzle: puzzleState } : {}),
+        ...optionalField('live', storedShowLiveSchema, liveState),
+    };
 }
 
 function optionalField<K extends string, T>(
@@ -70,7 +77,7 @@ function optionalField<K extends string, T>(
 }
 
 export function toShowState(row: ShowRow): ShowState {
-    const { slide, puzzle } = splitSlide(row.slide);
+    const { slide, puzzle, live } = splitSlide(row.slide);
 
     return {
         deckId: row.deckId,
@@ -83,6 +90,7 @@ export function toShowState(row: ShowRow): ShowState {
         ...(row.curtain ? { curtain: true as const } : {}),
         ...optionalField('world', storedShowWorldSchema, row.world),
         ...(puzzle ? { puzzle } : {}),
+        ...(live ? { live } : {}),
         ...(Array.isArray(row.trail) && row.trail.length > 0
             ? optionalField('trail', storedSlideTrailSchema, row.trail)
             : {}),
@@ -122,9 +130,11 @@ export async function writeShowState(
         deckId: next.deckId,
         deckTitle: next.deckTitle,
         slide: json(
-            next.slide && next.puzzle
-                ? { ...next.slide, puzzleState: next.puzzle }
-                : next.slide
+            next.slide && {
+                ...next.slide,
+                ...(next.puzzle && { puzzleState: next.puzzle }),
+                ...(next.live && { liveState: next.live }),
+            }
         ),
         nextImageUrl: next.nextImageUrl,
         audio: json(next.audio),
@@ -155,24 +165,39 @@ export async function writeShowState(
     return count === 1;
 }
 
+const fitsInline = (value: unknown) =>
+    Buffer.byteLength(JSON.stringify(value), 'utf8') <= SHOW_EVENT_INLINE_MAX;
+
+function showEventOf(
+    campaignId: string,
+    show: ShowState,
+    live?: { baseSeq: number; delta: ShowLiveDelta }
+): ShowEvent {
+    const signal: ShowEvent = { campaignId, seq: show.seq };
+
+    if (isRestricted(show)) return signal;
+
+    if (live) {
+        const event: ShowEvent = { ...signal, ...live };
+
+        return fitsInline(event) ? event : signal;
+    }
+
+    const client = toClientShow(show);
+
+    return fitsInline(client) ? { ...signal, show: client } : signal;
+}
+
 /** Call from after(): Pusher must not delay the response. */
 export function publishShow(
     campaignId: string,
     show: ShowState,
-    options: { strict?: boolean } = {}
+    options: {
+        strict?: boolean;
+        delta?: { baseSeq: number; delta: ShowLiveDelta };
+    } = {}
 ): Promise<void> {
-    const client = toClientShow(show);
-
-    const inline =
-        !isRestricted(show) &&
-        Buffer.byteLength(JSON.stringify(client), 'utf8') <=
-            SHOW_EVENT_INLINE_MAX;
-
-    const event: ShowEvent = {
-        campaignId,
-        seq: show.seq,
-        ...(inline && { show: client }),
-    };
+    const event = showEventOf(campaignId, show, options.delta);
 
     if (options.strict)
         return pusherServer
