@@ -114,12 +114,12 @@ export const PLAN_PRICES: Record<
     Record<BillingInterval, Record<PriceCurrency, number>>
 > = {
     hero: {
-        month: { eur: 599, usd: 599, pln: 2599 },
-        year: { eur: 5900, usd: 5900, pln: 24900 },
-    },
-    legend: {
         month: { eur: 1199, usd: 1199, pln: 4999 },
         year: { eur: 11900, usd: 11900, pln: 49900 },
+    },
+    legend: {
+        month: { eur: 1999, usd: 1999, pln: 8499 },
+        year: { eur: 19900, usd: 19900, pln: 84900 },
     },
 };
 
