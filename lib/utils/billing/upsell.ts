@@ -2,18 +2,21 @@ export const SUBSCRIPTION_HREF = '/settings/subscription';
 
 export const PLAN_UPSELL_EVENT = 'plan-upsell';
 
+declare global {
+    interface WindowEventMap {
+        'plan-upsell': CustomEvent<string>;
+    }
+}
+
 const GATE_KEYS = ['errors.planLimit', 'errors.planFeature'];
 
-export const isPlanGateError = (errorKey: unknown): boolean =>
-    typeof errorKey === 'string' && GATE_KEYS.includes(errorKey);
+export function planGate(body: unknown): { message?: string } | null {
+    if (typeof body !== 'object' || body === null) return null;
 
-export function planGateMessage(body: unknown): string | null {
-    const { errorKey, error } = (body ?? {}) as {
-        errorKey?: unknown;
-        error?: unknown;
-    };
+    const { errorKey, error } = body as Record<string, unknown>;
 
-    if (!isPlanGateError(errorKey)) return null;
+    if (typeof errorKey !== 'string' || !GATE_KEYS.includes(errorKey))
+        return null;
 
-    return typeof error === 'string' ? error : '';
+    return typeof error === 'string' ? { message: error } : {};
 }

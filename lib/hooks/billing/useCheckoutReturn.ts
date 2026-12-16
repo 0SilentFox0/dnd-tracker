@@ -1,26 +1,36 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { billingKeys } from './keys';
 
 export type CheckoutReturn = 'success' | 'cancel' | null;
 
+const parse = (value: string | null): CheckoutReturn =>
+    value === 'success' || value === 'cancel' ? value : null;
+
 export function useCheckoutReturn(): CheckoutReturn {
-    const value = useSearchParams().get('checkout');
+    const params = useSearchParams();
+
+    const pathname = usePathname();
+
+    const router = useRouter();
 
     const qc = useQueryClient();
 
-    const result: CheckoutReturn =
-        value === 'success' || value === 'cancel' ? value : null;
+    const [result] = useState(() => parse(params.get('checkout')));
+
+    useEffect(() => {
+        if (params.has('checkout')) router.replace(pathname, { scroll: false });
+    }, [params, pathname, router]);
 
     useEffect(() => {
         if (result !== 'success') return;
 
         const refetch = () =>
-            void qc.invalidateQueries({ queryKey: billingKeys.all });
+            void qc.invalidateQueries({ queryKey: billingKeys.all() });
 
         refetch();
 

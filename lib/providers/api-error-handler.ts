@@ -1,5 +1,5 @@
 import type { ApiErrorPayload } from '@/lib/api/client';
-import { PLAN_UPSELL_EVENT, planGateMessage } from '@/lib/utils/billing/upsell';
+import { PLAN_UPSELL_EVENT, planGate } from '@/lib/utils/billing/upsell';
 
 let redirecting = false;
 
@@ -12,11 +12,13 @@ export function handleApiError({ status, message, url, body }: ApiErrorPayload) 
 
     console.error('[API Error]', status, url, message);
 
-    const gate = status === 403 ? planGateMessage(body) : null;
+    const gate = status === 403 ? planGate(body) : null;
 
-    if (gate !== null)
+    if (gate)
         window.dispatchEvent(
-            new CustomEvent(PLAN_UPSELL_EVENT, { detail: gate || message })
+            new CustomEvent(PLAN_UPSELL_EVENT, {
+                detail: gate.message || message,
+            })
         );
 
     if (

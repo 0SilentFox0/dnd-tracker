@@ -1,4 +1,4 @@
 export const billingKeys = {
-    all: ['billing'] as const,
-    me: ['billing', 'me'] as const,
+    all: () => ['billing'] as const,
+    me: () => ['billing', 'me'] as const,
 };

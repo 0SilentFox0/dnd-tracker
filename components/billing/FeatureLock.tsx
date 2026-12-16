@@ -32,7 +32,7 @@ export function FeatureLock({
                     {t('link')}
                 </Link>
             </p>
-            <div inert aria-disabled="true" className="space-y-6 opacity-50">
+            <div inert className="space-y-6 opacity-50">
                 {children}
             </div>
         </div>

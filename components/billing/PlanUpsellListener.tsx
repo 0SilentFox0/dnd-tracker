@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -14,17 +14,17 @@ export function PlanUpsellListener() {
 
     const router = useRouter();
 
+    const open = useRef(false);
+
     useEffect(() => {
-        let open = false;
+        const onUpsell = (event: CustomEvent<string>) => {
+            if (open.current) return;
 
-        const onUpsell = (event: Event) => {
-            if (open) return;
-
-            open = true;
+            open.current = true;
 
             void confirm({
                 title: t('planUpsell.title'),
-                description: (event as CustomEvent<string>).detail,
+                description: event.detail,
                 confirmLabel: t('planUpsell.seePlans'),
                 cancelLabel: t('planUpsell.close'),
             })
@@ -32,7 +32,7 @@ export function PlanUpsellListener() {
                     if (ok) router.push(SUBSCRIPTION_HREF);
                 })
                 .finally(() => {
-                    open = false;
+                    open.current = false;
                 });
         };
 
