@@ -7,7 +7,12 @@ const db = vi.hoisted(() => ({
     $transaction: async (callback: (tx: object) => unknown) =>
         callback({
             $queryRaw: async () => [{ id: 'c1' }],
+            $executeRaw: async () => 0,
             campaign: { update: async () => ({ contentVersion: 1 }) },
+            campaignMember: {
+                count: async () => 0,
+                create: (args: unknown) => db.campaignMember.create(args),
+            },
         }),
     campaign: { findFirst: vi.fn(), findUnique: vi.fn() },
     campaignMember: {

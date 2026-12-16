@@ -4,7 +4,9 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 
 const db = vi.hoisted(() => ({
     campaign: { findUnique: vi.fn() },
-    campaignMember: { create: vi.fn() },
+    campaignMember: { create: vi.fn(), count: vi.fn() },
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
 }));
 
 const plan = vi.hoisted(() => ({ getUserPlan: vi.fn() }));
@@ -38,6 +40,10 @@ const campaign = (over: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
     vi.clearAllMocks();
+    db.$transaction.mockImplementation(async (cb: (tx: typeof db) => unknown) =>
+        cb(db)
+    );
+    db.campaignMember.count.mockResolvedValue(0);
     plan.getUserPlan.mockResolvedValue('free');
 });
 
@@ -80,6 +86,7 @@ describe('joinCampaignByCode player limit', () => {
 
     it('blocks the join over the DM plan limit', async () => {
         db.campaign.findUnique.mockResolvedValue(withPlayers(7));
+        db.campaignMember.count.mockResolvedValue(7);
 
         await expect(
             joinCampaignByCode('u1', {} as never, 'X')
@@ -90,12 +97,34 @@ describe('joinCampaignByCode player limit', () => {
     it('uses the DM plan, not the joining user plan', async () => {
         plan.getUserPlan.mockResolvedValue('hero');
         db.campaign.findUnique.mockResolvedValue(withPlayers(7));
+        db.campaignMember.count.mockResolvedValue(7);
         db.campaignMember.create.mockResolvedValue({ id: 'm1' });
 
         expect(
             (await joinCampaignByCode('u1', {} as never, 'X')).ok
         ).toBe(true);
         expect(plan.getUserPlan).toHaveBeenCalledWith('dm');
+    });
+
+    it('counts players inside the transaction after taking the campaign lock', async () => {
+        const order: string[] = [];
+
+        db.campaign.findUnique.mockResolvedValue(campaign());
+        db.$executeRaw.mockImplementation(async () => order.push('lock'));
+        db.campaignMember.count.mockImplementation(async () => {
+            order.push('count');
+
+            return 0;
+        });
+        db.campaignMember.create.mockImplementation(async () => {
+            order.push('create');
+
+            return { id: 'm1' };
+        });
+
+        await joinCampaignByCode('u1', {} as never, 'X');
+
+        expect(order).toEqual(['lock', 'count', 'create']);
     });
 });
 

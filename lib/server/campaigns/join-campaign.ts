@@ -121,20 +121,32 @@ export async function joinCampaignByCode(
     if (rejected || !campaign)
         return rejected ?? failure(API_ERRORS.CAMPAIGN_NOT_FOUND, 404);
 
-    const players = campaign.members.filter(
-        (m) => m.role === CampaignRole.PLAYER
-    ).length;
-
-    assertLimit(await getUserPlan(campaign.dmUserId), 'players', players);
+    const plan = await getUserPlan(campaign.dmUserId);
 
     await ensureDbUser(authUser);
 
-    const member = await prisma.campaignMember.create({
-        data: { campaignId: campaign.id, userId, role: CampaignRole.PLAYER },
-        include: {
-            campaign: { select: { id: true, name: true } },
-            user: { select: PUBLIC_USER_SELECT },
-        },
+    const member = await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`campaign-join:${campaign.id}`}))`;
+
+        assertLimit(
+            plan,
+            'players',
+            await tx.campaignMember.count({
+                where: { campaignId: campaign.id, role: CampaignRole.PLAYER },
+            })
+        );
+
+        return tx.campaignMember.create({
+            data: {
+                campaignId: campaign.id,
+                userId,
+                role: CampaignRole.PLAYER,
+            },
+            include: {
+                campaign: { select: { id: true, name: true } },
+                user: { select: PUBLIC_USER_SELECT },
+            },
+        });
     });
 
     await invalidateCampaignLists([
