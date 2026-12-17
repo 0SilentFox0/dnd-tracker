@@ -72,12 +72,12 @@ function TileRow<T extends string>({
             <p className="hud-label">{label}</p>
             <HudToolbar
                 label={label}
-                className="shrink-0 flex-nowrap gap-0.5 p-0.5 [--hud-cell:32px]"
+                className="shrink-0 flex-nowrap gap-0.5 bg-[var(--palette-panel)] p-0.5 [--hud-cell:32px]"
             >
                 {(Object.keys(icons) as T[]).map((v) => (
                     <HudToolTile
                         key={v}
-                        compact
+                        variant="compact"
                         icon={icons[v]}
                         label={{ name: names(v) }}
                         state={{ active: v === value }}

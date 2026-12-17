@@ -31,12 +31,12 @@ export function EffectPicker({ edit }: { edit: LayerEditing }) {
         >
             <HudToolbar
                 label={te('effectPicker.label')}
-                className="flex-nowrap [--hud-cell:40px]"
+                className="flex-nowrap bg-[var(--palette-panel)] [--hud-cell:40px]"
             >
                 {EFFECT_KINDS.map((k, i) => (
                     <HudToolTile
                         key={k}
-                        compact
+                        variant="compact"
                         icon={EFFECT_ICONS[k]}
                         label={{
                             name: te(`effects.${k}.name`),

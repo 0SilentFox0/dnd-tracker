@@ -25,7 +25,7 @@ export function ShowNowPlaying() {
         >
             {dm && (
                 <HudToolTile
-                    compact
+                    variant="compact"
                     icon={playing ? Pause : Play}
                     label={{ name: playing ? t('dm.pause') : t('dm.play') }}
                     state={{ disabled: dm.control.pending }}
@@ -42,7 +42,7 @@ export function ShowNowPlaying() {
             >
                 {track.title}
             </span>
-            {!sound.unlocked && <UnlockSoundButton className="shrink-0 px-2" />}
+            {!sound.unlocked && <UnlockSoundButton variant="outline" className="shrink-0 px-2" />}
         </div>
     );
 }

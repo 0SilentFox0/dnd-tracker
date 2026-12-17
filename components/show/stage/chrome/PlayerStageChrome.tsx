@@ -134,6 +134,7 @@ export function PlayerStageChrome({
                     className="pointer-events-auto absolute top-0 left-0 opacity-60"
                 >
                     <UnlockSoundButton
+                        variant="outline"
                         className="size-9 px-0"
                         labelClassName="sr-only"
                     />
@@ -148,7 +149,7 @@ export function PlayerStageChrome({
                 )}
                 {effectiveDM && hostMode && (
                     <HudToolTile
-                        compact
+                        variant="compact"
                         icon={
                             hostMode.mode === 'host'
                                 ? PanelRightClose

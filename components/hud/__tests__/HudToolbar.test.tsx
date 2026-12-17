@@ -7,13 +7,12 @@ import { HudToolbar } from '../HudToolbar';
 afterEach(cleanup);
 
 describe('HudToolbar', () => {
-    it('default is a palette panel, not a dark slab', () => {
+    it('default keeps the translucent battle-map backdrop', () => {
         render(<HudToolbar label="Tools" />);
 
         const bar = screen.getByRole('toolbar');
 
-        expect(bar.className).toContain('bg-[var(--palette-panel)]');
-        expect(bar.className).not.toContain('bg-black/70');
+        expect(bar.className).toContain('bg-black/70');
         expect(bar.className).toContain('flex-row');
     });
 

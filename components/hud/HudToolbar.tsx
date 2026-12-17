@@ -35,7 +35,7 @@ export function HudToolbar({
                           'hud-tool-col',
                           vertical ? 'hud-tool-col-v' : 'hud-tool-col-h'
                       )
-                    : 'gap-1.5 rounded-lg border border-hud-rule bg-[var(--palette-panel)] p-1.5',
+                    : 'gap-1.5 rounded-lg border border-hud-rule bg-black/70 p-1.5',
                 className
             )}
             {...props}

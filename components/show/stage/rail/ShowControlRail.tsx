@@ -44,7 +44,17 @@ export function ShowControlRail({
         ? show?.slide?.layers?.filter((l) => on.has(l.id))
         : show?.slide?.layers;
 
-    const [tab, setTab] = useState<RailTab>(show?.world ? 'world' : 'music');
+    const worldOn = !!show?.world;
+
+    const [tab, setTab] = useState<RailTab>(worldOn ? 'world' : 'music');
+
+    const [seenWorld, setSeenWorld] = useState(worldOn);
+
+    if (worldOn !== seenWorld) {
+        setSeenWorld(worldOn);
+
+        if (worldOn) setTab('world');
+    }
 
     return (
         <div
@@ -92,8 +102,12 @@ export function ShowControlRail({
                         label: t('rail.music'),
                         content: (
                             <div className="w-full [&>div]:w-full">
-                                {/* the chrome's hidden dock owns the YouTube player */}
-                                <AudioDock placement="inline" video={false} />
+                                {/* the chrome's hidden dock owns the YouTube player; ShowNowPlaying owns unlock */}
+                                <AudioDock
+                                    placement="inline"
+                                    video={false}
+                                    unlock={false}
+                                />
                             </div>
                         ),
                     },

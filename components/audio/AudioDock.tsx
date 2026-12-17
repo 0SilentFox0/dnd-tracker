@@ -20,6 +20,7 @@ export function AudioDock({
     collapseTick = 0,
     defaultExpanded,
     video = true,
+    unlock = true,
 }: {
     // bar: a chip inside a framed strip, the panel drops below; hidden: the YouTube host only
     placement: 'corner' | 'strip' | 'inline' | 'bar' | 'hidden';
@@ -27,6 +28,7 @@ export function AudioDock({
     collapseTick?: number;
     defaultExpanded?: boolean;
     video?: boolean;
+    unlock?: boolean;
 }) {
     const t = useTranslations('music');
 
@@ -97,6 +99,7 @@ export function AudioDock({
             >
                 {track && !sound.unlocked && (
                     <UnlockSoundButton
+                        variant="outline"
                         className="px-2"
                         labelClassName="max-sm:sr-only"
                     />
@@ -113,7 +116,7 @@ export function AudioDock({
                               })
                     }
                     onClick={() => setChoice(!expanded)}
-                    className="flex h-8 max-w-48 min-w-0 items-center gap-1.5 rounded-md px-2 text-sm text-hud-text hover:bg-hud-panel-2"
+                    className="flex h-8 max-w-48 min-w-0 items-center gap-1.5 rounded-sm px-2 text-sm text-hud-text hover:bg-hud-panel-2"
                 >
                     <NowPlayingLabel
                         title={track?.title ?? t('player.label')}
@@ -162,6 +165,8 @@ export function AudioDock({
                                 : () => setChoice(false),
                             capped: strip,
                             full: inline,
+                            noVideo: !video,
+                            noUnlock: !unlock,
                         }}
                     >
                         {youtube}

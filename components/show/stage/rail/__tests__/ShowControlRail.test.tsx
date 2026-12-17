@@ -27,11 +27,12 @@ vi.mock('../ShowNowPlaying', () => ({
     ShowNowPlaying: () => <div data-testid="now-playing" />,
 }));
 vi.mock('@/components/audio/AudioDock', () => ({
-    AudioDock: (p: { placement: string; video?: boolean }) => (
+    AudioDock: (p: { placement: string; video?: boolean; unlock?: boolean }) => (
         <div
             data-testid="audio-dock"
             data-placement={p.placement}
             data-video={String(p.video)}
+            data-unlock={String(p.unlock)}
         />
     ),
 }));
@@ -105,6 +106,23 @@ describe('ShowControlRail', () => {
         ).toBe('active');
     });
 
+    it('jumps to the world tab when the world map starts later', () => {
+        const props = { campaignId: 'c1', control, layout: 'rail' as const };
+
+        const { rerender } = render(<ShowControlRail {...props} show={show} />);
+
+        const world = () => screen.getByRole('tab', { name: 'rail.world' });
+
+        expect(world().dataset.state).toBe('inactive');
+        rerender(
+            <ShowControlRail
+                {...props}
+                show={{ ...show, world: {} } as unknown as ShowState}
+            />
+        );
+        expect(world().dataset.state).toBe('active');
+    });
+
     it('starts with the now-playing row and keeps an inline music dock without video', () => {
         const { container } = mount('rail');
 
@@ -116,6 +134,7 @@ describe('ShowControlRail', () => {
 
         expect(dock.dataset.placement).toBe('inline');
         expect(dock.dataset.video).toBe('false');
+        expect(dock.dataset.unlock).toBe('false');
     });
 
     it('passes the Now card only the layers that are on', () => {

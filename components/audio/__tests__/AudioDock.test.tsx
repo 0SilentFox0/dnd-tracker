@@ -983,4 +983,14 @@ describe('AudioDock — bar and hidden placements', () => {
         expect(players).toHaveLength(1);
         expect(players[0].closest('[data-battle-audio]')?.getAttribute('data-battle-audio')).toBe('hidden');
     });
+
+    it('inline dock without its own player and unlock shows neither a Video toggle nor an unlock button', () => {
+        const { queryByRole } = mountWith(
+            <AudioDock placement="inline" video={false} unlock={false} />,
+            ytState
+        );
+
+        expect(queryByRole('button', { name: 'music.player.video' })).toBeNull();
+        expect(queryByRole('button', { name: 'music.player.unlock' })).toBeNull();
+    });
 });
