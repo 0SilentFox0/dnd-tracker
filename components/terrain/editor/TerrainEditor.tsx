@@ -80,7 +80,7 @@ export interface TerrainEditorMount {
     panels?: WithEditorApi;
     overlay?: (api: TerrainEditorApi, view: { size: { w: number; h: number } }) => ReactNode;
     extraTools?: TerrainToolDef[];
-    battleSave?: (input: TerrainSaveContext) => BattleMapSaveInput | undefined;
+    battleSave?: (input: TerrainSaveContext) => BattleMapSaveInput | undefined | Promise<BattleMapSaveInput | undefined>;
     ensureOwner?: () => Promise<TerrainOwnerRef>;
     startDirty?: boolean;
     onSaved?: (record: TerrainArtRecord) => void;
@@ -337,7 +337,7 @@ export function TerrainEditor({
                     scene: sceneDraft,
                     masks: editor.maskSet,
                     dirtyMasks: editor.dirtyMasks,
-                    battleSave: mount?.battleSave?.({
+                    battleSave: await mount?.battleSave?.({
                         scene: sceneDraft,
                         masks: editor.maskSet,
                         coverage,
