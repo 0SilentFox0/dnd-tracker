@@ -37,19 +37,13 @@ function useOAuthRunner() {
 }
 
 async function signInWithGoogle(next: string | null) {
-    const redirectTo = new URL('/auth/callback', window.location.origin);
+    window.location.assign(
+        next
+            ? `/auth/google?next=${encodeURIComponent(next)}`
+            : '/auth/google'
+    );
 
-    if (next) redirectTo.searchParams.set('next', next);
-
-    const { error } = await createClient().auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-            redirectTo: redirectTo.toString(),
-            queryParams: { prompt: 'select_account' },
-        },
-    });
-
-    return error;
+    return null;
 }
 
 export function useGoogleOAuth() {

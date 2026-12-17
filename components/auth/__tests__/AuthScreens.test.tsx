@@ -140,22 +140,19 @@ describe('SignInScreen', () => {
         ).toBeTruthy();
     });
 
-    it('starts Google OAuth through the callback', async () => {
+    it('starts Google sign-in on our own domain', async () => {
+        const assign = vi.fn();
+
+        vi.stubGlobal('location', { ...window.location, assign });
         renderWithConfirm(<SignInScreen />);
 
         fireEvent.click(
             screen.getByRole('button', { name: 'auth.signIn.google' })
         );
 
-        await waitFor(() =>
-            expect(auth.signInWithOAuth).toHaveBeenCalledWith({
-                provider: 'google',
-                options: {
-                    redirectTo: `${window.location.origin}/auth/callback`,
-                    queryParams: { prompt: 'select_account' },
-                },
-            })
-        );
+        await waitFor(() => expect(assign).toHaveBeenCalledWith('/auth/google'));
+        expect(auth.signInWithOAuth).not.toHaveBeenCalled();
+        vi.unstubAllGlobals();
     });
 
     it('shows a callback error from the URL', () => {
