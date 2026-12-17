@@ -61,6 +61,15 @@
 
 Стан до монтування на живу сторінку: ядро ніде не змонтоване (див. відкладене).
 
+## Локації
+
+Вкладена карта маркера (`parentMarkerId`) відкривається в режимі `location` (`LocationTerrainEditor`, поверх `WorldTerrainEditor` + `mountExtras`): потік `useWorldTerrainFlow({ mode: 'location' })`, вибір редактора й генератора — `useTerrainEntryFlow` (`lib/hooks/terrain-location/`); генератор завантажується ліниво (`useLocationGenerator.load`).
+
+- Матеріали (`materials/location.ts`): ґрунт (`cobble`, `road-dirt`, `plaza`, `garden`, `field`), вода (`river`, `harbor-water`), дахи `roof-*` (текстури `public/assets/terrain/textures/roof-*.webp` — частина 5; поки їх немає, дах малюється кольором палітри). Порядок масок генератора: plaza, garden, field, river, harbor-water (вода останньою).
+- Будівлі (`Building`, `scene.buildings[]`) — `lib/utils/terrain/buildings/`: `buildingPolygon` (rect 4 вершини, L 6, round 16), `collides` (будівля/дорога/ріка/вода; дотик країв дозволено лише для `wall-tower`), `buildingInstances` (stride 16) → `renderer.setBuildings` (`buildings-pass.ts`, SDF-фрагментний шейдер: дах із текстурою, гребінь уздовж довшої сторони, тінь; сортування за y). Редактор подає інстанси й завантажені дахи (`loadRoofImages`) після кожної зміни сцени.
+- Пензель будівель (`BuildingTool`, `H`): клік — типова будівля, перетяг — розмір із прев'ю (`__preview__` без undo), одна undo-дія на відпускання; колізія → зсув ≤ 12 px, інакше підказка. `Q`/`W` і колесо над полотном обертають на 15°, `Alt` — без прив'язки (`E` — гумка, `R` — річка).
+- Генератор `generateLocation` (`lib/utils/terrain/generate/location/`): ріка/берег (аналітичний) → головні дороги за планом (radial/grid/crossroads/вздовж ріки) → вторинні й третинні → ділянки вздовж доріг (2 ряди) → будівлі за відстанню до центру (храм/зала на площі) → причали (лише з берегом) → стіна з брамами й `wall-tower` (town+). Кожна будівля проходить `collides` і межі сцени; просторовий індекс за bbox (`spatial.ts`) тримає столицю (≤ 1400 будівель) в ~0.1–0.4 с. Вулиці й стіни — `scene.paths` (`road` із матеріалом `cobble`/`road-dirt`, `wall`), ріка — і шлях, і маска.
+
 ## Межі файлів для частин 2–5
 
 Частини 2–4 **не змінюють** спільні файли ядра (`types/terrain.ts`, `lib/utils/terrain/{scene,mask,mechanics}`, рендерер); потрібна зміна — окремий коміт `core:` у `feat/terrain-painter`.
