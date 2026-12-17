@@ -39,7 +39,20 @@
     "dirt": "Ґрунт",
     "stone": "Камінь",
     "water": "Вода",
-    "deep-water": "Глибока вода"
+    "deep-water": "Глибока вода",
+    "ocean": "Океан",
+    "sea-shallow": "Мілководдя",
+    "lake": "Озеро",
+    "land": "Суша",
+    "forest-floor": "Ліс",
+    "desert": "Пустеля",
+    "savanna": "Савана",
+    "tundra": "Тундра",
+    "snow": "Сніг",
+    "swamp": "Болото",
+    "jungle": "Джунглі",
+    "volcanic": "Вулканічна земля",
+    "mountain-rock": "Гори"
   },
   "stamps": {},
   "noWebgl": {

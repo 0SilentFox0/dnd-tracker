@@ -39,7 +39,20 @@
     "dirt": "Dirt",
     "stone": "Stone",
     "water": "Water",
-    "deep-water": "Deep water"
+    "deep-water": "Deep water",
+    "ocean": "Ocean",
+    "sea-shallow": "Shallow sea",
+    "lake": "Lake",
+    "land": "Land",
+    "forest-floor": "Forest",
+    "desert": "Desert",
+    "savanna": "Savanna",
+    "tundra": "Tundra",
+    "snow": "Snow",
+    "swamp": "Swamp",
+    "jungle": "Jungle",
+    "volcanic": "Volcanic",
+    "mountain-rock": "Mountains"
   },
   "stamps": {},
   "noWebgl": {
