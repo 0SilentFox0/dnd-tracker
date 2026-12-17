@@ -15,7 +15,7 @@
 ## Сервер (`lib/server/call/`, `app/api/campaigns/[id]/call/token`)
 
 - Кімната = `session-<sessionId>`; окремого `createRoom` немає, LiveKit створює її за першим входом (порожня кімната живе за `empty_timeout` Cloud).
-- Токен: TTL `CALL_TOKEN_TTL` (10 хв), `canPublish`, без data-каналу; `canPublishSources` = мікрофон (+ камера, коли `video`). Ім'я — `users.displayName`, `identity` = `userId`, метадані `{ role }`.
+- Токен: TTL `CALL_TOKEN_TTL` (5 хв); перед видачею `ensureCallRoom` створює кімнату `session-<id>` (idempotent, `emptyTimeout` 10 хв; помилка LiveKit = 503 `CALL_NOT_CONFIGURED`), `canPublish`, без data-каналу; `canPublishSources` = мікрофон (+ камера, коли `video`). Ім'я — `users.displayName`, `identity` = `userId`, метадані `{ role }`.
 - Маршрут: учасник кампанії, не демо-копія, є активна сесія (інакше 409), ліміт `CALL_TOKEN_RATE_LIMIT`, тариф береться за **DM кампанії** (`getCampaignPlan`), не за викликачем.
 - Доступність (`callAvailability`) повертається в `GET .../sessions/active` → `call: { configured, voice, video }`; для шаблонів і демо — все `false`.
 - Кінець сесії → `closeCallRoom` (після відповіді, помилки логуються без секретів і не кидаються): усі відключаються за секунди.
@@ -50,13 +50,13 @@
 ## Камера на токені (частина C)
 
 - Перемикач на глядача: `createStorageFlag('call-token-cams', true)`, гаряча клавіша `V` (`useTokenCamsHotkey`, активна лише в бою при наявних камерах; на `V` також висять редактор шоу та світу, але вони не змонтовані разом із боєм), пункт у `CallControlButtons` (лише коли `video`).
-- Дані без LiveKit у бойовому бандлі: `CallRoom` → `CameraFeedsPublisher` (`lib/hooks/call/room/use-camera-feeds`) будує `Map<userId, { attach, mirrored }>` (`lib/utils/call/camera-feeds`) і кладе через `bridge.setCameras`; контролер віддає її як `CallCamerasContext` лише коли `video` і `connected`.
-- Відповідність токен → користувач: `tokenCameraUserId` (`lib/utils/call/token-camera`): `character`, `controlledBy`, без `summonedBy`, без `charmOrigin`; юніти ніколи. Кілька героїв одного користувача діляться треком.
-- `MapTokensLayer` → `useTokenCameraFeeds` → `pickCameraTokens`: `portraitPx ≥ 40`, не більше 6 токенів (спершу більші, потім за id); `Portrait` отримує `camera` і малює `<video>` (`PortraitCamera`) замість `<img>`, власний токен — дзеркально. Без треку, з вимкненою/вимкненим камерою, без `callVideo` або з вимкненим перемикачем лишається аватар. Шар один (180p), `adaptiveStream` зупиняє приховані елементи.
+- Дані без LiveKit у бойовому бандлі: `CallRoom` → `CameraFeedsPublisher` (`lib/hooks/call/room/use-camera-feeds`) будує `Map<userId, { attach, mirrored, isDM }>` (стабільні об'єкти поки трек не змінився; `useTracks` оновлюється лише на подіях публікації/підписки/mute, `isDM` з метаданих токена) (`lib/utils/call/camera-feeds`) і кладе через `bridge.setCameras`; контролер віддає її як `CallCamerasContext` лише коли `video` і `connected`/`reconnecting`.
+- Відповідність токен → користувач: `tokenCameraUserId` (`lib/utils/call/token-camera`): `character`, `controlledBy`, без `summonedBy`, без `charmOrigin`, без героїв під керуванням DM (`isRealPlayer`, DM-юзер береться з фіду з `isDM`); юніти ніколи. Кілька героїв одного користувача діляться треком.
+- `MapTokensLayer` → `useTokenCameraFeeds` → `pickCameraTokens`: `portraitPx * zoom ≥ 40` (вимикається нижче 34, гістерезис; zoom із `MapZoomContext`), не більше 6 токенів (спершу більші, потім за id); `Portrait` отримує `camera` і малює `<video>` (`PortraitCamera`) замість `<img>`, власний токен — дзеркально. Без треку, з вимкненою/вимкненим камерою, без `callVideo` або з вимкненим перемикачем лишається аватар. Шар один (180p), `adaptiveStream` зупиняє приховані елементи.
 
 ## Залишкові ризики
 
-- Старий токен (до 10 хв) може заново створити видалену кімнату; вона закриється за empty-timeout Cloud. Вимкнення auto-create у проєкті Cloud (питання власнику) це усуває.
+- Старий токен більше не може заново створити видалену кімнату: у проєкті LiveKit Cloud auto-create кімнат має бути ВИМКНЕНО (налаштування Cloud, не в коді), кімнати створює лише `ensureCallRoom` у token-хендлері. Якщо налаштування ввімкнене, поведінка лишається безпечною (кімната закриється за empty-timeout).
 
 ## Пізніше
 

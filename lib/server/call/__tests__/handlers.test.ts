@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
     checkRateLimit: vi.fn(),
     configured: vi.fn(),
     createToken: vi.fn(),
+    ensureRoom: vi.fn(),
     getActive: vi.fn(),
     plan: vi.fn(),
     findUser: vi.fn(),
@@ -28,6 +29,7 @@ vi.mock('@/lib/utils/api/rate-limit', () => ({
 vi.mock('@/lib/server/call/livekit', () => ({
     isCallConfigured: m.configured,
     createCallToken: m.createToken,
+    ensureCallRoom: m.ensureRoom,
 }));
 vi.mock('@/lib/server/sessions/service', () => ({
     getActiveSession: m.getActive,
@@ -58,10 +60,15 @@ beforeEach(() => {
     m.requireCampaignAccess.mockResolvedValue(access());
     m.checkRateLimit.mockResolvedValue({ allowed: true });
     m.configured.mockReturnValue(true);
-    m.getActive.mockResolvedValue({ id: 's1', name: 'Night', startedAt: new Date() });
+    m.getActive.mockResolvedValue({
+        id: 's1',
+        name: 'Night',
+        startedAt: new Date(),
+    });
     m.plan.mockResolvedValue('legend');
     m.findUser.mockResolvedValue({ displayName: 'Ann' });
     m.createToken.mockResolvedValue('jwt');
+    m.ensureRoom.mockResolvedValue(true);
 });
 
 describe('callTokenHandler', () => {
@@ -76,7 +83,9 @@ describe('callTokenHandler', () => {
 
     it('is forbidden in a demo copy', async () => {
         m.requireCampaignAccess.mockResolvedValue(
-            access({ campaign: { id: 'c1', kind: 'campaign', demoOwnerId: 'u9' } })
+            access({
+                campaign: { id: 'c1', kind: 'campaign', demoOwnerId: 'u9' },
+            })
         );
 
         expect((await callTokenHandler('c1')).status).toBe(403);
@@ -103,7 +112,9 @@ describe('callTokenHandler', () => {
 
     it('answers 503 for a template campaign', async () => {
         m.requireCampaignAccess.mockResolvedValue(
-            access({ campaign: { id: 'c1', kind: 'template', demoOwnerId: null } })
+            access({
+                campaign: { id: 'c1', kind: 'template', demoOwnerId: null },
+            })
         );
 
         expect((await callTokenHandler('c1')).status).toBe(503);
@@ -127,6 +138,32 @@ describe('callTokenHandler', () => {
         expect(res.status).toBe(200);
         expect(await res.json()).toMatchObject({ video: true });
         vi.unstubAllEnvs();
+    });
+
+    it('creates the room before issuing the token', async () => {
+        const res = await callTokenHandler('c1');
+
+        expect(res.status).toBe(200);
+        expect(m.ensureRoom).toHaveBeenCalledWith('s1');
+        expect(m.ensureRoom.mock.invocationCallOrder[0]).toBeLessThan(
+            m.createToken.mock.invocationCallOrder[0]
+        );
+    });
+
+    it('answers 503 without a token when the room cannot be created', async () => {
+        m.ensureRoom.mockResolvedValue(false);
+
+        const res = await callTokenHandler('c1');
+
+        expect(res.status).toBe(503);
+        expect(m.createToken).not.toHaveBeenCalled();
+    });
+
+    it('does not create a room without an active session', async () => {
+        m.getActive.mockResolvedValue(null);
+        await callTokenHandler('c1');
+
+        expect(m.ensureRoom).not.toHaveBeenCalled();
     });
 
     it('answers 409 SESSION_NOT_ACTIVE without an active session', async () => {
@@ -156,7 +193,11 @@ describe('callTokenHandler', () => {
 
         const hero = await (await callTokenHandler('c1')).json();
 
-        expect(hero).toMatchObject({ video: false, sessionId: 's1', token: 'jwt' });
+        expect(hero).toMatchObject({
+            video: false,
+            sessionId: 's1',
+            token: 'jwt',
+        });
         expect(m.plan).toHaveBeenCalledWith('c1');
         expect(m.createToken.mock.calls[0][0]).toMatchObject({
             sessionId: 's1',
@@ -170,7 +211,10 @@ describe('callTokenHandler', () => {
 
         const legend = await (await callTokenHandler('c1')).json();
 
-        expect(legend).toMatchObject({ video: true, url: 'wss://proj.livekit.cloud' });
+        expect(legend).toMatchObject({
+            video: true,
+            url: 'wss://proj.livekit.cloud',
+        });
     });
 
     it('never returns the secret', async () => {

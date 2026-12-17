@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
     toJwt: vi.fn(),
     tokenArgs: vi.fn(),
     deleteRoom: vi.fn(),
+    createRoom: vi.fn(),
     listParticipants: vi.fn(),
     removeParticipant: vi.fn(),
     clientArgs: vi.fn(),
@@ -13,7 +14,11 @@ const m = vi.hoisted(() => ({
 
 vi.mock('server-only', () => ({}));
 vi.mock('livekit-server-sdk', () => ({
-    TrackSource: { MICROPHONE: 'microphone', CAMERA: 'camera', SCREEN_SHARE: 'screen_share' },
+    TrackSource: {
+        MICROPHONE: 'microphone',
+        CAMERA: 'camera',
+        SCREEN_SHARE: 'screen_share',
+    },
     AccessToken: class {
         constructor(...args: unknown[]) {
             m.tokenArgs(...args);
@@ -26,6 +31,7 @@ vi.mock('livekit-server-sdk', () => ({
             m.clientArgs(...args);
         }
         deleteRoom = m.deleteRoom;
+        createRoom = m.createRoom;
         listParticipants = m.listParticipants;
         removeParticipant = m.removeParticipant;
     },
@@ -39,6 +45,7 @@ import {
     callRoomName,
     closeCallRoom,
     createCallToken,
+    ensureCallRoom,
     isCallConfigured,
     removeParticipant,
 } from '../livekit';
@@ -54,6 +61,7 @@ beforeEach(() => {
     vi.stubEnv('LIVEKIT_API_SECRET', SECRET);
     m.toJwt.mockResolvedValue('jwt');
     m.deleteRoom.mockResolvedValue(undefined);
+    m.createRoom.mockResolvedValue({});
 });
 
 describe('isCallConfigured', () => {
@@ -89,15 +97,48 @@ describe('createCallToken', () => {
         );
     });
 
-    it('uses the user id as identity, a 10m ttl and the role as metadata', async () => {
+    it('uses the user id as identity, a 5m ttl and the role as metadata', async () => {
         await createCallToken({ ...input, isDM: true, video: false });
 
         expect(m.tokenArgs).toHaveBeenCalledWith('key', SECRET, {
             identity: 'u1',
             name: 'Ann',
-            ttl: '10m',
+            ttl: '5m',
             metadata: JSON.stringify({ role: 'dm' }),
         });
+    });
+});
+
+describe('ensureCallRoom', () => {
+    it('creates the session room with an empty timeout', async () => {
+        expect(await ensureCallRoom('s1')).toBe(true);
+        expect(m.createRoom).toHaveBeenCalledWith({
+            name: 'session-s1',
+            emptyTimeout: 600,
+        });
+    });
+
+    it('treats already-exists as success', async () => {
+        m.createRoom.mockRejectedValue(
+            Object.assign(new Error('x'), { status: 409 })
+        );
+
+        expect(await ensureCallRoom('s1')).toBe(true);
+        expect(m.warn).not.toHaveBeenCalled();
+    });
+
+    it('returns false and logs without the secret on failure', async () => {
+        m.createRoom.mockRejectedValue(new Error('boom'));
+
+        expect(await ensureCallRoom('s1')).toBe(false);
+        expect(JSON.stringify(m.warn.mock.calls[0])).not.toContain(SECRET);
+    });
+
+    it('returns false when unconfigured', async () => {
+        vi.stubEnv('LIVEKIT_URL', '');
+
+        expect(await ensureCallRoom('s1')).toBe(false);
+        expect(m.createRoom).not.toHaveBeenCalled();
     });
 });
 
@@ -124,7 +165,9 @@ describe('closeCallRoom', () => {
     });
 
     it('treats not-found as success without a warning', async () => {
-        m.deleteRoom.mockRejectedValue(Object.assign(new Error('nf'), { status: 404 }));
+        m.deleteRoom.mockRejectedValue(
+            Object.assign(new Error('nf'), { status: 404 })
+        );
 
         await closeCallRoom('s1');
 
@@ -151,7 +194,9 @@ describe('callPresence', () => {
         m.listParticipants.mockResolvedValue([]);
         expect(await callPresence('s1')).toBe('empty');
 
-        m.listParticipants.mockRejectedValue(Object.assign(new Error('nf'), { status: 404 }));
+        m.listParticipants.mockRejectedValue(
+            Object.assign(new Error('nf'), { status: 404 })
+        );
         expect(await callPresence('s1')).toBe('empty');
 
         vi.stubEnv('LIVEKIT_API_KEY', '');

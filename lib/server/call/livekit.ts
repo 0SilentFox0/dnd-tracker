@@ -1,7 +1,14 @@
-import { AccessToken, RoomServiceClient, TrackSource } from 'livekit-server-sdk';
+import {
+    AccessToken,
+    RoomServiceClient,
+    TrackSource,
+} from 'livekit-server-sdk';
 
 import 'server-only';
-import { CALL_TOKEN_TTL } from '@/lib/constants/call';
+import {
+    CALL_ROOM_EMPTY_TIMEOUT_S,
+    CALL_TOKEN_TTL,
+} from '@/lib/constants/call';
 import { logger } from '@/lib/utils/common/logger';
 
 type Credentials = { url: string; key: string; secret: string };
@@ -34,6 +41,34 @@ const isNotFound = (err: unknown) =>
     err !== null &&
     'status' in err &&
     (err as { status: unknown }).status === 404;
+
+const isAlreadyExists = (err: unknown) =>
+    typeof err === 'object' &&
+    err !== null &&
+    'status' in err &&
+    (err as { status: unknown }).status === 409;
+
+/** Rooms are created here only (LiveKit auto-create is off); true when the room exists. */
+export async function ensureCallRoom(sessionId: string): Promise<boolean> {
+    const creds = credentials();
+
+    if (!creds) return false;
+
+    try {
+        await roomService(creds).createRoom({
+            name: callRoomName(sessionId),
+            emptyTimeout: CALL_ROOM_EMPTY_TIMEOUT_S,
+        });
+
+        return true;
+    } catch (err) {
+        if (isAlreadyExists(err)) return true;
+
+        logger.warn('[call] createRoom failed', { sessionId }, err);
+
+        return false;
+    }
+}
 
 export async function createCallToken(i: {
     sessionId: string;
@@ -112,7 +147,10 @@ export async function removeParticipant(
     if (!creds) return;
 
     try {
-        await roomService(creds).removeParticipant(callRoomName(sessionId), userId);
+        await roomService(creds).removeParticipant(
+            callRoomName(sessionId),
+            userId
+        );
     } catch (err) {
         if (!isNotFound(err))
             logger.warn('[call] removeParticipant failed', { sessionId }, err);

@@ -4,8 +4,15 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CALL_TOKEN_RATE_LIMIT } from '@/lib/constants/call';
 import { CampaignKind, isDemoCopy } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
-import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
-import { createCallToken, isCallConfigured } from '@/lib/server/call/livekit';
+import {
+    assertFeature,
+    getCampaignPlan,
+} from '@/lib/server/billing/entitlements';
+import {
+    createCallToken,
+    ensureCallRoom,
+    isCallConfigured,
+} from '@/lib/server/call/livekit';
 import { getActiveSession } from '@/lib/server/sessions/service';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withAccess } from '@/lib/utils/api/as-dm';
@@ -27,7 +34,10 @@ export function callTokenHandler(campaignId: string) {
 
         if (!rate.allowed) return rateLimitResponse(rate);
 
-        if (access.campaign.kind !== CampaignKind.CAMPAIGN || !isCallConfigured())
+        if (
+            access.campaign.kind !== CampaignKind.CAMPAIGN ||
+            !isCallConfigured()
+        )
             return errorResponse(API_ERRORS.CALL_NOT_CONFIGURED, 503);
 
         const session = await getActiveSession(campaignId);
@@ -44,6 +54,9 @@ export function callTokenHandler(campaignId: string) {
             where: { id: access.userId },
             select: { displayName: true },
         });
+
+        if (!(await ensureCallRoom(session.id)))
+            return errorResponse(API_ERRORS.CALL_NOT_CONFIGURED, 503);
 
         const token = await createCallToken({
             sessionId: session.id,
