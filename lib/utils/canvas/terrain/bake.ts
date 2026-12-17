@@ -1,4 +1,4 @@
-import { getMaterial } from '@/lib/constants/terrain';
+import { animKindOf, getMaterial } from '@/lib/constants/terrain';
 import { MAX_WORLD_MAP_BYTES, WORLD_MAP_UPLOAD_QUALITY } from '@/lib/constants/world';
 import { BAKE } from '@/lib/utils/battle/map-art/bake-size';
 import { defaultCreateCanvas } from '@/lib/utils/canvas/map-art/bake';
@@ -66,10 +66,19 @@ export async function bakeTerrainImage(input: BakeInput): Promise<BakeOutput> {
     throw new TerrainBakeTooLarge();
 }
 
-export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<Blob | null> {
-    const slots = scene.materials.flatMap((id, index) =>
-        getMaterial(id).anim ? [materialSlot(index)] : [],
-    );
+/**
+ * R = coverage of any animated material (kept for readers that want one mask), G = water-like, B = lava-like
+ * (`animKindOf`); alpha 255. Per-kind channels let the battle map give each kind its own texture and speed.
+ */
+export function animMaskPixels(
+    scene: TerrainScene,
+    set: MaskSet,
+): { w: number; h: number; rgba: Uint8ClampedArray } | null {
+    const slots = scene.materials.flatMap((id, index) => {
+        const kind = animKindOf(getMaterial(id));
+
+        return kind ? [{ ...materialSlot(index), kind }] : [];
+    });
 
     const usable = slots.filter((s) => set.data[s.mask]);
 
@@ -81,7 +90,7 @@ export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<B
 
     const h = Math.max(1, Math.round(set.h * scale));
 
-    const out = new Uint8ClampedArray(w * h * 4);
+    const rgba = new Uint8ClampedArray(w * h * 4);
 
     for (let y = 0; y < h; y++) {
         const sy = Math.min(set.h - 1, Math.floor(y / scale));
@@ -89,18 +98,26 @@ export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<B
         for (let x = 0; x < w; x++) {
             const sx = Math.min(set.w - 1, Math.floor(x / scale));
 
-            let value = 0;
-
-            for (const slot of usable) {
-                value = Math.max(value, set.data[slot.mask][(sy * set.w + sx) * 4 + slot.channel]);
-            }
-
             const o = (y * w + x) * 4;
 
-            out[o] = out[o + 1] = out[o + 2] = value;
-            out[o + 3] = 255;
+            for (const slot of usable) {
+                const value = set.data[slot.mask][(sy * set.w + sx) * 4 + slot.channel];
+
+                const ch = slot.kind === 'water' ? 1 : 2;
+
+                rgba[o] = Math.max(rgba[o], value);
+                rgba[o + ch] = Math.max(rgba[o + ch], value);
+            }
+
+            rgba[o + 3] = 255;
         }
     }
 
-    return encodeMaskPng(out, w, h);
+    return { w, h, rgba };
+}
+
+export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<Blob | null> {
+    const pixels = animMaskPixels(scene, set);
+
+    return pixels ? encodeMaskPng(pixels.rgba, pixels.w, pixels.h) : null;
 }
