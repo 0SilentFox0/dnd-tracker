@@ -15,7 +15,9 @@ vi.mock('next/image', () => ({
     ),
 }));
 
-const thumb = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }));
+const thumb = vi.hoisted(() => ({
+    props: null as null | Record<string, unknown>,
+}));
 
 vi.mock('@/components/show/face/layers/ThumbLayers', () => ({
     ThumbLayers: (p: Record<string, unknown>) => {
@@ -45,7 +47,9 @@ describe('ShowNowCard', () => {
 
         expect(screen.getByText('Two')).toBeTruthy();
         expect(screen.getByText(/2\/3/)).toBeTruthy();
-        expect(container.querySelector('img[src="https://x/n.webp"]')).toBeTruthy();
+        expect(
+            container.querySelector('img[src="https://x/n.webp"]')
+        ).toBeTruthy();
     });
 
     it('shows the lock pill for an audience slide', () => {
@@ -96,16 +100,23 @@ describe('ShowNowCard', () => {
         expect(thumb.props).toMatchObject({ layers: [manual], resolved: true });
     });
 
-    it('renders a text slide through the text preview with its title', () => {
+    it('renders a text slide as its title and the first line of the body', () => {
         const text = {
             ...base,
-            slide: { id: 's2', kind: 'text', title: 'Rules', text: 'a b' },
+            slide: {
+                id: 's2',
+                kind: 'text',
+                title: 'Rules',
+                text: '\n**First** line\nsecond',
+            },
         } as unknown as ShowState;
 
         render(<ShowNowCard show={text} deck={deck} />);
 
-        expect(screen.getByTestId('text-slide-thumb').textContent).toContain(
-            'Rules'
-        );
+        const preview = screen.getByTestId('now-text-slide');
+
+        expect(preview.textContent).toContain('Rules');
+        expect(preview.textContent).toContain('First line');
+        expect(preview.textContent).not.toContain('second');
     });
 });

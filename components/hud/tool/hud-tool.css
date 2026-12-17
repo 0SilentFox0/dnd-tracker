@@ -37,6 +37,10 @@
 
 .hud-tool-cell:hover:not(:disabled):not(.hud-frame-lit) { background: color-mix(in srgb, var(--hud-accent) 16%, transparent); }
 
+.hud-tool-cell[data-danger] { color: var(--hud-danger); }
+
+.hud-tool-cell[data-danger]:hover:not(:disabled):not(.hud-frame-lit) { background: color-mix(in srgb, var(--hud-danger) 15%, transparent); }
+
 .hud-tool-cell.hud-frame-lit { color: var(--hud-lit-ink); border-radius: 0; }
 
 .hud-tile.hud-frame-lit {

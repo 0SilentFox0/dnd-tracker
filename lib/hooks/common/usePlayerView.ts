@@ -40,7 +40,10 @@ function storeFor(scope: PlayerViewScope | null): StorageValue<boolean> {
 
 export type { PlayerViewScope };
 
-export function usePlayerView(scope: PlayerViewScope | null): {
+export function usePlayerView(
+    scope: PlayerViewScope | null,
+    { liftGuard = true }: { liftGuard?: boolean } = {}
+): {
     enabled: boolean;
     toggle(): void;
     set(v: boolean): void;
@@ -53,9 +56,9 @@ export function usePlayerView(scope: PlayerViewScope | null): {
 
     // Same component and render as the flag read: the SSR guard lifts only once the consumer (not a sibling that hydrates earlier) has the real state.
     useEffect(() => {
-        if (hydrated)
+        if (hydrated && liftGuard)
             document.documentElement.removeAttribute(PLAYER_VIEW_PENDING_ATTR);
-    }, [hydrated]);
+    }, [hydrated, liftGuard]);
 
     const set = useCallback((v: boolean) => store.set(v), [store]);
 

@@ -56,6 +56,7 @@ export function HudToolTile({
             aria-pressed={active}
             aria-label={compact ? name : undefined}
             data-tour={dataTour}
+            data-danger={danger && !active ? '' : undefined}
             className={cn(
                 compact
                     ? 'hud-tool-cell pointer-coarse:min-h-0'

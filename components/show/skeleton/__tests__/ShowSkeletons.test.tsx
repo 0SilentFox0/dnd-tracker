@@ -55,6 +55,22 @@ it('DM in player view gets the stage without the console', () => {
     expect(slot(container, 'skeleton-show-rail')).toHaveLength(0);
 });
 
+it('DM skeleton sits inside the player-view guard and uses same-unit rail breakpoints', () => {
+    const { container } = render(
+        <ShowSkeletonViewer isDM campaignId="c1">
+            <ShowStageSkeleton />
+        </ShowSkeletonViewer>
+    );
+
+    const status = container.querySelector('[role="status"]');
+
+    expect(status?.closest('[data-pv-stage]')).not.toBeNull();
+    expect(status?.className).toContain(
+        'min-[1280px]:grid-cols-[minmax(0,1fr)_380px]'
+    );
+    expect(status?.className).not.toContain('xl:grid-cols');
+});
+
 it('deck editor mirrors header, filmstrip, canvas and inspector', () => {
     const { container } = render(<DeckEditorSkeleton />);
 

@@ -178,30 +178,33 @@ function FogDrift({
 }) {
     const { w, h } = size;
 
-    const { mask, noise } = useMemo(() => {
+    const mask = useMemo(() => {
         const { feather, bleed, region } = geometry({ w, h });
 
         const r = `x="${region.x}" y="${region.y}" width="${region.width}" height="${region.height}"`;
 
-        const maskSvg =
+        return svgUrl(
             `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` +
-            `<filter id="f" filterUnits="userSpaceOnUse" ${r}><feGaussianBlur stdDeviation="${feather}"/></filter>` +
-            `<radialGradient id="g"><stop offset="0.3" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="${FOG_EDGE_ALPHA}"/></radialGradient>` +
-            `<path d="${zoneSvgPath(layer.zone, { w, h }, bleed)}" fill="url(#g)" filter="url(#f)"/></svg>`;
+                `<filter id="f" filterUnits="userSpaceOnUse" ${r}><feGaussianBlur stdDeviation="${feather}"/></filter>` +
+                `<radialGradient id="g"><stop offset="0.3" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="${FOG_EDGE_ALPHA}"/></radialGradient>` +
+                `<path d="${zoneSvgPath(layer.zone, { w, h }, bleed)}" fill="url(#g)" filter="url(#f)"/></svg>`
+        );
+    }, [layer.zone, w, h]);
 
+    // keyed on size only: a zone edit must not re-rasterize the large turbulence
+    const noise = useMemo(() => {
         const nw = w * 1.2;
 
         const nh = h * 1.2;
 
-        const noiseSvg =
+        return svgUrl(
             `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${nw} ${nh}" preserveAspectRatio="none">` +
-            `<filter id="n" x="0" y="0" width="1" height="1">` +
-            `<feTurbulence type="fractalNoise" baseFrequency="${24 / Math.max(w, h)}" numOctaves="3" seed="3"/>` +
-            `<feColorMatrix type="matrix" values="${FOG_TINT}"/></filter>` +
-            `<rect width="${nw}" height="${nh}" filter="url(#n)"/></svg>`;
-
-        return { mask: svgUrl(maskSvg), noise: svgUrl(noiseSvg) };
-    }, [layer.zone, w, h]);
+                `<filter id="n" x="0" y="0" width="1" height="1">` +
+                `<feTurbulence type="fractalNoise" baseFrequency="${24 / Math.max(w, h)}" numOctaves="3" seed="3"/>` +
+                `<feColorMatrix type="matrix" values="${FOG_TINT}"/></filter>` +
+                `<rect width="${nw}" height="${nh}" filter="url(#n)"/></svg>`
+        );
+    }, [w, h]);
 
     return (
         <div

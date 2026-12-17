@@ -75,7 +75,9 @@ function DeckMenu({
     onPick(id: string): void;
 }) {
     const sections: { label?: string; options: DeckOption[] }[] =
-        'groups' in groups && groups.groups ? groups.groups : [{ options: groups.options ?? [] }];
+        'groups' in groups && groups.groups
+            ? groups.groups
+            : [{ options: groups.options ?? [] }];
 
     return (
         <DropdownMenu>
@@ -86,7 +88,10 @@ function DeckMenu({
                 <span className="hud-label min-w-0 truncate">{title}</span>
                 <ChevronDown aria-hidden className="size-4 shrink-0" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="max-h-80 min-w-56 overflow-y-auto">
+            <DropdownMenuContent
+                align="start"
+                className="max-h-80 min-w-56 overflow-y-auto"
+            >
                 <DropdownMenuRadioGroup
                     value={value ?? ''}
                     onValueChange={onPick}
@@ -95,10 +100,15 @@ function DeckMenu({
                         <div key={section.label ?? i}>
                             {i > 0 && <DropdownMenuSeparator />}
                             {section.label && (
-                                <DropdownMenuLabel>{section.label}</DropdownMenuLabel>
+                                <DropdownMenuLabel>
+                                    {section.label}
+                                </DropdownMenuLabel>
                             )}
                             {section.options.map((o) => (
-                                <DropdownMenuRadioItem key={o.value} value={o.value}>
+                                <DropdownMenuRadioItem
+                                    key={o.value}
+                                    value={o.value}
+                                >
                                     {o.label}
                                 </DropdownMenuRadioItem>
                             ))}
@@ -129,7 +139,9 @@ export function ShowDeckStrip({
 
     const deckId = show?.deckId ?? decks?.find(inScene(sceneId))?.id ?? null;
 
-    const { data: deck } = useDeck(campaignId, deckId, { refetchOnMount: false });
+    const { data: deck } = useDeck(campaignId, deckId, {
+        refetchOnMount: false,
+    });
 
     const currentRef = useRef<HTMLLIElement>(null);
 
@@ -184,7 +196,9 @@ export function ShowDeckStrip({
         <div
             className={cn(
                 'min-w-0',
-                grid ? 'space-y-2' : 'flex items-center gap-3'
+                grid
+                    ? 'space-y-2'
+                    : 'flex flex-col gap-1 min-[1600px]:flex-row min-[1600px]:items-center min-[1600px]:gap-3'
             )}
         >
             {grid ? (
@@ -200,7 +214,7 @@ export function ShowDeckStrip({
                     {coverChip && <span className="ml-auto">{coverChip}</span>}
                 </div>
             ) : (
-                <div className="flex w-40 shrink-0 flex-col items-start gap-1">
+                <div className="flex shrink-0 items-center gap-2 min-[1600px]:w-40 min-[1600px]:flex-col min-[1600px]:items-start min-[1600px]:gap-1">
                     <DeckMenu
                         label={t('deckStrip.deck')}
                         title={deck?.title ?? t('deckStrip.chooseDeck')}
@@ -216,7 +230,7 @@ export function ShowDeckStrip({
                     className={
                         grid
                             ? 'grid grid-cols-3 gap-2'
-                            : 'flex min-w-0 flex-1 gap-2 overflow-x-auto px-2 py-1 [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)]'
+                            : 'flex min-w-0 flex-1 gap-2 overflow-x-auto [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)] px-2 py-1'
                     }
                 >
                     {deck.slides.map((slide, i) => {
@@ -233,7 +247,9 @@ export function ShowDeckStrip({
                                 ref={current ? currentRef : undefined}
                                 className={cn(
                                     'group relative',
-                                    grid ? 'w-full' : 'h-20 shrink-0 aspect-video'
+                                    grid
+                                        ? 'w-full'
+                                        : 'aspect-video h-14 shrink-0 min-[1600px]:h-20'
                                 )}
                             >
                                 <HudButton
@@ -257,7 +273,9 @@ export function ShowDeckStrip({
                                     title={slide.title}
                                     className={cn(
                                         'block overflow-hidden p-1 transition',
-                                        grid ? 'relative w-full' : 'absolute inset-0',
+                                        grid
+                                            ? 'relative w-full'
+                                            : 'absolute inset-0',
                                         current
                                             ? HUD_FRAME_LIT
                                             : 'opacity-60 hover:opacity-100'

@@ -156,7 +156,7 @@ export function SlideFilmstripThumb({
                             remove: actions.remove,
                         }}
                         position={{ vertical, first, last }}
-                        triggerClassName="size-7 rounded-sm bg-black/60 text-white"
+                        triggerClassName="size-7 rounded-sm bg-black/60 text-white hover:bg-black/80 hover:text-white"
                     />
                 </div>
             </div>

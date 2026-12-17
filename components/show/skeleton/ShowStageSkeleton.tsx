@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { useShowSkeletonViewer } from './show-skeleton-viewer';
 
+import { PlayerViewGuard } from '@/components/common/shell/PlayerViewGuard';
 import { Bone } from '@/components/common/skeleton';
 import { HUD_FRAME_PANEL } from '@/components/hud/surface';
 import { usePlayerView } from '@/lib/hooks/common';
@@ -18,10 +19,11 @@ export function ShowStageSkeleton() {
 
     const { mode } = useShowHostMode();
 
-    // same store as the page: a DM in player view (P) gets no console
-    const playerView = usePlayerView(
-        isDM && campaignId ? { kind: 'show', id: campaignId } : null
-    );
+    const scope =
+        isDM && campaignId ? ({ kind: 'show', id: campaignId } as const) : null;
+
+    // same store as the page; the page's consumer, not the fallback, lifts the SSR guard
+    const playerView = usePlayerView(scope, { liftGuard: false });
 
     const hosting = isDM && !playerView.enabled && mode === 'host';
 
@@ -44,7 +46,7 @@ export function ShowStageSkeleton() {
         </div>
     );
 
-    return (
+    const skeleton = (
         <div
             role="status"
             aria-busy="true"
@@ -53,8 +55,9 @@ export function ShowStageSkeleton() {
                 isDM
                     ? 'grid h-[calc(100dvh-var(--shell-header-h)-var(--rail-bottom-active,0px))] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-3 p-3'
                     : 'flex min-h-[calc(100dvh-var(--shell-header-h)-var(--rail-bottom-active,0px))] flex-col',
+                // same-unit arbitrary breakpoints keep CSS order (a rem `xl:` sorts after them)
                 hosting &&
-                    'xl:grid-cols-[minmax(0,1fr)_380px] min-[1600px]:grid-cols-[minmax(0,1fr)_420px] min-[2200px]:grid-cols-[minmax(0,1fr)_480px]'
+                    'min-[1280px]:grid-cols-[minmax(0,1fr)_380px] min-[1600px]:grid-cols-[minmax(0,1fr)_420px] min-[2200px]:grid-cols-[minmax(0,1fr)_480px]'
             )}
         >
             <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
@@ -105,5 +108,12 @@ export function ShowStageSkeleton() {
                 </div>
             )}
         </div>
+    );
+
+    // hard load in P: the server renders the console bones, so hide them until hydration like the page
+    return scope ? (
+        <PlayerViewGuard scope={scope}>{skeleton}</PlayerViewGuard>
+    ) : (
+        skeleton
     );
 }

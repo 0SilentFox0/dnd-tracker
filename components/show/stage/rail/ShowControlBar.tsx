@@ -10,7 +10,11 @@ import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { LiveInkBar } from '@/components/show/stage/live/LiveInkBar';
 import { ShowDeckStrip } from '@/components/show/stage/ShowDeckStrip';
 import { ShowTransport } from '@/components/show/stage/ShowTransport';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
 import type { LiveInkBarModel, ShowControl } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 import type { ShowState } from '@/types/show';
@@ -78,7 +82,17 @@ export function ShowControlBar({
                 control={control}
                 size="lg"
             />
-            {live && <LiveInkBar bar={live} />}
+            {/* below 1600 px the inline ink column would leave the strip one thumb */}
+            {live && (
+                <>
+                    <div className="max-[1599px]:hidden">
+                        <LiveInkBar bar={live} />
+                    </div>
+                    <div className="min-[1600px]:hidden">
+                        <InkPopover bar={live} />
+                    </div>
+                </>
+            )}
         </div>
     );
 }

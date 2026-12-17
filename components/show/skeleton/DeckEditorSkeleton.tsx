@@ -53,7 +53,7 @@ export function DeckEditorSkeleton() {
                             <div className="flex min-w-0 flex-1 justify-center lg:h-full lg:min-h-0 lg:[container-type:size]">
                                 <Bone
                                     slot="skeleton-canvas"
-                                    className="aspect-video w-full self-start lg:w-[min(100cqw,calc((100cqh-16px)*16/9+16px))]"
+                                    className="aspect-video w-full self-start lg:self-center lg:w-[min(100cqw,calc((100cqh-16px)*16/9+16px))]"
                                 />
                             </div>
                         </div>
