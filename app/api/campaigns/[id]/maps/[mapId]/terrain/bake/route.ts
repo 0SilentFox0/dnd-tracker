@@ -33,7 +33,10 @@ export async function POST(req: Request, { params }: Ctx) {
 
     if (body instanceof NextResponse) return body;
 
-    if (!ownedBattleMapBackgroundPath(id, body.bakedUrl))
+    if (
+        !ownedBattleMapBackgroundPath(id, body.bakedUrl) ||
+        (body.animUrl && !ownedBattleMapBackgroundPath(id, body.animUrl))
+    )
         return errorResponse(API_ERRORS.BATTLE_MAP_BACKGROUND_INVALID, 400);
 
     try {

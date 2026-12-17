@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
 import { saveMapTx } from '@/lib/server/battle-maps/library-service';
 import { ContentError } from '@/lib/server/content/errors';
 import { battleBinding } from '@/lib/server/terrain/battle';
@@ -141,15 +142,16 @@ export async function saveBattleTerrain(
 ) {
     const owner = { battleMapId: mapId };
 
-    const { saved, brief } = await prisma.$transaction(async (tx) => {
+    const { saved, brief, released } = await prisma.$transaction(async (tx) => {
         const saved = await saveTerrainTx(tx, owner, input);
 
-        const { brief } = await saveMapTx(tx, mapId, input.save);
+        const { brief, released } = await saveMapTx(tx, mapId, input.save);
 
-        return { saved, brief };
+        return { saved, brief, released };
     });
 
     await cleanupMasks(owner, saved);
+    await removeUnreferencedBackgrounds(released.campaignId, released.urls);
 
     return { brief, terrain: saved.record };
 }

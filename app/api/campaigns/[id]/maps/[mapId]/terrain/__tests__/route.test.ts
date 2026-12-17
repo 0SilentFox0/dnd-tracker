@@ -13,7 +13,10 @@ const svc = vi.hoisted(() => ({
 
 vi.mock('@/lib/server/terrain/art-service', () => svc);
 
-const library = vi.hoisted(() => ({ getMapMeta: vi.fn() }));
+const library = vi.hoisted(() => ({
+    getMapMeta: vi.fn(),
+    withStoredBackground: vi.fn(async (save: unknown) => save),
+}));
 
 vi.mock('@/lib/server/battle-maps/library-service', () => library);
 
@@ -49,7 +52,11 @@ const req = (method: string, body?: unknown, raw?: string) =>
 beforeEach(() => {
     vi.clearAllMocks();
     auth.requireDM.mockResolvedValue({ isDM: true });
-    library.getMapMeta.mockResolvedValue({ campaignId: 'c1', version: 2 });
+    library.getMapMeta.mockResolvedValue({
+        campaignId: 'c1',
+        version: 2,
+        header: { cols: 20, rows: 20, background: null },
+    });
     svc.getTerrain.mockResolvedValue({ scene: null, sceneVersion: 0 });
     svc.saveBattleTerrain.mockResolvedValue({ brief: {}, terrain: {} });
     svc.bakeTerrain.mockResolvedValue({ stale: true, record: {} });
@@ -95,6 +102,28 @@ describe('battle terrain routes', () => {
         );
     });
 
+    it('stores the background and rejects a grid change like the art route', async () => {
+        await PUT(req('PUT', { scene, expectedSceneVersion: 0, save }), ctx);
+
+        expect(library.withStoredBackground).toHaveBeenCalledWith(
+            expect.objectContaining({ name: 'M' }),
+            'c1',
+            null
+        );
+
+        const res = await PUT(
+            req('PUT', {
+                scene,
+                expectedSceneVersion: 0,
+                save: { ...save, map: { ...save.map, gridType: 'hex' } },
+            }),
+            ctx
+        );
+
+        expect(res.status).toBe(400);
+        expect(svc.saveBattleTerrain).toHaveBeenCalledTimes(1);
+    });
+
     it('maps a service 409 to the response', async () => {
         const { ContentError } = await import('@/lib/server/content/errors');
 
@@ -128,5 +157,12 @@ describe('battle terrain routes', () => {
         );
 
         expect(bad.status).toBe(400);
+
+        const foreignAnim = await POST(
+            req('POST', { ...body, animUrl: 'https://evil/a.png' }),
+            ctx
+        );
+
+        expect(foreignAnim.status).toBe(400);
     });
 });
