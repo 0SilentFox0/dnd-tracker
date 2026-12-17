@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useSearch } from '@/lib/hooks/common';
 import { useQuestActions, useQuests } from '@/lib/hooks/quests';
+import { pickQuest } from '@/lib/utils/quests/pick-quest';
 import type { QuestView } from '@/types/quests';
 
 const fieldsOf = (q: QuestView) => [
@@ -61,7 +62,7 @@ function JournalBook({
 
     const filtered = search.items.filter((q) => matchesTab(q, tab));
 
-    const quest = filtered.find((q) => q.id === selected) ?? filtered[0];
+    const quest = pickQuest(filtered, selected);
 
     return (
         <>
