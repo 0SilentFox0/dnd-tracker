@@ -163,6 +163,33 @@ describe('deriveTerrainMechanics', () => {
         expect(deriveTerrainMechanics({ scene, coverage: new Float32Array(0) }).blocked).toEqual(['0:0', '1:0']);
     });
 
+    it("cell overrides unblock stamped cells ('none' and a plain material)", () => {
+        const scene = sceneOf([]);
+
+        scene.stamps = [{ t: 'tree', v: 0, x: 16, y: 8, s: 1, r: 0 }];
+
+        scene.battle!.cellOverrides = { '0:0': 'none', '1:0': 'grass' };
+
+        const r = deriveTerrainMechanics({ scene, coverage: new Float32Array(0) });
+
+        expect(r.blocked).toEqual([]);
+        expect(r.sightBlocked).toEqual([]);
+    });
+
+    it('a large stamp on a hex grid blocks neighbouring hexes by footprint', () => {
+        const scene = sceneOf([]);
+
+        scene.size = { w: 200, h: 100 };
+
+        scene.battle = { ...scene.battle!, cols: 4, rows: 2 };
+
+        scene.stamps = [{ t: 'tree', v: 0, x: 100, y: 40, s: 1, r: 0 }];
+
+        const r = deriveTerrainMechanics({ scene, coverage: new Float32Array(0), grid: 'hex' });
+
+        expect(r.blocked.length).toBeGreaterThan(1);
+    });
+
     it('keeps hex walls when the grid is hex', () => {
         const scene = sceneOf([]);
 

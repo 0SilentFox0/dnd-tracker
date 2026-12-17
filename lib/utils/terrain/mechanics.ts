@@ -1,5 +1,5 @@
 import { getMaterial, STAMP_BLOCKING, STAMP_CATALOG } from '@/lib/constants/terrain';
-import { cellAtUnitPoint, mapSize } from '@/lib/utils/battle/grid/layout';
+import { cellAtUnitPoint, cellCenter, mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
 import { type DerivedMechanics,deriveMechanics } from '@/lib/utils/battle/map-art/derive';
 import { emptyScene as emptyArtScene } from '@/lib/utils/battle/map-art/scene';
 import { dominantMaterial } from '@/lib/utils/terrain/mask/coverage';
@@ -91,10 +91,6 @@ export function deriveTerrainMechanics(
         }
     }
 
-    const cellPx = scene.size.w / cols;
-
-    const hex = grid === 'hex';
-
     const unit = mapSize({ cols, rows }, grid);
 
     for (const stamp of scene.stamps) {
@@ -104,38 +100,29 @@ export function deriveTerrainMechanics(
 
         if (!flags || !cat) continue;
 
-        if (hex) {
-            const cell = cellAtUnitPoint(
-                { x: (stamp.x / scene.size.w) * unit.width, y: (stamp.y / scene.size.h) * unit.height },
-                'hex'
-            );
+        const at = { x: (stamp.x / scene.size.w) * unit.width, y: (stamp.y / scene.size.h) * unit.height };
 
-            if (cell.x >= 0 && cell.y >= 0 && cell.x < cols && cell.y < rows) {
-                blocked.add(`${cell.x}:${cell.y}`);
+        const radius = (cat.footprint * cat.baseScale * stamp.s * UNIT) / 2;
 
-                if (flags.sight) sight.add(`${cell.x}:${cell.y}`);
-            }
+        const anchor = cellAtUnitPoint(at, grid);
 
-            continue;
-        }
+        const reach = Math.ceil(radius / UNIT) + 1;
 
-        const radius = (cat.footprint * cat.baseScale * stamp.s * cellPx) / 2;
+        for (let row = Math.max(0, anchor.y - reach); row <= Math.min(rows - 1, anchor.y + reach); row++)
+            for (let col = Math.max(0, anchor.x - reach); col <= Math.min(cols - 1, anchor.x + reach); col++) {
+                const key = `${col}:${row}`;
 
-        const cx = Math.floor(stamp.x / cellPx);
+                if (key in battle.cellOverrides) continue;
 
-        const cy = Math.floor(stamp.y / cellPx);
+                const c = cellCenter({ x: col, y: row }, grid);
 
-        for (let row = Math.max(0, Math.floor((stamp.y - radius) / cellPx)); row <= Math.min(rows - 1, Math.floor((stamp.y + radius) / cellPx)); row++)
-            for (let col = Math.max(0, Math.floor((stamp.x - radius) / cellPx)); col <= Math.min(cols - 1, Math.floor((stamp.x + radius) / cellPx)); col++) {
-                const inside =
-                    (col === cx && row === cy) ||
-                    Math.hypot((col + 0.5) * cellPx - stamp.x, (row + 0.5) * cellPx - stamp.y) < radius;
+                const inside = (col === anchor.x && row === anchor.y) || Math.hypot(c.x - at.x, c.y - at.y) < radius;
 
                 if (!inside) continue;
 
-                blocked.add(`${col}:${row}`);
+                blocked.add(key);
 
-                if (flags.sight) sight.add(`${col}:${row}`);
+                if (flags.sight) sight.add(key);
             }
     }
 

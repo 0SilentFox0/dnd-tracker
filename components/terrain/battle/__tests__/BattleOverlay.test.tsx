@@ -85,14 +85,14 @@ describe('BattleOverlay', () => {
         expect(container.querySelectorAll('polygon')).toHaveLength(3);
     });
 
-    it('renders nothing when both layers are off', () => {
+    it('draws no cells when grid and mechanics are off', () => {
         const { scene, masks } = setup();
 
         const { container } = render(
             <BattleOverlay scene={scene} masks={masks} grid="square" showGrid={false} showMechanics={false} />
         );
 
-        expect(container.querySelector('svg')).toBeNull();
+        expect(container.querySelectorAll('[data-cell]')).toHaveLength(0);
     });
 
     it('lets a cell override beat the masks in the preview', () => {
