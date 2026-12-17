@@ -12,12 +12,12 @@ import {
 } from '@/lib/constants/plans';
 import { prisma } from '@/lib/db';
 import { buildCheckoutParams } from '@/lib/server/billing/checkout-params';
+import { ensureCustomer, recreateCustomer } from '@/lib/server/billing/customer';
 import {
     isEndedStripeStatus,
     listCustomerSubscriptions,
 } from '@/lib/server/billing/customer-subscriptions';
 import { assertBillingActive } from '@/lib/server/billing/mode';
-import { ensureCustomer, recreateCustomer } from '@/lib/server/billing/customer';
 import {
     BillingNotConfiguredError,
     getStripe,

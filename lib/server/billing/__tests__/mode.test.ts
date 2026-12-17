@@ -83,6 +83,7 @@ describe('checkout and portal in off mode', () => {
 describe('billingMode invalid value', () => {
     it('logs a loud error for a set but invalid value, only once', async () => {
         vi.resetModules();
+
         const error = vi.fn();
 
         vi.doMock('@/lib/utils/common/logger', () => ({

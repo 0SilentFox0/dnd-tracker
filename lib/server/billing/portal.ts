@@ -1,8 +1,8 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { assertBillingActive } from '@/lib/server/billing/mode';
 import { recreateCustomer } from '@/lib/server/billing/customer';
+import { assertBillingActive } from '@/lib/server/billing/mode';
 import { getStripe, isStripeNotFound } from '@/lib/server/billing/stripe';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { logger } from '@/lib/utils/common/logger';
