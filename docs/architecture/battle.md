@@ -37,6 +37,7 @@ Every battle route is a Zod schema + `runBattleMutation` (`lib/server/battles/ru
 
 - does auth (`getClaims`);
 - loads the battle in one query (`lib/server/battles/store/loadBattle`). Participant snapshots — ~75 % of the bytes — come from a per-instance content-addressed cache keyed by `snapshotHash`, and only misses are read, so **anything writing `battle_participants.snapshot` must write its `snapshotHash` too**, as `saveBattle` does;
+- a legacy `rules` snapshot without `system` (бої, створені до Ч14) at read time borrows the campaign's current rules system (`withLegacySystem` in `store/load-battle.ts`, one extra query only for such rows; nothing is written back) — otherwise `RulesSystemError unknownSystem`. A campaign that switched its system mid-battle would load the new one;
 - checks access (`dm` / `turnController` / `currentController` / `member`) and status;
 - runs `mutate` (pure engine code from `lib/utils/battle/*`, `lib/utils/abilities/*`), checks victory once;
 - saves with an optimistic `version` lock (`saveBattle`: changed `battle_participants` rows in one `UPDATE … FROM (VALUES …)` without reading rows back, append-only `battle_events`, `battle_snapshots` for rollback — pruned to the last 20 when the battle completes; the cleanup cron deletes all snapshots of battles completed more than 90 days ago, events and participants are kept);

@@ -199,6 +199,7 @@ Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they
 - **Реєстр із CSV:** джерело правди — `docs/assets/stamp-prompts/stamps.csv`; `pnpm assets:stamps build` генерує `lib/constants/map-art/stamps-data.ts` (рядок потрапляє туди, лише коли існує файл у `public/`; тест порівнює файл із CSV). 35 legacy-рядків (`tiles_*.png`) повторюють `TILE_CATALOG` (механіка збігається тестом). CSV-парсер відхиляє `sight` без `blocks`.
 - **Конвеєр ассетів:** `pnpm assets:stamps prompts` (→ `stamps.md`), `slice <sheet.png> --biome --priority --sheet [--map …] [--write]` (магента-ключ, despill, нарізка за компонентами, нормалізація, валідація; `--write` не пише файли, що не пройшли валідацію), `validate`, `build [--check]`. Деталі й вимоги до файлу — `docs/assets/stamp-prompts/README.md`.
 - **Назви (i18n):** `nameKey` нових штампів — `mapStamps.name.<id>`, категорії — `mapStamps.category.<cat>`; неймспейс `mapStamps` (`messages/{uk,en}/mapStamps.json`) вантажиться лише паком `mapStamps` маршруту `[id]/dm/maps/[mapId]`, щоб не роздувати HTML гравців і решти `story`. Legacy-назви лишаються в `tileLabels.<id>`; короткі UI-ключі (`tool`, `snap`, …) — у `maps.editor.stamps`.
+- **Хоткеї штампів (Art):** `useStampSelection` читає клавіші за `e.code` (`CODE_KEYS`: R/F/D/`[`/`]`/Delete/Backspace), тож працюють на українській розкладці; `chordBlocked` (`lib/hooks/common/shortcut-guard.ts`) ігнорує `[data-workbench]` — повноекранний `MapWorkbench` має `role=dialog`, але не блокує штампи й undo/redo; справжній діалог блокує.
 
 ## Hex-сітка (Ч7c)
 
