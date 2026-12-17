@@ -170,6 +170,8 @@ describe('endGameSession', () => {
 
         const res = await endGameSession('c1', 's1', 'idle');
 
+        await vi.waitFor(() => expect(log).toHaveBeenCalled());
+
         expect(res.active).toBe(false);
         expect(log).toHaveBeenCalledWith(
             '[sessions] summary failed',

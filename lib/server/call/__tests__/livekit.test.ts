@@ -74,7 +74,10 @@ describe('isCallConfigured', () => {
 
 describe('createCallToken', () => {
     it('hero gets the microphone only, never data or screen share', async () => {
-        expect(await createCallToken({ ...input, video: false })).toBe('jwt');
+        expect(await createCallToken({ ...input, video: false })).toEqual({
+            token: 'jwt',
+            url: 'wss://proj.livekit.cloud',
+        });
 
         const grant = m.addGrant.mock.calls[0][0];
 

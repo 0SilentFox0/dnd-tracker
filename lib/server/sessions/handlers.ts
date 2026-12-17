@@ -18,7 +18,6 @@ import {
     startGameSession,
 } from '@/lib/server/sessions/service';
 import {
-    toWorldSession,
     WorldSessionError,
 } from '@/lib/server/world/session-store';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -98,7 +97,10 @@ async function defaultName(campaignId: string) {
 
 export function activeSessionHandler(campaignId: string) {
     return withAccess(campaignId, 'get active session', async (access) => {
-        const session = await getActiveSession(campaignId);
+        const [session, call] = await Promise.all([
+            getActiveSession(campaignId),
+            callAvailability(access.campaign),
+        ]);
 
         const body: ActiveSessionResponse = {
             session: session && {
@@ -106,7 +108,7 @@ export function activeSessionHandler(campaignId: string) {
                 name: session.name,
                 startedAt: session.startedAt.toISOString(),
             },
-            call: await callAvailability(access.campaign),
+            call,
         };
 
         return NextResponse.json(body);
@@ -153,13 +155,7 @@ export function sessionEndHandler(
                 );
             }
 
-            const row = await prisma.worldSession.findFirst({
-                where: { id: sessionId, campaignId },
-            });
-
-            return row
-                ? NextResponse.json(toView(toWorldSession(row)))
-                : errorResponse(API_ERRORS.WORLD_SESSION_NOT_FOUND, 404);
+            return NextResponse.json(toView(idle.session));
         }
 
         const ended = await endGameSession(campaignId, sessionId, body.reason);

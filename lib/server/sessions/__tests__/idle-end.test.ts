@@ -85,6 +85,7 @@ describe('endIfIdle', () => {
         expect(await endIfIdle('c1', { id: 's1', startedAt }, at(60))).toEqual({
             ended: true,
             last,
+            session: expect.objectContaining({ id: 's1', active: false }),
         });
         expect(m.updateMany.mock.calls[0][0].data).toEqual({
             endedAt: new Date(last.getTime() + 1),
@@ -193,6 +194,28 @@ describe('getActiveSession', () => {
 
         expect(await getActiveSession('c1')).toBe(session);
         expect(m.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('skips the idle check for a minute after the last one', async () => {
+        const session = { id: 'throttled', name: 'Night', startedAt };
+
+        m.findFirst.mockResolvedValue(session);
+        m.lastActivity.mockResolvedValue(new Date('2026-12-17T11:59:00.000Z'));
+        vi.useFakeTimers({ now: at(120) });
+
+        try {
+            await getActiveSession('c1');
+            await getActiveSession('c1');
+
+            expect(m.lastActivity).toHaveBeenCalledOnce();
+
+            vi.setSystemTime(at(122));
+            await getActiveSession('c1');
+
+            expect(m.lastActivity).toHaveBeenCalledTimes(2);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('answers null without a session', async () => {

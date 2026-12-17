@@ -265,27 +265,30 @@ describe('end', () => {
         expect(m.endGame).not.toHaveBeenCalled();
     });
 
-    it('ends through the idle re-check and returns the ended row', async () => {
+    it('ends through the idle re-check and returns the ended row without a re-read', async () => {
         const startedAt = new Date('2026-12-17T10:00:00.000Z');
 
-        m.findFirst
-            .mockResolvedValueOnce({ id: 's1', startedAt, endedAt: null })
-            .mockResolvedValueOnce({
+        m.findFirst.mockResolvedValueOnce({ id: 's1', startedAt, endedAt: null });
+        m.endIfIdle.mockResolvedValue({
+            ended: true,
+            last: startedAt,
+            session: {
                 id: 's1',
-                campaignId: 'c1',
                 name: 'Night',
                 description: null,
                 color: '#fff',
-                startedAt,
-                endedAt: startedAt,
+                startedAt: startedAt.toISOString(),
+                endedAt: startedAt.toISOString(),
                 endReason: 'idle',
-            });
-        m.endIfIdle.mockResolvedValue({ ended: true, last: startedAt });
+                active: false,
+            },
+        });
 
         const res = await sessionEndHandler(req({ reason: 'idle' }), 'c1', 's1');
 
         expect(res.status).toBe(200);
         expect((await res.json()).endReason).toBe('idle');
+        expect(m.findFirst).toHaveBeenCalledTimes(1);
         expect(m.endGame).not.toHaveBeenCalled();
     });
 

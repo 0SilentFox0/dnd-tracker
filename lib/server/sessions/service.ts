@@ -40,13 +40,15 @@ export async function endGameSession(
 
     if (count === 0) return toWorldSession(row);
 
-    try {
-        await buildAndStoreSummary(sessionId);
-    } catch (err) {
-        logger.error('[sessions] summary failed', { sessionId }, err);
-    }
-
     announceSessionChange(campaignId, { sessionId, active: false });
+
+    after(async () => {
+        try {
+            await buildAndStoreSummary(sessionId);
+        } catch (err) {
+            logger.error('[sessions] summary failed', { sessionId }, err);
+        }
+    });
 
     if (isCallConfigured()) after(() => closeCallRoom(sessionId));
 
@@ -84,7 +86,9 @@ export async function endIfIdle(
     campaignId: string,
     session: { id: string; startedAt: Date },
     now: Date = new Date()
-): Promise<{ ended: boolean; last: Date }> {
+): Promise<
+    { ended: false; last: Date } | { ended: true; last: Date; session: WorldSession }
+> {
     if (now.getTime() - session.startedAt.getTime() < SESSION_IDLE_MINUTES * 60_000)
         return { ended: false, last: session.startedAt };
 
@@ -102,11 +106,28 @@ export async function endIfIdle(
     if (presence === 'present' || unknownGrace) return { ended: false, last: now };
 
     // the window end is exclusive, so +1 ms keeps the last activity row inside the summary
-    await endGameSession(campaignId, session.id, 'idle', {
+    const ended = await endGameSession(campaignId, session.id, 'idle', {
         endedAt: new Date(last.getTime() + 1),
     });
 
-    return { ended: true, last };
+    return { ended: true, last, session: ended };
+}
+
+const IDLE_CHECK_THROTTLE_MS = 60_000;
+
+// best effort per serverless instance
+const idleChecks = new Map<string, number>();
+
+function recentlyChecked(sessionId: string): boolean {
+    const now = Date.now();
+
+    if (idleChecks.size > 100)
+        for (const [id, at] of idleChecks)
+            if (now - at > IDLE_CHECK_THROTTLE_MS) idleChecks.delete(id);
+
+    const at = idleChecks.get(sessionId);
+
+    return at !== undefined && now - at < IDLE_CHECK_THROTTLE_MS;
 }
 
 export async function getActiveSession(
@@ -119,7 +140,15 @@ export async function getActiveSession(
 
     if (!session) return null;
 
-    return (await endIfIdle(campaignId, session)).ended ? null : session;
+    if (recentlyChecked(session.id)) return session;
+
+    const { ended } = await endIfIdle(campaignId, session);
+
+    if (ended) return null;
+
+    idleChecks.set(session.id, Date.now());
+
+    return session;
 }
 
 // uses after() through endGameSession: call only from a request scope

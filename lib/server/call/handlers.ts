@@ -58,7 +58,7 @@ export function callTokenHandler(campaignId: string) {
         if (!(await ensureCallRoom(session.id)))
             return errorResponse(API_ERRORS.CALL_NOT_CONFIGURED, 503);
 
-        const token = await createCallToken({
+        const { token, url } = await createCallToken({
             sessionId: session.id,
             userId: access.userId,
             name: user?.displayName ?? '',
@@ -68,7 +68,7 @@ export function callTokenHandler(campaignId: string) {
 
         const body: CallToken = {
             token,
-            url: process.env.LIVEKIT_URL as string,
+            url,
             video,
             sessionId: session.id,
         };

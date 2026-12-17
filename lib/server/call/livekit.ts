@@ -76,7 +76,7 @@ export async function createCallToken(i: {
     name: string;
     isDM: boolean;
     video: boolean;
-}): Promise<string> {
+}): Promise<{ token: string; url: string }> {
     const creds = credentials();
 
     if (!creds) throw new Error('call is not configured');
@@ -100,7 +100,7 @@ export async function createCallToken(i: {
             : [TrackSource.MICROPHONE],
     });
 
-    return token.toJwt();
+    return { token: await token.toJwt(), url: creds.url };
 }
 
 export async function closeCallRoom(sessionId: string): Promise<void> {

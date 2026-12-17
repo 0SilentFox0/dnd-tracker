@@ -67,7 +67,10 @@ beforeEach(() => {
     });
     m.plan.mockResolvedValue('legend');
     m.findUser.mockResolvedValue({ displayName: 'Ann' });
-    m.createToken.mockResolvedValue('jwt');
+    m.createToken.mockResolvedValue({
+        token: 'jwt',
+        url: 'wss://proj.livekit.cloud',
+    });
     m.ensureRoom.mockResolvedValue(true);
 });
 
