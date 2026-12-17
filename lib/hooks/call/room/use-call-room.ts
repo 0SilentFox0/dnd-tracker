@@ -6,6 +6,7 @@ import {
     type Participant,
     Room,
     RoomEvent,
+    type RoomEventCallbacks,
     Track,
 } from 'livekit-client';
 
@@ -59,45 +60,39 @@ export function useCallRoom(input: {
             if (p) sync();
         };
 
-        const listeners: [RoomEvent, (...args: never[]) => void][] = [
-            [RoomEvent.ParticipantConnected, sync],
-            [RoomEvent.ParticipantDisconnected, sync],
-            [RoomEvent.ActiveSpeakersChanged, sync],
-            [RoomEvent.TrackMuted, onMute],
-            [RoomEvent.TrackUnmuted, onMute],
-            [RoomEvent.LocalTrackPublished, sync],
-            [RoomEvent.LocalTrackUnpublished, sync],
-            [
-                RoomEvent.Reconnecting,
-                () => {
-                    if (!cancelled) bridge.setStatus('reconnecting');
-                },
-            ],
-            [
-                RoomEvent.Reconnected,
-                () => {
-                    if (!cancelled) bridge.setStatus('connected');
-                },
-            ],
-            [
-                RoomEvent.Disconnected,
-                (reason: DisconnectReason | undefined) => {
-                    if (cancelled) return;
+        const offs: (() => void)[] = [];
 
-                    const why: CallLeaveReason = ENDED.has(reason)
-                        ? 'sessionEnded'
-                        : reason === DisconnectReason.CLIENT_INITIATED
-                          ? 'user'
-                          : reason === DisconnectReason.DUPLICATE_IDENTITY
-                            ? 'duplicate'
-                            : 'error';
+        const on = <E extends RoomEvent>(event: E, fn: RoomEventCallbacks[E]) => {
+            next.on(event, fn);
+            offs.push(() => void next.off(event, fn));
+        };
 
-                    bridge.onDisconnected(why);
-                },
-            ],
-        ];
+        on(RoomEvent.ParticipantConnected, sync);
+        on(RoomEvent.ParticipantDisconnected, sync);
+        on(RoomEvent.ActiveSpeakersChanged, sync);
+        on(RoomEvent.TrackMuted, onMute);
+        on(RoomEvent.TrackUnmuted, onMute);
+        on(RoomEvent.LocalTrackPublished, sync);
+        on(RoomEvent.LocalTrackUnpublished, sync);
+        on(RoomEvent.Reconnecting, () => {
+            if (!cancelled) bridge.setStatus('reconnecting');
+        });
+        on(RoomEvent.Reconnected, () => {
+            if (!cancelled) bridge.setStatus('connected');
+        });
+        on(RoomEvent.Disconnected, (reason) => {
+            if (cancelled) return;
 
-        for (const [event, fn] of listeners) next.on(event, fn as never);
+            const why: CallLeaveReason = ENDED.has(reason)
+                ? 'sessionEnded'
+                : reason === DisconnectReason.CLIENT_INITIATED
+                  ? 'user'
+                  : reason === DisconnectReason.DUPLICATE_IDENTITY
+                    ? 'duplicate'
+                    : 'error';
+
+            bridge.onDisconnected(why);
+        });
 
         bridge.register({
             toggleMic: () =>
@@ -140,7 +135,7 @@ export function useCallRoom(input: {
         return () => {
             cancelled = true;
 
-            for (const [event, fn] of listeners) next.off(event, fn as never);
+            offs.forEach((off) => off());
 
             // keep the mic track alive: a restarted effect republishes it
             closing.current = next.disconnect(false).catch(() => undefined);

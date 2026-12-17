@@ -35,14 +35,14 @@ export function createExternalStore<T>(initial: T): ExternalStore<T> {
     };
 }
 
-export function useStore<T, S = T>(
+export function useStore<T, S>(
     store: ExternalStore<T>,
-    select: (value: T) => S = (v) => v as unknown as S,
-    serverValue?: S
+    select: (value: T) => S,
+    serverValue: S
 ): S {
     return useSyncExternalStore(
         store.subscribe,
         () => select(store.get()),
-        () => serverValue ?? select(store.get())
+        () => serverValue
     );
 }
