@@ -59,6 +59,7 @@ import type skillTree from './messages/uk/skillTree.json';
 import type soundboard from './messages/uk/soundboard.json';
 import type spellEditor from './messages/uk/spellEditor.json';
 import type spells from './messages/uk/spells.json';
+import type terrain from './messages/uk/terrain.json';
 import type tileLabels from './messages/uk/tileLabels.json';
 import type units from './messages/uk/units.json';
 import type validation from './messages/uk/validation.json';
@@ -117,6 +118,7 @@ declare module 'next-intl' {
             maps: typeof maps;
             tileLabels: typeof tileLabels;
             mapStamps: typeof mapStamps;
+            terrain: typeof terrain;
             worldLocation: typeof worldLocation;
             richPage: typeof richPage;
             diceStyle: typeof diceStyle;

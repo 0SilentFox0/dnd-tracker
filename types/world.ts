@@ -172,7 +172,7 @@ export type UpdateWorldMarkerData = Partial<
 >;
 export type WorldUploadRequest = {
     size: number;
-    contentType: 'image/webp' | 'image/jpeg';
+    contentType: 'image/webp' | 'image/jpeg' | 'image/png';
     kind?: 'map' | 'location' | 'unitProfile' | 'spellProfile';
 };
 

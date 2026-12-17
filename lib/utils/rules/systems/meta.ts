@@ -39,6 +39,7 @@ export type PackKey =
     | 'contentTransfer'
     | 'story'
     | 'mapStamps'
+    | 'terrain'
     | 'showEditor'
     | 'worldLocation'
     | 'richPage'

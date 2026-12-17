@@ -108,7 +108,7 @@ export async function saveTerrainTx(
     const kept = new Set(scene.masks);
 
     const releasedMasks = old
-        ? ((old.scene as TerrainScene).masks ?? []).filter((m) => !kept.has(m))
+        ? ((old.scene as unknown as TerrainScene).masks ?? []).filter((m) => !kept.has(m))
         : [];
 
     return { record: toRecord(row), campaignId, releasedMasks };

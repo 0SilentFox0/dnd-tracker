@@ -18,7 +18,7 @@ vi.mock('@/lib/constants/terrain', async (importActual) => {
     return {
         ...actual,
         getMaterial: (id: string) =>
-            (extra as Record<string, never>)[id] ?? actual.getMaterial(id),
+            (extra as unknown as Record<string, never>)[id] ?? actual.getMaterial(id),
     };
 });
 

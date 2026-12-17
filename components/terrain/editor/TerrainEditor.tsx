@@ -25,6 +25,7 @@ import {
     useTerrainEditor,
     useTerrainSave,
 } from '@/lib/hooks/terrain';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { loadImage } from '@/lib/utils/common/image-decode';
@@ -77,6 +78,8 @@ export function TerrainEditor({
     onClose,
 }: TerrainEditorProps) {
     const t = useTranslations('terrain');
+
+    const tDynamic = useTranslator('terrain');
 
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -286,7 +289,7 @@ export function TerrainEditor({
             id: def.id,
             icon: def.icon,
             hotkey: def.hotkey,
-            name: t(def.labelKey),
+            name: tDynamic(def.labelKey),
         })),
     ];
 
