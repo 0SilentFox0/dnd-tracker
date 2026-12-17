@@ -1,5 +1,6 @@
 import { TERRAIN_MATERIALS } from '@/lib/constants/terrain';
 import type { Program } from '@/lib/utils/canvas/terrain/gl';
+import { hexToRgb } from '@/lib/utils/terrain/color';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import type { TerrainPath, TerrainStyle } from '@/types/terrain';
 
@@ -23,9 +24,9 @@ const KIND_COLORS: Record<'road' | 'wall', Record<TerrainStyle, { core: string; 
 };
 
 function hex(h: string): Rgb {
-    const n = parseInt(h.slice(1), 16);
+    const [r, g, b] = hexToRgb(h);
 
-    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    return [r / 255, g / 255, b / 255];
 }
 
 export function pathColors(path: TerrainPath, style: TerrainStyle): { core: Rgb; casing: Rgb } | null {

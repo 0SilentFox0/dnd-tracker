@@ -1,18 +1,13 @@
 import { getMaterial } from '@/lib/constants/terrain';
+import { hexToRgb } from '@/lib/utils/terrain/color';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainScene } from '@/types/terrain';
 
-function rgb(hex: string): [number, number, number] {
-    const n = parseInt(hex.slice(1), 16);
-
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
 /** Flat-colour composite of the masks (material palette[0], z-order = index) for small previews. */
 export function renderWorldPreview(scene: TerrainScene, masks: MaskSet): ImageData {
-    const colors = scene.materials.map((id) => rgb(getMaterial(id).look[scene.style].palette[0]));
+    const colors = scene.materials.map((id) => hexToRgb(getMaterial(id).look[scene.style].palette[0]));
 
-    const base = rgb(getMaterial(scene.base).look[scene.style].palette[0]);
+    const base = hexToRgb(getMaterial(scene.base).look[scene.style].palette[0]);
 
     const out = new Uint8ClampedArray(masks.w * masks.h * 4);
 

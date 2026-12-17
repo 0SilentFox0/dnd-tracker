@@ -30,11 +30,7 @@ export function BrushOptions({ brush, maxSize, onChange, stamp }: BrushOptionsPr
         range: { min: number; max: number; step: number }
     ) => (
         <div className="flex flex-col gap-1">
-            <Label
-                htmlFor={`${id}-${key}`}
-                className="hud-label"
-                title={key === 'density' ? t('densityHint') : undefined}
-            >
+            <Label htmlFor={`${id}-${key}`} className="hud-label">
                 {t(key)}
             </Label>
             <Slider

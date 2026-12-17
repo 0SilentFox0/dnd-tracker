@@ -1,4 +1,4 @@
-import type { TerrainGenerator } from '@/lib/hooks/terrain';
+import type { TerrainGenerator } from '@/types/terrain';
 
 /** Loads the generator on first use so it stays out of the editor chunk. */
 export const generateWorldLazy: TerrainGenerator = async (req) =>

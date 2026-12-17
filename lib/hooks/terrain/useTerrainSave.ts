@@ -33,6 +33,8 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
 
     const uploaded = useRef(new Map<string, string>());
 
+    const lastSaved = useRef<string[] | null>(null);
+
     const save = async (
         input: TerrainSaveInput,
         owner?: TerrainOwnerRef
@@ -47,7 +49,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
             terrainKeys.scene(ref)
         );
 
-        const savedMasks = current?.scene?.masks ?? scene.masks;
+        const savedMasks = lastSaved.current ?? scene.masks;
 
         setSaving(true);
 
@@ -88,6 +90,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
             for (const [key, url] of uploaded.current)
                 if (!urls.includes(url)) uploaded.current.delete(key);
 
+            lastSaved.current = urls;
             dirtyMasks.clear();
             setConflict(false);
             queryClient.setQueryData(terrainKeys.scene(ref), record);

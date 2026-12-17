@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { generateWorld, structuralMetrics } from '@/lib/utils/terrain/generate/world';
+import { generateWorld } from '@/lib/utils/terrain/generate/world';
+import { structuralMetrics } from '@/lib/utils/terrain/generate/world/metrics';
 
 const N = 20;
 
