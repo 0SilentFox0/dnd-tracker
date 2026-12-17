@@ -39,10 +39,14 @@ describe('AnimatedWaterLayer', () => {
         expect(mocks.create).not.toHaveBeenCalled();
     });
 
-    it('removes the canvas when webgl2 is unavailable', () => {
+    it('removes the canvas when webgl2 is unavailable', async () => {
         mocks.create.mockReturnValue(null);
 
         const { container } = render(<AnimatedWaterLayer animUrl="u" width={100} height={50} />);
+
+        await act(async () => {
+            await Promise.resolve();
+        });
 
         expect(mocks.create).toHaveBeenCalled();
         expect(container.querySelector('canvas')).toBeNull();

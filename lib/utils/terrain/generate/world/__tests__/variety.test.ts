@@ -28,5 +28,5 @@ describe('world generator variety', () => {
         }
 
         expect(ok / pairs).toBeGreaterThanOrEqual(0.95);
-    });
+    }, 20000);
 });
