@@ -47,11 +47,17 @@
 
 Телефон: завжди пілюля над safe-area (крім `none`, де лише плитка) і шторка з плитками; закриття шторки демонтує всі `<video>`.
 
+## Камера на токені (частина C)
+
+- Перемикач на глядача: `createStorageFlag('call-token-cams', true)`, гаряча клавіша `V` (`useTokenCamsHotkey`, активна лише в бою при наявних камерах; на `V` також висять редактор шоу та світу, але вони не змонтовані разом із боєм), пункт у `CallControlButtons` (лише коли `video`).
+- Дані без LiveKit у бойовому бандлі: `CallRoom` → `CameraFeedsPublisher` (`lib/hooks/call/room/use-camera-feeds`) будує `Map<userId, { attach, mirrored }>` (`lib/utils/call/camera-feeds`) і кладе через `bridge.setCameras`; контролер віддає її як `CallCamerasContext` лише коли `video` і `connected`.
+- Відповідність токен → користувач: `tokenCameraUserId` (`lib/utils/call/token-camera`): `character`, `controlledBy`, без `summonedBy`, без `charmOrigin`; юніти ніколи. Кілька героїв одного користувача діляться треком.
+- `MapTokensLayer` → `useTokenCameraFeeds` → `pickCameraTokens`: `portraitPx ≥ 40`, не більше 6 токенів (спершу більші, потім за id); `Portrait` отримує `camera` і малює `<video>` (`PortraitCamera`) замість `<img>`, власний токен — дзеркально. Без треку, з вимкненою/вимкненим камерою, без `callVideo` або з вимкненим перемикачем лишається аватар. Шар один (180p), `adaptiveStream` зупиняє приховані елементи.
+
 ## Залишкові ризики
 
 - Старий токен (до 10 хв) може заново створити видалену кімнату; вона закриється за empty-timeout Cloud. Вимкнення auto-create у проєкті Cloud (питання власнику) це усуває.
 
 ## Пізніше
 
-- Частина C — камера на токені в бою (`feat/token-cams`).
 - Самохостинг LiveKit за тригером вище.

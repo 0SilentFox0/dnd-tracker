@@ -22,6 +22,10 @@
     "on": "Turn camera off",
     "off": "Turn camera on"
   },
+  "tokenCams": {
+    "show": "Show cameras on tokens",
+    "hide": "Hide cameras on tokens"
+  },
   "mode": {
     "label": "Call view",
     "collapsed": "Compact",

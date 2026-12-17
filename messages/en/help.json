@@ -641,7 +641,8 @@
         "b1": {
           "i0": "Press the phone tile to join; one microphone prompt appears.",
           "i1": "Press M to mute or unmute (not while typing).",
-          "i2": "Leave from the tile menu. You also leave after 5 minutes alone or 30 minutes of silence."
+          "i2": "Leave from the tile menu. You also leave after 5 minutes alone or 30 minutes of silence.",
+          "i3": "On Legend, V shows or hides player cameras inside their battle tokens (only for you)."
         }
       },
       "s2": {
