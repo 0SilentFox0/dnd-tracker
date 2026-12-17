@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { logger } from '@/lib/utils/common/logger';
 
 const m = vi.hoisted(() => ({
     updateMany: vi.fn(),
@@ -133,7 +134,7 @@ describe('endGameSession', () => {
     });
 
     it('still ends and publishes when the summary builder throws', async () => {
-        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const log = vi.spyOn(logger, 'error').mockImplementation(() => {});
 
         m.buildSummary.mockRejectedValue(new Error('boom'));
         m.findFirst.mockResolvedValue(row({ endedAt: new Date(1) }));
@@ -141,9 +142,11 @@ describe('endGameSession', () => {
         const res = await endGameSession('c1', 's1', 'idle');
 
         expect(res.active).toBe(false);
-        expect(log).toHaveBeenCalledWith('[sessions] summary failed', {
-            sessionId: 's1',
-        });
+        expect(log).toHaveBeenCalledWith(
+            '[sessions] summary failed',
+            { sessionId: 's1' },
+            expect.any(Error)
+        );
         expect(m.announce).toHaveBeenCalledWith('c1', {
             sessionId: 's1',
             active: false,

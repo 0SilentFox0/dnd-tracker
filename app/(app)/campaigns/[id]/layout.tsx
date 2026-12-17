@@ -146,30 +146,28 @@ export default async function CampaignLayout({
 
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
-            <ExtendLocaleScope namespaces={['session']}>
-                {rail ? (
-                    <CampaignRailFrame
-                        rail={rail}
-                        initialExpanded={
-                            (await cookies()).get(RAIL_EXPANDED_COOKIE)
-                                ?.value === '1'
-                        }
-                    >
-                        {content}
-                    </CampaignRailFrame>
-                ) : (
-                    content
-                )}
-                {!isCopy && (
-                    <NotificationsHost campaignId={id} userId={userId} />
-                )}
-                {!isCopy && member && (
-                    <GameSessionHost
-                        campaignId={id}
-                        isDM={member.role === CampaignRole.DM}
-                    />
-                )}
-            </ExtendLocaleScope>
+            {rail ? (
+                <CampaignRailFrame
+                    rail={rail}
+                    initialExpanded={
+                        (await cookies()).get(RAIL_EXPANDED_COOKIE)
+                            ?.value === '1'
+                    }
+                >
+                    {content}
+                </CampaignRailFrame>
+            ) : (
+                content
+            )}
+            {!isCopy && (
+                <NotificationsHost campaignId={id} userId={userId} />
+            )}
+            {!isCopy && member && (
+                <GameSessionHost
+                    campaignId={id}
+                    isDM={member.role === CampaignRole.DM}
+                />
+            )}
         </PrefetchedQuery>
     );
 }

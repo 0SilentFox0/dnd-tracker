@@ -173,7 +173,9 @@ describe('handleStripeEvent', () => {
             )
         );
 
-        expect(h.retrieve).toHaveBeenCalledWith('sub_1');
+        expect(h.retrieve).toHaveBeenCalledWith('sub_1', {
+            expand: ['items.data.price.product'],
+        });
         expect(h.db.subscription.upsert).toHaveBeenCalledWith(
             expect.objectContaining({
                 update: expect.objectContaining({ status: 'canceled' }),

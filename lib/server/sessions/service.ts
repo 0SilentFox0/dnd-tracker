@@ -1,5 +1,6 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { CampaignKind } from '@/lib/constants/campaigns';
 import { SESSION_IDLE_MINUTES } from '@/lib/constants/sessions';
 import { prisma } from '@/lib/db';
 import { lastActivityAt } from '@/lib/server/sessions/activity';
@@ -38,8 +39,8 @@ export async function endGameSession(
 
     try {
         await buildAndStoreSummary(sessionId);
-    } catch {
-        console.error('[sessions] summary failed', { sessionId });
+    } catch (err) {
+        logger.error('[sessions] summary failed', { sessionId }, err);
     }
 
     announceSessionChange(campaignId, { sessionId, active: false });
@@ -78,17 +79,20 @@ export async function endIfIdle(
     campaignId: string,
     session: { id: string; startedAt: Date },
     now: Date = new Date()
-): Promise<boolean> {
+): Promise<{ ended: boolean; last: Date }> {
     if (now.getTime() - session.startedAt.getTime() < SESSION_IDLE_MINUTES * 60_000)
-        return false;
+        return { ended: false, last: session.startedAt };
 
     const last = await lastActivityAt(campaignId, session.startedAt);
 
-    if (!isSessionIdle(last, now)) return false;
+    if (!isSessionIdle(last, now)) return { ended: false, last };
 
-    await endGameSession(campaignId, session.id, 'idle', { endedAt: last });
+    // the window end is exclusive, so +1 ms keeps the last activity row inside the summary
+    await endGameSession(campaignId, session.id, 'idle', {
+        endedAt: new Date(last.getTime() + 1),
+    });
 
-    return true;
+    return { ended: true, last };
 }
 
 export async function getActiveSession(
@@ -101,7 +105,7 @@ export async function getActiveSession(
 
     if (!session) return null;
 
-    return (await endIfIdle(campaignId, session)) ? null : session;
+    return (await endIfIdle(campaignId, session)).ended ? null : session;
 }
 
 // uses after() through endGameSession: call only from a request scope
@@ -112,8 +116,10 @@ export async function endIdleSessions(now: Date = new Date()): Promise<number> {
             startedAt: {
                 lt: new Date(now.getTime() - SESSION_IDLE_MINUTES * 60_000),
             },
+            campaign: { demoOwnerId: null, kind: CampaignKind.CAMPAIGN },
         },
         select: { id: true, campaignId: true, startedAt: true },
+        orderBy: { startedAt: 'asc' },
         take: IDLE_BATCH,
     });
 
@@ -121,7 +127,7 @@ export async function endIdleSessions(now: Date = new Date()): Promise<number> {
 
     for (const session of stale) {
         try {
-            if (await endIfIdle(session.campaignId, session, now)) ended++;
+            if ((await endIfIdle(session.campaignId, session, now)).ended) ended++;
         } catch (err) {
             logger.warn('[sessions] idle end failed', { sessionId: session.id }, err);
         }
@@ -145,8 +151,8 @@ export async function getSessionDetail(
     if (row.endedAt && !summary) {
         try {
             summary = await buildAndStoreSummary(sessionId);
-        } catch {
-            console.error('[sessions] summary failed', { sessionId });
+        } catch (err) {
+            logger.error('[sessions] summary failed', { sessionId }, err);
         }
     }
 

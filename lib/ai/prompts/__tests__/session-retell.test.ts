@@ -64,6 +64,36 @@ describe('buildRetellPrompt', () => {
         expect(prompt).toContain('Epic tone');
         expect(prompt).toContain('Write in English');
         expect(prompt).toContain('(DM only)');
+        expect(prompt).not.toContain('D&D');
+    });
+
+    it('marks a hidden objective of a visible quest individually', () => {
+        const mixed = buildRetellPrompt({
+            summary: {
+                ...summary,
+                quests: {
+                    items: [
+                        {
+                            id: 'q2',
+                            title: 'Open',
+                            completed: true,
+                            objectivesDone: [
+                                { title: 'Shown', dmOnly: false },
+                                { title: 'Hidden', dmOnly: true },
+                            ],
+                            dmOnly: false,
+                        },
+                    ],
+                    more: 0,
+                },
+            },
+            instructions: null,
+            language: 'English',
+            translate: (k) => k,
+        });
+
+        expect(mixed).toContain('done: Shown; (DM only) Hidden');
+        expect(mixed).not.toContain('Quest "Open" (DM only)');
     });
 
     it('drops the previous retelling and raw log fields', () => {

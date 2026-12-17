@@ -13,7 +13,7 @@ export type RetellPromptInput = {
 
 export const retellSystem = (language: string) =>
     [
-        'You retell one finished D&D game session for the players, as a short narrative recap.',
+        'You retell one finished tabletop RPG session for the players, as a short narrative recap.',
         `Write in ${language}.`,
         'Use only the facts in the session data; never invent events, names or outcomes.',
         'Entries marked (DM only) are hidden from players: do not reveal or hint at them.',
@@ -59,7 +59,9 @@ export function buildRetellPrompt({
         lines.push(
             `Quest "${q.title}"${q.dmOnly ? ' (DM only)' : ''}: ${q.completed ? 'completed' : 'progressed'}` +
                 (q.objectivesDone.length
-                    ? `, done: ${q.objectivesDone.join('; ')}`
+                    ? `, done: ${q.objectivesDone
+                          .map((o) => (o.dmOnly ? `(DM only) ${o.title}` : o.title))
+                          .join('; ')}`
                     : '')
         );
     }

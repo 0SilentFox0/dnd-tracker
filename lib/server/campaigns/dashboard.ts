@@ -33,7 +33,9 @@ export async function sourceUpdateState(
         },
     });
 
-    const layered = campaign?.baseSourceId && campaign.baseVersion != null;
+    const baseVersion = campaign?.baseVersion ?? null;
+
+    const layered = campaign?.baseSourceId && baseVersion !== null;
 
     const sourceId = layered ? campaign.baseSourceId : campaign?.createdFromId;
 
@@ -51,10 +53,10 @@ export async function sourceUpdateState(
             sourceVersion: source.contentVersion,
             hasUpdates:
                 ((await latestPublishedVersion(prisma, sourceId)) ?? 0) >
-                campaign.baseVersion!,
+                baseVersion,
         };
 
-    const sync = campaign!.sourceSync;
+    const sync = campaign?.sourceSync;
 
     const syncedVersion =
         sync?.sourceCampaignId === sourceId ? sync.sourceVersion : null;

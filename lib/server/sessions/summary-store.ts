@@ -9,6 +9,7 @@ import {
 } from '@/lib/server/sessions/summary-sources';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { buildSessionSummary } from '@/lib/utils/sessions/summary';
 import type { SessionStartState, SessionSummary } from '@/types/sessions';
 
@@ -39,16 +40,21 @@ export async function buildAndStoreSummary(
         sessionId
     );
 
-    const summary = buildSessionSummary(sources, window, (log) => {
-        if (!SUMMARY_LOG_KINDS.includes(log.kind)) return null;
+    const summary = buildSessionSummary(
+        sources,
+        window,
+        (log) => {
+            if (!SUMMARY_LOG_KINDS.includes(log.kind)) return null;
 
-        const { key, params } = describeCharacterLog(
-            { kind: log.kind as never, data: log.data },
-            rules
-        );
+            const { key, params } = describeCharacterLog(
+                { kind: log.kind as never, data: log.data },
+                rules
+            );
 
-        return { key, ...(params && { params }) };
-    });
+            return { key, ...(params && { params }) };
+        },
+        { levels: ruleSystemOf(rules).progression.levels }
+    );
 
     await prisma.worldSession.update({
         where: { id: sessionId },

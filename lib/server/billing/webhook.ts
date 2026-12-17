@@ -31,12 +31,14 @@ export function verifyWebhook(
     }
 }
 
+const SUBSCRIPTION_EXPAND = { expand: ['items.data.price.product'] };
+
 /** Events can arrive out of order, so the stored state is always Stripe's current one. */
 async function freshSubscription(
     sub: Stripe.Subscription
 ): Promise<Stripe.Subscription> {
     try {
-        return await getStripe().subscriptions.retrieve(sub.id);
+        return await getStripe().subscriptions.retrieve(sub.id, SUBSCRIPTION_EXPAND);
     } catch (error) {
         if (isStripeNotFound(error)) return sub;
 
@@ -63,7 +65,10 @@ async function dispatch(event: Stripe.Event): Promise<void> {
                     : subscription.id;
 
             await syncSubscription(
-                await getStripe().subscriptions.retrieve(id)
+                await getStripe().subscriptions.retrieve(
+                    id,
+                    SUBSCRIPTION_EXPAND
+                )
             );
 
             return;

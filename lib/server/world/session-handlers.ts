@@ -66,10 +66,13 @@ export function sessionPatchHandler(
 
         const { end, ...fields } = body;
 
-        if (end && !session.endedAt)
-            await endGameSession(campaignId, sessionId, 'dm');
+        const hasFields = Object.keys(fields).length > 0;
 
-        const updated = Object.keys(fields).length
+        const endsNow = !!end && !session.endedAt;
+
+        if (endsNow) await endGameSession(campaignId, sessionId, 'dm');
+
+        const updated = hasFields
             ? await prisma.worldSession.update({
                   where: { id: sessionId },
                   data: fields,
@@ -78,7 +81,7 @@ export function sessionPatchHandler(
                   where: { id: sessionId },
               });
 
-        publishWorldChanged(campaignId, null);
+        if (hasFields || !endsNow) publishWorldChanged(campaignId, null);
 
         return NextResponse.json(toWorldSession(updated));
     });

@@ -11,7 +11,6 @@ const m = vi.hoisted(() => ({
     startGame: vi.fn(),
     endGame: vi.fn(),
     endIfIdle: vi.fn(),
-    lastActivity: vi.fn(),
     getActive: vi.fn(),
     getDetail: vi.fn(),
     checkRateLimit: vi.fn(),
@@ -30,9 +29,6 @@ vi.mock('@/lib/server/sessions/service', () => ({
     endIfIdle: m.endIfIdle,
     getActiveSession: m.getActive,
     getSessionDetail: m.getDetail,
-}));
-vi.mock('@/lib/server/sessions/activity', () => ({
-    lastActivityAt: m.lastActivity,
 }));
 vi.mock('@/lib/utils/api/rate-limit', () => ({
     checkRateLimit: m.checkRateLimit,
@@ -225,8 +221,10 @@ describe('end', () => {
         const startedAt = new Date('2026-12-17T10:00:00.000Z');
 
         m.findFirst.mockResolvedValue({ id: 's1', startedAt, endedAt: null });
-        m.endIfIdle.mockResolvedValue(false);
-        m.lastActivity.mockResolvedValue(new Date('2026-12-17T10:40:00.000Z'));
+        m.endIfIdle.mockResolvedValue({
+            ended: false,
+            last: new Date('2026-12-17T10:40:00.000Z'),
+        });
 
         const res = await sessionEndHandler(req({ reason: 'idle' }), 'c1', 's1');
 
@@ -253,7 +251,7 @@ describe('end', () => {
                 endedAt: startedAt,
                 endReason: 'idle',
             });
-        m.endIfIdle.mockResolvedValue(true);
+        m.endIfIdle.mockResolvedValue({ ended: true, last: startedAt });
 
         const res = await sessionEndHandler(req({ reason: 'idle' }), 'c1', 's1');
 

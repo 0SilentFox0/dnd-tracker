@@ -14,7 +14,6 @@ import { worldKeys } from '@/lib/hooks/world/keys';
 import {
     notifyChannelName,
     SESSION_CHANGED_EVENT,
-    WORLD_CHANGED_EVENT,
 } from '@/lib/pusher/channels';
 
 const CHECK_MS = 60_000;
@@ -59,7 +58,6 @@ export function useSessionIdleWatch(
 
     usePusherChannel(user ? notifyChannelName(user.id) : null, {
         [SESSION_CHANGED_EVENT]: touch,
-        [WORLD_CHANGED_EVENT]: touch,
     });
 
     useEffect(

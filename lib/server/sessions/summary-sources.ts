@@ -54,12 +54,13 @@ const loadResults = (battleIds: string[]): Promise<ResultRow[]> =>
     battleIds.length === 0
         ? Promise.resolve([])
         : prisma.$queryRaw<ResultRow[]>`
-            SELECT e."battleId", e.details->'actionDetails'->>'battleResult' AS result
+            SELECT DISTINCT ON (e."battleId") e."battleId", e.details->'actionDetails'->>'battleResult' AS result
             FROM battle_events e
             WHERE e."battleId" = ANY(${battleIds}::text[])
                 AND e.type = 'end_turn'
                 AND e."cancelledAt" IS NULL
-                AND e.details->'actionDetails'->>'battleResult' IS NOT NULL`;
+                AND e.details->'actionDetails'->>'battleResult' IS NOT NULL
+            ORDER BY e."battleId", e.seq DESC`;
 
 async function loadBattles(campaignId: string, w: Window) {
     const rows = await prisma.battleScene.findMany({
@@ -80,7 +81,12 @@ async function loadBattles(campaignId: string, w: Window) {
     });
 
     const carried = rows
-        .filter((b) => b.completedAt === null && b.startedAt! < w.start)
+        .filter(
+            (b) =>
+                b.completedAt === null &&
+                b.startedAt !== null &&
+                b.startedAt < w.start
+        )
         .map((b) => b.id);
 
     // an abandoned battle from long ago is noise unless something happened in it during the window
@@ -127,7 +133,7 @@ const loadScenes = (campaignId: string, w: Window) =>
         WHERE p."campaignId" = ${campaignId}
             AND p.kind = 'scene'
             AND ((p."playedAt" >= ${w.start} AND p."playedAt" < ${w.end})
-                OR p."updatedAt" >= ${w.start})`;
+                OR (p."updatedAt" >= ${w.start} AND p."updatedAt" < ${w.end}))`;
 
 const loadQuests = (campaignId: string) =>
     prisma.quest.findMany({

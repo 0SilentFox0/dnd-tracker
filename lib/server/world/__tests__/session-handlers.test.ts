@@ -197,6 +197,7 @@ describe('sessions', () => {
 
         expect(m.endGame).toHaveBeenCalledWith('c1', 's1', 'dm');
         expect(m.update).not.toHaveBeenCalled();
+        expect(m.publish).not.toHaveBeenCalled();
         expect((await res.json()).active).toBe(false);
     });
 

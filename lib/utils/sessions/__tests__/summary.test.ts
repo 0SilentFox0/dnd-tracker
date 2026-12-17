@@ -193,14 +193,14 @@ describe('buildSessionSummary', () => {
                 id: 'q1',
                 title: 'Done',
                 completed: true,
-                objectivesDone: ['o2'],
+                objectivesDone: [{ title: 'o2', dmOnly: false }],
                 dmOnly: false,
             },
             {
                 id: 'q2',
                 title: 'Secret',
                 completed: false,
-                objectivesDone: ['o3'],
+                objectivesDone: [{ title: 'o3', dmOnly: false }],
                 dmOnly: true,
             },
         ]);
@@ -336,5 +336,122 @@ describe('buildSessionSummary', () => {
 
         expect(s.travel).toEqual({ legs: 2, rests: 2, places: ['Hold'] });
         expect(s.headline.legs).toBe(2);
+    });
+
+    it('treats a completed battle without a result as unfinished', () => {
+        const s = build(empty({ battles: [battle({ winner: null })] }));
+
+        expect(s.battles.items[0].outcome).toBe('unfinished');
+        expect(s.headline.victories).toBe(0);
+    });
+
+    it('flags hidden objectives individually and keeps a visible completion visible', () => {
+        const objective = (id: string, visible: boolean) => ({
+            id,
+            title: id,
+            completed: true,
+            visible,
+        });
+
+        const s = build(
+            empty({
+                quests: [
+                    {
+                        id: 'q1',
+                        title: 'Mixed',
+                        status: 'completed',
+                        visible: true,
+                        objectives: [objective('a', true), objective('b', false)],
+                    },
+                    {
+                        id: 'q2',
+                        title: 'Hidden progress',
+                        status: 'active',
+                        visible: true,
+                        objectives: [objective('c', false)],
+                    },
+                ],
+            })
+        );
+
+        expect(s.quests.items[0]).toMatchObject({
+            dmOnly: false,
+            objectivesDone: [
+                { title: 'a', dmOnly: false },
+                { title: 'b', dmOnly: true },
+            ],
+        });
+        expect(s.quests.items[1].dmOnly).toBe(true);
+    });
+
+    it('caps downed names, objectives and chapters but not the headline', () => {
+        const names = Array.from({ length: 25 }, (_, i) => `N${i}`);
+
+        const s = build(
+            empty({
+                battles: [battle()],
+                battleEvents: [
+                    {
+                        battleId: 'b1',
+                        type: 'attack',
+                        crit: false,
+                        downedNames: names,
+                        createdAt: T(20),
+                    },
+                ],
+                quests: [
+                    {
+                        id: 'q',
+                        title: 'Q',
+                        status: 'active',
+                        visible: true,
+                        objectives: names.map((n) => ({
+                            id: n,
+                            title: n,
+                            completed: true,
+                            visible: true,
+                        })),
+                    },
+                ],
+                scenes: [
+                    {
+                        id: 'p',
+                        title: 'P',
+                        playedAt: null,
+                        sections: names.map((n) => ({
+                            id: n,
+                            title: n,
+                            played: true,
+                        })),
+                    },
+                ],
+            })
+        );
+
+        expect(s.battles.items[0].downed).toHaveLength(SUMMARY_LIST_CAP);
+        expect(s.headline.downed).toBe(25);
+        expect(s.quests.items[0].objectivesDone).toHaveLength(SUMMARY_LIST_CAP);
+        expect(s.scenes.items[0].chapters).toHaveLength(SUMMARY_LIST_CAP);
+    });
+
+    it('skips level-ups when the system has no levels', () => {
+        const s = buildSessionSummary(
+            empty({
+                characterLogs: [
+                    {
+                        characterId: 'c1',
+                        characterName: 'Ayla',
+                        kind: 'xp',
+                        data: { amount: 400, total: 350 },
+                        createdAt: T(5),
+                    },
+                ],
+            }),
+            window,
+            describeAll,
+            { levels: false }
+        );
+
+        expect(s.headline.levelUps).toBe(0);
     });
 });

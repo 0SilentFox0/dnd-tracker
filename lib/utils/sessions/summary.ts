@@ -76,6 +76,8 @@ export type SessionSources = {
 
 type Window = { start: Date; end: Date };
 
+export type SummaryOptions = { levels: boolean };
+
 type Describe = (log: {
     kind: string;
     data: Record<string, unknown>;
@@ -129,7 +131,9 @@ function buildBattles(src: SessionSources, w: Window) {
                     ? ('unfinished' as const)
                     : b.winner === 'party'
                       ? ('victory' as const)
-                      : ('defeat' as const),
+                      : b.winner === 'enemies'
+                        ? ('defeat' as const)
+                        : ('unfinished' as const),
                 rounds: b.currentRound,
                 downed: [...new Set(own.flatMap((e) => e.downedNames))],
                 crits: own.filter((e) => e.crit).length,
@@ -137,7 +141,12 @@ function buildBattles(src: SessionSources, w: Window) {
         });
 }
 
-function buildHeroes(src: SessionSources, w: Window, describe: Describe) {
+function buildHeroes(
+    src: SessionSources,
+    w: Window,
+    describe: Describe,
+    options: SummaryOptions
+) {
     const heroes = new Map<
         string,
         {
@@ -167,7 +176,7 @@ function buildHeroes(src: SessionSources, w: Window, describe: Describe) {
     for (const l of logs) {
         const h = hero(l.characterId, l.characterName);
 
-        if (l.kind === 'xp') h.levelUps += levelsCrossed(l.data);
+        if (l.kind === 'xp' && options.levels) h.levelUps += levelsCrossed(l.data);
 
         const line = describe(l);
 
@@ -216,8 +225,12 @@ function buildQuests(src: SessionSources) {
                 id: q.id,
                 title: q.title,
                 completed,
-                objectivesDone: done.map((o) => o.title),
-                dmOnly: !q.visible || done.some((o) => !o.visible),
+                objectivesDone: done
+                    .slice(0, SUMMARY_LIST_CAP)
+                    .map((o) => ({ title: o.title, dmOnly: !o.visible })),
+                dmOnly:
+                    !q.visible ||
+                    (!completed && done.every((o) => !o.visible)),
             },
         ];
     });
@@ -239,18 +252,25 @@ function buildScenes(src: SessionSources, w: Window) {
 
         if (!played && fresh.length === 0) return [];
 
-        return [{ id: p.id, title: p.title, chapters: fresh.map((s) => s.title) }];
+        return [
+            {
+                id: p.id,
+                title: p.title,
+                chapters: fresh.slice(0, SUMMARY_LIST_CAP).map((s) => s.title),
+            },
+        ];
     });
 }
 
 export function buildSessionSummary(
     src: SessionSources,
     window: Window,
-    describe: Describe
+    describe: Describe,
+    options: SummaryOptions = { levels: true }
 ): SessionSummary {
     const battles = buildBattles(src, window);
 
-    const heroes = buildHeroes(src, window, describe);
+    const heroes = buildHeroes(src, window, describe, options);
 
     const quests = buildQuests(src);
 
@@ -285,7 +305,12 @@ export function buildSessionSummary(
             questsCompleted: quests.filter((q) => q.completed).length,
             scenes: scenes.length,
         },
-        battles: capped(battles),
+        battles: capped(
+            battles.map((b) => ({
+                ...b,
+                downed: b.downed.slice(0, SUMMARY_LIST_CAP),
+            }))
+        ),
         heroes: capped(
             heroes
                 .filter(

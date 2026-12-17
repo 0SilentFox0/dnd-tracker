@@ -40,7 +40,7 @@ export type SessionSummary = {
         id: string;
         title: string;
         completed: boolean;
-        objectivesDone: string[];
+        objectivesDone: { title: string; dmOnly: boolean }[];
         dmOnly: boolean;
     }>;
     scenes: Capped<{ id: string; title: string; chapters: string[] }>;

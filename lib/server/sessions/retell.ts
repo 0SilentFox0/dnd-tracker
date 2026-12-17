@@ -10,6 +10,7 @@ import { prisma } from '@/lib/db';
 import type { Locale } from '@/lib/i18n/config';
 import { languageName } from '@/lib/i18n/language-name';
 import { getTranslator } from '@/lib/i18n/translator';
+import { logger } from '@/lib/utils/common/logger';
 import type { SessionSummary } from '@/types/sessions';
 
 export class RetellError extends Error {
@@ -64,10 +65,9 @@ export async function retellGameSession(
     } catch (error) {
         const cause = RetryError.isInstance(error) ? error.lastError : error;
 
-        console.error(
-            '[ai session retell]',
-            APICallError.isInstance(cause) ? cause.statusCode : 'error'
-        );
+        logger.error('[ai session retell]', {
+            status: APICallError.isInstance(cause) ? cause.statusCode : 'error',
+        });
 
         throw new RetellError(aiErrorMessage(error), 502);
     }

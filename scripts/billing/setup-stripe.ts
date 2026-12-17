@@ -89,6 +89,9 @@ async function ensurePrice(
             : stripe.prices.update(existing.id, { metadata });
     }
 
+    if (existing)
+        await stripe.prices.update(existing.id, { metadata });
+
     const created = await stripe.prices.create({
         product: product.id,
         currency: 'eur',

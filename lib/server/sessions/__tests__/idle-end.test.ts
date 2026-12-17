@@ -59,35 +59,46 @@ beforeEach(() => {
 
 describe('endIfIdle', () => {
     it('never ends a session younger than 15 minutes', async () => {
-        expect(await endIfIdle('c1', { id: 's1', startedAt }, at(3))).toBe(false);
+        expect(await endIfIdle('c1', { id: 's1', startedAt }, at(3))).toEqual({
+            ended: false,
+            last: startedAt,
+        });
         expect(m.lastActivity).not.toHaveBeenCalled();
         expect(m.updateMany).not.toHaveBeenCalled();
     });
 
-    it('ends with endedAt = last activity and reason idle', async () => {
+    it('ends 1 ms after the last activity so the exclusive window keeps it', async () => {
         const last = at(20);
 
         m.lastActivity.mockResolvedValue(last);
 
-        expect(await endIfIdle('c1', { id: 's1', startedAt }, at(60))).toBe(true);
+        expect(await endIfIdle('c1', { id: 's1', startedAt }, at(60))).toEqual({
+            ended: true,
+            last,
+        });
         expect(m.updateMany.mock.calls[0][0].data).toEqual({
-            endedAt: last,
+            endedAt: new Date(last.getTime() + 1),
             endReason: 'idle',
         });
     });
 
-    it('ends at startedAt when nothing happened', async () => {
+    it('ends just after startedAt when nothing happened', async () => {
         m.lastActivity.mockResolvedValue(startedAt);
 
         await endIfIdle('c1', { id: 's1', startedAt }, at(600));
 
-        expect(m.updateMany.mock.calls[0][0].data.endedAt).toEqual(startedAt);
+        expect(m.updateMany.mock.calls[0][0].data.endedAt).toEqual(
+            new Date(startedAt.getTime() + 1)
+        );
     });
 
     it('rejects when a battle event is 5 minutes old', async () => {
         m.lastActivity.mockResolvedValue(at(55));
 
-        expect(await endIfIdle('c1', { id: 's1', startedAt }, at(60))).toBe(false);
+        expect(await endIfIdle('c1', { id: 's1', startedAt }, at(60))).toEqual({
+            ended: false,
+            last: at(55),
+        });
         expect(m.updateMany).not.toHaveBeenCalled();
     });
 });
@@ -143,6 +154,10 @@ describe('endIdleSessions', () => {
         expect(m.findMany.mock.calls[0][0].where).toEqual({
             endedAt: null,
             startedAt: { lt: at(105) },
+            campaign: { demoOwnerId: null, kind: 'campaign' },
+        });
+        expect(m.findMany.mock.calls[0][0].orderBy).toEqual({
+            startedAt: 'asc',
         });
     });
 });

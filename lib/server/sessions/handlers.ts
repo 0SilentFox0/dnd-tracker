@@ -9,7 +9,6 @@ import {
     endGameSessionSchema,
     startGameSessionSchema,
 } from '@/lib/schemas/sessions';
-import { lastActivityAt } from '@/lib/server/sessions/activity';
 import {
     endGameSession,
     endIfIdle,
@@ -141,13 +140,13 @@ export function sessionEndHandler(
         if (!owned) return errorResponse(API_ERRORS.WORLD_SESSION_NOT_FOUND, 404);
 
         if (body.reason === 'idle' && !owned.endedAt) {
-            if (!(await endIfIdle(campaignId, owned))) {
-                const last = await lastActivityAt(campaignId, owned.startedAt);
+            const idle = await endIfIdle(campaignId, owned);
 
+            if (!idle.ended) {
                 return NextResponse.json(
                     {
                         error: API_ERRORS.SESSION_NOT_IDLE,
-                        lastActivityAt: last.toISOString(),
+                        lastActivityAt: idle.last.toISOString(),
                     },
                     { status: 409 }
                 );

@@ -169,8 +169,13 @@ export function SessionSummaryView({
                                 </p>
                                 {quest.objectivesDone.length > 0 && (
                                     <ul className="text-xs text-hud-muted">
-                                        {quest.objectivesDone.map((title) => (
-                                            <li key={title}>{title}</li>
+                                        {quest.objectivesDone.map((o) => (
+                                            <li key={o.title}>
+                                                {o.title}
+                                                {o.dmOnly &&
+                                                    !quest.dmOnly &&
+                                                    ` (${t('dmOnly')})`}
+                                            </li>
                                         ))}
                                     </ul>
                                 )}
