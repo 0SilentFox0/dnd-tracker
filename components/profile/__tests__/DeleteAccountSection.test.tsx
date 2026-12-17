@@ -33,7 +33,7 @@ vi.mock('@/components/ui/responsive-dialog', () => ({
 }));
 
 import { DeleteAccountSection } from '@/components/profile/DeleteAccountSection';
-import { LEGAL } from '@/lib/constants/site';
+import { LEGAL_CONTACT_EMAIL } from '@/lib/constants/site';
 
 const openDialog = () => {
     render(<DeleteAccountSection email="Hero@Example.com" />);
@@ -86,7 +86,7 @@ describe('DeleteAccountSection', () => {
         openDialog();
 
         expect(screen.getByRole('alert').textContent).toBe(
-            `blocked|${LEGAL.contactEmail}`
+            `blocked|${LEGAL_CONTACT_EMAIL}`
         );
     });
 

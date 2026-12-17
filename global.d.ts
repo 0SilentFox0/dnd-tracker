@@ -39,8 +39,6 @@ import type feedback from './messages/uk/feedback.json';
 import type gameTerms from './messages/uk/gameTerms.json';
 import type help from './messages/uk/help.json';
 import type inventory from './messages/uk/inventory.json';
-import type landing from './messages/uk/landing.json';
-import type legal from './messages/uk/legal.json';
 import type maps from './messages/uk/maps.json';
 import type mapStamps from './messages/uk/mapStamps.json';
 import type music from './messages/uk/music.json';
@@ -76,8 +74,6 @@ declare module 'next-intl' {
             validation: typeof validation;
             errors: typeof errors;
             auth: typeof auth;
-            landing: typeof landing;
-            legal: typeof legal;
             onboarding: typeof onboarding;
             demoTours: typeof demoTours;
             whatsNew: typeof whatsNew;

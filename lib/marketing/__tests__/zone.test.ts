@@ -25,13 +25,19 @@ describe('isMarketingPath', () => {
         '/features/dnd-initiative-tracker',
         '/uk/features',
         '/uk/features/dnd-battle-map',
+        '/privacy',
+        '/terms',
+        '/refunds',
+        '/cookies',
+        '/uk/privacy',
+        '/uk/terms',
+        '/uk/refunds',
+        '/uk/cookies',
     ])('%s is marketing', (p) => expect(isMarketingPath(p)).toBe(true));
 
     it.each([
-        '/privacy',
-        '/uk/privacy',
-        '/terms',
-        '/cookies',
+        '/privacyx',
+        '/uk/privacy/x',
         '/blogger',
         '/featuresx',
         '/features-old/a',
@@ -72,7 +78,7 @@ describe('marketingRewriteTarget', () => {
 
     it('is null outside the zone', () => {
         expect(
-            marketingRewriteTarget('/privacy', '', 'https://cms.critnest.com')
+            marketingRewriteTarget('/campaigns', '', 'https://cms.critnest.com')
         ).toBeNull();
     });
 });
@@ -124,7 +130,9 @@ describe('proxy matcher', () => {
     it('never runs on marketing assets, including the extensionless image optimizer', () => {
         const generic = new RegExp(`^${config.matcher[0]}$`);
 
-        expect(generic.test('/site-static/_next/image?url=%2Fx.png')).toBe(false);
+        expect(generic.test('/site-static/_next/image?url=%2Fx.png')).toBe(
+            false
+        );
         expect(generic.test('/site-assets/brand/logo')).toBe(false);
         expect(generic.test('/campaigns')).toBe(true);
     });
@@ -139,8 +147,13 @@ describe('defaultLocaleRedirect', () => {
         ['/en/features/dnd-battle-map', '/features/dnd-battle-map'],
     ])('%s -> %s', (from, to) => expect(defaultLocaleRedirect(from)).toBe(to));
 
-    it.each(['/', '/uk', '/blog', '/english', '/en/campaigns', '/en/featuresx', '/sign-in'])(
-        '%s is left alone',
-        (p) => expect(defaultLocaleRedirect(p)).toBeNull()
-    );
+    it.each([
+        '/',
+        '/uk',
+        '/blog',
+        '/english',
+        '/en/campaigns',
+        '/en/featuresx',
+        '/sign-in',
+    ])('%s is left alone', (p) => expect(defaultLocaleRedirect(p)).toBeNull());
 });

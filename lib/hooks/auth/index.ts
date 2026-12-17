@@ -10,7 +10,6 @@ export {
     useUpdatePassword,
 } from './useEmailAuth';
 export { useGoogleOAuth, useSwitchGoogleAccount } from './useGoogleOAuth';
-export { useHasSessionCookie } from './useHasSessionCookie';
 export { useProfileActions } from './useProfileActions';
 export {
     AccountSeedProvider,

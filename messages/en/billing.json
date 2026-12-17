@@ -68,6 +68,7 @@
     }
   },
   "vat": "Prices include VAT. Only the DM pays; players always join for free.",
+  "legalLinks": "By subscribing you agree to the <terms>Terms</terms> and the <refunds>Subscriptions & Refunds</refunds> policy.",
   "checkout": {
     "success": "Subscription activated. Thank you!",
     "cancel": "Checkout cancelled. You were not charged."

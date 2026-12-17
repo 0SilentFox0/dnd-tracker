@@ -8,7 +8,7 @@ import { Disclosure } from '@/components/ui/disclosure';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { LEGAL } from '@/lib/constants/site';
+import { LEGAL_CONTACT_EMAIL } from '@/lib/constants/site';
 import { useDeleteAccount } from '@/lib/hooks/account';
 
 const sameEmail = (a: string, b: string) =>
@@ -95,7 +95,7 @@ export function DeleteAccountSection({ email }: { email: string }) {
                         <p role="alert" className="text-sm text-destructive">
                             {isBlocked
                                 ? t('blocked', {
-                                      contactEmail: LEGAL.contactEmail,
+                                      contactEmail: LEGAL_CONTACT_EMAIL,
                                   })
                                 : t('failed')}
                         </p>

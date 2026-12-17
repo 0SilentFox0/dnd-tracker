@@ -1,8 +1,16 @@
+import { LEGAL_PATHS } from '@/lib/constants/site';
 import { LOCALE_COOKIE } from '@/lib/i18n/config';
 
 export const MARKETING_ZONE_HEADER = 'x-critnest-zone';
 
-const EXACT = ['/', '/uk', '/sitemap.xml', '/robots.txt', '/indexnow.txt'];
+const EXACT = [
+    '/',
+    '/uk',
+    '/sitemap.xml',
+    '/robots.txt',
+    '/indexnow.txt',
+    ...LEGAL_PATHS,
+];
 
 const PREFIXES = ['/blog', '/uk/blog', '/features', '/uk/features'];
 

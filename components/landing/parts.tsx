@@ -1,7 +1,5 @@
 import Image from 'next/image';
 
-import { BRAND, LANDING_PATH } from '@/lib/constants/site';
-import type { Locale } from '@/lib/i18n/config';
 import { cn } from '@/lib/utils';
 
 export function BrandMark({ className }: { className?: string }) {
@@ -13,17 +11,5 @@ export function BrandMark({ className }: { className?: string }) {
             height={32}
             className={cn('size-8 rounded-lg', className)}
         />
-    );
-}
-
-export function Brand({ locale }: { locale: Locale }) {
-    return (
-        <a
-            href={LANDING_PATH[locale]}
-            className="hud-sc flex items-center gap-2 text-lg text-hud-ink"
-        >
-            <BrandMark />
-            {BRAND.name}
-        </a>
     );
 }

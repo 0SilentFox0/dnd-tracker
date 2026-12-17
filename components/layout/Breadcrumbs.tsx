@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { ChevronRight, Home } from 'lucide-react';
 
 import { DM_SECTIONS } from '@/lib/constants/campaigns';
-import { STATIC_PUBLIC_PATHS } from '@/lib/constants/site';
 import { useIsNotFound } from '@/lib/hooks/common';
 import type { Translator } from '@/lib/i18n/translator';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -77,8 +76,7 @@ export function Breadcrumbs() {
 
     if (
         pathname?.startsWith('/sign-in') ||
-        pathname?.startsWith('/sign-up') ||
-        STATIC_PUBLIC_PATHS.includes(pathname)
+        pathname?.startsWith('/sign-up')
     ) {
         return null;
     }

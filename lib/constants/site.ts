@@ -19,30 +19,31 @@ export const LANDING_PATH = { en: '/', uk: '/uk' } as const satisfies Record<
     string
 >;
 
-// operator data is a placeholder until the owner fills it in: grep TODO-operator
-export const LEGAL = {
-    operatorName: 'TODO-operator-name',
-    operatorAddress: 'TODO-operator-address',
-    contactEmail: 'privacy@critnest.com',
-    jurisdiction: 'TODO-jurisdiction',
-    updatedAt: '2026-11-26',
-} as const;
-
-export const LEGAL_DOCS = ['privacy', 'terms', 'cookies'] as const;
+export const LEGAL_DOCS = ['privacy', 'terms', 'refunds', 'cookies'] as const;
 
 export type LegalDoc = (typeof LEGAL_DOCS)[number];
 
+// served by the marketing site (see lib/marketing/zone.ts)
 export const LEGAL_PATH = {
-    en: { privacy: '/privacy', terms: '/terms', cookies: '/cookies' },
-    uk: { privacy: '/uk/privacy', terms: '/uk/terms', cookies: '/uk/cookies' },
+    en: {
+        privacy: '/privacy',
+        terms: '/terms',
+        refunds: '/refunds',
+        cookies: '/cookies',
+    },
+    uk: {
+        privacy: '/uk/privacy',
+        terms: '/uk/terms',
+        refunds: '/uk/refunds',
+        cookies: '/uk/cookies',
+    },
 } as const satisfies Record<Locale, Record<LegalDoc, string>>;
 
 export const LEGAL_PATHS: string[] = Object.values(LEGAL_PATH).flatMap((p) =>
     Object.values(p)
 );
 
-/** Statically rendered public pages: the proxy skips the Supabase round trip and the app header stays hidden. */
-export const STATIC_PUBLIC_PATHS: string[] = LEGAL_PATHS;
+export const LEGAL_CONTACT_EMAIL = 'privacy@critnest.com';
 
 export const AUTH_SCREENS = [
     '/sign-in',
