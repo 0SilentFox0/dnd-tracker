@@ -75,9 +75,9 @@ describe('deleteAccount billing', () => {
             }),
             purgeCustomer,
             planStorage: vi.fn().mockResolvedValue([]),
-            removeFiles: vi.fn(),
-            reassignParticipants: vi.fn(),
-            removeAuthUser: vi.fn(),
+            removeFiles: vi.fn().mockResolvedValue(undefined),
+            reassignParticipants: vi.fn().mockResolvedValue(undefined),
+            removeAuthUser: vi.fn().mockResolvedValue(undefined),
         });
 
         expect(order).toEqual(['cancel', 'commit', 'purge']);

@@ -45,7 +45,7 @@ import { writeMapsCreate } from '../writers-maps';
 const args = () =>
     ({
         campaignId: 'c1',
-        input: { name: 'M', imageUrl: 'x', width: 10, height: 10 },
+        input: { name: 'M', imageUrl: 'https://x.test/m.png', width: 10, height: 10 },
         emitWorldChanged: vi.fn(),
     }) as never;
 

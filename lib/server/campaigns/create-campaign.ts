@@ -11,6 +11,7 @@ import { prisma } from '@/lib/db';
 import { invalidateCampaignLayer } from '@/lib/db/content-layer';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
+import { getUserPlan } from '@/lib/server/billing/entitlements';
 import { assertCampaignQuotaLocked } from '@/lib/server/campaigns/campaign-limit';
 import { assertValidSystem } from '@/lib/server/campaigns/modules';
 import { ContentError } from '@/lib/server/content/errors';
@@ -143,10 +144,14 @@ export async function createCampaignFromBundle(
                 return { campaign, warnings: [] };
             }
 
+            const plan = input.enforceCampaignLimit
+                ? await getUserPlan(input.userId)
+                : null;
+
             const created = await prisma.$transaction(
                 async (tx) => {
-                    if (input.enforceCampaignLimit)
-                        await assertCampaignQuotaLocked(tx, input.userId);
+                    if (plan)
+                        await assertCampaignQuotaLocked(tx, input.userId, plan);
 
                     if (!bundle) {
                         const campaign = await tx.campaign.create({

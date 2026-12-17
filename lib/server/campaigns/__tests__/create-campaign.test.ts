@@ -16,10 +16,15 @@ const m = vi.hoisted(() => {
         },
         importBundle: vi.fn(),
         quota: vi.fn(),
+        plan: { plan: 'free' },
+        getUserPlan: vi.fn(),
     };
 });
 
 vi.mock('@/lib/db', () => ({ prisma: m.db }));
+vi.mock('@/lib/server/billing/entitlements', () => ({
+    getUserPlan: (...args: unknown[]) => m.getUserPlan(...args),
+}));
 vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
     assertCampaignQuotaLocked: (...args: unknown[]) => m.quota(...args),
 }));
@@ -52,7 +57,10 @@ const clash = () =>
     });
 
 describe('createCampaignFromBundle campaign limit', () => {
-    beforeEach(() => vi.clearAllMocks());
+    beforeEach(() => {
+        vi.clearAllMocks();
+        m.getUserPlan.mockResolvedValue(m.plan);
+    });
 
     it('checks the quota inside the create transaction, before creating', async () => {
         m.tx.campaign.create.mockResolvedValue({ id: 'c1' });
@@ -65,7 +73,10 @@ describe('createCampaignFromBundle campaign limit', () => {
             enforceCampaignLimit: true,
         });
 
-        expect(m.quota).toHaveBeenCalledWith(m.tx, 'u1');
+        expect(m.quota).toHaveBeenCalledWith(m.tx, 'u1', m.plan);
+        expect(m.getUserPlan.mock.invocationCallOrder[0]).toBeLessThan(
+            m.db.$transaction.mock.invocationCallOrder[0]
+        );
         expect(m.quota.mock.invocationCallOrder[0]).toBeLessThan(
             m.tx.campaign.create.mock.invocationCallOrder[0]
         );

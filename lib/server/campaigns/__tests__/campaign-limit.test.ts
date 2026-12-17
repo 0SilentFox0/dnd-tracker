@@ -117,6 +117,8 @@ describe('assertCampaignQuotaLocked', () => {
 
     const tx = { $executeRaw: lock, campaign: { count } };
 
+    const plan = 'free' as const;
+
     beforeEach(() => {
         vi.clearAllMocks();
         process.env.BILLING_MODE = 'on';
@@ -130,8 +132,9 @@ describe('assertCampaignQuotaLocked', () => {
     it('takes the per-user advisory lock before counting inside the transaction', async () => {
         count.mockResolvedValue(0);
 
-        await assertCampaignQuotaLocked(tx as never, 'u');
+        await assertCampaignQuotaLocked(tx as never, 'u', plan);
 
+        expect(findUnique).not.toHaveBeenCalled();
         expect(lock).toHaveBeenCalledOnce();
         expect(lock.mock.invocationCallOrder[0]).toBeLessThan(
             count.mock.invocationCallOrder[0]
@@ -142,7 +145,7 @@ describe('assertCampaignQuotaLocked', () => {
         count.mockResolvedValue(1);
 
         await expect(
-            assertCampaignQuotaLocked(tx as never, 'u')
+            assertCampaignQuotaLocked(tx as never, 'u', plan)
         ).rejects.toMatchObject({ status: 403 });
     });
 });

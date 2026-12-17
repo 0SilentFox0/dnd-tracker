@@ -76,7 +76,8 @@ describe('resolvePlan', () => {
 
         expect(resolvePlan([monthly], now)).toBe('hero');
         expect(resolvePlan([{ ...monthly, currentPeriodEnd: new Date(now.getTime() + 10 * DAY_MS) }], now)).toBe('free');
-        expect(resolvePlan([{ ...yearly, currentPeriodEnd: new Date(now.getTime() + 10 * DAY_MS) }], now)).toBe('hero');
+        expect(resolvePlan([{ ...yearly, currentPeriodEnd: new Date(now.getTime() + 361 * DAY_MS) }], now)).toBe('hero');
+        expect(resolvePlan([{ ...yearly, currentPeriodEnd: new Date(now.getTime() + 10 * DAY_MS) }], now)).toBe('free');
     });
 
     it('ignores unknown plans', () => {
