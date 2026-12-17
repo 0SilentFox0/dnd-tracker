@@ -76,7 +76,7 @@ describe('loadSessionSources', () => {
 
         await loadSessionSources('c1', w, startState);
 
-        const heavy = /resultText|\bp\.content\s*,|\be\.details\s*,|\bSELECT \*\s+FROM battle_events/;
+        const heavy = /resultText|(SELECT|,)\s*p\.content\b(?!\s*->)|(SELECT|,)\s*e\.details\b(?!\s*->)|\bSELECT \*\s+FROM battle_events/;
 
         for (const call of m.queryRaw.mock.calls)
             expect(sql(call)).not.toMatch(heavy);

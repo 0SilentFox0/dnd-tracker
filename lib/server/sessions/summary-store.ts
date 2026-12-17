@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import 'server-only';
+import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import {
     loadSessionSources,
@@ -8,7 +9,6 @@ import {
 } from '@/lib/server/sessions/summary-sources';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 import { parseRules } from '@/lib/utils/rules/schema';
-import '@/lib/utils/rules/systems/registry';
 import { buildSessionSummary } from '@/lib/utils/sessions/summary';
 import type { SessionStartState, SessionSummary } from '@/types/sessions';
 

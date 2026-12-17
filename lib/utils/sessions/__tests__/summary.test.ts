@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
     buildSessionSummary,
-    SUMMARY_LIST_CAP,
     type SessionSources,
+    SUMMARY_LIST_CAP,
 } from '../summary';
 
 const T = (min: number) => new Date(Date.UTC(2026, 0, 1, 12, min));
