@@ -58,3 +58,11 @@ export const uploadTerrainImage = (ref: TerrainOwnerRef, blob: Blob) =>
     ref.kind === 'world'
         ? uploadWorldMapImage(ref.campaignId, blob, (message) => message)
         : uploadBattleMapBackground(ref.campaignId, blob);
+
+export async function fetchMaskBlob(url: string): Promise<Blob> {
+    const res = await fetch(url);
+
+    if (!res.ok) throw new Error(`Mask fetch failed: ${res.status}`);
+
+    return res.blob();
+}

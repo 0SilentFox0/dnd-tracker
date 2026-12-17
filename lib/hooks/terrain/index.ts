@@ -8,5 +8,6 @@ export {
     type TerrainToolDef,
     useTerrainEditor,
 } from './useTerrainEditor';
+export { useTerrainMasks } from './useTerrainMasks';
 export { useTerrainSave } from './useTerrainSave';
 export { useTerrainScene } from './useTerrainScene';

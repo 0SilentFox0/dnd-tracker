@@ -80,3 +80,114 @@ export async function maskKey(data: Uint8ClampedArray): Promise<string> {
 
     return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+async function inflate(compressed: Uint8Array): Promise<Uint8Array> {
+    const stream = new Blob([compressed as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'));
+
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+function paeth(a: number, b: number, c: number): number {
+    const p = a + b - c;
+
+    const pa = Math.abs(p - a);
+
+    const pb = Math.abs(p - b);
+
+    const pc = Math.abs(p - c);
+
+    if (pa <= pb && pa <= pc) return a;
+
+    return pb <= pc ? b : c;
+}
+
+function unfilter(raw: Uint8Array, w: number, h: number): Uint8ClampedArray<ArrayBuffer> {
+    const row = w * 4;
+
+    // plain Uint8Array: Clamped would saturate instead of wrapping modulo 256
+    const out = new Uint8Array(row * h);
+
+    for (let y = 0; y < h; y++) {
+        const type = raw[y * (row + 1)];
+
+        const src = y * (row + 1) + 1;
+
+        for (let i = 0; i < row; i++) {
+            const left = i >= 4 ? out[y * row + i - 4] : 0;
+
+            const up = y > 0 ? out[(y - 1) * row + i] : 0;
+
+            const upLeft = y > 0 && i >= 4 ? out[(y - 1) * row + i - 4] : 0;
+
+            let add: number;
+
+            if (type === 0) add = 0;
+            else if (type === 1) add = left;
+            else if (type === 2) add = up;
+            else if (type === 3) add = (left + up) >> 1;
+            else if (type === 4) add = paeth(left, up, upLeft);
+            else throw new Error('Unsupported PNG filter');
+
+            out[y * row + i] = raw[src + i] + add;
+        }
+    }
+
+    return new Uint8ClampedArray(out.buffer);
+}
+
+export async function decodeMaskPng(
+    blob: Blob,
+): Promise<{ data: Uint8ClampedArray; w: number; h: number }> {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+
+    if (SIGNATURE.some((b, i) => bytes[i] !== b)) throw new Error('Not a PNG');
+
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+    let w = 0;
+
+    let h = 0;
+
+    let header = false;
+
+    const idat: Uint8Array[] = [];
+
+    for (let pos = 8; pos + 12 <= bytes.length; ) {
+        const len = view.getUint32(pos);
+
+        const type = String.fromCharCode(...bytes.subarray(pos + 4, pos + 8));
+
+        const body = bytes.subarray(pos + 8, pos + 8 + len);
+
+        if (type === 'IHDR') {
+            w = view.getUint32(pos + 8);
+            h = view.getUint32(pos + 12);
+
+            if (body[8] !== 8 || body[9] !== 6 || body[12] !== 0) {
+                throw new Error('Unsupported PNG format');
+            }
+
+            header = true;
+        } else if (type === 'IDAT') idat.push(body);
+        else if (type === 'IEND') break;
+
+        pos += 12 + len;
+    }
+
+    if (!header || !w || !h || !idat.length) throw new Error('Malformed PNG');
+
+    const joined = new Uint8Array(idat.reduce((n, c) => n + c.length, 0));
+
+    let at = 0;
+
+    for (const c of idat) {
+        joined.set(c, at);
+        at += c.length;
+    }
+
+    const raw = await inflate(joined);
+
+    if (raw.length < (w * 4 + 1) * h) throw new Error('Truncated PNG');
+
+    return { data: unfilter(raw, w, h), w, h };
+}
