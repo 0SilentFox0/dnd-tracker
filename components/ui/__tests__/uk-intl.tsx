@@ -11,6 +11,7 @@ import dashboard from '@/messages/uk/dashboard.json';
 import onboarding from '@/messages/uk/onboarding.json';
 import scenario from '@/messages/uk/scenario.json';
 import show from '@/messages/uk/show.json';
+import terrain from '@/messages/uk/terrain.json';
 import validation from '@/messages/uk/validation.json';
 import world from '@/messages/uk/world.json';
 
@@ -20,6 +21,7 @@ const messages = {
     onboarding,
     scenario,
     show,
+    terrain,
     validation,
     world,
 };

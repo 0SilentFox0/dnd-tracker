@@ -57,6 +57,7 @@ export interface WorldViewInput {
     heroNames: Map<string, HeroInfo>;
     reveals: { mapId: string; characterId: string; shape: RevealShape }[];
     notes: NoteRow[];
+    animUrl?: string | null;
     viewer: {
         userId: string;
         heroIds: string[];
@@ -255,7 +256,7 @@ export function buildWorldView(input: WorldViewInput): WorldView {
         }));
 
     return {
-        map,
+        map: input.animUrl ? { ...map, animUrl: input.animUrl } : map,
         markers,
         heroes,
         reveals: shapes,

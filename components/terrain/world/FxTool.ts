@@ -1,66 +1,80 @@
 import { Snowflake } from 'lucide-react';
 
-import type { TerrainToolDef } from '@/lib/hooks/terrain';
+import type { MaskEdit, TerrainEditorApi, TerrainToolDef } from '@/lib/hooks/terrain';
 import type { TerrainFx } from '@/types/terrain';
 
 const RADIUS = 12;
 
-// fx channels live after the material channels of the same mask set.
+// fx channels are allocated from the last slot (15) downwards, away from material slots.
 function ensureFx(
-    fx: readonly TerrainFx[],
-    kind: TerrainFx['kind'],
-    materialCount: number,
-    channels: number
-): { list: TerrainFx[]; entry: TerrainFx } | null {
+    api: TerrainEditorApi,
+    kind: TerrainFx['kind']
+): { entry: TerrainFx; added: TerrainFx[] | null } | null {
+    const fx = api.scene.fx;
+
     const existing = fx.find((f) => f.kind === kind);
 
-    if (existing) return { list: [...fx], entry: existing };
+    if (existing) return { entry: existing, added: null };
 
-    const slot = Math.max(materialCount, ...fx.map((f) => f.mask * 4 + f.channel + 1));
+    const slot = Math.min(16, ...fx.map((f) => f.mask * 4 + f.channel)) - 1;
 
-    if (slot >= channels) return null;
+    if (slot < api.scene.materials.length) return null;
 
     const entry: TerrainFx = { kind, mask: slot >> 2, channel: slot & 3 };
 
-    return { list: [...fx, entry], entry };
+    return { entry, added: [...fx, entry] };
 }
 
 export function createFxTool(kind: TerrainFx['kind'] = 'blizzard'): TerrainToolDef {
+    let edit: MaskEdit | null = null;
+
+    const dab = (api: TerrainEditorApi, x: number, y: number) => {
+        const found = ensureFx(api, kind);
+
+        if (!found || !edit) return;
+
+        if (found.added) api.updateScene({ fx: found.added }, { undoable: false });
+
+        const { mask, channel } = found.entry;
+
+        const scale = api.maskSet.w / api.scene.size.w;
+
+        const cx = x * scale;
+
+        const cy = y * scale;
+
+        const r = RADIUS * scale;
+
+        edit.write(
+            { x0: Math.floor(cx - r), y0: Math.floor(cy - r), x1: Math.ceil(cx + r) + 1, y1: Math.ceil(cy + r) + 1 },
+            (set) => {
+                const data = set.data[mask];
+
+                if (!data) return;
+
+                for (let py = Math.max(0, Math.floor(cy - r)); py < Math.min(set.h, Math.ceil(cy + r) + 1); py++) {
+                    for (let px = Math.max(0, Math.floor(cx - r)); px < Math.min(set.w, Math.ceil(cx + r) + 1); px++) {
+                        if (Math.hypot(px - cx, py - cy) <= r) data[(py * set.w + px) * 4 + channel] = 255;
+                    }
+                }
+            },
+            [mask]
+        );
+    };
+
     return {
         id: 'fx',
         icon: Snowflake,
         hotkey: 'F',
         labelKey: 'world.tools.fx',
         onPointer(phase, point, api) {
-            if (phase === 'up') return;
+            if (phase === 'down') edit = api.beginMaskEdit();
 
-            const channels = api.maskSet.data.length * 4;
-
-            const found = ensureFx(api.scene.fx, kind, api.scene.materials.length, channels);
-
-            if (!found) return;
-
-            const { entry, list } = found;
-
-            const mask = api.maskSet.data[entry.mask];
-
-            if (!mask) return;
-
-            const scale = api.maskSet.w / api.scene.size.w;
-
-            const cx = point.x * scale;
-
-            const cy = point.y * scale;
-
-            const r = RADIUS * scale;
-
-            for (let y = Math.max(0, Math.floor(cy - r)); y < Math.min(api.maskSet.h, Math.ceil(cy + r)); y++) {
-                for (let x = Math.max(0, Math.floor(cx - r)); x < Math.min(api.maskSet.w, Math.ceil(cx + r)); x++) {
-                    if (Math.hypot(x - cx, y - cy) <= r) mask[(y * api.maskSet.w + x) * 4 + entry.channel] = 255;
-                }
+            if (phase !== 'up') dab(api, point.x, point.y);
+            else {
+                edit?.commit();
+                edit = null;
             }
-
-            if (list.length !== api.scene.fx.length) api.updateScene({ fx: list }, { undoable: false });
         },
     };
 }

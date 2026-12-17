@@ -302,3 +302,17 @@ describe('note and view schemas', () => {
         ).toBe(true);
     });
 });
+
+describe('worldUploadRequestSchema png rule', () => {
+    const base = { size: 100 };
+
+    it('allows png only for terrain masks', async () => {
+        const { worldUploadRequestSchema } = await import('@/lib/schemas/world');
+
+        expect(worldUploadRequestSchema.safeParse({ ...base, contentType: 'image/png', kind: 'terrainMask' }).success).toBe(true);
+        expect(worldUploadRequestSchema.safeParse({ ...base, contentType: 'image/png', kind: 'map' }).success).toBe(false);
+        expect(worldUploadRequestSchema.safeParse({ ...base, contentType: 'image/png' }).success).toBe(false);
+        expect(worldUploadRequestSchema.safeParse({ ...base, contentType: 'image/webp', kind: 'terrainMask' }).success).toBe(false);
+        expect(worldUploadRequestSchema.safeParse({ ...base, contentType: 'image/webp' }).success).toBe(true);
+    });
+});

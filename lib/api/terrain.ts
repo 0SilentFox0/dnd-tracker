@@ -1,6 +1,6 @@
 import { uploadBattleMapBackground } from './battle-map-background';
 import { campaignGet, campaignPost, campaignPut } from './client';
-import { uploadWorldMapImage } from './world';
+import { uploadTerrainMaskImage, uploadWorldMapImage } from './world';
 
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import type {
@@ -57,6 +57,11 @@ export const postTerrainBake = (ref: TerrainOwnerRef, body: TerrainBakeBody) =>
 export const uploadTerrainImage = (ref: TerrainOwnerRef, blob: Blob) =>
     ref.kind === 'world'
         ? uploadWorldMapImage(ref.campaignId, blob, (message) => message)
+        : uploadBattleMapBackground(ref.campaignId, blob);
+
+export const uploadTerrainMask = (ref: TerrainOwnerRef, blob: Blob) =>
+    ref.kind === 'world'
+        ? uploadTerrainMaskImage(ref.campaignId, blob, (message) => message)
         : uploadBattleMapBackground(ref.campaignId, blob);
 
 export async function fetchMaskBlob(url: string): Promise<Blob> {

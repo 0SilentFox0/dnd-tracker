@@ -13,11 +13,14 @@ import { useWorldEditorContext } from '../WorldEditorContext';
 import { ChildMapList, ImageFileInput, RadiusRange } from './MapFieldParts';
 
 import { HudSection } from '@/components/hud/form';
+import { WorldTerrainEditor } from '@/components/terrain/world/WorldTerrainEditor';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Switch } from '@/components/ui/switch';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
+import { useWorldTerrainFlow } from '@/lib/hooks/terrain';
+import { generateWorld } from '@/lib/utils/terrain/generate/world';
 import type { WorldMapDetail } from '@/types/world';
 
 export function WorldMapSettings() {
@@ -32,6 +35,17 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
     const fileInput = useRef<HTMLInputElement>(null);
 
     const m = useEditorMapFields(detail);
+
+    const { campaignId } = useWorldEditorContext();
+
+    const tt = useTranslations('terrain.world.entry');
+
+    const flow = useWorldTerrainFlow({
+        campaignId,
+        mapId: detail.map.id,
+        mapSize: { width: detail.map.width, height: detail.map.height },
+        generate: generateWorld,
+    });
 
     return (
         <div>
@@ -127,6 +141,27 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                     inputRef={fileInput}
                     onFile={(file) => void m.replaceImage(file)}
                 />
+                <div className="mt-2 flex gap-2">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={flow.busy}
+                        onClick={() => void flow.open('paint')}
+                        className="flex-1"
+                    >
+                        {tt('paint')}
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={flow.busy}
+                        onClick={() => void flow.open('generate')}
+                        className="flex-1"
+                    >
+                        {tt('generate')}
+                    </Button>
+                </div>
+                <WorldTerrainEditor flow={flow} />
             </HudSection>
             <QuietDeleteButton
                 label={t('editor.deleteMap')}

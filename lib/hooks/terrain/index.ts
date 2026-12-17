@@ -1,4 +1,5 @@
 export { terrainKeys } from './keys';
+export { type AnimMaskImages, maskToAlpha, useAnimMask } from './useAnimMask';
 export { useTerrainBake } from './useTerrainBake';
 export {
     type CoreTerrainTool,
@@ -14,3 +15,9 @@ export {
 export { useTerrainMasks } from './useTerrainMasks';
 export { useTerrainSave } from './useTerrainSave';
 export { useTerrainScene } from './useTerrainScene';
+export {
+    type GenerateRequest,
+    type TerrainGenerator,
+    useWorldTerrainFlow,
+    type WorldTerrainFlowArgs,
+} from './useWorldTerrainFlow';

@@ -257,6 +257,7 @@
     "nothingToUpdate": "No fields to update",
     "zoneNeedsPolygon": "A zone needs an outline",
     "pointNoPolygon": "A point has no outline",
+    "pngOnlyForMasks": "Only terrain masks can be PNG, and masks must be PNG",
     "fileTooLarge": "The file is too large",
     "locationTooLarge": "The location page is too large",
     "locationImage": "The image is not from this world storage",

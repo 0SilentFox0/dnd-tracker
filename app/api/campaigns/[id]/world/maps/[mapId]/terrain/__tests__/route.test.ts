@@ -20,6 +20,8 @@ vi.mock('@/lib/server/world/map-handlers', () => maps);
 vi.mock('@/lib/supabase/world-map-storage', () => ({
     ownedWorldMapPath: (_c: string, url: string) =>
         url.startsWith('https://cdn/') ? url : null,
+    ownedTerrainMaskPath: (_c: string, url: string) =>
+        url.startsWith('https://cdn/terrain/') ? url : null,
 }));
 
 import { POST } from '../bake/route';
@@ -101,10 +103,22 @@ describe('world terrain routes', () => {
         );
     });
 
-    it('rejects masks outside campaign storage', async () => {
+    it('accepts masks under the terrain prefix', async () => {
         const res = await PUT(
             req('PUT', {
-                scene: { ...scene, masks: ['https://evil/m.png'] },
+                scene: { ...scene, masks: ['https://cdn/terrain/m.png'] },
+                expectedSceneVersion: 0,
+            }),
+            ctx
+        );
+
+        expect(res.status).toBe(200);
+    });
+
+    it('rejects masks outside the terrain prefix', async () => {
+        const res = await PUT(
+            req('PUT', {
+                scene: { ...scene, masks: ['https://cdn/m.png'] },
                 expectedSceneVersion: 0,
             }),
             ctx

@@ -6,7 +6,7 @@ import { terrainSaveSchema } from '@/lib/schemas/terrain';
 import { getTerrain, saveTerrain } from '@/lib/server/terrain/art-service';
 import { terrainRecordResponse } from '@/lib/server/terrain/response';
 import { ownedMap } from '@/lib/server/world/map-handlers';
-import { ownedWorldMapPath } from '@/lib/supabase/world-map-storage';
+import { ownedTerrainMaskPath } from '@/lib/supabase/world-map-storage';
 import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
@@ -39,7 +39,7 @@ export async function PUT(req: Request, { params }: Ctx) {
 
         if (body instanceof NextResponse) return body;
 
-        if (body.scene.masks.some((m) => !ownedWorldMapPath(id, m)))
+        if (body.scene.masks.some((m) => !ownedTerrainMaskPath(id, m)))
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
         return privateJson(await saveTerrain({ worldMapId: mapId }, body));

@@ -1,5 +1,6 @@
 import { CORE_MATERIALS } from '@/lib/constants/terrain/materials/core';
 import { LOCATION_MATERIALS } from '@/lib/constants/terrain/materials/location';
+import { WORLD_MATERIALS } from '@/lib/constants/terrain/materials/world';
 import type { TerrainMaterial } from '@/lib/constants/terrain/types';
 import type { MaterialId, TerrainMode } from '@/types/terrain';
 
@@ -30,7 +31,7 @@ export function mergeMaterialSets(
 }
 
 export const TERRAIN_MATERIALS: Readonly<Record<MaterialId, TerrainMaterial>> =
-    mergeMaterialSets(CORE_MATERIALS, LOCATION_MATERIALS);
+    mergeMaterialSets(CORE_MATERIALS, WORLD_MATERIALS, LOCATION_MATERIALS);
 
 export function materialsFor(mode: TerrainMode): TerrainMaterial[] {
     return Object.values(TERRAIN_MATERIALS).filter((m) =>

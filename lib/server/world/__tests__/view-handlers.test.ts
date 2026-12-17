@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
     show: vi.fn(),
     notes: vi.fn(),
     layers: vi.fn(),
+    art: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -20,6 +21,7 @@ vi.mock('@/lib/db', () => ({
         worldReveal: { findMany: mocks.reveals },
         campaignShow: { findUnique: mocks.show },
         worldNote: { findMany: mocks.notes },
+        terrainArt: { findUnique: mocks.art },
     },
 }));
 vi.mock('@/lib/server/world/map-store', () => ({
@@ -79,6 +81,7 @@ describe('world view asParty', () => {
         mocks.show.mockResolvedValue(null);
         mocks.notes.mockResolvedValue([]);
         mocks.layers.mockResolvedValue([]);
+        mocks.art.mockResolvedValue(null);
         mocks.detail.mockResolvedValue({ map: root, markers: [] });
     });
 
@@ -105,6 +108,27 @@ describe('world view asParty', () => {
                 where: { characterId: { in: ['h1', 'h2'] } },
             })
         );
+    });
+
+    it('adds only the public animUrl of the map terrain art', async () => {
+        mocks.access.mockResolvedValue({ userId: 'u1', isDM: true });
+        mocks.art.mockResolvedValue({ animUrl: 'https://x/anim.webp' });
+
+        const body = await (await call()).json();
+
+        expect(body.map.animUrl).toBe('https://x/anim.webp');
+        expect(mocks.art).toHaveBeenCalledWith({
+            where: { worldMapId: 'root' },
+            select: { animUrl: true },
+        });
+    });
+
+    it('omits animUrl without terrain art', async () => {
+        mocks.access.mockResolvedValue({ userId: 'u1', isDM: true });
+
+        const body = await (await call()).json();
+
+        expect(body.map.animUrl).toBeUndefined();
     });
 
     it('is DM only', async () => {
@@ -169,6 +193,7 @@ describe('world view layers', () => {
         mocks.notes.mockResolvedValue([]);
         mocks.detail.mockResolvedValue({ map: root, markers: [marker] });
         mocks.layers.mockResolvedValue([heroesLayer]);
+        mocks.art.mockResolvedValue(null);
     });
 
     it('a player without the hero gets no layer, image url or marker id', async () => {

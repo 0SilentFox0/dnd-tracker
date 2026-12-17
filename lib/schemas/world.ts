@@ -140,15 +140,22 @@ export const updateWorldMarkerSchema = z
         'world.validation.nothingToUpdate'
     );
 
-export const worldUploadRequestSchema = z.object({
-    size: z
-        .number()
-        .int()
-        .min(1)
-        .max(MAX_WORLD_MAP_BYTES, 'world.validation.fileTooLarge'),
-    contentType: z.enum(WORLD_MAP_UPLOAD_TYPES),
-    kind: z.enum(['map', 'location', 'unitProfile', 'spellProfile']).default('map'),
-});
+export const worldUploadRequestSchema = z
+    .object({
+        size: z
+            .number()
+            .int()
+            .min(1)
+            .max(MAX_WORLD_MAP_BYTES, 'world.validation.fileTooLarge'),
+        contentType: z.enum(WORLD_MAP_UPLOAD_TYPES),
+        kind: z
+            .enum(['map', 'location', 'unitProfile', 'spellProfile', 'terrainMask'])
+            .default('map'),
+    })
+    .refine(
+        (o) => (o.contentType === 'image/png') === (o.kind === 'terrainMask'),
+        { path: ['contentType'], message: 'world.validation.pngOnlyForMasks' }
+    );
 
 export const worldDiscardUploadSchema = z.object({ imageUrl: urlField(2048) });
 

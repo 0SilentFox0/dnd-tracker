@@ -36,6 +36,7 @@ vi.mock('@/lib/api/terrain', () => ({
     putTerrainScene: vi.fn(),
     postTerrainBake: vi.fn(),
     uploadTerrainImage: vi.fn(),
+    uploadTerrainMask: vi.fn(),
 }));
 
 vi.mock('@/lib/utils/common/image-decode', () => ({
