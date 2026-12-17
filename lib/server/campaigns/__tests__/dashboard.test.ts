@@ -60,6 +60,7 @@ describe('readDmDashboard', () => {
             battles: [{ id: 'b1', name: 'Бій', status: 'prepared' }],
             sourceUpdate: null,
             latestSession: null,
+            lastGameSession: null,
             party: [],
             worldMap: null,
         });
@@ -125,7 +126,7 @@ describe('readDmDashboard', () => {
     });
 
     it('returns the last scene with its last played and next chapter, ', async () => {
-        db.$queryRaw.mockResolvedValue([
+        db.$queryRaw.mockResolvedValueOnce([
             {
                 id: 's1',
                 title: 'The old bridge',
@@ -151,7 +152,7 @@ describe('readDmDashboard', () => {
     });
 
     it('a fully played scene has no next chapter', async () => {
-        db.$queryRaw.mockResolvedValue([
+        db.$queryRaw.mockResolvedValueOnce([
             {
                 id: 's1',
                 title: 'Done',
@@ -172,6 +173,31 @@ describe('readDmDashboard', () => {
             title: 'Two',
         });
         expect(res.latestSession?.playedAt).toBe('2026-11-21T18:00:00.000Z');
+    });
+
+    it('returns the last ended game session with its headline', async () => {
+        const headline = { battles: 2, victories: 1 };
+
+        db.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce([
+            {
+                id: 'gs1',
+                name: 'Session 3',
+                startedAt: new Date('2026-12-01T18:00:00Z'),
+                endedAt: new Date('2026-12-01T21:30:00Z'),
+                headline,
+            },
+        ]);
+
+        const res = await readDmDashboard('c1');
+
+        expect(res.lastGameSession).toEqual({
+            id: 'gs1',
+            name: 'Session 3',
+            startedAt: '2026-12-01T18:00:00.000Z',
+            endedAt: '2026-12-01T21:30:00.000Z',
+            headline,
+        });
+        expect(res.latestSession).toBeNull();
     });
 
     it('select без важких полів', async () => {
@@ -264,7 +290,6 @@ describe('readPlayerDashboard', () => {
             imageUrl: '/w.webp',
         });
     });
-
 
     it('герой у бою — hp з tempHp, where з кампанією й active', async () => {
         db.character.findFirst.mockResolvedValue({ id: 'h1' });
