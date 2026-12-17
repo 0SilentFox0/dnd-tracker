@@ -203,7 +203,7 @@
       "illusionOn": "Підміна ілюзією",
       "illusionOff": "Ілюзію знято",
       "illusionAuto": "Ілюзію знято: герой вибув",
-      "scatterStarts": "ДМ розкидав героїв по краях"
+      "scatterStarts": "ДМ розкидав героїв по зоні старту"
     },
     "escaped": "{name} вибрався з лабіринту",
     "spotted": "{hero} помітив {target}",

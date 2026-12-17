@@ -136,6 +136,8 @@ export const MazeFeaturesLayer = memo(function MazeFeaturesLayer({
 
     const marks = Object.entries(maze.marks).filter(([key]) => visible(key));
 
+    const starts = maze.moved ? [] : (maze.starts ?? []).filter(visible);
+
     const blurId = `maze-fog-${ids}`;
 
     const portalId = `maze-exit-${ids}`;
@@ -170,6 +172,21 @@ export const MazeFeaturesLayer = memo(function MazeFeaturesLayer({
                     <path d={ARCH_OPENING} />
                 </clipPath>
             </defs>
+            {starts.map((key) => {
+                const p = parseCellKey(key);
+
+                return (
+                    <rect
+                        key={`s${key}`}
+                        className="maze-start"
+                        data-maze-start={key}
+                        x={p.x * UNIT}
+                        y={p.y * UNIT}
+                        width={UNIT}
+                        height={UNIT}
+                    />
+                );
+            })}
             <g filter={`url(#${blurId})`}>
                 {fog.map((key) => {
                     const p = parseCellKey(key);

@@ -18,6 +18,8 @@ export const MAZE_INTERIOR_EXIT_SHARE = 0.5;
 
 export const MAZE_START_ROOM_COMFORT_CELLS = 6;
 
+export const MAZE_START_ZONE_CELLS = 16;
+
 export const MAZE_MARK_COLORS: string[] = [
     '#ef4444',
     '#f97316',

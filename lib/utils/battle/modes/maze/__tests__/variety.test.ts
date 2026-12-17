@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { CARVE_ALGOS, pickAlgo } from '../carve';
 import { allReachExit, mazeDistances } from '../connectivity';
-import { generateMaze } from '../generate';
+import { generateMaze, reshuffleMaze } from '../generate';
 import { mazeCells,type MazeGrid } from '../grid';
+import { placeMazeParticipants } from '../movement';
 import { mazePlacementError } from '../placement';
 import { mulberry32 } from '../rng';
 import { carveRooms, planRooms, roomCells } from '../rooms';
@@ -11,6 +12,7 @@ import { scatterStarts } from '../scatter';
 import { shapeCells } from '../shape';
 import {
     allInteriorEdges,
+    edgeCells,
     inStartZone,
     isEdgeCell,
     isStartCell,
@@ -341,8 +343,94 @@ describe('start zone', () => {
 
         for (const c of Object.values(out)) expect(isStartCell(zone, c)).toBe(true);
 
-        expect(
-            scatterStarts({ ...zone, maze: { ...zone.maze, exit: null, teleports: [] } }, ['a', 'b', 'c', 'd', 'e'], mulberry32(3))
-        ).toBeNull();
+        const five = Object.values(
+            scatterStarts({ ...zone, maze: { ...zone.maze, exit: null, teleports: [] } }, ['a', 'b', 'c', 'd', 'e'], mulberry32(3))!
+        );
+
+        expect(new Set(five.map(cellKey)).size).toBe(5);
+        expect(five.filter((c) => isStartCell(zone, c))).toHaveLength(4);
+    });
+
+    it('a full zone lets the next hero stand outside it', () => {
+        const zone = withStarts(['5:5', '6:5']);
+
+        const a = placed('a', { side: ParticipantSide.ALLY, at: { x: 5, y: 5 } });
+
+        const b = placed('b', { side: ParticipantSide.ALLY, at: { x: 6, y: 5 } });
+
+        const c = placed('c', { side: ParticipantSide.ALLY });
+
+        const ask = (participants: typeof a[]) =>
+            mazePlacementError(zone, { participants, mover: c, to: { x: 0, y: 3 } });
+
+        expect(ask([a, c])).toBe(MAZE_TEXTS.placement.edge);
+        expect(ask([a, b, c])).toBeNull();
+    });
+
+    it('placeMazeParticipants seats a party larger than the zone next to it', () => {
+        const zone = withStarts(['5:5', '6:5']);
+
+        const heroes = ['a', 'b', 'c', 'd'].map((id) =>
+            placed(id, { side: ParticipantSide.ALLY })
+        );
+
+        const out = placeMazeParticipants(
+            { ...zone, maze: { ...zone.maze, teleports: [], fog: [], exit: null } },
+            heroes
+        );
+
+        const cells = out.flatMap((p) => p.battleData.position ?? []);
+
+        expect(new Set(cells.map(cellKey)).size).toBe(4);
+        expect(cells.filter((c) => isStartCell(zone, c))).toHaveLength(2);
+    });
+
+    it('fresh zones seat a large party: a room grown up to 16 cells or a quarter of the maze', () => {
+        for (const shape of MAZE_SHAPES) {
+            for (const seed of SEEDS) {
+                const { maze, grid } = fresh('hard', 12, seed, shape);
+
+                if (!maze.starts) continue;
+
+                const cap = Math.min(16, Math.floor(mazeCells(grid).length / 4));
+
+                expect(maze.starts.length).toBeGreaterThanOrEqual(cap);
+            }
+        }
+    });
+
+    it('reshuffle keeps the zone open, connected and free of features', () => {
+        for (const seed of SEEDS.slice(0, 10)) {
+            const { maze, grid } = fresh('hard', 14, seed);
+
+            if (!maze.starts) continue;
+
+            const out = reshuffleMaze({
+                grid,
+                maze,
+                mode: 'walls',
+                participantIds: [],
+                positions: {},
+                teleportPairs: 4,
+                fogPatches: 4,
+                seed: seed + 100,
+            });
+
+            if ('error' in out) throw new Error(out.error);
+
+            const zone = new Set(maze.starts);
+
+            expect(out.maze.starts).toEqual(maze.starts);
+            expect(
+                out.maze.walls.filter((k) =>
+                    edgeCells(k).every((c) => zone.has(cellKey(c)))
+                )
+            ).toEqual([]);
+            expect(out.maze.teleports.flat().some((p) => zone.has(cellKey(p)))).toBe(false);
+            expect(out.maze.fog.some((k) => zone.has(k))).toBe(false);
+            expect(
+                allReachExit({ ...grid, maze: out.maze }, maze.starts.map(parseCellKey))
+            ).toBe(true);
+        }
     });
 });

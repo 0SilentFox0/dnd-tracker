@@ -203,7 +203,7 @@
       "illusionOn": "Illusion swap",
       "illusionOff": "Illusion lifted",
       "illusionAuto": "Illusion lifted: one of the heroes dropped out",
-      "scatterStarts": "The DM scattered the heroes along the edges"
+      "scatterStarts": "The DM scattered the heroes across the start zone"
     },
     "escaped": "{name} escaped from the maze",
     "spotted": "{hero} spotted {target}",

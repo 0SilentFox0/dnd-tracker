@@ -30,16 +30,19 @@ export function mazePlacementError(
 
     if (exit && samePoint(exit, to)) return ERROR.exit;
 
-    if (
-        occupiedBy(
-            participants,
-            (p) => p.basicInfo.id !== mover.basicInfo.id,
-            'square'
-        ).has(cellKey(to))
-    )
-        return ERROR.taken;
+    const taken = occupiedBy(
+        participants,
+        (p) => p.basicInfo.id !== mover.basicInfo.id,
+        'square'
+    );
 
-    if (isHeroSide(mover) && !moved && !isStartCell(grid, to))
+    if (taken.has(cellKey(to))) return ERROR.taken;
+
+    const { starts = [] } = grid.maze;
+
+    const zoneFull = starts.length > 0 && starts.every((key) => taken.has(key));
+
+    if (isHeroSide(mover) && !moved && !isStartCell(grid, to) && !zoneFull)
         return ERROR.edge;
 
     return null;

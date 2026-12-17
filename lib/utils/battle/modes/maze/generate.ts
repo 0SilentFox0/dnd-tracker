@@ -6,7 +6,7 @@ import { mulberry32, pick, type Rng } from './rng';
 import { carveRooms, type MazeRoom, planRooms, roomCells } from './rooms';
 import { scatterAll } from './scatter';
 import { shapeCells } from './shape';
-import { isEdgeCell } from './walls';
+import { edgeCells, isEdgeCell } from './walls';
 
 import { cellKey, inBounds, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import {
@@ -16,6 +16,7 @@ import {
     MAZE_INTERIOR_START_SHARE,
     MAZE_MAX_GENERATION_ATTEMPTS,
     MAZE_START_ROOM_COMFORT_CELLS,
+    MAZE_START_ZONE_CELLS,
 } from '@/lib/utils/battle/modes/maze/constants';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type {
@@ -81,6 +82,27 @@ function pickStartRoom(rooms: MazeRoom[], rnd: Rng): MazeRoom | null {
     );
 
     return pick(rnd, roomy.length ? roomy : rooms);
+}
+
+/** The room grown along open passages so a whole party fits before the first step. */
+function startZone(grid: MazeGrid, room: MazeRoom): string[] {
+    const cells = roomCells(room);
+
+    const fit = Math.min(
+        MAZE_START_ZONE_CELLS,
+        Math.floor(mazeCells(grid).length / 4)
+    );
+
+    const capacity = Math.max(cells.length, fit);
+
+    return [...mazeDistances(grid, cells).keys()].slice(0, capacity);
+}
+
+function openZone(walls: Set<string>, zone: readonly string[]): void {
+    const keys = new Set(zone);
+
+    for (const key of [...walls])
+        if (edgeCells(key).every((c) => keys.has(cellKey(c)))) walls.delete(key);
 }
 
 interface ExitArgs {
@@ -221,12 +243,21 @@ export function generateMaze(
 
         const startRoom = fresh ? pickStartRoom(carved.rooms, rnd) : null;
 
-        const zone = startRoom ? roomCells(startRoom).map(cellKey) : [];
+        const zone = startRoom
+            ? startZone(
+                  { ...grid, maze: { ...emptyMaze(difficulty), walls: carved.walls } },
+                  startRoom
+              )
+            : [];
+
+        const walls = new Set(carved.walls);
+
+        openZone(walls, zone);
 
         const base: MazeConfig = {
             ...emptyMaze(difficulty),
             ...(shape && shape !== 'square' ? { shape } : {}),
-            walls: carved.walls,
+            walls: [...walls].sort(),
             ...(zone.length ? { starts: zone } : {}),
         };
 
@@ -261,10 +292,16 @@ export function reshuffleMaze(
 ): ReshuffleResult | { error: string } {
     const { grid, maze: prev } = input;
 
+    const zone = prev.starts ?? [];
+
     return retrySeeded(input.seed, (rnd): Attempt<ReshuffleResult> => {
+        const walls = new Set(carveWalls(grid, prev.difficulty, rnd).walls);
+
+        openZone(walls, zone);
+
         const base: MazeConfig = {
             ...prev,
-            walls: carveWalls(grid, prev.difficulty, rnd).walls,
+            walls: [...walls].sort(),
             teleports: [],
             fog: [],
             marks: {},
@@ -279,7 +316,13 @@ export function reshuffleMaze(
 
         const points = Object.values(positions);
 
-        const maze = withFeatures(grid, base, input, points, rnd);
+        const maze = withFeatures(
+            grid,
+            base,
+            input,
+            [...points, ...zone.map(parseCellKey)],
+            rnd
+        );
 
         return allReachExit({ ...grid, maze }, points)
             ? { maze, positions }
