@@ -16,6 +16,7 @@ import {
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import { clamp } from '@/lib/utils/common/clamp';
 import { seedFrom } from '@/lib/utils/common/rng';
+import { varietyFor } from '@/lib/utils/terrain/generate/battle';
 import type { MapArtScene } from '@/types/battle-map';
 
 interface GeneratorDraft {
@@ -112,7 +113,10 @@ export function useMapGenerator({
             issues,
             scene:
                 enabled && !issues.length
-                    ? generateOpenMap(params, dims)
+                    ? generateOpenMap(
+                          { ...params, variety: varietyFor(params.seed, params.biome) },
+                          dims
+                      )
                     : null,
         };
     }, [params, dims, enabled]);

@@ -31,6 +31,7 @@ import { useBattleTerrainOwned } from '@/lib/hooks/terrain';
 import { useText } from '@/lib/i18n/use-text';
 import { isEdgeTool, isPreviewSafeBackground } from '@/lib/utils/battle/grid';
 import { deriveMechanics } from '@/lib/utils/battle/map-art';
+import type { GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 import type {
     BattleMapFull,
     BattleMapTileChunks,
@@ -114,10 +115,14 @@ function EditorContent({
         effectiveArt
     );
 
+    const [generated, setGenerated] = useState<GeneratedBattle | null>(null);
+
     const generator = useEditorGenerator({
         art: artEditor,
         map: draft.editor.state.map,
         visible: workspace.panel === 'art',
+        terrainOwned,
+        onGenerated: setGenerated,
     });
 
     const art = useMemo(
@@ -126,9 +131,15 @@ function EditorContent({
             save: artSave,
             generator,
             ids: { campaignId, mapId: source.id },
-            terrain: { owned: terrainOwned, draft, refresh: onTerrainSaved },
+            terrain: {
+                owned: terrainOwned,
+                draft,
+                refresh: onTerrainSaved,
+                generated,
+                clearGenerated: () => setGenerated(null),
+            },
         }),
-        [effectiveArt, artSave, generator, campaignId, source.id, terrainOwned, draft, onTerrainSaved]
+        [effectiveArt, artSave, generator, campaignId, source.id, terrainOwned, draft, onTerrainSaved, generated]
     );
 
     const tileSave = useTileSave(

@@ -9,6 +9,15 @@ const h = vi.hoisted(() => ({
     setup: vi.fn(),
     battleMap: vi.fn(),
     scene: { stamps: [] } as object | null,
+    terrain: null as object | null,
+}));
+
+vi.mock('@/components/terrain/battle/BattleTerrainEditor', () => ({
+    BattleTerrainSurface: (props: { onClose(saved: boolean): void }) => (
+        <button type="button" onClick={() => props.onClose(true)}>
+            terrain-surface
+        </button>
+    ),
 }));
 
 vi.mock('next-intl', () => ({
@@ -27,6 +36,7 @@ vi.mock('@/lib/hooks/battle-maps', () => ({
                 draft: { scene: h.scene, revision: 3, issues: [] },
             },
             accept: { run: h.run, isPending: false },
+            terrain: h.terrain,
         };
     },
 }));
@@ -76,9 +86,30 @@ afterEach(() => {
     cleanup();
     vi.clearAllMocks();
     h.scene = { stamps: [] };
+    h.terrain = null;
 });
 
 describe('GeneratorWorkbench', () => {
+    it('opens the terrain editor with the generated scene instead of the preview map', () => {
+        const close = vi.fn();
+
+        h.terrain = {
+            generated: { scene: { mode: 'battle' }, masks: {} },
+            owner: { ensureOwner: vi.fn(), saveBase: vi.fn() },
+            close,
+        };
+
+        render(
+            <GeneratorWorkbench campaignId="c1" onSaved={vi.fn()} onCancel={vi.fn()} initialDims={DIMS} />
+        );
+
+        expect(screen.queryByTestId('map')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: 'terrain-surface' }));
+
+        expect(close).toHaveBeenCalledWith(true);
+    });
+
     it('previews the draft on the map without a background', () => {
         render(
             <GeneratorWorkbench

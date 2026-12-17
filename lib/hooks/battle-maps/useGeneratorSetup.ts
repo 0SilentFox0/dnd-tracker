@@ -1,13 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useGeneratedMapSave } from './useGeneratedMapSave';
+import { useGeneratedTerrainSetup } from './useGeneratedTerrainSetup';
 import { useMapGenerator } from './useMapGenerator';
 
-import { useNotify } from '@/lib/hooks/common';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import { errorMessage } from '@/lib/utils/common/error-message';
+import { generateBattleTerrain,type GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 
 export function useGeneratorSetup(
     campaignId: string,
@@ -16,39 +16,59 @@ export function useGeneratorSetup(
 ) {
     const t = useTranslations('maps');
 
-    const notify = useNotify();
-
     const generator = useMapGenerator({ initialDims });
 
-    const { save, isPending } = useGeneratedMapSave(campaignId);
+    const [generated, setGenerated] = useState<GeneratedBattle | null>(null);
 
     const { scene } = generator.draft;
 
     const { dims } = generator.size;
 
-    const { biome } = generator.params;
+    const { params } = generator;
 
-    const run = async () => {
+    const owner = useGeneratedTerrainSetup(
+        campaignId,
+        dims,
+        t('generator.mapName', {
+            biome: t(`generator.biomes.${params.biome}`),
+            cols: dims.cols,
+            rows: dims.rows,
+        })
+    );
+
+    const run = () => {
         if (!scene) return;
 
-        try {
-            const { brief, bakeError } = await save({
-                scene,
-                dims,
-                name: t('generator.mapName', {
-                    biome: t(`generator.biomes.${biome}`),
-                    cols: dims.cols,
-                    rows: dims.rows,
-                }),
-            });
-
-            if (bakeError) void notify(t(`editor.art.bakeFailed.${bakeError}`));
-
-            onSaved(brief.id);
-        } catch (e) {
-            void notify(errorMessage(e, t('generator.saveFailed')));
-        }
+        setGenerated(
+            generateBattleTerrain({
+                seed: params.seed,
+                cols: dims.cols,
+                rows: dims.rows,
+                biome: params.biome,
+                grid: dims.gridType ?? 'square',
+                params: {
+                    site: params.site,
+                    water: params.water,
+                    road: params.road,
+                    density: params.density,
+                    timeOfDay: params.timeOfDay,
+                },
+            })
+        );
     };
 
-    return { generator, accept: { run, isPending } };
+    const close = (saved: boolean) => {
+        const mapId = owner.mapId();
+
+        setGenerated(null);
+
+        if (saved && mapId) onSaved(mapId);
+        else void owner.discard();
+    };
+
+    return {
+        generator,
+        accept: { run, isPending: false },
+        terrain: generated && { generated, owner, close },
+    };
 }

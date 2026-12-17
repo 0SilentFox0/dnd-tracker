@@ -9,12 +9,16 @@ import { Button } from '@/components/ui/button';
 import type { useMapEditorDraft } from '@/lib/hooks/battle-maps';
 import type { BattleMapInput, BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import type { GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 
 export interface BattleTerrainHost {
     owned: boolean;
     draft: ReturnType<typeof useMapEditorDraft>;
     /** Refetches the map and rebuilds the editor draft from it; called after a saved terrain session. */
     refresh(): Promise<void>;
+    /** A freshly generated scene waiting to be opened in the editor. */
+    generated: GeneratedBattle | null;
+    clearGenerated(): void;
 }
 
 export function BattleTerrainLauncher({
@@ -60,14 +64,16 @@ export function BattleTerrainLauncher({
                     {convert ? t('convert') : t('open')}
                 </Button>
             </div>
-            {open && (
+            {(open || host.generated) && (
                 <BattleTerrainEditor
                     campaignId={campaignId}
                     mapId={mapId}
                     dims={{ cols: map.cols, rows: map.rows, grid: gridOf(map) }}
+                    generated={host.generated ?? undefined}
                     getSaveBase={getSaveBase}
                     onClose={(saved) => {
                         setOpen(false);
+                        host.clearGenerated();
 
                         if (saved) void host.refresh();
                     }}

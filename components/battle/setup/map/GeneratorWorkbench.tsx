@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { BattleMap } from '@/components/battle/map';
 import { GeneratorPanel } from '@/components/battle/map/panels/generator/GeneratorPanel';
 import { MapWorkbench } from '@/components/maps/editor/MapWorkbench';
+import { BattleTerrainSurface } from '@/components/terrain/battle/BattleTerrainEditor';
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
 import { useGeneratorSetup } from '@/lib/hooks/battle-maps';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
@@ -39,7 +40,7 @@ export function GeneratorWorkbench({
 
     const [fullscreen, setFullscreen] = useState(false);
 
-    const { generator, accept } = useGeneratorSetup(
+    const { generator, accept, terrain } = useGeneratorSetup(
         campaignId,
         onSaved,
         initialDims
@@ -59,6 +60,19 @@ export function GeneratorWorkbench({
         }),
         [scene, revision]
     );
+
+    if (terrain)
+        return (
+            <BattleTerrainSurface
+                ensureOwner={terrain.owner.ensureOwner}
+                scene={terrain.generated.scene}
+                masks={terrain.generated.masks}
+                grid={dims.gridType ?? 'square'}
+                startDirty
+                getSaveBase={terrain.owner.saveBase}
+                onClose={terrain.close}
+            />
+        );
 
     return (
         <MapWorkbench

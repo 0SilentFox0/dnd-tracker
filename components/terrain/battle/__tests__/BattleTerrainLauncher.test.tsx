@@ -20,6 +20,8 @@ function host(version: number) {
     return {
         owned: false,
         refresh: vi.fn(async () => undefined),
+        generated: null,
+        clearGenerated: vi.fn(),
         draft: {
             version,
             name: { value: ' Cave ' },
@@ -40,6 +42,15 @@ describe('BattleTerrainLauncher', () => {
         fireEvent.click(screen.getByText('close-saved'));
 
         expect(h.refresh).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens a generated scene at once and clears it on close', () => {
+        const h = { ...host(7), generated: { scene: {}, masks: {} } as never };
+
+        mount(h);
+        fireEvent.click(screen.getByText('close-plain'));
+
+        expect(h.clearGenerated).toHaveBeenCalledTimes(1);
     });
 
     it('does not refresh when nothing was saved, and builds the save base from the current draft', () => {

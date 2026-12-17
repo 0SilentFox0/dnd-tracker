@@ -16,14 +16,29 @@ import { type TerrainEditorApi, useBattleTerrainInitial } from '@/lib/hooks/terr
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import type { CellOverride } from '@/lib/utils/terrain/battle-edit';
 import { buildBattleTerrainSave } from '@/lib/utils/terrain/compose-battle-save';
+import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { GridKind } from '@/types/battle-grid';
+import type { TerrainOwnerRef, TerrainScene } from '@/types/terrain';
+
+interface SurfaceProps {
+    owner?: TerrainOwnerRef;
+    ensureOwner?: () => Promise<TerrainOwnerRef>;
+    scene: TerrainScene;
+    masks?: MaskSet;
+    grid: GridKind;
+    startDirty?: boolean;
+    /** Reads the map draft with the freshest `expectedVersion` at save time. */
+    getSaveBase(): BattleMapSaveInput | undefined;
+    onClose(saved: boolean): void;
+}
 
 interface BattleTerrainEditorProps {
     campaignId: string;
     mapId: string;
     dims: { cols: number; rows: number; grid: GridKind };
-    /** Reads the map draft with the freshest `expectedVersion` at save time. */
     getSaveBase(): BattleMapSaveInput | undefined;
+    /** Skips loading: opens this generated scene, savable at once. */
+    generated?: { scene: TerrainScene; masks: MaskSet };
     onClose(saved: boolean): void;
 }
 
@@ -96,11 +111,16 @@ function BattlePanels({
     );
 }
 
-export function BattleTerrainEditor({ campaignId, mapId, dims, getSaveBase, onClose }: BattleTerrainEditorProps) {
-    const t = useTranslations('terrain.battle');
-
-    const initial = useBattleTerrainInitial(campaignId, mapId, dims);
-
+export function BattleTerrainSurface({
+    owner,
+    ensureOwner,
+    scene,
+    masks,
+    grid,
+    startDirty,
+    getSaveBase,
+    onClose,
+}: SurfaceProps) {
     const [override, setOverride] = useState<CellOverride | null>(null);
 
     const [view, setView] = useState<OverlayView>({ grid: true, mechanics: false });
@@ -109,8 +129,6 @@ export function BattleTerrainEditor({ campaignId, mapId, dims, getSaveBase, onCl
 
     const saved = useRef(false);
 
-    const { grid } = dims;
-
     const extraTools = useMemo(
         () => battleTools({ grid, override: overrideHolder, newId: () => crypto.randomUUID() }),
         [grid, overrideHolder]
@@ -118,6 +136,8 @@ export function BattleTerrainEditor({ campaignId, mapId, dims, getSaveBase, onCl
 
     const mount: TerrainEditorMount = {
         extraTools,
+        ensureOwner,
+        startDirty,
         overlay: (api) => (
             <BattleOverlay
                 scene={api.scene}
@@ -139,15 +159,32 @@ export function BattleTerrainEditor({ campaignId, mapId, dims, getSaveBase, onCl
                 }}
             />
         ),
-        battleSave: ({ scene, masks }) => {
+        battleSave: ({ scene: current, masks: currentMasks }) => {
             const base = getSaveBase();
 
-            return base ? buildBattleTerrainSave({ save: base, scene, masks }) : undefined;
+            return base ? buildBattleTerrainSave({ save: base, scene: current, masks: currentMasks }) : undefined;
         },
         onSaved: () => {
             saved.current = true;
         },
     };
+
+    return (
+        <TerrainEditor
+            owner={owner}
+            mode="battle"
+            initialScene={scene}
+            initialMasks={masks}
+            mount={mount}
+            onClose={() => onClose(saved.current)}
+        />
+    );
+}
+
+function LoadedEditor({ campaignId, mapId, dims, getSaveBase, onClose }: Omit<BattleTerrainEditorProps, 'generated'>) {
+    const t = useTranslations('terrain.battle');
+
+    const initial = useBattleTerrainInitial(campaignId, mapId, dims);
 
     if (initial.error)
         return (
@@ -159,13 +196,30 @@ export function BattleTerrainEditor({ campaignId, mapId, dims, getSaveBase, onCl
     if (!initial.ready || !initial.scene) return <p className="p-3 text-sm text-hud-muted">{t('loading')}</p>;
 
     return (
-        <TerrainEditor
+        <BattleTerrainSurface
             owner={{ kind: 'battle', campaignId, mapId }}
-            mode="battle"
-            initialScene={initial.scene}
-            initialMasks={initial.masks}
-            mount={mount}
-            onClose={() => onClose(saved.current)}
+            scene={initial.scene}
+            masks={initial.masks}
+            grid={dims.grid}
+            getSaveBase={getSaveBase}
+            onClose={onClose}
         />
     );
+}
+
+export function BattleTerrainEditor({ generated, ...rest }: BattleTerrainEditorProps) {
+    if (generated)
+        return (
+            <BattleTerrainSurface
+                owner={{ kind: 'battle', campaignId: rest.campaignId, mapId: rest.mapId }}
+                scene={generated.scene}
+                masks={generated.masks}
+                grid={rest.dims.grid}
+                startDirty
+                getSaveBase={rest.getSaveBase}
+                onClose={rest.onClose}
+            />
+        );
+
+    return <LoadedEditor {...rest} />;
 }

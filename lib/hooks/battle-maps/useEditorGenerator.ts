@@ -8,6 +8,7 @@ import { useMapGenerator } from './useMapGenerator';
 import { useConfirm } from '@/lib/hooks/common';
 import { hasSceneContent, sceneFromMap } from '@/lib/utils/battle/map-art';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
+import { generateBattleTerrain,type GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { MapArtScene } from '@/types/battle-map';
 
@@ -25,16 +26,17 @@ export function useEditorGenerator({
     art,
     map,
     visible,
+    terrainOwned,
+    onGenerated,
 }: {
     visible: boolean;
     art: {
-        active: boolean;
         scene: MapArtScene | null;
-        start(): void;
-        replaceScene(scene: MapArtScene): void;
         setTool(tool: null): void;
     };
     map: GeneratorMap;
+    terrainOwned: boolean;
+    onGenerated(result: GeneratedBattle): void;
 }) {
     const t = useTranslations('maps.generator.confirmReplace');
 
@@ -53,7 +55,7 @@ export function useEditorGenerator({
 
     const { scene: draftScene, revision } = generator.draft;
 
-    const { active, scene: artScene, start, replaceScene, setTool } = art;
+    const { scene: artScene, setTool } = art;
 
     const setOpen = useCallback(
         (next: boolean) => {
@@ -67,9 +69,11 @@ export function useEditorGenerator({
     const apply = useCallback(async () => {
         if (!draftScene) return;
 
-        const occupied = artScene
-            ? hasSceneContent(artScene)
-            : hasSceneContent(sceneFromMap(map)) || !!map.background;
+        const occupied =
+            terrainOwned ||
+            (artScene
+                ? hasSceneContent(artScene)
+                : hasSceneContent(sceneFromMap(map)) || !!map.background);
 
         if (
             occupied &&
@@ -82,11 +86,26 @@ export function useEditorGenerator({
         )
             return;
 
-        if (!active) start();
+        const { params } = generator;
 
-        replaceScene(draftScene);
+        onGenerated(
+            generateBattleTerrain({
+                seed: params.seed,
+                cols,
+                rows,
+                biome: params.biome,
+                grid: gridType ?? 'square',
+                params: {
+                    site: params.site,
+                    water: params.water,
+                    road: params.road,
+                    density: params.density,
+                    timeOfDay: params.timeOfDay,
+                },
+            })
+        );
         setOpenState(false);
-    }, [draftScene, artScene, active, start, replaceScene, map, confirm, t]);
+    }, [draftScene, artScene, terrainOwned, generator, cols, rows, gridType, onGenerated, map, confirm, t]);
 
     const preview = useMemo<ArtPreviewScene | null>(
         () =>
