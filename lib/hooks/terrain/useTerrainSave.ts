@@ -1,0 +1,93 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+
+import { terrainKeys } from './keys';
+
+import { ApiError } from '@/lib/api/client';
+import { putTerrainScene, uploadTerrainImage } from '@/lib/api/terrain';
+import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import { encodeMaskPng, maskKey } from '@/lib/utils/canvas/terrain/png';
+import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import type {
+    TerrainArtRecord,
+    TerrainOwnerRef,
+    TerrainScene,
+} from '@/types/terrain';
+
+export interface TerrainSaveInput {
+    scene: TerrainScene;
+    masks: MaskSet;
+    dirtyMasks: Set<number>;
+    battleSave?: BattleMapSaveInput;
+}
+
+export function useTerrainSave(ref: TerrainOwnerRef) {
+    const queryClient = useQueryClient();
+
+    const [saving, setSaving] = useState(false);
+
+    const [conflict, setConflict] = useState(false);
+
+    const uploaded = useRef(new Map<string, string>());
+
+    const save = async (input: TerrainSaveInput): Promise<TerrainArtRecord> => {
+        const { scene, masks, dirtyMasks, battleSave } = input;
+
+        const current = queryClient.getQueryData<TerrainArtRecord>(
+            terrainKeys.scene(ref)
+        );
+
+        setSaving(true);
+
+        try {
+            const urls: string[] = [];
+
+            for (let i = 0; i < masks.data.length; i++) {
+                const kept = scene.masks[i];
+
+                if (kept && !dirtyMasks.has(i)) {
+                    urls.push(kept);
+
+                    continue;
+                }
+
+                const key = await maskKey(masks.data[i]);
+
+                let url = uploaded.current.get(key);
+
+                if (!url) {
+                    url = await uploadTerrainImage(
+                        ref,
+                        await encodeMaskPng(masks.data[i], masks.w, masks.h)
+                    );
+
+                    uploaded.current.set(key, url);
+                }
+
+                urls.push(url);
+            }
+
+            const record = await putTerrainScene(ref, {
+                scene: { ...scene, masks: urls },
+                expectedSceneVersion: current?.sceneVersion ?? 0,
+                ...(battleSave ? { save: battleSave } : {}),
+            });
+
+            setConflict(false);
+            queryClient.setQueryData(terrainKeys.scene(ref), record);
+
+            return record;
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 409)
+                setConflict(true);
+
+            throw error;
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return { save, saving, conflict };
+}

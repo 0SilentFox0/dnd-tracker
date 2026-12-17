@@ -88,3 +88,9 @@ export interface TerrainArtRecord {
     bakedSceneVersion: number | null;
     animUrl: string | null;
 }
+
+export type TerrainOwnerRef = {
+    kind: 'world' | 'battle';
+    campaignId: string;
+    mapId: string;
+};

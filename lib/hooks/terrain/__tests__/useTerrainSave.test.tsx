@@ -1,0 +1,93 @@
+// @vitest-environment happy-dom
+import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useTerrainSave } from '../useTerrainSave';
+
+import { ApiError } from '@/lib/api/client';
+import { putTerrainScene, uploadTerrainImage } from '@/lib/api/terrain';
+import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
+import type { TerrainOwnerRef, TerrainScene } from '@/types/terrain';
+
+vi.mock('@/lib/api/terrain', () => ({
+    putTerrainScene: vi.fn(),
+    uploadTerrainImage: vi.fn(),
+}));
+
+vi.mock('@/lib/utils/canvas/terrain/png', () => ({
+    encodeMaskPng: vi.fn(async () => new Blob(['x'], { type: 'image/png' })),
+    maskKey: vi.fn(async (d: Uint8ClampedArray) => `k${d[0]}`),
+}));
+
+const ref: TerrainOwnerRef = { kind: 'world', campaignId: 'c', mapId: 'm' };
+
+const scene = (masks: string[]) => ({ masks }) as unknown as TerrainScene;
+
+const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+);
+
+const record = { sceneVersion: 2 };
+
+describe('useTerrainSave', () => {
+    beforeEach(() => {
+        vi.mocked(putTerrainScene).mockReset().mockResolvedValue(record as never);
+        vi.mocked(uploadTerrainImage).mockReset().mockResolvedValue('new-url');
+    });
+
+    it('uploads only dirty masks and keeps existing urls', async () => {
+        const masks = createMaskSet(2, 2, 2);
+
+        const { result } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        await act(() =>
+            result.current.save({
+                scene: scene(['old0', 'old1']),
+                masks,
+                dirtyMasks: new Set([1]),
+            })
+        );
+
+        expect(uploadTerrainImage).toHaveBeenCalledTimes(1);
+
+        expect(vi.mocked(putTerrainScene).mock.calls[0][1].scene.masks).toEqual([
+            'old0',
+            'new-url',
+        ]);
+    });
+
+    it('does not re-upload an identical mask on a second save', async () => {
+        const masks = createMaskSet(2, 2, 1);
+
+        const { result } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        const input = { scene: scene([]), masks, dirtyMasks: new Set([0]) };
+
+        await act(() => result.current.save(input));
+        await act(() => result.current.save(input));
+
+        expect(uploadTerrainImage).toHaveBeenCalledTimes(1);
+    });
+
+    it('flags a conflict on 409', async () => {
+        vi.mocked(putTerrainScene).mockRejectedValue(
+            new ApiError('conflict', 409, '/x')
+        );
+
+        const { result } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        await act(async () => {
+            await result.current
+                .save({
+                    scene: scene(['a']),
+                    masks: createMaskSet(2, 2, 1),
+                    dirtyMasks: new Set(),
+                })
+                .catch(() => undefined);
+        });
+
+        expect(result.current.conflict).toBe(true);
+    });
+});

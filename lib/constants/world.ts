@@ -9,10 +9,11 @@ export const WORLD_MAP_MAX_PIXELS = 16_000_000;
 const MAX_WORLD_MAP_MB = 20;
 
 export const MAX_WORLD_MAP_BYTES = MAX_WORLD_MAP_MB * 1024 * 1024;
-export const WORLD_MAP_UPLOAD_TYPES = ['image/webp', 'image/jpeg'] as const;
+export const WORLD_MAP_UPLOAD_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const;
 export const WORLD_MAP_FORMATS = {
     'image/webp': 'webp',
     'image/jpeg': 'jpg',
+    'image/png': 'png',
 } as const;
 
 export const WORLD_NAME_MAX = 80;

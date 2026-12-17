@@ -1,0 +1,95 @@
+// @vitest-environment happy-dom
+import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useTerrainBake } from '../useTerrainBake';
+
+import { postTerrainBake, uploadTerrainImage } from '@/lib/api/terrain';
+import { bakeAnimMask, bakeTerrainImage } from '@/lib/utils/canvas/terrain/bake';
+import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
+import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
+import type { TerrainArtRecord, TerrainOwnerRef } from '@/types/terrain';
+
+vi.mock('@/lib/api/terrain', () => ({
+    postTerrainBake: vi.fn(),
+    uploadTerrainImage: vi.fn(),
+}));
+
+vi.mock('@/lib/utils/canvas/terrain/bake', () => ({
+    bakeTerrainImage: vi.fn(),
+    bakeAnimMask: vi.fn(),
+}));
+
+const ref: TerrainOwnerRef = { kind: 'world', campaignId: 'c', mapId: 'm' };
+
+const record = {
+    scene: { materials: [] },
+    sceneVersion: 3,
+} as unknown as TerrainArtRecord;
+
+const renderer = {} as TerrainRenderer;
+
+const masks = createMaskSet(2, 2, 1);
+
+const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+);
+
+describe('useTerrainBake', () => {
+    beforeEach(() => {
+        vi.mocked(bakeTerrainImage)
+            .mockReset()
+            .mockResolvedValue({ blob: new Blob(['w']), w: 10, h: 8, step: 0 });
+        vi.mocked(bakeAnimMask).mockReset().mockResolvedValue(null);
+        vi.mocked(uploadTerrainImage).mockReset().mockResolvedValue('baked-url');
+        vi.mocked(postTerrainBake)
+            .mockReset()
+            .mockResolvedValue({ stale: false, record } as never);
+    });
+
+    it('bakes, uploads and posts the result', async () => {
+        const { result } = renderHook(() => useTerrainBake(ref), { wrapper });
+
+        await act(() => result.current.bake(record, renderer, masks));
+
+        expect(postTerrainBake).toHaveBeenCalledWith(ref, {
+            sceneVersion: 3,
+            bakedUrl: 'baked-url',
+            width: 10,
+            height: 8,
+        });
+
+        expect(result.current.phase).toBe('idle');
+    });
+
+    it('goes to error on upload failure and retry reruns only the bake', async () => {
+        vi.mocked(uploadTerrainImage).mockRejectedValueOnce(new Error('boom'));
+
+        const { result } = renderHook(() => useTerrainBake(ref), { wrapper });
+
+        await act(() => result.current.bake(record, renderer, masks));
+
+        expect(result.current.phase).toBe('error');
+
+        await act(() => result.current.retry());
+
+        expect(bakeTerrainImage).toHaveBeenCalledTimes(2);
+        expect(postTerrainBake).toHaveBeenCalledTimes(1);
+        expect(result.current.phase).toBe('idle');
+    });
+
+    it('ignores a stale response silently', async () => {
+        vi.mocked(postTerrainBake).mockResolvedValue({
+            stale: true,
+            record,
+        } as never);
+
+        const { result } = renderHook(() => useTerrainBake(ref), { wrapper });
+
+        await act(() => result.current.bake(record, renderer, masks));
+
+        expect(result.current.phase).toBe('idle');
+    });
+});
