@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
     track: vi.fn(),
     untrack: vi.fn(),
     visible: vi.fn(),
+    updateMany: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -23,6 +24,7 @@ vi.mock('@/lib/db', () => ({
             create: mocks.create,
             update: mocks.update,
             deleteMany: mocks.remove,
+            updateMany: mocks.updateMany,
         },
         worldMarker: { findFirst: mocks.marker },
         questTracking: { upsert: mocks.track, deleteMany: mocks.untrack },
@@ -39,6 +41,7 @@ import {
     deleteQuestHandler,
     listQuestsHandler,
     saveQuestHandler,
+    setQuestStatusHandler,
     trackQuestHandler,
 } from '@/lib/server/quests/handlers';
 import { readQuests } from '@/lib/server/quests/store';
@@ -188,5 +191,46 @@ describe('quest access boundary', () => {
         expect(mocks.findMany.mock.calls[0][0].include.tracking.where).toEqual({
             userId: 'player',
         });
+    });
+});
+
+describe('setQuestStatusHandler', () => {
+    const req = (body: unknown) =>
+        new Request('http://x', {
+            method: 'PATCH',
+            body: JSON.stringify(body),
+        });
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.dm.mockResolvedValue({ isDM: true });
+    });
+
+    it('rejects non-DM', async () => {
+        mocks.dm.mockResolvedValue(NextResponse.json({}, { status: 403 }));
+
+        const res = await setQuestStatusHandler(req({ status: 'failed' }), 'c', 'q');
+
+        expect(res.status).toBe(403);
+        expect(mocks.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('updates only status within the campaign', async () => {
+        mocks.updateMany.mockResolvedValue({ count: 1 });
+
+        const res = await setQuestStatusHandler(req({ status: 'completed' }), 'c', 'q');
+
+        expect(res.status).toBe(200);
+        expect(mocks.updateMany).toHaveBeenCalledWith({
+            where: { id: 'q', campaignId: 'c' },
+            data: { status: 'completed' },
+        });
+    });
+
+    it('404 for unknown quest, 400 for bad status', async () => {
+        mocks.updateMany.mockResolvedValue({ count: 0 });
+
+        expect((await setQuestStatusHandler(req({ status: 'active' }), 'c', 'q')).status).toBe(404);
+        expect((await setQuestStatusHandler(req({ status: 'x' }), 'c', 'q')).status).toBe(400);
     });
 });

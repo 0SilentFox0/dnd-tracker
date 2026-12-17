@@ -23,5 +23,8 @@ export const questSchema = z
             .default([]),
     })
     .strict();
+export const questStatusSchema = z
+    .object({ status: z.enum(['active', 'completed', 'failed']) })
+    .strict();
 export const questTrackingSchema = z.object({ tracked: z.boolean() }).strict();
 export type QuestInput = z.infer<typeof questSchema>;

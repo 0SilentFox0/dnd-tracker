@@ -96,7 +96,11 @@ function JournalBook({
                     }))}
                 />
             </div>
-            {actions.track.error && <ErrorState error={actions.track.error} />}
+            {(actions.track.error ?? actions.setStatus.error) && (
+                <ErrorState
+                    error={(actions.track.error ?? actions.setStatus.error)!}
+                />
+            )}
             {!items.length ? (
                 <EmptyState
                     icon={ScrollText}
@@ -173,7 +177,14 @@ function JournalBook({
                                             id: quest.id,
                                             tracked: !quest.tracked,
                                         }),
-                                    pending: actions.track.isPending,
+                                    setStatus: (status) =>
+                                        actions.setStatus.mutate({
+                                            id: quest.id,
+                                            status,
+                                        }),
+                                    pending:
+                                        actions.track.isPending ||
+                                        actions.setStatus.isPending,
                                 }}
                             />
                         ) : (

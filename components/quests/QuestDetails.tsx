@@ -1,7 +1,15 @@
 'use client';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Check, Circle, HelpCircle, MapPin, ScrollText } from 'lucide-react';
+import {
+    Check,
+    Circle,
+    HelpCircle,
+    MapPin,
+    RotateCcw,
+    ScrollText,
+    XCircle,
+} from 'lucide-react';
 
 import { QuestProgress } from './QuestProgress';
 
@@ -20,6 +28,7 @@ export function QuestDetails({
     actions: {
         edit(): void;
         track(): void;
+        setStatus(status: QuestView['status']): void;
         pending: boolean;
     };
 }) {
@@ -110,6 +119,36 @@ export function QuestDetails({
                 >
                     {t(quest.tracked ? 'untrack' : 'track')}
                 </Button>
+                {isDM &&
+                    (quest.status === 'active' ? (
+                        <>
+                            <Button
+                                variant="outline"
+                                disabled={actions.pending}
+                                onClick={() => actions.setStatus('completed')}
+                            >
+                                <Check className="size-4" />
+                                {t('markCompleted')}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                disabled={actions.pending}
+                                onClick={() => actions.setStatus('failed')}
+                            >
+                                <XCircle className="size-4" />
+                                {t('markFailed')}
+                            </Button>
+                        </>
+                    ) : (
+                        <Button
+                            variant="outline"
+                            disabled={actions.pending}
+                            onClick={() => actions.setStatus('active')}
+                        >
+                            <RotateCcw className="size-4" />
+                            {t('markActive')}
+                        </Button>
+                    ))}
                 {isDM && (
                     <Button variant="outline" onClick={actions.edit}>
                         {t('edit')}
