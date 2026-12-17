@@ -78,6 +78,7 @@ describe('useSessionLiveNotice', () => {
     it('toasts when the session ends', () => {
         const { result } = render(false);
 
+        act(() => result.current.dismissToast(`started-${m.sessionId}`));
         act(() =>
             m.onChange?.({ campaignId: 'c1', sessionId: m.sessionId, active: false })
         );

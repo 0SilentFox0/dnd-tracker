@@ -120,7 +120,7 @@ describe('CallDock', () => {
 
         setMode('page', 'strip');
 
-        const { container } = render(
+        render(
             <CallControlsContext.Provider value={controls}>
                 <CallSessionContext.Provider
                     value={{
@@ -141,7 +141,7 @@ describe('CallDock', () => {
             </CallControlsContext.Provider>
         );
 
-        const frames = container.querySelectorAll<HTMLElement>('.call-frame');
+        const frames = document.querySelectorAll<HTMLElement>('.call-frame');
 
         expect(frames[0].dataset.accent).toBe('class');
         expect(frames[1].dataset.accent).toBe('none');
