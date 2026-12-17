@@ -25,7 +25,9 @@ function DeviceSelect({ kind, label }: { kind: DeviceKind; label: string }) {
         <SelectField
             aria-label={label}
             value={activeDeviceId}
-            onValueChange={(id) => void setActiveMediaDevice(id)}
+            onValueChange={(id) =>
+                setActiveMediaDevice(id).catch(() => undefined)
+            }
             options={devices.map((d, i) => ({
                 value: d.deviceId,
                 label: d.label || `${label} ${i + 1}`,

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from 'react';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CallCamerasContext } from '../call-context';
 import {
@@ -84,5 +84,15 @@ describe('token cameras', () => {
 
         expect(result.current.cams.available).toBe(false);
         expect(result.current.map.size).toBe(0);
+    });
+
+    it('builds lazy candidates only when a feed exists', () => {
+        const build = vi.fn(() => candidates);
+
+        renderHook(() => useTokenCameraFeeds(build));
+        expect(build).not.toHaveBeenCalled();
+
+        renderHook(() => useTokenCameraFeeds(build), { wrapper });
+        expect(build).toHaveBeenCalled();
     });
 });

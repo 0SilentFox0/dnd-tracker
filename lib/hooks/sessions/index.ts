@@ -6,3 +6,4 @@ export { useSessionIdleWatch } from './use-session-idle-watch';
 export { useSessionLiveNotice } from './use-session-live-notice';
 export { useEndSession, useStartSession } from './use-session-mutations';
 export { useSessionSummary } from './use-session-summary';
+export { useSessionWhen } from './use-session-when';

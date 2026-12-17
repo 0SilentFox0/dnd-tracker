@@ -120,13 +120,22 @@ describe('BattleCallBlock', () => {
 
         expect(button.getAttribute('aria-expanded')).toBe('true');
         expect(screen.getByRole('button', { name: 'join' })).toBeTruthy();
-        expect(screen.getByTestId('target').dataset.variant).toBe('battle');
+        expect(screen.getByTestId('target').dataset.variant).toBe('none');
     });
 
-    it('registers the battle dock slot while connected', () => {
+    it('binds the battle dock slot only while the flyout is open', () => {
         mount('connected');
 
+        expect(screen.getByTestId('target').dataset.variant).toBe('none');
+        expect(screen.queryByRole('group')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: 'tile.label' }));
+
         expect(screen.getByTestId('target').dataset.variant).toBe('battle');
+
+        fireEvent.click(screen.getByRole('button', { name: 'tile.label' }));
+
+        expect(screen.getByTestId('target').dataset.variant).toBe('none');
     });
 
     it('falls back under the round badge without a toolbar', () => {
@@ -145,16 +154,20 @@ describe('BattleCallBlock', () => {
     });
 
     it('H hides the button together with the rest of the HUD', () => {
-        mount('connected');
+        const { container } = mount('connected');
 
-        const wrap = () =>
-            screen.getByRole('button', { name: 'tile.label', hidden: true })
-                .parentElement!;
+        const outer = () => {
+            const el = container.firstElementChild;
 
-        expect(wrap().hidden).toBe(false);
+            if (!el) throw new Error('nothing rendered');
+
+            return el;
+        };
+
+        expect(outer().className).not.toContain('hidden');
 
         act(() => toggleHudAll());
 
-        expect(wrap().hidden).toBe(true);
+        expect(outer().className).toContain('hidden');
     });
 });

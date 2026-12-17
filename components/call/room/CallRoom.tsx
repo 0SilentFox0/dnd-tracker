@@ -40,7 +40,7 @@ function EnableSound() {
     return createPortal(
         <HudButton
             className="fixed top-14 left-1/2 z-40 -translate-x-1/2 rounded-full px-4 py-2 text-sm text-hud-ink shadow-[inset_0_0_0_1px_var(--color-hud-line)] hud-surface"
-            onClick={() => void room.startAudio()}
+            onClick={() => room.startAudio().catch(() => undefined)}
         >
             {t('enableSound')}
         </HudButton>,

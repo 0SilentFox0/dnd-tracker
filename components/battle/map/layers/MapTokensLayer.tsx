@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { MapHitFloat } from '../tokens/MapHitFloat';
 import { MapToken } from '../tokens/MapToken';
@@ -50,7 +50,7 @@ export function MapTokensLayer({
 
     const zoom = useMapZoom();
 
-    const candidates = useMemo(
+    const candidates = useCallback(
         () =>
             placed.map(({ p, placement }) => ({
                 participant: p,

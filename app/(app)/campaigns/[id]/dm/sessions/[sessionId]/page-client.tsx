@@ -1,13 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { SessionSummaryView } from '@/components/sessions/SessionSummaryView';
 import { Button } from '@/components/ui/button';
-import { useRetellSession, useSessionSummary } from '@/lib/hooks/sessions';
-import { sessionMinutes } from '@/lib/utils/sessions/duration';
+import {
+    useRetellSession,
+    useSessionSummary,
+    useSessionWhen,
+} from '@/lib/hooks/sessions';
 import type { SessionDetail } from '@/types/sessions';
 
 export function SessionPageClient({
@@ -19,32 +22,16 @@ export function SessionPageClient({
 }) {
     const t = useTranslations('session');
 
-    const locale = useLocale();
-
     const { data } = useSessionSummary(campaignId, initial.id, initial);
 
     const detail = data ?? initial;
 
     const retell = useRetellSession(campaignId, initial.id);
 
-    const date = new Intl.DateTimeFormat(locale, {
-        dateStyle: 'medium',
-        timeZone: 'UTC',
-    }).format(new Date(detail.startedAt));
-
-    const minutes = detail.endedAt
-        ? sessionMinutes(detail.startedAt, detail.endedAt)
-        : null;
-
-    const duration =
-        minutes === null
-            ? null
-            : minutes >= 60
-              ? t('card.duration', {
-                    hours: Math.floor(minutes / 60),
-                    minutes: minutes % 60,
-                })
-              : t('card.durationMinutes', { minutes });
+    const { date, duration } = useSessionWhen(
+        detail.startedAt,
+        detail.endedAt
+    );
 
     const subtitle = [
         date,

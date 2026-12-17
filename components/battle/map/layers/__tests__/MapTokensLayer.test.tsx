@@ -81,7 +81,7 @@ describe('MapTokensLayer cameras', () => {
             </MapZoomContext.Provider>
         );
 
-        const base = m.useFeeds.mock.calls[0][0][0].portraitPx;
+        const base = m.useFeeds.mock.calls[0][0]()[0].portraitPx;
 
         m.useFeeds.mockClear();
         render(
@@ -90,6 +90,6 @@ describe('MapTokensLayer cameras', () => {
             </MapZoomContext.Provider>
         );
 
-        expect(m.useFeeds.mock.calls[0][0][0].portraitPx).toBe(base * 2);
+        expect(m.useFeeds.mock.calls[0][0]()[0].portraitPx).toBe(base * 2);
     });
 });

@@ -5,13 +5,9 @@ import { Play, Square } from 'lucide-react';
 
 import { CallToolTile } from '@/components/call/CallToolTile';
 import { Button } from '@/components/ui/button';
-import { useCall } from '@/lib/hooks/call';
+import { useStartSessionWithCall } from '@/lib/hooks/call';
 import { useConfirm } from '@/lib/hooks/common';
-import {
-    useActiveSession,
-    useEndSession,
-    useStartSession,
-} from '@/lib/hooks/sessions';
+import { useActiveSession, useEndSession } from '@/lib/hooks/sessions';
 
 export function GameSessionButton({ campaignId }: { campaignId: string }) {
     const t = useTranslations('session.button');
@@ -20,11 +16,9 @@ export function GameSessionButton({ campaignId }: { campaignId: string }) {
 
     const { data } = useActiveSession(campaignId);
 
-    const start = useStartSession(campaignId);
+    const start = useStartSessionWithCall(campaignId);
 
     const end = useEndSession(campaignId);
-
-    const call = useCall();
 
     const session = data?.session ?? null;
 
@@ -35,15 +29,8 @@ export function GameSessionButton({ campaignId }: { campaignId: string }) {
             <Button
                 variant="outline"
                 className="dashboard-primary"
-                disabled={start.isPending}
-                onClick={() => {
-                    if (!call.availability?.voice) return start.mutate();
-
-                    const ready = start.mutateAsync();
-
-                    ready.catch(() => undefined);
-                    call.join({ ready });
-                }}
+                disabled={start.pending}
+                onClick={start.start}
             >
                 <Play className="size-4" aria-hidden />
                 {t('start')}

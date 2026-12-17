@@ -23,11 +23,9 @@ import { cn } from '@/lib/utils';
 function CallButton({
     open,
     onToggle,
-    hidden,
 }: {
     open: boolean;
     onToggle(): void;
-    hidden: boolean;
 }) {
     const t = useTranslations('call');
 
@@ -37,12 +35,12 @@ function CallButton({
 
     const { participants, speaking } = useCallPresence();
 
-    const bindSlot = useCallDockSlot('battle');
-
     const idle = status === 'idle' || status === 'connecting';
 
+    const bindSlot = useCallDockSlot(open && !idle ? 'battle' : 'none');
+
     return (
-        <span className="relative" hidden={hidden}>
+        <span className="relative">
             <HudIconButton
                 aria-label={t('tile.label')}
                 title={t('tile.label')}
@@ -66,19 +64,18 @@ function CallButton({
                     </span>
                 )}
             </HudIconButton>
-            <div
-                role="group"
-                aria-label={t('tile.label')}
-                hidden={!open}
-                className={cn(
-                    HUD_FRAME_PANEL,
-                    'pointer-events-auto absolute top-0 left-[calc(100%+0.375rem)] z-30 flex w-max flex-col gap-2 p-2',
-                    !open && 'hidden'
-                )}
-            >
-                {idle && <CallJoinPill isDM={isDM} />}
-                <div ref={bindSlot} />
-            </div>
+            {open && (
+                <div
+                    role="group"
+                    aria-label={t('tile.label')}
+                    className={cn(
+                        HUD_FRAME_PANEL,
+                        'pointer-events-auto absolute top-0 left-[calc(100%+0.375rem)] z-30 flex w-max flex-col gap-2 p-2'
+                    )}
+                >
+                    {idle ? <CallJoinPill isDM={isDM} /> : <div ref={bindSlot} />}
+                </div>
+            )}
         </span>
     );
 }
@@ -96,27 +93,30 @@ export function BattleCallBlock() {
 
     const [open, setOpen] = useState(false);
 
-    useTokenCamsHotkey(useTokenCams().available);
+    const { available } = useTokenCams();
+
+    useTokenCamsHotkey(available);
 
     if (status === 'idle' && !(session && availability?.configured))
         return null;
 
     const button = (
-        <CallButton
-            open={open}
-            onToggle={() => setOpen((v) => !v)}
-            hidden={allHidden}
-        />
+        <CallButton open={open} onToggle={() => setOpen((v) => !v)} />
     );
 
-    if (toolbar) return createPortal(button, toolbar);
+    // `hidden` loses to `flex`, so the class does the hiding
+    if (toolbar)
+        return createPortal(
+            <span className={allHidden ? 'hidden' : 'contents'}>{button}</span>,
+            toolbar
+        );
 
     return (
         <div
-            hidden={allHidden}
             className={cn(
                 HUD_FRAME_PANEL,
-                'hud-tool-col hud-tool-col-v pointer-events-auto absolute top-[4.5rem] left-3 z-20'
+                'hud-tool-col hud-tool-col-v pointer-events-auto absolute top-[4.5rem] left-3 z-20',
+                allHidden && 'hidden'
             )}
         >
             {button}

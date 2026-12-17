@@ -26,6 +26,28 @@ function More({ count }: { count: number }) {
     ) : null;
 }
 
+/** Stable keys for lists without ids: the content, numbered only when it repeats. */
+function withKeys<T>(list: readonly T[], keyOf: (item: T) => string) {
+    const seen = new Map<string, number>();
+
+    return list.map((item) => {
+        const base = keyOf(item);
+
+        const n = seen.get(base) ?? 0;
+
+        seen.set(base, n + 1);
+
+        return { item, key: n ? `${base}#${n}` : base };
+    });
+}
+
+function useLogLine() {
+    const tRoot = useTranslations();
+
+    return (line: { key: string; params?: Record<string, string | number> }) =>
+        tRoot(line.key as Parameters<typeof tRoot>[0], line.params);
+}
+
 const hasItems = <T,>(list: Capped<T>) => list.items.length > 0;
 
 export function SessionSummaryView({
@@ -39,7 +61,7 @@ export function SessionSummaryView({
 
     const tCard = useTranslations('session.card');
 
-    const tRoot = useTranslations();
+    const logLine = useLogLine();
 
     const { summary } = detail;
 
@@ -143,15 +165,13 @@ export function SessionSummaryView({
                                 </p>
                                 {hero.logKeys.length > 0 && (
                                     <ul className="text-xs text-hud-muted">
-                                        {hero.logKeys.map((line, index) => (
-                                            <li key={index}>
-                                                {tRoot(
-                                                    line.key as Parameters<
-                                                        typeof tRoot
-                                                    >[0],
-                                                    line.params
-                                                )}
-                                            </li>
+                                        {withKeys(hero.logKeys, (line) =>
+                                            JSON.stringify([
+                                                line.key,
+                                                line.params,
+                                            ])
+                                        ).map(({ item: line, key }) => (
+                                            <li key={key}>{logLine(line)}</li>
                                         ))}
                                     </ul>
                                 )}
@@ -165,8 +185,11 @@ export function SessionSummaryView({
             {loot.length > 0 && (
                 <Section title={t('sections.loot')}>
                     <ul className="flex flex-col gap-1 text-sm text-hud-ink">
-                        {loot.map((item, index) => (
-                            <li key={index}>
+                        {withKeys(
+                            loot,
+                            (item) => `${item.hero}|${item.name}|${item.qty}`
+                        ).map(({ item, key }) => (
+                            <li key={key}>
                                 {item.name}
                                 {item.qty > 1 && ` ×${item.qty}`}
                                 <span className="text-xs text-hud-muted">

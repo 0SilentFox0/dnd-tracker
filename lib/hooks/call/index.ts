@@ -28,6 +28,7 @@ export {
 } from './use-call-toolbar-slot';
 export { useCameraVideo } from './use-camera-video';
 export { useDockHeightVar } from './use-dock-height-var';
+export { useStartSessionWithCall } from './use-start-session-with-call';
 export { useTileAccents } from './use-tile-accents';
 export {
     useTokenCameraFeeds,

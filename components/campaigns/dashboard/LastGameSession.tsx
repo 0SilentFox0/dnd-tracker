@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
-import { sessionMinutes } from '@/lib/utils/sessions/duration';
+import { useSessionWhen } from '@/lib/hooks/sessions';
 import type { DmDashboardData } from '@/types/campaigns';
 
 type StatKey = 'battles' | 'victories' | 'downed' | 'levelUps' | 'quests';
@@ -19,22 +19,11 @@ export function LastGameSession({
 }) {
     const t = useTranslations('session.card');
 
-    const locale = useLocale();
-
-    const date = new Intl.DateTimeFormat(locale, {
-        dateStyle: 'medium',
-        timeZone: 'UTC',
-    }).format(new Date(session.endedAt));
-
-    const minutes = sessionMinutes(session.startedAt, session.endedAt);
-
-    const duration =
-        minutes >= 60
-            ? t('duration', {
-                  hours: Math.floor(minutes / 60),
-                  minutes: minutes % 60,
-              })
-            : t('durationMinutes', { minutes });
+    const { date, duration } = useSessionWhen(
+        session.startedAt,
+        session.endedAt,
+        'end'
+    );
 
     const h = session.headline;
 

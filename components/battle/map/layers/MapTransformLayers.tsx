@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { MapZoomContext } from './map-zoom-context';
+import { bucketZoom, MapZoomContext } from './map-zoom-context';
 
 import { cn } from '@/lib/utils';
 
@@ -53,7 +53,7 @@ export function MapTransformLayers({
                         : undefined
                 }
             >
-                <MapZoomContext.Provider value={zoom}>
+                <MapZoomContext.Provider value={bucketZoom(zoom)}>
                     {children}
                 </MapZoomContext.Provider>
             </div>
