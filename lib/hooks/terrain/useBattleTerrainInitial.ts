@@ -5,13 +5,11 @@ import { useMemo } from 'react';
 import { useTerrainScene } from './useTerrainScene';
 
 import { useMapArt } from '@/lib/hooks/battle-maps';
-import { fromMapArtScene } from '@/lib/utils/terrain/convert/from-map-art';
+import { CELL_PX, fromMapArtScene } from '@/lib/utils/terrain/convert/from-map-art';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import type { GridKind } from '@/types/battle-grid';
 import type { TerrainScene } from '@/types/terrain';
-
-const CELL_PX = 16;
 
 interface Dims {
     cols: number;

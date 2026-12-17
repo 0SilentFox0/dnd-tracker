@@ -5,6 +5,7 @@ import { deriveMechanics } from '@/lib/utils/battle/map-art/derive';
 import { encodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
 import { CHUNK_CELLS } from '@/lib/utils/battle/map-storage/chunk-key';
+import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
 import { fromMapArtScene } from '@/lib/utils/terrain/convert/from-map-art';
 import { cellCoverage, dominantMaterial } from '@/lib/utils/terrain/mask/coverage';
 import { deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
@@ -143,5 +144,27 @@ describe('fromMapArtScene', () => {
         expect(derived.bars).toEqual(legacy.bars);
         expect(derived.blocked).toEqual(legacy.blocked);
         expect(derived.sightBlocked).toEqual(legacy.sightBlocked);
+    });
+});
+
+describe('fromMapArtScene on a hex grid', () => {
+    it('keeps every cell at full coverage of its own material', () => {
+        const hexMap = { cols: 3, rows: 3, grid: 'hex' as const };
+
+        const codes = [GRASS, LAVA, GRASS, LAVA, GRASS, LAVA, GRASS, LAVA, WATER_DEEP];
+
+        const { scene, masks } = fromMapArtScene(sceneOf({ floors: floorsOf(codes) }), hexMap);
+
+        const cov = battleCoverage(masks, scene.materials.length, { cols: 3, rows: 3, gridType: 'hex' });
+
+        const wanted = codes.map((c) => LEGACY_FLOOR_TO_MATERIAL[String(c)]);
+
+        wanted.forEach((id, cell) => {
+            const dom = dominantMaterial(cov, cell, scene.materials.length);
+
+            expect(dom === null ? scene.base : scene.materials[dom]).toBe(id);
+
+            if (dom !== null) expect(cov[cell * scene.materials.length + dom]).toBeGreaterThan(0.95);
+        });
     });
 });

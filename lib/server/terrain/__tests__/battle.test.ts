@@ -59,7 +59,7 @@ describe('battle terrain bake', () => {
             unknown,
             string,
             { map: typeof header; name: string; expectedVersion: number },
-            { artBaked: boolean },
+            { artBaked: boolean; terrainBaked: boolean },
         ];
 
         expect(save.map).toEqual({ ...header, background: 'https://cdn/new.webp' });
@@ -68,7 +68,7 @@ describe('battle terrain bake', () => {
         expect(save.map.backgroundRows).toBe(9.5);
         expect(save.name).toBe('Cave');
         expect(save.expectedVersion).toBe(4);
-        expect(opts).toEqual({ artBaked: true });
+        expect(opts).toEqual({ artBaked: true, terrainBaked: true });
         expect(released).toEqual(['https://cdn/old.webp']);
     });
 

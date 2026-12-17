@@ -1,8 +1,9 @@
 import { LEGACY_FLOOR_TO_MATERIAL } from '@/lib/constants/terrain/materials/battle';
-import { mapSize } from '@/lib/utils/battle/grid/layout';
+import { cellCenter, mapSize } from '@/lib/utils/battle/grid/layout';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
 import { CHUNK_SIDE, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
+import { hexCellPolygon, insideConvex } from '@/lib/utils/terrain/battle-coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import type { GridKind } from '@/types/battle-grid';
@@ -62,6 +63,31 @@ function paintCell(set: MaskSet, mi: number, cx: number, cy: number, value: numb
         }
 }
 
+function paintHexCell(set: MaskSet, mi: number, map: ConvertMap, cx: number, cy: number, value: number): void {
+    const mask = set.data[mi >> 2];
+
+    const ch = mi & 3;
+
+    const poly = hexCellPolygon(set, map, cx, cy);
+
+    const x0 = Math.max(0, Math.floor(Math.min(...poly.map((p) => p.x))));
+
+    const x1 = Math.min(set.w - 1, Math.ceil(Math.max(...poly.map((p) => p.x))));
+
+    const y0 = Math.max(0, Math.floor(Math.min(...poly.map((p) => p.y))));
+
+    const y1 = Math.min(set.h - 1, Math.ceil(Math.max(...poly.map((p) => p.y))));
+
+    for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) {
+            if (!insideConvex(poly, x + 0.5, y + 0.5)) continue;
+
+            const i = (y * set.w + x) * 4 + ch;
+
+            mask[i] = Math.max(mask[i], value);
+        }
+}
+
 function bleed(set: MaskSet, mi: number, cx: number, cy: number, dx: number, dy: number): void {
     const mask = set.data[mi >> 2];
 
@@ -86,6 +112,20 @@ const NEIGHBORS: readonly [number, number][] = [
     [0, -1],
 ];
 
+/** Most common material becomes the base, the next ones (up to the mask budget) become painted layers. */
+export function rankMaterials(
+    cells: readonly (MaterialId | null)[],
+    fallback: MaterialId
+): { base: MaterialId; materials: MaterialId[] } {
+    const counts = new Map<MaterialId, number>();
+
+    for (const id of cells) if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+
+    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+
+    return { base: ranked[0] ?? fallback, materials: ranked.slice(1, 1 + MAX_MATERIALS) };
+}
+
 export function fromMapArtScene(
     scene: MapArtScene,
     map: ConvertMap
@@ -94,15 +134,7 @@ export function fromMapArtScene(
 
     const cells = cellMaterials(scene, map);
 
-    const counts = new Map<MaterialId, number>();
-
-    for (const id of cells) if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
-
-    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-
-    const base = ranked[0] ?? FALLBACK_BASE;
-
-    const materials = ranked.slice(1, 1 + MAX_MATERIALS);
+    const { base, materials } = rankMaterials(cells, FALLBACK_BASE);
 
     const out = emptyScene('battle', { w: cols * CELL_PX, h: rows * CELL_PX }, 'color', 1, base);
 
@@ -122,6 +154,12 @@ export function fromMapArtScene(
             const mi = id ? slot.get(id) : undefined;
 
             if (mi === undefined) continue;
+
+            if (map.grid === 'hex') {
+                paintHexCell(masks, mi, map, x, y, 255);
+
+                continue;
+            }
 
             paintCell(masks, mi, x, y, 255);
 
@@ -162,7 +200,18 @@ export function fromMapArtScene(
 
         if (!sprite || !Number.isFinite(cx) || !Number.isFinite(cy)) return [];
 
-        return [{ t: `legacy:${sprite}`, v: 0, x: (cx + 0.5) * CELL_PX, y: (cy + 0.5) * CELL_PX, s: 1, r: 0 }];
+        const center = cellCenter({ x: cx, y: cy }, map.grid);
+
+        return [
+            {
+                t: `legacy:${sprite}`,
+                v: 0,
+                x: (center.x / width) * out.size.w,
+                y: (center.y / height) * out.size.h,
+                s: 1,
+                r: 0,
+            },
+        ];
     });
 
     out.stamps = scene.stamps.map(

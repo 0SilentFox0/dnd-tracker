@@ -26,6 +26,8 @@ export function GeneratorPanel({
 
     const { generated, issues } = generator.draft;
 
+    const unplayable = !!generated && !generated.playable;
+
     return (
         <div className="space-y-4">
             <Button
@@ -49,10 +51,15 @@ export function GeneratorPanel({
                     ))}
                 </ul>
             )}
+            {unplayable && (
+                <p role="alert" className="text-sm text-destructive">
+                    {t('issues.unplayable')}
+                </p>
+            )}
             <div className="flex flex-wrap gap-2">
                 <Button
                     type="button"
-                    disabled={!generated || accept.pending}
+                    disabled={!generated || unplayable || accept.pending}
                     onClick={accept.onAccept}
                 >
                     {accept.label}

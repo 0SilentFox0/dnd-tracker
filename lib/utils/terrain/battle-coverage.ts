@@ -12,7 +12,7 @@ export interface CoverageMap {
 
 type Pt = { x: number; y: number };
 
-function insideConvex(poly: Pt[], x: number, y: number): boolean {
+export function insideConvex(poly: Pt[], x: number, y: number): boolean {
     for (let i = 0; i < poly.length; i++) {
         const a = poly[i];
 
@@ -24,20 +24,25 @@ function insideConvex(poly: Pt[], x: number, y: number): boolean {
     return true;
 }
 
-function hexCoverage(set: MaskSet, count: number, map: CoverageMap): Float32Array {
-    const { cols, rows } = map;
-
-    const out = new Float32Array(cols * rows * count);
-
-    const unit = mapSize({ cols, rows }, 'hex');
+/** A hex cell as a convex polygon in mask pixels (the same mapping `battleCoverage` samples). */
+export function hexCellPolygon(set: Pick<MaskSet, 'w' | 'h'>, map: CoverageMap, col: number, row: number): Pt[] {
+    const unit = mapSize({ cols: map.cols, rows: map.rows }, 'hex');
 
     const sx = set.w / unit.width;
 
     const sy = set.h / unit.height;
 
+    return hexVertices({ x: col, y: row }).map((v) => ({ x: v.x * sx, y: v.y * sy }));
+}
+
+function hexCoverage(set: MaskSet, count: number, map: CoverageMap): Float32Array {
+    const { cols, rows } = map;
+
+    const out = new Float32Array(cols * rows * count);
+
     for (let row = 0; row < rows; row++)
         for (let col = 0; col < cols; col++) {
-            const poly = hexVertices({ x: col, y: row }).map((v) => ({ x: v.x * sx, y: v.y * sy }));
+            const poly = hexCellPolygon(set, map, col, row);
 
             const x0 = Math.max(0, Math.floor(Math.min(...poly.map((p) => p.x))));
 

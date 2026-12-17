@@ -1,5 +1,5 @@
 import { randomBattleParams } from './params';
-import { CELL_PX, rasterizeCells } from './rasterize';
+import { rasterizeCells } from './rasterize';
 
 import { LEGACY_FLOOR_TO_MATERIAL } from '@/lib/constants/terrain/materials/battle';
 import { cellKey,parseCellKey } from '@/lib/utils/battle/grid/geometry';
@@ -15,7 +15,7 @@ import type { GenBiome, GenParams } from '@/lib/utils/battle/map-art/generate/ty
 import { validateGenParams } from '@/lib/utils/battle/map-art/generate/validate';
 import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
 import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
-import { cellMaterials, fromMapArtScene } from '@/lib/utils/terrain/convert/from-map-art';
+import { cellMaterials, fromMapArtScene, rankMaterials } from '@/lib/utils/terrain/convert/from-map-art';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
 import type { GridKind } from '@/types/battle-grid';
@@ -25,8 +25,6 @@ import type { MaterialId, TerrainScene } from '@/types/terrain';
 export { type BattleParams, randomBattleParams, varietyFor } from './params';
 
 export const MAX_ATTEMPTS = 8;
-
-const MAX_MATERIALS = 16;
 
 const MAX_BLOCKED_SHARE = 0.45;
 
@@ -80,16 +78,6 @@ function applyRelief(cells: (MaterialId | null)[], cols: number, biome: GenBiome
     });
 }
 
-function rank(cells: readonly (MaterialId | null)[]): { base: MaterialId; materials: MaterialId[] } {
-    const counts = new Map<MaterialId, number>();
-
-    for (const id of cells) if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
-
-    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-
-    return { base: ranked[0] ?? 'grass', materials: ranked.slice(1, 1 + MAX_MATERIALS) };
-}
-
 function toHex(scene: TerrainScene, art: MapArtScene, dims: { cols: number; rows: number }): void {
     const { battle } = scene;
 
@@ -131,7 +119,7 @@ function build(art: MapArtScene, input: GenerateBattleInput, relief: boolean): {
 
     if (relief) applyRelief(cells, cols, input.biome, seed);
 
-    const { base, materials } = rank(cells);
+    const { base, materials } = rankMaterials(cells, 'grass');
 
     const { scene } = fromMapArtScene({ ...art, floors: {}, hardEdges: true }, dims);
 
@@ -232,4 +220,3 @@ export function generateBattleTerrain(input: GenerateBattleInput): GeneratedBatt
     return { ...(last as { scene: TerrainScene; masks: MaskSet }), attempts: MAX_ATTEMPTS, playable: false };
 }
 
-export { CELL_PX };
