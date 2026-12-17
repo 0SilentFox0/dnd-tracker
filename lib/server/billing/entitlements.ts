@@ -26,7 +26,13 @@ const PLAN_USER_SELECT = {
     id: true,
     email: true,
     subscriptions: {
-        select: { plan: true, status: true, currentPeriodEnd: true },
+        select: {
+            plan: true,
+            status: true,
+            interval: true,
+            currentPeriodStart: true,
+            currentPeriodEnd: true,
+        },
     },
     planGrant: { select: { plan: true, expiresAt: true } },
 } as const;

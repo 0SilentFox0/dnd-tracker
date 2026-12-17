@@ -43,6 +43,7 @@ vi.mock('@/lib/db', () => ({
     }),
 }));
 vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+    assertCampaignQuotaLocked: vi.fn(),
     assertCanCreateCampaign: vi.fn(),
     canCreateCampaign: vi.fn().mockResolvedValue(true),
 }));

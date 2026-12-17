@@ -9,7 +9,7 @@ vi.mock('@/lib/db', () => ({
     prisma: { user: { findUnique }, campaign: { count } },
 }));
 
-const { assertCanCreateCampaign, canCreateCampaign } =
+const { assertCampaignQuotaLocked, assertCanCreateCampaign, canCreateCampaign } =
     await import('../campaign-limit');
 
 describe('campaign limit', () => {
@@ -109,5 +109,43 @@ describe('campaign limit', () => {
 
             expect(await canCreateCampaign('a')).toBe(true);
         });
+    });
+});
+
+describe('assertCampaignQuotaLocked', () => {
+    const lock = vi.fn();
+
+    const tx = { $executeRaw: lock, campaign: { count } };
+
+    const plan = 'free' as const;
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        process.env.BILLING_MODE = 'on';
+        findUnique.mockResolvedValue({
+            id: 'u',
+            email: 'user@example.com',
+            subscriptions: [],
+        });
+    });
+
+    it('takes the per-user advisory lock before counting inside the transaction', async () => {
+        count.mockResolvedValue(0);
+
+        await assertCampaignQuotaLocked(tx as never, 'u', plan);
+
+        expect(findUnique).not.toHaveBeenCalled();
+        expect(lock).toHaveBeenCalledOnce();
+        expect(lock.mock.invocationCallOrder[0]).toBeLessThan(
+            count.mock.invocationCallOrder[0]
+        );
+    });
+
+    it('rejects when the count under the lock is at the limit', async () => {
+        count.mockResolvedValue(1);
+
+        await expect(
+            assertCampaignQuotaLocked(tx as never, 'u', plan)
+        ).rejects.toMatchObject({ status: 403 });
     });
 });

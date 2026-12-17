@@ -7,7 +7,6 @@ const input = {
     customerId: 'cus_1',
     priceId: 'price_1',
     plan: 'hero' as const,
-    currency: 'eur' as const,
     trialEligible: true,
     origin: 'https://x.test',
 };
@@ -26,7 +25,6 @@ describe('buildCheckoutParams', () => {
         expect(params).toMatchObject({
             customer: 'cus_1',
             client_reference_id: 'u1',
-            currency: 'eur',
             subscription_data: { trial_period_days: 14, metadata: { userId: 'u1' } },
             success_url: 'https://x.test/settings/subscription?checkout=success',
         });
@@ -53,5 +51,23 @@ describe('buildCheckoutParams', () => {
         expect(
             buildCheckoutParams({ ...input, plan: 'legend' }).subscription_data
         ).not.toHaveProperty('trial_period_days');
+    });
+});
+
+describe('buildCheckoutParams currency', () => {
+    it('omits the currency unless the customer is already locked to one', () => {
+        const base = {
+            userId: 'u1',
+            customerId: 'cus_1',
+            priceId: 'price_1',
+            plan: 'hero' as const,
+            trialEligible: false,
+            origin: 'https://x.test',
+        };
+
+        expect(buildCheckoutParams(base)).not.toHaveProperty('currency');
+        expect(buildCheckoutParams({ ...base, currency: 'usd' })).toMatchObject({
+            currency: 'usd',
+        });
     });
 });

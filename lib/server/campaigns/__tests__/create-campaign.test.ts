@@ -15,10 +15,19 @@ const m = vi.hoisted(() => {
             $transaction: vi.fn(async (cb: (t: unknown) => unknown) => cb(tx)),
         },
         importBundle: vi.fn(),
+        quota: vi.fn(),
+        plan: { plan: 'free' },
+        getUserPlan: vi.fn(),
     };
 });
 
 vi.mock('@/lib/db', () => ({ prisma: m.db }));
+vi.mock('@/lib/server/billing/entitlements', () => ({
+    getUserPlan: (...args: unknown[]) => m.getUserPlan(...args),
+}));
+vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+    assertCampaignQuotaLocked: (...args: unknown[]) => m.quota(...args),
+}));
 vi.mock('@/lib/server/templates/import-bundle', () => ({
     importBundle: m.importBundle,
 }));
@@ -46,6 +55,48 @@ const clash = () =>
         clientVersion: '6',
         meta: { target: ['inviteCode'] },
     });
+
+describe('createCampaignFromBundle campaign limit', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        m.getUserPlan.mockResolvedValue(m.plan);
+    });
+
+    it('checks the quota inside the create transaction, before creating', async () => {
+        m.tx.campaign.create.mockResolvedValue({ id: 'c1' });
+
+        await createCampaignFromBundle({
+            userId: 'u1',
+            name: 'N',
+            bundle: null,
+            system: { key: 'dnd5e' } as never,
+            enforceCampaignLimit: true,
+        });
+
+        expect(m.quota).toHaveBeenCalledWith(m.tx, 'u1', m.plan);
+        expect(m.getUserPlan.mock.invocationCallOrder[0]).toBeLessThan(
+            m.db.$transaction.mock.invocationCallOrder[0]
+        );
+        expect(m.quota.mock.invocationCallOrder[0]).toBeLessThan(
+            m.tx.campaign.create.mock.invocationCallOrder[0]
+        );
+        expect(m.db.campaign.create).not.toHaveBeenCalled();
+    });
+
+    it('does not create when the quota check rejects', async () => {
+        m.quota.mockRejectedValue(new Error('limit'));
+
+        await expect(
+            createCampaignFromBundle({
+                userId: 'u1',
+                name: 'N',
+                bundle,
+                enforceCampaignLimit: true,
+            })
+        ).rejects.toThrow('limit');
+        expect(m.tx.campaign.create).not.toHaveBeenCalled();
+    });
+});
 
 describe('createCampaignFromBundle', () => {
     beforeEach(() => {

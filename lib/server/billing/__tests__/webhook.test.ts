@@ -5,7 +5,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({
     retrieve: vi.fn(),
     db: {
-        stripeEvent: { create: vi.fn(), delete: vi.fn() },
+        $transaction: vi.fn(),
+        $executeRaw: vi.fn(),
+        stripeEvent: {
+            create: vi.fn(),
+            delete: vi.fn(),
+            findUnique: vi.fn(),
+            updateMany: vi.fn(),
+            update: vi.fn(),
+        },
         subscription: { upsert: vi.fn(), count: vi.fn(), updateMany: vi.fn() },
         billingCustomer: { findUnique: vi.fn(), upsert: vi.fn() },
         user: { findUnique: vi.fn() },
@@ -58,6 +66,9 @@ const event = (type: string, object: unknown): Stripe.Event =>
 beforeEach(() => {
     vi.resetAllMocks();
     h.db.stripeEvent.create.mockResolvedValue({});
+    h.db.stripeEvent.delete.mockResolvedValue({});
+    h.db.stripeEvent.update.mockResolvedValue({});
+    h.db.$transaction.mockImplementation(async (fn) => fn(h.db));
     h.db.subscription.count.mockResolvedValue(0);
     process.env.STRIPE_SECRET_KEY = 'sk_test_x';
     process.env.STRIPE_WEBHOOK_SECRET = SECRET;
@@ -133,18 +144,21 @@ describe('syncSubscription', () => {
         expect(h.db.subscription.upsert).toHaveBeenCalledOnce();
     });
 
-    it('skips unknown prices and unknown users', async () => {
-        await syncSubscription(
-            subscription({
-                items: {
-                    data: [{ current_period_end: 1, price: { lookup_key: null } }],
-                },
-            })
-        );
+    it('throws on an unknown price and skips an unknown user', async () => {
+        await expect(
+            syncSubscription(
+                subscription({
+                    items: {
+                        data: [{ current_period_end: 1, price: { lookup_key: null } }],
+                    },
+                }),
+                { eventCreated: Math.floor(Date.now() / 1000) }
+            )
+        ).rejects.toThrow(/no plan/);
 
         h.db.user.findUnique.mockResolvedValue(null);
 
-        await syncSubscription(subscription());
+        await syncSubscription(subscription({ metadata: {} }));
 
         expect(h.db.subscription.upsert).not.toHaveBeenCalled();
     });
@@ -173,7 +187,9 @@ describe('handleStripeEvent', () => {
             )
         );
 
-        expect(h.retrieve).toHaveBeenCalledWith('sub_1');
+        expect(h.retrieve).toHaveBeenCalledWith('sub_1', {
+            expand: ['items.data.price.product'],
+        });
         expect(h.db.subscription.upsert).toHaveBeenCalledWith(
             expect.objectContaining({
                 update: expect.objectContaining({ status: 'canceled' }),
@@ -191,13 +207,29 @@ describe('handleStripeEvent', () => {
         expect(h.db.subscription.upsert).toHaveBeenCalledOnce();
     });
 
-    it('ignores a duplicate event', async () => {
-        h.db.stripeEvent.create.mockRejectedValue(
-            new Prisma.PrismaClientKnownRequestError('dup', {
-                code: 'P2002',
-                clientVersion: 'x',
-            })
+    const dup = () =>
+        new Prisma.PrismaClientKnownRequestError('dup', {
+            code: 'P2002',
+            clientVersion: 'x',
+        });
+
+    it('marks the event completed after processing', async () => {
+        await handleStripeEvent(
+            event('customer.subscription.updated', subscription())
         );
+
+        expect(h.db.stripeEvent.update).toHaveBeenCalledWith({
+            where: { id: 'evt_1' },
+            data: { completedAt: expect.any(Date) },
+        });
+    });
+
+    it('ignores a duplicate of a completed event', async () => {
+        h.db.stripeEvent.create.mockRejectedValue(dup());
+        h.db.stripeEvent.findUnique.mockResolvedValue({
+            processedAt: new Date(),
+            completedAt: new Date(),
+        });
 
         expect(
             await handleStripeEvent(
@@ -205,6 +237,52 @@ describe('handleStripeEvent', () => {
             )
         ).toBe(false);
         expect(h.db.subscription.upsert).not.toHaveBeenCalled();
+    });
+
+    it('fails a fresh in-flight duplicate so Stripe retries later', async () => {
+        h.db.stripeEvent.create.mockRejectedValue(dup());
+        h.db.stripeEvent.findUnique.mockResolvedValue({
+            processedAt: new Date(),
+            completedAt: null,
+        });
+
+        await expect(
+            handleStripeEvent(
+                event('customer.subscription.updated', subscription())
+            )
+        ).rejects.toThrow(/another delivery/);
+        expect(h.db.subscription.upsert).not.toHaveBeenCalled();
+    });
+
+    it('takes over a stale unfinished event', async () => {
+        h.db.stripeEvent.create.mockRejectedValue(dup());
+        h.db.stripeEvent.findUnique.mockResolvedValue({
+            processedAt: new Date(Date.now() - 10 * 60_000),
+            completedAt: null,
+        });
+        h.db.stripeEvent.updateMany.mockResolvedValue({ count: 1 });
+
+        expect(
+            await handleStripeEvent(
+                event('customer.subscription.updated', subscription())
+            )
+        ).toBe(true);
+        expect(h.db.subscription.upsert).toHaveBeenCalledOnce();
+    });
+
+    it('lets only one retry take over a stale event', async () => {
+        h.db.stripeEvent.create.mockRejectedValue(dup());
+        h.db.stripeEvent.findUnique.mockResolvedValue({
+            processedAt: new Date(Date.now() - 10 * 60_000),
+            completedAt: null,
+        });
+        h.db.stripeEvent.updateMany.mockResolvedValue({ count: 0 });
+
+        await expect(
+            handleStripeEvent(
+                event('customer.subscription.updated', subscription())
+            )
+        ).rejects.toThrow(/another delivery/);
     });
 
     it('releases the event id when processing fails so Stripe retries', async () => {
@@ -219,6 +297,17 @@ describe('handleStripeEvent', () => {
         expect(h.db.stripeEvent.delete).toHaveBeenCalledWith({
             where: { id: 'evt_1' },
         });
+    });
+
+    it('keeps the original error when the release itself fails', async () => {
+        h.db.subscription.upsert.mockRejectedValue(new Error('db down'));
+        h.db.stripeEvent.delete.mockRejectedValue(new Error('cleanup failed'));
+
+        await expect(
+            handleStripeEvent(
+                event('customer.subscription.created', subscription())
+            )
+        ).rejects.toThrow('db down');
     });
 
     it('does nothing for unrelated events', async () => {

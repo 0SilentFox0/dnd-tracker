@@ -1,11 +1,16 @@
+import type { Prisma } from '@prisma/client';
+
 import 'server-only';
 import { CampaignKind } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { assertLimit, getUserPlan } from '@/lib/server/billing/entitlements';
-import { limitsOf } from '@/lib/utils/billing/plan';
+import { type Entitlement,limitsOf } from '@/lib/utils/billing/plan';
 
-export function countOwnedCampaigns(userId: string): Promise<number> {
-    return prisma.campaign.count({
+export function countOwnedCampaigns(
+    userId: string,
+    db: Pick<Prisma.TransactionClient, 'campaign'> = prisma
+): Promise<number> {
+    return db.campaign.count({
         where: {
             dmUserId: userId,
             kind: CampaignKind.CAMPAIGN,
@@ -47,4 +52,15 @@ export async function assertCanCreateCampaign(userId: string): Promise<void> {
     const { plan, owned } = await loadQuota(userId);
 
     assertLimit(plan, 'campaigns', owned);
+}
+
+/** Authoritative check for the transaction that creates the campaign: the per-user lock serialises count-then-create. */
+export async function assertCampaignQuotaLocked(
+    tx: Pick<Prisma.TransactionClient, 'campaign' | '$executeRaw'>,
+    userId: string,
+    plan: Entitlement
+): Promise<void> {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`campaign-create:${userId}`}))`;
+
+    assertLimit(plan, 'campaigns', await countOwnedCampaigns(userId, tx));
 }

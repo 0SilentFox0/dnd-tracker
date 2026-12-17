@@ -46,6 +46,7 @@ export async function POST(request: Request) {
             userId,
             name: data.name,
             bundle: data.bundle,
+            enforceCampaignLimit: true,
         });
 
         await invalidateCampaignLists([userId]);

@@ -4,12 +4,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const db = vi.hoisted(() => ({
     user: { upsert: vi.fn() },
     campaign: { create: vi.fn() },
+    $transaction: vi.fn(),
 }));
 
 const kvDel = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({ prisma: db }));
+vi.mock('@/lib/server/billing/entitlements', async () =>
+    (await import('@/lib/test/mock-entitlements')).entitlementsStub()
+);
 vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+    assertCampaignQuotaLocked: vi.fn(),
     assertCanCreateCampaign: vi.fn(),
     canCreateCampaign: vi.fn().mockResolvedValue(true),
 }));
@@ -45,6 +50,7 @@ const create = () =>
 describe('POST /campaigns', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        db.$transaction.mockImplementation(async (cb) => cb(db));
     });
 
     it('створює користувача через upsert, код — 6 символів, скидає кеш списку', async () => {

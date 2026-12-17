@@ -1,4 +1,5 @@
 import {
+    ACTIVE_RENEWAL_GRACE_DAYS,
     ACTIVE_SUBSCRIPTION_STATUSES,
     type BillingMode,
     OPEN_FEATURES,
@@ -22,6 +23,8 @@ export interface SubscriptionLike {
     plan: string;
     status: string;
     currentPeriodEnd: Date;
+    currentPeriodStart?: Date | null;
+    interval?: string | null;
 }
 
 export interface GrantLike {
@@ -41,6 +44,22 @@ export const isGrantActive = (grant: GrantLike, now: Date): boolean =>
 export const isLiveStatus = (status: string): boolean =>
     (ACTIVE_SUBSCRIPTION_STATUSES as readonly string[]).includes(status);
 
+const PERIOD_FALLBACK_DAYS = { month: 31, year: 365 } as const;
+
+/** Last instant a live subscription still grants its plan. */
+function accessUntil(sub: SubscriptionLike): number {
+    const end = sub.currentPeriodEnd.getTime();
+
+    if (sub.status !== 'past_due') return end + ACTIVE_RENEWAL_GRACE_DAYS * DAY_MS;
+
+    // `end` is already the renewal that failed, so the retry window counts from the period start
+    const periodDays = sub.interval === 'year' ? PERIOD_FALLBACK_DAYS.year : PERIOD_FALLBACK_DAYS.month;
+
+    const start = sub.currentPeriodStart?.getTime() ?? end - periodDays * DAY_MS;
+
+    return Math.min(end, start + PAST_DUE_GRACE_DAYS * DAY_MS);
+}
+
 export function resolvePlan(
     subscriptions: readonly SubscriptionLike[],
     now: Date
@@ -50,10 +69,7 @@ export function resolvePlan(
     for (const sub of subscriptions) {
         if (!isPaidPlan(sub.plan) || !isLiveStatus(sub.status)) continue;
 
-        // a missed renewal webhook must not grant access forever; past_due gets a bounded retry window
-        const grace = sub.status === 'past_due' ? PAST_DUE_GRACE_DAYS * DAY_MS : 0;
-
-        if (sub.currentPeriodEnd.getTime() + grace < now.getTime()) continue;
+        if (now.getTime() > accessUntil(sub)) continue;
 
         if (PLAN_RANK[sub.plan] > PLAN_RANK[best]) best = sub.plan;
     }

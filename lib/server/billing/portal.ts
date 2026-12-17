@@ -1,8 +1,9 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { recreateCustomer } from '@/lib/server/billing/customer';
 import { assertBillingActive } from '@/lib/server/billing/mode';
-import { getStripe } from '@/lib/server/billing/stripe';
+import { getStripe, isStripeNotFound } from '@/lib/server/billing/stripe';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { logger } from '@/lib/utils/common/logger';
 
@@ -29,11 +30,20 @@ export async function createPortalSession(
         logger.warn('[billing] STRIPE_PORTAL_CONFIGURATION is unset, plan switching is unavailable');
     }
 
-    const session = await stripe.billingPortal.sessions.create({
-        customer: customer.stripeCustomerId,
-        return_url: `${origin}/settings/subscription`,
-        ...(configuration && { configuration }),
-    });
+    const open = (stripeCustomerId: string) =>
+        stripe.billingPortal.sessions.create({
+            customer: stripeCustomerId,
+            return_url: `${origin}/settings/subscription`,
+            ...(configuration && { configuration }),
+        });
 
-    return { url: session.url };
+    try {
+        return { url: (await open(customer.stripeCustomerId)).url };
+    } catch (error) {
+        if (!isStripeNotFound(error)) throw error;
+    }
+
+    const fresh = await recreateCustomer(userId, null, customer.stripeCustomerId);
+
+    return { url: (await open(fresh.stripeCustomerId)).url };
 }

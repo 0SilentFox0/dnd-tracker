@@ -82,6 +82,7 @@ async function createFromSource(
             source: loaded.source ?? undefined,
             defer: afterContentCommit,
             locale,
+            enforceCampaignLimit: true,
         }
     );
 

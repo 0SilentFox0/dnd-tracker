@@ -28,16 +28,33 @@ if (!key) throw new Error('STRIPE_SECRET_KEY is not set');
 
 const stripe = new Stripe(key);
 
+console.log(`Stripe mode: ${key.startsWith('sk_live') || key.startsWith('rk_live') ? 'LIVE' : 'TEST (sandbox)'}`);
+
 // Managed Payments needs an eligible tax code: SaaS, personal use
 const TAX_CODE = 'txcd_10103000';
 
 async function ensureProduct(plan: PaidPlanId): Promise<Stripe.Product> {
+    // archived legacy products are only tagged (their old subscriptions still resolve a plan), never reused
+    for await (const product of stripe.products.list({ active: false }))
+        if (product.name === PRODUCT_NAMES[plan] && product.metadata.planId !== plan)
+            await stripe.products.update(product.id, { metadata: { planId: plan } });
+
     for await (const product of stripe.products.list({ active: true })) {
         if (product.metadata.planId !== plan) continue;
 
         return product.tax_code === TAX_CODE
             ? product
             : stripe.products.update(product.id, { tax_code: TAX_CODE });
+    }
+
+    // products made before planId metadata existed are matched by name and tagged
+    for await (const product of stripe.products.list({ active: true })) {
+        if (product.name !== PRODUCT_NAMES[plan]) continue;
+
+        return stripe.products.update(product.id, {
+            tax_code: TAX_CODE,
+            metadata: { planId: plan },
+        });
     }
 
     return stripe.products.create({
@@ -120,7 +137,7 @@ async function ensurePortal(
             subscription_update: {
                 enabled: true,
                 default_allowed_updates: ['price'],
-                proration_behavior: 'create_prorations',
+                proration_behavior: 'always_invoice',
                 products,
             },
         },

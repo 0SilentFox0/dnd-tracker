@@ -81,6 +81,7 @@ const PUBLIC_ROUTES = new Set([
     'app/api/openapi.json/route.ts',
     'app/api/csp-report/route.ts',
     'app/api/cron/assistant-cleanup/route.ts',
+    'app/api/cron/billing-resync/route.ts',
     'app/api/ops/collect/route.ts',
     // guarded by the Stripe signature, not a session
     'app/api/billing/webhook/route.ts',

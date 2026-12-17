@@ -8,7 +8,7 @@ import {
     resolvePlan,
 } from '../plan';
 
-import { PAST_DUE_GRACE_DAYS, PLAN_LIMITS, UNLIMITED } from '@/lib/constants/plans';
+import { ACTIVE_RENEWAL_GRACE_DAYS, PAST_DUE_GRACE_DAYS, PLAN_LIMITS, UNLIMITED } from '@/lib/constants/plans';
 import { DAY_MS } from '@/lib/constants/time';
 
 const now = new Date('2026-12-16T00:00:00Z');
@@ -45,20 +45,39 @@ describe('resolvePlan', () => {
         ).toBe('legend');
     });
 
-    it('ignores an active subscription whose period ended', () => {
+    it('ignores an active subscription whose period ended long ago', () => {
         expect(resolvePlan([sub('hero', 'active', past)], now)).toBe('free');
     });
 
-    it('keeps past_due within the grace window after the period end', () => {
-        const recent = new Date(now.getTime() - (PAST_DUE_GRACE_DAYS - 1) * DAY_MS);
+    it('keeps an active subscription briefly after the period end for a late renewal webhook', () => {
+        const late = new Date(now.getTime() - 1 * DAY_MS);
 
-        expect(resolvePlan([sub('hero', 'past_due', recent)], now)).toBe('hero');
+        const stale = new Date(now.getTime() - (ACTIVE_RENEWAL_GRACE_DAYS + 1) * DAY_MS);
+
+        expect(resolvePlan([sub('hero', 'active', late)], now)).toBe('hero');
+        expect(resolvePlan([sub('hero', 'trialing', stale)], now)).toBe('free');
     });
 
-    it('drops past_due once the grace window has passed', () => {
-        const stale = new Date(now.getTime() - (PAST_DUE_GRACE_DAYS + 1) * DAY_MS);
+    it('counts the past_due grace from the period start, not the advanced period end', () => {
+        const start = new Date(now.getTime() - (PAST_DUE_GRACE_DAYS - 1) * DAY_MS);
 
-        expect(resolvePlan([sub('hero', 'past_due', stale)], now)).toBe('free');
+        const old = new Date(now.getTime() - (PAST_DUE_GRACE_DAYS + 1) * DAY_MS);
+
+        const end = new Date(now.getTime() + 20 * DAY_MS);
+
+        expect(resolvePlan([{ ...sub('hero', 'past_due', end), currentPeriodStart: start }], now)).toBe('hero');
+        expect(resolvePlan([{ ...sub('hero', 'past_due', end), currentPeriodStart: old }], now)).toBe('free');
+    });
+
+    it('falls back to the end minus one interval when the period start is unknown', () => {
+        const monthly = { ...sub('hero', 'past_due', new Date(now.getTime() + 28 * DAY_MS)), interval: 'month' };
+
+        const yearly = { ...monthly, interval: 'year' };
+
+        expect(resolvePlan([monthly], now)).toBe('hero');
+        expect(resolvePlan([{ ...monthly, currentPeriodEnd: new Date(now.getTime() + 10 * DAY_MS) }], now)).toBe('free');
+        expect(resolvePlan([{ ...yearly, currentPeriodEnd: new Date(now.getTime() + 361 * DAY_MS) }], now)).toBe('hero');
+        expect(resolvePlan([{ ...yearly, currentPeriodEnd: new Date(now.getTime() + 10 * DAY_MS) }], now)).toBe('free');
     });
 
     it('ignores unknown plans', () => {

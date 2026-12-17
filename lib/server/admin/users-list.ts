@@ -33,7 +33,13 @@ type Raw = {
     grantPlan: string | null;
     grantExpiresAt: Date | null;
     grantNote: string | null;
-    subs: { plan: string; status: string; currentPeriodEnd: string }[];
+    subs: {
+        plan: string;
+        status: string;
+        interval: string;
+        currentPeriodStart: string | null;
+        currentPeriodEnd: string;
+    }[];
 };
 
 const PAGE_SIZE = 50;
@@ -147,7 +153,8 @@ const fetchRows = (where: Prisma.Sql, order: Prisma.Sql, limit: number) => {
                 pg."expiresAt" as "grantExpiresAt",
                 pg.note as "grantNote",
                 (select coalesce(json_agg(json_build_object(
-                    'plan', s.plan, 'status', s.status,
+                    'plan', s.plan, 'status', s.status, 'interval', s.interval,
+                    'currentPeriodStart', s."currentPeriodStart",
                     'currentPeriodEnd', s."currentPeriodEnd")), '[]'::json)
                     from subscriptions s where s."userId" = u.id) as subs
             from users u
@@ -182,6 +189,7 @@ const planOf = (r: Raw, now: Date): AdminUserPlan => {
 
     const subscriptions = r.subs.map((s) => ({
         ...s,
+        currentPeriodStart: s.currentPeriodStart ? new Date(s.currentPeriodStart) : null,
         currentPeriodEnd: new Date(s.currentPeriodEnd),
     }));
 
