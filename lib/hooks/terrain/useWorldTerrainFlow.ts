@@ -1,0 +1,214 @@
+'use client';
+
+import { useCallback, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+
+import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
+import { createWorldMap, discardWorldMapUpload, uploadWorldMapImage } from '@/lib/api/world';
+import { worldKeys } from '@/lib/hooks/world';
+import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
+import { placeholderMapBlob } from '@/lib/utils/canvas/terrain/placeholder';
+import { type WorldParams } from '@/lib/utils/terrain/generate/world';
+import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { emptyScene } from '@/lib/utils/terrain/scene';
+import { DEFAULT_NEW_WORLD_ASPECT, worldMaskSize, worldSceneSize } from '@/lib/utils/terrain/world-size';
+import type { TerrainArtRecord, TerrainOwnerRef, TerrainScene, TerrainStyle } from '@/types/terrain';
+
+export interface GenerateRequest {
+    seed: number;
+    size: { w: number; h: number };
+    style: TerrainStyle;
+    params?: WorldParams;
+}
+
+export type TerrainGenerator = (req: GenerateRequest) => { scene: TerrainScene; masks: MaskSet };
+
+export interface WorldTerrainFlowArgs {
+    campaignId: string;
+    mapId?: string;
+    mapSize?: { width: number; height: number };
+    parentMarkerId?: string;
+    name?: string;
+    generate: TerrainGenerator;
+    onClosed?: (mapId: string | null) => void;
+}
+
+interface Session {
+    key: number;
+    scene: TerrainScene;
+    masks: MaskSet;
+}
+
+const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
+
+/** Opens the terrain editor for a world map: paint from scratch, or from a generated draft; creates the map on first save. */
+export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
+    const { campaignId, generate } = args;
+
+    const queryClient = useQueryClient();
+
+    const [session, setSession] = useState<Session | null>(null);
+
+    const [dialogOpen, setDialogOpen] = useState(false);
+
+    const [busy, setBusy] = useState(false);
+
+    const createdId = useRef<string | null>(null);
+
+    const creating = useRef<Promise<TerrainOwnerRef> | null>(null);
+
+    const sessions = useRef(0);
+
+    const argsRef = useRef(args);
+
+    const sessionSize = useRef({ w: 0, h: 0 });
+
+    argsRef.current = args;
+
+    const mapId = args.mapId ?? createdId.current ?? undefined;
+
+    const size = args.mapSize
+        ? worldSceneSize(args.mapSize.width, args.mapSize.height)
+        : worldSceneSize(DEFAULT_NEW_WORLD_ASPECT.w, DEFAULT_NEW_WORLD_ASPECT.h);
+
+    sessionSize.current = session ? session.scene.size : size;
+
+    const begin = (scene: TerrainScene, masks: MaskSet) =>
+        setSession({ key: ++sessions.current, scene, masks });
+
+    const ownerOf = (id: string): TerrainOwnerRef => ({ kind: 'world', campaignId, mapId: id });
+
+    const blank = (): Session['scene'] =>
+        emptyScene('world', size, 'color', randomSeed(), 'ocean');
+
+    const ensureOwner = useCallback((): Promise<TerrainOwnerRef> => {
+        const current = argsRef.current;
+
+        const known = current.mapId ?? createdId.current;
+
+        if (known) return Promise.resolve({ kind: 'world', campaignId: current.campaignId, mapId: known });
+
+        creating.current ??= (async () => {
+            const scene = sessionSize.current;
+
+            const blob = await placeholderMapBlob(scene.w, scene.h);
+
+            const imageUrl = await uploadWorldMapImage(current.campaignId, blob, (message) => message);
+
+            try {
+                const map = await createWorldMap(current.campaignId, {
+                    name: current.name?.trim() || 'Map',
+                    imageUrl,
+                    width: scene.w,
+                    height: scene.h,
+                    parentMarkerId: current.parentMarkerId,
+                });
+
+                createdId.current = map.id;
+
+                return { kind: 'world' as const, campaignId: current.campaignId, mapId: map.id };
+            } catch (error) {
+                try {
+                    await discardWorldMapUpload(current.campaignId, imageUrl);
+                } catch {
+                    // the orphan placeholder is swept with unused uploads
+                }
+
+                throw error;
+            }
+        })().finally(() => {
+            creating.current = null;
+        });
+
+        return creating.current;
+    }, []);
+
+    const onSaved = useCallback(
+        (_record: TerrainArtRecord) => {
+            void queryClient.invalidateQueries({ queryKey: worldKeys.maps(campaignId) });
+        },
+        [queryClient, campaignId]
+    );
+
+    const open = async (kind: 'paint' | 'generate') => {
+        if (kind === 'generate') {
+            setDialogOpen(true);
+
+            return;
+        }
+
+        setBusy(true);
+
+        try {
+            if (mapId) {
+                const record = await getTerrainScene(ownerOf(mapId));
+
+                if (record.scene) {
+                    const masks = await loadMaskSet(record.scene.masks, fetchMaskBlob);
+
+                    if (masks) {
+                        begin(record.scene, masks);
+
+                        return;
+                    }
+                }
+            }
+
+            const scene = blank();
+
+            begin(scene, createMaskSet(...maskDims(scene), 1));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const accept = async (req: Pick<GenerateRequest, 'seed' | 'style' | 'params'>) => {
+        setBusy(true);
+
+        try {
+            const result = generate({ ...req, size });
+
+            setDialogOpen(false);
+            begin(result.scene, result.masks);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const close = () => {
+        setSession(null);
+        argsRef.current.onClosed?.(args.mapId ?? createdId.current);
+    };
+
+    const editorProps = session
+        ? {
+              key: session.key,
+              owner: mapId ? ownerOf(mapId) : undefined,
+              mode: 'world' as const,
+              initialScene: session.scene,
+              initialMasks: session.masks,
+              mount: { ensureOwner, onSaved },
+              onClose: close,
+          }
+        : null;
+
+    return {
+        open,
+        editorProps,
+        busy,
+        size,
+        dialog: {
+            open: dialogOpen,
+            onOpenChange: setDialogOpen,
+            onAccept: accept,
+            generate,
+            initialSeed: randomSeed,
+        },
+    };
+}
+
+const maskDims = (scene: TerrainScene): [number, number] => {
+    const { w, h } = worldMaskSize(scene.size.w, scene.size.h);
+
+    return [w, h];
+};

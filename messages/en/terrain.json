@@ -72,6 +72,30 @@
       "road": "Road",
       "label": "Label",
       "fx": "Effect"
+    },
+    "generate": {
+      "title": "Generate a world",
+      "description": "Pick a seed and style, then open the result in the editor.",
+      "preview": "Preview",
+      "seed": "Seed",
+      "randomSeed": "Random seed",
+      "style": "Style",
+      "styles": {
+        "color": "Color",
+        "ink": "Ink"
+      },
+      "another": "Another variant",
+      "open": "Open in editor"
+    },
+    "label": {
+      "title": "Add a label",
+      "text": "Text",
+      "add": "Add"
+    },
+    "entry": {
+      "paint": "Paint",
+      "generate": "Generate",
+      "open": "Terrain editor"
     }
   }
 }

@@ -1,0 +1,65 @@
+// @vitest-environment happy-dom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/utils/terrain/generate/world/preview', () => ({
+    renderWorldPreview: () => ({ width: 1, height: 1, data: new Uint8ClampedArray(4) }),
+}));
+
+import { GenerateWorldDialog } from '../GenerateWorldDialog';
+
+const scene = { size: { w: 1, h: 1 } };
+
+describe('GenerateWorldDialog', () => {
+    const generate = vi.fn(() => ({ scene, masks: { w: 1, h: 1, data: [] } }) as never);
+
+    let seeds: number[];
+
+    const dialog = (extra: Partial<{ onAccept: () => void }> = {}) => ({
+        open: true,
+        onOpenChange: vi.fn(),
+        onAccept: extra.onAccept ?? vi.fn(),
+        generate,
+        initialSeed: () => seeds.shift() ?? 99,
+    });
+
+    afterEach(cleanup);
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        vi.useFakeTimers();
+        seeds = [11, 22, 33];
+    });
+
+    it('"another variant" changes the seed and regenerates the preview', async () => {
+        render(<GenerateWorldDialog dialog={dialog()} size={{ w: 3000, h: 2000 }} />);
+
+        await act(() => vi.runAllTimersAsync());
+
+        expect(generate).toHaveBeenLastCalledWith(
+            expect.objectContaining({ seed: 11, size: { w: 256, h: 171 } })
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: /another/ }));
+
+        await act(() => vi.runAllTimersAsync());
+
+        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ seed: 22 }));
+    });
+
+    it('opens the editor with the chosen seed and style', async () => {
+        const onAccept = vi.fn();
+
+        render(<GenerateWorldDialog dialog={dialog({ onAccept })} size={{ w: 300, h: 200 }} />);
+
+        await act(() => vi.runAllTimersAsync());
+
+        const form = document.getElementById('generate-world-form');
+
+        if (!form) throw new Error('no form');
+
+        fireEvent.submit(form);
+
+        expect(onAccept).toHaveBeenCalledWith({ seed: 11, style: 'color' });
+    });
+});
