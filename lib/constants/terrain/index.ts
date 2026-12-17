@@ -1,0 +1,46 @@
+import { CORE_MATERIALS } from '@/lib/constants/terrain/materials/core';
+import type { TerrainMaterial } from '@/lib/constants/terrain/types';
+import type { MaterialId, TerrainMode } from '@/types/terrain';
+
+export {
+    STAMP_CATALOG,
+    stampVariants,
+} from '@/lib/constants/terrain/stamps';
+export type {
+    MaterialLook,
+    StampCategory,
+    TerrainMaterial,
+} from '@/lib/constants/terrain/types';
+
+export function mergeMaterialSets(
+    ...sets: readonly (readonly TerrainMaterial[])[]
+): Readonly<Record<MaterialId, TerrainMaterial>> {
+    const out: Record<MaterialId, TerrainMaterial> = {};
+
+    for (const material of sets.flat()) {
+        if (out[material.id]) {
+            throw new Error(`Duplicate terrain material id: ${material.id}`);
+        }
+
+        out[material.id] = material;
+    }
+
+    return out;
+}
+
+export const TERRAIN_MATERIALS: Readonly<Record<MaterialId, TerrainMaterial>> =
+    mergeMaterialSets(CORE_MATERIALS);
+
+export function materialsFor(mode: TerrainMode): TerrainMaterial[] {
+    return Object.values(TERRAIN_MATERIALS).filter((m) =>
+        m.modes.includes(mode)
+    );
+}
+
+export function getMaterial(id: MaterialId): TerrainMaterial {
+    const material = TERRAIN_MATERIALS[id];
+
+    if (!material) throw new Error(`Unknown terrain material: ${id}`);
+
+    return material;
+}
