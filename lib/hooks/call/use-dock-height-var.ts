@@ -4,11 +4,13 @@ import { type RefObject, useEffect } from 'react';
 
 const VAR = '--call-dock-h';
 
-export function useDockHeightVar(ref: RefObject<HTMLElement | null>): void {
+export function useDockHeightVar(ref: RefObject<HTMLElement | null>,
+    active = true
+): void {
     useEffect(() => {
         const el = ref.current;
 
-        if (!el) return;
+        if (!active || !el) return;
 
         const root = document.documentElement;
 
@@ -25,5 +27,5 @@ export function useDockHeightVar(ref: RefObject<HTMLElement | null>): void {
             observer.disconnect();
             root.style.removeProperty(VAR);
         };
-    }, [ref]);
+    }, [ref, active]);
 }
