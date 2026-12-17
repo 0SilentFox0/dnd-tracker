@@ -303,6 +303,7 @@
   "worldSessionConflict": "A session is already active",
   "worldSessionLimit": "Too many sessions",
   "sessionNotActive": "Session is not active",
+  "callNotConfigured": "Voice call is not configured on this server",
   "sessionNotIdle": "Session is not idle yet",
   "sessionSummaryMissing": "Session has no summary to retell",
   "worldEnemyNotFound": "Enemy pin not found",

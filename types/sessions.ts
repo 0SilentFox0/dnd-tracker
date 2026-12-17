@@ -1,3 +1,5 @@
+import type { CallAvailability } from '@/types/call';
+
 export type SessionEndReason = 'dm' | 'idle' | 'replaced';
 
 export type LogLine = { key: string; params?: Record<string, string | number> };
@@ -62,7 +64,7 @@ export type GameSessionView = {
 
 export type ActiveSessionResponse = {
     session: Pick<GameSessionView, 'id' | 'name' | 'startedAt'> | null;
-    call: { configured: boolean; voice: boolean; video: boolean };
+    call: CallAvailability;
 };
 
 export type SessionDetail = GameSessionView & {

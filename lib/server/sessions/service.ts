@@ -1,8 +1,11 @@
 import 'server-only';
+import { after } from 'next/server';
+
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignKind } from '@/lib/constants/campaigns';
 import { SESSION_IDLE_MINUTES } from '@/lib/constants/sessions';
 import { prisma } from '@/lib/db';
+import { callPresence, closeCallRoom, isCallConfigured } from '@/lib/server/call/livekit';
 import { lastActivityAt } from '@/lib/server/sessions/activity';
 import { announceSessionChange } from '@/lib/server/sessions/events';
 import { readStartState } from '@/lib/server/sessions/start-state';
@@ -45,6 +48,8 @@ export async function endGameSession(
 
     announceSessionChange(campaignId, { sessionId, active: false });
 
+    if (isCallConfigured()) after(() => closeCallRoom(sessionId));
+
     return toWorldSession(row);
 }
 
@@ -86,6 +91,9 @@ export async function endIfIdle(
     const last = await lastActivityAt(campaignId, session.startedAt);
 
     if (!isSessionIdle(last, now)) return { ended: false, last };
+
+    if ((await callPresence(session.id)) !== 'empty')
+        return { ended: false, last: now };
 
     // the window end is exclusive, so +1 ms keeps the last activity row inside the summary
     await endGameSession(campaignId, session.id, 'idle', {

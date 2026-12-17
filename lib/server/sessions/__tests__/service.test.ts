@@ -12,6 +12,8 @@ const m = vi.hoisted(() => ({
     announce: vi.fn(),
     buildSummary: vi.fn(),
     readStartState: vi.fn(),
+    closeRoom: vi.fn(),
+    configured: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => {
@@ -30,6 +32,12 @@ vi.mock('@/lib/db', () => {
         },
     };
 });
+vi.mock('next/server', () => ({ after: (fn: () => unknown) => void fn() }));
+vi.mock('@/lib/server/call/livekit', () => ({
+    closeCallRoom: m.closeRoom,
+    isCallConfigured: m.configured,
+    callPresence: vi.fn(),
+}));
 vi.mock('@/lib/server/sessions/events', () => ({
     announceSessionChange: m.announce,
 }));
@@ -56,6 +64,8 @@ const row = (over: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
     vi.clearAllMocks();
+    m.configured.mockReturnValue(true);
+    m.closeRoom.mockResolvedValue(undefined);
     m.count.mockResolvedValue(0);
     m.updateMany.mockResolvedValue({ count: 1 });
     m.buildSummary.mockResolvedValue(null);
@@ -131,6 +141,25 @@ describe('endGameSession', () => {
         expect(res).toMatchObject({ id: 's1', active: false });
         expect(m.buildSummary).not.toHaveBeenCalled();
         expect(m.announce).not.toHaveBeenCalled();
+        expect(m.closeRoom).not.toHaveBeenCalled();
+    });
+
+    it('closes the call room once when the end wins the claim', async () => {
+        m.findFirst.mockResolvedValue(row({ endedAt: new Date(1) }));
+
+        await endGameSession('c1', 's1', 'dm');
+
+        expect(m.closeRoom).toHaveBeenCalledOnce();
+        expect(m.closeRoom).toHaveBeenCalledWith('s1');
+    });
+
+    it('leaves the call alone when it is not configured', async () => {
+        m.configured.mockReturnValue(false);
+        m.findFirst.mockResolvedValue(row({ endedAt: new Date(1) }));
+
+        await endGameSession('c1', 's1', 'dm');
+
+        expect(m.closeRoom).not.toHaveBeenCalled();
     });
 
     it('still ends and publishes when the summary builder throws', async () => {

@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
     getActive: vi.fn(),
     getDetail: vi.fn(),
     checkRateLimit: vi.fn(),
+    callAvailability: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -29,6 +30,9 @@ vi.mock('@/lib/server/sessions/service', () => ({
     endIfIdle: m.endIfIdle,
     getActiveSession: m.getActive,
     getSessionDetail: m.getDetail,
+}));
+vi.mock('@/lib/server/call/availability', () => ({
+    callAvailability: m.callAvailability,
 }));
 vi.mock('@/lib/utils/api/rate-limit', () => ({
     checkRateLimit: m.checkRateLimit,
@@ -157,6 +161,14 @@ describe('start', () => {
 });
 
 describe('active', () => {
+    beforeEach(() => {
+        m.callAvailability.mockResolvedValue({
+            configured: false,
+            voice: false,
+            video: false,
+        });
+    });
+
     it('lets a player read it', async () => {
         m.getActive.mockResolvedValue({
             id: 's1',
@@ -175,6 +187,23 @@ describe('active', () => {
             },
             call: { configured: false, voice: false, video: false },
         });
+    });
+
+    it('returns the call availability of the campaign', async () => {
+        const campaign = { id: 'c1', kind: 'campaign', demoOwnerId: null };
+
+        m.getActive.mockResolvedValue(null);
+        m.requireCampaignAccess.mockResolvedValue({ userId: 'u1', campaign });
+        m.callAvailability.mockResolvedValue({
+            configured: true,
+            voice: true,
+            video: false,
+        });
+
+        const body = await (await activeSessionHandler('c1')).json();
+
+        expect(m.callAvailability).toHaveBeenCalledWith(campaign);
+        expect(body.call).toEqual({ configured: true, voice: true, video: false });
     });
 
     it('answers a null session when none is active', async () => {

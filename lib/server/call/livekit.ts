@@ -1,0 +1,102 @@
+import 'server-only';
+import { AccessToken, RoomServiceClient, TrackSource } from 'livekit-server-sdk';
+
+import { CALL_TOKEN_TTL } from '@/lib/constants/call';
+import { logger } from '@/lib/utils/common/logger';
+
+type Credentials = { url: string; key: string; secret: string };
+
+function credentials(): Credentials | null {
+    const url = process.env.LIVEKIT_URL;
+    const key = process.env.LIVEKIT_API_KEY;
+    const secret = process.env.LIVEKIT_API_SECRET;
+
+    return url && key && secret ? { url, key, secret } : null;
+}
+
+export const isCallConfigured = (): boolean => credentials() !== null;
+
+export const callRoomName = (sessionId: string) => `session-${sessionId}`;
+
+const httpHost = (url: string) =>
+    url.replace(/^wss:/, 'https:').replace(/^ws:/, 'http:');
+
+const isNotFound = (err: unknown) =>
+    typeof err === 'object' &&
+    err !== null &&
+    'status' in err &&
+    (err as { status: unknown }).status === 404;
+
+export async function createCallToken(i: {
+    sessionId: string;
+    userId: string;
+    name: string;
+    isDM: boolean;
+    video: boolean;
+}): Promise<string> {
+    const creds = credentials();
+
+    if (!creds) throw new Error('call is not configured');
+
+    const token = new AccessToken(creds.key, creds.secret, {
+        identity: i.userId,
+        name: i.name,
+        ttl: CALL_TOKEN_TTL,
+        metadata: JSON.stringify({ role: i.isDM ? 'dm' : 'player' }),
+    });
+
+    token.addGrant({
+        room: callRoomName(i.sessionId),
+        roomJoin: true,
+        canSubscribe: true,
+        canPublish: true,
+        canPublishData: false,
+        canUpdateOwnMetadata: false,
+        canPublishSources: i.video
+            ? [TrackSource.MICROPHONE, TrackSource.CAMERA]
+            : [TrackSource.MICROPHONE],
+    });
+
+    return token.toJwt();
+}
+
+export async function closeCallRoom(sessionId: string): Promise<void> {
+    const creds = credentials();
+
+    if (!creds) return;
+
+    try {
+        await new RoomServiceClient(
+            httpHost(creds.url),
+            creds.key,
+            creds.secret
+        ).deleteRoom(callRoomName(sessionId));
+    } catch (err) {
+        if (!isNotFound(err))
+            logger.warn('[call] deleteRoom failed', { sessionId }, err);
+    }
+}
+
+export async function callPresence(
+    sessionId: string
+): Promise<'present' | 'empty' | 'unknown'> {
+    const creds = credentials();
+
+    if (!creds) return 'empty';
+
+    try {
+        const people = await new RoomServiceClient(
+            httpHost(creds.url),
+            creds.key,
+            creds.secret
+        ).listParticipants(callRoomName(sessionId));
+
+        return people.length > 0 ? 'present' : 'empty';
+    } catch (err) {
+        if (isNotFound(err)) return 'empty';
+
+        logger.warn('[call] listParticipants failed', { sessionId }, err);
+
+        return 'unknown';
+    }
+}

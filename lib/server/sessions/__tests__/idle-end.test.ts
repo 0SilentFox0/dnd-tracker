@@ -7,6 +7,8 @@ const m = vi.hoisted(() => ({
     announce: vi.fn(),
     buildSummary: vi.fn(),
     lastActivity: vi.fn(),
+    presence: vi.fn(),
+    closeRoom: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -17,6 +19,12 @@ vi.mock('@/lib/db', () => ({
             findMany: m.findMany,
         },
     },
+}));
+vi.mock('next/server', () => ({ after: (fn: () => unknown) => void fn() }));
+vi.mock('@/lib/server/call/livekit', () => ({
+    callPresence: m.presence,
+    closeCallRoom: m.closeRoom,
+    isCallConfigured: () => true,
 }));
 vi.mock('@/lib/server/sessions/events', () => ({
     announceSessionChange: m.announce,
@@ -55,6 +63,8 @@ beforeEach(() => {
     m.updateMany.mockResolvedValue({ count: 1 });
     m.findFirst.mockResolvedValue(ended);
     m.buildSummary.mockResolvedValue(null);
+    m.presence.mockResolvedValue('empty');
+    m.closeRoom.mockResolvedValue(undefined);
 });
 
 describe('endIfIdle', () => {
@@ -99,6 +109,51 @@ describe('endIfIdle', () => {
             ended: false,
             last: at(55),
         });
+        expect(m.updateMany).not.toHaveBeenCalled();
+    });
+});
+
+describe('endIfIdle with a call', () => {
+    const idle = async () => {
+        m.lastActivity.mockResolvedValue(at(20));
+
+        return endIfIdle('c1', { id: 's1', startedAt }, at(60));
+    };
+
+    it('keeps the session when someone is in the call', async () => {
+        m.presence.mockResolvedValue('present');
+
+        expect(await idle()).toEqual({ ended: false, last: at(60) });
+        expect(m.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('keeps the session when presence is unknown', async () => {
+        m.presence.mockResolvedValue('unknown');
+
+        expect(await idle()).toEqual({ ended: false, last: at(60) });
+        expect(m.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('ends as before when the call is empty and closes the room once', async () => {
+        expect((await idle()).ended).toBe(true);
+        expect(m.presence).toHaveBeenCalledWith('s1');
+        expect(m.closeRoom).toHaveBeenCalledOnce();
+    });
+
+    it('never asks for presence while the DB shows activity', async () => {
+        m.lastActivity.mockResolvedValue(at(58));
+
+        await endIfIdle('c1', { id: 's1', startedAt }, at(60));
+
+        expect(m.presence).not.toHaveBeenCalled();
+    });
+
+    it('endIdleSessions skips a session with people in the call', async () => {
+        m.findMany.mockResolvedValue([{ id: 's1', campaignId: 'c1', startedAt }]);
+        m.lastActivity.mockResolvedValue(startedAt);
+        m.presence.mockResolvedValue('present');
+
+        expect(await endIdleSessions(at(120))).toBe(0);
         expect(m.updateMany).not.toHaveBeenCalled();
     });
 });

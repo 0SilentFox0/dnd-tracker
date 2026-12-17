@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { callAvailability } from '@/lib/server/call/availability';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { SESSION_START_RATE_LIMIT } from '@/lib/constants/sessions';
 import { prisma } from '@/lib/db';
@@ -96,7 +97,7 @@ async function defaultName(campaignId: string) {
 }
 
 export function activeSessionHandler(campaignId: string) {
-    return withAccess(campaignId, 'get active session', async () => {
+    return withAccess(campaignId, 'get active session', async (access) => {
         const session = await getActiveSession(campaignId);
 
         const body: ActiveSessionResponse = {
@@ -105,7 +106,7 @@ export function activeSessionHandler(campaignId: string) {
                 name: session.name,
                 startedAt: session.startedAt.toISOString(),
             },
-            call: { configured: false, voice: false, video: false },
+            call: await callAvailability(access.campaign),
         };
 
         return NextResponse.json(body);

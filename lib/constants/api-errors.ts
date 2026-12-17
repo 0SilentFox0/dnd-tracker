@@ -310,6 +310,7 @@ export const API_ERRORS = {
     WORLD_SESSION_CONFLICT: 'errors.worldSessionConflict',
     WORLD_SESSION_LIMIT: 'errors.worldSessionLimit',
     SESSION_NOT_ACTIVE: 'errors.sessionNotActive',
+    CALL_NOT_CONFIGURED: 'errors.callNotConfigured',
     SESSION_NOT_IDLE: 'errors.sessionNotIdle',
     SESSION_SUMMARY_MISSING: 'errors.sessionSummaryMissing',
     WORLD_ENEMY_NOT_FOUND: 'errors.worldEnemyNotFound',

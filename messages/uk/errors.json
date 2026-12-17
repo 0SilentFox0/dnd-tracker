@@ -302,6 +302,7 @@
   "worldSessionNotFound": "Сесію не знайдено",
   "worldSessionConflict": "Сесія вже активна",
   "worldSessionLimit": "Забагато сесій",
+  "callNotConfigured": "Голосовий дзвінок не налаштовано на цьому сервері",
   "sessionNotActive": "Сесія не активна",
   "sessionNotIdle": "Сесія ще не неактивна",
   "sessionSummaryMissing": "У сесії немає підсумку для переказу",

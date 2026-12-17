@@ -1,0 +1,20 @@
+export const CALL_TOKEN_TTL = '10m';
+
+export const CALL_TOKEN_RATE_LIMIT = { limit: 20, windowSeconds: 10 * 60 };
+
+export const CALL_ALONE_LEAVE_MS = 5 * 60_000;
+
+export const CALL_SILENCE_LEAVE_MS = 30 * 60_000;
+
+export const CALL_MAX_TILES = 6;
+
+export const CALL_VIDEO = {
+    width: 320,
+    height: 180,
+    fps: 15,
+    maxBitrate: 150_000,
+} as const;
+
+export const CALL_SPEAKER_FADE_MS = 3_000;
+
+export const CALL_MUTE_KEY = 'KeyM';
