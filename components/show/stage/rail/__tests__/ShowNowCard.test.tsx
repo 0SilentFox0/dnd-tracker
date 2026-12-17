@@ -119,4 +119,20 @@ describe('ShowNowCard', () => {
         expect(preview.textContent).toContain('First line');
         expect(preview.textContent).not.toContain('second');
     });
+
+    it('lets a long text lead wrap inside the frame instead of one cut line', () => {
+        const long = {
+            ...base,
+            slide: { id: 's2', kind: 'text', text: 'word '.repeat(80) },
+        } as unknown as ShowState;
+
+        render(<ShowNowCard show={long} deck={deck} />);
+
+        const lead = screen.getByTestId('now-text-slide').querySelector('p')!;
+
+        expect(lead.className).toContain('line-clamp-2');
+        expect(lead.className).toContain('w-full');
+        expect(lead.className).toContain('min-w-0');
+        expect(lead.className).not.toContain('whitespace-nowrap');
+    });
 });
