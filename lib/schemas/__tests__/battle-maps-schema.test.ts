@@ -305,3 +305,20 @@ describe('library map header', () => {
         expect(r.success && r.data.map).not.toHaveProperty('startZones');
     });
 });
+
+describe('derived terrain cells', () => {
+    it('keeps feature kind, origin and cover through battleMapSaveSchema', () => {
+        const terrain = {
+            '1:1': { kind: 'feature', origin: 'art', obscured: true, cover: 'half' },
+            '2:2': { kind: 'hazard', origin: 'art', damage: { amount: 1, type: 'fire' } },
+        };
+
+        const parsed = battleMapSaveSchema.parse({
+            name: 'Cave',
+            expectedVersion: 1,
+            map: { cols: 10, rows: 10, background: null, opacity: 0.5, terrain },
+        });
+
+        expect(parsed.map.terrain).toEqual(terrain);
+    });
+});

@@ -102,7 +102,15 @@ export const battleMapObject = z.object({
             z.string().regex(/^\d+:\d+$/),
             z
                 .object({
-                    kind: z.enum(['wall', 'barrier', 'hazard', 'difficult']),
+                    kind: z.enum([
+                        'wall',
+                        'barrier',
+                        'hazard',
+                        'difficult',
+                        'feature',
+                    ]),
+                    origin: z.literal('art').optional(),
+                    cover: z.enum(['half', 'threeQuarters']).optional(),
                     label: z.string().max(60).optional(),
                     difficult: z.literal(true).optional(),
                     obscured: z.literal(true).optional(),
