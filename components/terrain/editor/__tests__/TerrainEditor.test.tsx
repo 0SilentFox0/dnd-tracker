@@ -121,6 +121,23 @@ describe('TerrainEditor', () => {
         expect(stubRenderer.dispose.mock.calls.length).toBe(disposed + 1);
     });
 
+    it('draws the overlay over the canvas with the scene size and no pointer events', async () => {
+        renderer.available = true;
+
+        const overlay = vi.fn(() => <svg data-testid="ov" />);
+
+        await render('en', { mount: { overlay } });
+
+        const layer = document.querySelector('[data-terrain-overlay]') as HTMLElement;
+
+        expect(layer.contains(screen.getByTestId('ov'))).toBe(true);
+        expect(layer.className).toContain('pointer-events-none');
+        expect(layer.parentElement?.querySelector('canvas')).not.toBeNull();
+        expect(overlay).toHaveBeenCalledWith(expect.objectContaining({ scene: expect.anything() }), {
+            size: { w: 100, h: 100 },
+        });
+    });
+
     it('creates the owner on the first save', async () => {
         renderer.available = true;
 

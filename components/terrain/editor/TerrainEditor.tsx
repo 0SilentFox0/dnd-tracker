@@ -66,12 +66,15 @@ type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
  *   (records an undo step unless `undoable: false`).
  * - `battleSave` runs at save time with the current scene, masks and coverage; it must build its
  *   input from a fresh map version (the bake bumps `mapVersion`; query refetch is automatic).
+ * - `overlay(api, view)` draws over the canvas (absolutely positioned, same box, `pointer-events: none`,
+ *   re-rendered with the editor); `view.size` is the scene size, so an `<svg viewBox>` in scene units lines up.
  * - `ensureOwner` creates the map on first save when the editor opens without `owner`.
  * - `onSaved` fires after each successful save, before the bake; `onClose` only after the bake.
  */
 export interface TerrainEditorMount {
     toolbarExtras?: WithEditorApi;
     panels?: WithEditorApi;
+    overlay?: (api: TerrainEditorApi, view: { size: { w: number; h: number } }) => ReactNode;
     extraTools?: TerrainToolDef[];
     battleSave?: (input: TerrainSaveContext) => BattleMapSaveInput | undefined;
     ensureOwner?: () => Promise<TerrainOwnerRef>;
@@ -457,22 +460,32 @@ export function TerrainEditor({
                     )}
                 </aside>
                 <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden p-3">
-                    <canvas
-                        ref={canvasRef}
-                        width={canvasW}
-                        height={Math.round((canvasW * size.h) / size.w)}
-                        className="max-h-full max-w-full cursor-crosshair touch-none"
+                    <div
+                        className="relative max-h-full max-w-full"
                         style={{ aspectRatio: `${size.w} / ${size.h}` }}
-                        onPointerDown={(e) => {
-                            e.currentTarget.setPointerCapture?.(e.pointerId);
-                            editor.pointer.down(pointAt(e));
-                        }}
-                        onPointerMove={(e) => {
-                            if (e.buttons) editor.pointer.move(pointAt(e));
-                        }}
-                        onPointerUp={(e) => editor.pointer.up(pointAt(e))}
-                        onPointerCancel={(e) => editor.pointer.up(pointAt(e))}
-                    />
+                    >
+                        <canvas
+                            ref={canvasRef}
+                            width={canvasW}
+                            height={Math.round((canvasW * size.h) / size.w)}
+                            className="block h-full w-full cursor-crosshair touch-none"
+                            style={{ aspectRatio: `${size.w} / ${size.h}` }}
+                            onPointerDown={(e) => {
+                                e.currentTarget.setPointerCapture?.(e.pointerId);
+                                editor.pointer.down(pointAt(e));
+                            }}
+                            onPointerMove={(e) => {
+                                if (e.buttons) editor.pointer.move(pointAt(e));
+                            }}
+                            onPointerUp={(e) => editor.pointer.up(pointAt(e))}
+                            onPointerCancel={(e) => editor.pointer.up(pointAt(e))}
+                        />
+                        {mount?.overlay && (
+                            <div data-terrain-overlay className="pointer-events-none absolute inset-0">
+                                {mount.overlay(editor.api, { size })}
+                            </div>
+                        )}
+                    </div>
                 </div>
                 {mount?.panels && (
                     <aside className="w-72 shrink-0 overflow-y-auto p-3">{withApi(mount.panels)}</aside>
