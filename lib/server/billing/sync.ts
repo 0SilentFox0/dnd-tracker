@@ -12,6 +12,7 @@ import {
 import { prisma } from '@/lib/db';
 import { listCustomerSubscriptions } from '@/lib/server/billing/customer-subscriptions';
 import { getStripe, isStripeNotFound } from '@/lib/server/billing/stripe';
+import { hashEmail } from '@/lib/utils/admin/email-hash';
 import { isLiveStatus, isPaidPlan } from '@/lib/utils/billing/plan';
 import { logger } from '@/lib/utils/common/logger';
 
@@ -19,6 +20,19 @@ type Db = Pick<
     Prisma.TransactionClient,
     'subscription' | 'billingCustomer' | 'user'
 >;
+
+export interface SyncOptions {
+    /** Stripe event time (unix seconds): an unmapped price keeps failing the delivery only while the event is fresh. */
+    eventCreated?: number;
+}
+
+/** Stripe calls and writes that must run after the sync transaction commits. */
+type SideEffect =
+    | { kind: 'end-trial'; subscriptionId: string }
+    | { kind: 'dedupe'; userId: string; customerId: string }
+    | { kind: 'orphan'; sub: Stripe.Subscription; claimedUserId: string };
+
+const UNKNOWN_PRICE_RETRY_SECONDS = 3600;
 
 interface Tier {
     plan: PaidPlanId;
@@ -104,59 +118,65 @@ async function refundLatestInvoice(
     stripe: Stripe,
     subscriptionId: string
 ): Promise<void> {
-    try {
-        const [invoice] = (
-            await stripe.invoices.list({
-                subscription: subscriptionId,
-                status: 'paid',
-                limit: 1,
-            })
-        ).data;
+    for (let attempt = 1; ; attempt++)
+        try {
+            const [invoice] = (
+                await stripe.invoices.list({
+                    subscription: subscriptionId,
+                    status: 'paid',
+                    limit: 1,
+                })
+            ).data;
 
-        if (!invoice) return;
+            if (!invoice) return;
 
-        const [payment] = (
-            await stripe.invoicePayments.list({
-                invoice: invoice.id,
-                status: 'paid',
-                limit: 1,
-            })
-        ).data;
+            const [payment] = (
+                await stripe.invoicePayments.list({
+                    invoice: invoice.id,
+                    status: 'paid',
+                    limit: 1,
+                })
+            ).data;
 
-        const intent = payment?.payment.payment_intent;
+            const intent = payment?.payment.payment_intent;
 
-        if (!intent) return;
+            if (!intent) return;
 
-        await stripe.refunds.create({
-            payment_intent: typeof intent === 'string' ? intent : intent.id,
-        });
-    } catch (error) {
-        logger.error('[billing] refunding a duplicate subscription failed', {
-            subscriptionId,
-            error: error instanceof Error ? error.message : 'unknown',
-        });
-    }
+            await stripe.refunds.create(
+                { payment_intent: typeof intent === 'string' ? intent : intent.id },
+                { idempotencyKey: `refund-${subscriptionId}` }
+            );
+
+            return;
+        } catch (error) {
+            if (attempt < 2) continue;
+
+            logger.error('[billing] refunding a duplicate subscription failed', {
+                subscriptionId,
+                error: error instanceof Error ? error.message : 'unknown',
+            });
+
+            return;
+        }
 }
 
 /** A second live subscription is always a mistake (double checkout); the older one wins. */
 async function cancelDuplicateSubscriptions(
-    db: Db,
     userId: string,
-    sub: Stripe.Subscription
+    customerId: string
 ): Promise<void> {
-    const others = await db.subscription.count({
+    const others = await prisma.subscription.count({
         where: {
             userId,
-            id: { not: sub.id },
             status: { in: [...ACTIVE_SUBSCRIPTION_STATUSES] },
         },
     });
 
-    if (!others) return;
+    if (others < 2) return;
 
     const stripe = getStripe();
 
-    const live = (await listCustomerSubscriptions(stripe, customerIdOf(sub)))
+    const live = (await listCustomerSubscriptions(stripe, customerId))
         .filter((s) => isLiveStatus(s.status))
         .sort((a, b) => a.created - b.created);
 
@@ -170,20 +190,55 @@ async function cancelDuplicateSubscriptions(
 
         await refundLatestInvoice(stripe, duplicate.id);
 
-        await db.subscription.updateMany({
+        await prisma.subscription.updateMany({
             where: { id: duplicate.id },
             data: { status: 'canceled' },
         });
     }
 }
 
+/** Metadata is client-writable, so only an account we deleted ourselves (tombstone by id or email hash) justifies cancelling. */
+async function accountWasDeleted(
+    userId: string,
+    customerId: string
+): Promise<boolean> {
+    if (await prisma.accountDeletion.findFirst({ where: { userId }, select: { id: true } }))
+        return true;
+
+    const customer = await getStripe().customers.retrieve(customerId);
+
+    const email = customer.deleted ? null : customer.email;
+
+    const emailHash = email ? hashEmail(email, process.env.ADMIN_HASH_SECRET) : null;
+
+    if (!emailHash) return false;
+
+    return (
+        (await prisma.accountDeletion.findFirst({
+            where: { userId: null, emailHash },
+            select: { id: true },
+        })) !== null
+    );
+}
+
 /** The account is gone, so nobody can use (or manage) this subscription: stop charging. */
-async function cancelOrphanSubscription(sub: Stripe.Subscription): Promise<void> {
-    logger.warn('[billing] cancelling a subscription of an unknown user', {
+async function cancelOrphanSubscription(
+    sub: Stripe.Subscription,
+    claimedUserId: string
+): Promise<void> {
+    if (sub.status === 'canceled' || sub.status === 'incomplete_expired') return;
+
+    if (!(await accountWasDeleted(claimedUserId, customerIdOf(sub)))) {
+        logger.warn('[billing] subscription of an unknown user has no deletion record, left alone', {
+            subscriptionId: sub.id,
+        });
+
+        return;
+    }
+
+    logger.warn('[billing] cancelling a subscription of a deleted user', {
         subscriptionId: sub.id,
     });
-
-    if (sub.status === 'canceled' || sub.status === 'incomplete_expired') return;
 
     try {
         await getStripe().subscriptions.cancel(sub.id);
@@ -192,16 +247,33 @@ async function cancelOrphanSubscription(sub: Stripe.Subscription): Promise<void>
     }
 }
 
-export async function syncSubscription(
+async function runSideEffects(effects: readonly SideEffect[]): Promise<void> {
+    for (const effect of effects)
+        switch (effect.kind) {
+            case 'end-trial':
+                await getStripe().subscriptions.update(effect.subscriptionId, {
+                    trial_end: 'now',
+                });
+                break;
+            case 'dedupe':
+                await cancelDuplicateSubscriptions(effect.userId, effect.customerId);
+                break;
+            case 'orphan':
+                await cancelOrphanSubscription(effect.sub, effect.claimedUserId);
+                break;
+        }
+}
+
+const isFresh = (eventCreated: number | undefined): boolean =>
+    eventCreated !== undefined &&
+    Date.now() / 1000 - eventCreated < UNKNOWN_PRICE_RETRY_SECONDS;
+
+/** Writes only (plus read-only lookups); Stripe side effects are returned for the caller to run after commit. */
+async function planSync(
     sub: Stripe.Subscription,
-    db: Db = prisma
-): Promise<void> {
-    const item = sub.items.data[0];
-
-    const tier = item ? await resolveTier(item.price) : null;
-
-    if (!item || !tier) throw new UnknownPriceError(sub.id);
-
+    db: Db,
+    options: SyncOptions
+): Promise<SideEffect[]> {
     const { userId, claimed } = await resolveUserId(db, sub);
 
     const user = userId
@@ -212,18 +284,35 @@ export async function syncSubscription(
         : null;
 
     if (!user) {
-        if (claimed) await cancelOrphanSubscription(sub);
-        else
-            logger.warn('[billing] subscription for an unknown user', {
-                subscriptionId: sub.id,
-            });
+        if (claimed && userId !== null)
+            return [{ kind: 'orphan', sub, claimedUserId: userId }];
 
-        return;
+        logger.warn('[billing] subscription for an unknown user', {
+            subscriptionId: sub.id,
+        });
+
+        return [];
     }
+
+    const item = sub.items.data[0];
+
+    const tier = item ? await resolveTier(item.price) : null;
+
+    if (!item || !tier) {
+        if (isFresh(options.eventCreated)) throw new UnknownPriceError(sub.id);
+
+        logger.error('[billing] subscription price maps to no plan, skipped', {
+            subscriptionId: sub.id,
+        });
+
+        return [];
+    }
+
+    const effects: SideEffect[] = [];
 
     // the trial is a Hero perk: Legend is never free
     if (sub.status === 'trialing' && tier.plan === 'legend')
-        await getStripe().subscriptions.update(sub.id, { trial_end: 'now' });
+        effects.push({ kind: 'end-trial', subscriptionId: sub.id });
 
     const data = {
         userId: user.id,
@@ -246,35 +335,68 @@ export async function syncSubscription(
         update: data,
     });
 
-    await db.billingCustomer.upsert({
+    const customer = await db.billingCustomer.findUnique({
         where: { userId: user.id },
-        create: {
-            userId: user.id,
-            stripeCustomerId: customerIdOf(sub),
-            trialUsed: !!sub.trial_end,
-            currency: sub.currency,
-        },
-        update: {
-            currency: sub.currency,
-            ...(sub.trial_end && { trialUsed: true }),
-        },
+        select: { currency: true, trialUsed: true },
     });
 
+    const trialUsed = !!sub.trial_end;
+
+    // avoids taking the billing_customers row lock when nothing changes
+    if (!customer)
+        await db.billingCustomer.upsert({
+            where: { userId: user.id },
+            create: {
+                userId: user.id,
+                stripeCustomerId: customerIdOf(sub),
+                trialUsed,
+                currency: sub.currency,
+            },
+            update: {
+                currency: sub.currency,
+                ...(trialUsed && { trialUsed: true }),
+            },
+        });
+    else if (customer.currency !== sub.currency || (trialUsed && !customer.trialUsed))
+        await db.billingCustomer.update({
+            where: { userId: user.id },
+            data: {
+                currency: sub.currency,
+                ...(trialUsed && { trialUsed: true }),
+            },
+        });
+
     if (isLiveStatus(sub.status))
-        await cancelDuplicateSubscriptions(db, user.id, sub);
+        effects.push({
+            kind: 'dedupe',
+            userId: user.id,
+            customerId: customerIdOf(sub),
+        });
+
+    return effects;
+}
+
+export async function syncSubscription(
+    sub: Stripe.Subscription,
+    options: SyncOptions = {}
+): Promise<void> {
+    await runSideEffects(await planSync(sub, prisma, options));
 }
 
 const SYNC_TX = { timeout: 30_000, maxWait: 10_000 };
 
 /**
  * Serialises syncs of one subscription and reads Stripe inside the lock, so the latest state wins
- * whatever order concurrent events arrive in. `fallback` is used when Stripe no longer has the subscription.
+ * whatever order concurrent events arrive in. `fallback` is the event payload, used only when Stripe
+ * no longer has the subscription; without it a missing subscription is skipped, never cancelled
+ * (a wrong key must not wipe paying users). Stripe side effects run after the transaction commits.
  */
 export async function syncSubscriptionById(
     id: string,
-    fallback?: Stripe.Subscription
+    fallback?: Stripe.Subscription,
+    options: SyncOptions = {}
 ): Promise<void> {
-    await prisma.$transaction(async (tx) => {
+    const effects = await prisma.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`billing-sub:${id}`}))`;
 
         let fresh: Stripe.Subscription;
@@ -285,17 +407,18 @@ export async function syncSubscriptionById(
             if (!isStripeNotFound(error)) throw error;
 
             if (!fallback) {
-                await tx.subscription.updateMany({
-                    where: { id },
-                    data: { status: 'canceled' },
+                logger.warn('[billing] subscription is missing in Stripe, left as is', {
+                    subscriptionId: id,
                 });
 
-                return;
+                return [];
             }
 
             fresh = fallback;
         }
 
-        await syncSubscription(fresh, tx);
+        return planSync(fresh, tx, options);
     }, SYNC_TX);
+
+    await runSideEffects(effects);
 }

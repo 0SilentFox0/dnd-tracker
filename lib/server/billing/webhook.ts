@@ -35,7 +35,11 @@ async function dispatch(event: Stripe.Event): Promise<void> {
         case 'customer.subscription.updated':
         case 'customer.subscription.deleted':
             // events arrive out of order, so the stored state is always Stripe's current one
-            await syncSubscriptionById(event.data.object.id, event.data.object);
+            await syncSubscriptionById(
+                event.data.object.id,
+                event.data.object,
+                { eventCreated: event.created }
+            );
 
             return;
         case 'checkout.session.completed': {
@@ -46,7 +50,9 @@ async function dispatch(event: Stripe.Event): Promise<void> {
             await syncSubscriptionById(
                 typeof subscription === 'string'
                     ? subscription
-                    : subscription.id
+                    : subscription.id,
+                undefined,
+                { eventCreated: event.created }
             );
 
             return;

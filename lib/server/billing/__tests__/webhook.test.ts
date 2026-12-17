@@ -151,7 +151,8 @@ describe('syncSubscription', () => {
                     items: {
                         data: [{ current_period_end: 1, price: { lookup_key: null } }],
                     },
-                })
+                }),
+                { eventCreated: Math.floor(Date.now() / 1000) }
             )
         ).rejects.toThrow(/no plan/);
 

@@ -140,6 +140,7 @@ export async function deleteAccount(
         if (account)
             await tx.accountDeletion.create({
                 data: {
+                    userId,
                     by: opts.by ?? 'self',
                     accountAgeDays: Math.floor(
                         (Date.now() - account.createdAt.getTime()) / DAY_MS

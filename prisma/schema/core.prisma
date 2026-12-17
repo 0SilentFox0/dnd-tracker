@@ -1653,9 +1653,11 @@ model AccountDeletion {
   campaigns      Int
   emailHash      String?
   trialUsed      Boolean  @default(false)
+  userId         String?
 
   @@index([deletedAt])
   @@index([emailHash])
+  @@index([userId])
   @@map("account_deletions")
 }
 
@@ -1693,6 +1695,7 @@ model Subscription {
   currentPeriodStart DateTime?
   currentPeriodEnd   DateTime
   cancelAtPeriodEnd  Boolean   @default(false)
+  lastResyncAt       DateTime?
   updatedAt          DateTime  @updatedAt
   user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
