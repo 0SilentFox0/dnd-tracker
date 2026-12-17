@@ -4,6 +4,7 @@ import type { TerrainMaterial } from '@/lib/constants/terrain/types';
 import type { MaterialId, TerrainMode } from '@/types/terrain';
 
 export {
+    STAMP_BLOCKING,
     STAMP_CATALOG,
     stampVariants,
 } from '@/lib/constants/terrain/stamps';

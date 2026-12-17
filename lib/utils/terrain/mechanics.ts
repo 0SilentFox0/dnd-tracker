@@ -1,4 +1,4 @@
-import { getMaterial } from '@/lib/constants/terrain';
+import { getMaterial, STAMP_BLOCKING, STAMP_CATALOG } from '@/lib/constants/terrain';
 import { type DerivedMechanics,deriveMechanics } from '@/lib/utils/battle/map-art/derive';
 import { emptyScene as emptyArtScene } from '@/lib/utils/battle/map-art/scene';
 import { dominantMaterial } from '@/lib/utils/terrain/mask/coverage';
@@ -87,6 +87,35 @@ export function deriveTerrainMechanics(
 
             if (cell) terrain[key] = cell;
         }
+    }
+
+    const cellPx = scene.size.w / cols;
+
+    for (const stamp of scene.stamps) {
+        const flags = STAMP_BLOCKING[stamp.t];
+
+        const cat = STAMP_CATALOG[scene.style][stamp.t];
+
+        if (!flags || !cat) continue;
+
+        const radius = (cat.footprint * cat.baseScale * stamp.s * cellPx) / 2;
+
+        const cx = Math.floor(stamp.x / cellPx);
+
+        const cy = Math.floor(stamp.y / cellPx);
+
+        for (let row = Math.max(0, Math.floor((stamp.y - radius) / cellPx)); row <= Math.min(rows - 1, Math.floor((stamp.y + radius) / cellPx)); row++)
+            for (let col = Math.max(0, Math.floor((stamp.x - radius) / cellPx)); col <= Math.min(cols - 1, Math.floor((stamp.x + radius) / cellPx)); col++) {
+                const inside =
+                    (col === cx && row === cy) ||
+                    Math.hypot((col + 0.5) * cellPx - stamp.x, (row + 0.5) * cellPx - stamp.y) < radius;
+
+                if (!inside) continue;
+
+                blocked.add(`${col}:${row}`);
+
+                if (flags.sight) sight.add(`${col}:${row}`);
+            }
     }
 
     const artScene = {

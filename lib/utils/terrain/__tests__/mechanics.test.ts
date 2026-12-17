@@ -17,6 +17,10 @@ vi.mock('@/lib/constants/terrain', async (importActual) => {
 
     return {
         ...actual,
+        STAMP_CATALOG: {
+            ...actual.STAMP_CATALOG,
+            color: { tree: { variants: ['a'], baseScale: 2, footprint: 1 }, flower: { variants: ['a'], baseScale: 1, footprint: 1 } },
+        },
         getMaterial: (id: string) =>
             (extra as unknown as Record<string, never>)[id] ?? actual.getMaterial(id),
     };
@@ -135,5 +139,27 @@ describe('deriveTerrainMechanics', () => {
 
         expect(r.walls.length).toBe(1);
         expect(r.blocked).toEqual(['1:0']);
+    });
+
+    it('blocking stamps feed blocked and sightBlocked by footprint', () => {
+        const scene = sceneOf([]);
+
+        scene.stamps = [
+            { t: 'tree', v: 0, x: 24, y: 8, s: 0.1, r: 0 },
+            { t: 'flower', v: 0, x: 8, y: 8, s: 1, r: 0 },
+        ];
+
+        const r = deriveTerrainMechanics({ scene, coverage: new Float32Array(0) });
+
+        expect(r.blocked).toEqual(['1:0']);
+        expect(r.sightBlocked).toEqual(['1:0']);
+    });
+
+    it('a large stamp covers neighbouring cells', () => {
+        const scene = sceneOf([]);
+
+        scene.stamps = [{ t: 'tree', v: 0, x: 16, y: 8, s: 1, r: 0 }];
+
+        expect(deriveTerrainMechanics({ scene, coverage: new Float32Array(0) }).blocked).toEqual(['0:0', '1:0']);
     });
 });
