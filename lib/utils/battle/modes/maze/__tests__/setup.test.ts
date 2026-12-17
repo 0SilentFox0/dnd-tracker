@@ -5,9 +5,9 @@ import { mazeCells, mazeGridOf } from '../grid';
 import { placeMazeParticipants } from '../movement';
 import { mulberry32 } from '../rng';
 import { type MazeSetupInput, mazeSetupMap, scatterMazeLights } from '../setup';
-import { isEdgeCell } from '../walls';
+import { inStartZone, isStartCell } from '../walls';
 
-import { DEFAULT_MAP_BACKGROUND, ParticipantSide } from '@/lib/constants/battle';
+import { DEFAULT_MAP_BACKGROUND, MAZE_SHAPES, ParticipantSide } from '@/lib/constants/battle';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { DEFAULT_MAP_LOOK } from '@/lib/utils/battle/look/default-look';
@@ -41,7 +41,8 @@ describe('mazeSetupMap', () => {
         expect(map).toMatchObject({ cols: 14, rows: 14, plainGrid: true, background: null });
         expect(map.maze?.walls.length).toBeGreaterThan(0);
         expect(map.maze?.look?.floor).toBe(DEFAULT_MAP_LOOK.floor);
-        expect(map.maze?.exit && isEdgeCell(mazeGridOf(map)!, map.maze.exit)).toBe(true);
+        expect(map.maze?.exit).toBeTruthy();
+        expect(inStartZone(map.maze!, map.maze!.exit!)).toBe(false);
     });
 
     it('always writes lights and clears stale paint and zones', () => {
@@ -60,7 +61,7 @@ describe('mazeSetupMap', () => {
     });
 
     it('reaches the exit from every cell of the shape', () => {
-        for (const shape of ['square', 'circle', 'diamond'] as const) {
+        for (const shape of MAZE_SHAPES) {
             const grid = mazeGridOf(built({ shape }))!;
 
             expect(allReachExit(grid, mazeCells(grid))).toBe(true);
@@ -94,7 +95,7 @@ describe('scatterMazeLights', () => {
 });
 
 describe('start placement on a setup maze', () => {
-    it('puts heroes on edge cells inside the shape', () => {
+    it('puts heroes on start cells inside the shape', () => {
         const grid = mazeGridOf(built({ shape: 'circle' }))!;
 
         const out = placeMazeParticipants(grid, [
@@ -108,7 +109,7 @@ describe('start placement on a setup maze', () => {
             const at = p.battleData.position!;
 
             expect(inside.has(cellKey(at))).toBe(true);
-            expect(isEdgeCell(grid, at)).toBe(true);
+            expect(isStartCell(grid, at)).toBe(true);
         }
     });
 });

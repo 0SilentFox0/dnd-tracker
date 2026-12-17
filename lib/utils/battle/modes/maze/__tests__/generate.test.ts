@@ -7,6 +7,7 @@ import { isEdgeCell } from '../walls';
 import {
     cellDistance,
     cellKey,
+    inBounds,
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
 import {
@@ -124,14 +125,14 @@ describe('generateMaze', () => {
         [40, 30],
     ]) {
         for (const difficulty of LEVELS) {
-            it(`${difficulty} ${cols}×${rows}: exit on the edge, everyone reaches it`, () => {
+            it(`${difficulty} ${cols}×${rows}: exit inside, everyone reaches it`, () => {
                 for (let seed = 0; seed < 5; seed++) {
                     const inp = input(cols, rows, { difficulty, seed });
 
                     const maze = ok(generateMaze(inp));
 
                     expect(maze.exit).not.toBeNull();
-                    expect(isEdgeCell(inp.grid, maze.exit as GridPoint)).toBe(
+                    expect(inBounds(inp.grid, maze.exit as GridPoint)).toBe(
                         true
                     );
                     expect(
@@ -166,16 +167,19 @@ describe('generateMaze', () => {
         }
     });
 
-    it('keeps a DM-set exit and rejects one off the edge', () => {
+    it('keeps a DM-set exit anywhere inside and rejects one outside', () => {
         expect(
             ok(generateMaze(input(20, 12, { exit: p(19, 6) }))).exit
         ).toEqual(p(19, 6));
-        expect(generateMaze(input(20, 12, { exit: p(5, 5) }))).toHaveProperty(
+        expect(
+            ok(generateMaze(input(20, 12, { exit: p(5, 5) }))).exit
+        ).toEqual(p(5, 5));
+        expect(generateMaze(input(20, 12, { exit: p(20, 5) }))).toHaveProperty(
             'error'
         );
     });
 
-    it('hard exit is the farthest edge cell from the starts', () => {
+    it('hard exit is the farthest cell of its kind from the starts', () => {
         const maze = ok(
             generateMaze(
                 input(20, 12, {
@@ -188,15 +192,21 @@ describe('generateMaze', () => {
 
         const dist = mazeDistances({ cols: 20, rows: 12, maze }, [p(0, 0)]);
 
-        const edgeMax = Math.max(
+        const grid = { cols: 20, rows: 12 };
+
+        const exit = maze.exit as GridPoint;
+
+        const kindMax = Math.max(
             ...[...dist]
-                .filter(([k]) =>
-                    isEdgeCell({ cols: 20, rows: 12 }, parseCellKey(k))
+                .filter(
+                    ([k]) =>
+                        isEdgeCell(grid, parseCellKey(k)) ===
+                        isEdgeCell(grid, exit)
                 )
                 .map(([, d]) => d)
         );
 
-        expect(dist.get(cellKey(maze.exit as GridPoint))).toBe(edgeMax);
+        expect(dist.get(cellKey(exit))).toBe(kindMax);
     });
 
     it('hard has at least 15 % more walls than easy, easy has an open 2×2', () => {

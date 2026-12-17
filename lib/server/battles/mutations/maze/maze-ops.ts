@@ -19,8 +19,9 @@ import {
     generateMaze,
     type GridSize,
     inShape,
+    inStartZone,
     inwardFacing,
-    isEdgeCell,
+    isStartCell,
     mazeAwareness,
     type MazeGrid,
     mazeHeroes,
@@ -187,7 +188,7 @@ const generate: OpHandler<'generate'> = (base, env, body) => {
         cols: map.cols,
         rows: map.rows,
         ...(inside ? { inside } : {}),
-        maze: { ...current.maze, shape, exit: body.exit },
+        maze: { ...current.maze, shape, exit: body.exit, starts: undefined },
     };
 
     const rnd = mulberry32(seedOf(ctx));
@@ -199,7 +200,7 @@ const generate: OpHandler<'generate'> = (base, env, body) => {
         heroes.every(
             (h) =>
                 h.battleData.position &&
-                isEdgeCell(grid, h.battleData.position) &&
+                isStartCell(grid, h.battleData.position) &&
                 inShape(grid, h.battleData.position)
         );
 
@@ -313,8 +314,10 @@ const walls: OpHandler<'walls'> = (ctx, { map, grid }, body) => {
 };
 
 const exit: OpHandler<'exit'> = (ctx, { map, grid }, body) => {
-    if (!inBounds(grid, body.cell) || !isEdgeCell(grid, body.cell))
-        rejectAction(MAZE_TEXTS.exitOnEdge);
+    if (!inBounds(grid, body.cell) || !inShape(grid, body.cell))
+        rejectAction(MAZE_TEXTS.cellOutside);
+
+    if (inStartZone(grid.maze, body.cell)) rejectAction(MAZE_TEXTS.exitInStart);
 
     if (
         grid.maze.teleports

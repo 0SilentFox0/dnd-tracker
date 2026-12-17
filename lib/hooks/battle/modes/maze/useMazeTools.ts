@@ -20,7 +20,7 @@ import {
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useEscape, useNotify } from '@/lib/hooks/common';
 import { cellKey, samePoint } from '@/lib/utils/battle/grid';
-import { isEdgeCell } from '@/lib/utils/battle/modes/maze';
+import { inShape, inStartZone } from '@/lib/utils/battle/modes/maze';
 import {
     illusionGroups,
     illusionPairs,
@@ -143,8 +143,14 @@ export function useMazeTools(): MazeTools | null {
                 none: () => undefined,
                 walls: () => undefined,
                 exit: () => {
-                    if (!isEdgeCell(grid, p)) {
-                        void notify(t(MAZE_TEXTS.exitOnEdge));
+                    if (!inShape(grid, p) || inStartZone(maze, p)) {
+                        void notify(
+                            t(
+                                inShape(grid, p)
+                                    ? MAZE_TEXTS.exitInStart
+                                    : MAZE_TEXTS.cellOutside
+                            )
+                        );
 
                         return;
                     }

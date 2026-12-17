@@ -98,6 +98,7 @@ export function tunnelMutation(
 
     const nextMaze: MazeConfig = {
         ...current.maze,
+        starts: undefined,
         walls: tunnel.walls,
         exit: tunnel.exit,
         teleports: [],

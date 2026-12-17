@@ -11,6 +11,7 @@ export * from './mode';
 export * from './movement';
 export * from './placement';
 export * from './rng';
+export * from './rooms';
 export * from './scatter';
 export * from './setup';
 export * from './sight';

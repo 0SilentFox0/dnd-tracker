@@ -1,4 +1,8 @@
 {
+  "2026-12-17-maze-variety": {
+    "title": "Varied mazes",
+    "body": "Every maze now differs in structure: different generators, loops and rooms, new shapes (cross, ring, octagon), a start zone inside the maze and an exit anywhere."
+  },
   "2026-12-16-music-library": {
     "title": "New music library",
     "body": "Tracks have categories, a favourites star and campaign playlists. The catalog has a category rail on the left and track cards; the add menu covers a file or a YouTube link."

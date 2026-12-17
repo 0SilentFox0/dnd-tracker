@@ -2,7 +2,11 @@ import { teleportPartner } from './features';
 import { mazeCells,type MazeGrid } from './grid';
 import { mazeNeighbors, wallSet } from './walls';
 
-import { cellKey, inBounds } from '@/lib/utils/battle/grid/geometry';
+import {
+    cellKey,
+    inBounds,
+    parseCellKey,
+} from '@/lib/utils/battle/grid/geometry';
 import type { GridPoint } from '@/types/battle-grid';
 
 export function mazeDistances(
@@ -38,6 +42,23 @@ export function mazeDistances(
     }
 
     return dist;
+}
+
+/** Reachable `cells` ordered by path distance from the `from` cell keys. */
+export function nearestByPath(
+    grid: MazeGrid,
+    from: readonly string[],
+    cells: GridPoint[]
+): GridPoint[] {
+    const dist = mazeDistances(grid, from.map(parseCellKey));
+
+    return cells
+        .filter((c) => dist.has(cellKey(c)))
+        .sort(
+            (a, b) =>
+                (dist.get(cellKey(a)) as number) -
+                (dist.get(cellKey(b)) as number)
+        );
 }
 
 function exitReachers(grid: MazeGrid, exitKey: string): ReadonlySet<string> {
