@@ -1,4 +1,6 @@
 import { z } from 'zod';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
 export const questSchema = z
     .object({
         title: z.string().trim().min(1).max(200),
@@ -19,7 +21,9 @@ export const questSchema = z
                         visible: z.boolean().default(false),
                     })
                     .strict()
-                    .refine((o) => !(o.completed && o.failed))
+                    .refine((o) => !(o.completed && o.failed), {
+                        message: API_ERRORS.QUEST_OBJECTIVE_STATE,
+                    })
             )
             .max(100)
             .default([]),

@@ -181,6 +181,7 @@ export const API_ERRORS = {
     ITEM_ALREADY_IN_STASH: 'errors.itemAlreadyInStash',
     ITEMS_DISABLED: 'errors.itemsDisabled',
     ARMOR_SLOT_ONLY: 'errors.armorSlotOnly',
+    QUEST_OBJECTIVE_STATE: 'errors.questObjectiveState',
     SYSTEM_STATS_UNSUPPORTED: 'errors.systemStatsUnsupported',
     SYSTEM_STATS_INVALID: 'errors.systemStatsInvalid',
     TRACK_NOT_FOUND: 'errors.trackNotFound',
