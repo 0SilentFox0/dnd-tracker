@@ -12,12 +12,6 @@
     "endDescription": "A summary of the session will be saved.",
     "endConfirm": "End session"
   },
-  "notice": {
-    "started": "The game session has started",
-    "ended": "The game session has ended",
-    "live": "Session live",
-    "dismiss": "Hide"
-  },
   "card": {
     "duration": "{hours}h {minutes}m",
     "durationMinutes": "{minutes} min",

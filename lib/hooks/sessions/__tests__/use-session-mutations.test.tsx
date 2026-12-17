@@ -25,7 +25,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
 );
 
-const invalidated = (spy: ReturnType<typeof vi.spyOn>) =>
+const invalidated = (spy: { mock: { calls: unknown[][] } }) =>
     spy.mock.calls.map((c) => (c[0] as { queryKey: unknown }).queryKey);
 
 beforeEach(() => {

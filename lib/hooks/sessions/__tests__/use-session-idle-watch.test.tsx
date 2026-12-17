@@ -112,7 +112,7 @@ describe('useSessionIdleWatch', () => {
 
         expect(api.endSession).toHaveBeenCalledTimes(1);
 
-        await minutes(6);
+        await minutes(5);
 
         expect(api.endSession).toHaveBeenCalledTimes(2);
     });

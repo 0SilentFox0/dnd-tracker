@@ -90,6 +90,9 @@ vi.mock('@/lib/providers/prefetched-query', () => ({
         </div>
     ),
 }));
+vi.mock('@/components/sessions/GameSessionHost', () => ({
+    GameSessionHost: () => <div data-testid="session-host" />,
+}));
 vi.mock('@/components/notifications/NotificationsHost', () => ({
     NotificationsHost: () => <div data-testid="notifications-host" />,
 }));

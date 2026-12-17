@@ -22,7 +22,7 @@ export const CAMPAIGN_BASE = [
 ] as const satisfies readonly Namespace[];
 
 /** uk gzip budget (KB) of the base alone; routes and system packs have their own */
-export const CAMPAIGN_BASE_LIMIT_KB = 18.7;
+export const CAMPAIGN_BASE_LIMIT_KB = 18.8;
 
 export const PACKS = {
     campaigns: ['campaigns'],
@@ -88,7 +88,6 @@ export const PACKS = {
     reference: ['reference'],
     scenarioTexts: ['scenario'],
     session: ['session'],
-    sessionLog: ['rest'],
 } as const satisfies Record<PackKey, readonly Namespace[]>;
 
 const EDITOR = ['abilityDisplay', 'abilityEditor', 'characterSheet'] as const;
@@ -230,7 +229,7 @@ export const ROUTE_SCOPES = {
     '[id]/dm/scenario': [...STORY_DASHBOARD, 'ai'],
     '[id]/dm/graph': STORY_DASHBOARD,
     '[id]/dm/show': [...STORY, 'showEditor'],
-    '[id]/dm/sessions/[sessionId]': ['session', 'sessionLog'],
+    '[id]/dm/sessions/[sessionId]': ['session'],
     '[id]/dm/world': [...STORY, 'worldLocation', 'richPage'],
     '[id]/dm/music': STORY,
     '[id]/dm/ai': ['ai'],

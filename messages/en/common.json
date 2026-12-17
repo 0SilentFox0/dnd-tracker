@@ -298,5 +298,11 @@
     "title": "Upgrade your plan",
     "seePlans": "See plans",
     "close": "Close"
+  },
+  "sessionNotice": {
+    "started": "The game session has started",
+    "ended": "The game session has ended",
+    "live": "Session live",
+    "dismiss": "Hide"
   }
 }

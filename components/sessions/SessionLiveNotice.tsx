@@ -9,7 +9,7 @@ import { HudPill } from '@/components/hud/page';
 import { useSessionLiveNotice } from '@/lib/hooks/sessions';
 
 export function SessionLiveNotice({ campaignId }: { campaignId: string }) {
-    const t = useTranslations('session.notice');
+    const t = useTranslations('common.sessionNotice');
 
     const { live, dismiss, toasts, dismissToast } =
         useSessionLiveNotice(campaignId);

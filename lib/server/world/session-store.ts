@@ -6,6 +6,7 @@ import {
     WORLD_SESSION_COLORS,
 } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
+import type { SessionEndReason } from '@/types/sessions';
 import type { CreateSessionData, WorldSession } from '@/types/world';
 
 type WorldSessionRow = {
@@ -34,7 +35,7 @@ export const toWorldSession = (
     color: row.color,
     startedAt: row.startedAt.toISOString(),
     endedAt: row.endedAt ? row.endedAt.toISOString() : null,
-    endReason: row.endReason,
+    endReason: row.endReason as SessionEndReason | null,
     active: row.endedAt === null,
     ...(entryCount === undefined ? {} : { entryCount }),
 });

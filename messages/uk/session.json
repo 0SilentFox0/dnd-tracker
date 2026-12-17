@@ -12,12 +12,6 @@
     "endDescription": "Підсумок сесії буде збережено.",
     "endConfirm": "Завершити сесію"
   },
-  "notice": {
-    "started": "Ігрова сесія розпочалась",
-    "ended": "Ігрову сесію завершено",
-    "live": "Сесія триває",
-    "dismiss": "Сховати"
-  },
   "card": {
     "duration": "{hours} год {minutes} хв",
     "durationMinutes": "{minutes} хв",

@@ -41,7 +41,7 @@ const storageSet = (area: 'session' | 'local', key: string): void => {
 };
 
 export function useSessionLiveNotice(campaignId: string) {
-    const t = useTranslations('session.notice');
+    const t = useTranslations('common.sessionNotice');
 
     const { toasts, push, dismiss: dismissToast } = useToasts();
 
@@ -51,9 +51,7 @@ export function useSessionLiveNotice(campaignId: string) {
 
     const announced = useRef(new Set<string>());
 
-    const [pill, setPill] = useState<{ id: string; dismissed: boolean } | null>(
-        null
-    );
+    const [dismissedIds, setDismissedIds] = useState<string[]>([]);
 
     const announceStarted = useEffectEvent(() => {
         if (!sessionId || announced.current.has(sessionId)) return;
@@ -67,17 +65,7 @@ export function useSessionLiveNotice(campaignId: string) {
     });
 
     useEffect(() => {
-        if (!sessionId) {
-            setPill(null);
-
-            return;
-        }
-
-        setPill({
-            id: sessionId,
-            dismissed: storageGet('local', DISMISS_KEY(sessionId)),
-        });
-        announceStarted();
+        if (sessionId) announceStarted();
     }, [sessionId]);
 
     useSessionChangedSync(campaignId, (event) => {
@@ -90,10 +78,13 @@ export function useSessionLiveNotice(campaignId: string) {
         if (!sessionId) return;
 
         storageSet('local', DISMISS_KEY(sessionId));
-        setPill({ id: sessionId, dismissed: true });
+        setDismissedIds((ids) => [...ids, sessionId]);
     }, [sessionId]);
 
-    const live = !!sessionId && pill?.id === sessionId && !pill.dismissed;
+    const live =
+        !!sessionId &&
+        !dismissedIds.includes(sessionId) &&
+        !storageGet('local', DISMISS_KEY(sessionId));
 
     return { live, dismiss, toasts, dismissToast };
 }

@@ -65,21 +65,21 @@ describe('GameSessionHost for a player', () => {
 
         const { rerender } = render(ui, { wrapper });
 
-        expect(screen.getAllByText('session.notice.started')).toHaveLength(1);
+        expect(screen.getAllByText('common.sessionNotice.started')).toHaveLength(1);
 
         rerender(ui);
 
-        expect(screen.getAllByText('session.notice.started')).toHaveLength(1);
+        expect(screen.getAllByText('common.sessionNotice.started')).toHaveLength(1);
     });
 
-    it('toasts when the session appears through the event', () => {
+    it('toasts when the session appears through the event', async () => {
         const client = clientWith(null);
 
         const { wrapper, ui } = mount(client);
 
         render(ui, { wrapper });
 
-        expect(screen.queryByText('session.notice.started')).toBeNull();
+        expect(screen.queryByText('common.sessionNotice.started')).toBeNull();
 
         act(() => {
             client.setQueryData(sessionKeys.active('c1'), {
@@ -88,7 +88,9 @@ describe('GameSessionHost for a player', () => {
             });
         });
 
-        expect(screen.getAllByText('session.notice.started')).toHaveLength(1);
+        expect(
+            await screen.findAllByText('common.sessionNotice.started')
+        ).toHaveLength(1);
     });
 
     it('does not toast again after a remount in the same browser session', () => {
@@ -101,7 +103,7 @@ describe('GameSessionHost for a player', () => {
 
         render(second.ui, { wrapper: second.wrapper });
 
-        expect(screen.queryByText('session.notice.started')).toBeNull();
+        expect(screen.queryByText('common.sessionNotice.started')).toBeNull();
     });
 
     it('keeps a dismissed pill hidden on remount for the same session id', () => {
@@ -111,11 +113,11 @@ describe('GameSessionHost for a player', () => {
 
         act(() =>
             screen
-                .getByRole('button', { name: 'session.notice.dismiss' })
+                .getByRole('button', { name: 'common.sessionNotice.dismiss' })
                 .click()
         );
 
-        expect(screen.queryByText('session.notice.live')).toBeNull();
+        expect(screen.queryByText('common.sessionNotice.live')).toBeNull();
 
         cleanup();
 
@@ -123,7 +125,7 @@ describe('GameSessionHost for a player', () => {
 
         render(second.ui, { wrapper: second.wrapper });
 
-        expect(screen.queryByText('session.notice.live')).toBeNull();
+        expect(screen.queryByText('common.sessionNotice.live')).toBeNull();
     });
 
     it('shows the ended toast and hides the pill on active false', () => {
@@ -133,7 +135,7 @@ describe('GameSessionHost for a player', () => {
 
         render(ui, { wrapper });
 
-        expect(screen.getByText('session.notice.live')).toBeTruthy();
+        expect(screen.getByText('common.sessionNotice.live')).toBeTruthy();
 
         act(() => {
             client.setQueryData(sessionKeys.active('c1'), {
@@ -147,7 +149,7 @@ describe('GameSessionHost for a player', () => {
             });
         });
 
-        expect(screen.getByText('session.notice.ended')).toBeTruthy();
-        expect(screen.queryByText('session.notice.live')).toBeNull();
+        expect(screen.getByText('common.sessionNotice.ended')).toBeTruthy();
+        expect(screen.queryByText('common.sessionNotice.live')).toBeNull();
     });
 });

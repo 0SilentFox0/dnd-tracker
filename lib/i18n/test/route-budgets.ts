@@ -24,16 +24,16 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/dm/classes/[classId]': 84.22,
     '[id]/dm/compendium': 63.1,
     '[id]/dm/feats': 63.1,
-    '[id]/dm/feats/[featId]': 83.92,
+    '[id]/dm/feats/[featId]': 84,
     '[id]/dm/graph': 49.28,
     '[id]/dm/main-skills': 75.08,
-    '[id]/dm/main-skills/[mainSkillId]': 84.1,
+    '[id]/dm/main-skills/[mainSkillId]': 84.2,
     '[id]/dm/maps': 43.61,
     '[id]/dm/maps/[mapId]': 94.97,
     '[id]/dm/music': 43.61,
     '[id]/dm/print': 83.82,
-    '[id]/dm/races': 83.92,
-    '[id]/dm/races/[raceId]': 83.92,
+    '[id]/dm/races': 84,
+    '[id]/dm/races/[raceId]': 84,
     '[id]/dm/rules': 45.5,
     '[id]/dm/scenario': 54.15,
     '[id]/dm/show': 46.19,
@@ -49,8 +49,8 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/dm/system': 84.22,
     '[id]/dm/units': 52.4,
     '[id]/dm/units/[unitId]': 53.6,
-    '[id]/dm/units/[unitId]/edit': 75.4,
-    '[id]/dm/units/new': 75.4,
+    '[id]/dm/units/[unitId]/edit': 75.45,
+    '[id]/dm/units/new': 75.45,
     '[id]/dm/sessions/[sessionId]': 30,
     '[id]/dm/world': 45.1,
     '[id]/journal': 43.61,
@@ -62,5 +62,5 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
 
 /** uk gzip budget (KB) of a route plus one role's extra namespaces, keyed `route:role` */
 export const ROLE_BUDGETS_KB: Record<string, number> = {
-    '[id]:player': 57.2,
+    '[id]:player': 57.6,
 };
