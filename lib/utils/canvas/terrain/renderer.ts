@@ -9,6 +9,11 @@ import {
     uploadImage,
 } from '@/lib/utils/canvas/terrain/gl';
 import {
+    createPathLayer,
+    PATH_FS,
+    PATH_VS,
+} from '@/lib/utils/canvas/terrain/path-strokes';
+import {
     FULLSCREEN_VS,
     LAYER_FS,
     STAMP_FS,
@@ -77,9 +82,12 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let stampProg: Program;
 
+    let pathProg: Program;
+
     try {
         layerProg = createProgram(gl, FULLSCREEN_VS, LAYER_FS);
         stampProg = createProgram(gl, STAMP_VS, STAMP_FS);
+        pathProg = createProgram(gl, PATH_VS, PATH_FS);
     } catch {
         return null;
     }
@@ -128,6 +136,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     gl.bindVertexArray(null);
 
+    const pathLayer = createPathLayer(gl, pathProg);
+
     let scene: TerrainScene | null = null;
 
     let uniforms: LayerUniforms | null = null;
@@ -162,6 +172,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
         uniforms = buildLayerUniforms(next);
+        pathLayer.set(next.paths, next.style);
 
         for (const [key, src] of textures) {
             let tex = surfaceTextures.get(key);
@@ -376,6 +387,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
 
+        pathLayer.draw(view, w, h);
+
         buildingsPass?.draw(view, w, h, scene.style);
 
         if (stampCount > 0 && atlasTex) {
@@ -451,6 +464,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.deleteVertexArray(stampVao);
         gl.deleteProgram(layerProg.program);
         gl.deleteProgram(stampProg.program);
+        pathLayer.dispose();
     }
 
     return {
