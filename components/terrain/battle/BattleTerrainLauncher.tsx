@@ -6,13 +6,14 @@ import { useTranslations } from 'next-intl';
 import { BattleTerrainEditor } from './BattleTerrainEditor';
 
 import { Button } from '@/components/ui/button';
-import type { useMapEditorDraft } from '@/lib/hooks/battle-maps';
-import type { BattleMapInput, BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import { useFreshMapSaveBase,type useMapEditorDraft } from '@/lib/hooks/battle-maps';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import type { GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 
 export interface BattleTerrainHost {
     owned: boolean;
+    /** Unsaved host edits (map draft or legacy art): opening the editor would rebuild the draft and drop them. */
+    dirty: boolean;
     draft: ReturnType<typeof useMapEditorDraft>;
     /** Refetches the map and rebuilds the editor draft from it; called after a saved terrain session. */
     refresh(): Promise<void>;
@@ -36,33 +37,20 @@ export function BattleTerrainLauncher({
 
     const [open, setOpen] = useState(false);
 
-    const { draft } = host;
+    const { map } = host.draft.editor.state;
 
-    const { map, value } = draft.editor.state;
+    const freshBase = useFreshMapSaveBase(campaignId);
 
-    const getSaveBase = (): BattleMapSaveInput | undefined => {
-        const name = draft.name.value.trim();
-
-        if (!value || !name) return undefined;
-
-        const { walls = [], bars = [], ...rest } = value;
-
-        return {
-            name,
-            map: rest as BattleMapInput['map'],
-            walls,
-            bars,
-            expectedVersion: draft.version,
-        };
-    };
+    const getSaveBase = () => freshBase(mapId);
 
     return (
         <>
             <div className="space-y-2">
                 <p className="text-xs leading-relaxed text-hud-muted">{t('openHint')}</p>
-                <Button type="button" size="sm" onClick={() => setOpen(true)}>
+                <Button type="button" size="sm" disabled={host.dirty} onClick={() => setOpen(true)}>
                     {convert ? t('convert') : t('open')}
                 </Button>
+                {host.dirty && <p className="text-xs text-hud-muted">{t('saveFirst')}</p>}
             </div>
             {(open || host.generated) && (
                 <BattleTerrainEditor

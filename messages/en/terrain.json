@@ -152,7 +152,8 @@
     "overlay": {
       "grid": "Grid"
     },
-    "preview": "Preview of the generated map"
+    "preview": "Preview of the generated map",
+    "saveFirst": "Save the map changes first: opening the mask editor rebuilds the map from the saved copy."
   },
   "world": {
     "tools": {

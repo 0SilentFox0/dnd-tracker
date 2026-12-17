@@ -20,6 +20,9 @@ vi.mock('@/components/battle/map/panels/generator/GeneratorPanel', () => ({
 }));
 vi.mock('../StampPalette', () => ({ StampPalette: () => <p>palette</p> }));
 vi.mock('../StampControls', () => ({ StampControls: () => <p>controls</p> }));
+vi.mock('@/lib/hooks/battle-maps/useFreshMapSaveBase', () => ({
+    useFreshMapSaveBase: () => vi.fn(),
+}));
 vi.mock('@/lib/hooks/battle-maps/useMapArt', () => ({
     useDeleteMapArt: () => ({ mutateAsync: detach, isPending: false }),
 }));

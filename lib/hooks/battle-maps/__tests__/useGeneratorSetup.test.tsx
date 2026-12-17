@@ -6,9 +6,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useGeneratorSetup } from '../useGeneratorSetup';
 
-import { createBattleMap, deleteBattleMap } from '@/lib/api/battle-maps';
+import { createBattleMap, deleteBattleMap, getBattleMap } from '@/lib/api/battle-maps';
 
-vi.mock('@/lib/api/battle-maps', () => ({ createBattleMap: vi.fn(), deleteBattleMap: vi.fn() }));
+vi.mock('@/lib/api/battle-maps', () => ({ createBattleMap: vi.fn(), deleteBattleMap: vi.fn(), getBattleMap: vi.fn() }));
 vi.mock('next-intl', () => ({
     useTranslations: () => (k: string, v?: Record<string, unknown>) => (v ? `${k}:${JSON.stringify(v)}` : k),
 }));
@@ -21,6 +21,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(createBattleMap).mockResolvedValue({ id: 'm9', version: 1 } as never);
     vi.mocked(deleteBattleMap).mockResolvedValue(undefined as never);
+    vi.mocked(getBattleMap).mockResolvedValue({ id: 'm9', name: 'x', version: 1, map: { cols: 12, rows: 10 }, walls: [], bars: [] } as never);
 });
 
 describe('useGeneratorSetup', () => {
@@ -40,7 +41,7 @@ describe('useGeneratorSetup', () => {
         expect(createBattleMap).not.toHaveBeenCalled();
     });
 
-    it('creates the map on the first save and gives a save base with its version', async () => {
+    it('creates the map on the first save and gives a save base with the current server version', async () => {
         const { result } = renderHook(() => useGeneratorSetup('c1', vi.fn(), { cols: 12, rows: 10, gridType: 'square' }), {
             wrapper,
         });
@@ -49,7 +50,7 @@ describe('useGeneratorSetup', () => {
 
         const owner = result.current.terrain!.owner;
 
-        expect(owner.saveBase()).toBeUndefined();
+        expect(await owner.saveBase()).toBeUndefined();
 
         await act(async () => {
             expect(await owner.ensureOwner()).toEqual({ kind: 'battle', campaignId: 'c1', mapId: 'm9' });
@@ -57,7 +58,11 @@ describe('useGeneratorSetup', () => {
         });
 
         expect(createBattleMap).toHaveBeenCalledTimes(1);
-        expect(owner.saveBase()).toMatchObject({ expectedVersion: 1, name: expect.stringContaining('generator.mapName') });
+        expect(await owner.saveBase()).toMatchObject({ expectedVersion: 1, name: expect.stringContaining('generator.mapName') });
+
+        vi.mocked(getBattleMap).mockResolvedValue({ id: 'm9', name: 'x', version: 3, map: { cols: 12, rows: 10 }, walls: [], bars: [] } as never);
+
+        expect(await owner.saveBase()).toMatchObject({ expectedVersion: 3 });
     });
 
     it('reports the new map when the session saved, deletes the empty map when it did not', async () => {

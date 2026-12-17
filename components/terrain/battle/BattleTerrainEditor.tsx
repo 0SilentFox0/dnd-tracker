@@ -27,8 +27,8 @@ interface SurfaceProps {
     masks?: MaskSet;
     grid: GridKind;
     startDirty?: boolean;
-    /** Reads the map draft with the freshest `expectedVersion` at save time. */
-    getSaveBase(): BattleMapSaveInput | undefined;
+    /** Reads the server copy of the map (freshest `expectedVersion`) at save time. */
+    getSaveBase(): Promise<BattleMapSaveInput | undefined>;
     onClose(saved: boolean): void;
 }
 
@@ -36,7 +36,7 @@ interface BattleTerrainEditorProps {
     campaignId: string;
     mapId: string;
     dims: { cols: number; rows: number; grid: GridKind };
-    getSaveBase(): BattleMapSaveInput | undefined;
+    getSaveBase(): Promise<BattleMapSaveInput | undefined>;
     /** Skips loading: opens this generated scene, savable at once. */
     generated?: { scene: TerrainScene; masks: MaskSet };
     onClose(saved: boolean): void;
@@ -159,8 +159,8 @@ export function BattleTerrainSurface({
                 }}
             />
         ),
-        battleSave: ({ scene: current, masks: currentMasks }) => {
-            const base = getSaveBase();
+        battleSave: async ({ scene: current, masks: currentMasks }) => {
+            const base = await getSaveBase();
 
             return base ? buildBattleTerrainSave({ save: base, scene: current, masks: currentMasks }) : undefined;
         },

@@ -90,6 +90,7 @@ function setup({
                     save: {},
                     generator: {},
                     ids: { campaignId: 'c', mapId: 'm' },
+                    terrain: { owned: false },
                 } as never
             }
             onSelectPanel={vi.fn()}

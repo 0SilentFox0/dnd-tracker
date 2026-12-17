@@ -1,8 +1,8 @@
 export { terrainKeys } from './keys';
+export { type AnimMaskImages, maskToAlpha, useAnimMask } from './useAnimMask';
 export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleTerrainInitial';
 export { useBattleTerrainOwned } from './useBattleTerrainOwned';
 export { useTerrainAnim } from './useTerrainAnim';
-export { type AnimMaskImages, maskToAlpha, useAnimMask } from './useAnimMask';
 export { useTerrainBake } from './useTerrainBake';
 export {
     type CoreTerrainTool,

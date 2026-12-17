@@ -133,7 +133,7 @@ export function EditorSidebar({
 
     const hex = editor.state.grid === 'hex';
 
-    const panels = panelsForMode({ hex, artActive: art.editor.active, mode });
+    const panels = panelsForMode({ hex, artActive: art.editor.active || !!art.terrain.owned, mode });
 
     const groups: ToolTabGroup[] = [
         {

@@ -101,7 +101,7 @@ function EditorContent({
 
     const artSave = useMapArtSave(campaignId, source.id, draft, artEditor);
 
-    const terrainOwned = useBattleTerrainOwned(campaignId, source.id);
+    const terrainOwned = useBattleTerrainOwned(campaignId, source.id) !== false;
 
     const effectiveArt = useMemo(
         () => (terrainOwned ? { ...artEditor, active: false } : artEditor),
@@ -112,7 +112,8 @@ function EditorContent({
         source,
         draft,
         data.tiles,
-        effectiveArt
+        effectiveArt,
+        terrainOwned
     );
 
     const [generated, setGenerated] = useState<GeneratedBattle | null>(null);
@@ -133,13 +134,14 @@ function EditorContent({
             ids: { campaignId, mapId: source.id },
             terrain: {
                 owned: terrainOwned,
+                dirty: draft.isDirty || (!terrainOwned && artEditor.isDirty),
                 draft,
                 refresh: onTerrainSaved,
                 generated,
                 clearGenerated: () => setGenerated(null),
             },
         }),
-        [effectiveArt, artSave, generator, campaignId, source.id, terrainOwned, draft, onTerrainSaved, generated]
+        [effectiveArt, artSave, generator, campaignId, source.id, terrainOwned, draft, artEditor.isDirty, onTerrainSaved, generated]
     );
 
     const tileSave = useTileSave(

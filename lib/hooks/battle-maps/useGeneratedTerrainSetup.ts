@@ -5,10 +5,11 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { battleMapKeys } from './keys';
 import { announceMapLibraryChange } from './mapLibrarySync';
+import { useFreshMapSaveBase } from './useFreshMapSaveBase';
 
 import { createBattleMap, deleteBattleMap } from '@/lib/api/battle-maps';
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
-import type { BattleMapInput, BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { battleMapToLibraryInput } from '@/lib/utils/battle/grid';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import type { TerrainOwnerRef } from '@/types/terrain';
@@ -17,7 +18,9 @@ import type { TerrainOwnerRef } from '@/types/terrain';
 export function useGeneratedTerrainSetup(campaignId: string, dims: MapDims, name: string) {
     const queryClient = useQueryClient();
 
-    const created = useRef<{ id: string; version: number } | null>(null);
+    const freshBase = useFreshMapSaveBase(campaignId);
+
+    const created = useRef<{ id: string } | null>(null);
 
     const header = {
         cols: dims.cols,
@@ -37,23 +40,15 @@ export function useGeneratedTerrainSetup(campaignId: string, dims: MapDims, name
         if (!created.current) {
             const brief = await createBattleMap(campaignId, battleMapToLibraryInput(header, name));
 
-            created.current = { id: brief.id, version: brief.version };
+            created.current = { id: brief.id };
             refresh();
         }
 
         return { kind: 'battle', campaignId, mapId: created.current.id };
     };
 
-    const saveBase = (): BattleMapSaveInput | undefined =>
-        created.current
-            ? {
-                  name,
-                  map: header as BattleMapInput['map'],
-                  walls: [],
-                  bars: [],
-                  expectedVersion: created.current.version,
-              }
-            : undefined;
+    const saveBase = async (): Promise<BattleMapSaveInput | undefined> =>
+        created.current ? freshBase(created.current.id, name) : undefined;
 
     /** An abandoned editor must not leave an empty map behind. */
     const discard = async () => {
