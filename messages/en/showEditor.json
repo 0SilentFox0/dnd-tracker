@@ -21,7 +21,12 @@
       "dropped": "Slide dropped at position {index} of {count}.",
       "cancelled": "Move cancelled. Slide {index} of {count} returned."
     },
-    "slideSection": "Slide"
+    "slideSection": "Slide",
+    "sections": {
+      "content": "Content",
+      "music": "Music",
+      "change": "Change"
+    }
   },
   "slideMenu": {
     "label": "Slide actions",
@@ -200,11 +205,13 @@
     "start": {
       "auto": {
         "name": "Shown at once",
-        "hint": "Visible as soon as the slide opens; click to reveal manually"
+        "hint": "Visible as soon as the slide opens; click to reveal manually",
+        "short": "Auto"
       },
       "manual": {
         "name": "Shown manually",
-        "hint": "Hidden until you reveal it; click to show at once"
+        "hint": "Hidden until you reveal it; click to show at once",
+        "short": "Manual"
       }
     },
     "preview": {
@@ -262,7 +269,8 @@
     "coverOptions": {
       "dark": "Darkness",
       "fog": "Fog"
-    }
+    },
+    "more": "Layer actions"
   },
   "overlay": {
     "title": "Overlay",

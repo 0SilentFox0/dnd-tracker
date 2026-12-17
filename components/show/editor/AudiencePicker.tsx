@@ -34,9 +34,7 @@ export function AudiencePicker({
 
     return (
         <fieldset className="space-y-2">
-            <legend className="text-sm text-hud-bone">
-                {t('audience.label')}
-            </legend>
+            <legend className="sr-only">{t('audience.label')}</legend>
             <div className="flex gap-2">
                 <Button
                     type="button"

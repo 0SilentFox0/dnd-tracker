@@ -1,8 +1,9 @@
 'use client';
 
-import { type Dispatch, useState } from 'react';
+import { type Dispatch, type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { AudiencePicker } from '../AudiencePicker';
 import { LayerList } from '../inspector/LayerList';
 import {
     type Fields,
@@ -13,12 +14,14 @@ import {
 } from '../inspector/slide-fields';
 import { SlideFieldsSection } from '../inspector/SlideFieldsSection';
 import { SlideLookSection } from '../inspector/SlideLookSection';
+import { SlideMusicField } from '../inspector/SlideMusicField';
 import { SlideNotesField } from '../inspector/SlideNotesField';
 import type { SlideMenuActions } from '../menu/slide-menu-items';
 import { SlideMenu } from '../menu/SlideMenu';
 
 import { HudTabs } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
+import { Disclosure } from '@/components/ui/disclosure';
 import type { LayerEditing } from '@/lib/hooks/show';
 import {
     type DeckDraftAction,
@@ -39,6 +42,28 @@ export interface SlideInspectorProps {
     };
     variant: 'panel' | 'dialog';
     revision?: number;
+}
+
+function Section({
+    summary,
+    open = false,
+    children,
+}: {
+    summary: string;
+    open?: boolean;
+    children: ReactNode;
+}) {
+    return (
+        <Disclosure
+            summary={<span className="hud-label">{summary}</span>}
+            defaultOpen={open}
+            headingLevel={4}
+            triggerClassName="h-9"
+            contentClassName="pb-3"
+        >
+            <div className="flex flex-col gap-3">{children}</div>
+        </Disclosure>
+    );
 }
 
 function InspectorForm({
@@ -95,28 +120,51 @@ function InspectorForm({
     };
 
     const sections = (
-        <>
-            <SlideFieldsSection
-                campaignId={campaignId}
-                slide={slide}
-                fields={fields}
-                set={set}
-                live={live}
-            />
-            <SlideLookSection slide={shown} dispatch={dispatchLook} />
-            <SlideNotesField
-                slide={shown}
-                notes={fields.notes}
-                onNotesChange={(notes) => set({ notes })}
-                onHiddenChange={(hidden) =>
-                    dispatchLook({
-                        type: 'update',
-                        id: slide.id,
-                        patch: { hidden },
-                    })
-                }
-            />
-        </>
+        <div className="flex flex-col">
+            <Section summary={te('workspace.sections.content')} open>
+                <SlideFieldsSection
+                    slide={slide}
+                    fields={fields}
+                    set={set}
+                    live={live}
+                />
+            </Section>
+            <Section summary={te('workspace.sections.music')}>
+                <SlideMusicField
+                    campaignId={campaignId}
+                    value={fields.trackId}
+                    onChange={(trackId) => set({ trackId })}
+                />
+            </Section>
+            {!fields.puzzle && (
+                <Section summary={t('audience.label')}>
+                    <AudiencePicker
+                        campaignId={campaignId}
+                        value={fields.audience}
+                        onChange={(audience) => set({ audience })}
+                    />
+                </Section>
+            )}
+            {isImageSlide(shown) && !shown.puzzle && (
+                <Section summary={te('look.title')}>
+                    <SlideLookSection slide={shown} dispatch={dispatchLook} />
+                </Section>
+            )}
+            <Section summary={te('during.title')}>
+                <SlideNotesField
+                    slide={shown}
+                    notes={fields.notes}
+                    onNotesChange={(notes) => set({ notes })}
+                    onHiddenChange={(hidden) =>
+                        dispatchLook({
+                            type: 'update',
+                            id: slide.id,
+                            patch: { hidden },
+                        })
+                    }
+                />
+            </Section>
+        </div>
     );
 
     return (
@@ -131,16 +179,13 @@ function InspectorForm({
                 <HudTabs
                     value={tab}
                     onValueChange={setTab}
-                    styles={{ variant: 'panel' }}
+                    keepMounted
+                    styles={{ variant: 'line' }}
                     tabs={[
                         {
                             id: 'slide',
                             label: te('layers.tabSlide'),
-                            content: (
-                                <div className="flex flex-col gap-3 pt-3">
-                                    {sections}
-                                </div>
-                            ),
+                            content: sections,
                         },
                         {
                             id: 'layers',
@@ -148,14 +193,12 @@ function InspectorForm({
                                 n: slide.layers?.length ?? 0,
                             }),
                             content: (
-                                <div className="pt-3">
-                                    <LayerList
-                                        slide={shown}
-                                        edit={actions.layers}
-                                        campaignId={campaignId}
-                                        phone={!live}
-                                    />
-                                </div>
+                                <LayerList
+                                    slide={shown}
+                                    edit={actions.layers}
+                                    campaignId={campaignId}
+                                    phone={!live}
+                                />
                             ),
                         },
                     ]}

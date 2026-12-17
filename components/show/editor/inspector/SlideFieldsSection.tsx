@@ -2,12 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 
-import { AudiencePicker } from '../AudiencePicker';
 import { PuzzlePreview } from '../PuzzlePreview';
 import type { Fields } from './slide-fields';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
-import { TrackPicker } from '@/components/music/TrackPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,13 +24,11 @@ import type { PuzzleCut, Slide } from '@/types/show';
 const CUTS: PuzzleCut[] = ['classic', 'organic', 'straight'];
 
 export function SlideFieldsSection({
-    campaignId,
     slide,
     fields,
     set,
     live,
 }: {
-    campaignId: string;
     slide: Slide;
     fields: Fields;
     set(change: Partial<Fields>): void;
@@ -42,7 +38,7 @@ export function SlideFieldsSection({
 
     const isText = slide.kind === 'text';
 
-    const { title, caption, text, trackId, puzzle, audience } = fields;
+    const { title, caption, text, puzzle } = fields;
 
     return (
         <>
@@ -151,19 +147,6 @@ export function SlideFieldsSection({
                         {caption.length}/{SLIDE_CAPTION_MAX}
                     </p>
                 </div>
-            )}
-            <TrackPicker
-                campaignId={campaignId}
-                value={trackId}
-                listClassName="max-h-40"
-                onChange={(v) => set({ trackId: v })}
-            />
-            {!puzzle && (
-                <AudiencePicker
-                    campaignId={campaignId}
-                    value={audience}
-                    onChange={(v) => set({ audience: v })}
-                />
             )}
         </>
     );

@@ -8,6 +8,7 @@ vi.mock('@/components/common/entity/OptimizedImage', () => ({
     OptimizedImage: () => null,
 }));
 vi.mock('@/components/music/TrackPicker', () => ({ TrackPicker: () => null }));
+vi.mock('@/lib/hooks/music', () => ({ useTracks: () => ({ data: [] }) }));
 
 vi.mock('@/lib/hooks/characters', () => ({
     useCharacterRoster: () => ({
@@ -141,7 +142,11 @@ describe('SlideDialog: аудиторія', () => {
 });
 
 describe('SlideDialog: text slide', () => {
-    const textSlide = { id: 'slide-0002', kind: 'text' as const, text: 'Hello' };
+    const textSlide = {
+        id: 'slide-0002',
+        kind: 'text' as const,
+        text: 'Hello',
+    };
 
     const openText = (text = textSlide) => {
         const dispatch = vi.fn();

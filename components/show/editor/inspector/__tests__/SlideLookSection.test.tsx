@@ -14,7 +14,7 @@ afterEach(cleanup);
 
 const image: Slide = { id: 's1', imageUrl: 'https://x/a.webp' };
 
-const radio = (name: string) => screen.getByRole('radio', { name });
+const tile = (name: string) => screen.getByRole('button', { name });
 
 describe('SlideLookSection', () => {
     it('renders nothing for text and puzzle slides', () => {
@@ -41,7 +41,7 @@ describe('SlideLookSection', () => {
         expect(container.innerHTML).toBe('');
     });
 
-    it('shows a visible label above every row and titles the motion buttons', () => {
+    it('labels every row and renders its options as icon tiles', () => {
         const { container } = render(
             <SlideLookSection slide={image} dispatch={vi.fn()} />
         );
@@ -57,9 +57,13 @@ describe('SlideLookSection', () => {
             'showEditor.look.captionAlign.label',
         ]);
 
+        const burnsIn = tile('showEditor.look.kenBurns.in');
+
+        expect(burnsIn.className).toContain('hud-tool-cell');
+        expect(burnsIn.querySelector('svg')).not.toBeNull();
         expect(
-            container.querySelector('[title="showEditor.look.kenBurns.in"]')
-        ).not.toBeNull();
+            tile('showEditor.look.kenBurns.off').getAttribute('aria-pressed')
+        ).toBe('true');
     });
 
     it('dispatches fit cover and clears fit and focus on contain', () => {
@@ -69,7 +73,7 @@ describe('SlideLookSection', () => {
             <SlideLookSection slide={image} dispatch={dispatch} />
         );
 
-        fireEvent.click(radio('showEditor.look.fit.cover'));
+        fireEvent.click(tile('showEditor.look.fit.cover'));
 
         expect(dispatch).toHaveBeenCalledWith({
             type: 'update',
@@ -86,7 +90,7 @@ describe('SlideLookSection', () => {
 
         expect(screen.getByLabelText('showEditor.look.focus')).toBeTruthy();
 
-        fireEvent.click(radio('showEditor.look.fit.contain'));
+        fireEvent.click(tile('showEditor.look.fit.contain'));
 
         expect(dispatch).toHaveBeenLastCalledWith({
             type: 'update',
@@ -105,7 +109,7 @@ describe('SlideLookSection', () => {
             />
         );
 
-        fireEvent.click(radio('showEditor.look.kenBurns.off'));
+        fireEvent.click(tile('showEditor.look.kenBurns.off'));
 
         expect(dispatch).toHaveBeenCalledWith({
             type: 'update',
