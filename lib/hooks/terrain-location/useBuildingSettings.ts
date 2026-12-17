@@ -3,18 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ROOF_IDS } from '@/lib/constants/terrain/materials/location';
-import type { BuildingDraft } from '@/lib/utils/terrain/buildings/placement';
+import { type BuildingDraft, ROTATION_STEP } from '@/lib/utils/terrain/buildings/placement';
+import { isTyping } from '@/lib/utils/world/is-typing';
 
 export interface BuildingSettings {
     draft: BuildingDraft;
     snap: boolean;
 }
-
-const ROTATE_STEP = Math.PI / 12;
-
-const isTyping = (target: EventTarget | null) =>
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
 export const INITIAL_BUILDING_SETTINGS: BuildingSettings = {
     draft: { shape: 'rect', roof: ROOF_IDS[0], r: 0, kind: 'house', floors: 1 },
@@ -44,7 +39,7 @@ export function useBuildingSettings(active: boolean) {
         let altHeld = false;
 
         const rotate = (dir: number) =>
-            setSettings((s) => ({ ...s, draft: { ...s.draft, r: s.draft.r + dir * ROTATE_STEP } }));
+            setSettings((s) => ({ ...s, draft: { ...s.draft, r: s.draft.r + dir * ROTATION_STEP } }));
 
         const onKeyDown = (e: KeyboardEvent) => {
             if (isTyping(e.target)) return;
@@ -73,13 +68,22 @@ export function useBuildingSettings(active: boolean) {
             }
         };
 
+        const onBlur = () => {
+            if (!altHeld) return;
+
+            altHeld = false;
+            setSettings((s) => ({ ...s, snap: true }));
+        };
+
         window.addEventListener('keydown', onKeyDown);
         window.addEventListener('keyup', onKeyUp);
+        window.addEventListener('blur', onBlur);
         window.addEventListener('wheel', onWheel, { passive: false });
 
         return () => {
             window.removeEventListener('keydown', onKeyDown);
             window.removeEventListener('keyup', onKeyUp);
+            window.removeEventListener('blur', onBlur);
             window.removeEventListener('wheel', onWheel);
         };
     }, [active]);

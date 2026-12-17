@@ -14,6 +14,8 @@ export interface TerrainMaterial {
     modes: TerrainMode[];
     look: { color: MaterialLook; ink: MaterialLook };
     anim?: MaterialAnimation;
+    /** Drawn only on buildings; never offered as a paintable ground. */
+    roofOnly?: true;
     battle?: {
         blocks?: true;
         blocksSight?: true;

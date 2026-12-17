@@ -29,6 +29,9 @@ const IDX = { plaza: 0, garden: 1, field: 2, river: 3, harbor: 4 } as const;
 
 const MASK_EDGE = 1024;
 
+/** All absolute dimensions are tuned for a scene whose long edge is this many world units. */
+export const REFERENCE_EDGE = 1024;
+
 const MARGIN = 3;
 
 const WALL_W = 5;
@@ -41,10 +44,36 @@ export interface GenerateLocationInput {
     params?: LocationParams;
 }
 
-export function generateLocation({ seed, size, style, kind, params: given }: GenerateLocationInput): {
-    scene: TerrainScene;
-    masks: MaskSet;
-} {
+type Generated = { scene: TerrainScene; masks: MaskSet };
+
+/** Generates in a reference-sized space and scales the result, so density and line weights match at any scene size. */
+export function generateLocation(input: GenerateLocationInput): Generated {
+    const { size } = input;
+
+    const u = Math.max(size.w, size.h) / REFERENCE_EDGE;
+
+    if (u === 1) return generateAtReference(input);
+
+    const out = generateAtReference({ ...input, size: { w: size.w / u, h: size.h / u } });
+
+    out.scene.size = { w: size.w, h: size.h };
+
+    for (const b of out.scene.buildings ?? []) {
+        b.x *= u;
+        b.y *= u;
+        b.w *= u;
+        b.h *= u;
+    }
+
+    for (const p of out.scene.paths) {
+        p.pts = p.pts.map(([x, y]) => [x * u, y * u] as [number, number]);
+        p.w *= u;
+    }
+
+    return out;
+}
+
+function generateAtReference({ seed, size, style, kind, params: given }: GenerateLocationInput): Generated {
     const params = given ?? randomLocationParams(seed, kind);
 
     const rng = mulberry(seed * 104729 + 7);

@@ -60,3 +60,18 @@ describe('useBuildingSettings', () => {
         expect(result.current.settings.draft.r).toBe(0);
     });
 });
+
+describe('useBuildingSettings alt snap', () => {
+    it('restores snapping when the window loses focus while Alt is held', () => {
+        const { result } = renderHook(() => useBuildingSettings(true));
+
+        key('Alt');
+        expect(result.current.settings.snap).toBe(false);
+
+        act(() => {
+            window.dispatchEvent(new Event('blur'));
+        });
+
+        expect(result.current.settings.snap).toBe(true);
+    });
+});

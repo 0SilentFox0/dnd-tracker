@@ -18,7 +18,7 @@ export function useTerrainEntryFlow({ nested, ...args }: Args) {
     });
 
     const open = async (kind: 'paint' | 'generate') => {
-        if (nested) await location.load();
+        if (nested && kind === 'generate') await location.load();
 
         await flow.open(kind);
     };

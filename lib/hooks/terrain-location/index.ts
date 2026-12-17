@@ -1,4 +1,9 @@
 export {
+    type BuildingSelection,
+    createBuildingSelection,
+    useBuildingSelectionKeys,
+} from './useBuildingSelection';
+export {
     type BuildingSettings,
     INITIAL_BUILDING_SETTINGS,
     useBuildingSettings,

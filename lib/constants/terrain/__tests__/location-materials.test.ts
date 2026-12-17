@@ -33,7 +33,7 @@ function byId(id: string) {
 }
 
 describe('location materials', () => {
-    const ids = materialsFor('location').map((m) => m.id);
+    const ids = materialsFor('location', { includeRoofs: true }).map((m) => m.id);
 
     it('registers ground, water and all roofs for the location mode', () => {
         for (const id of [...GROUND, ...ROOF_IDS]) {
@@ -41,6 +41,14 @@ describe('location materials', () => {
         }
 
         expect(ROOF_IDS).toHaveLength(7);
+    });
+
+    it('keeps roofs out of the paintable palette', () => {
+        const paintable = materialsFor('location').map((m) => m.id);
+
+        for (const id of ROOF_IDS) expect(paintable, id).not.toContain(id);
+
+        for (const id of GROUND) expect(paintable, id).toContain(id);
     });
 
     it('animates water materials', () => {

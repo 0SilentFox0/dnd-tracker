@@ -31,7 +31,7 @@ describe('GenerateLocationDialog', () => {
         seeds = [11, 22, 33];
     });
 
-    it('previews with the default settlement kind and the full scene size', async () => {
+    it('previews with the default settlement kind at the preview edge', async () => {
         render(<GenerateLocationDialog dialog={dialog()} size={{ w: 1600, h: 1000 }} />);
 
         await act(() => vi.runAllTimersAsync());
@@ -39,9 +39,21 @@ describe('GenerateLocationDialog', () => {
         expect(generate).toHaveBeenLastCalledWith({
             seed: 11,
             style: 'color',
-            size: { w: 1600, h: 1000 },
+            size: { w: 1024, h: 640 },
             extra: { kind: 'village' },
         });
+    });
+
+    it('does not regenerate when the host re-renders with an equal size', async () => {
+        const d = dialog();
+
+        const { rerender } = render(<GenerateLocationDialog dialog={d} size={{ w: 800, h: 600 }} />);
+
+        await act(() => vi.runAllTimersAsync());
+        rerender(<GenerateLocationDialog dialog={d} size={{ w: 800, h: 600 }} busy />);
+        await act(() => vi.runAllTimersAsync());
+
+        expect(generate).toHaveBeenCalledTimes(1);
     });
 
     it('"another variant" picks a new seed and regenerates', async () => {

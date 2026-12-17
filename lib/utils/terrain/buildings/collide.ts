@@ -15,7 +15,7 @@ const EPS = 1e-6;
 
 const WATER_COVERAGE = 96;
 
-const SAMPLE_STEP = 6;
+const SAMPLE_STEP_PX = 6;
 
 const WATER_MATERIALS = new Set(['water', 'deep-water', 'river', 'harbor-water']);
 
@@ -167,6 +167,8 @@ function touchesWater(poly: readonly Point[], blockers: BuildingBlockers) {
 
     const ys = poly.map((p) => p[1]);
 
+    const step = SAMPLE_STEP_PX * (blockers.size ? blockers.size.w / blockers.masks.w : 1);
+
     const x0 = Math.min(...xs);
 
     const x1 = Math.max(...xs);
@@ -175,8 +177,8 @@ function touchesWater(poly: readonly Point[], blockers: BuildingBlockers) {
 
     const y1 = Math.max(...ys);
 
-    for (let y = y0; y <= y1; y += SAMPLE_STEP) {
-        for (let x = x0; x <= x1; x += SAMPLE_STEP) {
+    for (let y = y0; y <= y1; y += step) {
+        for (let x = x0; x <= x1; x += step) {
             if (strictlyInside(poly, [x, y]) && wetAt(blockers, x, y)) return true;
         }
     }

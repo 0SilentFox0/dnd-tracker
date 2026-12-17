@@ -127,7 +127,8 @@
       "roof": "Roof",
       "floors": "Floors",
       "snap": "Snap to grid and angle",
-      "hint": "Click to place, drag to size. Q/W or the wheel rotates, hold Alt to place freely.",
+      "hint": "Click to place, drag to size. Q/W or the wheel rotates, hold Alt to place freely. Click a building to select it, drag to move.",
+      "selected": "Building selected: drag to move, Delete removes it",
       "kinds": {
         "house": "House",
         "hall": "Hall",

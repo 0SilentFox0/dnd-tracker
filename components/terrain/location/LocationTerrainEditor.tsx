@@ -8,7 +8,12 @@ import { GenerateLocationDialog } from './GenerateLocationDialog';
 
 import { WorldTerrainEditor } from '@/components/terrain/world/WorldTerrainEditor';
 import type { TerrainEditorApi, useWorldTerrainFlow } from '@/lib/hooks/terrain';
-import { useBuildingSettings } from '@/lib/hooks/terrain-location';
+import {
+    type BuildingSelection,
+    createBuildingSelection,
+    useBuildingSelectionKeys,
+    useBuildingSettings,
+} from '@/lib/hooks/terrain-location';
 
 type Flow = ReturnType<typeof useWorldTerrainFlow>;
 
@@ -17,15 +22,20 @@ const BLOCKED_NOTICE_MS = 2500;
 function BuildingPanelSlot({
     api,
     onActive,
+    selection,
     ...panel
-}: { api: TerrainEditorApi; onActive(active: boolean): void } & ComponentProps<
-    typeof BuildingSettingsPanel
->) {
+}: {
+    api: TerrainEditorApi;
+    onActive(active: boolean): void;
+    selection: BuildingSelection;
+} & Omit<ComponentProps<typeof BuildingSettingsPanel>, 'selected'>) {
     const active = api.tool === BUILDING_TOOL_ID;
 
     useEffect(() => onActive(active), [active, onActive]);
 
-    return <BuildingSettingsPanel {...panel} />;
+    const selectedId = useBuildingSelectionKeys(selection, api, active);
+
+    return active ? <BuildingSettingsPanel {...panel} selected={!!selectedId} /> : null;
 }
 
 export function LocationTerrainEditor({ flow }: { flow: Flow }) {
@@ -43,11 +53,14 @@ export function LocationTerrainEditor({ flow }: { flow: Flow }) {
 
     const { settings, getSettings, patchDraft, setSnap } = useBuildingSettings(active);
 
+    const [selection] = useState(createBuildingSelection);
+
     const [mountExtras] = useState(() => ({
         extraTools: [
             createBuildingTool({
                 getSettings,
                 onRejected: () => setBlocked(true),
+                selection,
             }),
         ],
     }));
@@ -61,6 +74,7 @@ export function LocationTerrainEditor({ flow }: { flow: Flow }) {
                 panels: (api) => (
                     <BuildingPanelSlot
                         api={api}
+                        selection={selection}
                         onActive={setActive}
                         settings={settings}
                         blocked={blocked}

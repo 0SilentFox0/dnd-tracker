@@ -52,6 +52,7 @@ const ROOFS: TerrainMaterial[] = ROOF_IDS.map((id) => {
     return {
         id,
         modes: [...LOC],
+        roofOnly: true,
         look: {
             color: { texture, palette: ROOF_COLORS[id], edge: 'none', shadow: 0.35 },
             ink: { texture, palette: PARCHMENT, edge: 'none', shadow: 0.2 },
