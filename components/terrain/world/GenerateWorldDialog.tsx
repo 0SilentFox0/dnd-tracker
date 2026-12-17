@@ -6,7 +6,7 @@ import {
 } from '@/components/terrain/shared/GenerateTerrainDialog';
 import { renderWorldPreview } from '@/lib/utils/terrain/generate/world/preview';
 
-const PREVIEW_LONG_EDGE = 256;
+const PREVIEW = { edge: 256, render: renderWorldPreview };
 
 export type GenerateWorldDialogProps = GenerateTerrainDialogProps;
 
@@ -16,8 +16,7 @@ export function GenerateWorldDialog(props: GenerateWorldDialogProps) {
             {...props}
             ns="terrain.world.generate"
             formId="generate-world-form"
-            previewEdge={PREVIEW_LONG_EDGE}
-            renderPreview={renderWorldPreview}
+            preview={PREVIEW}
         />
     );
 }

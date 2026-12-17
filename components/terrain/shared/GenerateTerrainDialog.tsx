@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ComponentType, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Dices, RefreshCw } from 'lucide-react';
 
@@ -33,14 +33,16 @@ export interface GenerateTerrainDialogProps {
 export interface GenerateTerrainParams<P> {
     initial: P;
     extra(value: P): Record<string, unknown>;
-    field(value: P, set: (next: P) => void, t: (key: string) => string): ReactNode;
+    Field: ComponentType<{ value: P; onChange(next: P): void }>;
 }
 
 interface SharedProps<P> extends GenerateTerrainDialogProps {
     ns: 'terrain.world.generate' | 'terrain.location.generate';
     formId: string;
-    previewEdge: number;
-    renderPreview(scene: TerrainScene, masks: MaskSet): ImageData;
+    preview: {
+        edge: number;
+        render(scene: TerrainScene, masks: MaskSet): ImageData;
+    };
     params?: GenerateTerrainParams<P>;
 }
 
@@ -54,8 +56,7 @@ function GenerateTerrainForm<P>({
     busy = false,
     ns,
     formId,
-    previewEdge,
-    renderPreview,
+    preview,
     params,
 }: SharedProps<P>) {
     const t = useTranslations(ns);
@@ -80,9 +81,9 @@ function GenerateTerrainForm<P>({
         let cancelled = false;
 
         const cancelIdle = whenIdle(async () => {
-            const k = Math.min(1, previewEdge / Math.max(size.w, size.h));
+            const k = Math.min(1, preview.edge / Math.max(size.w, size.h));
 
-            const preview = await generate({
+            const result = await generate({
                 seed,
                 style,
                 size: { w: Math.max(1, Math.round(size.w * k)), h: Math.max(1, Math.round(size.h * k)) },
@@ -97,7 +98,7 @@ function GenerateTerrainForm<P>({
 
             if (!canvas || !ctx) return;
 
-            const image = renderPreview(preview.scene, preview.masks);
+            const image = preview.render(result.scene, result.masks);
 
             canvas.width = image.width;
             canvas.height = image.height;
@@ -108,7 +109,7 @@ function GenerateTerrainForm<P>({
             cancelled = true;
             cancelIdle();
         };
-    }, [open, generate, seed, style, params, param, renderPreview, size.w, size.h, previewEdge]);
+    }, [open, generate, seed, style, params, param, preview, size.w, size.h]);
 
     const another = () => setSeed(dialog.initialSeed());
 
@@ -131,7 +132,7 @@ function GenerateTerrainForm<P>({
                 className="w-full rounded-lg border border-hud-line"
                 style={{ aspectRatio: `${size.w} / ${size.h}` }}
             />
-            {params?.field(param, setParam, (key) => t(key as never))}
+            {params && <params.Field value={param} onChange={setParam} />}
             <div className="flex items-end gap-2">
                 <LabeledInput
                     label={t('seed')}

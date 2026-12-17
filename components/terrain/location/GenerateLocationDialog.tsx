@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import {
     GenerateTerrainDialog,
     type GenerateTerrainDialogProps,
@@ -11,20 +13,26 @@ import { renderLocationPreview } from '@/lib/utils/terrain/generate/location/pre
 
 const KINDS: LocationKind[] = ['hamlet', 'village', 'town', 'city', 'capital'];
 
-const PREVIEW_LONG_EDGE = 1024;
+function KindField({ value, onChange }: { value: LocationKind; onChange(next: LocationKind): void }) {
+    const t = useTranslations('terrain.location.generate');
+
+    return (
+        <SelectField
+            aria-label={t('kind')}
+            value={value}
+            onValueChange={(v) => onChange(v as LocationKind)}
+            options={KINDS.map((kind) => ({ value: kind, label: t(`kinds.${kind}`) }))}
+        />
+    );
+}
 
 const PARAMS: GenerateTerrainParams<LocationKind> = {
     initial: 'village',
     extra: (kind) => ({ kind }),
-    field: (kind, set, t) => (
-        <SelectField
-            aria-label={t('kind')}
-            value={kind}
-            onValueChange={(v) => set(v as LocationKind)}
-            options={KINDS.map((value) => ({ value, label: t(`kinds.${value}`) }))}
-        />
-    ),
+    Field: KindField,
 };
+
+const PREVIEW = { edge: 1024, render: renderLocationPreview };
 
 export function GenerateLocationDialog(props: GenerateTerrainDialogProps) {
     return (
@@ -32,8 +40,7 @@ export function GenerateLocationDialog(props: GenerateTerrainDialogProps) {
             {...props}
             ns="terrain.location.generate"
             formId="generate-location-form"
-            previewEdge={PREVIEW_LONG_EDGE}
-            renderPreview={renderLocationPreview}
+            preview={PREVIEW}
             params={PARAMS}
         />
     );
