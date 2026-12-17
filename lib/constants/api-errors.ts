@@ -1,3 +1,4 @@
+import { BATTLE_MAP_API_ERRORS } from './api-errors-battle-map';
 import { BILLING_API_ERRORS } from './api-errors-billing';
 import { MUSIC_API_ERRORS } from './api-errors-music';
 import { OOC_API_ERRORS } from './api-errors-ooc';
@@ -23,6 +24,7 @@ export const API_ERRORS = {
     ...MUSIC_API_ERRORS,
     ...ZONE_MOVE_API_ERRORS,
     ...BILLING_API_ERRORS,
+    ...BATTLE_MAP_API_ERRORS,
     UNAUTHORIZED: 'errors.unauthorized',
     FORBIDDEN: 'errors.forbidden',
     NOT_FOUND: 'errors.notFound',
@@ -571,18 +573,6 @@ export const API_ERRORS = {
     BATTLE_PARTICIPANT_DOWN_CANNOT_ACT: 'errors.battleParticipantDownCannotAct',
     BATTLE_PARTICIPANT_CANNOT_ACT: 'errors.battleParticipantCannotAct',
     BATTLE_ROLLBACK_EXPIRED: 'errors.battleRollbackExpired',
-    BATTLE_MAP_BACKGROUND_INVALID: 'errors.battleMapBackgroundInvalid',
-    BATTLE_MAP_CONFLICT: 'errors.battleMapConflict',
-    TERRAIN_CONFLICT: 'errors.terrainConflict',
-    BATTLE_MAP_IN_USE: 'errors.battleMapInUse',
-    BATTLE_MAP_LIMIT: 'errors.battleMapLimit',
-    BATTLE_MAP_NOT_FOUND: 'errors.battleMapNotFound',
-    BATTLE_MAP_TOO_LARGE: 'errors.battleMapTooLarge',
-    BATTLE_MAP_TOO_MANY_EDGES: 'errors.battleMapTooManyEdges',
-    BATTLE_MAP_HEX_SQUARE_ONLY: 'errors.battleMapHexSquareOnly',
-    BATTLE_MAP_GRID_LOCKED: 'errors.battleMapGridLocked',
-    BATTLE_MAP_RELINK_STARTED: 'errors.battleMapRelinkStarted',
-    BATTLE_TERRAIN_REJECTED: 'errors.battleTerrainRejected',
     BATTLE_BARRIER_ROUNDS: 'errors.battleBarrierRounds',
     BATTLE_ATTACK_ROLL_REQUIRED: 'errors.battleAttackRollRequired',
     BATTLE_ATTACK_TARGET_REQUIRED: 'errors.battleAttackTargetRequired',
