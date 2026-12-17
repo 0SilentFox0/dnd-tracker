@@ -51,6 +51,7 @@ float sdShape(vec2 p,vec2 h,int shape){
 void main(){
   vec2 h=vA.zw*.5;
   int shape=int(vB.y+.5);
+  float px=1./uZoom;
   float d=sdShape(vLocal,h,shape);
   float cover=clamp(.5-d*uZoom,0.,1.);
   vec2 sh=vC.yz;
@@ -73,15 +74,16 @@ void main(){
 
   vec3 col;
   if(ink){
-    col=mix(tex,vec3(.9,.84,.7),.45);
-    float hatch=step(.5,fract((vWorld.x+vWorld.y)/3.5));
+    float lum=dot(tex,vec3(.299,.587,.114));
+    col=vec3(.9,.84,.7)*(.82+.3*lum);
+    float hatch=step(.5,fract((vWorld.x+vWorld.y)/max(3.5,3.*px)));
     col=mix(col,vec3(.27,.19,.1),hatch*clamp(-lit,0.,1.)*.55);
   }else{
     col=tex*(1.+lit*.28);
   }
-  float ridge=1.-smoothstep(0.,1.4,abs(across));
+  float ridge=1.-smoothstep(0.,max(1.4,1.5*px),abs(across));
   col=mix(col,ink?vec3(.27,.19,.1):col*.55,ridge*.7);
-  float edge=smoothstep(-1.6,-.4,d);
+  float edge=smoothstep(-1.6*max(1.,px),-.4*max(1.,px),d);
   vec3 line=ink?vec3(.27,.19,.1):vec3(.12,.09,.06);
   col=mix(col,line,edge*(ink?.9:.6));
   float a=cover;

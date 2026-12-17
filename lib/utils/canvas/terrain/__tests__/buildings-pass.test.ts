@@ -84,3 +84,21 @@ describe('createBuildingsPass', () => {
         expect(calls.some((c) => c.name === 'drawArraysInstanced')).toBe(false);
     });
 });
+
+describe('building shader', () => {
+    it('ink roofs use only the texture luminance, never its colour', async () => {
+        const { BUILDING_FS } = await import('../building-shaders');
+
+        const ink = BUILDING_FS.slice(BUILDING_FS.indexOf('if(ink){'), BUILDING_FS.indexOf('}else{'));
+
+        expect(ink).toContain('dot(tex,vec3(.299,.587,.114))');
+        expect(ink.replace('dot(tex,vec3(.299,.587,.114))', '')).not.toMatch(/\btex\b/);
+    });
+
+    it('keeps line widths at least ~1.5 screen pixels at low zoom', async () => {
+        const { BUILDING_FS } = await import('../building-shaders');
+
+        expect(BUILDING_FS).toContain('float px=1./uZoom;');
+        expect(BUILDING_FS).toContain('max(1.4,1.5*px)');
+    });
+});
