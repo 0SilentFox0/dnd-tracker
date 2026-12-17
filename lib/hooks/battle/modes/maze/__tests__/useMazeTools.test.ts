@@ -235,15 +235,15 @@ describe('useMazeTools', () => {
         });
     });
 
-    it('вихід на некрайній клітинці — підказка без запиту', () => {
-        const { tools, mutate, scene } = setup();
+    it('вихід у зоні старту — підказка без запиту, будь-яка інша клітинка дозволена', () => {
+        const { tools, mutate, scene } = setup({ starts: ['3:3'] });
 
         act(() => tools().actions.setTool('exit'));
         act(() => tools().actions.clickCell({ x: 3, y: 3 }));
 
         expect(mutate).not.toHaveBeenCalled();
         expect(scene.confirm).toHaveBeenCalledWith(
-            expect.objectContaining({ description: MAZE_TEXTS.exitOnEdge })
+            expect.objectContaining({ description: MAZE_TEXTS.exitInStart })
         );
 
         act(() => tools().actions.clickCell({ x: 0, y: 3 }));

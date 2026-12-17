@@ -1,6 +1,6 @@
 import { inwardFacing } from './direction';
 import type { MazeGrid } from './grid';
-import { isEdgeCell } from './walls';
+import { isStartCell } from './walls';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { cellKey, inBounds, samePoint } from '@/lib/utils/battle/grid/geometry';
@@ -39,7 +39,8 @@ export function mazePlacementError(
     )
         return ERROR.taken;
 
-    if (isHeroSide(mover) && !moved && !isEdgeCell(grid, to)) return ERROR.edge;
+    if (isHeroSide(mover) && !moved && !isStartCell(grid, to))
+        return ERROR.edge;
 
     return null;
 }

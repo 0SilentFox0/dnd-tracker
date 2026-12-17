@@ -87,6 +87,7 @@ export const mazeSchema = z.object({
     shape: mazeShapeSchema.optional(),
     look: mapLookSchema.optional(),
     walls: z.array(squareEdgeKeySchema).max(MAP_LIMITS.inlineMaxEdges),
+    starts: z.array(cellKeySchema).max(MAZE_LIMITS.maxSide ** 2).optional(),
     exit: mapCellSchema.nullable(),
     difficulty: mazeDifficultySchema,
     teleports: z.array(z.tuple([mapCellSchema, mapCellSchema])).max(20),

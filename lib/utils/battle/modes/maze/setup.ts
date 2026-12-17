@@ -2,7 +2,7 @@ import { generateMaze } from './generate';
 import { mazeCells, type MazeGrid } from './grid';
 import { mulberry32, type Rng, shuffled } from './rng';
 import { blockedWithShape, shapeCells } from './shape';
-import { isEdgeCell } from './walls';
+import { isStartCell } from './walls';
 
 import { MAZE_LIGHT_PRESETS, MAZE_LIMITS } from '@/lib/constants/battle';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
@@ -30,14 +30,14 @@ export interface MazeSetupInput {
 
 const lampCount = (count: number) => clamp(count, 0, MAZE_LIMITS.lookLights);
 
-/** Lamps on random interior cells (edge cells hold the heroes' starts); deterministic per seed. */
+/** Lamps on random interior cells (the start zone holds the heroes); deterministic per seed. */
 export function scatterMazeLights(
     grid: MazeGrid,
     preset: keyof typeof MAZE_LIGHT_PRESETS,
     count: number,
     rnd: Rng
 ): MapLight[] {
-    const cells = mazeCells(grid).filter((p) => !isEdgeCell(grid, p));
+    const cells = mazeCells(grid).filter((p) => !isStartCell(grid, p));
 
     const pool = shuffled(rnd, cells.length ? cells : mazeCells(grid));
 

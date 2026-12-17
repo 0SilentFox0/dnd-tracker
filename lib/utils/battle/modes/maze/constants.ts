@@ -10,6 +10,14 @@ export const MAZE_SCATTER_MIN_GAP = 2;
 
 export const MAZE_MAX_GENERATION_ATTEMPTS = 50;
 
+export const MAZE_EXIT_MIN_DISTANCE = 6;
+
+export const MAZE_INTERIOR_START_SHARE = 0.5;
+
+export const MAZE_INTERIOR_EXIT_SHARE = 0.5;
+
+export const MAZE_START_ROOM_COMFORT_CELLS = 6;
+
 export const MAZE_MARK_COLORS: string[] = [
     '#ef4444',
     '#f97316',
