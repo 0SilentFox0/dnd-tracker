@@ -64,6 +64,7 @@ const SPECIAL: readonly TerrainMaterial[] = [
         edge: 'rock',
     }),
     make('chasm', 'dungeon-dark-stone-3', { battle: { blocks: true }, edge: 'rock' }),
+    make('obstacle', 'cracked-flagstone-1', { battle: { blocks: true }, edge: 'rock' }),
     make('pillar-rock', 'wall-rock030', {
         battle: { blocks: true, blocksSight: true },
         edge: 'rock',
