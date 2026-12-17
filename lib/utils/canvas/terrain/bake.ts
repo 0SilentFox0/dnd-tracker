@@ -126,6 +126,7 @@ export function animMaskPixels(
                 }
 
                 const fill = 255 - covered;
+
                 const ch = baseKind === 'water' ? 1 : 2;
 
                 rgba[o] = Math.max(rgba[o], fill);
