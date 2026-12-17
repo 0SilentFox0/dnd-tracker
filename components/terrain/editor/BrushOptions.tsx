@@ -8,6 +8,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { Slider } from '@/components/ui/slider';
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import type { TerrainBrush } from '@/lib/hooks/terrain';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import type { StampType, TerrainStyle } from '@/types/terrain';
 
 interface BrushOptionsProps {
@@ -22,7 +23,7 @@ export function BrushOptions({ brush, maxSize, onChange, stamp }: BrushOptionsPr
 
     const id = useId();
 
-    const tStamps = useTranslations('terrain.stamps');
+    const tStamps = useTranslator('terrain');
 
     const row = (
         key: 'size' | 'softness' | 'density',
@@ -50,7 +51,7 @@ export function BrushOptions({ brush, maxSize, onChange, stamp }: BrushOptionsPr
                     onValueChange={stamp.onType}
                     options={Object.keys(STAMP_CATALOG[stamp.style]).map((type) => ({
                         value: type,
-                        label: tStamps(type),
+                        label: tStamps(`stamps.${type}`),
                     }))}
                 />
             )}

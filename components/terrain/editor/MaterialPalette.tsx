@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import { materialsFor } from '@/lib/constants/terrain';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import type { MaterialId, TerrainMode, TerrainStyle } from '@/types/terrain';
 
@@ -16,6 +17,8 @@ interface MaterialPaletteProps {
 
 export function MaterialPalette({ mode, style, value, onChange }: MaterialPaletteProps) {
     const t = useTranslations('terrain');
+
+    const tDynamic = useTranslator('terrain');
 
     return (
         <div role="group" aria-label={t('palette.materials')} className="grid grid-cols-2 gap-1.5">
@@ -39,7 +42,7 @@ export function MaterialPalette({ mode, style, value, onChange }: MaterialPalett
                             className="size-4 shrink-0 rounded-sm"
                             style={{ backgroundColor: material.look[style].palette[0] }}
                         />
-                        <span className="min-w-0 truncate">{t(`materials.${material.id}`)}</span>
+                        <span className="min-w-0 truncate">{tDynamic(`materials.${material.id}`)}</span>
                     </HudButton>
                 );
             })}
