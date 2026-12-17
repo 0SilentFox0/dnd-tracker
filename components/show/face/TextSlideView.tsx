@@ -13,7 +13,7 @@ export function TextSlideView({ slide }: { slide: Slide }) {
                 )}
                 <MarkdownLite
                     text={slide.text ?? ''}
-                    className="show-text-body space-y-4 text-[var(--stage-ink-muted)] [&_table]:mx-auto [&_table]:max-w-[60ch] [&_table]:text-[0.8em] [&_td]:px-4 [&_td]:py-1 [&_th]:px-4 [&_th]:hud-label"
+                    className="show-text-body space-y-4 text-[var(--stage-ink-muted)]"
                 />
             </div>
         </div>

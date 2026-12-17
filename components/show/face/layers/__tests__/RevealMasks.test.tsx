@@ -142,6 +142,22 @@ describe('RevealMasks', () => {
             expect(container.querySelector('.show-reveal-drift')).not.toBeNull();
         });
 
+        it('live fog drift is pre-rasterized: no inline filters, only the noise layer moves', () => {
+            measure();
+
+            const { container } = render(
+                <RevealMasks layers={[layer(zones[1], 'fog', 'f')]} editing={false} fx="live" />
+            );
+
+            const host = container.querySelector('[data-layer-id="f"]') as HTMLElement;
+
+            expect(host.tagName).toBe('DIV');
+            expect(host.className).toContain('absolute inset-0');
+            expect(host.querySelector('svg, feTurbulence, feGaussianBlur')).toBeNull();
+
+            expect(host.querySelector(':scope > .show-reveal-drift')).not.toBeNull();
+        });
+
         it('svg root fills the frame like the old clip box', () => {
             measure();
 

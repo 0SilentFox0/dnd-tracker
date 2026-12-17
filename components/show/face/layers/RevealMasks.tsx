@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 
 import type { FxMode, RevealLayer } from './effect-map';
 
@@ -10,6 +10,23 @@ type Size = { w: number; h: number };
 
 const FOG_TINT =
     '0.45 0 0 0 0.36  0.45 0 0 0 0.4  0.45 0 0 0 0.45  0.7 0 0 0 0.5';
+
+const FOG_EDGE_ALPHA = 0.83;
+
+const svgUrl = (svg: string) =>
+    `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+const geometry = ({ w, h }: Size) => {
+    const feather = 0.015 * Math.min(w, h);
+
+    const bleed = feather * 3;
+
+    return {
+        feather,
+        bleed,
+        region: { x: -bleed, y: -bleed, width: w + bleed * 2, height: h + bleed * 2 },
+    };
+};
 
 const GRAIN_GREY = '1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1';
 
@@ -78,13 +95,12 @@ function RevealSvg({
 
     const { w, h } = size;
 
-    const feather = 0.015 * Math.min(w, h);
-
-    const bleed = feather * 3;
-
-    const region = { x: -bleed, y: -bleed, width: w + bleed * 2, height: h + bleed * 2 };
+    const { feather, bleed, region } = geometry(size);
 
     const fog = layer.cover === 'fog';
+
+    if (fog && drift)
+        return <FogDrift layer={layer} size={size} className={className} />;
 
     return (
         <svg
@@ -138,7 +154,6 @@ function RevealSvg({
                         width={w * 1.2}
                         height={h * 1.2}
                         filter={`url(#${id}n)`}
-                        className={cn(drift && 'show-reveal-drift')}
                     />
                 ) : (
                     <>
@@ -148,5 +163,62 @@ function RevealSvg({
                 )}
             </g>
         </svg>
+    );
+}
+
+// Live drift: mask and noise are rasterized once as images; only the noise layer's transform animates (compositor-only).
+function FogDrift({
+    layer,
+    size,
+    className,
+}: {
+    layer: RevealLayer;
+    size: Size;
+    className: string;
+}) {
+    const { w, h } = size;
+
+    const { mask, noise } = useMemo(() => {
+        const { feather, bleed, region } = geometry({ w, h });
+
+        const r = `x="${region.x}" y="${region.y}" width="${region.width}" height="${region.height}"`;
+
+        const maskSvg =
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` +
+            `<filter id="f" filterUnits="userSpaceOnUse" ${r}><feGaussianBlur stdDeviation="${feather}"/></filter>` +
+            `<radialGradient id="g"><stop offset="0.3" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="${FOG_EDGE_ALPHA}"/></radialGradient>` +
+            `<path d="${zoneSvgPath(layer.zone, { w, h }, bleed)}" fill="url(#g)" filter="url(#f)"/></svg>`;
+
+        const nw = w * 1.2;
+
+        const nh = h * 1.2;
+
+        const noiseSvg =
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${nw} ${nh}" preserveAspectRatio="none">` +
+            `<filter id="n" x="0" y="0" width="1" height="1">` +
+            `<feTurbulence type="fractalNoise" baseFrequency="${24 / Math.max(w, h)}" numOctaves="3" seed="3"/>` +
+            `<feColorMatrix type="matrix" values="${FOG_TINT}"/></filter>` +
+            `<rect width="${nw}" height="${nh}" filter="url(#n)"/></svg>`;
+
+        return { mask: svgUrl(maskSvg), noise: svgUrl(noiseSvg) };
+    }, [layer.zone, w, h]);
+
+    return (
+        <div
+            data-layer-id={layer.id}
+            data-fog-drift
+            className={cn(className, 'overflow-hidden')}
+            style={{
+                maskImage: mask,
+                WebkitMaskImage: mask,
+                maskSize: '100% 100%',
+                WebkitMaskSize: '100% 100%',
+            }}
+        >
+            <div
+                className="show-reveal-drift absolute -inset-[10%]"
+                style={{ backgroundImage: noise, backgroundSize: '100% 100%' }}
+            />
+        </div>
     );
 }
