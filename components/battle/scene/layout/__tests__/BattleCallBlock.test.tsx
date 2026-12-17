@@ -141,7 +141,7 @@ describe('BattleCallBlock', () => {
     it('falls back under the round badge without a toolbar', () => {
         const { container } = mount('connected');
 
-        const cls = container.firstElementChild!.className;
+        const cls = container.firstElementChild?.className ?? '';
 
         expect(cls).toContain('left-3');
         expect(cls).toContain('top-[4.5rem]');
