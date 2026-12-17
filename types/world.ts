@@ -87,6 +87,7 @@ export interface WorldMap extends WorldMapSummary {
     entryX: number;
     entryY: number;
     updatedAt: string;
+    animUrl?: string | null;
 }
 
 export interface WorldMarker {
