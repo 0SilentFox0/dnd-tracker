@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><title>World painter spike</title>
+<style>
+:root{--bg:#15171b;--panel:#1f2329;--fg:#e6e2d8;--mut:#9a958a;--acc:#c9a45a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px system-ui;display:flex;height:100vh;overflow:hidden}
+#ui{width:230px;padding:14px;background:var(--panel);display:flex;flex-direction:column;gap:10px;overflow:auto}
+h1{font-size:14px;margin:0 0 4px}.grp{display:flex;flex-wrap:wrap;gap:6px}
+button{background:#2b3038;color:var(--fg);border:1px solid #3a404a;border-radius:6px;padding:6px 9px;cursor:pointer;font:inherit}
+button.on{border-color:var(--acc);color:var(--acc)}label{color:var(--mut);display:block}input[type=range]{width:100%}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;padding:12px}
+#wrap{position:relative;box-shadow:0 10px 40px #000a}#wrap canvas,#vig{position:absolute;left:0;top:0;width:100%;height:100%}
+#vig{pointer-events:none}#cursor{position:absolute;border:1px solid #fff9;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+small{color:var(--mut);line-height:1.4}
+</style></head><body>
+<div id="ui">
+<h1>Розумні пензлі (спайк)</h1>
+<label>Пензель</label><div class="grp" id="brushes"></div>
+<button id="erase">Режим: малювати</button>
+<label>Розмір <span id="sv"></span></label><input id="size" type="range" min="6" max="160" value="60">
+<label>Щільність <span id="dv"></span></label><input id="dens" type="range" min="5" max="100" value="70">
+<label>Стиль</label><div class="grp"><button id="stColor" class="on">Кольоровий</button><button id="stParch">Пергамент</button></div>
+<label>Генерація</label><div class="grp"><button id="gen">Згенерувати світ</button><button id="undo">Undo</button><button id="clear">Очистити</button></div>
+<small>Суша/Море задають форму берега — обвідка, тінь, мілина й хвилі рахуються автоматично. Ліс/Гори розсипають символи за щільністю. Пустеля/Сніг змінюють біом.</small>
+</div>
+<div id="stage"><div id="wrap"><canvas id="gl"></canvas><canvas id="ov"></canvas><canvas id="fx" style="pointer-events:none"></canvas><div id="vig"></div><div id="cursor"></div></div></div>
+<script>
+const W=1536,H=1024,MW=768,MH=512,K=W/MW;
+const $=id=>document.getElementById(id);
+const mk=(w=MW,h=MH)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,w,h);return c};
+const LAYERS=['land','forest','mount','desert','snow','blizzard','hell'];
+const M={};LAYERS.forEach(l=>M[l]=mk());
+const B={l0:mk(),l1:mk(),l2:mk(),desert:mk(),snow:mk(),forest:mk(),mount:mk(),blizzard:mk(),hell:mk()};
+const BRUSHES=[['land','Суша'],['sea','Море'],['forest','Ліс'],['mount','Гори'],['desert','Пустеля'],['snow','Сніг'],['blizzard','❄ Хуртовина'],['hell','🔥 Пекло']];
+let brush='land',erase=false,style=0,seed=Math.random()*1000|0;
+BRUSHES.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>{brush=k;sync()};$('brushes').appendChild(b)});
+function sync(){document.querySelectorAll('#brushes button').forEach(b=>b.classList.toggle('on',b.dataset.k===brush));$('erase').textContent=erase?'Режим: стирати':'Режим: малювати';$('erase').classList.toggle('on',erase);$('sv').textContent=$('size').value;$('dv').textContent=$('dens').value+'%';$('stColor').classList.toggle('on',!style);$('stParch').classList.toggle('on',!!style);
+ $('vig').style.background=style?'radial-gradient(ellipse at center,transparent 55%,rgba(70,40,10,.45) 100%)':'radial-gradient(ellipse at center,transparent 65%,rgba(0,0,0,.35) 100%)'}
+$('erase').onclick=()=>{erase=!erase;sync()};$('size').oninput=$('dens').oninput=sync;
+$('stColor').onclick=()=>{style=0;sync();rebuildStamps();draw()};$('stParch').onclick=()=>{style=1;sync();rebuildStamps();draw()};
+
+// ---------- WebGL ----------
+const gl=$('gl').getContext('webgl2');$('gl').width=W;$('gl').height=H;$('ov').width=W;$('ov').height=H;
+const VS=`#version 300 es
+in vec2 p;out vec2 vUv;void main(){vUv=p*.5+.5;vUv.y=1.-vUv.y;gl_Position=vec4(p,0,1);}`;
+const FS=`#version 300 es
+precision highp float;in vec2 vUv;out vec4 o;
+uniform sampler2D l0,l1,l2,mD,mS,mF,mM,mH,tGrass,tGrass2,tDesert,tSnow,tSea,tRock;
+uniform float uStyle,uSeed,uTime;uniform vec2 uRes;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
+float field(vec2 uv,vec2 px){float a=texture(l0,uv).r,b=texture(l1,uv).r;
+ return mix(a,b,.55)+(fbm(px/110.+uSeed)-.5)*.55+(fbm(px/23.+uSeed*1.7)-.5)*.16;}
+vec3 tex2(sampler2D t,vec2 px,float s){vec3 a=texture(t,px/s).rgb;vec3 b=texture(t,mat2(.8,-.6,.6,.8)*px/(s*.53)+.37).rgb;return mix(a,b,.45);}
+float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+float ring(float r,float t,float w){float d=abs(r-t)/max(fwidth(r),1e-4);return 1.-smoothstep(w*.5,w*.5+1.,d);}
+void main(){
+ vec2 px=vUv*uRes;float n=fbm(px/140.+uSeed*.3),n2=fbm(px/9.);
+ float f=field(vUv,px);float aa=fwidth(f);
+ float land=smoothstep(.5-aa,.5+aa,f);
+ float dpx=abs(f-.5)/max(aa,1e-4);
+ float sh=field(vUv-vec2(4.,5.)/uRes,px-vec2(4.,5.));float shadow=smoothstep(.45,.55,sh)*(1.-land);
+ float w=texture(l2,vUv).r+(n-.5)*.18;float wm=texture(l1,vUv).r+(n-.5)*.25;
+ float dm=texture(mD,vUv).r+(fbm(px/40.)-.5)*.35,sm=texture(mS,vUv).r+(fbm(px/45.+9.)-.5)*.35;
+ float des=smoothstep(.42,.58,dm),snw=smoothstep(.42,.58,sm);
+ float fo=texture(mF,vUv).r,mo=texture(mM,vUv).r;
+ float inner=1.-smoothstep(.5,.75,texture(l1,vUv).r+(n-.5)*.3);
+ vec3 col;
+ if(uStyle<.5){
+  vec3 sea=tex2(tSea,px,300.);float sl=lum(sea);
+  vec3 deep=vec3(.13,.29,.42),shal=vec3(.33,.58,.64);
+  float flow=fbm(px/150.+vec2(uTime*.035,uTime*.02))+fbm(px/70.-vec2(uTime*.05,-uTime*.03))*.5;
+  vec3 water=mix(deep,shal,smoothstep(.02,.42,w))*(.85+.3*sl)*(.82+.28*flow);
+  float ph=fract(uTime*.12),waves=0.;
+  for(int i=0;i<4;i++){float k=float(i)+ph;float t=.48-k*.075;waves+=ring(wm,t,1.3)*(1.-k/4.)*smoothstep(0.,.35,k);}
+  water=mix(water,vec3(.8,.92,.92),waves*.6);
+  float gl=smoothstep(.84,.9,fbm(px/7.+vec2(uTime*.4,uTime*.25))*fbm(px/40.-uTime*.05)*1.9);
+  water+=gl*.18*(1.-land)*smoothstep(.0,.25,w);
+  water=mix(water,vec3(.86,.93,.9),(1.-smoothstep(1.,6.,dpx))*(1.-land)*.55);
+  water*=1.-shadow*.35;
+  vec3 g=mix(tex2(tGrass,px,210.),tex2(tGrass2,px,260.),smoothstep(.35,.65,n));
+  g=mix(g,vec3(.42,.56,.25)*(.7+.6*lum(g)),.45);
+  vec3 dz=mix(tex2(tDesert,px,240.),vec3(.86,.68,.38),.35);
+  vec3 sz=mix(tex2(tSnow,px,240.),vec3(.92,.95,.98),.55);
+  vec3 gr=mix(mix(g,dz,des),sz,snw);
+  gr=mix(gr,tex2(tRock,px,200.)*vec3(.95,.9,.82)+.15,mo*.5*(1.-snw));
+  gr*=1.-fo*.22;
+  gr=mix(gr,vec3(.87,.79,.58),inner*.45*(1.-snw));
+  gr*=.88+.24*n;
+  float hl=smoothstep(.3,.6,texture(mH,vUv).r+(fbm(px/50.+3.)-.5)*.3);
+  float crack=1.-smoothstep(0.,.035,abs(fbm(px/38.)-.5));
+  float pulse=.65+.35*sin(uTime*2.+fbm(px/90.)*12.);
+  gr=mix(gr,tex2(tRock,px,180.)*.45,hl);
+  gr=mix(gr,vec3(1.,.42,.08)*1.3,hl*crack*pulse);
+  col=mix(water,gr,land);
+  col=mix(col,vec3(.16,.16,.11),(1.-smoothstep(.6,1.6,dpx)));
+ }else{
+  vec3 paper=vec3(.9,.83,.67)*(.9+.14*fbm(px/60.))*(.97+.05*n2);
+  vec3 water=paper*vec3(.93,.92,.88);
+  float ph=fract(uTime*.07),waves=0.;
+  for(int i=0;i<6;i++){float k=float(i)+ph;float t=.5-k*.058;waves+=ring(wm,t,.9)*(1.-k/6.)*smoothstep(0.,.35,k);}
+  vec3 ink=vec3(.27,.18,.1);
+  water=mix(water,ink,waves*.55);
+  water*=1.-shadow*.12;
+  vec3 gr=paper*vec3(1.02,1.,.96);
+  vec2 cc=floor(px/5.);vec2 jp=cc*5.+2.5+(vec2(h(cc),h(cc+3.1))-.5)*3.;float st=(1.-smoothstep(.5,1.1,length(px-jp)))*step(.55,h(cc+7.))*des;gr=mix(gr,ink,st*.6);
+  gr=mix(gr,paper*1.06,snw*.6);
+  float hat=step(.5,fract((px.x+px.y)/5.))*inner*.35;gr=mix(gr,ink,hat*.35);
+  float hl=smoothstep(.3,.6,texture(mH,vUv).r+(fbm(px/50.+3.)-.5)*.3);
+  float crack=1.-smoothstep(0.,.03,abs(fbm(px/38.)-.5));
+  gr=mix(gr,mix(ink,vec3(.75,.2,.05),.5+.5*sin(uTime*2.)),hl*crack);
+  gr=mix(gr,gr*vec3(.85,.7,.55),hl*.5);
+  col=mix(water,gr,land);
+  col=mix(col,ink,(1.-smoothstep(1.,2.2,dpx)));
+ }
+ o=vec4(col,1);
+}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const units={};let nu=0;
+function tex(name,src,repeat){const t=gl.createTexture();const u=nu++;units[name]={t,u};gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);
+ const wr=repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wr);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wr);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,repeat?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ if(src)up(name,src);gl.uniform1i(gl.getUniformLocation(pr,name),u)}
+function up(name,src){const{t,u}=units[name];gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);if(src instanceof HTMLImageElement)gl.generateMipmap(gl.TEXTURE_2D)}
+const MAP={l0:'l0',l1:'l1',l2:'l2',mD:'desert',mS:'snow',mF:'forest',mM:'mount',mH:'hell'};
+Object.entries(MAP).forEach(([u,b])=>tex(u,B[b],false));
+const IMG={tGrass:'jungle-floor-2',tGrass2:'savanna-grass-1',tDesert:'desert-dunes-2',tSnow:'tundra-1',tSea:'sea-floor-1',tRock:'volcanic-rock-1'};
+const loads=Object.entries(IMG).map(([u,f])=>new Promise(r=>{const i=new Image();let n=0;i.onload=()=>{tex(u,i,true);r()};i.onerror=()=>{if(n++<5)setTimeout(()=>i.src='tex/'+f+'.webp?r='+n,200)};i.src='tex/'+f+'.webp'}));
+function blur(dst,src,px){const x=dst.getContext('2d');x.filter=`blur(${px}px)`;x.drawImage(src,0,0);x.filter='none'}
+function rebuildFields(){blur(B.l0,M.land,1);blur(B.l1,M.land,9);blur(B.l2,M.land,32);blur(B.desert,M.desert,5);blur(B.snow,M.snow,5);blur(B.forest,M.forest,3);blur(B.mount,M.mount,3);blur(B.hell,M.hell,8);blur(B.blizzard,M.blizzard,10);
+ Object.entries(MAP).forEach(([u,b])=>up(u,B[b]));fxUp()}
+const t0=performance.now();let time=0;
+function draw(){gl.viewport(0,0,W,H);gl.uniform1f(gl.getUniformLocation(pr,'uStyle'),style);gl.uniform1f(gl.getUniformLocation(pr,'uSeed'),seed%97);gl.uniform1f(gl.getUniformLocation(pr,'uTime'),time);gl.uniform2f(gl.getUniformLocation(pr,'uRes'),W,H);gl.drawArrays(gl.TRIANGLES,0,3);fxDraw()}
+
+// ---------- FX layer (above stamps) ----------
+const fgl=$('fx').getContext('webgl2',{premultipliedAlpha:true});$('fx').width=W;$('fx').height=H;
+const FXS=`#version 300 es
+precision highp float;in vec2 vUv;out vec4 o;uniform sampler2D fB,fH;uniform float uTime,uStyle;uniform vec2 uRes;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
+float flakes(vec2 px,float t,float cell,float sp,float r){vec2 p=(px+vec2(t*95.,t*38.)*sp+vec2(sin(t*.7+px.y*.01)*10.,0.))/cell;vec2 c=floor(p),f=fract(p)-.5-(vec2(h(c),h(c+5.3))-.5)*.6;
+ return (1.-smoothstep(r*.4,r,length(f)))*step(.55,h(c+2.1));}
+void main(){vec2 px=vUv*uRes;float t=uTime;vec4 acc=vec4(0);
+ float b=smoothstep(.12,.55,texture(fB,vUv).r+(fbm(px/70.+t*.05)-.5)*.35);
+ if(b>.001){mat2 R=mat2(.94,-.34,.34,.94);vec2 q=R*px;
+  float haze=fbm(px/180.-vec2(t*.25,t*.1));float streak=smoothstep(.45,.8,fbm(vec2(q.x/160.-t*1.6,q.y/7.)));
+  float fl=flakes(px,t,22.,1.,.13)+flakes(px,t,14.,.7,.16)*.8+flakes(px,t,36.,1.4,.1);
+  float a=b*clamp(haze*.45+streak*.3+fl*.95,0.,1.);vec3 c=uStyle>.5?vec3(.97,.95,.9):vec3(.93,.97,1.);acc+=vec4(c*a,a);}
+ float hm=smoothstep(.12,.55,texture(fH,vUv).r+(fbm(px/60.)-.5)*.35);
+ if(hm>.001){float fl=fbm(vec2(px.x/34.,px.y/48.+t*1.7))*fbm(vec2(px.x/90.,px.y/120.+t*.6))*2.;
+  float fire=hm*smoothstep(.38,.75,fl+(hm-.5)*.35);
+  vec3 fc=mix(vec3(.9,.18,.02),vec3(1.,.82,.3),smoothstep(.5,.9,fl));
+  float smoke=hm*smoothstep(.3,.8,fbm(px/90.+vec2(t*.05,t*.35)))*.35;
+  vec2 e=(px+vec2(sin(t+px.y*.03)*6.,t*55.))/16.;vec2 ec=floor(e),ef=fract(e)-.5;float ember=hm*(1.-smoothstep(.03,.09,length(ef)))*step(.82,h(ec))*(.5+.5*sin(t*6.+h(ec)*30.));
+  vec4 s=vec4(vec3(.12,.08,.07)*smoothstep(.0,1.,smoke),smoke);acc=acc+s*(1.-acc.a);
+  float fa=clamp(fire*.85+ember,0.,1.);vec3 col=mix(fc,vec3(1.,.7,.25),ember);acc=vec4(col*fa,fa)+acc*(1.-fa);
+  float glow=hm*.18*(.8+.2*sin(t*3.));acc=vec4(vec3(1.,.35,.05)*glow,glow*.6)+acc*(1.-glow*.6);}
+ o=acc;}`;
+function fsh(t,s){const x=fgl.createShader(t);fgl.shaderSource(x,s);fgl.compileShader(x);if(!fgl.getShaderParameter(x,fgl.COMPILE_STATUS))throw fgl.getShaderInfoLog(x);return x}
+const fpr=fgl.createProgram();fgl.attachShader(fpr,fsh(fgl.VERTEX_SHADER,VS));fgl.attachShader(fpr,fsh(fgl.FRAGMENT_SHADER,FXS));fgl.linkProgram(fpr);fgl.useProgram(fpr);
+const fvb=fgl.createBuffer();fgl.bindBuffer(fgl.ARRAY_BUFFER,fvb);fgl.bufferData(fgl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),fgl.STATIC_DRAW);
+const floc=fgl.getAttribLocation(fpr,'p');fgl.enableVertexAttribArray(floc);fgl.vertexAttribPointer(floc,2,fgl.FLOAT,false,0,0);
+const ftex={};[['fB','blizzard',0],['fH','hell',1]].forEach(([u,b,i])=>{const t=fgl.createTexture();ftex[u]={t,i,b};fgl.activeTexture(fgl.TEXTURE0+i);fgl.bindTexture(fgl.TEXTURE_2D,t);
+ fgl.texParameteri(fgl.TEXTURE_2D,fgl.TEXTURE_WRAP_S,fgl.CLAMP_TO_EDGE);fgl.texParameteri(fgl.TEXTURE_2D,fgl.TEXTURE_WRAP_T,fgl.CLAMP_TO_EDGE);fgl.texParameteri(fgl.TEXTURE_2D,fgl.TEXTURE_MIN_FILTER,fgl.LINEAR);
+ fgl.uniform1i(fgl.getUniformLocation(fpr,u),i)});
+function fxUp(){Object.values(ftex).forEach(({t,i,b})=>{fgl.activeTexture(fgl.TEXTURE0+i);fgl.bindTexture(fgl.TEXTURE_2D,t);fgl.texImage2D(fgl.TEXTURE_2D,0,fgl.RGBA,fgl.RGBA,fgl.UNSIGNED_BYTE,B[b])})}
+function fxDraw(){fgl.viewport(0,0,W,H);fgl.clearColor(0,0,0,0);fgl.clear(fgl.COLOR_BUFFER_BIT);fgl.uniform1f(fgl.getUniformLocation(fpr,'uTime'),time);fgl.uniform1f(fgl.getUniformLocation(fpr,'uStyle'),style);fgl.uniform2f(fgl.getUniformLocation(fpr,'uRes'),W,H);fgl.drawArrays(fgl.TRIANGLES,0,3)}
+function loop(){time=(performance.now()-t0)/1000;draw();requestAnimationFrame(loop)}
+
+// ---------- stamps ----------
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sprite(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),rng(w*7+h*13+Math.random()*1e6|0));return c}
+const SPR={};
+function makeSprites(){
+ const INK='#45301a',PAPER='#e8d9b5';
+ SPR.tree=[[],[]];SPR.pine=[[],[]];SPR.mount=[[],[]];
+ for(let v=0;v<8;v++){
+  SPR.tree[0].push(sprite(26,28,(x,r)=>{x.fillStyle='rgba(20,30,10,.35)';x.beginPath();x.ellipse(15,23,9,4,0,0,7);x.fill();
+   const blobs=[[9,13,6.5],[17,13,6.5],[13,8,7]].map(([a,b,s])=>[a+(r()-.5)*2,b+(r()-.5)*2,s*(.85+r()*.3)]);
+   const hue=85+r()*30,l=17+r()*7;
+   blobs.forEach(([a,b,s])=>{const g=x.createRadialGradient(a-2,b-3,1,a,b,s);g.addColorStop(0,`hsl(${hue},32%,${l+16}%)`);g.addColorStop(1,`hsl(${hue+10},38%,${l}%)`);x.fillStyle=g;x.strokeStyle='rgba(15,25,10,.8)';x.lineWidth=1;x.beginPath();x.arc(a,b,s,0,7);x.fill();x.stroke()});
+   blobs.forEach(([a,b,s])=>{const g=x.createRadialGradient(a-2,b-3,1,a,b,s);g.addColorStop(0,`hsl(${hue},32%,${l+16}%)`);g.addColorStop(1,`hsl(${hue+10},38%,${l}%)`);x.fillStyle=g;x.beginPath();x.arc(a,b,s-1,0,7);x.fill()})}));
+  SPR.tree[1].push(sprite(24,28,(x,r)=>{x.strokeStyle=INK;x.fillStyle=PAPER;x.lineWidth=1.2;x.beginPath();x.moveTo(12,26);x.lineTo(12,16);x.stroke();
+   x.beginPath();const cx=12,cy=11,R=7+r()*1.5;for(let i=0;i<=10;i++){const a=i/10*Math.PI*2,rr=R*(.85+r()*.25);x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.9)}x.closePath();x.fill();x.stroke();
+   x.beginPath();x.moveTo(cx+2,cy+1);x.lineTo(cx+5,cy+4);x.moveTo(cx+4,cy-2);x.lineTo(cx+6,cy+1);x.stroke()}));
+  SPR.pine[0].push(sprite(22,32,(x,r)=>{x.fillStyle='rgba(20,30,20,.35)';x.beginPath();x.ellipse(13,28,7,3,0,0,7);x.fill();
+   for(let k=0;k<3;k++){const y=8+k*6,w=5+k*2.6;x.fillStyle=`hsl(${150+r()*15},35%,${18+k*3}%)`;x.strokeStyle='#0e1d16';x.beginPath();x.moveTo(11,y-6);x.lineTo(11+w,y+5);x.lineTo(11-w,y+5);x.closePath();x.fill();x.stroke();
+    x.fillStyle='rgba(240,248,255,.85)';x.beginPath();x.moveTo(11,y-6);x.lineTo(11+w*.45,y-.5);x.lineTo(11-w*.3,y);x.closePath();x.fill()}}));
+  SPR.pine[1].push(sprite(20,30,(x,r)=>{x.strokeStyle=INK;x.fillStyle=PAPER;x.lineWidth=1.1;x.beginPath();x.moveTo(10,2);x.lineTo(17,24);x.lineTo(3,24);x.closePath();x.fill();x.stroke();x.beginPath();x.moveTo(10,24);x.lineTo(10,29);x.stroke()}));
+  const mw=70,mh=56;
+  SPR.mount[0].push(sprite(mw,mh,(x,r)=>{const px=30+r()*12,py=5+r()*6,vx=px+(r()-.5)*10,L=[4,mh-6],R=[mw-4,mh-6];
+   x.fillStyle='rgba(30,25,15,.35)';x.beginPath();x.ellipse(mw/2+5,mh-6,mw/2-2,6,0,0,7);x.fill();
+   const ls=[L,[L[0]+12,mh-20-r()*8],[px-8,py+12],[px,py]],rs=[[px,py],[px+9,py+14],[R[0]-10,mh-22-r()*6],R];
+   x.beginPath();ls.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.lineTo(vx,mh-6);x.closePath();const g=x.createLinearGradient(0,py,0,mh);g.addColorStop(0,'#d6c9a8');g.addColorStop(1,'#9c8b66');x.fillStyle=g;x.fill();
+   x.beginPath();x.moveTo(px,py);rs.forEach(([a,b])=>x.lineTo(a,b));x.lineTo(vx,mh-6);x.closePath();const g2=x.createLinearGradient(0,py,0,mh);g2.addColorStop(0,'#8a7a5e');g2.addColorStop(1,'#5b4d38');x.fillStyle=g2;x.fill();
+   x.fillStyle='rgba(250,250,255,.9)';x.beginPath();x.moveTo(px,py);x.lineTo(px-7,py+9);x.lineTo(px-2,py+7);x.lineTo(px+2,py+11);x.lineTo(px+7,py+10);x.closePath();x.fill();
+   x.strokeStyle='rgba(50,38,25,.6)';x.lineWidth=1;for(let k=0;k<3;k++){x.beginPath();const sx=px+(r()-.2)*8;x.moveTo(sx,py+12+k*6);x.lineTo(sx+6+r()*6,mh-10-r()*8);x.stroke()}
+   x.strokeStyle='#3a2e20';x.lineWidth=1.6;x.beginPath();[...ls,...rs.slice(1)].forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}));
+  SPR.mount[1].push(sprite(mw,mh,(x,r)=>{const px=30+r()*12,py=6+r()*6;const pts=[[4,mh-6],[16,mh-22-r()*6],[px-7,py+10],[px,py],[px+9,py+13],[mw-14,mh-24],[mw-4,mh-6]];
+   x.fillStyle=PAPER;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();
+   x.strokeStyle=INK;x.lineWidth=1;x.save();x.clip();for(let k=-10;k<40;k+=3.2){x.beginPath();x.moveTo(px+2+k*.2,py+k);x.lineTo(px+30,py+k+14);x.stroke()}x.restore();
+   x.fillStyle=PAPER;x.beginPath();x.moveTo(4,mh-6);x.lineTo(px,py);x.lineTo(px-2+r()*4,mh-6);x.closePath();x.fill();
+   x.lineWidth=1.6;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}));
+ }
+}
+let stampCache=null;
+function rebuildStamps(){
+ const get=c=>c.getContext('2d').getImageData(0,0,MW,MH).data;
+ const L=get(B.l1),F=get(M.forest),Mo=get(M.mount),S=get(B.snow),D=get(B.desert);
+ const at=(d,x,y)=>d[((Math.min(MH-1,y|0))*MW+Math.min(MW-1,x|0))*4]/255;
+ const list=[];
+ const scat=(cell,mask,kind)=>{for(let gy=0;gy<H/cell;gy++)for(let gx=0;gx<W/cell;gx++){const r=rng(gx*73856093^gy*19349663^cell*83492791^seed);
+   const x=(gx+r())*cell,y=(gy+r())*cell,mx=x/K,my=y/K;const m=at(mask,mx,my),l=at(L,mx,my);
+   if(l<.64||r()>m*1.15)continue;list.push({kind,x,y,v:r(),m,snow:at(S,mx,my),des:at(D,mx,my)})}};
+ scat(10,F,'tree');scat(26,Mo,'mount');
+ list.sort((a,b)=>a.y-b.y);stampCache=list;drawStamps()}
+function drawStamps(){const x=$('ov').getContext('2d');x.clearRect(0,0,W,H);if(!stampCache)return;
+ for(const s of stampCache){const vi=(s.v*8)|0;
+  if(s.kind==='tree'){const conifer=s.snow>.4||(s.v>.8);const sp=(conifer?SPR.pine:SPR.tree)[style][vi];const sc=.85+s.m*.35;x.drawImage(sp,s.x-sp.width*sc/2,s.y-sp.height*sc,sp.width*sc,sp.height*sc)}
+  else{const sp=SPR.mount[style][vi];const sc=.8+s.m*.6;if(!style&&s.des>.5){x.filter='sepia(.6) saturate(1.4) hue-rotate(-8deg)'}x.drawImage(sp,s.x-sp.width*sc/2,s.y-sp.height*sc*.9,sp.width*sc,sp.height*sc);x.filter='none'}}}
+
+// ---------- painting ----------
+const hist=[];
+function snap(){hist.push(LAYERS.map(l=>M[l].getContext('2d').getImageData(0,0,MW,MH)));if(hist.length>25)hist.shift()}
+$('undo').onclick=()=>{const s=hist.pop();if(!s)return;LAYERS.forEach((l,i)=>M[l].getContext('2d').putImageData(s[i],0,0));full()};
+$('clear').onclick=()=>{snap();LAYERS.forEach(l=>{const x=M[l].getContext('2d');x.fillStyle='#000';x.fillRect(0,0,MW,MH)});full()};
+function dab(mx,my){const target=brush==='sea'?'land':brush;const white=brush==='sea'?erase:!erase;const x=M[target].getContext('2d');
+ const r=+$('size').value/K/2,a=(+$('dens').value/100);const g=x.createRadialGradient(mx,my,0,mx,my,r);
+ const c=white?'255,255,255':'0,0,0';const fa=(brush==='land'||brush==='sea')?.9:a*.6;g.addColorStop(0,`rgba(${c},${fa})`);g.addColorStop(.6,`rgba(${c},${fa*.8})`);g.addColorStop(1,`rgba(${c},0)`);
+ x.fillStyle=g;x.beginPath();x.arc(mx,my,r,0,7);x.fill()}
+let down=false,last=null,pend=false;
+const wrap=$('wrap');
+function pos(e){const b=wrap.getBoundingClientRect();return[(e.clientX-b.left)/b.width*MW,(e.clientY-b.top)/b.height*MH]}
+wrap.onpointerdown=e=>{down=true;snap();wrap.setPointerCapture(e.pointerId);last=pos(e);dab(...last);sched()};
+wrap.onpointermove=e=>{const b=wrap.getBoundingClientRect(),cu=$('cursor');const d=+$('size').value*b.width/W;cu.style.width=cu.style.height=d+'px';cu.style.left=(e.clientX-b.left)+'px';cu.style.top=(e.clientY-b.top)+'px';
+ if(!down)return;const p=pos(e);const r=+$('size').value/K/2,dist=Math.hypot(p[0]-last[0],p[1]-last[1]),st=Math.max(1,r/4);for(let t=st;t<=dist;t+=st){dab(last[0]+(p[0]-last[0])*t/dist,last[1]+(p[1]-last[1])*t/dist)}if(dist>=st)last=p;sched()};
+wrap.onpointerup=()=>{down=false;full()};
+function sched(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;rebuildFields();draw()})}
+function full(){rebuildFields();draw();rebuildStamps()}
+
+// ---------- generator ----------
+function hs(x,y){let a=Math.sin(x*127.1+y*311.7+seed*.13)*43758.5453;return a-Math.floor(a)}
+function vnj(x,y){const ix=Math.floor(x),iy=Math.floor(y);let fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const a=hs(ix,iy),b=hs(ix+1,iy),c=hs(ix,iy+1),d=hs(ix+1,iy+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
+function fbmj(x,y,o=6){let s=0,a=.5;for(let i=0;i<o;i++){s+=a*vnj(x,y);x=x*2.03+17.1;y=y*2.03+17.1;a*=.5}return s}
+const sm=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+$('gen').onclick=()=>{snap();seed=Math.random()*1000|0;const ims={};LAYERS.forEach(l=>ims[l]=M[l].getContext('2d').createImageData(MW,MH));
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const u=x/MW,v=y/MH,i=(y*MW+x)*4;
+  const dx=Math.abs(u-.5)*2,dy=Math.abs(v-.5)*2,edge=Math.pow(Math.max(dx,dy),3);
+  const e=fbmj(u*3.2+seed,v*2.2+seed*.7)-edge*.38+.07;const T=.46;
+  const land=e>T?1:0;const ridge=1-Math.abs(fbmj(u*7+40,v*7+11,4)-.5)*2;
+  const mount=land*sm(T+.08,T+.18,e)*sm(.62,.8,ridge);
+  const moist=fbmj(u*4+50,v*4+20,4);const lat=Math.abs(v-.5)*2;
+  const snow=land*sm(.72,.8,lat+(fbmj(u*6,v*6,3)-.5)*.2);const desert=land*(1-snow)*sm(.44,.36,moist)*sm(.6,.4,lat);
+  const forest=land*(1-mount)*sm(.5,.62,moist)*(1-desert);
+  const set=(l,val)=>{const c=Math.round(val*255);ims[l].data[i]=ims[l].data[i+1]=ims[l].data[i+2]=c;ims[l].data[i+3]=255};
+  set('land',land);set('mount',mount);set('snow',snow);set('desert',desert);set('forest',forest);set('blizzard',snow*sm(.4,.6,fbmj(u*5+9,v*5,3)));set('hell',0)}
+ LAYERS.forEach(l=>M[l].getContext('2d').putImageData(ims[l],0,0));full()};
+
+function fit(){const s=Math.min(($('stage').clientWidth-24)/W,($('stage').clientHeight-24)/H);wrap.style.width=W*s+'px';wrap.style.height=H*s+'px'}
+window.onresize=fit;fit();sync();makeSprites();
+Promise.all(loads).then(()=>{$('gen').onclick();hist.length=0;loop()});
+</script></body></html>

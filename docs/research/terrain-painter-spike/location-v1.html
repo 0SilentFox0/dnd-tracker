@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><title>Локація (спайк)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#15171b;--panel:#1f2329;--fg:#e6e2d8;--mut:#9a958a;--acc:#c9a45a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px system-ui}
+#ui{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 14px;background:var(--panel)}
+#ui label{color:var(--mut);display:flex;align-items:center;gap:6px}
+select,input[type=text],button{background:#2b3038;color:var(--fg);border:1px solid #3a404a;border-radius:6px;padding:6px 9px;font:inherit}
+button{cursor:pointer}button.on{border-color:var(--acc);color:var(--acc)}
+input[type=text]{width:110px}
+#stage{padding:12px;display:flex;justify-content:center}
+canvas{max-width:100%;height:auto;box-shadow:0 10px 40px #000a}
+</style></head><body>
+<div id="ui">
+<label>Тип <select id="type"><option value="village">Село</option><option value="town">Містечко</option><option value="city">Місто</option></select></label>
+<label>Seed <input type="text" id="seed" value="alpha"></label>
+<button id="gen">Згенерувати</button>
+<label><input type="checkbox" id="wall" checked> стіни</label>
+<label><input type="checkbox" id="river" checked> річка</label>
+<label><input type="checkbox" id="coast"> узбережжя</label>
+<label>Стиль <select id="style"><option value="c">Кольоровий</option><option value="p">Пергамент</option></select></label>
+</div>
+<div id="stage"><canvas id="cv"></canvas></div>
+<script>
+const W=1400,H=1000;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');cv.width=W;cv.height=H;
+const TAU=Math.PI*2;
+
+/* ---------- rng / noise ---------- */
+function hashSeed(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507)^Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeNoise(r){const P=new Float32Array(4096);for(let i=0;i<4096;i++)P[i]=r();const sm=t=>t*t*(3-2*t);
+  const n=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi);const g=(a,b)=>P[((b&63)<<6)|(a&63)];return(g(xi,yi)*(1-fx)+g(xi+1,yi)*fx)*(1-fy)+(g(xi,yi+1)*(1-fx)+g(xi+1,yi+1)*fx)*fy};
+  n.fbm=(x,y,o=4)=>{let a=.5,s=0,f=1,t=0;for(let i=0;i<o;i++){s+=a*n(x*f,y*f);t+=a;a*=.5;f*=2}return s/t};return n}
+
+/* ---------- geometry ---------- */
+const area=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
+const orient=p=>area(p)<0?p.slice().reverse():p;
+function centroid(p){let x=0,y=0;for(const q of p){x+=q[0];y+=q[1]}return[x/p.length,y/p.length]}
+function clipHalf(poly,nx,ny,c){const out=[];const n=poly.length;for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n];const da=nx*a[0]+ny*a[1]-c,db=nx*b[0]+ny*b[1]-c;if(da<=0)out.push(a);if((da<0&&db>0)||(da>0&&db<0)){const t=da/(da-db);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return out}
+function insetConvex(poly,d){poly=orient(poly);let out=poly;const n=poly.length;for(let i=0;i<n&&out.length>=3;i++){const a=poly[i],b=poly[(i+1)%n];const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ex=(b[0]-a[0])/l,ey=(b[1]-a[1])/l;const nx=-ey,ny=ex;out=clipHalf(out,-nx,-ny,-(nx*a[0]+ny*a[1])-d)}return out.length>=3?out:null}
+function pip(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function bbox(p){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}return[x0,y0,x1,y1]}
+function longestEdge(p){let b=0,bi=0;for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length];const l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l>b){b=l;bi=i}}return bi}
+function rectCorners(b,pad=0){const ca=Math.cos(b.a),sa=Math.sin(b.a),hw=b.w/2+pad,hh=b.h/2+pad;return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>[b.x+x*ca-y*sa,b.y+x*sa+y*ca])}
+function distPoly(pts,x,y){let best=1e9;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const dx=b[0]-a[0],dy=b[1]-a[1];const l2=dx*dx+dy*dy||1;let t=((x-a[0])*dx+(y-a[1])*dy)/l2;t=Math.max(0,Math.min(1,t));const d=Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t);if(d<best)best=d}return best}
+function segInt(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]];const den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-9)return null;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;if(t<0||t>1||u<0||u>1)return null;return{x:a[0]+r[0]*t,y:a[1]+r[1]*t,t,u}}
+function catmull(pts,step=8){const out=[];const n=pts.length;for(let i=0;i<n-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(n-1,i+2)];const L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);const k=Math.max(2,Math.ceil(L/step));for(let j=0;j<k;j++){const t=j/k,t2=t*t,t3=t2*t;out.push([0,1].map(d=>.5*((2*p1[d])+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3)))}}out.push(pts[n-1]);return out}
+
+/* ---------- textures ---------- */
+function loadImg(src,tries=4){return new Promise(res=>{let n=0;const go=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>{if(++n<tries)setTimeout(go,250*n);else res(null)};im.src=src+(n?`?r=${n}`:'')};go()})}
+const TEX={};
+async function ensureTex(){if(TEX.ready)return;const names=['savanna-grass-1','jungle-floor-2','sea-floor-1'];const ims=await Promise.all(names.map(n=>loadImg(`tex/${n}.webp`)));names.forEach((n,i)=>TEX[n]=ims[i]);TEX.ready=true}
+
+/* ---------- build the model ---------- */
+function build(o){
+  const R=mulberry(hashSeed(o.seed+'|'+o.type));const N=makeNoise(R);
+  const rr=(a,b)=>a+(b-a)*R(),pick=a=>a[Math.floor(R()*a.length)],ri=(a,b)=>Math.floor(rr(a,b+1));
+  const isV=o.type==='village',isC=o.type==='city';
+  const M={o,type:o.type,roads:[],houses:[],yards:[],lots:[],fields:[],trees:[],ponds:[],bridges:[],towers:[],gates:[],decor:[],river:null,coast:null,wall:null,wards:[],hedges:[],cells:[],special:[],plazas:[],cityPoly:null,name:''};
+  M.biome=R()<.7?'savanna-grass-1':'jungle-floor-2';
+  let cx=W/2+rr(-40,40),cy=H/2+rr(-30,30);
+
+  /* occupancy grid */
+  const GS=2,GW=W/GS,GH=H/GS,G=new Uint8Array(GW*GH);
+  const blocked=(x,y)=>x<4||y<4||x>=W-4||y>=H-4?true:G[((y/GS)|0)*GW+((x/GS)|0)]>0;
+  const markCircle=(x,y,r)=>{for(let j=Math.max(0,((y-r)/GS)|0);j<=Math.min(GH-1,((y+r)/GS)|0);j++)for(let i=Math.max(0,((x-r)/GS)|0);i<=Math.min(GW-1,((x+r)/GS)|0);i++){const dx=i*GS+1-x,dy=j*GS+1-y;if(dx*dx+dy*dy<=r*r)G[j*GW+i]=1}};
+  const markLine=(pts,w)=>{const r=w/2;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const k=Math.max(1,Math.ceil(L/2));for(let j=0;j<=k;j++)markCircle(a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k,r)}};
+  const markPoly=p=>{const[x0,y0,x1,y1]=bbox(p);for(let j=Math.max(0,(y0/GS)|0);j<=Math.min(GH-1,(y1/GS)|0);j++)for(let i=Math.max(0,(x0/GS)|0);i<=Math.min(GW-1,(x1/GS)|0);i++)if(pip(p,i*GS+1,j*GS+1))G[j*GW+i]=1};
+  const polyFree=(p,step=GS*2)=>{const[x0,y0,x1,y1]=bbox(p);for(let y=y0;y<=y1;y+=step)for(let x=x0;x<=x1;x+=step)if(pip(p,x,y)&&blocked(x,y))return false;const c=centroid(p);for(const q of p){if(blocked(q[0]*.92+c[0]*.08,q[1]*.92+c[1]*.08))return false}return true};
+
+  /* coast */
+  let side=0,coastV=()=>-1e9,toLocal,toWorld;
+  if(o.coast){
+    side=ri(0,3);const len=side%2?H:W;const base=rr(120,170),amp=rr(50,90),off=rr(0,50);
+    coastV=u=>base+amp*(N.fbm(u/240+off,1.7,4)-.5)*2+30*(N.fbm(u/70+off,9.1,2)-.5);
+    toLocal=(x,y)=>side===0?[x,y]:side===1?[y,W-x]:side===2?[x,H-y]:[y,x];
+    toWorld=(u,v)=>side===0?[u,v]:side===1?[W-v,u]:side===2?[u,H-v]:[v,u];
+    const pts=[];for(let u=-60;u<=len+60;u+=10)pts.push(toWorld(u,coastV(u)));
+    M.coast={pts,side,toLocal,toWorld,len,coastV};
+    const away=[[0,1],[-1,0],[0,-1],[1,0]][side];const push=isV?60:isC?120:90;cx+=away[0]*push;cy+=away[1]*push;
+  }
+  const inCoast=(x,y)=>{if(!o.coast)return false;const[u,v]=toLocal(x,y);return v<coastV(u)};
+  if(o.coast){for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)if(inCoast(i*GS,j*GS)){G[j*GW+i]=1}}
+  // widen coast margin
+  if(o.coast){const g2=G.slice();for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){if(g2[j*GW+i]){for(let dj=-4;dj<=4;dj++)for(let di=-4;di<=4;di++){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GW&&b<GH)G[b*GW+a]=1}}}}
+
+  /* river */
+  const Rw=isV?58:isC?400:310; // wall radius (used for layout)
+  if(o.river){
+    const rw=isV?26:isC?40:34;
+    let ang;
+    if(o.coast){const aw=[[0,-1],[1,0],[0,1],[-1,0]][side];ang=Math.atan2(aw[1],aw[0])+rr(-.35,.35)}
+    else ang=rr(0,TAU);
+    const d=[Math.cos(ang),Math.sin(ang)],pn=[-d[1],d[0]];
+    const lat0=(isV?rr(130,190):rr(60,120))*(R()<.5?-1:1);
+    const ctrl=[];const off=rr(0,50),A=isV?170:150;
+    for(let t=-1100;t<=1100;t+=120){const la=lat0+A*(N.fbm(t/340+off,3.3,3)-N.fbm(off,3.3,3))*2;ctrl.push([cx+d[0]*t+pn[0]*la,cy+d[1]*t+pn[1]*la])}
+    const pts=catmull(ctrl,6);M.river={pts,w:rw};
+    markLine(pts,rw+(isV?16:12));
+  }
+  const inRiver=(x,y,m=0)=>M.river&&distPoly(M.river.pts,x,y)<M.river.w/2+m;
+  const inWater=(x,y,m=0)=>inCoast(x,y)||inRiver(x,y,m);
+
+  /* road path integrator */
+  function roadPath(p0,ang,len,bend,seedOff,step=8){const pts=[[p0[0],p0[1]]];let x=p0[0],y=p0[1];for(let s=0;s<len;s+=step){const h=ang+bend*(N.fbm(s/150+seedOff,seedOff*.37+2.2,2)-.5)*2;x+=Math.cos(h)*step;y+=Math.sin(h)*step;if(x<-20||y<-20||x>W+20||y>H+20)break;pts.push([x,y])}return pts}
+
+  /* house factory */
+  const roofSets={
+    thatch:[[40,45,50],[36,40,44],[44,38,52]],
+    terra:[[12,52,42],[18,55,46],[8,48,38],[24,60,48]],
+    slate:[[215,12,42],[205,16,38],[225,10,46]],
+    wood:[[28,38,36],[22,34,32]],
+    teal:[[188,22,38],[170,20,36]],
+  };
+  function roofPick(set){const list=set[Math.floor(R()*set.length)];const[h,s,l]=pick(roofSets[list]);return{hue:h+rr(-4,4),sat:s,lig:l+rr(-3,3)}}
+  const villageSet=['thatch','thatch','terra','wood'],townSet=['terra','terra','slate','wood','teal'],citySet=['terra','slate','slate','teal','wood'];
+
+  function placeAlong(path,op){
+    let acc=0,next=rr(op.sp[0],op.sp[1]),cnt=0;
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i];acc+=Math.hypot(b[0]-a[0],b[1]-a[1]);if(acc<next)continue;acc=0;next=rr(op.sp[0],op.sp[1]);
+      const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+      for(const sd of(R()<.5?[1,-1]:[-1,1])){
+        if(cnt>=op.max)return cnt;if(!op.filter(b[0],b[1]))continue;if(R()>op.prob(b[0],b[1]))continue;
+        const d=rr(op.off[0],op.off[1]);const nx=-Math.sin(ang)*sd,ny=Math.cos(ang)*sd;
+        const big=R()<(op.bigP||.1);
+        let w=rr(op.size[0],op.size[1])*(big?1.3:1),h=rr(op.size[2],op.size[3])*(big?1.15:1);
+        const ja=ang+rr(-.14,.14);
+        const house={x:b[0]+nx*(d+h/2+2),y:b[1]+ny*(d+h/2+2),w,h,a:ja,kind:big&&op.barns?'barn':'house',hip:R()<op.hipP,...roofPick(op.set)};
+        if(house.kind==='barn'){house.hue=24;house.sat=30;house.lig=34}
+        const yard={x:b[0]+nx*(d+(h+16)/2-1),y:b[1]+ny*(d+(h+16)/2-1),w:w+14,h:h+16,a:ja};
+        if(inWater(house.x,house.y,10))continue;
+        const yp=rectCorners(yard);if(!polyFree(yp,3))continue;
+        markPoly(rectCorners(yard,1));house.ht=1;house.chim=R()<.45;
+        M.houses.push(house);if(op.yards)M.yards.push(yard);cnt++;
+      }
+    }
+    return cnt;
+  }
+
+  /* fields */
+  function fieldQuad(x,y,hw,hh,a){const ca=Math.cos(a),sa=Math.sin(a);return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([u,v])=>[x+u*ca-v*sa+rr(-7,7),y+u*sa+v*ca+rr(-7,7)])}
+  function placeFields(count,rmin,rmax,avoidPoly){
+    let tries=0,placed=0;
+    while(placed<count&&tries<count*60){tries++;const ang=rr(0,TAU),dist=rr(rmin,rmax);const x=cx+Math.cos(ang)*dist*1.25,y=cy+Math.sin(ang)*dist;
+      if(x<30||y<30||x>W-30||y>H-30)continue;if(avoidPoly&&pip(avoidPoly,x,y))continue;
+      const a=N.fbm(x/380+5,y/380,2)*Math.PI*2;const q=fieldQuad(x,y,rr(48,92),rr(34,60),a);
+      if(avoidPoly&&q.some(p=>pip(avoidPoly,p[0],p[1])))continue;
+      if(!polyFree(q,5))continue;markPoly(q);
+      const kind=pick(['plough','wheat','wheat','green','green','flax']);
+      M.fields.push({poly:q,a:a+rr(-.08,.08),kind,hay:kind==='wheat'&&R()<.6});placed++}
+  }
+
+  /* ---------------- VILLAGE ---------------- */
+  if(isV){
+    const th=rr(0,TAU);
+    const f=roadPath([cx,cy],th,820,.9,rr(0,40)),b=roadPath([cx,cy],th+Math.PI,820,.9,rr(0,40));
+    const main=b.slice().reverse().concat(f.slice(1));
+    M.roads.push({pts:main,w:15,kind:'dirt'});markLine(main,15);
+    const branches=[];
+    const nb=ri(3,4);
+    for(let k=0;k<nb;k++){
+      const idx=Math.floor(main.length*(.3+.4*(k+R()*.6)/nb));const p=main[idx];const q=main[Math.min(main.length-1,idx+2)];
+      const t=Math.atan2(q[1]-p[1],q[0]-p[0]);const dir=t+(k%2?1:-1)*(Math.PI/2+rr(-.5,.5));
+      const path=roadPath(p,dir,rr(160,300),1.2,rr(0,40));if(path.length>8){branches.push(path);M.roads.push({pts:path,w:11,kind:'dirt'});markLine(path,11)}
+    }
+    // green + well at centre
+    markCircle(cx,cy,26);M.decor.push({t:'well',x:cx,y:cy});
+    // bridges where roads cross river
+    const roadsAll=[main,...branches];
+    // church
+    let churchPlaced=false;
+    for(let tries=0;tries<80&&!churchPlaced;tries++){
+      const idx=Math.floor(main.length/2)+ri(-10,10);const p=main[idx],q=main[idx+1];const a=Math.atan2(q[1]-p[1],q[0]-p[0]);const sd=R()<.5?1:-1;
+      const x=p[0]-Math.sin(a)*sd*(rr(45,60)),y=p[1]+Math.cos(a)*sd*(rr(45,60));
+      const ch={x,y,w:46,h:24,a:a+rr(-.1,.1),kind:'church',hip:false,hue:30,sat:6,lig:50,ht:1.5};
+      const yard={x,y,w:70,h:56,a:ch.a};
+      if(!polyFree(rectCorners(yard),3)||inWater(x,y,16))continue;
+      markPoly(rectCorners(yard,1));M.houses.push(ch);M.yards.push({...yard,churchyard:true});churchPlaced=true;
+      M.trees.push({x:x+Math.cos(ch.a+1.6)*28,y:y+Math.sin(ch.a+1.6)*28,r:9,v:0});
+    }
+    // houses
+    let total=0;
+    const order=roadsAll.slice();
+    for(const path of order){
+      total+=placeAlong(path,{sp:[24,38],off:[11,15],size:[30,44,20,28],prob:(x,y)=>Math.max(.3,Math.min(1,1.35-Math.hypot(x-cx,y-cy)/360)),max:40-total,filter:(x,y)=>Math.hypot(x-cx,y-cy)<430,set:villageSet,hipP:.2,bigP:.1,barns:true,yards:true});
+    }
+    // mill by the river
+    // fields
+    placeFields(ri(10,14),170,470,null);
+    // pond
+    for(let t=0;t<60;t++){const a=rr(0,TAU),d=rr(120,260);const x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.8;const r=rr(22,36);const poly=[];for(let k=0;k<16;k++){const aa=k/16*TAU;const rad=r*(.75+.5*N(Math.cos(aa)*1.3+x*.01,Math.sin(aa)*1.3+y*.01));poly.push([x+Math.cos(aa)*rad*1.3,y+Math.sin(aa)*rad])}
+      if(!polyFree(poly,3))continue;markPoly(insetConvex(poly,-8)||poly);M.ponds.push(poly);break}
+    // bridges
+    for(const path of roadsAll)bridgesFor(path,13);
+  }
+
+  /* ---------------- TOWN / CITY ---------------- */
+  let wallPoly=null,innerPoly=null,gateIdx=[];
+  if(!isV){
+    const NW=isC?30:26;const wr=Array.from({length:NW},(_,k)=>{const a=k/NW*TAU;return Rw*(.9+.2*(N.fbm(Math.cos(a)*.9+7,Math.sin(a)*.9+7,2)-.25)*1.6)});
+    // smooth radii
+    const wr2=wr.map((v,i)=>(wr[(i+NW-1)%NW]+v*2+wr[(i+1)%NW])/4);
+    wallPoly=wr2.map((r,k)=>{const a=k/NW*TAU;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]});
+    innerPoly=wr2.map((r,k)=>{const a=k/NW*TAU;const rr2=r-(o.wall?15:4);return[cx+Math.cos(a)*rr2,cy+Math.sin(a)*rr2]});
+    M.cityPoly=wallPoly;
+    // sites
+    const rings=isC?[[7,.27],[13,.54],[19,.78],[25,.97]]:[[6,.34],[11,.68],[15,.97]];
+    let sites=[[cx,cy]];const ringOf=[0];
+    rings.forEach(([n,rf],ri_)=>{const off=rr(0,TAU);for(let k=0;k<n;k++){const a=off+k/n*TAU+rr(-.12,.12);const r=Rw*rf*rr(.9,1.06);sites.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);ringOf.push(ri_+1)}});
+    const cellsFor=s=>s.map((si,i)=>{let c=innerPoly;for(let j=0;j<s.length&&c.length>2;j++){if(j===i)continue;const sj=s[j];const nx=sj[0]-si[0],ny=sj[1]-si[1];c=clipHalf(c,nx,ny,nx*(si[0]+sj[0])/2+ny*(si[1]+sj[1])/2)}return c});
+    let cells=cellsFor(sites);
+    for(let it=0;it<2;it++){sites=sites.map((s,i)=>i===0||cells[i].length<3?s:centroid(cells[i]));cells=cellsFor(sites)}
+    // gates & main roads
+    const ng=isC?4:3;const g0=ri(0,NW-1);for(let k=0;k<ng;k++)gateIdx.push((g0+Math.round(k*NW/ng)+ri(-1,1)+NW)%NW);
+    const outsideRoads=[];
+    gateIdx.forEach((gi,k)=>{
+      const gp=wallPoly[gi];const a0=Math.atan2(gp[1]-cy,gp[0]-cx);
+      const nxs=catmull([[cx,cy],...[.25,.5,.75].map(t=>{const px=cx+(gp[0]-cx)*t,py=cy+(gp[1]-cy)*t;const nn=(N.fbm(px/90+k*3,py/90,2)-.5)*(isC?90:70);return[px-Math.sin(a0)*nn,py+Math.cos(a0)*nn]}),gp],6);
+      const ext=roadPath(gp,a0+rr(-.15,.15),900,.7,rr(0,40));
+      M.roads.push({pts:nxs,w:isC?16:14,kind:'street'});M.roads.push({pts:ext,w:11,kind:'dirt',outside:true});
+      M.gates.push({x:gp[0],y:gp[1],a:a0,path:nxs,ext});
+      markLine(nxs,isC?18:15);markLine(ext,12);outsideRoads.push(ext);
+    });
+    // cell classification
+    const idxs=cells.map((c,i)=>i).filter(i=>i>0&&cells[i].length>=3);
+    const areaOf=i=>Math.abs(area(cells[i]));
+    const dry=i=>{const cc=centroid(cells[i]);return(!M.river||distPoly(M.river.pts,...cc)>M.river.w/2+45)&&M.roads.every(r=>r.kind!=='street'||distPoly(r.pts,...cc)>55)};const ring12=idxs.filter(i=>ringOf[i]<=2&&dry(i));
+    const tempI=ring12.length?ring12.slice().sort((a,b)=>areaOf(b)-areaOf(a))[Math.min(1,ring12.length-1)]:-1;
+    const outer=idxs.filter(i=>ringOf[i]===rings.length&&dry(i));
+    const castleI=outer.slice().sort((a,b)=>areaOf(b)-areaOf(a))[0];
+    // plaza
+    {const c=insetConvex(cells[0],8);if(c){M.plazas.push(c);markPoly(c)}}
+    const wardSet=isC?citySet:townSet;
+    cells.forEach((cell,i)=>{
+      if(i===0||cell.length<3)return;
+      if(i===tempI)return special_temple(cell);
+      if(i===castleI)return special_castle(cell);
+      const ringN=ringOf[i];
+      if(ringN>=2&&R()<.08){const p=insetConvex(cell,5);if(p){M.lots.push({poly:p,kind:'park'});parkTrees(p)}return}
+      const inner=insetConvex(cell,ringN===0?9:4.5);if(!inner||Math.abs(area(inner))<260)return;
+      const minA=ringN<=1?(isC?620:720):ringN===2?460:ringN===3?380:340;
+      const wardHue=pick(wardSet);const lotTone=rr(-.08,.08);
+      M.lots.push({poly:inner,kind:'ward',tone:lotTone});
+      splitLots(inner,minA).forEach(leaf=>{M.dbg=M.dbg||{leaf:0,e:0,ip:0,rc:0,sz:0,bl:0};M.dbg.leaf++;
+        const lp=leaf;M.lots.push({poly:lp,kind:'lot',tone:lotTone+rr(-.05,.05)});
+        if(R()<.05){M.dbg.e++;return}
+        const ip=insetConvex(lp,1.6);if(!ip){M.dbg.ip++;return}
+        const rc=rectFromPoly(ip);if(!rc){M.dbg.rc++;return}
+        if(rc.w<10||rc.h<7.5){M.dbg.sz++;return}
+        rc.w=Math.min(rc.w,48);rc.h=Math.min(rc.h,30);
+        const pts=[[rc.x,rc.y],...rectCorners(rc,0).map(q=>[q[0]*.8+rc.x*.2,q[1]*.8+rc.y*.2])];
+        if(pts.some((q,k)=>blocked(q[0],q[1]))){M.dbg.bl++;return}
+        markPoly(rectCorners(rc,-1.5));
+        const set=R()<.62?[wardHue]:[pick(wardSet)];
+        M.houses.push({...rc,kind:'house',hip:R()<.3,ht:ringN<=1?1.2:1,chim:R()<.4,...roofPick(set)});
+      });
+    });
+    M.cells=cells;
+
+    // outskirts
+    if(true){
+      const roadsOutside=outsideRoads;
+      for(const ext of roadsOutside)placeAlong(ext,{sp:[34,60],off:[11,16],size:[22,32,16,22],prob:(x,y)=>Math.max(.1,.85-(Math.hypot(x-cx,y-cy)-Rw)/260),max:isC?10:7,filter:(x,y)=>{const d=Math.hypot(x-cx,y-cy);return d>Rw*1.06&&d<Rw*1.9},set:wardSet,hipP:.25,bigP:.1,barns:true,yards:true});
+      placeFields(isC?12:11,Rw*1.1,Rw*1.9,wallPoly);
+    }
+    // bridges
+    for(const r of M.roads)if(r.kind==='street')bridgesFor(r.pts,r.w);
+    // extra bridges inside the walls
+    if(M.river){let acc=0,last=null;const P=M.river.pts;for(let i=2;i<P.length-2;i++){acc+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);const d=Math.hypot(P[i][0]-cx,P[i][1]-cy);if(d>Rw*.9)continue;if(acc<150)continue;acc=0;
+      if(M.bridges.some(b=>Math.hypot(b.x-P[i][0],b.y-P[i][1])<90))continue;
+      const a=Math.atan2(P[i+1][1]-P[i-1][1],P[i+1][0]-P[i-1][0])+Math.PI/2;M.bridges.push({x:P[i][0],y:P[i][1],a,w:9,l:M.river.w+22})}}
+  }
+
+  /* ---------- helpers using closures ---------- */
+  function bridgesFor(path,w){if(!M.river)return;const P=M.river.pts;let found=0;
+    for(let i=1;i<path.length&&found<2;i++){for(let j=1;j<P.length;j++){const h=segInt(path[i-1],path[i],P[j-1],P[j]);if(h){const a=Math.atan2(path[i][1]-path[i-1][1],path[i][0]-path[i-1][0]);M.bridges.push({x:h.x,y:h.y,a,w:w*.75+4,l:M.river.w+24});found++;break}}}}
+  function splitLots(poly,minA){const out=[];const rec=(p,d)=>{const a=Math.abs(area(p));if(a<minA*(1.15+R()*.9)||d>7){out.push(p);return}
+      const ei=longestEdge(p);const A=p[ei],B=p[(ei+1)%p.length];const el=Math.hypot(B[0]-A[0],B[1]-A[1]);const t=.38+.24*R();const m=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];
+      const ea=Math.atan2(B[1]-A[1],B[0]-A[0])+rr(-.28,.28);const nx=Math.cos(ea),ny=Math.sin(ea);const c=nx*m[0]+ny*m[1];
+      const p1=clipHalf(p,nx,ny,c),p2=clipHalf(p,-nx,-ny,-c);let ok=0;for(const q of[p1,p2]){if(q.length>=3&&Math.abs(area(q))>minA*.5){rec(q,d+1);ok++}}if(!ok)out.push(p)};rec(poly,0);return out}
+  function rectFromPoly(poly){const ei=longestEdge(poly);const A=poly[ei],B=poly[(ei+1)%poly.length];let ang=Math.atan2(B[1]-A[1],B[0]-A[0]);const ca=Math.cos(ang),sa=Math.sin(ang);
+    let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const q of poly){const u=(q[0]-A[0])*ca+(q[1]-A[1])*sa,v=-(q[0]-A[0])*sa+(q[1]-A[1])*ca;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+    const cc=centroid(poly);const cu=(cc[0]-A[0])*ca+(cc[1]-A[1])*sa,cv=-(cc[0]-A[0])*sa+(cc[1]-A[1])*ca;
+    let s=rr(.9,1.0);const w0=2*Math.min(cu-u0,u1-cu),h0=2*Math.min(cv-v0,v1-cv);const x=A[0]+ca*cu-sa*cv,y=A[1]+sa*cu+ca*cv;
+    for(let k=0;k<12;k++){const w=w0*s,h=h0*s;
+      const ok=[[-1,-1],[1,-1],[1,1],[-1,1]].every(([a,b])=>{const lu=a*w/2,lv=b*h/2;return pip(poly,x+ca*lu-sa*lv,y+sa*lu+ca*lv)});
+      if(ok){let r={x,y,w,h,a:ang};if(h>w){r={x,y,w:h,h:w,a:ang+Math.PI/2}}return r}s*=.9}return null}
+  function parkTrees(p,n){const[x0,y0,x1,y1]=bbox(p);const cnt=n||Math.max(4,Math.floor(Math.abs(area(p))/330));let k=0,t=0;while(k<cnt&&t<cnt*20){t++;const x=rr(x0,x1),y=rr(y0,y1);if(!pip(p,x,y))continue;if(!pip(insetConvex(p,5)||p,x,y))continue;if(M.trees.some(q=>Math.hypot(q.x-x,q.y-y)<14))continue;M.trees.push({x,y,r:rr(8,12),v:R()<.1?1:0});k++}}
+  function special_temple(cell){
+    const p=insetConvex(cell,5);if(!p)return;M.lots.push({poly:p,kind:'yard'});markPoly(p);
+    const c=centroid(p);const ei=longestEdge(p);const A=p[ei],B=p[(ei+1)%p.length];const a=Math.atan2(B[1]-A[1],B[0]-A[0]);
+    const hue=pick([[215,10,52],[30,8,58],[200,8,48]]);const base={hue:hue[0],sat:hue[1],lig:hue[2],kind:'church',hip:false};
+    const ca=Math.cos(a),sa=Math.sin(a);
+    M.houses.push({...base,x:c[0],y:c[1],w:64,h:24,a,ht:1.7});
+    M.houses.push({...base,x:c[0]+ca*4,y:c[1]+sa*4,w:50,h:22,a:a+Math.PI/2,ht:1.7});
+    M.houses.push({...base,x:c[0]-ca*40,y:c[1]-sa*40,w:15,h:15,a,hip:true,pyr:true,ht:2.6,sat:14,lig:44,hue:8});
+    for(let k=0;k<12;k++){const q=[rr(-1,1),rr(-1,1)];const x=c[0]+q[0]*55,y=c[1]+q[1]*45;if(!pip(p,x,y))continue;if(Math.hypot(q[0]*55,q[1]*45)<36)continue;M.decor.push({t:'grave',x,y,a:rr(-.2,.2)})}
+    parkTrees(p,Math.max(4,Math.floor(Math.abs(area(p))/900)));
+    // free mid-trees away from church
+    M.trees=M.trees.filter(t=>!(Math.hypot(t.x-c[0],t.y-c[1])<44));
+  }
+  function special_castle(cell){
+    const p=insetConvex(cell,7);if(!p)return;M.lots.push({poly:p,kind:'bailey'});markPoly(p);
+    const c=centroid(p);const ei=longestEdge(p);const A=p[ei],B=p[(ei+1)%p.length];const a=Math.atan2(B[1]-A[1],B[0]-A[0]);
+    M.castle={poly:p,c};
+    p.forEach(q=>M.towers.push({x:q[0],y:q[1],r:8.5,roof:'slate',castle:true}));
+    const k={x:c[0],y:c[1],w:56,h:38,a,kind:'keep',hip:true,hue:215,sat:14,lig:34,ht:2.4,chim:false};M.houses.push(k);
+    rectCorners(k,-3).forEach(q=>M.towers.push({x:q[0],y:q[1],r:7,roof:'slate',ht:2.2,castle:true}));
+    // small buildings in bailey
+    const ip=insetConvex(p,10)||p;let n=0;for(let t=0;t<80&&n<5;t++){const[x0,y0,x1,y1]=bbox(ip);const x=rr(x0,x1),y=rr(y0,y1);const b={x,y,w:rr(16,24),h:rr(11,15),a:a+(R()<.5?0:Math.PI/2),kind:'house',hip:false,ht:1,...roofPick(['slate','wood'])};
+      if(rectCorners(b,2).some(q=>!pip(ip,q[0],q[1])))continue;if(Math.hypot(x-c[0],y-c[1])<42)continue;if(M.houses.some(h=>Math.hypot(h.x-x,h.y-y)<(h.w+b.w)*.5+3))continue;M.houses.push(b);n++}
+  }
+
+  /* ---------- trees ---------- */
+  const inCity=(x,y)=>wallPoly&&pip(wallPoly,x,y);
+  for(let gy=14;gy<H-6;gy+=15)for(let gx=14;gx<W-6;gx+=15){
+    const x=gx+rr(-7,7),y=gy+rr(-7,7);if(blocked(x,y))continue;if(inCity(x,y))continue;
+    const f=N.fbm(x/190+40,y/190+11,3);const dc=Math.hypot(x-cx,y-cy);
+    const thr=isV?.57+Math.max(0,.1-dc/2200):.6;
+    if(!(f+.07*(dc/500)>thr&&R()<.7)&&R()>.012)continue;
+    const r=rr(7,16)*(f>.66?1.12:1);
+    if(blocked(x+r*.4,y)||blocked(x-r*.4,y)||blocked(x,y+r*.4)||blocked(x,y-r*.4))continue;
+    markCircle(x,y,r*.55);M.trees.push({x,y,r,v:R()<.2?1:0});
+  }
+  // village scattered garden trees
+  M.name=cityName(R,o.type);
+  M.center=[cx,cy];M.Rw=Rw;M.wallPoly=wallPoly;M.gateIdx=gateIdx;
+  return M;
+}
+function cityName(R,type){const a=['Верб','Дубов','Кам\'ян','Сріб','Вовч','Лісов','Золот','Мед','Чорн','Біл','Зелен','Грім','Яс','Липов'],b={village:['ичі','івка','поле','яр','брід'],town:['ець','град','сад','горб','дол'],city:['град','бург','поль','гори','міст']}[type];return a[Math.floor(R()*a.length)]+b[Math.floor(R()*b.length)]}
+
+/* ---------- rendering ---------- */
+const STY={
+ c:{ground:'#7b9a49',ink:'#2c2314',
+    dirt:['rgba(86,66,32,.30)','#a68b57','#cdb482','rgba(236,219,170,.65)'],street:['#5f523e','#bfb090'],
+    cityBase:'#b3a483',lot:'#8e9466',yard:'#97ad58',fence:'#6a4d28',plaza:'#cdbf9d',lawn:'#7fa04a',bailey:'#b5a888',
+    water:{bank:'rgba(207,190,140,.85)',edge:'#2a4b5a',deep:'#3c7993',mid:'#58a0b5',light:'#8ccbd5',foam:'#eaf6f2',rip:'rgba(255,255,255,.55)'},
+    wall:['#2d2823','#b4ac9a','#d6cfbe'],stone:'#a89f8d',stoneD:'#4a423a'},
+ p:{ground:'#e8d9b5',ink:'#45301a',
+    dirt:['rgba(69,48,26,.0)','#d9c79c','#e3d3ab','rgba(240,228,198,.0)'],street:['#45301a','#e1d1a8'],
+    cityBase:'#dccba0',lot:'#ecdfbd',yard:'#ece0bf',fence:'#45301a',plaza:'#efe3c3',lawn:'#e3dcb0',bailey:'#e6d8b2',
+    water:{bank:'rgba(0,0,0,0)',edge:'#45301a',deep:'#c9d3c3',mid:'#d4dccb',light:'#e0e5d2',foam:'#45301a',rip:'#45301a'},
+    wall:['#45301a','#f0e4c6','#f6eed6'],stone:'#efe3c3',stoneD:'#45301a'}
+};
+let S=STY.c,STYLE='c';
+const LDIR=[-.55,-.83];
+const hsl=(h,s,l)=>`hsl(${h},${s}%,${Math.max(4,Math.min(96,l))}%)`;
+const smoothPath=(c,pts)=>{c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1])};
+const polyPath=(c,p)=>{c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)c.lineTo(p[i][0],p[i][1]);c.closePath()};
+function strokeLine(c,pts,w,col,alpha=1,cap='round',dash=null){c.save();c.globalAlpha=alpha;c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap=cap;if(dash)c.setLineDash(dash);smoothPath(c,pts);c.stroke();c.restore()}
+function hatchPoly(c,poly,ang,sp,col,lw=.8,alpha=.6){c.save();polyPath(c,poly);c.clip();const[x0,y0,x1,y1]=bbox(poly);const cxx=(x0+x1)/2,cyy=(y0+y1)/2,r=Math.hypot(x1-x0,y1-y0)/2+2;c.translate(cxx,cyy);c.rotate(ang);c.strokeStyle=col;c.lineWidth=lw;c.globalAlpha=alpha;c.beginPath();for(let y=-r;y<=r;y+=sp){c.moveTo(-r,y);c.lineTo(r,y)}c.stroke();c.restore()}
+
+function groundLayer(M,rnd,N){
+  const c=ctx;
+  if(STYLE==='c'){
+    const lw=350,lh=250;const oc=document.createElement('canvas');oc.width=lw;oc.height=lh;const oc2=oc.getContext('2d');const id=oc2.createImageData(lw,lh);
+    const A=M.biome==='jungle-floor-2'?[[104,26,32],[108,32,40],[96,28,35]]:[[100,34,40],[104,40,46],[92,32,37]];
+    for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const f=N.fbm(x/55+3,y/55+8,4),g=N.fbm(x/20+30,y/20+2,2);const t=Math.max(0,Math.min(1,f*1.5-.2));
+      const h=A[0][0]+(A[2][0]-A[0][0])*g,s=A[0][1]+(A[1][1]-A[0][1])*t,l=A[0][2]+(A[1][2]-A[0][2])*t-4+g*6;
+      const rgb=hslToRgb(h,s/100,l/100);const i=(y*lw+x)*4;id.data[i]=rgb[0];id.data[i+1]=rgb[1];id.data[i+2]=rgb[2];id.data[i+3]=255}
+    oc2.putImageData(id,0,0);c.imageSmoothingQuality='high';c.drawImage(oc,0,0,W,H);
+    const tx=TEX[M.biome];
+    if(tx){
+      const lay=(s,rot,al,op)=>{const pat=c.createPattern(tx,'repeat');pat.setTransform(new DOMMatrix().rotate(rot).scale(s));c.save();c.globalAlpha=al;c.globalCompositeOperation=op;c.fillStyle=pat;c.fillRect(0,0,W,H);c.restore()};
+      lay(2.4,0,.5,'overlay');lay(1.55,33,.3,'soft-light');lay(3.3,71,.25,'overlay');
+    }
+    // grass tufts
+    c.save();for(let i=0;i<5200;i++){const x=rnd()*W,y=rnd()*H;const l=rnd()<.5;c.strokeStyle=l?'rgba(190,215,110,.22)':'rgba(40,70,20,.22)';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+rnd()*3-1.5,y-2-rnd()*3);c.stroke()}c.restore();
+  }else{
+    c.fillStyle=S.ground;c.fillRect(0,0,W,H);
+    const lw=350,lh=250;const oc=document.createElement('canvas');oc.width=lw;oc.height=lh;const oc2=oc.getContext('2d');const id=oc2.createImageData(lw,lh);
+    for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const f=N.fbm(x/45+3,y/45+8,4),g=N(x/3,y/3);const k=(f-.5)*.5+(g-.5)*.07;const i=(y*lw+x)*4;id.data[i]=60;id.data[i+1]=38;id.data[i+2]=14;id.data[i+3]=Math.max(0,Math.min(255,(.12+k)*255*.55))}
+    oc2.putImageData(id,0,0);c.drawImage(oc,0,0,W,H);
+    c.save();for(let i=0;i<2600;i++){const x=rnd()*W,y=rnd()*H;c.strokeStyle=`rgba(90,60,25,${.05+rnd()*.08})`;c.lineWidth=.8;c.beginPath();c.moveTo(x,y);c.lineTo(x+rnd()*10-5,y+rnd()*10-5);c.stroke()}c.restore();
+    // faint grass ticks
+    c.save();c.strokeStyle='rgba(69,48,26,.35)';c.lineWidth=1;for(let i=0;i<650;i++){const x=rnd()*W,y=rnd()*H;if(M.mask&&M.mask(x,y))continue;c.beginPath();c.moveTo(x-3,y);c.lineTo(x-1,y-4);c.moveTo(x,y);c.lineTo(x,y-5);c.moveTo(x+3,y);c.lineTo(x+1,y-4);c.stroke()}c.restore();
+  }
+}
+function hslToRgb(h,s,l){h/=360;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const f=t=>{if(t<0)t+=1;if(t>1)t-=1;return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return[f(h+1/3)*255|0,f(h)*255|0,f(h-1/3)*255|0]}
+
+function drawFields(M,rnd){
+  const c=ctx;
+  for(const f of M.fields){
+    const p=f.poly;c.save();
+    // shadow-ish dark soil border
+    polyPath(c,p);
+    if(STYLE==='c'){
+      const pal={plough:['#8a6a40','#7a5c34'],wheat:['#cdb25a','#bd9f45'],green:['#7fa240','#6a8f33'],flax:['#9fae5a','#8a9bb0']}[f.kind];
+      c.fillStyle=pal[0];c.fill();c.clip();
+      const[x0,y0,x1,y1]=bbox(p),r=Math.hypot(x1-x0,y1-y0)/2;c.translate((x0+x1)/2,(y0+y1)/2);c.rotate(f.a);
+      const sp=f.kind==='plough'?6:5.5;let k=0;for(let y=-r;y<r;y+=sp,k++){c.strokeStyle=pal[1];c.lineWidth=sp*.5;c.beginPath();c.moveTo(-r,y);c.lineTo(r,y);c.stroke();c.strokeStyle='rgba(255,255,230,.14)';c.lineWidth=1;c.beginPath();c.moveTo(-r,y-sp*.35);c.lineTo(r,y-sp*.35);c.stroke();c.strokeStyle='rgba(30,20,0,.18)';c.beginPath();c.moveTo(-r,y+sp*.3);c.lineTo(r,y+sp*.3);c.stroke()}
+      c.restore();c.save();
+      // hedge
+      polyPath(c,p);c.strokeStyle='rgba(25,50,18,.8)';c.lineWidth=3.2;c.lineJoin='round';c.stroke();c.strokeStyle='#4d7a2c';c.lineWidth=1.6;c.stroke();
+      for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=0;d<L;d+=9+rnd()*4){const t=d/L;c.fillStyle=rnd()<.5?'#3f6b25':'#5b8a33';c.beginPath();c.arc(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,2+rnd()*1.6,0,TAU);c.fill()}}
+    }else{
+      c.fillStyle='rgba(240,228,198,.6)';c.fill();c.clip();
+      const[x0,y0,x1,y1]=bbox(p),r=Math.hypot(x1-x0,y1-y0)/2;c.translate((x0+x1)/2,(y0+y1)/2);c.rotate(f.a);
+      c.strokeStyle=S.ink;c.lineWidth=.9;c.globalAlpha=.75;const sp=f.kind==='plough'?5:4.2;c.beginPath();for(let y=-r;y<r;y+=sp){c.moveTo(-r,y);c.lineTo(r,y)}c.stroke();
+      c.restore();c.save();polyPath(c,p);c.strokeStyle=S.ink;c.lineWidth=1.6;c.stroke();
+    }
+    c.restore();
+    if(f.hay){const[cx0,cy0]=centroid(p);for(let k=0;k<2;k++){const hx=cx0+rnd()*30-15,hy=cy0+rnd()*20-10;haystack(hx,hy)}}
+  }
+}
+function haystack(x,y){const c=ctx;c.save();c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+4,y+4,6,4,0,0,TAU);c.fill();
+  if(STYLE==='c'){const g=c.createRadialGradient(x-2,y-2,1,x,y,7);g.addColorStop(0,'#efd78a');g.addColorStop(1,'#a8863a');c.fillStyle=g;c.strokeStyle='#5e4718';}else{c.fillStyle='#f0e4c6';c.strokeStyle=S.ink}
+  c.lineWidth=1;c.beginPath();c.arc(x,y,6,0,TAU);c.fill();c.stroke();c.restore()}
+
+function drawRoad(c,r,rnd){
+  const P=r.pts;
+  if(r.kind==='dirt'){
+    if(STYLE==='c'){strokeLine(c,P,r.w+10,S.dirt[0],1);strokeLine(c,P,r.w+3,S.dirt[1],.9);strokeLine(c,P,r.w,S.dirt[2]);strokeLine(c,P,r.w*.4,S.dirt[3],.7);
+      strokeLine(c,P,r.w*.2,'rgba(120,95,55,.35)',1,'butt',[14,9]);
+      for(let i=0;i<P.length;i+=2){const p=P[i];for(let k=0;k<2;k++){c.fillStyle=rnd()<.5?'rgba(110,85,50,.5)':'rgba(240,225,180,.6)';c.beginPath();c.arc(p[0]+(rnd()-.5)*r.w,p[1]+(rnd()-.5)*r.w,.6+rnd()*.9,0,TAU);c.fill()}}
+    }else{
+      strokeLine(c,P,r.w+2,S.ink,1,'round',[10,5]);strokeLine(c,P,r.w-1.5,S.dirt[2],1);
+      for(let i=0;i<P.length;i+=3){const p=P[i];c.fillStyle='rgba(69,48,26,.55)';c.beginPath();c.arc(p[0]+(rnd()-.5)*r.w*.8,p[1]+(rnd()-.5)*r.w*.8,.7,0,TAU);c.fill()}
+    }
+  }else{
+    if(STYLE==='c'){strokeLine(c,P,r.w+4,S.street[0],.85);strokeLine(c,P,r.w,S.street[1]);strokeLine(c,P,r.w-3,'rgba(80,68,48,.28)',1,'butt',[3,3]);strokeLine(c,P,r.w-8,'rgba(240,230,200,.3)',1,'butt',[2,5]);strokeLine(c,P,r.w*.28,'rgba(230,220,190,.35)')}
+    else{strokeLine(c,P,r.w+2.5,S.ink,1);strokeLine(c,P,r.w,S.street[1]);strokeLine(c,P,r.w-5,'rgba(69,48,26,.35)',1,'butt',[1.5,4])}
+  }
+}
+
+function drawRiver(c,M,rnd){
+  const P=M.river.pts,w=M.river.w,W_=S.water;
+  if(STYLE==='c'){
+    strokeLine(c,P,w+18,W_.bank,.55);strokeLine(c,P,w+12,W_.bank,.9);strokeLine(c,P,w+4,W_.edge);strokeLine(c,P,w,W_.deep);strokeLine(c,P,w*.72,W_.mid);strokeLine(c,P,w*.38,W_.light,.55);
+    // ripples
+    c.save();c.strokeStyle=W_.rip;c.lineWidth=1.1;c.lineCap='round';for(let i=3;i<P.length-3;i+=3){if(rnd()<.45)continue;const p=P[i],q=P[i+2];const a=Math.atan2(q[1]-p[1],q[0]-p[0]);const off=(rnd()-.5)*w*.7;const x=p[0]-Math.sin(a)*off,y=p[1]+Math.cos(a)*off;c.globalAlpha=.25+rnd()*.35;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*(5+rnd()*8),y+Math.sin(a)*(5+rnd()*8));c.stroke()}c.restore();
+  }else{
+    strokeLine(c,P,w+4,S.ink);strokeLine(c,P,w,W_.deep);
+    strokeLine(c,P,w*.55,W_.mid,.7);
+    c.save();c.strokeStyle=S.ink;c.lineWidth=.9;c.lineCap='round';c.globalAlpha=.55;for(let i=3;i<P.length-3;i+=3){if(rnd()<.5)continue;const p=P[i],q=P[i+2];const a=Math.atan2(q[1]-p[1],q[0]-p[0]);const off=(rnd()-.5)*w*.7;const x=p[0]-Math.sin(a)*off,y=p[1]+Math.cos(a)*off;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*(6+rnd()*8),y+Math.sin(a)*(6+rnd()*8));c.stroke()}c.restore();
+  }
+}
+function drawPond(c,poly,rnd){
+  const cen=centroid(poly);const scaled=k=>poly.map(p=>[cen[0]+(p[0]-cen[0])*k,cen[1]+(p[1]-cen[1])*k]);
+  const sm=p=>{c.beginPath();const n=p.length;const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let s=m(p[n-1],p[0]);c.moveTo(s[0],s[1]);for(let i=0;i<n;i++){const e=m(p[i],p[(i+1)%n]);c.quadraticCurveTo(p[i][0],p[i][1],e[0],e[1])}c.closePath()};
+  if(STYLE==='c'){sm(scaled(1.22));c.fillStyle='rgba(210,190,140,.8)';c.fill();sm(scaled(1.05));c.fillStyle=S.water.edge;c.fill();sm(scaled(1));c.fillStyle=S.water.deep;c.fill();sm(scaled(.72));c.fillStyle=S.water.mid;c.fill();sm(scaled(.4));c.fillStyle='rgba(140,203,213,.55)';c.fill();
+    c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;c.beginPath();c.ellipse(cen[0]-5,cen[1]-3,9,4,.2,0,TAU);c.stroke();
+    for(let i=0;i<7;i++){const a=rnd()*TAU;const r=Math.hypot(poly[0][0]-cen[0],poly[0][1]-cen[1])*1.15;c.fillStyle='#4f7a2a';c.beginPath();c.arc(cen[0]+Math.cos(a)*r,cen[1]+Math.sin(a)*r*.75,2.5,0,TAU);c.fill()}}
+  else{sm(scaled(1.02));c.fillStyle=S.water.deep;c.fill();c.strokeStyle=S.ink;c.lineWidth=1.8;c.stroke();sm(scaled(.7));c.setLineDash([6,5]);c.lineWidth=.9;c.stroke();c.setLineDash([])}
+}
+
+function drawCoast(c,M,rnd){
+  const co=M.coast,P=co.pts;const poly=P.concat([co.toWorld(co.len+60,-200),co.toWorld(-60,-200)]);
+  if(STYLE==='c'){
+    // sand beach
+    strokeLine(c,P,34,'rgba(222,205,150,.85)');strokeLine(c,P,20,'rgba(236,222,170,.9)');
+    c.save();polyPath(c,poly);c.fillStyle='#2f6f8c';c.fill();c.clip();
+    const tx=TEX['sea-floor-1'];
+    const rings=[[84,'rgba(70,150,170,.28)'],[60,'rgba(90,175,190,.30)'],[38,'rgba(120,200,205,.38)'],[20,'rgba(160,222,222,.5)']];
+    // deeper gradient far away
+    for(const[w,col]of rings)strokeLine(c,P,w*2,col,1,'round');
+    if(tx){const pat=c.createPattern(tx,'repeat');pat.setTransform(new DOMMatrix().scale(2.2));c.globalAlpha=.3;c.globalCompositeOperation='overlay';c.fillStyle=pat;c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';c.globalAlpha=1}
+    // wave lines
+    c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.2;for(let k=1;k<=4;k++){const q=P.map(p=>{const[u,v]=co.toLocal(p[0],p[1]);return co.toWorld(u,v-k*22-(k%2)*6)});c.globalAlpha=.5-k*.08;c.setLineDash([22+k*4,16+k*3]);c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+    c.setLineDash([]);c.globalAlpha=1;
+    strokeLine(c,P,7,'rgba(255,255,255,.55)');strokeLine(c,P,3,S.water.foam);
+    c.restore();
+    c.save();c.strokeStyle='rgba(30,70,90,.5)';c.lineWidth=1.2;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();
+  }else{
+    c.save();polyPath(c,poly);c.fillStyle='#d2dac8';c.fill();c.clip();
+    c.strokeStyle=S.ink;for(let k=1;k<=6;k++){const q=P.map(p=>{const[u,v]=co.toLocal(p[0],p[1]);return co.toWorld(u,v-k*16)});c.globalAlpha=.75-k*.09;c.lineWidth=.9;c.setLineDash([12+k*3,9+k*2]);c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+    c.restore();c.save();c.strokeStyle=S.ink;c.lineWidth=2.4;c.lineJoin='round';c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+    // shoreline hatch ticks
+    c.lineWidth=.9;for(let i=0;i<P.length;i+=2){const p=P[i];const[u,v]=co.toLocal(p[0],p[1]);const a=co.toWorld(u,v+2),b=co.toWorld(u+2,v+8);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}c.restore();
+  }
+}
+
+function drawBridge(c,b){
+  const L=b.l,Wd=b.w;const ca=Math.cos(b.a),sa=Math.sin(b.a);
+  c.save();c.translate(b.x,b.y);c.rotate(b.a);
+  if(STYLE==='c'){
+    c.fillStyle='rgba(10,30,40,.35)';c.fillRect(-L/2+4,-Wd/2+5,L,Wd);
+    c.fillStyle='#a79a80';c.strokeStyle='#3d352a';c.lineWidth=1.3;c.fillRect(-L/2,-Wd/2,L,Wd);
+    // planks / stone courses
+    c.strokeStyle='rgba(60,50,35,.35)';c.lineWidth=1;for(let x=-L/2+4;x<L/2;x+=5){c.beginPath();c.moveTo(x,-Wd/2);c.lineTo(x,Wd/2);c.stroke()}
+    c.fillStyle='#cfc4a8';c.fillRect(-L/2,-Wd/2-2.5,L,3.2);c.fillRect(-L/2,Wd/2-.7,L,3.2);c.strokeStyle='#3d352a';c.lineWidth=1.1;c.strokeRect(-L/2,-Wd/2-2.5,L,3.2);c.strokeRect(-L/2,Wd/2-.7,L,3.2);
+    c.strokeStyle='#3d352a';c.strokeRect(-L/2,-Wd/2,L,Wd);
+  }else{
+    c.fillStyle='#efe3c3';c.strokeStyle=S.ink;c.lineWidth=1.6;c.fillRect(-L/2,-Wd/2,L,Wd);c.strokeRect(-L/2,-Wd/2,L,Wd);
+    c.lineWidth=.9;for(let x=-L/2+5;x<L/2;x+=5){c.beginPath();c.moveTo(x,-Wd/2);c.lineTo(x,Wd/2);c.stroke()}
+    c.lineWidth=2;c.beginPath();c.moveTo(-L/2,-Wd/2-3);c.lineTo(L/2,-Wd/2-3);c.moveTo(-L/2,Wd/2+3);c.lineTo(L/2,Wd/2+3);c.stroke();
+  }
+  c.restore();
+}
+
+function rectPoly(b,pad=0){return rectCorners(b,pad)}
+function drawCone(c,x,y,r,col,ht=1){ // top-down conical roof
+  const n=10;for(let i=0;i<n;i++){const a0=i/n*TAU,a1=(i+1)/n*TAU,am=(a0+a1)/2;const k=.5+.5*(Math.cos(am)*LDIR[0]+Math.sin(am)*LDIR[1]);
+    c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a0)*r,y+Math.sin(a0)*r);c.lineTo(x+Math.cos(a1)*r,y+Math.sin(a1)*r);c.closePath();
+    if(STYLE==='c'){c.fillStyle=hsl(col[0],col[1],col[2]+(k-.5)*34);c.fill();c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=.6;c.stroke()}
+    else{c.fillStyle=k>.45?'#f4e9cc':'#e5d5ac';c.fill();c.strokeStyle=S.ink;c.lineWidth=.8;c.stroke();if(k<.35){hatchPoly(c,[[x,y],[x+Math.cos(a0)*r,y+Math.sin(a0)*r],[x+Math.cos(a1)*r,y+Math.sin(a1)*r]],am+1.5,2.2,S.ink,.6,.7)}}}
+  c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle=STYLE==='c'?'rgba(10,8,5,.6)':S.ink;c.lineWidth=1.1;c.stroke()}
+function drawTower(c,t){
+  const r=t.r;
+  if(STYLE==='c'){
+    c.beginPath();c.arc(x0(t),y0(t),r+1.5,0,TAU);c.fillStyle='#2a251f';c.fill();
+    const g=c.createRadialGradient(t.x-r*.35,t.y-r*.4,1,t.x,t.y,r);g.addColorStop(0,'#d4cdbb');g.addColorStop(1,'#8f8777');c.beginPath();c.arc(t.x,t.y,r,0,TAU);c.fillStyle=g;c.fill();
+    drawCone(c,t.x,t.y,r*.78,t.roof==='slate'?[215,14,38]:[12,52,40]);
+  }else{
+    c.beginPath();c.arc(t.x,t.y,r,0,TAU);c.fillStyle='#f0e4c6';c.fill();c.strokeStyle=S.ink;c.lineWidth=1.6;c.stroke();
+    drawCone(c,t.x,t.y,r*.76,[0,0,0]);
+  }
+}
+const x0=t=>t.x,y0=t=>t.y;
+
+function facets(b){
+  const w=b.w/2,h=b.h/2;let rl=b.pyr?0:Math.max(w-h,w*.15);
+  if(b.hip){const f=[{p:[[-w,-h],[w,-h],[rl,0],[-rl,0]],n:[0,-1]},{p:[[w,h],[-w,h],[-rl,0],[rl,0]],n:[0,1]},{p:[[-w,h],[-w,-h],[-rl,0]],n:[-1,0]},{p:[[w,-h],[w,h],[rl,0]],n:[1,0]}];return{f,ridge:[[-rl,0],[rl,0]]}}
+  return{f:[{p:[[-w,-h],[w,-h],[w,0],[-w,0]],n:[0,-1]},{p:[[-w,0],[w,0],[w,h],[-w,h]],n:[0,1]}],ridge:[[-w,0],[w,0]]}
+}
+function drawRoof(c,b,rnd){
+  const ca=Math.cos(b.a),sa=Math.sin(b.a);const T=([x,y])=>[b.x+x*ca-y*sa,b.y+x*sa+y*ca];
+  const {f,ridge}=facets(b);
+  for(const fc of f){
+    const pw=fc.p.map(T);const nx=fc.n[0]*ca-fc.n[1]*sa,ny=fc.n[0]*sa+fc.n[1]*ca;const k=nx*LDIR[0]+ny*LDIR[1];
+    polyPath(c,pw);
+    if(STYLE==='c'){
+      const sh=b.kind==='keep'||b.kind==='church'?30:26;
+      c.fillStyle=hsl(b.hue,b.sat,b.lig+k*sh*.55+ (k>0?3:-2));c.fill();
+      // shingle lines
+      c.save();polyPath(c,pw);c.clip();c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=.7;c.beginPath();
+      const rows=Math.max(2,Math.round(b.h/6));const step=b.h/2/(rows);
+      for(let i=1;i<rows;i++){const y=fc.n[1]*(-i*step*0)+0;}
+      // lines parallel to the ridge for both halves
+      const hh=b.h/2;for(let i=1;i<rows;i++){const yy=(fc.n[1]!==0?fc.n[1]*(i/rows*hh):0);if(fc.n[1]===0)continue;const a=T([-b.w/2,yy]),e=T([b.w/2,yy]);c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1])}
+      c.stroke();c.restore();
+      c.strokeStyle='rgba(18,10,4,.45)';c.lineWidth=.8;c.lineJoin='round';polyPath(c,pw);c.stroke();
+    }else{
+      c.fillStyle=k>0?'#f6edd2':'#e4d3a8';c.fill();
+      if(k<-.05)hatchPoly(c,pw,Math.atan2(ny,nx)+Math.PI/2+.3,2.6,S.ink,.75,.65);
+      c.strokeStyle=S.ink;c.lineWidth=1.1;c.lineJoin='round';polyPath(c,pw);c.stroke();
+    }
+  }
+  const a=T(ridge[0]),e=T(ridge[1]);
+  c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.lineCap='round';
+  if(STYLE==='c'){c.strokeStyle='rgba(15,8,3,.55)';c.lineWidth=1.8;c.stroke();c.strokeStyle=hsl(b.hue,b.sat,b.lig+18);c.lineWidth=.9;c.beginPath();c.moveTo(a[0]-.5,a[1]-.5);c.lineTo(e[0]-.5,e[1]-.5);c.stroke()}
+  else{c.strokeStyle=S.ink;c.lineWidth=1.4;c.stroke()}
+  if(b.chim){const q=T([b.w*(rnd()<.5?.25:-.25),rnd()<.5?b.h*.18:-b.h*.18]);c.fillStyle=STYLE==='c'?'#8e8575':'#f0e4c6';c.strokeStyle=STYLE==='c'?'#2d261c':S.ink;c.lineWidth=.9;c.fillRect(q[0]-2,q[1]-2,4,4);c.strokeRect(q[0]-2,q[1]-2,4,4)}
+}
+
+function drawTree(c,t){
+  const r=t.r;
+  if(STYLE==='c'){
+    if(t.v===1){ // conifer
+      const n=12;c.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*TAU,rad=i%2?r*.5:r*.95;c.lineTo(t.x+Math.cos(a)*rad,t.y+Math.sin(a)*rad)}c.closePath();c.fillStyle='#244d34';c.fill();c.strokeStyle='rgba(6,20,12,.7)';c.lineWidth=1;c.stroke();
+      c.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*TAU,rad=(i%2?r*.28:r*.6);c.lineTo(t.x-r*.12+Math.cos(a)*rad,t.y-r*.14+Math.sin(a)*rad)}c.closePath();c.fillStyle='#3c7a4e';c.fill();
+      c.fillStyle='#8fc08a';c.beginPath();c.arc(t.x-r*.18,t.y-r*.2,r*.12,0,TAU);c.fill();return}
+    const h=t.h||(88+((t.x*7+t.y*3)%30));const n=5;const bl=[];for(let i=0;i<n;i++){const a=i/n*TAU+t.x*.1;bl.push([t.x+Math.cos(a)*r*.42,t.y+Math.sin(a)*r*.42,r*.62])}bl.push([t.x,t.y,r*.7]);
+    for(const[x,y,rad]of bl){c.beginPath();c.arc(x,y,rad,0,TAU);c.fillStyle=hsl(h,38,22);c.fill();c.strokeStyle='rgba(8,28,10,.7)';c.lineWidth=1.1;c.stroke()}
+    for(const[x,y,rad]of bl){c.beginPath();c.arc(x-r*.12,y-r*.15,rad*.72,0,TAU);c.fillStyle=hsl(h,40,32);c.fill()}
+    for(const[x,y,rad]of bl){c.beginPath();c.arc(x-r*.22,y-r*.26,rad*.36,0,TAU);c.fillStyle=hsl(h+6,44,43);c.fill()}
+    c.fillStyle='rgba(235,245,170,.55)';c.beginPath();c.arc(t.x-r*.3,t.y-r*.36,r*.12,0,TAU);c.fill();
+  }else{
+    const n=5;const bl=[];for(let i=0;i<n;i++){const a=i/n*TAU+t.x*.1;bl.push([t.x+Math.cos(a)*r*.42,t.y+Math.sin(a)*r*.42,r*.62])}bl.push([t.x,t.y,r*.7]);
+    c.lineJoin='round';
+    for(const[x,y,rad]of bl){c.beginPath();c.arc(x,y,rad,0,TAU);c.fillStyle='#e6dfb4';c.fill();c.strokeStyle=S.ink;c.lineWidth=1.2;c.stroke()}
+    for(const[x,y,rad]of bl.slice(0,5)){c.beginPath();c.arc(x,y,rad*.8,.1,1.4);c.strokeStyle=S.ink;c.lineWidth=.8;c.globalAlpha=.65;c.stroke();c.globalAlpha=1}
+    c.beginPath();c.arc(t.x-r*.2,t.y-r*.22,r*.3,3.3,4.9);c.strokeStyle=S.ink;c.lineWidth=.8;c.stroke();
+  }
+}
+
+function drawFountain(c,x,y,r){c.save();if(STYLE==='c'){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.arc(x+3,y+4,r+2,0,TAU);c.fill();c.fillStyle='#8f8878';c.beginPath();c.arc(x,y,r+1.5,0,TAU);c.fill();c.fillStyle='#c7c0ae';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.fillStyle=S.water.mid;c.beginPath();c.arc(x,y,r-3,0,TAU);c.fill();c.fillStyle=S.water.light;c.beginPath();c.arc(x-1,y-1,r*.45,0,TAU);c.fill();c.fillStyle='#d6cfbd';c.beginPath();c.arc(x,y,3,0,TAU);c.fill();c.strokeStyle='#3d352a';c.lineWidth=1;c.beginPath();c.arc(x,y,r+1.5,0,TAU);c.stroke()}
+  else{c.fillStyle='#f0e4c6';c.strokeStyle=S.ink;c.lineWidth=1.5;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.stroke();c.beginPath();c.arc(x,y,r-3.5,0,TAU);c.stroke();c.beginPath();c.arc(x,y,2.5,0,TAU);c.stroke()}c.restore()}
+function drawStall(c,s){const ca=Math.cos(s.a),sa=Math.sin(s.a);const b={x:s.x,y:s.y,w:s.w,h:s.h,a:s.a};const p=rectCorners(b);
+  c.save();polyPath(c,p);if(STYLE==='c'){c.fillStyle='#e8dcc0';c.fill();c.clip();c.translate(s.x,s.y);c.rotate(s.a);const n=6;for(let i=0;i<n;i++){c.fillStyle=i%2?s.col:'#efe6cf';c.fillRect(-s.w/2+i*s.w/n,-s.h/2,s.w/n+.3,s.h)}c.restore();c.save();c.strokeStyle='rgba(20,10,4,.6)';c.lineWidth=.9;polyPath(c,p);c.stroke()}
+  else{c.fillStyle='#f6edd2';c.fill();c.strokeStyle=S.ink;c.lineWidth=1;c.stroke();c.clip();c.translate(s.x,s.y);c.rotate(s.a);for(let i=0;i<6;i+=2){c.fillStyle='rgba(69,48,26,.28)';c.fillRect(-s.w/2+i*s.w/6,-s.h/2,s.w/6,s.h)}}
+  c.restore()}
+
+async function render(o){
+  await ensureTex();
+  STYLE=o.style;S=STY[STYLE];
+  const M=build(o);
+  const rnd=mulberry(hashSeed('r'+o.seed));const Nz=makeNoise(mulberry(hashSeed('g'+o.seed)));
+  const c=ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
+  groundLayer(M,rnd,Nz);
+  drawFields(M,rnd);
+  // city base & lots
+  if(M.cityPoly){
+    c.save();polyPath(c,M.cityPoly);c.fillStyle=S.cityBase;c.fill();
+    if(STYLE==='c'){c.clip();const[x0,y0,x1,y1]=bbox(M.cityPoly);for(let i=0;i<9000;i++){const x=x0+rnd()*(x1-x0),y=y0+rnd()*(y1-y0);c.fillStyle=rnd()<.5?'rgba(60,48,30,.16)':'rgba(240,230,200,.2)';c.fillRect(x,y,2+rnd()*1.5,1.4+rnd())}}
+    c.restore();
+  }
+  for(const l of M.lots){
+    polyPath(c,l.poly);
+    if(l.kind==='ward'){c.fillStyle=STYLE==='c'?S.lot:S.lot;c.fill()}
+    else if(l.kind==='lot'){c.fillStyle=STYLE==='c'?hsl(70+l.tone*60,22,55+l.tone*30):S.lot;c.fill();c.strokeStyle=STYLE==='c'?'rgba(60,48,24,.45)':S.ink;c.lineWidth=.8;c.globalAlpha=STYLE==='c'?1:.6;c.stroke();c.globalAlpha=1}
+    else if(l.kind==='park'||l.kind==='yard'){c.fillStyle=S.lawn;c.fill();c.strokeStyle=STYLE==='c'?'#53703a':S.ink;c.lineWidth=1.2;c.stroke()}
+    else if(l.kind==='bailey'){c.fillStyle=S.bailey;c.fill()}
+  }
+  for(const p of M.plazas){polyPath(c,p);c.fillStyle=S.plaza;c.fill();if(STYLE==='c'){c.save();c.clip();const[x0,y0,x1,y1]=bbox(p);for(let i=0;i<2200;i++){c.fillStyle=rnd()<.5?'rgba(80,68,48,.2)':'rgba(255,250,230,.3)';c.fillRect(x0+rnd()*(x1-x0),y0+rnd()*(y1-y0),2.4,1.8)}c.restore()}c.strokeStyle=STYLE==='c'?'#5f523e':S.ink;c.lineWidth=1.6;polyPath(c,p);c.stroke()}
+  // yards (village)
+  for(const y of M.yards){const p=rectCorners(y);polyPath(c,p);
+    if(STYLE==='c'){c.fillStyle=y.churchyard?'#86a54e':'#9ab35c';c.fill();c.save();polyPath(c,p);c.clip();c.strokeStyle='rgba(60,85,30,.4)';c.lineWidth=1.2;c.translate(y.x,y.y);c.rotate(y.a);for(let k=-y.h/2+4;k<y.h/2;k+=4){c.beginPath();c.moveTo(-y.w/2,k);c.lineTo(y.w/2,k);c.stroke()}c.restore();c.save();c.strokeStyle='#5d4326';c.lineWidth=1.3;c.setLineDash([2.5,2]);polyPath(c,p);c.stroke();c.restore()}
+    else{c.fillStyle='rgba(240,228,198,.5)';c.fill();c.save();c.strokeStyle=S.ink;c.lineWidth=1;c.setLineDash([3,2.5]);polyPath(c,p);c.stroke();c.restore()}}
+  // roads
+  for(const r of M.roads)drawRoad(c,r,rnd);
+  for(const p of M.ponds)drawPond(c,p,rnd);
+  // bailey wall under buildings
+  if(M.river)drawRiver(c,M,rnd);
+  if(M.coast)drawCoast(c,M,rnd);
+  for(const b of M.bridges)drawBridge(c,b);
+  // decor on ground
+  for(const d of M.decor){if(d.t==='grave'){c.save();c.translate(d.x,d.y);c.rotate(d.a);c.fillStyle=STYLE==='c'?'#bdb6a4':'#f0e4c6';c.strokeStyle=STYLE==='c'?'#3d352a':S.ink;c.lineWidth=.8;c.fillRect(-1.6,-2.4,3.2,4.8);c.strokeRect(-1.6,-2.4,3.2,4.8);c.restore()}
+    if(d.t==='well'){drawFountain(c,d.x,d.y,6)}}
+  // stalls & fountain in plaza
+  if(M.plazas[0]){const p=M.plazas[0];const cen=centroid(p);const stalls=[];const cols=['#b8473a','#3b6c8c','#c79a2f','#5a8a45','#8a4b86'];const ea=Math.atan2(p[1][1]-p[0][1],p[1][0]-p[0][0]);
+    for(let t=0;t<200&&stalls.length<(M.type==='city'?16:10);t++){const[x0,y0,x1,y1]=bbox(p);const x=x0+rnd()*(x1-x0),y=y0+rnd()*(y1-y0);if(!pip(p,x,y))continue;const ip=insetConvex(p,8);if(!ip||!pip(ip,x,y))continue;if(Math.hypot(x-cen[0],y-cen[1])<20)continue;if(stalls.some(s=>Math.hypot(s.x-x,s.y-y)<19))continue;stalls.push({x,y,w:14,h:9,a:ea+(rnd()<.5?0:.0)+rnd()*.12,col:cols[Math.floor(rnd()*cols.length)]})}
+    M.stalls=stalls;drawFountain(c,cen[0],cen[1],11)}
+  // castle wall
+  if(M.castle){const p=M.castle.poly;c.save();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=7;polyPath(c,p);c.translate(3,4);c.stroke();c.restore();
+    c.save();polyPath(c,p);if(STYLE==='c'){c.strokeStyle=S.wall[0];c.lineWidth=7.5;c.stroke();c.strokeStyle=S.wall[1];c.lineWidth=5.5;c.stroke();c.strokeStyle='rgba(60,50,40,.45)';c.lineWidth=5.5;c.setLineDash([2.5,3.5]);c.stroke()}else{c.strokeStyle=S.ink;c.lineWidth=7;c.stroke();c.strokeStyle='#f0e4c6';c.lineWidth=4.8;c.stroke();c.strokeStyle=S.ink;c.lineWidth=4.8;c.setLineDash([2.5,3.5]);c.stroke()}c.restore()}
+
+  // shadow layer
+  const sh=document.createElement('canvas');sh.width=W;sh.height=H;const sc=sh.getContext('2d');
+  sc.fillStyle=STYLE==='c'?'rgba(22,14,6,.40)':'rgba(69,48,26,.20)';
+  const shOff=(ht)=>[5.5*ht,7*ht];
+  for(const b of M.houses){const[ox,oy]=shOff(b.ht||1);const p=rectCorners(b);const q=p.map(a=>[a[0]+ox,a[1]+oy]);
+    sc.beginPath();sc.moveTo(p[0][0],p[0][1]);for(const a of[...q,...p])sc.lineTo(a[0],a[1]);sc.fill();
+    // proper hull: draw both rect & shifted rect & connecting quads
+    for(let i=0;i<4;i++){const j=(i+1)%4;sc.beginPath();sc.moveTo(p[i][0],p[i][1]);sc.lineTo(p[j][0],p[j][1]);sc.lineTo(q[j][0],q[j][1]);sc.lineTo(q[i][0],q[i][1]);sc.closePath();sc.fill()}polyPath(sc,q);sc.fill()}
+  for(const t of M.towers){sc.beginPath();sc.arc(t.x+4,t.y+5.5,t.r+1,0,TAU);sc.fill()}
+  for(const s of M.stalls||[]){polyPath(sc,rectCorners({...s,x:s.x+3,y:s.y+4}));sc.fill()}
+  for(const t of M.trees){sc.beginPath();sc.ellipse(t.x+t.r*.55,t.y+t.r*.7,t.r*.95,t.r*.8,0,0,TAU);sc.fill()}
+  // wall shadow
+  const wallRuns=[];
+  if(M.wallPoly&&M.o.wall){
+    const wp=M.wallPoly;const coastW=(x,y)=>{if(!M.coast)return false;const[u,v]=M.coast.toLocal(x,y);return v<M.coast.coastV(u)+4};
+    let run=[];for(let i=0;i<=wp.length;i++){const p=wp[i%wp.length];if(coastW(p[0],p[1])){if(run.length>1)wallRuns.push(run);run=[]}else run.push(p)}if(run.length>1)wallRuns.push(run);
+    // merge first and last run if wall is closed through the start
+    if(wallRuns.length>1&&!coastW(wp[0][0],wp[0][1])){const l=wallRuns.pop();wallRuns[0]=l.concat(wallRuns[0].slice(1))}
+    sc.strokeStyle=sc.fillStyle;sc.lineWidth=9;sc.lineJoin='round';for(const r of wallRuns){sc.beginPath();r.forEach((p,i)=>i?sc.lineTo(p[0]+4,p[1]+5):sc.moveTo(p[0]+4,p[1]+5));sc.stroke()}
+  }
+  c.save();c.filter='blur(1.6px)';c.drawImage(sh,0,0);c.restore();
+
+  // buildings: roofs sorted by y
+  const bl=M.houses.slice().sort((a,b)=>a.y-b.y);
+  for(const b of bl)drawRoof(c,b,rnd);
+  for(const s of M.stalls||[])drawStall(c,s);
+  for(const t of M.towers.filter(t=>t.castle))drawTower(c,t);
+
+  // walls
+  if(M.wallPoly&&M.o.wall){
+    const wp=M.wallPoly;
+    for(const r of wallRuns){
+      c.save();c.beginPath();r.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineJoin='round';c.lineCap='butt';
+      if(STYLE==='c'){c.strokeStyle=S.wall[0];c.lineWidth=11;c.stroke();c.strokeStyle=S.wall[1];c.lineWidth=8.5;c.stroke();c.strokeStyle='rgba(55,45,35,.5)';c.lineWidth=8.5;c.setLineDash([3,3.5]);c.stroke();c.setLineDash([]);c.strokeStyle='rgba(230,224,208,.55)';c.lineWidth=2;c.save();c.translate(-1.2,-1.2);c.stroke();c.restore()}
+      else{c.strokeStyle=S.ink;c.lineWidth=10;c.stroke();c.strokeStyle='#f0e4c6';c.lineWidth=7;c.stroke();c.strokeStyle=S.ink;c.lineWidth=7;c.setLineDash([3,3.5]);c.stroke()}
+      c.restore();
+    }
+    // gate gaps: redraw road locally
+    for(const g of M.gates){c.save();c.beginPath();c.arc(g.x,g.y,13,0,TAU);c.clip();
+      c.fillStyle=STYLE==='c'?S.street[1]:S.street[1];c.fillRect(g.x-20,g.y-20,40,40);
+      for(const r of M.roads)drawRoad(c,r,rnd);c.restore();}
+    // river passes through wall
+    if(M.river){const P=M.river.pts;const spots=[];for(let i=1;i<wp.length+1;i++){const a=wp[i-1],b=wp[i%wp.length];for(let j=1;j<P.length;j++){const h=segInt(a,b,P[j-1],P[j]);if(h)spots.push({x:h.x,y:h.y,a:Math.atan2(b[1]-a[1],b[0]-a[0])})}}
+      for(const s of spots){c.save();c.beginPath();c.arc(s.x,s.y,M.river.w/2+4,0,TAU);c.clip();drawRiver(c,M,rnd);c.restore();
+        const w=M.river.w/2+8;const nx=Math.cos(s.a),ny=Math.sin(s.a);M.towers.push({x:s.x+nx*0-Math.sin(s.a)*0+ -Math.sin(s.a+Math.PI/2)*0 + nx*(-0), y:s.y,r:0,skip:true});
+        // twin tower along the wall tangent
+        M.towers.push({x:s.x-nx*w,y:s.y-ny*w,r:9,roof:'slate'});M.towers.push({x:s.x+nx*w,y:s.y+ny*w,r:9,roof:'slate'})}}
+    // wall towers
+    wp.forEach((p,i)=>{if(i%2)return;if(M.gateIdx.some(g=>Math.abs(((g-i+wp.length*1.5)%wp.length)-wp.length*.5)<1.5))return;if(M.coast){const[u,v]=M.coast.toLocal(p[0],p[1]);if(v<M.coast.coastV(u)+6)return}M.towers.push({x:p[0],y:p[1],r:9.5,roof:i%4?'terra':'slate'})});
+    for(const g of M.gates){const nx=-Math.sin(g.a),ny=Math.cos(g.a);for(const sd of[-1,1])M.towers.push({x:g.x+nx*sd*15,y:g.y+ny*sd*15,r:11,roof:'slate',gate:true})}
+    for(const t of M.towers.filter(t=>!t.castle&&!t.skip&&t.r>0)){c.save();c.fillStyle=STYLE==='c'?'rgba(22,14,6,.38)':'rgba(69,48,26,.2)';c.beginPath();c.arc(t.x+4,t.y+5.5,t.r+1,0,TAU);c.fill();c.restore();drawTower(c,t)}
+  }
+  // trees
+  for(const t of M.trees.slice().sort((a,b)=>a.y-b.y))drawTree(c,t);
+  // finishing: vignette, title, compass
+  const vg=c.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);
+  if(STYLE==='c'){vg.addColorStop(0,'rgba(10,15,5,0)');vg.addColorStop(1,'rgba(10,15,5,.38)')}else{vg.addColorStop(0,'rgba(90,60,25,0)');vg.addColorStop(1,'rgba(90,60,25,.38)')}
+  c.fillStyle=vg;c.fillRect(0,0,W,H);
+  // border for parchment
+  if(STYLE==='p'){c.strokeStyle=S.ink;c.lineWidth=3;c.strokeRect(14,14,W-28,H-28);c.lineWidth=1;c.strokeRect(20,20,W-40,H-40)}
+  drawTitle(c,M);drawCompass(c,W-84,H-84);
+  return M;
+}
+function drawTitle(c,M){const sub={village:'Село',town:'Містечко',city:'Місто'}[M.type];
+  c.save();c.textAlign='center';c.font='italic 600 34px Georgia, serif';const tw=c.measureText(M.name).width;const x=W/2,y=62;
+  if(STYLE==='c'){c.fillStyle='rgba(37,27,14,.78)';c.strokeStyle='#d9bd78';c.lineWidth=1.5;const bw=tw+90,bh=62;c.beginPath();c.roundRect(x-bw/2,y-bh/2-8,bw,bh,10);c.fill();c.stroke();c.fillStyle='#f1e3bd';c.fillText(M.name,x,y+6);c.font='12px Georgia, serif';c.fillStyle='#d9bd78';c.fillText(sub.toUpperCase().split('').join(' '),x,y+22)}
+  else{c.fillStyle='#f0e4c6';c.strokeStyle=S.ink;c.lineWidth=2;const bw=tw+90,bh=62;c.beginPath();c.roundRect(x-bw/2,y-bh/2-8,bw,bh,4);c.fill();c.stroke();c.fillStyle=S.ink;c.fillText(M.name,x,y+6);c.font='12px Georgia, serif';c.fillText(sub.toUpperCase().split('').join(' '),x,y+22)}
+  c.restore()}
+function drawCompass(c,x,y){c.save();c.translate(x,y);const ink=STYLE==='c'?'#2c2314':S.ink;
+  c.fillStyle=STYLE==='c'?'rgba(241,227,189,.88)':'#f0e4c6';c.strokeStyle=ink;c.lineWidth=1.5;c.beginPath();c.arc(0,0,40,0,TAU);c.fill();c.stroke();c.beginPath();c.arc(0,0,34,0,TAU);c.lineWidth=.8;c.stroke();
+  for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);c.beginPath();c.moveTo(0,-32);c.lineTo(5,-5);c.lineTo(0,0);c.lineTo(-5,-5);c.closePath();c.fillStyle=i===0?(STYLE==='c'?'#a63a2d':'#45301a'):ink;c.fill();c.restore()}
+  for(let i=0;i<4;i++){c.save();c.rotate(Math.PI/4+i*Math.PI/2);c.beginPath();c.moveTo(0,-22);c.lineTo(3,-4);c.lineTo(0,0);c.lineTo(-3,-4);c.closePath();c.fillStyle=STYLE==='c'?'#8a7a58':'#8a7550';c.fill();c.restore()}
+  c.fillStyle=ink;c.font='bold 13px Georgia, serif';c.textAlign='center';c.fillText('Пн',0,-42);c.restore()}
+
+/* ---------- UI ---------- */
+let busy=false;
+window.gen=async(opts)=>{const o=Object.assign({type:$('type').value,seed:$('seed').value,wall:$('wall').checked,river:$('river').checked,coast:$('coast').checked,style:$('style').value},opts||{});
+  if(opts){for(const k of['type','seed','style'])if(opts[k]!==undefined)$(k).value=opts[k];for(const k of['wall','river','coast'])if(opts[k]!==undefined)$(k).checked=opts[k]}
+  const t0=performance.now();const M=await render(o);window.__stats={dbg:M.dbg,ms:Math.round(performance.now()-t0),houses:M.houses.length,trees:M.trees.length,fields:M.fields.length,cells:M.cells.length};return window.__stats};
+const run=()=>window.gen().catch(e=>console.error(e));
+$('gen').onclick=run;
+for(const id of['type','wall','river','coast','style'])$(id).onchange=run;
+$('seed').onkeydown=e=>{if(e.key==='Enter')run()};
+run().then(()=>window.__ready=true);
+</script></body></html>
