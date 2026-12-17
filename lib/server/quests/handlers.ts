@@ -83,6 +83,11 @@ async function deleteQuestImpl(campaignId: string, questId: string) {
         : errorResponse(API_ERRORS.NOT_FOUND, 404);
 }
 
+const updatedOrNotFound = (count: number) =>
+    count
+        ? NextResponse.json({ success: true })
+        : errorResponse(API_ERRORS.NOT_FOUND, 404);
+
 async function setQuestStatusImpl(
     req: Request,
     campaignId: string,
@@ -101,9 +106,7 @@ async function setQuestStatusImpl(
         data: { status: data.status },
     });
 
-    return result.count
-        ? NextResponse.json({ success: true })
-        : errorResponse(API_ERRORS.NOT_FOUND, 404);
+    return updatedOrNotFound(result.count);
 }
 
 async function setObjectiveStateImpl(
@@ -128,9 +131,7 @@ async function setObjectiveStateImpl(
         },
     });
 
-    return result.count
-        ? NextResponse.json({ success: true })
-        : errorResponse(API_ERRORS.NOT_FOUND, 404);
+    return updatedOrNotFound(result.count);
 }
 
 async function trackQuestImpl(
