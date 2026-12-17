@@ -302,6 +302,8 @@
   "worldSessionNotFound": "Session not found",
   "worldSessionConflict": "A session is already active",
   "worldSessionLimit": "Too many sessions",
+  "sessionNotActive": "Session is not active",
+  "sessionNotIdle": "Session is not idle yet",
   "worldEnemyNotFound": "Enemy pin not found",
   "worldEnemyLimit": "Too many enemy pins on the map",
   "worldLayerNotFound": "Layer not found",

@@ -288,6 +288,7 @@ export interface WorldSession {
     color: string;
     startedAt: string;
     endedAt: string | null;
+    endReason: string | null;
     active: boolean;
     entryCount?: number;
 }

@@ -15,6 +15,7 @@ type WorldSessionRow = {
     color: string;
     startedAt: Date;
     endedAt: Date | null;
+    endReason: string | null;
 };
 
 export class WorldSessionError extends Error {
@@ -33,6 +34,7 @@ export const toWorldSession = (
     color: row.color,
     startedAt: row.startedAt.toISOString(),
     endedAt: row.endedAt ? row.endedAt.toISOString() : null,
+    endReason: row.endReason,
     active: row.endedAt === null,
     ...(entryCount === undefined ? {} : { entryCount }),
 });
@@ -76,7 +78,11 @@ export const activeSessionId = async (
 
 export async function startSession(
     campaignId: string,
-    data: CreateSessionData
+    data: CreateSessionData,
+    extra: {
+        startState?: Prisma.InputJsonValue;
+        startedById?: string | null;
+    } = {}
 ): Promise<WorldSession> {
     try {
         const row = await prisma.$transaction(async (tx) => {
@@ -86,11 +92,6 @@ export async function startSession(
 
             if (count >= MAX_WORLD_SESSIONS)
                 throw new WorldSessionError(API_ERRORS.WORLD_SESSION_LIMIT);
-
-            await tx.worldSession.updateMany({
-                where: { campaignId, endedAt: null },
-                data: { endedAt: new Date() },
-            });
 
             return tx.worldSession.create({
                 data: {
@@ -102,6 +103,8 @@ export async function startSession(
                         WORLD_SESSION_COLORS[
                             count % WORLD_SESSION_COLORS.length
                         ],
+                    startState: extra.startState,
+                    startedById: extra.startedById ?? null,
                 },
             });
         });

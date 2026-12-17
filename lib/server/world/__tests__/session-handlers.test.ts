@@ -13,11 +13,14 @@ const m = vi.hoisted(() => ({
     updateMany: vi.fn(),
     create: vi.fn(),
     findUnique: vi.fn(),
+    findUniqueOrThrow: vi.fn(),
     findMany: vi.fn(),
     update: vi.fn(),
     del: vi.fn(),
     publish: vi.fn(),
     groupBy: vi.fn(),
+    startGame: vi.fn(),
+    endGame: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => {
@@ -26,6 +29,7 @@ vi.mock('@/lib/db', () => {
         updateMany: m.updateMany,
         create: m.create,
         findUnique: m.findUnique,
+        findUniqueOrThrow: m.findUniqueOrThrow,
         findMany: m.findMany,
         update: m.update,
         delete: m.del,
@@ -44,6 +48,10 @@ vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: m.requireDM }));
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: m.publish,
 }));
+vi.mock('@/lib/server/sessions/service', () => ({
+    startGameSession: m.startGame,
+    endGameSession: m.endGame,
+}));
 
 import {
     sessionDeleteHandler,
@@ -51,6 +59,7 @@ import {
     sessionsListHandler,
     sessionStartHandler,
 } from '../session-handlers';
+import { startSession, WorldSessionError } from '../session-store';
 
 const row = (over: Record<string, unknown> = {}) => ({
     id: 's1',
@@ -60,6 +69,7 @@ const row = (over: Record<string, unknown> = {}) => ({
     color: '#fff',
     startedAt: new Date(0),
     endedAt: null,
+    endReason: null,
     ...over,
 });
 
@@ -106,29 +116,25 @@ describe('sessions', () => {
         ]);
     });
 
-    it('start closes the active session before creating and picks the next palette colour', async () => {
-        m.count.mockResolvedValue(2);
+    it('start goes through the game session service with the DM id', async () => {
+        m.startGame.mockResolvedValue({ id: 's9', name: 'New' });
 
-        const res = await sessionStartHandler(req({ name: 'New' }), 'c1');
+        const res = await sessionStartHandler(
+            req({ name: 'New', color: '#aabbcc' }),
+            'c1'
+        );
 
         expect(res.status).toBe(201);
-        expect(m.updateMany).toHaveBeenCalledWith({
-            where: { campaignId: 'c1', endedAt: null },
-            data: { endedAt: expect.any(Date) },
+        expect(m.startGame).toHaveBeenCalledWith('c1', {
+            name: 'New',
+            color: '#aabbcc',
+            byUserId: 'u1',
         });
-        expect(m.updateMany.mock.invocationCallOrder[0]).toBeLessThan(
-            m.create.mock.invocationCallOrder[0]
-        );
-        expect((await res.json()).color).toBe(WORLD_SESSION_COLORS[2]);
-        expect(m.publish).toHaveBeenCalledWith('c1', null);
     });
 
-    it('answers 409 when the unique active index rejects a concurrent start', async () => {
-        m.create.mockRejectedValue(
-            new Prisma.PrismaClientKnownRequestError('dup', {
-                code: 'P2002',
-                clientVersion: 'x',
-            })
+    it('answers 409 with the store error code', async () => {
+        m.startGame.mockRejectedValue(
+            new WorldSessionError(API_ERRORS.WORLD_SESSION_CONFLICT)
         );
 
         const res = await sessionStartHandler(req({ name: 'New' }), 'c1');
@@ -137,27 +143,77 @@ describe('sessions', () => {
         expect((await res.json()).error).toBe(
             API_ERRORS.WORLD_SESSION_CONFLICT
         );
-        expect(m.publish).not.toHaveBeenCalled();
     });
 
-    it('refuses to start past the limit', async () => {
+    it('store picks the next palette colour and does not end the active row itself', async () => {
+        m.count.mockResolvedValue(2);
+
+        const created = await startSession('c1', { name: 'New' });
+
+        expect(m.updateMany).not.toHaveBeenCalled();
+        expect(created.color).toBe(WORLD_SESSION_COLORS[2]);
+    });
+
+    it('store stores startState and startedById', async () => {
+        await startSession(
+            'c1',
+            { name: 'New' },
+            { startState: { quests: [] }, startedById: 'u1' }
+        );
+
+        expect(m.create.mock.calls[0][0].data).toMatchObject({
+            startState: { quests: [] },
+            startedById: 'u1',
+        });
+    });
+
+    it('store maps a unique active index violation to the conflict error', async () => {
+        m.create.mockRejectedValue(
+            new Prisma.PrismaClientKnownRequestError('dup', {
+                code: 'P2002',
+                clientVersion: 'x',
+            })
+        );
+
+        await expect(startSession('c1', { name: 'New' })).rejects.toMatchObject({
+            code: API_ERRORS.WORLD_SESSION_CONFLICT,
+        });
+    });
+
+    it('store refuses to start past the limit', async () => {
         m.count.mockResolvedValue(MAX_WORLD_SESSIONS);
 
-        const res = await sessionStartHandler(req({ name: 'New' }), 'c1');
-
-        expect(res.status).toBe(409);
-        expect((await res.json()).error).toBe(API_ERRORS.WORLD_SESSION_LIMIT);
+        await expect(startSession('c1', { name: 'New' })).rejects.toMatchObject({
+            code: API_ERRORS.WORLD_SESSION_LIMIT,
+        });
         expect(m.create).not.toHaveBeenCalled();
     });
 
-    it('PATCH end sets endedAt', async () => {
+    it('PATCH end goes through endGameSession with the dm reason', async () => {
         m.findUnique.mockResolvedValue(row());
-        m.update.mockImplementation(async ({ data }) => row(data));
+        m.findUniqueOrThrow.mockResolvedValue(row({ endedAt: new Date(1) }));
 
         const res = await sessionPatchHandler(req({ end: true }), 'c1', 's1');
 
-        expect(m.update.mock.calls[0][0].data.endedAt).toBeInstanceOf(Date);
+        expect(m.endGame).toHaveBeenCalledWith('c1', 's1', 'dm');
+        expect(m.update).not.toHaveBeenCalled();
         expect((await res.json()).active).toBe(false);
+    });
+
+    it('PATCH end together with a rename ends first, then applies the fields', async () => {
+        m.findUnique.mockResolvedValue(row());
+        m.update.mockImplementation(async ({ data }) =>
+            row({ ...data, endedAt: new Date(1) })
+        );
+
+        await sessionPatchHandler(
+            req({ end: true, name: 'Renamed' }),
+            'c1',
+            's1'
+        );
+
+        expect(m.endGame).toHaveBeenCalledWith('c1', 's1', 'dm');
+        expect(m.update.mock.calls[0][0].data).toEqual({ name: 'Renamed' });
     });
 
     it('PATCH rename does not end the session', async () => {

@@ -302,6 +302,8 @@
   "worldSessionNotFound": "Сесію не знайдено",
   "worldSessionConflict": "Сесія вже активна",
   "worldSessionLimit": "Забагато сесій",
+  "sessionNotActive": "Сесія не активна",
+  "sessionNotIdle": "Сесія ще не неактивна",
   "worldEnemyNotFound": "Пін ворога не знайдено",
   "worldEnemyLimit": "Забагато пінів ворогів на карті",
   "worldLayerNotFound": "Шар не знайдено",
