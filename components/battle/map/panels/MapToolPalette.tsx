@@ -21,6 +21,7 @@ import {
     useHudBlock,
     usePaletteFlyout,
 } from '@/lib/hooks/battle';
+import { useBindCallToolbarSlot } from '@/lib/hooks/call';
 import { useCoarsePointer } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
@@ -57,6 +58,8 @@ export function MapToolPalette({
     const { collapsed, allHidden, toggle } = useHudBlock('palette');
 
     const touch = useCoarsePointer();
+
+    const bindCallSlot = useBindCallToolbarSlot();
 
     const root = useRef<HTMLDivElement>(null);
 
@@ -138,6 +141,7 @@ export function MapToolPalette({
                 >
                     <Icon aria-hidden />
                 </HudButton>
+                {!phone && <span ref={bindCallSlot} className="empty:hidden" />}
             </div>
         );
     }
@@ -202,6 +206,7 @@ export function MapToolPalette({
                 </span>
             ))}
             {phone && groups.map(flyoutOf)}
+            {!phone && <span ref={bindCallSlot} className="empty:hidden" />}
             <HudButton
                 aria-label={t('hide')}
                 title={t('hide')}

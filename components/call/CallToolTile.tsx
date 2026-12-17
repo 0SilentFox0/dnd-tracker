@@ -7,6 +7,7 @@ import { CallControlButtons } from './CallControlButtons';
 import { CallModePicker } from './CallModePicker';
 
 import { HudToolTile } from '@/components/hud';
+import { Button } from '@/components/ui/button';
 import {
     Popover,
     PopoverContent,
@@ -19,10 +20,10 @@ import type { CallDockVariant } from '@/types/call';
 
 export function CallToolTile({
     variant,
-    compact = true,
+    look = 'tile',
 }: {
     variant: CallDockVariant;
-    compact?: boolean;
+    look?: 'tile' | 'button';
 }) {
     const t = useTranslations('call');
 
@@ -38,23 +39,45 @@ export function CallToolTile({
 
     const connected = status === 'connected' || status === 'reconnecting';
 
-    const tile = (
-        <HudToolTile
-            variant={compact ? 'compact' : 'full'}
-            label={{
-                name: t('tile.label'),
-                hint: t('tile.hint'),
-                hotkey: connected ? CALL_MUTE_KEY.replace('Key', '') : undefined,
-            }}
-            icon={Phone}
-            badge={connected ? participants : undefined}
-            state={{ active: connected && speaking, disabled: status === 'connecting' }}
-            onClick={() => {
-                if (!connected) join();
-                else if (isPhone) setSheet(true);
-            }}
-        />
-    );
+    const onClick = () => {
+        if (!connected) join();
+        else if (isPhone) setSheet(true);
+    };
+
+    const disabled = status === 'connecting';
+
+    const tile =
+        look === 'button' ? (
+            <Button
+                variant="outline"
+                disabled={disabled}
+                aria-pressed={connected && speaking}
+                onClick={onClick}
+            >
+                <Phone className="size-4" aria-hidden />
+                {t('tile.label')}
+                {connected && (
+                    <span className="rounded-sm bg-hud-accent px-1.5 text-xs font-bold text-hud-accent-ink">
+                        {participants}
+                    </span>
+                )}
+            </Button>
+        ) : (
+            <HudToolTile
+                variant="compact"
+                label={{
+                    name: t('tile.label'),
+                    hint: t('tile.hint'),
+                    hotkey: connected
+                        ? CALL_MUTE_KEY.replace('Key', '')
+                        : undefined,
+                }}
+                icon={Phone}
+                badge={connected ? participants : undefined}
+                state={{ active: connected && speaking, disabled }}
+                onClick={onClick}
+            />
+        );
 
     if (!connected || isPhone) return tile;
 

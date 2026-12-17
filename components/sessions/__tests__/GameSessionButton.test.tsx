@@ -73,15 +73,13 @@ describe('GameSessionButton', () => {
         expect(api.startSession).toHaveBeenCalledWith('c1', {});
     });
 
-    it('shows the live pill and asks before ending', async () => {
+    it('asks before ending', async () => {
         confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
         renderButton({
             id: 's1',
             name: 'Session 1',
             startedAt: view.startedAt,
         });
-
-        expect(screen.getByText(/session\.button\.live/)).toBeTruthy();
 
         const end = screen.getByRole('button', {
             name: /session\.button\.end$/,

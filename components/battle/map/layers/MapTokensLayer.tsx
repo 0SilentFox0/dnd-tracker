@@ -59,7 +59,10 @@ export function MapTokensLayer({
         [placed, phone, zoom]
     );
 
-    const cameras = useTokenCameraFeeds(candidates);
+    const cameras = useTokenCameraFeeds(
+        candidates,
+        view?.currentId ?? null
+    );
 
     const [hoveredId, setHoveredId] = useState<string | null>(null);
 

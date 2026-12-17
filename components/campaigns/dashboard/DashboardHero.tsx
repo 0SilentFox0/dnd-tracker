@@ -6,6 +6,7 @@ import { CampaignCover } from '@/components/campaigns/CampaignCover';
 import { CampaignSettingsButton } from '@/components/campaigns/settings/CampaignSettingsButton';
 import { HudPanel } from '@/components/hud/page';
 import { GameSessionButton } from '@/components/sessions/GameSessionButton';
+import { GameSessionPill } from '@/components/sessions/GameSessionPill';
 import { Button } from '@/components/ui/button';
 import type { Translator } from '@/lib/i18n/translator';
 import type { CampaignSettings } from '@/types/campaigns';
@@ -76,10 +77,15 @@ export function DashboardHero({
                     </div>
                 )}
                 <div className="dashboard-hero-heading" data-ux-over-image>
-                    <p className="dashboard-kicker">
-                        {t('summary.title')} ·{' '}
-                        {tGameTerms(`ruleSystem.${ruleSystemKey}`)}
-                    </p>
+                    <div className="dashboard-kicker-row">
+                        <p className="dashboard-kicker">
+                            {t('summary.title')} ·{' '}
+                            {tGameTerms(`ruleSystem.${ruleSystemKey}`)}
+                        </p>
+                        {showSession && (
+                            <GameSessionPill campaignId={campaignId} />
+                        )}
+                    </div>
                     <h1>{campaign.name}</h1>
                     {campaign.description && (
                         <p className="dashboard-description">

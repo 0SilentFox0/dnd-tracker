@@ -18,6 +18,10 @@ export { useCallDockMode } from './use-call-dock-mode';
 export { useCallDockSlot, useCallDockTarget } from './use-call-dock-slot';
 export { useCallMuteHotkey, useSuppressCallHotkey } from './use-call-hotkey';
 export { useCallSheet } from './use-call-sheet';
+export {
+    useBindCallToolbarSlot,
+    useCallToolbarTarget,
+} from './use-call-toolbar-slot';
 export { useCameraVideo } from './use-camera-video';
 export { useDockHeightVar } from './use-dock-height-var';
 export { useTileAccents } from './use-tile-accents';

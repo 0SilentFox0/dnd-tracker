@@ -38,13 +38,17 @@ const controls = (over: Partial<CallControls> = {}): CallControls => ({
     ...over,
 });
 
-const mount = (value: CallControls, participants = 0) =>
+const mount = (
+    value: CallControls,
+    participants = 0,
+    look?: 'tile' | 'button'
+) =>
     render(
         <CallControlsContext.Provider value={value}>
             <CallPresenceContext.Provider
                 value={{ ...EMPTY_PRESENCE, participants }}
             >
-                <CallToolTile variant="battle" />
+                <CallToolTile variant="battle" look={look} />
             </CallPresenceContext.Provider>
         </CallControlsContext.Provider>
     );
@@ -98,5 +102,27 @@ describe('CallToolTile', () => {
         fireEvent.click(screen.getByRole('button'));
 
         expect(value.join).not.toHaveBeenCalled();
+    });
+
+    it('renders as a plain banner button with a count badge', () => {
+        const value = controls({ status: 'connected' });
+
+        mount(value, 4, 'button');
+
+        const button = screen.getByRole('button');
+
+        expect(button.getAttribute('data-variant')).toBe('outline');
+        expect(button.textContent).toContain('tile.label');
+        expect(button.textContent).toContain('4');
+    });
+
+    it('joins from the banner button while idle', () => {
+        const value = controls();
+
+        mount(value, 0, 'button');
+
+        fireEvent.click(screen.getByRole('button'));
+
+        expect(value.join).toHaveBeenCalledOnce();
     });
 });

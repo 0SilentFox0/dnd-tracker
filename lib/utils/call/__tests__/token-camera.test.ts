@@ -22,45 +22,86 @@ const feeds = (...users: string[]): CallCameraFeeds =>
         ])
     );
 
+const NO_DM = { dmUserId: null };
+
+const unit = (id: string, controlledBy?: string): BattleParticipant => {
+    const h = hero(id, controlledBy);
+
+    h.basicInfo.sourceType = 'unit';
+    h.basicInfo.controlledBy = controlledBy;
+
+    return h;
+};
+
 describe('tokenCameraUserId', () => {
     it('maps a hero to its controlling user', () => {
-        expect(tokenCameraUserId(hero('h1', 'u7'), null)).toBe('u7');
+        expect(tokenCameraUserId(hero('h1', 'u7'), NO_DM)).toBe('u7');
     });
 
-    it('never maps units (DM or ally)', () => {
-        const h = hero('g1', 'dm');
+    it('maps DM-controlled heroes to the DM feed, always', () => {
+        const dm = { dmUserId: 'dm-1' };
 
-        h.basicInfo.sourceType = 'unit';
-        expect(tokenCameraUserId(h, null)).toBeNull();
+        expect(tokenCameraUserId(hero('d', 'dm-1'), dm)).toBe('dm-1');
+        expect(tokenCameraUserId(hero('d', 'dm'), dm)).toBe('dm-1');
+        expect(tokenCameraUserId(hero('d', 'dm'), NO_DM)).toBeNull();
+        expect(tokenCameraUserId(hero('p', 'u1'), dm)).toBe('u1');
     });
 
-    it('skips heroes controlled by the DM user or the DM sentinel', () => {
-        expect(tokenCameraUserId(hero('d', 'dm-1'), 'dm-1')).toBeNull();
-        expect(tokenCameraUserId(hero('d', 'dm'), null)).toBeNull();
-        expect(tokenCameraUserId(hero('p', 'u1'), 'dm-1')).toBe('u1');
+    it('maps a DM unit to the DM feed only on its turn', () => {
+        const on = { dmUserId: 'dm-1', activeId: 'g1' };
+
+        expect(tokenCameraUserId(unit('g1'), on)).toBe('dm-1');
+        expect(tokenCameraUserId(unit('g1', 'dm'), on)).toBe('dm-1');
+        expect(tokenCameraUserId(unit('g1'), { dmUserId: 'dm-1' })).toBeNull();
+        expect(
+            tokenCameraUserId(unit('g1'), { dmUserId: 'dm-1', activeId: 'x' })
+        ).toBeNull();
     });
 
-    it('skips summons', () => {
+    it('never maps a unit owned by a player', () => {
+        expect(
+            tokenCameraUserId(unit('g1', 'u1'), {
+                dmUserId: 'dm-1',
+                activeId: 'g1',
+            })
+        ).toBeNull();
+    });
+
+    it('skips summons, also on their turn', () => {
         const h = hero('s1');
 
         h.battleData.summonedBy = 'h1';
-        expect(tokenCameraUserId(h, null)).toBeNull();
+        expect(tokenCameraUserId(h, NO_DM)).toBeNull();
+
+        const u = unit('s2');
+
+        u.battleData.summonedBy = 'h1';
+        expect(
+            tokenCameraUserId(u, { dmUserId: 'dm-1', activeId: 's2' })
+        ).toBeNull();
     });
 
-    it('skips charmed heroes', () => {
+    it('skips charmed heroes and units', () => {
+        const charm = {
+            charmOrigin: { side: 'ally', controlledBy: 'u1' },
+        } as unknown as ActiveEffect;
+
         const h = hero('c1');
 
-        h.battleData.activeEffects = [
-            {
-                charmOrigin: { side: 'ally', controlledBy: 'u1' },
-            } as unknown as ActiveEffect,
-        ];
-        expect(tokenCameraUserId(h, null)).toBeNull();
+        h.battleData.activeEffects = [charm];
+        expect(tokenCameraUserId(h, NO_DM)).toBeNull();
+
+        const u = unit('c2');
+
+        u.battleData.activeEffects = [charm];
+        expect(
+            tokenCameraUserId(u, { dmUserId: 'dm-1', activeId: 'c2' })
+        ).toBeNull();
     });
 
     it('gives several heroes of one user the same user id', () => {
-        expect(tokenCameraUserId(hero('a'), null)).toBe(
-            tokenCameraUserId(hero('b'), null)
+        expect(tokenCameraUserId(hero('a'), NO_DM)).toBe(
+            tokenCameraUserId(hero('b'), NO_DM)
         );
     });
 });
@@ -141,14 +182,22 @@ describe('pickCameraTokens hysteresis', () => {
         expect(one(33, new Set(['a']))).toBe(0);
     });
 
-    it('a hero controlled by the DM user gets no camera', () => {
-        const picked = pickCameraTokens(
-            [{ participant: hero('d', 'dm-1'), portraitPx: 80 }],
-            feeds('dm-1'),
-            { dmUserId: 'dm-1' }
-        );
+    it('DM hero gets the DM feed; DM unit only on its turn', () => {
+        const candidates = [
+            { participant: hero('d', 'dm-1'), portraitPx: 80 },
+            { participant: unit('g1'), portraitPx: 80 },
+            { participant: unit('g2'), portraitPx: 80 },
+        ];
 
-        expect(picked.size).toBe(0);
+        const at = (activeId: string | null) => [
+            ...pickCameraTokens(candidates, feeds('dm-1'), {
+                dmUserId: 'dm-1',
+                activeId,
+            }).keys(),
+        ];
+
+        expect(at(null)).toEqual(['d']);
+        expect(at('g2')).toEqual(['d', 'g2']);
     });
 });
 

@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { CallDockFrame } from './CallDockFrame';
 import { CallJoinPill } from './CallJoinPill';
 
-import { useCall, useCallSession } from '@/lib/hooks/call';
+import { useCall, useCallDockTarget, useCallSession } from '@/lib/hooks/call';
 import { useActiveSession } from '@/lib/hooks/sessions';
 
 const CallRoom = dynamic(
@@ -20,9 +20,11 @@ export function CallHost({ campaignId }: { campaignId: string }) {
 
     const { data } = useActiveSession(campaignId);
 
+    const inBattle = useCallDockTarget()?.variant === 'battle';
+
     if (room) return <CallRoom />;
 
-    if (!data?.session || !availability?.configured) return null;
+    if (!data?.session || !availability?.configured || inBattle) return null;
 
     return (
         <CallDockFrame>

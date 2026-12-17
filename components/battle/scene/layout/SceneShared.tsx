@@ -86,7 +86,7 @@ export function SceneTopButtons({
                 {...settings}
                 onOpenReserve={() => drawers.toggle('reserve')}
             />
-            <CallToolTile variant="battle" />
+            {phone && <CallToolTile variant="battle" />}
             <BattleLogButton
                 open={log.open}
                 onToggle={() => drawers.toggle('log')}

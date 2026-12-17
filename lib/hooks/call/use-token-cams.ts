@@ -58,7 +58,8 @@ export function useTokenCamsHotkey(active: boolean): void {
 
 /** participant id -> feed for the tokens that may show a live camera. */
 export function useTokenCameraFeeds(
-    candidates: readonly TokenCameraCandidate[]
+    candidates: readonly TokenCameraCandidate[],
+    activeId: string | null = null
 ): ReadonlyMap<string, CallCameraFeed> {
     const feeds = useContext(CallCamerasContext);
 
@@ -73,9 +74,10 @@ export function useTokenCameraFeeds(
 
         return pickCameraTokens(candidates, feeds, {
             dmUserId,
+            activeId,
             previous: shown,
         });
-    }, [enabled, feeds, candidates, shown]);
+    }, [enabled, feeds, candidates, activeId, shown]);
 
     if (
         picked.size !== shown.size ||

@@ -67,8 +67,7 @@ function DockBody({
                 mode={mode}
                 tiles={tiles}
                 compact={variant === 'battle' || variant === 'showStage'}
-                columns={variant === 'showConsole'}
-                stacked={variant === 'battle'}
+                columns={variant === 'showConsole' || variant === 'battle'}
                 max={variant === 'battle' ? 4 : undefined}
             />
             <div className="hud-surface flex items-center gap-2 rounded-full p-1 pl-3 shadow-[inset_0_0_0_1px_var(--color-hud-line)]">

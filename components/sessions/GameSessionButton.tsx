@@ -4,24 +4,14 @@ import { useTranslations } from 'next-intl';
 import { Play, Square } from 'lucide-react';
 
 import { CallToolTile } from '@/components/call/CallToolTile';
-import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useCall } from '@/lib/hooks/call';
-import { useConfirm, useNow } from '@/lib/hooks/common';
+import { useConfirm } from '@/lib/hooks/common';
 import {
     useActiveSession,
     useEndSession,
     useStartSession,
 } from '@/lib/hooks/sessions';
-
-const formatElapsed = (startedAt: string, now: number): string => {
-    const minutes = Math.max(
-        0,
-        Math.floor((now - Date.parse(startedAt)) / 60_000)
-    );
-
-    return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
-};
 
 export function GameSessionButton({ campaignId }: { campaignId: string }) {
     const t = useTranslations('session.button');
@@ -37,8 +27,6 @@ export function GameSessionButton({ campaignId }: { campaignId: string }) {
     const call = useCall();
 
     const session = data?.session ?? null;
-
-    const now = useNow(60_000, !!session);
 
     if (!data) return null;
 
@@ -74,11 +62,8 @@ export function GameSessionButton({ campaignId }: { campaignId: string }) {
     };
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
-            <HudPill tone="accent">
-                {t('live', { time: formatElapsed(session.startedAt, now) })}
-            </HudPill>
-            <CallToolTile variant="page" compact={false} />
+        <>
+            <CallToolTile variant="page" look="button" />
             <Button
                 variant="outline"
                 disabled={end.isPending}
@@ -87,6 +72,6 @@ export function GameSessionButton({ campaignId }: { campaignId: string }) {
                 <Square className="size-4" aria-hidden />
                 {t('end')}
             </Button>
-        </div>
+        </>
     );
 }

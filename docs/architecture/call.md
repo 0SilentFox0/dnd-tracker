@@ -40,7 +40,7 @@
 | Варіант | Де | Примітки |
 |---|---|---|
 | `page` | плаваюча рамка | `collapsed` |
-| `battle` | `HudBlock block="call"` лівою колонкою між бейджем раунду й героєм (`BattleCallBlock`) | `speaker` 128×72 або `strip` ≤ 4 стовпчиком; `H` ховає з HUD; на телефоні слот `none`, лише плитка → шторка |
+| `battle` | одна кнопка дзвінка (`BattleCallBlock`): для DM — під лівою панеллю інструментів (портал у слот `useBindCallToolbarSlot` палітри `MapToolPalette`), інакше під бейджем раунду; клік відкриває flyout праворуч (стиль флайаутів палітри) зі слотом дока або з «Приєднатися» (`CallJoinPill`), поки дзвінок не активний | `speaker` 128×72 або `strip` ≤ 4 у 2 колонки, без скролу; плаваючої пілюлі в бою немає (`CallHost` її не малює); `H` ховає кнопку; на телефоні слот `none`, плитка у верхньому ряду → шторка |
 | `showConsole` | вкладка «Дзвінок» у `ShowControlRail` | 2 колонки 160×90; коли вкладка неактивна або консоль схована — `none` (плитка в кутовому ряду сцени) |
 | `showStage` | під лівим кутовим рядом `PlayerStageChrome` | `speaker` 128×72 |
 | `none` | — | лише плитка, без тайлів |
@@ -51,7 +51,7 @@
 
 - Перемикач на глядача: `createStorageFlag('call-token-cams', true)`, гаряча клавіша `V` (`useTokenCamsHotkey`, активна лише в бою при наявних камерах; на `V` також висять редактор шоу та світу, але вони не змонтовані разом із боєм), пункт у `CallControlButtons` (лише коли `video`).
 - Дані без LiveKit у бойовому бандлі: `CallRoom` → `CameraFeedsPublisher` (`lib/hooks/call/room/use-camera-feeds`) будує `Map<userId, { attach, mirrored, isDM }>` (стабільні об'єкти поки трек не змінився; `useTracks` оновлюється лише на подіях публікації/підписки/mute, `isDM` з метаданих токена) (`lib/utils/call/camera-feeds`) і кладе через `bridge.setCameras`; контролер віддає її як `CallCamerasContext` лише коли `video` і `connected`/`reconnecting`.
-- Відповідність токен → користувач: `tokenCameraUserId` (`lib/utils/call/token-camera`): `character`, `controlledBy`, без `summonedBy`, без `charmOrigin`, без героїв під керуванням DM (`isRealPlayer`, DM-юзер береться з фіду з `isDM`); юніти ніколи. Кілька героїв одного користувача діляться треком.
+- Відповідність токен → користувач: `tokenCameraUserId` (`lib/utils/call/token-camera`): без `summonedBy` і `charmOrigin`; герой (`character`) → його `controlledBy`, а герой під керуванням DM (`controlledByDm`) → завжди камера DM (юзер DM береться з фіду з `isDM`); юніт під керуванням DM (без `controlledBy` або DM) → камера DM лише поки це його хід (`activeId` = `view.currentId`), юніт гравця — ніколи. Кілька героїв одного користувача діляться треком.
 - `MapTokensLayer` → `useTokenCameraFeeds` → `pickCameraTokens`: `portraitPx * zoom ≥ 40` (вимикається нижче 34, гістерезис; zoom із `MapZoomContext`), не більше 6 токенів (спершу більші, потім за id); `Portrait` отримує `camera` і малює `<video>` (`PortraitCamera`) замість `<img>`, власний токен — дзеркально. Без треку, з вимкненою/вимкненим камерою, без `callVideo` або з вимкненим перемикачем лишається аватар. Шар один (180p), `adaptiveStream` зупиняє приховані елементи.
 
 ## Рамки плиток

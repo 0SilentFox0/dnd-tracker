@@ -7,6 +7,9 @@ import { DashboardHero } from '../DashboardHero';
 vi.mock('@/components/sessions/GameSessionButton', () => ({
     GameSessionButton: () => <div data-testid="session-button" />,
 }));
+vi.mock('@/components/sessions/GameSessionPill', () => ({
+    GameSessionPill: () => <span data-testid="session-pill" />,
+}));
 vi.mock('@/components/campaigns/CampaignCover', () => ({
     CampaignCover: () => null,
 }));
@@ -59,6 +62,7 @@ describe('DashboardHero session button', () => {
         renderHero({ isDM: true, isTemplate: false, isDemoCopy: false });
 
         expect(screen.getByTestId('session-button')).toBeTruthy();
+        expect(screen.getByTestId('session-pill')).toBeTruthy();
     });
 
     it.each([
@@ -69,5 +73,6 @@ describe('DashboardHero session button', () => {
         renderHero(state);
 
         expect(screen.queryByTestId('session-button')).toBeNull();
+        expect(screen.queryByTestId('session-pill')).toBeNull();
     });
 });

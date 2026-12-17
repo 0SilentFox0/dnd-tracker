@@ -4,26 +4,33 @@ import {
     CALL_TOKEN_CAM_MIN_PX,
     CALL_TOKEN_CAM_OFF_PX,
 } from '@/lib/constants/call';
-import { isRealPlayer } from '@/lib/utils/battle/participant/control-ownership';
+import { controlledByDm } from '@/lib/utils/battle/participant/control-ownership';
 import type { BattleParticipant } from '@/types/battle';
 import type { CallCameraFeeds } from '@/types/call';
 
+const isCharmedOrSummon = (p: BattleParticipant) =>
+    !!p.battleData.summonedBy ||
+    p.battleData.activeEffects.some((e) => e.charmOrigin);
+
 export const tokenCameraUserId = (
     p: BattleParticipant,
-    dmUserId: string | null
+    who: { dmUserId: string | null; activeId?: string | null }
 ): string | null => {
-    const { sourceType, controlledBy } = p.basicInfo;
+    const { sourceType, controlledBy, id } = p.basicInfo;
 
-    if (
-        sourceType !== ParticipantSourceType.CHARACTER ||
-        !controlledBy ||
-        !isRealPlayer(p, dmUserId) ||
-        p.battleData.summonedBy ||
-        p.battleData.activeEffects.some((e) => e.charmOrigin)
-    )
-        return null;
+    const { dmUserId, activeId } = who;
 
-    return controlledBy;
+    if (isCharmedOrSummon(p)) return null;
+
+    if (sourceType === ParticipantSourceType.CHARACTER) {
+        if (!controlledBy) return null;
+
+        return controlledByDm(p, dmUserId) ? dmUserId : controlledBy;
+    }
+
+    const dmOwned = !controlledBy || controlledByDm(p, dmUserId);
+
+    return dmOwned && id === activeId ? dmUserId : null;
 };
 
 export const cameraMinPx = (wasOn: boolean) =>
@@ -38,7 +45,11 @@ export type TokenCameraCandidate = {
 export function pickCameraTokens(
     candidates: readonly TokenCameraCandidate[],
     feeds: CallCameraFeeds,
-    opts: { dmUserId: string | null; previous?: ReadonlySet<string> }
+    opts: {
+        dmUserId: string | null;
+        activeId?: string | null;
+        previous?: ReadonlySet<string>;
+    }
 ): Map<string, string> {
     const picked = new Map<string, string>();
 
@@ -47,7 +58,7 @@ export function pickCameraTokens(
     const eligible = candidates
         .map(({ participant, portraitPx }) => ({
             id: participant.basicInfo.id,
-            userId: tokenCameraUserId(participant, opts.dmUserId),
+            userId: tokenCameraUserId(participant, opts),
             portraitPx,
         }))
         .filter(

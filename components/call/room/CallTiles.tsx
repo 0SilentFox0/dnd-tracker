@@ -49,7 +49,7 @@ export function CallTiles({
                     ? 'grid grid-cols-2 gap-2'
                     : stacked
                       ? 'flex flex-col items-start gap-2'
-                      : 'flex max-w-full gap-2 overflow-x-auto'
+                      : 'flex max-w-full flex-wrap gap-2'
             }
         >
             {tiles.slice(0, max).map((tile) => (

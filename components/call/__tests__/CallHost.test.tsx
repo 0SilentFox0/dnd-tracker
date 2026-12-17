@@ -10,6 +10,7 @@ import {
     type CallControls,
     CallControlsContext,
     CallSessionContext,
+    useCallDockSlot,
 } from '@/lib/hooks/call';
 import { sessionKeys } from '@/lib/hooks/sessions';
 import { PLAN_UPSELL_EVENT } from '@/lib/utils/billing/upsell';
@@ -40,11 +41,16 @@ const noopBridge = {
     onDisconnected: vi.fn(),
 };
 
+function BattleSlot() {
+    return <div ref={useCallDockSlot('battle')} />;
+}
+
 const setup = (opts: {
     value: CallControls;
     isDM?: boolean;
     session?: boolean;
     room?: boolean;
+    battle?: boolean;
 }) => {
     const client = new QueryClient();
 
@@ -73,6 +79,7 @@ const setup = (opts: {
                             : null,
                     }}
                 >
+                    {opts.battle && <BattleSlot />}
                     {children}
                 </CallSessionContext.Provider>
             </CallControlsContext.Provider>
@@ -108,6 +115,12 @@ describe('CallHost', () => {
         fireEvent.click(screen.getByRole('button', { name: 'call.join' }));
 
         expect(value.join).toHaveBeenCalledTimes(1);
+    });
+
+    it('hides the floating pill when the battle slot hosts the join action', () => {
+        setup({ value: controls(), battle: true });
+
+        expect(screen.queryByRole('button', { name: 'call.join' })).toBeNull();
     });
 
     it('DM sees a locked pill that dispatches the upsell event', () => {
