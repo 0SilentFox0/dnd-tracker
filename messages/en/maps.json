@@ -119,8 +119,6 @@
     },
     "hexHint": "Hex maps have no textures.",
     "art": {
-      "intro": "Paint floors, walls, doors and lights right in the editor — the art is baked into the map image. Walls and doors become battle mechanics.",
-      "start": "Start art",
       "tools": "Art tools",
       "toolGroups": {
         "draw": "Draw",

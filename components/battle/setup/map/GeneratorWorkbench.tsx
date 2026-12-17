@@ -7,6 +7,7 @@ import { BattleMap } from '@/components/battle/map';
 import { GeneratorPanel } from '@/components/battle/map/panels/generator/GeneratorPanel';
 import { MapWorkbench } from '@/components/maps/editor/MapWorkbench';
 import { BattleTerrainSurface } from '@/components/terrain/battle/BattleTerrainEditor';
+import { GeneratedThumbnail } from '@/components/terrain/battle/GeneratedThumbnail';
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
 import { useGeneratorSetup } from '@/lib/hooks/battle-maps';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
@@ -16,6 +17,8 @@ const NO_PARTICIPANTS: never[] = [];
 const LEFT_RAIL = { sidebarSide: 'left' } as const;
 
 const LOOK = { className: 'h-full' } as const;
+
+const SETUP_EDITING = { showDefaultBackground: false, dmView: true, art: null } as const;
 
 const PREVIEW_MAP = {
     background: null,
@@ -46,20 +49,13 @@ export function GeneratorWorkbench({
         initialDims
     );
 
-    const { scene, revision } = generator.draft;
+    const { generated } = generator.draft;
 
     const { dims } = generator.size;
 
     const map = useMemo(() => ({ ...dims, ...PREVIEW_MAP }), [dims]);
 
-    const editing = useMemo(
-        () => ({
-            showDefaultBackground: false,
-            dmView: true,
-            art: scene ? { mapId: 'generator-preview', scene, revision } : null,
-        }),
-        [scene, revision]
-    );
+    const editing = SETUP_EDITING;
 
     if (terrain)
         return (
@@ -83,16 +79,21 @@ export function GeneratorWorkbench({
             }}
             layout={LEFT_RAIL}
             canvas={
-                <BattleMap
-                    map={map}
-                    participants={NO_PARTICIPANTS}
-                    look={LOOK}
-                    editing={editing}
-                />
+                generated ? (
+                    <div className="flex h-full items-center justify-center p-3">
+                        <GeneratedThumbnail
+                            generated={generated}
+                            className="max-h-full max-w-full rounded border border-hud-rule object-contain"
+                        />
+                    </div>
+                ) : (
+                    <BattleMap map={map} participants={NO_PARTICIPANTS} look={LOOK} editing={editing} />
+                )
             }
             sidebar={
                 <GeneratorPanel
                     generator={generator}
+                    showPreview={false}
                     accept={{
                         label: tg('accept'),
                         pending: accept.isPending,

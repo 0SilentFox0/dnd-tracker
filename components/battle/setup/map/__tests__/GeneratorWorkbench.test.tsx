@@ -8,10 +8,13 @@ const h = vi.hoisted(() => ({
     run: vi.fn(),
     setup: vi.fn(),
     battleMap: vi.fn(),
-    scene: { stamps: [] } as object | null,
+    scene: null as object | null,
     terrain: null as object | null,
 }));
 
+vi.mock('@/components/terrain/battle/GeneratedThumbnail', () => ({
+    GeneratedThumbnail: () => <i data-testid="thumb" />,
+}));
 vi.mock('@/components/terrain/battle/BattleTerrainEditor', () => ({
     BattleTerrainSurface: (props: { onClose(saved: boolean): void }) => (
         <button type="button" onClick={() => props.onClose(true)}>
@@ -33,7 +36,7 @@ vi.mock('@/lib/hooks/battle-maps', () => ({
                     dims: { cols: 12, rows: 9, gridType: 'square' },
                     editable: true,
                 },
-                draft: { scene: h.scene, revision: 3, issues: [] },
+                draft: { generated: h.scene, revision: 3, issues: [] },
             },
             accept: { run: h.run, isPending: false },
             terrain: h.terrain,
@@ -85,7 +88,7 @@ const DIMS = { cols: 20, rows: 12, gridType: 'hex' } as const;
 afterEach(() => {
     cleanup();
     vi.clearAllMocks();
-    h.scene = { stamps: [] };
+    h.scene = null;
     h.terrain = null;
 });
 
@@ -110,50 +113,25 @@ describe('GeneratorWorkbench', () => {
         expect(close).toHaveBeenCalledWith(true);
     });
 
-    it('previews the draft on the map without a background', () => {
-        render(
-            <GeneratorWorkbench
-                campaignId="c1"
-                onSaved={vi.fn()}
-                onCancel={vi.fn()}
-                initialDims={DIMS}
-            />
-        );
+    it('shows the plain grid map until something is generated', () => {
+        render(<GeneratorWorkbench campaignId="c1" onSaved={vi.fn()} onCancel={vi.fn()} initialDims={DIMS} />);
 
         const props = h.battleMap.mock.calls[0]?.[0] as {
             map: Record<string, unknown>;
-            editing: { art: { scene: unknown; revision: number } | null };
-        };
-
-        expect(props.map).toMatchObject({
-            cols: 12,
-            rows: 9,
-            background: null,
-            plainGrid: true,
-        });
-        expect(props.editing.art).toMatchObject({
-            scene: h.scene,
-            revision: 3,
-        });
-    });
-
-    it('shows no art preview without a scene', () => {
-        h.scene = null;
-
-        render(
-            <GeneratorWorkbench
-                campaignId="c1"
-                onSaved={vi.fn()}
-                onCancel={vi.fn()}
-                initialDims={DIMS}
-            />
-        );
-
-        const props = h.battleMap.mock.calls[0]?.[0] as {
             editing: { art: unknown };
         };
 
+        expect(props.map).toMatchObject({ cols: 12, rows: 9, background: null, plainGrid: true });
         expect(props.editing.art).toBeNull();
+    });
+
+    it('shows the generated map thumbnail instead of the grid once generated', () => {
+        h.scene = { scene: { mode: 'battle' }, masks: {} };
+
+        render(<GeneratorWorkbench campaignId="c1" onSaved={vi.fn()} onCancel={vi.fn()} initialDims={DIMS} />);
+
+        expect(screen.getByTestId('thumb')).toBeTruthy();
+        expect(screen.queryByTestId('map')).toBeNull();
     });
 
     it('accepts through the setup hook and forwards cancel', () => {

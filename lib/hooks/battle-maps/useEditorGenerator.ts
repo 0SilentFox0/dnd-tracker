@@ -8,14 +8,9 @@ import { useMapGenerator } from './useMapGenerator';
 import { useConfirm } from '@/lib/hooks/common';
 import { hasSceneContent, sceneFromMap } from '@/lib/utils/battle/map-art';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import { generateBattleTerrain,type GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
+import type { GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { MapArtScene } from '@/types/battle-map';
-
-interface ArtPreviewScene {
-    scene: MapArtScene;
-    revision: number;
-}
 
 type GeneratorMap = MapDims &
     Partial<
@@ -53,7 +48,7 @@ export function useEditorGenerator({
 
     const generator = useMapGenerator({ fixedDims: dims, enabled: open && visible });
 
-    const { scene: draftScene, revision } = generator.draft;
+    const { generated: draftGenerated } = generator.draft;
 
     const { scene: artScene, setTool } = art;
 
@@ -67,7 +62,7 @@ export function useEditorGenerator({
     );
 
     const apply = useCallback(async () => {
-        if (!draftScene) return;
+        if (!draftGenerated) return;
 
         const occupied =
             terrainOwned ||
@@ -86,38 +81,13 @@ export function useEditorGenerator({
         )
             return;
 
-        const { params } = generator;
-
-        onGenerated(
-            generateBattleTerrain({
-                seed: params.seed,
-                cols,
-                rows,
-                biome: params.biome,
-                grid: gridType ?? 'square',
-                params: {
-                    site: params.site,
-                    water: params.water,
-                    road: params.road,
-                    density: params.density,
-                    timeOfDay: params.timeOfDay,
-                },
-            })
-        );
+        onGenerated(draftGenerated);
         setOpenState(false);
-    }, [draftScene, artScene, terrainOwned, generator, cols, rows, gridType, onGenerated, map, confirm, t]);
-
-    const preview = useMemo<ArtPreviewScene | null>(
-        () =>
-            open && visible && draftScene
-                ? { scene: draftScene, revision: revision + 1 }
-                : null,
-        [open, visible, draftScene, revision]
-    );
+    }, [draftGenerated, artScene, terrainOwned, onGenerated, map, confirm, t]);
 
     return useMemo(
-        () => ({ generator, open, setOpen, apply, preview }),
-        [generator, open, setOpen, apply, preview]
+        () => ({ generator, open, setOpen, apply }),
+        [generator, open, setOpen, apply]
     );
 }
 

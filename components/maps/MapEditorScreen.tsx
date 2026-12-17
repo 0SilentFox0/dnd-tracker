@@ -203,7 +203,7 @@ function EditorContent({
 
     const artScene = terrainOwned ? null : artEditor.scene;
 
-    const shownScene = generator.preview?.scene ?? artScene;
+    const shownScene = artScene;
 
     const derivedDoors = useMemo(
         () =>
@@ -260,16 +260,7 @@ function EditorContent({
 
     const { lights, stamps: stampsApi, revision: artRevision } = artEditor;
 
-    const { preview: generatorPreview } = generator;
-
     const artPreview = useMemo(() => {
-        if (generatorPreview)
-            return {
-                mapId: source.id,
-                scene: generatorPreview.scene,
-                revision: artRevision + generatorPreview.revision,
-            };
-
         return artScene
             ? {
                   mapId: source.id,
@@ -282,7 +273,6 @@ function EditorContent({
               }
             : null;
     }, [
-        generatorPreview,
         artScene,
         artRevision,
         artTool,

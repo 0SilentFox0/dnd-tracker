@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { GeneratorFields } from './GeneratorFields';
 
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
+import { GeneratedThumbnail } from '@/components/terrain/battle/GeneratedThumbnail';
 import { Button } from '@/components/ui/button';
 import type { MapGenerator } from '@/lib/hooks/battle-maps';
 
@@ -13,14 +14,17 @@ export function GeneratorPanel({
     generator,
     accept,
     onCancel,
+    showPreview = true,
 }: {
     generator: MapGenerator;
     accept: { label: string; pending: boolean; onAccept: () => void };
     onCancel: () => void;
+    /** false when the host already shows a larger preview */
+    showPreview?: boolean;
 }) {
     const t = useTranslations('maps.generator');
 
-    const { scene, issues } = generator.draft;
+    const { generated, issues } = generator.draft;
 
     return (
         <div className="space-y-4">
@@ -37,6 +41,7 @@ export function GeneratorPanel({
             <h3 className="hud-label">{t('title')}</h3>
             <OnboardingHint id="dm.map-generator" />
             <GeneratorFields generator={generator} />
+            {showPreview && generated && <GeneratedThumbnail generated={generated} />}
             {issues.length > 0 && (
                 <ul role="alert" className="space-y-1 text-sm text-destructive">
                     {issues.map(({ code }) => (
@@ -47,7 +52,7 @@ export function GeneratorPanel({
             <div className="flex flex-wrap gap-2">
                 <Button
                     type="button"
-                    disabled={!scene || accept.pending}
+                    disabled={!generated || accept.pending}
                     onClick={accept.onAccept}
                 >
                     {accept.label}

@@ -7,7 +7,7 @@ import { useGeneratedTerrainSetup } from './useGeneratedTerrainSetup';
 import { useMapGenerator } from './useMapGenerator';
 
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import { generateBattleTerrain,type GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
+import type { GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 
 export function useGeneratorSetup(
     campaignId: string,
@@ -19,8 +19,6 @@ export function useGeneratorSetup(
     const generator = useMapGenerator({ initialDims });
 
     const [generated, setGenerated] = useState<GeneratedBattle | null>(null);
-
-    const { scene } = generator.draft;
 
     const { dims } = generator.size;
 
@@ -37,24 +35,7 @@ export function useGeneratorSetup(
     );
 
     const run = () => {
-        if (!scene) return;
-
-        setGenerated(
-            generateBattleTerrain({
-                seed: params.seed,
-                cols: dims.cols,
-                rows: dims.rows,
-                biome: params.biome,
-                grid: dims.gridType ?? 'square',
-                params: {
-                    site: params.site,
-                    water: params.water,
-                    road: params.road,
-                    density: params.density,
-                    timeOfDay: params.timeOfDay,
-                },
-            })
-        );
+        if (generator.draft.generated) setGenerated(generator.draft.generated);
     };
 
     const close = (saved: boolean) => {

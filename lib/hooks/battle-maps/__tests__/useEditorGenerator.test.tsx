@@ -48,37 +48,25 @@ beforeEach(() => {
 });
 
 describe('useEditorGenerator', () => {
-    it('hides the preview while the art panel is not shown', () => {
+    it('opens and closes without generating anything for a hidden panel', () => {
         const { result } = setup(null, {}, false);
 
+        expect(result.current.open).toBe(false);
+
         act(() => result.current.setOpen(true));
 
         expect(result.current.open).toBe(true);
-        expect(result.current.preview).toBeNull();
+        expect(result.current.generator.draft.generated).toBeNull();
     });
 
-    it('keeps the preview identity across unrelated renders', () => {
-        const { result, rerender } = setup(null);
-
-        act(() => result.current.setOpen(true));
-
-        const { preview } = result.current;
-
-        rerender();
-
-        expect(result.current.preview).toBe(preview);
-    });
-
-    it('is closed without a preview, then previews the draft when opened', () => {
+    it('generates the map that Accept will hand over once opened and visible', () => {
         const { result, art } = setup(null);
 
-        expect(result.current.open).toBe(false);
-        expect(result.current.preview).toBeNull();
+        expect(result.current.generator.draft.generated).toBeNull();
 
         act(() => result.current.setOpen(true));
 
-        expect(result.current.open).toBe(true);
-        expect(result.current.preview?.scene).toBe(result.current.generator.draft.scene);
+        expect(result.current.generator.draft.generated?.scene.mode).toBe('battle');
         expect(art.setTool).toHaveBeenCalledWith(null);
     });
 
@@ -87,7 +75,7 @@ describe('useEditorGenerator', () => {
 
         act(() => result.current.setOpen(true));
 
-        const drafted = result.current.generator.draft.scene;
+        const drafted = result.current.generator.draft.generated;
 
         await act(() => result.current.apply());
 
@@ -95,10 +83,8 @@ describe('useEditorGenerator', () => {
         expect(drafted).not.toBeNull();
         expect(onGenerated).toHaveBeenCalledTimes(1);
 
-        const generated = onGenerated.mock.calls[0][0];
-
-        expect(generated.scene.mode).toBe('battle');
-        expect(generated.masks.w).toBe(dims.cols * 16);
+        expect(onGenerated.mock.calls[0][0]).toBe(drafted);
+        expect(drafted?.masks.w).toBe(dims.cols * 16);
         expect(result.current.open).toBe(false);
     });
 
@@ -156,8 +142,6 @@ describe('useEditorGenerator', () => {
         const { result, art } = setup(null, { gridType: 'hex' });
 
         act(() => result.current.setOpen(true));
-
-        expect(result.current.preview).toBeNull();
 
         await act(() => result.current.apply());
 

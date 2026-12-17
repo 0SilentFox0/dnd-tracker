@@ -16,7 +16,7 @@ describe('useMapGenerator', () => {
         expect(result.current.params.biome).toBe('forest');
         expect(result.current.params.site).toBe('none');
         expect(result.current.draft.issues).toEqual([]);
-        expect(result.current.draft.scene).not.toBeNull();
+        expect(result.current.draft.generated).not.toBeNull();
         expect(result.current.size.editable).toBe(true);
     });
 
@@ -26,7 +26,7 @@ describe('useMapGenerator', () => {
         act(() => result.current.actions.patch({ biome: 'meadow', road: true, site: 'village' }));
 
         expect(result.current.params.site).toBe('village');
-        expect(result.current.draft.scene).not.toBeNull();
+        expect(result.current.draft.generated).not.toBeNull();
     });
 
     it('village in forest yields a valid scene', () => {
@@ -40,7 +40,7 @@ describe('useMapGenerator', () => {
             site: 'village',
         });
         expect(result.current.draft.issues).toEqual([]);
-        expect(result.current.draft.scene).not.toBeNull();
+        expect(result.current.draft.generated).not.toBeNull();
     });
 
     it('exposes adjustments of the last patch', () => {
@@ -59,7 +59,7 @@ describe('useMapGenerator', () => {
         expect(result.current.adjusted).toEqual([
             { field: 'site', to: 'none', reason: 'road' },
         ]);
-        expect(result.current.draft.scene).not.toBeNull();
+        expect(result.current.draft.generated).not.toBeNull();
     });
 
     it('drops a village when the biome has none and reports it', () => {
@@ -108,33 +108,33 @@ describe('useMapGenerator', () => {
         expect(result.current.draft.revision).toBe(draft.revision);
     });
 
-    it('builds no scene while disabled and builds it once enabled', () => {
+    it('builds nothing while disabled and builds it once enabled', () => {
         const { result, rerender } = renderHook(
             ({ enabled }) => useMapGenerator({ enabled }),
             { initialProps: { enabled: false } }
         );
 
-        expect(result.current.draft.scene).toBeNull();
+        expect(result.current.draft.generated).toBeNull();
 
         rerender({ enabled: true });
 
-        expect(result.current.draft.scene).not.toBeNull();
+        expect(result.current.draft.generated).not.toBeNull();
     });
 
-    it('regenerate changes the seed, revision and scene', () => {
+    it('regenerate changes the seed, revision and generated map', () => {
         vi.spyOn(Math, 'random').mockReturnValueOnce(0.1).mockReturnValue(0.9);
 
         const { result } = setup();
 
         const { seed } = result.current.params;
 
-        const { revision, scene } = result.current.draft;
+        const { revision, generated: scene } = result.current.draft;
 
         act(() => result.current.actions.regenerate());
 
         expect(result.current.params.seed).not.toBe(seed);
         expect(result.current.draft.revision).toBeGreaterThan(revision);
-        expect(result.current.draft.scene).not.toEqual(scene);
+        expect(result.current.draft.generated).not.toEqual(scene);
     });
 
     it.each([
@@ -148,7 +148,7 @@ describe('useMapGenerator', () => {
         act(() => result.current.actions.setSeed(input));
 
         expect(result.current.params.seed).toBe(expected);
-        expect(result.current.draft.scene).not.toBeNull();
+        expect(result.current.draft.generated).not.toBeNull();
     });
 
     it.each([
@@ -161,15 +161,15 @@ describe('useMapGenerator', () => {
         act(() => result.current.actions.setDims({ cols, rows }));
 
         expect(result.current.size.dims).toMatchObject({ cols, rows });
-        expect(result.current.draft.scene).not.toBeNull();
+        expect(result.current.draft.generated).not.toBeNull();
     });
 
-    it('reports a size out of range without a scene', () => {
+    it('reports a size out of range without a generated map', () => {
         const { result } = setup();
 
         act(() => result.current.actions.setDims({ cols: 3 }));
 
-        expect(result.current.draft.scene).toBeNull();
+        expect(result.current.draft.generated).toBeNull();
         expect(result.current.draft.issues.map((i) => i.code)).toContain('sizeOutOfRange');
     });
 
@@ -180,7 +180,7 @@ describe('useMapGenerator', () => {
 
         expect(result.current.size.editable).toBe(false);
         expect(result.current.size.dims.cols).toBe(20);
-        expect(result.current.draft.scene).toBeNull();
+        expect(result.current.draft.generated).toBeNull();
         expect(result.current.draft.issues.map((i) => i.code)).toContain('gridNotSquare');
     });
 
@@ -189,7 +189,7 @@ describe('useMapGenerator', () => {
 
         expect(result.current.size.editable).toBe(true);
         expect(result.current.size.dims.gridType).toBe('hex');
-        expect(result.current.draft.scene).toBeNull();
+        expect(result.current.draft.generated).toBeNull();
         expect(result.current.draft.issues.map((i) => i.code)).toContain('gridNotSquare');
     });
 
@@ -201,6 +201,6 @@ describe('useMapGenerator', () => {
         act(() => a.result.current.actions.setSeed(77));
         act(() => b.result.current.actions.setSeed(77));
 
-        expect(a.result.current.draft.scene).toEqual(b.result.current.draft.scene);
+        expect(a.result.current.draft.generated).toEqual(b.result.current.draft.generated);
     });
 });

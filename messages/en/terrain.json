@@ -140,6 +140,7 @@
     },
     "overlay": {
       "grid": "Grid"
-    }
+    },
+    "preview": "Preview of the generated map"
   }
 }
