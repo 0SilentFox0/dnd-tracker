@@ -238,6 +238,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         const names = resolved.map((r) => r?.file ?? null);
 
+        const sceneSize = scene.size;
+
         const cellPx = scene.battle ? scene.size.w / scene.battle.cols : 16;
 
         const atlas = document.createElement('canvas');
@@ -298,7 +300,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
             if (!e) return;
 
-            const draw = stampDrawSize(e, s.s, scene.size);
+            const draw = stampDrawSize(e, s.s, sceneSize);
 
             const o = i * STAMP_STRIDE;
 
