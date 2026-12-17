@@ -58,6 +58,16 @@ def despill(rgb, alpha):
     return out
 
 
+def strip_white(rgb, alpha, rounds=3):
+    alpha = alpha.copy()
+    light = (rgb.min(2) >= 205) & ((rgb.max(2) - rgb.min(2)) < 40)
+    for _ in range(rounds):
+        gone = alpha < 0.5
+        edge = dilate(gone, 1) & ~gone
+        alpha = np.where(edge & light, 0.0, alpha)
+    return alpha
+
+
 def label(mask):
     h, w = mask.shape
     lab = np.zeros((h, w), int)
@@ -174,11 +184,13 @@ def slice_sheet(path, hashes, rejected):
     return out
 
 
-def convert_png(path, hashes, rejected):
+def convert_png(path, hashes, rejected, white=False):
     im = Image.open(path).convert("RGBA")
     arr = np.asarray(im).astype(np.float32)
     alpha = arr[..., 3] / 255
     rgb = despill(arr[..., :3], alpha)
+    if white:
+        alpha = strip_white(rgb, alpha)
     alpha = erode_alpha(alpha, 1)
     st = finish(np.dstack([np.clip(rgb, 0, 255), alpha * 255]).astype(np.uint8))
     if st is None:
@@ -214,6 +226,7 @@ def main():
     ap.add_argument("inputs", nargs="*", help="raw sheet PNGs")
     ap.add_argument("--out", required=True)
     ap.add_argument("--from-png", help="directory of already sliced PNG stamps")
+    ap.add_argument("--strip-white", action="store_true", help="remove baked white halos at the silhouette (color style)")
     ap.add_argument("--keep", help="comma list of source indices (file stems) to import; default all")
     a = ap.parse_args()
     hashes, rejected, images, names = [], [], [], []
@@ -224,7 +237,7 @@ def main():
             if keep is not None and stem not in keep:
                 continue
             before = len(rejected)
-            st = convert_png(p, hashes, rejected)
+            st = convert_png(p, hashes, rejected, a.strip_white)
             if st is None:
                 print(f"EXCLUDED {stem} {rejected[before]}")
                 continue
