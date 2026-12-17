@@ -8,7 +8,7 @@ const DIRS = ['lib', 'components', 'app'];
 
 const KEY_M = /\bKeyM\b/;
 
-// file binding the physical M key -> file that calls useSuppressCallHotkey for it
+// file binding the physical M key -> file that calls useSuppressSingleKeys for it
 const ALLOWED: Record<string, string> = {
     'lib/hooks/world/useMapDrawing.ts': 'lib/hooks/world/useMapDrawing.ts',
     'lib/hooks/show/live/useShowLiveDesk.ts': 'lib/hooks/show/live/useShowLiveDesk.ts',
@@ -38,7 +38,7 @@ describe('call mute hotkey (KeyM) bindings', () => {
 
     it.each(Object.entries(ALLOWED))('%s is covered by %s', (_file, guard) => {
         expect(fs.readFileSync(path.join(ROOT, guard), 'utf8')).toContain(
-            'useSuppressCallHotkey('
+            'useSuppressSingleKeys('
         );
     });
 });

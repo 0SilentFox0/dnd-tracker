@@ -31,7 +31,7 @@
 - `CallProvider` (layout кампанії): контролер стану, авто-вихід (5 хв наодинці / 30 хв без мови, тост), гаряча клавіша `M`, контексти керування, присутності й сесії. Вихід з кампанії = відключення.
 - Вхід: `join({ ready })` бере мікрофон синхронно в кліку (`getUserMedia`), чекає `ready` (старт сесії для DM), потім токен. Мікрофон заборонено → listen-only + тост `call.micBlocked`.
 - Відключення з причиною `ROOM_DELETED` / `PARTICIPANT_REMOVED` — нормальний кінець сесії, без помилки.
-- `M` — один слухач, поки статус `connected`; ігнорує `shortcutBlocked`, `repeat`, а редактор колод показу (`CanvasEditor`) вмикає `useSuppressCallHotkey()` (там `M` = анімація).
+- `M` — один слухач, поки статус `connected`; ігнорує `shortcutBlocked`, `repeat`, а редактор колод показу (`CanvasEditor`) вмикає `useSuppressSingleKeys()` (`lib/hooks/common/shortcut-guard`) (там `M` = анімація).
 
 ## Док: слоти й режими
 

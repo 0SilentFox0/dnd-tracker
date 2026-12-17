@@ -1,37 +1,21 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 
-let count = 0;
+import { createExternalStore, useStore } from '@/lib/hooks/common';
 
-const listeners = new Set<() => void>();
-
-const emit = () => listeners.forEach((l) => l());
-
-const subscribe = (l: () => void) => {
-    listeners.add(l);
-
-    return () => void listeners.delete(l);
-};
+const entryPoints = createExternalStore(0);
 
 export function useCallEntryPoint(enabled = true) {
     useEffect(() => {
         if (!enabled) return;
 
-        count++;
-        emit();
+        entryPoints.set((n) => n + 1);
 
-        return () => {
-            count--;
-            emit();
-        };
+        return () => entryPoints.set((n) => n - 1);
     }, [enabled]);
 }
 
 export function useHasCallEntryPoint(): boolean {
-    return useSyncExternalStore(
-        subscribe,
-        () => count > 0,
-        () => false
-    );
+    return useStore(entryPoints, (n) => n > 0, false);
 }

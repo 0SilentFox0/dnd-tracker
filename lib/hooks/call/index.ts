@@ -20,8 +20,8 @@ export {
     useCallEntryPoint,
     useHasCallEntryPoint,
 } from './use-call-entry-point';
-export { useCallMuteHotkey, useSuppressCallHotkey } from './use-call-hotkey';
-export { useCallSheet } from './use-call-sheet';
+export { useCallMuteHotkey } from './use-call-hotkey';
+export { closeCallSheet, useCallSheet } from './use-call-sheet';
 export {
     useBindCallToolbarSlot,
     useCallToolbarTarget,

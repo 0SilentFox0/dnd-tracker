@@ -3,21 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import { CALL_MUTE_KEY } from '@/lib/constants/call';
-import { shortcutBlocked } from '@/lib/hooks/common/shortcut-guard';
-
-let suppressed = 0;
-
-export const callHotkeySuppressed = () => suppressed > 0;
-
-export function useSuppressCallHotkey(active = true): void {
-    useEffect(() => {
-        if (!active) return;
-
-        suppressed++;
-
-        return () => void suppressed--;
-    }, [active]);
-}
+import { shortcutBlocked, singleKeysSuppressed } from '@/lib/hooks/common';
 
 export function useCallMuteHotkey(enabled: boolean, toggle: () => void): void {
     const latest = useRef(toggle);
@@ -33,7 +19,7 @@ export function useCallMuteHotkey(enabled: boolean, toggle: () => void): void {
             if (
                 e.code !== CALL_MUTE_KEY ||
                 e.repeat ||
-                callHotkeySuppressed() ||
+                singleKeysSuppressed() ||
                 shortcutBlocked(e)
             )
                 return;

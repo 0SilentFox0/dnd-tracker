@@ -7,7 +7,7 @@ import { type InkMode, useLiveInk } from './useLiveInk';
 import { useShowEphemeral } from './useShowEphemeral';
 import { useShowLive } from './useShowLive';
 
-import { useSuppressCallHotkey } from '@/lib/hooks/call';
+import { useSuppressSingleKeys } from '@/lib/hooks/common';
 import { liveLayerRows } from '@/lib/utils/show/layers/live';
 import type { InkStroke } from '@/lib/utils/show/layers/live-ink';
 import { stageMode, visibleSlide } from '@/lib/utils/show/player-view';
@@ -65,7 +65,7 @@ export function useShowLiveDesk(o: {
 }): ShowLiveDesk {
     const { campaignId, show, dm, notify } = o;
 
-    useSuppressCallHotkey(dm);
+    useSuppressSingleKeys(dm);
 
     const deckId = show?.deckId ?? null;
 

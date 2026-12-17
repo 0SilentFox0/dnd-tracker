@@ -3,11 +3,14 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 
 import { CallCamerasContext } from './call-context';
-import { callHotkeySuppressed } from './use-call-hotkey';
 
 import { CALL_TOKEN_CAMS_KEY } from '@/lib/constants/call';
-import { createStorageFlag, useStorageValue } from '@/lib/hooks/common';
-import { shortcutBlocked } from '@/lib/hooks/common/shortcut-guard';
+import {
+    createStorageFlag,
+    shortcutBlocked,
+    singleKeysSuppressed,
+    useStorageValue,
+} from '@/lib/hooks/common';
 import {
     pickCameraTokens,
     type TokenCameraCandidate,
@@ -42,7 +45,7 @@ export function useTokenCamsHotkey(active: boolean): void {
             if (
                 e.code !== CALL_TOKEN_CAMS_KEY ||
                 e.repeat ||
-                callHotkeySuppressed() ||
+                singleKeysSuppressed() ||
                 shortcutBlocked(e)
             )
                 return;

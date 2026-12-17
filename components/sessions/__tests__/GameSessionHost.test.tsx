@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GameSessionHost } from '../GameSessionHost';
@@ -52,7 +52,10 @@ const clientWith = (session: typeof active | null) => {
     return client;
 };
 
+let runs = 0;
+
 beforeEach(() => {
+    active.id = `s${++runs}`;
     sync.onChange = undefined;
     window.sessionStorage.clear();
     window.localStorage.clear();
@@ -145,13 +148,17 @@ describe('GameSessionHost for a player', () => {
             });
             sync.onChange?.({
                 campaignId: 'c1',
-                sessionId: 's1',
+                sessionId: active.id,
                 active: false,
             });
         });
 
-        expect(screen.getByText('common.sessionNotice.ended')).toBeTruthy();
         expect(screen.queryByText('common.sessionNotice.live')).toBeNull();
+        expect(screen.queryByText('common.sessionNotice.ended')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: /close/ }));
+
+        expect(screen.getByText('common.sessionNotice.ended')).toBeTruthy();
     });
 });
 

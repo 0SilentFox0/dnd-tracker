@@ -2,7 +2,9 @@
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useCallMuteHotkey, useSuppressCallHotkey } from '../use-call-hotkey';
+import { useCallMuteHotkey } from '../use-call-hotkey';
+
+import { useSuppressSingleKeys } from '@/lib/hooks/common';
 
 afterEach(() => {
     cleanup();
@@ -56,7 +58,7 @@ describe('useCallMuteHotkey', () => {
 
         renderHook(() => useCallMuteHotkey(true, toggle));
 
-        const suppressed = renderHook(() => useSuppressCallHotkey());
+        const suppressed = renderHook(() => useSuppressSingleKeys());
 
         press();
         expect(toggle).not.toHaveBeenCalled();

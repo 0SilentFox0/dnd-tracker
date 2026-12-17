@@ -1,28 +1,15 @@
 'use client';
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback } from 'react';
 
-let open = false;
+import { createExternalStore, useStore } from '@/lib/hooks/common';
 
-const listeners = new Set<() => void>();
+const sheet = createExternalStore(false);
 
-const subscribe = (l: () => void) => {
-    listeners.add(l);
-
-    return () => void listeners.delete(l);
-};
+export const closeCallSheet = () => sheet.set(false);
 
 export function useCallSheet(): [boolean, (next: boolean) => void] {
-    const value = useSyncExternalStore(
-        subscribe,
-        () => open,
-        () => false
-    );
+    const open = useStore(sheet, (v) => v, false);
 
-    const set = useCallback((next: boolean) => {
-        open = next;
-        listeners.forEach((l) => l());
-    }, []);
-
-    return [value, set];
+    return [open, useCallback((next: boolean) => sheet.set(next), [])];
 }

@@ -22,10 +22,19 @@ vi.mock('@/lib/hooks/sessions', () => ({
 }));
 
 vi.mock('@/components/common/shell/ToastHost', () => ({
-    ToastHost: ({ toasts }: { toasts: { id: string; text: string }[] }) => (
+    ToastHost: ({
+        toasts,
+        onDismiss,
+    }: {
+        toasts: { id: string; text: string }[];
+        onDismiss: (id: string) => void;
+    }) => (
         <ul>
             {toasts.map((t) => (
-                <li key={t.id}>{t.text}</li>
+                <li key={t.id}>
+                    {t.text}
+                    <button onClick={() => onDismiss(t.id)}>close</button>
+                </li>
             ))}
         </ul>
     ),
@@ -82,12 +91,16 @@ describe('CallProvider', () => {
 
         act(() => mocks.onLeave?.('alone'));
 
-        expect(mocks.leave).toHaveBeenCalledWith('alone');
+        expect(mocks.leave).toHaveBeenCalledWith();
         expect(screen.getByText('call.leftAlone')).toBeTruthy();
 
         act(() => mocks.onLeave?.('silence'));
 
-        expect(mocks.leave).toHaveBeenCalledWith('silence');
+        expect(screen.queryByText('call.leftSilence')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: /close/ }));
+
+        expect(mocks.leave).toHaveBeenCalledWith();
         expect(screen.getByText('call.leftSilence')).toBeTruthy();
     });
 

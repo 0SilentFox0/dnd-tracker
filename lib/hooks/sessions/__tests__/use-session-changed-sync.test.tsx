@@ -83,4 +83,16 @@ describe('useSessionChangedSync', () => {
         expect(invalidate).not.toHaveBeenCalled();
         expect(onChange).not.toHaveBeenCalled();
     });
+
+    it('ignores a malformed payload', () => {
+        const onChange = vi.fn();
+
+        const invalidate = setup(onChange);
+
+        captured.handlers[SESSION_CHANGED_EVENT](null);
+        captured.handlers[SESSION_CHANGED_EVENT]({ campaignId: 'c1' });
+
+        expect(invalidate).not.toHaveBeenCalled();
+        expect(onChange).not.toHaveBeenCalled();
+    });
 });

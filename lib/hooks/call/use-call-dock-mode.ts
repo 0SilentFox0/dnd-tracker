@@ -10,16 +10,30 @@ type Stored = Partial<Record<CallDockVariant, CallDockMode>>;
 
 const EMPTY: Stored = {};
 
-const store = createStorageValue<Stored>('call-dock-mode', EMPTY, {
-    parse: (raw) => {
-        try {
-            const value = raw ? JSON.parse(raw) : null;
+const MODES: readonly CallDockMode[] = ['collapsed', 'speaker', 'strip'];
 
-            return value && typeof value === 'object' ? (value as Stored) : EMPTY;
-        } catch {
-            return EMPTY;
-        }
-    },
+const parseStored = (raw: string | null): Stored => {
+    if (!raw) return EMPTY;
+
+    let value: unknown;
+
+    try {
+        value = JSON.parse(raw);
+    } catch {
+        return EMPTY;
+    }
+
+    if (typeof value !== 'object' || value === null) return EMPTY;
+
+    const entries = Object.entries(value).filter(([, mode]) =>
+        MODES.includes(mode as CallDockMode)
+    );
+
+    return entries.length ? (Object.fromEntries(entries) as Stored) : EMPTY;
+};
+
+const store = createStorageValue<Stored>('call-dock-mode', EMPTY, {
+    parse: parseStored,
     serialize: (v) => JSON.stringify(v),
 });
 

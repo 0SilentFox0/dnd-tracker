@@ -9,6 +9,7 @@ import {
     CallControlsContext,
     CallPresenceContext,
     CallSessionContext,
+    closeCallSheet,
     useCallAutoLeave,
     useCallController,
     useCallMuteHotkey,
@@ -68,6 +69,10 @@ export function CallProvider({
     );
 
     useCallMuteHotkey(controls.status === 'connected', controls.toggleMic);
+
+    useEffect(() => {
+        if (controls.status === 'idle') closeCallSheet();
+    }, [controls.status]);
 
     const prefetch = !!data?.session && !!controls.availability?.voice;
 

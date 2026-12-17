@@ -37,9 +37,22 @@ export function useCallTiles(): CallTileView[] {
             }));
         };
 
-        room.on(RoomEvent.ActiveSpeakersChanged, onSpeakers);
+        const onLeft = (p: { identity: string }) =>
+            setSpoke((prev) => {
+                if (!(p.identity in prev)) return prev;
 
-        return () => void room.off(RoomEvent.ActiveSpeakersChanged, onSpeakers);
+                const { [p.identity]: _gone, ...rest } = prev;
+
+                return rest;
+            });
+
+        room.on(RoomEvent.ActiveSpeakersChanged, onSpeakers);
+        room.on(RoomEvent.ParticipantDisconnected, onLeft);
+
+        return () => {
+            room.off(RoomEvent.ActiveSpeakersChanged, onSpeakers);
+            room.off(RoomEvent.ParticipantDisconnected, onLeft);
+        };
     }, [room]);
 
     return useMemo(
@@ -59,10 +72,7 @@ export function useCallTiles(): CallTileView[] {
                     isDM: isDmMetadata(p.metadata),
                     speaking: p.isSpeaking,
                     micMuted: !p.isMicrophoneEnabled,
-                    cameraTrack:
-                        (camera?.publication?.videoTrack as
-                            | VideoTrack
-                            | undefined) ?? null,
+                    cameraTrack: camera?.publication?.videoTrack ?? null,
                     lastSpokeAt: spoke[p.identity] ?? 0,
                 };
             }),

@@ -6,13 +6,18 @@ import { X } from 'lucide-react';
 import { ToastHost } from '@/components/common/shell/ToastHost';
 import { HudIconButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
+import { useCall } from '@/lib/hooks/call';
 import { useSessionLiveNotice } from '@/lib/hooks/sessions';
 
 export function SessionLiveNotice({ campaignId }: { campaignId: string }) {
     const t = useTranslations('common.sessionNotice');
 
-    const { live, dismiss, toasts, dismissToast } =
-        useSessionLiveNotice(campaignId);
+    const call = useCall();
+
+    const { live, dismiss, toasts, dismissToast } = useSessionLiveNotice(
+        campaignId,
+        { canJoin: !!call.availability?.voice, onJoin: () => call.join() }
+    );
 
     return (
         <>
