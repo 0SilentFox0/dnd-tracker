@@ -23,7 +23,7 @@ export interface ConvertMap {
     grid: GridKind;
 }
 
-function floorMaterials(scene: MapArtScene, map: ConvertMap): (MaterialId | null)[] {
+export function cellMaterials(scene: MapArtScene, map: ConvertMap): (MaterialId | null)[] {
     const cells: (MaterialId | null)[] = new Array(map.cols * map.rows).fill(null);
 
     for (const [key, chunk] of Object.entries(decodeFloors(scene.floors))) {
@@ -92,7 +92,7 @@ export function fromMapArtScene(
 ): { scene: TerrainScene; masks: MaskSet } {
     const { cols, rows } = map;
 
-    const cells = floorMaterials(scene, map);
+    const cells = cellMaterials(scene, map);
 
     const counts = new Map<MaterialId, number>();
 
