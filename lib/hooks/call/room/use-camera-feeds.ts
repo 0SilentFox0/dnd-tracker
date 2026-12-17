@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTracks } from '@livekit/components-react';
 import { RoomEvent, Track } from 'livekit-client';
 
@@ -40,31 +40,31 @@ export function useCameraFeeds(
         updateOnlyOn: FEED_EVENTS,
     });
 
-    const cache = useRef<CameraFeedCache>(new Map());
+    const [cache] = useState<CameraFeedCache>(() => new Map());
 
     const last = useRef<CallCameraFeeds>(NO_CAMERAS);
 
-    const feeds = useMemo(() => {
-        const next = buildCameraFeeds(
-            cameras.map((c) => ({
-                identity: c.participant.identity,
-                isLocal: c.participant.isLocal,
-                isDM: isDmMetadata(c.participant.metadata),
-                muted: !!c.publication?.isMuted,
-                subscribed: c.publication?.isSubscribed !== false,
-                track: c.publication?.videoTrack ?? null,
-            })),
-            cache.current
-        );
-
-        if (sameFeeds(last.current, next)) return last.current;
-
-        last.current = next;
-
-        return next;
-    }, [cameras]);
+    const feeds = useMemo(
+        () =>
+            buildCameraFeeds(
+                cameras.map((c) => ({
+                    identity: c.participant.identity,
+                    isLocal: c.participant.isLocal,
+                    isDM: isDmMetadata(c.participant.metadata),
+                    muted: !!c.publication?.isMuted,
+                    subscribed: c.publication?.isSubscribed !== false,
+                    track: c.publication?.videoTrack ?? null,
+                })),
+                cache
+            ),
+        [cameras, cache]
+    );
 
     useEffect(() => {
+        if (sameFeeds(last.current, feeds)) return;
+
+        last.current = feeds;
+
         publish(feeds);
     }, [feeds, publish]);
 

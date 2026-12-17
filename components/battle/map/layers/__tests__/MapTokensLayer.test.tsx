@@ -2,8 +2,8 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { MapTokensLayer } from '../MapTokensLayer';
 import { MapZoomContext } from '../map-zoom-context';
+import { MapTokensLayer } from '../MapTokensLayer';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { CallCameraFeed } from '@/types/call';

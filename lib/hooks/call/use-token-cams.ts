@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useEffect, useMemo, useRef } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 
 import { CallCamerasContext } from './call-context';
 import { callHotkeySuppressed } from './use-call-hotkey';
@@ -15,6 +15,10 @@ import {
 import type { CallCameraFeed } from '@/types/call';
 
 const flag = createStorageFlag('call-token-cams', true);
+
+const NO_IDS: ReadonlySet<string> = new Set();
+
+const NO_PICKS: ReadonlyMap<string, string> = new Map();
 
 const NONE: ReadonlyMap<string, CallCameraFeed> = new Map();
 
@@ -60,23 +64,27 @@ export function useTokenCameraFeeds(
 
     const enabled = useStorageValue(flag, true);
 
-    const shown = useRef<ReadonlySet<string>>(new Set());
+    const [shown, setShown] = useState<ReadonlySet<string>>(NO_IDS);
 
-    return useMemo(() => {
-        if (!enabled || !feeds.size) {
-            shown.current = new Set();
-
-            return NONE;
-        }
+    const picked = useMemo(() => {
+        if (!enabled || !feeds.size) return NO_PICKS;
 
         const dmUserId = [...feeds].find(([, feed]) => feed.isDM)?.[0] ?? null;
 
-        const picked = pickCameraTokens(candidates, feeds, {
+        return pickCameraTokens(candidates, feeds, {
             dmUserId,
-            previous: shown.current,
+            previous: shown,
         });
+    }, [enabled, feeds, candidates, shown]);
 
-        shown.current = new Set(picked.keys());
+    if (
+        picked.size !== shown.size ||
+        [...picked.keys()].some((id) => !shown.has(id))
+    )
+        setShown(new Set(picked.keys()));
+
+    return useMemo(() => {
+        if (!picked.size) return NONE;
 
         return new Map(
             [...picked].flatMap(([id, userId]) => {
@@ -85,5 +93,5 @@ export function useTokenCameraFeeds(
                 return feed ? [[id, feed] as const] : [];
             })
         );
-    }, [enabled, feeds, candidates]);
+    }, [picked, feeds]);
 }
