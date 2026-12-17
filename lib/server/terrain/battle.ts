@@ -14,6 +14,12 @@ import type { Header } from '@/lib/server/battle-maps/library-service/shared';
 import { ContentError } from '@/lib/server/content/errors';
 import type { TerrainBinding } from '@/lib/server/terrain/binding';
 
+function withAnim(header: Header, animUrl: string | undefined): Header {
+    const { terrainAnimUrl: _stale, ...rest } = header;
+
+    return animUrl ? { ...rest, terrainAnimUrl: animUrl } : rest;
+}
+
 export const battleBinding: TerrainBinding = {
     async lock(tx: Prisma.TransactionClient, mapId) {
         await lockMapRow(tx, mapId, 'update');
@@ -51,7 +57,7 @@ export const battleBinding: TerrainBinding = {
             mapId,
             {
                 name: row.name,
-                map: { ...header, background: input.bakedUrl },
+                map: withAnim({ ...header, background: input.bakedUrl }, input.animUrl),
                 walls,
                 bars,
                 expectedVersion: row.mapVersion,

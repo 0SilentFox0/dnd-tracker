@@ -59,14 +59,19 @@ export async function saveMapTx(
         currentHeader.artBaked === true &&
         rawInput.map.background === currentHeader.background;
 
-    const { artBaked: _drop, ...mapRest } = rawInput.map;
+    const { artBaked: _drop, terrainAnimUrl: animUrl, ...mapRest } = rawInput.map;
+
+    const baked = opts.artBaked ?? keepBaked;
 
     const input = {
         ...rawInput,
-        map:
-            (opts.artBaked ?? keepBaked)
-                ? { ...mapRest, artBaked: true as const }
-                : mapRest,
+        map: baked
+            ? {
+                  ...mapRest,
+                  artBaked: true as const,
+                  ...(animUrl ? { terrainAnimUrl: animUrl } : {}),
+              }
+            : mapRest,
     };
 
     const { header, chunks, headerJson, payloadJson } = payloadOf(input);

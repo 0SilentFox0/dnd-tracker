@@ -752,6 +752,23 @@ describe('battle map library service', () => {
             expect(headerOf(id).artBaked).toBe(true);
         });
 
+        it('keeps terrainAnimUrl only while the map stays baked', async () => {
+            const id = await seedBaked();
+
+            const withAnim = (background: string) => ({
+                ...input({ map: { cols: 20, rows: 20, background, opacity: 0.5, terrainAnimUrl: 'https://cdn.test/anim.png' } }),
+                walls: [],
+            });
+
+            await save(id, withAnim('https://cdn.test/a.webp'));
+
+            expect((db.maps.get(id)?.header as { terrainAnimUrl?: string }).terrainAnimUrl).toBe('https://cdn.test/anim.png');
+
+            await save(id, withAnim('https://cdn.test/other.webp'));
+
+            expect((db.maps.get(id)?.header as { terrainAnimUrl?: string }).terrainAnimUrl).toBeUndefined();
+        });
+
         it('clearArtBakedTx drops the flag, bumps the version and snapshots', async () => {
             const id = await seedBaked();
 

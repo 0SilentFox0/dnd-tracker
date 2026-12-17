@@ -20,6 +20,7 @@ import { DoorsLayer } from './layers/DoorsLayer';
 import { MapBackground } from './layers/MapBackground';
 import { StrokeLayer, TemplateLayer } from './layers/MapLayers';
 import { MapTokensLayer } from './layers/MapTokensLayer';
+import { TerrainAnimLayer } from './layers/TerrainAnimLayer';
 import { WallsLayer } from './layers/WallsLayer';
 import { ZonesLayer } from './layers/ZonesLayer';
 import { LookLayer } from './look/LookLayer';
@@ -258,6 +259,9 @@ function MapStageImpl({
                         phone={phone}
                         rotated={rotated}
                     />
+                )}
+                {!stageArt && map.artBaked && map.terrainAnimUrl && (
+                    <TerrainAnimLayer map={map} cellPx={cellPx} />
                 )}
                 {tiles && (
                     <TileCanvas
