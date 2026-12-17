@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { MapHitFloat } from '../tokens/MapHitFloat';
 import { MapToken } from '../tokens/MapToken';
@@ -74,6 +74,11 @@ export function MapTokensLayer({
         [onTokenHover]
     );
 
+    const tokenHandlers = useMemo(
+        () => ({ click: onTokenClick, hover: painting ? undefined : onHover }),
+        [onTokenClick, painting, onHover]
+    );
+
     return (
         <div
             data-map-tokens
@@ -88,8 +93,7 @@ export function MapTokensLayer({
                     placement={placement}
                     selected={view?.selectedId === p.basicInfo.id}
                     current={view?.currentId === p.basicInfo.id}
-                    onClick={onTokenClick}
-                    onHover={painting ? undefined : onHover}
+                    on={tokenHandlers}
                     passThrough={passAll || movingId === p.basicInfo.id}
                     impact={view?.impactFor?.(p.basicInfo.id)}
                     effects={view?.effects?.get(p.basicInfo.id)}

@@ -35,7 +35,7 @@ function CallPill({ onClick }: { onClick?: () => void }) {
             onClick={onClick}
             disabled={!onClick}
             className={cn(
-                'hud-surface inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm text-hud-ink shadow-[inset_0_0_0_1px_var(--color-hud-line)]',
+                'hud-surface inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm text-hud-ink shadow-[inset_0_0_0_1px_var(--color-hud-line)]',
                 speaking && 'shadow-[inset_0_0_0_2px_rgba(255,255,255,.7)]'
             )}
         >

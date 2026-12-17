@@ -6,7 +6,7 @@ export const PLAYER_ARTICLES: HelpArticleDef[] = [
         audience: 'all',
         sections: [
             { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
             { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
             { blocks: [{ kind: 'p' }] },
         ],

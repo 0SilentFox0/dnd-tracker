@@ -31,7 +31,7 @@ vi.mock('@/lib/hooks/call/room', () => ({
     useCallTiles: () => mocks.tiles,
 }));
 
-vi.mock('@/lib/hooks/characters', () => ({
+vi.mock('@/lib/hooks/characters/useCharacters', () => ({
     useCharacters: () => ({
         data: [
             {

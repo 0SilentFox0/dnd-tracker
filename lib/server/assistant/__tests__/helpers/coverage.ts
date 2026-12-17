@@ -884,6 +884,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'planned',
     },
     {
+        route: 'campaigns/[id]/call/token',
+        methods: ['POST'],
+        task: 0,
+        adapter: 'campaign call, backlog W1 in premerge-findings',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/world/trail',
         methods: ['GET'],
         task: 0,

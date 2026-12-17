@@ -35,8 +35,12 @@ export interface MapTokenProps {
     dormant?: boolean;
     camera?: CallCameraFeed;
     index?: number;
-    onClick?: (id: string) => void;
-    onHover?: (id: string | null) => void;
+    on?: MapTokenHandlers;
+}
+
+export interface MapTokenHandlers {
+    click?: (id: string) => void;
+    hover?: (id: string | null) => void;
 }
 
 function MapTokenImpl({
@@ -50,8 +54,7 @@ function MapTokenImpl({
     dormant,
     camera,
     index,
-    onClick,
-    onHover,
+    on,
 }: MapTokenProps) {
     const {
         change,
@@ -107,10 +110,10 @@ function MapTokenImpl({
                 data-fx-anchor="map"
                 onClick={(e) => {
                     e.stopPropagation();
-                    onClick?.(id);
+                    on?.click?.(id);
                 }}
-                onPointerEnter={onHover && (() => onHover(id))}
-                onPointerLeave={onHover && (() => onHover(null))}
+                onPointerEnter={on?.hover && (() => on.hover?.(id))}
+                onPointerLeave={on?.hover && (() => on.hover?.(null))}
                 className={cn(
                     'absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full',
                     passThrough ? 'pointer-events-none' : 'pointer-events-auto',

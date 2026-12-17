@@ -232,11 +232,12 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                                 participant={e.participant}
                                 size={itemSize(e.current)}
                                 current={e.current}
-                                me={
-                                    !e.current &&
-                                    mine.has(e.participant.basicInfo.id)
-                                }
-                                extra={e.kind === 'extra'}
+                                marks={{
+                                    me:
+                                        !e.current &&
+                                        mine.has(e.participant.basicInfo.id),
+                                    extra: e.kind === 'extra',
+                                }}
                             />
                             {e.current && (
                                 <small

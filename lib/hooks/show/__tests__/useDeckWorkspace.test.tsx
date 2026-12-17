@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { useReducer } from 'react';
-import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, cleanup, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useDeckWorkspace } from '../useDeckWorkspace';
 
@@ -9,6 +9,8 @@ import { MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
 import { deckDraftReducer } from '@/lib/utils/show/deck-draft';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+
+afterEach(cleanup);
 
 const s = (id: string) => ({ id, imageUrl: `https://x/${id}.webp` });
 
@@ -123,7 +125,7 @@ describe('useDeckWorkspace', () => {
     });
 
     it('undo refuses a duplicate id and a full deck', () => {
-        const { result } = setup(['a', 'b']);
+        const { result, unmount } = setup(['a', 'b']);
 
         act(() => result.current.workspace.removeWithUndo('b'));
 
@@ -137,6 +139,8 @@ describe('useDeckWorkspace', () => {
             'a',
             'b',
         ]);
+
+        unmount();
 
         const full = setup(
             Array.from({ length: MAX_SLIDES_PER_DECK }, (_, i) => `s${i}`)
