@@ -671,6 +671,7 @@ model BattleMap {
   chunks     BattleMapChunk[]
   versions   BattleMapVersion[]
   art        BattleMapArt?
+  terrain    TerrainArt?
 
   @@index([campaignId])
   @@map("battle_maps")
@@ -1174,9 +1175,26 @@ model WorldMap {
   travelLog      WorldTravelLog[]
   enemyPins      WorldEnemyPin[]
   layers         WorldLayer[]
+  terrain        TerrainArt?
 
   @@index([campaignId])
   @@map("world_maps")
+}
+
+model TerrainArt {
+  id                String     @id @default(cuid())
+  worldMapId        String?    @unique @map("world_map_id")
+  battleMapId       String?    @unique @map("battle_map_id")
+  scene             Json
+  sceneVersion      Int        @default(1) @map("scene_version")
+  bakedUrl          String?    @map("baked_url")
+  bakedSceneVersion Int?       @map("baked_scene_version")
+  animUrl           String?    @map("anim_url")
+  updatedAt         DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  worldMap          WorldMap?  @relation(fields: [worldMapId], references: [id], onDelete: Cascade)
+  battleMap         BattleMap? @relation(fields: [battleMapId], references: [id], onDelete: Cascade)
+
+  @@map("terrain_art")
 }
 
 model WorldMarker {
