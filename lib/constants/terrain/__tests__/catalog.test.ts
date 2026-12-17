@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { BLOCKED_MATERIALS } from '@/lib/constants/map-art/materials';
 import { STAMPS } from '@/lib/constants/map-art/stamps';
 import {
+    animKindOf,
     getMaterial,
     materialsFor,
     mergeMaterialSets,
@@ -102,5 +103,15 @@ describe('legacy stamps', () => {
 
     it('returns null for unknown legacy ids', () => {
         expect(stampImage('color', { t: 'legacy:nope', v: 0 })).toBeNull();
+    });
+});
+
+describe('animKindOf', () => {
+    it('prefers an explicit kind over the pulse heuristic', () => {
+        const base = TERRAIN_MATERIALS.lava;
+
+        expect(animKindOf(base)).toBe('lava');
+        expect(animKindOf({ ...base, animKind: 'water' })).toBe('water');
+        expect(animKindOf({ ...base, animKind: undefined })).toBe('lava');
     });
 });

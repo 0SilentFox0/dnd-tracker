@@ -29,7 +29,7 @@ const byKey = (key: string): FloorMaterial => {
 function make(
     id: MaterialId,
     textureKey: string,
-    extra: { anim?: MaterialAnimation; battle?: Flags; edge?: MaterialLook['edge'] } = {}
+    extra: { anim?: MaterialAnimation; animKind?: TerrainMaterial['animKind']; battle?: Flags; edge?: MaterialLook['edge'] } = {}
 ): TerrainMaterial {
     const { texture } = byKey(textureKey);
 
@@ -43,6 +43,7 @@ function make(
             ink: { texture, palette: DEFAULT_INK, edge },
         },
         ...(extra.anim && { anim: extra.anim }),
+        ...(extra.animKind && { animKind: extra.animKind }),
         ...(extra.battle && { battle: extra.battle }),
     };
 }
@@ -60,6 +61,7 @@ const SPECIAL: readonly TerrainMaterial[] = [
     make('tall-grass', 'tall-grass-1', { battle: { obscured: true } }),
     make('lava', 'lava-1', {
         anim: lava,
+        animKind: 'lava',
         battle: { damage: { dice: '2d10', type: 'fire' } },
         edge: 'rock',
     }),

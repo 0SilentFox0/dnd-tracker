@@ -21,7 +21,7 @@ export async function listMaps(campaignId: string): Promise<BattleMapBrief[]> {
             updatedAt: true,
             header: true,
             art: { select: { bakedUrl: true } },
-            terrain: { select: { bakedUrl: true, animUrl: true } },
+            terrain: { select: { bakedUrl: true } },
         },
     });
 
@@ -31,8 +31,6 @@ export async function listMaps(campaignId: string): Promise<BattleMapBrief[]> {
         return {
             ...toBrief(row),
             thumbnailUrl: baked ?? null,
-            terrainBakedUrl: terrain?.bakedUrl ?? null,
-            terrainAnimUrl: terrain?.animUrl ?? null,
         };
     });
 }

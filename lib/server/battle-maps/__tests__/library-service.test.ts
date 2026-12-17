@@ -668,7 +668,7 @@ describe('battle map library service', () => {
             ).toBeNull();
         });
 
-        it('prefers the terrain bake and exposes terrain urls', async () => {
+        it('prefers the terrain bake for the thumbnail', async () => {
             const { id } = await createMap('c1', input({ name: 'T' }));
 
             const row = db.maps.get(id);
@@ -681,8 +681,6 @@ describe('battle map library service', () => {
             const brief = (await listMaps('c1')).find((m) => m.id === id);
 
             expect(brief?.thumbnailUrl).toBe(`${BAKED}?t`);
-            expect(brief?.terrainBakedUrl).toBe(`${BAKED}?t`);
-            expect(brief?.terrainAnimUrl).toBe(`${BAKED}?a`);
         });
 
         it('never exposes an art row that was not baked or an unsafe url', async () => {

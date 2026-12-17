@@ -9,7 +9,7 @@ export interface AnimatedFloorGroup {
     code: number;
     material: FloorMaterial;
     cells: GridPoint[];
-    /** terrain bakes: a prebuilt grayscale mask image (`terrainAnimUrl`) replaces the cell mask */
+    /** terrain bakes: a prebuilt mask PNG (`terrainAnimUrl`: R any, G water, B lava) replaces the cell mask */
     maskUrl?: string;
 }
 

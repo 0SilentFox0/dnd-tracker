@@ -10,8 +10,6 @@ export interface BattleMapBrief {
     updatedAt: string;
     thumb: string | null;
     thumbnailUrl?: string | null;
-    terrainBakedUrl?: string | null;
-    terrainAnimUrl?: string | null;
 }
 
 export interface BattleMapFull extends BattleMapBrief {
