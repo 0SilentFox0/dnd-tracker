@@ -40,11 +40,15 @@ export function useShowCommandMutation(
                     queryKey: battleKeys.active(),
                 });
         },
-        onError: (error) => {
-            if (error instanceof ApiError && error.status === 409)
+        onError: (error, cmd) => {
+            if (error instanceof ApiError && error.status === 409) {
                 void queryClient.invalidateQueries({
                     queryKey: showKeys.state(campaignId),
                 });
+
+                // A stale step: the refetched counter catches up, a retry could double-advance.
+                if (cmd.action === 'next' || cmd.action === 'prev') return;
+            }
 
             onFailure(errorMessage(error, t('errors.control')));
         },
