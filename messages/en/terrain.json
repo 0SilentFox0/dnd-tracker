@@ -39,7 +39,21 @@
     "dirt": "Dirt",
     "stone": "Stone",
     "water": "Water",
-    "deep-water": "Deep water"
+    "deep-water": "Deep water",
+    "cobble": "Cobblestone",
+    "road-dirt": "Dirt road",
+    "plaza": "Plaza",
+    "garden": "Garden",
+    "field": "Field",
+    "river": "River",
+    "harbor-water": "Harbor water",
+    "roof-thatch": "Thatch roof",
+    "roof-shingle": "Shingle roof",
+    "roof-slate": "Slate roof",
+    "roof-terracotta": "Terracotta roof",
+    "roof-lead": "Lead roof",
+    "roof-moss": "Moss roof",
+    "roof-stone": "Stone roof"
   },
   "stamps": {},
   "noWebgl": {
@@ -50,5 +64,13 @@
     "saveFailed": "Could not save the scene",
     "conflict": "The scene was changed in another tab or by someone else. Reload to see the latest version.",
     "bakeFailed": "The scene is saved, but the image could not be baked"
+  },
+  "location": {
+    "tools": {
+      "buildings": "Buildings"
+    },
+    "building": {
+      "blocked": "Cannot place here: the spot overlaps a building, road or water"
+    }
   }
 }
