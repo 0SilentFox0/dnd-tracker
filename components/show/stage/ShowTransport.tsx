@@ -7,6 +7,12 @@ import { SHOW_TONE, ShowButton } from './show-ui';
 
 import { HUD_FRAME_NEXT, HudButton } from '@/components/hud';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useConfirm } from '@/lib/hooks/common';
 import { type ShowControl, useDeck } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
@@ -72,9 +78,9 @@ export function ShowTransport({
         return (
             <div className="flex shrink-0 items-center gap-1">
                 <HudToolTile
-                    compact
+                    variant="compact"
                     icon={ChevronLeft}
-                    label={{ name: t('transport.prev') }}
+                    label={{ name: t('transport.prev'), hotkey: '←' }}
                     state={{ disabled: prevDisabled }}
                     onClick={prev}
                 />
@@ -82,25 +88,37 @@ export function ShowTransport({
                     {counter}
                 </span>
                 {size === 'lg' ? (
-                    <HudButton
-                        type="button"
-                        aria-label={t('transport.next')}
-                        title={t('transport.next')}
-                        disabled={nextDisabled}
-                        onClick={next}
-                        className={cn(
-                            HUD_FRAME_NEXT,
-                            'hud-sc inline-flex items-center gap-1 px-6 disabled:opacity-50'
-                        )}
-                    >
-                        {t('transport.nextLabel')}
-                        <ChevronRight aria-hidden className="size-5" />
-                    </HudButton>
+                    <TooltipProvider delayDuration={280}>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <HudButton
+                                    type="button"
+                                    aria-label={t('transport.next')}
+                                    aria-keyshortcuts="ArrowRight"
+                                    disabled={nextDisabled}
+                                    onClick={next}
+                                    className={cn(
+                                        HUD_FRAME_NEXT,
+                                        'hud-sc inline-flex items-center gap-1 px-6 disabled:opacity-50'
+                                    )}
+                                >
+                                    {t('transport.nextLabel')}
+                                    <ChevronRight aria-hidden className="size-5" />
+                                </HudButton>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                {t('transport.next')}
+                                <kbd className="ml-2 rounded-sm border border-white/25 px-1.5 text-xs">
+                                    →
+                                </kbd>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
                 ) : (
                     <HudToolTile
-                        compact
+                        variant="compact"
                         icon={ChevronRight}
-                        label={{ name: t('transport.next') }}
+                        label={{ name: t('transport.next'), hotkey: '→' }}
                         state={{ disabled: nextDisabled }}
                         onClick={next}
                     />
@@ -110,11 +128,12 @@ export function ShowTransport({
                     className="mx-1 h-6 w-px shrink-0 bg-hud-rule"
                 />
                 <HudToolTile
-                    compact
+                    variant="compact"
                     icon={EyeOff}
                     label={{
                         name: t('transport.curtain'),
                         hint: t('transport.curtainTitle'),
+                        hotkey: 'B',
                     }}
                     state={{
                         active: !!show?.curtain,
@@ -123,7 +142,7 @@ export function ShowTransport({
                     onClick={() => void control.send({ action: 'curtain' })}
                 />
                 <HudToolTile
-                    compact
+                    variant="compact"
                     icon={Square}
                     label={{ name: t('transport.end') }}
                     state={{ danger: true, disabled: endDisabled }}
