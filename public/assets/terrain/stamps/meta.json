@@ -1,0 +1,66 @@
+{
+  "castle": {
+    "baseScale": 0.294,
+    "footprint": 0.0281
+  },
+  "city": {
+    "baseScale": 0.336,
+    "footprint": 0.0369
+  },
+  "hill": {
+    "baseScale": 0.312,
+    "footprint": 0.0352
+  },
+  "mountain": {
+    "baseScale": 0.44,
+    "footprint": 0.0483
+  },
+  "mountain-range": {
+    "baseScale": 0.664,
+    "footprint": 0.0747
+  },
+  "mountain-snow": {
+    "baseScale": 0.43,
+    "footprint": 0.0483
+  },
+  "palm": {
+    "baseScale": 0.405,
+    "footprint": 0.0149
+  },
+  "pine": {
+    "baseScale": 0.375,
+    "footprint": 0.0132
+  },
+  "pine-snow": {
+    "baseScale": 0.366,
+    "footprint": 0.0132
+  },
+  "ruins": {
+    "baseScale": 0.217,
+    "footprint": 0.022
+  },
+  "tower": {
+    "baseScale": 0.305,
+    "footprint": 0.0158
+  },
+  "town": {
+    "baseScale": 0.282,
+    "footprint": 0.0308
+  },
+  "tree": {
+    "baseScale": 0.308,
+    "footprint": 0.0158
+  },
+  "tree-dead": {
+    "baseScale": 0.406,
+    "footprint": 0.0123
+  },
+  "village": {
+    "baseScale": 0.255,
+    "footprint": 0.0246
+  },
+  "volcano": {
+    "baseScale": 0.44,
+    "footprint": 0.0483
+  }
+}

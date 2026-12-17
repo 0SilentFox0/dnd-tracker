@@ -78,6 +78,7 @@
     "reset-mock-battle": "tsx scripts/seed/reset-mock-battle-data.ts",
     "test": "vitest",
     "test:run": "vitest run",
+    "terrain:stamps": "tsx scripts/terrain/build-stamp-catalog.ts",
     "systems:index": "tsx scripts/shared/systems-index.ts",
     "test:changed": "vitest run --changed --project=!ratchets",
     "test:related": "vitest related --run --project=!ratchets",

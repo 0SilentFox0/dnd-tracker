@@ -44,7 +44,7 @@ describe('terrain materials', () => {
 
 describe('terrain stamps', () => {
     it('returns [] for an unknown category', () => {
-        expect(stampVariants('color', 'mountain')).toEqual([]);
+        expect(stampVariants('color', 'nonexistent')).toEqual([]);
     });
 
     it('generated data matches the manifest schema', () => {
