@@ -28,6 +28,7 @@ import RulesLoading from '@/app/(app)/campaigns/[id]/dm/rules/loading';
 import ScenarioPageidLoading from '@/app/(app)/campaigns/[id]/dm/scenario/[pageId]/loading';
 import ScenarioLoading from '@/app/(app)/campaigns/[id]/dm/scenario/loading';
 import ShowDeckidLoading from '@/app/(app)/campaigns/[id]/dm/show/[deckId]/loading';
+import ShowLoading from '@/app/(app)/campaigns/[id]/dm/show/loading';
 import SkillsSkillidLoading from '@/app/(app)/campaigns/[id]/dm/skills/[skillId]/loading';
 import SkillsLoading from '@/app/(app)/campaigns/[id]/dm/skills/loading';
 import SkillsNewLoading from '@/app/(app)/campaigns/[id]/dm/skills/new/loading';
@@ -83,6 +84,7 @@ const ROUTES: [RegExp, () => React.ReactNode][] = [
     [/^\/rules$/, RulesLoading],
     [/^\/rules\/[^/]+$/, RuleGroupLoading],
     [/^\/scenario$/, ScenarioLoading],
+    [/^\/show$/, ShowLoading],
     [/^\/skills$/, SkillsLoading],
     [/^\/spell-groups$/, SpellGroupsLoading],
     [/^\/spells$/, SpellsLoading],
