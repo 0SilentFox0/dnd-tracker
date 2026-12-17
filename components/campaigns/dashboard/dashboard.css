@@ -35,6 +35,9 @@
 .dashboard-summary {
     font-size: 13px;
     --color-hud-muted: var(--palette-art-ink);
+    --color-hud-soft: var(--palette-art-ink);
+    --color-hud-accent: var(--palette-art-accent);
+    --color-hud-accent-fg: var(--palette-art-accent);
     --color-hud-bone: var(--palette-art-ink);
     --color-hud-ink: var(--palette-art-ink);
     --color-hud-line: color-mix(in srgb, var(--palette-art-ink) 45%, transparent);
