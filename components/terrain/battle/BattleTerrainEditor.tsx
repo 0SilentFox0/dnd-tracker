@@ -4,8 +4,8 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { battleTools } from './battle-tools';
+import { BattleOverlay, MechanicsLegend } from './BattleOverlay';
 import { CellOverridePanel } from './CellOverridePanel';
-import { MechanicsPreview } from './MechanicsPreview';
 
 import { HudToggleChip } from '@/components/hud';
 import { TerrainEditor, type TerrainEditorMount } from '@/components/terrain/editor/TerrainEditor';
@@ -27,20 +27,25 @@ interface BattleTerrainEditorProps {
     onClose(saved: boolean): void;
 }
 
+interface OverlayView {
+    grid: boolean;
+    mechanics: boolean;
+}
+
 function BattlePanels({
     api,
-    grid,
+    view,
+    onView,
     override,
     onOverride,
 }: {
     api: TerrainEditorApi;
-    grid: GridKind;
+    view: OverlayView;
+    onView(next: Partial<OverlayView>): void;
     override: CellOverride | null;
     onOverride(value: CellOverride | null): void;
 }) {
     const t = useTranslations('terrain.battle');
-
-    const [showMechanics, setShowMechanics] = useState(false);
 
     const { battle } = api.scene;
 
@@ -77,10 +82,15 @@ function BattlePanels({
                 />
             </section>
             <section className="space-y-2">
-                <HudToggleChip active={showMechanics} onClick={() => setShowMechanics((v) => !v)}>
-                    {t('mechanics.show')}
-                </HudToggleChip>
-                {showMechanics && <MechanicsPreview scene={api.scene} masks={api.maskSet} grid={grid} />}
+                <div className="flex flex-wrap gap-1.5">
+                    <HudToggleChip active={view.grid} onClick={() => onView({ grid: !view.grid })}>
+                        {t('overlay.grid')}
+                    </HudToggleChip>
+                    <HudToggleChip active={view.mechanics} onClick={() => onView({ mechanics: !view.mechanics })}>
+                        {t('mechanics.show')}
+                    </HudToggleChip>
+                </div>
+                {view.mechanics && <MechanicsLegend />}
             </section>
         </div>
     );
@@ -92,6 +102,8 @@ export function BattleTerrainEditor({ campaignId, mapId, dims, getSaveBase, onCl
     const initial = useBattleTerrainInitial(campaignId, mapId, dims);
 
     const [override, setOverride] = useState<CellOverride | null>(null);
+
+    const [view, setView] = useState<OverlayView>({ grid: true, mechanics: false });
 
     const [overrideHolder] = useState<{ value: CellOverride | null }>(() => ({ value: null }));
 
@@ -106,10 +118,20 @@ export function BattleTerrainEditor({ campaignId, mapId, dims, getSaveBase, onCl
 
     const mount: TerrainEditorMount = {
         extraTools,
+        overlay: (api) => (
+            <BattleOverlay
+                scene={api.scene}
+                masks={api.maskSet}
+                grid={grid}
+                showGrid={view.grid}
+                showMechanics={view.mechanics}
+            />
+        ),
         panels: (api) => (
             <BattlePanels
                 api={api}
-                grid={grid}
+                view={view}
+                onView={(next) => setView((v) => ({ ...v, ...next }))}
                 override={override}
                 onOverride={(value) => {
                     overrideHolder.value = value;

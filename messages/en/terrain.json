@@ -132,12 +132,14 @@
     },
     "mechanics": {
       "show": "Show mechanics",
-      "title": "Derived mechanics",
       "blocked": "Blocked",
       "sight": "Blocks sight",
       "difficult": "Difficult",
       "obscured": "Obscured",
       "hazard": "Damaging"
+    },
+    "overlay": {
+      "grid": "Grid"
     }
   }
 }

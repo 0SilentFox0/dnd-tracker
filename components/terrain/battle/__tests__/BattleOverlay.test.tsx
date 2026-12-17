@@ -2,8 +2,8 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { BattleOverlay,mechanicsOf } from '../BattleOverlay';
 import { CellOverridePanel } from '../CellOverridePanel';
-import { mechanicsOf,MechanicsPreview } from '../MechanicsPreview';
 
 import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -28,7 +28,7 @@ function setup() {
     return { scene, masks };
 }
 
-describe('MechanicsPreview', () => {
+describe('BattleOverlay', () => {
     it('marks exactly the cells deriveTerrainMechanics reports', () => {
         const { scene, masks } = setup();
 
@@ -44,12 +44,32 @@ describe('MechanicsPreview', () => {
         expect(marks.get('0:0')).toEqual(['blocked']);
         expect(marks.get('1:0')).toEqual(['hazard']);
 
-        const { container } = render(<MechanicsPreview scene={scene} masks={masks} grid="square" />);
+        const { container } = render(<BattleOverlay scene={scene} masks={masks} grid="square" showGrid={false} showMechanics />);
 
         expect([...container.querySelectorAll('[data-cell]')].map((e) => e.getAttribute('data-kind'))).toEqual([
             'blocked',
             'hazard',
         ]);
+    });
+
+    it('draws the grid on a hex map, one polygon per cell', () => {
+        const { scene, masks } = setup();
+
+        const { container } = render(
+            <BattleOverlay scene={scene} masks={masks} grid="hex" showGrid showMechanics={false} />
+        );
+
+        expect(container.querySelectorAll('polygon')).toHaveLength(3);
+    });
+
+    it('renders nothing when both layers are off', () => {
+        const { scene, masks } = setup();
+
+        const { container } = render(
+            <BattleOverlay scene={scene} masks={masks} grid="square" showGrid={false} showMechanics={false} />
+        );
+
+        expect(container.querySelector('svg')).toBeNull();
     });
 
     it('lets a cell override beat the masks in the preview', () => {

@@ -61,28 +61,41 @@ const FILL: Record<MechanicKind, string> = {
 
 const ORDER: MechanicKind[] = ['blocked', 'hazard', 'difficult', 'obscured', 'sight'];
 
-export function MechanicsPreview({
-    scene,
-    masks,
-    grid,
-}: {
+export function MechanicsLegend() {
+    const t = useTranslations('terrain.battle.mechanics');
+
+    return (
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-hud-muted">
+            {ORDER.map((k) => (
+                <li key={k} className="flex items-center gap-1">
+                    <span className="inline-block size-2 rounded-sm" style={{ background: FILL[k] }} />
+                    {t(k)}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+interface BattleOverlayProps {
     scene: TerrainScene;
     masks: MaskSet;
     grid: GridKind;
-}) {
-    const t = useTranslations('terrain.battle.mechanics');
+    showGrid: boolean;
+    showMechanics: boolean;
+}
 
+export function BattleOverlay({ scene, masks, grid, showGrid, showMechanics }: BattleOverlayProps) {
     const { battle } = scene;
 
-    if (!battle) return null;
+    if (!battle || (!showGrid && !showMechanics)) return null;
 
     const { cols, rows } = battle;
 
     const { width, height } = mapSize({ cols, rows }, grid);
 
-    const marks = mechanicsOf(scene, masks, grid);
+    const marks = showMechanics ? mechanicsOf(scene, masks, grid) : new Map<string, MechanicKind[]>();
 
-    const cells: { key: string; kind: MechanicKind; points?: string; x?: number; y?: number }[] = [];
+    const cells: { key: string; kind?: MechanicKind; points?: string; x: number; y: number }[] = [];
 
     for (let y = 0; y < rows; y++)
         for (let x = 0; x < cols; x++) {
@@ -92,48 +105,34 @@ export function MechanicsPreview({
 
             const kind = ORDER.find((k) => kinds?.includes(k));
 
-            if (!kind) continue;
+            if (!kind && !showGrid) continue;
 
-            cells.push(
-                grid === 'hex'
-                    ? { key, kind, points: hexPolygon({ x, y }) }
-                    : { key, kind, x: x * UNIT, y: y * UNIT }
-            );
+            cells.push({ key, kind, x: x * UNIT, y: y * UNIT, points: grid === 'hex' ? hexPolygon({ x, y }) : undefined });
         }
 
     return (
-        <div className="space-y-2">
-            <svg
-                viewBox={`0 0 ${width} ${height}`}
-                role="img"
-                aria-label={t('title')}
-                className="w-full rounded border border-hud-rule bg-black/30"
-            >
-                {cells.map((c) =>
-                    c.points ? (
-                        <polygon key={c.key} data-cell={c.key} data-kind={c.kind} points={c.points} fill={FILL[c.kind]} />
-                    ) : (
-                        <rect
-                            key={c.key}
-                            data-cell={c.key}
-                            data-kind={c.kind}
-                            x={c.x}
-                            y={c.y}
-                            width={UNIT}
-                            height={UNIT}
-                            fill={FILL[c.kind]}
-                        />
-                    )
-                )}
-            </svg>
-            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-hud-muted">
-                {ORDER.map((k) => (
-                    <li key={k} className="flex items-center gap-1">
-                        <span className="inline-block size-2 rounded-sm" style={{ background: FILL[k] }} />
-                        {t(k)}
-                    </li>
-                ))}
-            </ul>
-        </div>
+        <svg
+            viewBox={`0 0 ${width} ${height}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="size-full"
+        >
+            {cells.map((c) => {
+                const common = {
+                    'data-cell': c.key,
+                    'data-kind': c.kind,
+                    fill: c.kind ? FILL[c.kind] : 'none',
+                    stroke: showGrid ? 'rgba(255,255,255,.28)' : 'none',
+                    strokeWidth: 1,
+                    vectorEffect: 'non-scaling-stroke' as const,
+                };
+
+                return c.points ? (
+                    <polygon key={c.key} points={c.points} {...common} />
+                ) : (
+                    <rect key={c.key} x={c.x} y={c.y} width={UNIT} height={UNIT} {...common} />
+                );
+            })}
+        </svg>
     );
 }
