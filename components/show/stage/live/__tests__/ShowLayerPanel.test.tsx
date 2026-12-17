@@ -98,6 +98,29 @@ describe('ShowLayerPanel', () => {
         expect(screen.getByText('effects.lightning')).toBeTruthy();
     });
 
+    it('rows show their hotkey digit as visible text', () => {
+        model([
+            { layer: reveal, on: true, n: 1, hotkey: '1' },
+            { layer: overlay, on: false, n: 1, hotkey: '2' },
+        ]);
+
+        const [first, second] = screen.getAllByRole('listitem');
+
+        expect(first.firstElementChild?.textContent).toBe('1');
+        expect(second.firstElementChild?.textContent).toBe('2');
+    });
+
+    it('group headers appear only for non-empty groups', () => {
+        model([
+            { layer: reveal, on: true, n: 1 },
+            { layer: storm, on: false, n: 1 },
+        ]);
+
+        expect(
+            screen.getAllByRole('heading').map((h) => h.textContent)
+        ).toEqual(['groups.zones', 'groups.effects']);
+    });
+
     it('shows the empty state', () => {
         model([]);
 

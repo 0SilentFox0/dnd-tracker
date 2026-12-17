@@ -17,8 +17,10 @@ export function ThumbLayers({
     focus,
     fit,
     natural,
+    resolved = false,
 }: {
     layers: SlideLayer[];
+    resolved?: boolean;
     focus?: Slide['focus'];
     fit: 'contain' | 'cover';
     natural: Size | null;
@@ -32,7 +34,11 @@ export function ThumbLayers({
             {rect && natural && (
                 <ImageRectFrame rect={rect}>
                     <SlideLayers
-                        layers={publicSlideFace({ layers }).layers ?? []}
+                        layers={
+                            resolved
+                                ? layers
+                                : (publicSlideFace({ layers }).layers ?? [])
+                        }
                         aspect={natural.width / natural.height}
                         motion={STATIC}
                     />

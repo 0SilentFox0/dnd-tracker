@@ -182,18 +182,31 @@ export function liveKept(
     return liveField({ ink: prev.live.ink, flipped });
 }
 
-const rowGroup = (layer: SlideLayer) => {
+export const LIVE_LAYER_GROUPS = [
+    'zones',
+    'drawings',
+    'effects',
+    'overlays',
+    'atmosphere',
+] as const;
+
+export type LiveLayerGroup = (typeof LIVE_LAYER_GROUPS)[number];
+
+export const liveLayerGroup = (layer: SlideLayer): LiveLayerGroup => {
     switch (layer.type) {
         case 'reveal':
-            return 0;
+            return 'zones';
         case 'drawing':
-            return 1;
+            return 'drawings';
         case 'effect':
-            return layer.kind === 'darkness' ? 4 : 2;
+            return layer.kind === 'darkness' ? 'atmosphere' : 'effects';
         case 'image':
-            return 3;
+            return 'overlays';
     }
 };
+
+const rowGroup = (layer: SlideLayer) =>
+    LIVE_LAYER_GROUPS.indexOf(liveLayerGroup(layer));
 
 export function liveLayerRows(
     deckSlide: Slide | undefined,

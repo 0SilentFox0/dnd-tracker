@@ -16,11 +16,13 @@ export function useShowAudioHost({
     campaignId,
     isDM,
     silent,
+    readLibrary,
     onFailure,
 }: {
     campaignId: string;
     isDM: boolean;
     silent?: boolean;
+    readLibrary?: boolean;
     onFailure(message: string): void;
 }): AudioHost {
     const queryClient = useQueryClient();
@@ -43,6 +45,7 @@ export function useShowAudioHost({
             campaignId,
             isDM,
             silent,
+            readLibrary,
             queryKey: showKeys.audio(campaignId),
             seed: show?.audio,
             fetch: () => apply(getShow(campaignId)),
@@ -50,5 +53,13 @@ export function useShowAudioHost({
                 apply(sendShow(campaignId, { action: 'audio', command: cmd })),
             onFailure,
         };
-    }, [campaignId, isDM, silent, show?.audio, queryClient, onFailure]);
+    }, [
+        campaignId,
+        isDM,
+        silent,
+        readLibrary,
+        show?.audio,
+        queryClient,
+        onFailure,
+    ]);
 }

@@ -98,6 +98,7 @@ export function ShowPageClient({
         campaignId,
         isDM: effectiveDM,
         silent: readOnly,
+        readLibrary: isDM,
         onFailure: notify,
     });
 

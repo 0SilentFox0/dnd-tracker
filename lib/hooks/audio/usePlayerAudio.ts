@@ -38,7 +38,13 @@ export function usePlayerAudioValue(host: AudioHost): {
     value: PlayerAudioValue;
     audioRef: (el: HTMLAudioElement | null) => void;
 } {
-    const { campaignId, isDM, silent = false, readOnly = false } = host;
+    const {
+        campaignId,
+        isDM,
+        silent = false,
+        readOnly = false,
+        readLibrary = isDM,
+    } = host;
 
     // browsers allow sound only after a gesture: one click per page open
     const [unlocked, setUnlocked] = useState(false);
@@ -54,7 +60,7 @@ export function usePlayerAudioValue(host: AudioHost): {
 
     const control = useAudioControl(host);
 
-    const library = useMusicLibrary(campaignId, undefined, isDM);
+    const library = useMusicLibrary(campaignId, undefined, readLibrary);
 
     const track = audio?.track ?? null;
 

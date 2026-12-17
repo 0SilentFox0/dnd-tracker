@@ -8,13 +8,16 @@ import { SlideThumb } from '@/components/show/SlideThumb';
 import { Disclosure } from '@/components/ui/disclosure';
 import { nextVisibleSlide } from '@/lib/utils/show/slide-nav';
 import type { ShowState, SlideDeck } from '@/types/show';
+import type { SlideLayer } from '@/types/show-layers';
 
 export function ShowNowCard({
     show,
     deck,
+    layers,
 }: {
     show: ShowState | null;
     deck: SlideDeck | null;
+    layers?: SlideLayer[];
 }) {
     const t = useTranslations('show');
 
@@ -45,7 +48,12 @@ export function ShowNowCard({
                 alt={slide.title ?? ''}
                 width={384}
                 height={216}
-                className="aspect-video w-full rounded-lg border border-hud-rule object-cover"
+                className="aspect-video w-full rounded-lg border border-hud-rule bg-black object-cover"
+                label
+                layers={{
+                    fit: slide.fit ?? 'contain',
+                    resolved: layers ?? [],
+                }}
             />
             {slide.title && (
                 <p className="truncate text-sm font-semibold text-hud-ink">

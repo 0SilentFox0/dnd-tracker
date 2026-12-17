@@ -3,8 +3,10 @@
 import { useTranslations } from 'next-intl';
 
 import { ShowNowCard } from './ShowNowCard';
+import { ShowNowPlaying } from './ShowNowPlaying';
 
 import './show-console.css';
+import { AudioDock } from '@/components/audio/AudioDock';
 import { ShowLayerPanel } from '@/components/show/stage/live/ShowLayerPanel';
 import { ShowDeckStrip } from '@/components/show/stage/ShowDeckStrip';
 import { ShowWorldControls } from '@/components/show/world/ShowWorldControls';
@@ -32,9 +34,16 @@ export function ShowControlRail({
         refetchOnMount: false,
     });
 
+    const on = live && new Set(live.rows.filter((r) => r.on).map((r) => r.layer.id));
+
+    const layers = on
+        ? show?.slide?.layers?.filter((l) => on.has(l.id))
+        : show?.slide?.layers;
+
     return (
         <div className="min-w-0 space-y-4">
-            <ShowNowCard show={show} deck={deck ?? null} />
+            <ShowNowPlaying />
+            <ShowNowCard show={show} deck={deck ?? null} layers={layers} />
             {live && <ShowLayerPanel panel={live} />}
             {(layout === 'sheet' || !show?.deckId) && (
                 <ShowDeckStrip
@@ -50,6 +59,12 @@ export function ShowControlRail({
                     show={show}
                     control={control}
                 />
+            </Disclosure>
+            <Disclosure summary={t('rail.music')}>
+                <div className="w-full pb-2 [&>div]:w-full">
+                    {/* the chrome's hidden dock owns the YouTube player */}
+                    <AudioDock placement="inline" video={false} />
+                </div>
             </Disclosure>
             <Disclosure summary={t('rail.sounds')}>
                 <SoundboardPanel

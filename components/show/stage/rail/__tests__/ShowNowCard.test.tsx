@@ -15,6 +15,16 @@ vi.mock('next/image', () => ({
     ),
 }));
 
+const thumb = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }));
+
+vi.mock('@/components/show/face/layers/ThumbLayers', () => ({
+    ThumbLayers: (p: Record<string, unknown>) => {
+        thumb.props = p;
+
+        return null;
+    },
+}));
+
 afterEach(cleanup);
 
 const deck = {
@@ -69,5 +79,33 @@ describe('ShowNowCard', () => {
 
         expect(screen.getByText('Secret door')).toBeTruthy();
         expect(screen.getByText('rail.hidden')).toBeTruthy();
+    });
+
+    it('draws the given layers on the thumb, including a manual layer that is on', () => {
+        const manual = {
+            id: 'm1',
+            type: 'drawing',
+            start: 'manual',
+            strokes: [],
+        };
+
+        render(
+            <ShowNowCard show={base} deck={deck} layers={[manual] as never} />
+        );
+
+        expect(thumb.props).toMatchObject({ layers: [manual], resolved: true });
+    });
+
+    it('renders a text slide through the text preview with its title', () => {
+        const text = {
+            ...base,
+            slide: { id: 's2', kind: 'text', title: 'Rules', text: 'a b' },
+        } as unknown as ShowState;
+
+        render(<ShowNowCard show={text} deck={deck} />);
+
+        expect(screen.getByTestId('text-slide-thumb').textContent).toContain(
+            'Rules'
+        );
     });
 });

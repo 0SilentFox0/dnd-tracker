@@ -8,6 +8,7 @@ import { ThumbLayers } from '@/components/show/face/layers/ThumbLayers';
 import { cn } from '@/lib/utils';
 import type { Size } from '@/lib/utils/show/layers/geometry';
 import type { Slide } from '@/types/show';
+import type { SlideLayer } from '@/types/show-layers';
 
 const firstWords = (text: string) => text.split(/\s+/).slice(0, 6).join(' ');
 
@@ -26,7 +27,8 @@ export function SlideThumb({
     className?: string;
     label?: boolean;
     alt?: string;
-    layers?: { fit: 'contain' | 'cover' };
+    // resolved: the layers already on (public face with flips), drawn as given
+    layers?: { fit: 'contain' | 'cover'; resolved?: SlideLayer[] };
 }) {
     const [measured, setMeasured] = useState<{
         url: string;
@@ -60,7 +62,8 @@ export function SlideThumb({
                     }
                 />
                 <ThumbLayers
-                    layers={slide.layers ?? []}
+                    layers={layers.resolved ?? slide.layers ?? []}
+                    resolved={!!layers.resolved}
                     focus={slide.focus}
                     fit={layers.fit}
                     natural={natural}

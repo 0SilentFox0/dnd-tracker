@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ShowControlRail } from '../ShowControlRail';
@@ -13,7 +13,28 @@ vi.mock('next-intl', () => ({
 vi.mock('@/lib/hooks/show', () => ({
     useDeck: () => ({ data: null }),
 }));
-vi.mock('../ShowNowCard', () => ({ ShowNowCard: () => <div /> }));
+
+const nowCard = vi.hoisted(() => ({ layers: undefined as unknown }));
+
+vi.mock('../ShowNowCard', () => ({
+    ShowNowCard: (p: { layers?: unknown }) => {
+        nowCard.layers = p.layers;
+
+        return <div />;
+    },
+}));
+vi.mock('../ShowNowPlaying', () => ({
+    ShowNowPlaying: () => <div data-testid="now-playing" />,
+}));
+vi.mock('@/components/audio/AudioDock', () => ({
+    AudioDock: (p: { placement: string; video?: boolean }) => (
+        <div
+            data-testid="audio-dock"
+            data-placement={p.placement}
+            data-video={String(p.video)}
+        />
+    ),
+}));
 vi.mock('@/components/show/stage/ShowDeckStrip', () => ({
     ShowDeckStrip: () => <ol data-testid="deck-strip" />,
 }));
@@ -61,6 +82,51 @@ describe('ShowControlRail', () => {
 
         expect(screen.getByText('rail.sounds')).toBeTruthy();
         expect(screen.getByTestId('soundboard')).toBeTruthy();
+    });
+
+    it('starts with the now-playing row and keeps an inline music dock without video', () => {
+        const { container } = mount('rail');
+
+        expect(container.firstElementChild?.firstElementChild).toBe(
+            screen.getByTestId('now-playing')
+        );
+
+        fireEvent.click(screen.getByText('rail.music'));
+
+        const dock = screen.getByTestId('audio-dock');
+
+        expect(dock.dataset.placement).toBe('inline');
+        expect(dock.dataset.video).toBe('false');
+    });
+
+    it('passes the Now card only the layers that are on', () => {
+        const on = { id: 'a', type: 'drawing', start: 'manual' };
+
+        const off = { id: 'b', type: 'drawing', start: 'manual' };
+
+        render(
+            <ShowControlRail
+                campaignId="c1"
+                show={
+                    {
+                        deckId: 'd1',
+                        slide: { id: 's1', layers: [on, off] },
+                    } as unknown as ShowState
+                }
+                control={control}
+                layout="rail"
+                live={{
+                    rows: [
+                        { layer: on, on: true, n: 1 },
+                        { layer: off, on: false, n: 2 },
+                    ] as unknown as LayerPanelModel['rows'],
+                    toggle: vi.fn(),
+                    strike: vi.fn(),
+                }}
+            />
+        );
+
+        expect(nowCard.layers).toEqual([on]);
     });
 
     it('renders the layer panel only when given a live model', () => {

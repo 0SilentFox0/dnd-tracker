@@ -184,6 +184,7 @@
     "next": "Next",
     "noDeck": "No deck open",
     "world": "World map",
+    "music": "Music",
     "sounds": "Sounds",
     "open": "Console",
     "hide": "Hide console",
@@ -237,6 +238,13 @@
         "azure": "Azure"
       },
       "unavailable": "Drawing works on an image slide without the curtain"
+    },
+    "groups": {
+      "zones": "Hidden zones",
+      "drawings": "Drawings",
+      "effects": "Effects",
+      "overlays": "Overlays",
+      "atmosphere": "Atmosphere"
     }
   }
 }
