@@ -75,7 +75,7 @@ function DeckMenu({
     onPick(id: string): void;
 }) {
     const sections: { label?: string; options: DeckOption[] }[] =
-        'groups' in groups ? groups.groups : [{ options: groups.options }];
+        'groups' in groups && groups.groups ? groups.groups : [{ options: groups.options ?? [] }];
 
     return (
         <DropdownMenu>

@@ -660,7 +660,7 @@ describe('useLayerEditing zone tools', () => {
             const [action] = h.dispatch.mock.calls[0];
 
             expect(action.type).toBe('replace');
-            expect(action.slide.layers[0].zone.box).toEqual(reveal.zone.box);
+            expect(action.slide.layers[0].zone).toEqual(reveal.zone);
             expect(h.result.current.face.preview).toBeNull();
         });
 

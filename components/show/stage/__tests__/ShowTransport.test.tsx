@@ -98,7 +98,7 @@ describe('ShowTransport', () => {
         renderWithConfirm(
             <ShowTransport
                 campaignId="c1"
-                show={{ ...show, curtain: false }}
+                show={{ ...show, curtain: undefined }}
                 control={control}
                 size="lg"
             />
