@@ -127,14 +127,10 @@ export function useCanvasGestures(env: GestureEnv) {
         };
     };
 
-    function update(
-        e: PointerEvent<HTMLDivElement>,
-        g = gesture.current,
-        active = true
-    ) {
+    function track(e: PointerEvent<HTMLDivElement>, g: Gesture) {
         const c = read();
 
-        if (!g || !c) return;
+        if (!c) return;
 
         const p = c.point(e);
 
@@ -159,19 +155,24 @@ export function useCanvasGestures(env: GestureEnv) {
             for (const h of hits)
                 if (!g.hits.some((x) => x.shapeId === h.shapeId))
                     g.hits.push(h);
-        } else if (g.kind === 'edit') {
+        } else if (g.kind === 'edit' || g.kind === 'zone') {
             g.to = p;
             g.square = e.shiftKey;
-        } else if (g.kind === 'zone') {
-            g.to = p;
-            g.square = e.shiftKey;
+        }
+    }
 
+    function publish(g: Gesture, active: boolean) {
+        const c = read();
+
+        if (!c) return;
+
+        if (g.kind === 'zone') {
             if (g.shape !== 'poly' && active)
                 c.zones.setDraft({
                     kind: 'drag',
                     shape: g.shape,
                     from: g.from,
-                    to: p,
+                    to: g.to,
                     square: g.square,
                 });
 
@@ -299,7 +300,14 @@ export function useCanvasGestures(env: GestureEnv) {
 
             return gesture.current !== null;
         },
-        onMove: (info, e) => update(e, gesture.current, info.active),
+        onMove: (info, e) => {
+            const g = gesture.current;
+
+            if (!g) return;
+
+            track(e, g);
+            publish(g, info.active);
+        },
         onEnd: (info, e, cancelled) => {
             const g = gesture.current;
 
@@ -313,7 +321,8 @@ export function useCanvasGestures(env: GestureEnv) {
 
             if (cancelled) return;
 
-            update(e, g, info.active);
+            // A preview published here would outlive the commit and ghost over undo.
+            track(e, g);
 
             const { slide, tools, undo, ui } = c;
 

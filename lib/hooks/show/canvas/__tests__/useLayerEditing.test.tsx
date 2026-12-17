@@ -611,6 +611,98 @@ describe('useLayerEditing zone tools', () => {
         expect(h.result.current.undo.canUndo).toBe(true);
     });
 
+    describe('preview is dropped after commit so undo repaints', () => {
+        it('zone move', () => {
+            const h = setup({ ...base, layers: [reveal] });
+
+            draw(h, [
+                [300, 150],
+                [350, 150],
+                [500, 150],
+            ]);
+
+            expect(h.dispatch).toHaveBeenCalledWith(
+                expect.objectContaining({ type: 'layerUpdate' })
+            );
+            expect(h.result.current.face.preview).toBeNull();
+        });
+
+        it('zone resize by handle', () => {
+            const h = setup({ ...base, layers: [reveal] });
+
+            act(() => h.result.current.tools.select({ layerId: 'rv' }));
+
+            const handle = document.createElement('div');
+
+            handle.setAttribute('data-handle', 'se');
+
+            const at = (x: number, y: number) => ptr(x, y, { target: handle });
+
+            act(() => h.result.current.surface.handlers.onPointerDown(at(500, 250)));
+            act(() => h.result.current.surface.handlers.onPointerMove(at(600, 300)));
+            act(() => h.result.current.surface.handlers.onPointerUp(at(600, 300)));
+
+            expect(h.dispatch).toHaveBeenCalledTimes(1);
+            expect(h.result.current.face.preview).toBeNull();
+        });
+
+        it('undo after a zone move replaces with the original box, no preview', () => {
+            const h = setup({ ...base, layers: [reveal] });
+
+            draw(h, [
+                [300, 150],
+                [350, 150],
+                [500, 150],
+            ]);
+            h.dispatch.mockClear();
+            act(() => h.result.current.onKey(key('KeyZ', { ctrlKey: true })));
+
+            const [action] = h.dispatch.mock.calls[0];
+
+            expect(action.type).toBe('replace');
+            expect(action.slide.layers[0].zone.box).toEqual(reveal.zone.box);
+            expect(h.result.current.face.preview).toBeNull();
+        });
+
+        it('overlay move', () => {
+            const h = setup({ ...base, layers: [overlay] });
+
+            draw(h, [
+                [200, 100],
+                [300, 120],
+                [400, 150],
+            ]);
+
+            expect(h.dispatch).toHaveBeenCalledTimes(1);
+            expect(h.result.current.face.preview).toBeNull();
+        });
+
+        it('shape move', () => {
+            const h = setup({ ...base, layers: [drawing] });
+
+            draw(h, [
+                [300, 100],
+                [350, 120],
+                [400, 150],
+            ]);
+
+            expect(h.dispatch).toHaveBeenCalledWith(
+                expect.objectContaining({ type: 'shapeUpdate' })
+            );
+            expect(h.result.current.face.preview).toBeNull();
+        });
+
+        it('pen stroke', () => {
+            const h = setup();
+
+            act(() => h.result.current.tools.setTool('pen'));
+            draw(h, zigzag(8));
+
+            expect(h.dispatch).toHaveBeenCalledTimes(1);
+            expect(h.result.current.face.preview).toBeNull();
+        });
+    });
+
     it('a zone drag dispatches nothing until an effect is picked, then one layerAdd', () => {
         const h = setup();
 
