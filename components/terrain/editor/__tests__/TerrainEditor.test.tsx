@@ -138,6 +138,14 @@ describe('TerrainEditor', () => {
         });
     });
 
+    it('enables Save before any edit when the mount starts dirty', async () => {
+        renderer.available = true;
+
+        await render('en', { mount: { startDirty: true } });
+
+        expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    });
+
     it('creates the owner on the first save', async () => {
         renderer.available = true;
 

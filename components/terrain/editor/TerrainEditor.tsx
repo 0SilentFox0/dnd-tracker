@@ -68,6 +68,7 @@ type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
  *   input from a fresh map version (the bake bumps `mapVersion`; query refetch is automatic).
  * - `overlay(api, view)` draws over the canvas (absolutely positioned, same box, `pointer-events: none`,
  *   re-rendered with the editor); `view.size` is the scene size, so an `<svg viewBox>` in scene units lines up.
+ * - `startDirty` enables Save before any edit (a generated scene that was never saved).
  * - `ensureOwner` creates the map on first save when the editor opens without `owner`.
  * - `onSaved` fires after each successful save, before the bake; `onClose` only after the bake.
  */
@@ -78,6 +79,7 @@ export interface TerrainEditorMount {
     extraTools?: TerrainToolDef[];
     battleSave?: (input: TerrainSaveContext) => BattleMapSaveInput | undefined;
     ensureOwner?: () => Promise<TerrainOwnerRef>;
+    startDirty?: boolean;
     onSaved?: (record: TerrainArtRecord) => void;
 }
 
@@ -406,7 +408,7 @@ export function TerrainEditor({
                     <Button variant="ghost" onClick={onClose} disabled={busy}>
                         {t('editor.cancel')}
                     </Button>
-                    <Button onClick={handleSave} disabled={busy || !editor.dirty}>
+                    <Button onClick={handleSave} disabled={busy || !(editor.dirty || mount?.startDirty)}>
                         {t('editor.save')}
                     </Button>
                 </div>

@@ -55,6 +55,7 @@
 - `extraTools[].onPointer(phase, point, api)`, `panels`, `toolbarExtras` (вузол або render-функція) отримують `TerrainEditorApi`: актуальна `scene`, `maskSet`, активний `tool`, `updateScene(patch, { undoable? })` (за замовчуванням пише крок undo);
 - `overlay(api, { size })` малює шар над полотном (той самий бокс, `pointer-events: none`, перемальовується разом із редактором); `size` — розмір сцени, тож `<svg viewBox>` у одиницях сцени збігається з полотном;
 - `battleSave({ scene, masks, coverage })` викликається під час збереження й будує `BattleMapSaveInput` зі **свіжої** `mapVersion` (bake її збільшує);
+- `startDirty` вмикає Save до будь-якої правки (згенерована, ще не збережена сцена);
 - `ensureOwner(): Promise<TerrainOwnerRef>` створює карту при першому збереженні, якщо `owner` не передано;
 - `onSaved(record)` — після кожного успішного збереження, до запікання; `onClose` — лише після запікання.
 
