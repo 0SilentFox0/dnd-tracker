@@ -49,8 +49,10 @@ async function assertCanCreateMap(
     if (!ownedWorldMapPath(campaignId, body.imageUrl))
         throw new ContentError(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
+    const plan = await getCampaignPlan(campaignId);
+
     assertLimit(
-        await getCampaignPlan(campaignId),
+        plan,
         'worldMaps',
         await prisma.worldMap.count({ where: { campaignId } })
     );
@@ -70,6 +72,8 @@ async function assertCanCreateMap(
         })
     )
         throw new ContentError(API_ERRORS.WORLD_ROOT_EXISTS, 409);
+
+    return plan;
 }
 
 export async function writeMapsCreate({
@@ -79,18 +83,28 @@ export async function writeMapsCreate({
 }: WriteArgs): Promise<WriteResult> {
     const body = createWorldMapSchema.parse(input);
 
-    await assertCanCreateMap(campaignId, body);
+    const plan = await assertCanCreateMap(campaignId, body);
 
-    const row = await prisma.worldMap.create({
-        data: {
-            campaignId,
-            name: body.name,
-            imageUrl: body.imageUrl,
-            width: body.width,
-            height: body.height,
-            parentMarkerId: body.parentMarkerId ?? null,
-        },
-        include: { parentMarker: { select: { mapId: true } } },
+    const row = await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`world-map-create:${campaignId}`}))`;
+
+        assertLimit(
+            plan,
+            'worldMaps',
+            await tx.worldMap.count({ where: { campaignId } })
+        );
+
+        return tx.worldMap.create({
+            data: {
+                campaignId,
+                name: body.name,
+                imageUrl: body.imageUrl,
+                width: body.width,
+                height: body.height,
+                parentMarkerId: body.parentMarkerId ?? null,
+            },
+            include: { parentMarker: { select: { mapId: true } } },
+        });
     });
 
     emitWorldChanged(row.id);

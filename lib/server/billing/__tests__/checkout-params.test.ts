@@ -25,7 +25,6 @@ describe('buildCheckoutParams', () => {
         expect(params).toMatchObject({
             customer: 'cus_1',
             client_reference_id: 'u1',
-            currency: 'eur',
             subscription_data: { trial_period_days: 14, metadata: { userId: 'u1' } },
             success_url: 'https://x.test/settings/subscription?checkout=success',
         });

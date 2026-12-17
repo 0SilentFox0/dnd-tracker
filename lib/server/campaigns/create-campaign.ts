@@ -11,6 +11,7 @@ import { prisma } from '@/lib/db';
 import { invalidateCampaignLayer } from '@/lib/db/content-layer';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translator';
+import { assertCampaignQuotaLocked } from '@/lib/server/campaigns/campaign-limit';
 import { assertValidSystem } from '@/lib/server/campaigns/modules';
 import { ContentError } from '@/lib/server/content/errors';
 import { type Bundle, TemplateLeakError } from '@/lib/server/templates/bundle';
@@ -65,6 +66,7 @@ interface CreateFromBundleInput {
     defaultAttacks?: Ruleset['defaultAttacks'];
     system?: SystemSelection;
     fields?: Partial<Prisma.CampaignUncheckedCreateInput>;
+    enforceCampaignLimit?: boolean;
 }
 
 const defined = <T extends object>(obj: T) =>
@@ -131,7 +133,7 @@ export async function createCampaignFromBundle(
         try {
             const { bundle } = input;
 
-            if (!bundle) {
+            if (!bundle && !input.enforceCampaignLimit) {
                 const campaign = await prisma.campaign.create({
                     data: campaignData(input),
                     include: { members: true },
@@ -143,6 +145,19 @@ export async function createCampaignFromBundle(
 
             const created = await prisma.$transaction(
                 async (tx) => {
+                    if (input.enforceCampaignLimit)
+                        await assertCampaignQuotaLocked(tx, input.userId);
+
+                    if (!bundle) {
+                        const campaign = await tx.campaign.create({
+                            data: campaignData(input),
+                            include: { members: true },
+                            omit: { aiInstructions: true },
+                        });
+
+                        return { campaign, warnings: [] as string[] };
+                    }
+
                     const campaign = await tx.campaign.create({
                         data: campaignData(input),
                         include: { members: true },
@@ -233,6 +248,7 @@ export async function createCampaignForUser(
         source?: CampaignSource;
         defer?: (effect: () => Promise<void>) => void;
         locale?: Locale;
+        enforceCampaignLimit?: boolean;
     } = {}
 ) {
     let source = options.source ?? null;
@@ -278,6 +294,7 @@ export async function createCampaignForUser(
         },
         critChoiceByDm: data.critChoiceByDm,
         system: data.system,
+        enforceCampaignLimit: options.enforceCampaignLimit,
         defaultAttacks: localizedDefaultAttacks(
             await getTranslator(options.locale ?? DEFAULT_LOCALE, 'rules')
         ),

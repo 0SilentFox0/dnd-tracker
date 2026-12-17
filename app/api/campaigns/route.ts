@@ -42,6 +42,7 @@ export async function POST(request: Request) {
 
         const created = await createCampaignForUser(userId, data, {
             locale: await getRequestLocale(),
+            enforceCampaignLimit: true,
         });
 
         if (!created.ok) {
