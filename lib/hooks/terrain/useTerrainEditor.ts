@@ -46,7 +46,20 @@ export interface TerrainToolDef {
     }>;
     hotkey: string;
     labelKey: string;
-    onPointer: (phase: TerrainPointerPhase, point: TerrainPoint) => void;
+    onPointer: (
+        phase: TerrainPointerPhase,
+        point: TerrainPoint,
+        api: TerrainEditorApi,
+    ) => void;
+}
+
+export interface TerrainEditorApi {
+    /** Current draft; always fresh, also inside pointer handlers. */
+    readonly scene: TerrainScene;
+    readonly maskSet: MaskSet;
+    readonly tool: string;
+    /** Merges `patch` into the draft and, unless `undoable: false`, records one undo step. */
+    updateScene: (patch: Partial<TerrainScene>, opts?: { undoable?: boolean }) => void;
 }
 
 export interface TerrainBrush {
@@ -195,8 +208,16 @@ export function useTerrainEditor({
         };
 
         for (const index of indices) {
+            const touched =
+                target === 'all'
+                    ? [index >> 2]
+                    : Array.from(
+                          { length: maskSet.data.length - (index >> 2) },
+                          (_, k) => (index >> 2) + k
+                      );
+
             if (state) {
-                for (const entry of snapshotTiles(maskSet, area, [index >> 2])) {
+                for (const entry of snapshotTiles(maskSet, area, touched)) {
                     const key = tileKey(entry);
 
                     if (!state.tiles.has(key)) state.tiles.set(key, entry);
@@ -208,7 +229,7 @@ export function useTerrainEditor({
                 paintDab(maskSet, index, dab, target === 'all' ? 'erase' : 'paint')
             );
 
-            dirtyMasks.add(index >> 2);
+            for (const m of touched) dirtyMasks.add(m);
         }
 
         return rect;
@@ -250,10 +271,35 @@ export function useTerrainEditor({
         if (rect) onMasksChanged?.(rect);
     };
 
+    const updateScene: TerrainEditorApi['updateScene'] = (patch, opts) => {
+        const current = sceneRef.current;
+
+        const before: Partial<TerrainScene> = {};
+
+        for (const key of Object.keys(patch) as (keyof TerrainScene)[])
+            Object.assign(before, { [key]: current[key] });
+
+        commitScene({ ...current, ...patch });
+
+        if (opts?.undoable !== false)
+            history.push({ kind: 'scene', before, after: patch });
+
+        markChanged();
+    };
+
+    const api: TerrainEditorApi = {
+        get scene() {
+            return sceneRef.current;
+        },
+        maskSet,
+        tool,
+        updateScene,
+    };
+
     const forwardToCustom = (phase: TerrainPointerPhase, p: TerrainPoint) => {
         const custom = extraTools.find((t) => t.id === tool);
 
-        custom?.onPointer(phase, p);
+        custom?.onPointer(phase, p, api);
 
         return !!custom;
     };
@@ -356,6 +402,7 @@ export function useTerrainEditor({
         canUndo: history.canUndo,
         canRedo: history.canRedo,
         dirty,
+        api,
         sceneDraft,
         maskSet,
         dirtyMasks,

@@ -108,7 +108,34 @@ describe('useTerrainEditor', () => {
         act(() => hook.result.current.setTool('path'));
         act(() => hook.result.current.pointer.down({ x: 1, y: 2 }));
 
-        expect(onPointer).toHaveBeenCalledWith('down', { x: 1, y: 2 });
+        expect(onPointer).toHaveBeenCalledWith(
+            'down',
+            { x: 1, y: 2 },
+            expect.objectContaining({ tool: 'path' })
+        );
         expect(hook.result.current.canUndo).toBe(false);
+    });
+
+    it('updateScene records a scene undo step unless undoable is false', () => {
+        const hook = renderHook(() =>
+            useTerrainEditor({
+                scene: emptyScene('world', { w: 100, h: 100 }, 'color', 1, 'grass'),
+                masks: createMaskSet(100, 100, 1),
+                mode: 'world',
+            })
+        );
+
+        act(() => hook.result.current.api.updateScene({ paths: [] }, { undoable: false }));
+
+        expect(hook.result.current.canUndo).toBe(false);
+
+        act(() => hook.result.current.api.updateScene({ seed: 9 }));
+
+        expect(hook.result.current.sceneDraft.seed).toBe(9);
+        expect(hook.result.current.canUndo).toBe(true);
+
+        act(() => hook.result.current.undo());
+
+        expect(hook.result.current.sceneDraft.seed).toBe(1);
     });
 });

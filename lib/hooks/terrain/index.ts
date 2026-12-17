@@ -3,6 +3,7 @@ export { useTerrainBake } from './useTerrainBake';
 export {
     type CoreTerrainTool,
     type TerrainBrush,
+    type TerrainEditorApi,
     type TerrainPoint,
     type TerrainPointerPhase,
     type TerrainToolDef,

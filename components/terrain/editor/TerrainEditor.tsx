@@ -20,6 +20,7 @@ import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import { getMaterial } from '@/lib/constants/terrain';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import {
+    type TerrainEditorApi,
     type TerrainToolDef,
     useTerrainBake,
     useTerrainEditor,
@@ -30,8 +31,14 @@ import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { loadImage } from '@/lib/utils/common/image-decode';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
+import { cellCoverage } from '@/lib/utils/terrain/mask/coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainMode, TerrainOwnerRef, TerrainScene } from '@/types/terrain';
+import type {
+    TerrainArtRecord,
+    TerrainMode,
+    TerrainOwnerRef,
+    TerrainScene,
+} from '@/types/terrain';
 
 const MASK_LONGEST_EDGE = 1024;
 
@@ -43,17 +50,40 @@ const CORE_TOOLS = ['material', 'stamp', 'eraser'] as const;
 
 const HOTKEYS = { material: 'B', stamp: 'S', eraser: 'E' } as const;
 
+export interface TerrainSaveContext {
+    scene: TerrainScene;
+    masks: MaskSet;
+    /** Per-cell material coverage for battle scenes, otherwise null. */
+    coverage: Float32Array | null;
+}
+
+type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
+
+/**
+ * Extension surface for modes (world, location, battle, buildings); modes never patch the core.
+ * - `extraTools[].onPointer(phase, point, api)`, `panels` and `toolbarExtras` (node or render
+ *   function) get the editor API: fresh `scene`, `maskSet`, active `tool`, and `updateScene`
+ *   (records an undo step unless `undoable: false`).
+ * - `battleSave` runs at save time with the current scene, masks and coverage; it must build its
+ *   input from a fresh map version (the bake bumps `mapVersion`; query refetch is automatic).
+ * - `ensureOwner` creates the map on first save when the editor opens without `owner`.
+ * - `onSaved` fires after each successful save, before the bake; `onClose` only after the bake.
+ */
+export interface TerrainEditorMount {
+    toolbarExtras?: WithEditorApi;
+    panels?: WithEditorApi;
+    extraTools?: TerrainToolDef[];
+    battleSave?: (input: TerrainSaveContext) => BattleMapSaveInput | undefined;
+    ensureOwner?: () => Promise<TerrainOwnerRef>;
+    onSaved?: (record: TerrainArtRecord) => void;
+}
+
 interface TerrainEditorProps {
-    owner: TerrainOwnerRef;
+    owner?: TerrainOwnerRef;
     mode: TerrainMode;
     initialScene: TerrainScene;
     initialMasks?: MaskSet;
-    mount?: {
-        toolbarExtras?: ReactNode;
-        panels?: ReactNode;
-        extraTools?: TerrainToolDef[];
-        battleSave?: () => BattleMapSaveInput | undefined;
-    };
+    mount?: TerrainEditorMount;
     onClose(): void;
 }
 
@@ -85,11 +115,17 @@ export function TerrainEditor({
 
     const rendererRef = useRef<TerrainRenderer | null>(null);
 
-    const sentTextures = useRef(false);
+    const textureLoads = useRef(new Map<string, Promise<TexImageSource | null>>());
+
+    const uploadedTextures = useRef(new Set<string>());
 
     const stampImages = useRef(new Map<string, TexImageSource>());
 
-    const [webgl, setWebgl] = useState<'pending' | 'ok' | 'none'>('pending');
+    const ownerRef = useRef(owner ?? null);
+
+    const [renderer, setRenderer] = useState<TerrainRenderer | null>(null);
+
+    const [noWebgl, setNoWebgl] = useState(false);
 
     const [saveError, setSaveError] = useState(false);
 
@@ -125,54 +161,68 @@ export function TerrainEditor({
 
     const { sceneDraft } = editor;
 
-    const { save, saving, conflict } = useTerrainSave(owner);
+    const { save, saving, conflict } = useTerrainSave(owner ?? null);
 
-    const { bake, phase, retry } = useTerrainBake(owner);
+    const { bake, phase, retry } = useTerrainBake(owner ?? null);
 
-    const attachCanvas = useCallback((canvas: HTMLCanvasElement | null) => {
-        canvasRef.current = canvas;
+    // Created in an effect so StrictMode's mount/unmount/mount re-creates it on the same canvas.
+    useEffect(() => {
+        const canvas = canvasRef.current;
 
-        rendererRef.current?.dispose();
+        if (!canvas) return;
 
-        const renderer = canvas && createTerrainRenderer(canvas);
+        const uploaded = uploadedTextures.current;
 
-        rendererRef.current = renderer;
+        const created = createTerrainRenderer(canvas);
 
-        if (canvas) setWebgl(renderer ? 'ok' : 'none');
+        rendererRef.current = created;
+        setRenderer(created);
+        setNoWebgl(!created);
+
+        return () => {
+            created?.dispose();
+            rendererRef.current = null;
+            uploaded.clear();
+        };
     }, []);
 
     useEffect(() => {
-        const renderer = rendererRef.current;
-
-        if (webgl !== 'ok' || !renderer) return;
+        if (!renderer) return;
 
         let cancelled = false;
 
         void (async () => {
-            if (!sentTextures.current) {
-                const keys = new Set(
-                    [sceneDraft.base, ...sceneDraft.materials].map(
-                        (id) => getMaterial(id).look[sceneDraft.style].texture
-                    )
-                );
+            const keys = new Set(
+                [sceneDraft.base, ...sceneDraft.materials].map(
+                    (id) => getMaterial(id).look[sceneDraft.style].texture
+                )
+            );
 
-                const loaded = new Map<string, TexImageSource>();
+            const fresh = [...keys].filter((key) => !uploadedTextures.current.has(key));
 
-                await Promise.all(
-                    [...keys].map(async (key) => {
-                        try {
-                            loaded.set(key, await loadImage(key));
-                        } catch {
-                            // a missing texture keeps the flat fallback
-                        }
-                    })
-                );
+            const loaded = new Map<string, TexImageSource>();
 
-                if (cancelled) return;
+            await Promise.all(
+                fresh.map(async (key) => {
+                    let load = textureLoads.current.get(key);
 
-                renderer.setScene(sceneDraft, loaded);
-                sentTextures.current = true;
-            }
+                    if (!load) {
+                        // a missing texture keeps the flat fallback
+                        load = loadImage(key).catch(() => null);
+                        textureLoads.current.set(key, load);
+                    }
+
+                    const image = await load;
+
+                    if (image) loaded.set(key, image);
+                })
+            );
+
+            if (cancelled) return;
+
+            renderer.setScene(sceneDraft, loaded);
+
+            for (const key of loaded.keys()) uploadedTextures.current.add(key);
 
             const names = new Set(
                 sceneDraft.stamps.flatMap((s) => stampVariants(sceneDraft.style, s.t)[s.v] ?? [])
@@ -199,7 +249,7 @@ export function TerrainEditor({
         return () => {
             cancelled = true;
         };
-    }, [sceneDraft, webgl, redraw]);
+    }, [sceneDraft, renderer, redraw]);
 
     const { tool, setTool, brush, setBrush } = editor;
 
@@ -251,26 +301,62 @@ export function TerrainEditor({
         };
     };
 
-    const handleSave = async () => {
-        const renderer = rendererRef.current;
+    const resolveOwner = async () => {
+        if (ownerRef.current) return ownerRef.current;
 
+        const created = await mount?.ensureOwner?.();
+
+        if (!created) throw new Error('terrain: editor has no owner to save to');
+
+        ownerRef.current = created;
+
+        return created;
+    };
+
+    const handleSave = async () => {
         setSaveError(false);
 
         try {
-            const record = await save({
-                scene: sceneDraft,
-                masks: editor.maskSet,
-                dirtyMasks: editor.dirtyMasks,
-                battleSave: mount?.battleSave?.(),
-            });
+            const resolved = await resolveOwner();
 
-            if (renderer && (await bake(record, renderer, editor.maskSet))) onClose();
+            const { battle } = sceneDraft;
+
+            const coverage = battle
+                ? cellCoverage(
+                      editor.maskSet,
+                      sceneDraft.materials.length,
+                      battle.cols,
+                      battle.rows,
+                      Math.max(1, Math.round(editor.maskSet.w / battle.cols))
+                  )
+                : null;
+
+            const record = await save(
+                {
+                    scene: sceneDraft,
+                    masks: editor.maskSet,
+                    dirtyMasks: editor.dirtyMasks,
+                    battleSave: mount?.battleSave?.({
+                        scene: sceneDraft,
+                        masks: editor.maskSet,
+                        coverage,
+                    }),
+                },
+                resolved
+            );
+
+            mount?.onSaved?.(record);
+
+            if (renderer && (await bake(record, renderer, editor.maskSet, resolved))) onClose();
         } catch {
             setSaveError(true);
         }
     };
 
-    if (webgl === 'none') return <NoWebgl onClose={onClose} />;
+    if (noWebgl) return <NoWebgl onClose={onClose} />;
+
+    const withApi = (node: WithEditorApi) =>
+        typeof node === 'function' ? node(editor.api) : node;
 
     const tools: ToolbarTool[] = [
         ...CORE_TOOLS.map((id) => ({
@@ -310,7 +396,7 @@ export function TerrainEditor({
                     tool={tool}
                     onTool={setTool}
                     history={editor}
-                    extras={mount?.toolbarExtras}
+                    extras={withApi(mount?.toolbarExtras)}
                 />
                 <div className="ml-auto flex items-center gap-2">
                     {status && <span className="text-sm text-hud-muted">{status}</span>}
@@ -372,7 +458,7 @@ export function TerrainEditor({
                 </aside>
                 <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden p-3">
                     <canvas
-                        ref={attachCanvas}
+                        ref={canvasRef}
                         width={canvasW}
                         height={Math.round((canvasW * size.h) / size.w)}
                         className="max-h-full max-w-full cursor-crosshair touch-none"
@@ -388,7 +474,9 @@ export function TerrainEditor({
                         onPointerCancel={(e) => editor.pointer.up(pointAt(e))}
                     />
                 </div>
-                {mount?.panels && <aside className="w-72 shrink-0 overflow-y-auto p-3">{mount.panels}</aside>}
+                {mount?.panels && (
+                    <aside className="w-72 shrink-0 overflow-y-auto p-3">{withApi(mount.panels)}</aside>
+                )}
             </div>
         </FullscreenOverlay>
     );

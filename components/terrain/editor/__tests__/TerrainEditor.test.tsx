@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
+import { type ComponentProps, StrictMode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TerrainEditor } from '../TerrainEditor';
 
+import { putTerrainScene } from '@/lib/api/terrain';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { emptyScene } from '@/lib/utils/terrain/scene';
@@ -20,10 +22,14 @@ const stubRenderer = vi.hoisted(() => ({
     dispose: vi.fn(),
 }));
 
-const renderer = vi.hoisted(() => ({ available: false }));
+const renderer = vi.hoisted(() => ({ available: false, created: 0 }));
 
 vi.mock('@/lib/utils/canvas/terrain/renderer', () => ({
-    createTerrainRenderer: () => (renderer.available ? stubRenderer : null),
+    createTerrainRenderer: () => {
+        renderer.created += 1;
+
+        return renderer.available ? stubRenderer : null;
+    },
 }));
 
 vi.mock('@/lib/api/terrain', () => ({
@@ -40,17 +46,28 @@ const owner: TerrainOwnerRef = { kind: 'world', campaignId: 'c', mapId: 'm' };
 
 const scene = emptyScene('world', { w: 100, h: 100 }, 'color', 1, 'grass');
 
-const render = (locale: 'uk' | 'en' = 'uk') =>
-    renderWithIntl(
+const render = (
+    locale: 'uk' | 'en' = 'uk',
+    props: Partial<ComponentProps<typeof TerrainEditor>> = {},
+    strict = false
+) => {
+    const tree = (
         <QueryClientProvider client={new QueryClient()}>
-            <TerrainEditor owner={owner} mode="world" initialScene={scene} onClose={vi.fn()} />
-        </QueryClientProvider>,
-        { locale, namespaces: ['common', 'validation', 'terrain'] }
+            <TerrainEditor owner={owner} mode="world" initialScene={scene} onClose={vi.fn()} {...props} />
+        </QueryClientProvider>
     );
+
+    return renderWithIntl(strict ? <StrictMode>{tree}</StrictMode> : tree, {
+        locale,
+        namespaces: ['common', 'validation', 'terrain'],
+    });
+};
 
 afterEach(() => {
     cleanup();
     renderer.available = false;
+    renderer.created = 0;
+    vi.clearAllMocks();
 });
 
 describe('TerrainEditor', () => {
@@ -86,5 +103,54 @@ describe('TerrainEditor', () => {
         await waitFor(() => expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled());
 
         expect(screen.getByRole('button', { name: 'Redo' })).toBeEnabled();
+    });
+
+    it('keeps the editor under StrictMode and disposes the renderer on unmount', async () => {
+        renderer.available = true;
+
+        const { unmount } = await render('en', {}, true);
+
+        expect(renderer.created).toBeGreaterThanOrEqual(1);
+        expect(document.querySelector('canvas')).not.toBeNull();
+        expect(screen.queryByText('Editor unavailable')).toBeNull();
+
+        const disposed = stubRenderer.dispose.mock.calls.length;
+
+        unmount();
+
+        expect(stubRenderer.dispose.mock.calls.length).toBe(disposed + 1);
+    });
+
+    it('creates the owner on the first save', async () => {
+        renderer.available = true;
+
+        vi.mocked(putTerrainScene).mockRejectedValue(new Error('stop'));
+
+        const ensureOwner = vi.fn(async () => owner);
+
+        await render('en', { owner: undefined, mount: { ensureOwner } });
+
+        const canvas = document.querySelector('canvas') as HTMLCanvasElement;
+
+        vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+            left: 0,
+            top: 0,
+            width: 100,
+            height: 100,
+        } as DOMRect);
+
+        fireEvent.pointerDown(canvas, { clientX: 50, clientY: 50, buttons: 1 });
+        fireEvent.pointerUp(canvas, { clientX: 50, clientY: 50 });
+
+        const save = screen.getByRole('button', { name: 'Save' });
+
+        await waitFor(() => expect(save).toBeEnabled());
+
+        fireEvent.click(save);
+
+        await waitFor(() => expect(putTerrainScene).toHaveBeenCalled());
+
+        expect(ensureOwner).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(putTerrainScene).mock.calls[0][0]).toEqual(owner);
     });
 });
