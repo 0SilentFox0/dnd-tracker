@@ -52,9 +52,18 @@ export function useBuildingSettings(active: boolean) {
             if (e.key === 'Alt' && !altHeld) {
                 altHeld = true;
                 setSettings((s) => ({ ...s, snap: false }));
-            } else if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) {
-                rotate(e.shiftKey ? -1 : 1);
+            } else if (!e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'w') {
+                rotate(1);
+            } else if (!e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'q') {
+                rotate(-1);
             }
+        };
+
+        const onWheel = (e: WheelEvent) => {
+            if (!(e.target instanceof HTMLCanvasElement) || e.deltaY === 0) return;
+
+            e.preventDefault();
+            rotate(Math.sign(e.deltaY));
         };
 
         const onKeyUp = (e: KeyboardEvent) => {
@@ -66,10 +75,12 @@ export function useBuildingSettings(active: boolean) {
 
         window.addEventListener('keydown', onKeyDown);
         window.addEventListener('keyup', onKeyUp);
+        window.addEventListener('wheel', onWheel, { passive: false });
 
         return () => {
             window.removeEventListener('keydown', onKeyDown);
             window.removeEventListener('keyup', onKeyUp);
+            window.removeEventListener('wheel', onWheel);
         };
     }, [active]);
 

@@ -29,9 +29,10 @@ interface Props {
     settings: BuildingSettings;
     onDraft(patch: Partial<BuildingDraft>): void;
     onSnap(snap: boolean): void;
+    blocked?: boolean;
 }
 
-export function BuildingSettingsPanel({ settings, onDraft, onSnap }: Props) {
+export function BuildingSettingsPanel({ settings, onDraft, onSnap, blocked = false }: Props) {
     const t = useTranslations('terrain.location.building');
 
     const tAll = useTranslator('terrain');
@@ -69,6 +70,11 @@ export function BuildingSettingsPanel({ settings, onDraft, onSnap }: Props) {
             />
             <SwitchField id={`${id}-snap`} label={t('snap')} checked={snap} onCheckedChange={onSnap} />
             <p className="text-xs opacity-70">{t('hint')}</p>
+            {blocked && (
+                <p role="status" className="text-xs text-destructive">
+                    {t('blocked')}
+                </p>
+            )}
         </div>
     );
 }

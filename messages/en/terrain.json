@@ -124,7 +124,7 @@
       "roof": "Roof",
       "floors": "Floors",
       "snap": "Snap to grid and angle",
-      "hint": "Click to place, drag to size. R rotates, Shift+R rotates back, hold Alt to place freely.",
+      "hint": "Click to place, drag to size. Q/W or the wheel rotates, hold Alt to place freely.",
       "kinds": {
         "house": "House",
         "hall": "Hall",
@@ -138,6 +138,32 @@
         "L": "L-shape",
         "round": "Round"
       }
+    },
+    "generate": {
+      "title": "Generate a settlement",
+      "description": "Pick a settlement type and look; you can edit everything afterwards.",
+      "preview": "Settlement preview",
+      "kind": "Settlement type",
+      "kinds": {
+        "hamlet": "Hamlet",
+        "village": "Village",
+        "town": "Town",
+        "city": "City",
+        "capital": "Capital"
+      },
+      "seed": "Seed",
+      "randomSeed": "Random seed",
+      "style": "Style",
+      "styles": {
+        "color": "Colour",
+        "ink": "Ink"
+      },
+      "another": "Another variant",
+      "open": "Open in editor"
+    },
+    "entry": {
+      "paint": "Draw",
+      "generate": "Generate settlement"
     }
   }
 }
