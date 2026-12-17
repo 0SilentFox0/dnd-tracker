@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import {
+    type CallBridge,
     type CallControls,
     EMPTY_PRESENCE,
 } from './call-context';
@@ -196,15 +197,14 @@ export function useCallController(
         [availability, status, video, join, leave, toggleMic, toggleCamera]
     );
 
-    const bridge = useMemo(
+    const bridge = useMemo<CallBridge>(
         () => ({
             setPresence,
-            setStatus: (next: Exclude<CallStatus, 'idle'>) =>
-                changeStatus(next),
-            register: (h: RoomHandlers) => {
+            setStatus: changeStatus,
+            register: (h) => {
                 handlers.current = h;
             },
-            onDisconnected: (reason: CallLeaveReason) => leave(reason),
+            onDisconnected: leave,
         }),
         [changeStatus, leave]
     );

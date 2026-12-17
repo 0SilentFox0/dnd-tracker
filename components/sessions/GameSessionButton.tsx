@@ -3,8 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { Play, Square } from 'lucide-react';
 
+import { CallToolTile } from '@/components/call/CallToolTile';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
+import { useCall } from '@/lib/hooks/call';
 import { useConfirm, useNow } from '@/lib/hooks/common';
 import {
     useActiveSession,
@@ -32,6 +34,8 @@ export function GameSessionButton({ campaignId }: { campaignId: string }) {
 
     const end = useEndSession(campaignId);
 
+    const call = useCall();
+
     const session = data?.session ?? null;
 
     const now = useNow(60_000, !!session);
@@ -44,7 +48,11 @@ export function GameSessionButton({ campaignId }: { campaignId: string }) {
                 variant="outline"
                 className="dashboard-primary"
                 disabled={start.isPending}
-                onClick={() => start.mutate()}
+                onClick={() => {
+                    if (call.availability?.voice)
+                        call.join({ ready: start.mutateAsync() });
+                    else start.mutate();
+                }}
             >
                 <Play className="size-4" aria-hidden />
                 {t('start')}
@@ -67,6 +75,7 @@ export function GameSessionButton({ campaignId }: { campaignId: string }) {
             <HudPill tone="accent">
                 {t('live', { time: formatElapsed(session.startedAt, now) })}
             </HudPill>
+            <CallToolTile variant="page" compact={false} />
             <Button
                 variant="outline"
                 disabled={end.isPending}

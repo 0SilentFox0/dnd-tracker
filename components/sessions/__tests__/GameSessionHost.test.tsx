@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GameSessionHost } from '../GameSessionHost';
 
+import { type CallControls, CallControlsContext } from '@/lib/hooks/call';
 import { sessionKeys } from '@/lib/hooks/sessions';
 import type { SessionChangedEvent } from '@/types/sessions';
 
@@ -151,5 +152,44 @@ describe('GameSessionHost for a player', () => {
 
         expect(screen.getByText('common.sessionNotice.ended')).toBeTruthy();
         expect(screen.queryByText('common.sessionNotice.live')).toBeNull();
+    });
+});
+
+describe('GameSessionHost call coupling for a player', () => {
+    it('the started toast offers Join call and hides the live pill', () => {
+        const join = vi.fn();
+
+        const availability = { configured: true, voice: true, video: false };
+
+        const controls: CallControls = {
+            availability,
+            status: 'idle',
+            video: false,
+            join,
+            leave: vi.fn(),
+            toggleMic: vi.fn(),
+            toggleCamera: vi.fn(),
+        };
+
+        const client = new QueryClient();
+
+        client.setQueryData(sessionKeys.active('c1'), {
+            session: active,
+            call: availability,
+        });
+
+        render(
+            <QueryClientProvider client={client}>
+                <CallControlsContext.Provider value={controls}>
+                    <GameSessionHost campaignId="c1" isDM={false} />
+                </CallControlsContext.Provider>
+            </QueryClientProvider>
+        );
+
+        expect(screen.queryByText('common.sessionNotice.live')).toBeNull();
+
+        act(() => screen.getByRole('button', { name: 'call.join' }).click());
+
+        expect(join).toHaveBeenCalledTimes(1);
     });
 });

@@ -2,6 +2,7 @@
 
 import { SessionLiveNotice } from './SessionLiveNotice';
 
+import { useCallPresence } from '@/lib/hooks/call';
 import {
     useActiveSession,
     useSessionChangedSync,
@@ -11,8 +12,10 @@ import {
 function DmSessionWatch({ campaignId }: { campaignId: string }) {
     const { data } = useActiveSession(campaignId);
 
+    const { participants } = useCallPresence();
+
     useSessionChangedSync(campaignId);
-    useSessionIdleWatch(campaignId, data?.session ?? null);
+    useSessionIdleWatch(campaignId, data?.session ?? null, participants);
 
     return null;
 }

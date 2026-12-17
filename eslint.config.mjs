@@ -781,6 +781,7 @@ const eslintConfig = defineConfig([
                                 '!@/lib/hooks/abilities/useAbilityComposition',
                                 '!@/lib/hooks/auth/useHasSessionCookie',
                                 '!@/lib/hooks/common/useDiceRoller',
+                                '!@/lib/hooks/call/room',
                                 '!@/lib/hooks/show/live',
                                 '@/lib/hooks/show/live/*',
                                 '!@/lib/hooks/show/live/useLayerExits',

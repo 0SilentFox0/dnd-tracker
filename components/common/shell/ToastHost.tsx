@@ -23,7 +23,7 @@ export function ToastHost({
             role="status"
             aria-live="polite"
             aria-label={t('notifications.region')}
-            className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 sm:left-auto sm:w-80"
+            className="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+var(--call-dock-h,0px))] z-50 flex flex-col gap-2 sm:left-auto sm:w-80"
         >
             {toasts.map((toast) => (
                 <div

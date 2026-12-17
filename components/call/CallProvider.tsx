@@ -1,0 +1,82 @@
+'use client';
+
+import { type ReactNode, useEffect, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { ToastHost } from '@/components/common/shell/ToastHost';
+import {
+    CallControlsContext,
+    CallPresenceContext,
+    CallSessionContext,
+    useCallAutoLeave,
+    useCallController,
+    useCallMuteHotkey,
+} from '@/lib/hooks/call';
+import { useToasts } from '@/lib/hooks/common';
+import { useActiveSession } from '@/lib/hooks/sessions';
+
+export function CallProvider({
+    campaignId,
+    isDM,
+    children,
+}: {
+    campaignId: string;
+    isDM: boolean;
+    children: ReactNode;
+}) {
+    const t = useTranslations('call');
+
+    const { toasts, push, dismiss } = useToasts();
+
+    const { controls, presence, room, bridge } = useCallController(
+        campaignId,
+        {
+            onNotice: (key) =>
+                push({ id: key, text: t(key.replace('call.', '')) }),
+        }
+    );
+
+    const { data } = useActiveSession(campaignId);
+
+    const connected =
+        controls.status === 'connected' || controls.status === 'reconnecting';
+
+    useCallAutoLeave(
+        {
+            connected,
+            participants: presence.participants,
+            lastSpeechAt: presence.lastSpeechAt,
+        },
+        (reason) => {
+            controls.leave(reason);
+            push({
+                id: `left-${reason}`,
+                text: t(reason === 'alone' ? 'leftAlone' : 'leftSilence'),
+            });
+        }
+    );
+
+    useCallMuteHotkey(controls.status === 'connected', controls.toggleMic);
+
+    const prefetch = !!data?.session && !!controls.availability?.voice;
+
+    useEffect(() => {
+        if (prefetch) void import('./room/CallRoom');
+    }, [prefetch]);
+
+    const session = useMemo(
+        () => ({ isDM, room, bridge }),
+        [isDM, room, bridge]
+    );
+
+    return (
+        <CallControlsContext.Provider value={controls}>
+            <CallPresenceContext.Provider value={presence}>
+                <CallSessionContext.Provider value={session}>
+                    {children}
+                    <ToastHost toasts={toasts} onDismiss={dismiss} />
+                </CallSessionContext.Provider>
+            </CallPresenceContext.Provider>
+        </CallControlsContext.Provider>
+    );
+}

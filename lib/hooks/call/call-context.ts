@@ -7,6 +7,7 @@ import type {
     CallLeaveReason,
     CallPresence,
     CallStatus,
+    CallToken,
 } from '@/types/call';
 
 export type CallControls = {
@@ -24,6 +25,7 @@ export const EMPTY_PRESENCE: CallPresence = {
     speaking: false,
     micOn: false,
     cameraOn: false,
+    lastSpeechAt: 0,
 };
 
 const noop = () => {};
@@ -46,3 +48,32 @@ export const useCall = (): CallControls => useContext(CallControlsContext);
 
 export const useCallPresence = (): CallPresence =>
     useContext(CallPresenceContext);
+
+export type CallBridge = {
+    setPresence(next: CallPresence): void;
+    setStatus(next: Exclude<CallStatus, 'idle'>): void;
+    register(handlers: { toggleMic(): void; toggleCamera(): void }): void;
+    onDisconnected(reason: CallLeaveReason): void;
+};
+
+export type CallSession = {
+    isDM: boolean;
+    room: { token: CallToken; micTrack: MediaStreamTrack | null } | null;
+    bridge: CallBridge;
+};
+
+const NOOP_BRIDGE: CallBridge = {
+    setPresence: noop,
+    setStatus: noop,
+    register: noop,
+    onDisconnected: noop,
+};
+
+export const CallSessionContext = createContext<CallSession>({
+    isDM: false,
+    room: null,
+    bridge: NOOP_BRIDGE,
+});
+
+export const useCallSession = (): CallSession =>
+    useContext(CallSessionContext);

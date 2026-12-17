@@ -27,6 +27,7 @@ export type CallPresence = {
     speaking: boolean;
     micOn: boolean;
     cameraOn: boolean;
+    lastSpeechAt: number;
 };
 
 export type CallLeaveReason =

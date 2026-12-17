@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import { after } from 'next/server';
 
+import { CallHost } from '@/components/call/CallHost';
+import { CallProvider } from '@/components/call/CallProvider';
 import { DemoBanner } from '@/components/campaigns/demo';
 import { ErrorState } from '@/components/common/states';
 import { CampaignRailFrame } from '@/components/layout/CampaignRailFrame';
@@ -144,8 +146,10 @@ export default async function CampaignLayout({
         };
     }
 
-    return (
-        <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
+    const isDM = member?.role === CampaignRole.DM;
+
+    const body = (
+        <>
             {rail ? (
                 <CampaignRailFrame
                     rail={rail}
@@ -163,10 +167,20 @@ export default async function CampaignLayout({
                 <NotificationsHost campaignId={id} userId={userId} />
             )}
             {!isCopy && member && (
-                <GameSessionHost
-                    campaignId={id}
-                    isDM={member.role === CampaignRole.DM}
-                />
+                <GameSessionHost campaignId={id} isDM={isDM} />
+            )}
+        </>
+    );
+
+    return (
+        <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
+            {!isCopy && member ? (
+                <CallProvider campaignId={id} isDM={isDM}>
+                    {body}
+                    <CallHost campaignId={id} />
+                </CallProvider>
+            ) : (
+                body
             )}
         </PrefetchedQuery>
     );

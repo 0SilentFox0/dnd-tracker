@@ -19,10 +19,11 @@ export const CAMPAIGN_BASE = [
     'onboarding',
     'soundboard',
     'abilities',
+    'call',
 ] as const satisfies readonly Namespace[];
 
 /** uk gzip budget (KB) of the base alone; routes and system packs have their own */
-export const CAMPAIGN_BASE_LIMIT_KB = 18.8;
+export const CAMPAIGN_BASE_LIMIT_KB = 19.3;
 
 export const PACKS = {
     campaigns: ['campaigns'],
@@ -88,6 +89,7 @@ export const PACKS = {
     reference: ['reference'],
     scenarioTexts: ['scenario'],
     session: ['session'],
+    rest: ['rest'],
 } as const satisfies Record<PackKey, readonly Namespace[]>;
 
 const EDITOR = ['abilityDisplay', 'abilityEditor', 'characterSheet'] as const;

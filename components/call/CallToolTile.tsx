@@ -1,0 +1,70 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Phone } from 'lucide-react';
+
+import { CallControlButtons } from './CallControlButtons';
+import { CallModePicker } from './CallModePicker';
+
+import { HudToolTile } from '@/components/hud';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
+import { CALL_MUTE_KEY } from '@/lib/constants/call';
+import { useCall, useCallPresence, useCallSheet } from '@/lib/hooks/call';
+import { useIsMobile } from '@/lib/hooks/common';
+import type { CallDockVariant } from '@/types/call';
+
+export function CallToolTile({
+    variant,
+    compact = true,
+}: {
+    variant: CallDockVariant;
+    compact?: boolean;
+}) {
+    const t = useTranslations('call');
+
+    const { status, availability, join } = useCall();
+
+    const { participants, speaking } = useCallPresence();
+
+    const isPhone = useIsMobile();
+
+    const [, setSheet] = useCallSheet();
+
+    if (!availability?.voice) return null;
+
+    const connected = status === 'connected' || status === 'reconnecting';
+
+    const tile = (
+        <HudToolTile
+            variant={compact ? 'compact' : 'full'}
+            label={{
+                name: t('tile.label'),
+                hint: t('tile.hint'),
+                hotkey: connected ? CALL_MUTE_KEY.replace('Key', '') : undefined,
+            }}
+            icon={Phone}
+            badge={connected ? participants : undefined}
+            state={{ active: connected && speaking, disabled: status === 'connecting' }}
+            onClick={() => {
+                if (!connected) join();
+                else if (isPhone) setSheet(true);
+            }}
+        />
+    );
+
+    if (!connected || isPhone) return tile;
+
+    return (
+        <Popover>
+            <PopoverTrigger asChild>{tile}</PopoverTrigger>
+            <PopoverContent className="hud-surface flex w-72 flex-col gap-3">
+                <CallModePicker variant={variant} />
+                <CallControlButtons />
+            </PopoverContent>
+        </Popover>
+    );
+}

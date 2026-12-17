@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameSessionButton } from '../GameSessionButton';
 
 import * as api from '@/lib/api/sessions';
+import { type CallControls, CallControlsContext } from '@/lib/hooks/call';
 import { sessionKeys } from '@/lib/hooks/sessions';
 
 vi.mock('@/lib/api/sessions');
@@ -93,5 +94,42 @@ describe('GameSessionButton', () => {
         fireEvent.click(end);
         await waitFor(() => expect(api.endSession).toHaveBeenCalledTimes(1));
         expect(api.endSession).toHaveBeenCalledWith('c1', 's1', undefined);
+    });
+
+    it('joins the call in the same click when voice is available', async () => {
+        const client = new QueryClient();
+
+        client.setQueryData(sessionKeys.active('c1'), {
+            session: null,
+            call: { configured: true, voice: true, video: false },
+        });
+
+        const join = vi.fn();
+
+        const controls: CallControls = {
+            availability: { configured: true, voice: true, video: false },
+            status: 'idle',
+            video: false,
+            join,
+            leave: vi.fn(),
+            toggleMic: vi.fn(),
+            toggleCamera: vi.fn(),
+        };
+
+        render(
+            <QueryClientProvider client={client}>
+                <CallControlsContext.Provider value={controls}>
+                    <GameSessionButton campaignId="c1" />
+                </CallControlsContext.Provider>
+            </QueryClientProvider>
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', { name: /session\.button\.start/ })
+        );
+
+        expect(join).toHaveBeenCalledTimes(1);
+        expect(join.mock.calls[0][0].ready).toBeInstanceOf(Promise);
+        await waitFor(() => expect(api.startSession).toHaveBeenCalledTimes(1));
     });
 });

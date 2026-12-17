@@ -34,6 +34,7 @@ export const CAMPAIGN_NAMESPACES = [
     'acquaintances',
     'world',
     'session',
+    'call',
     'maps',
     'tileLabels',
     'mapStamps',

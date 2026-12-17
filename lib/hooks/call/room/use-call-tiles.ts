@@ -1,0 +1,68 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { useParticipants, useRoomContext, useTracks } from '@livekit/components-react';
+import { RoomEvent, Track, type VideoTrack } from 'livekit-client';
+
+import { CALL_MAX_TILES } from '@/lib/constants/call';
+
+export type CallTileView = {
+    id: string;
+    name: string;
+    isLocal: boolean;
+    speaking: boolean;
+    micMuted: boolean;
+    cameraTrack: VideoTrack | null;
+    lastSpokeAt: number;
+};
+
+export function useCallTiles(): CallTileView[] {
+    const room = useRoomContext();
+
+    const participants = useParticipants();
+
+    const cameras = useTracks([Track.Source.Camera]);
+
+    const [spoke, setSpoke] = useState<Record<string, number>>({});
+
+    useEffect(() => {
+        const onSpeakers = (speakers: { identity: string }[]) => {
+            const now = Date.now();
+
+            setSpoke((prev) => ({
+                ...prev,
+                ...Object.fromEntries(speakers.map((s) => [s.identity, now])),
+            }));
+        };
+
+        room.on(RoomEvent.ActiveSpeakersChanged, onSpeakers);
+
+        return () => void room.off(RoomEvent.ActiveSpeakersChanged, onSpeakers);
+    }, [room]);
+
+    return useMemo(
+        () =>
+            participants.slice(0, CALL_MAX_TILES).map((p) => {
+                const camera = cameras.find(
+                    (t) =>
+                        t.participant.identity === p.identity &&
+                        t.publication?.isSubscribed !== false &&
+                        !t.publication?.isMuted
+                );
+
+                return {
+                    id: p.identity,
+                    name: p.name || p.identity,
+                    isLocal: p.isLocal,
+                    speaking: p.isSpeaking,
+                    micMuted: !p.isMicrophoneEnabled,
+                    cameraTrack:
+                        (camera?.publication?.videoTrack as
+                            | VideoTrack
+                            | undefined) ?? null,
+                    lastSpokeAt: spoke[p.identity] ?? 0,
+                };
+            }),
+        [participants, cameras, spoke]
+    );
+}

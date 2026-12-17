@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl';
 import { useActiveSession } from './use-active-session';
 import { useSessionChangedSync } from './use-session-changed-sync';
 
+import { useCall } from '@/lib/hooks/call/call-context';
 import { useToasts } from '@/lib/hooks/common';
 
 const NOTICE_KEY = (id: string) => `session-notice:${id}`;
@@ -45,6 +46,12 @@ export function useSessionLiveNotice(campaignId: string) {
 
     const { toasts, push, dismiss: dismissToast } = useToasts();
 
+    const tCall = useTranslations('call');
+
+    const call = useCall();
+
+    const canJoin = !!call.availability?.voice;
+
     const { data } = useActiveSession(campaignId);
 
     const sessionId = data?.session?.id ?? null;
@@ -61,7 +68,13 @@ export function useSessionLiveNotice(campaignId: string) {
         if (storageGet('session', NOTICE_KEY(sessionId))) return;
 
         storageSet('session', NOTICE_KEY(sessionId));
-        push({ id: `started-${sessionId}`, text: t('started') });
+        push({
+            id: `started-${sessionId}`,
+            text: t('started'),
+            action: canJoin
+                ? { label: tCall('join'), onClick: () => call.join() }
+                : undefined,
+        });
     });
 
     useEffect(() => {
@@ -82,6 +95,7 @@ export function useSessionLiveNotice(campaignId: string) {
     }, [sessionId]);
 
     const live =
+        !canJoin &&
         !!sessionId &&
         !dismissedIds.includes(sessionId) &&
         !storageGet('local', DISMISS_KEY(sessionId));
