@@ -15,6 +15,13 @@ import {
 import { useToasts } from '@/lib/hooks/common';
 import { useActiveSession } from '@/lib/hooks/sessions';
 
+const NOTICE_TEXT = {
+    'call.micBlocked': 'micBlocked',
+    'call.joinFailed': 'joinFailed',
+    'call.dropped': 'dropped',
+    'call.duplicate': 'duplicate',
+} as const;
+
 export function CallProvider({
     campaignId,
     isDM,
@@ -32,10 +39,7 @@ export function CallProvider({
         onNotice: (key) =>
             push({
                 id: key,
-                text:
-                    key === 'call.micBlocked'
-                        ? t('micBlocked')
-                        : t('joinFailed'),
+                text: t(NOTICE_TEXT[key]),
             }),
     });
 

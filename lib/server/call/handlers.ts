@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CALL_TOKEN_RATE_LIMIT } from '@/lib/constants/call';
-import { isDemoCopy } from '@/lib/constants/campaigns';
+import { CampaignKind, isDemoCopy } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { createCallToken, isCallConfigured } from '@/lib/server/call/livekit';
@@ -27,7 +27,7 @@ export function callTokenHandler(campaignId: string) {
 
         if (!rate.allowed) return rateLimitResponse(rate);
 
-        if (!isCallConfigured())
+        if (access.campaign.kind !== CampaignKind.CAMPAIGN || !isCallConfigured())
             return errorResponse(API_ERRORS.CALL_NOT_CONFIGURED, 503);
 
         const session = await getActiveSession(campaignId);

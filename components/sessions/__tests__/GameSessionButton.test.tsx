@@ -132,4 +132,47 @@ describe('GameSessionButton', () => {
         expect(join.mock.calls[0][0].ready).toBeInstanceOf(Promise);
         await waitFor(() => expect(api.startSession).toHaveBeenCalledTimes(1));
     });
+
+    it('a rejected start does not leave an unhandled rejection behind', async () => {
+        vi.mocked(api.startSession).mockRejectedValueOnce(new Error('nope'));
+
+        const unhandled = vi.fn();
+
+        process.on('unhandledRejection', unhandled);
+
+        const client = new QueryClient();
+
+        client.setQueryData(sessionKeys.active('c1'), {
+            session: null,
+            call: { configured: true, voice: true, video: false },
+        });
+
+        const controls: CallControls = {
+            availability: { configured: true, voice: true, video: false },
+            status: 'idle',
+            video: false,
+            join: vi.fn(),
+            leave: vi.fn(),
+            toggleMic: vi.fn(),
+            toggleCamera: vi.fn(),
+        };
+
+        render(
+            <QueryClientProvider client={client}>
+                <CallControlsContext.Provider value={controls}>
+                    <GameSessionButton campaignId="c1" />
+                </CallControlsContext.Provider>
+            </QueryClientProvider>
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', { name: /session\.button\.start/ })
+        );
+        await waitFor(() => expect(api.startSession).toHaveBeenCalledTimes(1));
+        await new Promise((r) => setTimeout(r, 20));
+
+        process.off('unhandledRejection', unhandled);
+
+        expect(unhandled).not.toHaveBeenCalled();
+    });
 });

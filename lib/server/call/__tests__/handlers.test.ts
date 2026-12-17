@@ -39,6 +39,9 @@ vi.mock('@/lib/server/billing/entitlements', async (orig) => ({
 
 import { callTokenHandler } from '../handlers';
 
+import { billingMode } from '@/lib/server/billing/mode';
+import { resolveAccess } from '@/lib/utils/billing/plan';
+
 const SECRET = 'top-secret';
 
 const access = (over: Record<string, unknown> = {}) => ({
@@ -96,6 +99,34 @@ describe('callTokenHandler', () => {
         m.configured.mockReturnValue(false);
 
         expect((await callTokenHandler('c1')).status).toBe(503);
+    });
+
+    it('answers 503 for a template campaign', async () => {
+        m.requireCampaignAccess.mockResolvedValue(
+            access({ campaign: { id: 'c1', kind: 'template', demoOwnerId: null } })
+        );
+
+        expect((await callTokenHandler('c1')).status).toBe(503);
+        expect(m.createToken).not.toHaveBeenCalled();
+    });
+
+    it('gives the free plan voice and video when billing is off', async () => {
+        vi.stubEnv('BILLING_MODE', 'off');
+        m.plan.mockResolvedValue(
+            resolveAccess({
+                mode: billingMode(),
+                isAdmin: false,
+                subscriptions: [],
+                grant: null,
+                now: new Date(),
+            })
+        );
+
+        const res = await callTokenHandler('c1');
+
+        expect(res.status).toBe(200);
+        expect(await res.json()).toMatchObject({ video: true });
+        vi.unstubAllEnvs();
     });
 
     it('answers 409 SESSION_NOT_ACTIVE without an active session', async () => {

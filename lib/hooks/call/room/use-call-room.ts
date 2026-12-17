@@ -75,7 +75,9 @@ export function useCallRoom(input: {
                     ? 'sessionEnded'
                     : reason === DisconnectReason.CLIENT_INITIATED
                       ? 'user'
-                      : 'error';
+                      : reason === DisconnectReason.DUPLICATE_IDENTITY
+                        ? 'duplicate'
+                        : 'error';
 
                 bridge.onDisconnected(why);
             });

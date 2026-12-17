@@ -35,6 +35,8 @@
     "speaker": "Speaker"
   },
   "enableSound": "Enable sound",
+  "dropped": "The call was interrupted",
+  "duplicate": "You joined the call from another tab",
   "micBlocked": "Microphone is blocked: you can listen only",
   "leftAlone": "You left the call: nobody else was there for 5 minutes",
   "leftSilence": "You left the call: it was silent for 30 minutes",

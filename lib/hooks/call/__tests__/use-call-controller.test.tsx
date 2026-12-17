@@ -208,4 +208,52 @@ describe('useCallController', () => {
         expect(h.toggleMic).toHaveBeenCalledOnce();
         expect(h.toggleCamera).toHaveBeenCalledOnce();
     });
+
+    it.each([
+        ['error', 'call.dropped'],
+        ['duplicate', 'call.duplicate'],
+    ] as const)('a %s disconnect leaves and notices %s', async (reason, key) => {
+        setMic(async () => ({ getAudioTracks: () => [track()] }));
+
+        const { result, onNotice } = setup();
+
+        act(() => result.current.controls.join());
+        await flush();
+
+        act(() => result.current.bridge.onDisconnected(reason));
+
+        expect(result.current.controls.status).toBe('idle');
+        expect(onNotice).toHaveBeenCalledWith(key);
+    });
+
+    it('user and session-end disconnects stay silent', async () => {
+        setMic(async () => ({ getAudioTracks: () => [track()] }));
+
+        const { result, onNotice } = setup();
+
+        act(() => result.current.controls.join());
+        await flush();
+
+        act(() => result.current.bridge.onDisconnected('user'));
+        act(() => result.current.bridge.onDisconnected('sessionEnded'));
+
+        expect(onNotice).not.toHaveBeenCalled();
+    });
+
+    it('a failed session start returns to idle without a joinFailed notice', async () => {
+        setMic(async () => ({ getAudioTracks: () => [track()] }));
+
+        const { result, onNotice } = setup();
+
+        const ready = Promise.reject(new Error('start failed'));
+
+        ready.catch(() => undefined);
+
+        act(() => result.current.controls.join({ ready }));
+        await flush();
+
+        expect(result.current.controls.status).toBe('idle');
+        expect(onNotice).not.toHaveBeenCalledWith('call.joinFailed');
+        expect(api.getCallToken).not.toHaveBeenCalled();
+    });
 });

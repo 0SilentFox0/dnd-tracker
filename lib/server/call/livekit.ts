@@ -23,6 +23,12 @@ export const callRoomName = (sessionId: string) => `session-${sessionId}`;
 const httpHost = (url: string) =>
     url.replace(/^wss:/, 'https:').replace(/^ws:/, 'http:');
 
+const roomService = (creds: Credentials) =>
+    new RoomServiceClient(httpHost(creds.url), creds.key, creds.secret, {
+        requestTimeout: 3,
+        failover: false,
+    });
+
 const isNotFound = (err: unknown) =>
     typeof err === 'object' &&
     err !== null &&
@@ -68,11 +74,7 @@ export async function closeCallRoom(sessionId: string): Promise<void> {
     if (!creds) return;
 
     try {
-        await new RoomServiceClient(
-            httpHost(creds.url),
-            creds.key,
-            creds.secret
-        ).deleteRoom(callRoomName(sessionId));
+        await roomService(creds).deleteRoom(callRoomName(sessionId));
     } catch (err) {
         if (!isNotFound(err))
             logger.warn('[call] deleteRoom failed', { sessionId }, err);
@@ -87,11 +89,9 @@ export async function callPresence(
     if (!creds) return 'empty';
 
     try {
-        const people = await new RoomServiceClient(
-            httpHost(creds.url),
-            creds.key,
-            creds.secret
-        ).listParticipants(callRoomName(sessionId));
+        const people = await roomService(creds).listParticipants(
+            callRoomName(sessionId)
+        );
 
         return people.length > 0 ? 'present' : 'empty';
     } catch (err) {
@@ -100,5 +100,21 @@ export async function callPresence(
         logger.warn('[call] listParticipants failed', { sessionId }, err);
 
         return 'unknown';
+    }
+}
+
+export async function removeParticipant(
+    sessionId: string,
+    userId: string
+): Promise<void> {
+    const creds = credentials();
+
+    if (!creds) return;
+
+    try {
+        await roomService(creds).removeParticipant(callRoomName(sessionId), userId);
+    } catch (err) {
+        if (!isNotFound(err))
+            logger.warn('[call] removeParticipant failed', { sessionId }, err);
     }
 }

@@ -26,19 +26,23 @@ function mediaOrigin(): string {
     }
 }
 
-function callOrigins(): string {
+export function callOrigins(raw = process.env.LIVEKIT_URL): string {
     try {
-        const raw = process.env.LIVEKIT_URL;
-
         if (!raw) return '';
 
-        const { hostname } = new URL(raw);
+        const url = new URL(raw);
 
-        const cloud = hostname.endsWith('.livekit.cloud')
+        const secure = url.protocol === 'wss:' || url.protocol === 'https:';
+
+        const ws = secure ? 'wss' : 'ws';
+
+        const http = secure ? 'https' : 'http';
+
+        const cloud = url.hostname.endsWith('.livekit.cloud')
             ? ' https://*.livekit.cloud wss://*.livekit.cloud'
             : '';
 
-        return ` https://${hostname} wss://${hostname}${cloud}`;
+        return ` ${http}://${url.host} ${ws}://${url.host}${cloud}`;
     } catch {
         return '';
     }

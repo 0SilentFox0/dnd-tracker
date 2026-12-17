@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({
     tokenArgs: vi.fn(),
     deleteRoom: vi.fn(),
     listParticipants: vi.fn(),
+    removeParticipant: vi.fn(),
     clientArgs: vi.fn(),
     warn: vi.fn(),
 }));
@@ -26,6 +27,7 @@ vi.mock('livekit-server-sdk', () => ({
         }
         deleteRoom = m.deleteRoom;
         listParticipants = m.listParticipants;
+        removeParticipant = m.removeParticipant;
     },
 }));
 vi.mock('@/lib/utils/common/logger', () => ({
@@ -38,6 +40,7 @@ import {
     closeCallRoom,
     createCallToken,
     isCallConfigured,
+    removeParticipant,
 } from '../livekit';
 
 const SECRET = 'super-secret-value';
@@ -105,7 +108,8 @@ describe('closeCallRoom', () => {
         expect(m.clientArgs).toHaveBeenCalledWith(
             'https://proj.livekit.cloud',
             'key',
-            SECRET
+            SECRET,
+            { requestTimeout: 3, failover: false }
         );
         expect(m.deleteRoom).toHaveBeenCalledWith('session-s1');
     });
@@ -158,6 +162,28 @@ describe('callPresence', () => {
         m.listParticipants.mockRejectedValue(new Error('500'));
 
         expect(await callPresence('s1')).toBe('unknown');
+        expect(JSON.stringify(m.warn.mock.calls[0])).not.toContain(SECRET);
+    });
+});
+
+describe('removeParticipant', () => {
+    it('kicks the identity from the session room with bounded options', async () => {
+        m.removeParticipant.mockResolvedValue(undefined);
+
+        await removeParticipant('s1', 'u1');
+
+        expect(m.removeParticipant).toHaveBeenCalledWith('session-s1', 'u1');
+        expect(m.clientArgs.mock.calls[0][3]).toEqual({
+            requestTimeout: 3,
+            failover: false,
+        });
+    });
+
+    it('logs a failure without the secret', async () => {
+        m.removeParticipant.mockRejectedValue(new Error('boom'));
+
+        await removeParticipant('s1', 'u1');
+
         expect(JSON.stringify(m.warn.mock.calls[0])).not.toContain(SECRET);
     });
 });

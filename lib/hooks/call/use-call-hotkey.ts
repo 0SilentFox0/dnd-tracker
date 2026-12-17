@@ -7,12 +7,14 @@ import { shortcutBlocked } from '@/lib/hooks/common/shortcut-guard';
 
 let suppressed = 0;
 
-export function useSuppressCallHotkey(): void {
+export function useSuppressCallHotkey(active = true): void {
     useEffect(() => {
+        if (!active) return;
+
         suppressed++;
 
         return () => void suppressed--;
-    }, []);
+    }, [active]);
 }
 
 export function useCallMuteHotkey(enabled: boolean, toggle: () => void): void {

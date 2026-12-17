@@ -27,7 +27,11 @@ import type {
 
 type RoomHandlers = { toggleMic(): void; toggleCamera(): void };
 
-export type CallNoticeKey = 'call.micBlocked' | 'call.joinFailed';
+export type CallNoticeKey =
+    | 'call.micBlocked'
+    | 'call.joinFailed'
+    | 'call.dropped'
+    | 'call.duplicate';
 
 const grabMic = async (): Promise<MediaStreamTrack | null> => {
     try {
@@ -108,6 +112,8 @@ export function useCallController(
             void (async () => {
                 const track = await mic;
 
+                let startFailed = false;
+
                 try {
                     if (id !== attempt.current) {
                         track?.stop();
@@ -117,7 +123,13 @@ export function useCallController(
 
                     if (!track) notice.current?.('call.micBlocked');
 
-                    await opts?.ready;
+                    try {
+                        await opts?.ready;
+                    } catch (error) {
+                        startFailed = true;
+
+                        throw error;
+                    }
 
                     const token = await getCallToken(campaignId);
 
@@ -138,7 +150,7 @@ export function useCallController(
                         error instanceof ApiError &&
                         (error.status === 403 || error.status === 409);
 
-                    if (!quiet) notice.current?.('call.joinFailed');
+                    if (!quiet && !startFailed) notice.current?.('call.joinFailed');
 
                     changeStatus('idle');
                 }
@@ -204,7 +216,13 @@ export function useCallController(
             register: (h) => {
                 handlers.current = h;
             },
-            onDisconnected: leave,
+            onDisconnected: (reason) => {
+                leave(reason);
+
+                if (reason === 'error') notice.current?.('call.dropped');
+
+                if (reason === 'duplicate') notice.current?.('call.duplicate');
+            },
         }),
         [changeStatus, leave]
     );

@@ -19,6 +19,7 @@ import type battleSetup from './messages/uk/battleSetup.json';
 import type battleTerms from './messages/uk/battleTerms.json';
 import type battleWizards from './messages/uk/battleWizards.json';
 import type billing from './messages/uk/billing.json';
+import type call from './messages/uk/call.json';
 import type campaigns from './messages/uk/campaigns.json';
 import type characterProfile from './messages/uk/characterProfile.json';
 import type characters from './messages/uk/characters.json';
@@ -116,7 +117,7 @@ declare module 'next-intl' {
             scenario: typeof scenario;
             scenarioGraph: typeof scenarioGraph;
             session: typeof session;
-            call: typeof import('./messages/uk/call.json');
+            call: typeof call;
             show: typeof show;
             showEditor: typeof showEditor;
             acquaintances: typeof acquaintances;

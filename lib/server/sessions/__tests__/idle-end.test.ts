@@ -127,11 +127,22 @@ describe('endIfIdle with a call', () => {
         expect(m.updateMany).not.toHaveBeenCalled();
     });
 
-    it('keeps the session when presence is unknown', async () => {
+    it('keeps the session when presence is unknown and activity is recent', async () => {
         m.presence.mockResolvedValue('unknown');
+        m.lastActivity.mockResolvedValue(at(40));
 
-        expect(await idle()).toEqual({ ended: false, last: at(60) });
+        expect(await endIfIdle('c1', { id: 's1', startedAt }, at(60))).toEqual({
+            ended: false,
+            last: at(60),
+        });
         expect(m.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('ends on unknown presence once activity is older than two idle windows', async () => {
+        m.presence.mockResolvedValue('unknown');
+        m.lastActivity.mockResolvedValue(at(20));
+
+        expect((await endIfIdle('c1', { id: 's1', startedAt }, at(55))).ended).toBe(true);
     });
 
     it('ends as before when the call is empty and closes the room once', async () => {

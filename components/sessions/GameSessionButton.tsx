@@ -49,9 +49,12 @@ export function GameSessionButton({ campaignId }: { campaignId: string }) {
                 className="dashboard-primary"
                 disabled={start.isPending}
                 onClick={() => {
-                    if (call.availability?.voice)
-                        call.join({ ready: start.mutateAsync() });
-                    else start.mutate();
+                    if (!call.availability?.voice) return start.mutate();
+
+                    const ready = start.mutateAsync();
+
+                    ready.catch(() => undefined);
+                    call.join({ ready });
                 }}
             >
                 <Play className="size-4" aria-hidden />

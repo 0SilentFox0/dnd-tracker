@@ -35,4 +35,5 @@ export type CallLeaveReason =
     | 'sessionEnded'
     | 'alone'
     | 'silence'
-    | 'error';
+    | 'error'
+    | 'duplicate';

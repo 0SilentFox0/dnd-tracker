@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useSuppressCallHotkey } from '@/lib/hooks/call';
 import { useEscape } from '@/lib/hooks/common';
 import { closePolygon } from '@/lib/utils/world/geometry';
 import { isTyping } from '@/lib/utils/world/is-typing';
@@ -54,6 +55,8 @@ export function useMapDrawing(
     enabled = true,
     allowed: readonly WorldTool[] = MODE_TOOLS.build
 ) {
+    useSuppressCallHotkey();
+
     const [tool, setToolState] = useState<WorldTool>('select');
 
     const [pinned, setPinned] = useState(false);

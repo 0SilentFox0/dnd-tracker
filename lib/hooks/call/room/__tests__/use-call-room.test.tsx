@@ -66,6 +66,7 @@ vi.mock('livekit-client', () => ({
         ROOM_DELETED: 4,
         PARTICIPANT_REMOVED: 3,
         CLIENT_INITIATED: 1,
+        DUPLICATE_IDENTITY: 2,
     },
     Track: { Source: { Microphone: 'microphone' } },
 }));
@@ -137,5 +138,22 @@ describe('useCallRoom', () => {
         await waitFor(() =>
             expect(b.onDisconnected).toHaveBeenCalledWith('error')
         );
+    });
+
+    it('a network drop is an error and another tab is a duplicate', async () => {
+        const b = bridge();
+
+        renderHook(() => useCallRoom({ token, micTrack: null, bridge: b }));
+
+        await waitFor(() => expect(b.setStatus).toHaveBeenCalled());
+
+        lk.rooms[0].handlers.get('dc')?.(9);
+        expect(b.onDisconnected).toHaveBeenLastCalledWith('error');
+
+        lk.rooms[0].handlers.get('dc')?.(2);
+        expect(b.onDisconnected).toHaveBeenLastCalledWith('duplicate');
+
+        lk.rooms[0].handlers.get('dc')?.(1);
+        expect(b.onDisconnected).toHaveBeenLastCalledWith('user');
     });
 });

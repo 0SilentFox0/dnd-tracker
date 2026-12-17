@@ -92,8 +92,14 @@ export async function endIfIdle(
 
     if (!isSessionIdle(last, now)) return { ended: false, last };
 
-    if ((await callPresence(session.id)) !== 'empty')
-        return { ended: false, last: now };
+    const presence = await callPresence(session.id);
+
+    // an unreachable LiveKit counts as present only for 2 idle windows, then the session may end
+    const unknownGrace =
+        presence === 'unknown' &&
+        now.getTime() - last.getTime() < 2 * SESSION_IDLE_MINUTES * 60_000;
+
+    if (presence === 'present' || unknownGrace) return { ended: false, last: now };
 
     // the window end is exclusive, so +1 ms keeps the last activity row inside the summary
     await endGameSession(campaignId, session.id, 'idle', {
