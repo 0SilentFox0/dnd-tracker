@@ -8,7 +8,7 @@ import { GeneratorFields } from './GeneratorFields';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { GeneratedThumbnail } from '@/components/terrain/battle/GeneratedThumbnail';
 import { Button } from '@/components/ui/button';
-import type { MapGenerator } from '@/lib/hooks/battle-maps';
+import type { MapGenerator } from '@/lib/hooks/battle-maps/useMapGenerator';
 
 export function GeneratorPanel({
     generator,

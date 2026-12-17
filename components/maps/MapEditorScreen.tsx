@@ -16,7 +16,6 @@ import {
     useActiveToolChip,
     useBattleMap,
     useBattleMapTiles,
-    useEditorGenerator,
     useMapArt,
     useMapArtEditor,
     useMapArtSave,
@@ -26,6 +25,7 @@ import {
     useTileSave,
     useUvttImport,
 } from '@/lib/hooks/battle-maps';
+import { useEditorGenerator } from '@/lib/hooks/battle-maps/useEditorGenerator';
 import { useCoarsePointer } from '@/lib/hooks/common';
 import { useBattleTerrainOwned } from '@/lib/hooks/terrain';
 import { useText } from '@/lib/i18n/use-text';

@@ -9,7 +9,7 @@ import { MapWorkbench } from '@/components/maps/editor/MapWorkbench';
 import { BattleTerrainSurface } from '@/components/terrain/battle/BattleTerrainEditor';
 import { GeneratedThumbnail } from '@/components/terrain/battle/GeneratedThumbnail';
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
-import { useGeneratorSetup } from '@/lib/hooks/battle-maps';
+import { useGeneratorSetup } from '@/lib/hooks/battle-maps/useGeneratorSetup';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 
 const NO_PARTICIPANTS: never[] = [];
@@ -61,10 +61,8 @@ export function GeneratorWorkbench({
         return (
             <BattleTerrainSurface
                 ensureOwner={terrain.owner.ensureOwner}
-                scene={terrain.generated.scene}
-                masks={terrain.generated.masks}
+                initial={{ scene: terrain.generated.scene, masks: terrain.generated.masks, startDirty: true }}
                 grid={dims.gridType ?? 'square'}
-                startDirty
                 getSaveBase={terrain.owner.saveBase}
                 onClose={terrain.close}
             />
@@ -83,7 +81,7 @@ export function GeneratorWorkbench({
                     <div className="flex h-full items-center justify-center p-3">
                         <GeneratedThumbnail
                             generated={generated}
-                            className="max-h-full max-w-full rounded border border-hud-rule object-contain"
+                            className="max-h-full max-w-full rounded-sm border border-hud-rule object-contain"
                         />
                     </div>
                 ) : (

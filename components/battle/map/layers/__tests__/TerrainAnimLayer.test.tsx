@@ -19,7 +19,7 @@ vi.mock('../../art/AnimatedFloorCanvas', () => ({
     },
 }));
 vi.mock('@/lib/hooks/common', () => ({ useFogQuality: () => h.quality }));
-vi.mock('@/lib/hooks/terrain', () => ({
+vi.mock('@/lib/hooks/terrain/useTerrainAnim', () => ({
     useTerrainAnim: (url: unknown) => {
         h.url = url;
 

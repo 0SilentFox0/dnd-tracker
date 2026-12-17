@@ -23,10 +23,8 @@ import type { TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 interface SurfaceProps {
     owner?: TerrainOwnerRef;
     ensureOwner?: () => Promise<TerrainOwnerRef>;
-    scene: TerrainScene;
-    masks?: MaskSet;
+    initial: { scene: TerrainScene; masks?: MaskSet; startDirty?: boolean };
     grid: GridKind;
-    startDirty?: boolean;
     /** Reads the server copy of the map (freshest `expectedVersion`) at save time. */
     getSaveBase(): Promise<BattleMapSaveInput | undefined>;
     onClose(saved: boolean): void;
@@ -114,10 +112,8 @@ function BattlePanels({
 export function BattleTerrainSurface({
     owner,
     ensureOwner,
-    scene,
-    masks,
+    initial,
     grid,
-    startDirty,
     getSaveBase,
     onClose,
 }: SurfaceProps) {
@@ -137,7 +133,7 @@ export function BattleTerrainSurface({
     const mount: TerrainEditorMount = {
         extraTools,
         ensureOwner,
-        startDirty,
+        startDirty: initial.startDirty,
         overlay: (api) => (
             <BattleOverlay
                 scene={api.scene}
@@ -173,8 +169,8 @@ export function BattleTerrainSurface({
         <TerrainEditor
             owner={owner}
             mode="battle"
-            initialScene={scene}
-            initialMasks={masks}
+            initialScene={initial.scene}
+            initialMasks={initial.masks}
             mount={mount}
             onClose={() => onClose(saved.current)}
         />
@@ -198,8 +194,7 @@ function LoadedEditor({ campaignId, mapId, dims, getSaveBase, onClose }: Omit<Ba
     return (
         <BattleTerrainSurface
             owner={{ kind: 'battle', campaignId, mapId }}
-            scene={initial.scene}
-            masks={initial.masks}
+            initial={{ scene: initial.scene, masks: initial.masks }}
             grid={dims.grid}
             getSaveBase={getSaveBase}
             onClose={onClose}
@@ -212,10 +207,8 @@ export function BattleTerrainEditor({ generated, ...rest }: BattleTerrainEditorP
         return (
             <BattleTerrainSurface
                 owner={{ kind: 'battle', campaignId: rest.campaignId, mapId: rest.mapId }}
-                scene={generated.scene}
-                masks={generated.masks}
+                initial={{ scene: generated.scene, masks: generated.masks, startDirty: true }}
                 grid={rest.dims.grid}
-                startDirty
                 getSaveBase={rest.getSaveBase}
                 onClose={rest.onClose}
             />

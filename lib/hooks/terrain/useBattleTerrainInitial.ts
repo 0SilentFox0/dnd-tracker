@@ -34,6 +34,10 @@ export function useBattleTerrainInitial(
 
     const art = useMapArt(campaignId, mapId);
 
+    const { cols, rows, grid } = dims;
+
+    const map = useMemo(() => ({ cols, rows, grid }), [cols, rows, grid]);
+
     const saved = terrain.record?.scene ?? null;
 
     const needsMasks = !!saved && saved.materials.length > 0;
@@ -53,15 +57,13 @@ export function useBattleTerrainInitial(
         const legacy = art.data?.scene;
 
         if (legacy) {
-            const converted = fromMapArtScene(legacy, dims);
+            const converted = fromMapArtScene(legacy, map);
 
             return { ready, error, scene: converted.scene, masks: converted.masks, source: 'converted' as const };
         }
 
-        const scene = emptyScene('battle', { w: dims.cols * CELL_PX, h: dims.rows * CELL_PX }, 'color', 1, 'grass');
+        const scene = emptyScene('battle', { w: map.cols * CELL_PX, h: map.rows * CELL_PX }, 'color', 1, 'grass');
 
         return { ready, error, scene, masks: createMaskSet(scene.size.w, scene.size.h, 1), source: 'empty' as const };
-        // dims fields are primitives; the memo must not rerun on a fresh object identity
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [ready, error, saved, terrain.masks, art.data?.scene, dims.cols, dims.rows, dims.grid]);
+    }, [ready, error, saved, terrain.masks, art.data?.scene, map]);
 }

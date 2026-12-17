@@ -26,7 +26,7 @@ vi.mock('@/components/terrain/battle/BattleTerrainEditor', () => ({
 vi.mock('next-intl', () => ({
     useTranslations: (ns?: string) => (key: string) => `${ns}.${key}`,
 }));
-vi.mock('@/lib/hooks/battle-maps', () => ({
+vi.mock('@/lib/hooks/battle-maps/useGeneratorSetup', () => ({
     useGeneratorSetup: (...args: unknown[]) => {
         h.setup(...args);
 

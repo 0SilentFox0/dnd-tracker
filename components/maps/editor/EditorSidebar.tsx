@@ -28,7 +28,6 @@ import { Button } from '@/components/ui/button';
 import { SaveButton } from '@/components/ui/save-button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
-    type EditorGenerator,
     type EditorMode,
     type EditorPanel,
     panelsForMode,
@@ -39,6 +38,7 @@ import {
     useTileSave,
     useUvttImport,
 } from '@/lib/hooks/battle-maps';
+import type { EditorGenerator } from '@/lib/hooks/battle-maps/useEditorGenerator';
 import { type SaveStatus, usePendingSaveStatus } from '@/lib/hooks/common';
 
 function ModeActions({

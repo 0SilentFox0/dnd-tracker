@@ -31,7 +31,7 @@ export function GeneratedThumbnail({ generated, className }: { generated: Genera
             role="img"
             aria-label={t('preview')}
             data-generated-preview
-            className={className ?? 'h-auto w-full rounded border border-hud-rule'}
+            className={className ?? 'h-auto w-full rounded-sm border border-hud-rule'}
         />
     );
 }

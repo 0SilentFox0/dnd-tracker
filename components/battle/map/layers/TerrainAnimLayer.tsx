@@ -5,7 +5,7 @@ import { memo } from 'react';
 import { AnimatedFloorCanvas } from '../art/AnimatedFloorCanvas';
 
 import { useFogQuality } from '@/lib/hooks/common';
-import { useTerrainAnim } from '@/lib/hooks/terrain';
+import { useTerrainAnim } from '@/lib/hooks/terrain/useTerrainAnim';
 import { gridOf, mapPixelSize } from '@/lib/utils/battle/grid';
 import { floorAnimationMode } from '@/lib/utils/canvas/map-art/animated-cells';
 import type { BattleMapConfig } from '@/types/battle-grid';

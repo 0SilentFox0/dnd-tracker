@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GeneratorPanel } from '../GeneratorPanel';
 
-import { useMapGenerator } from '@/lib/hooks/battle-maps';
+import { useMapGenerator } from '@/lib/hooks/battle-maps/useMapGenerator';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 
 vi.mock('next-intl', () => ({

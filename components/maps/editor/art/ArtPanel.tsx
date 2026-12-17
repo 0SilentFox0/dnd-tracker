@@ -23,12 +23,12 @@ import { Label } from '@/components/ui/label';
 import { FLOOR_TOOLS } from '@/lib/constants/map-art/lights';
 import { BLOCKED_MATERIALS } from '@/lib/constants/map-art/materials';
 import {
-    type EditorGenerator,
     isStampTool,
     useDeleteMapArt,
     type useMapArtEditor,
     type useMapArtSave,
 } from '@/lib/hooks/battle-maps';
+import type { EditorGenerator } from '@/lib/hooks/battle-maps/useEditorGenerator';
 import { useConfirm, useScrollIntoViewOnChange } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
