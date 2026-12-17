@@ -1,0 +1,120 @@
+export const FULLSCREEN_VS = `#version 300 es
+in vec2 p;
+void main(){gl_Position=vec4(p,0.,1.);}`;
+
+export const LAYER_FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uMask;
+uniform sampler2D uTex;
+uniform vec4 uChan;
+uniform vec3 uPal0;
+uniform vec3 uPal1;
+uniform vec3 uPal2;
+uniform int uEdge;
+uniform float uShadow;
+uniform float uStyle;
+uniform float uBase;
+uniform float uSeed;
+uniform vec2 uScene;
+uniform vec3 uView;
+uniform vec2 uOut;
+
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
+
+float field(vec2 uv,vec2 px){
+  return dot(texture(uMask,uv),uChan)+(fbm(px/110.+uSeed)-.5)*.45+(fbm(px/23.+uSeed*1.7)-.5)*.12;
+}
+
+vec3 tex2(vec2 px){
+  vec3 a=texture(uTex,px/256.).rgb;
+  vec3 b=texture(uTex,mat2(.8,-.6,.6,.8)*px/136.+.37).rgb;
+  return mix(a,b,.45);
+}
+
+vec3 surface(vec2 px,float n){
+  if(uStyle>.5){return uPal0*(.9+.14*fbm(px/60.))*(.97+.05*h(floor(px)));}
+  vec3 c=mix(tex2(px),uPal0,.3)*(.88+.24*n);
+  c=mix(c,uPal1,smoothstep(.6,.85,n)*.25);
+  return mix(c,uPal2,smoothstep(.4,.15,n)*.25);
+}
+
+void main(){
+  vec2 px=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;
+  vec2 uv=px/uScene;
+  if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){o=vec4(0.);return;}
+  float n=fbm(px/140.+uSeed*.3);
+  vec3 col=surface(px,n);
+  if(uBase>.5){o=vec4(col,1.);return;}
+
+  float f=field(uv,px);
+  float aa=max(fwidth(f),1e-4);
+  float lo=.5-aa,hi=.5+aa;
+  if(uEdge==1){lo-=.08;hi+=.08;}
+  float a=smoothstep(lo,hi,f);
+  float d=(f-.5)/aa/uView.z;
+  float ringW=max(1./uView.z,1.);
+  float ring=1.-smoothstep(.5,.5+ringW,abs(d));
+  vec3 prem;
+  float alpha=a;
+
+  if(uStyle>.5){
+    float inner=1.-smoothstep(.5,.8,f);
+    float hat=step(.5,fract((px.x+px.y)/5.))*inner*.35;
+    col=mix(col,uPal2,hat);
+    float ringOut=0.;
+    if(uEdge!=0){col=mix(col,uPal2,ring);ringOut=ring*(1.-a);}
+    prem=col*a+uPal2*ringOut;
+    alpha=a+ringOut;
+  }else if(uEdge==2){
+    vec3 shal=mix(uPal1,vec3(.85,.93,.92),.35);
+    col=mix(shal,col,smoothstep(0.,.3,f-.5));
+    col=mix(col,vec3(.86,.93,.9),(1.-smoothstep(1.,6.,d))*.55);
+    float band=smoothstep(.22,.5,f)*(1.-a)*.55;
+    prem=col*a+shal*band;
+    alpha=a+band;
+  }else if(uEdge==3){
+    vec3 dark=vec3(.16,.16,.11);
+    col=mix(col,dark,ring);
+    float ringOut=ring*(1.-a);
+    prem=col*a+dark*ringOut;
+    alpha=a+ringOut;
+  }else{
+    prem=col*a;
+  }
+
+  if(uShadow>0.){
+    vec2 off=vec2(3.,4.);
+    float fs=field(uv-off/uScene,px-off);
+    alpha+=uShadow*smoothstep(.45,.55,fs)*(1.-alpha);
+  }
+  o=vec4(prem,alpha);
+}`;
+
+export const STAMP_VS = `#version 300 es
+in vec2 corner;
+in vec4 iA;
+in vec4 iB;
+in vec4 iUv;
+uniform vec3 uView;
+uniform vec2 uOut;
+out vec2 vUv;
+void main(){
+  vec2 c=corner;
+  float fx=iB.y>.5?1.-c.x:c.x;
+  vUv=mix(iUv.xy,iUv.zw,vec2(fx,c.y));
+  vec2 local=vec2((c.x-.5)*iA.z,(c.y-1.)*iA.w);
+  float cs=cos(iB.x),sn=sin(iB.x);
+  vec2 world=iA.xy+vec2(local.x*cs-local.y*sn,local.x*sn+local.y*cs);
+  vec2 s=(world-uView.xy)*uView.z;
+  gl_Position=vec4(s.x/uOut.x*2.-1.,1.-s.y/uOut.y*2.,0.,1.);
+}`;
+
+export const STAMP_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 o;
+uniform sampler2D uAtlas;
+void main(){o=texture(uAtlas,vUv);}`;

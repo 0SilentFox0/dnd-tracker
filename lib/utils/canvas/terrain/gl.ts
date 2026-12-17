@@ -1,0 +1,112 @@
+export function getGl2(canvas: HTMLCanvasElement): WebGL2RenderingContext | null {
+    try {
+        return canvas.getContext('webgl2', {
+            alpha: true,
+            premultipliedAlpha: true,
+            antialias: false,
+            preserveDrawingBuffer: false,
+        });
+    } catch {
+        return null;
+    }
+}
+
+function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader {
+    const shader = gl.createShader(type);
+
+    if (!shader) throw new Error('terrain: createShader failed');
+
+    gl.shaderSource(shader, src);
+    gl.compileShader(shader);
+
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        const log = gl.getShaderInfoLog(shader);
+
+        gl.deleteShader(shader);
+
+        throw new Error(`terrain: shader compile failed: ${log}`);
+    }
+
+    return shader;
+}
+
+export interface Program {
+    program: WebGLProgram;
+    uniform(name: string): WebGLUniformLocation | null;
+}
+
+export function createProgram(gl: WebGL2RenderingContext, vs: string, fs: string): Program {
+    const program = gl.createProgram();
+
+    if (!program) throw new Error('terrain: createProgram failed');
+
+    const v = compile(gl, gl.VERTEX_SHADER, vs);
+
+    const f = compile(gl, gl.FRAGMENT_SHADER, fs);
+
+    gl.attachShader(program, v);
+    gl.attachShader(program, f);
+    gl.linkProgram(program);
+    gl.deleteShader(v);
+    gl.deleteShader(f);
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        throw new Error(`terrain: program link failed: ${gl.getProgramInfoLog(program)}`);
+    }
+
+    const cache = new Map<string, WebGLUniformLocation | null>();
+
+    return {
+        program,
+        uniform(name) {
+            if (!cache.has(name)) cache.set(name, gl.getUniformLocation(program, name));
+
+            return cache.get(name) ?? null;
+        },
+    };
+}
+
+export interface TextureOptions {
+    repeat?: boolean;
+    mipmap?: boolean;
+    premultiply?: boolean;
+}
+
+export function createTexture(gl: WebGL2RenderingContext, opts: TextureOptions = {}): WebGLTexture {
+    const tex = gl.createTexture();
+
+    if (!tex) throw new Error('terrain: createTexture failed');
+
+    const wrap = opts.repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    gl.texParameteri(
+        gl.TEXTURE_2D,
+        gl.TEXTURE_MIN_FILTER,
+        opts.mipmap ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
+    );
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    return tex;
+}
+
+export function uploadImage(
+    gl: WebGL2RenderingContext,
+    tex: WebGLTexture,
+    source: TexImageSource,
+    opts: TextureOptions = {},
+): void {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, opts.premultiply ? 1 : 0);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
+
+    if (opts.mipmap) gl.generateMipmap(gl.TEXTURE_2D);
+}
+
+export function bindUnit(gl: WebGL2RenderingContext, unit: number, tex: WebGLTexture): void {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+}
