@@ -11,7 +11,10 @@ import { SpellCardStats } from './SpellCardStats';
 import { SpellClasses } from './SpellClasses';
 
 import { HexBadge } from '@/components/common/badges';
-import { EntityPortrait } from '@/components/common/entity/EntityPortrait';
+import {
+    EntityPortrait,
+    LIST_PORTRAIT_CLASS,
+} from '@/components/common/entity/EntityPortrait';
 import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
@@ -70,6 +73,7 @@ export const SpellCard = memo(function SpellCard({
                 <EntityPortrait
                     src={model.icon}
                     name={model.name}
+                    className={LIST_PORTRAIT_CLASS}
                     fallback={
                         <SpellIcon
                             spell={spell}

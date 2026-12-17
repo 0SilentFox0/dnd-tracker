@@ -13,7 +13,10 @@ import { UnitTraitRows } from './UnitTraitRows';
 
 import { HexBadge } from '@/components/common/badges';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
-import { EntityPortrait } from '@/components/common/entity/EntityPortrait';
+import {
+    EntityPortrait,
+    LIST_PORTRAIT_CLASS,
+} from '@/components/common/entity/EntityPortrait';
 import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
@@ -111,7 +114,8 @@ export const UnitCard = memo(function UnitCard({
                     arched
                     src={model.avatar}
                     name={model.name}
-                                        badge={
+                    className={LIST_PORTRAIT_CLASS}
+                    badge={
                         model.stats.cr === null ? undefined : (
                             <HexBadge
                                 value={model.stats.cr}
