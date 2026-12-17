@@ -5,6 +5,7 @@ import { generateClimate } from '@/lib/utils/terrain/generate/world/climate';
 import { fbm, generateHeights, type Grid, SEA_LEVEL, valueNoise } from '@/lib/utils/terrain/generate/world/heightmap';
 import { randomWorldParams, type WorldParams } from '@/lib/utils/terrain/generate/world/params';
 import { type Hydrology, priorityFlood, type River, traceRivers } from '@/lib/utils/terrain/generate/world/rivers';
+import { SEA, softenBiomes } from '@/lib/utils/terrain/generate/world/soften';
 import { placeWorldStamps, WORLD_STAMP_TYPES } from '@/lib/utils/terrain/generate/world/stamps';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { rasterizePath } from '@/lib/utils/terrain/paths/rasterize';
@@ -106,6 +107,12 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
 
     const lake = slotOf('lake');
 
+    const biome = new Uint8Array(masks.w * masks.h).fill(SEA);
+
+    const warpPx = Math.max(masks.w, masks.h) / 170;
+
+    const warpNoise = valueNoise(seed + 1313);
+
     for (let y = 0; y < masks.h; y++) {
         for (let x = 0; x < masks.w; x++) {
             const u = (x + 0.5) / masks.w;
@@ -121,13 +128,24 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
                 continue;
             }
 
-            write(px, slotOf(classifyLand(h, tAt(u, v), mAt(u, v), vAt(u, v) > 0.5, p)), 255);
+            const wu = u + ((fbm(warpNoise, u * 40, v * 40, 2, 0.5) - 0.5) * 2 * warpPx) / masks.w;
+
+            const wv = v + ((fbm(warpNoise, u * 40 + 50, v * 40 + 50, 2, 0.5) - 0.5) * 2 * warpPx) / masks.h;
+
+            biome[px] = slotOf(classifyLand(h, tAt(wu, wv), mAt(wu, wv), vAt(wu, wv) > 0.5, p));
 
             const depth = lakeAt(u, v);
 
             if (depth > 0.008) write(px, lake, Math.round(255 * smooth(0.008, 0.014, depth)));
         }
     }
+
+    softenBiomes(
+        biome,
+        masks,
+        WORLD_ORDER.map((_, i) => i).filter((i) => i !== shallow && i !== lake),
+        Math.max(2, Math.round(Math.max(masks.w, masks.h) / 256))
+    );
 
     const maskPerCellX = masks.w / grid.w;
 
