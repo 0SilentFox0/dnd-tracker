@@ -9,6 +9,8 @@ export interface AnimatedFloorGroup {
     code: number;
     material: FloorMaterial;
     cells: GridPoint[];
+    /** terrain bakes: a prebuilt grayscale mask image (`terrainAnimUrl`) replaces the cell mask */
+    maskUrl?: string;
 }
 
 export type FloorAnimationMode = 'live' | 'still' | 'static';
