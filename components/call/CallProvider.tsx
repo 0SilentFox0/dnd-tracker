@@ -59,7 +59,7 @@ export function CallProvider({
             lastSpeechAt: presence.lastSpeechAt,
         },
         (reason) => {
-            controls.leave(reason);
+            controls.leave();
             push({
                 id: `left-${reason}`,
                 text: t(reason === 'alone' ? 'leftAlone' : 'leftSilence'),

@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { StrictMode } from 'react';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,6 +14,12 @@ const lk = vi.hoisted(() => {
 
     class FakeRoom {
         handlers = new Map<string, (...a: unknown[]) => void>();
+
+        off = vi.fn((event: string, fn: (...a: unknown[]) => void) => {
+            if (this.handlers.get(event) === fn) this.handlers.delete(event);
+
+            return this;
+        });
 
         remoteParticipants = new Map();
 
@@ -156,5 +163,41 @@ describe('useCallRoom', () => {
 
         lk.rooms[0].handlers.get('dc')?.(1);
         expect(b.onDisconnected).toHaveBeenLastCalledWith('user');
+    });
+
+    it('survives a StrictMode restart: listeners removed, mic kept live and republished', async () => {
+        const b = bridge();
+
+        const stop = vi.fn();
+
+        const mic = { stop } as unknown as MediaStreamTrack;
+
+        const { unmount } = renderHook(
+            () => useCallRoom({ token, micTrack: mic, bridge: b }),
+            { wrapper: StrictMode }
+        );
+
+        await waitFor(() =>
+            expect(lk.rooms.some((r) => r.connect.mock.calls.length > 0)).toBe(
+                true
+            )
+        );
+
+        const room = lk.rooms.find((r) => r.connect.mock.calls.length > 0);
+
+        if (!room) throw new Error('no room connected');
+
+        await waitFor(() =>
+            expect(room.localParticipant.publishTrack).toHaveBeenCalledTimes(1)
+        );
+
+        expect(room.off).toHaveBeenCalledTimes(10);
+        expect(room.disconnect).toHaveBeenCalledWith(false);
+        expect(stop).not.toHaveBeenCalled();
+        expect(room.handlers.size).toBe(10);
+
+        unmount();
+
+        expect(room.handlers.size).toBe(0);
     });
 });

@@ -15,5 +15,6 @@ export function useActiveSession(
         queryFn: () => getActiveSession(campaignId),
         enabled,
         staleTime: Infinity,
+        refetchOnReconnect: true,
     });
 }

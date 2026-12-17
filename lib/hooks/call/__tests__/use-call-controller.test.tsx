@@ -18,6 +18,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/sessions', () => ({
+    sessionKeys: { active: (id: string) => ['sessions', id, 'active'] },
     useActiveSession: () => ({ data: state.data }),
 }));
 
@@ -41,8 +42,12 @@ const setMic = (impl: () => Promise<unknown>) => {
     return getUserMedia;
 };
 
+let invalidate: ReturnType<typeof vi.spyOn>;
+
 const setup = (onNotice = vi.fn()) => {
     const client = new QueryClient();
+
+    invalidate = vi.spyOn(client, 'invalidateQueries');
 
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
@@ -130,6 +135,9 @@ describe('useCallController', () => {
         expect(result.current.room).toBeNull();
         expect(mic.stop).toHaveBeenCalled();
         expect(onNotice).not.toHaveBeenCalled();
+        expect(invalidate).toHaveBeenCalledWith({
+            queryKey: ['sessions', 'c1', 'active'],
+        });
     });
 
     it('other failures notice and go idle', async () => {

@@ -8,6 +8,7 @@ import {
     useRef,
     useState,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 import {
     type CallBridge,
@@ -18,10 +19,9 @@ import {
 
 import { getCallToken } from '@/lib/api/call';
 import { ApiError } from '@/lib/api/client';
-import { useActiveSession } from '@/lib/hooks/sessions';
+import { sessionKeys, useActiveSession } from '@/lib/hooks/sessions';
 import type {
     CallCameraFeeds,
-    CallLeaveReason,
     CallPresence,
     CallStatus,
     CallToken,
@@ -51,6 +51,8 @@ export function useCallController(
     campaignId: string,
     { onNotice }: { onNotice?: (key: CallNoticeKey) => void } = {}
 ) {
+    const queryClient = useQueryClient();
+
     const { data } = useActiveSession(campaignId);
 
     const sessionId = data?.session?.id ?? null;
@@ -90,17 +92,14 @@ export function useCallController(
         micTrack.current = null;
     }, []);
 
-    const leave = useCallback(
-        (_reason?: CallLeaveReason) => {
-            attempt.current++;
-            releaseMic();
-            handlers.current = null;
-            setRoom(null);
-            setPresence(EMPTY_PRESENCE);
-            changeStatus('idle');
-        },
-        [changeStatus, releaseMic]
-    );
+    const leave = useCallback(() => {
+        attempt.current++;
+        releaseMic();
+        handlers.current = null;
+        setRoom(null);
+        setPresence(EMPTY_PRESENCE);
+        changeStatus('idle');
+    }, [changeStatus, releaseMic]);
 
     const join = useCallback(
         (opts?: { ready?: Promise<unknown> }) => {
@@ -154,6 +153,11 @@ export function useCallController(
                         error instanceof ApiError &&
                         (error.status === 403 || error.status === 409);
 
+                    if (quiet)
+                        void queryClient.invalidateQueries({
+                            queryKey: sessionKeys.active(campaignId),
+                        });
+
                     if (!quiet && !startFailed)
                         notice.current?.('call.joinFailed');
 
@@ -161,14 +165,14 @@ export function useCallController(
                 }
             })();
         },
-        [campaignId, changeStatus]
+        [campaignId, changeStatus, queryClient]
     );
 
     const joinedSession = room?.token.sessionId ?? null;
 
     const seenSession = useRef<string | null>(null);
 
-    const endJoined = useEffectEvent(() => leave('sessionEnded'));
+    const endJoined = useEffectEvent(() => leave());
 
     // a lagging query right after a DM start must not read as an ended session
     useEffect(() => {
@@ -223,7 +227,7 @@ export function useCallController(
                 handlers.current = h;
             },
             onDisconnected: (reason) => {
-                leave(reason);
+                leave();
 
                 if (reason === 'error') notice.current?.('call.dropped');
 

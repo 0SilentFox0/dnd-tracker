@@ -16,7 +16,7 @@ export type CallControls = {
     status: CallStatus;
     video: boolean;
     join(opts?: { ready?: Promise<unknown> }): void;
-    leave(reason?: CallLeaveReason): void;
+    leave(): void;
     toggleMic(): void;
     toggleCamera(): void;
 };

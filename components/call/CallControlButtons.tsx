@@ -74,7 +74,7 @@ export function CallControlButtons() {
                 label={{ name: t('leave') }}
                 icon={PhoneOff}
                 state={{ danger: true }}
-                onClick={() => leave('user')}
+                onClick={() => leave()}
             />
         </div>
     );
