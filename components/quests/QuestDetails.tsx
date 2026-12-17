@@ -63,7 +63,7 @@ export function QuestDetails({
                 {quest.objectives.map((o, index) => (
                     <div
                         key={o.hidden ? `hidden-${index}` : o.id}
-                        className={`flex items-start gap-3 rounded-sm border p-3 text-sm ${o.hidden || !o.visible ? 'border-dashed border-hud-line text-hud-muted' : 'border-hud-edge text-hud-bone'}`}
+                        className={`flex items-center gap-3 rounded-sm border p-3 text-sm ${o.hidden || !o.visible ? 'border-dashed border-hud-line text-hud-muted' : 'border-hud-edge text-hud-bone'}`}
                     >
                         {o.hidden ? (
                             <HelpCircle className="size-5 shrink-0" />
