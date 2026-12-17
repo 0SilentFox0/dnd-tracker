@@ -6,21 +6,21 @@
 
 | | Free | Hero | Legend |
 |---|---|---|---|
-| Ціна (EUR, з ПДВ) | 0 | 5,99/міс · 59/рік | 11,99/міс · 119/рік |
+| Ціна (з ПДВ) | 0 | EUR/USD 15/міс · 149/рік; PLN 59,99/міс · 599/рік | EUR/USD 25/міс · 249/рік; PLN 99,99/міс · 999/рік |
 | Кампанії (ДМ) | 1 | 5 | 25 |
 | Гравці в кампанії (без ДМ) | 7 | 10 | 15 |
 | Світові мапи / бойові мапи / треки / колоди / звуки | 3 / 10 / 20 / 5 / 30 | поточні стелі | поточні стелі |
 | Власні кубики, AI-асистент | — | так | так |
 | AI-зображення, MCP-токени, публікація шаблонів | — | — | так |
 
-- Ціни: `PLAN_PRICES` у мінорних одиницях, EUR — базова валюта, USD і PLN — `currency_options` у Stripe. Checkout сам локалізує списання за країною покупця; сторінка показує EUR/USD/PLN за часовою зоною (`currencyForTimeZone`).
-- Пробний період: 14 днів Hero (`TRIAL_DAYS`), один раз на користувача (`billing_customers.trialUsed`); Legend ніколи не безкоштовний.
+- Ціни: `PLAN_PRICES` у мінорних одиницях, EUR — базова валюта, USD і PLN — `currency_options` у Stripe. Клієнт валюту не передає: Checkout сам локалізує списання за країною покупця через `currency_options` (валюту задаємо лише для клієнта, у якого вона вже зафіксована); сторінка показує EUR/USD/PLN за часовою зоною (`currencyForTimeZone`).
+- Пробний період: 14 днів Hero (`TRIAL_DAYS`), один раз на користувача (`billing_customers.trialUsed`) і на email: при видаленні акаунта `account_deletions.trialUsed` + `emailHash` лишаються «надгробком», і `trial-guard.ts` не дає пробний період повторно після реєстрації з тим самим email (потрібен `ADMIN_HASH_SECRET`); Legend ніколи не безкоштовний.
 - «Стелі» Hero/Legend — наявні константи (`MAX_WORLD_MAPS`, `MAP_LIMITS`, `MAX_TRACKS_PER_CAMPAIGN`, …); їх не показуємо з цих файлів напряму, а через `limitsOf(plan)`.
 - Адміни (`isAdmin`) мають Legend (у режимі `on`); решті адмін може подарувати тариф (див. «Подарований тариф»).
 
 ## Режими (`BILLING_MODE`)
 
-Серверна змінна `off | admins | on`, невалідна або порожня = `off` (`lib/server/billing/mode.ts`; чиста логіка — `resolveAccess` у `lib/utils/billing/plan.ts`, повертає `PlanAccess {plan, source, limits, features, billing}`; `getUserPlan`/`getCampaignPlan` віддають його, а `assertLimit`/`assertFeature`/`limitsOf`/`hasFeature` приймають і `PlanId`, і `PlanAccess`).
+Серверна змінна `off | admins | on`, порожня = `off`, задана, але невалідна = `off` + один гучний `logger.error` (`lib/server/billing/mode.ts`; чиста логіка — `resolveAccess` у `lib/utils/billing/plan.ts`, повертає `PlanAccess {plan, source, limits, features, billing}`; `getUserPlan`/`getCampaignPlan` віддають його, а `assertLimit`/`assertFeature`/`limitsOf`/`hasFeature` приймають і `PlanId`, і `PlanAccess`).
 
 - `off`: поведінка як до білінгу для всіх: усі функції відкриті, стелі завантажень = старі константи (`OPEN_LIMITS`), гравців без ліміту (`UNLIMITED`), власних кампаній 1 (помилка `errors.campaignLimit`, без upsell), адмін без ліміту кампаній. Подарунки й живі підписки піднімають кожен ліміт до `max(відкритий, тарифний)`. Checkout і portal дають 404 `errors.billingDisabled`, вебхук працює. Сторінка підписки: без цін, лише «скоро» й поточний доступ.
 - `admins`: адміни мають повний реальний білінг без Legend-обходу (Free → Checkout → Hero); решта як `off`.
@@ -32,10 +32,11 @@
 ## Модель даних (міграція `add_billing`, expand-only, RLS увімкнено)
 
 - `billing_customers` — `userId` PK, `stripeCustomerId` unique, `trialUsed`.
-- `subscriptions` — `id` = id підписки Stripe, `userId`, `plan` (`hero|legend`), `interval`, `status`, `currentPeriodEnd`, `cancelAtPeriodEnd`.
-- `stripe_events` — `id` = id події, `type`, `processedAt`: ідемпотентність вебхука.
+- `subscriptions` — `id` = id підписки Stripe, `userId`, `plan` (`hero|legend`), `interval`, `status`, `currentPeriodStart` (nullable, пишеться синком), `currentPeriodEnd`, `cancelAtPeriodEnd`.
+- `stripe_events` — `id` = id події, `type`, `processedAt` (час отримання/захоплення), `completedAt` (nullable, ставиться після успішної обробки): ідемпотентність вебхука.
+- Міграція `billing_audit_hardening` (expand-only): `subscriptions.currentPeriodStart`, `stripe_events.completedAt` (бекфіл = `processedAt`), `account_deletions.trialUsed`.
 
-План користувача = `resolvePlan(subs, now)` (`lib/utils/billing/plan.ts`): `active|trialing|past_due` → тариф, прострочений `currentPeriodEnd` → Free; `past_due` дає тариф лише до `currentPeriodEnd + PAST_DUE_GRACE_DAYS` (7 днів). У Stripe Dashboard (Billing → Subscriptions and emails → retries) дію після невдалих повторів треба поставити «cancel the subscription», інакше `unpaid`/`past_due` без вебхука не закриються самі.
+План користувача = `resolvePlan(subs, now)` (`lib/utils/billing/plan.ts`): `active|trialing` дають тариф до `currentPeriodEnd + ACTIVE_RENEWAL_GRACE_DAYS` (2 дні, запізнілий вебхук поновлення); `past_due` — лише до `currentPeriodStart + PAST_DUE_GRACE_DAYS` (7 днів; `currentPeriodEnd` уже зсунутий на невдале поновлення, тому рахуємо від початку періоду; якщо початку немає — `currentPeriodEnd` мінус інтервал, 31/365 днів). Решта статусів → Free. У Stripe Dashboard (Billing → Subscriptions and emails → retries) дію після невдалих повторів треба поставити «cancel the subscription», інакше `unpaid`/`past_due` без вебхука не закриються самі.
 
 ## Подарований тариф (admin grants)
 
@@ -52,13 +53,19 @@
 - **Checkout:** `POST /api/billing/checkout {plan, interval}` → `createCheckoutSession` (клієнт Stripe створюється ліниво, 503 без ключа; `409`, якщо вже є підписка) → `{ url }`, клієнт робить `location.assign`. Повернення — `/settings/subscription?checkout=success|cancel`; `useCheckoutReturn` інвалідує `billingKeys` (і ще раз через 4 с, бо вебхук може запізнитись).
 - **Portal:** `POST /api/billing/portal` → `{ url }`; зміна/скасування тарифу, рахунки. Якщо підписка вже є, картки тарифів ведуть у портал, а не в Checkout.
 - **Стан:** `GET /api/billing/me` (`getBillingState`) → `{ plan, status, interval, currentPeriodEnd, cancelAtPeriodEnd, trialUsed, limits, usage }`; сторінка підписки засіває кеш через `PrefetchedQuery`.
-- **Вебхук:** `POST /api/billing/webhook`, підпис перевіряє `stripe.webhooks.constructEvent` по сирому тілу; шлях виключено з same-origin перевірки в `lib/supabase/middleware.ts`. Події: `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed` (лише лог). Спершу вставка в `stripe_events` (P2002 → дубль, пропуск), при помилці обробки рядок видаляється, щоб ретрай Stripe спрацював. **Вебхук завжди перечитує підписку зі Stripe** (`subscriptions.retrieve`), а не довіряє payload: події приходять не по порядку.
+- **Вебхук:** `POST /api/billing/webhook`, підпис перевіряє `stripe.webhooks.constructEvent` по сирому тілу; шлях виключено з same-origin перевірки в `lib/supabase/middleware.ts`. Події: `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed` (лише лог). Ідемпотентність: подія вставляється в `stripe_events` як «в обробці», після успіху ставиться `completedAt`. Дубль завершеної події → 200 `duplicate`; дубль свіжої незавершеної (< 5 хв) → 500, щоб Stripe повторив пізніше; незавершена старша за 5 хв перехоплюється (compare-and-set по `processedAt`) і обробляється заново. При помилці рядок видаляється (помилка видалення не маскує оригінальну). **Вебхук завжди перечитує підписку зі Stripe** (`syncSubscriptionById`: транзакція + `pg_advisory_xact_lock(hashtext('billing-sub:<id>'))`, `retrieve` з `expand=items.data.price.product` всередині блокування, тож найсвіжіший стан перемагає при паралельних подіях).
+- **Визначення тарифу:** `product.metadata.planId` + `price.recurring.interval` (`setup-stripe.ts` ставить `planId` на продукти, зокрема тегує старі за назвою); `lookup_key` — лише запасний варіант (`transfer_lookup_key` забирає ключ у старої ціни). Невідома ціна кидає `UnknownPriceError` (подія повторюється).
+- **Підписка невідомого/видаленого користувача** (є claim у metadata чи прив'язці клієнта, а акаунта немає) скасовується в Stripe одразу. Дубль платної підписки скасовується, а її останній сплачений рахунок повертається (best-effort).
+- **Звірка:** cron `/api/cron/billing-resync` (`CRON_SECRET`, щодня 03:30 у `vercel.json`) перечитує до 50 живих підписок із простроченим періодом, без `currentPeriodStart` або без змін > 7 днів (`resync.ts`).
+- **Застарілий клієнт Stripe** (id з sandbox після переходу на бойові ключі або видалений у Dashboard): checkout перевіряє клієнта (`retrieve`), а portal ловить 404; обидва створюють нового клієнта, оновлюють `billing_customers` і продовжують (`customer.ts`).
+- **Return URL** (success/cancel/portal) будуються з `NEXT_PUBLIC_SITE_URL` (`origin.ts`), а не з Host запиту; без змінної — origin запиту (dev).
+- **Видалення акаунта:** спершу перевірка блокуючих шаблонів, лише потім скасування підписок; після коміту транзакції best-effort закривається відкрита checkout-сесія й видаляється клієнт Stripe (`customers.del`).
 
 ## Де застосовуються ліміти (сервер)
 
 Лише через `lib/server/billing/entitlements.ts` (`getUserPlan`, `getCampaignPlan`, `assertLimit`, `assertFeature` → `ContentError` `errors.planLimit|planFeature`, 403):
 
-- кампанії: `campaigns/campaign-limit.ts` (також імпорт і копіювання контенту); гравці: `campaigns/join-campaign.ts`;
+- кампанії: `campaigns/campaign-limit.ts` (також імпорт і копіювання контенту); ліміт перевіряється повторно в транзакції створення під `pg_advisory_xact_lock` на користувача (`assertCampaignQuotaLocked`, `enforceCampaignLimit`); світові мапи так само під локом кампанії; гравці: `campaigns/join-campaign.ts`;
 - кубики: `users/dice-style.ts` (`isStandardDiceStyle` — стиль стандартний, лише якщо збігається з пресетом точно; у кампанії власні стилі користувачів без функції показуються стандартними);
 - завантаження: світові мапи (`world/map-handlers.ts`, асистент `writers-maps.ts`), бойові мапи (`battle-maps/library-service/create.ts`), музика (`audio/track-store.ts`, ресурс `tracks`), колоди (`show/deck-operations.ts`, `slide-ops.ts`), звуки (`soundboard/library-store.ts`), копіювання контенту (`content/copy/*`);
 - функції: AI (`ai-handlers/guard.ts`, `images.ts`), MCP-токени й `/api/mcp`, публікація шаблонів (`templates/publish-service.ts`, `action-service/template.ts`).
@@ -83,7 +90,7 @@
 pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/billing/setup-stripe.ts
 ```
 
-Друкує id конфігурації порталу для `STRIPE_PORTAL_CONFIGURATION`. Спершу — sandbox.
+Друкує режим ключа (TEST/LIVE), id конфігурації порталу для `STRIPE_PORTAL_CONFIGURATION`. Спершу — sandbox. Портал налаштований із `proration_behavior: 'always_invoice'` (апгрейд виставляється одразу).
 
 ## Локальна перевірка (Stripe CLI)
 
@@ -100,4 +107,6 @@ pnpm build && pnpm start
 2. На Vercel: бойові `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (endpoint `/api/billing/webhook` у Dashboard), `STRIPE_PORTAL_CONFIGURATION`, `STRIPE_MANAGED_PAYMENTS`.
 3. Dashboard → Subscriptions → retries: «cancel subscription after all retries fail».
 4. Повернути новину в «Що нового» і статтю довідки `plans`: вони прибрані, поки оплата вимкнена; узяти з коміту `82504e5a7` (`lib/onboarding/whats-new.ts`, `lib/onboarding/help/player.ts`, ключі в `messages/*/{whatsNew,help}.json`).
-5. `BILLING_MODE=admins` → перевірка на проді → `BILLING_MODE=on`.
+5. Одноразово при переході test → live: `scripts/billing/purge-sandbox-billing.ts` (за замовчуванням dry-run, `--yes` застосовує) видаляє `subscriptions`, `stripe_events`, `billing_customers`; запускати до `BILLING_MODE=admins` з бойовими ключами. Також виставити `NEXT_PUBLIC_SITE_URL` і `ADMIN_HASH_SECRET`.
+6. Перевірити, що cron `billing-resync` зареєстрований, а `CRON_SECRET` заданий.
+7. `BILLING_MODE=admins` → перевірка на проді → `BILLING_MODE=on`.

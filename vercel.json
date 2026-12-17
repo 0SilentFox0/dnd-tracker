@@ -8,6 +8,7 @@
     "app/api/campaigns/[id]/ai/threads/[threadId]/chat/route.ts": { "supportsCancellation": true }
   },
   "crons": [
-    { "path": "/api/cron/assistant-cleanup", "schedule": "0 3 * * *" }
+    { "path": "/api/cron/assistant-cleanup", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/billing-resync", "schedule": "30 3 * * *" }
   ]
 }
