@@ -45,6 +45,47 @@ const key = (init: KeyboardEventInit, target?: HTMLElement) => {
 };
 
 describe('useStampSelection.onKey', () => {
+    it('works on the Ukrainian layout via e.code', () => {
+        const { api, sel } = setup();
+
+        expect(sel.onKey(key({ key: 'к', code: 'KeyR' }))).toBe(true);
+        expect(api.update).toHaveBeenLastCalledWith('s1', { rot: 45 });
+        sel.onKey(key({ key: 'а', code: 'KeyF' }));
+        expect(api.update).toHaveBeenLastCalledWith('s1', { flip: true });
+        sel.onKey(key({ key: 'в', code: 'KeyD', ctrlKey: true }));
+        expect(api.duplicate).toHaveBeenCalledWith('s1');
+        sel.onKey(key({ key: 'х', code: 'BracketLeft' }));
+        expect(api.reorder).toHaveBeenLastCalledWith('s1', -1);
+        sel.onKey(key({ key: 'ї', code: 'BracketRight' }));
+        expect(api.reorder).toHaveBeenLastCalledWith('s1', 1);
+    });
+
+    it('is not blocked by the fullscreen workbench dialog', () => {
+        const wb = document.createElement('div');
+
+        wb.setAttribute('role', 'dialog');
+        wb.setAttribute('data-workbench', '');
+        document.body.append(wb);
+
+        const { api, sel } = setup();
+
+        expect(sel.onKey(key({ key: 'r' }))).toBe(true);
+        expect(api.update).toHaveBeenCalled();
+        wb.remove();
+    });
+
+    it('is blocked by a real dialog', () => {
+        const dlg = document.createElement('div');
+
+        dlg.setAttribute('role', 'dialog');
+        document.body.append(dlg);
+
+        const { sel } = setup();
+
+        expect(sel.onKey(key({ key: 'r' }))).toBe(false);
+        dlg.remove();
+    });
+
     it('rotates by 15 degrees, backwards with Shift', () => {
         const { api, sel } = setup();
 

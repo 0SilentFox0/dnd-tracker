@@ -1,6 +1,6 @@
 const TYPING = 'input, textarea, select, [contenteditable]';
 
-const DIALOG = '[role="dialog"], [role="alertdialog"]';
+const DIALOG = '[role="dialog"]:not([data-workbench]), [role="alertdialog"]';
 
 /** Modifier chords (Ctrl/Cmd+key) are only blocked while typing or under an open dialog. */
 export function chordBlocked(e: KeyboardEvent): boolean {
