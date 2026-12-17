@@ -433,6 +433,29 @@ describe('battle map library service', () => {
         expect(await getMap(id, 2)).toBeNull();
     });
 
+    it('a battle pinned to v1 keeps reading v1 after a save blocks an occupied cell', async () => {
+        const { id } = await createMap('c1', input({ map: { cols: 20, rows: 20, background: null } }));
+
+        db.scenes.push({ mapId: id, mapVersion: 1 });
+
+        const occupied = '4:4';
+
+        await save(
+            id,
+            input({ map: { cols: 20, rows: 20, background: null, blocked: [occupied] } })
+        );
+        await save(
+            id,
+            input({ map: { cols: 20, rows: 20, background: null, blocked: [occupied, '5:5'] } })
+        );
+
+        const pinned = await getMap(id, 1);
+
+        expect(pinned?.version).toBe(1);
+        expect(pinned?.map.blocked ?? []).not.toContain(occupied);
+        expect((await getMap(id))?.map.blocked).toContain(occupied);
+    });
+
     it('version beyond current is not found', async () => {
         const { id } = await createMap('c1', input());
 
