@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 const feeds: CallCameraFeeds = new Map([
-    ['user-1', { attach: () => () => {}, mirrored: false }],
+    ['user-1', { attach: () => () => {}, mirrored: false, isDM: false }],
 ]);
 
 const wrapper = ({ children }: { children: ReactNode }) => (

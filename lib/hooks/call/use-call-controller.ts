@@ -154,7 +154,8 @@ export function useCallController(
                         error instanceof ApiError &&
                         (error.status === 403 || error.status === 409);
 
-                    if (!quiet && !startFailed) notice.current?.('call.joinFailed');
+                    if (!quiet && !startFailed)
+                        notice.current?.('call.joinFailed');
 
                     changeStatus('idle');
                 }
@@ -232,7 +233,10 @@ export function useCallController(
         [changeStatus, leave]
     );
 
-    const feeds = video && status === 'connected' ? cameras : NO_CAMERAS;
+    const feeds =
+        video && (status === 'connected' || status === 'reconnecting')
+            ? cameras
+            : NO_CAMERAS;
 
     return { controls, presence, room, bridge, cameras: feeds };
 }

@@ -1,8 +1,9 @@
 'use client';
 
-import { useContext, useEffect, useMemo } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
 
 import { CallCamerasContext } from './call-context';
+import { callHotkeySuppressed } from './use-call-hotkey';
 
 import { CALL_TOKEN_CAMS_KEY } from '@/lib/constants/call';
 import { createStorageFlag, useStorageValue } from '@/lib/hooks/common';
@@ -34,7 +35,12 @@ export function useTokenCamsHotkey(active: boolean): void {
         if (!active) return;
 
         const onKey = (e: KeyboardEvent) => {
-            if (e.code !== CALL_TOKEN_CAMS_KEY || e.repeat || shortcutBlocked(e))
+            if (
+                e.code !== CALL_TOKEN_CAMS_KEY ||
+                e.repeat ||
+                callHotkeySuppressed() ||
+                shortcutBlocked(e)
+            )
                 return;
 
             flag.set(!flag.get());
@@ -54,10 +60,23 @@ export function useTokenCameraFeeds(
 
     const enabled = useStorageValue(flag, true);
 
-    return useMemo(() => {
-        if (!enabled || !feeds.size) return NONE;
+    const shown = useRef<ReadonlySet<string>>(new Set());
 
-        const picked = pickCameraTokens(candidates, feeds);
+    return useMemo(() => {
+        if (!enabled || !feeds.size) {
+            shown.current = new Set();
+
+            return NONE;
+        }
+
+        const dmUserId = [...feeds].find(([, feed]) => feed.isDM)?.[0] ?? null;
+
+        const picked = pickCameraTokens(candidates, feeds, {
+            dmUserId,
+            previous: shown.current,
+        });
+
+        shown.current = new Set(picked.keys());
 
         return new Map(
             [...picked].flatMap(([id, userId]) => {

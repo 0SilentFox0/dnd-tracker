@@ -1,14 +1,23 @@
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { CALL_TOKEN_CAM_MAX, CALL_TOKEN_CAM_MIN_PX } from '@/lib/constants/call';
+import {
+    CALL_TOKEN_CAM_MAX,
+    CALL_TOKEN_CAM_MIN_PX,
+    CALL_TOKEN_CAM_OFF_PX,
+} from '@/lib/constants/call';
+import { isRealPlayer } from '@/lib/utils/battle/participant/unit-control';
 import type { BattleParticipant } from '@/types/battle';
 import type { CallCameraFeeds } from '@/types/call';
 
-export const tokenCameraUserId = (p: BattleParticipant): string | null => {
+export const tokenCameraUserId = (
+    p: BattleParticipant,
+    dmUserId: string | null
+): string | null => {
     const { sourceType, controlledBy } = p.basicInfo;
 
     if (
         sourceType !== ParticipantSourceType.CHARACTER ||
         !controlledBy ||
+        !isRealPlayer(p, dmUserId) ||
         p.battleData.summonedBy ||
         p.battleData.activeEffects.some((e) => e.charmOrigin)
     )
@@ -16,6 +25,9 @@ export const tokenCameraUserId = (p: BattleParticipant): string | null => {
 
     return controlledBy;
 };
+
+export const cameraMinPx = (wasOn: boolean) =>
+    wasOn ? CALL_TOKEN_CAM_OFF_PX : CALL_TOKEN_CAM_MIN_PX;
 
 export type TokenCameraCandidate = {
     participant: BattleParticipant;
@@ -25,7 +37,8 @@ export type TokenCameraCandidate = {
 /** Biggest portraits first, ties by id, so every render picks the same tokens. */
 export function pickCameraTokens(
     candidates: readonly TokenCameraCandidate[],
-    feeds: CallCameraFeeds
+    feeds: CallCameraFeeds,
+    opts: { dmUserId: string | null; previous?: ReadonlySet<string> }
 ): Map<string, string> {
     const picked = new Map<string, string>();
 
@@ -34,16 +47,18 @@ export function pickCameraTokens(
     const eligible = candidates
         .map(({ participant, portraitPx }) => ({
             id: participant.basicInfo.id,
-            userId: tokenCameraUserId(participant),
+            userId: tokenCameraUserId(participant, opts.dmUserId),
             portraitPx,
         }))
         .filter(
             (c): c is typeof c & { userId: string } =>
                 c.userId !== null &&
-                c.portraitPx >= CALL_TOKEN_CAM_MIN_PX &&
+                c.portraitPx >= cameraMinPx(!!opts.previous?.has(c.id)) &&
                 feeds.has(c.userId)
         )
-        .sort((a, b) => b.portraitPx - a.portraitPx || a.id.localeCompare(b.id));
+        .sort(
+            (a, b) => b.portraitPx - a.portraitPx || a.id.localeCompare(b.id)
+        );
 
     for (const c of eligible.slice(0, CALL_TOKEN_CAM_MAX))
         picked.set(c.id, c.userId);

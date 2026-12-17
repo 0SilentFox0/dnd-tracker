@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { MapZoomContext } from './map-zoom-context';
+
 import { cn } from '@/lib/utils';
 
 interface Fit {
@@ -51,7 +53,9 @@ export function MapTransformLayers({
                         : undefined
                 }
             >
-                {children}
+                <MapZoomContext.Provider value={zoom}>
+                    {children}
+                </MapZoomContext.Provider>
             </div>
         </div>
     );

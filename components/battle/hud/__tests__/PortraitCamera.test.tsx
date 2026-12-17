@@ -23,7 +23,7 @@ describe('Portrait camera', () => {
         const { container, unmount } = render(
             <Portrait
                 participant={participant()}
-                camera={{ attach, mirrored: true }}
+                camera={{ attach, mirrored: true, isDM: false }}
             />
         );
 
@@ -43,5 +43,34 @@ describe('Portrait camera', () => {
 
         expect(container.querySelector('video')).toBeNull();
         expect(container.querySelector('img')).not.toBeNull();
+    });
+
+    it('detaches the old feed and attaches the new one on change', () => {
+        const detachA = vi.fn();
+
+        const detachB = vi.fn();
+
+        const a = {
+            attach: vi.fn(() => detachA),
+            mirrored: false,
+            isDM: false,
+        };
+
+        const b = {
+            attach: vi.fn(() => detachB),
+            mirrored: false,
+            isDM: false,
+        };
+
+        const { rerender } = render(
+            <Portrait participant={participant()} camera={a} />
+        );
+
+        rerender(<Portrait participant={participant()} camera={a} />);
+        expect(a.attach).toHaveBeenCalledOnce();
+
+        rerender(<Portrait participant={participant()} camera={b} />);
+        expect(detachA).toHaveBeenCalledOnce();
+        expect(b.attach).toHaveBeenCalledOnce();
     });
 });

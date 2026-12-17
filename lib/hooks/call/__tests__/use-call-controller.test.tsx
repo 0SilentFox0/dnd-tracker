@@ -4,10 +4,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { NO_CAMERAS } from '../call-context';
 import { useCallController } from '../use-call-controller';
 
 import * as api from '@/lib/api/call';
 import { ApiError } from '@/lib/api/client';
+import type { CallCameraFeeds } from '@/types/call';
 
 vi.mock('@/lib/api/call');
 
@@ -71,7 +73,9 @@ describe('useCallController', () => {
     it('grabs the mic synchronously and fetches the token only after ready resolves', async () => {
         const mic = track();
 
-        const getUserMedia = setMic(async () => ({ getAudioTracks: () => [mic] }));
+        const getUserMedia = setMic(async () => ({
+            getAudioTracks: () => [mic],
+        }));
 
         let resolveReady!: () => void;
 
@@ -212,19 +216,22 @@ describe('useCallController', () => {
     it.each([
         ['error', 'call.dropped'],
         ['duplicate', 'call.duplicate'],
-    ] as const)('a %s disconnect leaves and notices %s', async (reason, key) => {
-        setMic(async () => ({ getAudioTracks: () => [track()] }));
+    ] as const)(
+        'a %s disconnect leaves and notices %s',
+        async (reason, key) => {
+            setMic(async () => ({ getAudioTracks: () => [track()] }));
 
-        const { result, onNotice } = setup();
+            const { result, onNotice } = setup();
 
-        act(() => result.current.controls.join());
-        await flush();
+            act(() => result.current.controls.join());
+            await flush();
 
-        act(() => result.current.bridge.onDisconnected(reason));
+            act(() => result.current.bridge.onDisconnected(reason));
 
-        expect(result.current.controls.status).toBe('idle');
-        expect(onNotice).toHaveBeenCalledWith(key);
-    });
+            expect(result.current.controls.status).toBe('idle');
+            expect(onNotice).toHaveBeenCalledWith(key);
+        }
+    );
 
     it('user and session-end disconnects stay silent', async () => {
         setMic(async () => ({ getAudioTracks: () => [track()] }));
@@ -255,5 +262,53 @@ describe('useCallController', () => {
         expect(result.current.controls.status).toBe('idle');
         expect(onNotice).not.toHaveBeenCalledWith('call.joinFailed');
         expect(api.getCallToken).not.toHaveBeenCalled();
+    });
+
+    describe('camera feeds gate', () => {
+        const feeds: CallCameraFeeds = new Map([
+            ['u1', { attach: () => () => {}, mirrored: false, isDM: false }],
+        ]);
+
+        const joined = async (video: boolean) => {
+            setMic(async () => ({ getAudioTracks: () => [track()] }));
+            vi.mocked(api.getCallToken).mockResolvedValue({ ...token, video });
+
+            const hook = setup();
+
+            act(() => hook.result.current.controls.join());
+            await flush();
+            act(() => {
+                hook.result.current.bridge.setStatus('connected');
+                hook.result.current.bridge.setCameras(feeds);
+            });
+
+            return hook;
+        };
+
+        it('hands out feeds while connected with video', async () => {
+            const { result } = await joined(true);
+
+            expect(result.current.cameras).toBe(feeds);
+        });
+
+        it('keeps feeds while reconnecting', async () => {
+            const { result } = await joined(true);
+
+            act(() => result.current.bridge.setStatus('reconnecting'));
+            expect(result.current.cameras).toBe(feeds);
+        });
+
+        it('hands out nothing without video', async () => {
+            const { result } = await joined(false);
+
+            expect(result.current.cameras).toBe(NO_CAMERAS);
+        });
+
+        it('clears feeds after leaving', async () => {
+            const { result } = await joined(true);
+
+            act(() => result.current.controls.leave());
+            expect(result.current.cameras).toBe(NO_CAMERAS);
+        });
     });
 });

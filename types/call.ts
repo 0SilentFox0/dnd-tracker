@@ -41,6 +41,7 @@ export type CallLeaveReason =
 export type CallCameraFeed = {
     attach(el: HTMLVideoElement): () => void;
     mirrored: boolean;
+    isDM: boolean;
 };
 
 export type CallCameraFeeds = ReadonlyMap<string, CallCameraFeed>;

@@ -10,7 +10,7 @@ export const controlledByDm = (p: BattleParticipant, dmUserId: string | null) =>
     p.basicInfo.controlledBy === CONTROLLED_BY_DM ||
     (dmUserId !== null && p.basicInfo.controlledBy === dmUserId);
 
-const isRealPlayer = (p: BattleParticipant, dmUserId: string | null) =>
+export const isRealPlayer = (p: BattleParticipant, dmUserId: string | null) =>
     p.basicInfo.sourceType === ParticipantSourceType.CHARACTER &&
     !controlledByDm(p, dmUserId);
 

@@ -36,13 +36,16 @@ export function CallProvider({
 
     const { toasts, push, dismiss } = useToasts();
 
-    const { controls, presence, room, bridge, cameras } = useCallController(campaignId, {
-        onNotice: (key) =>
-            push({
-                id: key,
-                text: t(NOTICE_TEXT[key]),
-            }),
-    });
+    const { controls, presence, room, bridge, cameras } = useCallController(
+        campaignId,
+        {
+            onNotice: (key) =>
+                push({
+                    id: key,
+                    text: t(NOTICE_TEXT[key]),
+                }),
+        }
+    );
 
     const { data } = useActiveSession(campaignId);
 

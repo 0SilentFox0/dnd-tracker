@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { useMapZoom } from './map-zoom-context';
 import { MapHitFloat } from '../tokens/MapHitFloat';
 import { MapToken } from '../tokens/MapToken';
 import { MapTokenHud } from '../tokens/MapTokenHud';
@@ -47,13 +48,15 @@ export function MapTokensLayer({
 
     const phone = useIsMobile();
 
+    const zoom = useMapZoom();
+
     const candidates = useMemo(
         () =>
             placed.map(({ p, placement }) => ({
                 participant: p,
-                portraitPx: tokenPortraitPx(placement, phone),
+                portraitPx: tokenPortraitPx(placement, phone) * zoom,
             })),
-        [placed, phone]
+        [placed, phone, zoom]
     );
 
     const cameras = useTokenCameraFeeds(candidates);
@@ -91,34 +94,36 @@ export function MapTokensLayer({
                     camera={cameras.get(p.basicInfo.id)}
                 />
             ))}
-            {!view?.hideHud && placed.map(({ p, placement }) => {
-                const id = p.basicInfo.id;
+            {!view?.hideHud &&
+                placed.map(({ p, placement }) => {
+                    const id = p.basicInfo.id;
 
-                const hud = view?.hud?.get(id);
+                    const hud = view?.hud?.get(id);
 
-                return (
-                    <MapTokenHud
-                        key={`hud:${id}`}
-                        participant={p}
-                        placement={
-                            hoveredId === id
-                                ? { ...placement, hovered: true }
-                                : placement
-                        }
-                        exact={hud?.exact ?? false}
-                        raised={
-                            view?.selectedId === id || view?.currentId === id
-                        }
-                        impact={view?.impactFor?.(id)}
-                        effects={view?.effects?.get(id)}
-                        onReturn={
-                            view?.returnId === id
-                                ? actions?.onReturn
-                                : undefined
-                        }
-                    />
-                );
-            })}
+                    return (
+                        <MapTokenHud
+                            key={`hud:${id}`}
+                            participant={p}
+                            placement={
+                                hoveredId === id
+                                    ? { ...placement, hovered: true }
+                                    : placement
+                            }
+                            exact={hud?.exact ?? false}
+                            raised={
+                                view?.selectedId === id ||
+                                view?.currentId === id
+                            }
+                            impact={view?.impactFor?.(id)}
+                            effects={view?.effects?.get(id)}
+                            onReturn={
+                                view?.returnId === id
+                                    ? actions?.onReturn
+                                    : undefined
+                            }
+                        />
+                    );
+                })}
             {placed.map(({ p, placement }) => (
                 <MapHitFloat
                     key={`float:${p.basicInfo.id}`}
