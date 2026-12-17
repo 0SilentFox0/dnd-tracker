@@ -58,6 +58,8 @@ vi.mock('next/server', () => ({ after: (fn: () => void) => fn() }));
 vi.mock('@/lib/supabase/world-map-storage', () => ({
     removeWorldMapFiles: h.removeWorldMapFiles,
     removeTerrainMaskFiles: h.removeTerrainMaskFiles,
+    ownedTerrainMaskPath: (_c: string, url: string) =>
+        url.includes('/terrain/') ? url : null,
 }));
 vi.mock('@/lib/server/world/map-store', () => ({
     worldImageInUse: h.worldImageInUse,
@@ -167,6 +169,50 @@ describe('terrain art service', () => {
         expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', [
             'https://cdn/old.webp',
         ]);
+    });
+
+    it('re-bake deletes the previous anim mask and baked image when their URLs change', async () => {
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 0 });
+        await bakeTerrain(owner, {
+            ...bakeInput(1),
+            animUrl: 'https://cdn/terrain/anim1.png',
+        });
+
+        h.removeTerrainMaskFiles.mockClear();
+        h.removeWorldMapFiles.mockClear();
+
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 1 });
+        await bakeTerrain(owner, {
+            ...bakeInput(2),
+            bakedUrl: 'https://cdn/newer.webp',
+            animUrl: 'https://cdn/terrain/anim2.png',
+        });
+
+        expect(h.removeTerrainMaskFiles).toHaveBeenCalledWith('c1', [
+            'https://cdn/terrain/anim1.png',
+        ]);
+        expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', [
+            'https://cdn/new.webp',
+        ]);
+    });
+
+    it('re-bake keeps an unchanged anim mask', async () => {
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 0 });
+        await bakeTerrain(owner, {
+            ...bakeInput(1),
+            animUrl: 'https://cdn/terrain/anim1.png',
+        });
+
+        h.removeTerrainMaskFiles.mockClear();
+
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 1 });
+        await bakeTerrain(owner, {
+            ...bakeInput(2),
+            bakedUrl: 'https://cdn/newer.webp',
+            animUrl: 'https://cdn/terrain/anim1.png',
+        });
+
+        expect(h.removeTerrainMaskFiles).not.toHaveBeenCalled();
     });
 
     it('bake of an older version is stale and leaves imageUrl unchanged', async () => {
