@@ -1,4 +1,8 @@
 {
+  "2026-12-17-terrain-battle": {
+    "title": "Painted battle maps",
+    "body": "Paint terrain with smooth masks in the map editor; walls, difficult ground, lava and deep water follow from the paint. Old art maps convert on first open, and the generator builds varied maps."
+  },
   "2026-12-16-music-library": {
     "title": "New music library",
     "body": "Tracks have categories, a favourites star and campaign playlists. The catalog has a category rail on the left and track cards; the add menu covers a file or a YouTube link."
