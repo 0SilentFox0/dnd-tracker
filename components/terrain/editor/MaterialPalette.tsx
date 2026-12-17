@@ -1,0 +1,48 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+
+import { HudButton } from '@/components/hud';
+import { materialsFor } from '@/lib/constants/terrain';
+import { cn } from '@/lib/utils';
+import type { MaterialId, TerrainMode, TerrainStyle } from '@/types/terrain';
+
+interface MaterialPaletteProps {
+    mode: TerrainMode;
+    style: TerrainStyle;
+    value: MaterialId;
+    onChange(id: MaterialId): void;
+}
+
+export function MaterialPalette({ mode, style, value, onChange }: MaterialPaletteProps) {
+    const t = useTranslations('terrain');
+
+    return (
+        <div role="group" aria-label={t('palette.materials')} className="grid grid-cols-2 gap-1.5">
+            {materialsFor(mode).map((material) => {
+                const active = material.id === value;
+
+                return (
+                    <HudButton
+                        key={material.id}
+                        aria-pressed={active}
+                        onClick={() => onChange(material.id)}
+                        className={cn(
+                            'flex items-center gap-2 rounded-lg border px-2 py-1.5 text-sm ds-interactive',
+                            active
+                                ? 'border-hud-accent text-hud-accent-fg'
+                                : 'border-hud-line text-hud-ink'
+                        )}
+                    >
+                        <span
+                            aria-hidden
+                            className="size-4 shrink-0 rounded-sm"
+                            style={{ backgroundColor: material.look[style].palette[0] }}
+                        />
+                        <span className="min-w-0 truncate">{t(`materials.${material.id}`)}</span>
+                    </HudButton>
+                );
+            })}
+        </div>
+    );
+}

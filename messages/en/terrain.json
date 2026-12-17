@@ -1,0 +1,54 @@
+{
+  "editor": {
+    "title": "Terrain editor",
+    "save": "Save",
+    "saving": "Saving…",
+    "baking": "Baking image…",
+    "uploading": "Uploading image…",
+    "cancel": "Cancel",
+    "undo": "Undo",
+    "redo": "Redo",
+    "reload": "Reload",
+    "retryBake": "Retry baking"
+  },
+  "tools": {
+    "material": {
+      "name": "Material",
+      "hint": "Paint a surface"
+    },
+    "stamp": {
+      "name": "Stamps",
+      "hint": "Scatter objects"
+    },
+    "eraser": {
+      "name": "Eraser",
+      "hint": "Erase materials"
+    }
+  },
+  "brush": {
+    "size": "Size",
+    "softness": "Softness",
+    "density": "Density",
+    "stampType": "Stamp type"
+  },
+  "palette": {
+    "materials": "Materials"
+  },
+  "materials": {
+    "grass": "Grass",
+    "dirt": "Dirt",
+    "stone": "Stone",
+    "water": "Water",
+    "deep-water": "Deep water"
+  },
+  "stamps": {},
+  "noWebgl": {
+    "title": "Editor unavailable",
+    "description": "Painting needs WebGL2, which this browser or device does not support. Finished maps can still be viewed."
+  },
+  "errors": {
+    "saveFailed": "Could not save the scene",
+    "conflict": "The scene was changed in another tab or by someone else. Reload to see the latest version.",
+    "bakeFailed": "The scene is saved, but the image could not be baked"
+  }
+}

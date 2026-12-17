@@ -252,6 +252,11 @@
       "white": "White",
       "reset": "Reset to theme",
       "title": "Move colour"
+    },
+    "featureTitle": {
+      "obscured": "Obscured",
+      "halfCover": "Half cover",
+      "threeQuartersCover": "Three-quarters cover"
     }
   },
   "result": {

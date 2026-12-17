@@ -1,4 +1,12 @@
 export { terrainKeys } from './keys';
 export { useTerrainBake } from './useTerrainBake';
+export {
+    type CoreTerrainTool,
+    type TerrainBrush,
+    type TerrainPoint,
+    type TerrainPointerPhase,
+    type TerrainToolDef,
+    useTerrainEditor,
+} from './useTerrainEditor';
 export { useTerrainSave } from './useTerrainSave';
 export { useTerrainScene } from './useTerrainScene';

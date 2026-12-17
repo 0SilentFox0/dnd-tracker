@@ -7,6 +7,7 @@ import { terrainKeys } from './keys';
 
 import { ApiError } from '@/lib/api/client';
 import { putTerrainScene, uploadTerrainImage } from '@/lib/api/terrain';
+import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { encodeMaskPng, maskKey } from '@/lib/utils/canvas/terrain/png';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -77,6 +78,11 @@ export function useTerrainSave(ref: TerrainOwnerRef) {
 
             setConflict(false);
             queryClient.setQueryData(terrainKeys.scene(ref), record);
+
+            if (ref.kind === 'battle' && battleSave)
+                void queryClient.invalidateQueries({
+                    queryKey: battleMapKeys.all(ref.campaignId),
+                });
 
             return record;
         } catch (error) {

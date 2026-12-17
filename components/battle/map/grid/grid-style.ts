@@ -74,6 +74,16 @@ function hazardTitle(
           });
 }
 
+function featureTitle(t: MapT, cell: TerrainCell): string | null {
+    const parts = [
+        cell.obscured && t('featureTitle.obscured'),
+        cell.cover === 'half' && t('featureTitle.halfCover'),
+        cell.cover === 'threeQuarters' && t('featureTitle.threeQuartersCover'),
+    ].filter(Boolean);
+
+    return parts.length > 0 ? parts.join(', ') : null;
+}
+
 export function terrainTitle(
     t: MapT,
     cell: TerrainCell,
@@ -86,6 +96,8 @@ export function terrainTitle(
             : t('barrier');
 
     if (cell.kind === 'difficult') return cell.label ?? t('difficultDefault');
+
+    if (cell.kind === 'feature') return featureTitle(t, cell);
 
     return cell.kind === 'hazard'
         ? hazardTitle(t, cell, round, formatDuration)

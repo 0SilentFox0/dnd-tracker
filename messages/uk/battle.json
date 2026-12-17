@@ -252,6 +252,11 @@
       "white": "Білий",
       "reset": "Скинути до теми",
       "title": "Колір ходу"
+    },
+    "featureTitle": {
+      "obscured": "Погана видимість",
+      "halfCover": "Половинне укриття",
+      "threeQuartersCover": "Укриття на три чверті"
     }
   },
   "result": {

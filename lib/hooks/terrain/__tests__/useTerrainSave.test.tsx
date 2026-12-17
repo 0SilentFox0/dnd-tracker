@@ -90,4 +90,29 @@ describe('useTerrainSave', () => {
 
         expect(result.current.conflict).toBe(true);
     });
+
+    it('invalidates battle-map queries after a battle save', async () => {
+        const client = new QueryClient();
+
+        const spy = vi.spyOn(client, 'invalidateQueries');
+
+        const battleRef: TerrainOwnerRef = { kind: 'battle', campaignId: 'c', mapId: 'm' };
+
+        const { result } = renderHook(() => useTerrainSave(battleRef), {
+            wrapper: ({ children }: { children: ReactNode }) => (
+                <QueryClientProvider client={client}>{children}</QueryClientProvider>
+            ),
+        });
+
+        await act(() =>
+            result.current.save({
+                scene: scene([]),
+                masks: createMaskSet(2, 2, 1),
+                dirtyMasks: new Set(),
+                battleSave: {} as never,
+            })
+        );
+
+        expect(spy).toHaveBeenCalledWith({ queryKey: ['battle-maps', 'c'] });
+    });
 });

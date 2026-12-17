@@ -26,12 +26,12 @@ export function useTerrainBake(ref: TerrainOwnerRef) {
 
     const last = useRef<BakeArgs | null>(null);
 
-    const run = async (args: BakeArgs) => {
+    const run = async (args: BakeArgs): Promise<boolean> => {
         const { record, renderer, masks } = args;
 
         const { scene } = record;
 
-        if (!scene) return;
+        if (!scene) return false;
 
         last.current = args;
 
@@ -60,17 +60,19 @@ export function useTerrainBake(ref: TerrainOwnerRef) {
                 queryClient.setQueryData(terrainKeys.scene(ref), result.record);
 
             setPhase('idle');
+
+            return true;
         } catch {
             setPhase('error');
+
+            return false;
         }
     };
 
     const bake = (record: TerrainArtRecord, renderer: TerrainRenderer, masks: MaskSet) =>
         run({ record, renderer, masks });
 
-    const retry = async () => {
-        if (last.current) await run(last.current);
-    };
+    const retry = async () => (last.current ? run(last.current) : false);
 
     return { bake, phase, retry };
 }
