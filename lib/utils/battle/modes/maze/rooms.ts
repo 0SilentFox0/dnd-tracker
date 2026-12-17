@@ -1,3 +1,4 @@
+import { innerWallKeys } from './carve';
 import { makeDsu } from './dsu';
 import { type GridSize, inShape, mazeCells } from './grid';
 import { randInt, type Rng, shuffled } from './rng';
@@ -81,9 +82,7 @@ export function repairConnectivity(
 ): void {
     const dsu = makeDsu();
 
-    const closable = [...walls].filter((key) =>
-        edgeCells(key).every((c) => inShape(grid, c))
-    );
+    const closable = innerWallKeys(grid, walls);
 
     const closed = new Set(closable);
 

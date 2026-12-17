@@ -67,6 +67,12 @@ function openEdge(walls: Set<string>, a: GridPoint, b: GridPoint): void {
 const shapeNeighbors = (grid: GridSize, p: GridPoint): GridPoint[] =>
     orthoNeighbors(grid, p).filter((n) => inShape(grid, n));
 
+export function innerWallKeys(grid: GridSize, walls: Set<string>): string[] {
+    return [...walls].filter((key) =>
+        edgeCells(key).every((c) => inShape(grid, c))
+    );
+}
+
 function randomStart(grid: GridSize, rnd: Rng): GridPoint {
     return pick(rnd, mazeCells(grid));
 }
@@ -141,11 +147,7 @@ function carvePrim(grid: GridSize, walls: Set<string>, rnd: Rng): void {
 function carveKruskal(grid: GridSize, walls: Set<string>, rnd: Rng): void {
     const dsu = makeDsu();
 
-    const candidates = [...walls].filter((key) =>
-        edgeCells(key).every((c) => inShape(grid, c))
-    );
-
-    for (const key of shuffled(rnd, candidates)) {
+    for (const key of shuffled(rnd, innerWallKeys(grid, walls))) {
         const [a, b] = edgeCells(key);
 
         if (dsu.union(cellKey(a), cellKey(b))) walls.delete(key);
@@ -266,9 +268,7 @@ export function addLoops(
     difficulty: MazeDifficulty,
     rnd: Rng
 ): void {
-    const removable = [...walls].filter((key) =>
-        edgeCells(key).every((c) => inShape(grid, c))
-    );
+    const removable = innerWallKeys(grid, walls);
 
     const [lo, hi] = LOOP_RANGE[difficulty];
 

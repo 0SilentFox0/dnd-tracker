@@ -339,12 +339,14 @@ describe('start zone', () => {
     it('scatterStarts keeps heroes inside the zone', () => {
         const zone = withStarts(['5:5', '6:5', '5:6', '6:6']);
 
-        const out = scatterStarts({ ...zone, maze: { ...zone.maze, exit: null, teleports: [] } }, ['a', 'b', 'c'], mulberry32(3))!;
+        const open = { ...zone, maze: { ...zone.maze, exit: null, teleports: [] } };
+
+        const out = scatterStarts(open, ['a', 'b', 'c'], mulberry32(3)) ?? {};
 
         for (const c of Object.values(out)) expect(isStartCell(zone, c)).toBe(true);
 
         const five = Object.values(
-            scatterStarts({ ...zone, maze: { ...zone.maze, exit: null, teleports: [] } }, ['a', 'b', 'c', 'd', 'e'], mulberry32(3))!
+            scatterStarts(open, ['a', 'b', 'c', 'd', 'e'], mulberry32(3)) ?? {}
         );
 
         expect(new Set(five.map(cellKey)).size).toBe(5);
