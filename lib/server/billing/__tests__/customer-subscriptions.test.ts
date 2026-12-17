@@ -3,15 +3,25 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({
     list: vi.fn(),
     cancel: vi.fn(),
+    expire: vi.fn(),
+    del: vi.fn(),
     db: { billingCustomer: { findUnique: vi.fn() } },
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: h.db }));
 vi.mock('../stripe', () => ({
-    getStripe: () => ({ subscriptions: { list: h.list, cancel: h.cancel } }),
+    getStripe: () => ({
+        subscriptions: { list: h.list, cancel: h.cancel },
+        checkout: { sessions: { expire: h.expire } },
+        customers: { del: h.del },
+    }),
 }));
 
-import { cancelUserSubscriptions } from '../customer-subscriptions';
+import {
+    cancelUserSubscriptions,
+    loadStripeBinding,
+    purgeStripeCustomer,
+} from '../customer-subscriptions';
 
 beforeEach(() => {
     vi.resetAllMocks();
@@ -58,5 +68,35 @@ describe('cancelUserSubscriptions', () => {
         await expect(cancelUserSubscriptions('u1')).rejects.toMatchObject({
             status: 502,
         });
+    });
+});
+
+describe('purgeStripeCustomer', () => {
+    const binding = { stripeCustomerId: 'cus_1', openCheckoutSessionId: 'cs_1' };
+
+    it('expires the open session and deletes the customer', async () => {
+        h.expire.mockResolvedValue({});
+
+        await purgeStripeCustomer(binding);
+
+        expect(h.expire).toHaveBeenCalledWith('cs_1');
+        expect(h.del).toHaveBeenCalledWith('cus_1');
+    });
+
+    it('never throws, even when Stripe fails', async () => {
+        h.expire.mockRejectedValue(new Error('expired'));
+        h.del.mockRejectedValue(new Error('down'));
+
+        await expect(purgeStripeCustomer(binding)).resolves.toBeUndefined();
+    });
+
+    it('loads the binding only when Stripe is configured', async () => {
+        h.db.billingCustomer.findUnique.mockResolvedValue(binding);
+
+        expect(await loadStripeBinding('u1')).toEqual(binding);
+
+        delete process.env.STRIPE_SECRET_KEY;
+
+        expect(await loadStripeBinding('u1')).toBeNull();
     });
 });

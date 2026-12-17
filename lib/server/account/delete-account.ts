@@ -13,7 +13,12 @@ import {
     findBlockingTemplates,
 } from '@/lib/server/account/template-guard';
 import { reassignUserParticipants } from '@/lib/server/battles/reassign-user-participants';
-import { cancelUserSubscriptions } from '@/lib/server/billing/customer-subscriptions';
+import {
+    cancelUserSubscriptions,
+    loadStripeBinding,
+    purgeStripeCustomer,
+    type StripeBinding,
+} from '@/lib/server/billing/customer-subscriptions';
 import {
     deleteCampaignRows,
     deleteTemplateBaseRows,
@@ -27,6 +32,8 @@ type Deps = {
     planStorage?: typeof planUserStorage;
     reassignParticipants?: typeof reassignUserParticipants;
     cancelSubscriptions?: typeof cancelUserSubscriptions;
+    loadBinding?: (userId: string) => Promise<StripeBinding | null>;
+    purgeCustomer?: typeof purgeStripeCustomer;
 };
 
 const TX_OPTIONS = { timeout: 60_000, maxWait: 10_000 };
@@ -51,6 +58,13 @@ export async function deleteAccount(
     const removeAuthUser = deps.removeAuthUser ?? removeAuthUserById;
 
     const removeFiles = deps.removeFiles ?? removeStoragePlan;
+
+    // a blocked deletion must not cost the user their subscription, so check before cancelling (the transaction re-checks under lock)
+    const preBlocking = await findBlockingTemplates(userId);
+
+    if (preBlocking.length) throw new AccountDeleteBlockedError(preBlocking);
+
+    const binding = await (deps.loadBinding ?? loadStripeBinding)(userId);
 
     await (deps.cancelSubscriptions ?? cancelUserSubscriptions)(userId);
 
@@ -118,6 +132,11 @@ export async function deleteAccount(
             select: { createdAt: true, email: true },
         });
 
+        const trial = await tx.billingCustomer.findUnique({
+            where: { userId },
+            select: { trialUsed: true },
+        });
+
         if (account)
             await tx.accountDeletion.create({
                 data: {
@@ -126,6 +145,7 @@ export async function deleteAccount(
                         (Date.now() - account.createdAt.getTime()) / DAY_MS
                     ),
                     campaigns: owned.length,
+                    trialUsed: trial?.trialUsed ?? false,
                     emailHash: hashEmail(
                         account.email,
                         process.env.ADMIN_HASH_SECRET
@@ -147,6 +167,11 @@ export async function deleteAccount(
     }, TX_OPTIONS);
 
     const { campaignIds, affectedUserIds } = result;
+
+    if (binding)
+        await (deps.purgeCustomer ?? purgeStripeCustomer)(binding).catch(
+            () => undefined
+        );
 
     await invalidateCampaignLists([...affectedUserIds, userId]).catch(
         () => undefined

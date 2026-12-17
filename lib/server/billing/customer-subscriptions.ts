@@ -64,3 +64,41 @@ export async function cancelUserSubscriptions(userId: string): Promise<void> {
         throw new ContentError(API_ERRORS.BILLING_CANCEL_FAILED, 502);
     }
 }
+
+export interface StripeBinding {
+    stripeCustomerId: string;
+    openCheckoutSessionId: string | null;
+}
+
+export async function loadStripeBinding(
+    userId: string
+): Promise<StripeBinding | null> {
+    if (!process.env.STRIPE_SECRET_KEY) return null;
+
+    return prisma.billingCustomer.findUnique({
+        where: { userId },
+        select: { stripeCustomerId: true, openCheckoutSessionId: true },
+    });
+}
+
+/** Best effort after the account is gone: a failure leaves an orphan customer, not a charge (subscriptions are already cancelled). */
+export async function purgeStripeCustomer(
+    binding: StripeBinding
+): Promise<void> {
+    try {
+        const stripe = getStripe();
+
+        if (binding.openCheckoutSessionId)
+            await stripe.checkout.sessions
+                .expire(binding.openCheckoutSessionId)
+                .catch(() => undefined);
+
+        await stripe.customers.del(binding.stripeCustomerId);
+    } catch (error) {
+        if (isStripeNotFound(error)) return;
+
+        logger.warn('[billing] deleting the Stripe customer after account deletion failed', {
+            error: error instanceof Error ? error.name : 'unknown',
+        });
+    }
+}

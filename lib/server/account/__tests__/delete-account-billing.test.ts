@@ -1,10 +1,27 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ transaction: vi.fn() }));
+const h = vi.hoisted(() => ({
+    transaction: vi.fn(),
+    findBlocking: vi.fn(),
+}));
 
 vi.mock('@/lib/db', () => ({ prisma: { $transaction: h.transaction } }));
+vi.mock('@/lib/server/account/template-guard', async (importActual) => ({
+    ...(await importActual<
+        typeof import('@/lib/server/account/template-guard')
+    >()),
+    findBlockingTemplates: h.findBlocking,
+}));
 
 import { deleteAccount } from '../delete-account';
+import { AccountDeleteBlockedError } from '../template-guard';
+
+const binding = { stripeCustomerId: 'cus_1', openCheckoutSessionId: 'cs_1' };
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    h.findBlocking.mockResolvedValue([]);
+});
 
 describe('deleteAccount billing', () => {
     it('aborts before touching the database when subscriptions cannot be cancelled', async () => {
@@ -12,6 +29,7 @@ describe('deleteAccount billing', () => {
 
         await expect(
             deleteAccount('u1', {
+                loadBinding: vi.fn().mockResolvedValue(binding),
                 cancelSubscriptions: vi.fn().mockRejectedValue(new Error('boom')),
                 removeAuthUser,
             })
@@ -19,5 +37,66 @@ describe('deleteAccount billing', () => {
 
         expect(h.transaction).not.toHaveBeenCalled();
         expect(removeAuthUser).not.toHaveBeenCalled();
+    });
+
+    it('does not cancel subscriptions when published templates block the deletion', async () => {
+        h.findBlocking.mockResolvedValue(['tpl_1']);
+
+        const cancelSubscriptions = vi.fn();
+
+        await expect(
+            deleteAccount('u1', {
+                loadBinding: vi.fn().mockResolvedValue(binding),
+                cancelSubscriptions,
+            })
+        ).rejects.toBeInstanceOf(AccountDeleteBlockedError);
+
+        expect(cancelSubscriptions).not.toHaveBeenCalled();
+        expect(h.transaction).not.toHaveBeenCalled();
+    });
+
+    it('purges the Stripe customer only after the transaction commits', async () => {
+        const order: string[] = [];
+
+        h.transaction.mockImplementation(async () => {
+            order.push('commit');
+
+            return { campaignIds: [], affectedUserIds: [] };
+        });
+
+        const purgeCustomer = vi.fn(async () => {
+            order.push('purge');
+        });
+
+        await deleteAccount('u1', {
+            loadBinding: vi.fn().mockResolvedValue(binding),
+            cancelSubscriptions: vi.fn(async () => {
+                order.push('cancel');
+            }),
+            purgeCustomer,
+            planStorage: vi.fn().mockResolvedValue([]),
+            removeFiles: vi.fn(),
+            reassignParticipants: vi.fn(),
+            removeAuthUser: vi.fn(),
+        });
+
+        expect(order).toEqual(['cancel', 'commit', 'purge']);
+        expect(purgeCustomer).toHaveBeenCalledWith(binding);
+    });
+
+    it('does not purge the customer when the transaction fails', async () => {
+        h.transaction.mockRejectedValue(new Error('tx failed'));
+
+        const purgeCustomer = vi.fn();
+
+        await expect(
+            deleteAccount('u1', {
+                loadBinding: vi.fn().mockResolvedValue(binding),
+                cancelSubscriptions: vi.fn(),
+                purgeCustomer,
+            })
+        ).rejects.toThrow('tx failed');
+
+        expect(purgeCustomer).not.toHaveBeenCalled();
     });
 });
