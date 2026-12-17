@@ -50,5 +50,13 @@
     "saveFailed": "Could not save the scene",
     "conflict": "The scene was changed in another tab or by someone else. Reload to see the latest version.",
     "bakeFailed": "The scene is saved, but the image could not be baked"
+  },
+  "world": {
+    "tools": {
+      "river": "River",
+      "road": "Road",
+      "label": "Label",
+      "fx": "Effect"
+    }
   }
 }
