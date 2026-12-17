@@ -1,4 +1,6 @@
 export { terrainKeys } from './keys';
+export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleTerrainInitial';
+export { useBattleTerrainOwned } from './useBattleTerrainOwned';
 export { useBattleTerrainSave } from './useBattleTerrainSave';
 export { useTerrainBake } from './useTerrainBake';
 export {

@@ -85,6 +85,28 @@ function renderPanel(
     );
 }
 
+describe('ArtPanel with terrain', () => {
+    it('shows only the terrain launcher, never legacy tools or bake, for a terrain map', () => {
+        const art = makeArt({ active: false });
+
+        render(
+            <ConfirmContext.Provider value={(async () => true) as never}>
+                <ArtPanel
+                    art={art as never}
+                    generator={makeGenerator() as never}
+                    artSave={save as never}
+                    ids={{ campaignId: 'c1', mapId: 'm1' }}
+                    terrain={{ owned: true, draft: { editor: { state: { map: { cols: 2, rows: 2 } } }, name: { value: 'M' } } as never }}
+                />
+            </ConfirmContext.Provider>
+        );
+
+        expect(screen.getByRole('button', { name: 'terrain.battle.open' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'maps.editor.art.start' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'maps.editor.art.bake' })).toBeNull();
+    });
+});
+
 describe('ArtPanel', () => {
     it('offers to start art while it is inactive', () => {
         const art = makeArt({ active: false });

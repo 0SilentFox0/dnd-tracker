@@ -23,6 +23,7 @@ import {
     MapToolTabs,
     type ToolTabGroup,
 } from '@/components/battle/setup/map/shared/MapToolTabs';
+import type { BattleTerrainHost } from '@/components/terrain/battle/BattleTerrainLauncher';
 import { Button } from '@/components/ui/button';
 import { SaveButton } from '@/components/ui/save-button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
@@ -120,6 +121,7 @@ export function EditorSidebar({
         save: ReturnType<typeof useMapArtSave>;
         generator: EditorGenerator;
         ids: { campaignId: string; mapId: string };
+        terrain: BattleTerrainHost;
     };
     onSelectPanel: (panel: EditorPanel) => void;
 }) {
@@ -228,6 +230,7 @@ export function EditorSidebar({
                     artSave={art.save}
                     generator={art.generator}
                     ids={art.ids}
+                    terrain={art.terrain}
                 />
             </TabsContent>
             {!hex && (

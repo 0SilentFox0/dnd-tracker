@@ -1,7 +1,9 @@
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { composeArtSave } from '@/lib/utils/battle/map-art/compose';
 import { emptyScene as emptyArtScene } from '@/lib/utils/battle/map-art/scene';
-import type { DerivedTerrainMechanics } from '@/lib/utils/terrain/mechanics';
+import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
+import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { type DerivedTerrainMechanics, deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
 import type { TerrainScene } from '@/types/terrain';
 
 export function composeTerrainSave(input: {
@@ -36,4 +38,23 @@ export function composeTerrainSave(input: {
             ...(derived.sightBlocked.length ? { sightBlocked: derived.sightBlocked } : {}),
         },
     };
+}
+
+export function buildBattleTerrainSave(input: {
+    save: BattleMapSaveInput;
+    scene: TerrainScene;
+    masks: MaskSet;
+}): BattleMapSaveInput {
+    const { save, scene, masks } = input;
+
+    const { cols, rows, gridType, terrain } = save.map;
+
+    const derived = deriveTerrainMechanics({
+        scene,
+        coverage: battleCoverage(masks, scene.materials.length, { cols, rows, gridType }),
+        prevTerrain: terrain,
+        grid: gridType,
+    });
+
+    return composeTerrainSave({ save, scene, derived });
 }

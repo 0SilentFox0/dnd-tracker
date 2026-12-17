@@ -26,6 +26,7 @@ import {
     useUvttImport,
 } from '@/lib/hooks/battle-maps';
 import { useCoarsePointer } from '@/lib/hooks/common';
+import { useBattleTerrainOwned } from '@/lib/hooks/terrain';
 import { useText } from '@/lib/i18n/use-text';
 import { isEdgeTool, isPreviewSafeBackground } from '@/lib/utils/battle/grid';
 import { deriveMechanics } from '@/lib/utils/battle/map-art';
@@ -93,11 +94,18 @@ function EditorContent({
 
     const artSave = useMapArtSave(campaignId, source.id, draft, artEditor);
 
+    const terrainOwned = useBattleTerrainOwned(campaignId, source.id);
+
+    const effectiveArt = useMemo(
+        () => (terrainOwned ? { ...artEditor, active: false } : artEditor),
+        [terrainOwned, artEditor]
+    );
+
     const workspace = useMapEditorWorkspace(
         source,
         draft,
         data.tiles,
-        artEditor
+        effectiveArt
     );
 
     const generator = useEditorGenerator({
@@ -108,12 +116,13 @@ function EditorContent({
 
     const art = useMemo(
         () => ({
-            editor: artEditor,
+            editor: effectiveArt,
             save: artSave,
             generator,
             ids: { campaignId, mapId: source.id },
+            terrain: { owned: terrainOwned, draft },
         }),
-        [artEditor, artSave, generator, campaignId, source.id]
+        [effectiveArt, artSave, generator, campaignId, source.id, terrainOwned, draft]
     );
 
     const tileSave = useTileSave(
@@ -175,7 +184,7 @@ function EditorContent({
         paintingTiles ||
         !(isPreviewSafeBackground(map.background) || map.background === null);
 
-    const { scene: artScene } = artEditor;
+    const artScene = terrainOwned ? null : artEditor.scene;
 
     const shownScene = generator.preview?.scene ?? artScene;
 

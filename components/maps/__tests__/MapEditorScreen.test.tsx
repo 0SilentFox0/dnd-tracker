@@ -79,6 +79,8 @@ vi.mock('@/lib/hooks/battle-maps/useBattleMaps', async (orig) => ({
         update: { mutate: vi.fn(), isPending: false },
     }),
 }));
+vi.mock('@/lib/hooks/terrain', () => ({ useBattleTerrainOwned: () => false }));
+
 vi.mock('@/lib/hooks/battle-maps/useMapArt', () => ({
     useMapArt: () => ({
         isPending: false,
