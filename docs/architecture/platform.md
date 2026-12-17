@@ -6,6 +6,12 @@
 
 `lib/supabase/{client,server,middleware}.ts`: `client.ts` from `"use client"` code, `server.ts` (cookie-aware) from server components / route handlers.
 
+## Вхід через Google на власному домені
+
+`signInWithOAuth` показував у вікні Google `*.supabase.co`, тому вхід іде власним code flow: `app/auth/google/route.ts` (GET `?next=`, `safeNextPath`) кладе httpOnly-куку `g_oauth` (`state`, сирий `nonce`, `next`; sameSite lax, path `/auth/google`, 10 хв) і редіректить на Google з `redirect_uri=<origin>/auth/google/callback`, `prompt=select_account` і `nonce` у вигляді SHA-256. `app/auth/google/callback/route.ts` звіряє `state`, чистить куку, міняє `code` на `id_token` (`GOOGLE_CLIENT_SECRET` лише на сервері, відповідь не логуємо) і викликає `signInWithIdToken({ provider: 'google', token, nonce })` із сирим nonce (Supabase порівнює його хеш із claim). Далі `finishSignIn` (`lib/server/auth/post-sign-in.ts`: `ensureDbUser` + локаль) — спільний з `/auth/callback`. Помилки ведуть на `/sign-in?error=<код>` тими самими кодами, що й `/auth/callback`. Логіка — `lib/server/auth/google-oauth.ts`; `/auth/google` у `publicPaths` проксі.
+
+Env: `GOOGLE_CLIENT_ID` (той самий OAuth-клієнт, що в Supabase → Auth → Google) і `GOOGLE_CLIENT_SECRET`; без них — редірект із `provider_disabled`. У Google Cloud дозволені redirect URI: `https://<домен>/auth/google/callback` і `http://localhost:3000/auth/google/callback`; на `*.vercel.app` превʼю вхід через Google не працює.
+
 ## Unknown URLs
 
 `app/(app)/[...missing]/page.tsx` calls `notFound()` so a 404 renders per request; otherwise unmatched URLs got the build-time prerendered `_not-found` whose header lacked the real pathname/session, causing a hydration mismatch (React #418). `app/(app)/not-found.tsx` keeps its `useHydrated` gate; cost is one function call per unknown URL.

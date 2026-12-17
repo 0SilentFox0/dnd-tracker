@@ -4,10 +4,7 @@ import type { EmailOtpType } from '@supabase/supabase-js';
 import { getRedirectOrigin } from './redirect-origin';
 
 import { RESET_PASSWORD_PATH } from '@/lib/constants/auth';
-import type { Locale } from '@/lib/i18n/config';
-import { readLocaleCookie, setLocaleCookie } from '@/lib/i18n/cookie';
-import { ensureDbUser } from '@/lib/server/users/db-user';
-import { syncUserLocale } from '@/lib/server/users/locale';
+import { finishSignIn } from '@/lib/server/auth/post-sign-in';
 import { createClient } from '@/lib/supabase/server';
 import { safeNextPath } from '@/lib/utils/auth';
 
@@ -75,20 +72,9 @@ export async function GET(request: Request) {
             return fail('user_not_found');
         }
 
-        let locale: Locale | null = null;
-
-        try {
-            await ensureDbUser(user, { refresh: true });
-
-            locale = await syncUserLocale(user.id, readLocaleCookie(request));
-        } catch (dbError) {
-            // the session is valid either way; the row is created again on the first campaign create/join
-            console.error('Database error:', dbError);
-        }
-
         const res = NextResponse.redirect(`${origin}${next}`);
 
-        if (locale) setLocaleCookie(res, locale, request);
+        await finishSignIn(user, request, res);
 
         return res;
     } catch (error) {

@@ -179,6 +179,7 @@ export async function updateSession(request: NextRequest) {
         '/forgot-password',
         '/reset-password',
         '/auth/callback',
+        '/auth/google',
         ...(process.env.NODE_ENV === 'development' ? ['/dev/'] : []),
     ];
 
