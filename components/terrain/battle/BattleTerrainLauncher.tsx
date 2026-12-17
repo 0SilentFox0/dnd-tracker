@@ -13,6 +13,8 @@ import { gridOf } from '@/lib/utils/battle/grid/geometry';
 export interface BattleTerrainHost {
     owned: boolean;
     draft: ReturnType<typeof useMapEditorDraft>;
+    /** Refetches the map and rebuilds the editor draft from it; called after a saved terrain session. */
+    refresh(): Promise<void>;
 }
 
 export function BattleTerrainLauncher({
@@ -67,7 +69,7 @@ export function BattleTerrainLauncher({
                     onClose={(saved) => {
                         setOpen(false);
 
-                        if (saved) window.location.reload();
+                        if (saved) void host.refresh();
                     }}
                 />
             )}

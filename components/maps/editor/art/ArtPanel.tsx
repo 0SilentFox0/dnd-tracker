@@ -119,7 +119,7 @@ export function ArtPanel({
     artSave: ArtSave;
     generator: EditorGenerator;
     ids: { campaignId: string; mapId: string };
-    terrain?: BattleTerrainHost;
+    terrain: BattleTerrainHost;
 }) {
     const t = useTranslations('maps.editor.art');
 
@@ -153,7 +153,7 @@ export function ArtPanel({
     );
 
     const terrainLauncher = (convert: boolean) =>
-        terrain && (
+        (
             <section className={SECTION}>
                 <BattleTerrainLauncher
                     campaignId={ids.campaignId}
@@ -164,20 +164,12 @@ export function ArtPanel({
             </section>
         );
 
-    if (terrain?.owned) return <div className="space-y-4">{terrainLauncher(false)}</div>;
+    if (terrain.owned) return <div className="space-y-4">{terrainLauncher(false)}</div>;
 
     if (!art.active)
         return (
             <div className="space-y-4">
                 {terrainLauncher(false)}
-                <div className={SECTION}>
-                    <p className="text-xs leading-relaxed text-hud-muted">
-                        {t('intro')}
-                    </p>
-                    <Button type="button" size="sm" onClick={art.start}>
-                        {t('start')}
-                    </Button>
-                </div>
                 {launcher}
             </div>
         );

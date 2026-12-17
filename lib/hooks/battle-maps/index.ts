@@ -32,6 +32,7 @@ export {
 } from './useMapEditorWorkspace';
 export { type MapGenerator, useMapGenerator } from './useMapGenerator';
 export { type NewMapForm, useMapLibrary } from './useMapLibrary';
+export { useRefreshBattleMap } from './useRefreshBattleMap';
 export { useSaveMapToLibrary } from './useSaveMapToLibrary';
 export { ALL_CATEGORIES, useStampPalette } from './useStampPalette';
 export { pickStamp, useStampSelection } from './useStampSelection';

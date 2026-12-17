@@ -68,6 +68,13 @@ function makeGenerator(overrides: Record<string, unknown> = {}) {
     };
 }
 
+const host = (owned: boolean) =>
+    ({
+        owned,
+        refresh: vi.fn(),
+        draft: { editor: { state: { map: { cols: 2, rows: 2 } } }, name: { value: 'M' } },
+    }) as never;
+
 function renderPanel(
     art: ReturnType<typeof makeArt>,
     confirm: boolean,
@@ -80,6 +87,7 @@ function renderPanel(
                 generator={generator as never}
                 artSave={save as never}
                 ids={{ campaignId: 'c1', mapId: 'm1' }}
+                terrain={host(false)}
             />
         </ConfirmContext.Provider>
     );
@@ -96,7 +104,7 @@ describe('ArtPanel with terrain', () => {
                     generator={makeGenerator() as never}
                     artSave={save as never}
                     ids={{ campaignId: 'c1', mapId: 'm1' }}
-                    terrain={{ owned: true, draft: { editor: { state: { map: { cols: 2, rows: 2 } } }, name: { value: 'M' } } as never }}
+                    terrain={host(true)}
                 />
             </ConfirmContext.Provider>
         );
@@ -108,15 +116,11 @@ describe('ArtPanel with terrain', () => {
 });
 
 describe('ArtPanel', () => {
-    it('offers to start art while it is inactive', () => {
-        const art = makeArt({ active: false });
+    it('offers only the terrain launcher while art is inactive', () => {
+        renderPanel(makeArt({ active: false }), true);
 
-        renderPanel(art, true);
-        fireEvent.click(
-            screen.getByRole('button', { name: 'maps.editor.art.start' })
-        );
-
-        expect(art.start).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('button', { name: 'terrain.battle.open' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'maps.editor.art.start' })).toBeNull();
     });
 
     it('picks a tool and enables baking only when the background is stale', () => {

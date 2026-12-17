@@ -22,6 +22,7 @@ import {
     useMapArtSave,
     useMapEditorDraft,
     useMapEditorWorkspace,
+    useRefreshBattleMap,
     useTileSave,
     useUvttImport,
 } from '@/lib/hooks/battle-maps';
@@ -44,9 +45,11 @@ const isArtEdgeTool = (tool: string) =>
 function EditorBody({
     campaignId,
     source,
+    onTerrainSaved,
 }: {
     campaignId: string;
     source: BattleMapFull;
+    onTerrainSaved: () => Promise<void>;
 }) {
     const draft = useMapEditorDraft(campaignId, source);
 
@@ -64,6 +67,7 @@ function EditorBody({
                             source={source}
                             draft={draft}
                             data={{ tiles: tileData, art: record }}
+                            onTerrainSaved={onTerrainSaved}
                         />
                     )}
                 </QueryState>
@@ -77,11 +81,13 @@ function EditorContent({
     source,
     draft,
     data,
+    onTerrainSaved,
 }: {
     campaignId: string;
     source: BattleMapFull;
     draft: ReturnType<typeof useMapEditorDraft>;
     data: { tiles: BattleMapTileChunks; art: MapArtRecord };
+    onTerrainSaved: () => Promise<void>;
 }) {
     const t = useTranslations('maps.editor');
 
@@ -120,9 +126,9 @@ function EditorContent({
             save: artSave,
             generator,
             ids: { campaignId, mapId: source.id },
-            terrain: { owned: terrainOwned, draft },
+            terrain: { owned: terrainOwned, draft, refresh: onTerrainSaved },
         }),
-        [effectiveArt, artSave, generator, campaignId, source.id, terrainOwned, draft]
+        [effectiveArt, artSave, generator, campaignId, source.id, terrainOwned, draft, onTerrainSaved]
     );
 
     const tileSave = useTileSave(
@@ -361,6 +367,15 @@ export function MapEditorScreen({
 
     const query = useBattleMap(campaignId, mapId);
 
+    const refreshMap = useRefreshBattleMap(campaignId, mapId);
+
+    const [epoch, setEpoch] = useState(0);
+
+    const refreshAfterTerrain = useCallback(async () => {
+        await refreshMap();
+        setEpoch((n) => n + 1);
+    }, [refreshMap]);
+
     if (touch)
         return (
             <div className="space-y-3 p-4">
@@ -371,7 +386,14 @@ export function MapEditorScreen({
 
     return (
         <QueryState query={query}>
-            {(source) => <EditorBody campaignId={campaignId} source={source} />}
+            {(source) => (
+                <EditorBody
+                    key={epoch}
+                    campaignId={campaignId}
+                    source={source}
+                    onTerrainSaved={refreshAfterTerrain}
+                />
+            )}
         </QueryState>
     );
 }
