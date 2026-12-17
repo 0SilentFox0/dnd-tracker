@@ -184,7 +184,14 @@ export const MAP_EDGES_PER_OP = 400;
 
 export const EDGE_WALL_WIDTH = 10;
 
-export const MAZE_SHAPES = ['square', 'circle', 'diamond'] as const;
+export const MAZE_SHAPES = [
+    'square',
+    'circle',
+    'diamond',
+    'cross',
+    'ring',
+    'octagon',
+] as const;
 
 export const MAZE_LIMITS = {
     minSide: 8,
