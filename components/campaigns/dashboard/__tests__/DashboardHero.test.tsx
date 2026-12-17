@@ -7,6 +7,9 @@ import { DashboardHero } from '../DashboardHero';
 vi.mock('@/components/sessions/GameSessionButton', () => ({
     GameSessionButton: () => <div data-testid="session-button" />,
 }));
+vi.mock('@/components/sessions/PlayerCallButton', () => ({
+    PlayerCallButton: () => <div data-testid="player-call" />,
+}));
 vi.mock('@/components/sessions/GameSessionPill', () => ({
     GameSessionPill: () => <span data-testid="session-pill" />,
 }));
@@ -68,11 +71,19 @@ describe('DashboardHero session button', () => {
     it.each([
         { isDM: true, isTemplate: true, isDemoCopy: false },
         { isDM: true, isTemplate: false, isDemoCopy: true },
-        { isDM: false, isTemplate: false, isDemoCopy: false },
     ])('is hidden for %o', (state) => {
         renderHero(state);
 
         expect(screen.queryByTestId('session-button')).toBeNull();
         expect(screen.queryByTestId('session-pill')).toBeNull();
+        expect(screen.queryByTestId('player-call')).toBeNull();
+    });
+
+    it('gives a player the pill and the call button, not the DM controls', () => {
+        renderHero({ isDM: false, isTemplate: false, isDemoCopy: false });
+
+        expect(screen.getByTestId('player-call')).toBeTruthy();
+        expect(screen.getByTestId('session-pill')).toBeTruthy();
+        expect(screen.queryByTestId('session-button')).toBeNull();
     });
 });

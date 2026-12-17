@@ -11,6 +11,7 @@ import {
     CallControlsContext,
     CallSessionContext,
     useCallDockSlot,
+    useCallEntryPoint,
 } from '@/lib/hooks/call';
 import { sessionKeys } from '@/lib/hooks/sessions';
 import { PLAN_UPSELL_EVENT } from '@/lib/utils/billing/upsell';
@@ -45,12 +46,19 @@ function BattleSlot() {
     return <div ref={useCallDockSlot('battle')} />;
 }
 
+function BannerEntry() {
+    useCallEntryPoint();
+
+    return null;
+}
+
 const setup = (opts: {
     value: CallControls;
     isDM?: boolean;
     session?: boolean;
     room?: boolean;
     battle?: boolean;
+    entry?: boolean;
 }) => {
     const client = new QueryClient();
 
@@ -80,6 +88,7 @@ const setup = (opts: {
                     }}
                 >
                     {opts.battle && <BattleSlot />}
+                    {opts.entry && <BannerEntry />}
                     {children}
                 </CallSessionContext.Provider>
             </CallControlsContext.Provider>
@@ -119,6 +128,12 @@ describe('CallHost', () => {
 
     it('hides the floating pill when the battle slot hosts the join action', () => {
         setup({ value: controls(), battle: true });
+
+        expect(screen.queryByRole('button', { name: 'call.join' })).toBeNull();
+    });
+
+    it('hides the floating pill while a page banner provides its own entry', () => {
+        setup({ value: controls(), entry: true });
 
         expect(screen.queryByRole('button', { name: 'call.join' })).toBeNull();
     });

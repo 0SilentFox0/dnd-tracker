@@ -7,6 +7,7 @@ import { CampaignSettingsButton } from '@/components/campaigns/settings/Campaign
 import { HudPanel } from '@/components/hud/page';
 import { GameSessionButton } from '@/components/sessions/GameSessionButton';
 import { GameSessionPill } from '@/components/sessions/GameSessionPill';
+import { PlayerCallButton } from '@/components/sessions/PlayerCallButton';
 import { Button } from '@/components/ui/button';
 import type { Translator } from '@/lib/i18n/translator';
 import type { CampaignSettings } from '@/types/campaigns';
@@ -47,7 +48,11 @@ export function DashboardHero({
         status: campaign.status,
     };
 
-    const showSession = state.isDM && !state.isTemplate && !state.isDemoCopy;
+    const regular = !state.isTemplate && !state.isDemoCopy;
+
+    const showSession = state.isDM && regular;
+
+    const showPlayerCall = !state.isDM && regular;
 
     return (
         <>
@@ -82,7 +87,7 @@ export function DashboardHero({
                             {t('summary.title')} ·{' '}
                             {tGameTerms(`ruleSystem.${ruleSystemKey}`)}
                         </p>
-                        {showSession && (
+                        {regular && (
                             <GameSessionPill campaignId={campaignId} />
                         )}
                     </div>
@@ -106,7 +111,7 @@ export function DashboardHero({
                         count: campaign.members.length,
                     })}
                 />
-                {(heroItems.length > 0 || showSession) && (
+                {(heroItems.length > 0 || showSession || showPlayerCall) && (
                     <div className="dashboard-hero-actions">
                         {heroItems.map((item, index) => (
                             <Button
@@ -125,6 +130,7 @@ export function DashboardHero({
                         {showSession && (
                             <GameSessionButton campaignId={campaignId} />
                         )}
+                        {showPlayerCall && <PlayerCallButton campaignId={campaignId} />}
                     </div>
                 )}
             </HudPanel>

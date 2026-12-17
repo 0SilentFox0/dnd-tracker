@@ -14,7 +14,12 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 import { CALL_MUTE_KEY } from '@/lib/constants/call';
-import { useCall, useCallPresence, useCallSheet } from '@/lib/hooks/call';
+import {
+    useCall,
+    useCallEntryPoint,
+    useCallPresence,
+    useCallSheet,
+} from '@/lib/hooks/call';
 import { useIsMobile } from '@/lib/hooks/common';
 import type { CallDockVariant } from '@/types/call';
 
@@ -34,6 +39,8 @@ export function CallToolTile({
     const isPhone = useIsMobile();
 
     const [, setSheet] = useCallSheet();
+
+    useCallEntryPoint(look === 'button' && !!availability?.voice);
 
     if (!availability?.voice) return null;
 

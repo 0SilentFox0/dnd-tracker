@@ -16,6 +16,10 @@ export { useCallAutoLeave } from './use-call-auto-leave';
 export { type CallNoticeKey, useCallController } from './use-call-controller';
 export { useCallDockMode } from './use-call-dock-mode';
 export { useCallDockSlot, useCallDockTarget } from './use-call-dock-slot';
+export {
+    useCallEntryPoint,
+    useHasCallEntryPoint,
+} from './use-call-entry-point';
 export { useCallMuteHotkey, useSuppressCallHotkey } from './use-call-hotkey';
 export { useCallSheet } from './use-call-sheet';
 export {
