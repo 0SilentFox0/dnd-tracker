@@ -115,6 +115,18 @@
   background: linear-gradient(90deg, transparent, var(--hud-line), transparent);
 }
 
+.hud-tool-col-h > * { position: relative; }
+
+.hud-tool-col-h > * + *:not(.hud-tool-handle)::before {
+  content: "";
+  position: absolute;
+  left: -.5px;
+  top: 9px;
+  bottom: 9px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--hud-line), transparent);
+}
+
 .hud-tool-handle {
   display: flex;
   align-items: center;

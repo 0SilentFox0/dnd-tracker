@@ -17,6 +17,7 @@ describe('hud frame css lives in components/hud', () => {
             '.hud-tile {',
             '.hud-tool-col {',
             '.hud-tool-col-v > * + *:not(.hud-tool-handle)::before',
+            '.hud-tool-col-h > * + *:not(.hud-tool-handle)::before',
         ]) {
             expect(hudTool).toContain(selector);
         }

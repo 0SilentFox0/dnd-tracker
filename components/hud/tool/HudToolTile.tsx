@@ -27,6 +27,7 @@ export interface HudToolTileProps {
         danger?: boolean;
     };
     compact?: boolean;
+    showKey?: boolean;
     badge?: number;
     'data-tour'?: string;
 }
@@ -37,6 +38,7 @@ export function HudToolTile({
     onClick,
     state,
     compact = false,
+    showKey = false,
     badge,
     'data-tour': dataTour,
 }: HudToolTileProps) {
@@ -70,6 +72,14 @@ export function HudToolTile({
                 )}
             />
             {!compact && <span className="min-w-0 truncate">{name}</span>}
+            {compact && showKey && hotkey && (
+                <span
+                    aria-hidden
+                    className="pointer-events-none absolute right-1 bottom-0.5 text-xs leading-none text-hud-muted tabular-nums"
+                >
+                    {hotkey}
+                </span>
+            )}
             {!!badge && (
                 <span className="rounded-sm bg-hud-accent px-1.5 text-xs font-bold text-hud-accent-ink">
                     {badge}

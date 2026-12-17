@@ -57,4 +57,18 @@ describe('HudToolTile', () => {
         fireEvent.focus(screen.getByRole('button').parentElement as HTMLElement);
         expect((await screen.findAllByText(/Not now/)).length).toBeGreaterThan(0);
     });
+
+    it('showKey renders the hotkey inside a compact tile', () => {
+        render(
+            <HudToolTile label={label} icon={Eye} onClick={vi.fn()} compact showKey />
+        );
+
+        expect(screen.getByRole('button', { name: 'Pen' }).textContent).toBe('P');
+    });
+
+    it('without showKey the hotkey stays in the tooltip only', () => {
+        render(<HudToolTile label={label} icon={Eye} onClick={vi.fn()} compact />);
+
+        expect(screen.getByRole('button', { name: 'Pen' }).textContent).not.toContain('P');
+    });
 });
