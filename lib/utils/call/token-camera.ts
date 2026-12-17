@@ -4,7 +4,7 @@ import {
     CALL_TOKEN_CAM_MIN_PX,
     CALL_TOKEN_CAM_OFF_PX,
 } from '@/lib/constants/call';
-import { isRealPlayer } from '@/lib/utils/battle/participant/unit-control';
+import { isRealPlayer } from '@/lib/utils/battle/participant/control-ownership';
 import type { BattleParticipant } from '@/types/battle';
 import type { CallCameraFeeds } from '@/types/call';
 
