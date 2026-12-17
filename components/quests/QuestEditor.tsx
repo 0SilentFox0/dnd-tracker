@@ -239,6 +239,19 @@ export function QuestEditor({
                                         })
                                     }
                                 />
+                                <SwitchField
+                                    id={`objective-failed-${index}`}
+                                    label={t('failed')}
+                                    checked={o.failed}
+                                    onCheckedChange={(failed) =>
+                                        objective(index, {
+                                            failed,
+                                            completed: failed
+                                                ? false
+                                                : o.completed,
+                                        })
+                                    }
+                                />
                                 <Button
                                     type="button"
                                     variant="ghost"
