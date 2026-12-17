@@ -18,6 +18,8 @@ export interface BuildingToolOptions {
 
 export const BUILDING_TOOL_ID = 'buildings';
 
+const PREVIEW_ID = '__preview__';
+
 export function createBuildingTool({
     getSettings,
     onRejected,
@@ -36,17 +38,39 @@ export function createBuildingTool({
                 return;
             }
 
-            if (phase !== 'up' || !start) return;
+            if (!start) return;
 
             const { draft, snap } = getSettings();
 
+            const settled = (api.scene.buildings ?? []).filter((b) => b.id !== PREVIEW_ID);
+
+            const hadPreview = settled.length !== (api.scene.buildings ?? []).length;
+
             const result = resolvePlacement(
-                { from: start, to: point, draft, snap, id: crypto.randomUUID() },
-                api.scene,
+                {
+                    from: start,
+                    to: point,
+                    draft,
+                    snap,
+                    id: phase === 'up' ? crypto.randomUUID() : PREVIEW_ID,
+                },
+                { ...api.scene, buildings: settled },
                 api.maskSet
             );
 
+            if (phase === 'move') {
+                if (result.ok) {
+                    api.updateScene({ buildings: [...settled, result.building] }, { undoable: false });
+                } else if (hadPreview) {
+                    api.updateScene({ buildings: settled }, { undoable: false });
+                }
+
+                return;
+            }
+
             start = null;
+
+            if (hadPreview) api.updateScene({ buildings: settled }, { undoable: false });
 
             if (!result.ok) {
                 onRejected(result.reason);
@@ -54,9 +78,7 @@ export function createBuildingTool({
                 return;
             }
 
-            api.updateScene({
-                buildings: [...(api.scene.buildings ?? []), result.building],
-            });
+            api.updateScene({ buildings: [...settled, result.building] });
         },
     };
 }

@@ -70,7 +70,27 @@
       "buildings": "Buildings"
     },
     "building": {
-      "blocked": "Cannot place here: the spot overlaps a building, road or water"
+      "blocked": "Cannot place here: the spot overlaps a building, road or water",
+      "title": "Building",
+      "kind": "Type",
+      "shape": "Shape",
+      "roof": "Roof",
+      "floors": "Floors",
+      "snap": "Snap to grid and angle",
+      "hint": "Click to place, drag to size. R rotates, Shift+R rotates back, hold Alt to place freely.",
+      "kinds": {
+        "house": "House",
+        "hall": "Hall",
+        "tower": "Tower",
+        "temple": "Temple",
+        "dock": "Dock",
+        "wall-tower": "Wall tower"
+      },
+      "shapes": {
+        "rect": "Rectangle",
+        "L": "L-shape",
+        "round": "Round"
+      }
     }
   }
 }
