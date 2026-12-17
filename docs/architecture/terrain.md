@@ -1,0 +1,82 @@
+# Terrain painter
+
+Малярський редактор місцевості: матеріали малюються пензлем у масках, штампи розкидаються, WebGL2 композитить усе й запікає у WebP. Ядро (частина 1) живе в `feat/terrain-painter`; режими світу/локації/бою (частини 2–4) і асети (частина 5) монтують його через контракт нижче. Спека — `docs/superpowers/specs/2026-12-17-terrain-painter-design.md`, плани — `docs/superpowers/plans/2026-12-17-terrain-painter-*.md`.
+
+## Формат сцени
+
+`TerrainScene` (`types/terrain.ts`, `v: 1`, міграції — `migrateTerrainScene` у `lib/utils/terrain/scene.ts`): `mode` (`world|location|battle`), `size`, `style` (`color|ink`), `seed`, `base`, `materials[]`, `masks[]` (URL PNG), `stamps`, `paths`, `labels`, `fx`, опційно `buildings` і `battle` (`cols`/`rows`, стіни, двері, світло, `cellOverrides`).
+
+**Правило слота маски:** матеріал з індексом `i` лежить у масці `floor(i / 4)`, канал `i % 4` (`materialSlot`, максимум 16 матеріалів = 4 маски RGBA). Порядок `materials[]` = z-порядок шарів: більший індекс малюється вище. `masks[]` у сцені — лише URL останнього збереження; кількість шарів визначає живий `MaskSet`, а не довжина `masks[]`.
+
+## Таблиця `terrain_art`
+
+Один рядок на карту: `scene`, `scene_version`, `baked_url`, `baked_scene_version`, `anim_url`, FK `world_map_id` / `battle_map_id` (унікальні). SQL `CHECK`: рівно один з FK не null; `ENABLE ROW LEVEL SECURITY`. Міграція `20270114000000_terrain_art` написана вручну.
+
+## Збереження і запікання
+
+Сервіс — `lib/server/terrain/art-service.ts` (`getTerrain`, `saveTerrain`, `saveBattleTerrain`, `bakeTerrain`); різниця світ/бій — у `TerrainBinding` (`binding.ts`, `world.ts`, `battle.ts`). Сцену пишуть **лише** через `saveTerrain`.
+
+1. Клієнт: змінені тайли масок → PNG → Storage (контент-адресні імена, `maskKey`), потім `PUT scene` з `expectedSceneVersion`.
+2. Невідповідність версії → **409**. Рядок карти береться `FOR UPDATE` (`lockOwner`), тож save/save, save/bake і перший save серіалізуються.
+3. Запікання в браузері → аплоад WebP (+ `anim_url`) → `POST bake` з `sceneVersion`. Якщо версія вже не актуальна — відповідь `{ stale: true }`, результат відкидається, нічого не пишеться. Ідемпотентно за `sceneVersion`.
+4. Бій: `PUT` = `saveTerrain` + `saveMapTx` (похідна механіка, `ArtMapPatch`) в **одній транзакції**; механіка не залежить від успіху запікання. Bake бою перебудовує вхід збереження з заголовка + знімка, тож поля карти не губляться; `animUrl` перевіряється на належність кампанії, непотрібні фони чистяться `removeUnreferencedBackgrounds`.
+5. Світ: bake в одній транзакції оновлює `terrain_art` і `WorldMap` (`imageUrl`/`width`/`height`), Pusher-подія. Aspect зберігається, маркери не зсуваються.
+6. Роути: `app/api/campaigns/[id]/world/maps/[mapId]/terrain[/bake]` і `.../maps/[mapId]/terrain[/bake]` (бій). Чужа кампанія → 403/404 (`loadOwned`); URL масок і запеченого мусять бути зі сховища кампанії.
+7. Клієнт: `lib/api/terrain.ts`, хуки `lib/hooks/terrain/` (`terrainKeys`, `useTerrainScene`, `useTerrainMasks`, `useTerrainSave`, `useTerrainBake`, `useTerrainEditor`). Save чистить кеш масок за збереженими URL і скидає `dirtyMasks`; успішний non-stale bake інвалідує запити карт бою/світу.
+
+## Маски: DM-only, PNG без premultiply
+
+Маски вантажаться лише в редакторі ДМ і **ніколи не віддаються гравцям**; гравці отримують запечену WebP і `anim_url` (≤ 512 px, `ANIM_MASK_MAX_PX`). Маска — RGBA PNG **без** премультиплікації альфи (канал = окремий матеріал, альфа теж дані). Canvas `toBlob`/`drawImage` премультиплікує й калічить низькі значення, тому в `lib/utils/canvas/terrain/png.ts` свої `encodeMaskPng`/`decodeMaskPng` (без canvas; декодер пише в звичайний `Uint8Array`), а `loadMaskSet` у `load-masks.ts` ними і читає. `image/png` додано до `WORLD_MAP_UPLOAD_TYPES` (для всіх світових аплоадів, див. відкладене).
+
+## Рендерер і запікання
+
+`lib/utils/canvas/terrain/`: `gl.ts` (WebGL2, `getGl2` → `null` без підтримки: редактор показує `NoWebgl`, перегляд працює), `shaders.ts` (шар матеріалу з текстурою, краєм `none|soft|coast|rock`, тінню; штампи), `uniforms.ts` (`buildLayerUniforms`; шар без текстури маски пропускається), `renderer.ts` (`createTerrainRenderer`; `dispose` не викликає `loseContext`, StrictMode-безпечно), `bake.ts`.
+
+`bakeTerrainImage({ renderer, scene, masks, steps })`: `renderer.setScene(scene)` + оновлення масок → рендер у розмірі кроку → WebP (`encodeWebp`) → якщо більше ліміту, наступний крок. Кроки — чиста `bakeSteps` (`lib/utils/terrain/bake-size.ts`): світ — довга грань 4096/3072/2048 і ≤ 16 Мпкс (`WORLD_MAP_*`); бій — `bakeCellPx` з кроком ×0.75 до `BAKE.minCellPx` (32), ліміт `BAKE.maxBytes` 8 МБ. Усі кроки завеликі → `TerrainBakeTooLarge`. Текстури й штампи вантажаться в рендерер до запікання (штампи за шляхом варіанта, розмір натуральний × `s`, якір — низ по центру). Розмір маски: бій = розмір сцени, інакше довга грань 1024 (`defaultMaskSize`).
+
+## Механіка бою
+
+`deriveTerrainMechanics` (`lib/utils/terrain/mechanics.ts`) — єдиний шлях з масок у механіку; покриття клітинки — `cellCoverage` (середнє каналу по клітинці). Правила:
+
+- матеріал із покриттям **> 50 %** дає свої прапорці; рівно 50 % або немає більшості → `base`;
+- `cellOverrides` ДМ мають пріоритет (`'none'` = без механіки); ключі клітинок `x:y`;
+- `blocks` → `blocked`, `blocksSight` → `sightBlocked`; `difficult`/`obscured`/`cover`/`damage` → `TerrainCell` у `map.terrain`;
+- `kind`: `difficult` → `'difficult'`, `damage` → `'hazard'`, лише `obscured`/`cover` → `'feature'`; тултіп — ключі `battle.map.featureTitle.*`;
+- похідні клітинки мають `origin: 'art'`; пересохранення замінює лише їх, ручні клітинки (`prevTerrain`) виграють; результат зливається з `deriveMechanics` і пишеться `saveMapTx`. Схема `lib/schemas/battles.ts` приймає `feature`, `origin`, `cover`.
+
+## Порядок малювання (I8)
+
+Пензель матеріалу (`lib/utils/terrain/mask/brush.ts`, режим paint) додає суму до каналу матеріалу **і віднімає її з каналів із більшим індексом** у тому ж дабі: намальований матеріал стає видимим, а нижчі канали лишаються підкладкою. Тому `useTerrainEditor.paintAt` знімає знімок і бруднить усі маски від намальованої й вище. Стирання чіпає лише свій канал. Undo/redo — тайлові діфи (`mask/tiles.ts`, `TILE = 64`) у `createHistory` з бюджетом 64 МБ.
+
+## Контракт монтування редактора
+
+`TerrainEditor` (`components/terrain/editor/`) приймає `owner?`, `mode`, `initialScene`, `initialMasks?`, `mount?: TerrainEditorMount`, `onClose`. Режими розширюють його лише через `mount`, ядро не патчать:
+
+- `extraTools[].onPointer(phase, point, api)`, `panels`, `toolbarExtras` (вузол або render-функція) отримують `TerrainEditorApi`: актуальна `scene`, `maskSet`, активний `tool`, `updateScene(patch, { undoable? })` (за замовчуванням пише крок undo);
+- `battleSave({ scene, masks, coverage })` викликається під час збереження й будує `BattleMapSaveInput` зі **свіжої** `mapVersion` (bake її збільшує);
+- `ensureOwner(): Promise<TerrainOwnerRef>` створює карту при першому збереженні, якщо `owner` не передано;
+- `onSaved(record)` — після кожного успішного збереження, до запікання; `onClose` — лише після запікання.
+
+Стан до монтування на живу сторінку: ядро ніде не змонтоване (див. відкладене).
+
+## Межі файлів для частин 2–5
+
+Частини 2–4 **не змінюють** спільні файли ядра (`types/terrain.ts`, `lib/utils/terrain/{scene,mask,mechanics}`, рендерер); потрібна зміна — окремий коміт `core:` у `feat/terrain-painter`.
+
+| Що | Де |
+|---|---|
+| Набір матеріалів режиму | `lib/constants/terrain/materials/{world,location,battle}.ts` |
+| Генератор | `lib/utils/terrain/generate/<mode>/` |
+| UI режиму | `components/terrain/<mode>/` |
+| i18n | `terrain.<mode>.*` у `messages/*/terrain.json` |
+| Асети (частина 5) | штампи `public/assets/terrain/`, маніфест `stampManifestSchema` (`lib/schemas/terrain.ts`), `STAMP_DATA` |
+
+## Відкладене
+
+- **Аплоад PNG:** `image/png` дозволено для всіх світових аплоадів; у частині 2 звузити до масок (+ конфіг mime бакета).
+- **Штампи бою → `blocked`/`sightBlocked`:** поки не живлять механіку, частина 3.
+- **Route-scope allowlist** для невикористаного namespace `terrain` у i18n — прибрати, коли редактор змонтовано.
+- **Міграція** написана вручну (локальна БД дрейфувала) — перед пушем у `main` один раз прогнати на чистій БД.
+- **StrictMode:** життєвий цикл рендерера перевірено побудовою, тест подвійний виклик ефекту не відтворив — підтвердити наживо в dev (частина 2).
+- GL наживо не запускався: рендер, шейдери й швидкодія масок 1024 px × 4 шари перевіряються в частині 2.
+- Штампи: `STAMP_DATA` порожній до частини 5; рішення щодо відбору — `docs/research/terrain-painter-spike/stamp-decisions.md`.

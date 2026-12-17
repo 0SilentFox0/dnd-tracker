@@ -28,5 +28,6 @@ Details that used to live in `CLAUDE.md`. Read the file of the subsystem you are
 | [ops.md](ops.md) | Ops: метрики й таблиці `ops_*`, буфер/flush, колектор `/api/ops/collect`, правила алертів і стани, watchdog, адаптери провайдерів, нотифікатори, env і чекліст власника |
 | [admin.md](admin.md) | Адмін-панель `/admin`: таблиці `user_access`/`user_activity_days`/`account_deletions`/`admin_actions` і ретеншн, збір активності в proxy, API, дії бан/видалення та ліміт JWT, фолбек `auth`-схеми, env `ADMIN_HASH_SECRET` |
 | [billing.md](billing.md) | Підписки Stripe Free/Hero/Legend: ліміти й функції в `lib/constants/plans.ts`, checkout/portal/вебхук, точки застосування на сервері, upsell на клієнті, env і локальна перевірка |
+| [terrain.md](terrain.md) | Terrain painter: формат сцени й слоти масок, `terrain_art`, збереження/запікання, механіка бою з масок, контракт монтування редактора |
 
 The folder-by-folder overview (in Ukrainian) is `ARCHITECTURE.md` in the repo root. When a subsystem changes, update its file here in the same branch.
