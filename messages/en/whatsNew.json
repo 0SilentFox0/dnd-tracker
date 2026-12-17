@@ -1,4 +1,8 @@
 {
+  "2026-12-17-game-session": {
+    "title": "Game sessions",
+    "body": "Start a game session from the dashboard and end it when you finish. You get an automatic summary of battles, heroes, loot, travel and quests, plus an optional AI retelling."
+  },
   "2026-12-16-music-library": {
     "title": "New music library",
     "body": "Tracks have categories, a favourites star and campaign playlists. The catalog has a category rail on the left and track cards; the add menu covers a file or a YouTube link."

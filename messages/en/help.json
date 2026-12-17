@@ -148,6 +148,30 @@
       }
     }
   },
+  "dm-game-session": {
+    "title": "Game session",
+    "summary": "Start and end a session and read the automatic summary.",
+    "sections": {
+      "s0": {
+        "heading": "What it is",
+        "b0": "A game session marks one evening of play. While it is live, players see a pill on the dashboard and get a notice when it starts."
+      },
+      "s1": {
+        "heading": "Starting and ending",
+        "b0": "Start it from the dashboard button. Ending is manual, happens when you start another session, or after 15 minutes without activity.",
+        "b1": {
+          "i0": "Press the button again to end the session.",
+          "i1": "If you forget, it ends by itself after 15 idle minutes and is marked as ended automatically.",
+          "i2": "Starting a new session ends the previous one."
+        }
+      },
+      "s2": {
+        "heading": "The summary",
+        "b0": "Every ended session stores a summary built from what actually happened: battles, hero progress, loot, travel, quests and scenes.",
+        "b1": "The AI retelling is optional and needs an AI key on the Hero plan or higher. It uses only the summary and your campaign instructions, and running it again replaces the text."
+      }
+    }
+  },
   "dm-scenario-show": {
     "title": "Scenario and show",
     "summary": "The campaign manuscript, slides for players and the curtain.",
