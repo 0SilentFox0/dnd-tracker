@@ -1,4 +1,5 @@
 export { terrainKeys } from './keys';
+export { useBattleTerrainSave } from './useBattleTerrainSave';
 export { useTerrainBake } from './useTerrainBake';
 export {
     type CoreTerrainTool,
