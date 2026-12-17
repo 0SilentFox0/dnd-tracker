@@ -77,21 +77,40 @@ describe('ShowControlRail', () => {
         expect(screen.queryByTestId('deck-strip')).toBeNull();
     });
 
-    it('renders the soundboard in the sounds disclosure', () => {
+    it('switches world, music and sounds as tabs, not disclosures', () => {
         mount('rail');
 
-        expect(screen.getByText('rail.sounds')).toBeTruthy();
+        expect(
+            screen.getAllByRole('tab').map((tab) => tab.textContent)
+        ).toEqual(['rail.world', 'rail.music', 'rail.sounds']);
+        expect(screen.queryByTestId('soundboard')).toBeNull();
+
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'rail.sounds' }));
+
         expect(screen.getByTestId('soundboard')).toBeTruthy();
+    });
+
+    it('opens on the world tab when the world map is on screen', () => {
+        render(
+            <ShowControlRail
+                campaignId="c1"
+                show={{ ...show, world: {} } as unknown as ShowState}
+                control={control}
+                layout="rail"
+            />
+        );
+
+        expect(
+            screen.getByRole('tab', { name: 'rail.world' }).dataset.state
+        ).toBe('active');
     });
 
     it('starts with the now-playing row and keeps an inline music dock without video', () => {
         const { container } = mount('rail');
 
-        expect(container.firstElementChild?.firstElementChild).toBe(
-            screen.getByTestId('now-playing')
-        );
-
-        fireEvent.click(screen.getByText('rail.music'));
+        expect(
+            container.firstElementChild?.firstElementChild?.firstElementChild
+        ).toBe(screen.getByTestId('now-playing'));
 
         const dock = screen.getByTestId('audio-dock');
 

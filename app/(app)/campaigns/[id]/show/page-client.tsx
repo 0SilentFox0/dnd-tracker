@@ -171,7 +171,7 @@ export function ShowPageClient({
                             'flex min-h-0 flex-col self-stretch'
                         )}
                     >
-                        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                        <div className="min-h-0 flex-1 p-3">
                             <ShowControlRail
                                 campaignId={campaignId}
                                 show={show}

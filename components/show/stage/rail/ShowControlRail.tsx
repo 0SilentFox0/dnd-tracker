@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ShowNowCard } from './ShowNowCard';
@@ -7,13 +8,16 @@ import { ShowNowPlaying } from './ShowNowPlaying';
 
 import './show-console.css';
 import { AudioDock } from '@/components/audio/AudioDock';
+import { HudTabs } from '@/components/hud/form';
 import { ShowLayerPanel } from '@/components/show/stage/live/ShowLayerPanel';
 import { ShowDeckStrip } from '@/components/show/stage/ShowDeckStrip';
 import { ShowWorldControls } from '@/components/show/world/ShowWorldControls';
 import { SoundboardPanel } from '@/components/soundboard/SoundboardPanel';
-import { Disclosure } from '@/components/ui/disclosure';
 import { type LayerPanelModel, type ShowControl, useDeck } from '@/lib/hooks/show';
+import { cn } from '@/lib/utils';
 import type { ShowState } from '@/types/show';
+
+type RailTab = 'world' | 'music' | 'sounds';
 
 export function ShowControlRail({
     campaignId,
@@ -40,39 +44,72 @@ export function ShowControlRail({
         ? show?.slide?.layers?.filter((l) => on.has(l.id))
         : show?.slide?.layers;
 
+    const [tab, setTab] = useState<RailTab>(show?.world ? 'world' : 'music');
+
     return (
-        <div className="min-w-0 space-y-4">
-            <ShowNowPlaying />
-            <ShowNowCard show={show} deck={deck ?? null} layers={layers} />
-            {live && <ShowLayerPanel panel={live} />}
-            {(layout === 'sheet' || !show?.deckId) && (
-                <ShowDeckStrip
-                    campaignId={campaignId}
-                    show={show}
-                    control={control}
-                    orientation={layout === 'sheet' ? 'grid' : 'row'}
-                />
+        <div
+            className={cn(
+                'flex min-w-0 flex-col gap-4',
+                layout === 'rail' && 'h-full min-h-0'
             )}
-            <Disclosure summary={t('rail.world')} defaultOpen={!!show?.world}>
-                <ShowWorldControls
-                    campaignId={campaignId}
-                    show={show}
-                    control={control}
-                />
-            </Disclosure>
-            <Disclosure summary={t('rail.music')}>
-                <div className="w-full pb-2 [&>div]:w-full">
-                    {/* the chrome's hidden dock owns the YouTube player */}
-                    <AudioDock placement="inline" video={false} />
-                </div>
-            </Disclosure>
-            <Disclosure summary={t('rail.sounds')}>
-                <SoundboardPanel
-                    campaignId={campaignId}
-                    collapsible={false}
-                    refetchOnMount={false}
-                />
-            </Disclosure>
+        >
+            <div
+                className={cn(
+                    'flex shrink-0 flex-col gap-4',
+                    layout === 'rail' && 'max-h-[60%] overflow-y-auto'
+                )}
+            >
+                <ShowNowPlaying />
+                <ShowNowCard show={show} deck={deck ?? null} layers={layers} />
+                {live && <ShowLayerPanel panel={live} />}
+                {(layout === 'sheet' || !show?.deckId) && (
+                    <ShowDeckStrip
+                        campaignId={campaignId}
+                        show={show}
+                        control={control}
+                        orientation={layout === 'sheet' ? 'grid' : 'row'}
+                    />
+                )}
+            </div>
+            <HudTabs
+                value={tab}
+                onValueChange={setTab}
+                styles={{ variant: 'line', fill: layout === 'rail' }}
+                tabs={[
+                    {
+                        id: 'world',
+                        label: t('rail.world'),
+                        content: (
+                            <ShowWorldControls
+                                campaignId={campaignId}
+                                show={show}
+                                control={control}
+                            />
+                        ),
+                    },
+                    {
+                        id: 'music',
+                        label: t('rail.music'),
+                        content: (
+                            <div className="w-full [&>div]:w-full">
+                                {/* the chrome's hidden dock owns the YouTube player */}
+                                <AudioDock placement="inline" video={false} />
+                            </div>
+                        ),
+                    },
+                    {
+                        id: 'sounds',
+                        label: t('rail.sounds'),
+                        content: (
+                            <SoundboardPanel
+                                campaignId={campaignId}
+                                collapsible={false}
+                                refetchOnMount={false}
+                            />
+                        ),
+                    },
+                ]}
+            />
         </div>
     );
 }

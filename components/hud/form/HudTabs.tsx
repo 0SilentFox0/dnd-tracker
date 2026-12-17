@@ -21,6 +21,8 @@ export interface HudTab<T extends string = string> {
     content: ReactNode;
     invalid?: boolean;
     icon?: ReactNode;
+    /** Native tooltip; needed when the label is visually hidden next to an icon */
+    hint?: string;
     badge?: ReactNode;
     wide?: boolean;
     group?: string;
@@ -32,6 +34,8 @@ export interface HudTabsStyles {
     content?: string;
     trigger?: string;
     variant?: 'default' | 'sheet' | 'rail' | 'panel' | 'line';
+    /** Tabs fill a flex column parent; the active panel scrolls instead of the page */
+    fill?: boolean;
     rail?: { from?: 'lg' | 'xl'; mobile?: 'row' | 'list' };
 }
 
@@ -125,6 +129,7 @@ export function HudTabs<T extends string>({
     return (
         <Tabs
             data-slot="hud-tabs"
+            className={cn(styles.fill && 'flex min-h-0 flex-1 flex-col')}
             value={value}
             onValueChange={(v) => onValueChange(v as T)}
             orientation={vertical ? 'vertical' : 'horizontal'}
@@ -203,7 +208,7 @@ export function HudTabs<T extends string>({
             ) : (
                 <div
                     className={cn(
-                        line ? 'border-b border-hud-rule' : 'sticky z-20',
+                        line ? 'shrink-0 border-b border-hud-rule' : 'sticky z-20',
                         line
                             ? null
                             : sheet
@@ -233,6 +238,7 @@ export function HudTabs<T extends string>({
                                 <TabsTrigger
                                     key={tab.id}
                                     value={tab.id}
+                                    title={tab.hint}
                                     className={cn(
                                         'hud-sc min-w-fit text-base text-hud-muted',
                                         line
@@ -242,6 +248,14 @@ export function HudTabs<T extends string>({
                                         styles.trigger
                                     )}
                                 >
+                                    {tab.icon && (
+                                        <span
+                                            aria-hidden
+                                            className="inline-flex shrink-0 [&>svg]:size-[18px]"
+                                        >
+                                            {tab.icon}
+                                        </span>
+                                    )}
                                     {tab.label}
                                     {tab.badge != null && (
                                         <Badge>{tab.badge}</Badge>
@@ -262,7 +276,10 @@ export function HudTabs<T extends string>({
             <div
                 ref={panels}
                 data-slot="hud-tabs-panels"
-                className={cn(sheet && 'min-h-[55svh]')}
+                className={cn(
+                    sheet && 'min-h-[55svh]',
+                    styles.fill && 'min-h-0 flex-1 overflow-y-auto'
+                )}
                 {...(sheet ? swipe : {})}
             >
                 {tabs.map((tab) => (
