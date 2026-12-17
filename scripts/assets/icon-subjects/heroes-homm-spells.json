@@ -1,0 +1,246 @@
+{
+  "armageddon": {
+    "palette": "fire",
+    "subject": "a crimson sky raining blazing fireballs and meteors on a scorched burning battlefield, a lone caster with raised arms in the centre of the inferno"
+  },
+  "avatar": {
+    "palette": "necrotic",
+    "subject": "a faceless towering figure of shadow and pale light in a tattered hooded cloak with a scythe, glowing green eyes in the void of the hood, appearing from rippling air"
+  },
+  "battlecry": {
+    "palette": "nature",
+    "subject": "an armoured orc warlord with exactly two arms, a single sword raised high in his right hand about to strike the round shield on his left arm, mouth open in a roar, a shockwave of dust rippling the cloaks of the warriors behind him, torn banners and cracked stone"
+  },
+  "berserk": {
+    "palette": "psychic",
+    "subject": "an enraged armoured warrior roaring with bloodshot eyes swinging an axe, red mist, broken shields around him"
+  },
+  "blindness": {
+    "palette": "necrotic",
+    "subject": "a hooded skull with black smoke pouring from its empty eye sockets over a dark cloak, a dim candle flame, cracked stone"
+  },
+  "call-of-blood": {
+    "palette": "fire",
+    "subject": "blood-red magic swirling around a cracked gravestone in a dark graveyard, red mist and dripping blood on broken stone, ravens on the ground"
+  },
+  "call-of-the-beast": {
+    "palette": "fire",
+    "subject": "a column of flame rising from a handful of embers as a fiery phoenix with outstretched burning wings bursts forth, golden-orange sparks"
+  },
+  "chain-lightning": {
+    "palette": "lightning",
+    "subject": "a lightning mage in a hooded cloak and steel gauntlets, both hands raised, a fork of lightning leaping from his gauntlets through three armoured enemy soldiers in turn, steel helmets glowing white-hot, wet cracked stone and steaming puddles at their feet, sparks and smoke"
+  },
+  "circle-of-winter": {
+    "palette": "cold",
+    "subject": "an expanding ring of ice crystals and frost on the ground spreading outward from a centre, white mist, snowflakes, glittering pale blue light"
+  },
+  "cleansing": {
+    "palette": "healing",
+    "subject": "a clear glowing stream of water flowing from an old stone fountain into a mossy basin, light sparkling on the surface, wet cracked stone around it"
+  },
+  "confusion": {
+    "palette": "enchantment",
+    "subject": "a dazed armoured soldier turning in circles in swirling pink smoke, his sword dropped on cracked stone, spiralling smoke trails"
+  },
+  "curse-of-the-netherworld": {
+    "palette": "necrotic",
+    "subject": "a cursed grave mound split open with green ghostly mist rising, skulls and bones half buried in cracked earth, a dead tree behind"
+  },
+  "deep-freeze": {
+    "palette": "cold",
+    "subject": "a hooded figure frozen inside a thick block of translucent blue ice, frost crystals spreading, wide staring eyes, cold white mist"
+  },
+  "divine-retribution": {
+    "palette": "radiant",
+    "subject": "a pillar of holy light striking down onto a stone altar in a ruined chapel, scorched cracked floor, drifting embers"
+  },
+  "divine-strength": {
+    "palette": "radiant",
+    "subject": "a glowing golden halo above a raised sword that leaves a bright trailing arc of golden light, drifting incense smoke and sparkles"
+  },
+  "earthquake": {
+    "palette": "earth",
+    "subject": "the ground splitting open in a huge chasm across a ruined courtyard, collapsing towers and falling rocks, dust clouds"
+  },
+  "eldritch-arrow": {
+    "palette": "force",
+    "subject": "a violet-flaming arrow flying straight through a dark void with a trail of sparks, bursting in a star of embers on impact, purple-blue glow"
+  },
+  "entangle": {
+    "palette": "nature",
+    "subject": "tall grass stalks twisting into a dense wiry net across a battlefield, trapping boots, green and brown tones with a faint green glow"
+  },
+  "eternal-light": {
+    "palette": "healing",
+    "subject": "a radiant sun orb floating above a weathered stone altar, golden rays cutting through dust, ancient pillars around"
+  },
+  "evasion": {
+    "palette": "abjuration",
+    "subject": "a hooded archer leaping aside as an arrow whistles past, motion blur, forest dust, a strung longbow in his hand"
+  },
+  "fear-my-roar": {
+    "palette": "necrotic",
+    "subject": "a huge roaring beast maw with a shockwave of sound blowing back dust and a tiny frightened warrior silhouette in front of it, cracked ground"
+  },
+  "fire-wall": {
+    "palette": "fire",
+    "subject": "a tall roaring wall of fire rising from the ground across the picture, bright yellow-orange flames, black smoke and flying sparks"
+  },
+  "fireball": {
+    "palette": "fire",
+    "subject": "a huge ball of molten fire hurled across a ruined battlefield, its trail scorching and cracking the earth, burning planks, melted armour and flying embers in the foreground, an enemy shield blackening in the blast"
+  },
+  "forest-rebirth": {
+    "palette": "nature",
+    "subject": "young green shoots sprouting over a fallen warrior's silhouette and blossoming into flowers, soft petals and leaves rising upward"
+  },
+  "forest-spirit": {
+    "palette": "healing",
+    "subject": "a translucent ghostly stag with glowing antlers full of fireflies, standing in a forest glade, soft warm gold-green healing breath mist"
+  },
+  "frailty": {
+    "palette": "necrotic",
+    "subject": "an old rusty sword standing in cracked earth, flaking and splitting into fragments of metal dust, grey fading light"
+  },
+  "haste": {
+    "palette": "transmutation",
+    "subject": "a swirl of white feathers wrapping around a winged boot, motion streaks and wind lines, light emerald glow, sense of speed"
+  },
+  "healing-wave": {
+    "palette": "healing",
+    "subject": "a wounded knight kneeling on mossy stone as a wave of glowing green light washes over him, closing a gash in his armour, flower petals and leaves swirling around his cuirass, rain-dark ground below"
+  },
+  "healing-word": {
+    "palette": "healing",
+    "subject": "green healing leaves and golden light swirling around a wounded knight sitting against a ruined wall, closing wounds in his armour, soft rain"
+  },
+  "hordes-anger": {
+    "palette": "fire",
+    "subject": "a gigantic translucent clenched fist made of a crowd of orc silhouettes slamming down on a single enemy, red-orange shockwave"
+  },
+  "ice-bolt": {
+    "palette": "cold",
+    "subject": "a long frozen ice spear flying across a frozen battlefield, trailing frost and snow, cracked ice and frozen banners below"
+  },
+  "implosion": {
+    "palette": "force",
+    "subject": "a tall stone tower collapsing inward into a dark swirling vortex, bricks and debris pulled toward the centre, dust"
+  },
+  "lightning-bolt": {
+    "palette": "lightning",
+    "subject": "a single jagged violet-white lightning bolt splitting a dark sky and striking down with a bright flash, crackling branching arcs and smoke"
+  },
+  "magic-immunity": {
+    "palette": "abjuration",
+    "subject": "a crystal sphere with rainbow ripples enclosing a standing silhouette, magic bolts shattering against its surface into sparkling dust, silver-blue glow"
+  },
+  "meteor-shower": {
+    "palette": "fire",
+    "subject": "blazing rock meteors with long fiery tails falling toward a dark ground with craters smoking, shower of embers, red-orange glow"
+  },
+  "moonbeam": {
+    "palette": "radiant",
+    "subject": "a single silver moonbeam column from a full moon pinning a small target circle on the ground, cold shimmering white-silver light, dark night"
+  },
+  "nature-storm": {
+    "palette": "lightning",
+    "subject": "a black stormy sky with violent winds breaking trees, repeated lightning bolts striking enemy lines, torrential rain, deep blue and violet light"
+  },
+  "plague": {
+    "palette": "poison",
+    "subject": "a sickly green plague cloud rolling over a ruined village, rotting thatch roofs and dead crops, flies, no figures"
+  },
+  "puppet-master": {
+    "palette": "psychic",
+    "subject": "a wooden puppet hanging from glowing magenta strings in a dark theatre, carved wooden face and joints, dusty stage and torn curtains"
+  },
+  "rallying-cry": {
+    "palette": "radiant",
+    "subject": "an orc chieftain blowing a large war horn at the head of a charging warband, torn banners, dust and torchlight"
+  },
+  "regeneration": {
+    "palette": "healing",
+    "subject": "a wounded knight kneeling as glowing green flesh knits over a gash in his side, golden threads of light, torn armour"
+  },
+  "resurrection": {
+    "palette": "healing",
+    "subject": "a skeletal hand and half-rebuilt warrior rising from broken tomb stones as radiant golden light pours through cracks in the ground, ribs reknitting with glowing flesh, rubble, dust and drifting ash"
+  },
+  "righteous-might": {
+    "palette": "radiant",
+    "subject": "the silhouette of a warrior growing in golden light with faint wings of an unseen angel spreading behind, glowing muscular arm, clear steel-blue eyes"
+  },
+  "roots": {
+    "palette": "nature",
+    "subject": "gnarled brown roots bursting from the ground and twisting around a pair of ankles and knees, damp soil and moss, green glow"
+  },
+  "slow": {
+    "palette": "transmutation",
+    "subject": "a large hourglass wrapped in green tendrils of time on a stone ledge, sand falling slowly in glowing threads, cracked clock fragments around"
+  },
+  "sorrow": {
+    "palette": "psychic",
+    "subject": "a weeping stone statue of a mourning woman in a rainy ruined garden, tears running down the stone, blue-grey light"
+  },
+  "stone-spikes": {
+    "palette": "earth",
+    "subject": "sharp stone spikes erupting from cracked ground like giant fangs, flying rock fragments and dust clouds, brown-grey with amber highlights"
+  },
+  "stoneskin": {
+    "palette": "earth",
+    "subject": "an armoured warrior with his plate armour turning into grey rough stone, cracks of granite spreading over the steel, dust falling"
+  },
+  "suffering": {
+    "palette": "psychic",
+    "subject": "a rusty sword driven through a bleeding magenta heart lying on a stone altar, dark blood dripping over cracked stone"
+  },
+  "summon-air-elemental": {
+    "palette": "conjuration",
+    "subject": "a translucent humanoid vortex of wind with lightning flashes within, swirling dust, outstretched caster's hand, amber and pale blue glow"
+  },
+  "summon-chosen-elemental": {
+    "palette": "conjuration",
+    "subject": "four stone masks of fire, water, air and earth set around a burning bowl on a carved altar, one mask glowing brighter, embers and mist"
+  },
+  "summon-earth-elemental": {
+    "palette": "conjuration",
+    "subject": "a huge boulder-like giant rising from cracked ground, eyes of glowing hot stone, dust and pebbles, outstretched caster's hand, amber glow"
+  },
+  "summon-fire-elemental": {
+    "palette": "conjuration",
+    "subject": "a towering fire elemental rising from a lava river, body of burning rock and flames, molten cracked ground, sparks"
+  },
+  "summon-water-elemental": {
+    "palette": "conjuration",
+    "subject": "a towering water elemental rising out of a stormy sea, a body of translucent waves and foam with glowing eyes, spray and rocks"
+  },
+  "teleportation": {
+    "palette": "conjuration",
+    "subject": "a silhouette dissolving into a column of golden sparks that re-form elsewhere, two portals of light linked by a trail of sparkles"
+  },
+  "thorny-vines": {
+    "palette": "nature",
+    "subject": "thorny vines coiling around the legs of a trapped bandit in a dark forest, long barbs, glowing green roots, moss"
+  },
+  "vampirism": {
+    "palette": "necrotic",
+    "subject": "a pair of sharp fangs dripping blood with wisps of red mist flowing back into the mouth, a pale lower face in shadow, dark crimson and sickly green glow"
+  },
+  "wasp-swarm": {
+    "palette": "poison",
+    "subject": "a swarm of giant wasps pouring out of a grey paper nest hanging on a dead tree, translucent wings, amber stingers, dusk light"
+  },
+  "weakness": {
+    "palette": "necrotic",
+    "subject": "a snapped steel sword lying on bare cracked stone, its blade rusting and crumbling, grey sickly light"
+  },
+  "word-of-light": {
+    "palette": "radiant",
+    "subject": "a white-gold shockwave of holy light radiating from a speaking mouth like ringing bells, dark creatures burning away, sparkles and rays"
+  },
+  "word-of-the-chief": {
+    "palette": "fire",
+    "subject": "an orc chieftain pointing commandingly at the enemy line, a red war banner behind him, dust and torn flags, his warriors lunging forward"
+  }
+}
