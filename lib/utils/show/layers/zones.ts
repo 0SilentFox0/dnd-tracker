@@ -94,3 +94,50 @@ export function zoneClipPath(zone: Zone): string {
 
 export const layerZone = (l: SlideLayer): Zone | undefined =>
     l.type === 'effect' || l.type === 'reveal' ? l.zone : undefined;
+
+const EDGE = 0.002;
+
+// Coordinates on a frame edge are pushed out by `bleed` px so a feathered mask never fades at the frame border.
+export function zoneSvgPath(
+    zone: Zone,
+    size: { w: number; h: number },
+    bleed = 0
+): string {
+    const px = (v: number, len: number) => {
+        const out = v <= EDGE ? -bleed : v >= 1 - EDGE ? len + bleed : v * len;
+
+        return String(Math.round(out * 10) / 10);
+    };
+
+    const X = (v: number) => px(v, size.w);
+
+    const Y = (v: number) => px(v, size.h);
+
+    if (zone.shape === 'poly') {
+        const pts: string[] = [];
+
+        for (let i = 0; i < zone.pts.length; i += 2)
+            pts.push(`${X(zone.pts[i])} ${Y(zone.pts[i + 1])}`);
+
+        return `M${pts.join(' L')} Z`;
+    }
+
+    const { x, y, w, h } = zone.box;
+
+    if (zone.shape === 'rect')
+        return `M${X(x)} ${Y(y)} H${X(x + w)} V${Y(y + h)} H${X(x)} Z`;
+
+    const n = (v: number) => String(Math.round(v * 10) / 10);
+
+    const rx = n((w * size.w) / 2);
+
+    const ry = n((h * size.h) / 2);
+
+    const cy = n((y + h / 2) * size.h);
+
+    const left = n(x * size.w);
+
+    const right = n((x + w) * size.w);
+
+    return `M${left} ${cy} A${rx} ${ry} 0 1 0 ${right} ${cy} A${rx} ${ry} 0 1 0 ${left} ${cy} Z`;
+}

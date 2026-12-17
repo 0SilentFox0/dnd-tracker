@@ -6,6 +6,7 @@ import {
     translateZone,
     zoneBounds,
     zoneClipPath,
+    zoneSvgPath,
 } from '@/lib/utils/show/layers/zones';
 import type { Zone } from '@/types/show-layers';
 
@@ -79,5 +80,43 @@ describe('layerZone', () => {
         expect(
             layerZone({ id: 'a', start: 'auto', type: 'drawing', shapes: [] })
         ).toBeUndefined();
+    });
+});
+
+describe('zoneSvgPath', () => {
+    const size = { w: 1000, h: 500 };
+
+    it('rect walks the box in frame px', () => {
+        const path = zoneSvgPath(
+            { shape: 'rect', box: { x: 0.1, y: 0.2, w: 0.5, h: 0.25 } },
+            size
+        );
+
+        expect(path.startsWith('M100 100')).toBe(true);
+        expect(path).toBe('M100 100 H600 V225 H100 Z');
+    });
+
+    it('ellipse is drawn with arcs', () => {
+        expect(zoneSvgPath(ellipse, size)).toContain('A');
+    });
+
+    it('poly with 3 points has 2 L and a Z', () => {
+        const path = zoneSvgPath(
+            { shape: 'poly', pts: [0.2, 0.2, 0.8, 0.2, 0.5, 0.9] },
+            size
+        );
+
+        expect(path.match(/L/g)).toHaveLength(2);
+        expect(path.endsWith('Z')).toBe(true);
+    });
+
+    it('edge coordinates bleed outside the frame', () => {
+        const path = zoneSvgPath(
+            { shape: 'rect', box: { x: 0, y: 0, w: 1, h: 1 } },
+            size,
+            20
+        );
+
+        expect(path).toBe('M-20 -20 H1020 V520 H-20 Z');
     });
 });

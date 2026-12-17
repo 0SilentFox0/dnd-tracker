@@ -76,6 +76,7 @@ export function SlideLayers({
                     layers={reveals}
                     editing={motion.editing}
                     exiting={motion.exiting}
+                    fx={motion.fx}
                 />
             )}
         </>

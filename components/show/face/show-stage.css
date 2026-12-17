@@ -113,6 +113,13 @@
       color-mix(in srgb, var(--stage-ink) 40%, var(--palette-art-shadow))
     );
 }
+@media (prefers-reduced-motion: no-preference) {
+  .show-reveal-drift { animation: show-reveal-drift 60s linear infinite alternate; }
+}
+@keyframes show-reveal-drift {
+  from { transform: translate(-8%, -3%); }
+  to { transform: translate(0, 0); }
+}
 .show-fx-flash {
   background: color-mix(in srgb, var(--stage-ink) 70%, transparent);
 }

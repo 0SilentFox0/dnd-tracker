@@ -135,7 +135,9 @@ describe('SlideLayers', () => {
         const order = Array.from(container.children).map(
             (c) =>
                 c.getAttribute('data-layer-id') ??
-                c.tagName.toLowerCase()
+                (c.hasAttribute('data-reveal-masks')
+                    ? c.firstElementChild?.getAttribute('data-layer-id')
+                    : c.tagName.toLowerCase())
         );
 
         expect(order).toEqual(['k1', 'i1', 'canvas', 'svg', 'r1']);
