@@ -7,6 +7,7 @@ import { ErrorState } from '@/components/common/states';
 import { CampaignRailFrame } from '@/components/layout/CampaignRailFrame';
 import { NotificationsHost } from '@/components/notifications/NotificationsHost';
 import { DemoTourCoordinator } from '@/components/onboarding/DemoTourCoordinator';
+import { GameSessionHost } from '@/components/sessions/GameSessionHost';
 import { getSessionUserId } from '@/lib/auth';
 import { CampaignRole, isDemoCopy } from '@/lib/constants/campaigns';
 import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
@@ -145,21 +146,30 @@ export default async function CampaignLayout({
 
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
-            {rail ? (
-                <CampaignRailFrame
-                    rail={rail}
-                    initialExpanded={
-                        (await cookies()).get(RAIL_EXPANDED_COOKIE)?.value === '1'
-                    }
-                >
-                    {content}
-                </CampaignRailFrame>
-            ) : (
-                content
-            )}
-            {!isCopy && (
-                <NotificationsHost campaignId={id} userId={userId} />
-            )}
+            <ExtendLocaleScope namespaces={['session']}>
+                {rail ? (
+                    <CampaignRailFrame
+                        rail={rail}
+                        initialExpanded={
+                            (await cookies()).get(RAIL_EXPANDED_COOKIE)
+                                ?.value === '1'
+                        }
+                    >
+                        {content}
+                    </CampaignRailFrame>
+                ) : (
+                    content
+                )}
+                {!isCopy && (
+                    <NotificationsHost campaignId={id} userId={userId} />
+                )}
+                {!isCopy && member && (
+                    <GameSessionHost
+                        campaignId={id}
+                        isDM={member.role === CampaignRole.DM}
+                    />
+                )}
+            </ExtendLocaleScope>
         </PrefetchedQuery>
     );
 }

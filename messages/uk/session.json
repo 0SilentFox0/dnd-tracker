@@ -1,7 +1,59 @@
 {
   "defaultName": "Сесія {n}",
   "errors": {
-    "start": "Не вдалося розпочати сесію",
+    "start": "Не вдалося почати сесію",
     "end": "Не вдалося завершити сесію"
+  },
+  "button": {
+    "start": "Почати ігрову сесію",
+    "live": "Сесія триває · {time}",
+    "end": "Завершити сесію",
+    "endTitle": "Завершити ігрову сесію?",
+    "endDescription": "Підсумок сесії буде збережено.",
+    "endConfirm": "Завершити сесію"
+  },
+  "notice": {
+    "started": "Ігрова сесія розпочалась",
+    "ended": "Ігрову сесію завершено",
+    "live": "Сесія триває",
+    "dismiss": "Сховати"
+  },
+  "card": {
+    "duration": "{hours} год {minutes} хв",
+    "durationMinutes": "{minutes} хв",
+    "battles": "Бої",
+    "victories": "Перемоги",
+    "downed": "Повалені",
+    "levelUps": "Нові рівні",
+    "quests": "Квести виконано"
+  },
+  "detail": {
+    "back": "До огляду кампанії",
+    "unavailable": "Підсумок недоступний",
+    "endedAuto": "Завершено автоматично",
+    "dmOnly": "Лише для ДМа",
+    "more": "і ще {count}",
+    "sections": {
+      "battles": "Бої",
+      "heroes": "Герої",
+      "loot": "Здобич",
+      "travel": "Подорож",
+      "quests": "Квести",
+      "scenes": "Сцени",
+      "ai": "Переказ"
+    },
+    "outcome": {
+      "victory": "Перемога",
+      "defeat": "Поразка",
+      "unfinished": "Не завершено"
+    },
+    "battleLine": "раундів: {rounds}",
+    "levelUps": "Нових рівнів: {count}",
+    "legs": "Переходів: {count}",
+    "rests": "Відпочинків: {count}",
+    "questCompleted": "Виконано",
+    "questProgress": "У процесі",
+    "retell": "Переказати з ШІ",
+    "retelling": "Переказую…"
   }
 }
