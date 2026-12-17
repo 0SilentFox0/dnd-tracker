@@ -12,7 +12,7 @@ import {
 const withNextIntl = createNextIntlPlugin('./lib/i18n/request.ts');
 
 export const PERMISSIONS_POLICY =
-    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()';
+    'camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()';
 
 export const SECURITY_HEADERS = [
     { key: 'Content-Security-Policy', value: ENFORCED_CSP },

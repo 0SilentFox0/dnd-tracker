@@ -64,7 +64,9 @@
       "aiAssistant": "AI assistant (your own key)",
       "aiImages": "AI image generation",
       "mcpTokens": "MCP API tokens",
-      "templatePublish": "Publish templates"
+      "templatePublish": "Publish templates",
+      "callVoice": "Voice call in sessions",
+      "callVideo": "Cameras in the call"
     }
   },
   "vat": "Prices include VAT. Only the DM pays; players always join for free.",
@@ -110,7 +112,9 @@
       "aiAssistant": "AI assistant (your own key)",
       "aiImages": "AI image generation",
       "mcpTokens": "MCP API tokens",
-      "templatePublish": "Publish templates"
+      "templatePublish": "Publish templates",
+      "callVoice": "Voice call in sessions",
+      "callVideo": "Cameras in the call"
     }
   }
 }

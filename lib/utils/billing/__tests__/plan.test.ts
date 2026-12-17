@@ -78,6 +78,11 @@ describe('limitsOf / hasFeature', () => {
         expect(hasFeature('hero', 'customDice')).toBe(true);
         expect(hasFeature('hero', 'aiImages')).toBe(false);
         expect(hasFeature('legend', 'templatePublish')).toBe(true);
+        expect(hasFeature('free', 'callVoice')).toBe(false);
+        expect(hasFeature('free', 'callVideo')).toBe(false);
+        expect(hasFeature('hero', 'callVoice')).toBe(true);
+        expect(hasFeature('hero', 'callVideo')).toBe(false);
+        expect(hasFeature('legend', 'callVideo')).toBe(true);
     });
 });
 
@@ -151,6 +156,17 @@ describe('resolveAccess', () => {
         expect(a.limits.players).toBe(UNLIMITED);
         expect(a.limits.worldMaps).toBe(PLAN_LIMITS.legend.worldMaps);
         expect(Object.values(a.features).every(Boolean)).toBe(true);
+    });
+
+    it('on: call features follow the plan', () => {
+        const hero = access({ mode: 'on', grant: grant('hero') });
+
+        expect(hero.features).toMatchObject({ callVoice: true, callVideo: false });
+        expect(access({ mode: 'on' }).features).toMatchObject({
+            callVoice: false,
+            callVideo: false,
+        });
+        expect(access().features).toMatchObject({ callVoice: true, callVideo: true });
     });
 
     it('off: admin keeps the unlimited campaigns bypass', () => {

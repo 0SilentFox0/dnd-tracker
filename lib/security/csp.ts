@@ -26,13 +26,29 @@ function mediaOrigin(): string {
     }
 }
 
+function callOrigins(): string {
+    try {
+        const raw = process.env.LIVEKIT_URL;
+
+        if (!raw) return '';
+        const { hostname } = new URL(raw);
+        const cloud = hostname.endsWith('.livekit.cloud')
+            ? ' https://*.livekit.cloud wss://*.livekit.cloud'
+            : '';
+
+        return ` https://${hostname} wss://${hostname}${cloud}`;
+    } catch {
+        return '';
+    }
+}
+
 const RESOURCES = [
     "default-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' https://*.supabase.co wss://*.supabase.co${mediaOrigin()} https://*.pusher.com wss://*.pusher.com`,
+    `connect-src 'self' https://*.supabase.co wss://*.supabase.co${mediaOrigin()} https://*.pusher.com wss://*.pusher.com${callOrigins()}`,
     "frame-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

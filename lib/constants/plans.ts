@@ -77,6 +77,8 @@ export const PLAN_FEATURE_KEYS = [
     'aiImages',
     'mcpTokens',
     'templatePublish',
+    'callVoice',
+    'callVideo',
 ] as const;
 
 export type PlanFeature = (typeof PLAN_FEATURE_KEYS)[number];
@@ -88,6 +90,8 @@ export const PLAN_FEATURES: Record<PlanId, Record<PlanFeature, boolean>> = {
         aiImages: false,
         mcpTokens: false,
         templatePublish: false,
+        callVoice: false,
+        callVideo: false,
     },
     hero: {
         customDice: true,
@@ -95,6 +99,8 @@ export const PLAN_FEATURES: Record<PlanId, Record<PlanFeature, boolean>> = {
         aiImages: false,
         mcpTokens: false,
         templatePublish: false,
+        callVoice: true,
+        callVideo: false,
     },
     legend: {
         customDice: true,
@@ -102,6 +108,8 @@ export const PLAN_FEATURES: Record<PlanId, Record<PlanFeature, boolean>> = {
         aiImages: true,
         mcpTokens: true,
         templatePublish: true,
+        callVoice: true,
+        callVideo: true,
     },
 };
 
@@ -111,6 +119,8 @@ export const OPEN_FEATURES: Record<PlanFeature, boolean> = {
     aiImages: true,
     mcpTokens: true,
     templatePublish: true,
+    callVoice: true,
+    callVideo: true,
 };
 
 export const TRIAL_PLAN: PaidPlanId = 'hero';
