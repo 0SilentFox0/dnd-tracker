@@ -445,7 +445,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.deleteVertexArray(stampVao);
         gl.deleteProgram(layerProg.program);
         gl.deleteProgram(stampProg.program);
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
 
     return {

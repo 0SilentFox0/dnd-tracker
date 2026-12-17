@@ -47,6 +47,7 @@ function lookUniform(id: string, style: TerrainScene['style'], z: number) {
     };
 }
 
+// Layers do not depend on saved mask URLs: the renderer skips layers whose mask texture is missing.
 export function buildLayerUniforms(scene: TerrainScene): LayerUniforms {
     const base = lookUniform(scene.base, scene.style, 0);
 
@@ -54,8 +55,6 @@ export function buildLayerUniforms(scene: TerrainScene): LayerUniforms {
 
     scene.materials.forEach((id, index) => {
         const slot = materialSlot(index);
-
-        if (slot.mask >= scene.masks.length) return;
 
         layers.push({
             ...lookUniform(id, scene.style, index + 1),

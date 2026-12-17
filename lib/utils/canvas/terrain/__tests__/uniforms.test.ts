@@ -43,10 +43,14 @@ describe('buildLayerUniforms', () => {
         expect(layers[0].palette).toHaveLength(9);
     });
 
-    it('yields base only when there are no masks', () => {
+    it('renders a layer for a material whose mask is not saved yet', () => {
         const { layers, base } = buildLayerUniforms(sceneWith(3, 0));
 
-        expect(layers).toEqual([]);
+        expect(layers).toHaveLength(3);
         expect(base.materialId).toBe(ids[0]);
+    });
+
+    it('yields base only when there are no painted materials', () => {
+        expect(buildLayerUniforms(sceneWith(0, 0)).layers).toEqual([]);
     });
 });

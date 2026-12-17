@@ -40,7 +40,7 @@ function encodeWebp(image: ImageData, quality: number): Promise<Blob> {
     return canvas.toBlob('image/webp', quality);
 }
 
-// The renderer must already hold the scene, textures and stamps; only masks are refreshed here.
+// Textures and stamps must already be loaded in the renderer; scene and masks are refreshed here.
 export async function bakeTerrainImage(input: BakeInput): Promise<BakeOutput> {
     const { renderer, scene, masks } = input;
 
@@ -52,6 +52,7 @@ export async function bakeTerrainImage(input: BakeInput): Promise<BakeOutput> {
 
     const quality = battle ? BAKE.quality : WORLD_MAP_UPLOAD_QUALITY;
 
+    renderer.setScene(scene, new Map());
     renderer.uploadMasks(masks);
 
     for (let i = 0; i < steps.length; i++) {
