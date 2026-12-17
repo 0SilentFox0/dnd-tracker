@@ -112,6 +112,7 @@ export function CampaignRailFrame({
             )}
             {!hidden && (
                 <aside
+                    data-side-rail
                     className={cn(
                         'print:hidden sticky hidden w-[var(--side-rail-w)] bg-hud-page shrink-0 overflow-x-hidden overflow-y-auto transition-[width] duration-[var(--motion-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:block',
                         'after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:w-px after:bg-hud-rule',

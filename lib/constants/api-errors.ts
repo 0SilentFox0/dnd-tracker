@@ -207,6 +207,7 @@ export const API_ERRORS = {
     DECK_CONFLICT: 'errors.deckConflict',
     DECK_SLIDES_LIMIT: 'errors.deckSlidesLimit',
     SLIDE_NOT_FOUND: 'errors.slideNotFound',
+    SLIDE_LAYER_NOT_FOUND: 'errors.slideLayerNotFound',
     SLIDE_FILE_INVALID: 'errors.slideFileInvalid',
     SLIDE_IMAGE_FAILED: 'errors.slideImageFailed',
     SHOW_DECK_EMPTY: 'errors.showDeckEmpty',

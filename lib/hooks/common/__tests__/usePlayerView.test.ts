@@ -142,4 +142,20 @@ describe('usePlayerView guard reveal', () => {
             document.documentElement.hasAttribute(PLAYER_VIEW_PENDING_ATTR)
         ).toBe(false);
     });
+
+    it('leaves the guard to the page when liftGuard is off (skeleton fallback)', () => {
+        window.sessionStorage.setItem('player-view:rv2', 'on');
+        document.documentElement.setAttribute(PLAYER_VIEW_PENDING_ATTR, '1');
+
+        const { result } = renderHook(() =>
+            usePlayerView({ kind: 'battle', id: 'rv2' }, { liftGuard: false })
+        );
+
+        expect(result.current.enabled).toBe(true);
+        expect(
+            document.documentElement.hasAttribute(PLAYER_VIEW_PENDING_ATTR)
+        ).toBe(true);
+
+        document.documentElement.removeAttribute(PLAYER_VIEW_PENDING_ATTR);
+    });
 });

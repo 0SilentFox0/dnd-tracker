@@ -936,3 +936,61 @@ describe('BattleAudioDock — збій YouTube-плеєра', () => {
         expect(container.querySelector('[data-youtube-player]')).not.toBeNull();
     });
 });
+
+describe('AudioDock — bar and hidden placements', () => {
+    const mountWith = (children: React.ReactNode, audio: BattleAudioState) =>
+        render(<BattleAudioProvider>{children}</BattleAudioProvider>, {
+            wrapper: fakeScene({ isDM: false, audio }).wrapper,
+        });
+
+    it('bar starts collapsed on wide screens and the chip toggles the panel', () => {
+        const { container, getByRole } = mountWith(
+            <AudioDock placement="bar" />,
+            fileState
+        );
+
+        const panel = () => container.querySelector('[data-audio-panel]');
+
+        expect(panel()?.getAttribute('data-audio-panel')).toBe('collapsed');
+        expect(getByRole('button', { name: 'music.player.unlock' })).toBeTruthy();
+
+        fireEvent.click(
+            getByRole('button', {
+                name: 'music.player.expand {"title":"Бій у таверні"}',
+            })
+        );
+
+        expect(panel()?.getAttribute('data-audio-panel')).toBe('open');
+
+        fireEvent.click(getByRole('button', { name: 'music.player.collapse' }));
+
+        expect(panel()?.getAttribute('data-audio-panel')).toBe('collapsed');
+    });
+
+    it('hidden hosts the only YouTube player when the visible dock opts out of video', () => {
+        const { container, getByRole } = mountWith(
+            <>
+                <AudioDock placement="bar" video={false} />
+                <AudioDock placement="hidden" />
+            </>,
+            ytState
+        );
+
+        fireEvent.click(getByRole('button', { name: 'music.player.unlock' }));
+
+        const players = container.querySelectorAll('[data-youtube-player]');
+
+        expect(players).toHaveLength(1);
+        expect(players[0].closest('[data-battle-audio]')?.getAttribute('data-battle-audio')).toBe('hidden');
+    });
+
+    it('inline dock without its own player and unlock shows neither a Video toggle nor an unlock button', () => {
+        const { queryByRole } = mountWith(
+            <AudioDock placement="inline" video={false} unlock={false} />,
+            ytState
+        );
+
+        expect(queryByRole('button', { name: 'music.player.video' })).toBeNull();
+        expect(queryByRole('button', { name: 'music.player.unlock' })).toBeNull();
+    });
+});

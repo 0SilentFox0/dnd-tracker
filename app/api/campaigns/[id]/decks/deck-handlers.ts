@@ -12,6 +12,7 @@ import {
     bindDeckRecord,
     createDeckRecord,
     deleteDeckRecord,
+    refreshShownDeck,
     saveDeckRecord,
 } from '@/lib/server/show/deck-operations';
 import {
@@ -33,12 +34,9 @@ import {
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
-import { removedSlideUrls } from '@/lib/utils/show/deck-files';
-import {
-    applyShowCommand,
-    refreshShowSlide,
-} from '@/lib/utils/show/show-command';
-import type { ShowState, Slide, SlideDeck } from '@/types/show';
+import { removedSlideUrls, slideImageUrls } from '@/lib/utils/show/deck-files';
+import { applyShowCommand } from '@/lib/utils/show/show-command';
+import type { ShowState, Slide } from '@/types/show';
 
 async function removeUnusedFiles(
     campaignId: string,
@@ -49,7 +47,7 @@ async function removeUnusedFiles(
     const removed = removedSlideUrls(
         slides.before,
         slides.remaining,
-        show?.slide?.imageUrl ? [show.slide.imageUrl] : []
+        slideImageUrls(show?.slide ? [show.slide] : [])
     );
 
     if (removed.length === 0) return;
@@ -59,23 +57,6 @@ async function removeUnusedFiles(
     const urls = removed.filter((url) => !elsewhere.has(url));
 
     if (urls.length > 0) await removeSlideFiles(campaignId, urls);
-}
-
-async function refreshShownDeck(
-    campaignId: string,
-    show: ShowState | null,
-    saved: SlideDeck,
-    before: Slide[]
-): Promise<ShowState | null> {
-    const next =
-        show && refreshShowSlide(show, saved, { before, now: Date.now() });
-
-    // a conflict with a DM command is harmless: the next switch picks a fresh deck
-    if (!next || !(await writeShowState(campaignId, show, next))) return show;
-
-    await publishShow(campaignId, next);
-
-    return next;
 }
 
 const END_SHOW_ATTEMPTS = 3;

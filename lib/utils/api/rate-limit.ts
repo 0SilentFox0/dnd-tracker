@@ -280,6 +280,8 @@ export const BATTLE_RATE_LIMITS = {
     plan: { limit: 10, windowSeconds: 10 },
     audio: { limit: 20, windowSeconds: 10 },
     show: { limit: 30, windowSeconds: 10 },
+    showLive: { limit: 60, windowSeconds: 10 },
+    showEphemeral: { limit: 90, windowSeconds: 10 },
     puzzle: { limit: 30, windowSeconds: 10 },
     nextTurn: { limit: 20, windowSeconds: 10 },
     participantPatch: { limit: 60, windowSeconds: 10 },

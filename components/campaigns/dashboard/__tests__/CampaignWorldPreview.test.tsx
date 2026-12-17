@@ -46,7 +46,7 @@ describe('CampaignWorldPreview', () => {
 
         expect(veiled.className).toContain('blur');
         expect(revealed.className).toContain('world-preview-revealed');
-        expect(revealed.getAttribute('style')).toContain('--reveal-mask');
+        expect(revealed.parentElement?.getAttribute('style')).toContain('--reveal-mask');
     });
 
     it('fogged map with nothing revealed is fully veiled', async () => {

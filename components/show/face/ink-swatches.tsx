@@ -1,0 +1,19 @@
+import type { GameIconProps } from '@/components/hud/icons/battle/game/types';
+import type { PaletteIcon } from '@/components/hud/icons/battle/palette';
+import { PaletteSvg } from '@/components/hud/icons/PaletteSvg';
+import { INK_COLORS } from '@/lib/constants/show';
+import { cn } from '@/lib/utils';
+import type { InkColor } from '@/types/show-layers';
+
+const swatch = (color: InkColor): PaletteIcon =>
+    function Swatch({ className }: GameIconProps) {
+        return (
+            <PaletteSvg className={cn('show-ink-scope', className)}>
+                <circle cx="12" cy="12" r="7" fill={`var(--ink-${color})`} />
+            </PaletteSvg>
+        );
+    };
+
+export const INK_SWATCHES = Object.fromEntries(
+    INK_COLORS.map((c) => [c, swatch(c)])
+) as Record<InkColor, PaletteIcon>;

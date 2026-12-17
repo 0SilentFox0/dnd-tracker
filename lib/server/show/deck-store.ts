@@ -11,7 +11,7 @@ import { resolveImageForPersistence } from '@/lib/supabase/image-storage';
 import { ensureSlidesBucket } from '@/lib/supabase/scene-slide-storage';
 import { loadOwned } from '@/lib/utils/api/load-owned';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
-import { slideImageUrls } from '@/lib/utils/show/deck-files';
+import { mapSlideUrls, slideImageUrls } from '@/lib/utils/show/deck-files';
 import type { ShowDeck } from '@/lib/utils/show/show-command';
 import type { Result } from '@/types/common';
 import type { Slide, SlideDeck, SlideDeckSummary } from '@/types/show';
@@ -102,11 +102,8 @@ export async function persistSlideImages(
 > {
     const known = new Set(slideImageUrls(previous));
 
-    const foreign = slides.filter(
-        (s): s is Slide & { imageUrl: string } =>
-            !!s.imageUrl &&
-            !known.has(s.imageUrl) &&
-            !isHostedOnProjectStorage(s.imageUrl)
+    const foreign = [...new Set(slideImageUrls(slides))].filter(
+        (url) => !known.has(url) && !isHostedOnProjectStorage(url)
     );
 
     if (foreign.length === 0) return { ok: true, value: slides };
@@ -117,10 +114,8 @@ export async function persistSlideImages(
 
     const mirrored = new Map<string, string>();
 
-    for (const slide of foreign) {
-        if (mirrored.has(slide.imageUrl)) continue;
-
-        const stored = await resolveImageForPersistence(slide.imageUrl, {
+    for (const url of foreign) {
+        const stored = await resolveImageForPersistence(url, {
             bucket: SCENE_SLIDES_BUCKET,
             campaignId,
             cacheControl: YEAR_CACHE_SECONDS,
@@ -131,23 +126,21 @@ export async function persistSlideImages(
                 ok: false,
                 message: API_ERRORS.SLIDE_IMAGE_FAILED,
                 params: {
-                    index: slides.indexOf(slide) + 1,
+                    index:
+                        slides.findIndex((s) =>
+                            slideImageUrls([s]).includes(url)
+                        ) + 1,
                     detail: stored.message,
                     ...stored.params,
                 },
             };
 
-        if (stored.value) mirrored.set(slide.imageUrl, stored.value);
+        if (stored.value) mirrored.set(url, stored.value);
     }
 
     return {
         ok: true,
-        value: slides.map((s) => ({
-            ...s,
-            ...(s.imageUrl && {
-                imageUrl: mirrored.get(s.imageUrl) ?? s.imageUrl,
-            }),
-        })),
+        value: slides.map((s) => mapSlideUrls(s, (u) => mirrored.get(u) ?? u)),
     };
 }
 

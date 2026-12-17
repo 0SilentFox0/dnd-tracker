@@ -303,4 +303,31 @@ describe('HudTabs rail', () => {
         ).toContain('hud-frame-lit');
         expect(screen.getByText('тіло А')).toBeTruthy();
     });
+
+    it('line tabs render an icon with a hint, and fill scrolls the panel', () => {
+        const { container } = render(
+            <HudTabs
+                tabs={[
+                    {
+                        id: 'a',
+                        label: <span className="sr-only">Content</span>,
+                        icon: <svg data-testid="icon" />,
+                        hint: 'Content',
+                        content: <p>body</p>,
+                    },
+                ]}
+                value="a"
+                onValueChange={vi.fn()}
+                styles={{ variant: 'line', fill: true }}
+            />
+        );
+
+        const tab = screen.getByRole('tab', { name: 'Content' });
+
+        expect(tab.title).toBe('Content');
+        expect(tab.contains(screen.getByTestId('icon'))).toBe(true);
+        expect(
+            container.querySelector('[data-slot="hud-tabs-panels"]')?.className
+        ).toContain('overflow-y-auto');
+    });
 });

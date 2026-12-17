@@ -1,5 +1,4 @@
 {
-  "modeBadge": "Show",
   "exit": "Exit show",
   "slide": "Slide {index}",
   "slideBare": "Slide",
@@ -29,7 +28,8 @@
       "title": "End the show?",
       "description": "Players will see the cover or a waiting screen, the music will stop.",
       "confirm": "End"
-    }
+    },
+    "nextLabel": "Next"
   },
   "deckStrip": {
     "audience": "Only for {count} heroes",
@@ -66,6 +66,8 @@
     "hasTrack": "Has a track",
     "moveLeft": "Move left",
     "moveRight": "Move right",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
     "remove": "Delete slide"
   },
   "addSlides": {
@@ -126,8 +128,7 @@
     "none": "No scene"
   },
   "deckEditor": {
-    "title": "Slide deck",
-    "back": "← Back to decks",
+    "back": "Back to decks",
     "nameRequired": "Enter a deck name",
     "nameLabel": "Deck name",
     "emptyTitle": "No slides yet",
@@ -138,9 +139,6 @@
     "count": "{count, plural, one {# deck} other {# decks}}",
     "openShow": "Open the show",
     "slideTrack": "Slide music:",
-    "previousSlide": "Previous",
-    "nextSlide": "Next",
-    "backToDecks": "Back to decks",
     "emptyTitle": "No decks yet",
     "emptyDescription": "Create a slide deck from images and music and show it to the players."
   },
@@ -164,11 +162,85 @@
     "httpUrl": "An http(s) link is required",
     "puzzleParams": "A puzzle and its parameters go together",
     "puzzleAudience": "A puzzle cannot be limited to heroes",
+    "imageOnly": "Fit, focus and Ken Burns apply to image slides only",
+    "deckTooLarge": "The deck is too large",
     "duplicateSlideId": "Duplicate slide id",
     "textParams": "A text slide carries text only",
-    "imageRequired": "A slide needs an image"
+    "imageRequired": "A slide needs an image",
+    "duplicateLayerId": "Duplicate layer or shape id",
+    "layerPoints": "Too many drawing points on the slide",
+    "layersTooLarge": "The slide layers are too large"
   },
   "textSlide": {
     "seed": "New text"
+  },
+  "rail": {
+    "title": "Console",
+    "now": "On screen",
+    "next": "Next",
+    "noDeck": "No deck open",
+    "world": "World map",
+    "music": "Music",
+    "sounds": "Sounds",
+    "open": "Console",
+    "hide": "Hide console",
+    "show": "Show console",
+    "notes": "DM notes",
+    "hidden": "Hidden"
+  },
+  "hiddenMark": "Hidden during the show",
+  "live": {
+    "title": "Layers",
+    "empty": "No layers on this slide",
+    "show": "Show",
+    "hide": "Hide",
+    "open": "Reveal",
+    "close": "Cover",
+    "strike": {
+      "name": "Strike",
+      "hint": "One lightning flash now"
+    },
+    "names": {
+      "drawing": "Drawing {n}",
+      "image": "Overlay {n}",
+      "reveal": "Hidden zone {n}"
+    },
+    "effects": {
+      "fog": "Fog",
+      "rain": "Rain",
+      "snow": "Snow",
+      "embers": "Embers",
+      "smoke": "Smoke",
+      "darkness": "Darkness",
+      "lightning": "Lightning"
+    },
+    "ink": {
+      "label": "Live ink",
+      "laser": {
+        "name": "Laser",
+        "hint": "Points and fades"
+      },
+      "marker": {
+        "name": "Marker",
+        "hint": "Stays until cleared or the slide changes"
+      },
+      "clear": {
+        "name": "Clear",
+        "hint": "Remove marker strokes"
+      },
+      "colors": {
+        "gold": "Gold",
+        "ember": "Ember",
+        "azure": "Azure"
+      },
+      "unavailable": "Drawing works on an image slide without the curtain"
+    },
+    "groups": {
+      "zones": "Hidden zones",
+      "drawings": "Drawings",
+      "effects": "Effects",
+      "overlays": "Overlays",
+      "atmosphere": "Atmosphere"
+    }
   }
 }

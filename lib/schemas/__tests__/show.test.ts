@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
     deckSceneSchema,
     readSlides,
     saveDeckSchema,
     showCommandSchema,
+    showRouteCommandSchema,
     slideUploadRequestSchema,
 } from '@/lib/schemas/show';
 
@@ -136,7 +137,9 @@ describe('show schemas', () => {
         expect(readSlides([slide('slide-0001')])).toHaveLength(1);
         expect(readSlides({ nope: true })).toEqual([]);
         expect(readSlides(null)).toEqual([]);
-        expect(readSlides([slide('slide-0001'), { id: 'bad' }])).toHaveLength(1);
+        expect(readSlides([slide('slide-0001'), { id: 'bad' }])).toHaveLength(
+            1
+        );
     });
 });
 
@@ -231,12 +234,217 @@ describe('text slide schema', () => {
         ).toBe(false);
         expect(
             parse([
-                textSlide('slide-0001', { imageUrl: slide('slide-0001').imageUrl }),
+                textSlide('slide-0001', {
+                    imageUrl: slide('slide-0001').imageUrl,
+                }),
             ]).success
         ).toBe(false);
     });
 
     it('rejects an image slide without imageUrl', () => {
         expect(parse([{ id: 'slide-0001' }]).success).toBe(false);
+    });
+});
+
+describe('P6a slide fields', () => {
+    const parse = (slides: unknown[]) =>
+        saveDeckSchema.safeParse({ title: 'T', slides, expectedUpdatedAt: T });
+
+    it('rejects notes over the limit and trims empty notes', () => {
+        expect(
+            parse([slide('slide-0001', { notes: 'x'.repeat(2001) })]).success
+        ).toBe(false);
+
+        const r = parse([slide('slide-0001', { notes: '   ' })]);
+
+        expect(r.success && r.data.slides[0].notes).toBeUndefined();
+    });
+
+    it('rejects image-only look on a text slide', () => {
+        const r = parse([
+            { id: 'slide-0001', kind: 'text', text: 't', kenBurns: 'in' },
+        ]);
+
+        expect(r.success).toBe(false);
+        expect(JSON.stringify(r)).toContain('show.validation.imageOnly');
+    });
+
+    it('accepts captionStyle and look on an image slide', () => {
+        expect(
+            parse([
+                slide('slide-0001', {
+                    captionStyle: { pos: 'top', scrim: false },
+                    fit: 'cover',
+                    focus: { x: 0.3, y: 1 },
+                    hidden: true,
+                }),
+            ]).success
+        ).toBe(true);
+        expect(
+            parse([slide('slide-0001', { focus: { x: 2, y: 0 } })]).success
+        ).toBe(false);
+    });
+
+    it('accepts a full deck of maximal slides (3 MB cap is a backstop)', () => {
+        const full = Array.from({ length: 100 }, (_, i) =>
+            slide(`slide-${String(i).padStart(4, '0')}`, {
+                notes: 'n'.repeat(2000),
+                caption: 'c'.repeat(200),
+            })
+        );
+
+        expect(parse(full).success).toBe(true);
+    });
+
+    describe('layers', () => {
+        const layer = (id: string) => ({
+            id,
+            type: 'drawing',
+            start: 'auto',
+            shapes: [],
+        });
+
+        it('rejects layers on text and puzzle slides (imageOnly)', () => {
+            const r = saveDeckSchema.safeParse({
+                expectedUpdatedAt: T,
+                title: 'D',
+                slides: [
+                    {
+                        id: 'slide-0001',
+                        kind: 'text',
+                        text: 'hello',
+                        layers: [layer('layer-001')],
+                    },
+                ],
+            });
+
+            expect(r.success).toBe(false);
+        });
+
+        it('readSlides keeps the slide and drops only the bad layers', () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+            const out = readSlides([
+                slide('slide-0001', {
+                    layers: [
+                        layer('layer-good1'),
+                        {
+                            id: 'layer-fx001',
+                            type: 'effect',
+                            start: 'auto',
+                            kind: 'hail',
+                            intensity: 1,
+                        },
+                        {
+                            ...layer('layer-odd01'),
+                            shapes: [
+                                {
+                                    id: 'shape-001',
+                                    kind: 'stroke',
+                                    color: 'gold',
+                                    width: 's',
+                                    pts: [0.1, 0.2, 0.3],
+                                },
+                            ],
+                        },
+                    ],
+                }),
+            ]);
+
+            expect(out).toHaveLength(1);
+            expect(out[0].layers?.map((l) => l.id)).toEqual(['layer-good1']);
+            expect(warn).toHaveBeenCalledTimes(2);
+        });
+
+        it('readSlides keeps valid effect and reveal layers', () => {
+            const zone = { shape: 'rect', box: { x: 0.1, y: 0.1, w: 0.2, h: 0.2 } };
+
+            const out = readSlides([
+                slide('slide-0001', {
+                    layers: [
+                        { id: 'layer-fx001', type: 'effect', start: 'auto', kind: 'fog', intensity: 1 },
+                        { id: 'layer-rv001', type: 'reveal', start: 'auto', zone, cover: 'fog' },
+                    ],
+                }),
+            ]);
+
+            expect(out[0].layers?.map((l) => l.id)).toEqual(['layer-fx001', 'layer-rv001']);
+        });
+
+        it('rejects an effect layer on a text slide (imageOnly)', () => {
+            const r = saveDeckSchema.safeParse({
+                expectedUpdatedAt: T,
+                title: 'D',
+                slides: [
+                    {
+                        id: 'slide-0001',
+                        kind: 'text',
+                        text: 'hello',
+                        layers: [
+                            { id: 'layer-fx001', type: 'effect', start: 'auto', kind: 'fog', intensity: 1 },
+                        ],
+                    },
+                ],
+            });
+
+            expect(JSON.stringify(r)).toContain('show.validation.imageOnly');
+        });
+
+        it('readSlides omits layers when none survive', () => {
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+            const out = readSlides([
+                slide('slide-0001', { layers: [{ id: 'x', type: 'effect' }] }),
+            ]);
+
+            expect(out[0]).not.toHaveProperty('layers');
+        });
+
+        it('rejects a deck over DECK_BYTES_MAX', () => {
+            const heavy = Array.from({ length: 24 }, (_, i) => ({
+                id: `layer-${String(i).padStart(4, '0')}`,
+                type: 'drawing',
+                start: 'auto',
+                shapes: Array.from({ length: 12 }, (_, k) => ({
+                    id: `shape-${String(k).padStart(4, '0')}`,
+                    kind: 'rect',
+                    color: 'gold',
+                    width: 'm',
+                    box: { x: 0.1234, y: 0.1234, w: 0.2345, h: 0.2345 },
+                })),
+            }));
+
+            const r = saveDeckSchema.safeParse({
+                expectedUpdatedAt: T,
+                title: 'D',
+                slides: Array.from({ length: 100 }, (_, i) =>
+                    slide(`slide-${String(i).padStart(4, '0')}`, {
+                        layers: heavy,
+                    })
+                ),
+            });
+
+            expect(r.success).toBe(false);
+            expect(r.error?.issues.map((i) => i.message)).toContain(
+                'show.validation.deckTooLarge'
+            );
+        });
+    });
+});
+
+describe('showRouteCommandSchema', () => {
+    const stroke = { id: 'stroke-001', color: 'gold', width: 'm', pts: [0.1, 0.1, 0.2, 0.2] };
+
+    it('accepts live actions that showCommandSchema rejects', () => {
+        for (const cmd of [
+            { action: 'layer', layerId: 'layer-001', on: true },
+            { action: 'ink', slideId: 'slide-0001', stroke },
+            { action: 'inkClear' },
+        ]) {
+            expect(showRouteCommandSchema.safeParse(cmd).success).toBe(true);
+            expect(showCommandSchema.safeParse(cmd).success).toBe(false);
+        }
+
+        expect(showRouteCommandSchema.safeParse({ action: 'next' }).success).toBe(true);
     });
 });

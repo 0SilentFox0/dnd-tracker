@@ -7,6 +7,7 @@ import type {
     ShowResponse,
     ShowSnapshot,
 } from '@/types/show';
+import type { ShowEphemeral, ShowMediaOption } from '@/types/show-layers';
 
 export const getShow = (campaignId: string): Promise<ShowSnapshot> =>
     withClock((onResponse) =>
@@ -33,3 +34,18 @@ export const sendPuzzle = (
             onResponse,
         })
     );
+
+export const searchShowMedia = (
+    campaignId: string,
+    params: { q: string } | { ref: string }
+): Promise<ShowMediaOption[]> =>
+    campaignGet<ShowMediaOption[]>(
+        campaignId,
+        `/show/media?${new URLSearchParams(params)}`
+    );
+
+export const postShowEphemeral = (
+    campaignId: string,
+    body: ShowEphemeral
+): Promise<void> =>
+    campaignPost<void>(campaignId, '/show/ephemeral', body);

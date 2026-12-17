@@ -9,6 +9,7 @@ import {
 import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
 import { createClient } from '@/lib/supabase/client';
 import type {
+    CopySlidesData,
     CreateDeckData,
     DeckSceneData,
     SaveDeckData,
@@ -42,6 +43,12 @@ export const setDeckScene = (
     deckId: string,
     data: DeckSceneData
 ) => campaignPatch<SlideDeck>(campaignId, `/decks/${deckId}`, data);
+
+export const copySlides = (
+    campaignId: string,
+    deckId: string,
+    data: CopySlidesData
+) => campaignPost<SlideDeck>(campaignId, `/decks/${deckId}/copy-slides`, data);
 
 export const deleteDeck = (campaignId: string, deckId: string) =>
     campaignDelete<{ ok: true }>(campaignId, `/decks/${deckId}`);

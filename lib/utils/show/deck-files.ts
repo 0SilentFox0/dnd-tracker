@@ -1,11 +1,38 @@
 import type { Slide } from '@/types/show';
 
-export const slideImageUrls = (slides: Pick<Slide, 'imageUrl'>[]): string[] =>
-    slides.flatMap((s) => (s.imageUrl ? [s.imageUrl] : []));
+type FileSlide = Pick<Slide, 'imageUrl' | 'layers'>;
+
+const overlayUrls = (slide: FileSlide): string[] =>
+    (slide.layers ?? []).flatMap((l) =>
+        l.type === 'image' && l.src.kind === 'upload' ? [l.src.url] : []
+    );
+
+export const slideImageUrls = (slides: FileSlide[]): string[] =>
+    slides.flatMap((s) => [
+        ...(s.imageUrl ? [s.imageUrl] : []),
+        ...overlayUrls(s),
+    ]);
+
+export function mapSlideUrls(
+    slide: Slide,
+    map: (url: string) => string
+): Slide {
+    const layers = slide.layers?.map((l) =>
+        l.type === 'image' && l.src.kind === 'upload'
+            ? { ...l, src: { ...l.src, url: map(l.src.url) } }
+            : l
+    );
+
+    return {
+        ...slide,
+        ...(slide.imageUrl && { imageUrl: map(slide.imageUrl) }),
+        ...(layers && { layers }),
+    };
+}
 
 export function removedSlideUrls(
-    before: Pick<Slide, 'imageUrl'>[],
-    after: Pick<Slide, 'imageUrl'>[],
+    before: FileSlide[],
+    after: FileSlide[],
     keep: Iterable<string>
 ): string[] {
     const kept = new Set([...slideImageUrls(after), ...keep]);
@@ -21,4 +48,14 @@ export function isUnsupportedSlideFile(
     if (ICON_TYPES.has(file.type) || /\.ico$/i.test(file.name)) return true;
 
     return file.type !== '' && !file.type.startsWith('image/');
+}
+
+export function takeWithinLimit<T>(
+    picked: T[],
+    count: number,
+    max: number
+): { files: T[]; cut: boolean } {
+    const files = picked.slice(0, Math.max(max - count, 0));
+
+    return { files, cut: files.length < picked.length };
 }

@@ -3,9 +3,10 @@
 import Image from 'next/image';
 
 import { ShowWaiting } from './ShowWaiting';
-import { SlideCaption } from './SlideCaption';
-import { TextSlideView } from './TextSlideView';
 
+import '@/components/show/face/show-stage.css';
+import { SlideCaption } from '@/components/show/face/SlideCaption';
+import { SlideFace, type SlideFaceLive } from '@/components/show/face/SlideFace';
 import { PuzzleStage } from '@/components/show/puzzle/PuzzleStage';
 import { ShowWorldStage } from '@/components/show/world/ShowWorldStage';
 import { SLIDE_CROSSFADE_MS } from '@/lib/constants/show';
@@ -28,12 +29,14 @@ export function ShowStage({
     isDM = false,
     userId = '',
     readOnly = false,
+    live,
 }: {
     show: ShowState | null;
     campaignId: string;
     isDM?: boolean;
     userId?: string;
     readOnly?: boolean;
+    live?: SlideFaceLive;
 }) {
     const current = visibleSlide(show);
 
@@ -52,28 +55,26 @@ export function ShowStage({
             : null;
 
     return (
-        <div className="absolute inset-0 overflow-hidden bg-black">
+        <div className="show-stage absolute inset-0 overflow-hidden">
             {!puzzle &&
                 layers.map(({ slide, key, role }) => (
                     <div
                         key={key}
                         className={cn(
-                            'absolute inset-0',
-                            role === 'top' && 'animate-slide-in',
-                            role === 'ending' && 'animate-slide-out'
+                            'absolute inset-0 bg-[var(--palette-art-shadow)]',
+                            role !== 'ending' && 'motion-slide-in',
+                            role === 'ending' && 'motion-slide-out'
                         )}
                         style={{ animationDuration: `${SLIDE_CROSSFADE_MS}ms` }}
                     >
-                        {slide.imageUrl ? (
-                            <Image
-                                {...imageProps(slide.imageUrl)}
-                                alt={slide.title ?? ''}
-                                className="object-contain"
-                                priority
-                            />
-                        ) : (
-                            <TextSlideView slide={slide} />
-                        )}
+                        <SlideFace
+                            slide={slide}
+                            variant="stage"
+                            caption={false}
+                            priority
+                            running={role === 'top'}
+                            live={role === 'top' ? live : undefined}
+                        />
                     </div>
                 ))}
             {puzzle && (

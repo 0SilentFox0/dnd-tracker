@@ -34,8 +34,11 @@ export const SHOW_CHANNEL_PREFIX = 'private-show-';
 export const showChannelName = (campaignId: string): string =>
     `${SHOW_CHANNEL_PREFIX}${campaignId}`;
 
-/** Full show state: it is small, so no deltas. */
+/** Full show state, a live delta (`baseSeq` + `delta`) or a signal only. */
 export const SHOW_STATE_EVENT = 'show-state';
+
+/** DM-only transient ink and strikes: never stored. */
+export const SHOW_EPHEMERAL_EVENT = 'show-ephemeral';
 
 /** Signal only ("world changed"): clients refetch through their own filtered view. */
 export const WORLD_CHANGED_EVENT = 'world-changed';

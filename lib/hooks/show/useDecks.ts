@@ -20,13 +20,18 @@ const STALE_MS = 30_000;
 
 export function useDecks(
     campaignId: string,
-    options: { initial?: SlideDeckSummary[]; enabled?: boolean } = {}
+    options: {
+        initial?: SlideDeckSummary[];
+        enabled?: boolean;
+        refetchOnMount?: boolean;
+    } = {}
 ) {
     return useQuery<SlideDeckSummary[]>({
         queryKey: showKeys.decks(campaignId),
         queryFn: () => getDecks(campaignId),
         enabled: options.enabled ?? true,
         staleTime: STALE_MS,
+        refetchOnMount: options.refetchOnMount ?? true,
         initialData: options.initial,
     });
 }
@@ -34,13 +39,14 @@ export function useDecks(
 export function useDeck(
     campaignId: string,
     deckId: string | null,
-    options: { initial?: SlideDeck } = {}
+    options: { initial?: SlideDeck; refetchOnMount?: boolean } = {}
 ) {
     return useQuery<SlideDeck>({
         queryKey: showKeys.deck(campaignId, deckId ?? ''),
         queryFn: () => getDeck(campaignId, deckId as string),
         enabled: !!deckId,
         staleTime: STALE_MS,
+        refetchOnMount: options.refetchOnMount ?? true,
         initialData: options.initial,
     });
 }

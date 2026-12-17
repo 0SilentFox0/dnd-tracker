@@ -45,9 +45,9 @@ export type ShowRun = {
 type ShowHandler = (run: ShowRun) => Promise<ActionResult>;
 
 function queueRemoved(run: ShowRun, before: Slide[], remaining: Slide[]) {
-    const urls = slideImageUrls(before).filter(
-        (url) => !remaining.some((n) => n.imageUrl === url)
-    );
+    const kept = new Set(slideImageUrls(remaining));
+
+    const urls = slideImageUrls(before).filter((url) => !kept.has(url));
 
     if (!urls.length) return;
 

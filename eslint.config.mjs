@@ -781,9 +781,12 @@ const eslintConfig = defineConfig([
                                 '!@/lib/hooks/abilities/useAbilityComposition',
                                 '!@/lib/hooks/auth/useHasSessionCookie',
                                 '!@/lib/hooks/common/useDiceRoller',
+                                '!@/lib/hooks/show/live',
+                                '@/lib/hooks/show/live/*',
+                                '!@/lib/hooks/show/live/useLayerExits',
                             ],
                             message:
-                                'Хуки — лише з барелю домену (@/lib/hooks/<domain>). useRecipeValues, useBattleMapPlayground, useSpellMechanics, useSpellPage, useUnitPage, useModuleDraft, useAbilityComposition (тягнуть zod і реєстр правил в entry-чанки) та useHasSessionCookie (барель auth тягне Supabase у чанк лендінгу) та useDiceRoller (тягне реєстр систем через dice FX) лишаються поза барелем.',
+                                'Хуки — лише з барелю домену (@/lib/hooks/<domain>). useRecipeValues, useBattleMapPlayground, useSpellMechanics, useSpellPage, useUnitPage, useModuleDraft, useAbilityComposition (тягнуть zod і реєстр правил в entry-чанки) та useHasSessionCookie (барель auth тягне Supabase у чанк лендінгу) та useDiceRoller (тягне реєстр систем через dice FX) лишаються поза барелем; useLayerExits імпортується напряму в SlideFace, щоб плеєрська сцена не тягнула барель show.',
                         },
                     ],
                 },

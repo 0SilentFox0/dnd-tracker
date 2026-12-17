@@ -38,6 +38,7 @@ const SERVER_ONLY_TEXT = new Set([
     'lib/utils/battle/spell/slot.ts',
     'lib/utils/battle/actions/legendary-attack.ts',
     'lib/utils/campaigns/join-error.ts',
+    'lib/utils/show/layers/live.ts',
 ]);
 
 describe('API_ERRORS in client bundles', () => {

@@ -47,6 +47,18 @@ export function ToastHost({
                             {t('notifications.open')}
                         </Link>
                     )}
+                    {toast.action && (
+                        <HudButton
+                            type="button"
+                            onClick={() => {
+                                toast.action?.onClick();
+                                onDismiss(toast.id);
+                            }}
+                            className="shrink-0 text-sm text-hud-ink underline"
+                        >
+                            {toast.action.label}
+                        </HudButton>
+                    )}
                     <HudButton
                         type="button"
                         aria-label={t('ui.close')}

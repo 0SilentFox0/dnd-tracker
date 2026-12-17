@@ -7,9 +7,9 @@
 | Шар | Теки | Приклади |
 |---|---|---|
 | L0 `ui` | `components/ui` | `Button`, `ResponsiveDialog`, `FullscreenOverlay`, `action-bar`, `portal-class` |
-| L1 `hud` | `components/hud` | `HudPage`, `HudForm`, `shell/GameShell`, `fonts`, `metal` |
+| L1 `hud` | `components/hud` | `HudPage`, `HudForm`, `shell/GameShell`, `fonts`, `metal`, `tool/HudToolTile` (плитка-іконка з підказкою `назва — опис` і `kbd`, стилі `.hud-tool-cell`/`.hud-frame-lit` у `tool/hud-tool.css`; бойова `ToolTile` і редактор показу — адаптери над нею). Рамки HUD (`hud-frame-panel/-next/-dock`, `hud-tile`, `hud-tool-col*`, `hud-tool-handle`) — теж кіт core-UI у `tool/hud-tool.css`, не бойовий CSS; `HudToolbar` (`framed`, `orientation`) і `HudTabs` (`line`) — їхні споживачі |
 | L2 `common` | `components/common` | `ImageUpload`, `states/*`, `SearchInput`, `IconUrlField` |
-| L2.5 `fx` | `components/fx` | `BattleFxLayer`, `animations/*`, `auras/*` (без імпорту `battle`/`spells`; слот модуля приходить пропсом `fx`) |
+| L2.5 `fx` | `components/fx` | `BattleFxLayer`, `animations/*`, `auras/*`, `slide-fx/*` (рендерер ефектів слайду: зони, бюджет часток, `useSlideFx`), `weather/*` (симуляції погоди й `useWeatherCanvas`; бойовий `WeatherLayer` лишається в `battle/map/weather`) (без імпорту `battle`/`spells`; слот модуля приходить пропсом `fx`) |
 | L3 домени | `components/<домен>`, `components/systems` (шов: `registry`, `types`, `compose`) | `battle`, `characters`, `units`, `dice`, `show/world`, `scenario/page`, `ai/settings` |
 | L4 системні | `systems/<id>/ui`, `systems/<id>/hooks` | `systems/d20/ui/stats`, `systems/wfrp/ui/creation` |
 | L5 сторінки | `app/**` | `page.tsx` (сервер, `PrefetchedQuery`), `*-client.tsx` (композиція) |
@@ -132,3 +132,4 @@ CSS у `components/hud/hud.css` (`.hud-form-wide`), сітка `head / rail / no
 - Ч23: сторінки видів контенту модулів (`classes`, `backgrounds`, `skills`, `skill-trees`, `main-skills`, `artifact-sets`) живуть у `systems/<id>/ui/content` і підключені слотом `SystemUi.dmPages` (`view`: list/new/edit, `data` з серверного prefetch); `app/**/page.tsx` рендерять `SystemDmPage`, 404 дає `dmSectionLayout`. Мораль-FX — `SystemUi.fx.dice` (джерела кубиків, конкатенація модулів) і `SystemUi.fx.badges` (підписи бейджів, `TextRef`), типи в `lib/utils/battle/fx/system-dice.ts`, `systems/morale/ui/fx`. `lib/__tests__/props-budget.test.ts` + `ratchets/props-budget-exempt.json`: > 7 пропсів лише спадає (регенерація `pnpm exec tsx scripts/shared/props-budget.ts --write`).
 - Відкладено: бейдж «raincloud −N мораль» лишився в `badge-labels.ts` (спільний набір `FxBadgeKey`); `main-skills` не в `SystemMeta.dmSections` (гейт через layout `skill-trees`).
 - Ч6: екран бою — `components/battle/scene/{layout,drawers,banners}`, `turn/dock`, `map/bubble`, `participants/hero`; усе в зоні L3 `battle`, іконки дії — `components/hud/icons/battle`; детальна модель сцени — [battle.md](battle.md#сцена-бою-ч6).
+- Текст сцени шоу (`components/show/face/show-stage.css`) масштабується через `clamp(…, N cqw, …)` на контейнері `.show-stage` — затверджений власником виняток зі шкали типів DS (розміри > 40px). Колір тексту сцени — `--stage-ink`/`--stage-ink-muted` (світлі, не залежать від палітри; сцена завжди на темному `--palette-art-shadow`), не `hud-ink`/`hud-bone`.

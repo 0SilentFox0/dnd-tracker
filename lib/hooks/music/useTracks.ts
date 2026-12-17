@@ -9,13 +9,18 @@ import type { CampaignTrack } from '@/types/audio';
 
 export function useTracks(
     campaignId: string,
-    options: { initial?: CampaignTrack[]; enabled?: boolean } = {}
+    options: {
+        initial?: CampaignTrack[];
+        enabled?: boolean;
+        refetchOnMount?: boolean;
+    } = {}
 ) {
     return useQuery<CampaignTrack[]>({
         queryKey: trackKeys.list(campaignId),
         queryFn: () => getTracks(campaignId),
-        enabled: options.enabled ?? true,
+        enabled: (options.enabled ?? true) && !!campaignId,
         staleTime: 60_000,
+        refetchOnMount: options.refetchOnMount ?? true,
         ...(options.initial && { initialData: options.initial }),
     });
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useReducer, useState } from 'react';
+import { useCallback, useMemo, useReducer, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -10,14 +10,14 @@ import { useSlideUpload } from './useSlideUpload';
 
 import { ApiError } from '@/lib/api/client';
 import { getDeck, saveDeck } from '@/lib/api/decks';
-import { SLIDE_MAX_EDGE_PX } from '@/lib/constants/show';
+import { DECK_BYTES_MAX, SLIDE_MAX_EDGE_PX } from '@/lib/constants/show';
 import {
     useConfirm,
     useNotify,
     useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { imageSizeOf } from '@/lib/utils/common/image-decode';
+import { imageSizeOf, loadImage } from '@/lib/utils/common/image-decode';
 import { fitWithin } from '@/lib/utils/common/image-resize';
 import { randomPuzzleSeed } from '@/lib/utils/puzzle/generate';
 import {
@@ -27,6 +27,7 @@ import {
     sameDraft,
 } from '@/lib/utils/show/deck-draft';
 import { isUnsupportedSlideFile } from '@/lib/utils/show/deck-files';
+import { deckBytes } from '@/lib/utils/show/layers/budget';
 import type { SlideDeck } from '@/types/show';
 
 const draftOf = (deck: SlideDeck): DeckDraft => ({
@@ -58,10 +59,21 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
 
     const dirty = !sameDraft(draft, saved.draft);
 
+    const deckTooLarge = useMemo(
+        () => deckBytes(draft) > DECK_BYTES_MAX,
+        [draft]
+    );
+
+    const [revision, setRevision] = useState(0);
+
+    const [epoch, setEpoch] = useState(0);
+
     const adopt = (fresh: SlideDeck) => {
         const next = { draft: draftOf(fresh), updatedAt: fresh.updatedAt };
 
         setSaved(next);
+        setRevision((r) => r + 1);
+        setEpoch((n) => n + 1);
         dispatch({ type: 'reset', draft: next.draft });
     };
 
@@ -77,6 +89,7 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
         }) => saveDeck(campaignId, deck.id, { ...sent, expectedUpdatedAt }),
         onSuccess: (fresh, { sent }) => {
             setSaved({ draft: draftOf(fresh), updatedAt: fresh.updatedAt });
+            setRevision((r) => r + 1);
             dispatch({ type: 'saved', sent, saved: draftOf(fresh) });
             queryClient.setQueryData(showKeys.deck(campaignId, deck.id), fresh);
             void queryClient.invalidateQueries({
@@ -145,6 +158,31 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
         []
     );
 
+    const uploadOverlay = useCallback(
+        async (file: File) => {
+            if (isUnsupportedSlideFile(file)) {
+                notify(t('errors.unsupportedFormat', { name: file.name }));
+
+                return null;
+            }
+
+            try {
+                const { width, height } = await imageSizeOf(file);
+
+                const [slide] = await upload([file]);
+
+                return slide?.imageUrl
+                    ? { url: slide.imageUrl, aspect: width / height }
+                    : null;
+            } catch {
+                void notify(t('errors.action'));
+
+                return null;
+            }
+        },
+        [upload, notify, t]
+    );
+
     const addText = useCallback(() => {
         const id = newSlideId();
 
@@ -155,6 +193,60 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
 
         return id;
     }, [t]);
+
+    const replaceImage = useCallback(
+        async (id: string, source: File | string) => {
+            const current = draft.slides.find((s) => s.id === id);
+
+            if (!current) return;
+
+            const imageUrl =
+                typeof source === 'string'
+                    ? source.trim()
+                    : (await upload([source]))[0]?.imageUrl;
+
+            if (!imageUrl) return;
+
+            let puzzle = current.puzzle;
+
+            if (puzzle) {
+                let size: { width: number; height: number };
+
+                try {
+                    size =
+                        typeof source === 'string'
+                            ? await loadImage(imageUrl).then((img) => ({
+                                  width: img.naturalWidth,
+                                  height: img.naturalHeight,
+                              }))
+                            : await imageSizeOf(source);
+                } catch {
+                    void notify(t('errors.action'));
+
+                    return;
+                }
+
+                const fit = fitWithin(
+                    size.width,
+                    size.height,
+                    SLIDE_MAX_EDGE_PX
+                );
+
+                puzzle = {
+                    ...puzzle,
+                    imageWidth: fit.width,
+                    imageHeight: fit.height,
+                };
+            }
+
+            dispatch({
+                type: 'update',
+                id,
+                patch: { imageUrl, ...(puzzle && { puzzle }) },
+            });
+        },
+        [draft.slides, upload, notify, t]
+    );
 
     const fail = (e: unknown) => {
         void notify(errorMessage(e, t('errors.save')));
@@ -217,8 +309,19 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
         draft,
         dispatch,
         dirty,
+        revision,
+        epoch,
+        deckTooLarge,
         save,
         saving: mutation.isPending,
-        upload: { addFiles, addUrl, addPuzzle, addText, progress },
+        upload: {
+            addFiles,
+            addUrl,
+            addPuzzle,
+            addText,
+            replaceImage,
+            uploadOverlay,
+            progress,
+        },
     };
 }

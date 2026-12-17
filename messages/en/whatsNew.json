@@ -3,6 +3,22 @@
     "title": "New music library",
     "body": "Tracks have categories, a favourites star and campaign playlists. The catalog has a category rail on the left and track cards; the add menu covers a file or a YouTube link."
   },
+  "2026-12-16-show-live": {
+    "title": "Live layers, laser and marker",
+    "body": "Switch slide layers from the console (keys 1–9), reveal hidden zones and strike lightning. Point with the laser (L) and draw with the marker (M); X clears the marker."
+  },
+  "2026-12-16-slide-layers": {
+    "title": "Drawings, overlays and effects on slides",
+    "body": "Draw and place portraits on image slides; add fog, rain, snow, embers, smoke, darkness or lightning to the whole slide or a zone; cover parts of the picture with hidden zones; and press M in the editor to preview the animation."
+  },
+  "2026-12-16-slide-tools": {
+    "title": "Slide tools",
+    "body": "Slides get a menu: duplicate, replace the image, start the show from here, copy to another deck and hide during the show. Image slides can fill the frame around a focus point, move slowly and restyle their caption, and every slide can carry private notes that appear in your console."
+  },
+  "2026-12-16-show-redesign": {
+    "title": "Cinematic show stage",
+    "body": "The show stage is now full screen for players: controls fade out when idle and slides crossfade smoothly. The DM gets a host console beside the stage (on screen, next slide, world map, sounds); press H for a clean stage. The DM deck editor is a workspace: a live slide canvas, an inspector, a filmstrip with drag-in images, keyboard shortcuts and undo for deleted slides."
+  },
   "2026-12-16-battle-hud-frames": {
     "title": "New battle interface",
     "body": "Framed battle panels, a hero medallion with HP and a turn timer, and a hexagonal actions button. The DM panel has tabs (Battle, Party, Scene, Music, Sounds) and folds into the crown button. The H key hides the whole interface."

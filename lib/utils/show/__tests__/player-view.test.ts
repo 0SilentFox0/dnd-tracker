@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     isRestricted,
     playerShowView,
+    scrubSlide,
     stageMode,
     toClientShow,
 } from '../player-view';
@@ -260,5 +261,110 @@ describe('text slides', () => {
         );
 
         expect(view.slide).toEqual(text);
+    });
+});
+
+describe('scrub of notes and hidden', () => {
+    const noted = { ...slide, notes: 'secret', hidden: true as const };
+
+    it('toClientShow drops them from slide and cover.slide', () => {
+        const out = toClientShow({
+            ...base,
+            slide: noted,
+            cover: { deckId: 'd', slide: noted },
+        });
+
+        expect(JSON.stringify(out)).not.toMatch(/secret|hidden/);
+        expect(out.slide?.imageUrl).toBe(slide.imageUrl);
+    });
+
+    it('playerShowView trail fallback drops them', () => {
+        const out = playerShowView(
+            {
+                ...base,
+                slide: { id: 'slide-0002', audience: ['h1'] },
+                trail: [{ slide: noted }],
+            },
+            ['h2']
+        );
+
+        expect(out.slide?.id).toBe('slide-0001');
+        expect(JSON.stringify(out)).not.toMatch(/secret|hidden/);
+    });
+});
+
+describe('layers in the public view', () => {
+    const layered: Slide = {
+        id: 'slide-0001',
+        imageUrl: 'https://a/1.webp',
+        layers: [
+            { id: 'layer-auto1', type: 'drawing', start: 'auto', name: 'Visible', shapes: [] },
+            {
+                id: 'layer-manual',
+                type: 'image',
+                start: 'manual',
+                name: 'Traitor',
+                appear: 'none',
+                box: { x: 0, y: 0, w: 0.2, h: 0.2 },
+                src: { kind: 'content', url: 'https://a/secret-overlay.webp', ref: { type: 'unit', id: 'u9' } },
+            },
+        ],
+    };
+
+    it('scrubSlide keeps auto layers and cuts manual ones', () => {
+        const out = scrubSlide(layered);
+
+        expect(out.layers?.map((l) => l.id)).toEqual(['layer-auto1']);
+        expect(JSON.stringify(out)).not.toMatch(/Visible|secret-overlay|Traitor/);
+    });
+});
+
+describe('live state in the client view', () => {
+    const manual = {
+        id: 'layer-man01',
+        type: 'image' as const,
+        start: 'manual' as const,
+        appear: 'none' as const,
+        box: { x: 0, y: 0, w: 0.2, h: 0.2 },
+        src: { kind: 'upload' as const, url: 'https://a/secret.webp' },
+    };
+
+    const stroke = { id: 'stroke-001', color: 'gold' as const, width: 'm' as const, pts: [0.1, 0.1, 0.2, 0.2] };
+
+    const state = (live?: ShowState['live'], audience?: string[]): ShowState => ({
+        ...base,
+        slide: { ...slide, layers: [manual], ...(audience && { audience }) },
+        trail: [{ slide: { id: 'slide-0000', imageUrl: 'https://a/0.webp' } }],
+        ...(live && { live }),
+    });
+
+    it('toClientShow applies flipped and never leaks it', () => {
+        const hidden = JSON.stringify(toClientShow(state({ ink: [], flipped: [] })));
+
+        expect(hidden).not.toContain('secret.webp');
+
+        const shown = toClientShow(state({ ink: [stroke], flipped: ['layer-man01'] }));
+
+        expect(JSON.stringify(shown)).toContain('secret.webp');
+        expect(JSON.stringify(shown)).not.toContain('flipped');
+        expect(shown.live).toEqual({ ink: [stroke] });
+    });
+
+    it('omits an empty live', () => {
+        expect(toClientShow(state({ ink: [], flipped: ['layer-man01'] })).live).toBeUndefined();
+    });
+
+    it('playerShowView keeps the flipped layer and drops live on a trail fallback', () => {
+        const live = { ink: [stroke], flipped: ['layer-man01'] };
+
+        const seen = playerShowView(state(live, ['h1']), ['h1']);
+
+        expect(JSON.stringify(seen)).toContain('secret.webp');
+        expect(JSON.stringify(seen)).not.toContain('flipped');
+
+        const fallback = playerShowView(state(live, ['h1']), ['h2']);
+
+        expect(fallback.live).toBeUndefined();
+        expect(JSON.stringify(fallback)).not.toContain('secret.webp');
     });
 });

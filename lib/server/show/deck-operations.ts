@@ -6,8 +6,10 @@ import { prisma } from '@/lib/db';
 import { assertLimit, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
+import { publishShow, writeShowState } from '@/lib/server/show/show-store';
 import { toInputJson } from '@/lib/utils/common/json';
-import type { Slide } from '@/types/show';
+import { refreshShowSlide } from '@/lib/utils/show/show-command';
+import type { ShowState, Slide, SlideDeck } from '@/types/show';
 
 /** Native HTTP and actor adapters share these writes and their CAS/limits. */
 export async function createDeckRecord(campaignId: string, title: string) {
@@ -93,3 +95,20 @@ export const deleteDeckRecord = (campaignId: string, deckId: string) =>
     withCampaignRuntimeWrite(campaignId, () =>
         prisma.slideDeck.delete({ where: { id: deckId, campaignId } })
     );
+
+export async function refreshShownDeck(
+    campaignId: string,
+    show: ShowState | null,
+    saved: SlideDeck,
+    before: Slide[]
+): Promise<ShowState | null> {
+    const next =
+        show && refreshShowSlide(show, saved, { before, now: Date.now() });
+
+    // a conflict with a DM command is harmless: the next switch picks a fresh deck
+    if (!next || !(await writeShowState(campaignId, show, next))) return show;
+
+    await publishShow(campaignId, next);
+
+    return next;
+}

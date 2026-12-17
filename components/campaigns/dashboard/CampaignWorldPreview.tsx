@@ -73,14 +73,18 @@ export function CampaignWorldPreview({
                                 }
                             />
                             {mask && (
-                                <OptimizedImage
-                                    src={worldMap.imageUrl}
-                                    alt=""
-                                    width={900}
-                                    height={520}
-                                    className={cn(IMAGE, 'world-preview-revealed')}
+                                <div
+                                    className="contents"
                                     style={{ '--reveal-mask': mask } as CSSProperties}
-                                />
+                                >
+                                    <OptimizedImage
+                                        src={worldMap.imageUrl}
+                                        alt=""
+                                        width={900}
+                                        height={520}
+                                        className={cn(IMAGE, 'world-preview-revealed')}
+                                    />
+                                </div>
                             )}
                         </div>
                         {fog && (

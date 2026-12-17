@@ -166,3 +166,11 @@ export function isHttpUrl(src: string): boolean {
         return false;
     }
 }
+
+export function isHttpsUrl(src: string): boolean {
+    try {
+        return new URL(src.trim()).protocol === 'https:';
+    } catch {
+        return false;
+    }
+}

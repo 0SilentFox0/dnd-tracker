@@ -13,6 +13,7 @@ export interface Toast {
     icon?: ReactNode;
     text: ReactNode;
     href?: string;
+    action?: { label: string; onClick(): void };
 }
 
 const TOAST_MS = 6_000;

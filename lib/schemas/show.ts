@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+    DECK_BYTES_MAX,
     DECK_TITLE_MAX,
     MAX_SLIDE_BYTES,
     MAX_SLIDES_PER_DECK,
@@ -8,14 +9,22 @@ import {
     PUZZLE_MIN_PIECES,
     SLIDE_AUDIENCE_MAX,
     SLIDE_CAPTION_MAX,
+    SLIDE_NOTES_MAX,
     SLIDE_TEXT_MAX,
     SLIDE_TITLE_MAX,
     SLIDE_UPLOAD_TYPES,
 } from '@/lib/constants/show';
 import { battleAudioCommandSchema } from '@/lib/schemas/music';
-import { isBundledStaticAsset, isHttpUrl } from '@/lib/utils/common/image-url';
+import {
+    imageUrlSchema,
+    liveStrokeSchema,
+    slideLayerSchema,
+    slideLayersSchema,
+} from '@/lib/schemas/show-layers';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { isImageSlide } from '@/lib/utils/show/slide-look';
 import type { Slide } from '@/types/show';
+import type { SlideLayer } from '@/types/show-layers';
 
 const optionalText = (max: number) =>
     z
@@ -26,15 +35,6 @@ const optionalText = (max: number) =>
         .transform((v) => v || undefined);
 
 const slideIdSchema = z.string().regex(/^[A-Za-z0-9_-]{8,64}$/);
-
-const imageUrlSchema = z
-    .string()
-    .trim()
-    .max(2000)
-    .refine(
-        (v) => isBundledStaticAsset(v) || isHttpUrl(v),
-        'show.validation.httpUrl'
-    );
 
 const puzzleSpecSchema = z.object({
     cut: z.enum(['classic', 'organic', 'straight']),
@@ -48,39 +48,83 @@ const puzzleSpecSchema = z.object({
     imageHeight: z.number().int().min(1).max(8192),
 });
 
-const slideSchema = z
-    .object({
-        id: slideIdSchema,
-        imageUrl: imageUrlSchema.optional(),
-        title: optionalText(SLIDE_TITLE_MAX),
-        caption: optionalText(SLIDE_CAPTION_MAX),
-        trackId: z.string().min(1).max(64).optional(),
-        text: z.string().trim().min(1).max(SLIDE_TEXT_MAX).optional(),
-        kind: z.enum(['puzzle', 'text']).optional(),
-        puzzle: puzzleSpecSchema.optional(),
-        audience: z
-            .array(z.string().min(1).max(64))
-            .min(1)
-            .max(SLIDE_AUDIENCE_MAX)
-            .refine((ids) => new Set(ids).size === ids.length)
-            .optional(),
-    })
-    .refine(
-        (s) => (s.kind === 'puzzle') === (s.puzzle !== undefined),
-        'show.validation.puzzleParams'
-    )
-    .refine(
-        (s) => (s.kind === 'text') === (s.text !== undefined),
-        'show.validation.textParams'
-    )
-    .refine(
-        (s) => (s.kind === 'text') !== (s.imageUrl !== undefined),
-        'show.validation.imageRequired'
-    )
-    .refine(
-        (s) => !(s.kind === 'puzzle' && s.audience),
-        'show.validation.puzzleAudience'
-    );
+const slideObject = z.object({
+    id: slideIdSchema,
+    imageUrl: imageUrlSchema.optional(),
+    title: optionalText(SLIDE_TITLE_MAX),
+    caption: optionalText(SLIDE_CAPTION_MAX),
+    trackId: z.string().min(1).max(64).optional(),
+    text: z.string().trim().min(1).max(SLIDE_TEXT_MAX).optional(),
+    kind: z.enum(['puzzle', 'text']).optional(),
+    puzzle: puzzleSpecSchema.optional(),
+    audience: z
+        .array(z.string().min(1).max(64))
+        .min(1)
+        .max(SLIDE_AUDIENCE_MAX)
+        .refine((ids) => new Set(ids).size === ids.length)
+        .optional(),
+    notes: optionalText(SLIDE_NOTES_MAX),
+    hidden: z.literal(true).optional(),
+    fit: z.literal('cover').optional(),
+    focus: z
+        .object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })
+        .optional(),
+    kenBurns: z.enum(['in', 'out', 'left', 'right']).optional(),
+    captionStyle: z
+        .object({
+            pos: z.enum(['top', 'center']).optional(),
+            align: z.enum(['start', 'end']).optional(),
+            scrim: z.literal(false).optional(),
+        })
+        .optional(),
+});
+
+type RuledSlide = Pick<
+    Slide,
+    | 'kind'
+    | 'puzzle'
+    | 'text'
+    | 'imageUrl'
+    | 'audience'
+    | 'fit'
+    | 'focus'
+    | 'kenBurns'
+    | 'layers'
+>;
+
+const withSlideRules = <S extends z.ZodType<RuledSlide>>(schema: S) =>
+    schema
+        .refine(
+            (s) => (s.kind === 'puzzle') === (s.puzzle !== undefined),
+            'show.validation.puzzleParams'
+        )
+        .refine(
+            (s) => (s.kind === 'text') === (s.text !== undefined),
+            'show.validation.textParams'
+        )
+        .refine(
+            (s) => (s.kind === 'text') !== (s.imageUrl !== undefined),
+            'show.validation.imageRequired'
+        )
+        .refine(
+            (s) => !(s.kind === 'puzzle' && s.audience),
+            'show.validation.puzzleAudience'
+        )
+        .refine(
+            (s) =>
+                !s.kind ||
+                (s.fit === undefined &&
+                    s.focus === undefined &&
+                    s.kenBurns === undefined &&
+                    s.layers === undefined),
+            'show.validation.imageOnly'
+        );
+
+const slideSchema = withSlideRules(
+    slideObject.extend({ layers: slideLayersSchema.optional() })
+);
+
+const slideBaseSchema = withSlideRules(slideObject);
 
 export const slidesSchema = z
     .array(slideSchema)
@@ -88,7 +132,16 @@ export const slidesSchema = z
     .refine(
         (slides) => new Set(slides.map((s) => s.id)).size === slides.length,
         'show.validation.duplicateSlideId'
+    )
+    .refine(
+        (slides) => JSON.stringify(slides).length <= DECK_BYTES_MAX,
+        'show.validation.deckTooLarge'
     );
+
+export const copySlidesSchema = z.object({
+    fromDeckId: z.string().min(1).max(64),
+    slideIds: z.array(slideIdSchema).min(1).max(MAX_SLIDES_PER_DECK),
+});
 
 const deckTitleSchema = z.string().trim().min(1).max(DECK_TITLE_MAX);
 
@@ -134,20 +187,61 @@ export const showCommandSchema = z.discriminatedUnion('action', [
     z.object({ action: z.literal('clearCover') }),
 ]);
 
+const showLiveCommandSchema = z.discriminatedUnion('action', [
+    z.object({
+        action: z.literal('layer'),
+        layerId: z.string().min(1).max(64),
+        on: z.boolean(),
+    }),
+    z.object({
+        action: z.literal('ink'),
+        slideId: slideIdSchema,
+        stroke: liveStrokeSchema,
+    }),
+    z.object({ action: z.literal('inkClear') }),
+]);
+
+export const showRouteCommandSchema = z.discriminatedUnion('action', [
+    ...showCommandSchema.options,
+    ...showLiveCommandSchema.options,
+]);
+
 export const deckSceneSchema = z.object({
     scenarioPageId: z.string().min(1).max(64).nullable(),
 });
 
+function readSlide(raw: unknown): Slide[] {
+    if (!isRecord(raw)) return [];
+
+    const { layers, ...rest } = raw;
+
+    const base = slideBaseSchema.safeParse(rest);
+
+    if (!base.success) return [];
+
+    if (!Array.isArray(layers) || !isImageSlide(base.data)) return [base.data];
+
+    const kept: SlideLayer[] = [];
+
+    for (const item of layers) {
+        const r = slideLayerSchema.safeParse(item);
+
+        if (r.success && slideLayersSchema.safeParse([...kept, r.data]).success)
+            kept.push(r.data);
+        else
+            console.warn(
+                'show: dropped invalid layer',
+                isRecord(item) ? item.id : undefined
+            );
+    }
+
+    return [kept.length ? { ...base.data, layers: kept } : base.data];
+}
+
 export function readSlides(json: unknown): Slide[] {
     if (!Array.isArray(json)) return [];
 
-    const valid = json.flatMap((s) => {
-        const r = slideSchema.safeParse(s);
-
-        return r.success ? [r.data] : [];
-    });
-
-    const parsed = slidesSchema.safeParse(valid);
+    const parsed = slidesSchema.safeParse(json.flatMap(readSlide));
 
     return parsed.success ? parsed.data : [];
 }

@@ -1,0 +1,323 @@
+{
+  "workspace": {
+    "removed": "Slide removed",
+    "undo": "Undo",
+    "thumbMenu": "Slide actions",
+    "dropHere": "Drop images to add slides",
+    "unsaved": "Unsaved changes",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "counter": "{index} / {count}",
+    "inspectorEmpty": "Select a slide to edit it",
+    "add": "Add",
+    "byUrl": "By link",
+    "filmstrip": "Slides",
+    "urlTitle": "Add by link",
+    "urlInvalid": "Only https links are allowed",
+    "sort": {
+      "instructions": "Press space to pick up a slide, arrow keys to move it, space to drop, escape to cancel.",
+      "pickedUp": "Picked up slide {index} of {count}.",
+      "moved": "Slide moved to position {index} of {count}.",
+      "dropped": "Slide dropped at position {index} of {count}.",
+      "cancelled": "Move cancelled. Slide {index} of {count} returned."
+    },
+    "sections": {
+      "content": "Content",
+      "music": "Music",
+      "change": "Change"
+    }
+  },
+  "slideMenu": {
+    "duplicate": "Duplicate",
+    "replaceImage": "Replace image…",
+    "startFrom": "Start show from here",
+    "copyTo": "Copy to deck…",
+    "hide": "Hide during show",
+    "unhide": "Show during show",
+    "copied": "Copied {count, plural, one {# slide} other {# slides}}"
+  },
+  "copySlides": {
+    "title": "Copy to another deck",
+    "deck": "Target deck",
+    "slides": "Slides",
+    "submit": "Copy",
+    "none": "No other decks"
+  },
+  "look": {
+    "title": "Look",
+    "fit": {
+      "label": "Fit",
+      "contain": "Fit whole image",
+      "cover": "Fill frame"
+    },
+    "focus": "Focus point",
+    "kenBurns": {
+      "label": "Slow motion",
+      "off": "No motion",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "left": "Pan left",
+      "right": "Pan right"
+    },
+    "captionPos": {
+      "label": "Caption position",
+      "bottom": "Bottom",
+      "top": "Top",
+      "center": "Center"
+    },
+    "captionAlign": {
+      "label": "Caption alignment",
+      "start": "Start",
+      "center": "Center",
+      "end": "End"
+    },
+    "scrim": "Caption backdrop"
+  },
+  "during": {
+    "title": "During the show",
+    "hidden": "Hide during show",
+    "hiddenHint": "Skipped by Next and Previous; still opens from the strip.",
+    "notes": "DM notes",
+    "notesHint": "Only you see these notes."
+  },
+  "tools": {
+    "label": "Canvas tools",
+    "select": {
+      "name": "Select",
+      "hint": "Pick, move and resize drawings and overlays"
+    },
+    "pen": {
+      "name": "Pen",
+      "hint": "Draw a freehand line"
+    },
+    "line": {
+      "name": "Line",
+      "hint": "Drag, or click two points"
+    },
+    "arrow": {
+      "name": "Arrow",
+      "hint": "Drag, or click two points"
+    },
+    "rect": {
+      "name": "Rectangle",
+      "hint": "Drag a box; hold Shift for a square"
+    },
+    "ellipse": {
+      "name": "Ellipse",
+      "hint": "Drag a box; hold Shift for a circle"
+    },
+    "text": {
+      "name": "Text",
+      "hint": "Click to place a label"
+    },
+    "eraser": {
+      "name": "Eraser",
+      "hint": "Drag across drawings to erase them"
+    },
+    "overlay": {
+      "name": "Overlay",
+      "hint": "Place an image over the slide"
+    },
+    "zoneEffect": {
+      "name": "Effect zone",
+      "hint": "Drag a zone, then pick an effect; click for the whole slide"
+    },
+    "zoneReveal": {
+      "name": "Hidden zone",
+      "hint": "Drag a zone to hide it until revealed"
+    },
+    "animate": {
+      "name": "Animation",
+      "hint": "Play effects live in the editor",
+      "reduced": "Disabled: reduced motion is on"
+    }
+  },
+  "ink": {
+    "label": "Ink style",
+    "colors": {
+      "gold": {
+        "name": "Gold",
+        "hint": "Gold ink"
+      },
+      "ember": {
+        "name": "Ember",
+        "hint": "Red ink"
+      },
+      "ivory": {
+        "name": "Ivory",
+        "hint": "Light ink"
+      },
+      "shadow": {
+        "name": "Shadow",
+        "hint": "Dark ink"
+      },
+      "azure": {
+        "name": "Azure",
+        "hint": "Blue ink"
+      }
+    },
+    "widths": {
+      "s": {
+        "name": "Thin",
+        "hint": "Fine stroke"
+      },
+      "m": {
+        "name": "Medium",
+        "hint": "Regular stroke"
+      },
+      "l": {
+        "name": "Thick",
+        "hint": "Bold stroke"
+      }
+    }
+  },
+  "textTool": {
+    "label": "Label text",
+    "placeholder": "Type a label"
+  },
+  "budget": {
+    "layers": "This slide has reached the layer limit",
+    "points": "This slide has too many drawn points",
+    "bytes": "This slide is too large. Remove some drawings or overlays.",
+    "shapes": "This layer has too many shapes",
+    "deck": "The deck is too large to save. Remove drawings or overlays."
+  },
+  "layers": {
+    "tab": "Layers",
+    "empty": "No layers yet. Draw something or add an overlay.",
+    "phoneHint": "Drawing is available on a wide screen",
+    "groupDrawings": "Drawings",
+    "groupOverlays": "Overlays",
+    "defaultName": {
+      "drawing": "Drawing {n}",
+      "image": "Overlay {n}",
+      "reveal": "Hidden zone {n}"
+    },
+    "renameLabel": "Layer name",
+    "select": {
+      "hint": "Click to select; double-click to rename"
+    },
+    "start": {
+      "auto": {
+        "name": "Shown at once",
+        "hint": "Visible as soon as the slide opens; click to reveal manually",
+        "short": "Auto"
+      },
+      "manual": {
+        "name": "Shown manually",
+        "hint": "Hidden until you reveal it; click to show at once",
+        "short": "Manual"
+      }
+    },
+    "preview": {
+      "hide": {
+        "name": "Hide in the editor",
+        "hint": "Preview only; not saved"
+      },
+      "show": {
+        "name": "Show in the editor",
+        "hint": "Preview only; not saved"
+      }
+    },
+    "moveUp": {
+      "name": "Move up"
+    },
+    "moveDown": {
+      "name": "Move down"
+    },
+    "duplicate": {
+      "name": "Duplicate"
+    },
+    "remove": {
+      "name": "Delete"
+    },
+    "appear": "Appearance",
+    "appearOptions": {
+      "none": "None",
+      "fade": "Fade",
+      "slide-left": "From the left",
+      "slide-right": "From the right",
+      "slide-up": "From below",
+      "zoom": "Zoom"
+    },
+    "refresh": {
+      "name": "Refresh from source",
+      "hint": "Take the current image from the campaign"
+    },
+    "refreshFailed": "Could not find the image source",
+    "shapeCount": "Shapes: {count}",
+    "groupReveals": "Hidden zones",
+    "groupEffects": "Effects",
+    "groupAtmosphere": "Atmosphere",
+    "intensity": "Intensity",
+    "cover": "Cover",
+    "revealHint": "Players can still find the hidden part in the page data. Put real secrets in a separate overlay started manually: it is not sent until you show it.",
+    "intensityOptions": {
+      "low": "Low",
+      "mid": "Medium",
+      "high": "High"
+    },
+    "coverOptions": {
+      "dark": "Darkness",
+      "fog": "Fog"
+    },
+    "more": "Layer actions"
+  },
+  "overlay": {
+    "title": "Overlay",
+    "tabUpload": "Upload",
+    "tabCampaign": "From campaign",
+    "upload": "Choose file",
+    "uploadHint": "The image is placed over the slide",
+    "searchLabel": "Search campaign images",
+    "empty": "Nothing found"
+  },
+  "zones": {
+    "label": "Zone shape",
+    "rect": {
+      "name": "Rectangle",
+      "hint": "Drag a box"
+    },
+    "ellipse": {
+      "name": "Ellipse",
+      "hint": "Drag a box"
+    },
+    "poly": {
+      "name": "Polygon",
+      "hint": "Click points; click the first or press Enter to close"
+    }
+  },
+  "effects": {
+    "fog": {
+      "name": "Fog",
+      "hint": "Drifting mist"
+    },
+    "rain": {
+      "name": "Rain",
+      "hint": "Falling rain"
+    },
+    "snow": {
+      "name": "Snow",
+      "hint": "Falling snow"
+    },
+    "embers": {
+      "name": "Embers",
+      "hint": "Rising sparks and ash"
+    },
+    "smoke": {
+      "name": "Smoke",
+      "hint": "Rolling smoke"
+    },
+    "darkness": {
+      "name": "Darkness",
+      "hint": "Dim the scene"
+    },
+    "lightning": {
+      "name": "Lightning",
+      "hint": "Random flashes over the whole slide"
+    }
+  },
+  "effectPicker": {
+    "label": "Effect"
+  }
+}

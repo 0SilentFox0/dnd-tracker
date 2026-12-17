@@ -1,22 +1,35 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Images } from 'lucide-react';
 
+import '@/components/hud/tool/hud-tool.css';
+import { ToastHost } from '@/components/common/shell/ToastHost';
 import { EmptyState } from '@/components/common/states';
-import { HudForm, HudFormPage } from '@/components/hud/form';
-import { AddSlidesBar } from '@/components/show/editor/AddSlidesBar';
-import { DeckSceneSelect } from '@/components/show/editor/DeckSceneSelect';
+import { HudPage } from '@/components/hud/page';
+import { CopySlidesDialog } from '@/components/show/editor/menu/CopySlidesDialog';
+import type { SlideMenuActions } from '@/components/show/editor/menu/slide-menu-items';
+import { OverlayPickerDialog } from '@/components/show/editor/overlay/OverlayPickerDialog';
 import { SlideDialog } from '@/components/show/editor/SlideDialog';
-import { SlideGrid } from '@/components/show/editor/SlideGrid';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { DECK_TITLE_MAX } from '@/lib/constants/show';
-import { useNotify } from '@/lib/hooks/common';
-import { useDeck, useDeckEditor, useShowControl } from '@/lib/hooks/show';
+import { AddSlidesMenu } from '@/components/show/editor/workspace/AddSlidesMenu';
+import { DeckEditorHeader } from '@/components/show/editor/workspace/DeckEditorHeader';
+import { SlideCanvas } from '@/components/show/editor/workspace/SlideCanvas';
+import { SlideDropZone } from '@/components/show/editor/workspace/SlideDropZone';
+import { SlideFilmstrip } from '@/components/show/editor/workspace/SlideFilmstrip';
+import { SlideInspector } from '@/components/show/editor/workspace/SlideInspector';
+import { SlidePager } from '@/components/show/editor/workspace/SlidePager';
+import { useMediaQuery, useNotify } from '@/lib/hooks/common';
+import {
+    useDeck,
+    useDeckEditor,
+    useDeckEditorKeys,
+    useDeckWorkspace,
+    useLayerEditing,
+    useShowControl,
+    useSlideFileDrop,
+} from '@/lib/hooks/show';
 import type { SlideDeck } from '@/types/show';
 
 export function DeckEditorPageClient({
@@ -28,8 +41,6 @@ export function DeckEditorPageClient({
 }) {
     const t = useTranslations('show');
 
-    const tc = useTranslations('common');
-
     const router = useRouter();
 
     const notify = useNotify();
@@ -40,111 +51,237 @@ export function DeckEditorPageClient({
 
     const editor = useDeckEditor(campaignId, deck);
 
+    const workspace = useDeckWorkspace(editor);
+
     const control = useShowControl(campaignId, notify);
 
-    const [editingId, setEditingId] = useState<string | null>(null);
+    const drop = useSlideFileDrop({
+        count: editor.draft.slides.length,
+        busy: editor.upload.progress !== null,
+        addFiles: editor.upload.addFiles,
+        notify,
+    });
+
+    const wide = useMediaQuery('(min-width: 1024px)');
+
+    const [dialogId, setDialogId] = useState<string | null>(null);
+
+    const [copyId, setCopyId] = useState<string | null>(null);
 
     const { draft, dispatch, dirty, saving } = editor;
 
-    const base = `/campaigns/${campaignId}`;
+    const { selected, selectedId, index } = workspace;
 
-    const editingIndex = draft.slides.findIndex((s) => s.id === editingId);
+    const layerEdit = useLayerEditing({ editor, slide: selected, notify });
 
-    const editing =
-        editingIndex === -1
+    const dialogIndex = draft.slides.findIndex((s) => s.id === dialogId);
+
+    const dialogSlide =
+        dialogIndex === -1
             ? null
-            : { slide: draft.slides[editingIndex], index: editingIndex };
+            : { slide: draft.slides[dialogIndex], index: dialogIndex };
 
-    const startShow = async () => {
+    const canSave =
+        dirty && !saving && !!draft.title.trim() && !editor.deckTooLarge;
+
+    useDeckEditorKeys({
+        step: workspace.step,
+        move: (dir) => {
+            if (selectedId) dispatch({ type: 'move', id: selectedId, dir });
+        },
+        remove: () => {
+            if (selectedId) workspace.removeWithUndo(selectedId);
+        },
+        save: () => {
+            if (canSave) void editor.save();
+        },
+    });
+
+    const startShow = async (slideId?: string) => {
         if (dirty && !(await editor.save())) return;
 
-        if (await control.send({ action: 'open', deckId: deck.id }))
-            router.push(`${base}/show`);
+        if (await control.send({ action: 'open', deckId: deck.id, slideId }))
+            router.push(`/campaigns/${campaignId}/show`);
     };
 
-    return (
-        <HudFormPage
-            header={{
-                title: t('deckEditor.title'),
-                aside: (
-                    <Link
-                        href={`${base}/dm/show`}
-                        className="underline"
-                        data-tour="show.back"
-                    >
-                        {t('deckEditor.back')}
-                    </Link>
-                ),
+    const menu: SlideMenuActions = {
+        duplicate: (id) => dispatch({ type: 'duplicate', id }),
+        replaceImage: (id, file) => void editor.upload.replaceImage(id, file),
+        startFrom: (id) => void startShow(id),
+        copyTo: setCopyId,
+        toggleHidden: (id) =>
+            dispatch({
+                type: 'update',
+                id,
+                patch: {
+                    hidden: !draft.slides.find((s) => s.id === id)?.hidden,
+                },
+            }),
+    };
+
+    const choose = (id: string) => {
+        workspace.select(id);
+
+        if (!wide) setDialogId(id);
+    };
+
+    const filmstrip = (
+        <SlideFilmstrip
+            orientation={wide ? 'vertical' : 'horizontal'}
+            slides={draft.slides}
+            selectedId={selectedId}
+            actions={{
+                select: workspace.select,
+                open: choose,
+                dispatch,
+                remove: workspace.removeWithUndo,
+                menu,
             }}
-        >
-            <HudForm
-                id="deck-editor-form"
-                error={draft.title.trim() ? null : t('deckEditor.nameRequired')}
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    void editor.save();
-                }}
-                actions={
-                    <>
-                        <Button
-                            type="submit"
-                            disabled={!dirty || saving || !draft.title.trim()}
-                        >
-                            {tc('actions.save')}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            disabled={
-                                saving ||
-                                control.pending ||
-                                draft.slides.length === 0
-                            }
-                            onClick={() => void startShow()}
-                        >
-                            {t('startShow')}
-                        </Button>
-                    </>
-                }
-            >
-                <div className="flex flex-col gap-4" data-tour="show.editor">
-                    <Input
-                        aria-label={t('deckEditor.nameLabel')}
-                        placeholder={t('deckEditor.nameLabel')}
-                        maxLength={DECK_TITLE_MAX}
-                        value={draft.title}
-                        onChange={(e) =>
-                            dispatch({ type: 'rename', title: e.target.value })
-                        }
+            add={
+                <AddSlidesMenu
+                    campaignId={campaignId}
+                    upload={editor.upload}
+                    count={draft.slides.length}
+                    onTextAdded={choose}
+                    compact={!wide}
+                />
+            }
+            footer={
+                wide && selected ? (
+                    <SlidePager
+                        index={index}
+                        count={draft.slides.length}
+                        onStep={workspace.step}
                     />
-                    <DeckSceneSelect campaignId={campaignId} deck={live} />
-                    <div data-tour="show.add">
-                        <AddSlidesBar
-                            campaignId={campaignId}
-                            upload={editor.upload}
-                            count={draft.slides.length}
-                            onTextAdded={setEditingId}
-                        />
+                ) : undefined
+            }
+        />
+    );
+
+    return (
+        <HudPage
+            width="wide"
+            className="lg:flex lg:h-[calc(100dvh-var(--shell-header-h)-var(--rail-bottom-active,0px))] lg:flex-col lg:gap-3 lg:space-y-0 lg:py-3"
+        >
+            <DeckEditorHeader
+                campaignId={campaignId}
+                deck={live}
+                editor={editor}
+                actions={{
+                    startShow: () => void startShow(),
+                    startDisabled:
+                        saving || control.pending || draft.slides.length === 0,
+                }}
+            />
+            <div
+                className="flex flex-col gap-4 lg:min-h-0 lg:flex-1"
+                data-tour="show.editor"
+            >
+                <SlideDropZone drop={drop} className="lg:h-full lg:min-h-0">
+                    <div className="grid gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[11rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)]">
+                        {wide && (
+                            <div className="h-full min-h-0">{filmstrip}</div>
+                        )}
+                        {selected ? (
+                            <SlideCanvas
+                                slide={selected}
+                                index={index}
+                                count={draft.slides.length}
+                                onStep={workspace.step}
+                                edit={wide ? layerEdit : undefined}
+                                wide={wide}
+                            />
+                        ) : (
+                            <EmptyState
+                                icon={Images}
+                                title={t('deckEditor.emptyTitle')}
+                                description={t('deckEditor.emptyDescription')}
+                            />
+                        )}
+                        {wide && (
+                            <aside className="ds-panel h-full min-h-0 overflow-y-auto rounded-xl p-3">
+                                <SlideInspector
+                                    campaignId={campaignId}
+                                    slide={
+                                        selected
+                                            ? { slide: selected, index }
+                                            : null
+                                    }
+                                    revision={editor.revision}
+                                    actions={{
+                                        dispatch,
+                                        close: () => undefined,
+                                        menu: {
+                                            ...menu,
+                                            remove: workspace.removeWithUndo,
+                                        },
+                                        layers: layerEdit,
+                                    }}
+                                    variant="panel"
+                                />
+                            </aside>
+                        )}
                     </div>
-                    {draft.slides.length === 0 ? (
-                        <EmptyState
-                            icon={Images}
-                            title={t('deckEditor.emptyTitle')}
-                            description={t('deckEditor.emptyDescription')}
-                        />
-                    ) : (
-                        <SlideGrid
-                            slides={draft.slides}
-                            actions={{ dispatch, edit: setEditingId }}
-                        />
-                    )}
-                </div>
-            </HudForm>
+                    {!wide && filmstrip}
+                </SlideDropZone>
+            </div>
             <SlideDialog
                 campaignId={campaignId}
-                slide={editing}
-                actions={{ dispatch, close: () => setEditingId(null) }}
+                slide={dialogSlide}
+                actions={{
+                    dispatch,
+                    close: () => setDialogId(null),
+                    menu: { ...menu, remove: workspace.removeWithUndo },
+                    layers: layerEdit,
+                }}
             />
-        </HudFormPage>
+            <OverlayPickerDialog
+                campaignId={campaignId}
+                open={layerEdit.overlayPicker.open}
+                onOpenChange={layerEdit.overlayPicker.setOpen}
+                onPick={{
+                    upload: async (file) => {
+                        const up = await editor.upload.uploadOverlay(file);
+
+                        if (!up) return;
+
+                        layerEdit.actions.addOverlay(
+                            { kind: 'upload', url: up.url },
+                            up.aspect
+                        );
+                        layerEdit.overlayPicker.setOpen(false);
+                    },
+                    content: (o) => {
+                        layerEdit.actions.addOverlay(
+                            {
+                                kind: 'content',
+                                url: o.imageUrl,
+                                ref: { type: o.type, id: o.id },
+                            },
+                            null
+                        );
+                        layerEdit.overlayPicker.setOpen(false);
+                    },
+                }}
+            />
+            <CopySlidesDialog
+                campaignId={campaignId}
+                source={
+                    copyId
+                        ? {
+                              deckId: deck.id,
+                              slides: draft.slides,
+                              slideId: copyId,
+                          }
+                        : null
+                }
+                onClose={() => setCopyId(null)}
+                beforeCopy={async () => !dirty || editor.save()}
+            />
+            <ToastHost
+                toasts={workspace.toasts}
+                onDismiss={workspace.dismissToast}
+            />
+        </HudPage>
     );
 }

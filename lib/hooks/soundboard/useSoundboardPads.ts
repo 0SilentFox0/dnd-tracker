@@ -16,7 +16,10 @@ import { useNotify } from '@/lib/hooks/common';
 import { effectiveVolume } from '@/lib/utils/soundboard/volume';
 import type { LibrarySound, SoundPreset } from '@/types/soundboard';
 
-export function useSoundboardPads(campaignId: string): {
+export function useSoundboardPads(
+    campaignId: string,
+    options: { refetchOnMount?: boolean } = {}
+): {
     preset: SoundPreset | null;
     presets: SoundPreset[];
     setPresetId(id: string): void;
@@ -24,7 +27,7 @@ export function useSoundboardPads(campaignId: string): {
     play(sound: LibrarySound): void;
     preview(sound: LibrarySound): void;
 } {
-    const { byId, presets } = useSoundLibrary();
+    const { byId, presets } = useSoundLibrary(options);
 
     const { preset, setPresetId } = useActivePreset(campaignId, presets);
 

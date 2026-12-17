@@ -17,7 +17,14 @@ export function AudioPlayerPanel({
     view,
     children,
 }: {
-    view: { onCollapse?(): void; capped?: boolean; full?: boolean };
+    // noVideo: the dock owns no player, so a video toggle would be dead; noUnlock: unlock lives elsewhere
+    view: {
+        onCollapse?(): void;
+        capped?: boolean;
+        full?: boolean;
+        noVideo?: boolean;
+        noUnlock?: boolean;
+    };
     children?: ReactNode;
 }) {
     const t = useTranslations('music');
@@ -49,7 +56,7 @@ export function AudioPlayerPanel({
                 {state?.trackId && !state.playing && (
                     <span className="text-hud-muted">{t('player.paused')}</span>
                 )}
-                {state?.track?.kind === 'youtube' && (
+                {state?.track?.kind === 'youtube' && !view.noVideo && (
                     <HudButton
                         type="button"
                         aria-pressed={prefs.video.shown}
@@ -106,10 +113,12 @@ export function AudioPlayerPanel({
                     />
                 </div>
             ) : (
-                <UnlockSoundButton
-                    className="mt-2 w-full"
-                    framed={view.full}
-                />
+                !view.noUnlock && (
+                    <UnlockSoundButton
+                        className="mt-2 w-full"
+                        variant={view.full ? 'framed' : 'solid'}
+                    />
+                )
             )}
             {sound.failed && (
                 <p role="alert" className="mt-1 text-[var(--enemy)]">

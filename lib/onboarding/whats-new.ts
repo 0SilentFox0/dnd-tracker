@@ -6,6 +6,25 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     { id: '2026-12-16-music-library', date: '2026-12-16', audience: 'dm' },
+    {
+        id: '2026-12-16-show-live',
+        date: '2026-12-16',
+        audience: 'dm',
+        href: '/help/dm-scenario-show',
+    },
+    {
+        id: '2026-12-16-slide-layers',
+        date: '2026-12-16',
+        audience: 'dm',
+        href: '/help/dm-scenario-show',
+    },
+    {
+        id: '2026-12-16-slide-tools',
+        date: '2026-12-16',
+        audience: 'dm',
+        href: '/help/dm-scenario-show',
+    },
+    { id: '2026-12-16-show-redesign', date: '2026-12-16', audience: 'all' },
     { id: '2026-12-16-battle-hud-frames', date: '2026-12-16', audience: 'all' },
     { id: '2026-12-16-map-editor-modes', date: '2026-12-16', audience: 'dm' },
     { id: '2026-12-16-map-look-flat', date: '2026-12-16', audience: 'dm' },

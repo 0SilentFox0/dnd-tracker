@@ -1,6 +1,6 @@
 import { after, NextResponse } from 'next/server';
 
-import { showCommandSchema } from '@/lib/schemas/show';
+import { showRouteCommandSchema } from '@/lib/schemas/show';
 import { applyAndWriteShowCommand } from '@/lib/server/show/command-service';
 import { publishShow, readShowState } from '@/lib/server/show/show-store';
 import { requireDM } from '@/lib/utils/api/api-auth';
@@ -11,6 +11,7 @@ import {
     checkRateLimit,
     rateLimitResponse,
 } from '@/lib/utils/api/rate-limit';
+import { isLiveCommand, liveDeltaOf } from '@/lib/utils/show/layers/live';
 import { toClientShow } from '@/lib/utils/show/player-view';
 import type { ShowResponse } from '@/types/show';
 
@@ -23,21 +24,23 @@ export async function commandShow(
 
         if (access instanceof NextResponse) return access;
 
+        const cmd = await parseBody(showRouteCommandSchema, req);
+
+        if (cmd instanceof NextResponse) return cmd;
+
+        const live = isLiveCommand(cmd);
+
         const [rate, prev] = await Promise.all([
             checkRateLimit({
                 userId: access.userId,
-                scope: 'show',
+                scope: live ? 'showLive' : 'show',
                 battleId: campaignId,
-                ...BATTLE_RATE_LIMITS.show,
+                ...BATTLE_RATE_LIMITS[live ? 'showLive' : 'show'],
             }),
             readShowState(campaignId),
         ]);
 
         if (!rate.allowed) return rateLimitResponse(rate);
-
-        const cmd = await parseBody(showCommandSchema, req);
-
-        if (cmd instanceof NextResponse) return cmd;
 
         const next = await applyAndWriteShowCommand(campaignId, prev, cmd);
 
@@ -46,7 +49,20 @@ export async function commandShow(
                 show: prev && toClientShow(prev),
             } satisfies ShowResponse);
 
-        after(() => publishShow(campaignId, next));
+        after(() =>
+            publishShow(
+                campaignId,
+                next,
+                live && prev
+                    ? {
+                          delta: {
+                              baseSeq: prev.seq,
+                              delta: liveDeltaOf(cmd, next),
+                          },
+                      }
+                    : {}
+            )
+        );
 
         return NextResponse.json({
             show: toClientShow(next),

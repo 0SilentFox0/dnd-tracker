@@ -33,7 +33,7 @@ export function ShowWorldControls({
 }) {
     const t = useTranslations('world.show');
 
-    const { data: maps } = useWorldMaps(campaignId);
+    const { data: maps } = useWorldMaps(campaignId, { refetchOnMount: false });
 
     const shownMapId = show?.world?.mapId;
 
@@ -53,7 +53,7 @@ export function ShowWorldControls({
         root?.id ??
         null;
 
-    const { data: detail } = useWorldMap(campaignId, mapId);
+    const { data: detail } = useWorldMap(campaignId, mapId, { refetchOnMount: false });
 
     if (!maps || maps.length === 0)
         return <WorldLink campaignId={campaignId} />;

@@ -30,6 +30,7 @@ export const CAMPAIGN_NAMESPACES = [
     'scenario',
     'scenarioGraph',
     'show',
+    'showEditor',
     'acquaintances',
     'world',
     'maps',

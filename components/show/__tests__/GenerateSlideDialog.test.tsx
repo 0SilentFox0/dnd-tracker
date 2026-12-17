@@ -10,7 +10,6 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AddSlidesBar } from '../editor/AddSlidesBar';
 import { GenerateSlideDialog } from '../editor/GenerateSlideDialog';
 
 import { discardGeneratedImage, generateSlideImage } from '@/lib/api/ai';
@@ -53,42 +52,6 @@ afterEach(() => {
 });
 
 describe('генерація слайда', () => {
-    it('кнопка прихована без ключа провайдера з картинками (лише Anthropic)', () => {
-        const upload = {
-            addFiles: vi.fn(),
-            addUrl: vi.fn(),
-            addPuzzle: vi.fn(),
-            addText: vi.fn(),
-            progress: null,
-        };
-
-        render(<AddSlidesBar campaignId="c1" upload={upload} count={0} onTextAdded={vi.fn()} />, {
-            wrapper: wrap([{ ...openai[0], provider: 'anthropic' }]),
-        });
-
-        expect(
-            screen.queryByRole('button', { name: 'show.addSlides.generate' })
-        ).toBeNull();
-    });
-
-    it('кнопка видима з ключем OpenAI', () => {
-        const upload = {
-            addFiles: vi.fn(),
-            addUrl: vi.fn(),
-            addPuzzle: vi.fn(),
-            addText: vi.fn(),
-            progress: null,
-        };
-
-        render(<AddSlidesBar campaignId="c1" upload={upload} count={0} onTextAdded={vi.fn()} />, {
-            wrapper: wrap(openai),
-        });
-
-        expect(
-            screen.getByRole('button', { name: 'show.addSlides.generate' })
-        ).toBeTruthy();
-    });
-
     it('генерація → перегляд → «Додати слайд» передає URL', async () => {
         vi.mocked(generateSlideImage).mockResolvedValue({
             url: 'https://x.supabase.co/scene-slides/c1/a.webp',

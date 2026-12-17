@@ -92,6 +92,25 @@ describe('useDeckEditor', () => {
         });
     });
 
+    it('epoch bumps on a conflict adopt and not on a successful save', async () => {
+        vi.mocked(saveDeck).mockResolvedValueOnce(deck(T2, [slide(1)]));
+
+        const { result } = setup();
+
+        act(() => result.current.dispatch({ type: 'rename', title: 'Нова' }));
+        await act(async () => void (await result.current.save()));
+
+        expect(result.current.revision).toBe(1);
+        expect(result.current.epoch).toBe(0);
+
+        vi.mocked(saveDeck).mockRejectedValueOnce(conflict());
+        vi.mocked(getDeck).mockResolvedValueOnce(deck(T3, [slide(2)]));
+
+        await act(async () => void (await result.current.save()));
+
+        expect(result.current.epoch).toBe(1);
+    });
+
     it('помилка збереження — false', async () => {
         vi.mocked(saveDeck).mockRejectedValueOnce(new Error('Набір змінено'));
 

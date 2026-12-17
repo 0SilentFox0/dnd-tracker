@@ -54,3 +54,47 @@ describe('persistSlideImages with text slides', () => {
         expect(resolveImageForPersistence).not.toHaveBeenCalled();
     });
 });
+
+describe('persistSlideImages with overlays', () => {
+    it('mirrors a foreign upload overlay and rewrites its url', async () => {
+        resolveImageForPersistence.mockReset();
+        resolveImageForPersistence.mockResolvedValue({
+            ok: true,
+            value: 'https://hosted/ov.webp',
+        });
+
+        const withOverlay: Slide = {
+            id: 'slide-0001',
+            imageUrl: 'https://hosted-already/a.webp',
+            layers: [
+                {
+                    id: 'layer-o1',
+                    type: 'image',
+                    start: 'auto',
+                    appear: 'none',
+                    box: { x: 0, y: 0, w: 0.2, h: 0.2 },
+                    src: { kind: 'upload', url: 'https://x/ov.png' },
+                },
+            ],
+        };
+
+        const known = [
+            { id: 'slide-0001', imageUrl: 'https://hosted-already/a.webp' },
+        ];
+
+        const result = await persistSlideImages('c1', [withOverlay], known);
+
+        expect(resolveImageForPersistence).toHaveBeenCalledTimes(1);
+        expect(resolveImageForPersistence.mock.calls[0][0]).toBe(
+            'https://x/ov.png'
+        );
+
+        const out = result.ok ? result.value[0] : null;
+
+        const layer = out?.layers?.[0];
+
+        expect(layer?.type === 'image' && layer.src.url).toBe(
+            'https://hosted/ov.webp'
+        );
+    });
+});

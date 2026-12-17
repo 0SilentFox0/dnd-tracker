@@ -1,3 +1,10 @@
+import type {
+    ShowLive,
+    ShowLiveCommand,
+    ShowLiveDelta,
+    SlideLayer,
+} from './show-layers';
+
 import type { BattleAudioCommand, BattleAudioState } from '@/types/audio';
 
 export type PuzzleCut = 'classic' | 'organic' | 'straight';
@@ -54,7 +61,22 @@ export interface Slide {
     kind?: 'puzzle' | 'text';
     puzzle?: PuzzleSpec;
     audience?: string[];
+    notes?: string;
+    hidden?: true;
+    fit?: 'cover';
+    focus?: { x: number; y: number };
+    kenBurns?: 'in' | 'out' | 'left' | 'right';
+    captionStyle?: {
+        pos?: 'top' | 'center';
+        align?: 'start' | 'end';
+        scrim?: false;
+    };
+    layers?: SlideLayer[];
 }
+
+export type SlideKenBurns = NonNullable<Slide['kenBurns']>;
+
+export type SlideCaptionStyle = NonNullable<Slide['captionStyle']>;
 
 export interface SlideTrailEntry {
     slide: Slide;
@@ -100,6 +122,11 @@ export interface CreateDeckData {
     title: string;
 }
 
+export interface CopySlidesData {
+    fromDeckId: string;
+    slideIds: string[];
+}
+
 export interface SaveDeckData {
     title: string;
     slides: Slide[];
@@ -118,6 +145,7 @@ export interface ShowState {
     world?: ShowWorld;
     puzzle?: PuzzleState;
     trail?: SlideTrailEntry[];
+    live?: ShowLive;
     seq: number;
 }
 
@@ -132,7 +160,8 @@ export type ShowCommand =
     | { action: 'world'; mapId: string; focusMarkerId?: string }
     | { action: 'worldOff' }
     | { action: 'setCover'; deckId: string; slideId: string }
-    | { action: 'clearCover' };
+    | { action: 'clearCover' }
+    | ShowLiveCommand;
 
 export interface ShowResponse {
     show: ShowState | null;
@@ -148,6 +177,8 @@ export interface ShowEvent {
     campaignId: string;
     show?: ShowState;
     seq: number;
+    baseSeq?: number;
+    delta?: ShowLiveDelta;
 }
 
 export interface SlideUploadRequest {

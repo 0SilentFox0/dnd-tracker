@@ -2,9 +2,8 @@
 
 import { memo, useState } from 'react';
 
-import { WEATHER_EFFECTS } from './index';
-import { useWeatherCanvas } from './use-weather-canvas';
-
+import { WEATHER_EFFECTS } from '@/components/fx/weather';
+import { useWeatherCanvas } from '@/components/fx/weather/use-weather-canvas';
 import { usePageHidden, useReducedMotion } from '@/lib/hooks/common';
 import type { WeatherKind } from '@/types/battle-grid';
 

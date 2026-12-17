@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     isUnsupportedSlideFile,
+    mapSlideUrls,
     removedSlideUrls,
     slideImageUrls,
 } from '../deck-files';
@@ -55,5 +56,48 @@ describe('text slides in deck files', () => {
         expect(
             removedSlideUrls([{ imageUrl: 'u1' }, {}], [{}], [])
         ).toEqual(['u1']);
+    });
+});
+
+describe('overlay files', () => {
+    const overlay = (kind: 'upload' | 'content', url: string) => ({
+        id: 'layer-o1',
+        type: 'image' as const,
+        start: 'auto' as const,
+        appear: 'none' as const,
+        box: { x: 0, y: 0, w: 0.2, h: 0.2 },
+        src:
+            kind === 'upload'
+                ? { kind, url }
+                : { kind, url, ref: { type: 'unit' as const, id: 'u1' } },
+    });
+
+    it('upload overlays count as slide files, content ones do not', () => {
+        const slide = {
+            id: 'a',
+            imageUrl: 'u1',
+            layers: [overlay('upload', 'ov1'), overlay('content', 'ct1')],
+        };
+
+        expect(slideImageUrls([slide])).toEqual(['u1', 'ov1']);
+    });
+
+    it('removedSlideUrls returns a removed overlay url', () => {
+        const before = [{ imageUrl: 'u1', layers: [overlay('upload', 'ov1')] }];
+
+        expect(removedSlideUrls(before, [{ imageUrl: 'u1' }], [])).toEqual(['ov1']);
+    });
+
+    it('mapSlideUrls rewrites only upload sources', () => {
+        const slide = {
+            id: 'a',
+            imageUrl: 'u1',
+            layers: [overlay('upload', 'ov1'), overlay('content', 'ct1')],
+        };
+
+        const out = mapSlideUrls(slide, (u) => `m-${u}`);
+
+        expect(out.imageUrl).toBe('m-u1');
+        expect(out.layers?.map((l) => l.type === 'image' && l.src.url)).toEqual(['m-ov1', 'ct1']);
     });
 });

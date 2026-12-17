@@ -23,12 +23,8 @@ export function ShowBattleCall({
             <Link
                 href={`/campaigns/${campaignId}/battles/${battle.id}`}
                 onClick={() => playerView && battleView.set(true)}
-                className="group pointer-events-auto relative flex flex-col items-center gap-1 rounded-xl border-2 border-hud-accent bg-black px-10 py-6 text-hud-bone shadow-2xl"
+                className="ds-panel ds-interactive pointer-events-auto flex flex-col items-center gap-1 rounded-xl border-2 border-hud-accent px-10 py-6 text-hud-bone shadow-2xl"
             >
-                <span
-                    aria-hidden
-                    className="pointer-events-none absolute -inset-1 -z-10 animate-pulse rounded-xl bg-hud-panel-2 blur-md group-hover:animate-none"
-                />
                 <span className="flex items-center gap-3 text-3xl font-bold tracking-wide uppercase">
                     <Swords className="size-8" />
                     {t('battleCall.go')}

@@ -1178,6 +1178,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/decks/[deckId]/copy-slides',
+        methods: ['POST'],
+        task: 18,
+        adapter: 'show-slide-copy',
+        state: 'handoff',
+    },
+    {
         route: 'campaigns/[id]/decks/generate-image',
         methods: ['POST'],
         task: 12,
@@ -1441,6 +1448,20 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         methods: ['POST'],
         task: 0,
         adapter: 'show/puzzle, player route without assistant adapter',
+        state: 'planned',
+    },
+    {
+        route: 'campaigns/[id]/show/ephemeral',
+        methods: ['POST'],
+        task: 0,
+        adapter: 'DM-only live relay without assistant adapter',
+        state: 'planned',
+    },
+    {
+        route: 'campaigns/[id]/show/media',
+        methods: ['GET'],
+        task: 0,
+        adapter: 'show/media, DM-only overlay picker search without assistant adapter',
         state: 'planned',
     },
     ...([['/play', ['POST']]] as const).map(([suffix, methods]) => ({

@@ -1,0 +1,147 @@
+.show-stage,
+.show-ink-scope {
+  --ink-gold: #d9a441;
+  --ink-ember: #d4542f;
+  --ink-ivory: #efe5d2;
+  --ink-shadow: #1c1815;
+  --ink-azure: #4f93c9;
+  --stage-ink: #efe5d2;
+  --stage-ink-muted: #e6dccb;
+}
+
+.show-ink-text {
+  font-family: var(--font-hud-sc), Georgia, serif;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--ink-shadow);
+  stroke-width: 0.08em;
+}
+
+.show-stage {
+  container-type: size;
+  background: var(--palette-art-shadow);
+}
+
+.show-caption {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--palette-art-shadow) 80%, transparent) 0,
+    transparent 35%
+  );
+}
+.show-caption--top {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--palette-art-shadow) 88%, transparent),
+    color-mix(in srgb, var(--palette-art-shadow) 50%, transparent) 55%,
+    transparent
+  );
+}
+.show-caption--center {
+  background: color-mix(in srgb, var(--palette-art-shadow) 40%, transparent);
+}
+.show-caption--plain {
+  background: none;
+  text-shadow: 0 1px 3px var(--palette-art-shadow), 0 0 18px var(--palette-art-shadow);
+}
+.show-caption-title {
+  font-size: clamp(28px, 2.9cqw, 56px);
+  line-height: 1.1;
+}
+.show-caption--canvas .show-caption-title {
+  font-size: clamp(18px, 3cqw, 40px);
+}
+.show-caption-body {
+  font-size: clamp(16px, 1.6cqw, 32px);
+  line-height: 1.35;
+}
+
+.show-text-title,
+.show-text-body {
+  max-width: 60ch;
+  margin-inline: auto;
+}
+.show-text-title {
+  font-size: clamp(28px, 3.4cqw, 64px);
+  line-height: 1.1;
+}
+.show-text-body {
+  font-size: clamp(18px, 2.2cqw, 40px);
+  line-height: 1.4;
+}
+/* the table's collapsed borders overflow its x-scroll wrapper by a few px, which showed a stray vertical scrollbar */
+.show-text-body div:has(> table) {
+  overflow-y: hidden;
+}
+.show-text-body table {
+  margin-inline: auto;
+  max-width: 60ch;
+  font-size: 0.8em;
+}
+.show-text-body td,
+.show-text-body th {
+  padding: 0.25rem 1rem;
+}
+.show-text-body th {
+  font-family: var(--font-body), Georgia, serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-hud-muted);
+}
+
+.show-fx-darkness {
+  background:
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 30%,
+      color-mix(in srgb, var(--palette-art-shadow) 70%, transparent) 100%
+    ),
+    color-mix(in srgb, var(--palette-art-shadow) 55%, transparent);
+}
+.show-fx-tone--fog {
+  background: linear-gradient(to top, rgb(150 160 172 / 0.27), transparent 40%);
+}
+.show-fx-tone--smoke {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--palette-art-shadow) 70%, var(--stage-ink-muted)),
+    transparent 75%
+  );
+}
+.show-reveal--dark {
+  background: var(--palette-art-shadow);
+}
+.show-reveal--fog {
+  background:
+    radial-gradient(
+      ellipse at 35% 40%,
+      color-mix(in srgb, var(--stage-ink) 55%, var(--palette-art-shadow)),
+      transparent 70%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--stage-ink-muted) 60%, var(--palette-art-shadow)),
+      color-mix(in srgb, var(--stage-ink) 40%, var(--palette-art-shadow))
+    );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .show-reveal-drift { animation: show-reveal-drift 60s linear infinite alternate; will-change: transform; }
+}
+@keyframes show-reveal-drift {
+  from { transform: translate(-8%, -3%); }
+  to { transform: translate(0, 0); }
+}
+.show-fx-flash {
+  background: color-mix(in srgb, var(--stage-ink) 70%, transparent);
+}
+
+.show-laser {
+  stroke: var(--ink-ember);
+  filter: drop-shadow(0 0 0.4em var(--ink-ember));
+  animation: show-laser-fade 1500ms linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .show-laser { animation: none; }
+}
+.show-live-surface { cursor: crosshair; touch-action: none; }

@@ -337,6 +337,31 @@ describe('refreshShowSlide', () => {
         );
     });
 
+    it('any layer change republishes, notes-only changes do not', () => {
+        const mk = (layers: Slide['layers']): ShowDeck => ({
+            ...deck,
+            slides: [{ ...s(1), layers }, s(2, 't2'), s(3)],
+        });
+
+        const manual: Slide['layers'] = [
+            { id: 'layer-m001', type: 'drawing', start: 'manual', shapes: [] },
+        ];
+
+        const auto: Slide['layers'] = [
+            { id: 'layer-a001', type: 'drawing', start: 'auto', shapes: [] },
+        ];
+
+        expect(refreshShowSlide(showing(0), mk(manual), at)).not.toBeNull();
+        expect(refreshShowSlide(showing(0), mk(auto), at)).not.toBeNull();
+
+        const withNotes: ShowDeck = {
+            ...deck,
+            slides: [{ ...s(1), notes: 'n' }, s(2, 't2'), s(3)],
+        };
+
+        expect(refreshShowSlide(showing(0), withNotes, at)).toBeNull();
+    });
+
     it('нічого не змінилося або інший набір — null', () => {
         expect(refreshShowSlide(showing(0), deck, at)).toBeNull();
         expect(
@@ -1205,5 +1230,197 @@ describe('text slides', () => {
             refreshShowSlide(prev, edited, { before: before.slides, now: 5_000 })
                 ?.slide?.text
         ).toBe('New');
+    });
+
+    describe('hidden slides', () => {
+        const hid = (n: number): Slide => ({ ...s(n), hidden: true });
+
+        const hdeck: ShowDeck = {
+            id: 'd1',
+            title: 'T',
+            slides: [s(1), hid(2), s(3), hid(4)],
+        };
+
+        const hctx = { now: 5_000, deck: hdeck, library };
+
+        const at = (n: number): ShowState => ({
+            ...showing(0),
+            slide: hdeck.slides[n],
+        });
+
+        it('next and prev skip hidden slides', () => {
+            const next = ok(applyShowCommand(at(0), { action: 'next' }, hctx));
+
+            expect(next.slide?.id).toBe('slide-0003');
+
+            const prev = ok(applyShowCommand(next, { action: 'prev' }, hctx));
+
+            expect(prev.slide?.id).toBe('slide-0001');
+        });
+
+        it('next with only hidden slides ahead does not move', () => {
+            const cur = at(2);
+
+            const res = ok(applyShowCommand(cur, { action: 'next' }, hctx));
+
+            expect(res).toBe(cur);
+        });
+
+        it('nextImageUrl skips a hidden slide', () => {
+            const res = ok(
+                applyShowCommand(
+                    null,
+                    { action: 'open', deckId: 'd1', slideId: 'slide-0001' },
+                    hctx
+                )
+            );
+
+            expect(res.nextImageUrl).toBe(img(3));
+
+            const last = ok(
+                applyShowCommand(
+                    null,
+                    { action: 'open', deckId: 'd1', slideId: 'slide-0003' },
+                    hctx
+                )
+            );
+
+            expect(last.nextImageUrl).toBeNull();
+        });
+
+        it('open with a hidden slideId opens it', () => {
+            expect(
+                ok(
+                    applyShowCommand(
+                        null,
+                        { action: 'open', deckId: 'd1', slideId: 'slide-0002' },
+                        hctx
+                    )
+                ).slide?.id
+            ).toBe('slide-0002');
+        });
+
+        it('open without slideId starts at the first visible slide', () => {
+            const lead: ShowDeck = { ...hdeck, slides: [hid(1), s(2)] };
+
+            expect(
+                ok(
+                    applyShowCommand(
+                        null,
+                        { action: 'open', deckId: 'd1' },
+                        { ...hctx, deck: lead }
+                    )
+                ).slide?.id
+            ).toBe('slide-0002');
+        });
+
+        it('open without slideId on an all-hidden deck opens slide 0', () => {
+            const all: ShowDeck = { ...hdeck, slides: [hid(1), hid(2)] };
+
+            const res = ok(
+                applyShowCommand(
+                    null,
+                    { action: 'open', deckId: 'd1' },
+                    { ...hctx, deck: all }
+                )
+            );
+
+            expect(res.slide?.id).toBe('slide-0001');
+            expect(res.nextImageUrl).toBeNull();
+        });
+
+        it('refreshShowSlide skips notes-only and hidden-only edits (nothing player-visible changed)', () => {
+            const prev = { ...at(0), deckTitle: 'T', nextImageUrl: img(3) };
+
+            const edited: ShowDeck = {
+                ...hdeck,
+                slides: [{ ...s(1), notes: 'secret' }, ...hdeck.slides.slice(1)],
+            };
+
+            const ctx = { before: hdeck.slides, now: 5_000 };
+
+            expect(refreshShowSlide(prev, edited, ctx)).toBeNull();
+
+            const hiddenOnly: ShowDeck = {
+                ...hdeck,
+                slides: [{ ...s(1), hidden: true }, ...hdeck.slides.slice(1)],
+            };
+
+            expect(refreshShowSlide(prev, hiddenOnly, ctx)).toBeNull();
+        });
+    });
+});
+
+describe('live state lifecycle', () => {
+    const lv = (id: string, start: 'auto' | 'manual'): NonNullable<Slide['layers']>[number] => ({
+        id,
+        type: 'drawing',
+        start,
+        shapes: [],
+    });
+
+    const stroke = { id: 'stroke-001', color: 'gold' as const, width: 'm' as const, pts: [0.1, 0.1, 0.2, 0.2] };
+
+    const layeredDeck: ShowDeck = {
+        ...deck,
+        slides: [{ ...s(1), layers: [lv('layer-m001', 'manual'), lv('layer-a001', 'auto')] }, s(2), s(3)],
+    };
+
+    const live = (): ShowState => ({
+        ...showing(0),
+        slide: layeredDeck.slides[0],
+        live: { ink: [stroke], flipped: ['layer-m001', 'layer-gone'] },
+    });
+
+    const run = (cmd: Parameters<typeof applyShowCommand>[1], d = layeredDeck) =>
+        applyShowCommand(live(), cmd, { ...ctx, deck: d });
+
+    it('moving to another slide or reopening the same one drops live', () => {
+        const next = run({ action: 'next' });
+
+        expect(next.ok && next.value.live).toBeUndefined();
+
+        const reopen = run({ action: 'open', deckId: 'd1', slideId: 'slide-0001' });
+
+        expect(reopen.ok && reopen.value.live).toBeUndefined();
+    });
+
+    it('curtain, world and audio keep live', () => {
+        const curtain = run({ action: 'curtain', on: true });
+
+        expect(curtain.ok && curtain.value.live).toEqual(live().live);
+
+        const world = run({ action: 'world', mapId: 'm1' });
+
+        expect(world.ok && world.value.live).toEqual(live().live);
+
+        const play = run({ action: 'audio', command: { action: 'play', trackId: 't1' } });
+
+        expect(play.ok && play.value.live).toEqual(live().live);
+    });
+
+    it('end drops live', () => {
+        const ended = run({ action: 'end' });
+
+        expect(ended.ok && ended.value.live).toBeUndefined();
+    });
+
+    it('refresh keeps live for the same slide and prunes flipped ids', () => {
+        const refreshed = refreshShowSlide(live(), { ...layeredDeck, title: 'New' }, {
+            before: layeredDeck.slides,
+            now: 1,
+        });
+
+        expect(refreshed?.live).toEqual({ ink: [stroke], flipped: ['layer-m001'] });
+    });
+
+    it('refresh drops live when the shown slide was removed', () => {
+        const refreshed = refreshShowSlide(
+            live(),
+            { ...layeredDeck, slides: [s(2), s(3)] },
+            { before: layeredDeck.slides, now: 1 }
+        );
+
+        expect(refreshed?.live).toBeUndefined();
     });
 });

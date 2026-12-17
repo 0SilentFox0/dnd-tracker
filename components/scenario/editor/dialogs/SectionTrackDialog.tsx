@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { TrackPicker } from '@/components/show/editor/TrackPicker';
+import { TrackPicker } from '@/components/music/TrackPicker';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 
 export function SectionTrackDialog({

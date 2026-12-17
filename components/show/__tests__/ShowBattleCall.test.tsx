@@ -21,7 +21,7 @@ describe('ShowBattleCall', () => {
         expect(screen.getByText('Засідка')).toBeTruthy();
     });
 
-    it('посилання повністю непрозоре: пульсує лише ореол', () => {
+    it('посилання без пульсуючого ореолу', () => {
         render(
             <ShowBattleCall
                 campaignId="c1"
@@ -32,6 +32,6 @@ describe('ShowBattleCall', () => {
         const link = screen.getByRole('link', { name: /show.battleCall.go/ });
 
         expect(link.className).not.toContain('animate-pulse');
-        expect(link.querySelector('.animate-pulse')).toBeTruthy();
+        expect(link.querySelector('.animate-pulse')).toBeNull();
     });
 });

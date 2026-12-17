@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { type DeckDraft, deckDraftReducer, sameDraft } from '../deck-draft';
+import {
+    cloneSlide,
+    type DeckDraft,
+    deckDraftReducer,
+    sameDraft,
+} from '../deck-draft';
 
 const s = (id: string) => ({ id, imageUrl: `https://x/${id}.webp` });
 
@@ -222,5 +227,208 @@ describe('puzzle-слайд', () => {
                 { title: 'Т', slides: [pz] }
             )
         ).toBe(false);
+    });
+
+    describe('moveTo', () => {
+        const ids = (d: DeckDraft) => d.slides.map((x) => x.id);
+
+        it('moves forward and backward', () => {
+            expect(
+                ids(
+                    deckDraftReducer(draft, {
+                        type: 'moveTo',
+                        id: 'a',
+                        index: 2,
+                    })
+                )
+            ).toEqual(['b', 'c', 'a']);
+            expect(
+                ids(
+                    deckDraftReducer(draft, {
+                        type: 'moveTo',
+                        id: 'c',
+                        index: 0,
+                    })
+                )
+            ).toEqual(['c', 'a', 'b']);
+        });
+
+        it('clamps the index', () => {
+            expect(
+                ids(
+                    deckDraftReducer(draft, {
+                        type: 'moveTo',
+                        id: 'c',
+                        index: -5,
+                    })
+                )
+            ).toEqual(['c', 'a', 'b']);
+            expect(
+                ids(
+                    deckDraftReducer(draft, {
+                        type: 'moveTo',
+                        id: 'a',
+                        index: 99,
+                    })
+                )
+            ).toEqual(['b', 'c', 'a']);
+        });
+
+        it('is a referential no-op for unknown id or same index', () => {
+            expect(
+                deckDraftReducer(draft, { type: 'moveTo', id: 'x', index: 1 })
+            ).toBe(draft);
+            expect(
+                deckDraftReducer(draft, { type: 'moveTo', id: 'b', index: 1 })
+            ).toBe(draft);
+        });
+    });
+
+    describe('P6a fields', () => {
+        it('duplicate inserts a copy after the original with a new id', () => {
+            const src = { ...s('a'), notes: 'n', focus: { x: 0.2, y: 0.3 } };
+
+            const next = deckDraftReducer(
+                { title: 'Т', slides: [src, s('b')] },
+                { type: 'duplicate', id: 'a' }
+            );
+
+            expect(next.slides).toHaveLength(3);
+            expect(next.slides[1].id).not.toBe('a');
+            expect(next.slides[1]).toEqual({ ...src, id: next.slides[1].id });
+            expect(next.slides[1].focus).not.toBe(src.focus);
+            expect(next.slides[2].id).toBe('b');
+        });
+
+        it('duplicate of an unknown id is a no-op', () => {
+            expect(
+                deckDraftReducer(draft, { type: 'duplicate', id: 'x' })
+            ).toBe(draft);
+        });
+
+        it('update strips default values', () => {
+            const withLook = {
+                title: 'Т',
+                slides: [{ ...s('a'), hidden: true as const, fit: 'cover' as const, focus: { x: 0.1, y: 0.1 }, kenBurns: 'in' as const }],
+            };
+
+            const next = deckDraftReducer(withLook, {
+                type: 'update',
+                id: 'a',
+                patch: { hidden: false, fit: 'contain', kenBurns: null },
+            }).slides[0];
+
+            expect(next).toEqual(s('a'));
+            expect('hidden' in next).toBe(false);
+            expect('fit' in next).toBe(false);
+            expect('focus' in next).toBe(false);
+            expect('kenBurns' in next).toBe(false);
+        });
+
+        it('update without hidden or look keys keeps them', () => {
+            const look = {
+                ...s('a'),
+                hidden: true as const,
+                fit: 'cover' as const,
+                focus: { x: 0.1, y: 0.1 },
+                kenBurns: 'in' as const,
+                captionStyle: { pos: 'top' as const },
+                notes: 'n',
+            };
+
+            const next = deckDraftReducer(
+                { title: 'Т', slides: [look] },
+                { type: 'update', id: 'a', patch: { title: 'x' } }
+            ).slides[0];
+
+            expect(next).toEqual({ ...look, title: 'x' });
+        });
+
+        it('hidden:true sets and hidden:false removes the flag', () => {
+            const base = { title: 'Т', slides: [s('a')] };
+
+            const hidden = deckDraftReducer(base, {
+                type: 'update',
+                id: 'a',
+                patch: { hidden: true },
+            });
+
+            expect(hidden.slides[0].hidden).toBe(true);
+
+            const shown = deckDraftReducer(hidden, {
+                type: 'update',
+                id: 'a',
+                patch: { hidden: false },
+            });
+
+            expect('hidden' in shown.slides[0]).toBe(false);
+        });
+
+        it('sameDraft detects a notes change', () => {
+            expect(
+                sameDraft(draft, {
+                    ...draft,
+                    slides: [{ ...draft.slides[0], notes: 'x' }, ...draft.slides.slice(1)],
+                })
+            ).toBe(false);
+        });
+    });
+});
+
+describe('layer actions in the reducer', () => {
+    const layer = {
+        id: 'layer-a1',
+        type: 'drawing' as const,
+        start: 'auto' as const,
+        shapes: [
+            {
+                id: 'shape-1',
+                kind: 'rect' as const,
+                color: 'gold' as const,
+                width: 'm' as const,
+                box: { x: 0.1, y: 0.1, w: 0.2, h: 0.2 },
+            },
+        ],
+    };
+
+    const withLayer: DeckDraft = {
+        title: 'Т',
+        slides: [{ ...s('a'), layers: [layer] }, s('b')],
+    };
+
+    it('applies layer actions to the target slide only', () => {
+        const next = deckDraftReducer(withLayer, {
+            type: 'layerUpdate',
+            slideId: 'a',
+            layerId: 'layer-a1',
+            patch: { name: 'X' },
+        });
+
+        expect(next.slides[0].layers?.[0].name).toBe('X');
+        expect(next.slides[1]).toBe(withLayer.slides[1]);
+    });
+
+    it('duplicate and cloneSlide re-id layers and shapes, keeping content', () => {
+        const dup = deckDraftReducer(withLayer, { type: 'duplicate', id: 'a' })
+            .slides[1];
+
+        const copy = cloneSlide(withLayer.slides[0]);
+
+        for (const c of [dup, copy]) {
+            const l = c.layers?.[0];
+
+            expect(l?.id).not.toBe('layer-a1');
+            expect(l?.type === 'drawing' && l.shapes[0].id).not.toBe('shape-1');
+            expect(l?.type === 'drawing' && l.shapes[0].kind).toBe('rect');
+        }
+    });
+
+    it('replace swaps by id and ignores unknown ids', () => {
+        const slide = { ...s('b'), title: 'new' };
+
+        expect(deckDraftReducer(withLayer, { type: 'replace', slide }).slides[1].title).toBe('new');
+        expect(
+            deckDraftReducer(withLayer, { type: 'replace', slide: s('zzz') })
+        ).toBe(withLayer);
     });
 });
