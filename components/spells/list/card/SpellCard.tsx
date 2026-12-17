@@ -11,7 +11,10 @@ import { SpellCardStats } from './SpellCardStats';
 import { SpellClasses } from './SpellClasses';
 
 import { HexBadge } from '@/components/common/badges';
-import { EntityPortrait } from '@/components/common/entity/EntityPortrait';
+import {
+    EntityPortrait,
+    LIST_PORTRAIT_CLASS,
+} from '@/components/common/entity/EntityPortrait';
 import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
@@ -66,10 +69,11 @@ export const SpellCard = memo(function SpellCard({
                     />
                 </div>
             )}
-            <div className="grid grid-cols-[9rem_minmax(0,1fr)] gap-4 p-5 pb-9 @3xl:grid-cols-[15rem_minmax(0,1fr)]">
+            <div className="grid grid-cols-[9rem_minmax(0,1fr)] grid-rows-[auto_1fr] gap-4 p-5 pb-9 @3xl:grid-cols-[15rem_minmax(0,1fr)]">
                 <EntityPortrait
                     src={model.icon}
                     name={model.name}
+                    className={cn(LIST_PORTRAIT_CLASS, 'col-start-1 row-start-2 @md:row-span-2 @md:row-start-1')}
                     fallback={
                         <SpellIcon
                             spell={spell}
@@ -87,11 +91,11 @@ export const SpellCard = memo(function SpellCard({
                         />
                     }
                 />
-                <div className="min-w-0 space-y-4">
-                    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pr-12">
-                        <SpellCardHeader model={model} />
-                        <SpellCardStats model={model} />
-                    </div>
+                <div className="col-span-2 row-start-1 flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-3 @md:col-span-1 @md:col-start-2 @md:pr-12">
+                    <SpellCardHeader model={model} />
+                    <SpellCardStats model={model} />
+                </div>
+                <div className="col-start-2 row-start-2 min-w-0 space-y-4">
                     {model.material && (
                         <p className="flex items-start gap-2 text-sm break-words text-hud-muted">
                             <BookOpen

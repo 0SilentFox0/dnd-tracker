@@ -49,6 +49,7 @@ export function QuestEditor({
                           {
                               title: o.title,
                               completed: o.completed,
+                              failed: o.failed,
                               visible: o.visible,
                           },
                       ]
@@ -232,7 +233,23 @@ export function QuestEditor({
                                     label={t('done')}
                                     checked={o.completed}
                                     onCheckedChange={(completed) =>
-                                        objective(index, { completed })
+                                        objective(index, {
+                                            completed,
+                                            failed: completed ? false : o.failed,
+                                        })
+                                    }
+                                />
+                                <SwitchField
+                                    id={`objective-failed-${index}`}
+                                    label={t('failed')}
+                                    checked={o.failed}
+                                    onCheckedChange={(failed) =>
+                                        objective(index, {
+                                            failed,
+                                            completed: failed
+                                                ? false
+                                                : o.completed,
+                                        })
                                     }
                                 />
                                 <Button
@@ -259,7 +276,12 @@ export function QuestEditor({
                         onClick={() =>
                             set('objectives', [
                                 ...data.objectives,
-                                { title: '', visible: false, completed: false },
+                                {
+                                    title: '',
+                                    visible: false,
+                                    completed: false,
+                                    failed: false,
+                                },
                             ])
                         }
                     >

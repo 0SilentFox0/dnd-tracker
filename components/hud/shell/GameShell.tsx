@@ -53,7 +53,7 @@ export function HudGameShell({
                 breadcrumb={
                     <nav
                         aria-label={t('breadcrumb')}
-                        className="flex min-w-0 items-center gap-1 text-sm"
+                        className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden text-sm"
                     >
                         <Link
                             href="/campaigns"

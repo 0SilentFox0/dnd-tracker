@@ -163,10 +163,8 @@ export function listGroupPrefixes(tracks: CategorizedTrack[]): string[] {
     return [
         ...new Set(
             tracks
-                .map(
-                    (t) => t.category?.trim() || splitTrackTitle(t.title).group
-                )
-                .filter(Boolean)
+                .map(trackCategoryOf)
+                .filter((g) => g !== OTHER_TRACK_GROUP && g !== BATTLE_TRACK_GROUP)
         ),
     ];
 }

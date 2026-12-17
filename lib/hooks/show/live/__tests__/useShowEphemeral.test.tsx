@@ -38,10 +38,10 @@ describe('useShowEphemeral', () => {
         );
 
         act(() => result.current.receive(ink()));
-        expect(result.current.strokes).toHaveLength(1);
+        expect(result.current.store.getSnapshot().strokes).toHaveLength(1);
 
         act(() => void vi.advanceTimersByTime(1500));
-        expect(result.current.strokes).toHaveLength(0);
+        expect(result.current.store.getSnapshot().strokes).toHaveLength(0);
     });
 
     it('чужий slideId відкидається', () => {
@@ -57,8 +57,8 @@ describe('useShowEphemeral', () => {
                 layerId: 'layer1',
             })
         );
-        expect(result.current.strokes).toHaveLength(0);
-        expect(result.current.strike).toBeNull();
+        expect(result.current.store.getSnapshot().strokes).toHaveLength(0);
+        expect(result.current.store.getSnapshot().strike).toBeNull();
     });
 
     it('власне ехо ігнорується', () => {
@@ -70,7 +70,7 @@ describe('useShowEphemeral', () => {
 
         act(() => result.current.local(own));
         act(() => result.current.receive({ ...own, i: 1 }));
-        expect(result.current.strokes[0].chunks).toHaveLength(1);
+        expect(result.current.store.getSnapshot().strokes[0].chunks).toHaveLength(1);
     });
 
     it('a late chunk of an already stored stroke is ignored', () => {
@@ -79,7 +79,7 @@ describe('useShowEphemeral', () => {
         );
 
         act(() => result.current.receive(ink({ strokeId: 'm1', mode: 'marker' })));
-        expect(result.current.strokes).toHaveLength(0);
+        expect(result.current.store.getSnapshot().strokes).toHaveLength(0);
     });
 
     it('збережений штрих з тим самим id прибирає ефемерний; inkClear скидає маркери', () => {
@@ -94,10 +94,10 @@ describe('useShowEphemeral', () => {
         });
 
         rerender({ s: [stored('m1')] });
-        expect(result.current.strokes.map((s) => s.id)).toEqual(['m2']);
+        expect(result.current.store.getSnapshot().strokes.map((s) => s.id)).toEqual(['m2']);
 
         rerender({ s: [] });
-        expect(result.current.strokes).toHaveLength(0);
+        expect(result.current.store.getSnapshot().strokes).toHaveLength(0);
     });
 
     it('зміна слайда скидає; strike рахується лише для видимого', () => {
@@ -117,10 +117,10 @@ describe('useShowEphemeral', () => {
             result.current.receive(strike('slide-aaaa'));
             result.current.receive(strike('slide-aaaa'));
         });
-        expect(result.current.strike?.n).toBe(2);
+        expect(result.current.store.getSnapshot().strike?.n).toBe(2);
 
         rerender({ id: 'slide-bbbb' });
-        expect(result.current.strokes).toHaveLength(0);
-        expect(result.current.strike).toBeNull();
+        expect(result.current.store.getSnapshot().strokes).toHaveLength(0);
+        expect(result.current.store.getSnapshot().strike).toBeNull();
     });
 });

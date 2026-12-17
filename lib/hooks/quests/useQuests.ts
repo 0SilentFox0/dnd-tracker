@@ -7,9 +7,11 @@ import {
     deleteQuest,
     getQuests,
     saveQuest,
+    setObjectiveState,
+    setQuestStatus,
     trackQuest,
 } from '@/lib/api/quests';
-import type { QuestInput } from '@/types/quests';
+import type { ObjectiveState, QuestInput, QuestView } from '@/types/quests';
 
 export function useQuests(campaignId: string) {
     return useQuery({
@@ -41,5 +43,29 @@ export function useQuestActions(campaignId: string) {
         onSuccess,
     });
 
-    return { save, remove, track };
+    const setStatus = useMutation({
+        mutationFn: ({
+            id,
+            status,
+        }: {
+            id: string;
+            status: QuestView['status'];
+        }) => setQuestStatus(campaignId, id, status),
+        onSuccess,
+    });
+
+    const setObjectiveStatus = useMutation({
+        mutationFn: ({
+            questId,
+            objectiveId,
+            state,
+        }: {
+            questId: string;
+            objectiveId: string;
+            state: ObjectiveState;
+        }) => setObjectiveState(campaignId, questId, objectiveId, state),
+        onSuccess,
+    });
+
+    return { save, remove, track, setStatus, setObjectiveStatus };
 }

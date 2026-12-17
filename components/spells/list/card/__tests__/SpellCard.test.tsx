@@ -41,6 +41,17 @@ const openMenu = () =>
     fireEvent.keyDown(screen.getByRole('button', { name: /card\.menu/ }), { key: 'Enter' });
 
 describe('SpellCard', () => {
+    it('keeps a fixed-ratio portrait frame instead of stretching to the text', () => {
+        const { container } = render(
+            <SpellCard spell={spell()} campaignId="c1" spellGroups={GROUPS} />
+        );
+
+        const frame = container.querySelector('.aspect-\\[3\\/4\\]');
+
+        expect(frame).toBeTruthy();
+        expect(frame?.className).not.toContain('self-stretch');
+    });
+
     it('renders name, level badge and the lead sentence', () => {
         setup(spell());
         expect(screen.getByText('Fireball')).toBeTruthy();

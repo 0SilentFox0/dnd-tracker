@@ -12,12 +12,12 @@ import { SlideCaption } from './SlideCaption';
 import { TextSlideView } from './TextSlideView';
 
 import { useElementSize, useReducedMotion } from '@/lib/hooks/common';
+import type { EphemeralInkStore } from '@/lib/hooks/show/live';
 import { useLayerExits } from '@/lib/hooks/show/live/useLayerExits';
 import { cn } from '@/lib/utils';
 import { isSupabaseStorageUrl, toMediaUrl } from '@/lib/utils/common/image-url';
 import { type LayerPreview,withPreview } from '@/lib/utils/show/layers/draft-layers';
 import { imageRect, type Rect, type Size } from '@/lib/utils/show/layers/geometry';
-import type { InkStroke } from '@/lib/utils/show/layers/live-ink';
 import { lookOf } from '@/lib/utils/show/slide-look';
 import type { Slide } from '@/types/show';
 import type {
@@ -38,7 +38,7 @@ export interface SlideFaceEdit {
 
 export interface SlideFaceLive {
     stored: readonly LiveStroke[];
-    ephemeral: readonly InkStroke[];
+    ink: EphemeralInkStore;
     strike: { n: number; intensity: EffectIntensity } | null;
     surface?: ReactNode;
 }

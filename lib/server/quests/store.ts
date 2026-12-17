@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { questVisibleMarkers } from '@/lib/server/quests/visible-markers';
 import { objectiveView } from '@/lib/utils/quests/privacy';
+import { questProgress } from '@/lib/utils/quests/progress';
 import type { QuestList } from '@/types/quests';
 
 export const questScope = (campaignId: string, isDM: boolean) => ({
@@ -76,7 +77,7 @@ export async function readActiveQuestSummary(
                 description: true,
                 objectives: {
                     where: isDM ? {} : { visible: true },
-                    select: { completed: true },
+                    select: { completed: true, failed: true },
                 },
             },
         }),
@@ -84,10 +85,10 @@ export async function readActiveQuestSummary(
 
     return {
         count,
-        items: items.map(({ objectives, ...quest }) => ({
-            ...quest,
-            done: objectives.filter((o) => o.completed).length,
-            total: objectives.length,
-        })),
+        items: items.map(({ objectives, ...quest }) => {
+            const { done, total } = questProgress(objectives);
+
+            return { ...quest, done, total };
+        }),
     };
 }

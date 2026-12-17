@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LiveInkSvg } from '../LiveInkSvg';
 
+import type { EphemeralInkStore } from '@/lib/hooks/show/live/ephemeral-ink-store';
 import type { InkStroke } from '@/lib/utils/show/layers/live-ink';
 
 const ticker = vi.hoisted(() => ({
@@ -36,11 +37,21 @@ const stroke = (over: Partial<InkStroke> = {}, at = 0): InkStroke => ({
     ...over,
 });
 
+const inkOf = (strokes: InkStroke[]): EphemeralInkStore => ({
+    getSnapshot: () => ({ strokes, strike: null }),
+    subscribe: () => () => undefined,
+    receive: () => undefined,
+    local: () => undefined,
+    setSlide: () => undefined,
+    syncStored: () => undefined,
+    dispose: () => undefined,
+});
+
 describe('LiveInkSvg', () => {
     it('renders nothing when there is no ink', () => {
         const { container } = render(
             <LiveInkSvg
-                ink={{ stored: [], ephemeral: [] }}
+                ink={{ stored: [], ink: inkOf([]) }}
                 aspect={2}
                 motion={{ stretch: true }}
             />
@@ -54,10 +65,10 @@ describe('LiveInkSvg', () => {
             <LiveInkSvg
                 ink={{
                     stored: [],
-                    ephemeral: [
+                    ink: inkOf([
                         stroke(),
                         stroke({ id: 'k2', mode: 'marker', color: 'gold' }),
-                    ],
+                    ]),
                 }}
                 aspect={2}
                 motion={{ stretch: false }}
@@ -78,7 +89,7 @@ describe('LiveInkSvg', () => {
 
         const { unmount, rerender } = render(
             <LiveInkSvg
-                ink={{ stored: [], ephemeral: [growingStroke] }}
+                ink={{ stored: [], ink: inkOf([growingStroke]) }}
                 aspect={2}
                 motion={{ stretch: true }}
             />
@@ -90,7 +101,7 @@ describe('LiveInkSvg', () => {
 
         rerender(
             <LiveInkSvg
-                ink={{ stored: [], ephemeral: [] }}
+                ink={{ stored: [], ink: inkOf([]) }}
                 aspect={2}
                 motion={{ stretch: true }}
             />

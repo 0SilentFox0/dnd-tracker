@@ -45,6 +45,15 @@ const ui = (u: Unit, onDelete = vi.fn()) =>
     renderWithConfirm(<UnitCard unit={u} campaignId="c1" actions={{ onDelete }} />);
 
 describe('UnitCard', () => {
+    it('keeps a fixed-ratio portrait frame instead of stretching to the text', () => {
+        const { container } = ui(unit());
+
+        const frame = container.querySelector('.aspect-\\[3\\/4\\]');
+
+        expect(frame).toBeTruthy();
+        expect(frame?.className).not.toContain('self-stretch');
+    });
+
     it('renders name and HP/AC badges with accessible names', () => {
         ui(unit());
         expect(screen.getByText('Goblin')).toBeTruthy();

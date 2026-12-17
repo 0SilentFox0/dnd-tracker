@@ -13,13 +13,17 @@ import { UnitTraitRows } from './UnitTraitRows';
 
 import { HexBadge } from '@/components/common/badges';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
-import { EntityPortrait } from '@/components/common/entity/EntityPortrait';
+import {
+    EntityPortrait,
+    LIST_PORTRAIT_CLASS,
+} from '@/components/common/entity/EntityPortrait';
 import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { useConfirm } from '@/lib/hooks/common';
 import type { SpellLookup } from '@/lib/hooks/units';
+import { cn } from '@/lib/utils';
 import { unitCardModel } from '@/lib/utils/units/card-model';
 import { UNIT_DRAG_TYPE, unitDragPayload } from '@/lib/utils/units/drag';
 import type { Unit } from '@/types/units';
@@ -106,12 +110,13 @@ export const UnitCard = memo(function UnitCard({
                 />
             </div>
             )}
-            <div className="grid grid-cols-[10.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 p-5 pb-7 @3xl:grid-cols-[15rem_minmax(0,1fr)] @5xl:grid-cols-[15rem_minmax(0,1fr)_auto]">
+            <div className="grid grid-cols-[10.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-4 gap-y-4 p-5 pb-7 @3xl:grid-cols-[15rem_minmax(0,1fr)] @5xl:grid-cols-[15rem_minmax(0,1fr)_auto]">
                 <EntityPortrait
                     arched
                     src={model.avatar}
                     name={model.name}
-                                        badge={
+                    className={cn(LIST_PORTRAIT_CLASS, 'col-start-1 row-start-2 @md:row-span-2 @md:row-start-1')}
+                    badge={
                         model.stats.cr === null ? undefined : (
                             <HexBadge
                                 value={model.stats.cr}
@@ -123,17 +128,17 @@ export const UnitCard = memo(function UnitCard({
                         )
                     }
                 />
-                <div className="min-w-0 space-y-3">
-                    <UnitCardHeader model={model} />
+                <UnitCardHeader model={model} />
+                <div className="col-start-2 row-start-2 min-w-0 space-y-3">
                     <UnitActionRows actions={model.actions} />
                     <UnitFacts facts={model.facts} />
                     <UnitTraitRows traits={model.traits} />
                 </div>
-                <div className="col-span-2 @5xl:col-span-1">
+                <div className="col-span-2 row-start-3 @5xl:col-span-1 @5xl:col-start-3 @5xl:row-span-2 @5xl:row-start-1">
                     <UnitCardStats model={model} />
                 </div>
                 {model.hasMagic && spellLookup && (
-                    <div className="col-span-2 @5xl:col-span-3">
+                    <div className="col-span-2 row-start-4 @5xl:col-span-3 @5xl:row-start-3">
                         <UnitMagicBlock unit={unit} lookup={spellLookup} />
                     </div>
                 )}

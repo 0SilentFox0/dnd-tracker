@@ -355,7 +355,7 @@ export function ShowDeckStrip({
                                         className={cn(
                                             'absolute top-1.5 left-1.5 rounded-sm p-0.5 text-hud-accent-fg drop-shadow transition',
                                             !isCover &&
-                                                'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+                                                'opacity-40 group-hover:opacity-100 focus-visible:opacity-100'
                                         )}
                                     >
                                         <Star

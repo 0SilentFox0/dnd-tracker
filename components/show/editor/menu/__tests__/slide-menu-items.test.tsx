@@ -74,4 +74,56 @@ describe('slideMenuItems', () => {
         expect(a.move).toHaveBeenCalledWith('s1', -1);
         expect(a.move).toHaveBeenCalledWith('s1', 1);
     });
+
+    describe('cover item', () => {
+        const cover = (coverId: string | null, saved = ['s1']) => ({
+            coverId,
+            savedIds: new Set(saved),
+            toggle: vi.fn(),
+        });
+
+        const coverItem = (slide: Slide, c: ReturnType<typeof cover>) =>
+            slideMenuItems(slide, t, t, { cover: c }).find((i) =>
+                /Cover|cover/.test(i.label)
+            );
+
+        it('sets the cover for a saved slide', () => {
+            const c = cover(null);
+
+            const item = coverItem(image, c);
+
+            expect(item?.label).toBe('slideMenu.makeCover');
+            expect(item?.disabled).toBe(false);
+
+            item?.onSelect?.({} as never);
+
+            expect(c.toggle).toHaveBeenCalledWith('s1', false);
+        });
+
+        it('clears the cover when the slide is the cover', () => {
+            const c = cover('s1');
+
+            const item = coverItem(image, c);
+
+            expect(item?.label).toBe('slideMenu.clearCover');
+
+            item?.onSelect?.({} as never);
+
+            expect(c.toggle).toHaveBeenCalledWith('s1', true);
+        });
+
+        it('disables for an unsaved slide', () => {
+            const item = coverItem(image, cover(null, []));
+
+            expect(item?.label).toBe('slideMenu.coverUnsaved');
+            expect(item?.disabled).toBe(true);
+        });
+
+        it('disables for an audience slide', () => {
+            const item = coverItem({ ...image, audience: ['u1'] }, cover(null));
+
+            expect(item?.label).toBe('slideMenu.coverRestricted');
+            expect(item?.disabled).toBe(true);
+        });
+    });
 });

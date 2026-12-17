@@ -242,7 +242,7 @@ describe('ShowPageClient live desk', () => {
 
     it('passes the stage live model with the ink surface when there is one', () => {
         desk.current = {
-            stage: { stored: [], ephemeral: [], strike: null },
+            stage: { stored: [], strike: null },
             surface: { begin: vi.fn(), move: vi.fn(), end: vi.fn() },
         };
 

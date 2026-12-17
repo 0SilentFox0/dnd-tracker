@@ -173,6 +173,7 @@
   "itemAlreadyInStash": "This item is already in the stash",
   "itemsDisabled": "5e items are disabled in the campaign rules",
   "armorSlotOnly": "An armor model is only for an artifact in the Armor slot",
+  "questObjectiveState": "An objective cannot be both completed and failed",
   "systemStatsUnsupported": "This rule system has no item system stats",
   "systemStatsInvalid": "The item system stats are invalid",
   "trackNotFound": "Track not found",

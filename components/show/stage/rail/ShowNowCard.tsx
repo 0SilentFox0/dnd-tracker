@@ -67,19 +67,19 @@ export function ShowNowCard({
                     ) : (
                         <div
                             data-testid="now-text-slide"
-                            className="flex aspect-video w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-hud-rule bg-[var(--palette-art-shadow)] px-2 text-center"
+                            className="flex aspect-video w-full min-w-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-hud-rule bg-[var(--palette-art-shadow)] px-2 text-center"
                         >
                             <Type
                                 aria-hidden
                                 className="size-4 shrink-0 text-hud-muted"
                             />
                             {slide.title && (
-                                <p className="line-clamp-2 text-sm font-semibold text-hud-ink [@media(max-height:900px)]:line-clamp-1">
+                                <p className="line-clamp-2 w-full min-w-0 text-sm font-semibold break-words text-hud-ink [@media(max-height:900px)]:line-clamp-1">
                                     {slide.title}
                                 </p>
                             )}
                             {lead && (
-                                <p className="line-clamp-2 text-xs text-hud-muted [@media(max-height:900px)]:line-clamp-1">
+                                <p className="line-clamp-2 w-full min-w-0 text-xs break-words text-hud-muted [@media(max-height:900px)]:line-clamp-1">
                                     {lead}
                                 </p>
                             )}

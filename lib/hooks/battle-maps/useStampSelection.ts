@@ -22,6 +22,20 @@ const ROT_STEP = 15;
 
 const WHEEL_STEP = 1.1;
 
+const CODE_KEYS: Record<string, string> = {
+    KeyR: 'r',
+    KeyF: 'f',
+    KeyD: 'd',
+    BracketLeft: '[',
+    BracketRight: ']',
+    Delete: 'delete',
+    Backspace: 'backspace',
+};
+
+function stampKey(e: KeyboardEvent): string {
+    return CODE_KEYS[e.code] ?? e.key.toLowerCase();
+}
+
 export function pickStamp(
     stamps: readonly MapArtStamp[],
     at: Point,
@@ -171,7 +185,7 @@ export function useStampSelection({
     ): boolean => {
         if (chordBlocked(e)) return false;
 
-        const key = e.key.toLowerCase();
+        const key = stampKey(e);
 
         const s = mode === 'stamp-select' ? current() : undefined;
 

@@ -53,4 +53,21 @@ describe('handleCanvasKey digits', () => {
         expect(setShape).toHaveBeenCalledTimes(1);
         expect(addEffect).not.toHaveBeenCalled();
     });
+
+    it('with the picker open palette hotkeys do nothing', () => {
+        const { e, addEffect, setShape } = env(true);
+
+        const toggleAnimate = vi.fn();
+
+        (e.zones as unknown as { toggleAnimate: () => void }).toggleAnimate =
+            toggleAnimate;
+
+        for (const code of ['KeyP', 'KeyM', 'Digit9'])
+            handleCanvasKey(key(code), e);
+
+        expect(e.setTool).not.toHaveBeenCalled();
+        expect(toggleAnimate).not.toHaveBeenCalled();
+        expect(setShape).not.toHaveBeenCalled();
+        expect(addEffect).not.toHaveBeenCalled();
+    });
 });

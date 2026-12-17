@@ -6,8 +6,10 @@ export type QuestObjectiveView =
           id: string;
           title: string;
           completed: boolean;
+          failed: boolean;
           visible: boolean;
       };
+export type ObjectiveState = 'open' | 'completed' | 'failed';
 export interface QuestView {
     id: string;
     title: string;

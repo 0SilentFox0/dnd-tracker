@@ -20,3 +20,4 @@
 - Плеєр бою (`components/audio/DmPlaylist.tsx`) і вибір треку в показі (`components/show/editor/TrackPicker.tsx`) групують і підписують треки теж через `trackCategoryOf`/`trackLabelOf`; фільтри обраного/плейлистів у бойовому плеєрі не додані.
 - Маркери демо-туру `music.library|play|source` лишилися (`source` — бейдж джерела першого треку з посиланням).
 - Замінені `TrackGroups`/`TrackList`.
+- Список категорій у datalist полів треку (`listGroupPrefixes`, `lib/utils/audio/playlist-groups.ts`) іде через `trackCategoryOf`: без бойових префіксів рас (`__battle`, `__other` відкидаються).
