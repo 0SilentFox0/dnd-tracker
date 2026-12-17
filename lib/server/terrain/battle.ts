@@ -62,7 +62,7 @@ export const battleBinding: TerrainBinding = {
                 bars,
                 expectedVersion: row.mapVersion,
             } as BattleMapSaveInput,
-            { artBaked: true }
+            { artBaked: true, terrainBaked: true }
         );
 
         return released.urls.flatMap((u) => u ?? []);

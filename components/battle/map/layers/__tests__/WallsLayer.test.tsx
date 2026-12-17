@@ -64,6 +64,16 @@ describe('WallsLayer', () => {
         expect(container.querySelectorAll('[data-map-wall]')).toHaveLength(0);
         expect(container.querySelector('[data-map-edges]')).toBeNull();
     });
+
+    it('still draws walls when only terrain is baked', () => {
+        const { container } = render(
+            <svg>
+                <WallsLayer map={{ walls: ['1:1:e'], bars: [], artBaked: true, terrainBaked: true }} />
+            </svg>
+        );
+
+        expect(container.querySelectorAll('[data-map-wall]').length).toBeGreaterThan(0);
+    });
 });
 
 describe('WallsLayer with a map look', () => {

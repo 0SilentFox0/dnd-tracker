@@ -752,6 +752,38 @@ describe('battle map library service', () => {
             expect(headerOf(id).artBaked).toBe(true);
         });
 
+        it('terrainBaked follows the bake: set by terrain bakes, kept on same background, dropped otherwise', async () => {
+            const { id } = await createMap('c1', bakedInput('https://cdn.test/a.webp'));
+
+            await db.api.$transaction((tx: unknown) =>
+                saveMapTx(
+                    tx as Parameters<typeof saveMapTx>[0],
+                    id,
+                    { ...bakedInput('https://cdn.test/a.webp'), expectedVersion: 1 },
+                    { artBaked: true, terrainBaked: true }
+                )
+            );
+
+            const flags = () => db.maps.get(id)?.header as { artBaked?: boolean; terrainBaked?: boolean };
+
+            expect(flags().terrainBaked).toBe(true);
+
+            await save(id, { ...bakedInput('https://cdn.test/a.webp'), walls: [] });
+
+            expect(flags().terrainBaked).toBe(true);
+
+            await save(id, { ...bakedInput('https://cdn.test/b.webp'), walls: [] });
+
+            expect(flags().artBaked).toBeUndefined();
+            expect(flags().terrainBaked).toBeUndefined();
+        });
+
+        it('a legacy art bake does not set terrainBaked', async () => {
+            const id = await seedBaked();
+
+            expect((db.maps.get(id)?.header as { terrainBaked?: boolean }).terrainBaked).toBeUndefined();
+        });
+
         it('keeps terrainAnimUrl only while the map stays baked', async () => {
             const id = await seedBaked();
 

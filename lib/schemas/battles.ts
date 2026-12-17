@@ -141,6 +141,8 @@ export const battleMapObject = z.object({
     backgroundCols: z.number().positive().max(201).optional(),
     backgroundRows: z.number().positive().max(201).optional(),
     artBaked: z.literal(true).optional(),
+    /** with artBaked: the bake holds terrain only, walls and openings stay live layers */
+    terrainBaked: z.literal(true).optional(),
     /** baked terrain animation mask (public PNG, R/G/B = any/water/lava); never a paint mask */
     terrainAnimUrl: mapBackgroundSchema.optional(),
     plainGrid: z.literal(true).optional(),

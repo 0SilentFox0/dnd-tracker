@@ -28,6 +28,29 @@ function setup() {
     return { scene, masks };
 }
 
+describe('BattleOverlay geometry', () => {
+    it('draws walls, openings and lights even with grid and mechanics off', () => {
+        const { scene, masks } = setup();
+
+        if (!scene.battle) throw new Error('battle');
+
+        scene.battle = {
+            ...scene.battle,
+            walls: { '0:0:e': 'stone' },
+            openings: { '1:0:e': { kind: 'door', material: 'wood' } },
+            lights: [{ id: 'l1', x: 8, y: 8, radius: 4, color: '#ffaa00', intensity: 1 }],
+        };
+
+        const { container } = render(
+            <BattleOverlay scene={scene} masks={masks} grid="square" showGrid={false} showMechanics={false} />
+        );
+
+        expect(container.querySelector('[data-wall="0:0:e"]')).not.toBeNull();
+        expect(container.querySelector('[data-opening="1:0:e"]')).not.toBeNull();
+        expect(container.querySelector('[data-light="l1"]')).not.toBeNull();
+    });
+});
+
 describe('BattleOverlay', () => {
     it('marks exactly the cells deriveTerrainMechanics reports', () => {
         const { scene, masks } = setup();

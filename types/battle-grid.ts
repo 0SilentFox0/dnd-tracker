@@ -143,6 +143,7 @@ export interface BattleMapConfig {
     backgroundCols?: number;
     backgroundRows?: number;
     artBaked?: boolean;
+    terrainBaked?: boolean;
     terrainAnimUrl?: string | null;
     plainGrid?: true;
     gridOffset?: { x: number; y: number };

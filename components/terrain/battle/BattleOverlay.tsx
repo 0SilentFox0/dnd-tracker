@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { edgeOnGrid, edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { hexPolygon } from '@/lib/utils/battle/grid/hex';
 import { mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
@@ -9,7 +10,7 @@ import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
 import type { GridKind, TerrainCell } from '@/types/battle-grid';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainBattle, TerrainScene } from '@/types/terrain';
 
 export type MechanicKind = 'blocked' | 'sight' | 'difficult' | 'obscured' | 'hazard';
 
@@ -87,7 +88,7 @@ interface BattleOverlayProps {
 export function BattleOverlay({ scene, masks, grid, showGrid, showMechanics }: BattleOverlayProps) {
     const { battle } = scene;
 
-    if (!battle || (!showGrid && !showMechanics)) return null;
+    if (!battle) return null;
 
     const { cols, rows } = battle;
 
@@ -133,6 +134,77 @@ export function BattleOverlay({ scene, masks, grid, showGrid, showMechanics }: B
                     <rect key={c.key} x={c.x} y={c.y} width={UNIT} height={UNIT} {...common} />
                 );
             })}
+            <BattleGeometryMarks battle={battle} grid={grid} />
         </svg>
+    );
+}
+
+const OPENING_STROKE: Record<string, string> = {
+    door: '#c8873a',
+    window: '#7fb4d8',
+    bars: '#b8b8b8',
+    portcullis: '#b8b8b8',
+};
+
+function edgeLine(grid: GridKind, key: string) {
+    return edgeOnGrid(grid, key) ? edgeSegment(grid, key) : null;
+}
+
+function BattleGeometryMarks({ battle, grid }: { battle: TerrainBattle; grid: GridKind }) {
+    return (
+        <g data-battle-geometry>
+            {Object.keys(battle.walls).map((key) => {
+                const seg = edgeLine(grid, key);
+
+                if (!seg) return null;
+
+                return (
+                    <line
+                        key={`w:${key}`}
+                        data-wall={key}
+                        x1={seg[0].x}
+                        y1={seg[0].y}
+                        x2={seg[1].x}
+                        y2={seg[1].y}
+                        stroke="#1d1a16"
+                        strokeWidth={UNIT * 0.14}
+                        strokeLinecap="round"
+                    />
+                );
+            })}
+            {Object.entries(battle.openings).map(([key, opening]) => {
+                const seg = edgeLine(grid, key);
+
+                if (!seg) return null;
+
+                return (
+                    <line
+                        key={`o:${key}`}
+                        data-opening={key}
+                        data-kind={opening.kind}
+                        x1={seg[0].x}
+                        y1={seg[0].y}
+                        x2={seg[1].x}
+                        y2={seg[1].y}
+                        stroke={OPENING_STROKE[opening.kind] ?? '#c8873a'}
+                        strokeWidth={UNIT * 0.2}
+                        strokeLinecap="butt"
+                    />
+                );
+            })}
+            {battle.lights.map((light) => (
+                <circle
+                    key={light.id}
+                    data-light={light.id}
+                    cx={light.x}
+                    cy={light.y}
+                    r={UNIT * 0.22}
+                    fill={light.color}
+                    stroke="#fff"
+                    strokeWidth={1}
+                    vectorEffect="non-scaling-stroke"
+                />
+            ))}
+        </g>
     );
 }

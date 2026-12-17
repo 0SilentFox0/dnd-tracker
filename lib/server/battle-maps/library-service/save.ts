@@ -43,7 +43,7 @@ export async function saveMapTx(
     tx: Prisma.TransactionClient,
     mapId: string,
     rawInput: BattleMapSaveInput,
-    opts: { artBaked?: boolean } = {}
+    opts: { artBaked?: boolean; terrainBaked?: boolean } = {}
 ): Promise<{ brief: BattleMapBrief; released: Released }> {
     const current = await tx.battleMap.findUniqueOrThrow({
         where: { id: mapId },
@@ -52,6 +52,7 @@ export async function saveMapTx(
 
     const currentHeader = (current.header ?? {}) as {
         artBaked?: unknown;
+        terrainBaked?: unknown;
         background?: unknown;
     };
 
@@ -59,9 +60,11 @@ export async function saveMapTx(
         currentHeader.artBaked === true &&
         rawInput.map.background === currentHeader.background;
 
-    const { artBaked: _drop, terrainAnimUrl: animUrl, ...mapRest } = rawInput.map;
+    const { artBaked: _drop, terrainBaked: _dropTerrain, terrainAnimUrl: animUrl, ...mapRest } = rawInput.map;
 
     const baked = opts.artBaked ?? keepBaked;
+
+    const terrainBaked = baked && (opts.terrainBaked ?? (keepBaked && currentHeader.terrainBaked === true));
 
     const input = {
         ...rawInput,
@@ -69,6 +72,7 @@ export async function saveMapTx(
             ? {
                   ...mapRest,
                   artBaked: true as const,
+                  ...(terrainBaked ? { terrainBaked: true as const } : {}),
                   ...(animUrl ? { terrainAnimUrl: animUrl } : {}),
               }
             : mapRest,
@@ -173,7 +177,7 @@ export async function clearArtBakedTx(tx: Prisma.TransactionClient, mapId: strin
     if (!current || (header.artBaked !== true && !('sightBlocked' in header)))
         return;
 
-    const { artBaked: _drop, sightBlocked: _sight, ...rest } = header;
+    const { artBaked: _drop, terrainBaked: _terrain, sightBlocked: _sight, ...rest } = header;
 
     const base = current.mapVersion;
 
