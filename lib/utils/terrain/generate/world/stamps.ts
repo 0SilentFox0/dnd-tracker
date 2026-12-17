@@ -25,7 +25,7 @@ interface Input {
     lakeDepth: Float32Array;
 }
 
-/** Catalog footprints are fractions of the scene width, so scatter runs in width-normalized coordinates. One jittered-grid pass: stamps come from `scatterStamps` when the catalog has the type, else a plain placement (variant 0). */
+/** One jittered-grid pass: stamps come from `scatterStamps` when the catalog has the type, else a plain placement (variant 0). */
 export function placeWorldStamps(input: Input): TerrainStamp[] {
     const { params, grid, size, style } = input;
 
@@ -77,19 +77,18 @@ export function placeWorldStamps(input: Input): TerrainStamp[] {
             const y = (jy + 0.5) * sy;
 
             if (stampVariants(style, type).length > 0) {
-                const k = size.w;
-
                 out.push(
                     ...scatterStamps({
                         style,
                         type,
-                        center: { x: x / k, y: y / k },
-                        radius: (step * sx * 0.5) / k,
+                        center: { x, y },
+                        radius: step * sx * 0.5,
                         density: 0.4,
-                        existing: out.map((o) => ({ ...o, x: o.x / k, y: o.y / k })),
+                        existing: out,
                         seed: input.seed + out.length,
                         minGap: 0.6,
-                    }).map((o) => ({ ...o, x: o.x * k, y: o.y * k }))
+                        size,
+                    })
                 );
             } else {
                 out.push({ t: type, v: 0, x, y, s: 1, r: 0 });

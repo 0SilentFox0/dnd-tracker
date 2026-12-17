@@ -12,6 +12,7 @@ const base = {
     existing: [],
     seed: 42,
     minGap: 0.8,
+    size: { w: 1000, h: 800 },
 };
 
 describe('scatterStamps', () => {
@@ -24,7 +25,7 @@ describe('scatterStamps', () => {
             STAMP_CATALOG.color.forest = {
                 variants: ['a', 'b', 'c'],
                 baseScale: 1,
-                footprint: 40,
+                footprint: 0.04,
             };
         });
 
