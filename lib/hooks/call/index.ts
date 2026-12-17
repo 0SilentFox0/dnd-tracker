@@ -1,11 +1,13 @@
 export {
     type CallBridge,
+    CallCamerasContext,
     type CallControls,
     CallControlsContext,
     CallPresenceContext,
     type CallSession,
     CallSessionContext,
     EMPTY_PRESENCE,
+    NO_CAMERAS,
     useCall,
     useCallPresence,
     useCallSession,
@@ -16,4 +18,10 @@ export { useCallDockMode } from './use-call-dock-mode';
 export { useCallDockSlot, useCallDockTarget } from './use-call-dock-slot';
 export { useCallMuteHotkey, useSuppressCallHotkey } from './use-call-hotkey';
 export { useCallSheet } from './use-call-sheet';
+export { useCameraVideo } from './use-camera-video';
 export { useDockHeightVar } from './use-dock-height-var';
+export {
+    useTokenCameraFeeds,
+    useTokenCams,
+    useTokenCamsHotkey,
+} from './use-token-cams';

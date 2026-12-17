@@ -196,6 +196,7 @@ describe('CallDock', () => {
                         bridge: {
                             setPresence: vi.fn(),
                             setStatus: vi.fn(),
+                            setCameras: vi.fn(),
                             register: vi.fn(),
                             onDisconnected: vi.fn(),
                         },

@@ -1,10 +1,13 @@
 import Image from 'next/image';
 
+import { PortraitCamera } from './PortraitCamera';
+
 import { ParticipantSide } from '@/lib/constants/battle';
 import { cn } from '@/lib/utils';
 import { isDown } from '@/lib/utils/battle/participant/state';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { BattleParticipant } from '@/types/battle';
+import type { CallCameraFeed } from '@/types/call';
 
 export interface PortraitProps {
     participant: BattleParticipant;
@@ -12,6 +15,7 @@ export interface PortraitProps {
     current?: boolean;
     me?: boolean;
     extra?: boolean;
+    camera?: CallCameraFeed;
     className?: string;
     /** FX anchor: the row/hero portrait, or its copy in the initiative track (used only when the row is off-screen). */
     fx?: 'main' | 'track' | 'detail';
@@ -23,6 +27,7 @@ export function Portrait({
     current,
     me,
     extra,
+    camera,
     className,
     fx,
 }: PortraitProps) {
@@ -51,7 +56,9 @@ export function Portrait({
                         : `0 0 0 2px ${ring}, 0 0 0 3px #000`,
             }}
         >
-            {avatar ? (
+            {camera ? (
+                <PortraitCamera feed={camera} label={name} />
+            ) : avatar ? (
                 <Image
                     src={toMediaUrl(avatar)}
                     alt={name}

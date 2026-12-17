@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { ToastHost } from '@/components/common/shell/ToastHost';
 import {
+    CallCamerasContext,
     CallControlsContext,
     CallPresenceContext,
     CallSessionContext,
@@ -35,7 +36,7 @@ export function CallProvider({
 
     const { toasts, push, dismiss } = useToasts();
 
-    const { controls, presence, room, bridge } = useCallController(campaignId, {
+    const { controls, presence, room, bridge, cameras } = useCallController(campaignId, {
         onNotice: (key) =>
             push({
                 id: key,
@@ -80,7 +81,9 @@ export function CallProvider({
         <CallControlsContext.Provider value={controls}>
             <CallPresenceContext.Provider value={presence}>
                 <CallSessionContext.Provider value={session}>
-                    {children}
+                    <CallCamerasContext.Provider value={cameras}>
+                        {children}
+                    </CallCamerasContext.Provider>
                     <ToastHost toasts={toasts} onDismiss={dismiss} />
                 </CallSessionContext.Provider>
             </CallPresenceContext.Provider>

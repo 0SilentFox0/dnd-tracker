@@ -4,6 +4,7 @@ import { createContext, useContext } from 'react';
 
 import type {
     CallAvailability,
+    CallCameraFeeds,
     CallLeaveReason,
     CallPresence,
     CallStatus,
@@ -52,6 +53,7 @@ export const useCallPresence = (): CallPresence =>
 export type CallBridge = {
     setPresence(next: CallPresence): void;
     setStatus(next: Exclude<CallStatus, 'idle'>): void;
+    setCameras(next: CallCameraFeeds): void;
     register(handlers: { toggleMic(): void; toggleCamera(): void }): void;
     onDisconnected(reason: CallLeaveReason): void;
 };
@@ -65,6 +67,7 @@ export type CallSession = {
 const NOOP_BRIDGE: CallBridge = {
     setPresence: noop,
     setStatus: noop,
+    setCameras: noop,
     register: noop,
     onDisconnected: noop,
 };
@@ -77,3 +80,7 @@ export const CallSessionContext = createContext<CallSession>({
 
 export const useCallSession = (): CallSession =>
     useContext(CallSessionContext);
+
+export const NO_CAMERAS: CallCameraFeeds = new Map();
+
+export const CallCamerasContext = createContext<CallCameraFeeds>(NO_CAMERAS);

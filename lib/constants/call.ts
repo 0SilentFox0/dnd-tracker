@@ -18,3 +18,9 @@ export const CALL_VIDEO = {
 export const CALL_SPEAKER_FADE_MS = 3_000;
 
 export const CALL_MUTE_KEY = 'KeyM';
+
+export const CALL_TOKEN_CAMS_KEY = 'KeyV';
+
+export const CALL_TOKEN_CAM_MIN_PX = 40;
+
+export const CALL_TOKEN_CAM_MAX = 6;

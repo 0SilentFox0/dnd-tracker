@@ -37,3 +37,10 @@ export type CallLeaveReason =
     | 'silence'
     | 'error'
     | 'duplicate';
+
+export type CallCameraFeed = {
+    attach(el: HTMLVideoElement): () => void;
+    mirrored: boolean;
+};
+
+export type CallCameraFeeds = ReadonlyMap<string, CallCameraFeed>;

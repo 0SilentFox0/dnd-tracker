@@ -74,6 +74,7 @@ vi.mock('livekit-client', () => ({
 const bridge = (): CallBridge => ({
     setPresence: vi.fn(),
     setStatus: vi.fn(),
+    setCameras: vi.fn(),
     register: vi.fn(),
     onDisconnected: vi.fn(),
 });

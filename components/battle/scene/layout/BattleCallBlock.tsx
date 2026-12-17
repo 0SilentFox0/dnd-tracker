@@ -2,12 +2,19 @@
 
 import { HudBlock } from './HudBlock';
 
-import { useCall, useCallDockSlot } from '@/lib/hooks/call';
+import {
+    useCall,
+    useCallDockSlot,
+    useTokenCams,
+    useTokenCamsHotkey,
+} from '@/lib/hooks/call';
 
 export function BattleCallBlock() {
     const { status } = useCall();
 
     const bindSlot = useCallDockSlot('battle');
+
+    useTokenCamsHotkey(useTokenCams().available);
 
     if (status === 'idle') return null;
 

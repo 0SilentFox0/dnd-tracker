@@ -13,12 +13,14 @@ import {
     type CallBridge,
     type CallControls,
     EMPTY_PRESENCE,
+    NO_CAMERAS,
 } from './call-context';
 
 import { getCallToken } from '@/lib/api/call';
 import { ApiError } from '@/lib/api/client';
 import { useActiveSession } from '@/lib/hooks/sessions';
 import type {
+    CallCameraFeeds,
     CallLeaveReason,
     CallPresence,
     CallStatus,
@@ -54,6 +56,8 @@ export function useCallController(
     const sessionId = data?.session?.id ?? null;
 
     const [status, setStatus] = useState<CallStatus>('idle');
+
+    const [cameras, setCameras] = useState<CallCameraFeeds>(NO_CAMERAS);
 
     const [room, setRoom] = useState<{
         token: CallToken;
@@ -213,6 +217,7 @@ export function useCallController(
         () => ({
             setPresence,
             setStatus: changeStatus,
+            setCameras,
             register: (h) => {
                 handlers.current = h;
             },
@@ -227,5 +232,7 @@ export function useCallController(
         [changeStatus, leave]
     );
 
-    return { controls, presence, room, bridge };
+    const feeds = video && status === 'connected' ? cameras : NO_CAMERAS;
+
+    return { controls, presence, room, bridge, cameras: feeds };
 }

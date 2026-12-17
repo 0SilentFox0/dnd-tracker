@@ -1,10 +1,13 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { MapHitFloat } from '../tokens/MapHitFloat';
 import { MapToken } from '../tokens/MapToken';
 import { MapTokenHud } from '../tokens/MapTokenHud';
+import { tokenPortraitPx } from '../tokens/token-box';
 import type { PlacedToken } from '../tokens/useMapStageTokens';
 
+import { useTokenCameraFeeds } from '@/lib/hooks/call';
+import { useIsMobile } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { isDormant } from '@/lib/utils/abilities/engine/core/participants';
 import type { BattleMapActions, BattleMapView } from '@/types/battle-grid';
@@ -42,6 +45,19 @@ export function MapTokensLayer({
 
     const modeView = view?.mode;
 
+    const phone = useIsMobile();
+
+    const candidates = useMemo(
+        () =>
+            placed.map(({ p, placement }) => ({
+                participant: p,
+                portraitPx: tokenPortraitPx(placement, phone),
+            })),
+        [placed, phone]
+    );
+
+    const cameras = useTokenCameraFeeds(candidates);
+
     const [hoveredId, setHoveredId] = useState<string | null>(null);
 
     const onHover = useCallback(
@@ -72,6 +88,7 @@ export function MapTokensLayer({
                     impact={view?.impactFor?.(p.basicInfo.id)}
                     effects={view?.effects?.get(p.basicInfo.id)}
                     dormant={!!modeView?.showDormant && isDormant(p)}
+                    camera={cameras.get(p.basicInfo.id)}
                 />
             ))}
             {!view?.hideHud && placed.map(({ p, placement }) => {

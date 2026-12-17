@@ -17,7 +17,7 @@ import {
     type CallSession,
     useCallSession,
 } from '@/lib/hooks/call';
-import { useCallRoom } from '@/lib/hooks/call/room';
+import { useCallRoom, useCameraFeeds } from '@/lib/hooks/call/room';
 
 function EnableSound() {
     const t = useTranslations('call');
@@ -46,6 +46,12 @@ function EnableSound() {
     );
 }
 
+function CameraFeedsPublisher({ bridge }: { bridge: CallBridge }) {
+    useCameraFeeds(bridge.setCameras);
+
+    return null;
+}
+
 function ConnectedRoom({
     joined,
     bridge,
@@ -63,6 +69,7 @@ function ConnectedRoom({
         <RoomContext.Provider value={room}>
             <RoomAudioRenderer />
             <EnableSound />
+            <CameraFeedsPublisher bridge={bridge} />
             <CallDock />
         </RoomContext.Provider>
     );

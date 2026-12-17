@@ -1,11 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react';
+import { Mic, MicOff, PhoneOff, ScanFace, Video, VideoOff } from 'lucide-react';
 
 import { HudToolTile } from '@/components/hud';
-import { CALL_MUTE_KEY } from '@/lib/constants/call';
-import { useCall, useCallPresence, useCallSession } from '@/lib/hooks/call';
+import { CALL_MUTE_KEY, CALL_TOKEN_CAMS_KEY } from '@/lib/constants/call';
+import {
+    useCall,
+    useCallPresence,
+    useCallSession,
+    useTokenCams,
+} from '@/lib/hooks/call';
 import { PLAN_UPSELL_EVENT } from '@/lib/utils/billing/upsell';
 
 export function CallControlButtons() {
@@ -16,6 +21,8 @@ export function CallControlButtons() {
     const { micOn, cameraOn } = useCallPresence();
 
     const { isDM } = useCallSession();
+
+    const tokenCams = useTokenCams();
 
     const onCamera = () => {
         if (video) return toggleCamera();
@@ -48,6 +55,20 @@ export function CallControlButtons() {
                 }}
                 onClick={onCamera}
             />
+            {video && (
+                <HudToolTile
+                    variant="compact"
+                    label={{
+                        name: tokenCams.enabled
+                            ? t('tokenCams.hide')
+                            : t('tokenCams.show'),
+                        hotkey: CALL_TOKEN_CAMS_KEY.replace('Key', ''),
+                    }}
+                    icon={ScanFace}
+                    state={{ active: tokenCams.enabled }}
+                    onClick={tokenCams.toggle}
+                />
+            )}
             <HudToolTile
                 variant="compact"
                 label={{ name: t('leave') }}
