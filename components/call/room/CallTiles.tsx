@@ -3,6 +3,7 @@
 import { CallTile } from './CallTile';
 
 import { CALL_MAX_TILES, CALL_SPEAKER_FADE_MS } from '@/lib/constants/call';
+import { useTileAccents } from '@/lib/hooks/call';
 import type { CallTileView } from '@/lib/hooks/call/room';
 import { useNow } from '@/lib/hooks/common';
 import { pickSpeaker } from '@/lib/utils/call/dock';
@@ -25,12 +26,20 @@ export function CallTiles({
 }) {
     const now = useNow(500, mode === 'speaker');
 
+    const accentOf = useTileAccents(mode !== 'collapsed');
+
     if (mode === 'collapsed') return null;
 
     if (mode === 'speaker') {
         const speaker = pickSpeaker(tiles, now, CALL_SPEAKER_FADE_MS);
 
-        return speaker ? <CallTile tile={speaker} compact={compact} /> : null;
+        return speaker ? (
+            <CallTile
+                tile={speaker}
+                compact={compact}
+                accent={accentOf(speaker)}
+            />
+        ) : null;
     }
 
     return (
@@ -39,12 +48,17 @@ export function CallTiles({
                 columns
                     ? 'grid grid-cols-2 gap-2'
                     : stacked
-                      ? 'flex flex-col items-end gap-2'
+                      ? 'flex flex-col items-start gap-2'
                       : 'flex max-w-full gap-2 overflow-x-auto'
             }
         >
             {tiles.slice(0, max).map((tile) => (
-                <CallTile key={tile.id} tile={tile} compact={compact} />
+                <CallTile
+                    key={tile.id}
+                    tile={tile}
+                    compact={compact}
+                    accent={accentOf(tile)}
+                />
             ))}
         </div>
     );

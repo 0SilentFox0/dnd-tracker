@@ -64,6 +64,17 @@ describe('BattleCallBlock', () => {
         expect(screen.getByTestId('target').dataset.variant).toBe('battle');
     });
 
+    it('sits in the left column between the top bar and the hero cluster', () => {
+        const { container } = mount('connected');
+
+        const cls = container.querySelector('[data-hud-block="call"]')!.className;
+
+        expect(cls).toContain('left-3');
+        expect(cls).toContain('top-[4.5rem]');
+        expect(cls).toContain('bottom-[13rem]');
+        expect(cls).not.toContain('right-');
+    });
+
     it('H hides the block together with the rest of the HUD', () => {
         const { container } = mount('connected');
 

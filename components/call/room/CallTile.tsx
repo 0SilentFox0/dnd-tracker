@@ -1,18 +1,22 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { MicOff } from 'lucide-react';
 
+import './call-frame.css';
 import type { CallTileView } from '@/lib/hooks/call/room';
 import { cn } from '@/lib/utils';
+import type { CallTileAccent } from '@/types/call';
 
 export function CallTile({
     tile,
     compact = false,
+    accent,
 }: {
     tile: CallTileView;
     compact?: boolean;
+    accent?: CallTileAccent;
 }) {
     const t = useTranslations('call');
 
@@ -33,10 +37,15 @@ export function CallTile({
     return (
         <div
             data-speaking={tile.speaking || undefined}
+            data-accent={accent?.source}
+            style={
+                accent
+                    ? ({ '--call-accent': accent.color } as CSSProperties)
+                    : undefined
+            }
             className={cn(
-                'relative flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-hud-panel shadow-[inset_0_0_0_1px_var(--color-hud-line)]',
-                compact ? 'h-[72px] w-32' : 'h-[90px] w-40',
-                tile.speaking && 'shadow-[inset_0_0_0_2px_rgba(255,255,255,.7)]'
+                'call-frame flex shrink-0 items-center justify-center overflow-hidden bg-hud-panel',
+                compact ? 'h-[72px] w-32' : 'h-[90px] w-40'
             )}
         >
             {track ? (

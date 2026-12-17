@@ -43,3 +43,11 @@ const BY_NAME = new Map<string, LucideIcon>(
 export function classIcon(name: string): LucideIcon {
     return BY_NAME.get(name.trim().toLowerCase()) ?? GraduationCap;
 }
+
+export function classGroupIndex(name: string): number {
+    const key = name.trim().toLowerCase();
+
+    return GROUPS.findIndex(
+        ([, en]) => en === key || CLASS_NAMES_UK[en].some((n) => n === key)
+    );
+}

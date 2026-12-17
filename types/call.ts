@@ -45,3 +45,8 @@ export type CallCameraFeed = {
 };
 
 export type CallCameraFeeds = ReadonlyMap<string, CallCameraFeed>;
+
+export type CallTileAccent = {
+    source: 'class' | 'race' | 'dm' | 'none';
+    color: string;
+};

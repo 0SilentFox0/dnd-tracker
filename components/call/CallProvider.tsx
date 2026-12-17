@@ -76,8 +76,8 @@ export function CallProvider({
     }, [prefetch]);
 
     const session = useMemo(
-        () => ({ isDM, room, bridge }),
-        [isDM, room, bridge]
+        () => ({ campaignId, isDM, room, bridge }),
+        [campaignId, isDM, room, bridge]
     );
 
     return (

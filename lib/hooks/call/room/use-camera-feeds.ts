@@ -8,6 +8,7 @@ import { NO_CAMERAS } from '@/lib/hooks/call/call-context';
 import {
     buildCameraFeeds,
     type CameraFeedCache,
+    isDmMetadata,
     sameFeeds,
 } from '@/lib/utils/call/camera-feeds';
 import type { CallCameraFeeds } from '@/types/call';
@@ -24,14 +25,6 @@ const FEED_EVENTS = [
     RoomEvent.LocalTrackPublished,
     RoomEvent.LocalTrackUnpublished,
 ];
-
-const isDmMetadata = (metadata: string | undefined): boolean => {
-    try {
-        return JSON.parse(metadata ?? '{}')?.role === 'dm';
-    } catch {
-        return false;
-    }
-};
 
 export function useCameraFeeds(
     publish: (feeds: CallCameraFeeds) => void

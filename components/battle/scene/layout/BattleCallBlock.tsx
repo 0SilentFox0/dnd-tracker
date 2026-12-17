@@ -21,10 +21,13 @@ export function BattleCallBlock() {
     return (
         <HudBlock
             block="call"
-            edge="right"
-            className="pointer-events-none absolute top-14 right-[calc(0.75rem+var(--hud-dm-w,0px)+var(--hud-dock-side-w,0px))] z-20"
+            edge="left"
+            className="pointer-events-none absolute top-[4.5rem] bottom-[13rem] left-3 z-20"
         >
-            <div ref={bindSlot} className="pointer-events-auto w-[196px]" />
+            <div
+                ref={bindSlot}
+                className="pointer-events-auto max-h-full w-[196px] overflow-y-auto"
+            />
         </HudBlock>
     );
 }

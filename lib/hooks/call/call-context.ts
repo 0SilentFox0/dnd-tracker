@@ -59,6 +59,7 @@ export type CallBridge = {
 };
 
 export type CallSession = {
+    campaignId: string;
     isDM: boolean;
     room: { token: CallToken; micTrack: MediaStreamTrack | null } | null;
     bridge: CallBridge;
@@ -73,6 +74,7 @@ const NOOP_BRIDGE: CallBridge = {
 };
 
 export const CallSessionContext = createContext<CallSession>({
+    campaignId: '',
     isDM: false,
     room: null,
     bridge: NOOP_BRIDGE,

@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
         name: string;
         isLocal: boolean;
         speaking: boolean;
+        isDM: boolean;
         micMuted: boolean;
         cameraTrack: { attach: () => void; detach: () => void } | null;
         lastSpokeAt: number;
@@ -28,6 +29,20 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/hooks/call/room', () => ({
     useCallTiles: () => mocks.tiles,
+}));
+
+vi.mock('@/lib/hooks/characters', () => ({
+    useCharacters: () => ({
+        data: [
+            {
+                id: 'c0',
+                type: 'player',
+                controlledBy: 'p0',
+                class: 'Wizard',
+                race: 'Elf',
+            },
+        ],
+    }),
 }));
 
 vi.mock('@livekit/components-react', () => ({
@@ -50,6 +65,7 @@ const tile = (i: number, lastSpokeAt = 0) => ({
     name: `P${i}`,
     isLocal: i === 0,
     speaking: false,
+    isDM: false,
     micMuted: false,
     cameraTrack: { attach: vi.fn(), detach: vi.fn() },
     lastSpokeAt,
@@ -99,6 +115,38 @@ afterEach(() => {
 });
 
 describe('CallDock', () => {
+    it('frames a tile with the accent of its hero class', () => {
+        mocks.tiles = [tile(0), tile(1)];
+
+        setMode('page', 'strip');
+
+        const { container } = render(
+            <CallControlsContext.Provider value={controls}>
+                <CallSessionContext.Provider
+                    value={{
+                        campaignId: 'c1',
+                        isDM: false,
+                        room: null,
+                        bridge: {
+                            setPresence: vi.fn(),
+                            setStatus: vi.fn(),
+                            setCameras: vi.fn(),
+                            register: vi.fn(),
+                            onDisconnected: vi.fn(),
+                        },
+                    }}
+                >
+                    <CallDock />
+                </CallSessionContext.Provider>
+            </CallControlsContext.Provider>
+        );
+
+        const frames = container.querySelectorAll<HTMLElement>('.call-frame');
+
+        expect(frames[0].dataset.accent).toBe('class');
+        expect(frames[1].dataset.accent).toBe('none');
+    });
+
     it('collapsed mode mounts no video', () => {
         renderDock();
 
@@ -191,6 +239,7 @@ describe('CallDock', () => {
             <CallControlsContext.Provider value={{ ...controls, video: false }}>
                 <CallSessionContext.Provider
                     value={{
+                        campaignId: 'c1',
                         isDM: true,
                         room: null,
                         bridge: {

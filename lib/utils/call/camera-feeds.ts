@@ -19,6 +19,14 @@ export type CameraFeedCache = Map<
     { track: CameraTrack; feed: CallCameraFeed }
 >;
 
+export const isDmMetadata = (metadata: string | undefined): boolean => {
+    try {
+        return JSON.parse(metadata ?? '{}')?.role === 'dm';
+    } catch {
+        return false;
+    }
+};
+
 export const sameFeeds = (a: CallCameraFeeds, b: CallCameraFeeds): boolean =>
     a.size === b.size && [...a].every(([id, feed]) => b.get(id) === feed);
 

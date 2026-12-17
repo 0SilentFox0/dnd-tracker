@@ -1,7 +1,7 @@
 import { Cog, GraduationCap, Leaf, WandSparkles } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 
-import { classIcon } from '../class-icons';
+import { classGroupIndex, classIcon } from '../class-icons';
 
 describe('classIcon', () => {
     it('maps known English names', () => {
@@ -21,5 +21,13 @@ describe('classIcon', () => {
 
     it('falls back to the graduation cap', () => {
         expect(classIcon('Unknown')).toBe(GraduationCap);
+    });
+});
+
+describe('classGroupIndex', () => {
+    it('is stable across languages and -1 for unknown classes', () => {
+        expect(classGroupIndex('Wizard')).toBe(classGroupIndex(' маг '));
+        expect(classGroupIndex('wizard')).toBeGreaterThanOrEqual(0);
+        expect(classGroupIndex('homebrew')).toBe(-1);
     });
 });

@@ -20,6 +20,7 @@ export { useCallMuteHotkey, useSuppressCallHotkey } from './use-call-hotkey';
 export { useCallSheet } from './use-call-sheet';
 export { useCameraVideo } from './use-camera-video';
 export { useDockHeightVar } from './use-dock-height-var';
+export { useTileAccents } from './use-tile-accents';
 export {
     useTokenCameraFeeds,
     useTokenCams,
