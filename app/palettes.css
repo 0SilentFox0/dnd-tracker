@@ -108,6 +108,7 @@ html[data-palette="parchment"] .slot-label { color: var(--hud-ink); }
 html[data-palette="parchment"] .slot-off { color: var(--hud-muted); }
 html[data-palette="parchment"] .slot-box i:not(.metal-fill) { box-shadow: inset 0 0 0 1px var(--hud-muted); }
 html[data-palette="parchment"] .hud-frame-next { text-shadow: none; }
+html[data-palette="parchment"] .hud-frame-next > svg { color: var(--hud-ember); }
 html[data-palette] .hud-page, html[data-palette] .hud-surface { color: var(--hud-bone); }
 html[data-palette="parchment"] .skill-progression { background: radial-gradient(120% 80% at 50% 0, var(--palette-card), var(--palette-page)); }
 html[data-palette] .spellbook-dialog { --background: var(--palette-background); --foreground: var(--palette-foreground); --card: var(--palette-card); --card-foreground: var(--palette-foreground); --popover: var(--palette-card); --popover-foreground: var(--palette-foreground); --primary: var(--book-accent); --primary-foreground: var(--palette-primary-foreground); --muted-foreground: var(--book-cover-muted); --border: var(--hud-line); --input: var(--hud-line); --ring: var(--book-accent); --ink: var(--book-cover-ink); --bone: var(--book-cover-ink); --hud-muted: var(--book-cover-muted); background: var(--book-cover) !important; color: var(--book-cover-ink) !important; box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 0 0 2px color-mix(in srgb, var(--book-cover-ink) 70%, transparent) !important; }
