@@ -1546,6 +1546,7 @@ model QuestObjective {
   questId   String
   title     String
   completed Boolean @default(false)
+  failed    Boolean @default(false)
   visible   Boolean @default(false)
   sortOrder Int     @default(0)
   quest     Quest   @relation(fields: [questId], references: [id], onDelete: Cascade)

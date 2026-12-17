@@ -28,6 +28,8 @@
   "addObjective": "Add objective",
   "objective": "Objective",
   "remove": "Remove",
+  "objectiveDone": "Mark objective completed",
+  "objectiveFailed": "Mark objective failed",
   "done": "Completed",
   "notes": "Party notes",
   "reward": "Reward",

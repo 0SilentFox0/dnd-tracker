@@ -14,7 +14,7 @@ import {
 import { QuestProgress } from './QuestProgress';
 
 import { Button } from '@/components/ui/button';
-import type { QuestView } from '@/types/quests';
+import type { ObjectiveState, QuestView } from '@/types/quests';
 
 export function QuestDetails({
     quest,
@@ -29,6 +29,7 @@ export function QuestDetails({
         edit(): void;
         track(): void;
         setStatus(status: QuestView['status']): void;
+        setObjective(objectiveId: string, state: ObjectiveState): void;
         pending: boolean;
     };
 }) {
@@ -68,11 +69,13 @@ export function QuestDetails({
                             <HelpCircle className="size-5 shrink-0" />
                         ) : o.completed ? (
                             <Check className="size-5 shrink-0 text-hud-accent-fg" />
+                        ) : o.failed ? (
+                            <XCircle className="size-5 shrink-0 text-hud-muted" />
                         ) : (
                             <Circle className="size-5 shrink-0" />
                         )}
                         <span
-                            className={`min-w-0 break-words ${o.hidden ? 'italic' : o.completed ? 'line-through' : ''}`}
+                            className={`min-w-0 flex-1 break-words ${o.hidden ? 'italic' : o.completed ? 'line-through' : o.failed ? 'text-hud-muted line-through' : ''}`}
                         >
                             {o.hidden ? t('hidden') : o.title}
                             {!o.hidden && !o.visible && (
@@ -81,6 +84,39 @@ export function QuestDetails({
                                 </span>
                             )}
                         </span>
+                        {isDM && !o.hidden && (
+                            <span className="flex shrink-0 gap-1">
+                                {(
+                                    [
+                                        ['completed', Check, 'objectiveDone'],
+                                        ['failed', XCircle, 'objectiveFailed'],
+                                    ] as const
+                                ).map(([state, Icon, label]) => {
+                                    const active = o[state];
+
+                                    return (
+                                        <Button
+                                            key={state}
+                                            variant="outline"
+                                            size="icon"
+                                            className="size-7"
+                                            title={t(label)}
+                                            aria-label={t(label)}
+                                            aria-pressed={active}
+                                            disabled={actions.pending}
+                                            onClick={() =>
+                                                actions.setObjective(
+                                                    o.id,
+                                                    active ? 'open' : state
+                                                )
+                                            }
+                                        >
+                                            <Icon className="size-4" />
+                                        </Button>
+                                    );
+                                })}
+                            </span>
+                        )}
                     </div>
                 ))}
             </section>

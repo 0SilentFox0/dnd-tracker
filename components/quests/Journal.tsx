@@ -52,7 +52,9 @@ function JournalBook({
 
     const actions = useQuestActions(campaignId);
 
-    const actionError = actions.track.error ?? actions.setStatus.error;
+    const actionError = actions.track.error ??
+        actions.setStatus.error ??
+        actions.setObjectiveStatus.error;
 
     const search = useSearch(items, fieldsOf);
 
@@ -181,9 +183,16 @@ function JournalBook({
                                             id: quest.id,
                                             status,
                                         }),
+                                    setObjective: (objectiveId, state) =>
+                                        actions.setObjectiveStatus.mutate({
+                                            questId: quest.id,
+                                            objectiveId,
+                                            state,
+                                        }),
                                     pending:
                                         actions.track.isPending ||
-                                        actions.setStatus.isPending,
+                                        actions.setStatus.isPending ||
+                                        actions.setObjectiveStatus.isPending,
                                 }}
                             />
                         ) : (

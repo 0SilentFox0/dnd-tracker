@@ -4,6 +4,7 @@ export function objectiveView(
         id: string;
         title: string;
         completed: boolean;
+        failed: boolean;
         visible: boolean;
     },
     isDM: boolean
@@ -15,6 +16,7 @@ export function objectiveView(
         id: objective.id,
         title: objective.title,
         completed: objective.completed,
+        failed: objective.failed,
         visible: objective.visible,
     };
 }

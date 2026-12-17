@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import {
+    objectiveStateSchema,
     questSchema,
     questStatusSchema,
     questTrackingSchema,
@@ -105,6 +106,33 @@ async function setQuestStatusImpl(
         : errorResponse(API_ERRORS.NOT_FOUND, 404);
 }
 
+async function setObjectiveStateImpl(
+    req: Request,
+    campaignId: string,
+    questId: string,
+    objectiveId: string
+) {
+    const access = await requireDM(campaignId);
+
+    if (access instanceof NextResponse) return access;
+
+    const data = await parseBody(objectiveStateSchema, req);
+
+    if (data instanceof NextResponse) return data;
+
+    const result = await prisma.questObjective.updateMany({
+        where: { id: objectiveId, questId, quest: { campaignId } },
+        data: {
+            completed: data.state === 'completed',
+            failed: data.state === 'failed',
+        },
+    });
+
+    return result.count
+        ? NextResponse.json({ success: true })
+        : errorResponse(API_ERRORS.NOT_FOUND, 404);
+}
+
 async function trackQuestImpl(
     req: Request,
     campaignId: string,
@@ -165,3 +193,9 @@ export const setQuestStatusHandler = (
     campaignId: string,
     questId: string
 ) => guarded(() => setQuestStatusImpl(req, campaignId, questId));
+export const setObjectiveStateHandler = (
+    req: Request,
+    campaignId: string,
+    questId: string,
+    objectiveId: string
+) => guarded(() => setObjectiveStateImpl(req, campaignId, questId, objectiveId));

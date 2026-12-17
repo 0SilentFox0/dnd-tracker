@@ -6,7 +6,12 @@ import {
     campaignPut,
 } from './client';
 
-import type { QuestInput, QuestList, QuestView } from '@/types/quests';
+import type {
+    ObjectiveState,
+    QuestInput,
+    QuestList,
+    QuestView,
+} from '@/types/quests';
 
 export const getQuests = (id: string) => campaignGet<QuestList>(id, '/quests');
 export const saveQuest = (id: string, data: QuestInput, questId?: string) =>
@@ -22,3 +27,9 @@ export const setQuestStatus = (
     questId: string,
     status: QuestView['status']
 ) => campaignPatch(id, `/quests/${questId}`, { status });
+export const setObjectiveState = (
+    id: string,
+    questId: string,
+    objectiveId: string,
+    state: ObjectiveState
+) => campaignPatch(id, `/quests/${questId}/objectives/${objectiveId}`, { state });

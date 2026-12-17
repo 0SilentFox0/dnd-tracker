@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
     untrack: vi.fn(),
     visible: vi.fn(),
     updateMany: vi.fn(),
+    objectiveUpdateMany: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -26,6 +27,7 @@ vi.mock('@/lib/db', () => ({
             deleteMany: mocks.remove,
             updateMany: mocks.updateMany,
         },
+        questObjective: { updateMany: mocks.objectiveUpdateMany },
         worldMarker: { findFirst: mocks.marker },
         questTracking: { upsert: mocks.track, deleteMany: mocks.untrack },
     },
@@ -41,6 +43,7 @@ import {
     deleteQuestHandler,
     listQuestsHandler,
     saveQuestHandler,
+    setObjectiveStateHandler,
     setQuestStatusHandler,
     trackQuestHandler,
 } from '@/lib/server/quests/handlers';
@@ -232,5 +235,60 @@ describe('setQuestStatusHandler', () => {
 
         expect((await setQuestStatusHandler(req({ status: 'active' }), 'c', 'q')).status).toBe(404);
         expect((await setQuestStatusHandler(req({ status: 'x' }), 'c', 'q')).status).toBe(400);
+    });
+});
+
+describe('setObjectiveStateHandler', () => {
+    const req = (body: unknown) =>
+        new Request('http://x', {
+            method: 'PATCH',
+            body: JSON.stringify(body),
+        });
+
+    beforeEach(() => {
+        mocks.dm.mockResolvedValue({ isDM: true });
+    });
+
+    it('rejects non-DM', async () => {
+        mocks.dm.mockResolvedValue(NextResponse.json({}, { status: 403 }));
+
+        const res = await setObjectiveStateHandler(
+            req({ state: 'failed' }),
+            'c',
+            'q',
+            'o'
+        );
+
+        expect(res.status).toBe(403);
+        expect(mocks.objectiveUpdateMany).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['completed', { completed: true, failed: false }],
+        ['failed', { completed: false, failed: true }],
+        ['open', { completed: false, failed: false }],
+    ] as const)('sets %s exclusively, scoped to the campaign', async (state, data) => {
+        mocks.objectiveUpdateMany.mockResolvedValue({ count: 1 });
+
+        const res = await setObjectiveStateHandler(req({ state }), 'c', 'q', 'o');
+
+        expect(res.status).toBe(200);
+        expect(mocks.objectiveUpdateMany).toHaveBeenCalledWith({
+            where: { id: 'o', questId: 'q', quest: { campaignId: 'c' } },
+            data,
+        });
+    });
+
+    it('404 for a foreign objective, 400 for a bad state', async () => {
+        mocks.objectiveUpdateMany.mockResolvedValue({ count: 0 });
+
+        expect(
+            (await setObjectiveStateHandler(req({ state: 'open' }), 'c', 'q', 'x'))
+                .status
+        ).toBe(404);
+        expect(
+            (await setObjectiveStateHandler(req({ state: 'nope' }), 'c', 'q', 'o'))
+                .status
+        ).toBe(400);
     });
 });

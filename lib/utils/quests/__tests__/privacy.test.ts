@@ -8,6 +8,7 @@ describe('quest privacy', () => {
         id: 'o1',
         title: 'secret password',
         completed: true,
+        failed: false,
         visible: false,
         sortOrder: 0,
     };

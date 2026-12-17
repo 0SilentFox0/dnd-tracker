@@ -28,6 +28,8 @@
   "addObjective": "Додати ціль",
   "objective": "Ціль",
   "remove": "Прибрати",
+  "objectiveDone": "Позначити ціль виконаною",
+  "objectiveFailed": "Позначити ціль проваленою",
   "done": "Виконано",
   "notes": "Нотатки загону",
   "reward": "Нагорода",
