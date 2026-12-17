@@ -9,7 +9,8 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: h.db }));
-vi.mock('../stripe', () => ({
+vi.mock('../stripe', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../stripe')>()),
     getStripe: () => ({
         subscriptions: { list: h.list, cancel: h.cancel },
         checkout: { sessions: { expire: h.expire } },

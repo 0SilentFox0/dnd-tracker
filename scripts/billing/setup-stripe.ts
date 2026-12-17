@@ -34,6 +34,11 @@ console.log(`Stripe mode: ${key.startsWith('sk_live') || key.startsWith('rk_live
 const TAX_CODE = 'txcd_10103000';
 
 async function ensureProduct(plan: PaidPlanId): Promise<Stripe.Product> {
+    // archived legacy products are only tagged (their old subscriptions still resolve a plan), never reused
+    for await (const product of stripe.products.list({ active: false }))
+        if (product.name === PRODUCT_NAMES[plan] && product.metadata.planId !== plan)
+            await stripe.products.update(product.id, { metadata: { planId: plan } });
+
     for await (const product of stripe.products.list({ active: true })) {
         if (product.metadata.planId !== plan) continue;
 

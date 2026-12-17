@@ -9,7 +9,7 @@ const h = vi.hoisted(() => ({
         checkout: { sessions: { create: vi.fn(), expire: vi.fn() } },
     },
     db: {
-        subscription: { findMany: vi.fn() },
+        subscription: { findMany: vi.fn(), count: vi.fn() },
         accountDeletion: { findFirst: vi.fn() },
         user: { findUnique: vi.fn() },
         billingCustomer: {
@@ -53,6 +53,7 @@ beforeEach(() => {
     vi.stubEnv('BILLING_MODE', 'on');
     vi.resetAllMocks();
     h.db.subscription.findMany.mockResolvedValue([]);
+    h.db.subscription.count.mockResolvedValue(0);
     h.db.billingCustomer.findUnique.mockResolvedValue(customer());
     h.stripe.prices.list.mockResolvedValue({ data: [{ id: 'price_1' }] });
     h.stripe.subscriptions.list.mockResolvedValue({ data: [] });
@@ -199,6 +200,28 @@ describe('createCheckoutSession stale customer', () => {
             },
         });
         expect(sessionArgs().customer).toBe('cus_2');
+    });
+
+    it('refuses to replace the customer when the DB holds a live subscription', async () => {
+        h.stripe.customers.retrieve.mockRejectedValue({ statusCode: 404 });
+        h.db.subscription.count.mockResolvedValue(1);
+
+        await expect(createCheckoutSession(input)).rejects.toMatchObject({
+            status: 503,
+        });
+        expect(h.stripe.customers.create).not.toHaveBeenCalled();
+    });
+
+    it('treats a live/test mode mismatch as misconfiguration, not a stale customer', async () => {
+        h.stripe.customers.retrieve.mockRejectedValue(
+            Object.assign(
+                new Error('No such customer; a similar object exists in test mode, but a live mode key was used'),
+                { statusCode: 404 }
+            )
+        );
+
+        await expect(createCheckoutSession(input)).rejects.toThrow(/similar object/);
+        expect(h.stripe.customers.create).not.toHaveBeenCalled();
     });
 
     it('rethrows other Stripe errors', async () => {

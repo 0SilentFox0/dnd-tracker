@@ -1,8 +1,10 @@
 import { type BillingCustomer, Prisma } from '@prisma/client';
 
 import 'server-only';
+import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/constants/plans';
 import { prisma } from '@/lib/db';
-import { getStripe } from '@/lib/server/billing/stripe';
+import { BillingNotConfiguredError, getStripe } from '@/lib/server/billing/stripe';
+import { logger } from '@/lib/utils/common/logger';
 
 export async function ensureCustomer(
     userId: string,
@@ -36,12 +38,24 @@ export async function ensureCustomer(
     }
 }
 
-/** The stored customer is gone or foreign (test ids after a live switch, a Dashboard deletion): bind a fresh one. */
+/** The stored customer is gone (a Dashboard deletion): bind a fresh one. Never with a live subscription: that means a wrong Stripe key, not a missing customer. */
 export async function recreateCustomer(
     userId: string,
     email: string | null,
     staleCustomerId: string
 ): Promise<BillingCustomer> {
+    const live = await prisma.subscription.count({
+        where: { userId, status: { in: [...ACTIVE_SUBSCRIPTION_STATUSES] } },
+    });
+
+    if (live) {
+        logger.error('[billing] refusing to replace the Stripe customer of a user with a live subscription, check the Stripe key', {
+            userId,
+        });
+
+        throw new BillingNotConfiguredError();
+    }
+
     const address =
         email ??
         (

@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
     db: {
         billingCustomer: { findUnique: vi.fn(), update: vi.fn() },
         user: { findUnique: vi.fn() },
+        subscription: { count: vi.fn() },
     },
 }));
 
@@ -14,7 +15,8 @@ vi.mock('@/lib/db', () => ({ prisma: h.db }));
 vi.mock('@/lib/utils/common/logger', () => ({
     logger: { warn: h.warn, error: vi.fn(), info: vi.fn() },
 }));
-vi.mock('../stripe', () => ({
+vi.mock('../stripe', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../stripe')>()),
     getStripe: () => ({
         billingPortal: { sessions: { create: h.create } },
         customers: h.customers,
@@ -30,6 +32,9 @@ afterEach(() => {
 beforeEach(() => {
     vi.stubEnv('BILLING_MODE', 'on');
     h.warn.mockClear();
+    h.customers.create.mockClear();
+    h.db.billingCustomer.update.mockClear();
+    h.db.subscription.count.mockResolvedValue(0);
     h.create.mockClear();
     h.create.mockResolvedValue({ url: 'https://portal.test' });
     h.db.billingCustomer.findUnique.mockResolvedValue({
@@ -74,6 +79,29 @@ describe('createPortalSession stale customer', () => {
             url: 'https://portal.test/new',
         });
         expect(h.create.mock.calls[1][0]).toMatchObject({ customer: 'cus_2' });
+    });
+
+    it('refuses to replace the customer of a user with a live subscription', async () => {
+        h.create.mockRejectedValue({ statusCode: 404 });
+        h.db.subscription.count.mockResolvedValue(1);
+
+        await expect(
+            createPortalSession('u1', 'https://x.test')
+        ).rejects.toMatchObject({ status: 503 });
+        expect(h.customers.create).not.toHaveBeenCalled();
+        expect(h.db.billingCustomer.update).not.toHaveBeenCalled();
+    });
+
+    it('does not recreate the customer on a live/test mode mismatch', async () => {
+        h.create.mockRejectedValue(
+            Object.assign(
+                new Error('No such customer; a similar object exists in live mode, but a test mode key was used'),
+                { statusCode: 404 }
+            )
+        );
+
+        await expect(createPortalSession('u1', 'https://x.test')).rejects.toThrow(/similar object/);
+        expect(h.customers.create).not.toHaveBeenCalled();
     });
 
     it('rethrows other Stripe errors', async () => {

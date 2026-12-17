@@ -85,7 +85,13 @@ export async function createCheckoutSession(
 
     const subscriptions = await prisma.subscription.findMany({
         where: { userId },
-        select: { plan: true, status: true, currentPeriodEnd: true },
+        select: {
+            plan: true,
+            status: true,
+            interval: true,
+            currentPeriodStart: true,
+            currentPeriodEnd: true,
+        },
     });
 
     if (resolvePlan(subscriptions, new Date()) !== 'free')
