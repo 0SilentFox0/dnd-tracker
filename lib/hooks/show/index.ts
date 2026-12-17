@@ -1,25 +1,16 @@
 export type { SelectionFrame } from './canvas/layer-gestures';
-export { type CanvasTools, useCanvasTools } from './canvas/useCanvasTools';
+export type { CanvasTools } from './canvas/useCanvasTools';
 export {
     type LayerEditing,
     useLayerEditing,
 } from './canvas/useLayerEditing';
 export { useShowMediaSearch } from './canvas/useShowMediaSearch';
-export { type SlideUndo, useSlideUndo } from './canvas/useSlideUndo';
-export { useZoneTools, type ZoneTools } from './canvas/useZoneTools';
-export { dragZone, type ZoneDraftState } from './canvas/zone-gestures';
+export type { ZoneTools } from './canvas/useZoneTools';
+export { dragZone } from './canvas/zone-gestures';
 export { showKeys } from './keys';
 export {
-    type InkMode,
     type LayerPanelModel,
     type LiveInkBarModel,
-    type ShowEphemeralView,
-    type ShowLiveActions,
-    type ShowLiveDesk,
-    useLayerExits,
-    useLiveInk,
-    useShowEphemeral,
-    useShowLive,
     useShowLiveDesk,
 } from './live';
 export { writeShowSnapshot } from './show-snapshot';
@@ -35,11 +26,7 @@ export { usePusherShowSync } from './usePusherShowSync';
 export { type PuzzleControl, usePuzzleControl } from './usePuzzleControl';
 export { type DragState, usePuzzleDrag } from './usePuzzleDrag';
 export { useShowAudioHost } from './useShowAudioHost';
-export {
-    type ShowControl,
-    useShowCommandMutation,
-    useShowControl,
-} from './useShowControl';
+export { type ShowControl, useShowControl } from './useShowControl';
 export { type ShowHostMode, useShowHostMode } from './useShowHostMode';
 export { useShowKeys } from './useShowKeys';
 export { useShowState } from './useShowState';

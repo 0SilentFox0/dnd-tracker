@@ -128,7 +128,6 @@
     "none": "No scene"
   },
   "deckEditor": {
-    "title": "Slide deck",
     "back": "Back to decks",
     "nameRequired": "Enter a deck name",
     "nameLabel": "Deck name",
@@ -140,9 +139,6 @@
     "count": "{count, plural, one {# deck} other {# decks}}",
     "openShow": "Open the show",
     "slideTrack": "Slide music:",
-    "previousSlide": "Previous",
-    "nextSlide": "Next",
-    "backToDecks": "Back to decks",
     "emptyTitle": "No decks yet",
     "emptyDescription": "Create a slide deck from images and music and show it to the players."
   },

@@ -10,12 +10,11 @@ import {
     hitShape,
     resizeBox,
     resizeZone,
-    round4,
     shapeBounds,
     translateShape,
 } from '@/lib/utils/show/layers/geometry';
 import { newLayerId } from '@/lib/utils/show/layers/ids';
-import { simplifyStroke } from '@/lib/utils/show/layers/simplify';
+import { round4, simplifyStroke } from '@/lib/utils/show/layers/simplify';
 import { type CanvasToolId, DRAW_TOOLS, ZONE_TOOLS } from '@/lib/utils/show/layers/tools';
 import {
     layerZone,
@@ -294,7 +293,7 @@ function editNext(g: EditGesture): DrawShape | Box | Zone {
     return orig;
 }
 
-export function editPreview(g: EditGesture): LayerPreview {
+function editPreview(g: EditGesture): LayerPreview {
     const next = editNext(g);
 
     const { layerId } = g.target;

@@ -46,7 +46,7 @@ export interface LayerBudget {
 
 export type BudgetReason = 'layers' | 'points' | 'bytes';
 
-export function layersViolation(
+function layersViolation(
     layers: readonly SlideLayer[]
 ): BudgetReason | null {
     if (layers.length > SLIDE_LAYERS_MAX) return 'layers';

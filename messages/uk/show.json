@@ -128,7 +128,6 @@
     "none": "Без сцени"
   },
   "deckEditor": {
-    "title": "Набір слайдів",
     "back": "До наборів",
     "nameRequired": "Вкажіть назву набору",
     "nameLabel": "Назва набору",
@@ -140,9 +139,6 @@
     "count": "{count, plural, one {# набір} few {# набори} many {# наборів} other {# наборів}}",
     "openShow": "Відкрити показ",
     "slideTrack": "Музика слайда:",
-    "previousSlide": "Назад",
-    "nextSlide": "Далі",
-    "backToDecks": "До наборів",
     "emptyTitle": "Ще немає наборів",
     "emptyDescription": "Створіть набір слайдів із картинок і музики та покажіть його гравцям."
   },

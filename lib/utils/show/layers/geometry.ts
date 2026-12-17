@@ -22,8 +22,6 @@ export interface Rect {
 
 export type Handle = 'nw' | 'ne' | 'sw' | 'se' | 'p0' | 'p1';
 
-export { round4 };
-
 // object-position semantics: offset = (container - image) * pct
 export function imageRect(
     box: Size,

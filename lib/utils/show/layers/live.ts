@@ -11,7 +11,7 @@ import type {
     SlideLayer,
 } from '@/types/show-layers';
 
-export const LIVE_ACTIONS: ReadonlySet<ShowCommand['action']> = new Set([
+const LIVE_ACTIONS: ReadonlySet<ShowCommand['action']> = new Set([
     'layer',
     'ink',
     'inkClear',

@@ -82,7 +82,7 @@ export type ZoneOutcome =
     | { picker: { at: Point; zone?: Zone } }
     | null;
 
-export function zoneFinish(
+function zoneFinish(
     tool: ZoneGesture['tool'],
     zone: Zone | null,
     at: Point

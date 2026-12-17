@@ -12,7 +12,7 @@ export type RevealLayer = Extract<SlideLayer, { type: 'reveal' }>;
 
 export type FxMode = 'live' | 'frame' | 'static';
 
-export const PARTICLE_OF: Partial<Record<EffectKind, ParticleKind>> = {
+const PARTICLE_OF: Partial<Record<EffectKind, ParticleKind>> = {
     fog: 'fog',
     rain: 'rain',
     snow: 'snow',

@@ -28,7 +28,6 @@
     }
   },
   "slideMenu": {
-    "label": "Slide actions",
     "duplicate": "Duplicate",
     "replaceImage": "Replace image…",
     "startFrom": "Start show from here",
@@ -185,7 +184,6 @@
   },
   "layers": {
     "tab": "Layers",
-    "label": "Slide layers",
     "empty": "No layers yet. Draw something or add an overlay.",
     "phoneHint": "Drawing is available on a wide screen",
     "groupDrawings": "Drawings",
@@ -197,7 +195,6 @@
     },
     "renameLabel": "Layer name",
     "select": {
-      "name": "Select layer",
       "hint": "Click to select; double-click to rename"
     },
     "start": {
@@ -223,20 +220,16 @@
       }
     },
     "moveUp": {
-      "name": "Move up",
-      "hint": "Raise the layer (Alt+↑)"
+      "name": "Move up"
     },
     "moveDown": {
-      "name": "Move down",
-      "hint": "Lower the layer (Alt+↓)"
+      "name": "Move down"
     },
     "duplicate": {
-      "name": "Duplicate",
-      "hint": "Copy the layer"
+      "name": "Duplicate"
     },
     "remove": {
-      "name": "Delete",
-      "hint": "Delete the layer (Del)"
+      "name": "Delete"
     },
     "appear": "Appearance",
     "appearOptions": {
@@ -277,8 +270,7 @@
     "upload": "Choose file",
     "uploadHint": "The image is placed over the slide",
     "searchLabel": "Search campaign images",
-    "empty": "Nothing found",
-    "loading": "Loading"
+    "empty": "Nothing found"
   },
   "zones": {
     "label": "Zone shape",

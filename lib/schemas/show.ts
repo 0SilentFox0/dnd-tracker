@@ -187,7 +187,7 @@ export const showCommandSchema = z.discriminatedUnion('action', [
     z.object({ action: z.literal('clearCover') }),
 ]);
 
-export const showLiveCommandSchema = z.discriminatedUnion('action', [
+const showLiveCommandSchema = z.discriminatedUnion('action', [
     z.object({
         action: z.literal('layer'),
         layerId: z.string().min(1).max(64),

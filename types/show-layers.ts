@@ -32,8 +32,6 @@ export type DrawShape = { id: string; color: InkColor; width: InkWidth } & (
     | { kind: 'text'; at: [number, number]; text: string; size: InkWidth }
 );
 
-export type ShapeKind = DrawShape['kind'];
-
 export type OverlaySource =
     | { kind: 'upload'; url: string }
     | {
