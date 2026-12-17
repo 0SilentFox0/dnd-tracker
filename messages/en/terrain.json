@@ -92,5 +92,13 @@
         "round": "Round"
       }
     }
+  },
+  "world": {
+    "tools": {
+      "river": "River",
+      "road": "Road",
+      "label": "Label",
+      "fx": "Effect"
+    }
   }
 }
