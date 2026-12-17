@@ -3,9 +3,9 @@ import { NextResponse } from 'next/server';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { createSessionSchema, updateSessionSchema } from '@/lib/schemas/world';
+import { endGameSession, startGameSession } from '@/lib/server/sessions/service';
 import {
     listSessions,
-    startSession,
     toWorldSession,
     WorldSessionError,
 } from '@/lib/server/world/session-store';
@@ -29,15 +29,16 @@ export function sessionsListHandler(campaignId: string) {
 }
 
 export function sessionStartHandler(req: Request, campaignId: string) {
-    return withDM(campaignId, 'start world session', async () => {
+    return withDM(campaignId, 'start world session', async (access) => {
         const body = await parseBody(createSessionSchema, req);
 
         if (body instanceof NextResponse) return body;
 
         try {
-            const created = await startSession(campaignId, body);
-
-            publishWorldChanged(campaignId, null);
+            const created = await startGameSession(campaignId, {
+                ...body,
+                byUserId: access.userId,
+            });
 
             return NextResponse.json(created, { status: 201 });
         } catch (e) {
@@ -65,15 +66,22 @@ export function sessionPatchHandler(
 
         const { end, ...fields } = body;
 
-        const updated = await prisma.worldSession.update({
-            where: { id: sessionId },
-            data: {
-                ...fields,
-                ...(end && !session.endedAt ? { endedAt: new Date() } : {}),
-            },
-        });
+        const hasFields = Object.keys(fields).length > 0;
 
-        publishWorldChanged(campaignId, null);
+        const endsNow = !!end && !session.endedAt;
+
+        if (endsNow) await endGameSession(campaignId, sessionId, 'dm');
+
+        const updated = hasFields
+            ? await prisma.worldSession.update({
+                  where: { id: sessionId },
+                  data: fields,
+              })
+            : await prisma.worldSession.findUniqueOrThrow({
+                  where: { id: sessionId },
+              });
+
+        if (hasFields || !endsNow) publishWorldChanged(campaignId, null);
 
         return NextResponse.json(toWorldSession(updated));
     });

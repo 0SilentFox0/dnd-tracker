@@ -4,8 +4,17 @@ export {
     ContentAccessProvider,
     useCanEditContent,
 } from './content-access-context';
+export {
+    createExternalStore,
+    type ExternalStore,
+    useStore,
+} from './external-store';
 export { prefersReducedMotion } from './media-query';
-export { shortcutBlocked } from './shortcut-guard';
+export {
+    shortcutBlocked,
+    singleKeysSuppressed,
+    useSuppressSingleKeys,
+} from './shortcut-guard';
 export {
     createKeyedStorage,
     createSessionFlag,

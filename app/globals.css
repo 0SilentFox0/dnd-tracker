@@ -115,7 +115,8 @@
 }
 
 .page-transition {
-  animation: page-fade var(--motion-base, 200ms) var(--ease-out, ease-out) both;
+  /* not `both`: a held transform end state makes this the containing block of position:fixed descendants */
+  animation: page-fade var(--motion-base, 200ms) var(--ease-out, ease-out) backwards;
 }
 
 @keyframes page-fade {

@@ -2,11 +2,14 @@ import type { ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import { after } from 'next/server';
 
+import { CallHost } from '@/components/call/CallHost';
+import { CallProvider } from '@/components/call/CallProvider';
 import { DemoBanner } from '@/components/campaigns/demo';
 import { ErrorState } from '@/components/common/states';
 import { CampaignRailFrame } from '@/components/layout/CampaignRailFrame';
 import { NotificationsHost } from '@/components/notifications/NotificationsHost';
 import { DemoTourCoordinator } from '@/components/onboarding/DemoTourCoordinator';
+import { GameSessionHost } from '@/components/sessions/GameSessionHost';
 import { getSessionUserId } from '@/lib/auth';
 import { CampaignRole, isDemoCopy } from '@/lib/constants/campaigns';
 import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
@@ -143,13 +146,16 @@ export default async function CampaignLayout({
         };
     }
 
-    return (
-        <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
+    const isDM = member?.role === CampaignRole.DM;
+
+    const body = (
+        <>
             {rail ? (
                 <CampaignRailFrame
                     rail={rail}
                     initialExpanded={
-                        (await cookies()).get(RAIL_EXPANDED_COOKIE)?.value === '1'
+                        (await cookies()).get(RAIL_EXPANDED_COOKIE)
+                            ?.value === '1'
                     }
                 >
                     {content}
@@ -159,6 +165,22 @@ export default async function CampaignLayout({
             )}
             {!isCopy && (
                 <NotificationsHost campaignId={id} userId={userId} />
+            )}
+            {!isCopy && member && (
+                <GameSessionHost campaignId={id} isDM={isDM} />
+            )}
+        </>
+    );
+
+    return (
+        <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
+            {!isCopy && member ? (
+                <CallProvider campaignId={id} isDM={isDM}>
+                    {body}
+                    <CallHost campaignId={id} />
+                </CallProvider>
+            ) : (
+                body
             )}
         </PrefetchedQuery>
     );

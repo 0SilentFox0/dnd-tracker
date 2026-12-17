@@ -1,17 +1,20 @@
 import Image from 'next/image';
 
+import { PortraitCamera } from './PortraitCamera';
+
 import { ParticipantSide } from '@/lib/constants/battle';
 import { cn } from '@/lib/utils';
 import { isDown } from '@/lib/utils/battle/participant/state';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { BattleParticipant } from '@/types/battle';
+import type { CallCameraFeed } from '@/types/call';
 
 export interface PortraitProps {
     participant: BattleParticipant;
     size?: number;
     current?: boolean;
-    me?: boolean;
-    extra?: boolean;
+    marks?: { me?: boolean; extra?: boolean };
+    camera?: CallCameraFeed;
     className?: string;
     /** FX anchor: the row/hero portrait, or its copy in the initiative track (used only when the row is off-screen). */
     fx?: 'main' | 'track' | 'detail';
@@ -21,8 +24,8 @@ export function Portrait({
     participant,
     size = 40,
     current,
-    me,
-    extra,
+    marks,
+    camera,
     className,
     fx,
 }: PortraitProps) {
@@ -44,14 +47,16 @@ export function Portrait({
                 height: size,
                 boxShadow: current
                     ? `0 0 0 2px var(--bone), 0 0 0 4px ${ring}`
-                    : me
+                    : marks?.me
                       ? `0 0 0 2px ${ring}, 0 0 0 3px #000, 0 0 0 5px var(--hud-accent)`
-                      : extra
+                      : marks?.extra
                         ? `0 0 0 2px var(--hud-accent), 0 0 0 3px #000`
                         : `0 0 0 2px ${ring}, 0 0 0 3px #000`,
             }}
         >
-            {avatar ? (
+            {camera ? (
+                <PortraitCamera feed={camera} label={name} />
+            ) : avatar ? (
                 <Image
                     src={toMediaUrl(avatar)}
                     alt={name}
@@ -62,7 +67,7 @@ export function Portrait({
             ) : (
                 name.slice(0, 2)
             )}
-            {extra && (
+            {marks?.extra && (
                 <span className="absolute -top-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full bg-hud-accent text-xs leading-none text-hud-accent-ink">
                     +
                 </span>

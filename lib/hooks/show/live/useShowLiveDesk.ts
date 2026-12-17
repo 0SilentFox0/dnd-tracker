@@ -8,6 +8,7 @@ import { type InkMode, useLiveInk } from './useLiveInk';
 import { useShowEphemeral } from './useShowEphemeral';
 import { useShowLive } from './useShowLive';
 
+import { useSuppressSingleKeys } from '@/lib/hooks/common';
 import { liveLayerRows } from '@/lib/utils/show/layers/live';
 import { stageMode, visibleSlide } from '@/lib/utils/show/player-view';
 import type { ShowState } from '@/types/show';
@@ -66,6 +67,8 @@ export function useShowLiveDesk(o: {
     notify(message: string): void;
 }): ShowLiveDesk {
     const { campaignId, show, dm, notify } = o;
+
+    useSuppressSingleKeys(dm);
 
     const deckId = show?.deckId ?? null;
 

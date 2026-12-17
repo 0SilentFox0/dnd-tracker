@@ -20,6 +20,7 @@ const session: WorldSession = {
     color: '#c0504d',
     startedAt: '2026-11-20T10:00:00.000Z',
     endedAt: null,
+    endReason: null,
     active: true,
 };
 

@@ -90,6 +90,17 @@ vi.mock('@/lib/providers/prefetched-query', () => ({
         </div>
     ),
 }));
+vi.mock('@/components/sessions/GameSessionHost', () => ({
+    GameSessionHost: () => <div data-testid="session-host" />,
+}));
+vi.mock('@/components/call/CallProvider', () => ({
+    CallProvider: ({ children }: { children: React.ReactNode }) => (
+        <div data-testid="call-provider">{children}</div>
+    ),
+}));
+vi.mock('@/components/call/CallHost', () => ({
+    CallHost: () => <div data-testid="call-host" />,
+}));
 vi.mock('@/components/notifications/NotificationsHost', () => ({
     NotificationsHost: () => <div data-testid="notifications-host" />,
 }));
@@ -122,6 +133,7 @@ describe('CampaignLayout', () => {
 
         expect(markup).toContain('tour-coordinator');
         expect(markup).not.toContain('notifications-host');
+        expect(markup).not.toContain('call-provider');
     });
 
     it('keeps the notifications host on regular campaigns and does not mount tours', async () => {
@@ -131,6 +143,8 @@ describe('CampaignLayout', () => {
 
         expect(markup).not.toContain('tour-coordinator');
         expect(markup).toContain('notifications-host');
+        expect(markup).toContain('call-provider');
+        expect(markup).toContain('call-host');
     });
 
     it('seeds the campaign system for the header from the layout read', async () => {

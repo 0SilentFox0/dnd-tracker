@@ -3,7 +3,12 @@
 import { type CSSProperties, memo, useMemo } from 'react';
 
 import { portraitLayout } from '../constants';
-import { type MapPlacement, routeFrames, tokenBoxStyle } from './token-box';
+import {
+    type MapPlacement,
+    routeFrames,
+    tokenBoxStyle,
+    tokenPortraitPx,
+} from './token-box';
 
 import { hitFlashClass, OffMapBadge, Portrait } from '@/components/battle/hud';
 import { StatusAuras } from '@/components/fx/auras/StatusAuras';
@@ -17,6 +22,7 @@ import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { isDown } from '@/lib/utils/battle/participant/state';
 import { NO_EFFECTS } from '@/lib/utils/battle/view';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+import type { CallCameraFeed } from '@/types/call';
 
 export interface MapTokenProps {
     participant: BattleParticipant;
@@ -27,9 +33,14 @@ export interface MapTokenProps {
     impact?: FxImpact | null;
     effects?: readonly ActiveEffect[];
     dormant?: boolean;
+    camera?: CallCameraFeed;
     index?: number;
-    onClick?: (id: string) => void;
-    onHover?: (id: string | null) => void;
+    on?: MapTokenHandlers;
+}
+
+export interface MapTokenHandlers {
+    click?: (id: string) => void;
+    hover?: (id: string | null) => void;
 }
 
 function MapTokenImpl({
@@ -41,9 +52,9 @@ function MapTokenImpl({
     impact = null,
     effects = NO_EFFECTS,
     dormant,
+    camera,
     index,
-    onClick,
-    onHover,
+    on,
 }: MapTokenProps) {
     const {
         change,
@@ -51,7 +62,7 @@ function MapTokenImpl({
         shakeRef,
     } = useHitFx<HTMLButtonElement>(live, impact);
 
-    const { box, mapSize, pxPerUnit, route } = placement;
+    const { box, mapSize, route } = placement;
 
     const phone = useIsMobile();
 
@@ -72,7 +83,7 @@ function MapTokenImpl({
 
     const active = !!current && !isDown(participant);
 
-    const portraitPx = Math.max(12, Math.round(box.size * pxPerUnit * share));
+    const portraitPx = tokenPortraitPx(placement, phone);
 
     return (
         <div
@@ -99,10 +110,10 @@ function MapTokenImpl({
                 data-fx-anchor="map"
                 onClick={(e) => {
                     e.stopPropagation();
-                    onClick?.(id);
+                    on?.click?.(id);
                 }}
-                onPointerEnter={onHover && (() => onHover(id))}
-                onPointerLeave={onHover && (() => onHover(null))}
+                onPointerEnter={on?.hover && (() => on.hover?.(id))}
+                onPointerLeave={on?.hover && (() => on.hover?.(null))}
                 className={cn(
                     'absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full',
                     passThrough ? 'pointer-events-none' : 'pointer-events-auto',
@@ -147,6 +158,7 @@ function MapTokenImpl({
                         participant={participant}
                         size={portraitPx}
                         current={current}
+                        camera={camera}
                     />
                 </span>
                 <StatusAuras effects={effects} size={portraitPx} />

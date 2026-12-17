@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Pencil, Plus, Square, Trash2 } from 'lucide-react';
 
@@ -65,7 +66,17 @@ export function SessionsPanel({ campaignId }: { campaignId: string }) {
                                 style={{ background: s.color }}
                             />
                             <span className="min-w-0 flex-1 truncate">
-                                {s.name}
+                                {s.active ? (
+                                    s.name
+                                ) : (
+                                    <Link
+                                        href={`/campaigns/${campaignId}/dm/sessions/${s.id}`}
+                                        title={t('openSummary')}
+                                        className="underline-offset-4 hover:underline"
+                                    >
+                                        {s.name}
+                                    </Link>
+                                )}
                             </span>
                             {s.entryCount === undefined ? null : (
                                 <span className="shrink-0 text-xs text-hud-muted">
@@ -73,6 +84,11 @@ export function SessionsPanel({ campaignId }: { campaignId: string }) {
                                 </span>
                             )}
                             {s.active ? <HudPill>{t('active')}</HudPill> : null}
+                            {s.endReason === 'idle' ? (
+                                <span className="shrink-0 text-xs text-hud-muted">
+                                    {t('endedAuto')}
+                                </span>
+                            ) : null}
                             <HudIconButton
                                 aria-label={`${t('edit')}: ${s.name}`}
                                 onClick={() => setForm({ session: s })}

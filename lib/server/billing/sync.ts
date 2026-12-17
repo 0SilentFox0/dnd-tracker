@@ -77,6 +77,11 @@ async function resolveTier(price: Stripe.Price): Promise<Tier | null> {
     if (planId && isPaidPlan(planId) && isBillingInterval(interval))
         return { plan: planId, interval };
 
+    const { planId: priceStamp, interval: priceInterval } = price.metadata ?? {};
+
+    if (priceStamp && isPaidPlan(priceStamp) && isBillingInterval(priceInterval))
+        return { plan: priceStamp, interval: priceInterval };
+
     return parsePriceLookupKey(price.lookup_key);
 }
 

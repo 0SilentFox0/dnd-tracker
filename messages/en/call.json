@@ -1,0 +1,53 @@
+{
+  "tile": {
+    "label": "Voice call",
+    "hint": "Voice call of the session"
+  },
+  "join": "Join call",
+  "joining": "Joining…",
+  "joinFailed": "Could not join the call",
+  "leave": "Leave call",
+  "voiceLocked": {
+    "dm": "Voice calls need the Hero plan"
+  },
+  "cameraLocked": {
+    "dm": "Cameras need the Legend plan",
+    "player": "Cameras need the DM's Legend plan"
+  },
+  "mic": {
+    "on": "Mute microphone",
+    "off": "Unmute microphone"
+  },
+  "camera": {
+    "on": "Turn camera off",
+    "off": "Turn camera on"
+  },
+  "tokenCams": {
+    "show": "Show cameras on tokens",
+    "hide": "Hide cameras on tokens"
+  },
+  "mode": {
+    "label": "Call view",
+    "collapsed": "Compact",
+    "speaker": "Speaker",
+    "strip": "Everyone"
+  },
+  "devices": {
+    "title": "Devices",
+    "mic": "Microphone",
+    "camera": "Camera",
+    "speaker": "Speaker"
+  },
+  "enableSound": "Enable sound",
+  "dropped": "The call was interrupted",
+  "duplicate": "You joined the call from another tab",
+  "micBlocked": "Microphone is blocked: you can listen only",
+  "leftAlone": "You left the call: nobody else was there for 5 minutes",
+  "leftSilence": "You left the call: it was silent for 30 minutes",
+  "reconnecting": "Reconnecting…",
+  "participants": "{count, plural, one {# person} other {# people}}",
+  "muted": "Muted",
+  "sheet": {
+    "title": "Voice call"
+  }
+}

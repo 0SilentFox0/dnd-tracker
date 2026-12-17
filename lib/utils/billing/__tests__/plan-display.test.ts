@@ -10,6 +10,7 @@ import {
     compareValue,
     currencyForTimeZone,
     planHighlights,
+    priceMajor,
     statusKey,
     yearlySavedMonths,
 } from '@/lib/utils/billing/plan-display';
@@ -32,7 +33,7 @@ describe('planHighlights', () => {
         expect(legend.inherits).toBe('hero');
         expect(
             legend.perks.filter((p) => p.kind === 'feature').map((p) => p.key)
-        ).toEqual(['aiImages', 'mcpTokens', 'templatePublish']);
+        ).toEqual(['aiImages', 'mcpTokens', 'templatePublish', 'callVideo']);
         expect(planHighlights('hero').perks).toContainEqual({
             kind: 'feature',
             key: 'aiAssistant',
@@ -50,6 +51,25 @@ describe('compare table', () => {
         expect(rows.filter((r) => r.kind === 'feature').map((r) => r.key).sort()).toEqual(
             [...PLAN_FEATURE_KEYS].sort()
         );
+    });
+
+    it('lists the call features in the game section with hero voice-only', () => {
+        const game = COMPARE_SECTIONS.flatMap((s) =>
+            s.id === 'game' ? s.rows : []
+        );
+
+        const voice = { kind: 'feature', key: 'callVoice' } as const;
+
+        const video = { kind: 'feature', key: 'callVideo' } as const;
+
+        expect(game).toContainEqual(voice);
+        expect(game).toContainEqual(video);
+        expect([
+            compareValue('hero', voice),
+            compareValue('hero', video),
+            compareValue('legend', voice),
+            compareValue('legend', video),
+        ]).toEqual([true, false, true, true]);
     });
 
     it('reads values from the plan constants', () => {
@@ -105,5 +125,16 @@ describe('statusKey', () => {
 
     it('carries the grant expiry or the period end', () => {
         expect(statusKey(base as never, true).date).toBe(base.currentPeriodEnd);
+    });
+});
+
+describe('priceMajor', () => {
+    it('shows the Legend price in every currency', () => {
+        expect(priceMajor('legend', 'month', 'eur')).toBe(25);
+        expect(priceMajor('legend', 'year', 'eur')).toBe(249);
+        expect(priceMajor('legend', 'month', 'usd')).toBe(25);
+        expect(priceMajor('legend', 'year', 'usd')).toBe(249);
+        expect(priceMajor('legend', 'month', 'pln')).toBe(99.99);
+        expect(priceMajor('legend', 'year', 'pln')).toBe(999);
     });
 });

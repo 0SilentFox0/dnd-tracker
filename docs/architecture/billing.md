@@ -71,6 +71,8 @@
 - завантаження: світові мапи (`world/map-handlers.ts`, асистент `writers-maps.ts`), бойові мапи (`battle-maps/library-service/create.ts`), музика (`audio/track-store.ts`, ресурс `tracks`), колоди (`show/deck-operations.ts`, `slide-ops.ts`), звуки (`soundboard/library-store.ts`), копіювання контенту (`content/copy/*`);
 - функції: AI (`ai-handlers/guard.ts`, `images.ts`), MCP-токени й `/api/mcp`, публікація шаблонів (`templates/publish-service.ts`, `action-service/template.ts`).
 
+- дзвінок: `callVoice` (Hero+) і `callVideo` (Legend) за планом **DM** кампанії: токен-маршрут `call/token` (`assertFeature(callVoice)`, `video` у токені від `callVideo`, `canPublishSources` без камери на Hero) і `callAvailability` для UI ([call.md](call.md)).
+
 Пониження тарифу нічого не видаляє: понад ліміт блокується лише створення нового.
 
 ## Клієнт
@@ -92,6 +94,8 @@ pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/bil
 ```
 
 Друкує режим ключа (TEST/LIVE), id конфігурації порталу для `STRIPE_PORTAL_CONFIGURATION`. Спершу — sandbox. Портал налаштований із `proration_behavior: 'always_invoice'` (апгрейд виставляється одразу).
+
+Нові ціни дістають `metadata: { planId, interval }`; наявним збіжним цінам скрипт дописує її (`prices.update`). `resolveTier` (`sync.ts`) шукає тариф за `product.metadata.planId` + `recurring.interval`, далі за `price.metadata`, далі за `lookup_key`; інакше `UnknownPriceError`. Будь-яка зміна цін іде лише через `setup-stripe.ts` (спершу sandbox, потім live).
 
 ## Локальна перевірка (Stripe CLI)
 

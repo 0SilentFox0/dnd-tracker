@@ -109,7 +109,7 @@ export default async function CampaignDetailPage({
                     inviteCode: demoCopy ? null : campaign.inviteCode,
                 }}
                 heroItems={heroItems}
-                state={{ isDM, isTemplate }}
+                state={{ isDM, isTemplate, isDemoCopy: demoCopy }}
                 ruleSystemKey={rules.system.key}
                 t={t}
                 tGameTerms={tGameTerms}
@@ -151,6 +151,7 @@ export default async function CampaignDetailPage({
                             <CampaignRecentSession
                                 campaignId={id}
                                 session={dm.latestSession}
+                                gameSession={dm.lastGameSession}
                             />
                         </div>
                     </aside>

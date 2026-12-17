@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ShowControlRail } from '../ShowControlRail';
 
+import { type CallControls, CallControlsContext } from '@/lib/hooks/call';
 import type { LayerPanelModel, ShowControl } from '@/lib/hooks/show';
 import type { ShowState } from '@/types/show';
 
@@ -176,5 +177,39 @@ describe('ShowControlRail', () => {
         mount('rail', { rows: [], toggle: vi.fn(), strike: vi.fn() });
 
         expect(screen.getByTestId('layer-panel')).toBeTruthy();
+    });
+
+    it('adds a Call tab only when voice calls are available', () => {
+        mount('rail');
+
+        expect(screen.queryByRole('tab', { name: 'rail.call' })).toBeNull();
+
+        cleanup();
+
+        render(
+            <CallControlsContext.Provider
+                value={
+                    {
+                        availability: {
+                            configured: true,
+                            voice: true,
+                            video: false,
+                        },
+                        status: 'idle',
+                    } as CallControls
+                }
+            >
+                <ShowControlRail
+                    campaignId="c1"
+                    show={show}
+                    control={control}
+                    layout="rail"
+                />
+            </CallControlsContext.Provider>
+        );
+
+        expect(
+            screen.getAllByRole('tab').map((tab) => tab.textContent)
+        ).toEqual(['rail.world', 'rail.music', 'rail.sounds', 'rail.call']);
     });
 });

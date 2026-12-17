@@ -16,6 +16,7 @@ import { type SceneSlots, SceneSlotsContext } from './SceneSlots';
 import { BattleLog } from '@/components/battle/log/BattleLog';
 import { MapToolsProvider } from '@/components/battle/map/panels/MapToolsContext';
 import { ReserveGroup } from '@/components/battle/participants/ReservePanel';
+import { CallToolTile } from '@/components/call/CallToolTile';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattleSceneChrome,
@@ -85,6 +86,7 @@ export function SceneTopButtons({
                 {...settings}
                 onOpenReserve={() => drawers.toggle('reserve')}
             />
+            {phone && <CallToolTile variant="battle" />}
             <BattleLogButton
                 open={log.open}
                 onToggle={() => drawers.toggle('log')}

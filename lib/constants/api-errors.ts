@@ -1,4 +1,5 @@
 import { BILLING_API_ERRORS } from './api-errors-billing';
+import { CALL_API_ERRORS } from './api-errors-call';
 import { MUSIC_API_ERRORS } from './api-errors-music';
 import { OOC_API_ERRORS } from './api-errors-ooc';
 import { ZONE_MOVE_API_ERRORS } from './api-errors-zone-move';
@@ -23,6 +24,7 @@ export const API_ERRORS = {
     ...MUSIC_API_ERRORS,
     ...ZONE_MOVE_API_ERRORS,
     ...BILLING_API_ERRORS,
+    ...CALL_API_ERRORS,
     UNAUTHORIZED: 'errors.unauthorized',
     FORBIDDEN: 'errors.forbidden',
     NOT_FOUND: 'errors.notFound',
@@ -606,7 +608,6 @@ export type ErrorIssue = {
     message: string;
     params?: ErrorParams;
 };
-
 export const API_ERROR_PARAMS: Partial<Record<ApiErrorKey, ErrorParams>> = {
     [API_ERRORS.TRACK_TITLE_TOO_LONG]: { max: TRACK_TITLE_MAX },
     [API_ERRORS.TRACK_LIMIT]: { max: MAX_TRACKS_PER_CAMPAIGN },

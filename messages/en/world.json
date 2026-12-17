@@ -337,7 +337,9 @@
     "deleteTitle": "Delete session \"{name}\"?",
     "deleteDescription": "Trails stay on the map without a session.",
     "entryCount": "{count, plural, one {# entry} other {# entries}}",
-    "hint": "Start a session so hero trails get a name and a color"
+    "hint": "Start a session so hero trails get a name and a color",
+    "endedAuto": "Ended automatically",
+    "openSummary": "Open summary"
   },
   "enemy": {
     "dmOnly": "DM only",

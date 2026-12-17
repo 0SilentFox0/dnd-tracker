@@ -4,9 +4,12 @@ import {
     type ReactNode,
     useCallback,
     useEffect,
+    useId,
     useRef,
     useState,
 } from 'react';
+
+import { createExternalStore, useStore } from './external-store';
 
 export interface Toast {
     id: string;
@@ -18,54 +21,66 @@ export interface Toast {
 
 const TOAST_MS = 6_000;
 
-const MAX_TOASTS = 3;
+/** Toast keys of every host in push order: only the head is shown, so hosts never overlap. */
+const queue = createExternalStore<string[]>([]);
+
+const keyOf = (host: string, id: string) => `${host}:${id}`;
 
 export function useToasts({
     durationMs = TOAST_MS,
 }: { durationMs?: number } = {}) {
-    const [toasts, setToasts] = useState<Toast[]>([]);
+    const host = useId();
 
-    const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+    const [all, setAll] = useState<Toast[]>([]);
 
-    const dismiss = useCallback((id: string) => {
-        const timer = timers.current.get(id);
+    const head = useStore(queue, (keys) => keys[0] ?? null, null);
 
-        if (timer) clearTimeout(timer);
+    const mine = useRef(new Set<string>());
 
-        timers.current.delete(id);
-        setToasts((list) => list.filter((t) => t.id !== id));
-    }, []);
+    const dismiss = useCallback(
+        (id: string) => {
+            const key = keyOf(host, id);
+
+            mine.current.delete(key);
+            queue.set((keys) => keys.filter((k) => k !== key));
+            setAll((list) => list.filter((t) => t.id !== id));
+        },
+        [host]
+    );
 
     const push = useCallback(
         (toast: Toast) => {
-            if (timers.current.has(toast.id)) return;
+            const key = keyOf(host, toast.id);
 
-            timers.current.set(
-                toast.id,
-                setTimeout(() => dismiss(toast.id), durationMs)
-            );
-            setToasts((list) => {
-                const next = [...list, toast];
+            if (mine.current.has(key)) return;
 
-                for (const evicted of next.slice(
-                    0,
-                    Math.max(0, next.length - MAX_TOASTS)
-                )) {
-                    clearTimeout(timers.current.get(evicted.id));
-                    timers.current.delete(evicted.id);
-                }
-
-                return next.slice(-MAX_TOASTS);
-            });
+            mine.current.add(key);
+            queue.set((keys) => [...keys, key]);
+            setAll((list) => [...list, toast]);
         },
-        [dismiss, durationMs]
+        [host]
     );
 
-    useEffect(() => {
-        const active = timers.current;
+    const shown = all.find((t) => keyOf(host, t.id) === head) ?? null;
 
-        return () => active.forEach(clearTimeout);
+    const shownId = shown?.id ?? null;
+
+    useEffect(() => {
+        if (!shownId) return;
+
+        const timer = setTimeout(() => dismiss(shownId), durationMs);
+
+        return () => clearTimeout(timer);
+    }, [shownId, durationMs, dismiss]);
+
+    useEffect(() => {
+        const keys = mine.current;
+
+        return () => {
+            queue.set((q) => q.filter((k) => !keys.has(k)));
+            keys.clear();
+        };
     }, []);
 
-    return { toasts, push, dismiss };
+    return { toasts: shown ? [shown] : [], push, dismiss };
 }

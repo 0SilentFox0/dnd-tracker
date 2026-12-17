@@ -59,6 +59,21 @@ export const DM_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
+        slug: 'dm-game-session',
+        audience: 'dm',
+        sections: [
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'link', href: '/help/campaign-call' },
+                ],
+            },
+        ],
+    },
+    {
         slug: 'dm-scenario-show',
         audience: 'dm',
         sections: [
