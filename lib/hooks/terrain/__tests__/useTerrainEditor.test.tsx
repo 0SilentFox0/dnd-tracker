@@ -209,4 +209,20 @@ describe('useTerrainEditor', () => {
         expect(masks.data[3][0]).toBe(9);
         expect(hook.result.current.dirtyMasks.has(3)).toBe(true);
     });
+
+    it('ensureMaterial never takes a slot used by an fx mask', () => {
+        const scene = {
+            ...emptyScene('world', { w: 100, h: 100 }, 'color', 1, 'grass'),
+            materials: Array.from({ length: 13 }, (_, i) => `m${i}`),
+            fx: [{ kind: 'blizzard' as const, mask: 3, channel: 3 }, { kind: 'fog' as const, mask: 3, channel: 1 }],
+        };
+
+        const hook = renderHook(() =>
+            useTerrainEditor({ scene, masks: createMaskSet(100, 100, 4), mode: 'world' })
+        );
+
+        expect(hook.result.current.api.ensureMaterial('m13')).toBe(-1);
+        expect(hook.result.current.sceneDraft.materials).toHaveLength(13);
+        expect(hook.result.current.api.ensureMaterial('m5')).toBe(5);
+    });
 });

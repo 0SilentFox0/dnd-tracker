@@ -172,6 +172,8 @@ export function useTerrainEditor({
 
         const index = current.materials.length;
 
+        if (current.fx.some((f) => f.mask * 4 + f.channel === index)) return -1;
+
         while (maskSet.data.length <= index >> 2) {
             maskSet.data.push(new Uint8ClampedArray(maskSet.w * maskSet.h * 4));
         }
