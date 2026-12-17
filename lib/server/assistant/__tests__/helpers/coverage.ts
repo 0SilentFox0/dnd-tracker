@@ -702,6 +702,20 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'planned',
     },
     {
+        route: 'campaigns/[id]/maps/[mapId]/terrain',
+        methods: ['GET', 'PUT'],
+        task: 0,
+        adapter: 'terrain painter scene, DM UI only, not assistant-exposed',
+        state: 'planned',
+    },
+    {
+        route: 'campaigns/[id]/maps/[mapId]/terrain/bake',
+        methods: ['POST'],
+        task: 0,
+        adapter: 'terrain painter bake, DM UI only, not assistant-exposed',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/world/discard-upload',
         methods: ['POST'],
         task: 0,
@@ -818,6 +832,20 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         methods: ['PUT'],
         task: 0,
         adapter: 'world-map, backlog W1 in premerge-findings',
+        state: 'planned',
+    },
+    {
+        route: 'campaigns/[id]/world/maps/[mapId]/terrain',
+        methods: ['GET', 'PUT'],
+        task: 0,
+        adapter: 'terrain painter scene, DM UI only, not assistant-exposed',
+        state: 'planned',
+    },
+    {
+        route: 'campaigns/[id]/world/maps/[mapId]/terrain/bake',
+        methods: ['POST'],
+        task: 0,
+        adapter: 'terrain painter bake, DM UI only, not assistant-exposed',
         state: 'planned',
     },
     {
