@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { APICallError, generateText, RetryError } from 'ai';
 
 import 'server-only';
@@ -78,9 +79,11 @@ export async function retellGameSession(
         at: new Date().toISOString(),
     };
 
+    const stored: Prisma.InputJsonObject = { ...summary, ai };
+
     const { count } = await prisma.worldSession.updateMany({
         where: { id: sessionId, campaignId },
-        data: { summary: { ...summary, ai } as never },
+        data: { summary: stored },
     });
 
     if (!count) throw new RetellError(API_ERRORS.WORLD_SESSION_NOT_FOUND, 404);

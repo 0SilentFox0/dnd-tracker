@@ -1414,6 +1414,7 @@ model WorldSession {
   logs        WorldTravelLog[]
 
   @@index([campaignId, startedAt])
+  @@index([startedById])
   @@map("world_sessions")
 }
 

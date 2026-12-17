@@ -6,3 +6,4 @@ ALTER TABLE "world_sessions" ADD CONSTRAINT "world_sessions_startedById_fkey"
 
 CREATE INDEX "character_logs_campaignId_createdAt_idx" ON "character_logs"("campaignId","createdAt");
 CREATE INDEX "inventory_log_campaignId_createdAt_idx" ON "inventory_log"("campaignId","createdAt");
+CREATE INDEX "world_sessions_startedById_idx" ON "world_sessions"("startedById");

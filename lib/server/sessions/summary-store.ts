@@ -4,8 +4,8 @@ import 'server-only';
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import {
+    isSummaryLogKind,
     loadSessionSources,
-    SUMMARY_LOG_KINDS,
 } from '@/lib/server/sessions/summary-sources';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -44,10 +44,10 @@ export async function buildAndStoreSummary(
         sources,
         window,
         (log) => {
-            if (!SUMMARY_LOG_KINDS.includes(log.kind)) return null;
+            if (!isSummaryLogKind(log.kind)) return null;
 
             const { key, params } = describeCharacterLog(
-                { kind: log.kind as never, data: log.data },
+                { kind: log.kind, data: log.data },
                 rules
             );
 
@@ -56,9 +56,11 @@ export async function buildAndStoreSummary(
         { levels: ruleSystemOf(rules).progression.levels }
     );
 
+    const stored: Prisma.InputJsonObject = summary;
+
     await prisma.worldSession.update({
         where: { id: sessionId },
-        data: { summary: summary as unknown as Prisma.InputJsonValue },
+        data: { summary: stored },
     });
 
     return summary;

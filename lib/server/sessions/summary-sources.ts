@@ -1,11 +1,22 @@
 import 'server-only';
+import {
+    CharacterLogKind,
+    type CharacterLogKindValue,
+} from '@/lib/constants/character-log';
 import { prisma } from '@/lib/db';
 import type { SessionSources } from '@/lib/utils/sessions/summary';
 import type { SessionStartState } from '@/types/sessions';
 
 type Window = { start: Date; end: Date };
 
-export const SUMMARY_LOG_KINDS = ['xp', 'advance', 'battle_result'];
+export const SUMMARY_LOG_KINDS: readonly CharacterLogKindValue[] = [
+    CharacterLogKind.XP,
+    CharacterLogKind.ADVANCE,
+    CharacterLogKind.BATTLE_RESULT,
+];
+
+export const isSummaryLogKind = (kind: string): kind is CharacterLogKindValue =>
+    (SUMMARY_LOG_KINDS as readonly string[]).includes(kind);
 
 type EventRow = {
     battleId: string;
@@ -204,7 +215,7 @@ export async function loadSessionSources(
                 where: {
                     campaignId,
                     createdAt: inWindow,
-                    kind: { in: SUMMARY_LOG_KINDS },
+                    kind: { in: [...SUMMARY_LOG_KINDS] },
                 },
                 select: {
                     characterId: true,
