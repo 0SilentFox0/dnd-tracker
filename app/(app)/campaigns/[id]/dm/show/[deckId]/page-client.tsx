@@ -19,6 +19,7 @@ import { SlideCanvas } from '@/components/show/editor/workspace/SlideCanvas';
 import { SlideDropZone } from '@/components/show/editor/workspace/SlideDropZone';
 import { SlideFilmstrip } from '@/components/show/editor/workspace/SlideFilmstrip';
 import { SlideInspector } from '@/components/show/editor/workspace/SlideInspector';
+import { SlidePager } from '@/components/show/editor/workspace/SlidePager';
 import { useMediaQuery, useNotify } from '@/lib/hooks/common';
 import {
     useDeck,
@@ -142,7 +143,17 @@ export function DeckEditorPageClient({
                     upload={editor.upload}
                     count={draft.slides.length}
                     onTextAdded={choose}
+                    compact={!wide}
                 />
+            }
+            footer={
+                wide && selected ? (
+                    <SlidePager
+                        index={index}
+                        count={draft.slides.length}
+                        onStep={workspace.step}
+                    />
+                ) : undefined
             }
         />
     );
@@ -150,7 +161,7 @@ export function DeckEditorPageClient({
     return (
         <HudPage
             width="wide"
-            className="lg:grid lg:h-[calc(100dvh-var(--app-header-h,89px)-var(--rail-bottom-active,0px)-1.5rem)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-3 lg:space-y-0 lg:py-3"
+            className="lg:flex lg:h-[calc(100dvh-var(--shell-header-h)-var(--rail-bottom-active,0px))] lg:flex-col lg:gap-3 lg:space-y-0 lg:py-3"
         >
             <DeckEditorHeader
                 campaignId={campaignId}
@@ -163,11 +174,11 @@ export function DeckEditorPageClient({
                 }}
             />
             <div
-                className="flex flex-col gap-4 lg:min-h-0"
+                className="flex flex-col gap-4 lg:min-h-0 lg:flex-1"
                 data-tour="show.editor"
             >
                 <SlideDropZone drop={drop} className="lg:h-full lg:min-h-0">
-                    <div className="grid gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[11rem_minmax(0,1fr)_20rem]">
+                    <div className="grid gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[11rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)]">
                         {wide && (
                             <div className="h-full min-h-0">{filmstrip}</div>
                         )}
@@ -178,6 +189,7 @@ export function DeckEditorPageClient({
                                 count={draft.slides.length}
                                 onStep={workspace.step}
                                 edit={wide ? layerEdit : undefined}
+                                wide={wide}
                             />
                         ) : (
                             <EmptyState
@@ -191,13 +203,18 @@ export function DeckEditorPageClient({
                                 <SlideInspector
                                     campaignId={campaignId}
                                     slide={
-                                        selected ? { slide: selected, index } : null
+                                        selected
+                                            ? { slide: selected, index }
+                                            : null
                                     }
                                     revision={editor.revision}
                                     actions={{
                                         dispatch,
                                         close: () => undefined,
-                                        menu: { ...menu, remove: workspace.removeWithUndo },
+                                        menu: {
+                                            ...menu,
+                                            remove: workspace.removeWithUndo,
+                                        },
                                         layers: layerEdit,
                                     }}
                                     variant="panel"

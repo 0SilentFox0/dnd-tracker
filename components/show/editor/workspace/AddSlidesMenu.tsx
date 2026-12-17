@@ -2,14 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-    ImagePlus,
-    Link2,
-    Plus,
-    Puzzle,
-    Sparkles,
-    Type,
-} from 'lucide-react';
+import { ImagePlus, Link2, Plus, Puzzle, Sparkles, Type } from 'lucide-react';
 
 import { GenerateSlideDialog } from '../GenerateSlideDialog';
 
@@ -34,11 +27,13 @@ export function AddSlidesMenu({
     upload,
     count,
     onTextAdded,
+    compact = false,
 }: {
     campaignId: string;
     upload: ReturnType<typeof useDeckEditor>['upload'];
     count: number;
     onTextAdded(id: string): void;
+    compact?: boolean;
 }) {
     const t = useTranslations('show');
 
@@ -118,28 +113,28 @@ export function AddSlidesMenu({
                     e.target.value = '';
 
                     if (file)
-                        upload
-                            .addPuzzle(file)
-                            .catch(
-                                () =>
-                                    void notify(
-                                        t('puzzle.addFailed', {
-                                            name: file.name,
-                                        })
-                                    )
-                            );
+                        upload.addPuzzle(file).catch(
+                            () =>
+                                void notify(
+                                    t('puzzle.addFailed', {
+                                        name: file.name,
+                                    })
+                                )
+                        );
                 }}
             />
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button
                         type="button"
-                        variant="ghost"
+                        variant="outline"
+                        size={compact ? 'icon-lg' : 'default'}
                         disabled={full}
-                        className="aspect-video w-full [&]:h-auto flex-col gap-1 rounded-lg border border-dashed border-hud-rule text-hud-muted hover:border-hud-accent hover:text-hud-ink focus-visible:border-hud-accent"
+                        aria-label={compact ? te('workspace.add') : undefined}
+                        className={compact ? 'shrink-0' : 'w-full'}
                     >
-                        <Plus className="size-5" />
-                        {te('workspace.add')}
+                        <Plus className="size-4" aria-hidden />
+                        {!compact && te('workspace.add')}
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">

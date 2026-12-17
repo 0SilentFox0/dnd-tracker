@@ -10,7 +10,7 @@ import { EyeOff, Music, Puzzle } from 'lucide-react';
 import type { SlideMenuActions } from '../menu/slide-menu-items';
 import { SlideMenu } from '../menu/SlideMenu';
 
-import { HudButton } from '@/components/hud';
+import { HUD_FRAME_LIT, HudButton } from '@/components/hud';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { useReducedMotion } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
@@ -94,68 +94,60 @@ export function SlideFilmstripThumb({
                 isDragging && 'z-10 opacity-70'
             )}
         >
-            <div ref={scrollRef}>
+            <div ref={scrollRef} className="relative">
                 <HudButton
                     {...attributes}
                     {...listeners}
                     aria-label={t('slide', { index: index + 1 })}
                     aria-current={selected || undefined}
+                    title={slide.title}
                     onClick={() => actions.select(slide.id)}
                     className={cn(
-                        'relative block aspect-video w-full overflow-hidden rounded-lg border bg-black',
+                        'relative block w-full p-1',
                         selected
-                            ? 'border-hud-accent ring-1 ring-hud-accent'
-                            : 'border-hud-rule'
+                            ? HUD_FRAME_LIT
+                            : 'rounded-lg hover:bg-hud-accent/10'
                     )}
                 >
-                    <SlideThumb
-                        slide={slide}
-                        width={320}
-                        height={180}
-                        className={cn(
-                            'size-full object-contain',
-                            slide.hidden && 'opacity-50'
-                        )}
-                        label
-                        layers={{ fit: slide.fit ?? 'contain' }}
-                    />
-                    <span
-                        className={cn(
-                            'absolute top-1 left-1 rounded-sm px-1.5 text-xs',
-                            selected
-                                ? 'bg-hud-accent text-hud-accent-ink'
-                                : 'bg-hud-panel text-hud-bone'
-                        )}
-                    >
-                        {index + 1}
+                    <span className="relative block aspect-video w-full overflow-hidden rounded-sm bg-black">
+                        <SlideThumb
+                            slide={slide}
+                            width={320}
+                            height={180}
+                            className={cn(
+                                'size-full object-contain',
+                                slide.hidden && 'opacity-50'
+                            )}
+                            label
+                            layers={{ fit: slide.fit ?? 'contain' }}
+                        />
                     </span>
-                    {slide.hidden && (
-                        <span
-                            role="img"
-                            aria-label={t('hiddenMark')}
-                            className="absolute top-1 left-7 rounded-sm bg-hud-panel p-0.5 text-hud-bone"
-                        >
-                            <EyeOff className="size-3" aria-hidden />
-                        </span>
-                    )}
-                    {slide.kind === 'puzzle' && (
-                        <span
-                            aria-label={t('grid.puzzle')}
-                            className="absolute bottom-1 left-1 rounded-sm bg-hud-panel p-0.5 text-hud-ink"
-                        >
-                            <Puzzle className="size-3.5" />
-                        </span>
-                    )}
-                    {slide.trackId && (
-                        <span
-                            aria-label={t('grid.hasTrack')}
-                            className="absolute right-1 bottom-1 rounded-sm bg-hud-panel p-0.5 text-hud-ink"
-                        >
-                            <Music className="size-3.5" />
-                        </span>
-                    )}
+                    <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-sm bg-black/60 px-1.5 text-xs text-white tabular-nums">
+                        {index + 1}
+                        {slide.hidden && (
+                            <EyeOff
+                                role="img"
+                                aria-label={t('hiddenMark')}
+                                className="size-3"
+                            />
+                        )}
+                        {slide.kind === 'puzzle' && (
+                            <Puzzle
+                                role="img"
+                                aria-label={t('grid.puzzle')}
+                                className="size-3"
+                            />
+                        )}
+                        {slide.trackId && (
+                            <Music
+                                role="img"
+                                aria-label={t('grid.hasTrack')}
+                                className="size-3"
+                            />
+                        )}
+                    </span>
                 </HudButton>
-                <div className="absolute top-0.5 right-0.5">
+                <div className="absolute right-2 bottom-2">
                     <SlideMenu
                         slide={slide}
                         actions={{
@@ -164,17 +156,9 @@ export function SlideFilmstripThumb({
                             remove: actions.remove,
                         }}
                         position={{ vertical, first, last }}
-                        triggerClassName="size-7 bg-hud-panel"
+                        triggerClassName="size-7 rounded-sm bg-black/60 text-white"
                     />
                 </div>
-                {slide.title && (
-                    <p
-                        className="mt-1 truncate text-xs text-hud-bone"
-                        title={slide.title}
-                    >
-                        {slide.title}
-                    </p>
-                )}
             </div>
         </li>
     );

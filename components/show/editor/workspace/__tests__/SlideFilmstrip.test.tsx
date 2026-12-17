@@ -14,9 +14,13 @@ import { SlideFilmstrip } from '../SlideFilmstrip';
 import { useSlideFileDrop } from '@/lib/hooks/show';
 
 vi.mock('@/components/common/entity/OptimizedImage', () => ({
-    OptimizedImage: ({ alt, className }: { alt: string; className?: string }) => (
-        <img alt={alt} className={className} />
-    ),
+    OptimizedImage: ({
+        alt,
+        className,
+    }: {
+        alt: string;
+        className?: string;
+    }) => <img alt={alt} className={className} />,
 }));
 
 afterEach(cleanup);
@@ -52,7 +56,9 @@ const setup = (
 
 const openMenu = (i: number) =>
     fireEvent.pointerDown(
-        screen.getAllByRole('button', { name: 'showEditor.workspace.thumbMenu' })[i],
+        screen.getAllByRole('button', {
+            name: 'showEditor.workspace.thumbMenu',
+        })[i],
         { button: 0, ctrlKey: false }
     );
 
@@ -61,7 +67,9 @@ describe('SlideFilmstrip', () => {
         const actions = setup('a', 'vertical');
 
         fireEvent.keyDown(
-            screen.getAllByRole('button', { name: 'showEditor.workspace.thumbMenu' })[0],
+            screen.getAllByRole('button', {
+                name: 'showEditor.workspace.thumbMenu',
+            })[0],
             { key: 'ArrowDown', altKey: true }
         );
 
@@ -90,14 +98,18 @@ describe('SlideFilmstrip', () => {
         });
     });
 
-    it('renders number, title and track badge', () => {
+    it('overlays the number and track badge; the title is only a tooltip', () => {
         setup();
 
-        expect(screen.getByText('Tavern')).toBeTruthy();
+        const [first] = screen.getAllByRole('button', { name: /show\.slide / });
+
+        expect(screen.queryByText('Tavern')).toBeNull();
+        expect(first.getAttribute('title')).toBe('Tavern');
+        expect(first.textContent).toContain('1');
         expect(screen.getAllByLabelText('show.grid.hasTrack')).toHaveLength(1);
     });
 
-    it('marks only the selected thumb', () => {
+    it('marks only the selected thumb, with the lit frame', () => {
         setup('b');
 
         const [first, second] = screen.getAllByRole('button', {
@@ -105,13 +117,17 @@ describe('SlideFilmstrip', () => {
         });
 
         expect(first.getAttribute('aria-current')).toBeNull();
+        expect(first.className).not.toContain('hud-frame-lit');
         expect(second.getAttribute('aria-current')).toBe('true');
+        expect(second.className).toContain('hud-frame-lit');
     });
 
     it('clicking a thumb opens it', () => {
         const { open, select } = setup();
 
-        fireEvent.click(screen.getByRole('button', { name: 'show.slide {"index":2}' }));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'show.slide {"index":2}' })
+        );
 
         expect(open).toHaveBeenCalledWith('b');
         expect(select).not.toHaveBeenCalled();
@@ -121,34 +137,61 @@ describe('SlideFilmstrip', () => {
         const { dispatch, remove } = setup();
 
         openMenu(0);
-        fireEvent.click(screen.getByRole('menuitem', { name: 'show.grid.moveRight' }));
+        fireEvent.click(
+            screen.getByRole('menuitem', { name: 'show.grid.moveRight' })
+        );
 
-        expect(dispatch).toHaveBeenCalledWith({ type: 'move', id: 'a', dir: 1 });
+        expect(dispatch).toHaveBeenCalledWith({
+            type: 'move',
+            id: 'a',
+            dir: 1,
+        });
 
         openMenu(1);
-        fireEvent.click(screen.getByRole('menuitem', { name: 'show.grid.remove' }));
+        fireEvent.click(
+            screen.getByRole('menuitem', { name: 'show.grid.remove' })
+        );
 
         expect(remove).toHaveBeenCalledWith('b');
     });
 });
 
-describe.each(['vertical', 'horizontal'] as const)(
-    'SlideFilmstrip add slot (%s)',
-    (orientation) => {
-        it('is outside the scrolling list', () => {
-            setup('a', orientation);
+describe('SlideFilmstrip add slot', () => {
+    it('vertical: sits in the scroller above the list, first in tab order', () => {
+        setup('a', 'vertical');
 
-            const list = screen.getByRole('list', {
-                name: 'showEditor.workspace.filmstrip',
-            });
-
-            const slot = screen.getByText('add-slot');
-
-            expect(list.contains(slot)).toBe(false);
-            expect(slot.closest('[data-tour="show.add"]')).not.toBeNull();
+        const list = screen.getByRole('list', {
+            name: 'showEditor.workspace.filmstrip',
         });
-    }
-);
+
+        const slot = screen
+            .getByText('add-slot')
+            .closest('[data-tour="show.add"]') as HTMLElement;
+
+        expect(list.contains(slot)).toBe(false);
+        expect(slot.parentElement).toBe(list.parentElement);
+        expect(slot.nextElementSibling).toBe(list);
+        expect(slot.className).toContain('sticky');
+        expect(slot.className).not.toContain('mt-auto');
+    });
+
+    it('horizontal: closes the strip after the last thumb', () => {
+        setup('a', 'horizontal');
+
+        const list = screen.getByRole('list', {
+            name: 'showEditor.workspace.filmstrip',
+        });
+
+        const slot = screen
+            .getByText('add-slot')
+            .closest('[data-tour="show.add"]') as HTMLElement;
+
+        expect(slot.parentElement).toBe(list.parentElement);
+        expect(
+            list.compareDocumentPosition(slot) & Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+    });
+});
 
 describe('SlideFilmstrip scrolling', () => {
     const original = Element.prototype.scrollIntoView;
@@ -202,9 +245,15 @@ describe('SlideFilmstrip vertical', () => {
         const { dispatch } = setup('a', 'vertical');
 
         openMenu(1);
-        fireEvent.click(screen.getByRole('menuitem', { name: 'show.grid.moveUp' }));
+        fireEvent.click(
+            screen.getByRole('menuitem', { name: 'show.grid.moveUp' })
+        );
 
-        expect(dispatch).toHaveBeenCalledWith({ type: 'move', id: 'b', dir: -1 });
+        expect(dispatch).toHaveBeenCalledWith({
+            type: 'move',
+            id: 'b',
+            dir: -1,
+        });
     });
 });
 
@@ -226,8 +275,12 @@ describe('SlideFilmstrip sorting', () => {
 
         const [first] = screen.getAllByRole('button', { name: /show\.slide / });
 
-        expect(fireEvent.keyDown(first, { key: 'Enter', code: 'Enter' })).toBe(true);
-        expect(fireEvent.keyDown(first, { key: ' ', code: 'Space' })).toBe(false);
+        expect(fireEvent.keyDown(first, { key: 'Enter', code: 'Enter' })).toBe(
+            true
+        );
+        expect(fireEvent.keyDown(first, { key: ' ', code: 'Space' })).toBe(
+            false
+        );
     });
 
     it('an in-page drag does not highlight the file drop zone', () => {

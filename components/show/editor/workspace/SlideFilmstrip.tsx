@@ -24,6 +24,7 @@ export function SlideFilmstrip({
     selectedId,
     actions,
     add,
+    footer,
     orientation = 'horizontal',
 }: {
     slides: Slide[];
@@ -36,6 +37,7 @@ export function SlideFilmstrip({
         menu?: Omit<SlideMenuActions, 'move' | 'remove'>;
     };
     add: ReactNode;
+    footer?: ReactNode;
     orientation?: 'vertical' | 'horizontal';
 }) {
     const te = useTranslations('showEditor');
@@ -55,65 +57,79 @@ export function SlideFilmstrip({
         move: (id: string, dir: -1 | 1) => dispatch({ type: 'move', id, dir }),
     };
 
-    return (
+    const addSlot = (
         <div
+            data-tour="show.add"
             className={
                 vertical
-                    ? 'flex h-full min-h-0 flex-col'
-                    : 'flex items-start'
+                    ? 'sticky top-0 z-10 bg-hud-page pb-2'
+                    : 'shrink-0 self-center'
             }
         >
-            <DndContext
-                sensors={sort.sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={sort.onDragEnd}
-                accessibility={sort.accessibility}
-                modifiers={vertical ? [lockX] : undefined}
+            {add}
+        </div>
+    );
+
+    return (
+        <div
+            className={vertical ? 'flex h-full min-h-0 flex-col gap-2' : 'flex'}
+        >
+            <div
+                className={
+                    vertical
+                        ? 'min-h-0 flex-1 overflow-y-auto pr-1'
+                        : 'flex min-w-0 flex-1 items-start gap-2 overflow-x-auto pb-2'
+                }
             >
-                <SortableContext
-                    items={sort.ids}
-                    strategy={
-                        vertical
-                            ? verticalListSortingStrategy
-                            : horizontalListSortingStrategy
-                    }
+                {vertical && addSlot}
+                <DndContext
+                    sensors={sort.sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={sort.onDragEnd}
+                    accessibility={sort.accessibility}
+                    modifiers={vertical ? [lockX] : undefined}
                 >
-                    <ol
-                        aria-label={te('workspace.filmstrip')}
-                        className={
+                    <SortableContext
+                        items={sort.ids}
+                        strategy={
                             vertical
-                                ? 'flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1'
-                                : 'flex min-w-0 flex-1 gap-2 overflow-x-auto pb-2'
+                                ? verticalListSortingStrategy
+                                : horizontalListSortingStrategy
                         }
                     >
-                        {slides.map((slide, i) => (
-                            <SlideFilmstripThumb
-                                key={slide.id}
-                                slide={slide}
-                                index={i}
-                                position={{
-                                    selected: slide.id === selectedId,
-                                    first: i === 0,
-                                    last: i === slides.length - 1,
-                                }}
-                                actions={thumbActions}
-                                vertical={vertical}
-                                scrollRef={
-                                    slide.id === selectedId
-                                        ? scrollRef
-                                        : undefined
-                                }
-                            />
-                        ))}
-                    </ol>
-                </SortableContext>
-            </DndContext>
-            <div
-                className={vertical ? 'shrink-0 pt-2 pb-3' : 'w-40 shrink-0 pl-2'}
-                data-tour="show.add"
-            >
-                {add}
+                        <ol
+                            aria-label={te('workspace.filmstrip')}
+                            className={
+                                vertical
+                                    ? 'flex flex-col gap-2'
+                                    : 'flex shrink-0 gap-2'
+                            }
+                        >
+                            {slides.map((slide, i) => (
+                                <SlideFilmstripThumb
+                                    key={slide.id}
+                                    slide={slide}
+                                    index={i}
+                                    position={{
+                                        selected: slide.id === selectedId,
+                                        first: i === 0,
+                                        last: i === slides.length - 1,
+                                    }}
+                                    actions={thumbActions}
+                                    vertical={vertical}
+                                    scrollRef={
+                                        slide.id === selectedId
+                                            ? scrollRef
+                                            : undefined
+                                    }
+                                />
+                            ))}
+                        </ol>
+                    </SortableContext>
+                </DndContext>
+                {!vertical && addSlot}
             </div>
+            {footer && <div className="shrink-0">{footer}</div>}
         </div>
     );
 }

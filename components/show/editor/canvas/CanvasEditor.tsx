@@ -2,6 +2,7 @@
 
 import type { PointerEvent } from 'react';
 
+import { CanvasFrame } from './CanvasFrame';
 import { CanvasToolPalette } from './CanvasToolPalette';
 import { InkStyleBar } from './InkStyleBar';
 import { LayerEditSurface } from './LayerEditSurface';
@@ -20,9 +21,11 @@ const focusScope = (e: PointerEvent<HTMLElement>) => {
 export function CanvasEditor({
     slide,
     edit,
+    fill = false,
 }: {
     slide: Slide;
     edit: LayerEditing;
+    fill?: boolean;
 }) {
     const { face, tools } = edit;
 
@@ -31,9 +34,9 @@ export function CanvasEditor({
             tabIndex={-1}
             onKeyDown={edit.onKey}
             onPointerDown={focusScope}
-            className="flex min-w-0 items-start gap-2 outline-none"
+            className="flex min-h-0 min-w-0 gap-3 outline-none lg:h-full"
         >
-            <div className="shrink-0">
+            <div className="relative z-10 shrink-0 self-start">
                 <CanvasToolPalette
                     edit={edit}
                     options={
@@ -45,18 +48,16 @@ export function CanvasEditor({
                     }
                 />
             </div>
-            <div className="hud-frame min-w-0 flex-1 rounded-lg p-2 [--hud-accent:var(--hud-muted)] lg:w-[min(calc(100cqw-7rem),calc((100cqh-3.5rem)*16/9+1rem))] lg:flex-none">
-                <div className="show-stage relative aspect-video w-full overflow-hidden rounded-sm">
-                    <SlideFace
-                        slide={slide}
-                        variant="canvas"
-                        edit={{
-                            ...face,
-                            surface: <LayerEditSurface edit={edit} />,
-                        }}
-                    />
-                </div>
-            </div>
+            <CanvasFrame fill={fill}>
+                <SlideFace
+                    slide={slide}
+                    variant="canvas"
+                    edit={{
+                        ...face,
+                        surface: <LayerEditSurface edit={edit} />,
+                    }}
+                />
+            </CanvasFrame>
         </div>
     );
 }
