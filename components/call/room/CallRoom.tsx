@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import {
     RoomAudioRenderer,
@@ -36,13 +37,14 @@ function EnableSound() {
 
     if (!blocked) return null;
 
-    return (
+    return createPortal(
         <HudButton
             className="fixed top-14 left-1/2 z-40 -translate-x-1/2 rounded-full px-4 py-2 text-sm text-hud-ink shadow-[inset_0_0_0_1px_var(--color-hud-line)] hud-surface"
             onClick={() => void room.startAudio()}
         >
             {t('enableSound')}
-        </HudButton>
+        </HudButton>,
+        document.body
     );
 }
 
