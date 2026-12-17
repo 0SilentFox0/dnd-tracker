@@ -1,0 +1,74 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const h = vi.hoisted(() => ({
+    saveMapTx: vi.fn(async () => ({ released: { urls: ['https://cdn/old.webp'] } })),
+}));
+
+vi.mock('@/lib/server/battle-maps/library-service', () => ({
+    lockMapRow: vi.fn(),
+    saveMapTx: h.saveMapTx,
+}));
+vi.mock('@/lib/server/battle-maps/background-cleanup', () => ({
+    removeUnreferencedBackgrounds: vi.fn(),
+}));
+vi.mock('@/lib/server/battle-maps/background-upload', () => ({
+    removeBattleMapBackgroundFiles: vi.fn(),
+}));
+
+import { battleBinding } from '../battle';
+
+const header = {
+    cols: 20,
+    rows: 20,
+    background: 'https://cdn/old.webp',
+    gridOffset: { x: 3, y: 4 },
+    backgroundCols: 15.5,
+    backgroundRows: 9.5,
+    opacity: 0.8,
+};
+
+const tx = {
+    battleMap: {
+        findUniqueOrThrow: vi.fn(async () => ({
+            name: 'Cave',
+            mapVersion: 4,
+            header,
+        })),
+    },
+    battleMapVersion: {
+        findUnique: vi.fn(async () => ({ payload: { header, chunks: {} } })),
+    },
+};
+
+beforeEach(() => vi.clearAllMocks());
+
+describe('battle terrain bake', () => {
+    it('changes only the background and keeps every other map field', async () => {
+        const released = await battleBinding.applyBake(
+            tx as never,
+            'm1',
+            {
+                sceneVersion: 1,
+                bakedUrl: 'https://cdn/new.webp',
+                width: 320,
+                height: 320,
+            }
+        );
+
+        const [, , save, opts] = h.saveMapTx.mock.calls[0] as unknown as [
+            unknown,
+            string,
+            { map: typeof header; name: string; expectedVersion: number },
+            { artBaked: boolean },
+        ];
+
+        expect(save.map).toEqual({ ...header, background: 'https://cdn/new.webp' });
+        expect(save.map.gridOffset).toEqual({ x: 3, y: 4 });
+        expect(save.map.backgroundCols).toBe(15.5);
+        expect(save.map.backgroundRows).toBe(9.5);
+        expect(save.name).toBe('Cave');
+        expect(save.expectedVersion).toBe(4);
+        expect(opts).toEqual({ artBaked: true });
+        expect(released).toEqual(['https://cdn/old.webp']);
+    });
+});
