@@ -6,13 +6,14 @@
 
 | | Free | Hero | Legend |
 |---|---|---|---|
-| Ціна (EUR, з ПДВ) | 0 | 5,99/міс · 59/рік | 11,99/міс · 119/рік |
+| Ціна (EUR, з ПДВ) | 0 | 11,99/міс · 119/рік | 24,99/міс · 249/рік |
 | Кампанії (ДМ) | 1 | 5 | 25 |
 | Гравці в кампанії (без ДМ) | 7 | 10 | 15 |
 | Світові мапи / бойові мапи / треки / колоди / звуки | 3 / 10 / 20 / 5 / 30 | поточні стелі | поточні стелі |
 | Власні кубики, AI-асистент | — | так | так |
 | AI-зображення, MCP-токени, публікація шаблонів | — | — | так |
 
+- USD: Hero 11,99 · 119, Legend 24,99 · 249; PLN: Hero 49,99 · 499, Legend 104,99 · 1049.
 - Ціни: `PLAN_PRICES` у мінорних одиницях, EUR — базова валюта, USD і PLN — `currency_options` у Stripe. Checkout сам локалізує списання за країною покупця; сторінка показує EUR/USD/PLN за часовою зоною (`currencyForTimeZone`).
 - Пробний період: 14 днів Hero (`TRIAL_DAYS`), один раз на користувача (`billing_customers.trialUsed`); Legend ніколи не безкоштовний.
 - «Стелі» Hero/Legend — наявні константи (`MAX_WORLD_MAPS`, `MAP_LIMITS`, `MAX_TRACKS_PER_CAMPAIGN`, …); їх не показуємо з цих файлів напряму, а через `limitsOf(plan)`.
@@ -84,6 +85,8 @@ pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/bil
 ```
 
 Друкує id конфігурації порталу для `STRIPE_PORTAL_CONFIGURATION`. Спершу — sandbox.
+
+Нові ціни дістають `metadata: { planId, interval }`; наявним збіжним цінам скрипт дописує її (`prices.update`). Причина: при зміні суми скрипт створює нову ціну з `transfer_lookup_key` і деактивує стару, а стара втрачає `lookup_key`. `resolvePriceTier` (`sync.ts`) шукає тариф за `lookup_key`, далі за `price.metadata`, далі за `product.metadata.planId` + `recurring.interval` (лише якщо product розгорнутий); інакше вебхук логує «unknown price» (з `lookupKey` і `priceId`) і пропускає підписку. Будь-яка зміна цін іде лише через `setup-stripe.ts` (спершу sandbox, потім live).
 
 ## Локальна перевірка (Stripe CLI)
 

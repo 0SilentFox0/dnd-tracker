@@ -154,8 +154,8 @@ export const PLAN_PRICES: Record<
         year: { eur: 11900, usd: 11900, pln: 49900 },
     },
     legend: {
-        month: { eur: 1999, usd: 1999, pln: 8499 },
-        year: { eur: 19900, usd: 19900, pln: 84900 },
+        month: { eur: 2499, usd: 2499, pln: 10499 },
+        year: { eur: 24900, usd: 24900, pln: 104900 },
     },
 };
 

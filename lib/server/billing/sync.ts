@@ -3,6 +3,10 @@ import type Stripe from 'stripe';
 import 'server-only';
 import {
     ACTIVE_SUBSCRIPTION_STATUSES,
+    BILLING_INTERVALS,
+    type BillingInterval,
+    PAID_PLAN_IDS,
+    type PaidPlanId,
     parsePriceLookupKey,
 } from '@/lib/constants/plans';
 import { prisma } from '@/lib/db';
@@ -10,6 +14,40 @@ import { listCustomerSubscriptions } from '@/lib/server/billing/customer-subscri
 import { getStripe } from '@/lib/server/billing/stripe';
 import { isLiveStatus } from '@/lib/utils/billing/plan';
 import { logger } from '@/lib/utils/common/logger';
+
+const asPlan = (value: string | null | undefined): PaidPlanId | null =>
+    PAID_PLAN_IDS.find((p) => p === value) ?? null;
+
+const asInterval = (value: string | null | undefined): BillingInterval | null =>
+    BILLING_INTERVALS.find((i) => i === value) ?? null;
+
+/** A price replaced by `setup-stripe.ts` loses its lookup_key, so fall back to metadata. */
+export function resolvePriceTier(
+    price: Stripe.Price
+): { plan: PaidPlanId; interval: BillingInterval } | null {
+    const byKey = parsePriceLookupKey(price.lookup_key);
+
+    if (byKey) return byKey;
+
+    const plan = asPlan(price.metadata?.planId);
+
+    const interval = asInterval(price.metadata?.interval);
+
+    if (plan && interval) return { plan, interval };
+
+    const product = typeof price.product === 'object' ? price.product : null;
+
+    const productPlan =
+        product && !('deleted' in product && product.deleted)
+            ? asPlan((product as Stripe.Product).metadata?.planId)
+            : null;
+
+    const recurring = asInterval(price.recurring?.interval);
+
+    return productPlan && recurring
+        ? { plan: productPlan, interval: recurring }
+        : null;
+}
 
 const customerIdOf = (sub: Stripe.Subscription): string =>
     typeof sub.customer === 'string' ? sub.customer : sub.customer.id;
@@ -71,12 +109,13 @@ async function cancelDuplicateSubscriptions(
 export async function syncSubscription(sub: Stripe.Subscription): Promise<void> {
     const item = sub.items.data[0];
 
-    const tier = parsePriceLookupKey(item?.price.lookup_key);
+    const tier = item ? resolvePriceTier(item.price) : null;
 
     if (!item || !tier) {
         logger.warn('[billing] subscription with an unknown price', {
             subscriptionId: sub.id,
             lookupKey: item?.price.lookup_key ?? null,
+            priceId: item?.price.id ?? null,
         });
 
         return;

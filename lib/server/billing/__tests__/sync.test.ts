@@ -190,3 +190,72 @@ describe('syncSubscription far cancel_at', () => {
         expect(update.currentPeriodEnd).toEqual(new Date(1_800_000_000_000));
     });
 });
+
+describe('syncSubscription price tier fallback', () => {
+    beforeEach(() => h.db.billingCustomer.findUnique.mockResolvedValue(null));
+
+    const withPrice = (price: Record<string, unknown>) =>
+        subscription({
+            items: {
+                data: [{ current_period_end: 1_800_000_000, price }],
+            },
+        });
+
+    it('reads the tier from price metadata when the lookup_key is gone', async () => {
+        await syncSubscription(
+            withPrice({
+                id: 'price_old',
+                lookup_key: null,
+                metadata: { planId: 'legend', interval: 'year' },
+            })
+        );
+
+        expect(h.db.subscription.upsert).toHaveBeenCalledWith(
+            expect.objectContaining({
+                update: expect.objectContaining({
+                    plan: 'legend',
+                    interval: 'year',
+                }),
+            })
+        );
+    });
+
+    it('reads the tier from the expanded product and the recurring interval', async () => {
+        await syncSubscription(
+            withPrice({
+                id: 'price_old',
+                lookup_key: null,
+                metadata: {},
+                product: { id: 'prod_1', metadata: { planId: 'hero' } },
+                recurring: { interval: 'month' },
+            })
+        );
+
+        expect(h.db.subscription.upsert).toHaveBeenCalledWith(
+            expect.objectContaining({
+                update: expect.objectContaining({
+                    plan: 'hero',
+                    interval: 'month',
+                }),
+            })
+        );
+    });
+
+    it('warns and skips when nothing identifies the price', async () => {
+        await syncSubscription(
+            withPrice({
+                id: 'price_x',
+                lookup_key: null,
+                metadata: {},
+                product: 'prod_1',
+                recurring: { interval: 'month' },
+            })
+        );
+
+        expect(h.db.subscription.upsert).not.toHaveBeenCalled();
+        expect(h.warn).toHaveBeenCalledWith(
+            expect.any(String),
+            expect.objectContaining({ priceId: 'price_x', lookupKey: null })
+        );
+    });
+});

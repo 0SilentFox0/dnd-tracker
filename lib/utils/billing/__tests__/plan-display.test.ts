@@ -10,6 +10,7 @@ import {
     compareValue,
     currencyForTimeZone,
     planHighlights,
+    priceMajor,
     statusKey,
     yearlySavedMonths,
 } from '@/lib/utils/billing/plan-display';
@@ -105,5 +106,16 @@ describe('statusKey', () => {
 
     it('carries the grant expiry or the period end', () => {
         expect(statusKey(base as never, true).date).toBe(base.currentPeriodEnd);
+    });
+});
+
+describe('priceMajor', () => {
+    it('shows the Legend price in every currency', () => {
+        expect(priceMajor('legend', 'month', 'eur')).toBe(24.99);
+        expect(priceMajor('legend', 'year', 'eur')).toBe(249);
+        expect(priceMajor('legend', 'month', 'usd')).toBe(24.99);
+        expect(priceMajor('legend', 'year', 'usd')).toBe(249);
+        expect(priceMajor('legend', 'month', 'pln')).toBe(104.99);
+        expect(priceMajor('legend', 'year', 'pln')).toBe(1049);
     });
 });
