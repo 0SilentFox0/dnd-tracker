@@ -6,7 +6,9 @@ import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
 import { scatterStamps } from '@/lib/utils/terrain/stamps';
 import type { TerrainStamp, TerrainStyle } from '@/types/terrain';
 
-export const WORLD_STAMP_TYPES = ['mountain', 'forest', 'volcano'] as const;
+export const WORLD_STAMP_TYPES = ['mountain', 'mountain-snow', 'tree', 'pine', 'palm', 'volcano'] as const;
+
+const COLD_FOREST = 0.34;
 
 const MAX_STAMPS = 1500;
 
@@ -61,10 +63,10 @@ export function placeWorldStamps(input: Input): TerrainStamp[] {
                 type = 'volcano';
                 p = 0.25;
             } else if (biome === 'mountain-rock' || biome === 'snow') {
-                type = 'mountain';
+                type = biome === 'snow' ? 'mountain-snow' : 'mountain';
                 p = 0.5 * params.mountainDensity;
             } else if (biome === 'forest-floor' || biome === 'jungle') {
-                type = 'forest';
+                type = biome === 'jungle' ? 'palm' : input.temperature[i] < COLD_FOREST ? 'pine' : 'tree';
                 p = 0.55 * params.forestDensity;
             }
 
@@ -85,6 +87,7 @@ export function placeWorldStamps(input: Input): TerrainStamp[] {
                         existing: out,
                         seed: input.seed + out.length,
                         minGap: 0.6,
+                        size,
                     })
                 );
             } else {

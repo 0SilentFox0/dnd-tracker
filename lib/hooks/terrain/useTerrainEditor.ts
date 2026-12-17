@@ -266,6 +266,7 @@ export function useTerrainEditor({
             existing: current.stamps,
             seed: current.seed + state.counter++,
             minGap: MIN_STAMP_GAP,
+            size: current.size,
         });
 
         if (added.length > 0)

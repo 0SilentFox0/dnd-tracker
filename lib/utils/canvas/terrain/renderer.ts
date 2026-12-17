@@ -26,6 +26,7 @@ import {
 } from '@/lib/utils/canvas/terrain/uniforms';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export interface TerrainView {
@@ -240,6 +241,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         const names = resolved.map((r) => r?.file ?? null);
 
+        const sceneSize = scene.size;
+
         const cellPx = scene.battle ? scene.size.w / scene.battle.cols : 16;
 
         const atlas = document.createElement('canvas');
@@ -300,14 +303,16 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
             if (!e) return;
 
+            const draw = stampDrawSize(e, s.s, sceneSize);
+
             const o = i * STAMP_STRIDE;
 
             data.set(
                 [
                     s.x,
                     s.y,
-                    cells ? cells.cols * cellPx * s.s : e.w * s.s,
-                    cells ? cells.rows * cellPx * s.s : e.h * s.s,
+                    cells ? cells.cols * cellPx * s.s : draw.w,
+                    cells ? cells.rows * cellPx * s.s : draw.h,
                     s.r,
                     s.f ? 1 : 0,
                     0,

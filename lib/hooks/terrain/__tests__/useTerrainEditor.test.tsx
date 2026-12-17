@@ -9,7 +9,7 @@ import { emptyScene } from '@/lib/utils/terrain/scene';
 
 vi.mock('@/lib/constants/terrain/stamps', () => ({
     STAMP_CATALOG: {
-        color: { tree: { variants: ['a.webp', 'b.webp'], baseScale: 1, footprint: 4 } },
+        color: { tree: { variants: ['a.webp', 'b.webp'], baseScale: 1, footprint: 0.004 } },
         ink: {},
     },
     stampVariants: (style: string, type: string) =>

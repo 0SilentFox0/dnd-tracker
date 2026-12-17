@@ -54,7 +54,11 @@ describe('terrain materials', () => {
 
 describe('terrain stamps', () => {
     it('returns [] for an unknown category', () => {
-        expect(stampVariants('color', 'mountain')).toEqual([]);
+        expect(stampVariants('color', 'nonexistent')).toEqual([]);
+    });
+
+    it('resolves the legacy forest type to tree', () => {
+        expect(stampVariants('color', 'forest')).toEqual(stampVariants('color', 'tree'));
     });
 
     it('generated data matches the manifest schema', () => {

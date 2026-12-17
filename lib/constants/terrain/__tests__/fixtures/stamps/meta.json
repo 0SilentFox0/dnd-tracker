@@ -1,0 +1,10 @@
+{
+  "mountain": {
+    "baseScale": 0.4,
+    "footprint": 0.05
+  },
+  "tree": {
+    "baseScale": 0.2,
+    "footprint": 0.015
+  }
+}

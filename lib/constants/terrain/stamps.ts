@@ -6,8 +6,13 @@ import type { StampType, TerrainStamp, TerrainStyle } from '@/types/terrain';
 
 export const STAMP_CATALOG: StampCatalogData = STAMP_DATA;
 
+export const STAMP_REF_SIZE = 2048;
+
+/** Stamp type ids saved before the catalog existed. */
+const LEGACY_TYPES: Record<string, string> = { forest: 'tree' };
+
 export function stampVariants(style: TerrainStyle, type: StampType): string[] {
-    return STAMP_CATALOG[style][type]?.variants ?? [];
+    return STAMP_CATALOG[style][type]?.variants ?? STAMP_CATALOG[style][LEGACY_TYPES[type]]?.variants ?? [];
 }
 
 export const LEGACY_STAMP_PREFIX = 'legacy:';
@@ -37,13 +42,17 @@ export function stampImage(style: TerrainStyle, stamp: Pick<TerrainStamp, 't' | 
     return file ? { file } : null;
 }
 
-export const STAMP_BLOCKING: Readonly<Record<StampType, { sight?: true }>> = {
-    tree: { sight: true },
-    'tree-pine': { sight: true },
-    'tree-oak': { sight: true },
-    pillar: { sight: true },
-    statue: {},
-    rock: {},
-    boulder: {},
-    ruin: {},
+/** `sight` also blocks line of sight; categories not listed (trees, palms, pines) are cover only. */
+export const STAMP_BLOCKING: Readonly<Record<string, { sight?: true }>> = {
+    mountain: { sight: true },
+    'mountain-snow': { sight: true },
+    'mountain-range': { sight: true },
+    volcano: { sight: true },
+    castle: { sight: true },
+    city: { sight: true },
+    town: { sight: true },
+    tower: { sight: true },
+    ruins: {},
+    village: {},
+    hill: {},
 };

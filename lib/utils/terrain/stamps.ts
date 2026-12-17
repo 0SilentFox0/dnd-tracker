@@ -1,4 +1,4 @@
-import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
+import { STAMP_CATALOG, STAMP_REF_SIZE, stampVariants } from '@/lib/constants/terrain/stamps';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32, randInt } from '@/lib/utils/common/rng';
 import type { StampType, TerrainStamp, TerrainStyle } from '@/types/terrain';
@@ -12,6 +12,8 @@ export interface ScatterInput {
     existing: TerrainStamp[];
     seed: number;
     minGap: number;
+    /** Scene size in px; catalog footprints are fractions of its long side. */
+    size: { w: number; h: number };
 }
 
 const MAX_ATTEMPTS = 200;
@@ -25,12 +27,14 @@ export function scatterStamps(input: ScatterInput): TerrainStamp[] {
 
     const cat = STAMP_CATALOG[input.style][input.type];
 
-    const gap = input.minGap * cat.footprint;
+    const footprint = cat.footprint * Math.max(input.size.w, input.size.h);
+
+    const gap = input.minGap * footprint;
 
     const rnd = mulberry32(input.seed);
 
     const attempts = clamp(
-        Math.round(input.density * Math.PI * (input.radius / cat.footprint) ** 2),
+        Math.round(input.density * Math.PI * (input.radius / footprint) ** 2),
         1,
         MAX_ATTEMPTS,
     );
@@ -71,4 +75,15 @@ export function scatterStamps(input: ScatterInput): TerrainStamp[] {
     }
 
     return placed;
+}
+
+/** Drawn size in scene px: `baseScale` is defined for a scene whose long side is STAMP_REF_SIZE. */
+export function stampDrawSize(
+    image: { w: number; h: number },
+    s: number,
+    size: { w: number; h: number }
+): { w: number; h: number } {
+    const k = (s * Math.max(size.w, size.h)) / STAMP_REF_SIZE;
+
+    return { w: image.w * k, h: image.h * k };
 }
