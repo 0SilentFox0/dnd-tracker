@@ -112,15 +112,24 @@ describe('world view asParty', () => {
 
     it('adds only the public animUrl of the map terrain art', async () => {
         mocks.access.mockResolvedValue({ userId: 'u1', isDM: true });
-        mocks.art.mockResolvedValue({ animUrl: 'https://x/anim.webp' });
+        mocks.art.mockResolvedValue({ animUrl: 'https://x/anim.webp', bakedUrl: '/root.svg' });
 
         const body = await (await call()).json();
 
         expect(body.map.animUrl).toBe('https://x/anim.webp');
         expect(mocks.art).toHaveBeenCalledWith({
             where: { worldMapId: 'root' },
-            select: { animUrl: true },
+            select: { animUrl: true, bakedUrl: true },
         });
+    });
+
+    it('omits animUrl once the map image was replaced after the bake', async () => {
+        mocks.access.mockResolvedValue({ userId: 'u1', isDM: true });
+        mocks.art.mockResolvedValue({ animUrl: 'https://x/anim.webp', bakedUrl: '/older-bake.webp' });
+
+        const body = await (await call()).json();
+
+        expect(body.map.animUrl).toBeUndefined();
     });
 
     it('omits animUrl without terrain art', async () => {

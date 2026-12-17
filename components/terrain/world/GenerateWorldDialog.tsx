@@ -8,8 +8,9 @@ import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Button } from '@/components/ui/button';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
-import type { TerrainGenerator } from '@/lib/hooks/terrain';
+import { whenIdle } from '@/lib/utils/common/idle';
 import { renderWorldPreview } from '@/lib/utils/terrain/generate/world/preview';
+import type { TerrainGenerator } from '@/types/terrain';
 import type { TerrainStyle } from '@/types/terrain';
 
 const PREVIEW_LONG_EDGE = 256;
@@ -27,18 +28,6 @@ export interface GenerateWorldDialogProps {
     size: { w: number; h: number };
     busy?: boolean;
 }
-
-const idle = (fn: () => void) => {
-    if (typeof requestIdleCallback === 'function') {
-        const id = requestIdleCallback(fn);
-
-        return () => cancelIdleCallback(id);
-    }
-
-    const id = setTimeout(fn, 0);
-
-    return () => clearTimeout(id);
-};
 
 export function GenerateWorldDialog(props: GenerateWorldDialogProps) {
     return <GenerateWorldForm key={String(props.dialog.open)} {...props} />;
@@ -62,7 +51,7 @@ function GenerateWorldForm({ dialog, size, busy = false }: GenerateWorldDialogPr
 
         let cancelled = false;
 
-        const cancelIdle = idle(async () => {
+        const cancelIdle = whenIdle(async () => {
             const k = PREVIEW_LONG_EDGE / Math.max(size.w, size.h);
 
             const preview = await generate({

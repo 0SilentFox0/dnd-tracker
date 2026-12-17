@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
     type AnimatedFloorRenderer,
@@ -44,7 +44,9 @@ export function AnimatedWaterLayer({ animUrl, width, height }: Props) {
 
     const pxH = Math.max(1, Math.round(height * k));
 
-    const grid: [number, number] = [TILES_ACROSS, (TILES_ACROSS * height) / Math.max(width, 1)];
+    const tilesDown = (TILES_ACROSS * height) / Math.max(width, 1);
+
+    const grid = useMemo<[number, number]>(() => [TILES_ACROSS, tilesDown], [tilesDown]);
 
     const speed = water.anim?.speed ?? 0.02;
 
@@ -72,8 +74,7 @@ export function AnimatedWaterLayer({ animUrl, width, height }: Props) {
             rendererRef.current = null;
             renderer.dispose();
         };
-        // grid is derived from width/height
-    }, [images, pxW, pxH, speed]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [images, pxW, pxH, speed, grid]);
 
     useEffect(() => {
         if (!images || reduced || failed || !rendererRef.current) return;
@@ -81,7 +82,7 @@ export function AnimatedWaterLayer({ animUrl, width, height }: Props) {
         const t0 = performance.now();
 
         return subscribe((now) => rendererRef.current?.frame(STATIC_T + (now - t0) / 1000, grid), { fps: FPS });
-    }, [images, reduced, failed]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [images, reduced, failed, grid]);
 
     if (!animUrl || failed) return null;
 

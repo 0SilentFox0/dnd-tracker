@@ -6,7 +6,7 @@ import {
     worldUploadRequestSchema,
 } from '@/lib/schemas/world';
 import { discardUnusedLocationFile } from '@/lib/server/world/location-file-discard';
-import { worldImageInUse } from '@/lib/server/world/map-store';
+import { terrainFileInUse, worldImageInUse } from '@/lib/server/world/map-store';
 import {
     createLocationUploadTicket,
     createSpellProfileUploadTicket,
@@ -66,7 +66,8 @@ export function discardWorldUploadHandler(req: Request, campaignId: string) {
             return NextResponse.json({ ok: true });
 
         if (ownedTerrainMaskPath(campaignId, body.imageUrl)) {
-            await removeTerrainMaskFiles(campaignId, [body.imageUrl]);
+            if (!(await terrainFileInUse(campaignId, body.imageUrl)))
+                await removeTerrainMaskFiles(campaignId, [body.imageUrl]);
 
             return NextResponse.json({ ok: true });
         }

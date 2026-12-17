@@ -52,6 +52,7 @@ describe('useWorldTerrainFlow', () => {
             () =>
                 useWorldTerrainFlow({
                     campaignId: 'c1',
+ defaultName: 'Map',
                     mapId: 'm1',
                     mapSize: { width: 1500, height: 1000 },
                     generate,
@@ -74,6 +75,7 @@ describe('useWorldTerrainFlow', () => {
             () =>
                 useWorldTerrainFlow({
                     campaignId: 'c1',
+ defaultName: 'Map',
                     mapId: 'm1',
                     mapSize: { width: 1500, height: 1000 },
                     generate,
@@ -96,6 +98,7 @@ describe('useWorldTerrainFlow', () => {
             () =>
                 useWorldTerrainFlow({
                     campaignId: 'c1',
+ defaultName: 'Map',
                     mapId: 'm1',
                     mapSize: { width: 1500, height: 1000 },
                     generate,
@@ -112,7 +115,8 @@ describe('useWorldTerrainFlow', () => {
 
     it('does not ask for a brand new map', async () => {
         const { result } = renderHook(
-            () => useWorldTerrainFlow({ campaignId: 'c1', name: 'W', generate }),
+            () => useWorldTerrainFlow({ campaignId: 'c1',
+ defaultName: 'Map', name: 'W', generate }),
             { wrapper }
         );
 
@@ -124,7 +128,8 @@ describe('useWorldTerrainFlow', () => {
 
     it('creates the map once: repeated and concurrent ensureOwner share it', async () => {
         const { result } = renderHook(
-            () => useWorldTerrainFlow({ campaignId: 'c1', name: 'World', parentMarkerId: 'mk', generate }),
+            () => useWorldTerrainFlow({ campaignId: 'c1',
+ defaultName: 'Map', name: 'World', parentMarkerId: 'mk', generate }),
             { wrapper }
         );
 
@@ -150,7 +155,8 @@ describe('useWorldTerrainFlow', () => {
         vi.mocked(createWorldMap).mockRejectedValueOnce(new Error('boom'));
 
         const { result } = renderHook(
-            () => useWorldTerrainFlow({ campaignId: 'c1', name: 'W', generate }),
+            () => useWorldTerrainFlow({ campaignId: 'c1',
+ defaultName: 'Map', name: 'W', generate }),
             { wrapper }
         );
 
@@ -171,7 +177,8 @@ describe('useWorldTerrainFlow', () => {
         const onClosed = vi.fn();
 
         const { result } = renderHook(
-            () => useWorldTerrainFlow({ campaignId: 'c1', name: 'W', generate, onClosed }),
+            () => useWorldTerrainFlow({ campaignId: 'c1',
+ defaultName: 'Map', name: 'W', generate, onClosed }),
             { wrapper }
         );
 
@@ -185,5 +192,99 @@ describe('useWorldTerrainFlow', () => {
 
         expect(result.current.editorProps?.owner?.mapId).toBe('new-map');
         expect(createWorldMap).toHaveBeenCalledTimes(1);
+    });
+
+    describe('server record and replace confirmation', () => {
+        const sharedClient = () => {
+            const client = new QueryClient();
+
+            const shared = ({ children }: { children: ReactNode }) => (
+                <QueryClientProvider client={client}>{children}</QueryClientProvider>
+            );
+
+            return { client, shared };
+        };
+
+        const existing = (mapId: string) => ({
+            campaignId: 'c1',
+            defaultName: 'Map',
+            mapId,
+            mapSize: { width: 1500, height: 1000 },
+            generate,
+        });
+
+        it('paint on a reloaded page seeds the cache with the stored sceneVersion', async () => {
+            const { client, shared } = sharedClient();
+
+            const stored = {
+                scene: emptyScene('world', { w: 8, h: 8 }, 'color', 1, 'ocean'),
+                sceneVersion: 3,
+            };
+
+            vi.mocked(getTerrainScene).mockResolvedValue(stored as never);
+
+            const { loadMaskSet } = await import('@/lib/utils/canvas/terrain/load-masks');
+
+            vi.mocked(loadMaskSet).mockResolvedValueOnce(createMaskSet(8, 8, 1));
+
+            const { result } = renderHook(() => useWorldTerrainFlow(existing('m1')), { wrapper: shared });
+
+            await act(() => result.current.open('paint'));
+
+            expect(result.current.editorProps).not.toBeNull();
+            expect(
+                client.getQueryData<{ sceneVersion: number }>(['terrain', 'world', 'c1', 'm1'])?.sceneVersion
+            ).toBe(3);
+        });
+
+        it('generate over an existing map seeds the cache with the stored sceneVersion', async () => {
+            const { client, shared } = sharedClient();
+
+            vi.mocked(getTerrainScene).mockResolvedValue({ scene: null, sceneVersion: 5 } as never);
+
+            const { result } = renderHook(() => useWorldTerrainFlow(existing('m1')), { wrapper: shared });
+
+            await act(() => result.current.dialog.onAccept({ seed: 1, style: 'color' }));
+
+            expect(
+                client.getQueryData<{ sceneVersion: number }>(['terrain', 'world', 'c1', 'm1'])?.sceneVersion
+            ).toBe(5);
+        });
+
+        it('paint over an uploaded image (no terrain) asks first and stops on decline', async () => {
+            confirmMock.mockResolvedValueOnce(false);
+
+            const { result } = renderHook(() => useWorldTerrainFlow(existing('m1')), { wrapper });
+
+            await act(() => result.current.open('paint'));
+
+            expect(confirmMock).toHaveBeenCalledTimes(1);
+            expect(result.current.editorProps).toBeNull();
+        });
+
+        it('generate after the first save of a new map asks before replacing it', async () => {
+            const { result } = renderHook(
+                () => useWorldTerrainFlow({ campaignId: 'c1', defaultName: 'Map', name: 'W', generate }),
+                { wrapper }
+            );
+
+            await act(() => result.current.open('paint'));
+            await act(() => result.current.editorProps?.mount.ensureOwner() as Promise<unknown>);
+            await act(() => result.current.dialog.onAccept({ seed: 1, style: 'color' }));
+
+            expect(confirmMock).toHaveBeenCalledTimes(1);
+        });
+
+        it('uses the translated default name for a new map without a name', async () => {
+            const { result } = renderHook(
+                () => useWorldTerrainFlow({ campaignId: 'c1', defaultName: 'Карта', generate }),
+                { wrapper }
+            );
+
+            await act(() => result.current.open('paint'));
+            await act(() => result.current.editorProps?.mount.ensureOwner() as Promise<unknown>);
+
+            expect(createWorldMap).toHaveBeenCalledWith('c1', expect.objectContaining({ name: 'Карта' }));
+        });
     });
 });

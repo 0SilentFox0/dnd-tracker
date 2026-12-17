@@ -13,7 +13,7 @@ import { useWorldEditorContext } from '../WorldEditorContext';
 import { ChildMapList, ImageFileInput, RadiusRange } from './MapFieldParts';
 
 import { HudSection } from '@/components/hud/form';
-import { WorldTerrainEditor } from '@/components/terrain/world/WorldTerrainEditor';
+import { LazyWorldTerrainEditor } from '@/components/terrain/world/LazyWorldTerrainEditor';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
@@ -44,6 +44,7 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
         campaignId,
         mapId: detail.map.id,
         mapSize: { width: detail.map.width, height: detail.map.height },
+        defaultName: t('newMap.title'),
         generate: generateWorldLazy,
     });
 
@@ -161,7 +162,7 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                         {tt('generate')}
                     </Button>
                 </div>
-                <WorldTerrainEditor flow={flow} />
+                <LazyWorldTerrainEditor flow={flow} />
             </HudSection>
             <QuietDeleteButton
                 label={t('editor.deleteMap')}

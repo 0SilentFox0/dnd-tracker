@@ -81,3 +81,7 @@ export const ownedTerrainMaskPath = (campaignId: string, url: string) =>
     worldMaps.ownedPath(terrainMaskOwner(campaignId), url);
 export const removeTerrainMaskFiles = (campaignId: string, urls: string[]) =>
     worldMaps.remove(terrainMaskOwner(campaignId), urls);
+export const listTerrainFiles = (campaignId: string) =>
+    worldMaps.list(terrainMaskOwner(campaignId));
+export const removeTerrainObjects = (campaignId: string, names: string[]) =>
+    worldMaps.removeNames(terrainMaskOwner(campaignId), names);

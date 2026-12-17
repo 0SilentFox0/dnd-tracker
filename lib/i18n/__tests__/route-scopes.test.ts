@@ -513,7 +513,7 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
         ns: [
             'scenarioGraph',
             'acquaintances',
-                                    'quests',
+            'quests',
             'contentCopy',
         ],
         reason: PACK,
