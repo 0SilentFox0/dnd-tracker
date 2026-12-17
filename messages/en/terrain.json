@@ -28,18 +28,33 @@
   "brush": {
     "size": "Size",
     "softness": "Softness",
-    "density": "Density",
-    "stampType": "Stamp type"
+    "density": "Fill",
+    "stampType": "Stamp type",
+    "densityHint": "How much of the brush circle gets filled with stamps (0 = one stamp, 1 = fully packed)."
   },
   "palette": {
-    "materials": "Materials"
+    "materials": "Materials",
+    "limit": "Material limit reached (16 per scene). Only materials already used can be painted."
   },
   "materials": {
     "grass": "Grass",
     "dirt": "Dirt",
     "stone": "Stone",
     "water": "Water",
-    "deep-water": "Deep water"
+    "deep-water": "Deep water",
+    "ocean": "Ocean",
+    "sea-shallow": "Shallow sea",
+    "lake": "Lake",
+    "land": "Land",
+    "forest-floor": "Forest",
+    "desert": "Desert",
+    "savanna": "Savanna",
+    "tundra": "Tundra",
+    "snow": "Snow",
+    "swamp": "Swamp",
+    "jungle": "Jungle",
+    "volcanic": "Volcanic",
+    "mountain-rock": "Mountains"
   },
   "stamps": {},
   "noWebgl": {
@@ -50,5 +65,40 @@
     "saveFailed": "Could not save the scene",
     "conflict": "The scene was changed in another tab or by someone else. Reload to see the latest version.",
     "bakeFailed": "The scene is saved, but the image could not be baked"
+  },
+  "world": {
+    "tools": {
+      "river": "River",
+      "road": "Road",
+      "label": "Label",
+      "fx": "Effect"
+    },
+    "generate": {
+      "title": "Generate a world",
+      "description": "Pick a seed and style, then open the result in the editor.",
+      "preview": "Preview",
+      "seed": "Seed",
+      "randomSeed": "Random seed",
+      "style": "Style",
+      "styles": {
+        "color": "Color",
+        "ink": "Ink"
+      },
+      "another": "Another variant",
+      "open": "Open in editor"
+    },
+    "entry": {
+      "paint": "Paint",
+      "generate": "Generate",
+      "open": "Terrain editor"
+    },
+    "replace": {
+      "title": "Replace the map?",
+      "description": "The generated world will replace the terrain and the picture of this map on save. Markers and zones stay in place.",
+      "confirm": "Replace"
+    },
+    "replacePaint": {
+      "description": "Painting starts on a blank map; on save the uploaded picture is replaced and deleted."
+    }
   }
 }

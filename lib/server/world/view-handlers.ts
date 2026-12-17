@@ -206,9 +206,16 @@ export async function viewHandler(req: Request, campaignId: string) {
 
         const heroNames = await heroNamesOf(campaignId, positions);
 
+        const art = await prisma.terrainArt.findUnique({
+            where: { worldMapId: target },
+            select: { animUrl: true, bakedUrl: true },
+        });
+
         return NextResponse.json(
             buildWorldView({
                 map: detail.map,
+                animUrl:
+                    art?.bakedUrl === detail.map.imageUrl ? art?.animUrl : undefined,
                 markers: detail.markers,
                 layers,
                 allMaps,

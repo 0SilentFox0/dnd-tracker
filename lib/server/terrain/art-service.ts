@@ -109,7 +109,7 @@ export async function saveTerrainTx(
     const kept = new Set(scene.masks);
 
     const releasedMasks = old
-        ? (toRecord(old).scene.masks ?? []).filter((m) => !kept.has(m))
+        ? (toRecord(old).scene?.masks ?? []).filter((m) => !kept.has(m))
         : [];
 
     return { record: toRecord(row), campaignId, releasedMasks };
@@ -170,7 +170,15 @@ export async function bakeTerrain(
         if (!row || input.sceneVersion > row.sceneVersion) throw conflict();
 
         if (input.sceneVersion < row.sceneVersion)
-            return { stale: true as const, record: toRecord(row) };
+            return {
+                stale: true as const,
+                record: toRecord(row),
+                campaignId,
+                unused: [input.bakedUrl, input.animUrl].filter(
+                    (u): u is string =>
+                        !!u && u !== row.bakedUrl && u !== row.animUrl
+                ),
+            };
 
         const releasedImages = await binding.applyBake(
             tx,
@@ -201,7 +209,11 @@ export async function bakeTerrain(
         };
     });
 
-    if (result.stale) return result;
+    if (result.stale) {
+        await binding.removeReleasedImages(result.campaignId, result.unused);
+
+        return { stale: true, record: result.record };
+    }
 
     await binding.removeReleasedImages(result.campaignId, result.released);
 

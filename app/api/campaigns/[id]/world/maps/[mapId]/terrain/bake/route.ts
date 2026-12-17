@@ -5,7 +5,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { terrainBakeSchema } from '@/lib/schemas/terrain';
 import { bakeTerrain } from '@/lib/server/terrain/art-service';
 import { ownedMap } from '@/lib/server/world/map-handlers';
-import { ownedWorldMapPath } from '@/lib/supabase/world-map-storage';
+import { ownedTerrainMaskPath, ownedWorldMapPath } from '@/lib/supabase/world-map-storage';
 import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
@@ -26,7 +26,7 @@ export async function POST(req: Request, { params }: Ctx) {
 
         if (
             !ownedWorldMapPath(id, body.bakedUrl) ||
-            (body.animUrl && !ownedWorldMapPath(id, body.animUrl))
+            (body.animUrl && !ownedTerrainMaskPath(id, body.animUrl))
         )
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 

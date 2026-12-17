@@ -27,6 +27,9 @@ vi.mock('@/lib/server/units/profile-file-sweep', () => ({
         .fn()
         .mockResolvedValue({ unitProfileFilesDeleted: 4 }),
 }));
+vi.mock('@/lib/server/world/terrain-file-sweep', () => ({
+    sweepAllOrphanTerrainFiles: vi.fn().mockResolvedValue({ terrainFilesDeleted: 2 }),
+}));
 vi.mock('@/lib/server/world/location-file-sweep', () => ({
     sweepAllOrphanLocationFiles: vi
         .fn()
@@ -76,6 +79,7 @@ describe('assistant cleanup cron route', () => {
             battleSnapshotsDeleted: 4,
             demoCopiesDeleted: 6,
             locationFilesDeleted: 7,
+            terrainFilesDeleted: 2,
             unitProfileFilesDeleted: 4,
             spellProfileFilesDeleted: 3,
             feedbackImagesDeleted: 8,

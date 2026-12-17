@@ -7,13 +7,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTerrainSave } from '../useTerrainSave';
 
 import { ApiError } from '@/lib/api/client';
-import { putTerrainScene, uploadTerrainImage } from '@/lib/api/terrain';
+import { putTerrainScene, uploadTerrainMask } from '@/lib/api/terrain';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainOwnerRef, TerrainScene } from '@/types/terrain';
 
 vi.mock('@/lib/api/terrain', () => ({
     putTerrainScene: vi.fn(),
-    uploadTerrainImage: vi.fn(),
+    uploadTerrainMask: vi.fn(),
 }));
 
 vi.mock('@/lib/utils/canvas/terrain/png', () => ({
@@ -34,7 +34,7 @@ const record = { sceneVersion: 2 };
 describe('useTerrainSave', () => {
     beforeEach(() => {
         vi.mocked(putTerrainScene).mockReset().mockResolvedValue(record as never);
-        vi.mocked(uploadTerrainImage).mockReset().mockResolvedValue('new-url');
+        vi.mocked(uploadTerrainMask).mockReset().mockResolvedValue('new-url');
     });
 
     it('uploads only dirty masks and keeps existing urls', async () => {
@@ -50,7 +50,7 @@ describe('useTerrainSave', () => {
             })
         );
 
-        expect(uploadTerrainImage).toHaveBeenCalledTimes(1);
+        expect(uploadTerrainMask).toHaveBeenCalledTimes(1);
 
         expect(vi.mocked(putTerrainScene).mock.calls[0][1].scene.masks).toEqual([
             'old0',
@@ -68,7 +68,7 @@ describe('useTerrainSave', () => {
         await act(() => result.current.save(input));
         await act(() => result.current.save(input));
 
-        expect(uploadTerrainImage).toHaveBeenCalledTimes(1);
+        expect(uploadTerrainMask).toHaveBeenCalledTimes(1);
     });
 
     it('flags a conflict on 409', async () => {
@@ -117,7 +117,7 @@ describe('useTerrainSave', () => {
     });
 
     it('drops cached uploads the server released, so undo to old content re-uploads', async () => {
-        vi.mocked(uploadTerrainImage)
+        vi.mocked(uploadTerrainMask)
             .mockReset()
             .mockResolvedValueOnce('u1')
             .mockResolvedValueOnce('u2')
@@ -144,8 +144,29 @@ describe('useTerrainSave', () => {
 
         await run();
 
-        expect(uploadTerrainImage).toHaveBeenCalledTimes(3);
+        expect(uploadTerrainMask).toHaveBeenCalledTimes(3);
         expect(vi.mocked(putTerrainScene).mock.calls[2][1].scene.masks).toEqual(['u3']);
         expect(dirty.size).toBe(0);
+    });
+
+    it('a new session with an empty draft uploads every mask even after an earlier save', async () => {
+        const masks = createMaskSet(2, 2, 2);
+
+        masks.data[0][0] = 1;
+        masks.data[1][0] = 2;
+
+        const { result } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        await act(() =>
+            result.current.save({ scene: scene(['u0', 'u1']), masks, dirtyMasks: new Set() })
+        );
+
+        expect(uploadTerrainMask).not.toHaveBeenCalled();
+
+        const { result: fresh } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        await act(() => fresh.current.save({ scene: scene([]), masks, dirtyMasks: new Set() }));
+
+        expect(uploadTerrainMask).toHaveBeenCalledTimes(2);
     });
 });

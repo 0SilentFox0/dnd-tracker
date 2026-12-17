@@ -10,6 +10,7 @@ import { rollupAndPrune } from '@/lib/server/ops/rollup';
 import { sweepAllOrphanSpellProfileFiles } from '@/lib/server/spells/profile-file-sweep';
 import { sweepAllOrphanUnitProfileFiles } from '@/lib/server/units/profile-file-sweep';
 import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
+import { sweepAllOrphanTerrainFiles } from '@/lib/server/world/terrain-file-sweep';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { bearerToken } from '@/lib/utils/api/bearer';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -43,6 +44,12 @@ export async function GET(request: Request) {
                 return { locationFilesDeleted: 0 };
             }
         );
+
+        const terrainFiles = await sweepAllOrphanTerrainFiles().catch((err) => {
+            logger.warn('[world] terrain sweep failed', {}, err);
+
+            return { terrainFilesDeleted: 0 };
+        });
 
         const unitProfileFiles = await sweepAllOrphanUnitProfileFiles().catch(
             (err) => {
@@ -79,6 +86,7 @@ export async function GET(request: Request) {
             battleSnapshotsDeleted: battleSnapshots.snapshots,
             demoCopiesDeleted: demoCopies.deleted,
             ...locationFiles,
+            ...terrainFiles,
             ...unitProfileFiles,
             ...spellProfileFiles,
             ...feedbackImages,

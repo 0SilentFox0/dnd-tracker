@@ -3,6 +3,7 @@ import { UNIT_PROFILE_UPLOAD_PREFIX } from '@/lib/constants/unit-profile';
 import {
     LOCATION_UPLOAD_PREFIX,
     MAX_WORLD_MAP_BYTES,
+    TERRAIN_MASK_UPLOAD_PREFIX,
     WORLD_MAP_FORMATS,
     WORLD_MAP_UPLOAD_TYPES,
     WORLD_MAPS_BUCKET,
@@ -68,3 +69,19 @@ export const listSpellProfileFiles = (campaignId: string) =>
     worldMaps.list(spellProfileOwner(campaignId));
 export const removeSpellProfileObjects = (campaignId: string, names: string[]) =>
     worldMaps.removeNames(spellProfileOwner(campaignId), names);
+
+const terrainMaskOwner = (campaignId: string) =>
+    `${campaignId}/${TERRAIN_MASK_UPLOAD_PREFIX}`;
+
+export const createTerrainMaskUploadTicket = (
+    campaignId: string,
+    contentType: WorldUploadRequest['contentType']
+) => worldMaps.createTicket(terrainMaskOwner(campaignId), contentType);
+export const ownedTerrainMaskPath = (campaignId: string, url: string) =>
+    worldMaps.ownedPath(terrainMaskOwner(campaignId), url);
+export const removeTerrainMaskFiles = (campaignId: string, urls: string[]) =>
+    worldMaps.remove(terrainMaskOwner(campaignId), urls);
+export const listTerrainFiles = (campaignId: string) =>
+    worldMaps.list(terrainMaskOwner(campaignId));
+export const removeTerrainObjects = (campaignId: string, names: string[]) =>
+    worldMaps.removeNames(terrainMaskOwner(campaignId), names);

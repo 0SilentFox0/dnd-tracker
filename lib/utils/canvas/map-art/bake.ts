@@ -18,7 +18,7 @@ export interface BakeResult {
     ms: number;
 }
 
-interface BakeCanvas {
+export interface BakeCanvas {
     ctx: ArtCtx;
     toBlob(type: string, quality: number): Promise<Blob>;
 }

@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { terrainKeys } from './keys';
 
-import { postTerrainBake, uploadTerrainImage } from '@/lib/api/terrain';
+import { postTerrainBake, uploadTerrainImage, uploadTerrainMask } from '@/lib/api/terrain';
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import { worldKeys } from '@/lib/hooks/world/keys';
 import { bakeAnimMask, bakeTerrainImage } from '@/lib/utils/canvas/terrain/bake';
@@ -49,7 +49,7 @@ export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
 
             const bakedUrl = await uploadTerrainImage(ref, baked.blob);
 
-            const animUrl = anim ? await uploadTerrainImage(ref, anim) : undefined;
+            const animUrl = anim ? await uploadTerrainMask(ref, anim) : undefined;
 
             const result = await postTerrainBake(ref, {
                 sceneVersion: record.sceneVersion,

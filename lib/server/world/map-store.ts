@@ -117,6 +117,17 @@ export async function worldImageInUse(campaignId: string, imageUrl: string) {
     return maps + layers > 0;
 }
 
+export async function terrainFileInUse(campaignId: string, url: string) {
+    const count = await prisma.terrainArt.count({
+        where: {
+            worldMap: { campaignId },
+            OR: [{ animUrl: url }, { scene: { path: ['masks'], array_contains: [url] } }],
+        },
+    });
+
+    return count > 0;
+}
+
 export async function orphanedImagesOfSubtree(
     campaignId: string,
     rootMapId: string
@@ -165,4 +176,30 @@ export async function orphanedImagesOfSubtree(
                 .map((i) => i.url as string)
         ),
     ];
+}
+
+/** Mask and animation files of the terrain painted on the subtree's maps. */
+export async function terrainFilesOfSubtree(
+    campaignId: string,
+    rootMapId: string
+): Promise<string[]> {
+    const rows = await prisma.worldMap.findMany({
+        where: { campaignId },
+        select: { id: true, parentMarker: { select: { mapId: true } } },
+    });
+
+    const ids = subtreeMapIds(
+        rows.map((r) => ({ id: r.id, parentMapId: r.parentMarker?.mapId ?? null })),
+        rootMapId
+    );
+
+    const art = await prisma.terrainArt.findMany({
+        where: { worldMapId: { in: ids } },
+        select: { scene: true, animUrl: true },
+    });
+
+    return art.flatMap((a) => [
+        ...((a.scene as { masks?: string[] } | null)?.masks ?? []),
+        ...(a.animUrl ? [a.animUrl] : []),
+    ]);
 }

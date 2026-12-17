@@ -1,4 +1,8 @@
 {
+  "2026-12-18-terrain-world": {
+    "title": "Paint or generate a world map",
+    "body": "In the world map editor, press Paint or Generate: draw land, rivers, roads and labels with brushes, or roll a random world with its own seed. Players see the baked picture with animated water."
+  },
   "2026-12-16-music-library": {
     "title": "New music library",
     "body": "Tracks have categories, a favourites star and campaign playlists. The catalog has a category rail on the left and track cards; the add menu covers a file or a YouTube link."

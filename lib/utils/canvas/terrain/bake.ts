@@ -1,6 +1,7 @@
 import { getMaterial } from '@/lib/constants/terrain';
 import { MAX_WORLD_MAP_BYTES, WORLD_MAP_UPLOAD_QUALITY } from '@/lib/constants/world';
 import { BAKE } from '@/lib/utils/battle/map-art/bake-size';
+import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { defaultCreateCanvas } from '@/lib/utils/canvas/map-art/bake';
 import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
@@ -37,7 +38,7 @@ function encodeWebp(image: ImageData, quality: number): Promise<Blob> {
 
     canvas.ctx.putImageData(image, 0, 0);
 
-    return canvas.toBlob('image/webp', quality);
+    return encodeOpaqueImage(canvas, quality);
 }
 
 // Textures and stamps must already be loaded in the renderer; scene and masks are refreshed here.
@@ -73,7 +74,13 @@ export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<B
 
     const usable = slots.filter((s) => set.data[s.mask]);
 
-    if (usable.length === 0) return null;
+    const baseAnimated = !!getMaterial(scene.base).anim;
+
+    if (usable.length === 0 && !baseAnimated) return null;
+
+    const covering = baseAnimated
+        ? scene.materials.map((_, i) => materialSlot(i)).filter((s) => set.data[s.mask])
+        : [];
 
     const scale = Math.min(1, ANIM_MASK_MAX_PX / Math.max(set.w, set.h));
 
@@ -93,6 +100,16 @@ export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<B
 
             for (const slot of usable) {
                 value = Math.max(value, set.data[slot.mask][(sy * set.w + sx) * 4 + slot.channel]);
+            }
+
+            if (baseAnimated) {
+                let covered = 0;
+
+                for (const slot of covering) {
+                    covered = Math.max(covered, set.data[slot.mask][(sy * set.w + sx) * 4 + slot.channel]);
+                }
+
+                value = Math.max(value, 255 - covered);
             }
 
             const o = (y * w + x) * 4;

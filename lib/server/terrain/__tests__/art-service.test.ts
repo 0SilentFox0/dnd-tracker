@@ -41,6 +41,7 @@ const h = vi.hoisted(() => {
         state,
         tx,
         removeWorldMapFiles: vi.fn(),
+        removeTerrainMaskFiles: vi.fn(),
         worldImageInUse: vi.fn(async () => false),
         publishWorldChanged: vi.fn(),
         prisma: {
@@ -56,6 +57,9 @@ vi.mock('@/lib/db', () => ({ prisma: h.prisma }));
 vi.mock('next/server', () => ({ after: (fn: () => void) => fn() }));
 vi.mock('@/lib/supabase/world-map-storage', () => ({
     removeWorldMapFiles: h.removeWorldMapFiles,
+    removeTerrainMaskFiles: h.removeTerrainMaskFiles,
+    ownedTerrainMaskPath: (_c: string, url: string) =>
+        url.includes('/terrain/') ? url : null,
 }));
 vi.mock('@/lib/server/world/map-store', () => ({
     worldImageInUse: h.worldImageInUse,
@@ -146,7 +150,7 @@ describe('terrain art service', () => {
         });
 
         expect(record.sceneVersion).toBe(2);
-        expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', ['m1']);
+        expect(h.removeTerrainMaskFiles).toHaveBeenCalledWith('c1', ['m1']);
     });
 
     it('bake with the current version updates the world map image', async () => {
@@ -167,6 +171,50 @@ describe('terrain art service', () => {
         ]);
     });
 
+    it('re-bake deletes the previous anim mask and baked image when their URLs change', async () => {
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 0 });
+        await bakeTerrain(owner, {
+            ...bakeInput(1),
+            animUrl: 'https://cdn/terrain/anim1.png',
+        });
+
+        h.removeTerrainMaskFiles.mockClear();
+        h.removeWorldMapFiles.mockClear();
+
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 1 });
+        await bakeTerrain(owner, {
+            ...bakeInput(2),
+            bakedUrl: 'https://cdn/newer.webp',
+            animUrl: 'https://cdn/terrain/anim2.png',
+        });
+
+        expect(h.removeTerrainMaskFiles).toHaveBeenCalledWith('c1', [
+            'https://cdn/terrain/anim1.png',
+        ]);
+        expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', [
+            'https://cdn/new.webp',
+        ]);
+    });
+
+    it('re-bake keeps an unchanged anim mask', async () => {
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 0 });
+        await bakeTerrain(owner, {
+            ...bakeInput(1),
+            animUrl: 'https://cdn/terrain/anim1.png',
+        });
+
+        h.removeTerrainMaskFiles.mockClear();
+
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 1 });
+        await bakeTerrain(owner, {
+            ...bakeInput(2),
+            bakedUrl: 'https://cdn/newer.webp',
+            animUrl: 'https://cdn/terrain/anim1.png',
+        });
+
+        expect(h.removeTerrainMaskFiles).not.toHaveBeenCalled();
+    });
+
     it('bake of an older version is stale and leaves imageUrl unchanged', async () => {
         await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 0 });
         await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 1 });
@@ -177,6 +225,22 @@ describe('terrain art service', () => {
         expect(h.tx.worldMap.update).not.toHaveBeenCalled();
         expect(h.state.world.imageUrl).toBe('https://cdn/old.webp');
         expect(h.publishWorldChanged).not.toHaveBeenCalled();
+    });
+
+    it('a stale bake removes the files it just uploaded', async () => {
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 0 });
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 1 });
+
+        h.removeWorldMapFiles.mockClear();
+        h.removeTerrainMaskFiles.mockClear();
+
+        await bakeTerrain(owner, {
+            ...bakeInput(1),
+            animUrl: 'https://cdn/terrain/stale-anim.png',
+        });
+
+        expect(h.removeTerrainMaskFiles).toHaveBeenCalledWith('c1', ['https://cdn/terrain/stale-anim.png']);
+        expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', ['https://cdn/new.webp']);
     });
 
     it('bake without a scene row conflicts', async () => {
