@@ -192,13 +192,8 @@ export function TerrainEditor({
 
             if (cancelled) return;
 
-            redraw(sceneDraft);
             renderer.setStamps(sceneDraft.stamps, stampImages.current);
-            renderer.draw({
-                x: 0,
-                y: 0,
-                zoom: (canvasRef.current?.width ?? 1) / sceneDraft.size.w,
-            });
+            redraw(sceneDraft);
         })();
 
         return () => {
@@ -350,7 +345,7 @@ export function TerrainEditor({
             )}
             <div className="flex min-h-0 flex-1">
                 <aside className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto p-3">
-                    {tool !== 'eraser' && tool !== 'stamp' && !mount?.extraTools?.some((d) => d.id === tool) && (
+                    {tool === 'material' && (
                         <MaterialPalette
                             mode={mode}
                             style={sceneDraft.style}

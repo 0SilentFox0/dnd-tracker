@@ -173,8 +173,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void {
-        const g = gl;
-
         const resized = set.w !== maskSize.w || set.h !== maskSize.h;
 
         set.data.forEach((data, i) => {
@@ -183,16 +181,16 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             const fresh = !tex || resized;
 
             if (!tex) {
-                tex = createTexture(g);
+                tex = createTexture(gl);
                 maskTextures[i] = tex;
             }
 
-            g.bindTexture(g.TEXTURE_2D, tex);
+            gl.bindTexture(gl.TEXTURE_2D, tex);
 
             const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
 
             if (fresh || !dirty) {
-                g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, set.w, set.h, 0, g.RGBA, g.UNSIGNED_BYTE, bytes);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, set.w, set.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
 
                 return;
             }
@@ -207,13 +205,13 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
             if (w <= 0 || h <= 0) return;
 
-            g.pixelStorei(g.UNPACK_ROW_LENGTH, set.w);
-            g.pixelStorei(g.UNPACK_SKIP_PIXELS, x0);
-            g.pixelStorei(g.UNPACK_SKIP_ROWS, y0);
-            g.texSubImage2D(g.TEXTURE_2D, 0, x0, y0, w, h, g.RGBA, g.UNSIGNED_BYTE, bytes);
-            g.pixelStorei(g.UNPACK_ROW_LENGTH, 0);
-            g.pixelStorei(g.UNPACK_SKIP_PIXELS, 0);
-            g.pixelStorei(g.UNPACK_SKIP_ROWS, 0);
+            gl.pixelStorei(gl.UNPACK_ROW_LENGTH, set.w);
+            gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x0);
+            gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y0);
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+            gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+            gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
+            gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
         });
 
         maskSize = { w: set.w, h: set.h };
@@ -305,36 +303,32 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         stampData = data;
         stampCount = order.length;
 
-        const g = gl;
+        if (!atlasTex) atlasTex = createTexture(gl);
 
-        if (!atlasTex) atlasTex = createTexture(g);
+        if (stampCount > 0) uploadImage(gl, atlasTex, atlas, { premultiply: true });
 
-        if (stampCount > 0) uploadImage(g, atlasTex, atlas, { premultiply: true });
-
-        g.bindBuffer(g.ARRAY_BUFFER, instBuf);
-        g.bufferData(g.ARRAY_BUFFER, stampData, g.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, stampData, gl.DYNAMIC_DRAW);
     }
 
     function setLayerUniforms(
         l: Pick<LayerUniform, 'palette' | 'edge' | 'shadow'> & { channel?: number },
         isBase: boolean,
     ): void {
-        const g = gl;
-
         const u = layerProg.uniform.bind(layerProg);
 
-        g.uniform3fv(u('uPal0'), l.palette.subarray(0, 3));
-        g.uniform3fv(u('uPal1'), l.palette.subarray(3, 6));
-        g.uniform3fv(u('uPal2'), l.palette.subarray(6, 9));
-        g.uniform1i(u('uEdge'), l.edge);
-        g.uniform1f(u('uShadow'), l.shadow);
-        g.uniform1f(u('uBase'), isBase ? 1 : 0);
+        gl.uniform3fv(u('uPal0'), l.palette.subarray(0, 3));
+        gl.uniform3fv(u('uPal1'), l.palette.subarray(3, 6));
+        gl.uniform3fv(u('uPal2'), l.palette.subarray(6, 9));
+        gl.uniform1i(u('uEdge'), l.edge);
+        gl.uniform1f(u('uShadow'), l.shadow);
+        gl.uniform1f(u('uBase'), isBase ? 1 : 0);
 
         const chan = [0, 0, 0, 0];
 
         if (l.channel !== undefined) chan[l.channel] = 1;
 
-        g.uniform4fv(u('uChan'), chan);
+        gl.uniform4fv(u('uChan'), chan);
     }
 
     function bindSurface(key: string): void {
@@ -342,33 +336,31 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function render(w: number, h: number, view: TerrainView): void {
-        const g = gl;
-
         if (!scene || !uniforms) return;
 
-        g.viewport(0, 0, w, h);
-        g.clearColor(0, 0, 0, 0);
-        g.clear(g.COLOR_BUFFER_BIT);
-        g.enable(g.BLEND);
-        g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+        gl.viewport(0, 0, w, h);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-        g.useProgram(layerProg.program);
-        g.bindVertexArray(triVao);
+        gl.useProgram(layerProg.program);
+        gl.bindVertexArray(triVao);
 
         const u = layerProg.uniform.bind(layerProg);
 
-        g.uniform1i(u('uMask'), MASK_UNIT);
-        g.uniform1i(u('uTex'), TEX_UNIT);
-        g.uniform1f(u('uStyle'), scene.style === 'ink' ? 1 : 0);
-        g.uniform1f(u('uSeed'), scene.seed % 97);
-        g.uniform2f(u('uScene'), scene.size.w, scene.size.h);
-        g.uniform3f(u('uView'), view.x, view.y, view.zoom);
-        g.uniform2f(u('uOut'), w, h);
+        gl.uniform1i(u('uMask'), MASK_UNIT);
+        gl.uniform1i(u('uTex'), TEX_UNIT);
+        gl.uniform1f(u('uStyle'), scene.style === 'ink' ? 1 : 0);
+        gl.uniform1f(u('uSeed'), scene.seed % 97);
+        gl.uniform2f(u('uScene'), scene.size.w, scene.size.h);
+        gl.uniform3f(u('uView'), view.x, view.y, view.zoom);
+        gl.uniform2f(u('uOut'), w, h);
 
         setLayerUniforms(uniforms.base, true);
         bindSurface(uniforms.base.textureKey);
-        bindUnit(g, MASK_UNIT, maskTextures[0] ?? blank);
-        g.drawArrays(g.TRIANGLES, 0, 3);
+        bindUnit(gl, MASK_UNIT, maskTextures[0] ?? blank);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
 
         for (const layer of uniforms.layers) {
             const mask = maskTextures[layer.maskUnit];
@@ -377,22 +369,22 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
             setLayerUniforms(layer, false);
             bindSurface(layer.textureKey);
-            bindUnit(g, MASK_UNIT, mask);
-            g.drawArrays(g.TRIANGLES, 0, 3);
+            bindUnit(gl, MASK_UNIT, mask);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
 
         if (stampCount > 0 && atlasTex) {
-            g.useProgram(stampProg.program);
-            g.bindVertexArray(stampVao);
-            g.uniform1i(stampProg.uniform('uAtlas'), ATLAS_UNIT);
-            g.uniform3f(stampProg.uniform('uView'), view.x, view.y, view.zoom);
-            g.uniform2f(stampProg.uniform('uOut'), w, h);
-            bindUnit(g, ATLAS_UNIT, atlasTex);
-            g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, stampCount);
+            gl.useProgram(stampProg.program);
+            gl.bindVertexArray(stampVao);
+            gl.uniform1i(stampProg.uniform('uAtlas'), ATLAS_UNIT);
+            gl.uniform3f(stampProg.uniform('uView'), view.x, view.y, view.zoom);
+            gl.uniform2f(stampProg.uniform('uOut'), w, h);
+            bindUnit(gl, ATLAS_UNIT, atlasTex);
+            gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, stampCount);
         }
 
-        g.bindVertexArray(null);
-        g.activeTexture(g.TEXTURE0);
+        gl.bindVertexArray(null);
+        gl.activeTexture(gl.TEXTURE0);
     }
 
     function draw(view: TerrainView): void {
@@ -401,32 +393,30 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function readPixels(w: number, h: number): ImageData {
-        const g = gl;
-
         if (!scene) throw new Error('terrain: readPixels before setScene');
 
-        const max = g.getParameter(g.MAX_TEXTURE_SIZE) as number;
+        const max = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
 
         if (w > max || h > max) throw new Error('terrain: bake size exceeds MAX_TEXTURE_SIZE');
 
-        const tex = createTexture(g);
+        const tex = createTexture(gl);
 
-        g.bindTexture(g.TEXTURE_2D, tex);
-        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
 
-        const fbo = g.createFramebuffer();
+        const fbo = gl.createFramebuffer();
 
-        g.bindFramebuffer(g.FRAMEBUFFER, fbo);
-        g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, tex, 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
 
         render(w, h, { x: 0, y: 0, zoom: w / scene.size.w });
 
         const raw = new Uint8ClampedArray(w * h * 4);
 
-        g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, raw);
-        g.bindFramebuffer(g.FRAMEBUFFER, null);
-        g.deleteFramebuffer(fbo);
-        g.deleteTexture(tex);
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, raw);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.deleteFramebuffer(fbo);
+        gl.deleteTexture(tex);
 
         const row = w * 4;
 
@@ -440,24 +430,22 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function dispose(): void {
-        const g = gl;
-
-        surfaceTextures.forEach((t) => g.deleteTexture(t));
+        surfaceTextures.forEach((t) => gl.deleteTexture(t));
         surfaceTextures.clear();
-        maskTextures.forEach((t) => g.deleteTexture(t));
+        maskTextures.forEach((t) => gl.deleteTexture(t));
         maskTextures.length = 0;
 
-        if (atlasTex) g.deleteTexture(atlasTex);
+        if (atlasTex) gl.deleteTexture(atlasTex);
 
-        g.deleteTexture(blank);
-        g.deleteBuffer(triBuf);
-        g.deleteBuffer(cornerBuf);
-        g.deleteBuffer(instBuf);
-        g.deleteVertexArray(triVao);
-        g.deleteVertexArray(stampVao);
-        g.deleteProgram(layerProg.program);
-        g.deleteProgram(stampProg.program);
-        g.getExtension('WEBGL_lose_context')?.loseContext();
+        gl.deleteTexture(blank);
+        gl.deleteBuffer(triBuf);
+        gl.deleteBuffer(cornerBuf);
+        gl.deleteBuffer(instBuf);
+        gl.deleteVertexArray(triVao);
+        gl.deleteVertexArray(stampVao);
+        gl.deleteProgram(layerProg.program);
+        gl.deleteProgram(stampProg.program);
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
 
     return {

@@ -185,16 +185,16 @@ export function useTerrainEditor({
 
         let rect: DirtyRect | null = null;
 
+        const r = Math.ceil(dab.radius) + 1;
+
+        const area: DirtyRect = {
+            x0: Math.floor(dab.x - r),
+            y0: Math.floor(dab.y - r),
+            x1: Math.ceil(dab.x + r) + 1,
+            y1: Math.ceil(dab.y + r) + 1,
+        };
+
         for (const index of indices) {
-            const r = Math.ceil(dab.radius) + 1;
-
-            const area: DirtyRect = {
-                x0: Math.floor(dab.x - r),
-                y0: Math.floor(dab.y - r),
-                x1: Math.ceil(dab.x + r) + 1,
-                y1: Math.ceil(dab.y + r) + 1,
-            };
-
             if (state) {
                 for (const entry of snapshotTiles(maskSet, area, [index >> 2])) {
                     const key = tileKey(entry);
@@ -250,14 +250,16 @@ export function useTerrainEditor({
         if (rect) onMasksChanged?.(rect);
     };
 
-    const down = (p: TerrainPoint) => {
+    const forwardToCustom = (phase: TerrainPointerPhase, p: TerrainPoint) => {
         const custom = extraTools.find((t) => t.id === tool);
 
-        if (custom) {
-            custom.onPointer('down', p);
+        custom?.onPointer(phase, p);
 
-            return;
-        }
+        return !!custom;
+    };
+
+    const down = (p: TerrainPoint) => {
+        if (forwardToCustom('down', p)) return;
 
         stroke.current = {
             last: p,
@@ -271,13 +273,7 @@ export function useTerrainEditor({
     };
 
     const move = (p: TerrainPoint) => {
-        const custom = extraTools.find((t) => t.id === tool);
-
-        if (custom) {
-            custom.onPointer('move', p);
-
-            return;
-        }
+        if (forwardToCustom('move', p)) return;
 
         const state = stroke.current;
 
@@ -290,13 +286,7 @@ export function useTerrainEditor({
     };
 
     const up = (p: TerrainPoint) => {
-        const custom = extraTools.find((t) => t.id === tool);
-
-        if (custom) {
-            custom.onPointer('up', p);
-
-            return;
-        }
+        if (forwardToCustom('up', p)) return;
 
         const state = stroke.current;
 

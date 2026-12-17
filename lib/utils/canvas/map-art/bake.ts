@@ -28,7 +28,7 @@ export interface BakeDeps {
     now(): number;
 }
 
-function defaultCreateCanvas(w: number, h: number): BakeCanvas {
+export function defaultCreateCanvas(w: number, h: number): BakeCanvas {
     if (typeof OffscreenCanvas !== 'undefined') {
         const canvas = new OffscreenCanvas(w, h);
 

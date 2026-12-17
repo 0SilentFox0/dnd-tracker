@@ -1,6 +1,7 @@
 import { getMaterial } from '@/lib/constants/terrain';
 import { MAX_WORLD_MAP_BYTES, WORLD_MAP_UPLOAD_QUALITY } from '@/lib/constants/world';
 import { BAKE } from '@/lib/utils/battle/map-art/bake-size';
+import { defaultCreateCanvas } from '@/lib/utils/canvas/map-art/bake';
 import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { type BakeStep,bakeSteps } from '@/lib/utils/terrain/bake-size';
@@ -31,37 +32,12 @@ export interface BakeOutput {
     step: number;
 }
 
-async function encodeWebp(image: ImageData, quality: number): Promise<Blob> {
-    if (typeof OffscreenCanvas !== 'undefined') {
-        const canvas = new OffscreenCanvas(image.width, image.height);
+function encodeWebp(image: ImageData, quality: number): Promise<Blob> {
+    const canvas = defaultCreateCanvas(image.width, image.height);
 
-        const ctx = canvas.getContext('2d');
+    canvas.ctx.putImageData(image, 0, 0);
 
-        if (!ctx) throw new Error('terrain bake: no 2d context');
-
-        ctx.putImageData(image, 0, 0);
-
-        return canvas.convertToBlob({ type: 'image/webp', quality });
-    }
-
-    const canvas = document.createElement('canvas');
-
-    canvas.width = image.width;
-    canvas.height = image.height;
-
-    const ctx = canvas.getContext('2d');
-
-    if (!ctx) throw new Error('terrain bake: no 2d context');
-
-    ctx.putImageData(image, 0, 0);
-
-    return new Promise((resolve, reject) =>
-        canvas.toBlob(
-            (blob) => (blob ? resolve(blob) : reject(new Error('terrain bake: encode failed'))),
-            'image/webp',
-            quality,
-        ),
-    );
+    return canvas.toBlob('image/webp', quality);
 }
 
 // The renderer must already hold the scene, textures and stamps; only masks are refreshed here.
