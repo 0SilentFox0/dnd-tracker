@@ -9,13 +9,18 @@ import {
     endGameSessionSchema,
     startGameSessionSchema,
 } from '@/lib/schemas/sessions';
+import { lastActivityAt } from '@/lib/server/sessions/activity';
 import {
     endGameSession,
+    endIfIdle,
     getActiveSession,
     getSessionDetail,
     startGameSession,
 } from '@/lib/server/sessions/service';
-import { WorldSessionError } from '@/lib/server/world/session-store';
+import {
+    toWorldSession,
+    WorldSessionError,
+} from '@/lib/server/world/session-store';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withAccess, withDM } from '@/lib/utils/api/as-dm';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -130,10 +135,32 @@ export function sessionEndHandler(
 
         const owned = await prisma.worldSession.findFirst({
             where: { id: sessionId, campaignId },
-            select: { id: true },
+            select: { id: true, startedAt: true, endedAt: true },
         });
 
         if (!owned) return errorResponse(API_ERRORS.WORLD_SESSION_NOT_FOUND, 404);
+
+        if (body.reason === 'idle' && !owned.endedAt) {
+            if (!(await endIfIdle(campaignId, owned))) {
+                const last = await lastActivityAt(campaignId, owned.startedAt);
+
+                return NextResponse.json(
+                    {
+                        error: API_ERRORS.SESSION_NOT_IDLE,
+                        lastActivityAt: last.toISOString(),
+                    },
+                    { status: 409 }
+                );
+            }
+
+            const row = await prisma.worldSession.findFirst({
+                where: { id: sessionId, campaignId },
+            });
+
+            return row
+                ? NextResponse.json(toView(toWorldSession(row)))
+                : errorResponse(API_ERRORS.WORLD_SESSION_NOT_FOUND, 404);
+        }
 
         const ended = await endGameSession(campaignId, sessionId, body.reason);
 

@@ -1,6 +1,8 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { SESSION_IDLE_MINUTES } from '@/lib/constants/sessions';
 import { prisma } from '@/lib/db';
+import { lastActivityAt } from '@/lib/server/sessions/activity';
 import { announceSessionChange } from '@/lib/server/sessions/events';
 import { readStartState } from '@/lib/server/sessions/start-state';
 import { buildAndStoreSummary } from '@/lib/server/sessions/summary-store';
@@ -10,6 +12,8 @@ import {
     toWorldSession,
     WorldSessionError,
 } from '@/lib/server/world/session-store';
+import { logger } from '@/lib/utils/common/logger';
+import { isSessionIdle } from '@/lib/utils/sessions/idle';
 import type { SessionDetail, SessionEndReason } from '@/types/sessions';
 import type { WorldSession } from '@/types/world';
 
@@ -68,13 +72,63 @@ export async function startGameSession(
     return created;
 }
 
-export const getActiveSession = (
+const IDLE_BATCH = 200;
+
+export async function endIfIdle(
+    campaignId: string,
+    session: { id: string; startedAt: Date },
+    now: Date = new Date()
+): Promise<boolean> {
+    if (now.getTime() - session.startedAt.getTime() < SESSION_IDLE_MINUTES * 60_000)
+        return false;
+
+    const last = await lastActivityAt(campaignId, session.startedAt);
+
+    if (!isSessionIdle(last, now)) return false;
+
+    await endGameSession(campaignId, session.id, 'idle', { endedAt: last });
+
+    return true;
+}
+
+export async function getActiveSession(
     campaignId: string
-): Promise<{ id: string; name: string; startedAt: Date } | null> =>
-    prisma.worldSession.findFirst({
+): Promise<{ id: string; name: string; startedAt: Date } | null> {
+    const session = await prisma.worldSession.findFirst({
         where: { campaignId, endedAt: null },
         select: { id: true, name: true, startedAt: true },
     });
+
+    if (!session) return null;
+
+    return (await endIfIdle(campaignId, session)) ? null : session;
+}
+
+// uses after() through endGameSession: call only from a request scope
+export async function endIdleSessions(now: Date = new Date()): Promise<number> {
+    const stale = await prisma.worldSession.findMany({
+        where: {
+            endedAt: null,
+            startedAt: {
+                lt: new Date(now.getTime() - SESSION_IDLE_MINUTES * 60_000),
+            },
+        },
+        select: { id: true, campaignId: true, startedAt: true },
+        take: IDLE_BATCH,
+    });
+
+    let ended = 0;
+
+    for (const session of stale) {
+        try {
+            if (await endIfIdle(session.campaignId, session, now)) ended++;
+        } catch (err) {
+            logger.warn('[sessions] idle end failed', { sessionId: session.id }, err);
+        }
+    }
+
+    return ended;
+}
 
 export async function getSessionDetail(
     campaignId: string,

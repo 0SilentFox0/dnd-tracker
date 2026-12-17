@@ -10,6 +10,8 @@ const m = vi.hoisted(() => ({
     findFirst: vi.fn(),
     startGame: vi.fn(),
     endGame: vi.fn(),
+    endIfIdle: vi.fn(),
+    lastActivity: vi.fn(),
     getActive: vi.fn(),
     getDetail: vi.fn(),
     checkRateLimit: vi.fn(),
@@ -25,8 +27,12 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 vi.mock('@/lib/server/sessions/service', () => ({
     startGameSession: m.startGame,
     endGameSession: m.endGame,
+    endIfIdle: m.endIfIdle,
     getActiveSession: m.getActive,
     getSessionDetail: m.getDetail,
+}));
+vi.mock('@/lib/server/sessions/activity', () => ({
+    lastActivityAt: m.lastActivity,
 }));
 vi.mock('@/lib/utils/api/rate-limit', () => ({
     checkRateLimit: m.checkRateLimit,
@@ -205,14 +211,55 @@ describe('end', () => {
         expect(m.endGame).not.toHaveBeenCalled();
     });
 
-    it('defaults the reason to dm and passes idle through', async () => {
+    it('defaults the reason to dm', async () => {
         m.findFirst.mockResolvedValue({ id: 's1' });
         m.endGame.mockResolvedValue(world({ endedAt: 'x', endReason: 'dm' }));
 
         await sessionEndHandler(req(), 'c1', 's1');
-        await sessionEndHandler(req({ reason: 'idle' }), 'c1', 's1');
 
-        expect(m.endGame.mock.calls.map((c) => c[2])).toEqual(['dm', 'idle']);
+        expect(m.endGame.mock.calls[0][2]).toBe('dm');
+        expect(m.endIfIdle).not.toHaveBeenCalled();
+    });
+
+    it('answers 409 with lastActivityAt when idle is claimed but not true', async () => {
+        const startedAt = new Date('2026-12-17T10:00:00.000Z');
+
+        m.findFirst.mockResolvedValue({ id: 's1', startedAt, endedAt: null });
+        m.endIfIdle.mockResolvedValue(false);
+        m.lastActivity.mockResolvedValue(new Date('2026-12-17T10:40:00.000Z'));
+
+        const res = await sessionEndHandler(req({ reason: 'idle' }), 'c1', 's1');
+
+        expect(res.status).toBe(409);
+        expect(await res.json()).toEqual({
+            error: API_ERRORS.SESSION_NOT_IDLE,
+            lastActivityAt: '2026-12-17T10:40:00.000Z',
+        });
+        expect(m.endGame).not.toHaveBeenCalled();
+    });
+
+    it('ends through the idle re-check and returns the ended row', async () => {
+        const startedAt = new Date('2026-12-17T10:00:00.000Z');
+
+        m.findFirst
+            .mockResolvedValueOnce({ id: 's1', startedAt, endedAt: null })
+            .mockResolvedValueOnce({
+                id: 's1',
+                campaignId: 'c1',
+                name: 'Night',
+                description: null,
+                color: '#fff',
+                startedAt,
+                endedAt: startedAt,
+                endReason: 'idle',
+            });
+        m.endIfIdle.mockResolvedValue(true);
+
+        const res = await sessionEndHandler(req({ reason: 'idle' }), 'c1', 's1');
+
+        expect(res.status).toBe(200);
+        expect((await res.json()).endReason).toBe('idle');
+        expect(m.endGame).not.toHaveBeenCalled();
     });
 
     it('rejects an unknown reason', async () => {

@@ -5,7 +5,9 @@ const {
     cleanupReadNotifications,
     cleanupBattleSnapshots,
     rollupAndPrune,
+    endIdleSessions,
 } = vi.hoisted(() => ({
+    endIdleSessions: vi.fn(),
     cleanupAssistantData: vi.fn(),
     cleanupReadNotifications: vi.fn(),
     cleanupBattleSnapshots: vi.fn(),
@@ -18,6 +20,7 @@ vi.mock('@/lib/server/notifications/cleanup', () => ({
 }));
 vi.mock('@/lib/server/battles/cleanup', () => ({ cleanupBattleSnapshots }));
 vi.mock('@/lib/server/ops/rollup', () => ({ rollupAndPrune }));
+vi.mock('@/lib/server/sessions/service', () => ({ endIdleSessions }));
 vi.mock('@/lib/server/spells/profile-file-sweep', () => ({
     sweepAllOrphanSpellProfileFiles: vi
         .fn()
@@ -61,6 +64,7 @@ describe('GET /api/cron/assistant-cleanup', () => {
         cleanupReadNotifications.mockResolvedValue({ notifications: 2 });
         cleanupBattleSnapshots.mockResolvedValue({ snapshots: 4 });
         rollupAndPrune.mockResolvedValue(undefined);
+        endIdleSessions.mockResolvedValue(2);
     });
 
     it('returns an error key when the secret is not configured', async () => {
@@ -92,7 +96,9 @@ describe('GET /api/cron/assistant-cleanup', () => {
             unitProfileFilesDeleted: 4,
             spellProfileFilesDeleted: 3,
             feedbackImagesDeleted: 2,
+            idleSessionsEnded: 2,
         });
+        expect(endIdleSessions).toHaveBeenCalledOnce();
         expect(rollupAndPrune).toHaveBeenCalledWith(expect.any(Date), {
             lookbackHours: 47,
         });
@@ -105,6 +111,15 @@ describe('GET /api/cron/assistant-cleanup', () => {
 
         expect(res.status).toBe(200);
         expect((await res.json()).ok).toBe(true);
+    });
+
+    it('still succeeds when the idle session sweep fails', async () => {
+        endIdleSessions.mockRejectedValue(new Error('boom'));
+
+        const res = await call('s3cret');
+
+        expect(res.status).toBe(200);
+        expect((await res.json()).idleSessionsEnded).toBe(0);
     });
 
     it('maps a failure to the generic internal error', async () => {
