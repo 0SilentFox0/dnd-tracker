@@ -2,10 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useShowSkeletonIsDM } from './show-skeleton-viewer';
+import { useShowSkeletonViewer } from './show-skeleton-viewer';
 
 import { Bone } from '@/components/common/skeleton';
 import { HUD_FRAME_PANEL } from '@/components/hud/surface';
+import { usePlayerView } from '@/lib/hooks/common';
 import { useShowHostMode } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 
@@ -13,11 +14,16 @@ import { cn } from '@/lib/utils';
 export function ShowStageSkeleton() {
     const t = useTranslations('common.loading');
 
-    const isDM = useShowSkeletonIsDM();
+    const { isDM, campaignId } = useShowSkeletonViewer();
 
     const { mode } = useShowHostMode();
 
-    const hosting = isDM && mode === 'host';
+    // same store as the page: a DM in player view (P) gets no console
+    const playerView = usePlayerView(
+        isDM && campaignId ? { kind: 'show', id: campaignId } : null
+    );
+
+    const hosting = isDM && !playerView.enabled && mode === 'host';
 
     const stage = (
         <div

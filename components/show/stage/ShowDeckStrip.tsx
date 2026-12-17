@@ -233,7 +233,7 @@ export function ShowDeckStrip({
                                 ref={current ? currentRef : undefined}
                                 className={cn(
                                     'group relative',
-                                    grid ? 'w-full' : 'h-20 shrink-0'
+                                    grid ? 'w-full' : 'h-20 shrink-0 aspect-video'
                                 )}
                             >
                                 <HudButton
@@ -256,8 +256,8 @@ export function ShowDeckStrip({
                                     }
                                     title={slide.title}
                                     className={cn(
-                                        'relative block overflow-hidden p-1 transition',
-                                        grid ? 'w-full' : 'h-full aspect-video',
+                                        'block overflow-hidden p-1 transition',
+                                        grid ? 'relative w-full' : 'absolute inset-0',
                                         current
                                             ? HUD_FRAME_LIT
                                             : 'opacity-60 hover:opacity-100'

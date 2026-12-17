@@ -32,7 +32,7 @@ export function CanvasFrame({
         >
             <div
                 className={cn(
-                    'hud-frame self-start rounded-lg p-2 [--hud-accent:var(--hud-muted)]',
+                    'hud-frame self-center rounded-lg p-2 [--hud-accent:var(--hud-muted)]',
                     !width && 'w-full'
                 )}
                 style={width ? { width } : undefined}

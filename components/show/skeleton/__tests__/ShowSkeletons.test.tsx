@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 
 import { DeckEditorSkeleton } from '../DeckEditorSkeleton';
@@ -7,7 +7,12 @@ import { DeckListSkeleton } from '../DeckListSkeleton';
 import { ShowSkeletonViewer } from '../show-skeleton-viewer';
 import { ShowStageSkeleton } from '../ShowStageSkeleton';
 
-afterEach(cleanup);
+import { resetPlayerViews, usePlayerView } from '@/lib/hooks/common';
+
+afterEach(() => {
+    cleanup();
+    resetPlayerViews();
+});
 
 const slot = (root: Element, name: string) =>
     root.querySelectorAll(`[data-slot="${name}"]`);
@@ -30,6 +35,24 @@ it('DM host stage adds the control bar and the console rail', () => {
     expect(slot(container, 'skeleton-show-stage')).toHaveLength(1);
     expect(slot(container, 'skeleton-show-bar')).toHaveLength(1);
     expect(slot(container, 'skeleton-show-rail')).toHaveLength(1);
+});
+
+it('DM in player view gets the stage without the console', () => {
+    const { result } = renderHook(() =>
+        usePlayerView({ kind: 'show', id: 'c1' })
+    );
+
+    act(() => result.current.set(true));
+
+    const { container } = render(
+        <ShowSkeletonViewer isDM campaignId="c1">
+            <ShowStageSkeleton />
+        </ShowSkeletonViewer>
+    );
+
+    expect(slot(container, 'skeleton-show-stage')).toHaveLength(1);
+    expect(slot(container, 'skeleton-show-bar')).toHaveLength(0);
+    expect(slot(container, 'skeleton-show-rail')).toHaveLength(0);
 });
 
 it('deck editor mirrors header, filmstrip, canvas and inspector', () => {

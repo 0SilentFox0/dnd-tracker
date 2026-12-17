@@ -184,7 +184,7 @@
     "deck": "The deck is too large to save. Remove drawings or overlays."
   },
   "layers": {
-    "tabLayers": "Layers ({n})",
+    "tab": "Layers",
     "label": "Slide layers",
     "empty": "No layers yet. Draw something or add an overlay.",
     "phoneHint": "Drawing is available on a wide screen",

@@ -18,7 +18,7 @@ export default async function Layout({
 
     return (
         <RouteScope route="[id]/show" campaignId={id}>
-            <ShowSkeletonViewer isDM={isDM}>
+            <ShowSkeletonViewer isDM={isDM} campaignId={id}>
                 <SystemLayout params={params} fallback={<ShowStageSkeleton />}>
                     {children}
                 </SystemLayout>

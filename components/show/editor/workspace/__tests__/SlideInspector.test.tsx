@@ -271,9 +271,10 @@ describe('SlideInspector layers tab', () => {
             true
         );
 
-        const layersTab = screen.getByRole('tab', { name: /tabLayers/ });
+        const layersTab = screen.getByRole('tab', { name: /layers\.tab/ });
 
-        expect(layersTab.title).toMatch(/tabLayers.*1/);
+        // the count is the badge only, not repeated in the label
+        expect(layersTab.title).not.toMatch(/1/);
         expect(layersTab.textContent).toContain('1');
 
         const active = screen.getByRole('tab', { selected: true });
@@ -285,6 +286,6 @@ describe('SlideInspector layers tab', () => {
     it('text slide has no Layers tab', () => {
         renderWith({ id: 't', kind: 'text', text: 'hi' }, true);
 
-        expect(screen.queryByText(/tabLayers/)).toBeNull();
+        expect(screen.queryByRole('tab', { name: /layers\.tab/ })).toBeNull();
     });
 });

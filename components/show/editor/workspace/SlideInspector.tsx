@@ -196,7 +196,7 @@ function InspectorForm({
             {
                 ...tab$(
                     'layers',
-                    te('layers.tabLayers', { n: layerCount }),
+                    te('layers.tab'),
                     <Layers />,
                     actions.layers && (
                         <LayerList
