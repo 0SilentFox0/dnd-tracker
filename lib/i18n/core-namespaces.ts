@@ -60,8 +60,6 @@ export const BATTLE_PLAN_NAMESPACES = ['battlePlan'] as const;
 const SITE_NAMESPACES = [
     'errors',
     'auth',
-    'landing',
-    'legal',
     'demoTours',
     'whatsNew',
     'help',

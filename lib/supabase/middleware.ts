@@ -3,7 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { waitUntil } from '@vercel/functions';
 
 import { AFTER_SIGN_IN_PATH } from '@/lib/constants/auth';
-import { STATIC_PUBLIC_PATHS } from '@/lib/constants/site';
+import { LEGAL_PATHS } from '@/lib/constants/site';
 import { parseClientIp, parseCountry } from '@/lib/utils/admin/client-ip';
 import { parseDevice } from '@/lib/utils/admin/device';
 import {
@@ -120,7 +120,7 @@ export async function updateSession(request: NextRequest) {
     )
         return NextResponse.next();
 
-    if (STATIC_PUBLIC_PATHS.includes(request.nextUrl.pathname)) {
+    if (LEGAL_PATHS.includes(request.nextUrl.pathname)) {
         // Supabase falls back to the Site URL when a redirectTo isn't allow-listed: finish the auth link anyway
         if (
             request.nextUrl.searchParams.has('code') ||
@@ -133,7 +133,7 @@ export async function updateSession(request: NextRequest) {
             return NextResponse.redirect(url);
         }
 
-        // legal pages are static and session-agnostic: no Supabase round trip in front of the CDN
+        // legal pages are served by the marketing site and are session-agnostic
         return NextResponse.next();
     }
 

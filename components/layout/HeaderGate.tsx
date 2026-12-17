@@ -7,7 +7,7 @@ import {
     isFullBleedRoute,
     shouldUseGameShell,
 } from '@/components/layout/game-shell-route';
-import { AUTH_SCREENS, STATIC_PUBLIC_PATHS } from '@/lib/constants/site';
+import { AUTH_SCREENS } from '@/lib/constants/site';
 
 // split chunk: public pages return null and must not download the auth stack
 const Header = dynamic(() =>
@@ -21,7 +21,6 @@ export function HeaderGate() {
         shouldUseGameShell(pathname) ||
         isFullBleedRoute(pathname) ||
         pathname?.startsWith('/admin') ||
-        (pathname && STATIC_PUBLIC_PATHS.includes(pathname)) ||
         AUTH_SCREENS.some((p) => pathname?.startsWith(p))
     )
         return null;

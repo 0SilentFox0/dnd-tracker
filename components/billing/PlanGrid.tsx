@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { PlanCard, type PlanCta } from '@/components/billing/PlanCard';
 import { HudSection } from '@/components/hud/form';
@@ -12,6 +12,7 @@ import {
     type PriceCurrency,
     TRIAL_PLAN,
 } from '@/lib/constants/plans';
+import { LEGAL_PATH } from '@/lib/constants/site';
 import { yearlySavedMonths } from '@/lib/utils/billing/plan-display';
 import type { BillingState } from '@/types/billing';
 
@@ -20,7 +21,10 @@ function ctaFor(plan: PlanId, billing: BillingState): PlanCta {
 
     if (billing.source === 'admin') return 'none';
 
-    if (billing.source === 'grant' && PLAN_RANK[plan] <= PLAN_RANK[billing.plan])
+    if (
+        billing.source === 'grant' &&
+        PLAN_RANK[plan] <= PLAN_RANK[billing.plan]
+    )
         return 'none';
 
     if (billing.status !== null) return 'portal';
@@ -46,6 +50,8 @@ export function PlanGrid({
     onSelect: (plan: PlanId, cta: PlanCta) => void;
 }) {
     const t = useTranslations('billing');
+
+    const legal = LEGAL_PATH[useLocale() === 'uk' ? 'uk' : 'en'];
 
     return (
         <HudSection>
@@ -85,6 +91,26 @@ export function PlanGrid({
                 })}
             </div>
             <p className="mt-3 text-xs text-hud-faint">{t('vat')}</p>
+            <p className="mt-1 text-xs text-hud-faint">
+                {t.rich('legalLinks', {
+                    terms: (chunks) => (
+                        <a
+                            href={legal.terms}
+                            className="underline hover:text-hud-ink"
+                        >
+                            {chunks}
+                        </a>
+                    ),
+                    refunds: (chunks) => (
+                        <a
+                            href={legal.refunds}
+                            className="underline hover:text-hud-ink"
+                        >
+                            {chunks}
+                        </a>
+                    ),
+                })}
+            </p>
         </HudSection>
     );
 }
