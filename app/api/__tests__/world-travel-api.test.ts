@@ -28,6 +28,7 @@ vi.mock('@/lib/db', () => ({
         campaign: { update: vi.fn(async () => ({ gameMinutes: 0 })) },
         campaignMember: { findMany: vi.fn(async () => []) },
         worldMap: { findMany: vi.fn(), findUnique: vi.fn() },
+        terrainArt: { findUnique: vi.fn(async () => null), findMany: vi.fn(async () => []) },
         worldMarker: {
             findUnique: vi.fn(),
             findFirst: vi.fn(),

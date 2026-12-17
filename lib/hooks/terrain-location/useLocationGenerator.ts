@@ -2,8 +2,8 @@
 
 import { useCallback, useRef } from 'react';
 
-import type { TerrainGenerator } from '@/lib/hooks/terrain';
 import type { LocationKind } from '@/lib/utils/terrain/generate/location/params';
+import type { TerrainGenerator } from '@/types/terrain';
 
 type Generate = typeof import('@/lib/utils/terrain/generate/location').generateLocation;
 

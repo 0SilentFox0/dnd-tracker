@@ -15,9 +15,4 @@ export {
 export { useTerrainMasks } from './useTerrainMasks';
 export { useTerrainSave } from './useTerrainSave';
 export { useTerrainScene } from './useTerrainScene';
-export {
-    type GenerateRequest,
-    type TerrainGenerator,
-    useWorldTerrainFlow,
-    type WorldTerrainFlowArgs,
-} from './useWorldTerrainFlow';
+export { useWorldTerrainFlow, type WorldTerrainFlowArgs } from './useWorldTerrainFlow';

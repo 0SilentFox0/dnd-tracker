@@ -50,6 +50,7 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
         campaignId,
         mapId: detail.map.id,
         mapSize: { width: detail.map.width, height: detail.map.height },
+        defaultName: t('newMap.title'),
     });
 
     const { flow } = entry;

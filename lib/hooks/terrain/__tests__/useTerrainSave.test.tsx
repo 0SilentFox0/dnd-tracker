@@ -148,4 +148,25 @@ describe('useTerrainSave', () => {
         expect(vi.mocked(putTerrainScene).mock.calls[2][1].scene.masks).toEqual(['u3']);
         expect(dirty.size).toBe(0);
     });
+
+    it('a new session with an empty draft uploads every mask even after an earlier save', async () => {
+        const masks = createMaskSet(2, 2, 2);
+
+        masks.data[0][0] = 1;
+        masks.data[1][0] = 2;
+
+        const { result } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        await act(() =>
+            result.current.save({ scene: scene(['u0', 'u1']), masks, dirtyMasks: new Set() })
+        );
+
+        expect(uploadTerrainMask).not.toHaveBeenCalled();
+
+        const { result: fresh } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        await act(() => fresh.current.save({ scene: scene([]), masks, dirtyMasks: new Set() }));
+
+        expect(uploadTerrainMask).toHaveBeenCalledTimes(2);
+    });
 });

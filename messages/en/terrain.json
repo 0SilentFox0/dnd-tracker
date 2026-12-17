@@ -101,15 +101,18 @@
       "another": "Another variant",
       "open": "Open in editor"
     },
-    "label": {
-      "title": "Add a label",
-      "text": "Text",
-      "add": "Add"
-    },
     "entry": {
       "paint": "Paint",
       "generate": "Generate",
       "open": "Terrain editor"
+    },
+    "replace": {
+      "title": "Replace the map?",
+      "description": "The generated world will replace the terrain and the picture of this map on save. Markers and zones stay in place.",
+      "confirm": "Replace"
+    },
+    "replacePaint": {
+      "description": "Painting starts on a blank map; on save the uploaded picture is replaced and deleted."
     }
   },
   "location": {

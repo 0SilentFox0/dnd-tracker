@@ -1,4 +1,4 @@
-import { type DirtyRect, paintDab } from '@/lib/utils/terrain/mask/brush';
+import { type DirtyRect, paintDab, unionRects } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import type { TerrainPath } from '@/types/terrain';
@@ -6,18 +6,6 @@ import type { TerrainPath } from '@/types/terrain';
 const SEGMENTS = 8;
 
 const TAPER_MIN = 0.3;
-
-const union = (a: DirtyRect | null, b: DirtyRect | null): DirtyRect | null =>
-    !a
-        ? b
-        : !b
-          ? a
-          : {
-                x0: Math.min(a.x0, b.x0),
-                y0: Math.min(a.y0, b.y0),
-                x1: Math.max(a.x1, b.x1),
-                y1: Math.max(a.y1, b.y1),
-            };
 
 /** Path points and `w` are in mask pixels; width grows from source to mouth when `taper`. */
 export function rasterizePath(
@@ -63,7 +51,7 @@ export function rasterizePath(
         for (let s = i === 1 ? 0 : 1; s <= steps; s++) {
             const f = s / steps;
 
-            rect = union(
+            rect = unionRects(
                 rect,
                 paintDab(
                     set,

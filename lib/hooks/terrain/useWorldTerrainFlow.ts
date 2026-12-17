@@ -1,28 +1,27 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
+
+import { terrainKeys } from './keys';
 
 import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
 import { createWorldMap, discardWorldMapUpload, uploadWorldMapImage } from '@/lib/api/world';
+import { useConfirm } from '@/lib/hooks/common';
 import { worldKeys } from '@/lib/hooks/world';
 import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
 import { placeholderMapBlob } from '@/lib/utils/canvas/terrain/placeholder';
-import { type WorldParams } from '@/lib/utils/terrain/generate/world';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { DEFAULT_NEW_WORLD_ASPECT, worldMaskSize, worldSceneSize } from '@/lib/utils/terrain/world-size';
-import type { TerrainArtRecord, TerrainOwnerRef, TerrainScene, TerrainStyle } from '@/types/terrain';
-
-export interface GenerateRequest {
-    seed: number;
-    size: { w: number; h: number };
-    style: TerrainStyle;
-    params?: WorldParams;
-    extra?: Record<string, unknown>;
-}
-
-export type TerrainGenerator = (req: GenerateRequest) => { scene: TerrainScene; masks: MaskSet };
+import type {
+    GenerateRequest,
+    TerrainArtRecord,
+    TerrainGenerator,
+    TerrainOwnerRef,
+    TerrainScene,
+} from '@/types/terrain';
 
 export interface WorldTerrainFlowArgs {
     campaignId: string;
@@ -31,6 +30,7 @@ export interface WorldTerrainFlowArgs {
     parentMarkerId?: string;
     name?: string;
     mode?: 'world' | 'location';
+    defaultName: string;
     generate: TerrainGenerator;
     onClosed?: (mapId: string | null) => void;
 }
@@ -50,6 +50,12 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const mode = args.mode ?? 'world';
 
     const queryClient = useQueryClient();
+
+    const confirm = useConfirm();
+
+    const t = useTranslations('terrain.world.replace');
+
+    const tp = useTranslations('terrain.world.replacePaint');
 
     const [session, setSession] = useState<Session | null>(null);
 
@@ -85,6 +91,25 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const blank = (): Session['scene'] =>
         emptyScene(mode, size, 'color', randomSeed(), mode === 'location' ? 'grass' : 'ocean');
 
+    const confirmReplace = (description: string) =>
+        confirm({
+            title: t('title'),
+            description,
+            confirmLabel: t('confirm'),
+            destructive: true,
+        });
+
+    // seeds the cache so the save sends the server's sceneVersion
+    const loadRecord = (id: string) => {
+        const owner = ownerOf(id);
+
+        return queryClient.fetchQuery({
+            queryKey: terrainKeys.scene(owner),
+            queryFn: () => getTerrainScene(owner),
+            staleTime: 0,
+        });
+    };
+
     const ensureOwner = useCallback((): Promise<TerrainOwnerRef> => {
         const current = argsRef.current;
 
@@ -101,7 +126,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
             try {
                 const map = await createWorldMap(current.campaignId, {
-                    name: current.name?.trim() || 'Map',
+                    name: current.name?.trim() || current.defaultName,
                     imageUrl,
                     width: scene.w,
                     height: scene.h,
@@ -115,7 +140,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
                 try {
                     await discardWorldMapUpload(current.campaignId, imageUrl);
                 } catch {
-                    // the orphan placeholder is swept with unused uploads
+                    // best effort: the orphan placeholder file stays in storage
                 }
 
                 throw error;
@@ -145,7 +170,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
         try {
             if (mapId) {
-                const record = await getTerrainScene(ownerOf(mapId));
+                const record = await loadRecord(mapId);
 
                 if (record.scene) {
                     const masks = await loadMaskSet(record.scene.masks, fetchMaskBlob);
@@ -155,6 +180,8 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
                         return;
                     }
+                } else if (args.mapId && !(await confirmReplace(tp('description')))) {
+                    return;
                 }
             }
 
@@ -167,10 +194,16 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     };
 
     const accept = async (req: Pick<GenerateRequest, 'seed' | 'style' | 'params' | 'extra'>) => {
+        const target = argsRef.current.mapId ?? createdId.current;
+
+        if (target && !(await confirmReplace(t('description')))) return;
+
         setBusy(true);
 
         try {
-            const result = generate({ ...req, size });
+            if (target) await loadRecord(target);
+
+            const result = await generate({ ...req, size });
 
             setDialogOpen(false);
             begin(result.scene, result.masks);
@@ -182,6 +215,8 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const close = () => {
         setSession(null);
         argsRef.current.onClosed?.(args.mapId ?? createdId.current);
+        createdId.current = null;
+        creating.current = null;
     };
 
     const editorProps = session

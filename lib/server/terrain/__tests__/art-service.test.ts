@@ -227,6 +227,22 @@ describe('terrain art service', () => {
         expect(h.publishWorldChanged).not.toHaveBeenCalled();
     });
 
+    it('a stale bake removes the files it just uploaded', async () => {
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 0 });
+        await saveTerrain(owner, { scene: scene(), expectedSceneVersion: 1 });
+
+        h.removeWorldMapFiles.mockClear();
+        h.removeTerrainMaskFiles.mockClear();
+
+        await bakeTerrain(owner, {
+            ...bakeInput(1),
+            animUrl: 'https://cdn/terrain/stale-anim.png',
+        });
+
+        expect(h.removeTerrainMaskFiles).toHaveBeenCalledWith('c1', ['https://cdn/terrain/stale-anim.png']);
+        expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', ['https://cdn/new.webp']);
+    });
+
     it('bake without a scene row conflicts', async () => {
         await expect(bakeTerrain(owner, bakeInput(1))).rejects.toMatchObject({
             status: 409,

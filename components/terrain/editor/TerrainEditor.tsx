@@ -8,6 +8,7 @@ import {
     useRef,
     useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
 import { BrushOptions } from './BrushOptions';
@@ -395,7 +396,7 @@ export function TerrainEditor({
 
     const canvasW = Math.min(size.w, MAX_CANVAS_PX);
 
-    return (
+    return createPortal(
         <FullscreenOverlay label={t('editor.title')} modal className="z-50 flex flex-col bg-hud-bg">
             <header className="flex flex-wrap items-center gap-3 border-b border-hud-faint-deco px-3 py-2">
                 <TerrainToolbar
@@ -444,7 +445,7 @@ export function TerrainEditor({
                             style={sceneDraft.style}
                             value={editor.material}
                             used={sceneDraft.materials}
-                            limit={MAX_TERRAIN_MATERIALS}
+                            limit={MAX_TERRAIN_MATERIALS - sceneDraft.fx.length}
                             onChange={editor.setMaterial}
                         />
                     )}
@@ -487,6 +488,7 @@ export function TerrainEditor({
                     <aside className="w-72 shrink-0 overflow-y-auto p-3">{withApi(mount.panels)}</aside>
                 )}
             </div>
-        </FullscreenOverlay>
+        </FullscreenOverlay>,
+        document.body
     );
 }

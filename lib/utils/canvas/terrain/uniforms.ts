@@ -1,4 +1,5 @@
 import { getMaterial } from '@/lib/constants/terrain';
+import { hexToRgb } from '@/lib/utils/terrain/color';
 import { materialSlot } from '@/lib/utils/terrain/scene';
 import type { TerrainScene } from '@/types/terrain';
 
@@ -24,11 +25,11 @@ function paletteOf(colors: readonly string[]): Float32Array {
     const out = new Float32Array(9);
 
     colors.slice(0, 3).forEach((hex, i) => {
-        const n = parseInt(hex.replace('#', ''), 16);
+        const [r, g, b] = hexToRgb(hex);
 
-        out[i * 3] = ((n >> 16) & 255) / 255;
-        out[i * 3 + 1] = ((n >> 8) & 255) / 255;
-        out[i * 3 + 2] = (n & 255) / 255;
+        out[i * 3] = r / 255;
+        out[i * 3 + 1] = g / 255;
+        out[i * 3 + 2] = b / 255;
     });
 
     return out;

@@ -1,3 +1,4 @@
+import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { defaultCreateCanvas } from '@/lib/utils/canvas/map-art/bake';
 
 const PLACEHOLDER_LONG_EDGE = 32;
@@ -17,5 +18,5 @@ export async function placeholderMapBlob(width: number, height: number): Promise
     canvas.ctx.fillStyle = SEA_COLOR;
     canvas.ctx.fillRect(0, 0, w, h);
 
-    return canvas.toBlob('image/webp', 0.8);
+    return encodeOpaqueImage(canvas, 0.8);
 }
