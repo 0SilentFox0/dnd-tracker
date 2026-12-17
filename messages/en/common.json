@@ -180,7 +180,8 @@
       "world": "World map",
       "show": "Show",
       "scenario": "Scenario",
-      "graph": "Graph"
+      "graph": "Graph",
+      "sessions": "Sessions"
     },
     "ids": {
       "campaigns": "Campaign",
@@ -189,7 +190,8 @@
       "units": "Unit",
       "spells": "Spell",
       "artifacts": "Artifact",
-      "sets": "Set"
+      "sets": "Set",
+      "sessions": "Session"
     },
     "notFound": "Page not found"
   },

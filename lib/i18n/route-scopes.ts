@@ -229,7 +229,7 @@ export const ROUTE_SCOPES = {
     '[id]/dm/scenario': [...STORY_DASHBOARD, 'ai'],
     '[id]/dm/graph': STORY_DASHBOARD,
     '[id]/dm/show': [...STORY, 'showEditor'],
-    '[id]/dm/sessions/[sessionId]': ['session'],
+    '[id]/dm/sessions/[sessionId]': ['session', 'rest'],
     '[id]/dm/world': [...STORY, 'worldLocation', 'richPage'],
     '[id]/dm/music': STORY,
     '[id]/dm/ai': ['ai'],

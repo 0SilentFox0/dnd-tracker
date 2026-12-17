@@ -5,13 +5,16 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { sessionKeys } from './keys';
 
+import { ApiError } from '@/lib/api/client';
 import { retellSession } from '@/lib/api/sessions';
-import { useCrudMutation } from '@/lib/hooks/common';
+import { useCrudMutation, useOptionalNotify } from '@/lib/hooks/common';
 
 export function useRetellSession(campaignId: string, sessionId: string) {
     const t = useTranslations('session.errors');
 
     const queryClient = useQueryClient();
+
+    const notify = useOptionalNotify();
 
     return useCrudMutation({
         mutationFn: () => retellSession(campaignId, sessionId),
@@ -20,6 +23,11 @@ export function useRetellSession(campaignId: string, sessionId: string) {
                 sessionKeys.detail(campaignId, sessionId),
                 detail
             ),
-        errorText: t('retell'),
+        onError: (error) =>
+            notify(
+                error instanceof ApiError && error.errorKey
+                    ? error.message
+                    : t('retell')
+            ),
     });
 }

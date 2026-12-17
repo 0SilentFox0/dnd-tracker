@@ -19,6 +19,7 @@
     "battles": "Battles",
     "victories": "Victories",
     "downed": "Downed",
+    "crits": "Crits",
     "levelUps": "Level-ups",
     "quests": "Quests done"
   },
@@ -42,6 +43,7 @@
       "defeat": "Defeat",
       "unfinished": "Unfinished"
     },
+    "battleCrits": "{count} crits",
     "battleLine": "{rounds} rounds",
     "levelUps": "Level-ups: {count}",
     "legs": "Legs: {count}",

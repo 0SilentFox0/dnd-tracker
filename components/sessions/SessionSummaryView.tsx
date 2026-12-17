@@ -37,6 +37,8 @@ export function SessionSummaryView({
 }) {
     const t = useTranslations('session.detail');
 
+    const tCard = useTranslations('session.card');
+
     const tRoot = useTranslations();
 
     const { summary } = detail;
@@ -45,12 +47,38 @@ export function SessionSummaryView({
         return <p className="text-sm text-hud-muted">{t('unavailable')}</p>;
     }
 
+    const { headline } = summary;
+
+    const stats = [
+        ['battles', headline.battles],
+        ['victories', headline.victories],
+        ['downed', headline.downed],
+        ['crits', headline.crits],
+        ['levelUps', headline.levelUps],
+        ['quests', headline.questsCompleted],
+    ] as const;
+
     const loot = summary.heroes.items.flatMap((hero) =>
         hero.loot.map((item) => ({ hero: hero.name, ...item }))
     );
 
     return (
         <div className="flex flex-col gap-4">
+            <HudPanel as="section">
+                <dl className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+                    {stats.map(([key, value]) => (
+                        <div key={key} className="flex flex-col">
+                            <dt className="text-xs text-hud-muted">
+                                {tCard(key)}
+                            </dt>
+                            <dd className="text-base font-medium text-hud-ink tabular-nums">
+                                {value}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+            </HudPanel>
+
             {summary.battles.items.length > 0 && (
                 <Section title={t('sections.battles')}>
                     <ul className="flex flex-col gap-1 text-sm text-hud-ink">
@@ -74,6 +102,23 @@ export function SessionSummaryView({
                                 <span className="text-xs text-hud-muted">
                                     {t('battleLine', { rounds: battle.rounds })}
                                 </span>
+                                {(battle.crits > 0 ||
+                                    battle.downed.length > 0) && (
+                                    <p className="w-full text-xs text-hud-muted">
+                                        {[
+                                            battle.crits > 0
+                                                ? t('battleCrits', {
+                                                      count: battle.crits,
+                                                  })
+                                                : null,
+                                            battle.downed.length > 0
+                                                ? `${tCard('downed')}: ${battle.downed.join(', ')}`
+                                                : null,
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </p>
+                                )}
                             </li>
                         ))}
                         <More count={summary.battles.more} />

@@ -19,6 +19,7 @@
     "battles": "Бої",
     "victories": "Перемоги",
     "downed": "Повалені",
+    "crits": "Криті",
     "levelUps": "Нові рівні",
     "quests": "Квести виконано"
   },
@@ -42,6 +43,7 @@
       "defeat": "Поразка",
       "unfinished": "Не завершено"
     },
+    "battleCrits": "Критів: {count}",
     "battleLine": "раундів: {rounds}",
     "levelUps": "Нових рівнів: {count}",
     "legs": "Переходів: {count}",
