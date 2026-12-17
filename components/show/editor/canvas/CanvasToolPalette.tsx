@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { HudToolbar } from '@/components/hud';
@@ -12,10 +13,10 @@ import {
     OverlayToolIcon,
     PenToolIcon,
     RectToolIcon,
+    RevealLayerIcon,
     SelectToolIcon,
     TextToolIcon,
     ZoneEffectToolIcon,
-    ZoneRevealToolIcon,
 } from '@/components/hud/icons/show';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import type { LayerEditing } from '@/lib/hooks/show';
@@ -37,10 +38,29 @@ const TOOL_ICONS: Record<CanvasToolId, typeof PenToolIcon> = {
     eraser: EraserToolIcon,
     overlay: OverlayToolIcon,
     zoneEffect: ZoneEffectToolIcon,
-    zoneReveal: ZoneRevealToolIcon,
+    zoneReveal: RevealLayerIcon,
 };
 
-export function CanvasToolPalette({ edit }: { edit: LayerEditing }) {
+const TOOL_GROUPS: CanvasToolId[][] = [
+    ['select', 'pen'],
+    ['line', 'arrow', 'rect', 'ellipse'],
+    ['text', 'eraser'],
+    ['overlay', 'zoneEffect', 'zoneReveal'],
+];
+
+// Groups are the column's children, so the hud-tool-col-v hairline falls between groups only.
+export const TOOL_GROUP =
+    'relative flex flex-col py-[3px] [--hud-cell:44px] first:pt-0 last:pb-0';
+
+const OPTIONS = 'absolute top-0 left-full z-10 ml-3';
+
+export function CanvasToolPalette({
+    edit,
+    options,
+}: {
+    edit: LayerEditing;
+    options?: ReactNode;
+}) {
     const te = useTranslations('showEditor');
 
     const { tools, blocked, zones } = edit;
@@ -48,42 +68,54 @@ export function CanvasToolPalette({ edit }: { edit: LayerEditing }) {
     return (
         <HudToolbar
             label={te('tools.label')}
-            className="grid w-fit grid-cols-2 [--hud-cell:40px]"
+            framed
+            orientation="vertical"
+            className="w-fit"
         >
-            {(Object.keys(TOOL_ICONS) as (keyof typeof TOOL_ICONS)[]).map((id) => (
+            {TOOL_GROUPS.map((group) => (
+                <div key={group[0]} className={TOOL_GROUP}>
+                    {group.map((id) => (
+                        <HudToolTile
+                            key={id}
+                            compact
+                            showKey
+                            icon={TOOL_ICONS[id]}
+                            label={{
+                                name: te(`tools.${id}.name`),
+                                hint: te(`tools.${id}.hint`),
+                                hotkey: hotkeyLabel(CANVAS_TOOL_KEYS[id]),
+                            }}
+                            state={{
+                                active: tools.tool === id,
+                                disabled: blocked.has(id),
+                                disabledHint: te('budget.layers'),
+                            }}
+                            onClick={() => tools.setTool(id)}
+                        />
+                    ))}
+                    {options && group.includes(tools.tool) && (
+                        <div className={OPTIONS}>{options}</div>
+                    )}
+                </div>
+            ))}
+            <div className={TOOL_GROUP}>
                 <HudToolTile
-                    key={id}
                     compact
-                    icon={TOOL_ICONS[id]}
+                    showKey
+                    icon={AnimateIcon}
                     label={{
-                        name: te(`tools.${id}.name`),
-                        hint: te(`tools.${id}.hint`),
-                        hotkey: hotkeyLabel(CANVAS_TOOL_KEYS[id]),
+                        name: te('tools.animate.name'),
+                        hint: te('tools.animate.hint'),
+                        hotkey: hotkeyLabel(ANIMATE_KEY),
                     }}
                     state={{
-                        active: tools.tool === id,
-                        disabled: blocked.has(id),
-                        disabledHint: te('budget.layers'),
+                        active: zones.animate,
+                        disabled: !zones.canAnimate,
+                        disabledHint: te('tools.animate.reduced'),
                     }}
-                    onClick={() => tools.setTool(id)}
+                    onClick={zones.toggleAnimate}
                 />
-            ))}
-            <span aria-hidden className="col-span-2 h-px bg-hud-rule" />
-            <HudToolTile
-                compact
-                icon={AnimateIcon}
-                label={{
-                    name: te('tools.animate.name'),
-                    hint: te('tools.animate.hint'),
-                    hotkey: hotkeyLabel(ANIMATE_KEY),
-                }}
-                state={{
-                    active: zones.animate,
-                    disabled: !zones.canAnimate,
-                    disabledHint: te('tools.animate.reduced'),
-                }}
-                onClick={zones.toggleAnimate}
-            />
+            </div>
         </HudToolbar>
     );
 }

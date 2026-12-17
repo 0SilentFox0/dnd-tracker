@@ -33,10 +33,17 @@ export function CanvasEditor({
             onPointerDown={focusScope}
             className="flex min-w-0 items-start gap-2 outline-none"
         >
-            <div className="flex w-24 shrink-0 flex-col gap-2">
-                <CanvasToolPalette edit={edit} />
-                {DRAW_TOOLS.has(tools.tool) && <InkStyleBar tools={tools} />}
-                {ZONE_TOOLS.has(tools.tool) && <ZoneStyleBar zones={edit.zones} />}
+            <div className="shrink-0">
+                <CanvasToolPalette
+                    edit={edit}
+                    options={
+                        DRAW_TOOLS.has(tools.tool) ? (
+                            <InkStyleBar tools={tools} />
+                        ) : ZONE_TOOLS.has(tools.tool) ? (
+                            <ZoneStyleBar zones={edit.zones} />
+                        ) : null
+                    }
+                />
             </div>
             <div className="hud-frame min-w-0 flex-1 rounded-lg p-2 [--hud-accent:var(--hud-muted)] lg:w-[min(calc(100cqw-7rem),calc((100cqh-3.5rem)*16/9+1rem))] lg:flex-none">
                 <div className="show-stage relative aspect-video w-full overflow-hidden rounded-sm">

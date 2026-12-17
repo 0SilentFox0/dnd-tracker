@@ -11,17 +11,6 @@ export function ZoneEffectToolIcon({ className }: GameIconProps) {
     );
 }
 
-export function ZoneRevealToolIcon({ className }: GameIconProps) {
-    return (
-        <Svg className={className}>
-            <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" fill="currentColor" fillOpacity=".12" />
-            <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" />
-            <circle cx="12" cy="12" r="2.6" fill="currentColor" fillOpacity=".3" />
-            <circle cx="12" cy="12" r="2.6" />
-        </Svg>
-    );
-}
-
 export function ZoneRectIcon({ className }: GameIconProps) {
     return (
         <Svg className={className}>

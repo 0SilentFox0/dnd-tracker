@@ -132,7 +132,7 @@ describe('CanvasEditor', () => {
         fireEvent.click(screen.getByText('pen'));
 
         expect(column().className).toBe(before);
-        expect(before).toContain('w-24');
+        expect(before).toContain('shrink-0');
     });
 
     it('shows the zone shape bar only for the zone tools', () => {

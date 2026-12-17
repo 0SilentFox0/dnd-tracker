@@ -8,14 +8,19 @@ import {
     Copy,
     Eye,
     EyeOff,
-    Hand,
-    Play,
+    MoreHorizontal,
     Trash2,
 } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { layerIcon } from '@/components/show/layer-icon';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { LAYER_NAME_MAX } from '@/lib/constants/show';
 import type { LayerEditing } from '@/lib/hooks/show';
@@ -30,7 +35,13 @@ export interface LayerRowProps {
     edit: LayerEditing;
 }
 
-export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps) {
+export function LayerRow({
+    layer,
+    label,
+    place,
+    selected,
+    edit,
+}: LayerRowProps) {
     const te = useTranslations('showEditor');
 
     const [draft, setDraft] = useState<string | null>(null);
@@ -50,11 +61,6 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
 
         setDraft(null);
     };
-
-    const named = (key: 'moveUp' | 'moveDown' | 'duplicate' | 'remove') => ({
-        name: te(`layers.${key}.name`),
-        hint: te(`layers.${key}.hint`),
-    });
 
     const top = place.index === place.count - 1;
 
@@ -79,6 +85,8 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
 
     const Icon = layerIcon(layer);
 
+    const preview = hidden ? 'show' : 'hide';
+
     return (
         <div
             role="group"
@@ -86,11 +94,10 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
             tabIndex={0}
             onKeyDown={onKeyDown}
             className={cn(
-                'flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-lg px-1.5 py-1 outline-none focus-visible:ring-1 focus-visible:ring-hud-accent',
+                'flex h-9 items-center gap-1 rounded-lg px-1 outline-none [--hud-cell:32px] hover:bg-hud-panel-2/60 focus-visible:ring-1 focus-visible:ring-hud-accent',
                 selected ? 'text-hud-accent' : 'text-hud-ink'
             )}
         >
-            <div className="flex min-w-[9rem] flex-1 items-center gap-1">
             <Icon aria-hidden className="size-5 shrink-0" />
             {draft === null ? (
                 <HudButton
@@ -98,7 +105,7 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
                     title={te('layers.select.hint')}
                     onClick={() => tools.select({ layerId: id })}
                     onDoubleClick={() => setDraft(label)}
-                    className="min-w-0 flex-1 truncate rounded-lg px-1 py-1 text-left text-sm"
+                    className="h-8 min-w-0 flex-1 truncate rounded-sm px-1 text-left text-sm"
                 >
                     {label}
                 </HudButton>
@@ -118,59 +125,74 @@ export function LayerRow({ layer, label, place, selected, edit }: LayerRowProps)
                     className="h-8 min-w-0 flex-1"
                 />
             )}
-            </div>
-            <div className="ml-auto flex items-center gap-0.5">
-            <HudToolTile
-                compact
-                icon={start === 'auto' ? Play : Hand}
-                label={{
-                    name: te(`layers.start.${start}.name`),
-                    hint: te(`layers.start.${start}.hint`),
-                }}
+            <HudButton
+                aria-label={te(`layers.start.${start}.name`)}
+                title={te(`layers.start.${start}.hint`)}
                 onClick={() =>
                     actions.update(id, {
                         start: start === 'auto' ? 'manual' : 'auto',
                     })
                 }
-            />
+                className={cn(
+                    'shrink-0 rounded-sm border px-1 text-xs leading-5 uppercase pointer-coarse:min-h-0',
+                    start === 'manual'
+                        ? 'border-hud-accent/60 text-hud-accent'
+                        : 'border-hud-rule text-hud-muted'
+                )}
+            >
+                {te(`layers.start.${start}.short`)}
+            </HudButton>
             <HudToolTile
                 compact
-                icon={hidden ? EyeOff : Eye}
+                icon={hidden ? MutedEyeOff : Eye}
                 label={{
-                    name: te(`layers.preview.${hidden ? 'show' : 'hide'}.name`),
-                    hint: te(`layers.preview.${hidden ? 'show' : 'hide'}.hint`),
+                    name: te(`layers.preview.${preview}.name`),
+                    hint: te(`layers.preview.${preview}.hint`),
                 }}
-                state={{ active: hidden }}
                 onClick={() => edit.toggleHidden(id)}
             />
-            <HudToolTile
-                compact
-                icon={ChevronUp}
-                label={named('moveUp')}
-                state={{ disabled: top }}
-                onClick={() => actions.move(id, place.index + 1)}
-            />
-            <HudToolTile
-                compact
-                icon={ChevronDown}
-                label={named('moveDown')}
-                state={{ disabled: bottom }}
-                onClick={() => actions.move(id, place.index - 1)}
-            />
-            <HudToolTile
-                compact
-                icon={Copy}
-                label={named('duplicate')}
-                onClick={() => actions.duplicate(id)}
-            />
-            <HudToolTile
-                compact
-                icon={Trash2}
-                label={named('remove')}
-                state={{ danger: true }}
-                onClick={() => actions.remove(id)}
-            />
-            </div>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <HudButton
+                        aria-label={te('layers.more')}
+                        title={te('layers.more')}
+                        className="hud-tool-cell pointer-coarse:min-h-0"
+                    >
+                        <MoreHorizontal aria-hidden />
+                    </HudButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                        disabled={top}
+                        onSelect={() => actions.move(id, place.index + 1)}
+                    >
+                        <ChevronUp aria-hidden />
+                        {te('layers.moveUp.name')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                        disabled={bottom}
+                        onSelect={() => actions.move(id, place.index - 1)}
+                    >
+                        <ChevronDown aria-hidden />
+                        {te('layers.moveDown.name')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => actions.duplicate(id)}>
+                        <Copy aria-hidden />
+                        {te('layers.duplicate.name')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                        variant="destructive"
+                        onSelect={() => actions.remove(id)}
+                    >
+                        <Trash2 aria-hidden />
+                        {te('layers.remove.name')}
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </div>
     );
+}
+
+function MutedEyeOff({ className }: { className?: string }) {
+    return <EyeOff aria-hidden className={cn(className, 'text-hud-muted')} />;
 }

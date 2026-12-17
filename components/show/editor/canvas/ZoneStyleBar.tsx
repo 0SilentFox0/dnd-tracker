@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
+import { TOOL_GROUP } from './CanvasToolPalette';
+
 import { HudToolbar } from '@/components/hud';
 import type { PaletteIcon } from '@/components/hud/icons/battle/palette';
 import {
@@ -25,24 +27,23 @@ export function ZoneStyleBar({ zones }: { zones: ZoneTools }) {
     const te = useTranslations('showEditor');
 
     return (
-        <HudToolbar
-            label={te('zones.label')}
-            className="grid w-fit grid-cols-2 [--hud-cell:40px]"
-        >
-            {ZONE_SHAPES.map((s) => (
-                <HudToolTile
-                    key={s}
-                    compact
-                    icon={SHAPE_ICONS[s]}
-                    label={{
-                        name: te(`zones.${s}.name`),
-                        hint: te(`zones.${s}.hint`),
-                        hotkey: hotkeyLabel(ZONE_SHAPE_KEYS[s]),
-                    }}
-                    state={{ active: zones.shape === s }}
-                    onClick={() => zones.setShape(s)}
-                />
-            ))}
+        <HudToolbar label={te('zones.label')} framed orientation="vertical">
+            <div className={TOOL_GROUP}>
+                {ZONE_SHAPES.map((s) => (
+                    <HudToolTile
+                        key={s}
+                        compact
+                        icon={SHAPE_ICONS[s]}
+                        label={{
+                            name: te(`zones.${s}.name`),
+                            hint: te(`zones.${s}.hint`),
+                            hotkey: hotkeyLabel(ZONE_SHAPE_KEYS[s]),
+                        }}
+                        state={{ active: zones.shape === s }}
+                        onClick={() => zones.setShape(s)}
+                    />
+                ))}
+            </div>
         </HudToolbar>
     );
 }

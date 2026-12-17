@@ -38,7 +38,12 @@ const edit = (
     ({
         tools: { tool, setTool: vi.fn() },
         blocked: new Set(blocked),
-        zones: { animate: false, canAnimate: true, toggleAnimate: vi.fn(), ...zones },
+        zones: {
+            animate: false,
+            canAnimate: true,
+            toggleAnimate: vi.fn(),
+            ...zones,
+        },
     }) as unknown as LayerEditing;
 
 const renderPalette = (e: LayerEditing) =>
@@ -56,7 +61,9 @@ describe('CanvasToolPalette', () => {
 
             fireEvent.focus(button);
 
-            expect((await screen.findAllByText(new RegExp(NAMES[id]))).length).toBeGreaterThan(0);
+            expect(
+                (await screen.findAllByText(new RegExp(NAMES[id]))).length
+            ).toBeGreaterThan(0);
             expect(document.querySelector('kbd')?.textContent).toBe(
                 CANVAS_TOOL_KEYS[id].replace('Key', '')
             );
@@ -69,7 +76,9 @@ describe('CanvasToolPalette', () => {
         renderPalette(e);
 
         expect(
-            screen.getByRole('button', { name: 'Перо' }).getAttribute('aria-pressed')
+            screen
+                .getByRole('button', { name: 'Перо' })
+                .getAttribute('aria-pressed')
         ).toBe('true');
 
         fireEvent.click(screen.getByRole('button', { name: 'Лінія' }));
@@ -81,7 +90,11 @@ describe('CanvasToolPalette', () => {
         renderPalette(edit('select', ['overlay']));
 
         expect(
-            (screen.getByRole('button', { name: 'Накладка' }) as HTMLButtonElement).disabled
+            (
+                screen.getByRole('button', {
+                    name: 'Накладка',
+                }) as HTMLButtonElement
+            ).disabled
         ).toBe(true);
     });
 
@@ -89,6 +102,41 @@ describe('CanvasToolPalette', () => {
         renderPalette(edit('select'));
 
         expect(screen.getAllByRole('button')).toHaveLength(12);
+    });
+
+    it('is one framed column with tools in group order and visible hotkeys', () => {
+        renderPalette(edit('select'));
+
+        const bar = screen.getByRole('toolbar');
+
+        expect(bar.className).toContain('hud-frame-panel');
+        expect(bar.className).toContain('hud-tool-col-v');
+        expect(bar.children).toHaveLength(5);
+        expect(
+            screen
+                .getAllByRole('button')
+                .map((b) => b.getAttribute('aria-label'))
+        ).toEqual([
+            ...(
+                [
+                    'select',
+                    'pen',
+                    'line',
+                    'arrow',
+                    'rect',
+                    'ellipse',
+                    'text',
+                    'eraser',
+                    'overlay',
+                    'zoneEffect',
+                    'zoneReveal',
+                ] as const
+            ).map((id) => NAMES[id]),
+            'Анімація',
+        ]);
+        expect(
+            screen.getByRole('button', { name: NAMES.pen }).textContent
+        ).toBe(CANVAS_TOOL_KEYS.pen.replace('Key', ''));
     });
 
     it('the Animation tile toggles and shows its hotkey', async () => {
@@ -108,7 +156,9 @@ describe('CanvasToolPalette', () => {
 
         await screen.findAllByText(/Анімація/);
 
-        expect([...document.querySelectorAll('kbd')].map((k) => k.textContent)).toContain('M');
+        expect(
+            [...document.querySelectorAll('kbd')].map((k) => k.textContent)
+        ).toContain('M');
     });
 
     it('disables the Animation tile with a hint under reduced motion', async () => {
@@ -120,6 +170,8 @@ describe('CanvasToolPalette', () => {
 
         fireEvent.focus(tile);
 
-        expect((await screen.findAllByText(/зменшення руху/)).length).toBeGreaterThan(0);
+        expect(
+            (await screen.findAllByText(/зменшення руху/)).length
+        ).toBeGreaterThan(0);
     });
 });

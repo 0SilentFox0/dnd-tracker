@@ -31,7 +31,7 @@ export interface HudTab<T extends string = string> {
 export interface HudTabsStyles {
     content?: string;
     trigger?: string;
-    variant?: 'default' | 'sheet' | 'rail' | 'panel';
+    variant?: 'default' | 'sheet' | 'rail' | 'panel' | 'line';
     rail?: { from?: 'lg' | 'xl'; mobile?: 'row' | 'list' };
 }
 
@@ -42,6 +42,9 @@ const RAIL_QUERY = {
 
 const RAIL_TRIGGER =
     'h-10 justify-start rounded-lg border-transparent px-3 text-left hover:bg-hud-raised data-[state=active]:border-transparent data-[state=active]:bg-transparent data-[state=active]:text-hud-ink data-[state=active]:shadow-[inset_2px_0_0_var(--hud-accent)]';
+
+const LINE_TRIGGER =
+    'h-9 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0.5 data-[state=active]:border-hud-accent data-[state=active]:bg-transparent data-[state=active]:text-hud-ink';
 
 const Badge = ({ children }: { children: ReactNode }) => (
     <span className="ml-1.5 text-xs text-hud-soft tabular-nums">
@@ -74,6 +77,8 @@ export function HudTabs<T extends string>({
 
     const panel = styles.variant === 'panel';
 
+    const line = styles.variant === 'line';
+
     const mounted = keepMounted || panel;
 
     const railFrom = styles.rail?.from ?? 'xl';
@@ -101,7 +106,11 @@ export function HudTabs<T extends string>({
 
         const pad = 24;
 
-        const over = active.offsetLeft + active.offsetWidth + pad - (el.scrollLeft + el.clientWidth);
+        const over =
+            active.offsetLeft +
+            active.offsetWidth +
+            pad -
+            (el.scrollLeft + el.clientWidth);
 
         const under = el.scrollLeft - (active.offsetLeft - pad);
 
@@ -194,10 +203,12 @@ export function HudTabs<T extends string>({
             ) : (
                 <div
                     className={cn(
-                        'sticky z-20',
-                        sheet
-                            ? 'top-[calc(var(--shell-header-h)/var(--sheet-zoom,1)+var(--sheet-actions-h,0px))] border-b border-hud-rule bg-hud-page px-4 py-2'
-                            : 'top-[env(safe-area-inset-top,0px)] border-b border-hud-rule bg-hud-page/[.97]'
+                        line ? 'border-b border-hud-rule' : 'sticky z-20',
+                        line
+                            ? null
+                            : sheet
+                              ? 'top-[calc(var(--shell-header-h)/var(--sheet-zoom,1)+var(--sheet-actions-h,0px))] border-b border-hud-rule bg-hud-page px-4 py-2'
+                              : 'top-[env(safe-area-inset-top,0px)] border-b border-hud-rule bg-hud-page/[.97]'
                     )}
                 >
                     {header}
@@ -209,13 +220,25 @@ export function HudTabs<T extends string>({
                             invalidLabel={t('ui.hasErrors')}
                         />
                     ) : (
-                        <TabsList ref={list} className="hud-scroll-x flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none bg-transparent [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)] p-1.5 md:flex-wrap md:overflow-x-visible md:[mask-image:none]">
+                        <TabsList
+                            ref={list}
+                            className={cn(
+                                'hud-scroll-x flex h-auto w-full justify-start overflow-x-auto rounded-none bg-transparent',
+                                line
+                                    ? 'gap-5 p-0'
+                                    : 'gap-1 [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)] p-1.5 md:flex-wrap md:overflow-x-visible md:[mask-image:none]'
+                            )}
+                        >
                             {shown.map((tab) => (
                                 <TabsTrigger
                                     key={tab.id}
                                     value={tab.id}
                                     className={cn(
-                                        'hud-sc h-10 min-w-fit flex-1 shrink-0 px-2.5 text-base text-hud-muted',
+                                        'hud-sc min-w-fit text-base text-hud-muted',
+                                        line
+                                            ? LINE_TRIGGER
+                                            : 'h-10 flex-1 px-2.5',
+                                        'shrink-0',
                                         styles.trigger
                                     )}
                                 >
@@ -253,7 +276,9 @@ export function HudTabs<T extends string>({
                         className={cn(
                             rail || panel
                                 ? 'mt-0 py-1'
-                                : 'mt-0 px-4 py-3 [.hud-form-wide_&]:max-sm:px-0',
+                                : line
+                                  ? 'mt-0 py-3'
+                                  : 'mt-0 px-4 py-3 [.hud-form-wide_&]:max-sm:px-0',
                             sheet && 'motion-panel',
                             mounted && 'data-[state=inactive]:hidden',
                             styles.content

@@ -16,7 +16,7 @@ export function ShowNowPlaying() {
 
     if (!track) return null;
 
-    const playing = !!state.playing;
+    const playing = !!state?.playing;
 
     return (
         <div

@@ -39,5 +39,4 @@ export {
     ZoneEllipseIcon,
     ZonePolyIcon,
     ZoneRectIcon,
-    ZoneRevealToolIcon,
 } from './ZoneIcons';
