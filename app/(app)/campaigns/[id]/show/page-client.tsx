@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import '@/components/hud/tool/hud-tool.css';
 import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
 import { PlayerStageChrome } from '@/components/show/stage/chrome/PlayerStageChrome';
 import { LiveInkSurface } from '@/components/show/stage/live/LiveInkSurface';

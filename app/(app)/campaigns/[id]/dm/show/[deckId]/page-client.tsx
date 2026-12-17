@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Images } from 'lucide-react';
 
+import '@/components/hud/tool/hud-tool.css';
 import { ToastHost } from '@/components/common/shell/ToastHost';
 import { EmptyState } from '@/components/common/states';
 import { HudPage } from '@/components/hud/page';
