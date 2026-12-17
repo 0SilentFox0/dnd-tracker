@@ -188,7 +188,6 @@
     "open": "Console",
     "hide": "Hide console",
     "show": "Show console",
-    "keys": "<kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>B</kbd> cover · <kbd>H</kbd> clean mode · <kbd>P</kbd> player view",
     "notes": "DM notes",
     "hidden": "Hidden"
   },

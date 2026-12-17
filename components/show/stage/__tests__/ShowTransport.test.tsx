@@ -46,7 +46,7 @@ const stubCoarse = (coarse: boolean) =>
             }) as unknown as MediaQueryList
     );
 
-const setup = (size?: 'sm' | 'lg') => {
+const setup = (size?: 'sm' | 'md' | 'lg') => {
     const control = { send: vi.fn(), pending: false } as unknown as ShowControl;
 
     renderWithConfirm(
@@ -62,18 +62,21 @@ const setup = (size?: 'sm' | 'lg') => {
 };
 
 describe('ShowTransport', () => {
-    it('lg: visible Next label, pressed curtain, End asks to confirm', async () => {
+    it('lg: framed Next CTA, curtain tile reflects show.curtain, End asks to confirm', async () => {
         stubCoarse(false);
 
         const control = setup('lg');
 
         expect(screen.getByText('transport.nextLabel')).toBeTruthy();
         expect(
+            screen.getByRole('button', { name: 'transport.next' }).className
+        ).toContain('hud-frame-next');
+        expect(
             screen
                 .getByRole('button', { name: 'transport.curtain' })
                 .getAttribute('aria-pressed')
         ).toBe('true');
-        expect(screen.getByText('rail.keys')).toBeTruthy();
+        expect(screen.queryByText('rail.keys')).toBeNull();
 
         fireEvent.click(screen.getByRole('button', { name: 'transport.end' }));
         fireEvent.click(
@@ -87,11 +90,40 @@ describe('ShowTransport', () => {
         );
     });
 
-    it('lg: no keys hint on a coarse pointer', () => {
-        stubCoarse(true);
-        setup('lg');
+    it('lg: the curtain tile is not pressed when the curtain is off', () => {
+        stubCoarse(false);
 
-        expect(screen.queryByText('rail.keys')).toBeNull();
+        const control = { send: vi.fn(), pending: false } as unknown as ShowControl;
+
+        renderWithConfirm(
+            <ShowTransport
+                campaignId="c1"
+                show={{ ...show, curtain: false }}
+                control={control}
+                size="lg"
+            />
+        );
+
+        const curtain = screen.getByRole('button', { name: 'transport.curtain' });
+
+        expect(curtain.getAttribute('aria-pressed')).toBe('false');
+        expect(curtain.className).not.toContain('hud-frame-lit');
+
+        fireEvent.click(curtain);
+
+        expect(control.send).toHaveBeenCalledWith({ action: 'curtain' });
+    });
+
+    it('md: tile transport without the Next text, next sends', () => {
+        stubCoarse(true);
+
+        const control = setup('md');
+
+        expect(screen.queryByText('transport.nextLabel')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: 'transport.next' }));
+
+        expect(control.send).toHaveBeenCalledWith({ action: 'next' });
     });
 
     it('default size has no visible Next text', () => {
@@ -99,6 +131,5 @@ describe('ShowTransport', () => {
         setup();
 
         expect(screen.queryByText('transport.nextLabel')).toBeNull();
-        expect(screen.queryByText('rail.keys')).toBeNull();
     });
 });

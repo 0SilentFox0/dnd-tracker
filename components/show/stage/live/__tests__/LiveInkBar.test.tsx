@@ -47,7 +47,7 @@ describe('LiveInkBar', () => {
     });
 
     it('picks colours', () => {
-        const bar = setup();
+        const bar = setup({ mode: 'marker' });
 
         fireEvent.click(btn('colors.azure'));
 
@@ -69,9 +69,38 @@ describe('LiveInkBar', () => {
     });
 
     it('disables every tool when unavailable', () => {
-        setup({ available: false });
+        setup({ available: false, mode: 'marker' });
 
         for (const n of ['laser.name', 'marker.name', 'colors.ember', 'clear.name'])
             expect(btn(n).disabled).toBe(true);
+    });
+
+    it('swatches show only while the marker is active', () => {
+        setup();
+
+        expect(screen.queryByRole('button', { name: 'colors.gold' })).toBeNull();
+        cleanup();
+
+        setup({ mode: 'laser' });
+
+        expect(screen.queryByRole('button', { name: 'colors.gold' })).toBeNull();
+        cleanup();
+
+        setup({ mode: 'marker' });
+
+        expect(
+            document.querySelectorAll('[data-ink-swatches] button')
+        ).toHaveLength(3);
+    });
+
+    it('is a framed toolbar with hotkeys on the tool tiles', () => {
+        setup();
+
+        const toolbar = screen.getByRole('toolbar', { name: 'label' });
+
+        expect(toolbar.className).toContain('hud-frame-panel');
+        expect(btn('laser.name').textContent).toContain('L');
+        expect(btn('marker.name').textContent).toContain('M');
+        expect(btn('clear.name').textContent).toContain('X');
     });
 });

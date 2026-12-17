@@ -101,6 +101,19 @@ describe('ShowControlBar', () => {
 
         setup(at('s1'), { live, compact: true });
 
+        expect(screen.queryByTestId('ink-bar')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: 'label' }));
+
         expect(screen.getByTestId('ink-bar')).toBeTruthy();
+    });
+
+    it('wide bar is one framed row', () => {
+        setup(at('s1'));
+
+        const bar = document.querySelector('[data-show-console]')!;
+
+        expect(bar.className).toContain('hud-frame-panel');
+        expect(bar.className).toContain('h-[7.5rem]');
     });
 });
