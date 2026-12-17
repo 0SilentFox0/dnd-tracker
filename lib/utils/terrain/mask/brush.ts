@@ -32,6 +32,8 @@ export function paintDab(
 
     const ch = materialIndex & 3;
 
+    const channels = set.data.length * 4;
+
     const x0 = Math.max(0, Math.floor(dab.x - radius));
 
     const y0 = Math.max(0, Math.floor(dab.y - radius));
@@ -66,12 +68,24 @@ export function paintDab(
                 continue;
             }
 
-            const i = (y * set.w + x) * 4 + ch;
+            const px = (y * set.w + x) * 4;
 
-            mask[i] =
-                mode === 'paint'
-                    ? Math.max(mask[i], amount)
-                    : Math.max(0, mask[i] - amount);
+            const i = px + ch;
+
+            if (mode === 'paint') {
+                mask[i] = Math.max(mask[i], amount);
+
+                // painting makes this material visible: lower the layers drawn above it
+                for (let j = materialIndex + 1; j < channels; j++) {
+                    const above = set.data[j >> 2];
+
+                    const k = px + (j & 3);
+
+                    above[k] = Math.max(0, above[k] - amount);
+                }
+            } else {
+                mask[i] = Math.max(0, mask[i] - amount);
+            }
         }
     }
 

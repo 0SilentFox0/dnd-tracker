@@ -28,7 +28,7 @@ describe('paintDab', () => {
         expect(readCoverage(set, 0, 32 + 9, 32)).toBeLessThan(mid);
     });
 
-    it('touches only the material channel', () => {
+    it('leaves lower channels untouched', () => {
         const set = createMaskSet(64, 64, 6);
 
         paintDab(set, 5, dab, 'paint');
@@ -36,6 +36,28 @@ describe('paintDab', () => {
         expect(readCoverage(set, 4, 32, 32)).toBe(0);
         expect(readCoverage(set, 1, 32, 32)).toBe(0);
         expect(set.data[0].every((v) => v === 0)).toBe(true);
+    });
+
+    it('painting lower z over higher makes lower dominant', () => {
+        const set = createMaskSet(64, 64, 1);
+
+        paintDab(set, 1, dab, 'paint');
+        paintDab(set, 2, dab, 'paint');
+        paintDab(set, 1, dab, 'paint');
+
+        expect(readCoverage(set, 1, 32, 32)).toBe(255);
+        expect(readCoverage(set, 2, 32, 32)).toBe(0);
+        expect(readCoverage(set, 0, 32, 32)).toBe(0);
+    });
+
+    it('keeps the lower layer as underlay at soft edges', () => {
+        const set = createMaskSet(64, 64, 1);
+
+        paintDab(set, 0, dab, 'paint');
+        paintDab(set, 1, { ...dab, softness: 1 }, 'paint');
+
+        expect(readCoverage(set, 0, 32 + 5, 32)).toBe(255);
+        expect(readCoverage(set, 1, 32 + 5, 32)).toBeGreaterThan(0);
     });
 
     it('clips at the canvas edge', () => {
