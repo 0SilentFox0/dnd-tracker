@@ -25,6 +25,7 @@ import {
     TILE_PROPERTIES,
 } from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
+import { isRecord } from '@/lib/utils/common/is-record';
 import { parseRulesCached } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAudioState } from '@/types/audio';
@@ -155,6 +156,20 @@ async function loadCampaignRules(
     return row?.campaign.rules;
 }
 
+// Snapshots taken before rules.system existed have none; borrow the campaign's.
+async function withLegacySystem(
+    stored: unknown,
+    campaignRules: () => Promise<unknown>
+): Promise<unknown> {
+    if (!isRecord(stored) || stored.system !== undefined) return stored;
+
+    const campaign = await campaignRules();
+
+    return isRecord(campaign) && campaign.system !== undefined
+        ? { ...stored, system: campaign.system }
+        : stored;
+}
+
 async function effectiveMapOf(
     base: BattleMapConfig | null,
     ref: BattleMapRef | null,
@@ -282,7 +297,7 @@ export async function loadBattle(
 
     const [rawRules, withSnap, map] = await Promise.all([
         row.status !== BattleStatus.PREPARED && row.rules
-            ? row.rules
+            ? withLegacySystem(row.rules, () => loadCampaignRules(db, args))
             : loadCampaignRules(db, args),
         withSnapshots(db, row.battleParticipants),
         effectiveMapOf(stored, mapRef, mapState),
