@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
+import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
 import { terrainSaveSchema } from '@/lib/schemas/terrain';

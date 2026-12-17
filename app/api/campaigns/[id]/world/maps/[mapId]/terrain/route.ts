@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { terrainSaveSchema } from '@/lib/schemas/terrain';
 import { getTerrain, saveTerrain } from '@/lib/server/terrain/art-service';
