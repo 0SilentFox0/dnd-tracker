@@ -307,6 +307,10 @@ export function useTerrainEditor({
             write(area, fn, masks) {
                 const touched = masks ?? maskSet.data.map((_, i) => i);
 
+                while (maskSet.data.length <= Math.max(-1, ...touched)) {
+                    maskSet.data.push(new Uint8ClampedArray(maskSet.w * maskSet.h * 4));
+                }
+
                 for (const entry of snapshotTiles(maskSet, area, touched)) {
                     const key = tileKey(entry);
 

@@ -192,4 +192,21 @@ describe('useTerrainEditor', () => {
         expect(hook.result.current.api.ensureMaterial('m3')).toBe(3);
         expect(hook.result.current.sceneDraft.materials).toHaveLength(16);
     });
+
+    it('beginMaskEdit grows the mask set for a higher mask index', () => {
+        const { hook, masks } = setup();
+
+        act(() => {
+            const edit = hook.result.current.api.beginMaskEdit();
+
+            edit.write({ x0: 0, y0: 0, x1: 4, y1: 4 }, (set) => {
+                set.data[3][0] = 9;
+            }, [3]);
+            edit.commit();
+        });
+
+        expect(masks.data).toHaveLength(4);
+        expect(masks.data[3][0]).toBe(9);
+        expect(hook.result.current.dirtyMasks.has(3)).toBe(true);
+    });
 });
