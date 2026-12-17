@@ -5,8 +5,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlayerStageChrome } from '../PlayerStageChrome';
 
 vi.mock('@/components/audio/AudioDock', () => ({
-    AudioDock: () => <div data-testid="audio-dock" />,
+    AudioDock: ({ placement }: { placement: string }) => (
+        <div data-testid={`audio-dock-${placement}`} />
+    ),
 }));
+
+const audio = vi.hoisted(() => ({
+    value: {
+        state: null as { track: object } | null,
+        sound: { unlocked: false, unlock: () => undefined, failed: false },
+    },
+}));
+
+vi.mock('@/lib/hooks/audio', () => ({ usePlayerAudio: () => audio.value }));
+
+vi.mock('@/lib/hooks/soundboard', () => ({ unlockSoundboard: () => undefined }));
 
 vi.mock('@/components/dice/DiceRoller', () => ({
     DiceRoller: ({ onActiveChange }: { onActiveChange?: (a: boolean) => void }) => (
@@ -25,12 +38,15 @@ const playerView = { enabled: false, toggle: vi.fn() };
 
 const onIdleChange = vi.fn();
 
-const mount = (isDM: boolean, enabled = false) =>
+const hostMode = { mode: 'host' as const, toggle: vi.fn() };
+
+const mount = (isDM: boolean, enabled = false, wide = true) =>
     render(
         <PlayerStageChrome
             campaignId="c1"
             isDM={isDM}
             playerView={{ ...playerView, enabled }}
+            hostMode={wide ? hostMode : undefined}
             onIdleChange={onIdleChange}
         />
     );
@@ -40,6 +56,8 @@ const chrome = () => document.querySelector('[data-show-chrome]')!;
 beforeEach(() => {
     vi.useFakeTimers();
     onIdleChange.mockClear();
+    audio.value.state = null;
+    audio.value.sound.unlocked = false;
 });
 
 afterEach(() => {
@@ -50,13 +68,14 @@ afterEach(() => {
 const idle = () => act(() => void vi.advanceTimersByTime(3000));
 
 describe('PlayerStageChrome', () => {
-    it('player sees exit link, badge and dice', () => {
+    it('player sees exit tile, the sound bar once and dice, no badge', () => {
         mount(false);
 
         expect(
             screen.getByRole('link', { name: 'show.exit' }).getAttribute('href')
         ).toBe('/campaigns/c1');
-        expect(screen.getByText('show.modeBadge')).toBeTruthy();
+        expect(screen.getAllByTestId('audio-dock-bar')).toHaveLength(1);
+        expect(screen.queryByText('show.modeBadge')).toBeNull();
         expect(screen.getByTestId('dice-roller')).toBeTruthy();
         expect(screen.queryByRole('button', { name: /playerView/ })).toBeNull();
     });
@@ -69,6 +88,52 @@ describe('PlayerStageChrome', () => {
         ).toBeTruthy();
         expect(screen.queryByTestId('dice-roller')).toBeNull();
         expect(screen.queryByRole('link')).toBeNull();
+    });
+
+    it('DM gets no visible music dock, only the hidden YouTube host', () => {
+        mount(true);
+
+        expect(screen.queryByTestId('audio-dock-bar')).toBeNull();
+        expect(screen.queryByTestId('audio-dock-corner')).toBeNull();
+        expect(screen.getByTestId('audio-dock-hidden')).toBeTruthy();
+    });
+
+    it('DM rail toggle shows only when wide', () => {
+        mount(true);
+
+        expect(screen.getByRole('button', { name: 'show.rail.hide' })).toBeTruthy();
+
+        cleanup();
+        mount(true, false, false);
+
+        expect(screen.queryByRole('button', { name: 'show.rail.hide' })).toBeNull();
+    });
+
+    it('both chrome groups are framed strips of the same height', () => {
+        mount(false);
+
+        const strips = chrome().querySelectorAll('.hud-frame-panel');
+
+        expect(strips).toHaveLength(2);
+        strips.forEach((s) => expect(s.className).toContain('h-11'));
+    });
+
+    it('locked sound with a track keeps a sound tile while the chrome is idle', () => {
+        audio.value.state = { track: {} };
+        mount(false);
+        idle();
+
+        expect(chrome().getAttribute('data-hidden')).toBe('true');
+        expect(
+            document.querySelector('[data-show-sound-hint]')?.textContent
+        ).toBe('music.player.unlock');
+
+        audio.value.sound.unlocked = true;
+        cleanup();
+        mount(false);
+        idle();
+
+        expect(document.querySelector('[data-show-sound-hint]')).toBeNull();
     });
 
     it('player chrome hides after idle and returns on activity', () => {

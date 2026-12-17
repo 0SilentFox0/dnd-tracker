@@ -3,20 +3,35 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { LogOut, PanelRight, PanelRightClose, Presentation } from 'lucide-react';
+import { LogOut, PanelRight, PanelRightClose } from 'lucide-react';
 
 import './stage-chrome.css';
 import { AudioDock } from '@/components/audio/AudioDock';
+import { UnlockSoundButton } from '@/components/audio/UnlockSoundButton';
 import { PlayerViewToggle } from '@/components/common/shell/PlayerViewToggle';
 import { DiceRoller } from '@/components/dice/DiceRoller';
-import { HudIconButton } from '@/components/hud';
-import { HudPill } from '@/components/hud/page';
+import { HUD_FRAME_LIT, HUD_FRAME_PANEL } from '@/components/hud';
+import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { FullscreenButton } from '@/components/show/stage/FullscreenButton';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { usePlayerAudio } from '@/lib/hooks/audio';
 import { useIdle } from '@/lib/hooks/common';
 import type { ShowHostMode } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 
 const IDLE_MS = 3000;
+
+const STRIP = cn(
+    HUD_FRAME_PANEL,
+    'flex h-11 min-w-0 items-center gap-0.5 px-1 [--hud-cell:36px] max-sm:[--hud-cell:40px]'
+);
+
+const TILE = 'hud-tool-cell text-hud-ink';
 
 const isKeyboardFocus = (el: EventTarget) => {
     try {
@@ -36,10 +51,13 @@ export function PlayerStageChrome({
     campaignId: string;
     isDM: boolean;
     playerView: { enabled: boolean; toggle: () => void };
+    // omitted on narrow screens, where the console is a sheet
     hostMode?: { mode: ShowHostMode; toggle: () => void };
     onIdleChange?: (idle: boolean) => void;
 }) {
     const t = useTranslations('show');
+
+    const { state, sound } = usePlayerAudio();
 
     const [focused, setFocused] = useState(false);
 
@@ -57,7 +75,12 @@ export function PlayerStageChrome({
         return () => onIdleChange?.(false);
     }, [hidden, onIdleChange]);
 
-    const group = hidden ? 'pointer-events-none' : 'pointer-events-auto';
+    const group = cn(
+        'transition-opacity duration-300 motion-reduce:transition-none',
+        hidden ? 'pointer-events-none opacity-0' : 'pointer-events-auto'
+    );
+
+    const muted = !effectiveDM && !!state?.track && !sound.unlocked;
 
     return (
         <div
@@ -65,10 +88,7 @@ export function PlayerStageChrome({
             data-hidden={hidden || undefined}
             onFocus={(e) => setFocused(isKeyboardFocus(e.target))}
             onBlur={() => setFocused(false)}
-            className={cn(
-                'pointer-events-none absolute inset-x-3 top-3 z-20 flex items-start justify-between gap-2 transition-opacity duration-300 motion-reduce:transition-none',
-                hidden && 'opacity-0'
-            )}
+            className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-start justify-between gap-2"
         >
             {hidden && (
                 <div
@@ -76,41 +96,73 @@ export function PlayerStageChrome({
                     className="pointer-events-auto absolute -inset-3"
                 />
             )}
-            <div className={cn(group, 'flex items-center gap-2')}>
-                <AudioDock placement="corner" />
+            {effectiveDM ? (
+                // music UI lives in the rail; this only keeps a YouTube track playing
+                <AudioDock placement="hidden" />
+            ) : (
+                (!isDM || !!state?.track) && (
+                <div className={cn(group, STRIP)}>
+                    {!isDM && (
+                        <>
+                            <TooltipProvider delayDuration={280}>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Link
+                                            href={`/campaigns/${campaignId}`}
+                                            aria-label={t('exit')}
+                                            className={TILE}
+                                        >
+                                            <LogOut aria-hidden />
+                                        </Link>
+                                    </TooltipTrigger>
+                                    <TooltipContent>{t('exit')}</TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                            <span
+                                aria-hidden
+                                className="mx-0.5 h-6 w-px shrink-0 bg-hud-rule"
+                            />
+                        </>
+                    )}
+                    <AudioDock placement="bar" />
+                </div>
+                )
+            )}
+            {hidden && muted && (
+                <div
+                    data-show-sound-hint
+                    className="pointer-events-auto absolute top-0 left-0 opacity-60"
+                >
+                    <UnlockSoundButton
+                        className="size-9 px-0"
+                        labelClassName="sr-only"
+                    />
+                </div>
+            )}
+            <div className={cn(group, STRIP, 'ml-auto')}>
                 {!isDM && (
-                    <>
-                        <HudPill tone="accent" icon={<Presentation />} className="h-8">
-                            {t('modeBadge')}
-                        </HudPill>
-                        <Link
-                            href={`/campaigns/${campaignId}`}
-                            className="hud-body ds-interactive inline-flex h-8 items-center gap-1 rounded-lg border border-hud-rule bg-hud-panel px-3 text-sm font-semibold text-hud-ink hover:bg-hud-panel-2"
-                        >
-                            <LogOut className="size-4" />
-                            {t('exit')}
-                        </Link>
-                    </>
+                    <DiceRoller
+                        onActiveChange={setDiceActive}
+                        triggerClassName={TILE}
+                    />
                 )}
-            </div>
-            <div className={cn(group, 'flex gap-2')}>
-                {!isDM && <DiceRoller onActiveChange={setDiceActive} />}
                 {effectiveDM && hostMode && (
-                    <HudIconButton
-                        aria-label={
+                    <HudToolTile
+                        compact
+                        icon={
                             hostMode.mode === 'host'
-                                ? t('rail.hide')
-                                : t('rail.show')
+                                ? PanelRightClose
+                                : PanelRight
                         }
+                        label={{
+                            name:
+                                hostMode.mode === 'host'
+                                    ? t('rail.hide')
+                                    : t('rail.show'),
+                            hotkey: 'H',
+                        }}
                         onClick={hostMode.toggle}
-                        className="rounded-lg border border-hud-rule bg-hud-panel"
-                    >
-                        {hostMode.mode === 'host' ? (
-                            <PanelRightClose />
-                        ) : (
-                            <PanelRight />
-                        )}
-                    </HudIconButton>
+                    />
                 )}
                 {isDM && (
                     <PlayerViewToggle
@@ -120,10 +172,13 @@ export function PlayerStageChrome({
                             on: t('playerView.on'),
                             off: t('playerView.off'),
                         }}
-                        className="rounded-lg border border-hud-rule bg-hud-panel"
+                        className={cn(
+                            'hud-tool-cell',
+                            playerView.enabled && HUD_FRAME_LIT
+                        )}
                     />
                 )}
-                <FullscreenButton />
+                <FullscreenButton className={TILE} />
             </div>
         </div>
     );

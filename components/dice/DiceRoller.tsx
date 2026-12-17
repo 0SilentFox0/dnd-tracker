@@ -21,8 +21,10 @@ const stepClass =
 
 export function DiceRoller({
     onActiveChange,
+    triggerClassName,
 }: {
     onActiveChange?: (active: boolean) => void;
+    triggerClassName?: string;
 }) {
     const t = useTranslations('common.dice');
 
@@ -61,7 +63,11 @@ export function DiceRoller({
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
                 aria-label={t('open')}
-                className="flex size-9 items-center justify-center rounded-full border border-hud-rule bg-hud-panel text-hud-bone hover:bg-hud-panel-2"
+                title={t('open')}
+                className={
+                    triggerClassName ??
+                    'flex size-9 items-center justify-center rounded-full border border-hud-rule bg-hud-panel text-hud-bone hover:bg-hud-panel-2'
+                }
             >
                 <Dices className="size-4" />
             </HudButton>

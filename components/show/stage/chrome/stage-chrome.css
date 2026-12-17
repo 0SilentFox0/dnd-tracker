@@ -4,7 +4,7 @@ html:has([data-immersive-stage]) [data-bottom-bar] {
   display: none;
 }
 html:has([data-immersive-stage]) body {
-  --app-header-h: 0px;
+  --shell-header-h: 0px;
 }
 html:has([data-immersive-stage]) [data-rail-bar] {
   --rail-bottom-active: 0px;

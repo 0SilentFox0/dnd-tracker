@@ -201,7 +201,11 @@ export function SlideFace({
                 />
             )}
             {caption && (
-                <SlideCaption slide={slide} animated={variant === 'stage'} />
+                <SlideCaption
+                    slide={slide}
+                    animated={variant === 'stage'}
+                    variant={variant}
+                />
             )}
         </>
     );

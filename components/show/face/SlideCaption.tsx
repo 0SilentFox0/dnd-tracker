@@ -5,7 +5,7 @@ import type { Slide } from '@/types/show';
 
 const POS = {
     bottom: 'bottom-0 pt-16 pb-8',
-    top: 'top-0 pt-8 pb-16',
+    top: 'top-0 pb-16',
     center: 'inset-y-0 flex flex-col justify-center',
 };
 
@@ -18,9 +18,11 @@ const ALIGN = {
 export function SlideCaption({
     slide,
     animated = true,
+    variant = 'stage',
 }: {
     slide: Slide;
     animated?: boolean;
+    variant?: 'stage' | 'canvas';
 }) {
     if (slide.kind === 'text' || !slide.imageUrl || (!slide.title && !slide.caption))
         return null;
@@ -34,6 +36,8 @@ export function SlideCaption({
             className={cn(
                 'show-caption pointer-events-none absolute inset-x-0 px-6',
                 POS[style.pos],
+                // the stage chrome strips sit over the top edge
+                style.pos === 'top' && (variant === 'stage' ? 'pt-16' : 'pt-8'),
                 align.text,
                 style.pos !== 'bottom' && `show-caption--${style.pos}`,
                 !style.scrim && 'show-caption--plain',

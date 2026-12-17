@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 const TOOLTIP_DELAY_MS = 280;
 
 export interface HudToolTileProps {
-    label: { name: string; hint: string; hotkey?: string };
+    label: { name: string; hint?: string; hotkey?: string };
     icon: PaletteIcon;
     onClick(): void;
     state?: {
@@ -103,7 +103,7 @@ export function HudToolTile({
                     )}
                 </TooltipTrigger>
                 <TooltipContent>
-                    {compact ? `${name} — ${hint}` : hint}
+                    {compact && hint ? `${name} — ${hint}` : (hint ?? name)}
                     {hotkey && (
                         <kbd className="ml-2 rounded-sm border border-white/25 px-1.5 text-xs">
                             {hotkey}

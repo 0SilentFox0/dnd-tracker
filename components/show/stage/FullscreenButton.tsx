@@ -20,8 +20,10 @@ const readOnServer = () => false;
 
 export function FullscreenButton({
     target,
+    className,
 }: {
     target?: () => HTMLElement;
+    className?: string;
 }) {
     const t = useTranslations('show');
 
@@ -47,7 +49,11 @@ export function FullscreenButton({
             type="button"
             onClick={toggle}
             aria-label={active ? t('fullscreen.exit') : t('fullscreen.enter')}
-            className="flex size-9 items-center justify-center rounded-lg border border-hud-rule bg-hud-panel text-hud-ink hover:bg-hud-panel-2"
+            title={active ? t('fullscreen.exit') : t('fullscreen.enter')}
+            className={
+                className ??
+                'flex size-9 items-center justify-center rounded-lg border border-hud-rule bg-hud-panel text-hud-ink hover:bg-hud-panel-2'
+            }
         >
             <Icon className="size-4" />
         </HudButton>

@@ -69,8 +69,18 @@ vi.mock('@/components/audio/AudioPlayerProvider', () => ({
     ),
 }));
 
+vi.mock('@/lib/hooks/audio', async (orig) => ({
+    ...(await orig<object>()),
+    usePlayerAudio: () => ({
+        state: { track: { title: 'Track' } },
+        sound: { unlocked: true, unlock: () => undefined, failed: false },
+    }),
+}));
+
 vi.mock('@/components/audio/AudioDock', () => ({
-    AudioDock: () => <div data-testid="audio-dock" />,
+    AudioDock: (p: { placement: string }) => (
+        <div data-testid={p.placement === 'hidden' ? 'yt-host' : 'audio-dock'} />
+    ),
 }));
 
 vi.mock('@/components/dice/DiceRoller', () => ({
@@ -156,6 +166,20 @@ describe('ShowPageClient host console', () => {
         expect(container.querySelector('aside[data-show-console]')).toBeTruthy();
         expect(screen.getByTestId('rail-rail')).toBeTruthy();
         expect(screen.getByTestId('control-bar').dataset.compact).toBe('false');
+        expect(screen.queryByTestId('audio-dock')).toBeNull();
+    });
+
+    it('layout fills the viewport under the shell header, aside is a framed panel', () => {
+        const { container } = mount();
+
+        const layout = container.querySelector('[data-show-layout]')!;
+
+        expect(layout.className).toContain('--shell-header-h');
+        expect(layout.className).not.toContain('--app-header-h');
+        expect(layout.className).toContain('grid-rows-[minmax(0,1fr)]');
+        expect(container.querySelector('aside')!.className).toContain(
+            'hud-frame-panel'
+        );
     });
 
     it('narrow DM: compact bar, the console button opens the sheet', () => {

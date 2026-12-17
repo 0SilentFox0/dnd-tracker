@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import '@/components/hud/tool/hud-tool.css';
 import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
+import { HUD_FRAME_PANEL } from '@/components/hud';
 import { PlayerStageChrome } from '@/components/show/stage/chrome/PlayerStageChrome';
 import { LiveInkSurface } from '@/components/show/stage/live/LiveInkSurface';
 import { ShowControlBar } from '@/components/show/stage/rail/ShowControlBar';
@@ -108,18 +109,24 @@ export function ShowPageClient({
                 className={cn(
                     immersive
                         ? 'flex min-h-0 flex-1 flex-col'
-                        : 'min-h-[calc(100dvh-var(--app-header-h)-var(--rail-bottom-active,0px))]',
-                    !immersive &&
-                        'grid grid-cols-[minmax(0,1fr)] transition-[grid-template-columns] duration-200 motion-reduce:transition-none',
+                        : 'grid h-[calc(100dvh-var(--shell-header-h)-var(--rail-bottom-active,0px))] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-3 p-3 transition-[grid-template-columns] duration-200 motion-reduce:transition-none',
                     railOn &&
                         'grid-cols-[minmax(0,1fr)_380px] min-[1600px]:grid-cols-[minmax(0,1fr)_420px] min-[2200px]:grid-cols-[minmax(0,1fr)_480px]'
                 )}
             >
-                <div className="flex min-w-0 flex-col">
+                <div
+                    className={cn(
+                        'flex min-h-0 min-w-0 flex-col',
+                        immersive ? 'flex-1' : 'gap-3'
+                    )}
+                >
                     <div
                         data-show-stage-host
                         data-idle={chromeIdle || undefined}
-                        className="relative min-h-[60dvh] flex-1 bg-[var(--palette-art-shadow)]"
+                        className={cn(
+                            'relative min-h-0 flex-1 overflow-hidden bg-black',
+                            !immersive && 'rounded-lg max-lg:min-h-[50dvh]'
+                        )}
                     >
                         <ShowStage
                             show={show}
@@ -140,7 +147,7 @@ export function ShowPageClient({
                             campaignId={campaignId}
                             isDM={isDM}
                             playerView={playerView}
-                            hostMode={hostMode}
+                            hostMode={wide ? hostMode : undefined}
                             onIdleChange={setChromeIdle}
                         />
                     </div>
@@ -158,15 +165,20 @@ export function ShowPageClient({
                 {railOn && (
                     <aside
                         data-show-console
-                        className="ds-panel sticky top-[var(--app-header-h)] max-h-[calc(100dvh-var(--app-header-h))] self-start overflow-y-auto rounded-xl p-3"
+                        className={cn(
+                            HUD_FRAME_PANEL,
+                            'flex min-h-0 flex-col self-stretch'
+                        )}
                     >
-                        <ShowControlRail
-                            campaignId={campaignId}
-                            show={show}
-                            control={control}
-                            layout="rail"
-                            live={desk.panel}
-                        />
+                        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                            <ShowControlRail
+                                campaignId={campaignId}
+                                show={show}
+                                control={control}
+                                layout="rail"
+                                live={desk.panel}
+                            />
+                        </div>
                     </aside>
                 )}
                 {consoleOn && !wide && (

@@ -11,7 +11,7 @@ export function ShowStageSkeleton() {
             role="status"
             aria-busy="true"
             aria-label={t('generic')}
-            className="flex min-h-[calc(100dvh-var(--app-header-h)-var(--rail-bottom-active,0px))] flex-col"
+            className="flex min-h-[calc(100dvh-var(--shell-header-h)-var(--rail-bottom-active,0px))] flex-col"
         >
             <div className="relative min-h-[60dvh] flex-1">
                 <Bone slot="skeleton-show-stage" className="absolute inset-0 rounded-none" />
