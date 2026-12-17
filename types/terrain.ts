@@ -102,6 +102,7 @@ export interface GenerateRequest {
     size: { w: number; h: number };
     style: TerrainStyle;
     params?: WorldParams;
+    extra?: Record<string, unknown>;
 }
 
 type Generated = { scene: TerrainScene; masks: MaskSet };

@@ -62,9 +62,6 @@ const ROUTE_SCOPE_BASE_ONLY: { page: string; reason: string }[] = [
     },
 ];
 
-const TERRAIN_EDITOR =
-    'the battle terrain editor (terrain painter part 3) is not mounted yet; drop this entry when it is';
-
 const PACK =
     'pack granularity: the pack is shared by several routes and this one reads only part of it';
 
@@ -74,9 +71,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     ns: string[];
     reason: string;
 }[] = [
-    ...(['[id]/dm/maps', '[id]/dm/maps/[mapId]'] as const).map(
-        (route) => ({ route, ns: ['terrain'], reason: TERRAIN_EDITOR })
-    ),
     {
         route: '[id]/character/draft',
         ns: [
@@ -159,7 +153,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
         ns: [
             'scenarioGraph',
             'acquaintances',
-            'maps',
             'tileLabels',
             'quests',
             'rest',
@@ -173,7 +166,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
             'scenario',
             'scenarioGraph',
             'acquaintances',
-            'maps',
             'tileLabels',
             'quests',
             'contentCopy',
@@ -470,7 +462,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
         route: '[id]/dm/scenario',
         ns: [
             'scenarioGraph',
-            'maps',
             'tileLabels',
             'quests',
             'contentCopy',

@@ -1,4 +1,5 @@
 import { type StampImage, stampImage } from '@/lib/constants/terrain';
+import { createBuildingsPass } from '@/lib/utils/canvas/terrain/buildings-pass';
 import {
     bindUnit,
     createProgram,
@@ -90,6 +91,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     } catch {
         return null;
     }
+
+    const buildingsPass = createBuildingsPass(gl);
 
     const triVao = gl.createVertexArray();
 
@@ -393,6 +396,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         pathLayer.draw(view, w, h);
 
+        buildingsPass?.draw(view, w, h, scene.style);
+
         if (stampCount > 0 && atlasTex) {
             gl.useProgram(stampProg.program);
             gl.bindVertexArray(stampVao);
@@ -457,6 +462,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         if (atlasTex) gl.deleteTexture(atlasTex);
 
+        buildingsPass?.dispose();
         gl.deleteTexture(blank);
         gl.deleteBuffer(triBuf);
         gl.deleteBuffer(cornerBuf);
@@ -473,7 +479,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         uploadMasks,
         setStamps,
         draw,
-        setBuildings: () => {},
+        setBuildings: (instances, roofs) => buildingsPass?.set(instances, roofs),
         readPixels,
         dispose,
     };

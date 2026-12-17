@@ -223,7 +223,13 @@ export const ROUTE_SCOPES = {
         'scenarioTexts',
     ],
     '[id]/dm/units/[unitId]/edit': UNIT_FORM,
-    '[id]/dm/battles': ['battle', 'battlePlan', 'abilityDisplay', 'mapStamps'],
+    '[id]/dm/battles': [
+        'battle',
+        'battlePlan',
+        'abilityDisplay',
+        'mapStamps',
+        'terrain',
+    ],
     '[id]/dm/maps': ['story', 'terrain'],
     '[id]/dm/maps/[mapId]': [
         'story',

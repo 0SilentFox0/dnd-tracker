@@ -99,7 +99,21 @@
     "savanna": "Savanna",
     "jungle": "Jungle",
     "volcanic": "Volcanic",
-    "mountain-rock": "Mountains"
+    "mountain-rock": "Mountains",
+    "cobble": "Cobblestone",
+    "road-dirt": "Dirt road",
+    "plaza": "Plaza",
+    "garden": "Garden",
+    "field": "Field",
+    "river": "River",
+    "harbor-water": "Harbor water",
+    "roof-thatch": "Thatch roof",
+    "roof-shingle": "Shingle roof",
+    "roof-slate": "Slate roof",
+    "roof-terracotta": "Terracotta roof",
+    "roof-lead": "Lead roof",
+    "roof-moss": "Moss roof",
+    "roof-stone": "Stone roof"
   },
   "stamps": {},
   "noWebgl": {
@@ -188,6 +202,61 @@
     },
     "replacePaint": {
       "description": "Painting starts on a blank map; on save the uploaded picture is replaced and deleted."
+    }
+  },
+  "location": {
+    "tools": {
+      "buildings": "Buildings"
+    },
+    "building": {
+      "blocked": "Cannot place here: the spot overlaps a building, road or water",
+      "title": "Building",
+      "kind": "Type",
+      "shape": "Shape",
+      "roof": "Roof",
+      "floors": "Floors",
+      "snap": "Snap to grid and angle",
+      "hint": "Click to place, drag to size. Q/W or the wheel rotates, hold Alt to place freely. Click a building to select it, drag to move.",
+      "selected": "Building selected: drag to move, Delete removes it",
+      "kinds": {
+        "house": "House",
+        "hall": "Hall",
+        "tower": "Tower",
+        "temple": "Temple",
+        "dock": "Dock",
+        "wall-tower": "Wall tower"
+      },
+      "shapes": {
+        "rect": "Rectangle",
+        "L": "L-shape",
+        "round": "Round"
+      }
+    },
+    "generate": {
+      "title": "Generate a settlement",
+      "description": "Pick a settlement type and look; you can edit everything afterwards.",
+      "preview": "Settlement preview",
+      "kind": "Settlement type",
+      "kinds": {
+        "hamlet": "Hamlet",
+        "village": "Village",
+        "town": "Town",
+        "city": "City",
+        "capital": "Capital"
+      },
+      "seed": "Seed",
+      "randomSeed": "Random seed",
+      "style": "Style",
+      "styles": {
+        "color": "Colour",
+        "ink": "Ink"
+      },
+      "another": "Another variant",
+      "open": "Open in editor"
+    },
+    "entry": {
+      "paint": "Draw",
+      "generate": "Generate settlement"
     }
   }
 }

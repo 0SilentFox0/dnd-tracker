@@ -18,6 +18,7 @@ const stubRenderer = vi.hoisted(() => ({
     setScene: vi.fn(),
     uploadMasks: vi.fn(),
     setStamps: vi.fn(),
+    setBuildings: vi.fn(),
     draw: vi.fn(),
     dispose: vi.fn(),
 }));

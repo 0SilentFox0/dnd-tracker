@@ -7,15 +7,14 @@ import { useWorldEditorContext } from '../WorldEditorContext';
 import { MapFileDropzone } from './MapFileDropzone';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { LazyWorldTerrainEditor } from '@/components/terrain/world/LazyWorldTerrainEditor';
+import { TerrainEntryEditor } from '@/components/terrain/location/TerrainEntryEditor';
 import { Button } from '@/components/ui/button';
 import { FormField, LabeledInput } from '@/components/ui/labeled-input';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
 import { useNotify } from '@/lib/hooks/common';
-import { useWorldTerrainFlow } from '@/lib/hooks/terrain';
+import { useTerrainEntryFlow } from '@/lib/hooks/terrain-location';
 import { useWorldMapUpload } from '@/lib/hooks/world';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { generateWorldLazy } from '@/lib/utils/terrain/generate/world/lazy';
 import type { WorldMarker } from '@/types/world';
 
 interface Props {
@@ -43,12 +42,12 @@ export function NewWorldMapDialog(props: Props) {
         setName(parentMarker?.name ?? '');
     }
 
-    const flow = useWorldTerrainFlow({
+    const entry = useTerrainEntryFlow({
+        nested: !!parentMarker,
         campaignId,
         name,
         defaultName: t('newMap.title'),
         parentMarkerId: parentMarker?.id,
-        generate: generateWorldLazy,
         onClosed: (id) => {
             if (!id) return;
 
@@ -56,6 +55,8 @@ export function NewWorldMapDialog(props: Props) {
             openMap(id);
         },
     });
+
+    const { flow } = entry;
 
     const hidden = !!flow.editorProps || flow.dialog.open;
 
@@ -67,14 +68,14 @@ export function NewWorldMapDialog(props: Props) {
                 open={open && !hidden}
                 name={name}
                 setName={setName}
-                flow={flow}
+                entry={entry}
             />
-            <LazyWorldTerrainEditor flow={flow} />
+            <TerrainEntryEditor entry={entry} />
         </>
     );
 }
 
-type Flow = ReturnType<typeof useWorldTerrainFlow>;
+type Entry = ReturnType<typeof useTerrainEntryFlow>;
 
 function NewWorldMapDialogForm({
     open,
@@ -82,8 +83,8 @@ function NewWorldMapDialogForm({
     parentMarker,
     name,
     setName,
-    flow,
-}: Props & { name: string; setName(v: string): void; flow: Flow }) {
+    entry,
+}: Props & { name: string; setName(v: string): void; entry: Entry }) {
     const { campaignId, editor, openMap } = useWorldEditorContext();
 
     const { upload, discard, uploading } = useWorldMapUpload(campaignId);
@@ -98,7 +99,15 @@ function NewWorldMapDialogForm({
 
     const [error, setError] = useState<string | null>(null);
 
-    const tt = useTranslations('terrain.world.entry');
+    const nested = !!parentMarker;
+
+    const { flow } = entry;
+
+    const tWorld = useTranslations('terrain.world.entry');
+
+    const tLocation = useTranslations('terrain.location.entry');
+
+    const tt = nested ? tLocation : tWorld;
 
     const busy = uploading || editor.map.create.isPending;
 
@@ -171,7 +180,7 @@ function NewWorldMapDialogForm({
                         type="button"
                         variant="outline"
                         disabled={!name.trim() || flow.busy}
-                        onClick={() => void flow.open('paint')}
+                        onClick={() => void entry.open('paint')}
                         className="flex-1"
                     >
                         {tt('paint')}
@@ -180,7 +189,7 @@ function NewWorldMapDialogForm({
                         type="button"
                         variant="outline"
                         disabled={!name.trim() || flow.busy}
-                        onClick={() => void flow.open('generate')}
+                        onClick={() => void entry.open('generate')}
                         className="flex-1"
                     >
                         {tt('generate')}

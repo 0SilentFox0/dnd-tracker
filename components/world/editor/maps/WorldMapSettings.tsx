@@ -13,14 +13,13 @@ import { useWorldEditorContext } from '../WorldEditorContext';
 import { ChildMapList, ImageFileInput, RadiusRange } from './MapFieldParts';
 
 import { HudSection } from '@/components/hud/form';
-import { LazyWorldTerrainEditor } from '@/components/terrain/world/LazyWorldTerrainEditor';
+import { TerrainEntryEditor } from '@/components/terrain/location/TerrainEntryEditor';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Switch } from '@/components/ui/switch';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
-import { useWorldTerrainFlow } from '@/lib/hooks/terrain';
-import { generateWorldLazy } from '@/lib/utils/terrain/generate/world/lazy';
+import { useTerrainEntryFlow } from '@/lib/hooks/terrain-location';
 import type { WorldMapDetail } from '@/types/world';
 
 export function WorldMapSettings() {
@@ -38,15 +37,23 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
 
     const { campaignId } = useWorldEditorContext();
 
-    const tt = useTranslations('terrain.world.entry');
+    const nested = !!detail.map.parentMapId;
 
-    const flow = useWorldTerrainFlow({
+    const tWorld = useTranslations('terrain.world.entry');
+
+    const tLocation = useTranslations('terrain.location.entry');
+
+    const tt = nested ? tLocation : tWorld;
+
+    const entry = useTerrainEntryFlow({
+        nested,
         campaignId,
         mapId: detail.map.id,
         mapSize: { width: detail.map.width, height: detail.map.height },
         defaultName: t('newMap.title'),
-        generate: generateWorldLazy,
     });
+
+    const { flow } = entry;
 
     return (
         <div>
@@ -147,7 +154,7 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                         type="button"
                         variant="outline"
                         disabled={flow.busy}
-                        onClick={() => void flow.open('paint')}
+                        onClick={() => void entry.open('paint')}
                         className="flex-1"
                     >
                         {tt('paint')}
@@ -156,13 +163,13 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                         type="button"
                         variant="outline"
                         disabled={flow.busy}
-                        onClick={() => void flow.open('generate')}
+                        onClick={() => void entry.open('generate')}
                         className="flex-1"
                     >
                         {tt('generate')}
                     </Button>
                 </div>
-                <LazyWorldTerrainEditor flow={flow} />
+                <TerrainEntryEditor entry={entry} />
             </HudSection>
             <QuietDeleteButton
                 label={t('editor.deleteMap')}
