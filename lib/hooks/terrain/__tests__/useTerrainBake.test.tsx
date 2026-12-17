@@ -92,4 +92,22 @@ describe('useTerrainBake', () => {
 
         expect(result.current.phase).toBe('idle');
     });
+
+    it('invalidates map queries after a fresh battle bake', async () => {
+        const client = new QueryClient();
+
+        const spy = vi.spyOn(client, 'invalidateQueries');
+
+        const battleRef: TerrainOwnerRef = { kind: 'battle', campaignId: 'c', mapId: 'm' };
+
+        const { result } = renderHook(() => useTerrainBake(battleRef), {
+            wrapper: ({ children }: { children: ReactNode }) => (
+                <QueryClientProvider client={client}>{children}</QueryClientProvider>
+            ),
+        });
+
+        await act(() => result.current.bake(record, renderer, masks));
+
+        expect(spy).toHaveBeenCalledWith({ queryKey: ['battle-maps', 'c'] });
+    });
 });

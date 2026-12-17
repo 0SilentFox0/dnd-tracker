@@ -115,4 +115,37 @@ describe('useTerrainSave', () => {
 
         expect(spy).toHaveBeenCalledWith({ queryKey: ['battle-maps', 'c'] });
     });
+
+    it('drops cached uploads the server released, so undo to old content re-uploads', async () => {
+        vi.mocked(uploadTerrainImage)
+            .mockReset()
+            .mockResolvedValueOnce('u1')
+            .mockResolvedValueOnce('u2')
+            .mockResolvedValueOnce('u3');
+
+        const masks = createMaskSet(2, 2, 1);
+
+        const { result } = renderHook(() => useTerrainSave(ref), { wrapper });
+
+        const dirty = new Set([0]);
+
+        const run = () =>
+            act(() => result.current.save({ scene: scene([]), masks, dirtyMasks: dirty }));
+
+        await run();
+
+        masks.data[0][0] = 9;
+        dirty.add(0);
+
+        await run();
+
+        masks.data[0][0] = 0;
+        dirty.add(0);
+
+        await run();
+
+        expect(uploadTerrainImage).toHaveBeenCalledTimes(3);
+        expect(vi.mocked(putTerrainScene).mock.calls[2][1].scene.masks).toEqual(['u3']);
+        expect(dirty.size).toBe(0);
+    });
 });

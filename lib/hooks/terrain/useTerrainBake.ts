@@ -6,6 +6,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { terrainKeys } from './keys';
 
 import { postTerrainBake, uploadTerrainImage } from '@/lib/api/terrain';
+import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
+import { worldKeys } from '@/lib/hooks/world/keys';
 import { bakeAnimMask, bakeTerrainImage } from '@/lib/utils/canvas/terrain/bake';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -14,12 +16,13 @@ import type { TerrainArtRecord, TerrainOwnerRef } from '@/types/terrain';
 export type TerrainBakePhase = 'idle' | 'baking' | 'uploading' | 'error';
 
 interface BakeArgs {
+    ref: TerrainOwnerRef;
     record: TerrainArtRecord;
     renderer: TerrainRenderer;
     masks: MaskSet;
 }
 
-export function useTerrainBake(ref: TerrainOwnerRef) {
+export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
     const queryClient = useQueryClient();
 
     const [phase, setPhase] = useState<TerrainBakePhase>('idle');
@@ -27,7 +30,7 @@ export function useTerrainBake(ref: TerrainOwnerRef) {
     const last = useRef<BakeArgs | null>(null);
 
     const run = async (args: BakeArgs): Promise<boolean> => {
-        const { record, renderer, masks } = args;
+        const { ref, record, renderer, masks } = args;
 
         const { scene } = record;
 
@@ -56,8 +59,21 @@ export function useTerrainBake(ref: TerrainOwnerRef) {
                 height: baked.h,
             });
 
-            if (!result.stale)
+            if (!result.stale) {
                 queryClient.setQueryData(terrainKeys.scene(ref), result.record);
+
+                const queryKey =
+                    ref.kind === 'battle'
+                        ? battleMapKeys.all(ref.campaignId)
+                        : worldKeys.mapAll(ref.campaignId);
+
+                void queryClient.invalidateQueries({ queryKey });
+
+                if (ref.kind === 'world')
+                    void queryClient.invalidateQueries({
+                        queryKey: worldKeys.maps(ref.campaignId),
+                    });
+            }
 
             setPhase('idle');
 
@@ -69,8 +85,16 @@ export function useTerrainBake(ref: TerrainOwnerRef) {
         }
     };
 
-    const bake = (record: TerrainArtRecord, renderer: TerrainRenderer, masks: MaskSet) =>
-        run({ record, renderer, masks });
+    const bake = (
+        record: TerrainArtRecord,
+        renderer: TerrainRenderer,
+        masks: MaskSet,
+        owner?: TerrainOwnerRef
+    ) => {
+        const ref = owner ?? initialRef;
+
+        return ref ? run({ ref, record, renderer, masks }) : Promise.resolve(false);
+    };
 
     const retry = async () => (last.current ? run(last.current) : false);
 

@@ -24,7 +24,7 @@ export interface TerrainSaveInput {
     battleSave?: BattleMapSaveInput;
 }
 
-export function useTerrainSave(ref: TerrainOwnerRef) {
+export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
     const queryClient = useQueryClient();
 
     const [saving, setSaving] = useState(false);
@@ -33,12 +33,21 @@ export function useTerrainSave(ref: TerrainOwnerRef) {
 
     const uploaded = useRef(new Map<string, string>());
 
-    const save = async (input: TerrainSaveInput): Promise<TerrainArtRecord> => {
+    const save = async (
+        input: TerrainSaveInput,
+        owner?: TerrainOwnerRef
+    ): Promise<TerrainArtRecord> => {
         const { scene, masks, dirtyMasks, battleSave } = input;
+
+        const ref = owner ?? initialRef;
+
+        if (!ref) throw new Error('terrain: save without an owner');
 
         const current = queryClient.getQueryData<TerrainArtRecord>(
             terrainKeys.scene(ref)
         );
+
+        const savedMasks = current?.scene?.masks ?? scene.masks;
 
         setSaving(true);
 
@@ -46,7 +55,7 @@ export function useTerrainSave(ref: TerrainOwnerRef) {
             const urls: string[] = [];
 
             for (let i = 0; i < masks.data.length; i++) {
-                const kept = scene.masks[i];
+                const kept = savedMasks[i];
 
                 if (kept && !dirtyMasks.has(i)) {
                     urls.push(kept);
@@ -76,6 +85,10 @@ export function useTerrainSave(ref: TerrainOwnerRef) {
                 ...(battleSave ? { save: battleSave } : {}),
             });
 
+            for (const [key, url] of uploaded.current)
+                if (!urls.includes(url)) uploaded.current.delete(key);
+
+            dirtyMasks.clear();
             setConflict(false);
             queryClient.setQueryData(terrainKeys.scene(ref), record);
 
