@@ -14,7 +14,7 @@ import {
 import { BATTLE_MATERIALS, LEGACY_FLOOR_TO_MATERIAL } from '@/lib/constants/terrain/materials/battle';
 import { CORE_MATERIALS } from '@/lib/constants/terrain/materials/core';
 import { WORLD_MATERIALS } from '@/lib/constants/terrain/materials/world';
-import { stampImage, stampVariants } from '@/lib/constants/terrain/stamps';
+import { STAMP_BLOCKING, STAMP_CATALOG, stampImage, stampVariants } from '@/lib/constants/terrain/stamps';
 import { STAMP_DATA } from '@/lib/constants/terrain/stamps-data';
 import { stampManifestSchema } from '@/lib/schemas/terrain';
 
@@ -113,5 +113,17 @@ describe('animKindOf', () => {
         expect(animKindOf(base)).toBe('lava');
         expect(animKindOf({ ...base, animKind: 'water' })).toBe('water');
         expect(animKindOf({ ...base, animKind: undefined })).toBe('lava');
+    });
+});
+
+describe('STAMP_BLOCKING', () => {
+    it('only names categories that exist once the stamp manifest has entries', () => {
+        for (const style of ['color', 'ink'] as const) {
+            const categories = Object.keys(STAMP_CATALOG[style]);
+
+            if (categories.length === 0) continue;
+
+            for (const key of Object.keys(STAMP_BLOCKING)) expect(categories).toContain(key);
+        }
     });
 });

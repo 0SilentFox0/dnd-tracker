@@ -22,7 +22,7 @@ export function GeneratedThumbnail({ generated, className }: { generated: Genera
 
         canvas.width = img.w;
         canvas.height = img.h;
-        ctx.putImageData(new ImageData(img.rgba, img.w, img.h), 0, 0);
+        ctx.putImageData(new ImageData(new Uint8ClampedArray(img.rgba), img.w, img.h), 0, 0);
     }, [generated]);
 
     return (

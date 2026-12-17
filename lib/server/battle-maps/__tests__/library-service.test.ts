@@ -434,7 +434,7 @@ describe('battle map library service', () => {
     });
 
     it('a battle pinned to v1 keeps reading v1 after a save blocks an occupied cell', async () => {
-        const { id } = await createMap('c1', input({ map: { cols: 20, rows: 20, background: null } }));
+        const { id } = await createMap('c1', input({ map: { cols: 20, rows: 20, background: null, opacity: 0.5 } }));
 
         db.scenes.push({ mapId: id, mapVersion: 1 });
 
@@ -442,11 +442,11 @@ describe('battle map library service', () => {
 
         await save(
             id,
-            input({ map: { cols: 20, rows: 20, background: null, blocked: [occupied] } })
+            input({ map: { cols: 20, rows: 20, background: null, opacity: 0.5, blocked: [occupied] } })
         );
         await save(
             id,
-            input({ map: { cols: 20, rows: 20, background: null, blocked: [occupied, '5:5'] } })
+            input({ map: { cols: 20, rows: 20, background: null, opacity: 0.5, blocked: [occupied, '5:5'] } })
         );
 
         const pinned = await getMap(id, 1);

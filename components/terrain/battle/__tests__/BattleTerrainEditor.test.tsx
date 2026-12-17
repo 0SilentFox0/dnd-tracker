@@ -46,7 +46,7 @@ function mount() {
                 campaignId="c"
                 mapId="m"
                 dims={{ cols: 2, rows: 2, grid: 'square' }}
-                getSaveBase={() => undefined}
+                getSaveBase={async () => undefined}
                 onClose={vi.fn()}
             />
         </QueryClientProvider>
