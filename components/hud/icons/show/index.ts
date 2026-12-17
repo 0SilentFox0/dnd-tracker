@@ -29,6 +29,11 @@ export {
     StrikeIcon,
 } from './LiveIcons';
 export {
+    RevealCoveredIcon,
+    RevealLayerIcon,
+    RevealOpenIcon,
+} from './RevealIcons';
+export {
     AnimateIcon,
     ZoneEffectToolIcon,
     ZoneEllipseIcon,

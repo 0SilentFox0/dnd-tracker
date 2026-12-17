@@ -72,6 +72,23 @@ describe('ShowLayerPanel', () => {
         expect(screen.getByRole('button', { name: 'close' })).toBeTruthy();
     });
 
+    it('a reveal row has a zone glyph and a distinct veil toggle', () => {
+        model([{ layer: reveal, on: true, n: 1 }]);
+
+        const typeIcon = screen.getByRole('listitem').querySelector('svg');
+
+        const covered = screen.getByRole('button', { name: 'open' }).querySelector('svg');
+
+        expect(typeIcon?.innerHTML).not.toBe(covered?.innerHTML);
+        cleanup();
+
+        model([{ layer: reveal, on: false, n: 1 }]);
+
+        const open = screen.getByRole('button', { name: 'close' }).querySelector('svg');
+
+        expect(open?.innerHTML).not.toBe(covered?.innerHTML);
+    });
+
     it('a lightning row has a strike tile', () => {
         const panel = model([{ layer: storm, on: false, n: 1 }]);
 

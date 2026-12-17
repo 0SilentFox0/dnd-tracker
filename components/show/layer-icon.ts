@@ -3,7 +3,7 @@ import {
     EFFECT_ICONS,
     OverlayToolIcon,
     PenToolIcon,
-    ZoneRevealToolIcon,
+    RevealLayerIcon,
 } from '@/components/hud/icons/show';
 import type { SlideLayer } from '@/types/show-layers';
 
@@ -12,7 +12,7 @@ export function layerIcon(layer: SlideLayer): PaletteIcon {
         case 'effect':
             return EFFECT_ICONS[layer.kind];
         case 'reveal':
-            return ZoneRevealToolIcon;
+            return RevealLayerIcon;
         case 'drawing':
             return PenToolIcon;
         case 'image':

@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import {
     LayerHiddenIcon,
     LayerShownIcon,
+    RevealCoveredIcon,
+    RevealOpenIcon,
     StrikeIcon,
 } from '@/components/hud/icons/show';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
@@ -33,6 +35,14 @@ export function ShowLayerPanel({ panel }: { panel: LayerPanelModel }) {
                         (layer.type === 'effect'
                             ? t(`effects.${layer.kind}`)
                             : t(`names.${layer.type}`, { n }));
+
+                    const toggleIcon = reveal
+                        ? on
+                            ? RevealCoveredIcon
+                            : RevealOpenIcon
+                        : on
+                          ? LayerShownIcon
+                          : LayerHiddenIcon;
 
                     const verb = reveal
                         ? on
@@ -65,7 +75,7 @@ export function ShowLayerPanel({ panel }: { panel: LayerPanelModel }) {
                                 )}
                             <HudToolTile
                                 compact
-                                icon={on ? LayerShownIcon : LayerHiddenIcon}
+                                icon={toggleIcon}
                                 label={{
                                     name: t(verb),
                                     hint: name,

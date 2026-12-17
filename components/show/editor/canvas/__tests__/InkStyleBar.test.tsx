@@ -55,6 +55,15 @@ describe('InkStyleBar', () => {
         expect(setStyle).toHaveBeenCalledWith(patch);
     });
 
+    it('a colour swatch svg is the first child of the tool cell', () => {
+        setup();
+
+        const svg = screen.getByRole('button', { name: 'Золото' }).firstElementChild;
+
+        expect(svg?.tagName.toLowerCase()).toBe('svg');
+        expect(svg?.getAttribute('class')).toContain('show-ink-scope');
+    });
+
     it('marks the current colour and width active', () => {
         setup();
 
