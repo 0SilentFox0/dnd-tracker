@@ -8,7 +8,9 @@ const mocks = vi.hoisted(() => ({
     prisma: {},
 }));
 
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: mocks.requireDM }));
+vi.mock('@/lib/server/show/ephemeral-access', () => ({
+    requireDMForRelay: mocks.requireDM,
+}));
 vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
     ...(await orig<object>()),
     checkRateLimit: mocks.checkRateLimit,

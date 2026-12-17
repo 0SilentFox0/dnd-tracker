@@ -4,7 +4,7 @@ import { SHOW_EPHEMERAL_EVENT, showChannelName } from '@/lib/pusher/channels';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
 import { showEphemeralSchema } from '@/lib/schemas/show-layers';
-import { requireDM } from '@/lib/utils/api/api-auth';
+import { requireDMForRelay } from '@/lib/server/show/ephemeral-access';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import {
@@ -18,7 +18,7 @@ export async function relayShowEphemeral(
     campaignId: string
 ): Promise<NextResponse> {
     try {
-        const access = await requireDM(campaignId);
+        const access = await requireDMForRelay(campaignId);
 
         if (access instanceof NextResponse) return access;
 

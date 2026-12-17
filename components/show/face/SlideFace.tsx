@@ -12,7 +12,7 @@ import { SlideCaption } from './SlideCaption';
 import { TextSlideView } from './TextSlideView';
 
 import { useElementSize, useReducedMotion } from '@/lib/hooks/common';
-import { useLayerExits } from '@/lib/hooks/show';
+import { useLayerExits } from '@/lib/hooks/show/live/useLayerExits';
 import { cn } from '@/lib/utils';
 import { isSupabaseStorageUrl, toMediaUrl } from '@/lib/utils/common/image-url';
 import { type LayerPreview,withPreview } from '@/lib/utils/show/layers/draft-layers';
