@@ -257,6 +257,7 @@
     "nothingToUpdate": "Немає полів для оновлення",
     "zoneNeedsPolygon": "Для зони потрібен контур",
     "pointNoPolygon": "Точка не має контуру",
+    "pngOnlyForMasks": "PNG дозволено лише для масок місцевості, а маски мають бути PNG",
     "fileTooLarge": "Файл завеликий",
     "locationTooLarge": "Сторінка локації завелика",
     "locationImage": "Зображення не зі сховища цього світу",

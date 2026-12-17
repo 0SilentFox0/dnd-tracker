@@ -10,12 +10,15 @@ import { worldImageInUse } from '@/lib/server/world/map-store';
 import {
     createLocationUploadTicket,
     createSpellProfileUploadTicket,
+    createTerrainMaskUploadTicket,
     createUnitProfileUploadTicket,
     createWorldMapUploadTicket,
     ownedLocationPath,
     ownedSpellProfilePath,
+    ownedTerrainMaskPath,
     ownedUnitProfilePath,
     ownedWorldMapPath,
+    removeTerrainMaskFiles,
     removeWorldMapFiles,
 } from '@/lib/supabase/world-map-storage';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -33,6 +36,7 @@ export function issueWorldUploadHandler(req: Request, campaignId: string) {
             location: createLocationUploadTicket,
             unitProfile: createUnitProfileUploadTicket,
             spellProfile: createSpellProfileUploadTicket,
+            terrainMask: createTerrainMaskUploadTicket,
         }[body.kind];
 
         const ticket = await issue(campaignId, body.contentType);
@@ -60,6 +64,12 @@ export function discardWorldUploadHandler(req: Request, campaignId: string) {
             ownedSpellProfilePath(campaignId, body.imageUrl)
         )
             return NextResponse.json({ ok: true });
+
+        if (ownedTerrainMaskPath(campaignId, body.imageUrl)) {
+            await removeTerrainMaskFiles(campaignId, [body.imageUrl]);
+
+            return NextResponse.json({ ok: true });
+        }
 
         if (!ownedWorldMapPath(campaignId, body.imageUrl))
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);

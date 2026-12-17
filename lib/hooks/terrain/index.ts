@@ -1,5 +1,5 @@
 export { terrainKeys } from './keys';
-export { type AnimMaskImages, useAnimMask } from './useAnimMask';
+export { type AnimMaskImages, maskToAlpha, useAnimMask } from './useAnimMask';
 export { useTerrainBake } from './useTerrainBake';
 export {
     type CoreTerrainTool,

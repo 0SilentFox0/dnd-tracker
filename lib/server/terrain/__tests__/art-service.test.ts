@@ -41,6 +41,7 @@ const h = vi.hoisted(() => {
         state,
         tx,
         removeWorldMapFiles: vi.fn(),
+        removeTerrainMaskFiles: vi.fn(),
         worldImageInUse: vi.fn(async () => false),
         publishWorldChanged: vi.fn(),
         prisma: {
@@ -56,6 +57,7 @@ vi.mock('@/lib/db', () => ({ prisma: h.prisma }));
 vi.mock('next/server', () => ({ after: (fn: () => void) => fn() }));
 vi.mock('@/lib/supabase/world-map-storage', () => ({
     removeWorldMapFiles: h.removeWorldMapFiles,
+    removeTerrainMaskFiles: h.removeTerrainMaskFiles,
 }));
 vi.mock('@/lib/server/world/map-store', () => ({
     worldImageInUse: h.worldImageInUse,
@@ -146,7 +148,7 @@ describe('terrain art service', () => {
         });
 
         expect(record.sceneVersion).toBe(2);
-        expect(h.removeWorldMapFiles).toHaveBeenCalledWith('c1', ['m1']);
+        expect(h.removeTerrainMaskFiles).toHaveBeenCalledWith('c1', ['m1']);
     });
 
     it('bake with the current version updates the world map image', async () => {

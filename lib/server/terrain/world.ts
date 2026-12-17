@@ -4,7 +4,7 @@ import type { Prisma } from '@prisma/client';
 import type { TerrainBinding } from '@/lib/server/terrain/binding';
 import { worldImageInUse } from '@/lib/server/world/map-store';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
-import { removeWorldMapFiles } from '@/lib/supabase/world-map-storage';
+import { removeTerrainMaskFiles, removeWorldMapFiles } from '@/lib/supabase/world-map-storage';
 
 export const worldBinding: TerrainBinding = {
     async lock(tx: Prisma.TransactionClient, mapId) {
@@ -33,7 +33,7 @@ export const worldBinding: TerrainBinding = {
     },
 
     async removeMasks(campaignId, urls) {
-        await removeWorldMapFiles(campaignId, urls);
+        await removeTerrainMaskFiles(campaignId, urls);
     },
 
     async removeReleasedImages(campaignId, urls) {

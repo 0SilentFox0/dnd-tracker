@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTerrainBake } from '../useTerrainBake';
 
-import { postTerrainBake, uploadTerrainImage } from '@/lib/api/terrain';
+import { postTerrainBake, uploadTerrainImage, uploadTerrainMask } from '@/lib/api/terrain';
 import { bakeAnimMask, bakeTerrainImage } from '@/lib/utils/canvas/terrain/bake';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -15,6 +15,7 @@ import type { TerrainArtRecord, TerrainOwnerRef } from '@/types/terrain';
 vi.mock('@/lib/api/terrain', () => ({
     postTerrainBake: vi.fn(),
     uploadTerrainImage: vi.fn(),
+    uploadTerrainMask: vi.fn(),
 }));
 
 vi.mock('@/lib/utils/canvas/terrain/bake', () => ({
@@ -62,6 +63,21 @@ describe('useTerrainBake', () => {
         });
 
         expect(result.current.phase).toBe('idle');
+    });
+
+    it('uploads the anim mask as a terrain mask, the baked image as a map image', async () => {
+        vi.mocked(bakeAnimMask).mockResolvedValueOnce(new Blob(['a']));
+        vi.mocked(uploadTerrainMask).mockResolvedValueOnce('anim-url');
+
+        const { result } = renderHook(() => useTerrainBake(ref), { wrapper });
+
+        await act(() => result.current.bake(record, renderer, masks));
+
+        expect(uploadTerrainImage).toHaveBeenCalledTimes(1);
+        expect(postTerrainBake).toHaveBeenCalledWith(
+            ref,
+            expect.objectContaining({ bakedUrl: 'baked-url', animUrl: 'anim-url' })
+        );
     });
 
     it('goes to error on upload failure and retry reruns only the bake', async () => {
