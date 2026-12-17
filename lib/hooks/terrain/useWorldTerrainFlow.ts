@@ -1,10 +1,12 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
 import { createWorldMap, discardWorldMapUpload, uploadWorldMapImage } from '@/lib/api/world';
+import { useConfirm } from '@/lib/hooks/common';
 import { worldKeys } from '@/lib/hooks/world';
 import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
 import { placeholderMapBlob } from '@/lib/utils/canvas/terrain/placeholder';
@@ -21,7 +23,9 @@ export interface GenerateRequest {
     params?: WorldParams;
 }
 
-export type TerrainGenerator = (req: GenerateRequest) => { scene: TerrainScene; masks: MaskSet };
+type Generated = { scene: TerrainScene; masks: MaskSet };
+
+export type TerrainGenerator = (req: GenerateRequest) => Generated | Promise<Generated>;
 
 export interface WorldTerrainFlowArgs {
     campaignId: string;
@@ -46,6 +50,10 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const { campaignId, generate } = args;
 
     const queryClient = useQueryClient();
+
+    const confirm = useConfirm();
+
+    const t = useTranslations('terrain.world.replace');
 
     const [session, setSession] = useState<Session | null>(null);
 
@@ -163,10 +171,21 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     };
 
     const accept = async (req: Pick<GenerateRequest, 'seed' | 'style' | 'params'>) => {
+        if (args.mapId) {
+            const ok = await confirm({
+                title: t('title'),
+                description: t('description'),
+                confirmLabel: t('confirm'),
+                destructive: true,
+            });
+
+            if (!ok) return;
+        }
+
         setBusy(true);
 
         try {
-            const result = generate({ ...req, size });
+            const result = await generate({ ...req, size });
 
             setDialogOpen(false);
             begin(result.scene, result.masks);

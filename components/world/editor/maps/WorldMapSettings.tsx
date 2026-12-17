@@ -20,7 +20,7 @@ import { LabeledInput } from '@/components/ui/labeled-input';
 import { Switch } from '@/components/ui/switch';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
 import { useWorldTerrainFlow } from '@/lib/hooks/terrain';
-import { generateWorld } from '@/lib/utils/terrain/generate/world';
+import { generateWorldLazy } from '@/lib/utils/terrain/generate/world/lazy';
 import type { WorldMapDetail } from '@/types/world';
 
 export function WorldMapSettings() {
@@ -44,7 +44,7 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
         campaignId,
         mapId: detail.map.id,
         mapSize: { width: detail.map.width, height: detail.map.height },
-        generate: generateWorld,
+        generate: generateWorldLazy,
     });
 
     return (

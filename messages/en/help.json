@@ -597,5 +597,33 @@
         "b1": "Open the dice settings"
       }
     }
+  },
+  "dm-world-terrain": {
+    "title": "Painting a world map",
+    "summary": "The terrain editor: brushes, rivers, roads, labels and the world generator.",
+    "sections": {
+      "s0": {
+        "heading": "Where to start",
+        "b0": "In the world map editor choose Paint to draw from scratch or Generate to roll a random world. On an existing map the buttons sit in the image section of its settings; a new map gets them in the creation dialog once it has a name."
+      },
+      "s1": {
+        "heading": "Tools",
+        "b0": {
+          "i0": "Material brush (B): paint land, forests, deserts and seas; the eraser clears a layer.",
+          "i1": "River (R): drag from the source to the sea, the river widens towards the mouth.",
+          "i2": "Road (D) and Label (T): draw a road, click to add a name.",
+          "i3": "Effect (F): paint a blizzard zone; stamps scatter trees and mountains."
+        }
+      },
+      "s2": {
+        "heading": "Generator",
+        "b0": "A seed gives the same world every time; the dice button rolls another one and \"Another variant\" shows the next. Continents, relief, climate and the number of rivers are random for each seed. Pick the colour or ink style before opening the result.",
+        "b1": "The generated draft opens in the editor, so you can fix anything before saving."
+      },
+      "s3": {
+        "heading": "Saving",
+        "b0": "Saving bakes the picture the players see. The map size proportions stay the same, so markers and zones do not move. Water is animated for everyone; if the device cannot do that, the still picture is shown."
+      }
+    }
   }
 }

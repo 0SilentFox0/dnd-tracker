@@ -60,14 +60,18 @@ function GenerateWorldForm({ dialog, size, busy = false }: GenerateWorldDialogPr
     useEffect(() => {
         if (!open) return;
 
-        return idle(() => {
+        let cancelled = false;
+
+        const cancelIdle = idle(async () => {
             const k = PREVIEW_LONG_EDGE / Math.max(size.w, size.h);
 
-            const preview = generate({
+            const preview = await generate({
                 seed,
                 style,
                 size: { w: Math.max(1, Math.round(size.w * k)), h: Math.max(1, Math.round(size.h * k)) },
             });
+
+            if (cancelled) return;
 
             const canvas = canvasRef.current;
 
@@ -81,6 +85,11 @@ function GenerateWorldForm({ dialog, size, busy = false }: GenerateWorldDialogPr
             canvas.height = image.height;
             ctx.putImageData(image, 0, 0);
         });
+
+        return () => {
+            cancelled = true;
+            cancelIdle();
+        };
     }, [open, generate, seed, style, size.w, size.h]);
 
     const another = () => setSeed(dialog.initialSeed());

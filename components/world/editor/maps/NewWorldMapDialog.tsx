@@ -15,7 +15,7 @@ import { useNotify } from '@/lib/hooks/common';
 import { useWorldTerrainFlow } from '@/lib/hooks/terrain';
 import { useWorldMapUpload } from '@/lib/hooks/world';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { generateWorld } from '@/lib/utils/terrain/generate/world';
+import { generateWorldLazy } from '@/lib/utils/terrain/generate/world/lazy';
 import type { WorldMarker } from '@/types/world';
 
 interface Props {
@@ -57,7 +57,7 @@ function NewWorldMapDialogForm({ open, onOpenChange, parentMarker }: Props) {
         campaignId,
         name,
         parentMarkerId: parentMarker?.id,
-        generate: generateWorld,
+        generate: generateWorldLazy,
         onClosed: (id) => {
             if (!id) return;
 

@@ -96,6 +96,11 @@
       "paint": "Paint",
       "generate": "Generate",
       "open": "Terrain editor"
+    },
+    "replace": {
+      "title": "Replace the map?",
+      "description": "The generated world will replace the terrain and the picture of this map on save. Markers and zones stay in place.",
+      "confirm": "Replace"
     }
   }
 }

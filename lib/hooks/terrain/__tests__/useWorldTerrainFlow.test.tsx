@@ -11,6 +11,12 @@ import { createWorldMap, discardWorldMapUpload, uploadWorldMapImage } from '@/li
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
+const confirmMock = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/hooks/common', async (orig) => ({
+    ...(await orig<object>()),
+    useConfirm: () => confirmMock,
+}));
 vi.mock('@/lib/api/terrain', () => ({ getTerrainScene: vi.fn(), fetchMaskBlob: vi.fn() }));
 vi.mock('@/lib/api/world', () => ({
     createWorldMap: vi.fn(),
@@ -33,6 +39,7 @@ const generate = vi.fn((req: { size: { w: number; h: number } }) => ({
 
 beforeEach(() => {
     vi.clearAllMocks();
+    confirmMock.mockResolvedValue(true);
     vi.mocked(getTerrainScene).mockResolvedValue({ scene: null, sceneVersion: 0 } as never);
     vi.mocked(uploadWorldMapImage).mockResolvedValue('https://cdn/placeholder.webp');
     vi.mocked(createWorldMap).mockResolvedValue({ id: 'new-map' } as never);
@@ -80,6 +87,39 @@ describe('useWorldTerrainFlow', () => {
 
         expect(size.w / size.h).toBeCloseTo(1.5, 2);
         expect(result.current.editorProps?.initialScene.size).toEqual(size);
+    });
+
+    it('asks before a generated result replaces an existing map, and stops on decline', async () => {
+        confirmMock.mockResolvedValueOnce(false);
+
+        const { result } = renderHook(
+            () =>
+                useWorldTerrainFlow({
+                    campaignId: 'c1',
+                    mapId: 'm1',
+                    mapSize: { width: 1500, height: 1000 },
+                    generate,
+                }),
+            { wrapper }
+        );
+
+        await act(() => result.current.dialog.onAccept({ seed: 5, style: 'color' }));
+
+        expect(confirmMock).toHaveBeenCalledTimes(1);
+        expect(generate).not.toHaveBeenCalled();
+        expect(result.current.editorProps).toBeNull();
+    });
+
+    it('does not ask for a brand new map', async () => {
+        const { result } = renderHook(
+            () => useWorldTerrainFlow({ campaignId: 'c1', name: 'W', generate }),
+            { wrapper }
+        );
+
+        await act(() => result.current.dialog.onAccept({ seed: 5, style: 'ink' }));
+
+        expect(confirmMock).not.toHaveBeenCalled();
+        expect(result.current.editorProps).not.toBeNull();
     });
 
     it('creates the map once: repeated and concurrent ensureOwner share it', async () => {
