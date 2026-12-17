@@ -9,7 +9,7 @@ import { createLabelTool } from './LabelTool';
 import { createPathTool } from './PathTool';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { TerrainEditor } from '@/components/terrain/editor/TerrainEditor';
+import { TerrainEditor, type TerrainEditorMount } from '@/components/terrain/editor/TerrainEditor';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import type { useWorldTerrainFlow } from '@/lib/hooks/terrain';
 
@@ -18,6 +18,8 @@ type Flow = ReturnType<typeof useWorldTerrainFlow>;
 interface Props {
     flow: Flow;
     GenerateDialog?: ComponentType<GenerateWorldDialogProps>;
+    /** Extra tools and panels contributed by a mode (e.g. locations). */
+    mountExtras?: Pick<TerrainEditorMount, 'extraTools' | 'panels'>;
 }
 
 function useTextPrompt() {
@@ -44,7 +46,7 @@ function useTextPrompt() {
     return { open, request, settle };
 }
 
-export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog }: Props) {
+export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog, mountExtras }: Props) {
     const t = useTranslations('terrain.world.label');
 
     const tc = useTranslations('common.actions');
@@ -63,6 +65,7 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog 
             createPathTool({ kind: 'road', width: width * 0.6 }),
             createLabelTool(prompt.request),
             createFxTool('blizzard'),
+            ...(mountExtras?.extraTools ?? []),
         ];
     });
 
@@ -76,7 +79,7 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog 
                     mode={editorProps.mode}
                     initialScene={editorProps.initialScene}
                     initialMasks={editorProps.initialMasks}
-                    mount={{ ...editorProps.mount, extraTools: tools }}
+                    mount={{ ...editorProps.mount, extraTools: tools, panels: mountExtras?.panels }}
                     onClose={editorProps.onClose}
                 />
             )}

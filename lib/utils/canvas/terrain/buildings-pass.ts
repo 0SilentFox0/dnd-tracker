@@ -120,7 +120,7 @@ export function createBuildingsPass(gl: WebGL2RenderingContext): BuildingsPass |
 
     let roofs = new Map<MaterialId, TexImageSource>();
 
-    let atlasStyle: TerrainStyle | null = null;
+    let atlasKey = '';
 
     return {
         set(instances, nextRoofs) {
@@ -128,16 +128,17 @@ export function createBuildingsPass(gl: WebGL2RenderingContext): BuildingsPass |
 
             count = sorted.length / BUILDING_STRIDE;
             roofs = nextRoofs;
-            atlasStyle = null;
             gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
             gl.bufferData(gl.ARRAY_BUFFER, sorted, gl.DYNAMIC_DRAW);
         },
         draw(view, w, h, style) {
             if (count === 0) return;
 
-            if (atlasStyle !== style) {
+            const key = `${style}:${roofs.size}`;
+
+            if (atlasKey !== key) {
                 uploadImage(gl, roofTex, buildRoofAtlas(roofs, style));
-                atlasStyle = style;
+                atlasKey = key;
             }
 
             gl.useProgram(prog.program);

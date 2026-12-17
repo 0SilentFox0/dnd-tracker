@@ -30,8 +30,10 @@ import {
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
+import { loadRoofImages } from '@/lib/utils/canvas/terrain/roof-images';
 import { loadImage } from '@/lib/utils/common/image-decode';
 import { createRetryingLoader } from '@/lib/utils/common/retrying-loader';
+import { buildingInstances } from '@/lib/utils/terrain/buildings/render-data';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import { cellCoverage } from '@/lib/utils/terrain/mask/coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -122,6 +124,8 @@ export function TerrainEditor({
     const uploadedTextures = useRef(new Set<string>());
 
     const stampImages = useRef(new Map<string, TexImageSource>());
+
+    const roofImages = useRef(new Map<string, TexImageSource>());
 
     const ownerRef = useRef(owner ?? null);
 
@@ -237,7 +241,15 @@ export function TerrainEditor({
 
             if (cancelled) return;
 
+            await loadRoofImages(sceneDraft, roofImages.current, (key) => textureLoader.current.get(key));
+
+            if (cancelled) return;
+
             renderer.setStamps(sceneDraft.stamps, stampImages.current);
+            renderer.setBuildings(
+                buildingInstances(sceneDraft.buildings ?? [], sceneDraft.style),
+                roofImages.current
+            );
             redraw(sceneDraft);
         })();
 

@@ -19,6 +19,7 @@ export interface GenerateRequest {
     size: { w: number; h: number };
     style: TerrainStyle;
     params?: WorldParams;
+    extra?: Record<string, unknown>;
 }
 
 export type TerrainGenerator = (req: GenerateRequest) => { scene: TerrainScene; masks: MaskSet };
@@ -29,6 +30,7 @@ export interface WorldTerrainFlowArgs {
     mapSize?: { width: number; height: number };
     parentMarkerId?: string;
     name?: string;
+    mode?: 'world' | 'location';
     generate: TerrainGenerator;
     onClosed?: (mapId: string | null) => void;
 }
@@ -44,6 +46,8 @@ const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 /** Opens the terrain editor for a world map: paint from scratch, or from a generated draft; creates the map on first save. */
 export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const { campaignId, generate } = args;
+
+    const mode = args.mode ?? 'world';
 
     const queryClient = useQueryClient();
 
@@ -79,7 +83,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const ownerOf = (id: string): TerrainOwnerRef => ({ kind: 'world', campaignId, mapId: id });
 
     const blank = (): Session['scene'] =>
-        emptyScene('world', size, 'color', randomSeed(), 'ocean');
+        emptyScene(mode, size, 'color', randomSeed(), mode === 'location' ? 'grass' : 'ocean');
 
     const ensureOwner = useCallback((): Promise<TerrainOwnerRef> => {
         const current = argsRef.current;
@@ -162,7 +166,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         }
     };
 
-    const accept = async (req: Pick<GenerateRequest, 'seed' | 'style' | 'params'>) => {
+    const accept = async (req: Pick<GenerateRequest, 'seed' | 'style' | 'params' | 'extra'>) => {
         setBusy(true);
 
         try {
@@ -184,7 +188,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         ? {
               key: session.key,
               owner: mapId ? ownerOf(mapId) : undefined,
-              mode: 'world' as const,
+              mode,
               initialScene: session.scene,
               initialMasks: session.masks,
               mount: { ensureOwner, onSaved },
