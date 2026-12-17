@@ -136,4 +136,38 @@ describe('ephemeral ink render isolation', () => {
         expect(count.harness).toBe(0);
         expect(count.ink).toBe(4);
     });
+
+    it('setSlide clears strokes and ignores chunks of the old slide', () => {
+        mount(false);
+
+        act(() => box.desk.onEphemeral(chunk(0)));
+        expect(box.desk.ink.getSnapshot().strokes).toHaveLength(1);
+
+        act(() => box.desk.ink.setSlide('sl2'));
+        expect(box.desk.ink.getSnapshot().strokes).toHaveLength(0);
+
+        act(() => box.desk.onEphemeral(chunk(0)));
+        expect(box.desk.ink.getSnapshot().strokes).toHaveLength(0);
+    });
+
+    it('syncStored drops strokes whose ids are now stored', () => {
+        mount(false);
+
+        act(() =>
+            box.desk.onEphemeral(chunk(0, { mode: 'marker', strokeId: 'stroke-cccc' }))
+        );
+        expect(box.desk.ink.getSnapshot().strokes).toHaveLength(1);
+
+        act(() =>
+            box.desk.ink.syncStored([
+                {
+                    id: 'stroke-cccc',
+                    color: 'ember',
+                    width: 'm',
+                    pts: [0.1, 0.1, 0.2, 0.2],
+                },
+            ])
+        );
+        expect(box.desk.ink.getSnapshot().strokes).toHaveLength(0);
+    });
 });

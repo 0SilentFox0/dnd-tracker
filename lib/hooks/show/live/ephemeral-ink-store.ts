@@ -41,11 +41,15 @@ export function createEphemeralInkStore(): EphemeralInkStore {
 
     let timer: ReturnType<typeof setTimeout> | undefined;
 
+    let disposed = false;
+
     const ownIds = new Set<string>();
 
     const listeners = new Set<() => void>();
 
     const schedule = () => {
+        if (disposed) return;
+
         clearTimeout(timer);
         timer = undefined;
 
@@ -60,7 +64,7 @@ export function createEphemeralInkStore(): EphemeralInkStore {
     };
 
     const commit = (next: EphemeralInkSnapshot) => {
-        if (next === snap) return;
+        if (disposed || next === snap) return;
 
         snap = next;
         schedule();
@@ -134,6 +138,7 @@ export function createEphemeralInkStore(): EphemeralInkStore {
             });
         },
         dispose() {
+            disposed = true;
             clearTimeout(timer);
             timer = undefined;
             listeners.clear();

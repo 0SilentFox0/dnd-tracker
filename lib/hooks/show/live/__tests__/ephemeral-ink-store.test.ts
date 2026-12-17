@@ -81,4 +81,14 @@ describe('createEphemeralInkStore', () => {
         expect(l).not.toHaveBeenCalled();
         expect(vi.getTimerCount()).toBe(0);
     });
+
+    it('ignores events after dispose without leaving timers', () => {
+        const store = createEphemeralInkStore();
+
+        store.setSlide('s1');
+        store.dispose();
+        store.receive(ink());
+        expect(store.getSnapshot().strokes).toHaveLength(0);
+        expect(vi.getTimerCount()).toBe(0);
+    });
 });

@@ -53,7 +53,7 @@ export interface ShowLiveDesk {
     onEphemeral(e: ShowEphemeral): void;
 }
 
-export const NO_STORED: readonly LiveStroke[] = [];
+const NO_STORED: readonly LiveStroke[] = [];
 
 const NO_KEYS: Record<string, () => void> = {};
 
@@ -169,7 +169,7 @@ export function useShowLiveDesk(o: {
 
     const strikeLayer = strikeState?.layerId;
 
-    const intensity = lightning(strikeLayer ?? '');
+    const intensity = strikeN ? lightning(strikeLayer ?? '') : STRIKE_DEFAULT_INTENSITY;
 
     const inkDrawn = useEphemeralInk(store, (s) => s.strokes.length > 0);
 

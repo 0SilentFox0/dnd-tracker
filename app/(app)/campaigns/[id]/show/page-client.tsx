@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import '@/components/hud/tool/hud-tool.css';
@@ -75,13 +75,17 @@ export function ShowPageClient({
 
     usePusherShowSync(campaignId, true, desk.onEphemeral);
 
-    const stage = (desk.stage || desk.surface) && {
-        stored: [],
-        ink: desk.ink,
-        strike: null,
-        ...desk.stage,
-        surface: desk.surface && <LiveInkSurface ink={desk.surface} />,
-    };
+    const stage = useMemo(
+        () =>
+            (desk.stage || desk.surface) && {
+                stored: [],
+                ink: desk.ink,
+                strike: null,
+                ...desk.stage,
+                surface: desk.surface && <LiveInkSurface ink={desk.surface} />,
+            },
+        [desk.stage, desk.surface, desk.ink]
+    );
 
     const immersive = !isDM;
 
