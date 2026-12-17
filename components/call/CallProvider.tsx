@@ -28,13 +28,16 @@ export function CallProvider({
 
     const { toasts, push, dismiss } = useToasts();
 
-    const { controls, presence, room, bridge } = useCallController(
-        campaignId,
-        {
-            onNotice: (key) =>
-                push({ id: key, text: t(key.replace('call.', '')) }),
-        }
-    );
+    const { controls, presence, room, bridge } = useCallController(campaignId, {
+        onNotice: (key) =>
+            push({
+                id: key,
+                text:
+                    key === 'call.micBlocked'
+                        ? t('micBlocked')
+                        : t('joinFailed'),
+            }),
+    });
 
     const { data } = useActiveSession(campaignId);
 

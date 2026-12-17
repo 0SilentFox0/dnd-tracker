@@ -116,6 +116,7 @@ declare module 'next-intl' {
             scenario: typeof scenario;
             scenarioGraph: typeof scenarioGraph;
             session: typeof session;
+            call: typeof import('./messages/uk/call.json');
             show: typeof show;
             showEditor: typeof showEditor;
             acquaintances: typeof acquaintances;
