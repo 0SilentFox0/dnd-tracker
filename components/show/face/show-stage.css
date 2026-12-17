@@ -25,9 +25,8 @@
 .show-caption {
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--palette-art-shadow) 88%, transparent),
-    color-mix(in srgb, var(--palette-art-shadow) 50%, transparent) 55%,
-    transparent
+    color-mix(in srgb, var(--palette-art-shadow) 80%, transparent) 0,
+    transparent 35%
   );
 }
 .show-caption--top {
@@ -46,8 +45,11 @@
   text-shadow: 0 1px 3px var(--palette-art-shadow), 0 0 18px var(--palette-art-shadow);
 }
 .show-caption-title {
-  font-size: clamp(28px, 3.6cqw, 72px);
+  font-size: clamp(28px, 4vw, 56px);
   line-height: 1.1;
+}
+.show-caption--canvas .show-caption-title {
+  font-size: clamp(18px, 3cqw, 40px);
 }
 .show-caption-body {
   font-size: clamp(16px, 1.6cqw, 32px);
@@ -78,17 +80,7 @@
     color-mix(in srgb, var(--palette-art-shadow) 55%, transparent);
 }
 .show-fx-tone--fog {
-  background:
-    radial-gradient(
-      ellipse at 30% 60%,
-      color-mix(in srgb, var(--stage-ink) 45%, transparent),
-      transparent 65%
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--stage-ink-muted) 15%, transparent),
-      color-mix(in srgb, var(--stage-ink-muted) 40%, transparent)
-    );
+  background: linear-gradient(to top, rgb(150 160 172 / 0.27), transparent 40%);
 }
 .show-fx-tone--smoke {
   background: linear-gradient(

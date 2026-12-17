@@ -41,6 +41,7 @@ export function SlideCaption({
                 align.text,
                 style.pos !== 'bottom' && `show-caption--${style.pos}`,
                 !style.scrim && 'show-caption--plain',
+                variant === 'canvas' && 'show-caption--canvas',
                 animated &&
                     'animate-in duration-700 fade-in slide-in-from-bottom-2 motion-reduce:slide-in-from-bottom-0'
             )}

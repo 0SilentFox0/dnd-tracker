@@ -95,7 +95,11 @@ describe('SlideFace', () => {
     it('text measure is set on the font-sized elements, not the wrapper', () => {
         const { container } = render(<SlideFace slide={text} variant="stage" />);
 
-        expect(container.innerHTML).not.toContain('max-w-[60ch]');
+        const measured = [...container.querySelectorAll('*')].filter((el) =>
+            el.classList.contains('max-w-[60ch]')
+        );
+
+        expect(measured).toHaveLength(0);
         expect(container.querySelector('.show-text-body')).toBeTruthy();
     });
 });
