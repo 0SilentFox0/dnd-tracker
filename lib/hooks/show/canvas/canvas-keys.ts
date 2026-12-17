@@ -96,9 +96,11 @@ export function handleCanvasKey(e: KeyboardEvent<HTMLElement>, env: KeyEnv) {
         return;
     }
 
+    if (zones.picker) return;
+
     const shape = shapeForCode(e.code);
 
-    if (shape && ZONE_TOOLS.has(env.tool) && !zones.picker) {
+    if (shape && ZONE_TOOLS.has(env.tool)) {
         zones.setShape(shape);
 
         return;

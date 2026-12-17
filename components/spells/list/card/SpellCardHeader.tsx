@@ -17,7 +17,7 @@ export function SpellCardHeader({ model }: { model: SpellCardModel }) {
     return (
         <header className="min-w-0 pr-10 @3xl:pr-0">
             <p className="truncate text-sm text-hud-accent-fg">{typeLine.join(' · ')}</p>
-            <h3 className="hud-sc line-clamp-2 text-2xl break-words text-hud-ink">
+            <h3 className="hud-sc line-clamp-2 text-lg break-words text-hud-ink @md:text-xl @3xl:text-2xl">
                 {model.name}
             </h3>
             {(model.concentration || model.ritual) && (

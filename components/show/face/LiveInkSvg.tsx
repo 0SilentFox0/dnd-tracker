@@ -5,10 +5,13 @@ import { useEffect, useState } from 'react';
 import { DrawingSvg } from './layers/DrawingSvg';
 
 import { INK_CHUNK_MS, INK_WIDTH_FRACTION } from '@/lib/constants/show';
+import {
+    type EphemeralInkStore,
+    useEphemeralInk,
+} from '@/lib/hooks/show/live';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 import {
     growing,
-    type InkStroke,
     strokePoints,
 } from '@/lib/utils/show/layers/live-ink';
 import type { LiveStroke } from '@/types/show-layers';
@@ -20,11 +23,13 @@ export function LiveInkSvg({
     aspect,
     motion,
 }: {
-    ink: { stored: readonly LiveStroke[]; ephemeral: readonly InkStroke[] };
+    ink: { stored: readonly LiveStroke[]; ink: EphemeralInkStore };
     aspect: number;
     motion: { stretch: boolean };
 }) {
-    const { stored, ephemeral } = ink;
+    const { stored } = ink;
+
+    const ephemeral = useEphemeralInk(ink.ink, (s) => s.strokes);
 
     const [now, setNow] = useState(() => Date.now());
 

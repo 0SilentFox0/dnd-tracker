@@ -2,7 +2,12 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { questSchema, questTrackingSchema } from '@/lib/schemas/quests';
+import {
+    objectiveStateSchema,
+    questSchema,
+    questStatusSchema,
+    questTrackingSchema,
+} from '@/lib/schemas/quests';
 import { questScope, readQuests } from '@/lib/server/quests/store';
 import { requireCampaignAccess, requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -78,6 +83,57 @@ async function deleteQuestImpl(campaignId: string, questId: string) {
         : errorResponse(API_ERRORS.NOT_FOUND, 404);
 }
 
+const updatedOrNotFound = (count: number) =>
+    count
+        ? NextResponse.json({ success: true })
+        : errorResponse(API_ERRORS.NOT_FOUND, 404);
+
+async function setQuestStatusImpl(
+    req: Request,
+    campaignId: string,
+    questId: string
+) {
+    const access = await requireDM(campaignId);
+
+    if (access instanceof NextResponse) return access;
+
+    const data = await parseBody(questStatusSchema, req);
+
+    if (data instanceof NextResponse) return data;
+
+    const result = await prisma.quest.updateMany({
+        where: { id: questId, campaignId },
+        data: { status: data.status },
+    });
+
+    return updatedOrNotFound(result.count);
+}
+
+async function setObjectiveStateImpl(
+    req: Request,
+    campaignId: string,
+    questId: string,
+    objectiveId: string
+) {
+    const access = await requireDM(campaignId);
+
+    if (access instanceof NextResponse) return access;
+
+    const data = await parseBody(objectiveStateSchema, req);
+
+    if (data instanceof NextResponse) return data;
+
+    const result = await prisma.questObjective.updateMany({
+        where: { id: objectiveId, questId, quest: { campaignId } },
+        data: {
+            completed: data.state === 'completed',
+            failed: data.state === 'failed',
+        },
+    });
+
+    return updatedOrNotFound(result.count);
+}
+
 async function trackQuestImpl(
     req: Request,
     campaignId: string,
@@ -133,3 +189,14 @@ export const trackQuestHandler = (
     campaignId: string,
     questId: string
 ) => guarded(() => trackQuestImpl(req, campaignId, questId));
+export const setQuestStatusHandler = (
+    req: Request,
+    campaignId: string,
+    questId: string
+) => guarded(() => setQuestStatusImpl(req, campaignId, questId));
+export const setObjectiveStateHandler = (
+    req: Request,
+    campaignId: string,
+    questId: string,
+    objectiveId: string
+) => guarded(() => setObjectiveStateImpl(req, campaignId, questId, objectiveId));

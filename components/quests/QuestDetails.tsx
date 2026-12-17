@@ -1,12 +1,20 @@
 'use client';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Check, Circle, HelpCircle, MapPin, ScrollText } from 'lucide-react';
+import {
+    Check,
+    Circle,
+    HelpCircle,
+    MapPin,
+    RotateCcw,
+    ScrollText,
+    XCircle,
+} from 'lucide-react';
 
 import { QuestProgress } from './QuestProgress';
 
 import { Button } from '@/components/ui/button';
-import type { QuestView } from '@/types/quests';
+import type { ObjectiveState, QuestView } from '@/types/quests';
 
 export function QuestDetails({
     quest,
@@ -20,6 +28,8 @@ export function QuestDetails({
     actions: {
         edit(): void;
         track(): void;
+        setStatus(status: QuestView['status']): void;
+        setObjective(objectiveId: string, state: ObjectiveState): void;
         pending: boolean;
     };
 }) {
@@ -53,17 +63,19 @@ export function QuestDetails({
                 {quest.objectives.map((o, index) => (
                     <div
                         key={o.hidden ? `hidden-${index}` : o.id}
-                        className={`flex items-start gap-3 rounded-sm border p-3 text-sm ${o.hidden || !o.visible ? 'border-dashed border-hud-line text-hud-muted' : 'border-hud-edge text-hud-bone'}`}
+                        className={`flex items-center gap-3 rounded-sm border p-3 text-sm ${o.hidden || !o.visible ? 'border-dashed border-hud-line text-hud-muted' : 'border-hud-edge text-hud-bone'}`}
                     >
                         {o.hidden ? (
                             <HelpCircle className="size-5 shrink-0" />
                         ) : o.completed ? (
                             <Check className="size-5 shrink-0 text-hud-accent-fg" />
+                        ) : o.failed ? (
+                            <XCircle className="size-5 shrink-0 text-hud-muted" />
                         ) : (
                             <Circle className="size-5 shrink-0" />
                         )}
                         <span
-                            className={`min-w-0 break-words ${o.hidden ? 'italic' : o.completed ? 'line-through' : ''}`}
+                            className={`min-w-0 flex-1 break-words ${o.hidden ? 'italic' : o.completed ? 'line-through' : o.failed ? 'text-hud-muted line-through' : ''}`}
                         >
                             {o.hidden ? t('hidden') : o.title}
                             {!o.hidden && !o.visible && (
@@ -72,6 +84,38 @@ export function QuestDetails({
                                 </span>
                             )}
                         </span>
+                        {isDM && !o.hidden && (
+                            <span className="flex shrink-0 gap-1">
+                                {(
+                                    [
+                                        ['completed', Check, 'objectiveDone'],
+                                        ['failed', XCircle, 'objectiveFailed'],
+                                    ] as const
+                                ).map(([state, Icon, label]) => {
+                                    const active = o[state];
+
+                                    return (
+                                        <Button
+                                            key={state}
+                                            variant="outline"
+                                            size="icon-sm"
+                                            title={t(label)}
+                                            aria-label={t(label)}
+                                            aria-pressed={active}
+                                            disabled={actions.pending}
+                                            onClick={() =>
+                                                actions.setObjective(
+                                                    o.id,
+                                                    active ? 'open' : state
+                                                )
+                                            }
+                                        >
+                                            <Icon className="size-4" />
+                                        </Button>
+                                    );
+                                })}
+                            </span>
+                        )}
                     </div>
                 ))}
             </section>
@@ -110,6 +154,36 @@ export function QuestDetails({
                 >
                     {t(quest.tracked ? 'untrack' : 'track')}
                 </Button>
+                {isDM &&
+                    (quest.status === 'active' ? (
+                        <>
+                            <Button
+                                variant="outline"
+                                disabled={actions.pending}
+                                onClick={() => actions.setStatus('completed')}
+                            >
+                                <Check className="size-4" />
+                                {t('markCompleted')}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                disabled={actions.pending}
+                                onClick={() => actions.setStatus('failed')}
+                            >
+                                <XCircle className="size-4" />
+                                {t('markFailed')}
+                            </Button>
+                        </>
+                    ) : (
+                        <Button
+                            variant="outline"
+                            disabled={actions.pending}
+                            onClick={() => actions.setStatus('active')}
+                        >
+                            <RotateCcw className="size-4" />
+                            {t('markActive')}
+                        </Button>
+                    ))}
                 {isDM && (
                     <Button variant="outline" onClick={actions.edit}>
                         {t('edit')}

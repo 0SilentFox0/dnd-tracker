@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { cn } from '@/lib/utils';
 
+// Fixed ratio: every card in a list gets the same frame height whatever its text length.
+export const LIST_PORTRAIT_CLASS = 'aspect-[3/4] min-h-0 self-start';
+
 interface EntityPortraitProps {
     src: string | null;
     name: string;

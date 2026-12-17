@@ -126,6 +126,10 @@ CSS у `components/hud/hud.css` (`.hud-form-wide`), сітка `head / rail / no
 
 Не охоплено: `useDeleteCampaignCard` має власний `CARD_FADE_MS`.
 
+## Картки списків юнітів і заклинань
+
+Портрет картки — `LIST_PORTRAIT_CLASS` (`aspect-[3/4] min-h-0 self-start`, `EntityPortrait.tsx`): однакова рамка в усіх картках, не тягнеться за висотою тексту. Нижче контейнерного брейкпойнта `@md` заголовок (`UnitCardHeader`, шапка `SpellCard`) займає повний рядок над портретом і тілом, від `@md` — колонка поруч із портретом; розмір заголовка `text-lg @md:text-xl @3xl:text-2xl`.
+
 ## Допущене й відкладене
 
 - Цикли на рівні тек: `characters` ↔ `character-profile` (один домен «персонаж»), (цикл `spells` ↔ `battle/fx` зник: FX у `components/fx`). Файлові цикли — лише з `ratchets/import-cycles-baseline.json` (`pnpm cycles`).

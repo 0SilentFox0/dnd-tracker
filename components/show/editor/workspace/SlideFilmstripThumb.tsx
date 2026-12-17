@@ -5,7 +5,7 @@ import { type RefObject, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { EyeOff, Music, Puzzle } from 'lucide-react';
+import { EyeOff, Music, Puzzle, Star } from 'lucide-react';
 
 import type { SlideMenuActions } from '../menu/slide-menu-items';
 import { SlideMenu } from '../menu/SlideMenu';
@@ -37,6 +37,8 @@ export function SlideFilmstripThumb({
     vertical?: boolean;
 }) {
     const t = useTranslations('show');
+
+    const te = useTranslations('showEditor');
 
     const { selected, first, last } = position;
 
@@ -129,6 +131,13 @@ export function SlideFilmstripThumb({
                                 role="img"
                                 aria-label={t('hiddenMark')}
                                 className="size-3"
+                            />
+                        )}
+                        {actions.menu?.cover?.coverId === slide.id && (
+                            <Star
+                                role="img"
+                                aria-label={te('slideMenu.coverMark')}
+                                className="size-3 fill-current text-hud-accent-fg"
                             />
                         )}
                         {slide.kind === 'puzzle' && (

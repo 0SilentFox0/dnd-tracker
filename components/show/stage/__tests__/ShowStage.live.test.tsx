@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ShowStage } from '../ShowStage';
 
+import { createEphemeralInkStore } from '@/lib/hooks/show/live/ephemeral-ink-store';
 import type { ShowState } from '@/types/show';
 
 vi.mock('next/image', () => ({ default: () => null }));
@@ -42,7 +43,7 @@ const showOf = (id: string, seq: number): ShowState =>
 
 describe('ShowStage live', () => {
     it('live reaches only the top layer during a crossfade', () => {
-        const live = { stored: [], ephemeral: [], strike: null };
+        const live = { stored: [], ink: createEphemeralInkStore(), strike: null };
 
         const { container, rerender } = render(
             <ShowStage show={showOf('slide-aaaa', 1)} campaignId="c" live={live} />

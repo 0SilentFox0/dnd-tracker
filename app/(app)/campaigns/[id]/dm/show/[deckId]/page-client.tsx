@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Images } from 'lucide-react';
@@ -28,6 +28,7 @@ import {
     useDeckWorkspace,
     useLayerEditing,
     useShowControl,
+    useShowState,
     useSlideFileDrop,
 } from '@/lib/hooks/show';
 import type { SlideDeck } from '@/types/show';
@@ -54,6 +55,8 @@ export function DeckEditorPageClient({
     const workspace = useDeckWorkspace(editor);
 
     const control = useShowControl(campaignId, notify);
+
+    const { show } = useShowState(campaignId);
 
     const drop = useSlideFileDrop({
         count: editor.draft.slides.length,
@@ -104,7 +107,25 @@ export function DeckEditorPageClient({
             router.push(`/campaigns/${campaignId}/show`);
     };
 
+    const savedIds = useMemo(
+        () => new Set(live.slides.map((s) => s.id)),
+        [live.slides]
+    );
+
+    const coverId =
+        show?.cover?.deckId === deck.id ? show.cover.slide.id : null;
+
     const menu: SlideMenuActions = {
+        cover: {
+            coverId,
+            savedIds,
+            toggle: (id, isCover) =>
+                void control.send(
+                    isCover
+                        ? { action: 'clearCover' }
+                        : { action: 'setCover', deckId: deck.id, slideId: id }
+                ),
+        },
         duplicate: (id) => dispatch({ type: 'duplicate', id }),
         replaceImage: (id, file) => void editor.upload.replaceImage(id, file),
         startFrom: (id) => void startShow(id),

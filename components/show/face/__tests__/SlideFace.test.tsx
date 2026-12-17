@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SlideFace, type SlideFaceLive } from '../SlideFace';
 
+import { createEphemeralInkStore } from '@/lib/hooks/show/live/ephemeral-ink-store';
+
 vi.mock('next/image', () => ({
     default: (p: {
         src: string;
@@ -354,7 +356,7 @@ describe('SlideFace live', () => {
 
     const live = (over: Partial<SlideFaceLive> = {}): SlideFaceLive => ({
         stored: [],
-        ephemeral: [],
+        ink: createEphemeralInkStore(),
         strike: null,
         ...over,
     });

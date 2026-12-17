@@ -64,6 +64,11 @@ export const SKILL_GROUP_PALETTES: Record<string, string> = {
     Раса: 'bronze and amber',
     Ультимат: 'crimson and gold',
     Персональні: 'royal violet',
+    Кличі: 'bronze and crimson',
+    'Приглушення Світла': 'muted gold and cold grey',
+    'Приглушення Темряви': 'muted violet and cold grey',
+    'Приглушення Хаосу': 'muted orange and cold grey',
+    'Приглушення Природи': 'muted green and cold grey',
 };
 
 const TIER_RINGS: { test: RegExp; text: string }[] = [
@@ -80,6 +85,23 @@ const TIER_RINGS: { test: RegExp; text: string }[] = [
 
 export function tierRing(name: string): string | null {
     return TIER_RINGS.find((t) => t.test.test(name))?.text ?? null;
+}
+
+const TIER_BY_SLUG_SUFFIX = ['basic', 'advanced', 'expert'] as const;
+
+export function skillTierOfSlug(slug: string): {
+    base: string;
+    ring: string | null;
+} {
+    const m = /^(.*)-(basic|advanced|expert)$/.exec(slug);
+
+    if (!m) return { base: slug, ring: null };
+
+    const idx = TIER_BY_SLUG_SUFFIX.indexOf(
+        m[2] as (typeof TIER_BY_SLUG_SUFFIX)[number]
+    );
+
+    return { base: `${m[1]}-basic`, ring: TIER_RINGS[idx].text };
 }
 
 const RARITY_FLAIR: Record<string, string> = {

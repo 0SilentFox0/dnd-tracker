@@ -141,8 +141,11 @@ describe('splitTrackTitle / joinTrackTitle', () => {
         expect(joinTrackTitle('Люди', ' ')).toBe('');
     });
 
-    it('підказки груп — унікальні префікси, включно з расами битв', () => {
+    it('підказки груп — унікальні категорії без префіксів битв', () => {
         expect(listGroupPrefixes(library)).toEqual(['Люди', 'Ельфи']);
+        expect(
+            listGroupPrefixes([t('Ренегати - Битва 1'), t('Люди - Тема')])
+        ).toEqual(['Люди']);
     });
 });
 

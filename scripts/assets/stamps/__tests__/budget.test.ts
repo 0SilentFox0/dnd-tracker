@@ -9,7 +9,7 @@ import { STAMP_DATA } from '@/lib/constants/map-art/stamps-data';
 
 const DIR = join(process.cwd(), 'public/assets/map-stamps');
 
-const TOTAL_BUDGET = 2 * 1024 * 1024;
+const TOTAL_BUDGET = 4 * 1024 * 1024;
 
 const files = readdirSync(DIR, { withFileTypes: true })
     .filter((d) => d.isDirectory())

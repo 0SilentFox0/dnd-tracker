@@ -15,6 +15,7 @@ import {
     PromptRow,
     rarityFlair,
     SKILL_GROUP_PALETTES,
+    skillTierOfSlug,
     srdSpellPalette,
     tierRing,
     toCsv,
@@ -163,6 +164,124 @@ function srdWeapons(dir: string): PromptRow[] {
     });
 }
 
+interface TemplateRow {
+    slug: string;
+    name: string;
+    level?: number;
+    raceId?: string;
+    groupId?: string;
+    mainSkillId?: string;
+    slot?: string;
+    rarity?: string;
+}
+
+const FULL_TAG = /^\[full\]\s*/;
+
+function templateSets(key: string): Record<string, PromptRow[]> {
+    const dir = path.join('data', 'templates', key);
+
+    const rows = (kind: string) =>
+        readJson<TemplateRow[]>(path.join(dir, `${kind}.json`));
+
+    const uk = readJson<Record<string, { text: string }>>(
+        path.join(dir, 'i18n', 'uk.json')
+    );
+
+    const subj = <T>(kind: string) => subjects<T>(`${key}-${kind}`);
+
+    const units = subj<string>('units');
+
+    const spellSubjects = subj<SpellSubject>('spells');
+
+    const skillSubjects = subj<string>('skills');
+
+    const mainSubjects = subj<string>('main-skills');
+
+    const artifacts = subj<string>('artifacts');
+
+    const mainUkByName = new Map(
+        rows('main-skills').map((m) => [
+            m.name,
+            uk[`main-skills/${m.slug}/name`]?.text ?? m.name,
+        ])
+    );
+
+    const paletteOf = (group: string) =>
+        SKILL_GROUP_PALETTES[group] ?? 'neutral gold';
+
+    return {
+        [`${key}-units`]: rows('units').map((u) => ({
+            file: `${u.slug}.png`,
+            name: u.name,
+            kind: 'units',
+            prompt: composeCreature(
+                need(units, u.slug, `unit ${u.slug}`).replace(FULL_TAG, ''),
+                FULL_TAG.test(need(units, u.slug, `unit ${u.slug}`))
+                    ? 'full'
+                    : 'portrait'
+            ),
+            group: `${u.raceId ?? 'No race'}, level ${u.level}`,
+        })),
+        [`${key}-spells`]: rows('spells').map((s) => {
+            const o = need(spellSubjects, s.slug, `spell ${s.slug}`);
+
+            return {
+                file: `${s.slug}.png`,
+                name: s.name,
+                kind: 'spells',
+                prompt: composeSpell(o.subject, o.palette),
+                group: s.groupId ?? 'No school',
+            };
+        }),
+        [`${key}-artifacts`]: rows('artifacts').map((a) => ({
+            file: `${a.slug}.png`,
+            name: a.name,
+            kind: 'artifacts',
+            prompt: composeItem(
+                need(artifacts, a.slug, `artifact ${a.slug}`),
+                rarityFlair(a.rarity)
+            ),
+            group: a.slot ?? '',
+        })),
+        [`${key}-skills`]: rows('skills').map((k) => {
+            const { base, ring } = skillTierOfSlug(k.slug);
+
+            const group = mainUkByName.get(k.mainSkillId ?? '') ?? 'No branch';
+
+            return {
+                file: `${k.slug}.png`,
+                name: k.name,
+                kind: 'skills',
+                prompt: composeSkill(
+                    need(
+                        skillSubjects,
+                        skillSubjects[k.slug] ? k.slug : base,
+                        `skill ${k.slug}`
+                    ),
+                    paletteOf(group),
+                    ring
+                ),
+                group,
+            };
+        }),
+        [`${key}-main-skills`]: rows('main-skills').map((m) => {
+            const group = mainUkByName.get(m.name) ?? m.name;
+
+            return {
+                file: `${m.slug}.png`,
+                name: m.name,
+                kind: 'main-skills',
+                prompt: composeSkill(
+                    need(mainSubjects, m.slug, `main skill ${m.slug}`),
+                    paletteOf(group),
+                    null
+                ),
+                group: 'Main skills',
+            };
+        }),
+    };
+}
+
 function need<T>(map: Record<string, T>, id: string, label: string): T {
     const v = map[id];
 
@@ -279,6 +398,11 @@ async function homm5(campaignId: string): Promise<Record<string, PromptRow[]>> {
 }
 
 const INTROS: Record<string, [string, string]> = {
+    'heroes-homm-units': ['Heroes HOMM — units', 'Unit tokens. File = template slug.'],
+    'heroes-homm-spells': ['Heroes HOMM — spells', 'Spell icons. File = template slug.'],
+    'heroes-homm-artifacts': ['Heroes HOMM — artifacts', 'Items. File = template slug.'],
+    'heroes-homm-skills': ['Heroes HOMM — skills', 'Skill icons. File = template slug.'],
+    'heroes-homm-main-skills': ['Heroes HOMM — main skills', 'Branch icons. File = template slug.'],
     'srd-creatures': [
         'SRD 5.2 — істоти',
         'Токени істот. Файли: `srd-2024_<slug>.png`.',
@@ -342,10 +466,12 @@ async function main(): Promise<void> {
 
     const campaign = arg('campaign');
 
+    const template = arg('template');
+
     const out = path.resolve(arg('out') ?? 'docs/assets/icon-prompts');
 
-    if (!srd && !campaign)
-        throw new Error('Вкажіть --srd <dir> та/або --campaign <id>');
+    if (!srd && !campaign && !template)
+        throw new Error('Вкажіть --srd <dir>, --campaign <id> та/або --template <key>');
 
     if (srd) {
         write(out, {
@@ -356,6 +482,8 @@ async function main(): Promise<void> {
     }
 
     if (campaign) write(out, await homm5(campaign));
+
+    if (template) write(out, templateSets(template));
 }
 
 main()

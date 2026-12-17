@@ -174,7 +174,7 @@ describe('useShowLiveDesk', () => {
             })
         );
 
-        expect(result.current.stage?.ephemeral).toHaveLength(1);
+        expect(result.current.stage?.ink.getSnapshot().strokes).toHaveLength(1);
     });
 
     it('a strike uses the lightning layer intensity, else 2', () => {

@@ -28,6 +28,11 @@
     }
   },
   "slideMenu": {
+    "makeCover": "Make this the cover",
+    "clearCover": "Remove the cover",
+    "coverUnsaved": "Cover: save the deck first",
+    "coverRestricted": "Cover: not for audience slides",
+    "coverMark": "Cover",
     "duplicate": "Duplicate",
     "replaceImage": "Replace image…",
     "startFrom": "Start show from here",

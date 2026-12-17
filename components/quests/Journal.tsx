@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useSearch } from '@/lib/hooks/common';
 import { useQuestActions, useQuests } from '@/lib/hooks/quests';
+import { pickQuest } from '@/lib/utils/quests/pick-quest';
 import type { QuestView } from '@/types/quests';
 
 const fieldsOf = (q: QuestView) => [
@@ -51,6 +52,10 @@ function JournalBook({
 
     const actions = useQuestActions(campaignId);
 
+    const actionError = actions.track.error ??
+        actions.setStatus.error ??
+        actions.setObjectiveStatus.error;
+
     const search = useSearch(items, fieldsOf);
 
     const matchesTab = (q: QuestView, value: string) =>
@@ -59,7 +64,7 @@ function JournalBook({
 
     const filtered = search.items.filter((q) => matchesTab(q, tab));
 
-    const quest = filtered.find((q) => q.id === selected) ?? filtered[0];
+    const quest = pickQuest(filtered, selected);
 
     return (
         <>
@@ -96,7 +101,7 @@ function JournalBook({
                     }))}
                 />
             </div>
-            {actions.track.error && <ErrorState error={actions.track.error} />}
+            {actionError && <ErrorState error={actionError} />}
             {!items.length ? (
                 <EmptyState
                     icon={ScrollText}
@@ -173,7 +178,21 @@ function JournalBook({
                                             id: quest.id,
                                             tracked: !quest.tracked,
                                         }),
-                                    pending: actions.track.isPending,
+                                    setStatus: (status) =>
+                                        actions.setStatus.mutate({
+                                            id: quest.id,
+                                            status,
+                                        }),
+                                    setObjective: (objectiveId, state) =>
+                                        actions.setObjectiveStatus.mutate({
+                                            questId: quest.id,
+                                            objectiveId,
+                                            state,
+                                        }),
+                                    pending:
+                                        actions.track.isPending ||
+                                        actions.setStatus.isPending ||
+                                        actions.setObjectiveStatus.isPending,
                                 }}
                             />
                         ) : (

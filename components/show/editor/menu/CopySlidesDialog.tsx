@@ -115,7 +115,8 @@ function CopyForm({
                                     className="h-9 w-16 shrink-0 rounded-sm object-cover"
                                 />
                                 <span className="min-w-0 truncate">
-                                    {slide.title ?? t('slide', { index: i + 1 })}
+                                    {slide.title ??
+                                        t('slide', { index: i + 1 })}
                                 </span>
                             </Label>
                         </li>

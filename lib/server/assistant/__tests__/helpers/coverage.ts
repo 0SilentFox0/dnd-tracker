@@ -150,7 +150,14 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
     },
     {
         route: 'campaigns/[id]/quests/[questId]',
-        methods: ['DELETE', 'PUT'],
+        methods: ['DELETE', 'PATCH', 'PUT'],
+        task: 4,
+        adapter: 'handoffs/quests',
+        state: 'handoff',
+    },
+    {
+        route: 'campaigns/[id]/quests/[questId]/objectives/[objectiveId]',
+        methods: ['PATCH'],
         task: 4,
         adapter: 'handoffs/quests',
         state: 'handoff',

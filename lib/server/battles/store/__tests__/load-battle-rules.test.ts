@@ -67,6 +67,19 @@ describe('loadBattle: правила бою', () => {
         expect(loaded?.meta.rules.morale.enabled).toBe(false);
     });
 
+    it('active зі старою копією без system бере system кампанії', async () => {
+        const loaded = await load(
+            fakeDb({
+                status: 'active',
+                rules: { morale: { enabled: true } },
+                campaignRules,
+            })
+        );
+
+        expect(loaded?.meta.rules.system).toEqual({ key: 'homm' });
+        expect(loaded?.meta.rules.morale.enabled).toBe(true);
+    });
+
     it('active з копією на старті не підхоплює пізніші зміни кампанії', async () => {
         const loaded = await load(
             fakeDb({ status: 'active', rules: SYS, campaignRules })
