@@ -45,7 +45,9 @@ describe('SpellCard', () => {
         const { container } = render(
             <SpellCard spell={spell()} campaignId="c1" spellGroups={GROUPS} />
         );
+
         const frame = container.querySelector('.aspect-\\[3\\/4\\]');
+
         expect(frame).toBeTruthy();
         expect(frame?.className).not.toContain('self-stretch');
     });

@@ -47,7 +47,9 @@ const ui = (u: Unit, onDelete = vi.fn()) =>
 describe('UnitCard', () => {
     it('keeps a fixed-ratio portrait frame instead of stretching to the text', () => {
         const { container } = ui(unit());
+
         const frame = container.querySelector('.aspect-\\[3\\/4\\]');
+
         expect(frame).toBeTruthy();
         expect(frame?.className).not.toContain('self-stretch');
     });
