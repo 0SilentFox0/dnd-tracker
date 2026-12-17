@@ -54,7 +54,7 @@ export const WallsLayer = memo(function WallsLayer({
     map,
     ghost,
 }: {
-    map: Pick<BattleMapConfig, 'walls' | 'bars' | 'gridType' | 'artBaked' | 'look'>;
+    map: Pick<BattleMapConfig, 'walls' | 'bars' | 'gridType' | 'artBaked' | 'terrainBaked' | 'look'>;
     ghost?: ReadonlySet<string>;
 }) {
     const { bars } = map;
@@ -63,7 +63,7 @@ export const WallsLayer = memo(function WallsLayer({
 
     const grid = gridOf(map);
 
-    if (map.artBaked) return null;
+    if (map.artBaked && !map.terrainBaked) return null;
 
     if (!walls?.length && !bars?.length && !ghost?.size) return null;
 

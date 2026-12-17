@@ -13,18 +13,22 @@ import { WallMaterialPicker } from './WallMaterialPicker';
 
 import { GeneratorPanel } from '@/components/battle/map/panels/generator/GeneratorPanel';
 import { HudSegmented, HudToggleChip } from '@/components/hud';
+import {
+    type BattleTerrainHost,
+    BattleTerrainLauncher,
+} from '@/components/terrain/battle/BattleTerrainLauncher';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
 import { FLOOR_TOOLS } from '@/lib/constants/map-art/lights';
 import { BLOCKED_MATERIALS } from '@/lib/constants/map-art/materials';
 import {
-    type EditorGenerator,
     isStampTool,
     useDeleteMapArt,
     type useMapArtEditor,
     type useMapArtSave,
 } from '@/lib/hooks/battle-maps';
+import type { EditorGenerator } from '@/lib/hooks/battle-maps/useEditorGenerator';
 import { useConfirm, useScrollIntoViewOnChange } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 
@@ -109,11 +113,13 @@ export function ArtPanel({
     artSave,
     generator,
     ids,
+    terrain,
 }: {
     art: Art;
     artSave: ArtSave;
     generator: EditorGenerator;
     ids: { campaignId: string; mapId: string };
+    terrain: BattleTerrainHost;
 }) {
     const t = useTranslations('maps.editor.art');
 
@@ -146,17 +152,24 @@ export function ArtPanel({
         <GeneratorLauncher onOpen={() => generator.setOpen(true)} />
     );
 
+    const terrainLauncher = (convert: boolean) =>
+        (
+            <section className={SECTION}>
+                <BattleTerrainLauncher
+                    campaignId={ids.campaignId}
+                    mapId={ids.mapId}
+                    host={terrain}
+                    convert={convert}
+                />
+            </section>
+        );
+
+    if (terrain.owned) return <div className="space-y-4">{terrainLauncher(false)}</div>;
+
     if (!art.active)
         return (
             <div className="space-y-4">
-                <div className={SECTION}>
-                    <p className="text-xs leading-relaxed text-hud-muted">
-                        {t('intro')}
-                    </p>
-                    <Button type="button" size="sm" onClick={art.start}>
-                        {t('start')}
-                    </Button>
-                </div>
+                {terrainLauncher(false)}
                 {launcher}
             </div>
         );
@@ -176,6 +189,7 @@ export function ArtPanel({
 
     return (
         <div className="space-y-4">
+            {terrainLauncher(true)}
             {launcher}
             <section className={SECTION}>
                 <Disclosure

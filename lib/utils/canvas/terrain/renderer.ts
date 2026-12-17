@@ -1,4 +1,4 @@
-import { stampVariants } from '@/lib/constants/terrain';
+import { type StampImage, stampImage } from '@/lib/constants/terrain';
 import {
     bindUnit,
     createProgram,
@@ -234,7 +234,11 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         const style = scene.style;
 
-        const names = stamps.map((s) => stampVariants(style, s.t)[s.v] ?? null);
+        const resolved = stamps.map((s) => stampImage(style, s));
+
+        const names = resolved.map((r) => r?.file ?? null);
+
+        const cellPx = scene.battle ? scene.size.w / scene.battle.cols : 16;
 
         const atlas = document.createElement('canvas');
 
@@ -280,13 +284,16 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         if (ctx) placed.forEach((p) => ctx.drawImage(p.src as CanvasImageSource, p.x, p.y));
 
         const order = stamps
-            .map((s, i) => ({ s, name: names[i] }))
-            .filter((e): e is { s: TerrainStamp; name: string } => !!e.name && entries.has(e.name))
+            .map((s, i) => ({ s, name: names[i], cells: resolved[i]?.cells }))
+            .filter(
+                (e): e is { s: TerrainStamp; name: string; cells: StampImage['cells'] } =>
+                    !!e.name && entries.has(e.name),
+            )
             .sort((a, b) => a.s.y - b.s.y);
 
         const data = new Float32Array(order.length * STAMP_STRIDE);
 
-        order.forEach(({ s, name }, i) => {
+        order.forEach(({ s, name, cells }, i) => {
             const e = entries.get(name);
 
             if (!e) return;
@@ -299,8 +306,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
                 [
                     s.x,
                     s.y,
-                    draw.w,
-                    draw.h,
+                    cells ? cells.cols * cellPx * s.s : draw.w,
+                    cells ? cells.rows * cellPx * s.s : draw.h,
                     s.r,
                     s.f ? 1 : 0,
                     0,

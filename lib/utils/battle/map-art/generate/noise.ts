@@ -31,10 +31,24 @@ function octave(seed: number, x: number, y: number, scale: number): number {
     return top * (1 - ty) + bottom * ty;
 }
 
-export function makeNoise(seed: number): (x: number, y: number) => number {
+const EXTRA_WEIGHT = 0.25;
+
+/** 2 octaves reproduces the original field; every extra octave halves the feature size and keeps the mean. */
+export function makeNoise(seed: number, octaves = 2): (x: number, y: number) => number {
     const s = seed >>> 0;
 
     const s2 = (s ^ 0x9e3779b9) >>> 0;
 
-    return (x, y) => 0.7 * octave(s, x, y, 8) + 0.3 * octave(s2, x, y, 4);
+    const extra = Array.from({ length: Math.max(0, Math.round(octaves) - 2) }, (_, i) => ({
+        seed: (s ^ Math.imul(i + 3, 0x85ebca6b)) >>> 0,
+        scale: 2 / 2 ** i,
+    }));
+
+    return (x, y) => {
+        let v = 0.7 * octave(s, x, y, 8) + 0.3 * octave(s2, x, y, 4);
+
+        for (const o of extra) v = v * (1 - EXTRA_WEIGHT) + EXTRA_WEIGHT * octave(o.seed, x, y, o.scale);
+
+        return v;
+    };
 }

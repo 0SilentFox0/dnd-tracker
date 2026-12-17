@@ -1,13 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useGeneratedMapSave } from './useGeneratedMapSave';
+import { useGeneratedTerrainSetup } from './useGeneratedTerrainSetup';
 import { useMapGenerator } from './useMapGenerator';
 
-import { useNotify } from '@/lib/hooks/common';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import { errorMessage } from '@/lib/utils/common/error-message';
+import type { GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 
 export function useGeneratorSetup(
     campaignId: string,
@@ -16,39 +16,40 @@ export function useGeneratorSetup(
 ) {
     const t = useTranslations('maps');
 
-    const notify = useNotify();
-
     const generator = useMapGenerator({ initialDims });
 
-    const { save, isPending } = useGeneratedMapSave(campaignId);
-
-    const { scene } = generator.draft;
+    const [generated, setGenerated] = useState<GeneratedBattle | null>(null);
 
     const { dims } = generator.size;
 
-    const { biome } = generator.params;
+    const { params } = generator;
 
-    const run = async () => {
-        if (!scene) return;
+    const owner = useGeneratedTerrainSetup(
+        campaignId,
+        dims,
+        t('generator.mapName', {
+            biome: t(`generator.biomes.${params.biome}`),
+            cols: dims.cols,
+            rows: dims.rows,
+        })
+    );
 
-        try {
-            const { brief, bakeError } = await save({
-                scene,
-                dims,
-                name: t('generator.mapName', {
-                    biome: t(`generator.biomes.${biome}`),
-                    cols: dims.cols,
-                    rows: dims.rows,
-                }),
-            });
-
-            if (bakeError) void notify(t(`editor.art.bakeFailed.${bakeError}`));
-
-            onSaved(brief.id);
-        } catch (e) {
-            void notify(errorMessage(e, t('generator.saveFailed')));
-        }
+    const run = () => {
+        if (generator.draft.generated) setGenerated(generator.draft.generated);
     };
 
-    return { generator, accept: { run, isPending } };
+    const close = (saved: boolean) => {
+        const mapId = owner.mapId();
+
+        setGenerated(null);
+
+        if (saved && mapId) onSaved(mapId);
+        else void owner.discard();
+    };
+
+    return {
+        generator,
+        accept: { run, isPending: false },
+        terrain: generated && { generated, owner, close },
+    };
 }

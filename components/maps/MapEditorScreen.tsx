@@ -16,19 +16,22 @@ import {
     useActiveToolChip,
     useBattleMap,
     useBattleMapTiles,
-    useEditorGenerator,
     useMapArt,
     useMapArtEditor,
     useMapArtSave,
     useMapEditorDraft,
     useMapEditorWorkspace,
+    useRefreshBattleMap,
     useTileSave,
     useUvttImport,
 } from '@/lib/hooks/battle-maps';
+import { useEditorGenerator } from '@/lib/hooks/battle-maps/useEditorGenerator';
 import { useCoarsePointer } from '@/lib/hooks/common';
+import { useBattleTerrainOwned } from '@/lib/hooks/terrain';
 import { useText } from '@/lib/i18n/use-text';
 import { isEdgeTool, isPreviewSafeBackground } from '@/lib/utils/battle/grid';
 import { deriveMechanics } from '@/lib/utils/battle/map-art';
+import type { GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 import type {
     BattleMapFull,
     BattleMapTileChunks,
@@ -43,9 +46,11 @@ const isArtEdgeTool = (tool: string) =>
 function EditorBody({
     campaignId,
     source,
+    onTerrainSaved,
 }: {
     campaignId: string;
     source: BattleMapFull;
+    onTerrainSaved: () => Promise<void>;
 }) {
     const draft = useMapEditorDraft(campaignId, source);
 
@@ -63,6 +68,7 @@ function EditorBody({
                             source={source}
                             draft={draft}
                             data={{ tiles: tileData, art: record }}
+                            onTerrainSaved={onTerrainSaved}
                         />
                     )}
                 </QueryState>
@@ -76,11 +82,13 @@ function EditorContent({
     source,
     draft,
     data,
+    onTerrainSaved,
 }: {
     campaignId: string;
     source: BattleMapFull;
     draft: ReturnType<typeof useMapEditorDraft>;
     data: { tiles: BattleMapTileChunks; art: MapArtRecord };
+    onTerrainSaved: () => Promise<void>;
 }) {
     const t = useTranslations('maps.editor');
 
@@ -93,27 +101,47 @@ function EditorContent({
 
     const artSave = useMapArtSave(campaignId, source.id, draft, artEditor);
 
+    const terrainOwned = useBattleTerrainOwned(campaignId, source.id) !== false;
+
+    const effectiveArt = useMemo(
+        () => (terrainOwned ? { ...artEditor, active: false } : artEditor),
+        [terrainOwned, artEditor]
+    );
+
     const workspace = useMapEditorWorkspace(
         source,
         draft,
         data.tiles,
-        artEditor
+        effectiveArt,
+        terrainOwned
     );
+
+    const [generated, setGenerated] = useState<GeneratedBattle | null>(null);
 
     const generator = useEditorGenerator({
         art: artEditor,
         map: draft.editor.state.map,
         visible: workspace.panel === 'art',
+        terrainOwned,
+        onGenerated: setGenerated,
     });
 
     const art = useMemo(
         () => ({
-            editor: artEditor,
+            editor: effectiveArt,
             save: artSave,
             generator,
             ids: { campaignId, mapId: source.id },
+            terrain: {
+                owned: terrainOwned,
+                dirty: draft.isDirty || (!terrainOwned && artEditor.isDirty),
+                draft,
+                refresh: onTerrainSaved,
+                generated,
+                clearGenerated: () => setGenerated(null),
+            },
         }),
-        [artEditor, artSave, generator, campaignId, source.id]
+        [effectiveArt, artSave, generator, campaignId, source.id, terrainOwned, draft, artEditor.isDirty, onTerrainSaved, generated]
     );
 
     const tileSave = useTileSave(
@@ -175,9 +203,9 @@ function EditorContent({
         paintingTiles ||
         !(isPreviewSafeBackground(map.background) || map.background === null);
 
-    const { scene: artScene } = artEditor;
+    const artScene = terrainOwned ? null : artEditor.scene;
 
-    const shownScene = generator.preview?.scene ?? artScene;
+    const shownScene = artScene;
 
     const derivedDoors = useMemo(
         () =>
@@ -234,16 +262,7 @@ function EditorContent({
 
     const { lights, stamps: stampsApi, revision: artRevision } = artEditor;
 
-    const { preview: generatorPreview } = generator;
-
     const artPreview = useMemo(() => {
-        if (generatorPreview)
-            return {
-                mapId: source.id,
-                scene: generatorPreview.scene,
-                revision: artRevision + generatorPreview.revision,
-            };
-
         return artScene
             ? {
                   mapId: source.id,
@@ -256,7 +275,6 @@ function EditorContent({
               }
             : null;
     }, [
-        generatorPreview,
         artScene,
         artRevision,
         artTool,
@@ -352,6 +370,15 @@ export function MapEditorScreen({
 
     const query = useBattleMap(campaignId, mapId);
 
+    const refreshMap = useRefreshBattleMap(campaignId, mapId);
+
+    const [epoch, setEpoch] = useState(0);
+
+    const refreshAfterTerrain = useCallback(async () => {
+        await refreshMap();
+        setEpoch((n) => n + 1);
+    }, [refreshMap]);
+
     if (touch)
         return (
             <div className="space-y-3 p-4">
@@ -362,7 +389,14 @@ export function MapEditorScreen({
 
     return (
         <QueryState query={query}>
-            {(source) => <EditorBody campaignId={campaignId} source={source} />}
+            {(source) => (
+                <EditorBody
+                    key={epoch}
+                    campaignId={campaignId}
+                    source={source}
+                    onTerrainSaved={refreshAfterTerrain}
+                />
+            )}
         </QueryState>
     );
 }

@@ -1,14 +1,16 @@
-import { getMaterial } from '@/lib/constants/terrain';
+import { getMaterial, STAMP_BLOCKING, STAMP_CATALOG } from '@/lib/constants/terrain';
+import { cellAtUnitPoint, cellCenter, mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
 import { type DerivedMechanics,deriveMechanics } from '@/lib/utils/battle/map-art/derive';
 import { emptyScene as emptyArtScene } from '@/lib/utils/battle/map-art/scene';
 import { dominantMaterial } from '@/lib/utils/terrain/mask/coverage';
-import type { TerrainCell } from '@/types/battle-grid';
+import type { GridKind, TerrainCell } from '@/types/battle-grid';
 import type { TerrainScene } from '@/types/terrain';
 
 export interface DeriveTerrainInput {
     scene: TerrainScene;
     coverage: Float32Array;
     prevTerrain?: Record<string, TerrainCell>;
+    grid?: GridKind;
 }
 
 export type DerivedTerrainMechanics = DerivedMechanics & {
@@ -41,7 +43,7 @@ function cellFor(
 export function deriveTerrainMechanics(
     input: DeriveTerrainInput
 ): DerivedTerrainMechanics {
-    const { scene, coverage, prevTerrain } = input;
+    const { scene, coverage, prevTerrain, grid = 'square' } = input;
 
     const battle = scene.battle;
 
@@ -89,6 +91,41 @@ export function deriveTerrainMechanics(
         }
     }
 
+    const unit = mapSize({ cols, rows }, grid);
+
+    for (const stamp of scene.stamps) {
+        const flags = STAMP_BLOCKING[stamp.t];
+
+        const cat = STAMP_CATALOG[scene.style][stamp.t];
+
+        if (!flags || !cat) continue;
+
+        const at = { x: (stamp.x / scene.size.w) * unit.width, y: (stamp.y / scene.size.h) * unit.height };
+
+        const radius = (cat.footprint * cat.baseScale * stamp.s * UNIT) / 2;
+
+        const anchor = cellAtUnitPoint(at, grid);
+
+        const reach = Math.ceil(radius / UNIT) + 1;
+
+        for (let row = Math.max(0, anchor.y - reach); row <= Math.min(rows - 1, anchor.y + reach); row++)
+            for (let col = Math.max(0, anchor.x - reach); col <= Math.min(cols - 1, anchor.x + reach); col++) {
+                const key = `${col}:${row}`;
+
+                if (key in battle.cellOverrides) continue;
+
+                const c = cellCenter({ x: col, y: row }, grid);
+
+                const inside = (col === anchor.x && row === anchor.y) || Math.hypot(c.x - at.x, c.y - at.y) < radius;
+
+                if (!inside) continue;
+
+                blocked.add(key);
+
+                if (flags.sight) sight.add(key);
+            }
+    }
+
     const artScene = {
         ...emptyArtScene(),
         walls: battle.walls,
@@ -97,7 +134,7 @@ export function deriveTerrainMechanics(
         ambient: battle.ambient,
     };
 
-    const derived = deriveMechanics(artScene, { cols, rows, gridType: 'square' });
+    const derived = deriveMechanics(artScene, { cols, rows, gridType: grid });
 
     return {
         ...derived,

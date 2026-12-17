@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useMapEditorWorkspace } from '../useMapEditorWorkspace';
+import { panelsForMode, useMapEditorWorkspace } from '../useMapEditorWorkspace';
 
 vi.mock('@/lib/hooks/common', () => ({ useUnsavedChangesGuard: vi.fn() }));
 
@@ -13,6 +13,7 @@ function setup(
         hex?: boolean;
         background?: string | null;
         artActive?: boolean;
+        terrainOwned?: boolean;
     } = {}
 ) {
     const draft = {
@@ -41,13 +42,16 @@ function setup(
         },
     };
 
+    const terrainOwned = over.terrainOwned ?? false;
+
     return renderHook(
         (props: { art: typeof art }) =>
             useMapEditorWorkspace(
                 source as never,
                 draft as never,
                 { chunks: {}, version: 1 } as never,
-                props.art as never
+                props.art as never,
+                terrainOwned
             ),
         { initialProps: { art } }
     );
@@ -69,6 +73,13 @@ describe('useMapEditorWorkspace modes', () => {
     it('starts in art mode without a background or with art active', () => {
         expect(setup({ background: null }).result.current.mode).toBe('art');
         expect(setup({ artActive: true }).result.current.mode).toBe('art');
+    });
+
+    it('offers only the cells panel on a terrain-owned map', () => {
+        const { result } = setup({ terrainOwned: true });
+
+        expect(result.current.mode).toBe('map');
+        expect(result.current.panel).toBe('cells');
     });
 
     it('selectMode restores the last panel of that mode', () => {
@@ -145,5 +156,12 @@ describe('useMapEditorWorkspace modes', () => {
         press();
 
         expect(undo).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('panelsForMode', () => {
+    it('keeps only the cells panel in map mode once the art or the terrain owns the geometry', () => {
+        expect(panelsForMode({ hex: false, artActive: false, mode: 'map' })).toEqual(['background', 'cells', 'edges']);
+        expect(panelsForMode({ hex: false, artActive: true, mode: 'map' })).toEqual(['cells']);
     });
 });

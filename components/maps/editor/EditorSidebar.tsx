@@ -23,11 +23,11 @@ import {
     MapToolTabs,
     type ToolTabGroup,
 } from '@/components/battle/setup/map/shared/MapToolTabs';
+import type { BattleTerrainHost } from '@/components/terrain/battle/BattleTerrainLauncher';
 import { Button } from '@/components/ui/button';
 import { SaveButton } from '@/components/ui/save-button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
-    type EditorGenerator,
     type EditorMode,
     type EditorPanel,
     panelsForMode,
@@ -38,6 +38,7 @@ import {
     useTileSave,
     useUvttImport,
 } from '@/lib/hooks/battle-maps';
+import type { EditorGenerator } from '@/lib/hooks/battle-maps/useEditorGenerator';
 import { type SaveStatus, usePendingSaveStatus } from '@/lib/hooks/common';
 
 function ModeActions({
@@ -120,6 +121,7 @@ export function EditorSidebar({
         save: ReturnType<typeof useMapArtSave>;
         generator: EditorGenerator;
         ids: { campaignId: string; mapId: string };
+        terrain: BattleTerrainHost;
     };
     onSelectPanel: (panel: EditorPanel) => void;
 }) {
@@ -131,7 +133,7 @@ export function EditorSidebar({
 
     const hex = editor.state.grid === 'hex';
 
-    const panels = panelsForMode({ hex, artActive: art.editor.active, mode });
+    const panels = panelsForMode({ hex, artActive: art.editor.active || !!art.terrain.owned, mode });
 
     const groups: ToolTabGroup[] = [
         {
@@ -228,6 +230,7 @@ export function EditorSidebar({
                     artSave={art.save}
                     generator={art.generator}
                     ids={art.ids}
+                    terrain={art.terrain}
                 />
             </TabsContent>
             {!hex && (

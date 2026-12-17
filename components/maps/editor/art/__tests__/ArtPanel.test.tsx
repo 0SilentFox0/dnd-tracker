@@ -20,6 +20,9 @@ vi.mock('@/components/battle/map/panels/generator/GeneratorPanel', () => ({
 }));
 vi.mock('../StampPalette', () => ({ StampPalette: () => <p>palette</p> }));
 vi.mock('../StampControls', () => ({ StampControls: () => <p>controls</p> }));
+vi.mock('@/lib/hooks/battle-maps/useFreshMapSaveBase', () => ({
+    useFreshMapSaveBase: () => vi.fn(),
+}));
 vi.mock('@/lib/hooks/battle-maps/useMapArt', () => ({
     useDeleteMapArt: () => ({ mutateAsync: detach, isPending: false }),
 }));
@@ -68,6 +71,13 @@ function makeGenerator(overrides: Record<string, unknown> = {}) {
     };
 }
 
+const host = (owned: boolean) =>
+    ({
+        owned,
+        refresh: vi.fn(),
+        draft: { editor: { state: { map: { cols: 2, rows: 2 } } }, name: { value: 'M' } },
+    }) as never;
+
 function renderPanel(
     art: ReturnType<typeof makeArt>,
     confirm: boolean,
@@ -80,21 +90,40 @@ function renderPanel(
                 generator={generator as never}
                 artSave={save as never}
                 ids={{ campaignId: 'c1', mapId: 'm1' }}
+                terrain={host(false)}
             />
         </ConfirmContext.Provider>
     );
 }
 
-describe('ArtPanel', () => {
-    it('offers to start art while it is inactive', () => {
+describe('ArtPanel with terrain', () => {
+    it('shows only the terrain launcher, never legacy tools or bake, for a terrain map', () => {
         const art = makeArt({ active: false });
 
-        renderPanel(art, true);
-        fireEvent.click(
-            screen.getByRole('button', { name: 'maps.editor.art.start' })
+        render(
+            <ConfirmContext.Provider value={(async () => true) as never}>
+                <ArtPanel
+                    art={art as never}
+                    generator={makeGenerator() as never}
+                    artSave={save as never}
+                    ids={{ campaignId: 'c1', mapId: 'm1' }}
+                    terrain={host(true)}
+                />
+            </ConfirmContext.Provider>
         );
 
-        expect(art.start).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('button', { name: 'terrain.battle.open' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'maps.editor.art.start' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'maps.editor.art.bake' })).toBeNull();
+    });
+});
+
+describe('ArtPanel', () => {
+    it('offers only the terrain launcher while art is inactive', () => {
+        renderPanel(makeArt({ active: false }), true);
+
+        expect(screen.getByRole('button', { name: 'terrain.battle.open' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'maps.editor.art.start' })).toBeNull();
     });
 
     it('picks a tool and enables baking only when the background is stale', () => {

@@ -30,4 +30,11 @@ describe('makeNoise', () => {
         for (let x = 0; x < 40; x++)
             expect(Math.abs(n(x + 1, 7) - n(x, 7))).toBeLessThan(0.35);
     });
+
+    it('two octaves equal the default field, more octaves change it', () => {
+        const base = makeNoise(5);
+
+        expect(makeNoise(5, 2)(3.3, 4.1)).toBe(base(3.3, 4.1));
+        expect(makeNoise(5, 5)(3.3, 4.1)).not.toBe(base(3.3, 4.1));
+    });
 });

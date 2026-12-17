@@ -35,20 +35,32 @@ const isReferenced = async (
         (await tx.battleMap.findFirst({
             where: {
                 campaignId,
-                header: { path: ['background'], equals: url },
+                OR: [
+                    { header: { path: ['background'], equals: url } },
+                    { header: { path: ['terrainAnimUrl'], equals: url } },
+                ],
             },
             select: { id: true },
         })) ||
         (await tx.battleMapVersion.findFirst({
             where: {
                 map: { campaignId },
-                payload: { path: ['header', 'background'], equals: url },
+                OR: [
+                    { payload: { path: ['header', 'background'], equals: url } },
+                    { payload: { path: ['header', 'terrainAnimUrl'], equals: url } },
+                ],
             },
             select: { mapId: true },
         })) ||
         // a battle detached from its library map keeps the map inline
         (await tx.battleScene.findFirst({
-            where: { campaignId, map: { path: ['background'], equals: url } },
+            where: {
+                campaignId,
+                OR: [
+                    { map: { path: ['background'], equals: url } },
+                    { map: { path: ['terrainAnimUrl'], equals: url } },
+                ],
+            },
             select: { id: true },
         })) ||
         (await isInPlan(tx, campaignId, url))
