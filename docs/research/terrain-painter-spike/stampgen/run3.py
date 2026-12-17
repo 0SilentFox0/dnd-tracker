@@ -26,6 +26,11 @@ def mk_prompt(style,cat,sheet):
     for i,v in enumerate(pick):
         pool=rng.choice([SHAPE,AGE]+([PAL] if style=="color" else []))
         its.append(f"{i+1}. {v}, {rng.choice(pool)}.")
+    if style=="ink":
+        lay={2:"one at the left and one at the right, side by side with a wide empty gap between",3:"one at the top left, one at the top right and one at the bottom centre, with wide empty gaps between"}[n]
+        word={2:"TWO",3:"THREE"}[n]
+        return (f"{word} completely separate, individual, small-scale ink drawings of single map symbols of {intro}, {lay}; each is a different single object, never a long range or continuous ridge, each only about 30 percent of the image width. "
+                f"{' '.join(its)} {spec.STYLE[style]}. {spec.BG}")
     return (f"{spec.STYLE[style]}. A sheet of {n} large, highly detailed separate map symbols of {intro}, "
             f"each object drawn big with rich fine detail and filling about a third of the image, arranged in reading order: {' '.join(its)} {spec.BG}")
 def jobs(styles=("color","ink")):
