@@ -42,13 +42,17 @@ export function stampImage(style: TerrainStyle, stamp: Pick<TerrainStamp, 't' | 
     return file ? { file } : null;
 }
 
-export const STAMP_BLOCKING: Readonly<Record<StampType, { sight?: true }>> = {
-    tree: { sight: true },
-    'tree-pine': { sight: true },
-    'tree-oak': { sight: true },
-    pillar: { sight: true },
-    statue: {},
-    rock: {},
-    boulder: {},
-    ruin: {},
+/** `sight` also blocks line of sight; categories not listed (trees, palms, pines) are cover only. */
+export const STAMP_BLOCKING: Readonly<Record<string, { sight?: true }>> = {
+    mountain: { sight: true },
+    'mountain-snow': { sight: true },
+    'mountain-range': { sight: true },
+    volcano: { sight: true },
+    castle: { sight: true },
+    city: { sight: true },
+    town: { sight: true },
+    tower: { sight: true },
+    ruins: {},
+    village: {},
+    hill: {},
 };

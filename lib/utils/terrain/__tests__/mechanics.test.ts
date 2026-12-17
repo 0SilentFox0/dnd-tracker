@@ -19,7 +19,7 @@ vi.mock('@/lib/constants/terrain', async (importActual) => {
         ...actual,
         STAMP_CATALOG: {
             ...actual.STAMP_CATALOG,
-            color: { tree: { variants: ['a'], baseScale: 2, footprint: 1 }, flower: { variants: ['a'], baseScale: 1, footprint: 1 } },
+            color: { mountain: { variants: ['a'], baseScale: 2, footprint: 1 }, tree: { variants: ['a'], baseScale: 2, footprint: 1 }, ruins: { variants: ['a'], baseScale: 2, footprint: 1 }, flower: { variants: ['a'], baseScale: 1, footprint: 1 } },
         },
         getMaterial: (id: string) =>
             (extra as unknown as Record<string, never>)[id] ?? actual.getMaterial(id),
@@ -145,7 +145,7 @@ describe('deriveTerrainMechanics', () => {
         const scene = sceneOf([]);
 
         scene.stamps = [
-            { t: 'tree', v: 0, x: 24, y: 8, s: 0.1, r: 0 },
+            { t: 'mountain', v: 0, x: 24, y: 8, s: 0.1, r: 0 },
             { t: 'flower', v: 0, x: 8, y: 8, s: 1, r: 0 },
         ];
 
@@ -155,10 +155,24 @@ describe('deriveTerrainMechanics', () => {
         expect(r.sightBlocked).toEqual(['1:0']);
     });
 
+    it('ruins block movement only and trees are cover only', () => {
+        const scene = sceneOf([]);
+
+        scene.stamps = [
+            { t: 'ruins', v: 0, x: 8, y: 8, s: 0.1, r: 0 },
+            { t: 'tree', v: 0, x: 24, y: 8, s: 0.1, r: 0 },
+        ];
+
+        const r = deriveTerrainMechanics({ scene, coverage: new Float32Array(0) });
+
+        expect(r.blocked).toEqual(['0:0']);
+        expect(r.sightBlocked).toEqual([]);
+    });
+
     it('a large stamp covers neighbouring cells', () => {
         const scene = sceneOf([]);
 
-        scene.stamps = [{ t: 'tree', v: 0, x: 16, y: 8, s: 1, r: 0 }];
+        scene.stamps = [{ t: 'mountain', v: 0, x: 16, y: 8, s: 1, r: 0 }];
 
         expect(deriveTerrainMechanics({ scene, coverage: new Float32Array(0) }).blocked).toEqual(['0:0', '1:0']);
     });
@@ -166,7 +180,7 @@ describe('deriveTerrainMechanics', () => {
     it("cell overrides unblock stamped cells ('none' and a plain material)", () => {
         const scene = sceneOf([]);
 
-        scene.stamps = [{ t: 'tree', v: 0, x: 16, y: 8, s: 1, r: 0 }];
+        scene.stamps = [{ t: 'mountain', v: 0, x: 16, y: 8, s: 1, r: 0 }];
 
         scene.battle!.cellOverrides = { '0:0': 'none', '1:0': 'grass' };
 
@@ -183,7 +197,7 @@ describe('deriveTerrainMechanics', () => {
 
         scene.battle = { ...scene.battle!, cols: 4, rows: 2 };
 
-        scene.stamps = [{ t: 'tree', v: 0, x: 100, y: 40, s: 1, r: 0 }];
+        scene.stamps = [{ t: 'mountain', v: 0, x: 100, y: 40, s: 1, r: 0 }];
 
         const r = deriveTerrainMechanics({ scene, coverage: new Float32Array(0), grid: 'hex' });
 
