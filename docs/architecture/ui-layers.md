@@ -126,6 +126,10 @@ CSS у `components/hud/hud.css` (`.hud-form-wide`), сітка `head / rail / no
 
 Не охоплено: `useDeleteCampaignCard` має власний `CARD_FADE_MS`.
 
+## Док дзвінка (слоти)
+
+Поверхня реєструє DOM-слот через `useCallDockSlot(variant)` (ref-колбек; `'none'` реєструється без елемента), а док порталиться в останній слот. Варіанти: `page`, `battle`, `showConsole`, `showStage`, `none` (лише плитка `CallToolTile`, без тайлів). Додаючи поверхню — реєструй слот і не імпортуй LiveKit: `components/call/room/*` вантажиться через `next/dynamic`. Деталі — [call.md](call.md).
+
 ## Допущене й відкладене
 
 - Цикли на рівні тек: `characters` ↔ `character-profile` (один домен «персонаж»), (цикл `spells` ↔ `battle/fx` зник: FX у `components/fx`). Файлові цикли — лише з `ratchets/import-cycles-baseline.json` (`pnpm cycles`).

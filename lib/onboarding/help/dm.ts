@@ -65,6 +65,12 @@ export const DM_ARTICLES: HelpArticleDef[] = [
             { blocks: [{ kind: 'p' }] },
             { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'link', href: '/help/campaign-call' },
+                ],
+            },
         ],
     },
     {

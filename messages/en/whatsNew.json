@@ -1,4 +1,8 @@
 {
+  "2026-12-18-campaign-call": {
+    "title": "Voice call during a session",
+    "body": "While a game session is live, everyone in the campaign can join a voice call right from the game: the call follows you between battle, show and the campaign pages. Voice needs the Hero plan of the DM, cameras need Legend. Press M to mute."
+  },
   "2026-12-17-game-session": {
     "title": "Game sessions",
     "body": "Start a game session from the dashboard and end it when you finish. You get an automatic summary of battles, heroes, loot, travel and quests, plus an optional AI retelling."

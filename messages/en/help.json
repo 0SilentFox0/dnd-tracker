@@ -169,6 +169,11 @@
         "heading": "The summary",
         "b0": "Every ended session stores a summary built from what actually happened: battles, hero progress, loot, travel, quests and scenes.",
         "b1": "The AI retelling is optional and needs an AI key on the Hero plan or higher. It uses only the summary and your campaign instructions, and running it again replaces the text."
+      },
+      "s3": {
+        "heading": "Voice call",
+        "b0": "A voice call is available during a live session and ends with it.",
+        "b1": "How the call works"
       }
     }
   },
@@ -619,6 +624,38 @@
         "heading": "Good to know",
         "b0": "The picture is shown on the face with the result and cropped to a square. If a style cannot be loaded, the dice fall back to Classic and the roll is never delayed.",
         "b1": "Open the dice settings"
+      }
+    }
+  },
+  "campaign-call": {
+    "title": "Campaign call",
+    "summary": "Talk with the party by voice (and camera on Legend) while a session is live.",
+    "sections": {
+      "s0": {
+        "heading": "What it is",
+        "b0": "A call exists only while a game session is live and ends with it. It stays connected when you move between the campaign pages, a battle and the show."
+      },
+      "s1": {
+        "heading": "Joining and leaving",
+        "b0": "The DM joins automatically when starting the session; players join from the notice or the phone button in the toolbar.",
+        "b1": {
+          "i0": "Press the phone tile to join; one microphone prompt appears.",
+          "i1": "Press M to mute or unmute (not while typing).",
+          "i2": "Leave from the tile menu. You also leave after 5 minutes alone or 30 minutes of silence."
+        }
+      },
+      "s2": {
+        "heading": "Where the call lives",
+        "b0": "The call adapts to the screen. Pick the mode in the tile menu: collapsed (a pill), speaker (one tile) or strip.",
+        "b1": {
+          "i0": "Battle: a block under the top buttons; H hides it with the rest of the interface.",
+          "i1": "Show: the DM sees it in the Call tab of the console, players under the top-left tools.",
+          "i2": "Phones show only the call button; tap it to open the participants."
+        }
+      },
+      "s3": {
+        "heading": "Plans",
+        "b0": "Voice calls need the DM to have the Hero plan or higher; cameras need Legend. Players do not need a plan of their own."
       }
     }
   }

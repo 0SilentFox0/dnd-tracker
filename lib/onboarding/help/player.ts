@@ -2,6 +2,16 @@ import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export const PLAYER_ARTICLES: HelpArticleDef[] = [
     {
+        slug: 'campaign-call',
+        audience: 'all',
+        sections: [
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }] },
+        ],
+    },
+    {
         slug: 'dice-style',
         audience: 'all',
         sections: [

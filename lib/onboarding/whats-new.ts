@@ -6,6 +6,12 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-18-campaign-call',
+        date: '2026-12-18',
+        audience: 'all',
+        href: '/help/campaign-call',
+    },
+    {
         id: '2026-12-17-game-session',
         date: '2026-12-17',
         audience: 'dm',

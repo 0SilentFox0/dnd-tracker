@@ -64,6 +64,8 @@
 - завантаження: світові мапи (`world/map-handlers.ts`, асистент `writers-maps.ts`), бойові мапи (`battle-maps/library-service/create.ts`), музика (`audio/track-store.ts`, ресурс `tracks`), колоди (`show/deck-operations.ts`, `slide-ops.ts`), звуки (`soundboard/library-store.ts`), копіювання контенту (`content/copy/*`);
 - функції: AI (`ai-handlers/guard.ts`, `images.ts`), MCP-токени й `/api/mcp`, публікація шаблонів (`templates/publish-service.ts`, `action-service/template.ts`).
 
+- дзвінок: `callVoice` (Hero+) і `callVideo` (Legend) за планом **DM** кампанії: токен-маршрут `call/token` (`assertFeature(callVoice)`, `video` у токені від `callVideo`, `canPublishSources` без камери на Hero) і `callAvailability` для UI ([call.md](call.md)).
+
 Пониження тарифу нічого не видаляє: понад ліміт блокується лише створення нового.
 
 ## Клієнт
