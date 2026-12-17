@@ -304,6 +304,7 @@
   "worldSessionLimit": "Забагато сесій",
   "sessionNotActive": "Сесія не активна",
   "sessionNotIdle": "Сесія ще не неактивна",
+  "sessionSummaryMissing": "У сесії немає підсумку для переказу",
   "worldEnemyNotFound": "Пін ворога не знайдено",
   "worldEnemyLimit": "Забагато пінів ворогів на карті",
   "worldLayerNotFound": "Шар не знайдено",

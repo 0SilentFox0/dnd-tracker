@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { SessionSummaryView } from '@/components/sessions/SessionSummaryView';
 import { Button } from '@/components/ui/button';
-import { useSessionSummary } from '@/lib/hooks/sessions';
+import { useRetellSession, useSessionSummary } from '@/lib/hooks/sessions';
 import { sessionMinutes } from '@/lib/utils/sessions/duration';
 import type { SessionDetail } from '@/types/sessions';
 
@@ -24,6 +24,8 @@ export function SessionPageClient({
     const { data } = useSessionSummary(campaignId, initial.id, initial);
 
     const detail = data ?? initial;
+
+    const retell = useRetellSession(campaignId, initial.id);
 
     const date = new Intl.DateTimeFormat(locale, {
         dateStyle: 'medium',
@@ -65,7 +67,17 @@ export function SessionPageClient({
                     </Button>
                 }
             />
-            <SessionSummaryView detail={detail} />
+            <SessionSummaryView
+                detail={detail}
+                retell={
+                    detail.summary
+                        ? {
+                              run: () => retell.mutate(),
+                              pending: retell.isPending,
+                          }
+                        : undefined
+                }
+            />
         </HudPage>
     );
 }

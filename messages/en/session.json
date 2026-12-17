@@ -2,7 +2,8 @@
   "defaultName": "Session {n}",
   "errors": {
     "start": "Failed to start the session",
-    "end": "Failed to end the session"
+    "end": "Failed to end the session",
+    "retell": "Failed to retell the session"
   },
   "button": {
     "start": "Start game session",

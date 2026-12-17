@@ -311,6 +311,7 @@ export const API_ERRORS = {
     WORLD_SESSION_LIMIT: 'errors.worldSessionLimit',
     SESSION_NOT_ACTIVE: 'errors.sessionNotActive',
     SESSION_NOT_IDLE: 'errors.sessionNotIdle',
+    SESSION_SUMMARY_MISSING: 'errors.sessionSummaryMissing',
     WORLD_ENEMY_NOT_FOUND: 'errors.worldEnemyNotFound',
     WORLD_ENEMY_LIMIT: 'errors.worldEnemyLimit',
     WORLD_LAYER_NOT_FOUND: 'errors.worldLayerNotFound',
