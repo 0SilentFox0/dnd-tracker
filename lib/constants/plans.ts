@@ -119,6 +119,8 @@ export const TRIAL_DAYS = 14;
 
 export const PAST_DUE_GRACE_DAYS = 7;
 
+export const ACTIVE_RENEWAL_GRACE_DAYS = 2;
+
 export const ACTIVE_SUBSCRIPTION_STATUSES = [
     'active',
     'trialing',
@@ -150,12 +152,12 @@ export const PLAN_PRICES: Record<
     Record<BillingInterval, Record<PriceCurrency, number>>
 > = {
     hero: {
-        month: { eur: 1199, usd: 1199, pln: 4999 },
-        year: { eur: 11900, usd: 11900, pln: 49900 },
+        month: { eur: 1500, usd: 1500, pln: 5999 },
+        year: { eur: 14900, usd: 14900, pln: 59900 },
     },
     legend: {
-        month: { eur: 1999, usd: 1999, pln: 8499 },
-        year: { eur: 19900, usd: 19900, pln: 84900 },
+        month: { eur: 2500, usd: 2500, pln: 9999 },
+        year: { eur: 24900, usd: 24900, pln: 99900 },
     },
 };
 
