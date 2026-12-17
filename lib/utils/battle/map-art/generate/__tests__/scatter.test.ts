@@ -144,4 +144,11 @@ describe('scatterPass', () => {
 
         expect(engine).toEqual(own);
     });
+
+    it('stampFactor scales the target count', () => {
+        const count = (stampFactor: number) =>
+            run({ density: 'normal', variety: { octaves: 2, shares: [1], stampFactor } }).stamps.length;
+
+        expect(count(1.8)).toBeGreaterThan(count(0.4));
+    });
 });

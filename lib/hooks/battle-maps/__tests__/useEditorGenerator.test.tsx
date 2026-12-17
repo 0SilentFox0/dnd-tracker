@@ -21,18 +21,15 @@ const withContent: MapArtScene = {
 
 const confirm = vi.fn();
 
+const onGenerated = vi.fn();
+
 const setup = (
     scene: MapArtScene | null,
     mapOver: Record<string, unknown> = {},
-    visible = true
+    visible = true,
+    terrainOwned = false
 ) => {
-    const art = {
-        active: scene !== null,
-        scene,
-        start: vi.fn(),
-        replaceScene: vi.fn(),
-        setTool: vi.fn(),
-    };
+    const art = { scene, setTool: vi.fn() };
 
     const map = { ...dims, ...mapOver };
 
@@ -40,9 +37,9 @@ const setup = (
         <ConfirmContext.Provider value={confirm as never}>{children}</ConfirmContext.Provider>
     );
 
-    const hook = renderHook(() => useEditorGenerator({ art, map, visible }), { wrapper });
+    const hook = renderHook(() => useEditorGenerator({ art, map, visible, terrainOwned, onGenerated }), { wrapper });
 
-    return { ...hook, art };
+    return { ...hook, art, onGenerated };
 };
 
 beforeEach(() => {
@@ -51,37 +48,25 @@ beforeEach(() => {
 });
 
 describe('useEditorGenerator', () => {
-    it('hides the preview while the art panel is not shown', () => {
+    it('opens and closes without generating anything for a hidden panel', () => {
         const { result } = setup(null, {}, false);
 
+        expect(result.current.open).toBe(false);
+
         act(() => result.current.setOpen(true));
 
         expect(result.current.open).toBe(true);
-        expect(result.current.preview).toBeNull();
+        expect(result.current.generator.draft.generated).toBeNull();
     });
 
-    it('keeps the preview identity across unrelated renders', () => {
-        const { result, rerender } = setup(null);
-
-        act(() => result.current.setOpen(true));
-
-        const { preview } = result.current;
-
-        rerender();
-
-        expect(result.current.preview).toBe(preview);
-    });
-
-    it('is closed without a preview, then previews the draft when opened', () => {
+    it('generates the map that Accept will hand over once opened and visible', () => {
         const { result, art } = setup(null);
 
-        expect(result.current.open).toBe(false);
-        expect(result.current.preview).toBeNull();
+        expect(result.current.generator.draft.generated).toBeNull();
 
         act(() => result.current.setOpen(true));
 
-        expect(result.current.open).toBe(true);
-        expect(result.current.preview?.scene).toBe(result.current.generator.draft.scene);
+        expect(result.current.generator.draft.generated?.scene.mode).toBe('battle');
         expect(art.setTool).toHaveBeenCalledWith(null);
     });
 
@@ -90,13 +75,16 @@ describe('useEditorGenerator', () => {
 
         act(() => result.current.setOpen(true));
 
-        const drafted = result.current.generator.draft.scene;
+        const drafted = result.current.generator.draft.generated;
 
         await act(() => result.current.apply());
 
         expect(confirm).not.toHaveBeenCalled();
         expect(drafted).not.toBeNull();
-        expect(art.replaceScene).toHaveBeenCalledWith(drafted);
+        expect(onGenerated).toHaveBeenCalledTimes(1);
+
+        expect(onGenerated.mock.calls[0][0]).toBe(drafted);
+        expect(drafted?.masks.w).toBe(dims.cols * 16);
         expect(result.current.open).toBe(false);
     });
 
@@ -110,7 +98,7 @@ describe('useEditorGenerator', () => {
         await act(() => result.current.apply());
 
         expect(confirm).toHaveBeenCalledTimes(1);
-        expect(art.replaceScene).not.toHaveBeenCalled();
+        expect(onGenerated).not.toHaveBeenCalled();
         expect(result.current.open).toBe(true);
     });
 
@@ -121,7 +109,7 @@ describe('useEditorGenerator', () => {
 
         await act(() => result.current.apply());
 
-        expect(art.replaceScene).toHaveBeenCalledTimes(1);
+        expect(onGenerated).toHaveBeenCalledTimes(1);
         expect(result.current.open).toBe(false);
     });
 
@@ -136,21 +124,18 @@ describe('useEditorGenerator', () => {
         await act(() => result.current.apply());
 
         expect(confirm).toHaveBeenCalledTimes(1);
-        expect(art.replaceScene).toHaveBeenCalledTimes(1);
+        expect(onGenerated).toHaveBeenCalledTimes(1);
     });
 
-    it('starts the art layer first so the apply can be undone', async () => {
-        const { result, art } = setup(null);
+    it('asks before replacing the terrain of a map that already has terrain art', async () => {
+        const { result } = setup(null, {}, true, true);
 
         act(() => result.current.setOpen(true));
 
         await act(() => result.current.apply());
 
-        expect(confirm).not.toHaveBeenCalled();
-        expect(art.start).toHaveBeenCalledTimes(1);
-        expect(vi.mocked(art.start).mock.invocationCallOrder[0]).toBeLessThan(
-            vi.mocked(art.replaceScene).mock.invocationCallOrder[0]
-        );
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(onGenerated).toHaveBeenCalledTimes(1);
     });
 
     it('does nothing without a draft scene', async () => {
@@ -158,10 +143,8 @@ describe('useEditorGenerator', () => {
 
         act(() => result.current.setOpen(true));
 
-        expect(result.current.preview).toBeNull();
-
         await act(() => result.current.apply());
 
-        expect(art.replaceScene).not.toHaveBeenCalled();
+        expect(onGenerated).not.toHaveBeenCalled();
     });
 });

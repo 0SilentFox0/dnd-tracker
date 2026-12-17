@@ -43,7 +43,8 @@ export function useMapEditorWorkspace(
     source: BattleMapFull,
     draft: ReturnType<typeof useMapEditorDraft>,
     tileData: BattleMapTileChunks,
-    art: ArtHistory
+    art: ArtHistory,
+    terrainOwned = false
 ) {
     const { map } = draft.editor.state;
 
@@ -69,7 +70,7 @@ export function useMapEditorWorkspace(
         objects: 'objects',
     });
 
-    const available = panelsForMode({ hex, artActive: art.active, mode });
+    const available = panelsForMode({ hex, artActive: art.active || terrainOwned, mode });
 
     const remembered = lastPanels[mode];
 

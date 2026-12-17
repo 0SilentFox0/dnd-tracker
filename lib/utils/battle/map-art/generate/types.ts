@@ -9,6 +9,16 @@ export type GenDensity = 'sparse' | 'normal' | 'dense';
 
 export type GenTimeOfDay = 'day' | 'dusk' | 'night';
 
+/** Optional per-seed variety knobs; absent = the original fixed-weight generator. */
+export interface GenVariety {
+    /** value-noise octaves, 2..6 */
+    octaves: number;
+    /** share of each `BiomeDef.ground` family, sums to 1 */
+    shares: number[];
+    /** multiplier on the scatter target, 0.4..1.8 */
+    stampFactor: number;
+}
+
 export interface GenParams {
     biome: GenBiome;
     site: GenSite;
@@ -17,6 +27,7 @@ export interface GenParams {
     water: boolean;
     road: boolean;
     timeOfDay: GenTimeOfDay;
+    variety?: GenVariety;
 }
 
 export type GenIssueCode =

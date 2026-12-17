@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
-    const state = { art: null as Record<string, unknown> | null };
+    const state = {
+        art: null as Record<string, unknown> | null,
+        terrain: null as { id: string } | null,
+    };
 
     const tx = {
         $queryRaw: vi.fn(async () => []),
@@ -26,6 +29,7 @@ const h = vi.hoisted(() => {
                 }
             ),
         },
+        terrainArt: { findUnique: vi.fn(async () => state.terrain) },
         battleMap: {
             findUniqueOrThrow: vi.fn(async () => ({
                 header: { cols: 20, rows: 20, background: 'https://cdn/b.webp' },
@@ -104,6 +108,7 @@ const run = (over: { scene?: MapArtScene; expected?: number; baked?: boolean }) 
 beforeEach(() => {
     vi.clearAllMocks();
     h.state.art = null;
+    h.state.terrain = null;
     h.saveMapTx.mockResolvedValue({
         brief: { id: 'm1', version: 2 },
         released: { campaignId: 'c1', urls: [null] },
@@ -111,6 +116,14 @@ beforeEach(() => {
 });
 
 describe('saveArt', () => {
+    it('refuses to save over a map that has terrain art', async () => {
+        h.state.terrain = { id: 't1' };
+
+        await expect(run({})).rejects.toMatchObject({ status: 409 });
+        expect(h.saveMapTx).not.toHaveBeenCalled();
+        expect(h.tx.battleMapArt.upsert).not.toHaveBeenCalled();
+    });
+
     it('creates the row at sceneVersion 1', async () => {
         const r = await run({});
 

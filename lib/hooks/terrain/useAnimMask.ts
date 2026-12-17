@@ -9,7 +9,7 @@ export interface AnimMaskImages {
     texture: TexImageSource;
 }
 
-// The baked anim mask stores water coverage in RGB (alpha 255); the shader reads alpha.
+// The baked anim mask holds coverage in R (any animated material), G (water) and B (lava) with alpha 255; the shader reads alpha, so R is copied into it.
 export function maskToAlpha(image: HTMLImageElement): HTMLCanvasElement | null {
     const canvas = document.createElement('canvas');
 

@@ -8,13 +8,9 @@ import { useMapGenerator } from './useMapGenerator';
 import { useConfirm } from '@/lib/hooks/common';
 import { hasSceneContent, sceneFromMap } from '@/lib/utils/battle/map-art';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
+import type { GeneratedBattle } from '@/lib/utils/terrain/generate/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { MapArtScene } from '@/types/battle-map';
-
-interface ArtPreviewScene {
-    scene: MapArtScene;
-    revision: number;
-}
 
 type GeneratorMap = MapDims &
     Partial<
@@ -25,16 +21,17 @@ export function useEditorGenerator({
     art,
     map,
     visible,
+    terrainOwned,
+    onGenerated,
 }: {
     visible: boolean;
     art: {
-        active: boolean;
         scene: MapArtScene | null;
-        start(): void;
-        replaceScene(scene: MapArtScene): void;
         setTool(tool: null): void;
     };
     map: GeneratorMap;
+    terrainOwned: boolean;
+    onGenerated(result: GeneratedBattle): void;
 }) {
     const t = useTranslations('maps.generator.confirmReplace');
 
@@ -51,9 +48,9 @@ export function useEditorGenerator({
 
     const generator = useMapGenerator({ fixedDims: dims, enabled: open && visible });
 
-    const { scene: draftScene, revision } = generator.draft;
+    const { generated: draftGenerated } = generator.draft;
 
-    const { active, scene: artScene, start, replaceScene, setTool } = art;
+    const { scene: artScene, setTool } = art;
 
     const setOpen = useCallback(
         (next: boolean) => {
@@ -65,11 +62,13 @@ export function useEditorGenerator({
     );
 
     const apply = useCallback(async () => {
-        if (!draftScene) return;
+        if (!draftGenerated) return;
 
-        const occupied = artScene
-            ? hasSceneContent(artScene)
-            : hasSceneContent(sceneFromMap(map)) || !!map.background;
+        const occupied =
+            terrainOwned ||
+            (artScene
+                ? hasSceneContent(artScene)
+                : hasSceneContent(sceneFromMap(map)) || !!map.background);
 
         if (
             occupied &&
@@ -82,23 +81,13 @@ export function useEditorGenerator({
         )
             return;
 
-        if (!active) start();
-
-        replaceScene(draftScene);
+        onGenerated(draftGenerated);
         setOpenState(false);
-    }, [draftScene, artScene, active, start, replaceScene, map, confirm, t]);
-
-    const preview = useMemo<ArtPreviewScene | null>(
-        () =>
-            open && visible && draftScene
-                ? { scene: draftScene, revision: revision + 1 }
-                : null,
-        [open, visible, draftScene, revision]
-    );
+    }, [draftGenerated, artScene, terrainOwned, onGenerated, map, confirm, t]);
 
     return useMemo(
-        () => ({ generator, open, setOpen, apply, preview }),
-        [generator, open, setOpen, apply, preview]
+        () => ({ generator, open, setOpen, apply }),
+        [generator, open, setOpen, apply]
     );
 }
 

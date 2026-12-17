@@ -64,6 +64,13 @@ export async function saveArt(
     const { result, released } = await prisma.$transaction(async (tx) => {
         await lockMapRow(tx, mapId, 'update');
 
+        const terrain = await tx.terrainArt.findUnique({
+            where: { battleMapId: mapId },
+            select: { id: true },
+        });
+
+        if (terrain) throw conflict();
+
         const old = await tx.battleMapArt.findUnique({ where: { mapId } });
 
         const currentVersion = old?.sceneVersion ?? 0;
