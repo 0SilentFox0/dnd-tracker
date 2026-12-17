@@ -28,7 +28,7 @@ const unit = (id: string, controlledBy?: string): BattleParticipant => {
     const h = hero(id);
 
     h.basicInfo.sourceType = 'unit';
-    h.basicInfo.controlledBy = controlledBy;
+    h.basicInfo.controlledBy = controlledBy as string;
 
     return h;
 };
