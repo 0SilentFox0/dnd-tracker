@@ -38,10 +38,6 @@
 - Архітектура й відкладене: `docs/architecture/terrain.md`. Рішення контролера частин 2–5: у git-ігнорованих ledger-ах `.superpowers/sdd/2026-12-17-terrain-painter-part*/progress.md` (рядки `Ruling:` / `parked` / `minor (deferred)`).
 - Відомі прогалини: підписи/ефекти світу прибрані (немає рендеру); дерева в бою не дають укриття; гекс-генератор лише через API; міграція `20270114000000_terrain_art` — прогнати на чистій БД перед push у `main` (у локальну `prodcopy` вже накочена вручну).
 
-## Прибирання
-
-Тимчасовий worktree `../dnd-tracker-terrain-preview` (гілка `tmp/terrain-preview`, на ньому зараз `next start` :3000) — зупинити сервер, `git worktree remove`, `git branch -D tmp/terrain-preview`, коли власнику він більше не потрібен.
-
 ## Паралельно — генерація відсутніх штампів
 
 Та сама сесія, фоновий процес за `docs/superpowers/plans/HANDOFF-terrain-stamps-gen.md` — запустити на початку (пробні аркуші → власнику), щоб генерація йшла, поки робиться аудит. Не імпортувати штампи в репо без відбору власником.
