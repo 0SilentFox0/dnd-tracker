@@ -53,6 +53,8 @@
 `TerrainEditor` (`components/terrain/editor/`) приймає `owner?`, `mode`, `initialScene`, `initialMasks?`, `mount?: TerrainEditorMount`, `onClose`. Режими розширюють його лише через `mount`, ядро не патчать:
 
 - `extraTools[].onPointer(phase, point, api)`, `panels`, `toolbarExtras` (вузол або render-функція) отримують `TerrainEditorApi`: актуальна `scene`, `maskSet`, активний `tool`, `updateScene(patch, { undoable? })` (за замовчуванням пише крок undo);
+- **Правка масок з інструмента режиму** — лише через `api.beginMaskEdit()`: `write(area, fn)` знімає тайли під `area` (усі маски або `masks`), виконує `fn(maskSet)`, бруднить маски для збереження й перемальовує; `commit()` пише **один** крок undo. `api.ensureMaterial(id)` дає індекс слота (додає матеріал/маску) або `-1`, коли зайнято всі 16 слотів; палітра тоді блокує нові матеріали з підказкою.
+- Шляхи `scene.paths[]` (`road`/`wall`) малює рендерер штрихами (обвідка + ядро, `path-strokes.ts`, палітра матеріалу шляху або дефолт за видом, обидва вигляди); `river` лише маскою.
 - `battleSave({ scene, masks, coverage })` викликається під час збереження й будує `BattleMapSaveInput` зі **свіжої** `mapVersion` (bake її збільшує);
 - `ensureOwner(): Promise<TerrainOwnerRef>` створює карту при першому збереженні, якщо `owner` не передано;
 - `onSaved(record)` — після кожного успішного збереження, до запікання; `onClose` — лише після запікання.

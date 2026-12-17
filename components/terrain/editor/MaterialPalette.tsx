@@ -12,23 +12,31 @@ interface MaterialPaletteProps {
     mode: TerrainMode;
     style: TerrainStyle;
     value: MaterialId;
+    used?: readonly MaterialId[];
+    limit?: number;
     onChange(id: MaterialId): void;
 }
 
-export function MaterialPalette({ mode, style, value, onChange }: MaterialPaletteProps) {
+export function MaterialPalette({ mode, style, value, onChange, used = [], limit = Infinity }: MaterialPaletteProps) {
     const t = useTranslations('terrain');
 
     const tDynamic = useTranslator('terrain');
 
+    const full = used.length >= limit;
+
     return (
+        <div className="flex flex-col gap-1.5">
         <div role="group" aria-label={t('palette.materials')} className="grid grid-cols-2 gap-1.5">
             {materialsFor(mode).map((material) => {
                 const active = material.id === value;
+
+                const blocked = full && !used.includes(material.id);
 
                 return (
                     <HudButton
                         key={material.id}
                         aria-pressed={active}
+                        disabled={blocked}
                         onClick={() => onChange(material.id)}
                         className={cn(
                             'flex items-center gap-2 rounded-lg border px-2 py-1.5 text-sm ds-interactive',
@@ -46,6 +54,8 @@ export function MaterialPalette({ mode, style, value, onChange }: MaterialPalett
                     </HudButton>
                 );
             })}
+        </div>
+            {full && <p className="text-xs text-hud-muted">{t('palette.limit')}</p>}
         </div>
     );
 }

@@ -20,6 +20,7 @@ import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import { getMaterial } from '@/lib/constants/terrain';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import {
+    MAX_TERRAIN_MATERIALS,
     type TerrainEditorApi,
     type TerrainToolDef,
     useTerrainBake,
@@ -436,6 +437,8 @@ export function TerrainEditor({
                             mode={mode}
                             style={sceneDraft.style}
                             value={editor.material}
+                            used={sceneDraft.materials}
+                            limit={MAX_TERRAIN_MATERIALS}
                             onChange={editor.setMaterial}
                         />
                     )}

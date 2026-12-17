@@ -138,4 +138,58 @@ describe('useTerrainEditor', () => {
 
         expect(hook.result.current.sceneDraft.seed).toBe(1);
     });
+    it('beginMaskEdit writes are dirty-tracked and undone as one step', () => {
+        const { hook, masks, onMasksChanged } = setup();
+
+        act(() => {
+            const edit = hook.result.current.api.beginMaskEdit();
+
+            for (const x of [10, 70]) {
+                edit.write({ x0: x, y0: 10, x1: x + 5, y1: 15 }, (set) => {
+                    set.data[0][(12 * set.w + x + 1) * 4] = 200;
+                });
+            }
+
+            edit.commit();
+        });
+
+        expect(at(masks, 11, 12)).toBe(200);
+        expect(at(masks, 71, 12)).toBe(200);
+        expect(hook.result.current.dirtyMasks.has(0)).toBe(true);
+        expect(onMasksChanged).toHaveBeenCalled();
+
+        act(() => hook.result.current.undo());
+
+        expect(at(masks, 11, 12)).toBe(0);
+        expect(at(masks, 71, 12)).toBe(0);
+        expect(hook.result.current.canUndo).toBe(false);
+    });
+
+    it('an empty mask edit records no undo step', () => {
+        const { hook } = setup();
+
+        act(() => {
+            const edit = hook.result.current.api.beginMaskEdit();
+
+            edit.write({ x0: 0, y0: 0, x1: 4, y1: 4 }, () => null);
+            edit.commit();
+        });
+
+        expect(hook.result.current.canUndo).toBe(false);
+    });
+
+    it('ensureMaterial refuses a 17th material without throwing', () => {
+        const { hook } = setup();
+
+        const ids = Array.from({ length: 16 }, (_, i) => `m${i}`);
+
+        act(() => {
+            for (const id of ids) hook.result.current.api.ensureMaterial(id);
+        });
+
+        expect(hook.result.current.sceneDraft.materials).toHaveLength(16);
+        expect(hook.result.current.api.ensureMaterial('m16')).toBe(-1);
+        expect(hook.result.current.api.ensureMaterial('m3')).toBe(3);
+        expect(hook.result.current.sceneDraft.materials).toHaveLength(16);
+    });
 });
