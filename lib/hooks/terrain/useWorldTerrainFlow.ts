@@ -212,6 +212,8 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const close = () => {
         setSession(null);
         argsRef.current.onClosed?.(args.mapId ?? createdId.current);
+        createdId.current = null;
+        creating.current = null;
     };
 
     const editorProps = session

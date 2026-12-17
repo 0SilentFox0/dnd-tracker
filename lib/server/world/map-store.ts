@@ -121,7 +121,7 @@ export async function terrainFileInUse(campaignId: string, url: string) {
     const count = await prisma.terrainArt.count({
         where: {
             worldMap: { campaignId },
-            OR: [{ animUrl: url }, { scene: { path: ['masks'], array_contains: url } }],
+            OR: [{ animUrl: url }, { scene: { path: ['masks'], array_contains: [url] } }],
         },
     });
 

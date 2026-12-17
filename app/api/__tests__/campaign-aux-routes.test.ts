@@ -32,6 +32,9 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
     createSpellProfileUploadTicket: vi.fn(),
     ownedSpellProfilePath: vi.fn(),
     removeWorldMapFiles: vi.fn(),
+    createTerrainMaskUploadTicket: vi.fn(),
+    ownedTerrainMaskPath: vi.fn(),
+    removeTerrainMaskFiles: vi.fn(),
 }));
 vi.mock('@/lib/server/assistant/proposals', () => ({
     rejectProposal: mocks.reject,

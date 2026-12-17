@@ -58,9 +58,8 @@ export function AnimatedWaterLayer({ animUrl, width, height }: Props) {
         const renderer = createAnimatedFloorRenderer(canvas);
 
         if (!renderer) {
-            // one-shot capability probe: no webgl2 means the static image stays
-            // eslint-disable-next-line react-hooks/set-state-in-effect
-            setFailed(true);
+            // no webgl2: the static image stays (deferred to keep setState out of the effect body)
+            queueMicrotask(() => setFailed(true));
 
             return;
         }

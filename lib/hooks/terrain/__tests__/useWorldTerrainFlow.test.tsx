@@ -66,7 +66,7 @@ describe('useWorldTerrainFlow', () => {
 
         expect(props?.initialMasks.w).toBe(1024);
         expect(props?.initialMasks.h).toBe(683);
-        expect(props?.initialScene.size.w / (props?.initialScene.size.h ?? 1)).toBeCloseTo(1.5, 2);
+        expect((props?.initialScene.size.w ?? 0) / (props?.initialScene.size.h ?? 1)).toBeCloseTo(1.5, 2);
         expect(props?.owner).toEqual({ kind: 'world', campaignId: 'c1', mapId: 'm1' });
     });
 
@@ -173,7 +173,7 @@ describe('useWorldTerrainFlow', () => {
         expect(createWorldMap).toHaveBeenCalledTimes(2);
     });
 
-    it('reopening after the first save edits the created map instead of creating another', async () => {
+    it('a second opening after close starts blank and creates its own map', async () => {
         const onClosed = vi.fn();
 
         const { result } = renderHook(
@@ -190,8 +190,19 @@ describe('useWorldTerrainFlow', () => {
 
         await act(() => result.current.open('paint'));
 
-        expect(result.current.editorProps?.owner?.mapId).toBe('new-map');
-        expect(createWorldMap).toHaveBeenCalledTimes(1);
+        expect(result.current.editorProps?.owner).toBeUndefined();
+        expect(getTerrainScene).not.toHaveBeenCalled();
+
+        vi.mocked(createWorldMap).mockResolvedValueOnce({ id: 'second-map' } as never);
+
+        let owner: unknown;
+
+        await act(async () => {
+            owner = await result.current.editorProps?.mount.ensureOwner();
+        });
+
+        expect(createWorldMap).toHaveBeenCalledTimes(2);
+        expect(owner).toEqual({ kind: 'world', campaignId: 'c1', mapId: 'second-map' });
     });
 
     describe('server record and replace confirmation', () => {
