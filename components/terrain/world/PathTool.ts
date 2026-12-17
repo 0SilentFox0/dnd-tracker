@@ -1,12 +1,41 @@
 import { Route, Waves } from 'lucide-react';
 
-import type { TerrainToolDef } from '@/lib/hooks/terrain';
+import type { TerrainEditorApi, TerrainToolDef } from '@/lib/hooks/terrain';
 import { rasterizePath } from '@/lib/utils/terrain/paths/rasterize';
 import type { TerrainPath } from '@/types/terrain';
 
 const MIN_GAP = 8;
 
 const RIVER_MATERIAL = 'lake';
+
+function rasterizeRiver(api: TerrainEditorApi, path: TerrainPath) {
+    const index = api.ensureMaterial(RIVER_MATERIAL);
+
+    if (index < 0) return;
+
+    const scale = api.maskSet.w / api.scene.size.w;
+
+    const scaled = { pts: path.pts.map(([x, y]): [number, number] => [x * scale, y * scale]), w: path.w * scale };
+
+    const pad = Math.ceil(scaled.w) + 2;
+
+    const xs = scaled.pts.map((p) => p[0]);
+
+    const ys = scaled.pts.map((p) => p[1]);
+
+    const edit = api.beginMaskEdit();
+
+    edit.write(
+        {
+            x0: Math.floor(Math.min(...xs)) - pad,
+            y0: Math.floor(Math.min(...ys)) - pad,
+            x1: Math.ceil(Math.max(...xs)) + pad,
+            y1: Math.ceil(Math.max(...ys)) + pad,
+        },
+        (set) => rasterizePath(set, index, scaled, { taper: true })
+    );
+    edit.commit();
+}
 
 interface PathToolOptions {
     kind: 'river' | 'road';
@@ -48,20 +77,7 @@ export function createPathTool({ kind, width }: PathToolOptions): TerrainToolDef
 
             pts = [];
 
-            if (kind === 'river') {
-                const index = api.scene.materials.indexOf(RIVER_MATERIAL);
-
-                if (index >= 0) {
-                    const scale = api.maskSet.w / api.scene.size.w;
-
-                    rasterizePath(
-                        api.maskSet,
-                        index,
-                        { pts: path.pts.map(([x, y]) => [x * scale, y * scale]), w: path.w * scale },
-                        { taper: true }
-                    );
-                }
-            }
+            if (kind === 'river') rasterizeRiver(api, path);
 
             api.updateScene({ paths: [...api.scene.paths, path] });
         },
