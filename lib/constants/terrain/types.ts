@@ -16,6 +16,8 @@ export interface TerrainMaterial {
     anim?: MaterialAnimation;
     /** Drawn only on buildings; never offered as a paintable ground. */
     roofOnly?: true;
+    /** Overrides the pulse heuristic of `animKindOf`. */
+    animKind?: 'water' | 'lava';
     battle?: {
         blocks?: true;
         blocksSight?: true;

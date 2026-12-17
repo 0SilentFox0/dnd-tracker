@@ -57,4 +57,18 @@ describe('terrainPass', () => {
 
         expect(Math.abs(share / 20 - first.weight / total)).toBeLessThan(0.15);
     });
+
+    it('with variety shares the first family follows its own share, not the biome weight', () => {
+        const heavy = new Set(floorCodes(BIOMES.forest.ground[0].family));
+
+        const share = (first: number) => {
+            const rest = (1 - first) / 2;
+
+            const d = run({ seed: 3, variety: { octaves: 3, shares: [first, rest, rest], stampFactor: 1 } });
+
+            return [...d.floor].filter((c) => heavy.has(c)).length / d.floor.length;
+        };
+
+        expect(share(0.8)).toBeGreaterThan(share(0.2) + 0.2);
+    });
 });

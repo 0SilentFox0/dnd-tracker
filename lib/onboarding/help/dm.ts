@@ -50,6 +50,15 @@ export const DM_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
+        slug: 'dm-terrain-battle',
+        audience: 'dm',
+        sections: [
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+        ],
+    },
+    {
         slug: 'dm-battle-plan',
         audience: 'dm',
         sections: [

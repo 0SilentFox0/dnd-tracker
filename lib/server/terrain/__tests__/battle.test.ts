@@ -59,7 +59,7 @@ describe('battle terrain bake', () => {
             unknown,
             string,
             { map: typeof header; name: string; expectedVersion: number },
-            { artBaked: boolean },
+            { artBaked: boolean; terrainBaked: boolean },
         ];
 
         expect(save.map).toEqual({ ...header, background: 'https://cdn/new.webp' });
@@ -68,7 +68,26 @@ describe('battle terrain bake', () => {
         expect(save.map.backgroundRows).toBe(9.5);
         expect(save.name).toBe('Cave');
         expect(save.expectedVersion).toBe(4);
-        expect(opts).toEqual({ artBaked: true });
+        expect(opts).toEqual({ artBaked: true, terrainBaked: true });
         expect(released).toEqual(['https://cdn/old.webp']);
+    });
+
+    it('stores the anim mask url in the header and drops a stale one when the new bake has none', async () => {
+        const call = async (animUrl?: string) => {
+            h.saveMapTx.mockClear();
+
+            await battleBinding.applyBake(tx as never, 'm1', {
+                sceneVersion: 2,
+                bakedUrl: 'https://cdn/new.webp',
+                ...(animUrl ? { animUrl } : {}),
+                width: 320,
+                height: 320,
+            });
+
+            return (h.saveMapTx.mock.calls[0] as unknown as [unknown, string, { map: Record<string, unknown> }])[2].map;
+        };
+
+        expect((await call('https://cdn/anim.png')).terrainAnimUrl).toBe('https://cdn/anim.png');
+        expect('terrainAnimUrl' in (await call())).toBe(false);
     });
 });

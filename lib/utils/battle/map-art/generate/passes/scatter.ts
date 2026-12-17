@@ -19,12 +19,12 @@ export const scatterPass: Pass = (d, p, b, rnd) => {
     const start = d.stamps.length;
 
     const target = clamp(
-        Math.round(free * b.baseCover * b.densityFactor[p.density]),
+        Math.round(free * b.baseCover * b.densityFactor[p.density] * (p.variety?.stampFactor ?? 1)),
         0,
         Math.max(0, MAP_ART_LIMITS.stamps - start)
     );
 
-    const clump = makeNoise(seedFrom(rnd));
+    const clump = makeNoise(seedFrom(rnd), p.variety?.octaves);
 
     const total = b.pool.reduce((sum, e) => sum + e.weight, 0);
 

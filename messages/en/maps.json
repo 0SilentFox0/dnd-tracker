@@ -119,8 +119,6 @@
     },
     "hexHint": "Hex maps have no textures.",
     "art": {
-      "intro": "Paint floors, walls, doors and lights right in the editor — the art is baked into the map image. Walls and doors become battle mechanics.",
-      "start": "Start art",
       "tools": "Art tools",
       "toolGroups": {
         "draw": "Draw",
@@ -378,7 +376,8 @@
       "gridNotSquare": "The generator only works on a square grid.",
       "sizeOutOfRange": "The map side must be between 4 and 60 cells.",
       "villageNeedsRoad": "A village needs a road.",
-      "siteNotAllowed": "This terrain has no such settlement."
+      "siteNotAllowed": "This terrain has no such settlement.",
+      "unplayable": "This seed produced a map that cannot be crossed. Roll another seed or change the settings."
     },
     "mapName": "{biome} {cols}×{rows}",
     "saveFailed": "Could not save the map",

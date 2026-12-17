@@ -433,6 +433,29 @@ describe('battle map library service', () => {
         expect(await getMap(id, 2)).toBeNull();
     });
 
+    it('a battle pinned to v1 keeps reading v1 after a save blocks an occupied cell', async () => {
+        const { id } = await createMap('c1', input({ map: { cols: 20, rows: 20, background: null, opacity: 0.5 } }));
+
+        db.scenes.push({ mapId: id, mapVersion: 1 });
+
+        const occupied = '4:4';
+
+        await save(
+            id,
+            input({ map: { cols: 20, rows: 20, background: null, opacity: 0.5, blocked: [occupied] } })
+        );
+        await save(
+            id,
+            input({ map: { cols: 20, rows: 20, background: null, opacity: 0.5, blocked: [occupied, '5:5'] } })
+        );
+
+        const pinned = await getMap(id, 1);
+
+        expect(pinned?.version).toBe(1);
+        expect(pinned?.map.blocked ?? []).not.toContain(occupied);
+        expect((await getMap(id))?.map.blocked).toContain(occupied);
+    });
+
     it('version beyond current is not found', async () => {
         const { id } = await createMap('c1', input());
 
@@ -645,6 +668,21 @@ describe('battle map library service', () => {
             ).toBeNull();
         });
 
+        it('prefers the terrain bake for the thumbnail', async () => {
+            const { id } = await createMap('c1', input({ name: 'T' }));
+
+            const row = db.maps.get(id);
+
+            if (row) {
+                row.art = { bakedUrl: BAKED };
+                row.terrain = { bakedUrl: `${BAKED}?t`, animUrl: `${BAKED}?a` };
+            }
+
+            const brief = (await listMaps('c1')).find((m) => m.id === id);
+
+            expect(brief?.thumbnailUrl).toBe(`${BAKED}?t`);
+        });
+
         it('never exposes an art row that was not baked or an unsafe url', async () => {
             const a = await createMap('c1', input({ name: 'A' }));
 
@@ -710,6 +748,55 @@ describe('battle map library service', () => {
             });
 
             expect(headerOf(id).artBaked).toBe(true);
+        });
+
+        it('terrainBaked follows the bake: set by terrain bakes, kept on same background, dropped otherwise', async () => {
+            const { id } = await createMap('c1', bakedInput('https://cdn.test/a.webp'));
+
+            await db.api.$transaction((tx: unknown) =>
+                saveMapTx(
+                    tx as Parameters<typeof saveMapTx>[0],
+                    id,
+                    { ...bakedInput('https://cdn.test/a.webp'), expectedVersion: 1 },
+                    { artBaked: true, terrainBaked: true }
+                )
+            );
+
+            const flags = () => db.maps.get(id)?.header as { artBaked?: boolean; terrainBaked?: boolean };
+
+            expect(flags().terrainBaked).toBe(true);
+
+            await save(id, { ...bakedInput('https://cdn.test/a.webp'), walls: [] });
+
+            expect(flags().terrainBaked).toBe(true);
+
+            await save(id, { ...bakedInput('https://cdn.test/b.webp'), walls: [] });
+
+            expect(flags().artBaked).toBeUndefined();
+            expect(flags().terrainBaked).toBeUndefined();
+        });
+
+        it('a legacy art bake does not set terrainBaked', async () => {
+            const id = await seedBaked();
+
+            expect((db.maps.get(id)?.header as { terrainBaked?: boolean }).terrainBaked).toBeUndefined();
+        });
+
+        it('keeps terrainAnimUrl only while the map stays baked', async () => {
+            const id = await seedBaked();
+
+            const withAnim = (background: string) => ({
+                ...input({ map: { cols: 20, rows: 20, background, opacity: 0.5, terrainAnimUrl: 'https://cdn.test/anim.png' } }),
+                walls: [],
+            });
+
+            await save(id, withAnim('https://cdn.test/a.webp'));
+
+            expect((db.maps.get(id)?.header as { terrainAnimUrl?: string }).terrainAnimUrl).toBe('https://cdn.test/anim.png');
+
+            await save(id, withAnim('https://cdn.test/other.webp'));
+
+            expect((db.maps.get(id)?.header as { terrainAnimUrl?: string }).terrainAnimUrl).toBeUndefined();
         });
 
         it('clearArtBakedTx drops the flag, bumps the version and snapshots', async () => {

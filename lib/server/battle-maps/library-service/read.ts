@@ -21,15 +21,18 @@ export async function listMaps(campaignId: string): Promise<BattleMapBrief[]> {
             updatedAt: true,
             header: true,
             art: { select: { bakedUrl: true } },
+            terrain: { select: { bakedUrl: true } },
         },
     });
 
-    return rows.map(({ art, ...row }) => ({
-        ...toBrief(row),
-        thumbnailUrl: isPreviewSafeBackground(art?.bakedUrl)
-            ? art.bakedUrl
-            : null,
-    }));
+    return rows.map(({ art, terrain, ...row }) => {
+        const baked = [terrain?.bakedUrl, art?.bakedUrl].find(isPreviewSafeBackground);
+
+        return {
+            ...toBrief(row),
+            thumbnailUrl: baked ?? null,
+        };
+    });
 }
 
 export interface BattleMapMeta {

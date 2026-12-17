@@ -7,6 +7,10 @@
     "title": "Paint or generate a world map",
     "body": "In the world map editor, press Paint or Generate: draw land, rivers, roads and labels with brushes, or roll a random world with its own seed. Players see the baked picture with animated water."
   },
+  "2026-12-17-terrain-battle": {
+    "title": "Painted battle maps",
+    "body": "Paint terrain with smooth masks in the map editor; walls, difficult ground, lava and deep water follow from the paint. Old art maps convert on first open, and the generator builds varied maps."
+  },
   "2026-12-16-music-library": {
     "title": "New music library",
     "body": "Tracks have categories, a favourites star and campaign playlists. The catalog has a category rail on the left and track cards; the add menu covers a file or a YouTube link."
@@ -660,5 +664,9 @@
   "2026-12-09-illusions": {
     "title": "Study an illusion",
     "body": "Illusory spells (Minor Illusion, Silent Image) now block sight for those fooled by them. Spend the new Study action to make an Investigation check against the spell DC and see through it; touching an illusion reveals it too, and truesight ignores it."
+  },
+  "2026-12-18-terrain-world": {
+    "title": "Paint or generate a world map",
+    "body": "In the world map editor, press Paint or Generate: draw land, rivers, roads and labels with brushes, or roll a random world with its own seed. Players see the baked picture with animated water."
   }
 }

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GeneratorPanel } from '../GeneratorPanel';
 
-import { useMapGenerator } from '@/lib/hooks/battle-maps';
+import { useMapGenerator } from '@/lib/hooks/battle-maps/useMapGenerator';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 
 vi.mock('next-intl', () => ({
@@ -19,7 +19,24 @@ vi.mock('@/components/onboarding/OnboardingHint', () => ({
     OnboardingHint: () => null,
 }));
 
-afterEach(cleanup);
+const unplayable = vi.hoisted(() => ({ on: false }));
+
+vi.mock('@/lib/utils/terrain/generate/battle', async (orig) => {
+    const actual = await orig<typeof import('@/lib/utils/terrain/generate/battle')>();
+
+    return {
+        ...actual,
+        generateBattleTerrain: (...args: Parameters<typeof actual.generateBattleTerrain>) => ({
+            ...actual.generateBattleTerrain(...args),
+            playable: !unplayable.on,
+        }),
+    };
+});
+
+afterEach(() => {
+    cleanup();
+    unplayable.on = false;
+});
 
 const key = (k: string) => `maps.generator.${k}`;
 
@@ -50,6 +67,20 @@ function Harness({
 const chip = (name: string) => screen.getByRole('button', { name: key(name) });
 
 describe('GeneratorPanel', () => {
+    it('blocks accept and explains when no playable map was found', () => {
+        unplayable.on = true;
+
+        const onAccept = vi.fn();
+
+        render(<Harness onAccept={onAccept} />);
+
+        expect(screen.getByRole('alert').textContent).toContain(key('issues.unplayable'));
+
+        const accept = screen.getByRole('button', { name: 'Go' });
+
+        expect((accept as HTMLButtonElement).disabled).toBe(true);
+    });
+
     it('blocks accept with an error for a hex setup map', () => {
         const onAccept = vi.fn();
 

@@ -9,7 +9,7 @@ import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { SwitchField } from '@/components/ui/switch-field';
-import type { MapGenerator } from '@/lib/hooks/battle-maps';
+import type { MapGenerator } from '@/lib/hooks/battle-maps/useMapGenerator';
 import {
     GEN_BIOMES,
     GEN_DENSITIES,

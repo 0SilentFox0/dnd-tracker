@@ -50,8 +50,21 @@ describe('removeUnreferencedBackgrounds', () => {
 
         expect(h.scene.mock.calls[0][0].where).toMatchObject({
             campaignId: 'c1',
-            map: { path: ['background'], equals: 'https://s/x.png' },
+            OR: expect.arrayContaining([{ map: { path: ['background'], equals: 'https://s/x.png' } }]),
         });
+        expect(h.remove).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['a map header', h.map],
+        ['a pinned map version', h.version],
+        ['an inline battle map', h.scene],
+    ])('keeps an anim mask still referenced by %s', async (_name, query) => {
+        query.mockResolvedValue({ id: 'x' });
+
+        await removeUnreferencedBackgrounds('c1', ['https://s/anim.png']);
+
+        expect(JSON.stringify(query.mock.calls[0][0].where)).toContain('terrainAnimUrl');
         expect(h.remove).not.toHaveBeenCalled();
     });
 

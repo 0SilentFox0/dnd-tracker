@@ -77,7 +77,7 @@ export const WORLD_MATERIALS: readonly TerrainMaterial[] = [
     },
     {
         id: 'forest-floor',
-        modes: ['world'],
+        modes: ['world', 'battle'],
         look: {
             color: {
                 texture: '/assets/textures/jungle-floor-1.webp',
@@ -125,7 +125,7 @@ export const WORLD_MATERIALS: readonly TerrainMaterial[] = [
     },
     {
         id: 'tundra',
-        modes: ['world'],
+        modes: ['world', 'battle'],
         look: {
             color: {
                 texture: '/assets/textures/tundra-1.webp',
@@ -141,7 +141,7 @@ export const WORLD_MATERIALS: readonly TerrainMaterial[] = [
     },
     {
         id: 'snow',
-        modes: ['world'],
+        modes: ['world', 'battle'],
         look: {
             color: {
                 texture: '/assets/textures/tundra-2.webp',
@@ -157,7 +157,7 @@ export const WORLD_MATERIALS: readonly TerrainMaterial[] = [
     },
     {
         id: 'swamp',
-        modes: ['world'],
+        modes: ['world', 'battle'],
         look: {
             color: {
                 texture: '/assets/textures/peat-bog-1.webp',
