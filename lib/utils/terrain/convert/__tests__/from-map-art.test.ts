@@ -102,6 +102,12 @@ describe('fromMapArtScene', () => {
         expect(scene.materials).toEqual([]);
     });
 
+    it('keeps legacy blocked sprites visible as stamps', () => {
+        const { scene } = fromMapArtScene(sceneOf({ blocked: { '1:2': 'boulder', '0:0': null } }), MAP);
+
+        expect(scene.stamps).toEqual([{ t: 'legacy:boulder', v: 0, x: 24, y: 40, s: 1, r: 0 }]);
+    });
+
     it('maps deep water to a blocking material', () => {
         expect(LEGACY_FLOOR_TO_MATERIAL[String(WATER_DEEP)]).toBe('deep-water');
     });

@@ -157,6 +157,14 @@ export function fromMapArtScene(
 
     const { width, height } = mapSize({ cols, rows }, map.grid);
 
+    const blockedStamps = Object.entries(scene.blocked).flatMap(([key, sprite]): TerrainStamp[] => {
+        const [cx, cy] = key.split(':').map(Number);
+
+        if (!sprite || !Number.isFinite(cx) || !Number.isFinite(cy)) return [];
+
+        return [{ t: `legacy:${sprite}`, v: 0, x: (cx + 0.5) * CELL_PX, y: (cy + 0.5) * CELL_PX, s: 1, r: 0 }];
+    });
+
     out.stamps = scene.stamps.map(
         (s): TerrainStamp => ({
             t: `legacy:${s.asset}`,
@@ -168,6 +176,8 @@ export function fromMapArtScene(
             ...(s.flip && { f: true as const }),
         })
     );
+
+    out.stamps.push(...blockedStamps);
 
     return { scene: out, masks };
 }
