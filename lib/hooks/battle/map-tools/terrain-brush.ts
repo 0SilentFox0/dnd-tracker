@@ -12,7 +12,7 @@ export type EdgeBrush = Exclude<EdgeTool, 'edge-door'>;
 export type StateBrush = 'edge-break' | 'edge-restore';
 
 export type TerrainBrush =
-    | TerrainKind
+    | Exclude<TerrainKind, 'feature'>
     | 'erase'
     | 'erase-zone'
     | EdgeBrush

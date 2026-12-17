@@ -69,7 +69,7 @@ function groupTerrain(
         else if (cell.kind === 'difficult') g.difficultKind.push(key);
         else if (isDamagingCell(cell))
             (cell.untilRound !== undefined ? g.timed : g.damaging).push(key);
-        else g.zone.push(key);
+        else if (cell.kind !== 'feature') g.zone.push(key);
 
         if (cell.kind === 'difficult' || cell.difficult) g.difficult.push(key);
 

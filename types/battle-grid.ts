@@ -198,7 +198,12 @@ export interface BattleMapRef {
     version: number;
 }
 
-export type TerrainKind = 'wall' | 'barrier' | 'hazard' | 'difficult';
+export type TerrainKind =
+    | 'wall'
+    | 'barrier'
+    | 'hazard'
+    | 'difficult'
+    | 'feature';
 
 export interface AnchoredZoneState {
     casterId: string;
@@ -319,6 +324,7 @@ export interface TerrainDamage {
 
 export interface TerrainCell {
     kind: TerrainKind;
+    origin?: 'art';
     label?: string;
     untilRound?: number;
     damage?: TerrainDamage;
