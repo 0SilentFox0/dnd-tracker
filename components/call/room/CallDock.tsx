@@ -58,7 +58,14 @@ function DockBody({
 
     return (
         <div className="flex flex-col items-end gap-2">
-            <CallTiles mode={mode} tiles={tiles} />
+            <CallTiles
+                mode={mode}
+                tiles={tiles}
+                compact={variant === 'battle' || variant === 'showStage'}
+                columns={variant === 'showConsole'}
+                stacked={variant === 'battle'}
+                max={variant === 'battle' ? 4 : undefined}
+            />
             <div className="hud-surface flex items-center gap-2 rounded-full p-1 pl-3 shadow-[inset_0_0_0_1px_var(--color-hud-line)]">
                 <CallPill />
                 <CallControlButtons />
@@ -108,9 +115,11 @@ export function CallDock() {
     if (isPhone)
         return (
             <>
-                <CallDockFrame>
-                    <CallPill onClick={() => setSheet(true)} />
-                </CallDockFrame>
+                {variant !== 'none' && (
+                    <CallDockFrame>
+                        <CallPill onClick={() => setSheet(true)} />
+                    </CallDockFrame>
+                )}
                 <PhoneSheet />
             </>
         );

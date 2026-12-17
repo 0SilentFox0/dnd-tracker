@@ -12,7 +12,8 @@ export type HudBlockKey =
     | 'initiative'
     | 'tools'
     | 'palette'
-    | 'dm';
+    | 'dm'
+    | 'call';
 
 interface HudVisibility {
     all: boolean;

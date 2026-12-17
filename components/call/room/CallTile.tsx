@@ -7,7 +7,13 @@ import { MicOff } from 'lucide-react';
 import type { CallTileView } from '@/lib/hooks/call/room';
 import { cn } from '@/lib/utils';
 
-export function CallTile({ tile }: { tile: CallTileView }) {
+export function CallTile({
+    tile,
+    compact = false,
+}: {
+    tile: CallTileView;
+    compact?: boolean;
+}) {
     const t = useTranslations('call');
 
     const video = useRef<HTMLVideoElement>(null);
@@ -28,7 +34,8 @@ export function CallTile({ tile }: { tile: CallTileView }) {
         <div
             data-speaking={tile.speaking || undefined}
             className={cn(
-                'relative flex h-[90px] w-40 shrink-0 items-center justify-center overflow-hidden rounded-md bg-hud-panel shadow-[inset_0_0_0_1px_var(--color-hud-line)]',
+                'relative flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-hud-panel shadow-[inset_0_0_0_1px_var(--color-hud-line)]',
+                compact ? 'h-[72px] w-32' : 'h-[90px] w-40',
                 tile.speaking && 'shadow-[inset_0_0_0_2px_rgba(255,255,255,.7)]'
             )}
         >

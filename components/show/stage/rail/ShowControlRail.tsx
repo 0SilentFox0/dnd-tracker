@@ -13,11 +13,12 @@ import { ShowLayerPanel } from '@/components/show/stage/live/ShowLayerPanel';
 import { ShowDeckStrip } from '@/components/show/stage/ShowDeckStrip';
 import { ShowWorldControls } from '@/components/show/world/ShowWorldControls';
 import { SoundboardPanel } from '@/components/soundboard/SoundboardPanel';
+import { useCall, useCallDockSlot } from '@/lib/hooks/call';
 import { type LayerPanelModel, type ShowControl, useDeck } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 import type { ShowState } from '@/types/show';
 
-type RailTab = 'world' | 'music' | 'sounds';
+type RailTab = 'world' | 'music' | 'sounds' | 'call';
 
 export function ShowControlRail({
     campaignId,
@@ -47,6 +48,12 @@ export function ShowControlRail({
     const worldOn = !!show?.world;
 
     const [tab, setTab] = useState<RailTab>(worldOn ? 'world' : 'music');
+
+    const callOn = !!useCall().availability?.voice;
+
+    const bindCallSlot = useCallDockSlot(
+        callOn && tab === 'call' ? 'showConsole' : 'none'
+    );
 
     const [seenWorld, setSeenWorld] = useState(worldOn);
 
@@ -122,6 +129,20 @@ export function ShowControlRail({
                             />
                         ),
                     },
+                    ...(callOn
+                        ? [
+                              {
+                                  id: 'call' as const,
+                                  label: t('rail.call'),
+                                  content: (
+                                      <div
+                                          ref={bindCallSlot}
+                                          className="flex w-full flex-col gap-2 [&>div]:w-full [&>div>div]:items-stretch"
+                                      />
+                                  ),
+                              },
+                          ]
+                        : []),
                 ]}
             />
         </div>

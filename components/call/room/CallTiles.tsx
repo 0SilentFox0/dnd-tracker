@@ -12,10 +12,16 @@ export function CallTiles({
     mode,
     tiles,
     columns = false,
+    stacked = false,
+    compact = false,
+    max = CALL_MAX_TILES,
 }: {
     mode: CallDockMode;
     tiles: CallTileView[];
     columns?: boolean;
+    stacked?: boolean;
+    compact?: boolean;
+    max?: number;
 }) {
     const now = useNow(500, mode === 'speaker');
 
@@ -24,7 +30,7 @@ export function CallTiles({
     if (mode === 'speaker') {
         const speaker = pickSpeaker(tiles, now, CALL_SPEAKER_FADE_MS);
 
-        return speaker ? <CallTile tile={speaker} /> : null;
+        return speaker ? <CallTile tile={speaker} compact={compact} /> : null;
     }
 
     return (
@@ -32,11 +38,13 @@ export function CallTiles({
             className={
                 columns
                     ? 'grid grid-cols-2 gap-2'
-                    : 'flex max-w-full gap-2 overflow-x-auto'
+                    : stacked
+                      ? 'flex flex-col items-end gap-2'
+                      : 'flex max-w-full gap-2 overflow-x-auto'
             }
         >
-            {tiles.slice(0, CALL_MAX_TILES).map((tile) => (
-                <CallTile key={tile.id} tile={tile} />
+            {tiles.slice(0, max).map((tile) => (
+                <CallTile key={tile.id} tile={tile} compact={compact} />
             ))}
         </div>
     );

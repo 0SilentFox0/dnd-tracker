@@ -4,6 +4,7 @@ import { type Ref, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
+import { BattleCallBlock } from './BattleCallBlock';
 import { BattleTopBar } from './BattleTopBar';
 import { HudBlock, HudRestoreButton } from './HudBlock';
 import { INITIATIVE_WIDTH_CLASS } from './initiative-width';
@@ -232,6 +233,7 @@ export function DesktopBattleLayout({
                         drawers={drawers}
                         covered={sideOpen}
                     />
+                    <BattleCallBlock />
                     <DesktopActionColumn
                         bindColumn={bindColumn}
                         setResultSlot={setResultSlot}

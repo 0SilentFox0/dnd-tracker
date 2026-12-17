@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PlayerStageChrome } from '../PlayerStageChrome';
 
+import { type CallControls, CallControlsContext } from '@/lib/hooks/call';
+
 vi.mock('@/components/audio/AudioDock', () => ({
     AudioDock: ({ placement }: { placement: string }) => (
         <div data-testid={`audio-dock-${placement}`} />
@@ -240,5 +242,36 @@ describe('PlayerStageChrome', () => {
         idle();
 
         expect(chrome().getAttribute('data-hidden')).toBeNull();
+    });
+
+    it('shows the call tile in the corner strip only when voice is available', () => {
+        mount(false);
+
+        expect(screen.queryByRole('button', { name: /call\.tile/ })).toBeNull();
+
+        cleanup();
+
+        render(
+            <CallControlsContext.Provider
+                value={
+                    {
+                        availability: {
+                            configured: true,
+                            voice: true,
+                            video: false,
+                        },
+                        status: 'idle',
+                    } as CallControls
+                }
+            >
+                <PlayerStageChrome
+                    campaignId="c1"
+                    isDM={false}
+                    playerView={playerView}
+                />
+            </CallControlsContext.Provider>
+        );
+
+        expect(screen.getByRole('button', { name: /call\.tile/ })).toBeTruthy();
     });
 });

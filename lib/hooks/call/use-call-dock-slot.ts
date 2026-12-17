@@ -32,6 +32,10 @@ function remove(id: number) {
     emit();
 }
 
+function removeNone(id: number) {
+    if (stack.some((s) => s.id === id && s.variant === 'none')) remove(id);
+}
+
 const subscribe = (l: () => void) => {
     listeners.add(l);
 
@@ -48,7 +52,13 @@ export function useCallDockSlot(
     if (id.current === null) id.current = nextId++;
 
     useEffect(() => {
-        if (variant === 'none') upsert(id.current as number, null, variant);
+        if (variant !== 'none') return;
+
+        const mine = id.current as number;
+
+        upsert(mine, null, variant);
+
+        return () => removeNone(mine);
     }, [variant]);
 
     useEffect(() => {

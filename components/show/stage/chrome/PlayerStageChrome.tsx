@@ -8,6 +8,7 @@ import { LogOut, PanelRight, PanelRightClose } from 'lucide-react';
 import './stage-chrome.css';
 import { AudioDock } from '@/components/audio/AudioDock';
 import { UnlockSoundButton } from '@/components/audio/UnlockSoundButton';
+import { CallToolTile } from '@/components/call/CallToolTile';
 import { PlayerViewToggle } from '@/components/common/shell/PlayerViewToggle';
 import { DiceRoller } from '@/components/dice/DiceRoller';
 import { HUD_FRAME_LIT, HUD_FRAME_PANEL } from '@/components/hud';
@@ -20,6 +21,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { usePlayerAudio } from '@/lib/hooks/audio';
+import { useCallDockSlot } from '@/lib/hooks/call';
 import { useIdle } from '@/lib/hooks/common';
 import type { ShowHostMode } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
@@ -64,6 +66,14 @@ export function PlayerStageChrome({
     const [diceActive, setDiceActive] = useState(false);
 
     const effectiveDM = isDM && !playerView.enabled;
+
+    const bindStageSlot = useCallDockSlot(
+        effectiveDM
+            ? hostMode?.mode === 'host'
+                ? 'showConsole'
+                : 'none'
+            : 'showStage'
+    );
 
     const idle = useIdle(IDLE_MS, !effectiveDM && !diceActive);
 
@@ -125,8 +135,15 @@ export function PlayerStageChrome({
                         </>
                     )}
                     <AudioDock placement="bar" />
+                    {!isDM && <CallToolTile variant="showStage" />}
                 </div>
                 )
+            )}
+            {!effectiveDM && (
+                <div
+                    ref={bindStageSlot}
+                    className={cn(group, 'absolute top-14 left-0 empty:hidden')}
+                />
             )}
             {hidden && muted && (
                 <div
@@ -179,6 +196,7 @@ export function PlayerStageChrome({
                         )}
                     />
                 )}
+                {isDM && <CallToolTile variant="showConsole" />}
                 <FullscreenButton className={TILE} />
             </div>
         </div>

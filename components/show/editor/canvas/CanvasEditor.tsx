@@ -9,6 +9,7 @@ import { LayerEditSurface } from './LayerEditSurface';
 import { ZoneStyleBar } from './ZoneStyleBar';
 
 import { SlideFace } from '@/components/show/face/SlideFace';
+import { useSuppressCallHotkey } from '@/lib/hooks/call';
 import type { LayerEditing } from '@/lib/hooks/show';
 import { DRAW_TOOLS, ZONE_TOOLS } from '@/lib/utils/show/layers/tools';
 import type { Slide } from '@/types/show';
@@ -28,6 +29,8 @@ export function CanvasEditor({
     fill?: boolean;
 }) {
     const { face, tools } = edit;
+
+    useSuppressCallHotkey();
 
     return (
         <div

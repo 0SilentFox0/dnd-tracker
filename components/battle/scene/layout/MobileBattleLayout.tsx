@@ -30,6 +30,7 @@ import {
     useSceneDrawers,
     useTrackReorder,
 } from '@/lib/hooks/battle';
+import { useCallDockSlot } from '@/lib/hooks/call';
 import { myTurnKey } from '@/lib/utils/battle/view';
 
 const ActionResultCard = dynamic(
@@ -83,6 +84,8 @@ export function MobileBattleLayout({
     } = useSceneChrome();
 
     const drawers = useSceneDrawers(log);
+
+    useCallDockSlot('none');
 
     const dmActive = isDM && !readOnly;
 
