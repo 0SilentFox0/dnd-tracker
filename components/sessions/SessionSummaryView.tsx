@@ -100,7 +100,12 @@ export function SessionSummaryView({
                                     <ul className="text-xs text-hud-muted">
                                         {hero.logKeys.map((line, index) => (
                                             <li key={index}>
-                                                {tRoot(line.key, line.params)}
+                                                {tRoot(
+                                                    line.key as Parameters<
+                                                        typeof tRoot
+                                                    >[0],
+                                                    line.params
+                                                )}
                                             </li>
                                         ))}
                                     </ul>

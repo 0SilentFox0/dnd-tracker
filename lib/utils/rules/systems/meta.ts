@@ -48,8 +48,7 @@ export type PackKey =
     | 'units'
     | 'reference'
     | 'scenarioTexts'
-    | 'session'
-    | 'sessionLog';
+    | 'session';
 
 export interface SystemI18n {
     /** Namespaces the module adds to a core namespace pack; a route loads them when it loads the pack */

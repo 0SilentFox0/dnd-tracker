@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { sessionMinutes } from '@/lib/utils/sessions/duration';
 import type { DmDashboardData } from '@/types/campaigns';
 
+type StatKey = 'battles' | 'victories' | 'downed' | 'levelUps' | 'quests';
+
 type GameSession = NonNullable<DmDashboardData['lastGameSession']>;
 
 export function LastGameSession({
@@ -37,13 +39,15 @@ export function LastGameSession({
     const h = session.headline;
 
     const stats = h
-        ? [
+        ? ([
               { key: 'battles', value: h.battles },
               { key: 'victories', value: h.victories },
               { key: 'downed', value: h.downed },
               { key: 'levelUps', value: h.levelUps },
               { key: 'quests', value: h.questsCompleted },
-          ].filter((stat) => stat.value > 0)
+          ] satisfies { key: StatKey; value: number }[]).filter(
+              (stat) => stat.value > 0
+          )
         : [];
 
     return (
