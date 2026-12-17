@@ -70,7 +70,6 @@ describe('checkout and portal in off mode', () => {
                 email: null,
                 plan: 'hero',
                 interval: 'year',
-                currency: 'eur',
                 origin: 'https://x.test',
             })
         ).rejects.toMatchObject({ message: 'errors.billingDisabled', status: 404 });
@@ -78,5 +77,24 @@ describe('checkout and portal in off mode', () => {
         await expect(createPortalSession('u1', 'https://x.test')).rejects.toMatchObject({
             message: 'errors.billingDisabled',
         });
+    });
+});
+
+describe('billingMode invalid value', () => {
+    it('logs a loud error for a set but invalid value, only once', async () => {
+        vi.resetModules();
+        const error = vi.fn();
+
+        vi.doMock('@/lib/utils/common/logger', () => ({
+            logger: { error, warn: vi.fn(), info: vi.fn() },
+        }));
+
+        const { billingMode: fresh } = await import('../mode');
+
+        vi.stubEnv('BILLING_MODE', 'onn');
+
+        expect(fresh()).toBe('off');
+        expect(fresh()).toBe('off');
+        expect(error).toHaveBeenCalledTimes(1);
     });
 });

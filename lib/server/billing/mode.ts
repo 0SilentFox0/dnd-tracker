@@ -5,13 +5,24 @@ import { prisma } from '@/lib/db';
 import { isAdmin } from '@/lib/utils/api/admin-access';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { isBillingActive } from '@/lib/utils/billing/plan';
+import { logger } from '@/lib/utils/common/logger';
+
+let warnedInvalidMode = false;
 
 export function billingMode(): BillingMode {
     const value = process.env.BILLING_MODE?.trim().toLowerCase();
 
-    return (BILLING_MODES as readonly string[]).includes(value ?? '')
-        ? (value as BillingMode)
-        : 'off';
+    if ((BILLING_MODES as readonly string[]).includes(value ?? ''))
+        return value as BillingMode;
+
+    if (value && !warnedInvalidMode) {
+        warnedInvalidMode = true;
+        logger.error('[billing] BILLING_MODE is set to an invalid value, billing stays off', {
+            allowed: BILLING_MODES,
+        });
+    }
+
+    return 'off';
 }
 
 export function billingActiveFor(user: {

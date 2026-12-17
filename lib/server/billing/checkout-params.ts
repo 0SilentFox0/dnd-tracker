@@ -12,7 +12,8 @@ export interface CheckoutParamsInput {
     customerId: string;
     priceId: string;
     plan: PaidPlanId;
-    currency: PriceCurrency;
+    /** Only for a customer already locked to one; otherwise Checkout localises via the price's currency_options. */
+    currency?: PriceCurrency | null;
     trialEligible: boolean;
     origin: string;
 }
@@ -36,7 +37,7 @@ export function buildCheckoutParams(
         customer: customerId,
         client_reference_id: userId,
         metadata: { userId },
-        currency,
+        ...(currency && { currency }),
         line_items: [{ price: priceId, quantity: 1 }],
         subscription_data: {
             metadata: { userId },

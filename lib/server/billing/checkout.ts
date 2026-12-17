@@ -1,4 +1,4 @@
-import { type BillingCustomer, Prisma } from '@prisma/client';
+import type { BillingCustomer } from '@prisma/client';
 import type Stripe from 'stripe';
 
 import 'server-only';
@@ -17,10 +17,13 @@ import {
     listCustomerSubscriptions,
 } from '@/lib/server/billing/customer-subscriptions';
 import { assertBillingActive } from '@/lib/server/billing/mode';
+import { ensureCustomer, recreateCustomer } from '@/lib/server/billing/customer';
 import {
     BillingNotConfiguredError,
     getStripe,
+    isStripeNotFound,
 } from '@/lib/server/billing/stripe';
+import { trialUsedByDeletedAccount } from '@/lib/server/billing/trial-guard';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { resolvePlan } from '@/lib/utils/billing/plan';
 
@@ -29,49 +32,36 @@ export interface CheckoutInput {
     email: string | null;
     plan: PaidPlanId;
     interval: BillingInterval;
-    currency: PriceCurrency;
     origin: string;
 }
 
-async function ensureCustomer(
+/** Verifies the stored customer still exists in this Stripe account, recreating it when not. */
+async function liveCustomer(
+    stripe: Stripe,
     userId: string,
     email: string | null
-): Promise<BillingCustomer> {
-    const existing = await prisma.billingCustomer.findUnique({
-        where: { userId },
-    });
-
-    if (existing) return existing;
-
-    const customer = await getStripe().customers.create(
-        { ...(email && { email }), metadata: { userId } },
-        { idempotencyKey: `customer-create-${userId}` }
-    );
+): Promise<{ customer: BillingCustomer; currency: PriceCurrency | null }> {
+    const customer = await ensureCustomer(userId, email);
 
     try {
-        return await prisma.billingCustomer.create({
-            data: { userId, stripeCustomerId: customer.id },
-        });
+        const remote = await stripe.customers.retrieve(
+            customer.stripeCustomerId
+        );
+
+        if (!remote.deleted)
+            return { customer, currency: parsePriceCurrency(remote.currency) };
     } catch (error) {
-        if (
-            !(
-                error instanceof Prisma.PrismaClientKnownRequestError &&
-                error.code === 'P2002'
-            )
-        )
-            throw error;
-
-        return prisma.billingCustomer.findUniqueOrThrow({ where: { userId } });
+        if (!isStripeNotFound(error)) throw error;
     }
-}
 
-async function customerCurrency(
-    stripe: Stripe,
-    stripeCustomerId: string
-): Promise<PriceCurrency | null> {
-    const customer = await stripe.customers.retrieve(stripeCustomerId);
-
-    return customer.deleted ? null : parsePriceCurrency(customer.currency);
+    return {
+        customer: await recreateCustomer(
+            userId,
+            email,
+            customer.stripeCustomerId
+        ),
+        currency: null,
+    };
 }
 
 async function expirePreviousSession(
@@ -111,7 +101,7 @@ export async function createCheckoutSession(
 
     if (!price) throw new BillingNotConfiguredError();
 
-    const customer = await ensureCustomer(userId, email);
+    const { customer, currency } = await liveCustomer(stripe, userId, email);
 
     const { stripeCustomerId } = customer;
 
@@ -121,10 +111,9 @@ export async function createCheckoutSession(
         throw new ContentError(API_ERRORS.BILLING_ALREADY_SUBSCRIBED, 409);
 
     const trialEligible =
-        !customer.trialUsed && !past.some((sub) => sub.trial_start);
-
-    const currency =
-        (await customerCurrency(stripe, stripeCustomerId)) ?? input.currency;
+        !customer.trialUsed &&
+        !past.some((sub) => sub.trial_start) &&
+        !(await trialUsedByDeletedAccount(email));
 
     await expirePreviousSession(stripe, customer.openCheckoutSessionId);
 

@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
     },
     db: {
         subscription: { findMany: vi.fn() },
+        accountDeletion: { findFirst: vi.fn() },
+        user: { findUnique: vi.fn() },
         billingCustomer: {
             findUnique: vi.fn(),
             findUniqueOrThrow: vi.fn(),
@@ -32,7 +34,6 @@ const input = {
     email: 'a@b.c',
     plan: 'hero' as const,
     interval: 'month' as const,
-    currency: 'pln' as const,
     origin: 'https://x.test',
 };
 
@@ -66,14 +67,14 @@ beforeEach(() => {
 const sessionArgs = () => h.stripe.checkout.sessions.create.mock.calls[0][0];
 
 describe('createCheckoutSession', () => {
-    it('creates a session with the trial, the chosen currency and records its id', async () => {
+    it('creates a session with the trial, no forced currency and records its id', async () => {
         expect(await createCheckoutSession(input)).toEqual({
             url: 'https://pay.test/cs_new',
         });
         expect(sessionArgs()).toMatchObject({
-            currency: 'pln',
             subscription_data: { trial_period_days: 14 },
         });
+        expect(sessionArgs()).not.toHaveProperty('currency');
         expect(h.db.billingCustomer.update).toHaveBeenCalledWith({
             where: { userId: 'u1' },
             data: { openCheckoutSessionId: 'cs_new' },
@@ -144,6 +145,67 @@ describe('createCheckoutSession', () => {
 
         await expect(createCheckoutSession(input)).resolves.toBeTruthy();
         expect(h.stripe.checkout.sessions.expire).toHaveBeenCalledWith('cs_old');
+    });
+});
+
+describe('createCheckoutSession trial tombstone', () => {
+    it('skips the trial for an email whose deleted account already used it', async () => {
+        vi.stubEnv('ADMIN_HASH_SECRET', 'secret');
+        h.db.accountDeletion.findFirst.mockResolvedValue({ id: 'd1' });
+
+        await createCheckoutSession(input);
+
+        expect(h.db.accountDeletion.findFirst).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { emailHash: expect.any(String), trialUsed: true },
+            })
+        );
+        expect(sessionArgs().subscription_data.trial_period_days).toBeUndefined();
+    });
+
+    it('keeps the trial when no tombstone matches', async () => {
+        vi.stubEnv('ADMIN_HASH_SECRET', 'secret');
+        h.db.accountDeletion.findFirst.mockResolvedValue(null);
+
+        await createCheckoutSession(input);
+
+        expect(sessionArgs().subscription_data.trial_period_days).toBe(14);
+    });
+});
+
+describe('createCheckoutSession stale customer', () => {
+    it.each([
+        ['a 404 from Stripe', () => Promise.reject({ statusCode: 404 })],
+        ['a deleted customer', () => Promise.resolve({ id: 'cus_1', deleted: true })],
+    ])('recreates the customer on %s and continues', async (_name, retrieve) => {
+        h.stripe.customers.retrieve.mockImplementation(retrieve);
+        h.stripe.customers.create.mockResolvedValue({ id: 'cus_2' });
+        h.db.billingCustomer.update.mockResolvedValue(
+            customer({ stripeCustomerId: 'cus_2' })
+        );
+
+        await expect(createCheckoutSession(input)).resolves.toBeTruthy();
+
+        expect(h.stripe.customers.create).toHaveBeenCalledWith(
+            expect.anything(),
+            { idempotencyKey: 'customer-recreate-u1-cus_1' }
+        );
+        expect(h.db.billingCustomer.update).toHaveBeenCalledWith({
+            where: { userId: 'u1' },
+            data: {
+                stripeCustomerId: 'cus_2',
+                openCheckoutSessionId: null,
+                currency: null,
+            },
+        });
+        expect(sessionArgs().customer).toBe('cus_2');
+    });
+
+    it('rethrows other Stripe errors', async () => {
+        h.stripe.customers.retrieve.mockRejectedValue({ statusCode: 500 });
+
+        await expect(createCheckoutSession(input)).rejects.toBeTruthy();
+        expect(h.stripe.customers.create).not.toHaveBeenCalled();
     });
 });
 
