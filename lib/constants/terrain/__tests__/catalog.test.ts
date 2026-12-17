@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { BLOCKED_MATERIALS } from '@/lib/constants/map-art/materials';
+import { STAMPS } from '@/lib/constants/map-art/stamps';
 import {
     getMaterial,
     materialsFor,
@@ -11,7 +13,7 @@ import {
 import { BATTLE_MATERIALS, LEGACY_FLOOR_TO_MATERIAL } from '@/lib/constants/terrain/materials/battle';
 import { CORE_MATERIALS } from '@/lib/constants/terrain/materials/core';
 import { WORLD_MATERIALS } from '@/lib/constants/terrain/materials/world';
-import { stampVariants } from '@/lib/constants/terrain/stamps';
+import { stampImage, stampVariants } from '@/lib/constants/terrain/stamps';
 import { STAMP_DATA } from '@/lib/constants/terrain/stamps-data';
 import { stampManifestSchema } from '@/lib/schemas/terrain';
 
@@ -76,5 +78,29 @@ describe('material sets', () => {
 
     it('keeps legacy floor mapping on existing ids', () => {
         for (const id of Object.values(LEGACY_FLOOR_TO_MATERIAL)) expect(TERRAIN_MATERIALS[id]).toBeDefined();
+    });
+});
+
+describe('legacy stamps', () => {
+    it('resolve map-art stamps and blocked sprites to a file with cell size', () => {
+        const stamp = STAMPS[0];
+
+        expect(stampImage('color', { t: `legacy:${stamp.id}`, v: 0 })).toEqual({
+            file: stamp.file,
+            cells: { cols: stamp.cols, rows: stamp.rows },
+        });
+
+        const blocked = BLOCKED_MATERIALS.find((m) => m.sprite);
+
+        if (!blocked) throw new Error('no blocked sprite');
+
+        expect(stampImage('ink', { t: `legacy:${blocked.id}`, v: 0 })).toEqual({
+            file: blocked.sprite,
+            cells: { cols: 1, rows: 1 },
+        });
+    });
+
+    it('returns null for unknown legacy ids', () => {
+        expect(stampImage('color', { t: 'legacy:nope', v: 0 })).toBeNull();
     });
 });

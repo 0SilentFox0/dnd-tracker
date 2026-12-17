@@ -19,7 +19,7 @@ import { CORE_TOOL_ICONS, TerrainToolbar, type ToolbarTool } from './TerrainTool
 import { Button } from '@/components/ui/button';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import { getMaterial } from '@/lib/constants/terrain';
-import { stampVariants } from '@/lib/constants/terrain/stamps';
+import { stampImage } from '@/lib/constants/terrain/stamps';
 import {
     MAX_TERRAIN_MATERIALS,
     type TerrainEditorApi,
@@ -226,7 +226,7 @@ export function TerrainEditor({
             for (const key of loaded.keys()) uploadedTextures.current.add(key);
 
             const names = new Set(
-                sceneDraft.stamps.flatMap((s) => stampVariants(sceneDraft.style, s.t)[s.v] ?? [])
+                sceneDraft.stamps.flatMap((s) => stampImage(sceneDraft.style, s)?.file ?? [])
             );
 
             await Promise.all(

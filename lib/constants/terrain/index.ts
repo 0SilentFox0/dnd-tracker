@@ -7,6 +7,8 @@ import type { MaterialId, TerrainMode } from '@/types/terrain';
 export {
     STAMP_BLOCKING,
     STAMP_CATALOG,
+    type StampImage,
+    stampImage,
     stampVariants,
 } from '@/lib/constants/terrain/stamps';
 export type {
