@@ -104,6 +104,16 @@ export const DM_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
+        slug: 'dm-world-terrain',
+        audience: 'dm',
+        sections: [
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'list', count: 4 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+        ],
+    },
+    {
         slug: 'compendium-import',
         audience: 'dm',
         sections: [

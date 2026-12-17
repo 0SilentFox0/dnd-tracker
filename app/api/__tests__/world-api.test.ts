@@ -36,6 +36,9 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
     createSpellProfileUploadTicket: vi.fn(),
     ownedSpellProfilePath: vi.fn(() => null),
     removeLocationFiles: vi.fn(async () => undefined),
+    createTerrainMaskUploadTicket: vi.fn(),
+    ownedTerrainMaskPath: vi.fn(() => null),
+    removeTerrainMaskFiles: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/db', () => {
     const prisma: Record<string, unknown> = {
@@ -51,6 +54,11 @@ vi.mock('@/lib/db', () => {
             create: vi.fn(),
             update: vi.fn(),
             delete: vi.fn(),
+        },
+        terrainArt: {
+            findUnique: vi.fn(async () => null),
+            findMany: vi.fn(async () => []),
+            count: vi.fn(async () => 0),
         },
         worldPosition: { findMany: vi.fn(async () => []) },
         worldEnemyPin: { findMany: vi.fn(async () => []) },

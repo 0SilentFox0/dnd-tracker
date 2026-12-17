@@ -1,3 +1,5 @@
+import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
+import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { MapArtScene } from '@/types/battle-map';
 
 export type TerrainMode = 'world' | 'location' | 'battle';
@@ -94,3 +96,14 @@ export type TerrainOwnerRef = {
     campaignId: string;
     mapId: string;
 };
+
+export interface GenerateRequest {
+    seed: number;
+    size: { w: number; h: number };
+    style: TerrainStyle;
+    params?: WorldParams;
+}
+
+type Generated = { scene: TerrainScene; masks: MaskSet };
+
+export type TerrainGenerator = (req: GenerateRequest) => Generated | Promise<Generated>;

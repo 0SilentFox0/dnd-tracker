@@ -15,6 +15,7 @@ import {
     listWorldMaps,
     orphanedImagesOfSubtree,
     readWorldMapDetail,
+    terrainFilesOfSubtree,
     toWorldMap,
     worldImageInUse,
 } from '@/lib/server/world/map-store';
@@ -23,6 +24,7 @@ import { listHeroesOnMap } from '@/lib/server/world/travel-store';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import {
     ownedWorldMapPath,
+    removeTerrainMaskFiles,
     removeWorldMapFiles,
 } from '@/lib/supabase/world-map-storage';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -65,11 +67,17 @@ export async function deleteSubtreeWithFiles(
     rootMapId: string,
     remove: () => Promise<unknown>
 ) {
-    const urls = await orphanedImagesOfSubtree(campaignId, rootMapId);
+    const [urls, terrainUrls] = await Promise.all([
+        orphanedImagesOfSubtree(campaignId, rootMapId),
+        terrainFilesOfSubtree(campaignId, rootMapId),
+    ]);
 
     await remove();
 
     if (urls.length > 0) after(() => removeWorldMapFiles(campaignId, urls));
+
+    if (terrainUrls.length > 0)
+        after(() => removeTerrainMaskFiles(campaignId, terrainUrls));
 }
 
 export function clearShowAfterDelete(

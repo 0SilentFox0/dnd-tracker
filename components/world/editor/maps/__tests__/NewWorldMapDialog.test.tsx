@@ -16,6 +16,19 @@ const upload = vi.fn();
 
 const notify = vi.fn();
 
+vi.mock('@/lib/hooks/terrain', () => ({
+    useWorldTerrainFlow: () => ({
+        open: vi.fn(),
+        busy: false,
+        editorProps: null,
+        dialog: { open: false },
+    }),
+}));
+
+vi.mock('@/components/terrain/world/WorldTerrainEditor', () => ({
+    WorldTerrainEditor: () => null,
+}));
+
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useNotify: () => notify,

@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { terrainKeys } from './keys';
 
 import { ApiError } from '@/lib/api/client';
-import { putTerrainScene, uploadTerrainImage } from '@/lib/api/terrain';
+import { putTerrainScene, uploadTerrainMask } from '@/lib/api/terrain';
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { encodeMaskPng, maskKey } from '@/lib/utils/canvas/terrain/png';
@@ -33,6 +33,8 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
 
     const uploaded = useRef(new Map<string, string>());
 
+    const lastSaved = useRef<string[] | null>(null);
+
     const save = async (
         input: TerrainSaveInput,
         owner?: TerrainOwnerRef
@@ -47,7 +49,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
             terrainKeys.scene(ref)
         );
 
-        const savedMasks = current?.scene?.masks ?? scene.masks;
+        const savedMasks = lastSaved.current ?? scene.masks;
 
         setSaving(true);
 
@@ -68,7 +70,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
                 let url = uploaded.current.get(key);
 
                 if (!url) {
-                    url = await uploadTerrainImage(
+                    url = await uploadTerrainMask(
                         ref,
                         await encodeMaskPng(masks.data[i], masks.w, masks.h)
                     );
@@ -88,6 +90,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null) {
             for (const [key, url] of uploaded.current)
                 if (!urls.includes(url)) uploaded.current.delete(key);
 
+            lastSaved.current = urls;
             dirtyMasks.clear();
             setConflict(false);
             queryClient.setQueryData(terrainKeys.scene(ref), record);

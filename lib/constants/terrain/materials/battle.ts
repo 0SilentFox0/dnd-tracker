@@ -102,6 +102,9 @@ const reserved = new Set<MaterialId>(SPECIAL.map((m) => m.id));
 
 const reservedCore = new Set<MaterialId>(['grass', 'dirt', 'stone', 'water', 'deep-water']);
 
+/** Defined once in world.ts with modes ['world', 'battle']; legacy floors still map to these ids. */
+const sharedWithWorld = new Set<MaterialId>(['forest-floor', 'snow', 'swamp', 'tundra']);
+
 const seen = new Set<MaterialId>();
 
 const FAMILIES: TerrainMaterial[] = [];
@@ -109,7 +112,7 @@ const FAMILIES: TerrainMaterial[] = [];
 for (const f of FLOOR_MATERIALS) {
     const id = targetOf(f);
 
-    if (isWallFill(f) || seen.has(id) || reserved.has(id) || reservedCore.has(id))
+    if (isWallFill(f) || seen.has(id) || reserved.has(id) || reservedCore.has(id) || sharedWithWorld.has(id))
         continue;
 
     seen.add(id);

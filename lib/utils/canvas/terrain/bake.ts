@@ -1,6 +1,7 @@
 import { animKindOf, getMaterial } from '@/lib/constants/terrain';
 import { MAX_WORLD_MAP_BYTES, WORLD_MAP_UPLOAD_QUALITY } from '@/lib/constants/world';
 import { BAKE } from '@/lib/utils/battle/map-art/bake-size';
+import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { defaultCreateCanvas } from '@/lib/utils/canvas/map-art/bake';
 import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
@@ -37,7 +38,7 @@ function encodeWebp(image: ImageData, quality: number): Promise<Blob> {
 
     canvas.ctx.putImageData(image, 0, 0);
 
-    return canvas.toBlob('image/webp', quality);
+    return encodeOpaqueImage(canvas, quality);
 }
 
 // Textures and stamps must already be loaded in the renderer; scene and masks are refreshed here.
@@ -82,7 +83,15 @@ export function animMaskPixels(
 
     const usable = slots.filter((s) => set.data[s.mask]);
 
-    if (usable.length === 0) return null;
+    const baseKind = animKindOf(getMaterial(scene.base));
+
+    const baseAnimated = !!baseKind;
+
+    if (usable.length === 0 && !baseAnimated) return null;
+
+    const covering = baseAnimated
+        ? scene.materials.map((_, i) => materialSlot(i)).filter((s) => set.data[s.mask])
+        : [];
 
     const scale = Math.min(1, ANIM_MASK_MAX_PX / Math.max(set.w, set.h));
 
@@ -107,6 +116,20 @@ export function animMaskPixels(
 
                 rgba[o] = Math.max(rgba[o], value);
                 rgba[o + ch] = Math.max(rgba[o + ch], value);
+            }
+
+            if (baseKind) {
+                let covered = 0;
+
+                for (const slot of covering) {
+                    covered = Math.max(covered, set.data[slot.mask][(sy * set.w + sx) * 4 + slot.channel]);
+                }
+
+                const fill = 255 - covered;
+                const ch = baseKind === 'water' ? 1 : 2;
+
+                rgba[o] = Math.max(rgba[o], fill);
+                rgba[o + ch] = Math.max(rgba[o + ch], fill);
             }
 
             rgba[o + 3] = 255;

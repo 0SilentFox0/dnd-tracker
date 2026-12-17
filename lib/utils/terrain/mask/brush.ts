@@ -16,6 +16,18 @@ export interface DirtyRect {
     y1: number;
 }
 
+export const unionRects = (a: DirtyRect | null, b: DirtyRect | null): DirtyRect | null =>
+    !a
+        ? b
+        : !b
+          ? a
+          : {
+                x0: Math.min(a.x0, b.x0),
+                y0: Math.min(a.y0, b.y0),
+                x1: Math.max(a.x1, b.x1),
+                y1: Math.max(a.y1, b.y1),
+            };
+
 export function paintDab(
     set: MaskSet,
     materialIndex: number,

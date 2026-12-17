@@ -29,10 +29,12 @@
     "size": "Size",
     "softness": "Softness",
     "density": "Density",
-    "stampType": "Stamp type"
+    "stampType": "Stamp type",
+    "densityHint": "How much of the brush circle gets filled with stamps (0 = one stamp, 1 = fully packed)."
   },
   "palette": {
-    "materials": "Materials"
+    "materials": "Materials",
+    "limit": "Material limit reached (16 per scene). Only materials already used can be painted."
   },
   "materials": {
     "grass": "Grass",
@@ -88,7 +90,16 @@
     "sewer-floor": "Sewer floor",
     "mine-floor": "Mine floor",
     "crystal-floor": "Crystal floor",
-    "glow-moss": "Glow moss"
+    "glow-moss": "Glow moss",
+    "ocean": "Ocean",
+    "sea-shallow": "Shallow sea",
+    "lake": "Lake",
+    "land": "Land",
+    "desert": "Desert",
+    "savanna": "Savanna",
+    "jungle": "Jungle",
+    "volcanic": "Volcanic",
+    "mountain-rock": "Mountains"
   },
   "stamps": {},
   "noWebgl": {
@@ -142,5 +153,40 @@
       "grid": "Grid"
     },
     "preview": "Preview of the generated map"
+  },
+  "world": {
+    "tools": {
+      "river": "River",
+      "road": "Road",
+      "label": "Label",
+      "fx": "Effect"
+    },
+    "generate": {
+      "title": "Generate a world",
+      "description": "Pick a seed and style, then open the result in the editor.",
+      "preview": "Preview",
+      "seed": "Seed",
+      "randomSeed": "Random seed",
+      "style": "Style",
+      "styles": {
+        "color": "Color",
+        "ink": "Ink"
+      },
+      "another": "Another variant",
+      "open": "Open in editor"
+    },
+    "entry": {
+      "paint": "Paint",
+      "generate": "Generate",
+      "open": "Terrain editor"
+    },
+    "replace": {
+      "title": "Replace the map?",
+      "description": "The generated world will replace the terrain and the picture of this map on save. Markers and zones stay in place.",
+      "confirm": "Replace"
+    },
+    "replacePaint": {
+      "description": "Painting starts on a blank map; on save the uploaded picture is replaced and deleted."
+    }
   }
 }

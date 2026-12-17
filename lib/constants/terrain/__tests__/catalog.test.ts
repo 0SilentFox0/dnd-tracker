@@ -8,7 +8,9 @@ import {
     mergeMaterialSets,
     TERRAIN_MATERIALS,
 } from '@/lib/constants/terrain';
+import { BATTLE_MATERIALS, LEGACY_FLOOR_TO_MATERIAL } from '@/lib/constants/terrain/materials/battle';
 import { CORE_MATERIALS } from '@/lib/constants/terrain/materials/core';
+import { WORLD_MATERIALS } from '@/lib/constants/terrain/materials/world';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { STAMP_DATA } from '@/lib/constants/terrain/stamps-data';
 import { stampManifestSchema } from '@/lib/schemas/terrain';
@@ -60,5 +62,19 @@ describe('terrain stamps', () => {
         );
 
         expect(stampManifestSchema.safeParse(raw).success).toBe(true);
+    });
+});
+
+describe('material sets', () => {
+    it('merge without duplicate ids and share one definition per mixed-mode id', () => {
+        const merged = mergeMaterialSets(CORE_MATERIALS, WORLD_MATERIALS, BATTLE_MATERIALS);
+
+        for (const id of ['forest-floor', 'snow', 'swamp', 'tundra']) {
+            expect(merged[id].modes).toEqual(expect.arrayContaining(['world', 'battle']));
+        }
+    });
+
+    it('keeps legacy floor mapping on existing ids', () => {
+        for (const id of Object.values(LEGACY_FLOOR_TO_MATERIAL)) expect(TERRAIN_MATERIALS[id]).toBeDefined();
     });
 });

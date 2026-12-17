@@ -7,6 +7,7 @@ import { spellKeys } from './keys';
 
 import { getSpellsByIds } from '@/lib/api/spells';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
+import { whenIdle } from '@/lib/utils/common/idle';
 
 const IDLE_FALLBACK_MS = 1500;
 
@@ -32,18 +33,6 @@ export function useSpellsByIds(
     });
 }
 
-function whenIdle(run: () => void): () => void {
-    if (typeof window.requestIdleCallback === 'function') {
-        const id = window.requestIdleCallback(run);
-
-        return () => window.cancelIdleCallback(id);
-    }
-
-    const id = setTimeout(run, IDLE_FALLBACK_MS);
-
-    return () => clearTimeout(id);
-}
-
 export function usePrefetchSpellsByIds(campaignId: string, ids: string[]) {
     const queryClient = useQueryClient();
 
@@ -56,7 +45,8 @@ export function usePrefetchSpellsByIds(campaignId: string, ids: string[]) {
             () =>
                 void queryClient.prefetchQuery(
                     spellsByIdsQuery(campaignId, key)
-                )
+                ),
+            IDLE_FALLBACK_MS
         );
     }, [queryClient, campaignId, key]);
 }

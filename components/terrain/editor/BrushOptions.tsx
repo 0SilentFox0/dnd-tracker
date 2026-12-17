@@ -58,6 +58,7 @@ export function BrushOptions({ brush, maxSize, onChange, stamp }: BrushOptionsPr
             {row('size', { min: 1, max: maxSize, step: 1 })}
             {!stamp && row('softness', { min: 0, max: 1, step: 0.05 })}
             {stamp && row('density', { min: 0, max: 1, step: 0.05 })}
+            {stamp && <p className="text-xs text-hud-muted">{t('densityHint')}</p>}
         </div>
     );
 }

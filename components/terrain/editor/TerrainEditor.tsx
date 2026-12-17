@@ -8,6 +8,7 @@ import {
     useRef,
     useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
 import { BrushOptions } from './BrushOptions';
@@ -20,6 +21,7 @@ import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import { getMaterial } from '@/lib/constants/terrain';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import {
+    MAX_TERRAIN_MATERIALS,
     type TerrainEditorApi,
     type TerrainToolDef,
     useTerrainBake,
@@ -30,6 +32,7 @@ import { useTranslator } from '@/lib/i18n/use-translator';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { loadImage } from '@/lib/utils/common/image-decode';
+import { createRetryingLoader } from '@/lib/utils/common/retrying-loader';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import { cellCoverage } from '@/lib/utils/terrain/mask/coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -120,7 +123,7 @@ export function TerrainEditor({
 
     const rendererRef = useRef<TerrainRenderer | null>(null);
 
-    const textureLoads = useRef(new Map<string, Promise<TexImageSource | null>>());
+    const textureLoader = useRef(createRetryingLoader<TexImageSource>(loadImage));
 
     const uploadedTextures = useRef(new Set<string>());
 
@@ -209,15 +212,8 @@ export function TerrainEditor({
 
             await Promise.all(
                 fresh.map(async (key) => {
-                    let load = textureLoads.current.get(key);
-
-                    if (!load) {
-                        // a missing texture keeps the flat fallback
-                        load = loadImage(key).catch(() => null);
-                        textureLoads.current.set(key, load);
-                    }
-
-                    const image = await load;
+                    // a missing texture keeps the flat fallback and is retried with backoff
+                    const image = await textureLoader.current.get(key);
 
                     if (image) loaded.set(key, image);
                 })
@@ -393,7 +389,7 @@ export function TerrainEditor({
 
     const canvasW = Math.min(size.w, MAX_CANVAS_PX);
 
-    return (
+    return createPortal(
         <FullscreenOverlay label={t('editor.title')} modal className="z-50 flex flex-col bg-hud-bg">
             <header className="flex flex-wrap items-center gap-3 border-b border-hud-faint-deco px-3 py-2">
                 <TerrainToolbar
@@ -441,6 +437,8 @@ export function TerrainEditor({
                             mode={mode}
                             style={sceneDraft.style}
                             value={editor.material}
+                            used={sceneDraft.materials}
+                            limit={MAX_TERRAIN_MATERIALS - sceneDraft.fx.length}
                             onChange={editor.setMaterial}
                         />
                     )}
@@ -493,6 +491,7 @@ export function TerrainEditor({
                     <aside className="w-72 shrink-0 overflow-y-auto p-3">{withApi(mount.panels)}</aside>
                 )}
             </div>
-        </FullscreenOverlay>
+        </FullscreenOverlay>,
+        document.body
     );
 }
