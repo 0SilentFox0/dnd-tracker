@@ -30,7 +30,10 @@ vi.mock('@/components/ui/select-field', () => ({
         <ul>
             {p.options.map((o) => (
                 <li key={o.value}>
-                    <button type="button" onClick={() => p.onValueChange(o.value)}>
+                    <button
+                        type="button"
+                        onClick={() => p.onValueChange(o.value)}
+                    >
                         {o.label}
                     </button>
                 </li>
@@ -53,7 +56,11 @@ const source = {
 describe('CopySlidesDialog', () => {
     it('does not offer the current deck and pre-checks the clicked slide', () => {
         render(
-            <CopySlidesDialog campaignId="c1" source={source} onClose={vi.fn()} />
+            <CopySlidesDialog
+                campaignId="c1"
+                source={source}
+                onClose={vi.fn()}
+            />
         );
 
         expect(screen.queryByText('Current (3)')).toBeNull();
@@ -109,15 +116,22 @@ describe('CopySlidesDialog', () => {
 
     it('disables submit with nothing checked', () => {
         render(
-            <CopySlidesDialog campaignId="c1" source={source} onClose={vi.fn()} />
+            <CopySlidesDialog
+                campaignId="c1"
+                source={source}
+                onClose={vi.fn()}
+            />
         );
 
         fireEvent.click(screen.getByText('Other (1)'));
         fireEvent.click(screen.getAllByRole('checkbox')[1]);
 
         expect(
-            (screen.getByText('showEditor.copySlides.submit') as HTMLButtonElement)
-                .disabled
+            (
+                screen.getByText(
+                    'showEditor.copySlides.submit'
+                ) as HTMLButtonElement
+            ).disabled
         ).toBe(true);
     });
 });

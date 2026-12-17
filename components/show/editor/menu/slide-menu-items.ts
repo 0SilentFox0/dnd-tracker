@@ -10,13 +10,21 @@ import {
     EyeOff,
     ImageUp,
     Play,
+    Star,
     Trash2,
 } from 'lucide-react';
 
 import type { ActionsMenuItem } from '@/components/common/entity/ActionsMenu';
 import type { Slide } from '@/types/show';
 
+export interface SlideCoverMenu {
+    coverId: string | null;
+    savedIds: ReadonlySet<string>;
+    toggle(id: string, isCover: boolean): void;
+}
+
 export interface SlideMenuActions {
+    cover?: SlideCoverMenu;
     duplicate?(id: string): void;
     replaceImage?(id: string, file: File): void;
     startFrom?(id: string): void;
@@ -66,6 +74,7 @@ export function slideMenuItems(
             icon: CopyPlus,
             onSelect: () => actions.copyTo?.(id),
         },
+        ...coverItems(slide, te, actions.cover),
         !!actions.toggleHidden && {
             label: te(slide.hidden ? 'slideMenu.unhide' : 'slideMenu.hide'),
             icon: slide.hidden ? Eye : EyeOff,
@@ -93,4 +102,32 @@ export function slideMenuItems(
     ];
 
     return items.filter((i): i is ActionsMenuItem => !!i);
+}
+
+function coverItems(
+    slide: Slide,
+    te: EditorT,
+    cover?: SlideCoverMenu
+): ActionsMenuItem[] {
+    if (!cover) return [];
+
+    const isCover = cover.coverId === slide.id;
+
+    const blocked = slide.audience?.length
+        ? 'slideMenu.coverRestricted'
+        : !cover.savedIds.has(slide.id)
+          ? 'slideMenu.coverUnsaved'
+          : null;
+
+    return [
+        {
+            label: te(
+                blocked ??
+                    (isCover ? 'slideMenu.clearCover' : 'slideMenu.makeCover')
+            ),
+            icon: Star,
+            disabled: !!blocked && !isCover,
+            onSelect: () => cover.toggle(slide.id, isCover),
+        },
+    ];
 }
