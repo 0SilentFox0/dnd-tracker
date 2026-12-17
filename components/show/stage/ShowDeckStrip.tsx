@@ -65,11 +65,11 @@ export function ShowDeckStrip({
 }) {
     const t = useTranslations('show');
 
-    const { data: decks } = useDecks(campaignId);
+    const { data: decks } = useDecks(campaignId, { refetchOnMount: false });
 
     const deckId = show?.deckId ?? decks?.find(inScene(sceneId))?.id ?? null;
 
-    const { data: deck } = useDeck(campaignId, deckId);
+    const { data: deck } = useDeck(campaignId, deckId, { refetchOnMount: false });
 
     const currentRef = useRef<HTMLLIElement>(null);
 

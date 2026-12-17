@@ -28,7 +28,9 @@ export function ShowControlRail({
 }) {
     const t = useTranslations('show');
 
-    const { data: deck } = useDeck(campaignId, show?.deckId ?? null);
+    const { data: deck } = useDeck(campaignId, show?.deckId ?? null, {
+        refetchOnMount: false,
+    });
 
     return (
         <div className="min-w-0 space-y-4">
@@ -50,7 +52,11 @@ export function ShowControlRail({
                 />
             </Disclosure>
             <Disclosure summary={t('rail.sounds')}>
-                <SoundboardPanel campaignId={campaignId} collapsible={false} />
+                <SoundboardPanel
+                    campaignId={campaignId}
+                    collapsible={false}
+                    refetchOnMount={false}
+                />
             </Disclosure>
         </div>
     );

@@ -68,6 +68,7 @@ export function ShowPageClient({
         campaignId,
         show,
         dm: effectiveDM,
+        readDeck: isDM,
         notify,
     });
 

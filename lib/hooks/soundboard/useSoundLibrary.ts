@@ -11,7 +11,9 @@ import type { LibrarySound, SoundPreset } from '@/types/soundboard';
 
 const NO_PRESETS: SoundPreset[] = [];
 
-export function useSoundLibrary(options: { enabled?: boolean } = {}): {
+export function useSoundLibrary(
+    options: { enabled?: boolean; refetchOnMount?: boolean } = {}
+): {
     sounds: LibrarySound[];
     byId: Map<string, LibrarySound>;
     presets: SoundPreset[];
@@ -22,6 +24,7 @@ export function useSoundLibrary(options: { enabled?: boolean } = {}): {
         queryFn: getSoundLibrary,
         enabled: options.enabled ?? true,
         staleTime: 60_000,
+        refetchOnMount: options.refetchOnMount ?? true,
     });
 
     return useMemo(() => {

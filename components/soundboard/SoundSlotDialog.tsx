@@ -57,7 +57,7 @@ export function SoundSlotDialog({
 
     const tr = useTranslator();
 
-    const { sounds } = useSoundLibrary();
+    const { sounds } = useSoundLibrary({ enabled: open });
 
     const { update } = usePresetMutations();
 

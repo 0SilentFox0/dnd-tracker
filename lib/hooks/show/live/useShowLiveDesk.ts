@@ -58,6 +58,8 @@ export function useShowLiveDesk(o: {
     campaignId: string;
     show: ShowState | null;
     dm: boolean;
+    // Real DM in player view: keeps the deck query subscribed so leaving P does not refetch it.
+    readDeck?: boolean;
     notify(message: string): void;
 }): ShowLiveDesk {
     const { campaignId, show, dm, notify } = o;
@@ -66,7 +68,10 @@ export function useShowLiveDesk(o: {
 
     const slideId = visibleSlide(show)?.id ?? null;
 
-    const { data: deck } = useDeck(campaignId, dm ? deckId : null);
+    const { data: deck } = useDeck(
+        campaignId,
+        (o.readDeck ?? dm) ? deckId : null
+    );
 
     const ephemeral = useShowEphemeral(slideId, show?.live?.ink);
 

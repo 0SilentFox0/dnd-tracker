@@ -16,16 +16,18 @@ import { useSoundboardKeys, useSoundboardPads } from '@/lib/hooks/soundboard';
 export function SoundboardPanel({
     campaignId,
     collapsible = true,
+    refetchOnMount,
 }: {
     campaignId: string;
     collapsible?: boolean;
+    refetchOnMount?: boolean;
 }) {
     const t = useTranslations('soundboard');
 
     const presetName = usePresetName();
 
     const { preset, presets, setPresetId, pads, play, preview } =
-        useSoundboardPads(campaignId);
+        useSoundboardPads(campaignId, { refetchOnMount });
 
     const [expanded, setExpanded] = useState(false);
 

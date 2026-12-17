@@ -30,7 +30,9 @@ export function ShowTransport({
 
     const coarse = useCoarsePointer();
 
-    const { data: deck } = useDeck(campaignId, show?.deckId ?? null);
+    const { data: deck } = useDeck(campaignId, show?.deckId ?? null, {
+        refetchOnMount: false,
+    });
 
     const running = !!show?.deckId;
 
