@@ -77,8 +77,7 @@ export function CanvasToolPalette({
                     {group.map((id) => (
                         <HudToolTile
                             key={id}
-                            compact
-                            showKey
+                            variant="compact-key"
                             icon={TOOL_ICONS[id]}
                             label={{
                                 name: te(`tools.${id}.name`),
@@ -100,8 +99,7 @@ export function CanvasToolPalette({
             ))}
             <div className={TOOL_GROUP}>
                 <HudToolTile
-                    compact
-                    showKey
+                    variant="compact-key"
                     icon={AnimateIcon}
                     label={{
                         name: te('tools.animate.name'),

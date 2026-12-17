@@ -47,7 +47,7 @@ export function ShowControlBar({
                 <div className="flex items-center">
                     {live && <InkPopover bar={live} />}
                     <HudToolTile
-                        compact
+                        variant="compact"
                         icon={PanelRight}
                         label={{ name: t('rail.open') }}
                         onClick={() => onOpenPanel?.()}
@@ -86,19 +86,16 @@ export function ShowControlBar({
 function InkPopover({ bar }: { bar: LiveInkBarModel }) {
     const t = useTranslations('show.live.ink');
 
-    // the trigger wraps the tile so Radix owns open/close and outside clicks
     return (
         <Popover>
             <PopoverTrigger asChild>
-                <span className="inline-flex">
-                    <HudToolTile
-                        compact
-                        icon={MarkerIcon}
-                        label={{ name: t('label') }}
-                        state={{ active: !!bar.mode }}
-                        onClick={() => undefined}
-                    />
-                </span>
+                <HudToolTile
+                    variant="compact"
+                    icon={MarkerIcon}
+                    label={{ name: t('label') }}
+                    state={{ active: !!bar.mode }}
+                    onClick={() => undefined}
+                />
             </PopoverTrigger>
             <PopoverContent
                 side="top"

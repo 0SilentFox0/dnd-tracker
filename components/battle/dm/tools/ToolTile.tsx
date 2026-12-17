@@ -27,6 +27,7 @@ export function ToolTile({
     disabled,
     disabledHint,
     danger,
+    compact,
     ...rest
 }: ToolTileProps) {
     const t = useTranslations('battleDm.tools');
@@ -34,6 +35,7 @@ export function ToolTile({
     return (
         <HudToolTile
             {...rest}
+            variant={compact ? 'compact' : 'full'}
             label={{
                 name: t(`${tool}.name`),
                 hint: hint ?? t(`${tool}.hint`),

@@ -35,7 +35,7 @@ export function InkStyleBar({ tools }: { tools: CanvasTools }) {
                 {INK_COLORS.map((c) => (
                     <HudToolTile
                         key={c}
-                        compact
+                        variant="compact"
                         icon={INK_SWATCHES[c]}
                         label={{
                             name: te(`ink.colors.${c}.name`),
@@ -50,7 +50,7 @@ export function InkStyleBar({ tools }: { tools: CanvasTools }) {
                 {INK_WIDTHS.map((w) => (
                     <HudToolTile
                         key={w}
-                        compact
+                        variant="compact"
                         icon={WIDTH_ICONS[w]}
                         label={{
                             name: te(`ink.widths.${w}.name`),

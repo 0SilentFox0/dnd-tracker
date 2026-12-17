@@ -34,26 +34,24 @@ export function LiveInkBar({ bar }: { bar: LiveInkBarModel }) {
             style={CELL}
         >
             <HudToolTile
-                compact
+                variant="compact-key"
                 icon={LaserIcon}
                 label={{
                     name: t('laser.name'),
                     hint: t('laser.hint'),
                     hotkey: 'L',
                 }}
-                showKey
                 state={{ ...off, active: mode === 'laser' }}
                 onClick={() => bar.setMode(mode === 'laser' ? null : 'laser')}
             />
             <HudToolTile
-                compact
+                variant="compact-key"
                 icon={MarkerIcon}
                 label={{
                     name: t('marker.name'),
                     hint: t('marker.hint'),
                     hotkey: 'M',
                 }}
-                showKey
                 state={{ ...off, active: mode === 'marker' }}
                 onClick={() =>
                     bar.setMode(mode === 'marker' ? null : 'marker')
@@ -65,7 +63,7 @@ export function LiveInkBar({ bar }: { bar: LiveInkBarModel }) {
                     {LIVE_INK_COLORS.map((c) => (
                         <HudToolTile
                             key={c}
-                            compact
+                            variant="compact"
                             icon={INK_SWATCHES[c]}
                             label={{ name: t(`colors.${c}`), hint: t('label') }}
                             state={{ ...off, active: color === c }}
@@ -75,14 +73,13 @@ export function LiveInkBar({ bar }: { bar: LiveInkBarModel }) {
                 </div>
             )}
             <HudToolTile
-                compact
+                variant="compact-key"
                 icon={InkClearIcon}
                 label={{
                     name: t('clear.name'),
                     hint: t('clear.hint'),
                     hotkey: 'X',
                 }}
-                showKey
                 state={{ ...off, disabled: !available || !hasInk }}
                 onClick={bar.clear}
             />

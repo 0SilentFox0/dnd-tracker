@@ -11,13 +11,13 @@ const label = { name: 'Pen', hint: 'Draw freehand', hotkey: 'P' };
 
 describe('HudToolTile', () => {
     it('compact tile is icon-only with an aria-label', () => {
-        render(<HudToolTile label={label} icon={Eye} onClick={vi.fn()} compact />);
+        render(<HudToolTile label={label} icon={Eye} onClick={vi.fn()} variant="compact" />);
 
         expect(screen.getByRole('button', { name: 'Pen' }).textContent).toBe('');
     });
 
     it('focus shows name, hint and hotkey', async () => {
-        render(<HudToolTile label={label} icon={Eye} onClick={vi.fn()} compact />);
+        render(<HudToolTile label={label} icon={Eye} onClick={vi.fn()} variant="compact" />);
         fireEvent.focus(screen.getByRole('button'));
 
         expect((await screen.findAllByText(/Pen — Draw freehand/)).length).toBeGreaterThan(0);
@@ -31,7 +31,7 @@ describe('HudToolTile', () => {
                 icon={Eye}
                 onClick={vi.fn()}
                 state={{ active: true }}
-                compact
+                variant="compact"
             />
         );
 
@@ -60,14 +60,14 @@ describe('HudToolTile', () => {
 
     it('showKey renders the hotkey inside a compact tile', () => {
         render(
-            <HudToolTile label={label} icon={Eye} onClick={vi.fn()} compact showKey />
+            <HudToolTile label={label} icon={Eye} onClick={vi.fn()} variant="compact-key" />
         );
 
         expect(screen.getByRole('button', { name: 'Pen' }).textContent).toBe('P');
     });
 
     it('without showKey the hotkey stays in the tooltip only', () => {
-        render(<HudToolTile label={label} icon={Eye} onClick={vi.fn()} compact />);
+        render(<HudToolTile label={label} icon={Eye} onClick={vi.fn()} variant="compact" />);
 
         expect(screen.getByRole('button', { name: 'Pen' }).textContent).not.toContain('P');
     });

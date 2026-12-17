@@ -143,7 +143,7 @@ export function LayerRow({
                 {te(`layers.start.${start}.short`)}
             </HudButton>
             <HudToolTile
-                compact
+                variant="compact"
                 icon={hidden ? MutedEyeOff : Eye}
                 label={{
                     name: te(`layers.preview.${preview}.name`),

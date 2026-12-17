@@ -103,9 +103,14 @@ describe('ShowControlBar', () => {
 
         expect(screen.queryByTestId('ink-bar')).toBeNull();
 
-        fireEvent.click(screen.getByRole('button', { name: 'label' }));
+        const trigger = screen.getByRole('button', { name: 'label' });
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+        fireEvent.click(trigger);
 
         expect(screen.getByTestId('ink-bar')).toBeTruthy();
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
+        expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
     });
 
     it('wide bar is one framed row', () => {

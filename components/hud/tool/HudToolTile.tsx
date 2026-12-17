@@ -26,8 +26,7 @@ export interface HudToolTileProps {
         disabledHint?: string;
         danger?: boolean;
     };
-    compact?: boolean;
-    showKey?: boolean;
+    variant?: 'full' | 'compact' | 'compact-key';
     badge?: number;
     'data-tour'?: string;
 }
@@ -37,17 +36,21 @@ export function HudToolTile({
     icon: Icon,
     onClick,
     state,
-    compact = false,
-    showKey = false,
+    variant = 'full',
     badge,
     'data-tour': dataTour,
+    // Radix asChild triggers (e.g. PopoverTrigger) pass ref/aria/data-state through here
+    ...trigger
 }: HudToolTileProps) {
     const { name, hotkey } = label;
+
+    const compact = variant !== 'full';
 
     const { active, disabled, disabledHint, danger } = state ?? {};
 
     const button: ReactNode = (
         <HudButton
+            {...trigger}
             onClick={onClick}
             disabled={disabled}
             aria-pressed={active}
@@ -72,7 +75,7 @@ export function HudToolTile({
                 )}
             />
             {!compact && <span className="min-w-0 truncate">{name}</span>}
-            {compact && showKey && hotkey && (
+            {variant === 'compact-key' && hotkey && (
                 <span
                     aria-hidden
                     className="pointer-events-none absolute right-1 bottom-0.5 text-xs leading-none text-hud-muted tabular-nums"

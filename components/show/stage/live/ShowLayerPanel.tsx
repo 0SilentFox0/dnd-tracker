@@ -48,7 +48,7 @@ function LayerPanelRow({
     const verb = reveal ? (on ? 'open' : 'close') : on ? 'hide' : 'show';
 
     return (
-        <li className="flex h-9 items-center gap-2 rounded-[5px] px-1.5 [--hud-cell:32px] hover:bg-[color-mix(in_srgb,var(--hud-accent)_16%,transparent)]">
+        <li className="flex h-9 items-center gap-2 rounded-sm px-1.5 [--hud-cell:32px] hover:bg-[color-mix(in_srgb,var(--hud-accent)_16%,transparent)]">
             <span
                 aria-hidden
                 className="w-4 shrink-0 text-center text-xs text-hud-muted tabular-nums"
@@ -66,14 +66,14 @@ function LayerPanelRow({
             </span>
             {layer.type === 'effect' && layer.kind === 'lightning' && (
                 <HudToolTile
-                    compact
+                    variant="compact"
                     icon={StrikeIcon}
                     label={{ name: t('strike.name'), hint: t('strike.hint') }}
                     onClick={() => strike(layer.id)}
                 />
             )}
             <HudToolTile
-                compact
+                variant="compact"
                 icon={toggleIcon}
                 label={{ name: t(verb), hint: name, hotkey }}
                 state={{ active: on }}

@@ -110,7 +110,7 @@ export function LayerProps({ layer, edit, media }: LayerPropsProps) {
             />
             {src.kind === 'content' && (
                 <HudToolTile
-                    compact
+                    variant="compact"
                     icon={RefreshCw}
                     label={{
                         name: te('layers.refresh.name'),

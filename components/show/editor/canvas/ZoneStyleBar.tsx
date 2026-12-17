@@ -32,7 +32,7 @@ export function ZoneStyleBar({ zones }: { zones: ZoneTools }) {
                 {ZONE_SHAPES.map((s) => (
                     <HudToolTile
                         key={s}
-                        compact
+                        variant="compact"
                         icon={SHAPE_ICONS[s]}
                         label={{
                             name: te(`zones.${s}.name`),
