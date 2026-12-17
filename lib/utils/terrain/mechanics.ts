@@ -1,14 +1,16 @@
 import { getMaterial, STAMP_BLOCKING, STAMP_CATALOG } from '@/lib/constants/terrain';
+import { cellAtUnitPoint, mapSize } from '@/lib/utils/battle/grid/layout';
 import { type DerivedMechanics,deriveMechanics } from '@/lib/utils/battle/map-art/derive';
 import { emptyScene as emptyArtScene } from '@/lib/utils/battle/map-art/scene';
 import { dominantMaterial } from '@/lib/utils/terrain/mask/coverage';
-import type { TerrainCell } from '@/types/battle-grid';
+import type { GridKind, TerrainCell } from '@/types/battle-grid';
 import type { TerrainScene } from '@/types/terrain';
 
 export interface DeriveTerrainInput {
     scene: TerrainScene;
     coverage: Float32Array;
     prevTerrain?: Record<string, TerrainCell>;
+    grid?: GridKind;
 }
 
 export type DerivedTerrainMechanics = DerivedMechanics & {
@@ -41,7 +43,7 @@ function cellFor(
 export function deriveTerrainMechanics(
     input: DeriveTerrainInput
 ): DerivedTerrainMechanics {
-    const { scene, coverage, prevTerrain } = input;
+    const { scene, coverage, prevTerrain, grid = 'square' } = input;
 
     const battle = scene.battle;
 
@@ -91,12 +93,31 @@ export function deriveTerrainMechanics(
 
     const cellPx = scene.size.w / cols;
 
+    const hex = grid === 'hex';
+
+    const unit = mapSize({ cols, rows }, grid);
+
     for (const stamp of scene.stamps) {
         const flags = STAMP_BLOCKING[stamp.t];
 
         const cat = STAMP_CATALOG[scene.style][stamp.t];
 
         if (!flags || !cat) continue;
+
+        if (hex) {
+            const cell = cellAtUnitPoint(
+                { x: (stamp.x / scene.size.w) * unit.width, y: (stamp.y / scene.size.h) * unit.height },
+                'hex'
+            );
+
+            if (cell.x >= 0 && cell.y >= 0 && cell.x < cols && cell.y < rows) {
+                blocked.add(`${cell.x}:${cell.y}`);
+
+                if (flags.sight) sight.add(`${cell.x}:${cell.y}`);
+            }
+
+            continue;
+        }
 
         const radius = (cat.footprint * cat.baseScale * stamp.s * cellPx) / 2;
 
@@ -126,7 +147,7 @@ export function deriveTerrainMechanics(
         ambient: battle.ambient,
     };
 
-    const derived = deriveMechanics(artScene, { cols, rows, gridType: 'square' });
+    const derived = deriveMechanics(artScene, { cols, rows, gridType: grid });
 
     return {
         ...derived,

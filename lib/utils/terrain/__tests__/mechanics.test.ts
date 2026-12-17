@@ -162,4 +162,16 @@ describe('deriveTerrainMechanics', () => {
 
         expect(deriveTerrainMechanics({ scene, coverage: new Float32Array(0) }).blocked).toEqual(['0:0', '1:0']);
     });
+
+    it('keeps hex walls when the grid is hex', () => {
+        const scene = sceneOf([]);
+
+        const key = edgeKeyBetween('hex', { x: 0, y: 0 }, { x: 1, y: 0 })!;
+
+        scene.battle!.walls = { [key]: 'stone' };
+
+        const r = deriveTerrainMechanics({ scene, coverage: new Float32Array(0), grid: 'hex' });
+
+        expect(r.walls).toEqual([key]);
+    });
 });
