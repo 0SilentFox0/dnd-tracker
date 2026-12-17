@@ -32,7 +32,8 @@
     "stampType": "Stamp type"
   },
   "palette": {
-    "materials": "Materials"
+    "materials": "Materials",
+    "limit": "Material limit reached (16 per scene). Only materials already used can be painted."
   },
   "materials": {
     "grass": "Grass",

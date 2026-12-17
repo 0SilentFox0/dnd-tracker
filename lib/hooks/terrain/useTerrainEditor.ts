@@ -60,6 +60,19 @@ export interface TerrainEditorApi {
     readonly tool: string;
     /** Merges `patch` into the draft and, unless `undoable: false`, records one undo step. */
     updateScene: (patch: Partial<TerrainScene>, opts?: { undoable?: boolean }) => void;
+    /** Index of `id` in `scene.materials`, appending it (and a mask if needed); -1 when all 16 slots are taken. */
+    ensureMaterial: (id: MaterialId) => number;
+    /**
+     * Undoable direct mask writes for mode tools. `write(area, fn)` snapshots the tiles under `area`
+     * (all masks, or `masks`), runs `fn(maskSet)` which mutates masks, marks them dirty for saving and
+     * redraws. `commit()` records ONE undo step for everything written since `beginMaskEdit`.
+     */
+    beginMaskEdit: () => MaskEdit;
+}
+
+export interface MaskEdit {
+    write: (area: DirtyRect, fn: (set: MaskSet) => DirtyRect | null | void, masks?: number[]) => void;
+    commit: () => void;
 }
 
 export interface TerrainBrush {
@@ -287,6 +300,38 @@ export function useTerrainEditor({
         markChanged();
     };
 
+    const beginMaskEdit = (): MaskEdit => {
+        const tiles = new Map<string, TilePatchEntry>();
+
+        return {
+            write(area, fn, masks) {
+                const touched = masks ?? maskSet.data.map((_, i) => i);
+
+                for (const entry of snapshotTiles(maskSet, area, touched)) {
+                    const key = tileKey(entry);
+
+                    if (!tiles.has(key)) tiles.set(key, entry);
+                }
+
+                const rect = fn(maskSet) ?? area;
+
+                for (const m of touched) dirtyMasks.add(m);
+
+                onMasksChanged?.(rect);
+            },
+            commit() {
+                const diff = finishPatch(maskSet, [...tiles.values()]);
+
+                tiles.clear();
+
+                if (diff.length === 0) return;
+
+                history.push({ kind: 'mask', diff });
+                markChanged();
+            },
+        };
+    };
+
     const api: TerrainEditorApi = {
         get scene() {
             return sceneRef.current;
@@ -294,6 +339,8 @@ export function useTerrainEditor({
         maskSet,
         tool,
         updateScene,
+        ensureMaterial: materialIndex,
+        beginMaskEdit,
     };
 
     const forwardToCustom = (phase: TerrainPointerPhase, p: TerrainPoint) => {

@@ -2,6 +2,8 @@ export { terrainKeys } from './keys';
 export { useTerrainBake } from './useTerrainBake';
 export {
     type CoreTerrainTool,
+    type MaskEdit,
+    MAX_TERRAIN_MATERIALS,
     type TerrainBrush,
     type TerrainEditorApi,
     type TerrainPoint,
