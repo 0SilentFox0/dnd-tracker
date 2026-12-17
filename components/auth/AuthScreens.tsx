@@ -228,20 +228,20 @@ function SignUpCard() {
                 <p className="text-center text-xs text-hud-muted">
                     {t.rich('signUp.consent', {
                         terms: (chunks) => (
-                            <Link
+                            <a
                                 href={LEGAL_PATH[locale].terms}
                                 className="underline hover:text-hud-ink"
                             >
                                 {chunks}
-                            </Link>
+                            </a>
                         ),
                         privacy: (chunks) => (
-                            <Link
+                            <a
                                 href={LEGAL_PATH[locale].privacy}
                                 className="underline hover:text-hud-ink"
                             >
                                 {chunks}
-                            </Link>
+                            </a>
                         ),
                     })}
                 </p>
