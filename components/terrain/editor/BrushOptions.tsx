@@ -30,7 +30,11 @@ export function BrushOptions({ brush, maxSize, onChange, stamp }: BrushOptionsPr
         range: { min: number; max: number; step: number }
     ) => (
         <div className="flex flex-col gap-1">
-            <Label htmlFor={`${id}-${key}`} className="hud-label">
+            <Label
+                htmlFor={`${id}-${key}`}
+                className="hud-label"
+                title={key === 'density' ? t('densityHint') : undefined}
+            >
                 {t(key)}
             </Label>
             <Slider
@@ -58,6 +62,7 @@ export function BrushOptions({ brush, maxSize, onChange, stamp }: BrushOptionsPr
             {row('size', { min: 1, max: maxSize, step: 1 })}
             {!stamp && row('softness', { min: 0, max: 1, step: 0.05 })}
             {stamp && row('density', { min: 0, max: 1, step: 0.05 })}
+            {stamp && <p className="text-xs text-hud-muted">{t('densityHint')}</p>}
         </div>
     );
 }
