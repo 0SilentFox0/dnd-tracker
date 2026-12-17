@@ -98,8 +98,7 @@ export function QuestDetails({
                                         <Button
                                             key={state}
                                             variant="outline"
-                                            size="icon"
-                                            className="size-7"
+                                            size="icon-sm"
                                             title={t(label)}
                                             aria-label={t(label)}
                                             aria-pressed={active}
