@@ -77,7 +77,7 @@ export function ShowPageClient({
 
     const stage = (desk.stage || desk.surface) && {
         stored: [],
-        ephemeral: [],
+        ink: desk.ink,
         strike: null,
         ...desk.stage,
         surface: desk.surface && <LiveInkSurface ink={desk.surface} />,

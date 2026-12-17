@@ -3,12 +3,12 @@
 import { useMemo, useState } from 'react';
 
 import { useDeck } from '../useDecks';
+import { type EphemeralInkStore, useEphemeralInk } from './ephemeral-ink-store';
 import { type InkMode, useLiveInk } from './useLiveInk';
 import { useShowEphemeral } from './useShowEphemeral';
 import { useShowLive } from './useShowLive';
 
 import { liveLayerRows } from '@/lib/utils/show/layers/live';
-import type { InkStroke } from '@/lib/utils/show/layers/live-ink';
 import { stageMode, visibleSlide } from '@/lib/utils/show/player-view';
 import type { ShowState } from '@/types/show';
 import type {
@@ -41,16 +41,19 @@ export interface ShowLiveDesk {
     stage:
         | {
               stored: readonly LiveStroke[];
-              ephemeral: readonly InkStroke[];
+              ink: EphemeralInkStore;
               strike: { n: number; intensity: EffectIntensity } | null;
           }
         | undefined;
+    ink: EphemeralInkStore;
     surface: ReturnType<typeof useLiveInk> | null;
     bar: LiveInkBarModel | undefined;
     panel: LayerPanelModel | undefined;
     keys: Record<string, () => void>;
     onEphemeral(e: ShowEphemeral): void;
 }
+
+export const NO_STORED: readonly LiveStroke[] = [];
 
 const NO_KEYS: Record<string, () => void> = {};
 
@@ -108,8 +111,13 @@ export function useShowLiveDesk(o: {
 
     const stored = show?.live?.ink;
 
-    const hasInk =
-        !!stored?.length || ephemeral.strokes.some((s) => s.mode === 'marker');
+    const { store } = ephemeral;
+
+    const markerInk = useEphemeralInk(store, (s) =>
+        s.strokes.some((x) => x.mode === 'marker')
+    );
+
+    const hasInk = !!stored?.length || markerInk;
 
     const deckSlide = deck?.slides.find((s) => s.id === show?.slide?.id);
 
@@ -155,20 +163,33 @@ export function useShowLiveDesk(o: {
             : STRIKE_DEFAULT_INTENSITY;
     };
 
-    const strike = ephemeral.strike
-        ? {
-              n: ephemeral.strike.n,
-              intensity: lightning(ephemeral.strike.layerId),
-          }
-        : null;
+    const strikeState = useEphemeralInk(store, (s) => s.strike);
 
-    const drawn = !!stored?.length || ephemeral.strokes.length > 0;
+    const strikeN = strikeState?.n;
+
+    const strikeLayer = strikeState?.layerId;
+
+    const intensity = lightning(strikeLayer ?? '');
+
+    const inkDrawn = useEphemeralInk(store, (s) => s.strokes.length > 0);
+
+    const drawn = !!stored?.length || inkDrawn;
+
+    const stage = useMemo(
+        () =>
+            drawn || strikeN
+                ? {
+                      stored: stored ?? NO_STORED,
+                      ink: store,
+                      strike: strikeN ? { n: strikeN, intensity } : null,
+                  }
+                : undefined,
+        [drawn, stored, store, strikeN, intensity]
+    );
 
     return {
-        stage:
-            drawn || strike
-                ? { stored: stored ?? [], ephemeral: ephemeral.strokes, strike }
-                : undefined,
+        stage,
+        ink: store,
         surface: available && mode ? surface : null,
         bar: dm
             ? {
