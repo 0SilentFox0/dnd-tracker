@@ -2,6 +2,14 @@
 
 import { type Dispatch, type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import {
+    Eye,
+    FileText,
+    Layers,
+    Music,
+    NotebookPen,
+    SlidersHorizontal,
+} from 'lucide-react';
 
 import { AudiencePicker } from '../AudiencePicker';
 import { LayerList } from '../inspector/LayerList';
@@ -19,9 +27,8 @@ import { SlideNotesField } from '../inspector/SlideNotesField';
 import type { SlideMenuActions } from '../menu/slide-menu-items';
 import { SlideMenu } from '../menu/SlideMenu';
 
-import { HudTabs } from '@/components/hud/form';
+import { type HudTab, HudTabs } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import { Disclosure } from '@/components/ui/disclosure';
 import type { LayerEditing } from '@/lib/hooks/show';
 import {
     type DeckDraftAction,
@@ -44,27 +51,17 @@ export interface SlideInspectorProps {
     revision?: number;
 }
 
-function Section({
-    summary,
-    open = false,
-    children,
-}: {
-    summary: string;
-    open?: boolean;
-    children: ReactNode;
-}) {
-    return (
-        <Disclosure
-            summary={<span className="hud-label">{summary}</span>}
-            defaultOpen={open}
-            headingLevel={4}
-            triggerClassName="h-9"
-            contentClassName="pb-3"
-        >
-            <div className="flex flex-col gap-3">{children}</div>
-        </Disclosure>
-    );
-}
+type InspectorTab =
+    | 'content'
+    | 'music'
+    | 'audience'
+    | 'look'
+    | 'during'
+    | 'layers';
+
+const Pane = ({ children }: { children: ReactNode }) => (
+    <div className="flex flex-col gap-3">{children}</div>
+);
 
 function InspectorForm({
     campaignId,
@@ -97,7 +94,7 @@ function InspectorForm({
             });
     };
 
-    const [tab, setTab] = useState<'slide' | 'layers'>('slide');
+    const [tab, setTab] = useState<InspectorTab>('content');
 
     const [staged, setStaged] = useState<SlidePatch>({});
 
@@ -119,38 +116,70 @@ function InspectorForm({
         actions.close();
     };
 
-    const sections = (
-        <div className="flex flex-col">
-            <Section summary={te('workspace.sections.content')} open>
+    const tab$ = (
+        id: InspectorTab,
+        label: string,
+        icon: ReactNode,
+        content: ReactNode,
+        hidden = false
+    ): HudTab<InspectorTab> => ({
+        id,
+        label: <span className="sr-only">{label}</span>,
+        hint: label,
+        icon,
+        content: <Pane>{content}</Pane>,
+        hidden,
+    });
+
+    const image = isImageSlide(shown);
+
+    const layerCount = slide.layers?.length ?? 0;
+
+    const tabs = (
+        [
+            tab$(
+                'content',
+                te('workspace.sections.content'),
+                <FileText />,
                 <SlideFieldsSection
                     slide={slide}
                     fields={fields}
                     set={set}
                     live={live}
                 />
-            </Section>
-            <Section summary={te('workspace.sections.music')}>
+            ),
+            tab$(
+                'music',
+                te('workspace.sections.music'),
+                <Music />,
                 <SlideMusicField
                     campaignId={campaignId}
                     value={fields.trackId}
                     onChange={(trackId) => set({ trackId })}
                 />
-            </Section>
-            {!fields.puzzle && (
-                <Section summary={t('audience.label')}>
-                    <AudiencePicker
-                        campaignId={campaignId}
-                        value={fields.audience}
-                        onChange={(audience) => set({ audience })}
-                    />
-                </Section>
-            )}
-            {isImageSlide(shown) && !shown.puzzle && (
-                <Section summary={te('look.title')}>
-                    <SlideLookSection slide={shown} dispatch={dispatchLook} />
-                </Section>
-            )}
-            <Section summary={te('during.title')}>
+            ),
+            tab$(
+                'audience',
+                t('audience.label'),
+                <Eye />,
+                <AudiencePicker
+                    campaignId={campaignId}
+                    value={fields.audience}
+                    onChange={(audience) => set({ audience })}
+                />,
+                !!fields.puzzle
+            ),
+            tab$(
+                'look',
+                te('look.title'),
+                <SlidersHorizontal />,
+                <SlideLookSection slide={shown} dispatch={dispatchLook} />,
+                !image || !!shown.puzzle
+            ),
+            tab$(
+                'during',
+                te('during.title'),
+                <NotebookPen />,
                 <SlideNotesField
                     slide={shown}
                     notes={fields.notes}
@@ -163,49 +192,44 @@ function InspectorForm({
                         })
                     }
                 />
-            </Section>
-        </div>
-    );
+            ),
+            {
+                ...tab$(
+                    'layers',
+                    te('layers.tabLayers', { n: layerCount }),
+                    <Layers />,
+                    actions.layers && (
+                        <LayerList
+                            slide={shown}
+                            edit={actions.layers}
+                            campaignId={campaignId}
+                            phone={!live}
+                        />
+                    ),
+                    !actions.layers || !isImageSlide(slide)
+                ),
+                badge: layerCount || undefined,
+            },
+        ] satisfies HudTab<InspectorTab>[]
+    ).filter((x) => !x.hidden);
+
+    const active = tabs.find((x) => x.id === tab && !x.hidden) ?? tabs[0];
 
     return (
         <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-                <h3 className="hud-label">{te('workspace.slideSection')}</h3>
+                <h3 className="hud-label">{active.hint}</h3>
                 {actions.menu && (
                     <SlideMenu slide={slide} actions={actions.menu} />
                 )}
             </div>
-            {actions.layers && isImageSlide(slide) ? (
-                <HudTabs
-                    value={tab}
-                    onValueChange={setTab}
-                    keepMounted
-                    styles={{ variant: 'line' }}
-                    tabs={[
-                        {
-                            id: 'slide',
-                            label: te('layers.tabSlide'),
-                            content: sections,
-                        },
-                        {
-                            id: 'layers',
-                            label: te('layers.tabLayers', {
-                                n: slide.layers?.length ?? 0,
-                            }),
-                            content: (
-                                <LayerList
-                                    slide={shown}
-                                    edit={actions.layers}
-                                    campaignId={campaignId}
-                                    phone={!live}
-                                />
-                            ),
-                        },
-                    ]}
-                />
-            ) : (
-                sections
-            )}
+            <HudTabs
+                value={active.id}
+                onValueChange={setTab}
+                keepMounted
+                styles={{ variant: 'line', trigger: 'px-1' }}
+                tabs={tabs}
+            />
             {!live && (
                 <div className="flex gap-2">
                     <Button

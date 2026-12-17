@@ -21,7 +21,6 @@
       "dropped": "Slide dropped at position {index} of {count}.",
       "cancelled": "Move cancelled. Slide {index} of {count} returned."
     },
-    "slideSection": "Slide",
     "sections": {
       "content": "Content",
       "music": "Music",
@@ -185,7 +184,6 @@
     "deck": "The deck is too large to save. Remove drawings or overlays."
   },
   "layers": {
-    "tabSlide": "Slide",
     "tabLayers": "Layers ({n})",
     "label": "Slide layers",
     "empty": "No layers yet. Draw something or add an overlay.",

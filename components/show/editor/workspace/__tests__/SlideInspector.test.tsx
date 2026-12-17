@@ -88,27 +88,29 @@ describe('SlideInspector', () => {
         expect(actions.dispatch).not.toHaveBeenCalled();
     });
 
-    it('groups the form into disclosures, only Content open', () => {
+    it('splits the form into icon tabs with hints, Content first and named in the heading', () => {
         setup('panel');
 
-        const triggers = screen
-            .getAllByRole('heading', { level: 4 })
-            .map((h) => h.querySelector('button') as HTMLElement);
+        const tabs = screen.getAllByRole('tab');
 
-        expect(triggers.map((b) => b.textContent)).toEqual([
+        expect(tabs.map((tab) => tab.title)).toEqual([
             'showEditor.workspace.sections.content',
             'showEditor.workspace.sections.music',
             'show.audience.label',
             'showEditor.look.title',
             'showEditor.during.title',
         ]);
-        expect(triggers.map((b) => b.getAttribute('aria-expanded'))).toEqual([
-            'true',
-            'false',
-            'false',
-            'false',
-            'false',
-        ]);
+        expect(tabs[0].dataset.state).toBe('active');
+        expect(
+            screen.getByRole('heading', { level: 3 }).textContent
+        ).toBe('showEditor.workspace.sections.content');
+
+        fireEvent.mouseDown(tabs[1]);
+
+        expect(tabs[1].dataset.state).toBe('active');
+        expect(
+            screen.getByRole('heading', { level: 3 }).textContent
+        ).toBe('showEditor.workspace.sections.music');
     });
 
     it('shows a hint when nothing is selected', () => {
@@ -258,7 +260,7 @@ describe('SlideInspector layers tab', () => {
             />
         );
 
-    it('image slide shows Slide and Layers tabs with the count', () => {
+    it('image slide adds a Layers tab with the count', () => {
         renderWith(
             {
                 ...slide,
@@ -269,8 +271,10 @@ describe('SlideInspector layers tab', () => {
             true
         );
 
-        expect(screen.getByText('showEditor.layers.tabSlide')).toBeTruthy();
-        expect(screen.getByText(/tabLayers.*1/)).toBeTruthy();
+        const layersTab = screen.getByRole('tab', { name: /tabLayers/ });
+
+        expect(layersTab.title).toMatch(/tabLayers.*1/);
+        expect(layersTab.textContent).toContain('1');
 
         const active = screen.getByRole('tab', { selected: true });
 
