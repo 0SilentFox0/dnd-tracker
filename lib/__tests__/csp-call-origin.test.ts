@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 async function csp(livekitUrl?: string) {
     if (livekitUrl === undefined) vi.stubEnv('LIVEKIT_URL', '');
     else vi.stubEnv('LIVEKIT_URL', livekitUrl);
+
     vi.resetModules();
 
     return (await import('@/lib/security/csp')).STATIC_REPORT_ONLY_CSP;

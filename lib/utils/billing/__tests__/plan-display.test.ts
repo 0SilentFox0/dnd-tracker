@@ -54,8 +54,12 @@ describe('compare table', () => {
     });
 
     it('lists the call features in the game section with hero voice-only', () => {
-        const game = COMPARE_SECTIONS.find((s) => s.id === 'game')!.rows;
+        const game = COMPARE_SECTIONS.flatMap((s) =>
+            s.id === 'game' ? s.rows : []
+        );
+
         const voice = { kind: 'feature', key: 'callVoice' } as const;
+
         const video = { kind: 'feature', key: 'callVideo' } as const;
 
         expect(game).toContainEqual(voice);

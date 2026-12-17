@@ -23,7 +23,7 @@ const session = { id: 's1', startedAt: START.toISOString() };
 const minutes = (n: number) =>
     act(() => vi.advanceTimersByTimeAsync(n * 60_000));
 
-const setup = () => {
+const setup = (callParticipants = 0) => {
     const client = new QueryClient({
         defaultOptions: { mutations: { retry: false } },
     });
@@ -32,7 +32,9 @@ const setup = () => {
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
 
-    renderHook(() => useSessionIdleWatch('c1', session), { wrapper });
+    renderHook(() => useSessionIdleWatch('c1', session, callParticipants), {
+        wrapper,
+    });
 
     return { client, wrapper };
 };
@@ -60,6 +62,14 @@ describe('useSessionIdleWatch', () => {
         setup();
 
         await minutes(14);
+
+        expect(api.endSession).not.toHaveBeenCalled();
+    });
+
+    it('people in the call count as activity', async () => {
+        setup(2);
+
+        await minutes(40);
 
         expect(api.endSession).not.toHaveBeenCalled();
     });

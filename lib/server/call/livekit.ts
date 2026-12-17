@@ -1,6 +1,6 @@
-import 'server-only';
 import { AccessToken, RoomServiceClient, TrackSource } from 'livekit-server-sdk';
 
+import 'server-only';
 import { CALL_TOKEN_TTL } from '@/lib/constants/call';
 import { logger } from '@/lib/utils/common/logger';
 
@@ -8,7 +8,9 @@ type Credentials = { url: string; key: string; secret: string };
 
 function credentials(): Credentials | null {
     const url = process.env.LIVEKIT_URL;
+
     const key = process.env.LIVEKIT_API_KEY;
+
     const secret = process.env.LIVEKIT_API_SECRET;
 
     return url && key && secret ? { url, key, secret } : null;

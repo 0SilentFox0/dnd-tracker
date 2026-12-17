@@ -1,0 +1,65 @@
+import { NextResponse } from 'next/server';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { CALL_TOKEN_RATE_LIMIT } from '@/lib/constants/call';
+import { isDemoCopy } from '@/lib/constants/campaigns';
+import { prisma } from '@/lib/db';
+import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
+import { createCallToken, isCallConfigured } from '@/lib/server/call/livekit';
+import { getActiveSession } from '@/lib/server/sessions/service';
+import { errorResponse } from '@/lib/utils/api/api-response';
+import { withAccess } from '@/lib/utils/api/as-dm';
+import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { hasFeature } from '@/lib/utils/billing/plan';
+import type { CallToken } from '@/types/call';
+
+export function callTokenHandler(campaignId: string) {
+    return withAccess(campaignId, 'issue call token', async (access) => {
+        if (isDemoCopy(access.campaign))
+            return errorResponse(API_ERRORS.DEMO_FEATURE_DISABLED, 403);
+
+        const rate = await checkRateLimit({
+            userId: access.userId,
+            scope: 'call-token',
+            battleId: campaignId,
+            ...CALL_TOKEN_RATE_LIMIT,
+        });
+
+        if (!rate.allowed) return rateLimitResponse(rate);
+
+        if (!isCallConfigured())
+            return errorResponse(API_ERRORS.CALL_NOT_CONFIGURED, 503);
+
+        const session = await getActiveSession(campaignId);
+
+        if (!session) return errorResponse(API_ERRORS.SESSION_NOT_ACTIVE, 409);
+
+        const plan = await getCampaignPlan(campaignId);
+
+        assertFeature(plan, 'callVoice');
+
+        const video = hasFeature(plan, 'callVideo');
+
+        const user = await prisma.user.findUnique({
+            where: { id: access.userId },
+            select: { displayName: true },
+        });
+
+        const token = await createCallToken({
+            sessionId: session.id,
+            userId: access.userId,
+            name: user?.displayName ?? '',
+            isDM: access.isDM,
+            video,
+        });
+
+        const body: CallToken = {
+            token,
+            url: process.env.LIVEKIT_URL as string,
+            video,
+            sessionId: session.id,
+        };
+
+        return NextResponse.json(body);
+    });
+}

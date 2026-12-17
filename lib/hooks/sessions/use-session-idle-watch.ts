@@ -31,7 +31,8 @@ const lastActivityOf = (error: unknown): number | null => {
 
 export function useSessionIdleWatch(
     campaignId: string,
-    session: { id: string; startedAt: string } | null
+    session: { id: string; startedAt: string } | null,
+    callParticipants = 0
 ): void {
     const queryClient = useQueryClient();
 
@@ -44,6 +45,12 @@ export function useSessionIdleWatch(
     const lastSeen = useRef(0);
 
     const ending = useRef(false);
+
+    const inCall = useRef(callParticipants > 0);
+
+    useEffect(() => {
+        inCall.current = callParticipants > 0;
+    }, [callParticipants]);
 
     useEffect(() => {
         lastSeen.current = Math.max(
@@ -73,6 +80,8 @@ export function useSessionIdleWatch(
         if (!sessionId) return;
 
         const timer = setInterval(() => {
+            if (inCall.current) touch();
+
             const idleMs = SESSION_IDLE_MINUTES * 60_000;
 
             if (ending.current || Date.now() - lastSeen.current < idleMs)

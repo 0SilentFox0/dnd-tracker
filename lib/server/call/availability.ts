@@ -1,8 +1,7 @@
 import 'server-only';
-
 import { CampaignKind, isDemoCopy } from '@/lib/constants/campaigns';
-import { isCallConfigured } from '@/lib/server/call/livekit';
 import { getCampaignPlan } from '@/lib/server/billing/entitlements';
+import { isCallConfigured } from '@/lib/server/call/livekit';
 import { hasFeature } from '@/lib/utils/billing/plan';
 import type { CallAvailability } from '@/types/call';
 

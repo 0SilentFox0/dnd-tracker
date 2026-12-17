@@ -1,6 +1,6 @@
-import 'server-only';
 import { after } from 'next/server';
 
+import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignKind } from '@/lib/constants/campaigns';
 import { SESSION_IDLE_MINUTES } from '@/lib/constants/sessions';

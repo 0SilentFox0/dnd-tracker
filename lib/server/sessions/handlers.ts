@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 
-import { callAvailability } from '@/lib/server/call/availability';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { SESSION_START_RATE_LIMIT } from '@/lib/constants/sessions';
 import { prisma } from '@/lib/db';
@@ -10,6 +9,7 @@ import {
     endGameSessionSchema,
     startGameSessionSchema,
 } from '@/lib/schemas/sessions';
+import { callAvailability } from '@/lib/server/call/availability';
 import {
     endGameSession,
     endIfIdle,

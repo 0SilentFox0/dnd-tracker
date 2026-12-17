@@ -31,7 +31,9 @@ function callOrigins(): string {
         const raw = process.env.LIVEKIT_URL;
 
         if (!raw) return '';
+
         const { hostname } = new URL(raw);
+
         const cloud = hostname.endsWith('.livekit.cloud')
             ? ' https://*.livekit.cloud wss://*.livekit.cloud'
             : '';
