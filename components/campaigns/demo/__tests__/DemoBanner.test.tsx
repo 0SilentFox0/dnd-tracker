@@ -10,7 +10,11 @@ const reset = vi.hoisted(() => ({
     isPending: false,
 }));
 
+const nav = vi.hoisted(() => ({ pathname: '/campaigns/c1' }));
+
 vi.mock('@/lib/hooks/demo', () => ({ useResetDemo: () => reset }));
+
+vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname }));
 
 const open = async () => {
     fireEvent.click(
@@ -23,6 +27,7 @@ const open = async () => {
 describe('DemoBanner', () => {
     beforeEach(() => {
         reset.isPending = false;
+        nav.pathname = '/campaigns/c1';
         reset.mutateAsync.mockReset().mockResolvedValue(undefined);
     });
 
@@ -35,6 +40,12 @@ describe('DemoBanner', () => {
                 .getByRole('button', { name: 'demoTours.banner.reset' })
                 .getAttribute('data-tour')
         ).toBe('demo.reset');
+    });
+
+    it('is hidden on the full-bleed battle screen', () => {
+        nav.pathname = '/campaigns/c1/battles/b1';
+        renderWithConfirm(<DemoBanner campaignId="c1" />);
+        expect(screen.queryByRole('note')).toBeNull();
     });
 
     it('asks for confirmation before resetting', async () => {

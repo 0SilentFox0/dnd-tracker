@@ -1,7 +1,9 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
+import { isFullBleedRoute } from '@/components/layout/game-shell-route';
 import { Button } from '@/components/ui/button';
 import { useConfirm, useNotify } from '@/lib/hooks/common';
 import { useResetDemo } from '@/lib/hooks/demo';
@@ -14,6 +16,8 @@ export function DemoBanner({ campaignId }: { campaignId: string }) {
     const notify = useNotify();
 
     const reset = useResetDemo(campaignId);
+
+    const pathname = usePathname();
 
     const onReset = async () => {
         const done = await confirm({
@@ -29,6 +33,8 @@ export function DemoBanner({ campaignId }: { campaignId: string }) {
 
         if (done) void notify(t('success'));
     };
+
+    if (isFullBleedRoute(pathname)) return null;
 
     return (
         <div
