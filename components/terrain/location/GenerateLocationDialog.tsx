@@ -17,7 +17,7 @@ const KINDS: LocationKind[] = ['hamlet', 'village', 'town', 'city', 'capital'];
 
 const STYLES: TerrainStyle[] = ['color', 'ink'];
 
-const idle = (fn: () => void) => {
+const idle = (fn: () => void | Promise<void>) => {
     if (typeof requestIdleCallback === 'function') {
         const id = requestIdleCallback(fn);
 
@@ -51,8 +51,12 @@ function GenerateLocationForm({ dialog, size, busy = false }: GenerateWorldDialo
     useEffect(() => {
         if (!open) return;
 
-        return idle(() => {
-            const preview = generate({ seed, style, size, extra: { kind } });
+        let cancelled = false;
+
+        const cancelIdle = idle(async () => {
+            const preview = await generate({ seed, style, size, extra: { kind } });
+
+            if (cancelled) return;
 
             const canvas = canvasRef.current;
 
@@ -66,6 +70,11 @@ function GenerateLocationForm({ dialog, size, busy = false }: GenerateWorldDialo
             canvas.height = image.height;
             ctx.putImageData(image, 0, 0);
         });
+
+        return () => {
+            cancelled = true;
+            cancelIdle();
+        };
     }, [open, generate, seed, style, kind, size]);
 
     const another = () => setSeed(dialog.initialSeed());
