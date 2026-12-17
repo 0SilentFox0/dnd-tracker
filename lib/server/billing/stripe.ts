@@ -12,8 +12,12 @@ export class BillingNotConfiguredError extends ContentError {
     }
 }
 
-const isMissing = (error: unknown): boolean =>
-    (error as { statusCode?: number }).statusCode === 404;
+// Endpoints taking an id as a param (e.g. billingPortal.sessions.create) answer 400 resource_missing, not 404.
+const isMissing = (error: unknown): boolean => {
+    const { statusCode, code } = error as { statusCode?: number; code?: string };
+
+    return statusCode === 404 || code === 'resource_missing';
+};
 
 /** "a similar object exists in live mode": the key belongs to the other Stripe mode or account, nothing is really gone. */
 export const isStripeModeMismatch = (error: unknown): boolean =>

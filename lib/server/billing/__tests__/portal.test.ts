@@ -81,6 +81,19 @@ describe('createPortalSession stale customer', () => {
         expect(h.create.mock.calls[1][0]).toMatchObject({ customer: 'cus_2' });
     });
 
+    it('treats a 400 resource_missing on the customer param as a missing customer', async () => {
+        h.create
+            .mockRejectedValueOnce({ statusCode: 400, code: 'resource_missing', param: 'customer' })
+            .mockResolvedValueOnce({ url: 'https://portal.test/new' });
+        h.db.user.findUnique.mockResolvedValue({ email: 'a@b.c' });
+        h.customers.create.mockResolvedValue({ id: 'cus_2' });
+        h.db.billingCustomer.update.mockResolvedValue({ stripeCustomerId: 'cus_2' });
+
+        expect(await createPortalSession('u1', 'https://x.test')).toEqual({
+            url: 'https://portal.test/new',
+        });
+    });
+
     it('refuses to replace the customer of a user with a live subscription', async () => {
         h.create.mockRejectedValue({ statusCode: 404 });
         h.db.subscription.count.mockResolvedValue(1);
