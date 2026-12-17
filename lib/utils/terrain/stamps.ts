@@ -1,4 +1,4 @@
-import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
+import { STAMP_CATALOG, STAMP_REF_SIZE, stampVariants } from '@/lib/constants/terrain/stamps';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32, randInt } from '@/lib/utils/common/rng';
 import type { StampType, TerrainStamp, TerrainStyle } from '@/types/terrain';
@@ -75,4 +75,15 @@ export function scatterStamps(input: ScatterInput): TerrainStamp[] {
     }
 
     return placed;
+}
+
+/** Drawn size in scene px: `baseScale` is defined for a scene whose long side is STAMP_REF_SIZE. */
+export function stampDrawSize(
+    image: { w: number; h: number },
+    s: number,
+    size: { w: number; h: number }
+): { w: number; h: number } {
+    const k = (s * Math.max(size.w, size.h)) / STAMP_REF_SIZE;
+
+    return { w: image.w * k, h: image.h * k };
 }

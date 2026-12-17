@@ -25,6 +25,7 @@ import {
 } from '@/lib/utils/canvas/terrain/uniforms';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export interface TerrainView {
@@ -290,14 +291,16 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
             if (!e) return;
 
+            const draw = stampDrawSize(e, s.s, scene.size);
+
             const o = i * STAMP_STRIDE;
 
             data.set(
                 [
                     s.x,
                     s.y,
-                    e.w * s.s,
-                    e.h * s.s,
+                    draw.w,
+                    draw.h,
                     s.r,
                     s.f ? 1 : 0,
                     0,

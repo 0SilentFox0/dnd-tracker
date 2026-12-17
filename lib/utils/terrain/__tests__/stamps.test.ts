@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
-import { scatterStamps } from '@/lib/utils/terrain/stamps';
+import { scatterStamps, stampDrawSize } from '@/lib/utils/terrain/stamps';
 
 const base = {
     style: 'color' as const,
@@ -63,5 +63,13 @@ describe('scatterStamps', () => {
                 expect(Math.abs(s.hue ?? 0)).toBeLessThanOrEqual(8);
             }
         });
+    });
+});
+
+describe('stampDrawSize', () => {
+    it('scales with the scene long side relative to the reference', () => {
+        expect(stampDrawSize({ w: 100, h: 50 }, 0.5, { w: 2048, h: 1000 })).toEqual({ w: 50, h: 25 });
+        expect(stampDrawSize({ w: 100, h: 50 }, 0.5, { w: 4096, h: 1000 })).toEqual({ w: 100, h: 50 });
+        expect(stampDrawSize({ w: 100, h: 50 }, 0.5, { w: 512, h: 400 })).toEqual({ w: 12.5, h: 6.25 });
     });
 });

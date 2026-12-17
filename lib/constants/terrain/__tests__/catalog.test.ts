@@ -47,6 +47,10 @@ describe('terrain stamps', () => {
         expect(stampVariants('color', 'nonexistent')).toEqual([]);
     });
 
+    it('resolves the legacy forest type to tree', () => {
+        expect(stampVariants('color', 'forest')).toEqual(stampVariants('color', 'tree'));
+    });
+
     it('generated data matches the manifest schema', () => {
         expect(
             stampManifestSchema.safeParse({ version: 1, styles: STAMP_DATA })
