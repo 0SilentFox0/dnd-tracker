@@ -51,6 +51,8 @@ function JournalBook({
 
     const actions = useQuestActions(campaignId);
 
+    const actionError = actions.track.error ?? actions.setStatus.error;
+
     const search = useSearch(items, fieldsOf);
 
     const matchesTab = (q: QuestView, value: string) =>
@@ -96,11 +98,7 @@ function JournalBook({
                     }))}
                 />
             </div>
-            {(actions.track.error ?? actions.setStatus.error) && (
-                <ErrorState
-                    error={(actions.track.error ?? actions.setStatus.error)!}
-                />
-            )}
+            {actionError && <ErrorState error={actionError} />}
             {!items.length ? (
                 <EmptyState
                     icon={ScrollText}
