@@ -72,6 +72,7 @@ const setup = (opts: {
             <CallControlsContext.Provider value={opts.value}>
                 <CallSessionContext.Provider
                     value={{
+                        campaignId: 'c1',
                         isDM: !!opts.isDM,
                         bridge: noopBridge,
                         room: opts.room

@@ -25,7 +25,7 @@ const feeds = (...users: string[]): CallCameraFeeds =>
 const NO_DM = { dmUserId: null };
 
 const unit = (id: string, controlledBy?: string): BattleParticipant => {
-    const h = hero(id, controlledBy);
+    const h = hero(id);
 
     h.basicInfo.sourceType = 'unit';
     h.basicInfo.controlledBy = controlledBy;
