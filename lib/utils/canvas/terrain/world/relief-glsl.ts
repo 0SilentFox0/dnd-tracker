@@ -27,7 +27,7 @@ void main(){
  vec2 p=uv*vec2(uOut.x/uOut.y,1.)*48.+uSeed;
  vec2 q=vec2(dot(p,t)/3.,dot(p,n));
  float ridged=1.-abs(2.*fbm(q)-1.);
- float base=RELIEF_BASE*smoothstep(.5,1.,f.b);
+ float base=smoothstep(.5,1.,f.b)*(RELIEF_BASE+.12*fbm(p*.12+9.)+.05*fbm(p*.6));
  float hills=RELIEF_HILLS*hl*(.6+.8*fbm(p*.5));
  float mount=RELIEF_MOUNT*pow(m,RELIEF_SPINE_POW)*((1.-RELIEF_RIDGE_MIX)+RELIEF_RIDGE_MIX*2.*ridged);
  float v16=floor(clamp((base+hills+mount)/2.,0.,1.)*65535.+.5);

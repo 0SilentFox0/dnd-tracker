@@ -8,7 +8,7 @@ vec3 atlasGrade(vec3 c){
 }
 vec3 atlasWater(vec2 px,float w,float wm,float dpx,float shadow,float calm,float icF,float cuF,float lgF){
  float sl=lum(tex2(tSea,px,300.));
- float shallow=smoothstep(.10,.42,w);
+ float shallow=pow(smoothstep(.0,.7,w),1.4);
  vec3 water=mix(PAL_SEA_DEEP,PAL_SEA_SHALLOW,shallow);
  water*=mix(1.,.6+.8*sl,.6);
  float ph=fract(uTime*.12),waves=0.;
@@ -35,7 +35,7 @@ vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,floa
  gr=mix(gr,PAL_ROCK*.6,vol*.9);
  gr=mix(gr,mix(PAL_FOREST_DARK,PAL_SEA_SHALLOW,.4),gmo*.9);
  gr=mix(gr,mix(PAL_ROCK,PAL_SNOW,.4),crs*.9);
- gr=mix(gr,PAL_SNOW,snw*.85);
+ gr=mix(gr,PAL_SNOW,snw*.35);
  gr=mix(gr,mix(PAL_FOREST_LIGHT,PAL_FOREST_DARK,.5),fo*.5);
  gr=mix(gr,PAL_BEACH,inner*.15*(1.-snw));
  gr*=tl*.8+.5;
@@ -43,12 +43,12 @@ vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,floa
  float rk=max(smoothstep(.35,.6,slope),smoothstep(.25,.35,ht)*(1.-smoothstep(.5,.58,f)));
  float rl=lum(tex2a(17.,px,200.));
  gr=mix(gr,PAL_ROCK*(.55+.9*rl),rk);
- float snowLine=.75-.45*snw;
- float snow=smoothstep(snowLine,snowLine+.08,ht)*(1.-smoothstep(.5,.75,slope));
+ float snowLine=.95-.2*snw;
+ float snow=smoothstep(snowLine,snowLine+.2,ht)*(1.-smoothstep(.4,.7,slope))*.85;
  gr=mix(gr,PAL_SNOW,snow);
  gr=mix(gr,PAL_BEACH,(1.-smoothstep(.03,.06,ht))*(1.-rk)*(1.-snw));
  float occ=clamp(.5-sd.b,0.,.5)*2.;
- gr*=mix(.55,1.15,sd.r)*(1.-.45*(1.-sd.g))*(1.-.3*occ);
+ gr*=mix(.45,1.35,sd.r)*(1.-.28*(1.-sd.g))*(1.-.2*occ);
  return gr;
 }
 vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,float shadow,float calm,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float inner,float icF,float cuF,float lgF){
@@ -60,7 +60,8 @@ vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,f
   ht=(t.r*256.+t.g)/65535.*2.;
  }
  vec3 col=mix(atlasWater(px,w,wm,dpx,shadow,calm,icF,cuF,lgF),atlasLand(px,ht,sd,f,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,inner),land);
- col=mix(col,PAL_COAST_INK,1.-smoothstep(.6,1.2,dpx));
- col=mix(col,PAL_SNOW,GRADE_HAZE*smoothstep(.6,1.2,ht)*land);
+ col*=1.-.25*land*(1.-smoothstep(.5,3.,dpx));
+ col*=1.-.3*smoothstep(.3,.8,length(vUv-.5));
+ col=mix(col,PAL_SNOW,GRADE_HAZE*smoothstep(.9,1.5,ht)*land);
  return atlasGrade(col);
 }`;
