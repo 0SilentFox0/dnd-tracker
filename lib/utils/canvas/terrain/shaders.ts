@@ -112,10 +112,11 @@ void main(){
   vec2 world;
   if(uShadow>.5){
     if(iC.w<=0.){gl_Position=vec4(2.,2.,2.,1.);vUv=vec2(0.);vLocal=vec2(0.);return;}
-    vec2 r=vec2(iA.z*.35,iA.z*.35*.22);
+    vec2 r=vec2(iA.z*.4,iA.z*.4*.24);
     vLocal=(c*2.-1.)*1.6;
     vUv=vec2(0.);
-    world=iA.xy+uShadowOff+vLocal*r;
+    // painted images carry transparent padding below the base: tuck the shadow up under the silhouette, or stamps look airborne
+    world=iA.xy+vec2(uShadowOff.x,-iA.w*.12)+vLocal*r;
   }else{
     float fx=iB.y>.5?1.-c.x:c.x;
     vUv=mix(iUv.xy,iUv.zw,vec2(fx,c.y));
