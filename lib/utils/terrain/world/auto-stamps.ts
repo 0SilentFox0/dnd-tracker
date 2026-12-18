@@ -43,9 +43,9 @@ export function scatterAutoStamps(
     const out: AutoStamp[] = [];
 
     const at = (f: Float32Array, x: number, y: number) => {
-        const mx = Math.min(w - 1, Math.max(0, Math.floor((x / size.w) * w)));
+        const mx = clamp(Math.floor((x / size.w) * w), 0, w - 1);
 
-        const my = Math.min(h - 1, Math.max(0, Math.floor((y / size.h) * h)));
+        const my = clamp(Math.floor((y / size.h) * h), 0, h - 1);
 
         return f[my * w + mx];
     };
