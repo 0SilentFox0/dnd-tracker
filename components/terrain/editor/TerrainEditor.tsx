@@ -20,9 +20,11 @@ import { Button } from '@/components/ui/button';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import {
     MAX_TERRAIN_MATERIALS,
+    type TerrainPoint,
     useTerrainBake,
     useTerrainEditor,
     useTerrainSave,
+    useTerrainViewport,
 } from '@/lib/hooks/terrain';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
@@ -30,6 +32,7 @@ import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import { cellCoverage } from '@/lib/utils/terrain/mask/coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
+import type { Viewport } from '@/lib/utils/terrain/viewport';
 import type {
     TerrainMode,
     TerrainOwnerRef,
@@ -87,6 +90,10 @@ export function TerrainEditor({
 
     const ownerRef = useRef(owner ?? null);
 
+    const viewRef = useRef<Viewport | null>(null);
+
+    const drawing = useRef(false);
+
     const [renderer, setRenderer] = useState<TerrainRenderer | null>(null);
 
     const [noWebgl, setNoWebgl] = useState(false);
@@ -101,6 +108,11 @@ export function TerrainEditor({
         return createMaskSet(w, h, Math.max(1, Math.ceil(initialScene.materials.length / 4)));
     });
 
+    const drawView = useCallback((view: Viewport) => {
+        viewRef.current = view;
+        rendererRef.current?.draw(view);
+    }, []);
+
     const redraw = useCallback(
         (scene: TerrainScene, dirty?: DirtyRect | null, full = true) => {
             const renderer = rendererRef.current;
@@ -110,7 +122,7 @@ export function TerrainEditor({
             if (full) renderer.setScene(scene, new Map());
 
             renderer.uploadMasks(masks, dirty);
-            renderer.draw({ x: 0, y: 0, zoom: (canvasRef.current?.width ?? 1) / scene.size.w });
+            renderer.draw(viewRef.current ?? { x: 0, y: 0, zoom: 1 });
         },
         [masks]
     );
@@ -124,6 +136,25 @@ export function TerrainEditor({
     });
 
     const { sceneDraft } = editor;
+
+    const viewport = useTerrainViewport({
+        canvasRef,
+        scene: sceneDraft.size,
+        onChange: drawView,
+        strokeActive: () => drawing.current,
+    });
+
+    const pointer = {
+        ...editor.pointer,
+        down: (p: TerrainPoint) => {
+            drawing.current = true;
+            editor.pointer.down(p);
+        },
+        up: (p: TerrainPoint) => {
+            drawing.current = false;
+            editor.pointer.up(p);
+        },
+    };
 
     const { save, saving, conflict } = useTerrainSave(owner ?? null);
 
@@ -195,6 +226,10 @@ export function TerrainEditor({
                 return;
             }
 
+            if (key === '0') viewport.fit();
+
+            if (key === '1') viewport.actual();
+
             if (key === '[') setBrush({ size: brush.size / SIZE_STEP });
 
             if (key === ']') setBrush({ size: brush.size * SIZE_STEP });
@@ -251,7 +286,11 @@ export function TerrainEditor({
 
             mount?.onSaved?.(record);
 
-            if (renderer && (await bake(record, renderer, editor.maskSet, resolved))) onClose();
+            const baked = !!renderer && (await bake(record, renderer, editor.maskSet, resolved));
+
+            viewport.refresh();
+
+            if (baked) onClose();
         } catch {
             setSaveError(true);
         }
@@ -291,8 +330,8 @@ export function TerrainEditor({
     const { size } = sceneDraft;
 
     return createPortal(
-        <FullscreenOverlay label={t('editor.title')} modal className="z-50 flex flex-col bg-hud-bg">
-            <header className="flex flex-wrap items-center gap-3 border-b border-hud-faint-deco px-3 py-2">
+        <FullscreenOverlay label={t('editor.title')} modal className="z-50 flex flex-col bg-hud-page">
+            <header className="flex flex-wrap items-center gap-3 border-b border-hud-faint-deco bg-hud-panel px-3 py-2">
                 <TerrainToolbar
                     tools={tools}
                     tool={tool}
@@ -311,7 +350,7 @@ export function TerrainEditor({
                 </div>
             </header>
             {(conflict || saveError || phase === 'error') && (
-                <div role="alert" className="flex items-center gap-3 px-3 py-2 text-sm text-hud-crimson-fg">
+                <div role="alert" className="flex items-center gap-3 bg-hud-panel px-3 py-2 text-sm text-hud-crimson-fg">
                     <span>
                         {conflict
                             ? t('errors.conflict')
@@ -325,14 +364,20 @@ export function TerrainEditor({
                         </Button>
                     )}
                     {phase === 'error' && !conflict && (
-                        <Button size="sm" variant="outline" onClick={() => void retry().then((ok) => ok && onClose())}>
+                        <Button size="sm" variant="outline" onClick={() =>
+                                void retry().then((ok) => {
+                                    viewport.refresh();
+
+                                    if (ok) onClose();
+                                })
+                            }>
                             {t('editor.retryBake')}
                         </Button>
                     )}
                 </div>
             )}
             <div className="flex min-h-0 flex-1">
-                <aside className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto p-3">
+                <aside className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto bg-hud-panel p-3">
                     {tool === 'material' && (
                         <MaterialPalette
                             mode={mode}
@@ -363,11 +408,17 @@ export function TerrainEditor({
                 <TerrainCanvas
                     canvasRef={canvasRef}
                     size={size}
-                    pointer={editor.pointer}
+                    pointer={pointer}
+                    viewport={viewport}
+                    cursor={
+                        CORE_TOOLS.some((id) => id === tool)
+                            ? { size: brush.size, dashed: tool === 'eraser' }
+                            : null
+                    }
                     overlay={mount?.overlay?.(editor.api, { size })}
                 />
                 {mount?.panels && (
-                    <aside className="w-72 shrink-0 overflow-y-auto p-3">{withApi(mount.panels)}</aside>
+                    <aside className="w-72 shrink-0 overflow-y-auto bg-hud-panel p-3">{withApi(mount.panels)}</aside>
                 )}
             </div>
         </FullscreenOverlay>,

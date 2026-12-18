@@ -1,60 +1,95 @@
-import type { PointerEvent, ReactNode, RefObject } from 'react';
+import { type PointerEvent, type ReactNode, type RefObject, useState } from 'react';
 
-import type { TerrainPoint } from '@/lib/hooks/terrain';
+import { BrushCursor } from './BrushCursor';
+import { ZoomControls } from './ZoomControls';
+
+import type { TerrainPoint, TerrainViewport } from '@/lib/hooks/terrain';
 import type { Size } from '@/lib/utils/terrain/viewport';
 
 export interface CanvasPointer {
     down(p: TerrainPoint): void;
     move(p: TerrainPoint): void;
     up(p: TerrainPoint): void;
+    hover(p: TerrainPoint | null): void;
 }
-
-const MAX_CANVAS_PX = 2048;
 
 interface TerrainCanvasProps {
     canvasRef: RefObject<HTMLCanvasElement | null>;
     size: Size;
     pointer: CanvasPointer;
+    viewport: TerrainViewport;
     overlay?: ReactNode;
+    /** Brush ring in scene units; null hides it (extra tools). */
+    cursor: { size: number; dashed: boolean } | null;
 }
 
-export function TerrainCanvas({ canvasRef, size, pointer, overlay }: TerrainCanvasProps) {
-    const canvasW = Math.min(size.w, MAX_CANVAS_PX);
+export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cursor }: TerrainCanvasProps) {
+    const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
 
-    const pointAt = (e: PointerEvent<HTMLCanvasElement>) => {
+    const { view, cssScale, gestures, spaceHeld } = viewport;
+
+    const showCursor = !!cursor && !!hover && !spaceHeld;
+
+    const localPoint = (e: PointerEvent<HTMLCanvasElement>) => {
         const rect = e.currentTarget.getBoundingClientRect();
 
-        return {
-            x: ((e.clientX - rect.left) / (rect.width || 1)) * size.w,
-            y: ((e.clientY - rect.top) / (rect.height || 1)) * size.h,
-        };
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
 
     return (
-        <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden p-3">
-            <div className="relative max-h-full max-w-full" style={{ aspectRatio: `${size.w} / ${size.h}` }}>
-                <canvas
-                    ref={canvasRef}
-                    width={canvasW}
-                    height={Math.round((canvasW * size.h) / size.w)}
-                    className="block h-full w-full cursor-crosshair touch-none"
-                    style={{ aspectRatio: `${size.w} / ${size.h}` }}
-                    onPointerDown={(e) => {
-                        e.currentTarget.setPointerCapture?.(e.pointerId);
-                        pointer.down(pointAt(e));
+        <div className="relative min-w-0 flex-1 overflow-hidden bg-hud-inset">
+            <canvas
+                ref={canvasRef}
+                className={`absolute inset-0 block h-full w-full touch-none ${
+                    spaceHeld ? 'cursor-grab' : showCursor ? 'cursor-none' : 'cursor-crosshair'
+                }`}
+                onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture?.(e.pointerId);
+
+                    if (gestures.panStart(e)) {
+                        e.preventDefault();
+
+                        return;
+                    }
+
+                    pointer.down(viewport.toScenePoint(e));
+                }}
+                onPointerMove={(e) => {
+                    if (gestures.panMove(e)) return;
+
+                    setHover(localPoint(e));
+
+                    if (e.buttons) pointer.move(viewport.toScenePoint(e));
+                    else pointer.hover(viewport.toScenePoint(e));
+                }}
+                onPointerUp={(e) => {
+                    if (!gestures.panEnd(e)) pointer.up(viewport.toScenePoint(e));
+                }}
+                onPointerCancel={(e) => {
+                    if (!gestures.panEnd(e)) pointer.up(viewport.toScenePoint(e));
+                }}
+                onPointerLeave={() => {
+                    setHover(null);
+                    pointer.hover(null);
+                }}
+            />
+            {overlay && (
+                <div
+                    data-terrain-overlay
+                    className="pointer-events-none absolute top-0 left-0 origin-top-left"
+                    style={{
+                        width: size.w,
+                        height: size.h,
+                        transform: `translate(${-view.x * cssScale}px, ${-view.y * cssScale}px) scale(${cssScale})`,
                     }}
-                    onPointerMove={(e) => {
-                        if (e.buttons) pointer.move(pointAt(e));
-                    }}
-                    onPointerUp={(e) => pointer.up(pointAt(e))}
-                    onPointerCancel={(e) => pointer.up(pointAt(e))}
-                />
-                {overlay && (
-                    <div data-terrain-overlay className="pointer-events-none absolute inset-0">
-                        {overlay}
-                    </div>
-                )}
-            </div>
+                >
+                    {overlay}
+                </div>
+            )}
+            {showCursor && cursor && hover && (
+                <BrushCursor at={hover} diameter={cursor.size * cssScale} dashed={cursor.dashed} />
+            )}
+            <ZoomControls viewport={viewport} />
         </div>
     );
 }

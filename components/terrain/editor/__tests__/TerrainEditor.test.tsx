@@ -10,6 +10,7 @@ import { putTerrainScene } from '@/lib/api/terrain';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { fitViewport } from '@/lib/utils/terrain/viewport';
 import type { TerrainOwnerRef } from '@/types/terrain';
 
 enableRealIntl();
@@ -179,5 +180,135 @@ describe('TerrainEditor', () => {
 
         expect(ensureOwner).toHaveBeenCalledTimes(1);
         expect(vi.mocked(putTerrainScene).mock.calls[0][0]).toEqual(owner);
+    });
+
+    describe('surface and viewport', () => {
+        const stubRect = () =>
+            vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue({
+                left: 0,
+                top: 0,
+                width: 800,
+                height: 400,
+            } as DOMRect);
+
+        it('uses a solid page surface with no translucent classes', async () => {
+            renderer.available = true;
+
+            await render('en');
+
+            const root = screen.getByRole('dialog');
+
+            const classes = [root, ...root.querySelectorAll('header, aside, [data-terrain-overlay]')]
+                .map((el) => el.className)
+                .join(' ');
+
+            expect(root.className).toContain('bg-hud-page');
+            expect(classes).not.toMatch(/bg-hud-bg|\/\d+|backdrop-|bg-transparent/);
+        });
+
+        it('draws with the fit viewport and zooms with the plus button and hotkeys', async () => {
+            renderer.available = true;
+
+            stubRect();
+
+            await render('en');
+
+            const fit = fitViewport({ w: 100, h: 100 }, { w: 800, h: 400 });
+
+            await waitFor(() => expect(stubRenderer.draw).toHaveBeenCalledWith(fit));
+
+            const percent = Math.round((fit.zoom / (window.devicePixelRatio || 1)) * 100);
+
+            expect(screen.getByText(`${percent} %`)).toBeInTheDocument();
+
+            fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+
+            await waitFor(() => expect(screen.queryByText(`${percent} %`)).toBeNull());
+
+            fireEvent.keyDown(window, { key: '0' });
+
+            await waitFor(() => expect(screen.getByText(`${percent} %`)).toBeInTheDocument());
+
+            fireEvent.keyDown(window, { key: '1' });
+
+            await waitFor(() => expect(screen.getByText('100 %')).toBeInTheDocument());
+        });
+
+        it('keeps a scene-unit overlay aligned with a css transform', async () => {
+            renderer.available = true;
+
+            stubRect();
+
+            await render('en', { mount: { overlay: () => <svg data-testid="ov" /> } });
+
+            const layer = document.querySelector('[data-terrain-overlay]') as HTMLElement;
+
+            await waitFor(() => expect(layer.style.transform).toMatch(/^translate\(.*\) scale\(/));
+
+            expect(layer.style.width).toBe('100px');
+        });
+    });
+
+    describe('brush cursor', () => {
+        const hoverCanvas = () => {
+            const canvas = document.querySelector('canvas') as HTMLCanvasElement;
+
+            vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+                left: 0,
+                top: 0,
+                width: 800,
+                height: 400,
+            } as DOMRect);
+
+            return canvas;
+        };
+
+        it('shows a ring sized brush.size * cssScale for core tools and hides it on leave', async () => {
+            renderer.available = true;
+
+            await render('en');
+
+            const canvas = hoverCanvas();
+
+            expect(document.querySelector('[data-brush-cursor]')).toBeNull();
+
+            fireEvent.pointerMove(canvas, { clientX: 40, clientY: 40, buttons: 0 });
+
+            const ring = document.querySelector('[data-brush-cursor]') as HTMLElement;
+
+            expect(ring).not.toBeNull();
+            expect(parseFloat(ring.style.width)).toBeGreaterThan(0);
+            expect(canvas.className).toContain('cursor-none');
+
+            fireEvent.pointerLeave(canvas);
+
+            expect(document.querySelector('[data-brush-cursor]')).toBeNull();
+            expect(canvas.className).not.toContain('cursor-none');
+        });
+
+        it('is dashed for the eraser and hidden for extra tools', async () => {
+            renderer.available = true;
+
+            const extra = {
+                id: 'wall',
+                icon: () => null,
+                hotkey: 'W',
+                labelKey: 'tools.material.name',
+                onPointer: vi.fn(),
+            };
+
+            await render('en', { mount: { extraTools: [extra] } });
+
+            const canvas = hoverCanvas();
+
+            fireEvent.keyDown(window, { key: 'e' });
+            fireEvent.pointerMove(canvas, { clientX: 40, clientY: 40, buttons: 0 });
+
+            expect((document.querySelector('[data-brush-cursor]') as HTMLElement).style.borderStyle).toBe('dashed');
+
+            fireEvent.keyDown(window, { key: 'w' });
+
+            expect(document.querySelector('[data-brush-cursor]')).toBeNull();
+        });
     });
 });

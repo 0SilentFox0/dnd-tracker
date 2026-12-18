@@ -9,7 +9,13 @@
     "undo": "Undo",
     "redo": "Redo",
     "reload": "Reload",
-    "retryBake": "Retry baking"
+    "retryBake": "Retry baking",
+    "zoom": {
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "fit": "Fit",
+      "actual": "Actual size (100%)"
+    }
   },
   "tools": {
     "material": {
