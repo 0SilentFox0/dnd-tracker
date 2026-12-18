@@ -1,4 +1,4 @@
-import { WORLD_GROUND_LAYER_SIZE, WORLD_GROUND_LAYERS } from '@/lib/constants/terrain/world-channels';
+import { GROUND_LAYER_EDGE, WORLD_GROUND_LAYERS } from '@/lib/constants/terrain/world-channels';
 
 export interface GroundArray {
     texture: WebGLTexture;
@@ -8,7 +8,7 @@ export interface GroundArray {
     dispose(): void;
 }
 
-const SIZE = WORLD_GROUND_LAYER_SIZE;
+const SIZE = GROUND_LAYER_EDGE;
 
 const LEVELS = Math.floor(Math.log2(SIZE)) + 1;
 

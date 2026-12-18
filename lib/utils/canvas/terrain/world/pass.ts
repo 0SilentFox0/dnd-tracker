@@ -1,4 +1,14 @@
-import { refScaleOf, stampLookOf, WORLD_GROUND_LAYERS, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
+import {
+    GROUND_LAYER_EDGE,
+    PROTO_MASK_EDGE,
+    refScaleOf,
+    stampLookOf,
+    WORLD_GROUND_LAYERS,
+    WORLD_MASK_COUNT,
+    WORLD_REF_EDGE,
+    WORLD_TEXTURES,
+    worldScaleOf,
+} from '@/lib/constants/terrain/world-channels';
 import {
     bindUnit,
     createProgram,
@@ -9,7 +19,7 @@ import {
 import { type BlurPass, type BlurTargets, createBlurPass } from '@/lib/utils/canvas/terrain/world/blur-pass';
 import { createGroundArray, type GroundArray } from '@/lib/utils/canvas/terrain/world/ground-array';
 import { bindLift, liftOf } from '@/lib/utils/canvas/terrain/world/lift';
-import { createReliefPass, type ReliefPass } from '@/lib/utils/canvas/terrain/world/relief-pass';
+import { createReliefPass, type ReliefPass,reliefRes } from '@/lib/utils/canvas/terrain/world/relief-pass';
 import { WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 import { groundFromScreen } from '@/lib/utils/terrain/world/relief';
 import type { TerrainScene } from '@/types/terrain';
@@ -41,6 +51,23 @@ export interface WorldPass {
 /** Particle layers sample at px / this so a particle is never thinner than ~1.5 screen px. */
 export const fxPxScale = (view: { zoom: number }, scene: TerrainScene): number =>
     Math.max(1, 1 / (1.5 * (view.zoom / refScaleOf(scene))));
+
+const BLUR_TARGET_COUNT = 8;
+
+/** Estimated GPU bytes of one world pass for a scene size (RGBA8 everywhere, mips = 4/3); the budget is 160 MB. */
+export function worldPassBytes(size: { w: number; h: number }): number {
+    const long = Math.max(size.w, size.h, 1);
+
+    const k = PROTO_MASK_EDGE / long;
+
+    const mask = Math.max(1, Math.round(size.w * k)) * Math.max(1, Math.round(size.h * k)) * 4;
+
+    const relief = reliefRes(size);
+
+    const ground = GROUND_LAYER_EDGE * GROUND_LAYER_EDGE * 4 * WORLD_GROUND_LAYERS.length * (4 / 3);
+
+    return Math.round(ground + mask * (WORLD_MASK_COUNT + BLUR_TARGET_COUNT) + relief.w * relief.h * 4 * 2);
+}
 
 const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater', 'uBiomeC', 'uRelief0'] as const;
 

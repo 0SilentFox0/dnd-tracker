@@ -154,7 +154,7 @@ export const WORLD_GROUND_LAYERS = [
     'volcanic-rock-1',
 ] as const;
 
-export const WORLD_GROUND_LAYER_SIZE = 1024;
+export const GROUND_LAYER_EDGE = 512;
 
 /** Every texture file the world pass loads. */
 export const WORLD_TEXTURE_FILES: readonly string[] = [...Object.values(WORLD_TEXTURES), ...WORLD_GROUND_LAYERS];
