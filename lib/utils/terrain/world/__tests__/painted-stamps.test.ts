@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { paintedOpaqueArea, SCHEMATIC_OPAQUE,schematicOpaqueArea } from '@/lib/constants/terrain/painted-density';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
+import { SPRITE_PROTO_SIZE } from '@/lib/utils/canvas/terrain/world/sprites';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import {
     PAINTED_CATEGORIES,
@@ -108,5 +110,42 @@ describe('autoStampEntries painted', () => {
         expect(one.k).toBeGreaterThan(0);
         expect(four.k).toBeCloseTo((one.k as number) / 4);
         expect([one.x, one.y]).toEqual([5, 6]);
+    });
+});
+
+describe('painted density', () => {
+    const solid = (c: WorldChannel) => land([c]);
+
+    const refArea = size.w * size.h;
+
+    const coverage = (set: MaskSet) =>
+        scatterAutoStamps(set, size, 3, 'color', 1, 'painted').reduce(
+            (sum, s) => sum + paintedOpaqueArea('color', s.cat as string) * s.s * s.s,
+            0
+        ) / refArea;
+
+    it('a solid forest gets at least 0.8 of the schematic tree count, scaled by the box size ratio', () => {
+        const schematic = scatterAutoStamps(solid('forest'), size, 3, 'color', 1, 'schematic').length;
+
+        const painted = scatterAutoStamps(solid('forest'), size, 3, 'color', 1, 'painted').length;
+
+        const box = SPRITE_PROTO_SIZE.tree.w * SPRITE_PROTO_SIZE.tree.h;
+
+        const drawn = paintedOpaqueArea('color', 'tree') / SCHEMATIC_OPAQUE;
+
+        expect(painted).toBeGreaterThanOrEqual(0.8 * schematic * Math.min(1, box / drawn));
+    });
+
+    it('keeps the schematic reference sizes in sync with the sprites', () => {
+        (['tree', 'pine', 'mount'] as const).forEach((k) => {
+            const { w, h } = SPRITE_PROTO_SIZE[k];
+
+            expect(schematicOpaqueArea('color', k === 'mount' ? 'mountain' : k)).toBeCloseTo(w * h * SCHEMATIC_OPAQUE);
+        });
+    });
+
+    it('crowns cover a solid forest and peaks nearly touch on solid mountains', () => {
+        expect(coverage(solid('forest'))).toBeGreaterThanOrEqual(1);
+        expect(coverage(solid('mount'))).toBeGreaterThanOrEqual(0.7);
     });
 });

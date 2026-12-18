@@ -1,5 +1,6 @@
 import { gaussBlur, landSigma, maskSigma, readChannel } from './blur';
 
+import { paintedCellFactor } from '@/lib/constants/terrain/painted-density';
 import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32 } from '@/lib/utils/common/rng';
@@ -118,7 +119,9 @@ export function scatterAutoStamps(
         return f[my * w + mx];
     };
 
-    const scat = (cellRef: number, mask: Float32Array, mount: boolean) => {
+    const scat = (baseCell: number, mask: Float32Array, mount: boolean) => {
+        const cellRef = painted ? baseCell * paintedCellFactor(style, mount ? 'mount' : 'forest') : baseCell;
+
         const cell = cellRef / rs;
 
         const nx = Math.ceil((size.w * rs) / cellRef);
