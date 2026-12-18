@@ -37,7 +37,7 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
     };
 
     return (
-        <div className="relative min-w-0 flex-1 overflow-hidden bg-hud-inset">
+        <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl border border-hud-accent-2 bg-hud-inset">
             <canvas
                 ref={canvasRef}
                 className={`absolute inset-0 block h-full w-full touch-none ${

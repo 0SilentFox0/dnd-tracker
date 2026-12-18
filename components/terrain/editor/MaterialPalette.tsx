@@ -1,8 +1,10 @@
 'use client';
 
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
+import { DISABLED_CLASS } from '@/components/ui/disabled';
 import { materialsFor } from '@/lib/constants/terrain';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
@@ -36,12 +38,14 @@ export function MaterialPalette({
             <div
                 role="group"
                 aria-label={t('palette.materials')}
-                className="grid grid-cols-2 gap-1.5"
+                className="grid grid-cols-3 gap-1.5"
             >
                 {materialsFor(mode).map((material) => {
                     const active = material.id === value;
 
                     const blocked = full && !used.includes(material.id);
+
+                    const look = material.look[style];
 
                     return (
                         <HudButton
@@ -50,21 +54,29 @@ export function MaterialPalette({
                             disabled={blocked}
                             onClick={() => onChange(material.id)}
                             className={cn(
-                                'ds-interactive flex items-center gap-2 rounded-lg border px-2 py-1.5 text-sm',
+                                'ds-interactive flex min-w-0 flex-col gap-1 rounded-lg border p-1 text-xs',
                                 active
-                                    ? 'border-hud-accent text-hud-accent-fg'
-                                    : 'border-hud-line text-hud-ink'
+                                    ? 'border-hud-accent text-hud-accent-fg ring-1 ring-hud-accent'
+                                    : 'border-hud-line text-hud-ink',
+                                blocked && DISABLED_CLASS
                             )}
                         >
                             <span
                                 aria-hidden
-                                className="size-4 shrink-0 rounded-sm"
-                                style={{
-                                    backgroundColor:
-                                        material.look[style].palette[0],
-                                }}
-                            />
-                            <span className="min-w-0 truncate">
+                                className="relative block aspect-square w-full overflow-hidden rounded-lg"
+                                style={{ backgroundColor: look.palette[0] }}
+                            >
+                                {look.texture && (
+                                    <Image
+                                        src={look.texture}
+                                        alt=""
+                                        fill
+                                        sizes="80px"
+                                        className="object-cover"
+                                    />
+                                )}
+                            </span>
+                            <span className="w-full truncate text-center">
                                 {tDynamic(`materials.${material.id}`)}
                             </span>
                         </HudButton>

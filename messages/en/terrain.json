@@ -20,7 +20,8 @@
       "out": "Zoom out",
       "fit": "Fit",
       "actual": "Actual size (100%)"
-    }
+    },
+    "panels": "Details"
   },
   "tools": {
     "material": {
@@ -41,7 +42,8 @@
     "softness": "Softness",
     "density": "Density",
     "stampType": "Stamp type",
-    "densityHint": "How much of the brush circle gets filled with stamps (0 = one stamp, 1 = fully packed)."
+    "densityHint": "How much of the brush circle gets filled with stamps (0 = one stamp, 1 = fully packed).",
+    "title": "Brush"
   },
   "palette": {
     "materials": "Materials",

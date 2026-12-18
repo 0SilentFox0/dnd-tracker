@@ -26,7 +26,7 @@ export interface HudToolTileProps {
         disabledHint?: string;
         danger?: boolean;
     };
-    variant?: 'full' | 'compact' | 'compact-key';
+    variant?: 'full' | 'stacked' | 'compact' | 'compact-key';
     badge?: number;
     'data-tour'?: string;
 }
@@ -44,7 +44,9 @@ export function HudToolTile({
 }: HudToolTileProps) {
     const { name, hotkey } = label;
 
-    const compact = variant !== 'full';
+    const compact = variant === 'compact' || variant === 'compact-key';
+
+    const stacked = variant === 'stacked';
 
     const { active, disabled, disabledHint, danger } = state ?? {};
 
@@ -60,7 +62,9 @@ export function HudToolTile({
             className={cn(
                 compact
                     ? 'hud-tool-cell pointer-coarse:min-h-0'
-                    : 'hud-tile flex min-h-12 min-w-[calc(50%-0.25rem)] flex-1 items-center justify-center gap-2.5 px-3 text-base',
+                    : stacked
+                      ? 'hud-tile flex min-h-16 min-w-20 flex-col items-center justify-center gap-1 px-3 text-xs'
+                      : 'hud-tile flex min-h-12 min-w-[calc(50%-0.25rem)] flex-1 items-center justify-center gap-2.5 px-3 text-base',
                 active
                     ? 'hud-frame-lit'
                     : !compact &&
@@ -71,7 +75,7 @@ export function HudToolTile({
             <Icon
                 aria-hidden
                 className={cn(
-                    !compact && 'size-6 shrink-0',
+                    !compact && (stacked ? 'size-5 shrink-0' : 'size-6 shrink-0'),
                     !compact && !active && 'text-hud-accent'
                 )}
             />

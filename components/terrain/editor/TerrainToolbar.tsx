@@ -37,7 +37,7 @@ export function TerrainToolbar({ tools, tool, onTool, history, extras }: Terrain
             {tools.map(({ id, icon, hotkey, name, hint }) => (
                 <HudToolTile
                     key={id}
-                    variant="compact-key"
+                    variant="stacked"
                     icon={icon}
                     label={{ name, hint, hotkey }}
                     state={{ active: tool === id }}

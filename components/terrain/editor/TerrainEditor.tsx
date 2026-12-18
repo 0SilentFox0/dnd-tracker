@@ -8,11 +8,13 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
+import { Brush, Layers, Palette, Save } from 'lucide-react';
 
 import { BrushOptions } from './BrushOptions';
 import { MaterialPalette } from './MaterialPalette';
 import type { TerrainEditorMount, WithEditorApi } from './mount';
 import { NoWebgl } from './NoWebgl';
+import { PanelSection } from './PanelSection';
 import { TerrainCanvas } from './TerrainCanvas';
 import { CORE_TOOL_ICONS, TerrainToolbar, type ToolbarTool } from './TerrainToolbar';
 
@@ -361,10 +363,11 @@ export function TerrainEditor({
                 />
                 <div className="ml-auto flex items-center gap-2">
                     {status && <span className="text-sm text-hud-muted">{status}</span>}
-                    <Button variant="ghost" onClick={() => void requestClose()} disabled={busy}>
+                    <Button variant="outline" onClick={() => void requestClose()} disabled={busy}>
                         {t('editor.cancel')}
                     </Button>
                     <Button onClick={handleSave} disabled={busy || !(editor.dirty || mount?.startDirty)}>
+                        <Save aria-hidden />
                         {t('editor.save')}
                     </Button>
                 </div>
@@ -396,33 +399,42 @@ export function TerrainEditor({
                     )}
                 </div>
             )}
-            <div className="flex min-h-0 flex-1">
-                <aside className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto bg-hud-panel p-3">
+            <div className="flex min-h-0 flex-1 gap-2 p-2">
+                <aside className="flex w-72 shrink-0 flex-col gap-2 overflow-y-auto bg-hud-panel p-3">
                     {tool === 'material' && (
-                        <MaterialPalette
-                            mode={mode}
-                            style={sceneDraft.style}
-                            value={editor.material}
-                            used={sceneDraft.materials}
-                            limit={MAX_TERRAIN_MATERIALS - sceneDraft.fx.length}
-                            onChange={editor.setMaterial}
-                        />
+                        <PanelSection title={t('palette.materials')} icon={<Palette className="size-5" />} defaultOpen>
+                            <MaterialPalette
+                                mode={mode}
+                                style={sceneDraft.style}
+                                value={editor.material}
+                                used={sceneDraft.materials}
+                                limit={MAX_TERRAIN_MATERIALS - sceneDraft.fx.length}
+                                onChange={editor.setMaterial}
+                            />
+                        </PanelSection>
+                    )}
+                    {mount?.panels && (
+                        <PanelSection title={t('editor.panels')} icon={<Layers className="size-5" />} defaultOpen>
+                            {withApi(mount.panels)}
+                        </PanelSection>
                     )}
                     {CORE_TOOLS.some((id) => id === tool) && (
-                        <BrushOptions
-                            brush={brush}
-                            maxSize={size.w}
-                            onChange={setBrush}
-                            stamp={
-                                tool === 'stamp'
-                                    ? {
-                                          style: sceneDraft.style,
-                                          type: editor.stampType,
-                                          onType: editor.setStampType,
-                                      }
-                                    : undefined
-                            }
-                        />
+                        <PanelSection title={t('brush.title')} icon={<Brush className="size-5" />} defaultOpen>
+                            <BrushOptions
+                                brush={brush}
+                                maxSize={size.w}
+                                onChange={setBrush}
+                                stamp={
+                                    tool === 'stamp'
+                                        ? {
+                                              style: sceneDraft.style,
+                                              type: editor.stampType,
+                                              onType: editor.setStampType,
+                                          }
+                                        : undefined
+                                }
+                            />
+                        </PanelSection>
                     )}
                 </aside>
                 <TerrainCanvas
@@ -437,9 +449,6 @@ export function TerrainEditor({
                     }
                     overlay={mount?.overlay?.(editor.api, { size })}
                 />
-                {mount?.panels && (
-                    <aside className="w-72 shrink-0 overflow-y-auto bg-hud-panel p-3">{withApi(mount.panels)}</aside>
-                )}
             </div>
         </FullscreenOverlay>,
         document.body
