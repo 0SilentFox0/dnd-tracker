@@ -145,6 +145,8 @@ export function landmassStats(masks: MaskSet, minFraction = 0.002): LandmassStat
 
     const cells = gw * gh;
 
+    if (cells === 0) return { count: 0, sizes: [], total: 0 };
+
     const seen = new Uint8Array(cells);
 
     const sizes: number[] = [];

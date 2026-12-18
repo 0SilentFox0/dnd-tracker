@@ -10,5 +10,5 @@ export async function terrainAnimUrlFor(
         select: { animUrl: true, bakedUrl: true },
     });
 
-    return art?.animUrl && art.bakedUrl === imageUrl ? art.animUrl : undefined;
+    return art?.animUrl && art.bakedUrl && art.bakedUrl === imageUrl ? art.animUrl : undefined;
 }
