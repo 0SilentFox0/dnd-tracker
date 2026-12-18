@@ -211,7 +211,9 @@ function buildWorldMesh(
             }
         }
 
-        out.push(...casings, ...cores);
+        // spread push overflows the call stack on generated worlds with many river vertices
+        for (const v of casings) out.push(v);
+        for (const v of cores) out.push(v);
     }
 
     const data = new Float32Array(out);
@@ -246,7 +248,10 @@ export function buildPathMesh(
         }
     }
 
-    const data = new Float32Array([...casings, ...cores]);
+    const data = new Float32Array(casings.length + cores.length);
+
+    data.set(casings);
+    data.set(cores, casings.length);
 
     return { data, count: data.length / PATH_STRIDE };
 }

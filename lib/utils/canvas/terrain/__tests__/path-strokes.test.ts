@@ -40,6 +40,14 @@ describe('buildPathMesh', () => {
 });
 
 describe('world path mesh', () => {
+    it('handles rivers with more vertices than the call stack allows to spread', () => {
+        const pts = Array.from({ length: 20_000 }, (_, i) => [i, (i % 7) * 3] as [number, number]);
+
+        const { count } = buildPathMesh([{ kind: 'river', pts, w: 6 }], 'color', { world: true, unit: 1 });
+
+        expect(count).toBeGreaterThan(0);
+    });
+
     const river: TerrainPath = { kind: 'river', pts: [[0, 50], [200, 50]], w: 20 };
 
     const halfWidthNear = (data: Float32Array, x: number) => {
