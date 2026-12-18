@@ -40,8 +40,10 @@ export function WorldAnimLayer({ mask, style, width, height }: Props) {
         const renderer = createWorldAnimRenderer(canvas, {
             rgba: mask.rgba,
             w: mask.w,
-            h: mask.format.fx2 ? mask.h / 2 : mask.h,
+            h: mask.h / (1 + Number(mask.format.fx2) + Number(mask.format.calm)),
             fx2: mask.format.fx2,
+            calm: mask.format.calm,
+            painted: mask.format.painted,
             style,
             worldScale: mask.format.worldScale,
         });

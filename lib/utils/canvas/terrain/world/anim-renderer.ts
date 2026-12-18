@@ -2,17 +2,18 @@ import { atlasDefines } from '@/lib/constants/terrain/atlas';
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/terrain/gl';
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
-import { GLSL_FLAKES, GLSL_FX, GLSL_NOISE, GLSL_RING, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
+import { GLSL_FLAKES, GLSL_FX, GLSL_NOISE, GLSL_RING, GLSL_WAVES, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 import type { TerrainStyle } from '@/types/terrain';
 
 // Mask: R = land blur, G = blizzard, B = hell. fxSample remaps it to the FX pass layout (r = blizzard, g = hell).
-// uMask2 (R = fog, G = storm, B = sandstorm, A = arcane) is the bottom half of a double-height mask, black for old masks.
+// uMask2 (R = fog, G = storm, B = sandstorm, A = arcane) and uMask3 (R = deep or ice water) are further sections of a taller mask; black for older masks.
 export const WORLD_ANIM_FS = `#version 300 es
 precision highp float;
 ${atlasDefines()}
 out vec4 o;
 uniform sampler2D uMask;
 uniform sampler2D uMask2;
+uniform sampler2D uMask3;
 uniform vec2 uRes;
 uniform vec2 uOut;
 uniform float uStyle;
@@ -21,7 +22,7 @@ uniform float uAnim;
 uniform float uSeed;
 uniform float uPxScale;
 uniform float uFxPx;
-uniform float uLook;${GLSL_NOISE}${GLSL_RING}
+uniform float uLook;${GLSL_NOISE}${GLSL_RING}${GLSL_WAVES}
 ${GLSL_FLAKES}
 vec4 fxSample(vec2 uv){return texture(uMask,uv).gbaa;}
 vec4 fx2Sample(vec2 uv){return texture(uMask2,uv);}
@@ -34,13 +35,12 @@ void main(){
  float wm=R+(fbm(px/140.+uSeed*.3)-.5)*.25;
  float land=smoothstep(.45,.55,R);
  vec4 acc;
+ float calm=1.-smoothstep(.42,.58,texture(uMask3,vUv).r+(fbm(px/40.)-.5)*.35);
  if(uStyle<.5){
-  float ph=fract(t*.12),waves=0.;
-  for(int i=0;i<4;i++){float k=float(i)+ph;float tt=.48-k*.075;waves+=ring(wm,tt,1.3)*(1.-k/4.)*smoothstep(0.,.35,k);}
-  float wa=waves*.6*(1.-land);
+  float wa=waves4(wm)*mix(.6,.5,uLook)*(1.-land)*calm;
   float gl=smoothstep(.84,.9,fbm(px/7.+vec2(t*.4,t*.25))*fbm(px/40.-t*.05)*1.9);
-  float add=gl*.18*(1.-land)*smoothstep(0.,.25,R);
-  acc=vec4(vec3(.8,.92,.92)*wa+vec3(add),wa);
+  float add=gl*.18*(1.-land)*smoothstep(0.,.25,R)*(1.-uLook);
+  acc=vec4(mix(vec3(.8,.92,.92),WAVE_COLOR,uLook)*wa+vec3(add),wa);
  }else{
   float ph=fract(t*.07),waves=0.;
   for(int i=0;i<6;i++){float k=float(i)+ph;float tt=.5-k*.058;waves+=ring(wm,tt,.9)*(1.-k/6.)*smoothstep(0.,.35,k);}
@@ -59,7 +59,7 @@ export interface WorldAnimRenderer {
 
 export function createWorldAnimRenderer(
     canvas: HTMLCanvasElement,
-    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number; fx2?: boolean; painted?: boolean },
+    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number; fx2?: boolean; calm?: boolean; painted?: boolean },
 ): WorldAnimRenderer | null {
     const gl = getGl2(canvas);
 
@@ -98,16 +98,20 @@ export function createWorldAnimRenderer(
 
     const tex2 = createTexture(gl);
 
-    if (mask.fx2) {
-        // double-height mask: the top half is the base layout, the bottom half carries the fx2 channels
-        const half = mask.w * mask.h * 4;
+    const tex3 = createTexture(gl);
 
-        upload(tex, mask.w, mask.h, bytes.subarray(0, half));
-        upload(tex2, mask.w, mask.h, bytes.subarray(half, half * 2));
-    } else {
-        upload(tex, mask.w, mask.h, bytes);
-        upload(tex2, 1, 1, new Uint8Array(4));
-    }
+    // sections stacked in one image: base, fx2 (if any), calm (if any); `mask.h` is one section's height
+    const section = mask.w * mask.h * 4;
+
+    const part = (i: number) => bytes.subarray(section * i, section * (i + 1));
+
+    upload(tex, mask.w, mask.h, part(0));
+
+    if (mask.fx2) upload(tex2, mask.w, mask.h, part(1));
+    else upload(tex2, 1, 1, new Uint8Array(4));
+
+    if (mask.calm) upload(tex3, mask.w, mask.h, part(2));
+    else upload(tex3, 1, 1, new Uint8Array(4));
 
     let size = { w: Math.max(1, canvas.width), h: Math.max(1, canvas.height) };
 
@@ -132,6 +136,9 @@ export function createWorldAnimRenderer(
             gl.activeTexture(gl.TEXTURE1);
             gl.bindTexture(gl.TEXTURE_2D, tex2);
             gl.uniform1i(prog.uniform('uMask2'), 1);
+            gl.activeTexture(gl.TEXTURE2);
+            gl.bindTexture(gl.TEXTURE_2D, tex3);
+            gl.uniform1i(prog.uniform('uMask3'), 2);
             gl.activeTexture(gl.TEXTURE0);
             gl.uniform2f(prog.uniform('uOut'), size.w, size.h);
             gl.uniform2f(prog.uniform('uRes'), size.w * rs, size.h * rs);
@@ -148,6 +155,7 @@ export function createWorldAnimRenderer(
         dispose() {
             gl.deleteTexture(tex);
             gl.deleteTexture(tex2);
+            gl.deleteTexture(tex3);
             gl.deleteBuffer(buffer);
             gl.deleteVertexArray(vao);
             gl.deleteProgram(prog.program);

@@ -106,6 +106,8 @@ export function atlasDefines(): string {
 
     for (const [k, v] of Object.entries(ATLAS_PALETTE)) lines.push(`#define PAL_${upper(k)} ${vec(v)}`);
 
+    lines.push('#define WAVE_COLOR mix(PAL_SEA_SHALLOW,PAL_SNOW,.5)');
+
     for (const [k, v] of Object.entries(ATLAS_GRADE)) lines.push(`#define GRADE_${upper(k)} ${f(v)}`);
 
     return lines.join('\n');

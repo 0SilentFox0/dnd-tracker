@@ -14,7 +14,15 @@ describe('WORLD_ANIM_FS', () => {
         expect(WORLD_ANIM_FS).not.toContain('tSea');
         expect(WORLD_ANIM_FS).not.toContain('uFields');
         expect(WORLD_ANIM_FS).not.toContain('1.41421');
-        expect(WORLD_ANIM_FS.match(/uniform sampler2D/g)).toHaveLength(2);
+        expect(WORLD_ANIM_FS.match(/uniform sampler2D/g)).toHaveLength(3);
+    });
+
+    it('draws the atlas wave colour without glints in the painted look and fades rings over calm water', () => {
+        expect(WORLD_ANIM_FS).toContain('waves4(wm)');
+        expect(WORLD_ANIM_FS).toContain('WAVE_COLOR');
+        expect(WORLD_ANIM_FS).toContain('*(1.-uLook)');
+        expect(WORLD_ANIM_FS).toContain('uMask3');
+        expect(WORLD_FS).toContain('float waves4(');
     });
 
     it('shares its GLSL helpers with the editor shaders', () => {

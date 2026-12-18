@@ -152,7 +152,7 @@ export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<B
     if (isWorldChannelScene(scene)) {
         const seaRivers = scene.style === 'color' && stampLookOf(scene) === 'painted';
 
-        const world = worldAnimMaskPixels(set, scene.style, worldScaleOf(scene), seaRivers ? (w, h) => riverCover(scene.paths, scene.size, w, h) : undefined);
+        const world = worldAnimMaskPixels(set, scene.style, worldScaleOf(scene), seaRivers ? (w, h) => riverCover(scene.paths, scene.size, w, h) : undefined, stampLookOf(scene) === 'painted');
 
         return encodeMaskPng(world.rgba, world.w, world.h);
     }

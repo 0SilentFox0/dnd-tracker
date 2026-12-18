@@ -51,8 +51,8 @@ describe('bakeAnimMask', () => {
     });
 
     it.each([
-        ['color', 220],
-        ['ink', 120],
+        ['color', 244],
+        ['ink', 144],
     ] as const)('encodes the world anim mask for %s even without snow or hell', async (style, marker) => {
         const scene = emptyWorldScene({ w: 8, h: 8 }, style, 1);
 

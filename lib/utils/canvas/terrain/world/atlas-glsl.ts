@@ -10,16 +10,15 @@ vec3 atlasGrade(vec3 c){
  return c*(1.-GRADE_LIFT)+GRADE_LIFT;
 }`;
 
-// One sea look for the world pass and the river layer; needs SEA_HELPERS, ring and the uTime/uAnim/tSea uniforms.
+// One sea look for the world pass and the river layer; needs SEA_HELPERS, waves4 and the uTime/uAnim/tSea uniforms.
 export const GLSL_ATLAS_WATER = `
 vec3 atlasWater(vec2 px,float w,float wm,float dpx,float shadow,float calm,float icF,float cuF,float lgF){
  float sl=lum(tex2(tSea,px,300.));
  float shallow=pow(smoothstep(.0,.7,w),1.4);
  vec3 water=mix(PAL_SEA_DEEP,PAL_SEA_SHALLOW,shallow);
  water*=mix(1.,.6+.8*sl,.6);
- float ph=fract(uTime*.12),waves=0.;
- for(int i=0;i<4;i++){float k=float(i)+ph;float t=.48-k*.075;waves+=ring(wm,t,1.3)*(1.-k/4.)*smoothstep(0.,.35,k);}
- water=mix(water,mix(PAL_SEA_SHALLOW,PAL_SNOW,.5),waves*.5*uAnim*calm);
+ float waves=waves4(wm);
+ water=mix(water,WAVE_COLOR,waves*.5*uAnim*calm);
  water=mix(water,mix(PAL_SNOW,PAL_SEA_SHALLOW,.4),icF*.9);
  water=mix(water,PAL_FOREST_DARK,cuF*.6);
  water=mix(water,PAL_SEA_SHALLOW*1.25,lgF*.7);

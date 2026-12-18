@@ -2,7 +2,7 @@ import { atlasDefines } from '@/lib/constants/terrain/atlas';
 import { bindUnit, createProgram, createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
 import { GLSL_ATLAS_GRADE, GLSL_ATLAS_WATER, GLSL_SEA_HELPERS } from '@/lib/utils/canvas/terrain/world/atlas-glsl';
 import { buildStripMesh, ROAD_VS, SEGMENTS, type Strip } from '@/lib/utils/canvas/terrain/world/roads';
-import { GLSL_NOISE, GLSL_RING } from '@/lib/utils/canvas/terrain/world/shaders';
+import { GLSL_NOISE, GLSL_RING, GLSL_WAVES } from '@/lib/utils/canvas/terrain/world/shaders';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import { riverWidths } from '@/lib/utils/terrain/paths/widths';
 import type { TerrainPath } from '@/types/terrain';
@@ -28,7 +28,7 @@ uniform float uUnit;
 uniform float uSeed;
 uniform float uTime;
 uniform float uAnim;
-uniform float uPxScale;${GLSL_NOISE}${GLSL_SEA_HELPERS}${GLSL_RING}${GLSL_ATLAS_GRADE}${GLSL_ATLAS_WATER}
+uniform float uPxScale;${GLSL_NOISE}${GLSL_SEA_HELPERS}${GLSL_RING}${GLSL_WAVES}${GLSL_ATLAS_GRADE}${GLSL_ATLAS_WATER}
 void main(){
  vec2 px=vPos/uUnit;
  float along=vLc.y/uUnit;

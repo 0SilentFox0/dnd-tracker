@@ -20,29 +20,36 @@ describe('worldAnimMaskPixels', () => {
     it('downsamples to 512 and packs channels', () => {
         const { w, h, rgba } = worldAnimMaskPixels(set, 'color');
 
-        const c = ((h / 2 >> 1) * w + (w >> 1)) * 4;
+        const c = ((h / 3 >> 1) * w + (w >> 1)) * 4;
 
-        expect([w, h]).toEqual([512, 684]);
+        expect([w, h]).toEqual([512, 1026]);
         expect(rgba[c]).toBeGreaterThan(250);
         expect(rgba[c + 1]).toBe(0);
         expect(rgba[c + 2]).toBe(255);
-        expect(rgba[3]).toBe(220);
-        expect(worldAnimMaskPixels(set, 'ink').rgba[3]).toBe(120);
+        expect(rgba[3]).toBe(240);
+        expect(worldAnimMaskPixels(set, 'ink').rgba[3]).toBe(140);
     });
 
     it('recognises the format marker', () => {
         const of = (a: number) => animFormatOf(Uint8ClampedArray.from([0, 0, 0, a]));
 
-        expect(of(220)).toEqual({ kind: 'world', style: 'color', worldScale: 1, fx2: true });
-        expect(of(120)).toEqual({ kind: 'world', style: 'ink', worldScale: 1, fx2: true });
-        expect(of(200)).toEqual({ kind: 'world', style: 'color', worldScale: 1, fx2: false });
-        expect(of(100)).toEqual({ kind: 'world', style: 'ink', worldScale: 1, fx2: false });
-        expect(of(203)).toEqual({ kind: 'world', style: 'color', worldScale: 4, fx2: false });
+        const w = { kind: 'world', worldScale: 1, painted: false };
+
+        expect(of(240)).toEqual({ ...w, style: 'color', fx2: true, calm: true });
+        expect(of(140)).toEqual({ ...w, style: 'ink', fx2: true, calm: true });
+        expect(of(244)).toEqual({ ...w, style: 'color', fx2: true, calm: true, painted: true });
+        expect(of(247)).toEqual({ ...w, style: 'color', fx2: true, calm: true, painted: true, worldScale: 4 });
+        expect(of(220)).toEqual({ ...w, style: 'color', fx2: true, calm: false });
+        expect(of(120)).toEqual({ ...w, style: 'ink', fx2: true, calm: false });
+        expect(of(200)).toEqual({ ...w, style: 'color', fx2: false, calm: false });
+        expect(of(100)).toEqual({ ...w, style: 'ink', fx2: false, calm: false });
+        expect(of(203)).toEqual({ ...w, style: 'color', worldScale: 4, fx2: false, calm: false });
+        expect(of(224).kind).toBe('legacy');
+        expect(of(248).kind).toBe('legacy');
         expect(of(255).kind).toBe('legacy');
         expect(of(0).kind).toBe('legacy');
         expect(of(204).kind).toBe('legacy');
         expect(of(104).kind).toBe('legacy');
-        expect(of(224).kind).toBe('legacy');
         expect(of(124).kind).toBe('legacy');
     });
 
@@ -51,18 +58,32 @@ describe('worldAnimMaskPixels', () => {
             for (const worldScale of [1, 2, 3, 4] as const) {
                 const { rgba } = worldAnimMaskPixels(createMaskSet(64, 64, 3), style, worldScale);
 
-                expect(animFormatOf(rgba)).toEqual({ kind: 'world', style, worldScale, fx2: true });
+                expect(animFormatOf(rgba)).toEqual({ kind: 'world', style, worldScale, fx2: true, calm: true, painted: false });
             }
         }
 
-        expect(worldAnimMaskPixels(createMaskSet(64, 64, 3), 'color', 3).rgba[3]).toBe(222);
-        expect(worldAnimMaskPixels(createMaskSet(64, 64, 3), 'ink', 4).rgba[3]).toBe(123);
+        expect(worldAnimMaskPixels(createMaskSet(64, 64, 3), 'color', 3).rgba[3]).toBe(242);
+        expect(worldAnimMaskPixels(createMaskSet(64, 64, 3), 'ink', 4).rgba[3]).toBe(143);
+    });
+
+    it('marks the painted look and carries deep or ice water as calm in the third section', () => {
+        const one = createMaskSet(16, 16, 7);
+
+        const ice = worldSlot('ice');
+
+        for (let i = 0; i < 256; i++) one.data[ice.mask][i * 4 + ice.channel] = 255;
+
+        const { w, h, rgba } = worldAnimMaskPixels(one, 'color', 2, undefined, true);
+
+        expect(animFormatOf(rgba)).toMatchObject({ painted: true, worldScale: 2, calm: true });
+        expect(rgba[w * (h / 3) * 8]).toBe(255);
+        expect(rgba[w * (h / 3) * 4]).toBe(0);
     });
 
     it('works on small masks', () => {
         const { w, h, rgba } = worldAnimMaskPixels(createMaskSet(192, 128, 3), 'color');
 
-        expect([w, h]).toEqual([192, 256]);
+        expect([w, h]).toEqual([192, 384]);
         expect(rgba[0]).toBe(0);
     });
 
@@ -77,9 +98,9 @@ describe('worldAnimMaskPixels', () => {
 
         const { w, h, rgba } = worldAnimMaskPixels(big, 'color');
 
-        const o = (h / 2 * w + (w >> 1)) * 4;
+        const o = (h / 3 * w + (w >> 1)) * 4;
 
-        expect(Math.max(w, h / 2)).toBeLessThanOrEqual(512);
+        expect(Math.max(w, h / 3)).toBeLessThanOrEqual(512);
         expect(rgba.length).toBe(w * h * 4);
         expect([rgba[o], rgba[o + 1], rgba[o + 2], rgba[o + 3]]).toEqual([255, 128, 64, 0]);
     });
@@ -95,9 +116,9 @@ describe('worldAnimMaskPixels', () => {
 
         const back = await decodeMaskPng(await encodeMaskPng(rgba, w, h));
 
-        expect([back.w, back.h]).toEqual([16, 32]);
+        expect([back.w, back.h]).toEqual([16, 48]);
         expect([...back.data]).toEqual([...rgba]);
-        expect(animFormatOf(back.data)).toEqual({ kind: 'world', style: 'ink', worldScale: 3, fx2: true });
+        expect(animFormatOf(back.data)).toEqual({ kind: 'world', style: 'ink', worldScale: 3, fx2: true, calm: true, painted: false });
         expect([back.data[16 * 16 * 4], back.data[16 * 16 * 4 + 3]]).toEqual([255, 0]);
     });
 });
