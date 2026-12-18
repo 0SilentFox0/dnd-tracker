@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { HudButton } from '@/components/hud';
 import { DISABLED_CLASS } from '@/components/ui/disabled';
 import { materialsFor } from '@/lib/constants/terrain';
+import { useMaterialSwatches } from '@/lib/hooks/terrain';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import type { MaterialId, TerrainMode, TerrainStyle } from '@/types/terrain';
@@ -31,6 +32,13 @@ export function MaterialPalette({
 
     const tDynamic = useTranslator('terrain');
 
+    const materials = materialsFor(mode);
+
+    const swatches = useMaterialSwatches(
+        materials.map((m) => m.id),
+        style
+    );
+
     const full = used.length >= limit;
 
     return (
@@ -40,7 +48,7 @@ export function MaterialPalette({
                 aria-label={t('palette.materials')}
                 className="grid grid-cols-3 gap-1.5"
             >
-                {materialsFor(mode).map((material) => {
+                {materials.map((material) => {
                     const active = material.id === value;
 
                     const blocked = full && !used.includes(material.id);
@@ -66,7 +74,17 @@ export function MaterialPalette({
                                 className="relative block aspect-square w-full overflow-hidden rounded-lg"
                                 style={{ backgroundColor: look.palette[0] }}
                             >
-                                {look.texture && (
+                                {swatches.get(material.id) ? (
+                                    <Image
+                                        src={swatches.get(material.id) ?? ''}
+                                        alt=""
+                                        fill
+                                        sizes="80px"
+                                        unoptimized
+                                        className="object-cover"
+                                    />
+                                ) : (
+                                    look.texture && (
                                     <Image
                                         src={look.texture}
                                         alt=""
@@ -74,6 +92,7 @@ export function MaterialPalette({
                                         sizes="80px"
                                         className="object-cover"
                                     />
+                                    )
                                 )}
                             </span>
                             <span className="w-full truncate text-center">
