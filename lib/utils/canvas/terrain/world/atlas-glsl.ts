@@ -27,10 +27,31 @@ vec3 atlasWater(vec2 px,float w,float wm,float dpx,float shadow,float calm,float
  return water*(1.-shadow*.3);
 }`;
 
+// Needs fbm, uRelief0 (cloud in .g), uSeed and uRes; the bank is baked into the base pass so the player layer cannot double or move it.
+export const GLSL_ATLAS_CLOUDS = `
+float cloudDen(vec2 uv,vec2 px){
+ float t=texture(uRelief0,uv).g;
+ return smoothstep(CLOUD_LO,CLOUD_HI,t+(fbm(px/CLOUD_SCALE+uSeed*2.)-.5)*CLOUD_NOISE*smoothstep(0.,.15,t));
+}
+vec3 atlasClouds(vec3 col,vec2 px,vec2 vUv){
+ float d=cloudDen(vUv,px);
+ vec2 so=vec2(CLOUD_SHADOW_DX,CLOUD_SHADOW_DY);
+ float sd=cloudDen(vUv-so/uRes,px-so);
+ col*=1.-CLOUD_SHADOW*sd*(1.-d);
+ if(d<=0.)return col;
+ vec2 up=vec2(0.,CLOUD_RIM_PX);
+ float rim=clamp((d-cloudDen(vUv-up/uRes,px-up))*CLOUD_RIM,0.,1.);
+ float low=clamp((cloudDen(vUv+up/uRes,px+up)-d)*CLOUD_RIM,0.,1.);
+ vec3 body=mix(PAL_SNOW*1.04,PAL_SNOW*CLOUD_UNDER*vec3(.97,.98,1.),low);
+ body=mix(body,vec3(1.),rim*.6);
+ return mix(col,body,d*CLOUD_ALPHA);
+}`;
+
 // Needs the including shader's noise, tex2/tex2a, ring, lum helpers and uTime/uAnim/tSea/uHeight/uShade/uRelief uniforms.
 export const GLSL_ATLAS = `
 ${GLSL_ATLAS_GRADE}
 ${GLSL_ATLAS_WATER}
+${GLSL_ATLAS_CLOUDS}
 vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float mo,float inner){
  float lg=lum(tex2a(0.,px,210.)),ld=lum(tex2a(2.,px,240.)),lw=lum(tex2a(5.,px,200.));
  float dryM=max(max(des,sav),max(stp,bad)),wetM=max(jun,swp);
@@ -83,5 +104,6 @@ vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,f
  col*=1.-SHADE_EDGE*land*(1.-smoothstep(.5,3.,dpx));
  col*=1.-mix(.3,SHADE_VIGNETTE,land)*smoothstep(.3,.8,length(vUv-.5));
  col=mix(col,PAL_SNOW,GRADE_HAZE*smoothstep(.9,1.5,ht)*land);
+ col=atlasClouds(col,px,vUv);
  return atlasGrade(col);
 }`;

@@ -73,6 +73,8 @@ export const ATLAS_PALETTE = {
     forestLight: [0.32, 0.42, 0.19],
 } as const;
 
+export const ATLAS_CLOUDS = { lo: 0.2, hi: 0.5, noise: 0.45, scale: 44, alpha: 0.94, shadow: 0.22, shadowDx: 7, shadowDy: 9, rim: 3, rimPx: 3, under: 0.84 } as const;
+
 export const ATLAS_GRADE = { desat: 0.06, warm: 0.07, lift: 0.02, haze: 0.06 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
@@ -95,6 +97,8 @@ export function atlasDefines(): string {
     for (const [k, v] of Object.entries(ATLAS_MASSIF)) lines.push(`#define MASSIF_${upper(k)} ${f(v)}`);
 
     for (const [k, v] of Object.entries(ATLAS_SHADE)) lines.push(`#define SHADE_${upper(k)} ${f(v)}`);
+
+    for (const [k, v] of Object.entries(ATLAS_CLOUDS)) lines.push(`#define CLOUD_${upper(k)} ${f(v)}`);
 
     for (const [k, v] of Object.entries(ATLAS_FX)) lines.push(`#define FX_${upper(k)} ${f(v)}`);
 

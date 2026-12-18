@@ -8,6 +8,7 @@ import {
     type GenerateTerrainParams,
 } from '@/components/terrain/shared/GenerateTerrainDialog';
 import { SelectField } from '@/components/ui/select-field';
+import { SwitchField } from '@/components/ui/switch-field';
 import { DEFAULT_NEW_WORLD_SCALE, WORLD_SCALES, type WorldScale } from '@/lib/constants/terrain/world-channels';
 import { renderWorldPreview } from '@/lib/utils/terrain/generate/world/preview';
 
@@ -15,25 +16,38 @@ const PREVIEW = { edge: 768, fallback: renderWorldPreview };
 
 export type GenerateWorldDialogProps = GenerateTerrainDialogProps;
 
-function ScaleField({ value, onChange }: { value: WorldScale; onChange(next: WorldScale): void }) {
+interface WorldGenParams {
+    worldScale: WorldScale;
+    clouds: boolean;
+}
+
+function WorldParamFields({ value, onChange }: { value: WorldGenParams; onChange(next: WorldGenParams): void }) {
     const t = useTranslations('terrain.world.scale');
 
-    const label = (s: WorldScale) => t(`${s}`);
+    const tg = useTranslations('terrain.world.generate');
 
     return (
-        <SelectField
-            aria-label={t('label')}
-            value={String(value)}
-            onValueChange={(v) => onChange(Number(v) as WorldScale)}
-            options={WORLD_SCALES.map((s) => ({ value: String(s), label: label(s) }))}
-        />
+        <div className="flex flex-col gap-3">
+            <SelectField
+                aria-label={t('label')}
+                value={String(value.worldScale)}
+                onValueChange={(v) => onChange({ ...value, worldScale: Number(v) as WorldScale })}
+                options={WORLD_SCALES.map((s) => ({ value: String(s), label: t(`${s}`) }))}
+            />
+            <SwitchField
+                id="generate-world-clouds"
+                label={tg('clouds')}
+                checked={value.clouds}
+                onCheckedChange={(clouds) => onChange({ ...value, clouds })}
+            />
+        </div>
     );
 }
 
-const PARAMS: GenerateTerrainParams<WorldScale> = {
-    initial: DEFAULT_NEW_WORLD_SCALE,
-    extra: (worldScale) => ({ worldScale }),
-    Field: ScaleField,
+const PARAMS: GenerateTerrainParams<WorldGenParams> = {
+    initial: { worldScale: DEFAULT_NEW_WORLD_SCALE, clouds: true },
+    extra: ({ worldScale, clouds }) => ({ worldScale, clouds }),
+    Field: WorldParamFields,
 };
 
 export function GenerateWorldDialog(props: GenerateWorldDialogProps) {

@@ -223,6 +223,7 @@
         "color": "Color",
         "ink": "Ink"
       },
+      "clouds": "Clouds",
       "another": "Another variant",
       "open": "Open in editor"
     },

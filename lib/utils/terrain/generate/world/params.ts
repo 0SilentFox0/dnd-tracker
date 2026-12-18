@@ -15,6 +15,7 @@ export interface WorldParams {
     windDir: 1 | -1;
     forestDensity: number;
     mountainDensity: number;
+    clouds: boolean;
 }
 
 export function randomWorldParams(seed: number): WorldParams {
@@ -35,5 +36,6 @@ export function randomWorldParams(seed: number): WorldParams {
         windDir: rnd() < 0.5 ? 1 : -1,
         forestDensity: between(0.3, 1),
         mountainDensity: between(0.3, 1),
+        clouds: true,
     };
 }

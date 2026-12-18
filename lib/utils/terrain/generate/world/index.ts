@@ -3,12 +3,14 @@ import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { classifyLand } from '@/lib/utils/terrain/generate/world/biomes';
 import { generateClimate } from '@/lib/utils/terrain/generate/world/climate';
+import { autoClouds } from '@/lib/utils/terrain/generate/world/clouds';
 import { fbm, generateHeights, type Grid, SEA_LEVEL, valueNoise } from '@/lib/utils/terrain/generate/world/heightmap';
 import { randomWorldParams, type WorldParams } from '@/lib/utils/terrain/generate/world/params';
 import { flowAccumulation, type Hydrology, priorityFlood, type River, riverWidthsOf, traceRivers } from '@/lib/utils/terrain/generate/world/rivers';
 import { placeWorldStamps } from '@/lib/utils/terrain/generate/world/stamps';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { rasterizePath } from '@/lib/utils/terrain/paths/rasterize';
+import { reliefLow } from '@/lib/utils/terrain/world/relief';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
 import type { TerrainPath, TerrainScene, TerrainStyle } from '@/types/terrain';
 
@@ -249,6 +251,8 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
 
         write(px, 'forest', Math.round(read(px, 'forest') * (1 - river / 255)));
     }
+
+    if (p.clouds && extra?.clouds !== false) autoClouds(masks, reliefLow(masks, worldScale), seed);
 
     const scene = emptyWorldScene(size, style, seed);
 

@@ -63,6 +63,7 @@ uniform sampler2D uBiomeB;
 uniform sampler2D uFx;
 uniform sampler2D uWater;
 uniform sampler2D uBiomeC;
+uniform sampler2D uRelief0;
 uniform sampler2D tSea;
 uniform highp sampler2DArray uGround;
 uniform mediump sampler2D uHeight;
@@ -232,7 +233,7 @@ void main(){
  if(vUv.x<0.||vUv.y<0.||vUv.x>1.||vUv.y>1.){o=vec4(0);return;}
  vec2 px=vUv*uRes;vec4 acc=fxAll(px,vUv,uTime);
  float e=length((vUv-.5)*2.)/1.41421;
- float vg=uStyle>.5?smoothstep(.55,1.,e)*.45:smoothstep(.65,1.,e)*.35;
+ float vg=(uStyle>.5?smoothstep(.55,1.,e)*.45:smoothstep(.65,1.,e)*.35)*(1.-uLook);
  vec3 vc=uStyle>.5?vec3(70.,40.,10.)/255.:vec3(0);
  acc=vec4(vc*vg,vg)+acc*(1.-vg);
  o=acc;

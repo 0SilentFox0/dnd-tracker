@@ -42,7 +42,7 @@ export interface WorldPass {
 export const fxPxScale = (view: { zoom: number }, scene: TerrainScene): number =>
     Math.max(1, 1 / (1.5 * (view.zoom / refScaleOf(scene))));
 
-const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater', 'uBiomeC'] as const;
+const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater', 'uBiomeC', 'uRelief0'] as const;
 
 export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): WorldPass | null {
     let baseProg: Program;

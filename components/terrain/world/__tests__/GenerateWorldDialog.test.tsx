@@ -60,6 +60,28 @@ describe('GenerateWorldDialog', () => {
 
         fireEvent.submit(form);
 
-        expect(onAccept).toHaveBeenCalledWith({ seed: 11, style: 'color', extra: { worldScale: 3 } });
+        expect(onAccept).toHaveBeenCalledWith({ seed: 11, style: 'color', extra: { worldScale: 3, clouds: true } });
+    });
+
+    it('passes clouds:false when the clouds switch is off', async () => {
+        const onAccept = vi.fn();
+
+        render(<GenerateWorldDialog dialog={dialog({ onAccept })} size={{ w: 300, h: 200 }} />);
+
+        await act(() => vi.runAllTimersAsync());
+
+        fireEvent.click(screen.getByRole('switch'));
+
+        await act(() => vi.runAllTimersAsync());
+
+        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ extra: expect.objectContaining({ clouds: false }) }));
+
+        const form = document.getElementById('generate-world-form');
+
+        if (!form) throw new Error('no form');
+
+        fireEvent.submit(form);
+
+        expect(onAccept).toHaveBeenCalledWith(expect.objectContaining({ extra: expect.objectContaining({ clouds: false }) }));
     });
 });

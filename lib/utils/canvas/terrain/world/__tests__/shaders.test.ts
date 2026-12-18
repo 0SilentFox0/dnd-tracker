@@ -20,7 +20,7 @@ describe('world shaders', () => {
         expect(WORLD_FS).toContain('uniform highp sampler2DArray uGround');
         expect(WORLD_FS).not.toContain('tBog');
         expect(WORLD_FS).not.toContain('uniform sampler2D l0');
-        expect(samplers(WORLD_FS)).toBe(8);
+        expect(samplers(WORLD_FS)).toBe(9);
         expect(samplers(WORLD_FS)).toBeLessThanOrEqual(16);
     });
 
