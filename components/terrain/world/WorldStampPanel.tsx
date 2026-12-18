@@ -1,21 +1,17 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { MountainSnow, Trees } from 'lucide-react';
 
-import { DensitySlider,type PanelProps, SizeSlider } from './WorldPanelParts';
+import { DensitySlider, type PanelProps, SizeSlider, SwatchPicker } from './WorldPanelParts';
 import { isNatureBrush } from './WorldStampTools';
 
-import { HudButton, HudToolTile } from '@/components/hud';
+import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { NATURE_BRUSHES } from '@/lib/constants/terrain/world-channels';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { cn } from '@/lib/utils';
+import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
 import { landSymbols, seaSymbols } from '@/lib/utils/terrain/world/symbols';
 import type { TerrainStyle } from '@/types/terrain';
-
-const NATURE_ICONS = { forest: Trees, mount: MountainSnow };
 
 function SymbolTile({ style, type, active, onSelect }: {
     style: TerrainStyle;
@@ -29,40 +25,25 @@ function SymbolTile({ style, type, active, onSelect }: {
 
     const name = tDynamic(`stamps.${type}`);
 
-    return (
-        <HudButton
-            aria-label={name}
-            aria-pressed={active}
-            title={name}
-            onClick={onSelect}
-            className={cn(
-                'ds-interactive relative aspect-square min-w-0 rounded-lg border p-0.5',
-                active ? 'border-hud-accent ring-1 ring-hud-accent' : 'border-hud-line'
-            )}
-        >
-            {thumb && <Image src={thumb} alt="" fill sizes="64px" className="object-contain p-0.5" />}
-        </HudButton>
-    );
+    return <SwatchTile label={name} active={active} src={thumb} onSelect={onSelect} />;
 }
 
-export function WorldLandStampPanel(props: PanelProps & { style: TerrainStyle }) {
-    const { state, onChange, style } = props;
+export function WorldLandStampPanel(
+    props: PanelProps & { style: TerrainStyle; swatches: Map<WorldSwatchId, string> }
+) {
+    const { state, onChange, style, swatches } = props;
 
     const t = useTranslations('terrain.world.stamps');
 
     return (
         <div className="flex flex-col gap-3">
-            <div role="group" aria-label={t('land')} className="grid grid-cols-4 gap-1.5">
-                {NATURE_BRUSHES.map((id) => (
-                    <HudToolTile
-                        key={id}
-                        variant="compact"
-                        icon={NATURE_ICONS[id]}
-                        label={{ name: t(`nature.${id}`) }}
-                        state={{ active: state.landStamp === id }}
-                        onClick={() => onChange({ landStamp: id })}
-                    />
-                ))}
+            <SwatchPicker
+                label={t('land')}
+                options={NATURE_BRUSHES.map((id) => ({ id, name: t(`nature.${id}`) }))}
+                value={state.landStamp}
+                onSelect={(landStamp) => onChange({ landStamp })}
+                swatches={swatches}
+            >
                 {landSymbols(style).map((type) => (
                     <SymbolTile
                         key={type}
@@ -72,7 +53,7 @@ export function WorldLandStampPanel(props: PanelProps & { style: TerrainStyle })
                         onSelect={() => onChange({ landStamp: type })}
                     />
                 ))}
-            </div>
+            </SwatchPicker>
             {isNatureBrush(state.landStamp) && (
                 <>
                     <SizeSlider {...props} />
@@ -93,7 +74,7 @@ export function WorldSeaStampPanel({ state, onChange, style }: PanelProps & { st
     const current = types.includes(state.seaStamp) ? state.seaStamp : types[0];
 
     return (
-        <div role="group" aria-label={t('sea')} className="grid grid-cols-4 gap-1.5">
+        <SwatchGrid label={t('sea')}>
             {types.map((type) => (
                 <SymbolTile
                     key={type}
@@ -103,6 +84,6 @@ export function WorldSeaStampPanel({ state, onChange, style }: PanelProps & { st
                     onSelect={() => onChange({ seaStamp: type })}
                 />
             ))}
-        </div>
+        </SwatchGrid>
     );
 }

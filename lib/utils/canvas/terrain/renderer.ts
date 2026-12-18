@@ -56,7 +56,7 @@ export interface TerrainRenderer {
     settle(): void;
     readonly animated: boolean;
     setBuildings(instances: Float32Array, roofs: Map<MaterialId, TexImageSource>): void;
-    readPixels(w: number, h: number): ImageData;
+    readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number }): ImageData;
     dispose(): void;
 }
 
@@ -411,7 +411,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         );
     }
 
-    function readPixels(w: number, h: number): ImageData {
+    function readPixels(w: number, h: number, opts: { anim?: boolean; time?: number } = {}): ImageData {
         if (!scene) throw new Error('terrain: readPixels before setScene');
 
         const max = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
@@ -428,7 +428,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
 
-        render(w, h, { x: 0, y: 0, zoom: w / scene.size.w }, BAKE_TIME, false);
+        render(w, h, { x: 0, y: 0, zoom: w / scene.size.w }, opts.time ?? BAKE_TIME, opts.anim ?? false);
 
         const raw = new Uint8ClampedArray(w * h * 4);
 

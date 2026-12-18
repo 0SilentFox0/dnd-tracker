@@ -55,9 +55,16 @@ export function useWorldTools(sceneSize: { w: number; h: number }) {
 
     const set = useCallback(
         (patch: Partial<WorldToolsState>) => {
-            const next = { ...ref.current, ...patch };
+            const prev = ref.current;
+
+            const next = { ...prev, ...patch };
 
             const k = refScale(sceneSize, next.worldScale);
+
+            // a scale change keeps the radius in ref-px, otherwise it jumps to the range edge
+            if (patch.worldScale !== undefined && patch.size === undefined && patch.worldScale !== prev.worldScale) {
+                next.size = (prev.size * refScale(sceneSize, prev.worldScale)) / k;
+            }
 
             next.size = clamp(next.size, WORLD_BRUSH_REF_RADIUS.min / k, WORLD_BRUSH_REF_RADIUS.max / k);
             next.density = clamp(next.density, 0.05, 1);

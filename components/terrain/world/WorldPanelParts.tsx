@@ -3,13 +3,13 @@
 import { type ReactNode, useId } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { HudToolTile } from '@/components/hud';
-import type { PaletteIcon } from '@/components/hud/icons/battle/palette';
+import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { SwitchField } from '@/components/ui/switch-field';
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import { WORLD_BRUSH_REF_RADIUS, type WorldToolsState } from '@/lib/hooks/terrain';
+import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
 
 export interface PanelProps {
     state: WorldToolsState;
@@ -79,38 +79,39 @@ export function EraseSwitch({
     return <SwitchField id={id} label={label ?? t('erase')} checked={checked} onCheckedChange={onChange} />;
 }
 
-export interface ChannelTile<T extends string> {
+export interface SwatchOption<T extends string> {
     id: T;
-    icon: PaletteIcon;
     name: string;
 }
 
-export function ChannelTiles<T extends string>({
+export function SwatchPicker<T extends WorldSwatchId>({
     label,
-    tiles,
+    options,
     value,
     onSelect,
+    swatches,
     children,
 }: {
     label: string;
-    tiles: readonly ChannelTile<T>[];
+    options: readonly SwatchOption<T>[];
     value: string;
     onSelect(id: T): void;
+    swatches: Map<WorldSwatchId, string>;
     children?: ReactNode;
 }) {
     return (
-        <div role="group" aria-label={label} className="grid grid-cols-4 gap-1.5">
-            {tiles.map((tile) => (
-                <HudToolTile
-                    key={tile.id}
-                    variant="compact"
-                    icon={tile.icon}
-                    label={{ name: tile.name }}
-                    state={{ active: value === tile.id }}
-                    onClick={() => onSelect(tile.id)}
+        <SwatchGrid label={label}>
+            {options.map((option) => (
+                <SwatchTile
+                    key={option.id}
+                    label={option.name}
+                    active={value === option.id}
+                    src={swatches.get(option.id)}
+                    unoptimized
+                    onSelect={() => onSelect(option.id)}
                 />
             ))}
             {children}
-        </div>
+        </SwatchGrid>
     );
 }

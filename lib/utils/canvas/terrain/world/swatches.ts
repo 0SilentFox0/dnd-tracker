@@ -1,0 +1,157 @@
+import { createTerrainAssetCache, loadTerrainAssets } from '../assets';
+import { createTerrainRenderer } from '../renderer';
+
+import {
+    type GroundChannel,
+    type NatureBrush,
+    WATER_CHANNELS,
+    type WaterChannel,
+    WORLD_MASK_COUNT,
+    type WorldChannel,
+    type WorldFxChannel,
+    type WorldScale,
+    worldSlot,
+} from '@/lib/constants/terrain/world-channels';
+import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
+import type { TerrainStyle } from '@/types/terrain';
+
+export type WorldSwatchId =
+    | GroundChannel
+    | WaterChannel
+    | WorldFxChannel
+    | NatureBrush
+    | 'grass'
+    | 'sea'
+    | 'shape-land'
+    | 'shape-sea';
+
+const MASK_EDGE = 256;
+
+const FX_BASE: Record<WorldFxChannel, WorldChannel> = { blizzard: 'snow', hell: 'volcanic' };
+
+const FX_TIME = 3;
+
+const shared = createTerrainAssetCache();
+
+const cache = new Map<string, string>();
+
+const keyOf = (style: TerrainStyle, scale: number, id: WorldSwatchId) => `${style}:${scale}:${id}`;
+
+export function cachedWorldSwatches(
+    ids: readonly WorldSwatchId[],
+    style: TerrainStyle,
+    scale: number
+): Map<WorldSwatchId, string> {
+    const out = new Map<WorldSwatchId, string>();
+
+    for (const id of ids) {
+        const url = cache.get(keyOf(style, scale, id));
+
+        if (url) out.set(id, url);
+    }
+
+    return out;
+}
+
+function fill(set: MaskSet, channel: WorldChannel, value: (x: number, y: number) => number): void {
+    const { mask, channel: c } = worldSlot(channel);
+
+    for (let y = 0; y < set.h; y++) {
+        for (let x = 0; x < set.w; x++) set.data[mask][(y * set.w + x) * 4 + c] = value(x / set.w, y / set.h);
+    }
+}
+
+const FULL = () => 255;
+
+const blob = (cx: number, cy: number, r: number) => (x: number, y: number) =>
+    Math.hypot(x - cx, y - cy) < r ? 255 : 0;
+
+export function worldSwatchMasks(id: WorldSwatchId): MaskSet {
+    const set = createMaskSet(MASK_EDGE, MASK_EDGE, WORLD_MASK_COUNT);
+
+    if ((WATER_CHANNELS as readonly string[]).includes(id)) {
+        fill(set, id as WorldChannel, FULL);
+    } else if (id === 'sea') {
+        return set;
+    } else if (id === 'shape-land') {
+        fill(set, 'land', blob(0.5, 0.5, 0.47));
+    } else if (id === 'shape-sea') {
+        fill(set, 'land', blob(0.92, 0.92, 0.3));
+    } else {
+        fill(set, 'land', FULL);
+
+        if (id === 'blizzard' || id === 'hell') {
+            fill(set, FX_BASE[id], FULL);
+            fill(set, id, FULL);
+        } else if (id !== 'grass') {
+            fill(set, id, FULL);
+        }
+    }
+
+    return set;
+}
+
+/** Renders each tool option with the real world renderer (one GL context for the batch). */
+export async function renderWorldSwatches(
+    items: readonly WorldSwatchId[],
+    style: TerrainStyle,
+    worldScale: WorldScale,
+    px = 96
+): Promise<Map<WorldSwatchId, string>> {
+    const missing = items.filter((id) => !cache.has(keyOf(style, worldScale, id)));
+
+    if (missing.length > 0) {
+        const canvas = document.createElement('canvas');
+
+        canvas.width = px;
+        canvas.height = px;
+
+        const renderer = createTerrainRenderer(canvas);
+
+        if (renderer) {
+            try {
+                // textures belong to one GL context, so only the image caches are shared
+                const cacheForContext = { ...shared, textures: new Set<string>() };
+
+                const out = document.createElement('canvas');
+
+                out.width = px;
+                out.height = px;
+
+                const ctx = out.getContext('2d');
+
+                for (const id of missing) {
+                    const scene = emptyWorldScene({ w: px * 4, h: px * 4 }, style, 7);
+
+                    if (worldScale > 1) scene.worldScale = worldScale;
+
+                    if (!(await loadTerrainAssets(renderer, scene, cacheForContext, () => false)) || !ctx) break;
+
+                    renderer.uploadMasks(worldSwatchMasks(id));
+                    renderer.settle();
+
+                    const animated = id === 'blizzard' || id === 'hell';
+
+                    ctx.putImageData(
+                        renderer.readPixels(px, px, animated ? { anim: true, time: FX_TIME } : undefined),
+                        0,
+                        0
+                    );
+                    cache.set(keyOf(style, worldScale, id), out.toDataURL('image/webp'));
+                }
+            } catch (error) {
+                console.error('[terrain] world swatch render failed', error);
+            } finally {
+                renderer.dispose();
+                canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+            }
+        }
+    }
+
+    return cachedWorldSwatches(items, style, worldScale);
+}
+
+export function resetWorldSwatchCache(): void {
+    cache.clear();
+}

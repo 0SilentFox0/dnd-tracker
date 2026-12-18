@@ -1,0 +1,90 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+    create: vi.fn(),
+    load: vi.fn(async () => true),
+}));
+
+vi.mock('../../renderer', () => ({ createTerrainRenderer: mocks.create }));
+vi.mock('../../assets', () => ({
+    createTerrainAssetCache: () => ({ textures: new Set(), stamps: new Map(), roofs: new Map(), loader: {} }),
+    loadTerrainAssets: mocks.load,
+}));
+
+import { renderWorldSwatches, resetWorldSwatchCache, worldSwatchMasks } from '../swatches';
+
+import { worldSlot } from '@/lib/constants/terrain/world-channels';
+
+const fakeRenderer = () => ({
+    readPixels: vi.fn(() => ({ width: 2, height: 2 })),
+    uploadMasks: vi.fn(),
+    settle: vi.fn(),
+    dispose: vi.fn(),
+});
+
+beforeEach(() => {
+    resetWorldSwatchCache();
+    mocks.create.mockReset();
+    mocks.load.mockClear();
+
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => ({ putImageData: vi.fn(), getExtension: () => null })) as never;
+    HTMLCanvasElement.prototype.toDataURL = vi.fn(() => 'data:image/webp;base64,XX');
+});
+
+const at = (set: ReturnType<typeof worldSwatchMasks>, c: Parameters<typeof worldSlot>[0], x: number, y: number) => {
+    const s = worldSlot(c);
+
+    return set.data[s.mask][(y * set.w + x) * 4 + s.channel];
+};
+
+describe('renderWorldSwatches', () => {
+    it('renders each id once with a single renderer and caches per style and scale', async () => {
+        const renderer = fakeRenderer();
+
+        mocks.create.mockReturnValue(renderer);
+
+        const first = await renderWorldSwatches(['desert', 'deep', 'blizzard'], 'color', 3, 2);
+
+        expect(first.size).toBe(3);
+        expect(mocks.create).toHaveBeenCalledTimes(1);
+        expect(renderer.readPixels).toHaveBeenCalledTimes(3);
+        expect(renderer.readPixels).toHaveBeenCalledWith(2, 2, { anim: true, time: 3 });
+
+        await renderWorldSwatches(['desert', 'deep'], 'color', 3, 2);
+
+        expect(mocks.create).toHaveBeenCalledTimes(1);
+
+        await renderWorldSwatches(['desert'], 'color', 1, 2);
+
+        expect(mocks.create).toHaveBeenCalledTimes(2);
+    });
+
+    it('returns an empty map without WebGL2', async () => {
+        mocks.create.mockReturnValue(null);
+
+        expect((await renderWorldSwatches(['grass'], 'color', 1)).size).toBe(0);
+    });
+});
+
+describe('worldSwatchMasks', () => {
+    it('builds land+channel for ground, sea-only for water and a coast for shapes', () => {
+        const desert = worldSwatchMasks('desert');
+
+        expect(at(desert, 'land', 0, 0)).toBe(255);
+        expect(at(desert, 'desert', 0, 0)).toBe(255);
+        expect(at(worldSwatchMasks('grass'), 'desert', 5, 5)).toBe(0);
+
+        const lagoon = worldSwatchMasks('lagoon');
+
+        expect(at(lagoon, 'land', 5, 5)).toBe(0);
+        expect(at(lagoon, 'lagoon', 5, 5)).toBe(255);
+
+        const land = worldSwatchMasks('shape-land');
+
+        expect(at(land, 'land', 128, 128)).toBe(255);
+        expect(at(land, 'land', 0, 0)).toBe(0);
+        expect(at(worldSwatchMasks('shape-sea'), 'land', 128, 128)).toBe(0);
+        expect(at(worldSwatchMasks('hell'), 'volcanic', 1, 1)).toBe(255);
+    });
+});

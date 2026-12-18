@@ -1,0 +1,89 @@
+// @vitest-environment happy-dom
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { WorldToolPanels } from '../WorldToolPanels';
+
+import { GROUND_CHANNELS, WATER_CHANNELS } from '@/lib/constants/terrain/world-channels';
+import type { WorldToolsState } from '@/lib/hooks/terrain';
+import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
+
+vi.mock('@/lib/hooks/terrain/useWorldSwatches', () => ({
+    useWorldSwatches: (ids: readonly string[]) => new Map(ids.map((id) => [id, `data:image/webp;base64,${id}`])),
+}));
+
+const state: WorldToolsState = {
+    size: 30,
+    worldScale: 1,
+    density: 0.7,
+    shape: 'land',
+    ground: 'desert',
+    water: 'shallow',
+    waterErase: false,
+    fx: 'blizzard',
+    fxErase: false,
+    landStamp: 'forest',
+    seaStamp: '',
+    eraseSymbols: true,
+    eraseNature: true,
+};
+
+const setup = (tool: string, onChange = vi.fn()) => {
+    const api = { scene: emptyWorldScene({ w: 1536, h: 1024 }, 'color', 1), tool, updateScene: vi.fn() };
+
+    render(<WorldToolPanels api={api as never} state={state} onChange={onChange} />);
+
+    return onChange;
+};
+
+describe('WorldToolPanels swatches', () => {
+    it('ground tiles show an image and a label each, selection reports the id', () => {
+        const onChange = setup('world-ground');
+
+        const names = ['terrain.world.ground.names.grass', 'terrain.world.ground.names.desert', 'terrain.world.ground.names.snow', 'terrain.world.ground.names.swamp', 'terrain.world.ground.names.jungle', 'terrain.world.ground.names.savanna', 'terrain.world.ground.names.volcanic'];
+
+        for (const name of names) expect(screen.getByAltText(name)).toBeTruthy();
+
+        expect(screen.getByRole('button', { name: 'terrain.world.ground.names.desert', pressed: true })).toBeTruthy();
+        expect(GROUND_CHANNELS.length + 1).toBe(names.length);
+
+        fireEvent.click(screen.getByRole('button', { name: 'terrain.world.ground.names.snow' }));
+
+        expect(onChange).toHaveBeenCalledWith({ ground: 'snow' });
+    });
+
+    it('water tiles render with labels', () => {
+        const onChange = setup('world-water');
+
+        for (const name of ['terrain.world.water.names.shallow', 'terrain.world.water.names.deep', 'terrain.world.water.names.ice', 'terrain.world.water.names.cursed', 'terrain.world.water.names.lagoon']) {
+            expect(screen.getByAltText(name)).toBeTruthy();
+            expect(screen.getByText(name)).toBeTruthy();
+        }
+
+        expect(WATER_CHANNELS).toHaveLength(5);
+
+        fireEvent.click(screen.getByRole('button', { name: 'terrain.world.water.names.lagoon' }));
+
+        expect(onChange).toHaveBeenCalledWith({ water: 'lagoon' });
+    });
+
+    it('shape, effects and nature stamps show swatches', () => {
+        setup('world-shape');
+
+        expect(screen.getByAltText('terrain.world.shape.sea')).toBeTruthy();
+    });
+
+    it('nature stamps are labelled', () => {
+        setup('world-land-stamps');
+
+        expect(screen.getByAltText('terrain.world.stamps.nature.forest')).toBeTruthy();
+        expect(screen.getByAltText('terrain.world.stamps.nature.mount')).toBeTruthy();
+    });
+
+    it('effects are labelled', () => {
+        setup('world-fx');
+
+        expect(screen.getByAltText('terrain.world.fx.names.blizzard')).toBeTruthy();
+        expect(screen.getByAltText('terrain.world.fx.names.hell')).toBeTruthy();
+    });
+});

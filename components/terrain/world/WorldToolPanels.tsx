@@ -2,22 +2,8 @@
 
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-    CloudSnow,
-    Droplet,
-    Droplets,
-    Flame,
-    Ghost,
-    Skull,
-    Snowflake,
-    Sprout,
-    Sun,
-    TreePalm,
-    Waves,
-    Wheat,
-} from 'lucide-react';
 
-import { ChannelTiles, DensitySlider, EraseSwitch, type PanelProps, SizeSlider } from './WorldPanelParts';
+import { DensitySlider, EraseSwitch, type PanelProps, SizeSlider, SwatchPicker } from './WorldPanelParts';
 import { WorldLandStampPanel, WorldSeaStampPanel } from './WorldStampPanel';
 
 import { HudChipTabs } from '@/components/hud/page';
@@ -30,26 +16,25 @@ import {
     type WorldScale,
     worldScaleOf,
 } from '@/lib/constants/terrain/world-channels';
-import type { TerrainEditorApi } from '@/lib/hooks/terrain';
+import { type TerrainEditorApi, useWorldSwatches } from '@/lib/hooks/terrain';
+import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
 import type { TerrainStyle } from '@/types/terrain';
 
-const GROUND_ICONS = {
-    grass: Sprout,
-    desert: Sun,
-    snow: Snowflake,
-    swamp: Droplets,
-    jungle: TreePalm,
-    savanna: Wheat,
-    volcanic: Flame,
-};
-
-const WATER_ICONS = { shallow: Waves, deep: Droplet, ice: Snowflake, cursed: Ghost, lagoon: TreePalm };
-
-const FX_ICONS = { blizzard: CloudSnow, hell: Skull };
+const GROUND_IDS = ['grass', ...GROUND_CHANNELS] as const;
 
 const STYLES: TerrainStyle[] = ['color', 'ink'];
 
-const SHAPES = ['land', 'sea'] as const;
+const SHAPES = ['shape-land', 'shape-sea'] as const;
+
+const NATURE_IDS: readonly WorldSwatchId[] = ['forest', 'mount'];
+
+const TOOL_SWATCHES: Record<string, readonly WorldSwatchId[]> = {
+    'world-shape': SHAPES,
+    'world-ground': GROUND_IDS,
+    'world-water': WATER_CHANNELS,
+    'world-fx': WORLD_FX_CHANNELS,
+    'world-land-stamps': NATURE_IDS,
+};
 
 export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> & { api: TerrainEditorApi }) {
     const t = useTranslations('terrain.world');
@@ -66,19 +51,19 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
         if (state.worldScale !== scale) onChange({ worldScale: scale });
     }, [scale, state.worldScale, onChange]);
 
+    const swatches = useWorldSwatches(TOOL_SWATCHES[api.tool] ?? [], style, scale);
+
     const tool = (() => {
         switch (api.tool) {
             case 'world-shape':
                 return (
                     <>
-                        <HudChipTabs
-                            ariaLabel={t('shape.label')}
-                            items={SHAPES.map((key) => ({
-                                key,
-                                label: t(`shape.${key}`),
-                                active: state.shape === key,
-                                onSelect: () => onChange({ shape: key }),
-                            }))}
+                        <SwatchPicker
+                            label={t('shape.label')}
+                            options={SHAPES.map((id) => ({ id, name: t(`shape.${id === 'shape-land' ? 'land' : 'sea'}`) }))}
+                            value={`shape-${state.shape}`}
+                            onSelect={(id) => onChange({ shape: id === 'shape-land' ? 'land' : 'sea' })}
+                            swatches={swatches}
                         />
                         <SizeSlider {...props} />
                     </>
@@ -86,15 +71,12 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
             case 'world-ground':
                 return (
                     <>
-                        <ChannelTiles
+                        <SwatchPicker
                             label={t('ground.label')}
-                            tiles={(['grass', ...GROUND_CHANNELS] as const).map((id) => ({
-                                id,
-                                icon: GROUND_ICONS[id],
-                                name: t(`ground.names.${id}`),
-                            }))}
+                            options={GROUND_IDS.map((id) => ({ id, name: t(`ground.names.${id}`) }))}
                             value={state.ground}
                             onSelect={(ground) => onChange({ ground })}
+                            swatches={swatches}
                         />
                         <SizeSlider {...props} />
                         <DensitySlider {...props} />
@@ -103,11 +85,12 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
             case 'world-water':
                 return (
                     <>
-                        <ChannelTiles
+                        <SwatchPicker
                             label={t('water.label')}
-                            tiles={WATER_CHANNELS.map((id) => ({ id, icon: WATER_ICONS[id], name: t(`water.names.${id}`) }))}
+                            options={WATER_CHANNELS.map((id) => ({ id, name: t(`water.names.${id}`) }))}
                             value={state.water}
                             onSelect={(water) => onChange({ water })}
+                            swatches={swatches}
                         />
                         <EraseSwitch checked={state.waterErase} onChange={(waterErase) => onChange({ waterErase })} />
                         <SizeSlider {...props} />
@@ -117,11 +100,12 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
             case 'world-fx':
                 return (
                     <>
-                        <ChannelTiles
+                        <SwatchPicker
                             label={t('fx.label')}
-                            tiles={WORLD_FX_CHANNELS.map((id) => ({ id, icon: FX_ICONS[id], name: t(`fx.names.${id}`) }))}
+                            options={WORLD_FX_CHANNELS.map((id) => ({ id, name: t(`fx.names.${id}`) }))}
                             value={state.fx}
                             onSelect={(fx) => onChange({ fx })}
+                            swatches={swatches}
                         />
                         <EraseSwitch checked={state.fxErase} onChange={(fxErase) => onChange({ fxErase })} />
                         <SizeSlider {...props} />
@@ -129,7 +113,7 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                     </>
                 );
             case 'world-land-stamps':
-                return <WorldLandStampPanel {...props} style={style} />;
+                return <WorldLandStampPanel {...props} style={style} swatches={swatches} />;
             case 'world-sea-stamps':
                 return <WorldSeaStampPanel {...props} style={style} />;
             case 'world-erase':
