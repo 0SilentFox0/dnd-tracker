@@ -24,6 +24,20 @@ describe('buildStampBatch with auto stamps', () => {
     });
 });
 
+describe('buildStampBatch painted auto stamps', () => {
+    it('sizes catalog auto stamps from the image and the catalog scale', () => {
+        const wide = { width: 100, height: 50 } as unknown as TexImageSource;
+
+        const batch = buildStampBatch(scene, [], new Map([['/p.webp', wide]]), [
+            { name: '/p.webp', x: 1, y: 2, w: 0, h: 0, k: 0.5 },
+        ]);
+
+        // stampDrawSize: image * k * longEdge / 2048
+        expect(batch.data[2]).toBeCloseTo(100 * 0.5 * (1536 / 2048));
+        expect(batch.data[3]).toBeCloseTo(50 * 0.5 * (1536 / 2048));
+    });
+});
+
 describe('autoStampEntries', () => {
     it('sizes in ref px and anchors mountains lower than the origin', () => {
         const [m, t] = autoStampEntries(

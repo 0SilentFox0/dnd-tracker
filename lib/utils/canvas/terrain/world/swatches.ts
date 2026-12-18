@@ -14,7 +14,7 @@ import {
 } from '@/lib/constants/terrain/world-channels';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
-import type { TerrainStyle } from '@/types/terrain';
+import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 export type WorldSwatchId =
     | GroundChannel
@@ -36,17 +36,19 @@ const shared = createTerrainAssetCache();
 
 const cache = new Map<string, string>();
 
-const keyOf = (style: TerrainStyle, scale: number, id: WorldSwatchId) => `${style}:${scale}:${id}`;
+const keyOf = (style: TerrainStyle, scale: number, look: StampLook, id: WorldSwatchId) =>
+    `${style}:${scale}:${look}:${id}`;
 
 export function cachedWorldSwatches(
     ids: readonly WorldSwatchId[],
     style: TerrainStyle,
-    scale: number
+    scale: number,
+    look: StampLook = 'painted'
 ): Map<WorldSwatchId, string> {
     const out = new Map<WorldSwatchId, string>();
 
     for (const id of ids) {
-        const url = cache.get(keyOf(style, scale, id));
+        const url = cache.get(keyOf(style, scale, look, id));
 
         if (url) out.set(id, url);
     }
@@ -97,9 +99,10 @@ export async function renderWorldSwatches(
     items: readonly WorldSwatchId[],
     style: TerrainStyle,
     worldScale: WorldScale,
-    px = 96
+    px = 96,
+    look: StampLook = 'painted'
 ): Promise<Map<WorldSwatchId, string>> {
-    const missing = items.filter((id) => !cache.has(keyOf(style, worldScale, id)));
+    const missing = items.filter((id) => !cache.has(keyOf(style, worldScale, look, id)));
 
     if (missing.length > 0) {
         const canvas = document.createElement('canvas');
@@ -126,6 +129,8 @@ export async function renderWorldSwatches(
 
                     if (worldScale > 1) scene.worldScale = worldScale;
 
+                    scene.stampLook = look;
+
                     if (!(await loadTerrainAssets(renderer, scene, cacheForContext, () => false)) || !ctx) break;
 
                     renderer.uploadMasks(worldSwatchMasks(id));
@@ -138,7 +143,7 @@ export async function renderWorldSwatches(
                         0,
                         0
                     );
-                    cache.set(keyOf(style, worldScale, id), out.toDataURL('image/webp'));
+                    cache.set(keyOf(style, worldScale, look, id), out.toDataURL('image/webp'));
                 }
             } catch (error) {
                 console.error('[terrain] world swatch render failed', error);
@@ -149,7 +154,7 @@ export async function renderWorldSwatches(
         }
     }
 
-    return cachedWorldSwatches(items, style, worldScale);
+    return cachedWorldSwatches(items, style, worldScale, look);
 }
 
 export function resetWorldSwatchCache(): void {

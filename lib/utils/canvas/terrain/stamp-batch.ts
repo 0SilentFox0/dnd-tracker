@@ -29,6 +29,8 @@ export interface AutoStampEntry {
     y: number;
     w: number;
     h: number;
+    /** Catalog scale (like `TerrainStamp.s`): the size follows the image, `w`/`h` are ignored. */
+    k?: number;
 }
 
 export interface StampBatch {
@@ -131,7 +133,13 @@ export function buildStampBatch(
     });
 
     auto.forEach((a) => {
-        if (entries.has(a.name)) items.push({ ...a, r: 0, f: 0 });
+        const e = entries.get(a.name);
+
+        if (!e) return;
+
+        const size = a.k === undefined ? a : stampDrawSize(e, a.k, sceneSize);
+
+        items.push({ name: a.name, x: a.x, y: a.y, w: size.w, h: size.h, r: 0, f: 0 });
     });
 
     items.sort((a, b) => a.y - b.y);

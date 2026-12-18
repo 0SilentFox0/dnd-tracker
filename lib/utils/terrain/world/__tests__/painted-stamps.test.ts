@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+
+import { stampVariants } from '@/lib/constants/terrain/stamps';
+import { type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
+import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
+import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
+import {
+    PAINTED_CATEGORIES,
+    paintedForest,
+    paintedMount,
+    type PaintedPick,
+    scatterAutoStamps,
+} from '@/lib/utils/terrain/world/auto-stamps';
+
+const pick = (over: Partial<PaintedPick> = {}): PaintedPick => ({ snow: 0, dead: 0, mount: 0.6, rangeOk: false, roll: 0.5, ...over });
+
+describe('painted category rules', () => {
+    it('forest: snow wins, then dead ground, then pine on a high roll', () => {
+        expect(paintedForest(pick({ snow: 0.5, dead: 0.9, roll: 0.9 }))).toBe('pine-snow');
+        expect(paintedForest(pick({ snow: 0.4 }))).toBe('tree');
+        expect(paintedForest(pick({ dead: 0.6 }))).toBe('tree-dead');
+        expect(paintedForest(pick({ dead: 0.5 }))).toBe('tree');
+        expect(paintedForest(pick({ roll: 0.81 }))).toBe('pine');
+        expect(paintedForest(pick({ roll: 0.3 }))).toBe('tree');
+    });
+
+    it('mountains: snow, then range with a mountain neighbourhood, then hill at the border', () => {
+        expect(paintedMount(pick({ snow: 0.41, mount: 0.9, rangeOk: true }))).toBe('mountain-snow');
+        expect(paintedMount(pick({ mount: 0.86, rangeOk: true }))).toBe('mountain-range');
+        expect(paintedMount(pick({ mount: 0.86, rangeOk: false }))).toBe('mountain');
+        expect(paintedMount(pick({ mount: 0.85, rangeOk: true }))).toBe('mountain');
+        expect(paintedMount(pick({ mount: 0.3 }))).toBe('hill');
+        expect(paintedMount(pick({ mount: 0.45 }))).toBe('mountain');
+        expect(paintedMount(pick({ mount: 0.25 }))).toBe('mountain');
+    });
+});
+
+function fill(set: MaskSet, c: WorldChannel, v = 255) {
+    const { mask, channel } = worldSlot(c);
+
+    for (let i = 0; i < set.w * set.h; i++) set.data[mask][i * 4 + channel] = v;
+}
+
+const size = { w: 1536, h: 1024 };
+
+const land = (...extra: [WorldChannel, number?][]) => {
+    const set = createMaskSet(768, 512, 6);
+
+    fill(set, 'land');
+    extra.forEach(([c, v]) => fill(set, c, v));
+
+    return set;
+};
+
+const cats = (set: MaskSet) => new Set(scatterAutoStamps(set, size, 3, 'color', 1, 'painted').map((s) => s.cat));
+
+describe('scatterAutoStamps painted', () => {
+    it('every stamp carries a catalog category with variants', () => {
+        const out = scatterAutoStamps(land(['forest'], ['mount', 200]), size, 3, 'color', 1, 'painted');
+
+        expect(out.length).toBeGreaterThan(0);
+        expect(out.every((s) => s.cat && PAINTED_CATEGORIES.includes(s.cat))).toBe(true);
+        expect(out.every((s) => stampVariants('color', s.cat as string).length > 0)).toBe(true);
+    });
+
+    it('schematic output has no category', () => {
+        expect(scatterAutoStamps(land(['forest']), size, 3, 'color').every((s) => s.cat === undefined)).toBe(true);
+    });
+
+    it('snow turns forests into pine-snow and mountains into mountain-snow', () => {
+        expect(cats(land(['forest'], ['snow']))).toEqual(new Set(['pine-snow']));
+        expect(cats(land(['mount', 230], ['snow']))).toEqual(new Set(['mountain-snow']));
+    });
+
+    it('ash and badlands give dead trees', () => {
+        expect(cats(land(['forest'], ['ash']))).toEqual(new Set(['tree-dead']));
+        expect(cats(land(['forest'], ['badlands']))).toEqual(new Set(['tree-dead']));
+    });
+
+    it('solid mountains mix ranges (thinned) with single mountains; edges give hills', () => {
+        const solid = scatterAutoStamps(land(['mount']), size, 3, 'color', 1, 'painted');
+
+        const ranges = solid.filter((s) => s.cat === 'mountain-range').length;
+
+        expect(ranges).toBeGreaterThan(0);
+        expect(ranges).toBeLessThan(solid.length * 0.5);
+        expect(cats(land(['mount', 90]))).toEqual(new Set(['hill']));
+    });
+
+    it('is deterministic', () => {
+        expect(scatterAutoStamps(land(['forest'], ['mount', 200]), size, 3, 'color', 1, 'painted')).toEqual(
+            scatterAutoStamps(land(['forest'], ['mount', 200]), size, 3, 'color', 1, 'painted')
+        );
+    });
+});
+
+describe('autoStampEntries painted', () => {
+    it('picks variant v modulo the count and scales with the catalog and the world scale', () => {
+        const n = stampVariants('color', 'tree').length;
+
+        const a = { kind: 'tree', v: n + 2, x: 5, y: 6, s: 1, cat: 'tree' } as const;
+
+        const one = autoStampEntries([a], size, 'color', 1)[0];
+
+        const four = autoStampEntries([a], size, 'color', 4)[0];
+
+        expect(one.name).toBe(stampVariants('color', 'tree')[2]);
+        expect(one.k).toBeGreaterThan(0);
+        expect(four.k).toBeCloseTo((one.k as number) / 4);
+        expect([one.x, one.y]).toEqual([5, 6]);
+    });
+});

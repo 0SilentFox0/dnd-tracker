@@ -87,4 +87,21 @@ describe('worldSwatchMasks', () => {
         expect(at(worldSwatchMasks('shape-sea'), 'land', 128, 128)).toBe(0);
         expect(at(worldSwatchMasks('hell'), 'volcanic', 1, 1)).toBe(255);
     });
+
+    it.each(['badlands', 'ash', 'steppe', 'glowmoss', 'crystal'] as const)('builds land + %s for the new grounds', (id) => {
+        const set = worldSwatchMasks(id);
+
+        expect(set.data).toHaveLength(6);
+        expect(at(set, 'land', 3, 3)).toBe(255);
+        expect(at(set, id, 3, 3)).toBe(255);
+    });
+
+    it('keys the cache by look', async () => {
+        const r = fakeRenderer();
+
+        mocks.create.mockReturnValue(r);
+        await renderWorldSwatches(['forest'], 'color', 1, 2, 'painted');
+        await renderWorldSwatches(['forest'], 'color', 1, 2, 'schematic');
+        expect(r.readPixels).toHaveBeenCalledTimes(1 + 1);
+    });
 });

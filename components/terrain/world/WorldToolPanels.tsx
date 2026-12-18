@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { DensitySlider, EraseSwitch, type PanelProps, SizeSlider, SwatchPicker } from './WorldPanelParts';
@@ -10,6 +9,7 @@ import { HudChipTabs } from '@/components/hud/page';
 import { SelectField } from '@/components/ui/select-field';
 import {
     GROUND_CHANNELS,
+    stampLookOf,
     WATER_CHANNELS,
     WORLD_FX_CHANNELS,
     WORLD_SCALES,
@@ -18,11 +18,13 @@ import {
 } from '@/lib/constants/terrain/world-channels';
 import { type TerrainEditorApi, useWorldSwatches } from '@/lib/hooks/terrain';
 import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
-import type { TerrainStyle } from '@/types/terrain';
+import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 const GROUND_IDS = ['grass', ...GROUND_CHANNELS] as const;
 
 const STYLES: TerrainStyle[] = ['color', 'ink'];
+
+const LOOKS: StampLook[] = ['painted', 'schematic'];
 
 const SHAPES = ['shape-land', 'shape-sea'] as const;
 
@@ -47,11 +49,9 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
 
     const scale = worldScaleOf(api.scene);
 
-    useEffect(() => {
-        if (state.worldScale !== scale) onChange({ worldScale: scale });
-    }, [scale, state.worldScale, onChange]);
+    const look = stampLookOf(api.scene);
 
-    const swatches = useWorldSwatches(TOOL_SWATCHES[api.tool] ?? [], style, scale);
+    const swatches = useWorldSwatches(TOOL_SWATCHES[api.tool] ?? [], style, scale, look);
 
     const tool = (() => {
         switch (api.tool) {
@@ -138,6 +138,15 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                     label: t(`map.style.${key}`),
                     active: style === key,
                     onSelect: () => api.updateScene({ style: key }),
+                }))}
+            />
+            <HudChipTabs
+                ariaLabel={t('map.look.label')}
+                items={LOOKS.map((key) => ({
+                    key,
+                    label: t(`map.look.${key}`),
+                    active: look === key,
+                    onSelect: () => api.updateScene({ stampLook: key }),
                 }))}
             />
             <SelectField
