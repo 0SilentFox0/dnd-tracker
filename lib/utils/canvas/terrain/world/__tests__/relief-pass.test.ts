@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HEIGHT_FS, SHADE_FS } from '../relief-glsl';
 import { packHeight, reliefRes, unpackHeight } from '../relief-pass';
 
+import { atlasDefines } from '@/lib/constants/terrain/atlas';
 import type { TerrainScene } from '@/types/terrain';
 
 const run = vi.fn();
@@ -51,7 +52,11 @@ describe('height packing', () => {
 
 describe('shader sources', () => {
     it('marches 16 shadow steps and uses the spine define', () => {
-        expect(SHADE_FS).toContain('for(int i=1;i<=16');
+        expect(SHADE_FS).not.toContain('floor(dir*dist');
+        expect(SHADE_FS).toContain('SHADOW_PENUMBRA_K');
+        expect(SHADE_FS).toContain('SHADOW_BIAS');
+        expect(atlasDefines()).toMatch(/#define SHADOW_PENUMBRA_K 3\.0/);
+        expect(atlasDefines()).toContain('#define SHADOW_BLUR_RADIUS 1.5');
         expect(HEIGHT_FS).toContain('RELIEF_SPINE_POW');
     });
 });

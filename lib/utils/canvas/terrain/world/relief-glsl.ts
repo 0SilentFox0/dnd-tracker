@@ -42,6 +42,12 @@ float ht(ivec2 c){
  vec4 t=texelFetch(uHeight,clamp(c,ivec2(0),s-1),0)*255.;
  return (t.r*256.+t.g)/65535.*2.;
 }
+float htB(vec2 p){
+ vec2 f=floor(p);
+ vec2 w=p-f;
+ ivec2 i=ivec2(f);
+ return mix(mix(ht(i),ht(i+ivec2(1,0)),w.x),mix(ht(i+ivec2(0,1)),ht(i+ivec2(1,1)),w.x),w.y);
+}
 void main(){
  ivec2 c=ivec2(gl_FragCoord.xy);
  float z=RELIEF_Z_PX*max(uOut.x,uOut.y);
@@ -52,10 +58,11 @@ void main(){
  float sh=1.;
  vec2 dir=normalize(L.xy);
  float slopeUp=L.z/max(length(L.xy),1e-3);
- for(int i=1;i<=16;i++){
-  float dist=1.5*float(i);
-  float rayH=h0*z+dist*slopeUp;
-  if(ht(c+ivec2(floor(dir*dist+.5)))*z>rayH+.5){sh=0.;break;}
+ for(int i=1;i<=int(SHADOW_STEPS);i++){
+  float dist=SHADOW_STEP*float(i);
+  float clear=h0*z+dist*slopeUp-htB(vec2(c)+dir*dist)*z+SHADOW_BIAS;
+  float occ=1.-clamp(SHADOW_PENUMBRA_K*clear/dist,0.,1.);
+  sh=min(sh,1.-occ*clamp(1.-dist/SHADOW_FADE_DIST,0.,1.));
  }
  float avg=0.;
  for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++)avg+=ht(c+ivec2(i,j));

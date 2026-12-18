@@ -56,6 +56,8 @@ vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,f
  float ht=.12;
  if(uRelief>.5){
   sd=texture(uShade,vUv);
+  vec2 bt=SHADOW_BLUR_RADIUS/vec2(textureSize(uShade,0));
+  sd.g=(sd.g+texture(uShade,vUv+vec2(bt.x,0.)).g+texture(uShade,vUv-vec2(bt.x,0.)).g+texture(uShade,vUv+vec2(0.,bt.y)).g+texture(uShade,vUv-vec2(0.,bt.y)).g)*.2;
   vec4 t=floor(texture(uHeight,vUv)*255.+.5);
   ht=(t.r*256.+t.g)/65535.*2.;
  }

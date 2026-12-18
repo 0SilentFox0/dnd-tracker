@@ -10,6 +10,15 @@ export const RELIEF = {
     zPx: 0.09,
 } as const;
 
+export const ATLAS_SHADOW = {
+    steps: 20,
+    step: 1.6,
+    penumbraK: 3,
+    bias: 1,
+    fadeDist: 32,
+    blurRadius: 1.5,
+} as const;
+
 export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;
 
 export const ATLAS_PALETTE = {
@@ -37,6 +46,8 @@ export function atlasDefines(): string {
     const lines: string[] = [];
 
     for (const [k, v] of Object.entries(RELIEF)) lines.push(`#define RELIEF_${upper(k)} ${f(v)}`);
+
+    for (const [k, v] of Object.entries(ATLAS_SHADOW)) lines.push(`#define SHADOW_${upper(k)} ${f(v)}`);
 
     lines.push(`#define ATLAS_LIGHT ${vec(ATLAS_LIGHT)}`);
 
