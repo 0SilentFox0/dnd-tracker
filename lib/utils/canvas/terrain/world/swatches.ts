@@ -8,11 +8,13 @@ import {
     type WaterChannel,
     WORLD_FX_CHANNELS,
     WORLD_MASK_COUNT,
+    WORLD_REF_EDGE,
     type WorldChannel,
     type WorldFxChannel,
     type WorldScale,
     worldSlot,
 } from '@/lib/constants/terrain/world-channels';
+import { stormFlash } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 import type { StampLook, TerrainStyle } from '@/types/terrain';
@@ -41,6 +43,31 @@ const FX_BASE: Record<WorldFxChannel, WorldChannel> = {
 const isFx = (id: string): id is WorldFxChannel => (WORLD_FX_CHANNELS as readonly string[]).includes(id);
 
 const FX_TIME = 3;
+
+/** Effect tiles show a ~300 ref-px window at x1 so particles and banks keep their real size. */
+export const FX_SWATCH = { worldScale: 1, refWindow: 300 } as const;
+
+const STORM_TIME = 0.1;
+
+export function fxSwatchTime(id: WorldFxChannel): number {
+    return id === 'storm' && stormFlash(STORM_TIME, { x: 0, y: 0 }) > 0 ? STORM_TIME : FX_TIME;
+}
+
+export function worldSwatchScene(id: WorldSwatchId, style: TerrainStyle, worldScale: WorldScale, px = 96, look: StampLook = 'painted') {
+    const fx = isFx(id);
+
+    const edge = fx ? Math.round((WORLD_REF_EDGE * px) / FX_SWATCH.refWindow) : px * 4;
+
+    const scene = emptyWorldScene({ w: edge, h: edge }, style, 7);
+
+    const scale = fx ? FX_SWATCH.worldScale : worldScale;
+
+    if (scale > 1) scene.worldScale = scale;
+
+    scene.stampLook = look;
+
+    return scene;
+}
 
 const shared = createTerrainAssetCache();
 
@@ -135,21 +162,15 @@ export async function renderWorldSwatches(
                 const ctx = out.getContext('2d');
 
                 for (const id of missing) {
-                    const scene = emptyWorldScene({ w: px * 4, h: px * 4 }, style, 7);
-
-                    if (worldScale > 1) scene.worldScale = worldScale;
-
-                    scene.stampLook = look;
+                    const scene = worldSwatchScene(id, style, worldScale, px, look);
 
                     if (!(await loadTerrainAssets(renderer, scene, cacheForContext, () => false)) || !ctx) break;
 
                     renderer.uploadMasks(worldSwatchMasks(id));
                     renderer.settle();
 
-                    const animated = isFx(id);
-
                     ctx.putImageData(
-                        renderer.readPixels(px, px, animated ? { anim: true, time: FX_TIME } : undefined),
+                        renderer.readPixels(px, px, isFx(id) ? { anim: true, time: fxSwatchTime(id) } : undefined),
                         0,
                         0
                     );

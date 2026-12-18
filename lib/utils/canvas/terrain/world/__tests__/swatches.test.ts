@@ -112,3 +112,26 @@ describe('worldSwatchMasks', () => {
         expect(r.readPixels).toHaveBeenCalledTimes(1 + 1);
     });
 });
+
+describe('effect swatches', () => {
+    it('shows an effect at x1 over a ~300 ref-px window', async () => {
+        const { worldSwatchScene, FX_SWATCH } = await import('../swatches');
+
+        const { refScaleOf } = await import('@/lib/constants/terrain/world-channels');
+
+        const scene = worldSwatchScene('storm', 'color', 3);
+
+        expect(scene.worldScale).toBeUndefined();
+        expect(refScaleOf(scene) * 96).toBeCloseTo(FX_SWATCH.refWindow, -1);
+        expect(worldSwatchScene('desert', 'color', 3).worldScale).toBe(3);
+    });
+
+    it('renders the storm tile inside a lightning flash', async () => {
+        const { fxSwatchTime } = await import('../swatches');
+
+        const { stormFlash } = await import('../fx2-glsl');
+
+        expect(stormFlash(fxSwatchTime('storm'), { x: 0, y: 0 })).toBeGreaterThan(0);
+        expect(fxSwatchTime('fog')).toBe(3);
+    });
+});

@@ -31,6 +31,10 @@ export interface WorldPass {
     dispose(): void;
 }
 
+/** Particle layers sample at px / this so a particle is never thinner than ~1.5 screen px. */
+export const fxPxScale = (view: { zoom: number }, scene: TerrainScene): number =>
+    Math.max(1, 1 / (1.5 * (view.zoom / refScaleOf(scene))));
+
 const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater', 'uBiomeC'] as const;
 
 export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): WorldPass | null {
@@ -154,6 +158,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
 
         common(fxProg, a);
         bindFields(fxProg, targets, ['uFx', 'uFx2']);
+        gl.uniform1f(fxProg.uniform('uFxPx'), fxPxScale(a.view, a.scene));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindVertexArray(null);
         gl.activeTexture(gl.TEXTURE0);

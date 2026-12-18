@@ -17,7 +17,8 @@ uniform float uStyle;
 uniform float uTime;
 uniform float uAnim;
 uniform float uSeed;
-uniform float uPxScale;${GLSL_NOISE}${GLSL_RING}
+uniform float uPxScale;
+uniform float uFxPx;${GLSL_NOISE}${GLSL_RING}
 ${GLSL_FLAKES}
 vec4 fxSample(vec2 uv){return texture(uMask,uv).gbaa;}
 vec4 fx2Sample(vec2 uv){return texture(uMask2,uv);}
@@ -133,6 +134,7 @@ export function createWorldAnimRenderer(
             gl.uniform1f(prog.uniform('uAnim'), 1);
             gl.uniform1f(prog.uniform('uSeed'), 0);
             gl.uniform1f(prog.uniform('uPxScale'), 1);
+            gl.uniform1f(prog.uniform('uFxPx'), 1);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
             gl.bindVertexArray(null);
         },

@@ -186,14 +186,14 @@ vec4 fxAccum(vec2 px,vec2 vUv,float t){
  float b=uAnim*smoothstep(.12,.55,fxSample(vUv).r+(fbm(px/70.+t*.05)-.5)*.35);
  if(b>.001){mat2 R=mat2(.94,-.34,.34,.94);vec2 q=R*px;
   float haze=fbm(px/180.-vec2(t*.25,t*.1));float streak=smoothstep(.45,.8,fbm(vec2(q.x/160.-t*1.6,q.y/7.)));
-  float fl=flakes(px,t,22.,1.,.13)+flakes(px,t,14.,.7,.16)*.8+flakes(px,t,36.,1.4,.1);
+  vec2 pf=px/uFxPx;float fl=flakes(pf,t,22.,1.,.13)+flakes(pf,t,14.,.7,.16)*.8+flakes(pf,t,36.,1.4,.1);
   float a=b*clamp(haze*.45+streak*.3+fl*.95,0.,1.);vec3 c=uStyle>.5?vec3(.97,.95,.9):vec3(.93,.97,1.);acc+=vec4(c*a,a);}
  float hm=uAnim*smoothstep(.12,.55,fxSample(vUv).g+(fbm(px/60.)-.5)*.35);
  if(hm>.001){float fl=fbm(vec2(px.x/34.,px.y/48.+t*1.7))*fbm(vec2(px.x/90.,px.y/120.+t*.6))*2.;
   float fire=hm*smoothstep(.38,.75,fl+(hm-.5)*.35);
   vec3 fc=mix(vec3(.9,.18,.02),vec3(1.,.82,.3),smoothstep(.5,.9,fl));
   float smoke=hm*smoothstep(.3,.8,fbm(px/90.+vec2(t*.05,t*.35)))*.35;
-  vec2 e=(px+vec2(sin(t+px.y*.03)*6.,t*55.))/16.;vec2 ec=floor(e),ef=fract(e)-.5;float ember=hm*(1.-smoothstep(.03,.09,length(ef)))*step(.82,h(ec))*(.5+.5*sin(t*6.+h(ec)*30.));
+  vec2 pe=px/uFxPx;vec2 e=(pe+vec2(sin(t+pe.y*.03)*6.,t*55.))/16.;vec2 ec=floor(e),ef=fract(e)-.5;float ember=hm*(1.-smoothstep(.03,.09,length(ef)))*step(.82,h(ec))*(.5+.5*sin(t*6.+h(ec)*30.));
   vec4 s=vec4(vec3(.12,.08,.07)*smoothstep(.0,1.,smoke),smoke);acc=acc+s*(1.-acc.a);
   float fa=clamp(fire*.85+ember,0.,1.);vec3 col=mix(fc,vec3(1.,.7,.25),ember);acc=vec4(col*fa,fa)+acc*(1.-fa);
   float glow=hm*.18*(.8+.2*sin(t*3.));acc=vec4(vec3(1.,.35,.05)*glow,glow*.6)+acc*(1.-glow*.6);}
@@ -204,7 +204,8 @@ export const WORLD_FX_FS = `#version 300 es
 precision highp float;
 out vec4 o;
 uniform sampler2D uFx;
-uniform sampler2D uFx2;${VIEW}${GLSL_NOISE}
+uniform sampler2D uFx2;
+uniform float uFxPx;${VIEW}${GLSL_NOISE}
 ${GLSL_FLAKES}
 vec4 fxSample(vec2 uv){return texture(uFx,uv);}
 vec4 fx2Sample(vec2 uv){return texture(uFx2,uv);}
