@@ -3,12 +3,14 @@ float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 vec3 tex2(sampler2D t,vec2 px,float s){vec3 a=texture(t,px/s).rgb;vec3 b=texture(t,mat2(.8,-.6,.6,.8)*px/(s*.53)+.37).rgb;return mix(a,b,.45);}`;
 
 export const GLSL_ATLAS_GRADE = `
-vec3 atlasGrade(vec3 c){
+vec3 gradeWith(vec3 c,float desat,float warm,float lift){
  float l=lum(c);
- c=mix(vec3(l),c,1.-GRADE_DESAT);
- c+=vec3(1.,.8,.45)*GRADE_WARM*smoothstep(.15,.5,l)*(1.-smoothstep(.55,.9,l));
- return c*(1.-GRADE_LIFT)+GRADE_LIFT;
-}`;
+ c=mix(vec3(l),c,1.-desat);
+ c+=vec3(1.,.8,.45)*warm*smoothstep(.15,.5,l)*(1.-smoothstep(.55,.9,l));
+ return c*(1.-lift)+lift;
+}
+vec3 atlasGrade(vec3 c){return gradeWith(c,GRADE_DESAT,GRADE_WARM,GRADE_LIFT);}
+vec3 atlasGradeSea(vec3 c){return gradeWith(c,SEA_GRADE_DESAT,SEA_GRADE_WARM,SEA_GRADE_LIFT);}`;
 
 // One sea look for the world pass and the river layer; needs SEA_HELPERS, waves4 and the uTime/uAnim/tSea uniforms.
 export const GLSL_ATLAS_WATER = `
@@ -104,5 +106,5 @@ vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,f
  col*=1.-mix(.3,SHADE_VIGNETTE,land)*smoothstep(.3,.8,length(vUv-.5));
  col=mix(col,PAL_SNOW,GRADE_HAZE*smoothstep(.9,1.5,ht)*land);
  col=atlasClouds(col,px,vUv);
- return atlasGrade(col);
+ return mix(atlasGradeSea(col),atlasGrade(col),land);
 }`;

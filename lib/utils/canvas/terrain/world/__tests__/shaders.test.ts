@@ -101,6 +101,10 @@ describe('world shaders atlas look', () => {
         expect(GLSL_ATLAS).toMatch(/GRADE_HAZE/);
     });
 
+    it('grades water with the sea grade and land with the land grade', () => {
+        expect(GLSL_ATLAS).toContain('mix(atlasGradeSea(col),atlasGrade(col),land)');
+    });
+
     it('reads the relief only when it has been computed', () => {
         expect(GLSL_ATLAS).toContain('uRelief>.5');
     });

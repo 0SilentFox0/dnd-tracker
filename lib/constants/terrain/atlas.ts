@@ -77,6 +77,9 @@ export const ATLAS_CLOUDS = { lo: 0.2, hi: 0.5, noise: 0.45, scale: 44, alpha: 0
 
 export const ATLAS_GRADE = { desat: 0, warm: 0.09, lift: 0.02, haze: 0.06 } as const;
 
+// The sea keeps the grade it was approved with (772eead98); only land follows ATLAS_GRADE.
+export const ATLAS_SEA_GRADE = { desat: 0.12, warm: 0.04, lift: 0.03 } as const;
+
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
 const upper = (s: string): string => s.replace(/([A-Z])/g, '_$1').toUpperCase();
@@ -105,6 +108,8 @@ export function atlasDefines(): string {
     lines.push(`#define ATLAS_LIGHT ${vec(ATLAS_LIGHT)}`);
 
     for (const [k, v] of Object.entries(ATLAS_PALETTE)) lines.push(`#define PAL_${upper(k)} ${vec(v)}`);
+
+    for (const [k, v] of Object.entries(ATLAS_SEA_GRADE)) lines.push(`#define SEA_GRADE_${upper(k)} ${f(v)}`);
 
     lines.push('#define WAVE_COLOR mix(PAL_SEA_SHALLOW,PAL_SNOW,.5)');
 

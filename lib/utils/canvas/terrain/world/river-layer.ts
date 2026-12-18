@@ -41,7 +41,7 @@ void main(){
  float w=.36+.42*smoothstep(.3,1.,e);
  float wm=.5-.35*min(e,1.)+(fbm(px/60.+uSeed)-.5)*.1;
  float dpx=(1.-e)/max(fwidth(e),1e-4)/uPxScale;
- vec3 col=atlasGrade(atlasWater(px,w,wm,dpx,0.,.3,0.,0.,0.));
+ vec3 col=atlasGradeSea(atlasWater(px,w,wm,dpx,0.,.3,0.,0.,0.));
  o=vec4(col*body,body);
 }`;
 

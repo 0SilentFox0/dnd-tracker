@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ATLAS_GRADE, ATLAS_PALETTE, ATLAS_SHADE, atlasDefines,STAMP_GRADE } from '@/lib/constants/terrain/atlas';
+import { ATLAS_GRADE, ATLAS_PALETTE, ATLAS_SEA_GRADE, ATLAS_SHADE, atlasDefines,STAMP_GRADE } from '@/lib/constants/terrain/atlas';
 
 const lum = (c: readonly number[]) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
 
@@ -36,5 +36,10 @@ describe('atlas light palette', () => {
 
     it('emits shade defines', () => {
         expect(atlasDefines()).toContain('#define SHADE_VIGNETTE 0.12');
+    });
+
+    it('grades the sea with the 772eead98 values, independent of the land grade', () => {
+        expect(ATLAS_SEA_GRADE).toEqual({ desat: 0.12, warm: 0.04, lift: 0.03 });
+        expect(atlasDefines()).toContain('#define SEA_GRADE_DESAT 0.12');
     });
 });
