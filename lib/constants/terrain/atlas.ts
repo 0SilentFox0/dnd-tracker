@@ -63,19 +63,19 @@ export const ATLAS_SHADE = { lo: 0.72, hi: 1.3, cast: 0.12, cavity: 0.06, edge: 
 export const ATLAS_PALETTE = {
     seaDeep: [0.08, 0.15, 0.19],
     seaShallow: [0.17, 0.29, 0.3],
-    grass: [0.46, 0.47, 0.26],
-    dry: [0.66, 0.58, 0.34],
+    grass: [0.43, 0.5, 0.21],
+    dry: [0.74, 0.6, 0.28],
     rock: [0.56, 0.5, 0.4],
     snow: [0.92, 0.91, 0.86],
-    beach: [0.7, 0.64, 0.46],
+    beach: [0.8, 0.68, 0.42],
     coastInk: [0.1, 0.09, 0.07],
-    forestDark: [0.18, 0.28, 0.13],
-    forestLight: [0.32, 0.42, 0.19],
+    forestDark: [0.13, 0.3, 0.1],
+    forestLight: [0.29, 0.46, 0.14],
 } as const;
 
 export const ATLAS_CLOUDS = { lo: 0.2, hi: 0.5, noise: 0.45, scale: 44, alpha: 0.94, shadow: 0.22, shadowDx: 7, shadowDy: 9, rim: 3, rimPx: 3, under: 0.84 } as const;
 
-export const ATLAS_GRADE = { desat: 0.06, warm: 0.07, lift: 0.02, haze: 0.06 } as const;
+export const ATLAS_GRADE = { desat: 0, warm: 0.09, lift: 0.02, haze: 0.06 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 

@@ -70,7 +70,7 @@ vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,floa
  gr=mix(gr,PAL_SNOW,snw*.35);
  gr=mix(gr,mix(PAL_FOREST_LIGHT,PAL_FOREST_DARK,.5),fo*.5);
  gr=mix(gr,PAL_BEACH,inner*.15*(1.-snw));
- gr*=tl*.8+.5;
+ gr*=(tl-.35)*1.4+.78;
  float slope=sd.a;
  float rk=max(smoothstep(.35,.6,slope),smoothstep(.25,.35,ht)*(1.-smoothstep(.5,.58,f)));
  float rl=lum(tex2a(17.,px,200.));

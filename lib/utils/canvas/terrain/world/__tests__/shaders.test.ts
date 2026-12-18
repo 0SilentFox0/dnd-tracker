@@ -147,7 +147,7 @@ describe('oblique relief lift', () => {
     });
 
     it('parchment gets slope hatching and cloud dashes only in the atlas look', () => {
-        const at = WORLD_FS.indexOf('float hs=step(.55,fract((px.x-px.y)/4.5))');
+        const at = WORLD_FS.indexOf('float hp=(px.x-px.y)/4.5,hw=fwidth(hp)');
 
         expect(at).toBeGreaterThan(WORLD_FS.indexOf('vec3 paper='));
         expect(WORLD_FS.slice(at - 120, at)).toContain('if(uLook>.5)');

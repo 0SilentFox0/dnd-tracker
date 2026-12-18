@@ -190,10 +190,10 @@ void main(){
   col=mix(col,ink,(1.-smoothstep(1.,2.2,dpx)));
   if(uLook>.5){
    float slope=uRelief>.5?texture(uShade,vUv).a:0.;
-   float hs=step(.55,fract((px.x-px.y)/4.5))*smoothstep(.25,.7,slope)*land;
+   float hp=(px.x-px.y)/4.5,hw=fwidth(hp);float hs=smoothstep(.55-hw,.55+hw,fract(hp))*(1.-smoothstep(.3,.6,hw))*smoothstep(.45,.85,slope)*land;
    col=mix(col,ink,hs*.5);
    float cd=cloudDen(vUv,px);
-   float dash=step(.5,fract((px.x+px.y)/7.))*smoothstep(.1,.35,cd)*(1.-smoothstep(.55,.8,cd));
+   float dash=step(.5,fract((px.x+px.y)/7.))*smoothstep(.1,.35,cd)*(1.-smoothstep(.55,.8,cd))*(1.-smoothstep(.3,.6,fwidth((px.x+px.y)/7.)));
    col=mix(col,ink,dash*.4);
   }
  }
