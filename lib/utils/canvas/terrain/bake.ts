@@ -1,11 +1,12 @@
 import { animKindOf, getMaterial } from '@/lib/constants/terrain';
-import { ANIM_MASK_MAX_PX, worldScaleOf } from '@/lib/constants/terrain/world-channels';
+import { ANIM_MASK_MAX_PX, stampLookOf, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import { MAX_WORLD_MAP_BYTES, WORLD_MAP_UPLOAD_QUALITY } from '@/lib/constants/world';
 import { BAKE } from '@/lib/utils/battle/map-art/bake-size';
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { defaultCreateCanvas } from '@/lib/utils/canvas/map-art/bake';
 import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
+import { riverCover } from '@/lib/utils/canvas/terrain/world/river-cover';
 import { type BakeStep,bakeSteps } from '@/lib/utils/terrain/bake-size';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { materialSlot } from '@/lib/utils/terrain/scene';
@@ -146,7 +147,9 @@ export function animMaskPixels(
 
 export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<Blob | null> {
     if (isWorldChannelScene(scene)) {
-        const world = worldAnimMaskPixels(set, scene.style, worldScaleOf(scene));
+        const seaRivers = scene.style === 'color' && stampLookOf(scene) === 'painted';
+
+        const world = worldAnimMaskPixels(set, scene.style, worldScaleOf(scene), seaRivers ? (w, h) => riverCover(scene.paths, scene.size, w, h) : undefined);
 
         return encodeMaskPng(world.rgba, world.w, world.h);
     }

@@ -42,7 +42,7 @@ float ring(float r,float t,float w){float d=abs(r-t)/max(fwidth(r),1e-4)/uPxScal
 
 export const GLSL_FLAKES = `
 float flakes(vec2 px,float t,float cell,float sp,float r){vec2 p=(px+vec2(t*95.,t*38.)*sp+vec2(sin(t*.7+px.y*.01)*10.,0.))/cell;vec2 c=floor(p),f=fract(p)-.5-(vec2(h(c),h(c+5.3))-.5)*.6;
- return (1.-smoothstep(r*.4,r,length(f)))*step(.55,h(c+2.1));}`;
+ return (1.-smoothstep(r*.4,r,length(f)))*step(.78,h(c+2.1));}`;
 
 const VIEW = `
 uniform vec2 uScene;
@@ -198,8 +198,8 @@ vec4 fxAccum(vec2 px,vec2 vUv,float t){
  float b=uAnim*smoothstep(.12,.55,fxSample(vUv).r+(fbm(px/70.+t*.05)-.5)*.35);
  if(b>.001){mat2 R=mat2(.94,-.34,.34,.94);vec2 q=R*px;
   float haze=fbm(px/180.-vec2(t*.25,t*.1));float streak=smoothstep(.45,.8,fbm(vec2(q.x/160.-t*1.6,q.y/7.)));
-  vec2 pf=px/uFxPx;float fl=flakes(pf,t,22.,1.,.13)+flakes(pf,t,14.,.7,.16)*.8+flakes(pf,t,36.,1.4,.1);
-  float a=b*clamp(haze*.45+streak*.3+fl*.95,0.,1.);vec3 c=uStyle>.5?vec3(.97,.95,.9):vec3(.93,.97,1.);acc+=vec4(c*a,a);}
+  vec2 pf=px/uFxPx;float fl=flakes(pf,t,22.,1.,.09)+flakes(pf,t,14.,.7,.1)*.8+flakes(pf,t,36.,1.4,.07);
+  float a=b*clamp(haze*.3+streak*.12+fl*.5,0.,1.);vec3 c=uStyle>.5?vec3(.97,.95,.9):vec3(.93,.97,1.);acc+=vec4(c*a,a);}
  float hm=uAnim*smoothstep(.12,.55,fxSample(vUv).g+(fbm(px/60.)-.5)*.35);
  if(hm>.001){float fl=fbm(vec2(px.x/34.,px.y/48.+t*1.7))*fbm(vec2(px.x/90.,px.y/120.+t*.6))*2.;
   float fire=hm*smoothstep(.38,.75,fl+(hm-.5)*.35);

@@ -11,6 +11,8 @@ const STRIDE = 5;
 
 const TEX_UNIT = 1;
 
+const FIELDS_UNIT = 2;
+
 // Same water as the sea (atlasWater): the river centre is the deep end of the shallow band, the banks fade into land.
 export const RIVER_FS = `#version 300 es
 precision highp float;
@@ -19,6 +21,9 @@ in vec3 vLc;
 in vec2 vPos;
 out vec4 o;
 uniform sampler2D tSea;
+uniform sampler2D uFields;
+uniform vec2 uScene;
+uniform float uHasFields;
 uniform float uUnit;
 uniform float uSeed;
 uniform float uTime;
@@ -30,6 +35,9 @@ void main(){
  float wob=(fbm(vec2(along/34.,uSeed+vLc.z*7.))-.5)*.16;
  float e=max(abs(vLc.x)+wob,0.);
  float body=1.-smoothstep(.7,1.,e);
+ // over open sea the sea pass already is this water; fade out so no pale stripe shows
+ vec4 fl=texture(uFields,vPos/uScene);
+ body*=mix(1.,smoothstep(.42,.58,mix(fl.r,fl.g,.55)),uHasFields);
  float w=.5+.4*smoothstep(.3,1.,e);
  float wm=.5-.35*min(e,1.)+(fbm(px/60.+uSeed)-.5)*.1;
  float dpx=(1.-e)/max(fwidth(e),1e-4)/uPxScale;
@@ -58,6 +66,8 @@ export interface RiverLayer {
         w: number;
         h: number;
         sea?: WebGLTexture;
+        fields?: WebGLTexture;
+        scene?: { w: number; h: number };
         seed: number;
         time: number;
         anim: boolean;
@@ -108,7 +118,7 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
             gl.bindBuffer(gl.ARRAY_BUFFER, buf);
             gl.bufferData(gl.ARRAY_BUFFER, mesh.data, gl.DYNAMIC_DRAW);
         },
-        draw({ view, w, h, sea, seed, time, anim, bindLift }) {
+        draw({ view, w, h, sea, fields, scene, seed, time, anim, bindLift }) {
             if (verts === 0) return;
 
             gl.useProgram(program.program);
@@ -122,6 +132,10 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
             gl.uniform1f(program.uniform('uPxScale'), Math.max(1, view.zoom * unit));
             bindUnit(gl, TEX_UNIT, sea ?? blank);
             gl.uniform1i(program.uniform('tSea'), TEX_UNIT);
+            bindUnit(gl, FIELDS_UNIT, fields ?? blank);
+            gl.uniform1i(program.uniform('uFields'), FIELDS_UNIT);
+            gl.uniform1f(program.uniform('uHasFields'), fields && scene ? 1 : 0);
+            gl.uniform2f(program.uniform('uScene'), scene?.w ?? 1, scene?.h ?? 1);
 
             if (bindLift) bindLift(program);
             else gl.uniform1f(program.uniform('uLift'), 0);

@@ -25,6 +25,11 @@ describe('river layer', () => {
         expect(RIVER_FS).toContain('uAnim');
     });
 
+    it('fades out over open sea using the blurred land field', () => {
+        expect(RIVER_FS).toContain('uniform sampler2D uFields;');
+        expect(RIVER_FS).toContain('uHasFields');
+    });
+
     it('builds a strip as wide as ws at both ends and ignores non-rivers', () => {
         const river: TerrainPath = { kind: 'river', pts: [[0, 50], [200, 50]], w: 4, ws: [2, 6] };
 

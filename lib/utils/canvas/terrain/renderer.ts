@@ -381,7 +381,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         const bindLift = world ? (prog: Program) => world.bindLift(prog, LIFT_UNIT) : undefined;
 
-        if (world) riverLayer?.draw({ view, w, h, sea: world.texture(WORLD_TEXTURES.sea), seed: scene.seed % 97, time, anim, bindLift });
+        if (world) riverLayer?.draw({ view, w, h, sea: world.texture(WORLD_TEXTURES.sea), fields: world.fields(), scene: scene.size, seed: scene.seed % 97, time, anim, bindLift });
 
         pathLayer.draw(view, w, h);
 

@@ -30,6 +30,7 @@ export interface WorldPass {
     markMasksDirty(): void;
     settleRelief(): void;
     texture(name: string): WebGLTexture | undefined;
+    fields(): WebGLTexture | undefined;
     drawBase(args: WorldDrawArgs): void;
     drawFx(args: WorldDrawArgs): void;
     bindLift(prog: Program, unit: number): void;
@@ -236,5 +237,5 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         gl.deleteProgram(fxProg.program);
     }
 
-    return { setTextures, texture: (name) => textures.get(name), markMasksDirty, settleRelief, drawBase, drawFx, bindLift: bindLiftTo, groundAt, dispose };
+    return { setTextures, texture: (name) => textures.get(name), fields: () => targets?.fields, markMasksDirty, settleRelief, drawBase, drawFx, bindLift: bindLiftTo, groundAt, dispose };
 }

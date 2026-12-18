@@ -22,6 +22,7 @@ export function worldAnimMaskPixels(
     set: MaskSet,
     style: TerrainStyle,
     worldScale: WorldScale = 1,
+    riverCover?: (w: number, h: number) => Float32Array,
 ): { w: number; h: number; rgba: Uint8ClampedArray } {
     const scale = Math.min(1, ANIM_MASK_MAX_PX / Math.max(set.w, set.h));
 
@@ -35,6 +36,8 @@ export function worldAnimMaskPixels(
         set.h,
         landSigma(WORLD_BLUR.land[1], set, worldScale),
     );
+
+    const rivers = riverCover?.(w, h);
 
     const blizzard = readChannel(set, 'blizzard');
 
@@ -60,7 +63,7 @@ export function worldAnimMaskPixels(
 
             const o = (y * w + x) * 4;
 
-            rgba[o] = Math.round(land[si] * 255);
+            rgba[o] = Math.round(land[si] * (rivers ? 1 - rivers[y * w + x] : 1) * 255);
             rgba[o + 1] = Math.round(blizzard[si] * 255);
             rgba[o + 2] = Math.round(hell[si] * 255);
             rgba[o + 3] = FORMAT_BASE[style] + worldScale - 1;
