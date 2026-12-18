@@ -69,6 +69,7 @@ export const WORLD_TEXTURES = {
     sea: 'sea-floor-1',
     rock: 'volcanic-rock-1',
     bog: 'peat-bog-1',
+    road: 'dirt-road-1',
 } as const;
 
 export const WORLD_SYMBOLS = [

@@ -216,7 +216,6 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
 
         if (river === 0) continue;
 
-        write(px, 'land', Math.round(read(px, 'land') * (1 - river / 255)));
         write(px, 'forest', Math.round(read(px, 'forest') * (1 - river / 255)));
     }
 

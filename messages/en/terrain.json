@@ -128,7 +128,24 @@
     "roof-moss": "Moss roof",
     "roof-stone": "Stone roof"
   },
-  "stamps": {},
+  "stamps": {
+    "castle": "Castle",
+    "city": "City",
+    "hill": "Hill",
+    "mountain": "Mountain",
+    "mountain-range": "Mountain range",
+    "mountain-snow": "Snowy mountain",
+    "palm": "Palm",
+    "pine": "Pine",
+    "pine-snow": "Snowy pine",
+    "ruins": "Ruins",
+    "tower": "Tower",
+    "town": "Town",
+    "tree": "Tree",
+    "tree-dead": "Dead tree",
+    "village": "Village",
+    "volcano": "Volcano"
+  },
   "noWebgl": {
     "title": "Editor unavailable",
     "description": "Painting needs WebGL2, which this browser or device does not support. Finished maps can still be viewed."
@@ -240,6 +257,15 @@
         "volcanic": "Volcanic land",
         "blizzard": "Blizzard",
         "hell": "Hell"
+      }
+    },
+    "path": {
+      "width": "Width",
+      "deleteHint": "Alt+click to delete",
+      "kind": {
+        "label": "Road type",
+        "tract": "Highway",
+        "trail": "Trail"
       }
     }
   },

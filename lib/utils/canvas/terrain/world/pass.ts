@@ -24,6 +24,7 @@ export interface WorldDrawArgs {
 export interface WorldPass {
     setTextures(textures: Map<string, TexImageSource>): void;
     markMasksDirty(): void;
+    texture(name: string): WebGLTexture | undefined;
     drawBase(args: WorldDrawArgs): void;
     drawFx(args: WorldDrawArgs): void;
     dispose(): void;
@@ -164,7 +165,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         gl.deleteProgram(fxProg.program);
     }
 
-    return { setTextures, markMasksDirty() {
+    return { setTextures, texture: (name) => textures.get(name), markMasksDirty() {
             dirty = true;
         }, drawBase, drawFx, dispose };
 }

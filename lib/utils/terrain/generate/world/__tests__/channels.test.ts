@@ -40,22 +40,18 @@ describe('world generator channels', () => {
         for (let i = 0; i < snow.length; i++) expect(blizzard[i]).toBeLessThanOrEqual(snow[i]);
     });
 
-    it('rivers cut the land along their points', () => {
+    it('rivers are stroke paths that start on land and leave land intact', () => {
         const river = scene.paths.find((p) => p.kind === 'river' && p.pts.length > 4);
 
         expect(river).toBeDefined();
 
-        const pts = (river?.pts ?? []).slice(1, -1);
+        const [x, y] = river?.pts[0] ?? [0, 0];
 
-        const dry = pts.filter(([x, y]) => {
-            const px = Math.min(masks.w - 1, Math.floor((x / scene.size.w) * masks.w));
+        const px = Math.min(masks.w - 1, Math.floor((x / scene.size.w) * masks.w));
 
-            const py = Math.min(masks.h - 1, Math.floor((y / scene.size.h) * masks.h));
+        const py = Math.min(masks.h - 1, Math.floor((y / scene.size.h) * masks.h));
 
-            return land[py * masks.w + px] < 0.5;
-        });
-
-        expect(dry.length / pts.length).toBeGreaterThanOrEqual(0.8);
+        expect(land[py * masks.w + px]).toBeGreaterThanOrEqual(0.5);
     });
 
     it('keeps only volcano stamps', () => {

@@ -26,6 +26,8 @@ export interface TerrainPath {
     pts: [number, number][];
     w: number;
     material?: MaterialId;
+    /** World roads: a textured track or a dashed trail (default tract). */
+    style?: 'tract' | 'trail';
 }
 
 export interface TerrainLabel {

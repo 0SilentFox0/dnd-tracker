@@ -33,6 +33,7 @@ const pathSchema = z.object({
     pts: z.array(point).min(2).max(5000),
     w: z.number().finite().positive(),
     material: materialId.optional(),
+    style: z.enum(['tract', 'trail']).optional(),
 });
 
 const labelSchema = z.object({

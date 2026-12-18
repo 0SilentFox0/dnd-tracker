@@ -63,14 +63,14 @@ describe('loadTerrainAssets', () => {
         expect(renderer.setScene).not.toHaveBeenCalled();
     });
 
-    it('loads the seven world textures and never resolves channel ids as materials', async () => {
+    it('loads the eight world textures and never resolves channel ids as materials', async () => {
         const { renderer, cache, get } = setup();
 
         const world = emptyWorldScene({ w: 1024, h: 768 }, 'color', 1);
 
         expect(world.materials).toEqual([...WORLD_CHANNELS]);
         expect(await loadTerrainAssets(renderer, world, cache, () => false)).toBe(true);
-        expect(get).toHaveBeenCalledTimes(7);
+        expect(get).toHaveBeenCalledTimes(8);
         expect([...vi.mocked(renderer.setScene).mock.calls[0][1].keys()].sort()).toEqual(
             Object.values(WORLD_TEXTURES).sort()
         );

@@ -1,4 +1,4 @@
-import { BAKE_TIME } from '@/lib/constants/terrain/world-channels';
+import { BAKE_TIME, WORLD_REF_EDGE, WORLD_TEXTURES } from '@/lib/constants/terrain/world-channels';
 import { createBuildingsPass } from '@/lib/utils/canvas/terrain/buildings-pass';
 import {
     bindUnit,
@@ -31,6 +31,7 @@ import {
 } from '@/lib/utils/canvas/terrain/uniforms';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import { createWorldPass, type WorldPass } from '@/lib/utils/canvas/terrain/world/pass';
+import { createRoadLayer, type RoadLayer } from '@/lib/utils/canvas/terrain/world/roads';
 import { makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -136,6 +137,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let worldPass: WorldPass | null = null;
 
+    let roadLayer: RoadLayer | null = null;
+
     let uniforms: LayerUniforms | null = null;
 
     const surfaceTextures = new Map<string, WebGLTexture>();
@@ -181,9 +184,14 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
-        pathLayer.set(next.paths, next.style);
+
+        const unit = Math.max(next.size.w, next.size.h) / WORLD_REF_EDGE;
+
+        pathLayer.set(next.paths, next.style, { world: next.mode === 'world', unit });
 
         if (next.mode === 'world') {
+            roadLayer ??= createRoadLayer(gl);
+            roadLayer?.set(next.style === 'ink' ? [] : next.paths, unit);
             uniforms = null;
             worldPass ??= createWorldPass(gl, triVao);
 
@@ -362,6 +370,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         pathLayer.draw(view, w, h);
 
+        if (world) roadLayer?.draw({ view, w, h, texture: world.texture(WORLD_TEXTURES.road), seed: scene.seed % 97 });
+
         if (!world) buildingsPass?.draw(view, w, h, scene.style);
 
         if (stampCount > 0 && atlasTex) {
@@ -456,6 +466,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.deleteProgram(layerProg.program);
         gl.deleteProgram(stampProg.program);
         pathLayer.dispose();
+        roadLayer?.dispose();
     }
 
     return {

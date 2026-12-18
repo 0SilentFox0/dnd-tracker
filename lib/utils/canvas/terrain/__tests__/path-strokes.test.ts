@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildPathMesh, PATH_STRIDE, pathColors } from '@/lib/utils/canvas/terrain/path-strokes';
+import { buildRoadMesh } from '@/lib/utils/canvas/terrain/world/roads';
 import type { TerrainPath } from '@/types/terrain';
 
 const road: TerrainPath = { kind: 'road', pts: [[0, 0], [50, 10], [100, 0]], w: 8 };
@@ -35,5 +36,62 @@ describe('buildPathMesh', () => {
         const colors = pathColors({ ...road, material: 'stone' }, 'color');
 
         expect(colors).not.toEqual(pathColors(road, 'color'));
+    });
+});
+
+describe('world path mesh', () => {
+    const river: TerrainPath = { kind: 'river', pts: [[0, 50], [200, 50]], w: 20 };
+
+    const halfWidthNear = (data: Float32Array, x: number) => {
+        let max = 0;
+
+        for (let i = 0; i < data.length; i += PATH_STRIDE) {
+            if (Math.abs(data[i] - x) < 12) max = Math.max(max, Math.abs(data[i + 1] - 50));
+        }
+
+        return max;
+    };
+
+    it('draws rivers tapered from 35 % at the source to full width at the mouth', () => {
+        const { data } = buildPathMesh([river], 'color', { world: true, unit: 0 });
+
+        expect(halfWidthNear(data, 5)).toBeCloseTo(3.5 + 0.35 * 5 * 0.5 * 0, 0);
+        expect(halfWidthNear(data, 195)).toBeGreaterThan(halfWidthNear(data, 5) * 2);
+        expect(halfWidthNear(data, 195)).toBeCloseTo(10, 0);
+    });
+
+    it('still skips rivers outside world scenes', () => {
+        expect(buildPathMesh([river], 'color').count).toBe(0);
+    });
+
+    const line = (style?: 'tract' | 'trail'): TerrainPath => ({ kind: 'road', pts: [[0, 0], [300, 0]], w: 10, style });
+
+    it('leaves the colour tract to the textured road pass', () => {
+        expect(buildPathMesh([line()], 'color', { world: true, unit: 1 }).count).toBe(0);
+    });
+
+    it('draws ink tracts as bank lines with paper fill', () => {
+        expect(buildPathMesh([line('tract')], 'ink', { world: true, unit: 1 }).count).toBeGreaterThan(0);
+    });
+
+    it('draws trails as dashes (about 2.5 widths long, 1.5 apart) with a halo in colour', () => {
+        const color = buildPathMesh([line('trail')], 'color', { world: true, unit: 1 });
+
+        const ink = buildPathMesh([line('trail')], 'ink', { world: true, unit: 1 });
+
+        // ~8 dashes of 6 vertices (segment joins may split some); colour adds a halo per dash
+        expect(ink.count).toBeGreaterThanOrEqual(7 * 6);
+        expect(color.count).toBe(ink.count * 2);
+    });
+});
+
+describe('road mesh', () => {
+    it('builds a shared-join strip only for tract roads', () => {
+        const tract = buildRoadMesh([{ kind: 'road', pts: [[0, 0], [100, 20], [200, 0]], w: 10 }]);
+
+        expect(tract.count).toBeGreaterThan(0);
+        expect(tract.count % 3).toBe(0);
+        expect(buildRoadMesh([{ kind: 'road', pts: [[0, 0], [100, 0]], w: 10, style: 'trail' }]).count).toBe(0);
+        expect(buildRoadMesh([{ kind: 'river', pts: [[0, 0], [100, 0]], w: 10 }]).count).toBe(0);
     });
 });

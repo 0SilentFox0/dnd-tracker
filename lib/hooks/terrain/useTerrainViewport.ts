@@ -56,7 +56,7 @@ export interface TerrainViewport {
     actual(): void;
     zoomBy(factor: number): void;
     refresh(): void;
-    toScenePoint(e: { clientX: number; clientY: number }): TerrainPoint;
+    toScenePoint(e: { clientX: number; clientY: number; altKey?: boolean }): TerrainPoint;
     gestures: {
         onWheel(e: WheelLike): void;
         panStart(e: PointerLike): boolean;
@@ -370,7 +370,11 @@ export function useTerrainViewport({
         actual,
         zoomBy,
         refresh,
-        toScenePoint: (e) => toScene(viewRef.current, anchorOf(e)),
+        toScenePoint: (e) => {
+            const point = toScene(viewRef.current, anchorOf(e));
+
+            return e.altKey ? { ...point, alt: true } : point;
+        },
         gestures: { onWheel, panStart, panMove, panEnd },
         spaceHeld,
     };

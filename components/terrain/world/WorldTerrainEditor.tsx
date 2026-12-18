@@ -3,13 +3,15 @@
 import { type ComponentType, useMemo } from 'react';
 
 import { GenerateWorldDialog, type GenerateWorldDialogProps } from './GenerateWorldDialog';
+import { PathDraftOverlay } from './PathDraftOverlay';
 import { createPathTool } from './PathTool';
 import { WorldBrushPanel } from './WorldBrushPanel';
 import { createWorldBrushTool } from './WorldBrushTool';
+import { WorldPathPanel } from './WorldPathPanel';
 
 import { TerrainEditor, type TerrainEditorMount } from '@/components/terrain/editor/TerrainEditor';
 import { WORLD_SYMBOLS } from '@/lib/constants/terrain/world-channels';
-import { useWorldBrush, type useWorldTerrainFlow } from '@/lib/hooks/terrain';
+import { type TerrainEditorApi, useWorldBrush, useWorldPaths, type useWorldTerrainFlow } from '@/lib/hooks/terrain';
 
 type Flow = ReturnType<typeof useWorldTerrainFlow>;
 
@@ -27,17 +29,34 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog,
 
     const brush = useWorldBrush(flow.size);
 
-    const tools = useMemo(() => {
-        const width = (flow.size.w || 4096) / 180;
+    const paths = useWorldPaths();
 
+    const { draft, widthOf, getRoadStyle } = paths;
+
+    const tools = useMemo(() => {
         return [
             ...(isWorld ? [createWorldBrushTool(brush.ref)] : []),
-            createPathTool({ kind: 'river', width }),
-            createPathTool({ kind: 'road', width: width * 0.6 }),
+            createPathTool({ kind: 'river', width: (size) => widthOf('river', size), draft }),
+            createPathTool({
+                kind: 'road',
+                width: (size) => widthOf('road', size),
+                draft,
+                style: getRoadStyle,
+            }),
             ...(mountExtras?.extraTools ?? []),
         ];
         // eslint-disable-next-line react-hooks/exhaustive-deps -- tools hold stroke state: build once per mode
     }, [isWorld]);
+
+    const extraPanels = (api: TerrainEditorApi) => (
+        <>
+            <WorldPathPanel api={api} widthOf={widthOf} onChange={paths.setWidth}
+                roadStyle={paths.roadStyle}
+                onRoadStyle={paths.setRoadStyle}
+            />
+            {typeof mountExtras?.panels === 'function' ? mountExtras.panels(api) : mountExtras?.panels}
+        </>
+    );
 
     const worldMount: Partial<TerrainEditorMount> = isWorld
         ? {
@@ -47,11 +66,18 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog,
               panels: (api) => (
                   <>
                       <WorldBrushPanel state={brush.state} onChange={brush.set} api={api} />
-                      {typeof mountExtras?.panels === 'function' ? mountExtras.panels(api) : mountExtras?.panels}
+                      {extraPanels(api)}
                   </>
               ),
           }
-        : { panels: mountExtras?.panels };
+        : { panels: extraPanels };
+
+    const overlay: TerrainEditorMount['overlay'] = (api, view) => (
+        <>
+            {editorProps?.mount?.overlay?.(api, view)}
+            <PathDraftOverlay draft={draft} size={view.size} style={api.scene.style} />
+        </>
+    );
 
     return (
         <>
@@ -63,7 +89,7 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog,
                     mode={editorProps.mode}
                     initialScene={editorProps.initialScene}
                     initialMasks={editorProps.initialMasks}
-                    mount={{ ...editorProps.mount, extraTools: tools, ...worldMount }}
+                    mount={{ ...editorProps.mount, extraTools: tools, overlay, ...worldMount }}
                     onClose={editorProps.onClose}
                 />
             )}

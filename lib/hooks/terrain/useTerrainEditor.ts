@@ -36,6 +36,8 @@ export type TerrainPointerPhase = 'down' | 'move' | 'up';
 export interface TerrainPoint {
     x: number;
     y: number;
+    /** Alt was held for this pointer event. */
+    alt?: boolean;
 }
 
 export interface TerrainToolDef {

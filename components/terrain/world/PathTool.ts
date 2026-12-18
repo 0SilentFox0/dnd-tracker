@@ -1,80 +1,18 @@
 import { Route, Waves } from 'lucide-react';
 
-import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import type { TerrainEditorApi, TerrainToolDef } from '@/lib/hooks/terrain';
-import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
+import type { PathDraft } from '@/lib/utils/terrain/paths/draft';
 import { rasterizePath } from '@/lib/utils/terrain/paths/rasterize';
+import { pathAt, smoothStroke } from '@/lib/utils/terrain/paths/smooth';
 import { isWorldChannelScene } from '@/lib/utils/terrain/world/scene';
 import type { TerrainPath } from '@/types/terrain';
 
-const MIN_GAP = 8;
+// Scene units; the smoothing pass evens the spacing out afterwards.
+const MIN_GAP = 4;
 
 const RIVER_MATERIAL = 'lake';
 
-// A world river cuts the land channel instead of adding a material.
-function carveWorldRiver(api: TerrainEditorApi, path: TerrainPath) {
-    const { maskSet } = api;
-
-    const scale = maskSet.w / api.scene.size.w;
-
-    const pad = Math.ceil(path.w * scale) + 2;
-
-    const xs = path.pts.map((p) => p[0] * scale);
-
-    const ys = path.pts.map((p) => p[1] * scale);
-
-    const x0 = Math.max(0, Math.floor(Math.min(...xs)) - pad);
-
-    const y0 = Math.max(0, Math.floor(Math.min(...ys)) - pad);
-
-    const x1 = Math.min(maskSet.w, Math.ceil(Math.max(...xs)) + pad);
-
-    const y1 = Math.min(maskSet.h, Math.ceil(Math.max(...ys)) + pad);
-
-    if (x1 <= x0 || y1 <= y0) return;
-
-    const tmp = createMaskSet(x1 - x0, y1 - y0, 1);
-
-    rasterizePath(
-        tmp,
-        0,
-        { pts: path.pts.map(([x, y]): [number, number] => [x * scale - x0, y * scale - y0]), w: path.w * scale },
-        { taper: true }
-    );
-
-    const slot = worldSlot('land');
-
-    const edit = api.beginMaskEdit();
-
-    edit.write(
-        { x0, y0, x1, y1 },
-        (set) => {
-            const land = set.data[slot.mask];
-
-            for (let y = 0; y < tmp.h; y++) {
-                for (let x = 0; x < tmp.w; x++) {
-                    const river = tmp.data[0][(y * tmp.w + x) * 4] / 255;
-
-                    if (river === 0) continue;
-
-                    const i = ((y0 + y) * set.w + x0 + x) * 4 + slot.channel;
-
-                    land[i] = land[i] * (1 - river);
-                }
-            }
-        },
-        [slot.mask]
-    );
-    edit.commit();
-}
-
 function rasterizeRiver(api: TerrainEditorApi, path: TerrainPath) {
-    if (isWorldChannelScene(api.scene)) {
-        carveWorldRiver(api, path);
-
-        return;
-    }
-
     const index = api.ensureMaterial(RIVER_MATERIAL);
 
     if (index < 0) return;
@@ -105,20 +43,50 @@ function rasterizeRiver(api: TerrainEditorApi, path: TerrainPath) {
 
 interface PathToolOptions {
     kind: 'river' | 'road';
-    width: number;
+    /** Scene units; a function follows a slider. */
+    width: number | ((size: { w: number; h: number }) => number);
+    draft?: PathDraft;
+    /** Road kind; read at stroke end. */
+    style?: () => 'tract' | 'trail';
 }
 
-export function createPathTool({ kind, width }: PathToolOptions): TerrainToolDef {
+export function createPathTool({ kind, width, draft, style }: PathToolOptions): TerrainToolDef {
     let pts: [number, number][] = [];
+
+    let removing = false;
+
+    const widthNow = (api: TerrainEditorApi) => (typeof width === 'number' ? width : width(api.scene.size));
+
+    const publish = (api: TerrainEditorApi) =>
+        draft?.set(pts.length ? { kind, width: widthNow(api), roadStyle: style?.(), pts: [...pts] } : null);
 
     return {
         id: kind,
         icon: kind === 'river' ? Waves : Route,
         hotkey: kind === 'river' ? 'R' : 'D',
         labelKey: `world.tools.${kind}`,
+        cursor: (api) => ({ size: widthNow(api) / 2, dashed: false }),
         onPointer(phase, point, api) {
             if (phase === 'down') {
+                if (point.alt) {
+                    removing = true;
+
+                    const index = pathAt(api.scene.paths, point, kind);
+
+                    if (index >= 0) api.updateScene({ paths: api.scene.paths.filter((_, i) => i !== index) });
+
+                    return;
+                }
+
+                removing = false;
                 pts = [[point.x, point.y]];
+                publish(api);
+
+                return;
+            }
+
+            if (removing) {
+                if (phase === 'up') removing = false;
 
                 return;
             }
@@ -128,22 +96,26 @@ export function createPathTool({ kind, width }: PathToolOptions): TerrainToolDef
             if (phase === 'move') {
                 if (last && Math.hypot(point.x - last[0], point.y - last[1]) >= MIN_GAP) {
                     pts.push([point.x, point.y]);
+                    publish(api);
                 }
 
                 return;
             }
 
-            if (pts.length < 2) {
-                pts = [];
-
-                return;
-            }
-
-            const path: TerrainPath = { kind, pts, w: width };
+            const raw = pts;
 
             pts = [];
+            draft?.set(null);
 
-            if (kind === 'river') rasterizeRiver(api, path);
+            if (raw.length < 2) return;
+
+            const w = widthNow(api);
+
+            const path: TerrainPath = { kind, pts: smoothStroke(raw, w), w };
+
+            if (kind === 'road' && style) path.style = style();
+
+            if (kind === 'river' && !isWorldChannelScene(api.scene)) rasterizeRiver(api, path);
 
             api.updateScene({ paths: [...api.scene.paths, path] });
         },
