@@ -1,4 +1,5 @@
 import { animKindOf, getMaterial } from '@/lib/constants/terrain';
+import { ANIM_MASK_MAX_PX } from '@/lib/constants/terrain/world-channels';
 import { MAX_WORLD_MAP_BYTES, WORLD_MAP_UPLOAD_QUALITY } from '@/lib/constants/world';
 import { BAKE } from '@/lib/utils/battle/map-art/bake-size';
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
@@ -10,7 +11,7 @@ import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { materialSlot } from '@/lib/utils/terrain/scene';
 import type { TerrainScene } from '@/types/terrain';
 
-export const ANIM_MASK_MAX_PX = 512;
+export { ANIM_MASK_MAX_PX };
 
 export class TerrainBakeTooLarge extends Error {
     constructor() {
