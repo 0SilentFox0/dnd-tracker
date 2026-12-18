@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { modeOfHotkey, useViewHotkeys } from '../useViewHotkeys';
 
+import { markTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
+
 const press = (code: string, init: KeyboardEventInit = {}, el?: HTMLElement) =>
     (el ?? window).dispatchEvent(
         new KeyboardEvent('keydown', { code, bubbles: true, ...init })
@@ -14,6 +16,19 @@ afterEach(() => {
 });
 
 describe('useViewHotkeys', () => {
+    it('is silent while the terrain editor is open', () => {
+        const run = vi.fn();
+
+        const release = markTerrainEditorOpen();
+
+        renderHook(() => useViewHotkeys(true, run));
+        press('KeyH', { key: 'h' });
+        release();
+        press('KeyH', { key: 'h' });
+
+        expect(run).toHaveBeenCalledTimes(1);
+    });
+
     it('maps physical keys to the view controls', () => {
         const run = vi.fn();
 

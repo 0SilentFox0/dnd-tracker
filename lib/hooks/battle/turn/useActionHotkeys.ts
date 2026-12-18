@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
+import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
+
 type HotkeyItem = {
     key: string;
     run(): void;
@@ -28,7 +30,13 @@ export function useActionHotkeys(opts: {
         if (!enabled) return;
 
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.repeat || event.ctrlKey || event.metaKey || event.altKey)
+            if (
+                event.repeat ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.altKey ||
+                isTerrainEditorOpen()
+            )
                 return;
 
             const target = event.target as Element | null;

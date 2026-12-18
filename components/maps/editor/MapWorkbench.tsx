@@ -9,6 +9,7 @@ import { WorkbenchAsideContext } from './workbench-aside';
 import { HudIconButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 
 const headerHeight = () =>
     parseFloat(
@@ -52,7 +53,7 @@ export function MapWorkbench({
 
     useEffect(() => {
         function onKeyDown(e: KeyboardEvent) {
-            if (e.key !== 'Escape' || e.defaultPrevented) return;
+            if (e.key !== 'Escape' || e.defaultPrevented || isTerrainEditorOpen()) return;
 
             if (
                 document.querySelector(

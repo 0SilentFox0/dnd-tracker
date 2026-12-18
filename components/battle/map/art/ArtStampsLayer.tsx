@@ -23,6 +23,7 @@ import {
     stampBox,
     stampCorners,
 } from '@/lib/utils/battle/map-art/stamp-geometry';
+import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { MapArtStamp } from '@/types/battle-map';
 
@@ -71,7 +72,9 @@ export const ArtStampsLayer = memo(function ArtStampsLayer({
     }, [onKey, selectMode]);
 
     useEffect(() => {
-        const handler = (e: KeyboardEvent) => keyRef.current(e);
+        const handler = (e: KeyboardEvent) => {
+            if (!isTerrainEditorOpen()) keyRef.current(e);
+        };
 
         window.addEventListener('keydown', handler);
 

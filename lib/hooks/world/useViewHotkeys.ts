@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import type { WorldMode } from './useMapDrawing';
 
+import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 import { isTyping } from '@/lib/utils/world/is-typing';
 
 export const VIEW_HOTKEYS = {
@@ -40,6 +41,7 @@ export function useViewHotkeys(
 
         const onKey = (e: KeyboardEvent) => {
             if (
+                isTerrainEditorOpen() ||
                 isTyping(e.target) ||
                 e.metaKey ||
                 e.ctrlKey ||

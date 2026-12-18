@@ -4,6 +4,7 @@ import { useCallback, useEffect } from 'react';
 
 import { createStorageValue, useStorageValue } from '@/lib/hooks/common';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 import { isTyping } from '@/lib/utils/world/is-typing';
 
 export type HudBlockKey =
@@ -85,7 +86,7 @@ export function useHudHotkey() {
             if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented)
                 return;
 
-            if (isTyping(e.target)) return;
+            if (isTyping(e.target) || isTerrainEditorOpen()) return;
 
             if (
                 e.target instanceof Element &&

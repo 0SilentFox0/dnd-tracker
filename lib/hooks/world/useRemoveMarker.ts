@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { useWorldEditor } from './useWorldEditor';
 
 import { useConfirm } from '@/lib/hooks/common';
+import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 import { isTyping } from '@/lib/utils/world/is-typing';
 import type { WorldMarker } from '@/types/world';
 
@@ -52,6 +53,7 @@ export function useRemoveMarker({
             if (
                 (e.key !== 'Delete' && e.key !== 'Backspace') ||
                 e.repeat ||
+                isTerrainEditorOpen() ||
                 isTyping(e.target) ||
                 e.metaKey ||
                 e.ctrlKey ||

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useEscape } from '@/lib/hooks/common';
+import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 import { closePolygon } from '@/lib/utils/world/geometry';
 import { isTyping } from '@/lib/utils/world/is-typing';
 import type { MapPoint, Polygon } from '@/types/world';
@@ -87,7 +88,13 @@ export function useMapDrawing(
         if (!enabled) return;
 
         const onKey = (e: KeyboardEvent) => {
-            if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey)
+            if (
+                isTerrainEditorOpen() ||
+                isTyping(e.target) ||
+                e.metaKey ||
+                e.ctrlKey ||
+                e.altKey
+            )
                 return;
 
             if (
