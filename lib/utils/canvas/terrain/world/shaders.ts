@@ -54,6 +54,7 @@ uniform sampler2D uFields;
 uniform sampler2D uBiomeA;
 uniform sampler2D uBiomeB;
 uniform sampler2D uFx;
+uniform sampler2D uWater;
 uniform sampler2D tGrass;
 uniform sampler2D tGrass2;
 uniform sampler2D tDesert;
@@ -67,6 +68,7 @@ float field(vec2 uv,vec2 px){float a=texture(uFields,uv).r,b=texture(uFields,uv)
  return mix(a,b,.55)+(fbm(px/110.+uSeed)-.5)*.55+(fbm(px/23.+uSeed*1.7)-.5)*.16;}
 vec3 tex2(sampler2D t,vec2 px,float s){vec3 a=texture(t,px/s).rgb;vec3 b=texture(t,mat2(.8,-.6,.6,.8)*px/(s*.53)+.37).rgb;return mix(a,b,.45);}
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+vec2 vor(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float d=length(g+vec2(h(i+g),h(i+g+17.3))-f);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return vec2(d1,d2);}
 ${GLSL_RING}
 void main(){
  vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;
@@ -84,15 +86,26 @@ void main(){
  float fo=bA.b,mo=bA.a;
  float swp=smoothstep(.42,.58,bB.r+(fbm(px/38.+4.)-.5)*.35),jun=smoothstep(.42,.58,bB.g+(fbm(px/44.+6.)-.5)*.35),sav=smoothstep(.42,.58,bB.b+(fbm(px/52.+8.)-.5)*.35),vol=smoothstep(.42,.58,bB.a+(fbm(px/36.+2.)-.5)*.35);
  float inner=1.-smoothstep(.5,.75,fl4.g+(n-.5)*.3);
+ vec4 wt=texture(uWater,vUv);float lgn=texture(uFx,vUv).b;
+ float shF=smoothstep(.42,.58,wt.r+(fbm(px/42.+11.)-.5)*.35),dpF=smoothstep(.42,.58,wt.g+(fbm(px/46.+13.)-.5)*.35),icF=smoothstep(.42,.58,wt.b+(fbm(px/40.+15.)-.5)*.35),cuF=smoothstep(.42,.58,wt.a+(fbm(px/44.+17.)-.5)*.35),lgF=smoothstep(.42,.58,lgn+(fbm(px/38.+19.)-.5)*.35);
+ w=max(w,shF*.9);w*=1.-dpF*.9;
+ float calm=1.-max(dpF,icF);
  vec3 col;
  if(uStyle<.5){
   vec3 sea=tex2(tSea,px,300.);float sl=lum(sea);
   vec3 deep=vec3(.13,.29,.42),shal=vec3(.33,.58,.64);
-  float flow=fbm(px/150.+vec2(uTime*.035,uTime*.02))+fbm(px/70.-vec2(uTime*.05,-uTime*.03))*.5;
+  float ft=uTime*(1.-.6*cuF),fz=1.+.5*cuF;float flow=fbm(px/(150.*fz)+vec2(ft*.035,ft*.02))+fbm(px/(70.*fz)-vec2(ft*.05,-ft*.03))*.5;
   vec3 water=mix(deep,shal,smoothstep(.02,.42,w))*(.85+.3*sl)*(.82+.28*flow);
   float ph=fract(uTime*.12),waves=0.;
   for(int i=0;i<4;i++){float k=float(i)+ph;float t=.48-k*.075;waves+=ring(wm,t,1.3)*(1.-k/4.)*smoothstep(0.,.35,k);}
-  water=mix(water,vec3(.8,.92,.92),waves*.6*uAnim);
+  water=mix(water,vec3(.8,.92,.92),waves*.6*uAnim*calm);
+  vec2 ice=vor(px/34.);float crk=1.-smoothstep(0.,.08,ice.y-ice.x);
+  water=mix(water,mix(vec3(.86,.92,.96),vec3(.42,.62,.78),crk*.85),icF*.95);
+  float cg=smoothstep(.8,.88,fbm(px/(9.*fz)+vec2(ft*.2,ft*.12))*fbm(px/(30.*fz)-ft*.03)*1.9);
+  water=mix(water,water*.3+vec3(.08,.12,.10)*.7,cuF*.85);
+  water=mix(water,vec3(.35,.55,.2),cg*cuF*.6);
+  water=mix(water,vec3(.25,.72,.70)*(.9+.2*sl),lgF*.85);
+  water=mix(water,vec3(.2,.45,.3),lgF*smoothstep(.55,.7,fbm(px/18.+5.))*.5);
   float gl=smoothstep(.84,.9,fbm(px/7.+vec2(uTime*.4,uTime*.25))*fbm(px/40.-uTime*.05)*1.9);
   water+=gl*.18*uAnim*(1.-land)*smoothstep(.0,.25,w);
   water=mix(water,vec3(.86,.93,.9),(1.-smoothstep(1.,6.,dpx))*(1.-land)*.55);
@@ -121,9 +134,15 @@ void main(){
   vec3 paper=vec3(.9,.83,.67)*(.9+.14*fbm(px/60.))*(.97+.05*n2);
   vec3 water=paper*vec3(.93,.92,.88);
   float ph=fract(uTime*.07),waves=0.;
-  for(int i=0;i<6;i++){float k=float(i)+ph;float t=.5-k*.058;waves+=ring(wm,t,.9)*(1.-k/6.)*smoothstep(0.,.35,k);}
+  float rc=6.+2.*shF-4.*dpF;
+  for(int i=0;i<8;i++){float k=float(i)+ph;float t=.5-k*.058;waves+=ring(wm,t,.9)*max(1.-k/6.,0.)*smoothstep(0.,.35,k)*step(float(i)+.5,rc);}
   vec3 ink=vec3(.27,.18,.1);
-  water=mix(water,ink,waves*.55*uAnim);
+  water=mix(water,ink,waves*.55*uAnim*(1.-icF));
+  vec2 ice=vor(px/34.);float crk=1.-smoothstep(0.,.07,ice.y-ice.x);
+  water=mix(water,ink,icF*crk*.8);
+  vec2 wc=floor(px/5.);vec2 wj=wc*5.+2.5+(vec2(h(wc),h(wc+3.1))-.5)*3.;
+  water=mix(water,ink,(1.-smoothstep(.5,1.1,length(px-wj)))*step(.35,h(wc+7.))*cuF*.7);
+  water=mix(water,ink,step(.8,fract((px.x*.6+px.y)/6.+sin(px.x/11.)*.3))*lgF*.3);
   water*=1.-shadow*.12;
   vec3 gr=paper*vec3(1.02,1.,.96);
   vec2 cc=floor(px/5.);vec2 jp=cc*5.+2.5+(vec2(h(cc),h(cc+3.1))-.5)*3.;float st=(1.-smoothstep(.5,1.1,length(px-jp)))*step(.55,h(cc+7.))*des;gr=mix(gr,ink,st*.6);

@@ -30,7 +30,7 @@ export interface WorldPass {
     dispose(): void;
 }
 
-const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx'] as const;
+const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater'] as const;
 
 const TEXTURE_SAMPLERS: readonly [string, string][] = [
     ['tGrass', WORLD_TEXTURES.grass],
@@ -113,7 +113,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
     }
 
     function bindFields(prog: Program, t: BlurTargets, names: readonly string[]): void {
-        const all = [t.fields, t.biomeA, t.biomeB, t.fx];
+        const all = [t.fields, t.biomeA, t.biomeB, t.fx, t.water];
 
         names.forEach((name, i) => {
             const idx = SAMPLERS.indexOf(name as (typeof SAMPLERS)[number]);

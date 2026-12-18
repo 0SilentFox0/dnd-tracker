@@ -14,7 +14,13 @@ import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
 import { placeholderMapBlob } from '@/lib/utils/canvas/terrain/placeholder';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
-import { emptyWorldScene, isWorldChannelScene, normalizeWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
+import {
+    emptyWorldScene,
+    keepsWorldMasks,
+    normalizeWorldScene,
+    padWorldMasks,
+    worldMaskSet,
+} from '@/lib/utils/terrain/world/scene';
 import { DEFAULT_NEW_WORLD_ASPECT, worldMaskSize, worldSceneSize } from '@/lib/utils/terrain/world-size';
 import type {
     GenerateRequest,
@@ -182,7 +188,10 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
                         const scene = mode === 'world' ? normalizeWorldScene(record.scene) : record.scene;
 
                         // a normalized (old-format) scene must not inherit masks of the old channel layout
-                        begin(scene, mode === 'world' && !isWorldChannelScene(record.scene) ? worldMaskSet(scene.size) : masks);
+                        begin(
+                            scene,
+                            mode !== 'world' ? masks : keepsWorldMasks(record.scene) ? padWorldMasks(masks) : worldMaskSet(scene.size),
+                        );
 
                         return;
                     }

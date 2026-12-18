@@ -11,6 +11,7 @@ import { createWorldMap, discardWorldMapUpload, uploadWorldMapImage } from '@/li
 import { WORLD_CHANNELS } from '@/lib/constants/terrain/world-channels';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const confirmMock = vi.hoisted(() => vi.fn());
 
@@ -300,7 +301,7 @@ describe('useWorldTerrainFlow', () => {
         });
 
     describe('world channel scenes', () => {
-        it('a new world map opens with the channel scene and 3 masks', async () => {
+        it('a new world map opens with the channel scene and 4 masks', async () => {
             const { result } = renderHook(
                 () => useWorldTerrainFlow({ campaignId: 'c1', defaultName: 'Map', generate }),
                 { wrapper }
@@ -311,7 +312,7 @@ describe('useWorldTerrainFlow', () => {
             const props = result.current.editorProps;
 
             expect(props?.initialScene.materials).toEqual([...WORLD_CHANNELS]);
-            expect(props?.initialMasks.data).toHaveLength(3);
+            expect(props?.initialMasks.data).toHaveLength(4);
         });
 
         it('opens an old-format stored scene normalized with fresh world masks', async () => {
@@ -337,7 +338,35 @@ describe('useWorldTerrainFlow', () => {
             expect(props?.initialScene.materials).toEqual([...WORLD_CHANNELS]);
             expect(props?.initialScene.style).toBe('ink');
             expect(props?.initialScene.seed).toBe(7);
-            expect(props?.initialMasks.data).toHaveLength(3);
+            expect(props?.initialMasks.data).toHaveLength(4);
+        });
+
+        it('upgrades an 11-channel scene in place and keeps its masks, padded to four', async () => {
+            const old = emptyWorldScene({ w: 1000, h: 500 }, 'color', 3);
+
+            old.materials = old.materials.slice(0, 11);
+
+            vi.mocked(getTerrainScene).mockResolvedValue({ scene: old, sceneVersion: 1 } as never);
+
+            const { loadMaskSet } = await import('@/lib/utils/canvas/terrain/load-masks');
+
+            const loaded = createMaskSet(8, 8, 3);
+
+            loaded.data[0][0] = 99;
+            vi.mocked(loadMaskSet).mockResolvedValueOnce(loaded);
+
+            const { result } = renderHook(
+                () => useWorldTerrainFlow({ campaignId: 'c1', defaultName: 'Map', mapId: 'm1', generate }),
+                { wrapper }
+            );
+
+            await act(() => result.current.open('paint'));
+
+            const props = result.current.editorProps;
+
+            expect(props?.initialScene.materials).toEqual([...WORLD_CHANNELS]);
+            expect(props?.initialMasks.data).toHaveLength(4);
+            expect(props?.initialMasks.data[0][0]).toBe(99);
         });
 
         it('location mode keeps its own blank scene', async () => {

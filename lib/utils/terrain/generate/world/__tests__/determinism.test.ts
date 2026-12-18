@@ -15,11 +15,11 @@ describe('world generator determinism', () => {
         expect(a.scene).toEqual(b.scene);
     });
 
-    it('writes a channel scene with three masks and the scene aspect', () => {
+    it('writes a channel scene with four masks and the scene aspect', () => {
         const { scene, masks } = generateWorld({ seed: 3, size, style: 'ink' });
 
         expect(isWorldChannelScene(scene)).toBe(true);
-        expect(masks.data).toHaveLength(3);
+        expect(masks.data).toHaveLength(4);
         expect(Math.abs(masks.w / masks.h - size.w / size.h)).toBeLessThan(0.01);
     });
 

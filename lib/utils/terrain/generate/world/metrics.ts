@@ -3,6 +3,9 @@ import { WORLD_STAMP_TYPES } from '@/lib/utils/terrain/generate/world/stamps';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainScene } from '@/types/terrain';
 
+// land, forest, mount and the six ground channels; effects and water are not generated
+const METRIC_CHANNELS = WORLD_CHANNELS.slice(0, 9);
+
 const norm = (v: number, max: number) => Math.min(1, v / max);
 
 export function structuralMetrics(scene: TerrainScene, masks: MaskSet): number[] {
@@ -12,11 +15,11 @@ export function structuralMetrics(scene: TerrainScene, masks: MaskSet): number[]
 
     const gh = Math.floor(masks.h / stride);
 
-    const fractions = new Array<number>(WORLD_CHANNELS.length - 2).fill(0);
+    const fractions = new Array<number>(METRIC_CHANNELS.length).fill(0);
 
     const land = new Uint8Array(gw * gh);
 
-    const slots = WORLD_CHANNELS.slice(0, -2).map(worldSlot);
+    const slots = METRIC_CHANNELS.map(worldSlot);
 
     for (let gy = 0; gy < gh; gy++) {
         for (let gx = 0; gx < gw; gx++) {

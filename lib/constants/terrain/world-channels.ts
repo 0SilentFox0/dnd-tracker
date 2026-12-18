@@ -10,11 +10,19 @@ export const WORLD_CHANNELS = [
     'volcanic',
     'blizzard',
     'hell',
+    'shallow',
+    'deep',
+    'ice',
+    'cursed',
+    'lagoon',
 ] as const;
+
+/** The 11-channel layout saved before the water channels were appended. */
+export const LEGACY_WORLD_CHANNEL_COUNT = 11;
 
 export type WorldChannel = (typeof WORLD_CHANNELS)[number];
 
-export const WORLD_MASK_COUNT = 3;
+export const WORLD_MASK_COUNT = 4;
 
 export const worldSlot = (c: WorldChannel) => {
     const i = WORLD_CHANNELS.indexOf(c);
@@ -28,6 +36,22 @@ export const PROTO_MASK_EDGE = 768;
 
 export const refScale = (size: { w: number; h: number }) =>
     WORLD_REF_EDGE / Math.max(size.w, size.h, 1);
+
+export const GROUND_CHANNELS = ['desert', 'snow', 'swamp', 'jungle', 'savanna', 'volcanic'] as const;
+
+export const WATER_CHANNELS = ['shallow', 'deep', 'ice', 'cursed', 'lagoon'] as const;
+
+export const WORLD_FX_CHANNELS = ['blizzard', 'hell'] as const;
+
+export const NATURE_BRUSHES = ['forest', 'mount'] as const;
+
+export type GroundChannel = (typeof GROUND_CHANNELS)[number];
+
+export type WaterChannel = (typeof WATER_CHANNELS)[number];
+
+export type WorldFxChannel = (typeof WORLD_FX_CHANNELS)[number];
+
+export type NatureBrush = (typeof NATURE_BRUSHES)[number];
 
 export type WorldBrushId = 'land' | 'sea' | Exclude<WorldChannel, 'land'>;
 
@@ -59,6 +83,11 @@ export const WORLD_BLUR = {
     volcanic: 5,
     hell: 8,
     blizzard: 10,
+    shallow: 6,
+    deep: 6,
+    ice: 6,
+    cursed: 6,
+    lagoon: 6,
 } as const;
 
 export const WORLD_TEXTURES = {
@@ -88,3 +117,5 @@ export const WORLD_SYMBOLS = [
 export const BAKE_TIME = 6;
 
 export const ANIM_MASK_MAX_PX = 512;
+
+export const SEA_STAMP_CATEGORIES = ['ship', 'sea-monster', 'sea-rocks', 'lighthouse'] as const;

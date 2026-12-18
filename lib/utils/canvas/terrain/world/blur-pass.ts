@@ -8,6 +8,7 @@ export interface BlurTargets {
     biomeA: WebGLTexture;
     biomeB: WebGLTexture;
     fx: WebGLTexture;
+    water: WebGLTexture;
 }
 
 interface BlurJob {
@@ -31,9 +32,14 @@ export const BLUR_JOBS: readonly BlurJob[] = [
     { channel: 'volcanic', protoSigma: WORLD_BLUR.volcanic, target: 'biomeB', out: 3 },
     { channel: 'blizzard', protoSigma: WORLD_BLUR.blizzard, target: 'fx', out: 0 },
     { channel: 'hell', protoSigma: WORLD_BLUR.hell, target: 'fx', out: 1 },
+    { channel: 'lagoon', protoSigma: WORLD_BLUR.lagoon, target: 'fx', out: 2 },
+    { channel: 'shallow', protoSigma: WORLD_BLUR.shallow, target: 'water', out: 0 },
+    { channel: 'deep', protoSigma: WORLD_BLUR.deep, target: 'water', out: 1 },
+    { channel: 'ice', protoSigma: WORLD_BLUR.ice, target: 'water', out: 2 },
+    { channel: 'cursed', protoSigma: WORLD_BLUR.cursed, target: 'water', out: 3 },
 ];
 
-const TARGET_KEYS: (keyof BlurTargets)[] = ['fields', 'biomeA', 'biomeB', 'fx'];
+const TARGET_KEYS: (keyof BlurTargets)[] = ['fields', 'biomeA', 'biomeB', 'fx', 'water'];
 
 export interface BlurPass {
     run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }): BlurTargets;
