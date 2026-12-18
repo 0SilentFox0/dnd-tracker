@@ -1,6 +1,13 @@
 'use client';
 
-import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+    type RefObject,
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import type { TerrainPoint } from './useTerrainEditor';
 
@@ -14,6 +21,7 @@ import {
     zoomAt,
     zoomLimits,
 } from '@/lib/utils/terrain/viewport';
+import { isTyping } from '@/lib/utils/world/is-typing';
 
 const MAX_BACKING_PX = 3072;
 
@@ -58,14 +66,18 @@ export interface TerrainViewport {
     spaceHeld: boolean;
 }
 
-const isTyping = (target: EventTarget | null) =>
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+const currentDpr = () =>
+    typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
 
-const currentDpr = () => (typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1);
-
-export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, strokeActive }: Args): TerrainViewport {
-    const [view, setViewState] = useState<Viewport>(() => fitViewport(scene, scene));
+export function useTerrainViewport({
+    canvasRef: canvasRefArg,
+    scene,
+    onChange,
+    strokeActive,
+}: Args): TerrainViewport {
+    const [view, setViewState] = useState<Viewport>(() =>
+        fitViewport(scene, scene)
+    );
 
     const [spaceHeld, setSpaceHeld] = useState(false);
 
@@ -105,7 +117,11 @@ export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, s
         onChangeRef.current(v);
     }, []);
 
-    const limits = () => zoomLimits(fitViewport(sceneRef.current, canvasSize.current), dpr.current);
+    const limits = () =>
+        zoomLimits(
+            fitViewport(sceneRef.current, canvasSize.current),
+            dpr.current
+        );
 
     const refresh = useCallback(() => {
         const canvas = canvasRef.current;
@@ -120,7 +136,10 @@ export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, s
 
         const cssH = rect.height || sceneRef.current.h;
 
-        const cap = Math.min(1, MAX_BACKING_PX / (Math.max(cssW, cssH) * ratio));
+        const cap = Math.min(
+            1,
+            MAX_BACKING_PX / (Math.max(cssW, cssH) * ratio)
+        );
 
         const next = {
             w: Math.max(1, Math.round(cssW * ratio * cap)),
@@ -147,23 +166,56 @@ export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, s
 
         const centre = toScene(old, { x: prev.w / 2, y: prev.h / 2 });
 
-        commit({ zoom: old.zoom, x: centre.x - next.w / 2 / old.zoom, y: centre.y - next.h / 2 / old.zoom });
+        commit({
+            zoom: old.zoom,
+            x: centre.x - next.w / 2 / old.zoom,
+            y: centre.y - next.h / 2 / old.zoom,
+        });
     }, [canvasRef, commit]);
 
+    const refreshRef = useRef(refresh);
+
     useLayoutEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- DOM measurement before paint
-        refresh();
+        refreshRef.current = refresh;
+    });
+
+    useLayoutEffect(() => {
+        refreshRef.current();
 
         const canvas = canvasRef.current;
 
         if (!canvas || typeof ResizeObserver === 'undefined') return;
 
-        const observer = new ResizeObserver(() => refresh());
+        const observer = new ResizeObserver(() => refreshRef.current());
 
         observer.observe(canvas);
 
         return () => observer.disconnect();
-    }, [canvasRef, refresh]);
+    }, [canvasRef]);
+
+    useEffect(() => {
+        if (typeof window.matchMedia !== 'function') return;
+
+        let stop = () => {};
+
+        const watch = () => {
+            const query = window.matchMedia(
+                `(resolution: ${currentDpr()}dppx)`
+            );
+
+            const onChange = () => {
+                refreshRef.current();
+                watch();
+            };
+
+            query.addEventListener('change', onChange, { once: true });
+            stop = () => query.removeEventListener('change', onChange);
+        };
+
+        watch();
+
+        return () => stop();
+    }, []);
 
     const sceneW = scene.w;
 
@@ -171,9 +223,8 @@ export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, s
 
     useEffect(() => {
         userZoomed.current = false;
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- refit when the scene size changes
-        refresh();
-    }, [sceneW, sceneH, refresh]);
+        refreshRef.current();
+    }, [sceneW, sceneH]);
 
     const anchorOf = (e: { clientX: number; clientY: number }) => {
         const canvas = canvasRef.current;
@@ -184,7 +235,10 @@ export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, s
 
         const sy = rect?.height ? canvasSize.current.h / rect.height : 1;
 
-        return { x: ((e.clientX - (rect?.left ?? 0)) * sx), y: ((e.clientY - (rect?.top ?? 0)) * sy) };
+        return {
+            x: (e.clientX - (rect?.left ?? 0)) * sx,
+            y: (e.clientY - (rect?.top ?? 0)) * sy,
+        };
     };
 
     const apply = (v: Viewport) => {
@@ -192,9 +246,13 @@ export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, s
         commit(clampViewport(v, sceneRef.current, canvasSize.current));
     };
 
-    const centre = () => ({ x: canvasSize.current.w / 2, y: canvasSize.current.h / 2 });
+    const centre = () => ({
+        x: canvasSize.current.w / 2,
+        y: canvasSize.current.h / 2,
+    });
 
-    const zoomBy = (factor: number) => apply(zoomAt(viewRef.current, centre(), factor, limits()));
+    const zoomBy = (factor: number) =>
+        apply(zoomAt(viewRef.current, centre(), factor, limits()));
 
     const fit = () => {
         userZoomed.current = false;
@@ -209,7 +267,14 @@ export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, s
 
     const onWheel = (e: WheelLike) => {
         e.preventDefault();
-        apply(zoomAt(viewRef.current, anchorOf(e), 2 ** (-e.deltaY / WHEEL_DIVISOR), limits()));
+        apply(
+            zoomAt(
+                viewRef.current,
+                anchorOf(e),
+                2 ** (-e.deltaY / WHEEL_DIVISOR),
+                limits()
+            )
+        );
     };
 
     useLayoutEffect(() => {
@@ -235,7 +300,8 @@ export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, s
         };
 
         const down = (e: KeyboardEvent) => {
-            if (e.code !== 'Space' || isTyping(e.target) || strokeRef.current()) return;
+            if (e.code !== 'Space' || isTyping(e.target) || strokeRef.current())
+                return;
 
             e.preventDefault();
             set(true);
@@ -257,7 +323,8 @@ export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, s
     const panStart = (e: PointerLike) => {
         if (strokeRef.current()) return false;
 
-        if (e.button !== BUTTON_MIDDLE && !(e.button === 0 && spaceRef.current)) return false;
+        if (e.button !== BUTTON_MIDDLE && !(e.button === 0 && spaceRef.current))
+            return false;
 
         panning.current = { x: e.clientX, y: e.clientY };
 
@@ -277,7 +344,13 @@ export function useTerrainViewport({ canvasRef: canvasRefArg, scene, onChange, s
 
         panning.current = { x: e.clientX, y: e.clientY };
 
-        apply(panBy(viewRef.current, (e.clientX - last.x) * sx, (e.clientY - last.y) * sy));
+        apply(
+            panBy(
+                viewRef.current,
+                (e.clientX - last.x) * sx,
+                (e.clientY - last.y) * sy
+            )
+        );
 
         return true;
     };
