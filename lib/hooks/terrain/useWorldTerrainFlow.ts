@@ -48,6 +48,7 @@ interface Session {
     scene: TerrainScene;
     masks: MaskSet;
     unsaved: boolean;
+    mode: 'world' | 'location';
 }
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
@@ -92,8 +93,8 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
     sessionSize.current = session ? session.scene.size : size;
 
-    const begin = (scene: TerrainScene, masks: MaskSet, unsaved = false) =>
-        setSession({ key: ++sessions.current, scene, masks, unsaved });
+    const begin = (scene: TerrainScene, masks: MaskSet, unsaved = false, sessionMode = mode) =>
+        setSession({ key: ++sessions.current, scene, masks, unsaved, mode: sessionMode });
 
     const ownerOf = (id: string): TerrainOwnerRef => ({ kind: 'world', campaignId, mapId: id });
 
@@ -187,12 +188,17 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
                     const masks = await loadMaskSet(record.scene.masks, fetchMaskBlob);
 
                     if (masks) {
-                        const scene = mode === 'world' ? normalizeWorldScene(record.scene) : record.scene;
+                        // a nested map may hold a saved world scene; the saved mode wins over the entry default
+                        const loaded = record.scene.mode === 'world' ? 'world' : mode;
+
+                        const scene = loaded === 'world' ? normalizeWorldScene(record.scene) : record.scene;
 
                         // a normalized (old-format) scene must not inherit masks of the old channel layout
                         begin(
                             scene,
-                            mode !== 'world' ? masks : keepsWorldMasks(record.scene) ? padWorldMasks(masks) : worldMaskSet(scene.size),
+                            loaded !== 'world' ? masks : keepsWorldMasks(record.scene) ? padWorldMasks(masks) : worldMaskSet(scene.size),
+                            false,
+                            loaded,
                         );
 
                         return;
@@ -240,7 +246,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         ? {
               key: session.key,
               owner: mapId ? ownerOf(mapId) : undefined,
-              mode,
+              mode: session.mode,
               initialScene: session.scene,
               initialMasks: session.masks,
               mount: { ensureOwner, onSaved, startDirty: session.unsaved },

@@ -20,5 +20,7 @@ export function TerrainEntryEditor({ entry }: { entry: ReturnType<typeof useTerr
 
     if (!flow.editorProps && !flow.dialog.open) return null;
 
-    return entry.nested ? <LocationTerrainEditor flow={flow} /> : <WorldTerrainEditor flow={flow} />;
+    const world = flow.editorProps ? flow.editorProps.mode === 'world' : !entry.nested;
+
+    return !world ? <LocationTerrainEditor flow={flow} /> : <WorldTerrainEditor flow={flow} />;
 }

@@ -8,6 +8,8 @@ import { useTerrainEntryFlow } from '../useTerrainEntryFlow';
 
 import { getTerrainScene } from '@/lib/api/terrain';
 import { createWorldMap, uploadWorldMapImage } from '@/lib/api/world';
+import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
+import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
 
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
@@ -60,5 +62,22 @@ describe('useTerrainEntryFlow', () => {
         });
 
         expect(createWorldMap).toHaveBeenCalledWith('c1', expect.objectContaining({ parentMarkerId: 'mk' }));
+    });
+
+    it('a nested map holding a saved world scene reopens in world mode', async () => {
+        const scene = emptyWorldScene({ w: 1400, h: 1000 }, 'color', 7);
+
+        vi.mocked(getTerrainScene).mockResolvedValue({ scene, sceneVersion: 3 } as never);
+        vi.mocked(loadMaskSet).mockResolvedValue(worldMaskSet(scene.size));
+
+        const { result } = renderHook(
+            () => useTerrainEntryFlow({ nested: true, campaignId: 'c1', defaultName: 'Map', mapId: 'm1' }),
+            { wrapper }
+        );
+
+        await act(() => result.current.open('paint'));
+
+        expect(result.current.flow.editorProps?.mode).toBe('world');
+        expect(result.current.flow.editorProps?.initialScene.mode).toBe('world');
     });
 });
