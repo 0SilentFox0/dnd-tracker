@@ -32,6 +32,7 @@ import {
 } from '@/lib/utils/canvas/terrain/uniforms';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import { createWorldPass, type WorldPass } from '@/lib/utils/canvas/terrain/world/pass';
+import { createRiverLayer, type RiverLayer } from '@/lib/utils/canvas/terrain/world/river-layer';
 import { createRoadLayer, type RoadLayer } from '@/lib/utils/canvas/terrain/world/roads';
 import { makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
@@ -143,6 +144,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let roadLayer: RoadLayer | null = null;
 
+    let riverLayer: RiverLayer | null = null;
+
     let uniforms: LayerUniforms | null = null;
 
     const surfaceTextures = new Map<string, WebGLTexture>();
@@ -191,9 +194,13 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         const unit = (Math.max(next.size.w, next.size.h) / WORLD_REF_EDGE) / worldScaleOf(next);
 
-        pathLayer.set(next.paths, next.style, { world: next.mode === 'world', unit });
+        const seaRivers = next.mode === 'world' && next.style === 'color' && stampLookOf(next) === 'painted';
+
+        pathLayer.set(next.paths, next.style, { world: next.mode === 'world', unit, rivers: !seaRivers });
 
         if (next.mode === 'world') {
+            riverLayer ??= createRiverLayer(gl);
+            riverLayer?.set(seaRivers ? next.paths : [], unit);
             roadLayer ??= createRoadLayer(gl);
             roadLayer?.set(next.style === 'ink' ? [] : next.paths, unit);
             uniforms = null;
@@ -372,9 +379,11 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             }
         }
 
-        pathLayer.draw(view, w, h);
-
         const bindLift = world ? (prog: Program) => world.bindLift(prog, LIFT_UNIT) : undefined;
+
+        if (world) riverLayer?.draw({ view, w, h, sea: world.texture(WORLD_TEXTURES.sea), seed: scene.seed % 97, time, anim, bindLift });
+
+        pathLayer.draw(view, w, h);
 
         if (world) roadLayer?.draw({ view, w, h, texture: world.texture(WORLD_TEXTURES.road), seed: scene.seed % 97, bindLift });
 
@@ -471,6 +480,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.deleteProgram(stampProg.program);
         pathLayer.dispose();
         roadLayer?.dispose();
+        riverLayer?.dispose();
     }
 
     return {

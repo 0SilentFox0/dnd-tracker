@@ -12,6 +12,8 @@ const MIN_GAP = 4;
 
 const RIVER_MATERIAL = 'lake';
 
+const RIVER_GROWTH = 2.2;
+
 function rasterizeRiver(api: TerrainEditorApi, path: TerrainPath) {
     const index = api.ensureMaterial(RIVER_MATERIAL);
 
@@ -111,7 +113,11 @@ export function createPathTool({ kind, width, draft, style }: PathToolOptions): 
 
             const w = widthNow(api);
 
-            const path: TerrainPath = { kind, pts: smoothStroke(raw, w), w };
+            const smooth = smoothStroke(raw, w);
+
+            const path: TerrainPath = { kind, pts: smooth, w };
+
+            if (kind === 'river') path.ws = smooth.map((_, i) => w * (1 + (RIVER_GROWTH - 1) * (i / (smooth.length - 1))));
 
             if (kind === 'road' && style) path.style = style();
 

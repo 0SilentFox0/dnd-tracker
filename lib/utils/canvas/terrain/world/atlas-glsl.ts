@@ -1,11 +1,17 @@
-// Needs the including shader's noise, tex2/tex2a, ring, lum helpers and uTime/uAnim/tSea/uHeight/uShade/uRelief uniforms.
-export const GLSL_ATLAS = `
+export const GLSL_SEA_HELPERS = `
+float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+vec3 tex2(sampler2D t,vec2 px,float s){vec3 a=texture(t,px/s).rgb;vec3 b=texture(t,mat2(.8,-.6,.6,.8)*px/(s*.53)+.37).rgb;return mix(a,b,.45);}`;
+
+export const GLSL_ATLAS_GRADE = `
 vec3 atlasGrade(vec3 c){
  float l=lum(c);
  c=mix(vec3(l),c,1.-GRADE_DESAT);
  c+=vec3(1.,.8,.45)*GRADE_WARM*smoothstep(.15,.5,l)*(1.-smoothstep(.55,.9,l));
  return c*(1.-GRADE_LIFT)+GRADE_LIFT;
-}
+}`;
+
+// One sea look for the world pass and the river layer; needs SEA_HELPERS, ring and the uTime/uAnim/tSea uniforms.
+export const GLSL_ATLAS_WATER = `
 vec3 atlasWater(vec2 px,float w,float wm,float dpx,float shadow,float calm,float icF,float cuF,float lgF){
  float sl=lum(tex2(tSea,px,300.));
  float shallow=pow(smoothstep(.0,.7,w),1.4);
@@ -19,7 +25,12 @@ vec3 atlasWater(vec2 px,float w,float wm,float dpx,float shadow,float calm,float
  water=mix(water,PAL_SEA_SHALLOW*1.25,lgF*.7);
  water=mix(water,PAL_SNOW,(1.-smoothstep(1.,6.,dpx))*.55*.35);
  return water*(1.-shadow*.3);
-}
+}`;
+
+// Needs the including shader's noise, tex2/tex2a, ring, lum helpers and uTime/uAnim/tSea/uHeight/uShade/uRelief uniforms.
+export const GLSL_ATLAS = `
+${GLSL_ATLAS_GRADE}
+${GLSL_ATLAS_WATER}
 vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float mo,float inner){
  float lg=lum(tex2a(0.,px,210.)),ld=lum(tex2a(2.,px,240.)),lw=lum(tex2a(5.,px,200.));
  float dryM=max(max(des,sav),max(stp,bad)),wetM=max(jun,swp);

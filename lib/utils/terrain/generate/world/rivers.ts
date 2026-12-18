@@ -143,6 +143,40 @@ export interface River {
     cells: number[];
 }
 
+/** Upstream cell count per cell (itself included); `fill` strictly rises away from the sea, so a descending sweep visits sources first. */
+export function flowAccumulation(hydro: Hydrology): Float32Array {
+    const n = hydro.fill.length;
+
+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => hydro.fill[b] - hydro.fill[a]);
+
+    const flow = new Float32Array(n).fill(1);
+
+    for (const i of order) {
+        const to = hydro.dir[i];
+
+        if (to >= 0) flow[to] += flow[i];
+    }
+
+    return flow;
+}
+
+const MOUTH_WIDTH = 1.5;
+
+/** Full width per river cell: `riverW · (1 + 2·sqrt(t))`, t = flow gained since the source over the total gain; never narrows, mouth ×1.5. */
+export function riverWidthsOf(cells: readonly number[], flow: Float32Array, riverW: number): number[] {
+    const first = flow[cells[0]];
+
+    const span = Math.max(1, flow[cells[cells.length - 1]] - first);
+
+    let run = 0;
+
+    const out = cells.map((c) => (run = Math.max(run, riverW * (1 + 2 * Math.sqrt(Math.max(0, flow[c] - first) / span)))));
+
+    out[out.length - 1] *= MOUTH_WIDTH;
+
+    return out;
+}
+
 export function traceRivers(
     hydro: Hydrology,
     heights: Float32Array,

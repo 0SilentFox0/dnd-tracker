@@ -33,13 +33,16 @@ const stampSchema = z.object({
     hue: coord.optional(),
 });
 
-const pathSchema = z.object({
-    kind: z.enum(['river', 'road', 'wall']),
-    pts: z.array(point).min(2).max(5000),
-    w: z.number().finite().positive(),
-    material: materialId.optional(),
-    style: z.enum(['tract', 'trail']).optional(),
-});
+const pathSchema = z
+    .object({
+        kind: z.enum(['river', 'road', 'wall']),
+        pts: z.array(point).min(2).max(5000),
+        w: z.number().finite().positive(),
+        ws: z.array(z.number().finite().positive()).max(5000).optional(),
+        material: materialId.optional(),
+        style: z.enum(['tract', 'trail']).optional(),
+    })
+    .refine((p) => !p.ws || p.ws.length === p.pts.length, { path: ['ws'], message: 'ws must match pts' });
 
 const labelSchema = z.object({
     text: z.string().min(1).max(200),

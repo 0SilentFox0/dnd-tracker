@@ -25,6 +25,8 @@ export interface TerrainPath {
     kind: 'river' | 'road' | 'wall';
     pts: [number, number][];
     w: number;
+    /** Rivers: full width per vertex (scene units), growing downstream; absent = tapered from `w`. */
+    ws?: number[];
     material?: MaterialId;
     /** World roads: a textured track or a dashed trail (default tract). */
     style?: 'tract' | 'trail';

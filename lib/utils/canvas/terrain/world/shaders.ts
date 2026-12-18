@@ -1,5 +1,5 @@
 import { atlasDefines } from '@/lib/constants/terrain/atlas';
-import { GLSL_ATLAS } from '@/lib/utils/canvas/terrain/world/atlas-glsl';
+import { GLSL_ATLAS, GLSL_SEA_HELPERS } from '@/lib/utils/canvas/terrain/world/atlas-glsl';
 import { GLSL_CANOPY } from '@/lib/utils/canvas/terrain/world/canopy-glsl';
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
 import { GLSL_LIFT_GROUND } from '@/lib/utils/canvas/terrain/world/lift-glsl';
@@ -74,11 +74,10 @@ uniform float uSeed;
 uniform float uPxScale;${VIEW}${GLSL_NOISE}
 float field(vec2 uv,vec2 px){float a=texture(uFields,uv).r,b=texture(uFields,uv).g;
  return mix(a,b,.55)+(fbm(px/110.+uSeed)-.5)*.55+(fbm(px/23.+uSeed*1.7)-.5)*.16;}
-vec3 tex2(sampler2D t,vec2 px,float s){vec3 a=texture(t,px/s).rgb;vec3 b=texture(t,mat2(.8,-.6,.6,.8)*px/(s*.53)+.37).rgb;return mix(a,b,.45);}
+${GLSL_SEA_HELPERS}
 vec3 tex2a(float L,vec2 px,float s){vec3 a=texture(uGround,vec3(px/s,L)).rgb;vec3 b=texture(uGround,vec3(mat2(.8,-.6,.6,.8)*px/(s*.53)+.37,L)).rgb;return mix(a,b,.45);}
 float bio(float c,vec2 px,float sc,float off){return smoothstep(.42,.58,c+(fbm(px/sc+off)-.5)*.35);}
 vec3 cellv(vec2 px,float s,float k){vec2 c=floor(px/s);vec2 jp=c*s+s*.5+(vec2(h(c+k),h(c+k+3.1))-.5)*s*.6;return vec3(px-jp,h(c+k+7.));}
-float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 vec2 vor(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float d=length(g+vec2(h(i+g),h(i+g+17.3))-f);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return vec2(d1,d2);}
 ${GLSL_RING}${GLSL_CANOPY}${GLSL_LIFT_GROUND}${GLSL_ATLAS}
 void main(){

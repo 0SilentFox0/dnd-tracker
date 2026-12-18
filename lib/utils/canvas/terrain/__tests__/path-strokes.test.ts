@@ -82,6 +82,16 @@ describe('world path mesh', () => {
         expect(buildPathMesh([line('tract')], 'ink', { world: true, unit: 1 }).count).toBeGreaterThan(0);
     });
 
+    it('uses per-vertex widths ws, and skips rivers when the water layer draws them', () => {
+        const wide: TerrainPath = { ...river, ws: [2, 6] };
+
+        const { data } = buildPathMesh([wide], 'color', { world: true, unit: 0 });
+
+        expect(halfWidthNear(data, 5)).toBeCloseTo(1, 0);
+        expect(halfWidthNear(data, 195)).toBeCloseTo(3, 0);
+        expect(buildPathMesh([wide], 'color', { world: true, unit: 0, rivers: false }).count).toBe(0);
+    });
+
     it('draws trails as dashes (about 2.5 widths long, 1.5 apart) with a halo in colour', () => {
         const color = buildPathMesh([line('trail')], 'color', { world: true, unit: 1 });
 

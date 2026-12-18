@@ -144,6 +144,12 @@ describe('river tool in a world scene', () => {
         drag(hook as never, [[5, 50], [30, 50], [60, 50], [95, 50]]);
 
         expect(hook.result.current.sceneDraft.paths).toHaveLength(1);
+
+        const { pts, w, ws } = hook.result.current.sceneDraft.paths[0];
+
+        expect(ws).toHaveLength(pts.length);
+        expect(ws?.[0]).toBeCloseTo(w);
+        expect(ws?.[ws.length - 1]).toBeCloseTo(w * 2.2);
         expect(hook.result.current.dirtyMasks.size).toBe(0);
         expect(masks.data.every((m) => m.every((v) => v === 0))).toBe(true);
     });

@@ -2,6 +2,7 @@ import { TERRAIN_MATERIALS } from '@/lib/constants/terrain';
 import type { Program } from '@/lib/utils/canvas/terrain/gl';
 import { hexToRgb } from '@/lib/utils/terrain/color';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
+import { riverWidths } from '@/lib/utils/terrain/paths/widths';
 import type { TerrainPath, TerrainStyle } from '@/types/terrain';
 
 export const PATH_STRIDE = 6;
@@ -86,6 +87,8 @@ export interface PathMeshOptions {
     world?: boolean;
     /** Scene units per reference pixel (bank lines are 1 ref-px). */
     unit?: number;
+    /** False when rivers are drawn by the water layer instead. */
+    rivers?: boolean;
 }
 
 const WORLD_WATER: Rgb = [0.33 * 0.85, 0.58 * 0.85, 0.64 * 0.85];
@@ -102,25 +105,11 @@ const WORLD_COLORS = {
     },
 };
 
-const TAPER_START = 0.35;
-
 const TRAIL_DASH = 2.5;
 
 const TRAIL_GAP = 1.5;
 
 const HALO = 1.6;
-
-function arcFractions(line: readonly [number, number][]): number[] {
-    const acc = [0];
-
-    for (let i = 1; i < line.length; i++) {
-        acc.push(acc[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
-    }
-
-    const total = acc[acc.length - 1] || 1;
-
-    return acc.map((d) => d / total);
-}
 
 function pushDashed(out: number[], line: readonly [number, number][], half: number, rgb: Rgb, haloHalf = half, alpha = 1): void {
     const dash = half * 2 * TRAIL_DASH;
@@ -173,7 +162,8 @@ function pushDashed(out: number[], line: readonly [number, number][], half: numb
 function buildWorldMesh(
     paths: readonly TerrainPath[],
     style: TerrainStyle,
-    unit: number
+    unit: number,
+    rivers: boolean
 ): { data: Float32Array; count: number } {
     const out: number[] = [];
 
@@ -187,7 +177,7 @@ function buildWorldMesh(
         const bank = unit * (style === 'ink' ? 1.4 : 1);
 
         for (const path of paths) {
-            if (path.kind !== kind || path.pts.length < 2 || !(path.w > 0)) continue;
+            if (path.kind !== kind || path.pts.length < 2 || !(path.w > 0) || (kind === 'river' && !rivers)) continue;
 
             const line = catmullRom(path.pts, SEGMENTS);
 
@@ -201,9 +191,9 @@ function buildWorldMesh(
 
             if (kind === 'road' && style === 'color') continue;
 
-            const frac = arcFractions(line);
+            const widths = kind === 'river' ? riverWidths(path, line) : null;
 
-            const half = (i: number) => (path.w / 2) * (kind === 'river' ? TAPER_START + (1 - TAPER_START) * frac[i] : 1);
+            const half = (i: number) => (widths ? widths[i] : path.w) / 2;
 
             for (let i = 1; i < line.length; i++) {
                 pushQuad(casings, line[i - 1], line[i], half(i - 1) + bank, half(i) + bank, colors.casing);
@@ -227,7 +217,7 @@ export function buildPathMesh(
     style: TerrainStyle,
     options: PathMeshOptions = {}
 ): { data: Float32Array; count: number } {
-    if (options.world) return buildWorldMesh(paths, style, options.unit ?? 1);
+    if (options.world) return buildWorldMesh(paths, style, options.unit ?? 1, options.rivers ?? true);
 
     const casings: number[] = [];
 

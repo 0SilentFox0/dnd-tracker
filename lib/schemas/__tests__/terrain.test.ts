@@ -70,3 +70,16 @@ describe('stampLook', () => {
         expect(ok({ ...emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass'), stampLook: 'painted' })).toBe(false);
     });
 });
+
+describe('river widths', () => {
+    const withPath = (ws?: number[]) => ({
+        ...world(),
+        paths: [{ kind: 'river', pts: [[0, 0], [10, 10], [20, 10]], w: 4, ws }],
+    });
+
+    it('accepts ws of the same length as pts and rejects a mismatch', () => {
+        expect(ok(withPath())).toBe(true);
+        expect(ok(withPath([2, 3, 4]))).toBe(true);
+        expect(ok(withPath([2, 3]))).toBe(false);
+    });
+});

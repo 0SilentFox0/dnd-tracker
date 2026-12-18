@@ -45,4 +45,27 @@ describe('world rivers', () => {
 
         expect(d.rivers.length).toBeLessThanOrEqual(3);
     });
+
+    it('river widths never narrow downstream and at least double on long rivers', () => {
+        let long = 0;
+
+        for (let seed = 1; seed <= 8; seed++) {
+            const d = generateWorldDetail({ seed, size: { w: 600, h: 400 }, style: 'color', params: undefined });
+
+            d.scene.paths.forEach((path) => {
+                const ws = path.ws as number[];
+
+                expect(ws).toHaveLength(path.pts.length);
+
+                for (let i = 1; i < ws.length; i++) expect(ws[i]).toBeGreaterThanOrEqual(ws[i - 1]);
+
+                if (ws.length >= 20) {
+                    long++;
+                    expect(ws[ws.length - 1]).toBeGreaterThanOrEqual(ws[0] * 2);
+                }
+            });
+        }
+
+        expect(long).toBeGreaterThan(0);
+    });
 });

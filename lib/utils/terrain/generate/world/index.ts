@@ -5,7 +5,7 @@ import { classifyLand } from '@/lib/utils/terrain/generate/world/biomes';
 import { generateClimate } from '@/lib/utils/terrain/generate/world/climate';
 import { fbm, generateHeights, type Grid, SEA_LEVEL, valueNoise } from '@/lib/utils/terrain/generate/world/heightmap';
 import { randomWorldParams, type WorldParams } from '@/lib/utils/terrain/generate/world/params';
-import { type Hydrology, priorityFlood, type River, traceRivers } from '@/lib/utils/terrain/generate/world/rivers';
+import { flowAccumulation, type Hydrology, priorityFlood, type River, riverWidthsOf, traceRivers } from '@/lib/utils/terrain/generate/world/rivers';
 import { placeWorldStamps } from '@/lib/utils/terrain/generate/world/stamps';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { rasterizePath } from '@/lib/utils/terrain/paths/rasterize';
@@ -222,6 +222,8 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
 
     const paths: TerrainPath[] = [];
 
+    const flow = flowAccumulation(hydrology);
+
     for (const river of rivers) {
         const cells = river.cells.map((c): [number, number] => [c % grid.w, Math.floor(c / grid.w)]);
 
@@ -236,6 +238,7 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
             kind: 'river',
             pts: cells.map(([cx, cy]) => [((cx + 0.5) / grid.w) * size.w, ((cy + 0.5) / grid.h) * size.h]),
             w: (riverW / masks.w) * size.w,
+            ws: riverWidthsOf(river.cells, flow, (riverW / masks.w) * size.w),
         });
     }
 

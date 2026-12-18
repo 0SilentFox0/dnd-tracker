@@ -5,10 +5,10 @@ import type { TerrainPath } from '@/types/terrain';
 
 const STRIDE = 5;
 
-const SEGMENTS = 6;
+export const SEGMENTS = 6;
 
-/** The quad reaches past the road edge so the wobble and the shadow have room. */
-const REACH = 1.4;
+/** The quad reaches past the stroke edge so the wobble and the shadow have room. */
+export const STRIP_REACH = 1.4;
 
 const TEX_UNIT = 1;
 
@@ -55,17 +55,18 @@ void main(){
   o=vec4(col*body,body+shadow*(1.-body));
 }`;
 
-/** Triangle list of (x, y, across, along, seed) for road strokes; shared joins so soft edges never double-blend. */
-export function buildRoadMesh(paths: readonly TerrainPath[]): { data: Float32Array; count: number } {
+export interface Strip {
+    line: readonly [number, number][];
+    /** Full width at every vertex of `line`. */
+    widths: readonly number[];
+    seed: number;
+}
+
+/** Triangle list of (x, y, across, along, seed) for strokes; shared joins so soft edges never double-blend. */
+export function buildStripMesh(strips: readonly Strip[]): { data: Float32Array; count: number } {
     const out: number[] = [];
 
-    paths.forEach((path, index) => {
-        if (path.kind !== 'road' || (path.style ?? 'tract') !== 'tract' || path.pts.length < 2 || !(path.w > 0)) return;
-
-        const line = catmullRom(path.pts, SEGMENTS);
-
-        const half = (path.w / 2) * REACH;
-
+    for (const { line, widths, seed } of strips) {
         const sides: number[][] = [];
 
         let s = 0;
@@ -85,9 +86,9 @@ export function buildRoadMesh(paths: readonly TerrainPath[]): { data: Float32Arr
 
             const [px, py] = line[i];
 
-            const seed = (index % 7) / 7;
+            const half = (widths[i] / 2) * STRIP_REACH;
 
-            sides.push([px + nx * half, py + ny * half, -REACH, s, seed, px - nx * half, py - ny * half, REACH]);
+            sides.push([px + nx * half, py + ny * half, -STRIP_REACH, s, seed, px - nx * half, py - ny * half, STRIP_REACH]);
         }
 
         for (let i = 1; i < sides.length; i++) {
@@ -100,11 +101,25 @@ export function buildRoadMesh(paths: readonly TerrainPath[]): { data: Float32Arr
 
             out.push(...v(p, 0), ...v(p, 1), ...v(q, 0), ...v(q, 0), ...v(p, 1), ...v(q, 1));
         }
-    });
+    }
 
     const data = new Float32Array(out);
 
     return { data, count: data.length / STRIDE };
+}
+
+export function buildRoadMesh(paths: readonly TerrainPath[]): { data: Float32Array; count: number } {
+    const strips: Strip[] = [];
+
+    paths.forEach((path, index) => {
+        if (path.kind !== 'road' || (path.style ?? 'tract') !== 'tract' || path.pts.length < 2 || !(path.w > 0)) return;
+
+        const line = catmullRom(path.pts, SEGMENTS);
+
+        strips.push({ line, widths: line.map(() => path.w), seed: (index % 7) / 7 });
+    });
+
+    return buildStripMesh(strips);
 }
 
 export interface RoadLayer {
