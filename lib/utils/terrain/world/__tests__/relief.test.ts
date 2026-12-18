@@ -80,7 +80,7 @@ describe('atlasDefines', () => {
 
         expect(d).toContain(`#define RELIEF_SPINE_POW ${RELIEF.spinePow}`);
         expect(d).toContain('#define ATLAS_LIGHT vec3(-0.55,-0.83,0.9)');
-        expect(d).toContain('#define PAL_SEA_DEEP vec3(0.2,0.37,0.43)');
+        expect(d).toContain('#define PAL_SEA_DEEP vec3(0.08,0.15,0.19)');
     });
 });
 

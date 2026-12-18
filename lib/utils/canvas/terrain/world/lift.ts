@@ -1,9 +1,9 @@
-import { RELIEF } from '@/lib/constants/terrain/atlas';
 import { stampLookOf } from '@/lib/constants/terrain/world-channels';
 import { bindUnit, type Program } from '@/lib/utils/canvas/terrain/gl';
 import type { TerrainScene } from '@/types/terrain';
 
-export const DEFAULT_LIFT = RELIEF.liftK;
+// Lifted mountains hang over the sea; kept off until the oblique look is reworked (RELIEF.liftK holds the tuned strength).
+export const DEFAULT_LIFT = 0;
 
 /** Oblique relief applies to the painted atlas look of world maps only. */
 export const liftOf = (scene: Pick<TerrainScene, 'mode' | 'stampLook'>): number =>

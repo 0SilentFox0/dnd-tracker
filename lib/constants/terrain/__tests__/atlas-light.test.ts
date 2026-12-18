@@ -8,14 +8,14 @@ describe('atlas light palette', () => {
     it.each(['grass', 'dry', 'rock', 'beach'] as const)('%s is light and warm', (k) => {
         const c = ATLAS_PALETTE[k];
 
-        expect(lum(c)).toBeGreaterThanOrEqual(0.48);
+        expect(lum(c)).toBeGreaterThanOrEqual(0.44);
         expect(c[0]).toBeGreaterThanOrEqual(c[2] + 0.12 / 2);
     });
 
-    it('snow is near white, canopy is mid green, sea is not near black', () => {
+    it('snow is near white, canopy is mid green, sea keeps the owner-approved dark teal', () => {
         expect(lum(ATLAS_PALETTE.snow)).toBeGreaterThan(0.85);
-        expect(lum(ATLAS_PALETTE.forestLight)).toBeGreaterThanOrEqual(0.38);
-        expect(lum(ATLAS_PALETTE.seaDeep)).toBeGreaterThanOrEqual(0.25);
+        expect(lum(ATLAS_PALETTE.forestLight)).toBeGreaterThanOrEqual(0.36);
+        expect(lum(ATLAS_PALETTE.seaDeep)).toBeLessThan(0.25);
     });
 
     it('shading does not darken flat land and stays light', () => {

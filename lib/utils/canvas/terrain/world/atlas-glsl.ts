@@ -14,7 +14,7 @@ vec3 atlasGrade(vec3 c){
 export const GLSL_ATLAS_WATER = `
 vec3 atlasWater(vec2 px,float w,float wm,float dpx,float shadow,float calm,float icF,float cuF,float lgF){
  float sl=lum(tex2(tSea,px,300.));
- float shallow=pow(smoothstep(.0,.7,clamp(w+(fbm(px/380.+7.)-.5)*.55,0.,1.)),1.4);
+ float shallow=pow(smoothstep(.0,.7,w),1.4);
  vec3 water=mix(PAL_SEA_DEEP,PAL_SEA_SHALLOW,shallow);
  water*=mix(1.,.6+.8*sl,.6);
  float ph=fract(uTime*.12),waves=0.;
@@ -81,7 +81,7 @@ vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,f
  }
  vec3 col=mix(atlasWater(px,w,wm,dpx,shadow,calm,icF,cuF,lgF),atlasLand(px,ht,sd,f,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,mo,inner),land);
  col*=1.-SHADE_EDGE*land*(1.-smoothstep(.5,3.,dpx));
- col*=1.-SHADE_VIGNETTE*smoothstep(.3,.8,length(vUv-.5));
+ col*=1.-mix(.3,SHADE_VIGNETTE,land)*smoothstep(.3,.8,length(vUv-.5));
  col=mix(col,PAL_SNOW,GRADE_HAZE*smoothstep(.9,1.5,ht)*land);
  return atlasGrade(col);
 }`;
