@@ -31,13 +31,13 @@ export function generateClimate(p: WorldParams, grid: Grid, heights: Float32Arra
             const h = heights[i];
 
             if (h < SEA_LEVEL) m = Math.min(1, m + 0.06);
-            else m = Math.max(0, m - 0.012 - Math.max(0, h - prev) * 6);
+            else m = Math.max(0, m - 0.004 - Math.max(0, h - prev) * 3);
 
             prev = h;
 
             const n = fbm(noise, (gx / grid.w) * 5, (gy / grid.h) * 5, 3, 0.5);
 
-            moisture[i] = clamp(m * 0.75 + (n - 0.5) * 0.5 + 0.15 * (1 - lat * 1.5), 0, 1);
+            moisture[i] = clamp(m * 0.85 + (n - 0.5) * 0.5 + 0.15 * (1 - lat * 1.5) + 0.1, 0, 1);
             temperature[i] = clamp(1 - lat * 1.7 + (n - 0.5) * 0.15 - Math.max(0, h - SEA_LEVEL) * 0.9, 0, 1);
         }
     }

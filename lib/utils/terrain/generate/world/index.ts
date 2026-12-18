@@ -181,7 +181,7 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
 
             const ridge = 1 - Math.abs(fbm(ridgeNoise, u * 7 * worldScale + 40, v * 7 * worldScale + 11, 4, 0.5) - 0.5) * 2;
 
-            const ridgeMount = 255 * smooth(SEA_LEVEL + 0.08, SEA_LEVEL + 0.18, h) * smooth(0.62, 0.8, ridge);
+            const ridgeMount = 255 * smooth(SEA_LEVEL + 0.08, SEA_LEVEL + 0.18, h) * smooth(0.92, 0.98, ridge);
 
             write(px, 'mount', Math.round(Math.max(read(px, 'mount'), ridgeMount)));
 

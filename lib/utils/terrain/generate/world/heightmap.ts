@@ -205,7 +205,7 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number, worldS
 
             const warpedEdge = Math.min(nx, ny, 1 - nx, 1 - ny) + (edgeNoise(nx * 9 + 30, ny * 9 + 30) - 0.5) * 0.02;
 
-            h = Math.min(h, SEA_LEVEL - 0.1 + clamp(warpedEdge / 0.03, 0, 1) * 0.25);
+            h = Math.min(h, SEA_LEVEL - 0.1 + clamp(warpedEdge / 0.03, 0, 1) * 0.6);
 
             heights[gy * grid.w + gx] = clamp(h, 0, 1);
         }
