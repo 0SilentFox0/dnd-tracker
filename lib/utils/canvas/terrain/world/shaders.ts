@@ -1,3 +1,5 @@
+import { atlasDefines } from '@/lib/constants/terrain/atlas';
+import { GLSL_ATLAS } from '@/lib/utils/canvas/terrain/world/atlas-glsl';
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
 
 export const WORLD_VS = `#version 300 es
@@ -51,6 +53,7 @@ uniform float uAnim;`;
 
 export const WORLD_FS = `#version 300 es
 precision highp float;
+${atlasDefines()}
 out vec4 o;
 uniform sampler2D uFields;
 uniform sampler2D uBiomeA;
@@ -60,6 +63,10 @@ uniform sampler2D uWater;
 uniform sampler2D uBiomeC;
 uniform sampler2D tSea;
 uniform highp sampler2DArray uGround;
+uniform mediump sampler2D uHeight;
+uniform mediump sampler2D uShade;
+uniform float uLook;
+uniform float uRelief;
 uniform float uSeed;
 uniform float uPxScale;${VIEW}${GLSL_NOISE}
 float field(vec2 uv,vec2 px){float a=texture(uFields,uv).r,b=texture(uFields,uv).g;
@@ -70,7 +77,7 @@ float bio(float c,vec2 px,float sc,float off){return smoothstep(.42,.58,c+(fbm(p
 vec3 cellv(vec2 px,float s,float k){vec2 c=floor(px/s);vec2 jp=c*s+s*.5+(vec2(h(c+k),h(c+k+3.1))-.5)*s*.6;return vec3(px-jp,h(c+k+7.));}
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 vec2 vor(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float d=length(g+vec2(h(i+g),h(i+g+17.3))-f);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return vec2(d1,d2);}
-${GLSL_RING}
+${GLSL_RING}${GLSL_ATLAS}
 void main(){
  vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;
  vec2 vUv=sp/uScene;
@@ -95,6 +102,7 @@ void main(){
  float calm=1.-max(dpF,icF);
  vec3 col;
  if(uStyle<.5){
+  if(uLook>.5){col=atlasColor(px,vUv,land,w,wm,dpx,f,shadow,calm,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,inner,icF,cuF,lgF);}else{
   vec3 sea=tex2(tSea,px,300.);float sl=lum(sea);
   vec3 deep=vec3(.13,.29,.42),shal=vec3(.33,.58,.64);
   float ft=uTime*(1.-.6*cuF),fz=1.+.5*cuF;float flow=fbm(px/(150.*fz)+vec2(ft*.035,ft*.02))+fbm(px/(70.*fz)-vec2(ft*.05,-ft*.03))*.5;
@@ -144,6 +152,7 @@ void main(){
   gr=mix(gr,vec3(1.,.42,.08)*1.3,hl*crack*pulse);
   col=mix(water,gr,land);
   col=mix(col,vec3(.16,.16,.11),(1.-smoothstep(.6,1.6,dpx)));
+  }
  }else{
   vec3 paper=vec3(.9,.83,.67)*(.9+.14*fbm(px/60.))*(.97+.05*n2);
   vec3 water=paper*vec3(.93,.92,.88);

@@ -1,0 +1,66 @@
+// Needs the including shader's noise, tex2/tex2a, ring, lum helpers and uTime/uAnim/tSea/uHeight/uShade/uRelief uniforms.
+export const GLSL_ATLAS = `
+vec3 atlasGrade(vec3 c){
+ float l=lum(c);
+ c=mix(vec3(l),c,1.-GRADE_DESAT);
+ c+=vec3(1.,.8,.45)*GRADE_WARM*smoothstep(.15,.5,l)*(1.-smoothstep(.55,.9,l));
+ return c*(1.-GRADE_LIFT)+GRADE_LIFT;
+}
+vec3 atlasWater(vec2 px,float w,float wm,float dpx,float shadow,float calm,float icF,float cuF,float lgF){
+ float sl=lum(tex2(tSea,px,300.));
+ float shallow=smoothstep(.10,.42,w);
+ vec3 water=mix(PAL_SEA_DEEP,PAL_SEA_SHALLOW,shallow);
+ water*=mix(1.,.6+.8*sl,.6);
+ float ph=fract(uTime*.12),waves=0.;
+ for(int i=0;i<4;i++){float k=float(i)+ph;float t=.48-k*.075;waves+=ring(wm,t,1.3)*(1.-k/4.)*smoothstep(0.,.35,k);}
+ water=mix(water,mix(PAL_SEA_SHALLOW,PAL_SNOW,.5),waves*.5*uAnim*calm);
+ water=mix(water,mix(PAL_SNOW,PAL_SEA_SHALLOW,.4),icF*.9);
+ water=mix(water,PAL_FOREST_DARK,cuF*.6);
+ water=mix(water,PAL_SEA_SHALLOW*1.25,lgF*.7);
+ water=mix(water,PAL_SNOW,(1.-smoothstep(1.,6.,dpx))*.55*.35);
+ return water*(1.-shadow*.3);
+}
+vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float inner){
+ float lg=lum(tex2a(0.,px,210.)),ld=lum(tex2a(2.,px,240.)),lw=lum(tex2a(5.,px,200.));
+ float dryM=max(max(des,sav),max(stp,bad)),wetM=max(jun,swp);
+ float tl=mix(mix(lg,lw,wetM),ld,dryM);
+ vec3 gr=mix(PAL_GRASS,PAL_FOREST_LIGHT,smoothstep(.4,.7,n)*.25);
+ gr=mix(gr,mix(PAL_DRY,PAL_GRASS,.3),sav*.88);
+ gr=mix(gr,PAL_DRY,stp*.85);
+ gr=mix(gr,PAL_FOREST_LIGHT,jun*.9);
+ gr=mix(gr,mix(PAL_FOREST_DARK,PAL_GRASS,.5),swp*.9);
+ gr=mix(gr,mix(PAL_DRY,PAL_BEACH,.5),des*.94);
+ gr=mix(gr,mix(PAL_DRY,PAL_ROCK,.5),bad*.9);
+ gr=mix(gr,PAL_ROCK*.7,ash*.9);
+ gr=mix(gr,PAL_ROCK*.6,vol*.9);
+ gr=mix(gr,mix(PAL_FOREST_DARK,PAL_SEA_SHALLOW,.4),gmo*.9);
+ gr=mix(gr,mix(PAL_ROCK,PAL_SNOW,.4),crs*.9);
+ gr=mix(gr,PAL_SNOW,snw*.85);
+ gr=mix(gr,mix(PAL_FOREST_LIGHT,PAL_FOREST_DARK,.5),fo*.5);
+ gr=mix(gr,PAL_BEACH,inner*.15*(1.-snw));
+ gr*=tl*.8+.5;
+ float slope=sd.a;
+ float rk=max(smoothstep(.35,.6,slope),smoothstep(.25,.35,ht)*(1.-smoothstep(.5,.58,f)));
+ float rl=lum(tex2a(17.,px,200.));
+ gr=mix(gr,PAL_ROCK*(.55+.9*rl),rk);
+ float snowLine=.75-.45*snw;
+ float snow=smoothstep(snowLine,snowLine+.08,ht)*(1.-smoothstep(.5,.75,slope));
+ gr=mix(gr,PAL_SNOW,snow);
+ gr=mix(gr,PAL_BEACH,(1.-smoothstep(.03,.06,ht))*(1.-rk)*(1.-snw));
+ float occ=clamp(.5-sd.b,0.,.5)*2.;
+ gr*=mix(.55,1.15,sd.r)*(1.-.45*(1.-sd.g))*(1.-.3*occ);
+ return gr;
+}
+vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,float shadow,float calm,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float inner,float icF,float cuF,float lgF){
+ vec4 sd=vec4(.67,1.,.5,0.);
+ float ht=.12;
+ if(uRelief>.5){
+  sd=texture(uShade,vUv);
+  vec4 t=floor(texture(uHeight,vUv)*255.+.5);
+  ht=(t.r*256.+t.g)/65535.*2.;
+ }
+ vec3 col=mix(atlasWater(px,w,wm,dpx,shadow,calm,icF,cuF,lgF),atlasLand(px,ht,sd,f,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,inner),land);
+ col=mix(col,PAL_COAST_INK,1.-smoothstep(.6,1.2,dpx));
+ col=mix(col,PAL_SNOW,GRADE_HAZE*smoothstep(.6,1.2,ht)*land);
+ return atlasGrade(col);
+}`;

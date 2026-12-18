@@ -1,4 +1,4 @@
-import { refScaleOf, WORLD_GROUND_LAYERS, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
+import { refScaleOf, stampLookOf, WORLD_GROUND_LAYERS, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import {
     bindUnit,
     createProgram,
@@ -76,6 +76,8 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
 
     let reliefWanted = false;
 
+    let reliefReady = false;
+
     let lastArgs: WorldDrawArgs | null = null;
 
     function setTextures(next: Map<string, TexImageSource>): void {
@@ -115,6 +117,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         relief.run({ fields: targets, scene: lastArgs.scene, seed: lastArgs.scene.seed });
         reliefDirty = false;
         reliefWanted = false;
+        reliefReady = true;
     }
 
     function settleRelief(): void {
@@ -172,6 +175,9 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
             baseProg.uniform('uPxScale'),
             Math.max(1, (a.view.zoom * Math.max(a.scene.size.w, a.scene.size.h)) / (WORLD_REF_EDGE * worldScaleOf(a.scene))),
         );
+
+        gl.uniform1f(baseProg.uniform('uLook'), stampLookOf(a.scene) === 'painted' ? 1 : 0);
+        gl.uniform1f(baseProg.uniform('uRelief'), relief && reliefReady ? 1 : 0);
 
         const seaUnit = SAMPLERS.length;
 

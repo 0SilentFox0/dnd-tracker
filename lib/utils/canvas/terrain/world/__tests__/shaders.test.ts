@@ -1,6 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { GLSL_ATLAS } from '../atlas-glsl';
 import { BLUR_FS, WORLD_FS, WORLD_FX_FS } from '../shaders';
+
+import { ATLAS_PALETTE } from '@/lib/constants/terrain/atlas';
 
 const samplers = (src: string) => src.match(/uniform (highp )?sampler\w+/g)?.length ?? 0;
 
@@ -49,5 +54,50 @@ describe('world shaders', () => {
     it('BLUR_FS is parametrised by sigma and direction', () => {
         expect(BLUR_FS).toContain('uSigma');
         expect(BLUR_FS).toContain('uDir');
+    });
+});
+
+describe('world shaders atlas look', () => {
+    const body = (): string => {
+        const a = WORLD_FS.indexOf('if(uLook>.5){');
+
+        const start = WORLD_FS.indexOf('}else{', a) + '}else{\n'.length;
+
+        return WORLD_FS.slice(start, WORLD_FS.indexOf('\n  }\n }else{\n  vec3 paper'));
+    };
+
+    it('WORLD_FS branches on uLook into atlasColor', () => {
+        expect(WORLD_FS).toContain('uniform float uLook');
+        expect(WORLD_FS).toContain('atlasColor(');
+        expect(WORLD_FS).toContain('uniform float uRelief');
+        expect(WORLD_FS).toContain('#define PAL_SEA_DEEP');
+    });
+
+    it('keeps the schematic colour branch byte-identical to the pre-atlas shader', () => {
+        const fixture = readFileSync(join(__dirname, 'fixtures/schematic-colour-branch.glsl'), 'utf8');
+
+        expect(body()).toBe(fixture.replace(/\n$/, ''));
+    });
+
+    it('keeps the atlas samplers outside the legacy sampler count', () => {
+        expect(WORLD_FS).toContain('uniform mediump sampler2D uHeight');
+        expect(WORLD_FS).toContain('uniform mediump sampler2D uShade');
+    });
+
+    it('GLSL_ATLAS defines the three entry points', () => {
+        for (const fn of ['vec3 atlasLand(', 'vec3 atlasWater(', 'vec3 atlasGrade(']) expect(GLSL_ATLAS).toContain(fn);
+    });
+
+    it('GLSL_ATLAS carries no palette literals', () => {
+        const nums = (v: readonly number[]): string[] => [v.map((n) => n.toString()).join(','), v.map((n) => n.toString().replace(/^0\./, '.')).join(',')];
+
+        for (const v of Object.values(ATLAS_PALETTE)) for (const lit of nums(v)) expect(GLSL_ATLAS).not.toContain(lit);
+
+        expect(GLSL_ATLAS).toMatch(/PAL_SEA_DEEP/);
+        expect(GLSL_ATLAS).toMatch(/GRADE_HAZE/);
+    });
+
+    it('reads the relief only when it has been computed', () => {
+        expect(GLSL_ATLAS).toContain('uRelief>.5');
     });
 });
