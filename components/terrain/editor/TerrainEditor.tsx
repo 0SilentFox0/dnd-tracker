@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    useCallback,
     useEffect,
     useRef,
     useState,
@@ -22,21 +21,19 @@ import { Button } from '@/components/ui/button';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import { useConfirm } from '@/lib/hooks/common';
 import {
+    type CoreTerrainTool,
     MAX_TERRAIN_MATERIALS,
     type TerrainPoint,
     useEditorKeys,
     useTerrainBake,
     useTerrainEditor,
+    useTerrainRender,
     useTerrainSave,
     useTerrainViewport,
 } from '@/lib/hooks/terrain';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
-import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
-import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import { cellCoverage } from '@/lib/utils/terrain/mask/coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { Viewport } from '@/lib/utils/terrain/viewport';
 import type {
     TerrainMode,
     TerrainOwnerRef,
@@ -49,9 +46,9 @@ const MASK_LONGEST_EDGE = 1024;
 
 const SIZE_STEP = 1.2;
 
-const CORE_TOOLS = ['material', 'stamp', 'eraser'] as const;
+const CORE_TOOLS: readonly CoreTerrainTool[] = ['material', 'stamp', 'eraser'];
 
-const HOTKEYS = { material: 'B', stamp: 'S', eraser: 'E' } as const;
+const HOTKEYS: Record<CoreTerrainTool, string> = { material: 'B', stamp: 'S', eraser: 'E' };
 
 interface TerrainEditorProps {
     owner?: TerrainOwnerRef;
@@ -88,19 +85,11 @@ export function TerrainEditor({
 
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
-    const rendererRef = useRef<TerrainRenderer | null>(null);
-
-    const assets = useRef(createTerrainAssetCache());
-
     const ownerRef = useRef(owner ?? null);
-
-    const viewRef = useRef<Viewport | null>(null);
 
     const drawing = useRef(false);
 
-    const [renderer, setRenderer] = useState<TerrainRenderer | null>(null);
-
-    const [noWebgl, setNoWebgl] = useState(false);
+    const coreTools = mount?.coreTools ?? CORE_TOOLS;
 
     const [saveError, setSaveError] = useState(false);
 
@@ -112,23 +101,9 @@ export function TerrainEditor({
         return createMaskSet(w, h, Math.max(1, Math.ceil(initialScene.materials.length / 4)));
     });
 
-    const drawView = useCallback((view: Viewport) => {
-        viewRef.current = view;
-        rendererRef.current?.draw(view);
-    }, []);
-
-    const redraw = useCallback(
-        (scene: TerrainScene, dirty?: DirtyRect | null, full = true) => {
-            const renderer = rendererRef.current;
-
-            if (!renderer) return;
-
-            if (full) renderer.setScene(scene, new Map());
-
-            renderer.uploadMasks(masks, dirty);
-            renderer.draw(viewRef.current ?? { x: 0, y: 0, zoom: 1 });
-        },
-        [masks]
+    const { renderer, noWebgl, drawView, redraw, settle, syncScene } = useTerrainRender(
+        canvasRef,
+        masks
     );
 
     const editor = useTerrainEditor({
@@ -136,6 +111,10 @@ export function TerrainEditor({
         masks,
         mode,
         extraTools: mount?.extraTools,
+        initialTool:
+            mount?.initialTool ??
+            (coreTools.includes('material') ? 'material' : (coreTools[0] ?? mount?.extraTools?.[0]?.id)),
+        stampTypes: mount?.stampTypes,
         onMasksChanged: (dirty) => redraw(initialScene, dirty, false),
     });
 
@@ -157,6 +136,20 @@ export function TerrainEditor({
         up: (p: TerrainPoint) => {
             drawing.current = false;
             editor.pointer.up(p);
+            settle();
+        },
+    };
+
+    const history = {
+        canUndo: editor.canUndo,
+        canRedo: editor.canRedo,
+        undo: () => {
+            editor.undo();
+            settle();
+        },
+        redo: () => {
+            editor.redo();
+            settle();
         },
     };
 
@@ -164,40 +157,7 @@ export function TerrainEditor({
 
     const { bake, phase, retry } = useTerrainBake(owner ?? null);
 
-    // Created in an effect so StrictMode's mount/unmount/mount re-creates it on the same canvas.
-    useEffect(() => {
-        const canvas = canvasRef.current;
-
-        if (!canvas) return;
-
-        const cache = assets.current;
-
-        const created = createTerrainRenderer(canvas);
-
-        rendererRef.current = created;
-        setRenderer(created);
-        setNoWebgl(!created);
-
-        return () => {
-            created?.dispose();
-            rendererRef.current = null;
-            cache.textures.clear();
-        };
-    }, []);
-
-    useEffect(() => {
-        if (!renderer) return;
-
-        let cancelled = false;
-
-        void loadTerrainAssets(renderer, sceneDraft, assets.current, () => cancelled).then((done) => {
-            if (done) redraw(sceneDraft);
-        });
-
-        return () => {
-            cancelled = true;
-        };
-    }, [sceneDraft, renderer, redraw]);
+    useEffect(() => syncScene(sceneDraft), [sceneDraft, syncScene]);
 
     const { tool, setTool, brush, setBrush } = editor;
 
@@ -234,15 +194,15 @@ export function TerrainEditor({
             if ((e.metaKey || e.ctrlKey) && key === 'z') {
                 e.preventDefault();
 
-                if (e.shiftKey) editor.redo();
-                else editor.undo();
+                if (e.shiftKey) history.redo();
+                else history.undo();
 
                 return true;
             }
 
             if (e.metaKey || e.ctrlKey || e.altKey) return false;
 
-            const core = CORE_TOOLS.find((id) => HOTKEYS[id].toLowerCase() === key);
+            const core = coreTools.find((id) => HOTKEYS[id].toLowerCase() === key);
 
             const custom = mount?.extraTools?.find((def) => def.hotkey.toLowerCase() === key);
 
@@ -326,7 +286,7 @@ export function TerrainEditor({
         typeof node === 'function' ? node(editor.api) : node;
 
     const tools: ToolbarTool[] = [
-        ...CORE_TOOLS.map((id) => ({
+        ...coreTools.map((id) => ({
             id,
             icon: CORE_TOOL_ICONS[id],
             hotkey: HOTKEYS[id],
@@ -358,7 +318,7 @@ export function TerrainEditor({
                     tools={tools}
                     tool={tool}
                     onTool={setTool}
-                    history={editor}
+                    history={history}
                     extras={withApi(mount?.toolbarExtras)}
                 />
                 <div className="ml-auto flex items-center gap-2">
@@ -401,7 +361,7 @@ export function TerrainEditor({
             )}
             <div className="flex min-h-0 flex-1 gap-2 p-2">
                 <aside className="flex w-72 shrink-0 flex-col gap-2 overflow-y-auto bg-hud-panel p-3">
-                    {tool === 'material' && (
+                    {tool === 'material' && coreTools.includes('material') && (
                         <PanelSection title={t('palette.materials')} icon={<Palette className="size-5" />} defaultOpen>
                             <MaterialPalette
                                 mode={mode}
@@ -418,7 +378,7 @@ export function TerrainEditor({
                             {withApi(mount.panels)}
                         </PanelSection>
                     )}
-                    {CORE_TOOLS.some((id) => id === tool) && (
+                    {coreTools.some((id) => id === tool) && (
                         <PanelSection title={t('brush.title')} icon={<Brush className="size-5" />} defaultOpen>
                             <BrushOptions
                                 brush={brush}
@@ -429,6 +389,7 @@ export function TerrainEditor({
                                         ? {
                                               style: sceneDraft.style,
                                               type: editor.stampType,
+                                              types: mount?.stampTypes,
                                               onType: editor.setStampType,
                                           }
                                         : undefined
@@ -443,9 +404,9 @@ export function TerrainEditor({
                     pointer={pointer}
                     viewport={viewport}
                     cursor={
-                        CORE_TOOLS.some((id) => id === tool)
+                        coreTools.some((id) => id === tool)
                             ? { size: brush.size, dashed: tool === 'eraser' }
-                            : null
+                            : (mount?.extraTools?.find((def) => def.id === tool)?.cursor?.(editor.api) ?? null)
                     }
                     overlay={mount?.overlay?.(editor.api, { size })}
                 />

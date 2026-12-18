@@ -17,8 +17,10 @@ export {
     useTerrainEditor,
 } from './useTerrainEditor';
 export { useTerrainMasks } from './useTerrainMasks';
+export { useTerrainRender } from './useTerrainRender';
 export { useTerrainSave } from './useTerrainSave';
 export { useTerrainScene } from './useTerrainScene';
 export { type TerrainViewport, useTerrainViewport } from './useTerrainViewport';
 export { useWorldAnimMask, type WorldAnimMask } from './useWorldAnimMask';
+export { useWorldBrush, WORLD_BRUSH_REF_RADIUS, type WorldBrushState } from './useWorldBrush';
 export { useWorldTerrainFlow, type WorldTerrainFlowArgs } from './useWorldTerrainFlow';

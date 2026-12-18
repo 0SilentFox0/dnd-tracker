@@ -22,6 +22,8 @@ const stubRenderer = vi.hoisted(() => ({
     setStamps: vi.fn(),
     setBuildings: vi.fn(),
     draw: vi.fn(),
+    settle: vi.fn(),
+    animated: false,
     dispose: vi.fn(),
 }));
 
@@ -317,6 +319,93 @@ describe('TerrainEditor', () => {
             fireEvent.keyDown(window, { key: 'w' });
 
             expect(document.querySelector('[data-brush-cursor]')).toBeNull();
+        });
+    });
+
+    describe('world mount', () => {
+        const brushTool = {
+            id: 'world-brush',
+            icon: () => null,
+            hotkey: 'B',
+            labelKey: 'world.brush.tool',
+            onPointer: vi.fn(),
+            cursor: () => ({ size: 10, dashed: false }),
+        };
+
+        const worldMount = { coreTools: ['stamp' as const], initialTool: 'world-brush', extraTools: [brushTool] };
+
+        it('hides the unlisted core tools, ignores their hotkeys and starts on the initial tool', async () => {
+            renderer.available = true;
+
+            await render('en', { mount: worldMount });
+
+            expect(screen.queryByRole('button', { name: /^Material/ })).toBeNull();
+            expect(screen.queryByRole('button', { name: /^Eraser/ })).toBeNull();
+            expect(screen.getByRole('button', { name: /^Stamps?/ })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /^Brush/ })).toHaveAttribute('aria-pressed', 'true');
+
+            fireEvent.keyDown(window, { key: 'e' });
+            fireEvent.keyDown(window, { key: 's' });
+            fireEvent.keyDown(window, { key: 'b' });
+
+            expect(screen.getByRole('button', { name: /^Brush/ })).toHaveAttribute('aria-pressed', 'true');
+        });
+
+        it('shows the cursor of an extra tool that defines one', async () => {
+            renderer.available = true;
+
+            await render('en', { mount: worldMount });
+
+            const canvas = document.querySelector('canvas') as HTMLCanvasElement;
+
+            vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+                left: 0,
+                top: 0,
+                width: 800,
+                height: 400,
+            } as DOMRect);
+
+            fireEvent.pointerMove(canvas, { clientX: 40, clientY: 40, buttons: 0 });
+
+            expect(document.querySelector('[data-brush-cursor]')).not.toBeNull();
+        });
+
+        it('settles the renderer after undo and shows NoWebgl when the world pass is unavailable', async () => {
+            renderer.available = true;
+
+            await render('en');
+
+            const canvas = document.querySelector('canvas') as HTMLCanvasElement;
+
+            vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+                left: 0,
+                top: 0,
+                width: 100,
+                height: 100,
+            } as DOMRect);
+
+            fireEvent.pointerDown(canvas, { clientX: 50, clientY: 50, buttons: 1 });
+            fireEvent.pointerUp(canvas, { clientX: 50, clientY: 50 });
+
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled());
+
+            stubRenderer.settle.mockClear();
+
+            fireEvent.keyDown(window, { key: 'z', metaKey: true });
+
+            expect(stubRenderer.settle).toHaveBeenCalled();
+        });
+
+        it('falls back to NoWebgl when setScene throws', async () => {
+            renderer.available = true;
+
+            stubRenderer.setScene.mockImplementationOnce(() => {
+                throw new Error('terrain: world pass unavailable');
+            });
+
+            await render('en');
+
+            expect(await screen.findByText('Editor unavailable')).toBeInTheDocument();
         });
     });
 

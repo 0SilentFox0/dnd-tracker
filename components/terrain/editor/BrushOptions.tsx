@@ -15,7 +15,7 @@ interface BrushOptionsProps {
     brush: TerrainBrush;
     maxSize: number;
     onChange(patch: Partial<TerrainBrush>): void;
-    stamp?: { style: TerrainStyle; type: StampType; onType(type: StampType): void };
+    stamp?: { style: TerrainStyle; type: StampType; types?: readonly string[]; onType(type: StampType): void };
 }
 
 export function BrushOptions({ brush, maxSize, onChange, stamp }: BrushOptionsProps) {
@@ -49,7 +49,9 @@ export function BrushOptions({ brush, maxSize, onChange, stamp }: BrushOptionsPr
                     aria-label={t('stampType')}
                     value={stamp.type}
                     onValueChange={stamp.onType}
-                    options={Object.keys(STAMP_CATALOG[stamp.style]).map((type) => ({
+                    options={Object.keys(STAMP_CATALOG[stamp.style])
+                        .filter((type) => !stamp.types || stamp.types.includes(type))
+                        .map((type) => ({
                         value: type,
                         label: tStamps(`stamps.${type}`),
                     }))}

@@ -215,6 +215,32 @@
     },
     "replacePaint": {
       "description": "Painting starts on a blank map; on save the uploaded picture is replaced and deleted."
+    },
+    "brush": {
+      "tool": "Brush",
+      "erase": "Erase",
+      "size": "Size",
+      "density": "Density",
+      "brushes": "Brushes",
+      "style": {
+        "label": "Map style",
+        "color": "Color",
+        "ink": "Parchment"
+      },
+      "names": {
+        "land": "Land",
+        "sea": "Sea",
+        "forest": "Forest",
+        "mount": "Mountains",
+        "desert": "Desert",
+        "snow": "Snow",
+        "swamp": "Swamp",
+        "jungle": "Jungle",
+        "savanna": "Savanna",
+        "volcanic": "Volcanic land",
+        "blizzard": "Blizzard",
+        "hell": "Hell"
+      }
     }
   },
   "location": {

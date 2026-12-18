@@ -15,7 +15,7 @@ vi.mock('@/components/terrain/editor/TerrainEditor', () => ({
 }));
 
 describe('WorldTerrainEditor', () => {
-    it('offers only tools that visibly change the map (no label or fx until they render)', () => {
+    it('offers the channel brush, river and road (no label or fx until they render)', () => {
         const flow = {
             size: { w: 4096, h: 3072 },
             busy: false,
@@ -33,6 +33,6 @@ describe('WorldTerrainEditor', () => {
 
         render(<WorldTerrainEditor flow={flow as never} GenerateDialog={() => null} />);
 
-        expect(seen.tools.map((t) => t.id)).toEqual(['river', 'road']);
+        expect(seen.tools.map((t) => t.id)).toEqual(['world-brush', 'river', 'road']);
     });
 });

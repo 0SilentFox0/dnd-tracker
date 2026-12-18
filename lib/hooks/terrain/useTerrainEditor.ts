@@ -52,6 +52,8 @@ export interface TerrainToolDef {
         api: TerrainEditorApi,
     ) => void;
     onHover?: (point: TerrainPoint | null, api: TerrainEditorApi) => void;
+    /** Brush ring for this tool: radius in scene units; null hides it. */
+    cursor?: (api: TerrainEditorApi) => { size: number; dashed: boolean } | null;
 }
 
 export interface TerrainEditorApi {
@@ -87,6 +89,8 @@ interface Args {
     masks: MaskSet;
     mode: TerrainMode;
     extraTools?: TerrainToolDef[];
+    initialTool?: string;
+    stampTypes?: readonly string[];
     onMasksChanged?: (dirty?: DirtyRect | null) => void;
 }
 
@@ -112,6 +116,8 @@ export function useTerrainEditor({
     masks,
     mode,
     extraTools = [],
+    initialTool = 'material',
+    stampTypes,
     onMasksChanged,
 }: Args) {
     const [sceneDraft, setSceneState] = useState(scene);
@@ -126,7 +132,7 @@ export function useTerrainEditor({
 
     const [, bump] = useState(0);
 
-    const [tool, setTool] = useState<string>('material');
+    const [tool, setTool] = useState<string>(initialTool);
 
     const [brush, setBrush] = useState<TerrainBrush>({
         size: Math.max(4, Math.round(scene.size.w / 40)),
@@ -140,7 +146,8 @@ export function useTerrainEditor({
     );
 
     const [stampType, setStampType] = useState<StampType>(
-        () => Object.keys(STAMP_CATALOG[scene.style])[0] ?? ''
+        () =>
+            Object.keys(STAMP_CATALOG[scene.style]).find((type) => !stampTypes || stampTypes.includes(type)) ?? ''
     );
 
     const stroke = useRef<{

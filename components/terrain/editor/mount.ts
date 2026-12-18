@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { TerrainEditorApi, TerrainToolDef } from '@/lib/hooks/terrain';
+import type { CoreTerrainTool, TerrainEditorApi, TerrainToolDef } from '@/lib/hooks/terrain';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainArtRecord, TerrainOwnerRef, TerrainScene } from '@/types/terrain';
@@ -23,6 +23,8 @@ export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
  *   input from a fresh map version (the bake bumps `mapVersion`; query refetch is automatic).
  * - `overlay(api, view)` draws over the canvas (absolutely positioned, same box, `pointer-events: none`,
  *   re-rendered with the editor); `view.size` is the scene size, so an `<svg viewBox>` in scene units lines up.
+ * - `coreTools` limits the built-in tools (default all three); `initialTool` picks the first active tool;
+ *   `stampTypes` limits the stamp tool to those catalog types.
  * - `startDirty` enables Save before any edit (a generated scene that was never saved).
  * - `ensureOwner` creates the map on first save when the editor opens without `owner`.
  * - `onSaved` fires after each successful save, before the bake; `onClose` only after the bake.
@@ -32,6 +34,9 @@ export interface TerrainEditorMount {
     panels?: WithEditorApi;
     overlay?: (api: TerrainEditorApi, view: { size: { w: number; h: number } }) => ReactNode;
     extraTools?: TerrainToolDef[];
+    coreTools?: CoreTerrainTool[];
+    initialTool?: string;
+    stampTypes?: readonly string[];
     battleSave?: (input: TerrainSaveContext) => BattleMapSaveInput | undefined | Promise<BattleMapSaveInput | undefined>;
     ensureOwner?: () => Promise<TerrainOwnerRef>;
     startDirty?: boolean;

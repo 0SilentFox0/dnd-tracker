@@ -14,6 +14,7 @@ import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
 import { placeholderMapBlob } from '@/lib/utils/canvas/terrain/placeholder';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { emptyWorldScene, isWorldChannelScene, normalizeWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
 import { DEFAULT_NEW_WORLD_ASPECT, worldMaskSize, worldSceneSize } from '@/lib/utils/terrain/world-size';
 import type {
     GenerateRequest,
@@ -89,7 +90,9 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const ownerOf = (id: string): TerrainOwnerRef => ({ kind: 'world', campaignId, mapId: id });
 
     const blank = (): Session['scene'] =>
-        emptyScene(mode, size, 'color', randomSeed(), mode === 'location' ? 'grass' : 'ocean');
+        mode === 'world'
+            ? emptyWorldScene(size, 'color', randomSeed())
+            : emptyScene(mode, size, 'color', randomSeed(), 'grass');
 
     const confirmReplace = (description: string) =>
         confirm({
@@ -176,7 +179,10 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
                     const masks = await loadMaskSet(record.scene.masks, fetchMaskBlob);
 
                     if (masks) {
-                        begin(record.scene, masks);
+                        const scene = mode === 'world' ? normalizeWorldScene(record.scene) : record.scene;
+
+                        // a normalized (old-format) scene must not inherit masks of the old channel layout
+                        begin(scene, mode === 'world' && !isWorldChannelScene(record.scene) ? worldMaskSet(scene.size) : masks);
 
                         return;
                     }
@@ -187,7 +193,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
             const scene = blank();
 
-            begin(scene, createMaskSet(...maskDims(scene), 1));
+            begin(scene, mode === 'world' ? worldMaskSet(scene.size) : createMaskSet(...maskDims(scene), 1));
         } finally {
             setBusy(false);
         }
