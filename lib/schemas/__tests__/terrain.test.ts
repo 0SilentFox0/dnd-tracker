@@ -47,6 +47,8 @@ describe('terrainSceneSchema', () => {
 
     it('rejects size out of bounds', () => {
         expect(ok({ ...world(), size: { w: 0, h: 10 } })).toBe(false);
-        expect(ok({ ...world(), size: { w: 2049, h: 10 } })).toBe(false);
+        expect(ok({ ...world(), size: { w: 4097, h: 10 } })).toBe(false);
+        expect(ok({ ...world(), size: { w: 4096, h: 2731 } })).toBe(true);
+        expect(ok({ ...emptyScene('battle', { w: 4096, h: 4096 }, 'color', 1, 'grass'), battle: { cols: 256, rows: 256 } })).toBe(false);
     });
 });

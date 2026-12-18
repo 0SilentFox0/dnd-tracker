@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { WORLD_MAP_MAX_EDGE_PX } from '@/lib/constants/world';
+
 export const TERRAIN_LIMITS = {
     materials: 16,
     masks: 4,
@@ -7,6 +9,7 @@ export const TERRAIN_LIMITS = {
     paths: 2000,
     labels: 500,
     maskEdge: 2048,
+    sceneEdge: WORLD_MAP_MAX_EDGE_PX,
 } as const;
 
 const coord = z.number().finite();
@@ -15,7 +18,7 @@ const point = z.tuple([coord, coord]);
 
 const materialId = z.string().min(1).max(64);
 
-const edge = z.number().int().min(1).max(TERRAIN_LIMITS.maskEdge);
+const edge = z.number().int().min(1).max(TERRAIN_LIMITS.sceneEdge);
 
 const stampSchema = z.object({
     t: z.string().min(1).max(64),
@@ -120,6 +123,10 @@ export const terrainSceneSchema = z
         }
 
         if (scene.mode === 'battle') {
+            if (scene.size.w > TERRAIN_LIMITS.maskEdge || scene.size.h > TERRAIN_LIMITS.maskEdge) {
+                ctx.addIssue({ code: 'custom', path: ['size'], message: 'battle size too big' });
+            }
+
             if (!scene.battle) {
                 ctx.addIssue({
                     code: 'custom',
