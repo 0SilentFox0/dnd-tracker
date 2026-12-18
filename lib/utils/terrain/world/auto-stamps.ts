@@ -143,7 +143,7 @@ export function scatterAutoStamps(
 
                 const variant = Math.floor(v * 8);
 
-                if (painted && dead && sample) {
+                if (painted && !mount && dead && sample) {
                     const mx = (x / size.w) * w;
 
                     const my = (y / size.h) * h;
@@ -151,7 +151,7 @@ export function scatterAutoStamps(
                     const biome = sample(mx, my);
 
                     const pick: PickCtx = {
-                        kind: mount ? 'mount' : 'tree',
+                        kind: 'tree',
                         snow: at(snow, x, y),
                         dead: at(dead, x, y),
                         mount: m,
@@ -160,22 +160,10 @@ export function scatterAutoStamps(
                         jungle: biome.weights.jungle,
                         steppe: biome.weights.steppe,
                         desert: at(desert, x, y),
-                        dense: !mount && [[cell, 0], [0, cell], [cell, cell]].every(([dx, dy]) => at(mask, x + dx, y + dy) > 0.8) && m > 0.8,
+                        dense: [[cell, 0], [0, cell], [cell, cell]].every(([dx, dy]) => at(mask, x + dx, y + dy) > 0.8) && m > 0.8,
                     };
 
-                    if (mount) {
-                        const near = [cell * 2, -cell * 2].flatMap((d) => [at(mask, x + d, y), at(mask, x, y + d)]);
-
-                        // a range stands for ~3 mountain cells: thin out and skip two neighbours
-                        pick.rangeOk = near.every((n) => n > 0.5) && mulberry32((gx * 7919) ^ (gy * 104729) ^ seed)() < 0.3;
-                    }
-
                     const cat = pickPaintedCategory(pick, catalog);
-
-                    if (cat.endsWith('mountain-range')) {
-                        consumed.add(gy * nx + gx + 1);
-                        consumed.add((gy + 1) * nx + gx);
-                    }
 
                     if (cat.startsWith('wm-forest-clump')) {
                         [gx + 1, gx].forEach((cx) => consumed.add((gy + 1) * nx + cx));
@@ -183,11 +171,11 @@ export function scatterAutoStamps(
                     }
 
                     out.push({
-                        kind: mount ? 'mount' : 'tree',
+                        kind: 'tree',
                         v: Math.floor(v * 1000),
                         x,
                         y,
-                        s: mount ? 0.8 + m * 0.6 : 0.85 + m * 0.35,
+                        s: 0.85 + m * 0.35,
                         cat,
                         tint: biome.tint,
                         autumn: biome.grassy,

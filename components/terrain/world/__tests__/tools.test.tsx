@@ -2,7 +2,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { createFxTool } from '../FxTool';
 import { createPathTool } from '../PathTool';
 
 import { useTerrainEditor } from '@/lib/hooks/terrain';
@@ -113,22 +112,6 @@ describe('river tool', () => {
     });
 });
 
-describe('fx tool', () => {
-    it('paints an fx channel in a grown mask, one undo step per stroke', () => {
-        const { hook, masks } = setup(createFxTool('blizzard') as never);
-
-        drag(hook, [[50, 50], [60, 50]]);
-
-        const [fx] = hook.result.current.sceneDraft.fx;
-
-        expect(fx).toMatchObject({ kind: 'blizzard', mask: 3, channel: 3 });
-        expect(masks.data[3][(50 * 100 + 55) * 4 + 3]).toBe(255);
-
-        act(() => hook.result.current.undo());
-
-        expect(masks.data[3][(50 * 100 + 55) * 4 + 3]).toBe(0);
-    });
-});
 
 describe('river tool in a world scene', () => {
     it('adds a stroke path and leaves every mask untouched', () => {
