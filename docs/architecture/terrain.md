@@ -101,11 +101,11 @@
 - Пензель будівель (`BuildingTool`, `H`): клік — типова будівля, перетяг — розмір із прев'ю (`__preview__` без undo), одна undo-дія на відпускання; колізія → зсув ≤ 12 px, інакше підказка. `Q`/`W` і колесо над полотном обертають на 15°, `Alt` — без прив'язки (`E` — гумка, `R` — річка).
 - Генератор `generateLocation` (`lib/utils/terrain/generate/location/`): ріка/берег (аналітичний) → головні дороги за планом (radial/grid/crossroads/вздовж ріки) → вторинні й третинні → ділянки вздовж доріг (2 ряди) → будівлі за відстанню до центру (храм/зала на площі) → причали (лише з берегом) → стіна з брамами й `wall-tower` (town+). Кожна будівля проходить `collides` і межі сцени; просторовий індекс за bbox (`spatial.ts`) тримає столицю (≤ 1400 будівель) в ~0.1–0.4 с. Вулиці й стіни — `scene.paths` (`road` із матеріалом `cobble`/`road-dirt`, `wall`), ріка — і шлях, і маска.
 
-## Світ (частина 2)
+## Світ (план B)
 
 Монтується в редакторі світу: `useWorldTerrainFlow` (`lib/hooks/terrain/`) + `WorldTerrainEditor` (`components/terrain/world/`) через `TerrainEditorMount`; кнопки «Намалювати» / «Згенерувати» — у `NewWorldMapDialog` і `WorldMapSettings`. Flow узагальнений (`mapId?`, `parentMarkerId?`, підставний `generate` і діалог), щоб локації перевикористали його для вкладених карт.
 
-- **Матеріали** `lib/constants/terrain/materials/world.ts` (океан, мілководдя, озеро, суша, біоми, снігові/гірські/вулканічні); `grass/dirt/stone/water/deep-water` приходять із ядра. Палітра може мати >16, у сцені — максимум 16 (`ensureMaterial` → `-1`, палітра блокує нові з підказкою).
+- **Матеріали** `lib/constants/terrain/materials/world.ts` (океан, озеро, суша, `forest-floor`, `tundra`, `snow`, `swamp`; решту біомних матеріалів прибрано — світ малює канали `WORLD_CHANNELS`, а не палітру матеріалів; `lake` лишився для ріки `PathTool`, `land` — база сцени); `grass/dirt/stone/water/deep-water` приходять із ядра. Палітра може мати >16, у сцені — максимум 16 (`ensureMaterial` → `-1`, палітра блокує нові з підказкою).
 - **Інструменти** (`R` ріка, `D` дорога; `T`/`F` не підключені, див. відкладене): фабрики `createPathTool/createLabelTool/createFxTool`; правка масок лише через `api.beginMaskEdit()` (undo, dirty). Ріка пише канал `lake` зі звуженням (`rasterizePath`, `catmullRom` у `lib/utils/terrain/paths/` — загальні, їх бере й частина локацій), дорога лише дані в `paths[]` і штрих у рендерері (`path-strokes.ts`). fx-канали виділяються з кінця (слот 15 вниз); `ensureMaterial` їх не займає.
 - **Генератор** `lib/utils/terrain/generate/world/`: висоти (fBm + суходіл за `worldScale`: ×1 один материк, ×2 материк + острови, ×3 1-2 континенти + архіпелаги, ×4 чотири континенти; `calibrateLand` зсуває висоти до цільової частки суші, `landmassStats` у `metrics.ts` перевіряє розміри), клімат (широта, вітер, орографія), біоми за таблицею Віттекера без rank-transform, `soften.ts` (м'які переходи через "over"-альфи, суша лишається непрозорою), ріки через priority-flood (кожна ріка завершується в морі/озері/іншій ріці, висота вздовж ріки не росте), штампи через `scatterStamps` (`footprint` каталогу — частка довшої сторони сцени, `scatterStamps` приймає `size`): `mountain`/`mountain-snow`/`volcano`/`tree`/`pine`/`palm` за біомом і температурою. `structuralMetrics` + тест різноманітності (20 seed-ів, ≥95% пар). Підвантажується ліниво (`lazy.ts`).
 - **Збереження нової карти:** `ensureOwner` спершу вантажить маленький placeholder і створює `WorldMap` (PUT сцени потребує наявної карти), результат мемоїзується — повторні/конкурентні збереження не створюють другу карту; перший bake підміняє картинку й розмір, сервер видаляє placeholder. Наявна карта: aspect `width/height` зберігається (маски: довша сторона 1024, сцена 4096); генерація над наявною картою питає підтвердження.
@@ -148,3 +148,19 @@
 - **Ручні символи (замки, міста…)** не множаться на `worldScale` взагалі: їхній розмір — частка довгої грані сцени (`baseScale`), однакова на ×1…×4. Це читабельніше за правило `1/sqrt(worldScale)`, тож його не вводили.
 
 Painted world stamps are graded in the stamp shader (desaturate, pull toward the biome tint sampled from the blurred masks in `settle`, compress contrast) and get a contact-shadow pass before the stamps (`stamp-draw.ts`); schematic sprites and non-world scenes are untouched. Category choice is `pickPaintedCategory` (`painted-pick.ts`): jungle palms, steppe conifers, `wm-*` categories used as soon as the catalog has them (graded at 0.4). Autumn tree variants are classified by hue at load (`variant-tone.ts`) and used only on grass/savanna.
+
+## Світ: вигляд атласу (план B2)
+
+Референс — `ref-world-atlas.png`; спека `docs/superpowers/specs/2026-12-18-terrain-atlas-look-design.md`. Числа лише в `lib/constants/terrain/atlas.ts` (`atlasDefines()` вставляє їх у GLSL), палітра **лише світла**; кольори моря — зафіксовані (не змінювати).
+
+- **Канали й маски:** `WORLD_CHANNELS` = 27 каналів у 7 масках (до 25 додано `hills` і `cloud`); старі шари з 11/16/21/25 каналів читаються на місці (`LEGACY_WORLD_CHANNEL_COUNTS`).
+- **Одиниці:** розміри штампів, пензлів і візерунків — частка довгої грані сцени / `uPxScale`, а не пікселі екрана; кадр і запікання дають однаковий результат.
+- **Прохід рендерера (`world/pass.ts`):** розмиття масок (`blur-pass`) → `settle` (автоштампи, відносні кольори біомів) → прохід рельєфу → базовий `WORLD_FS` (`uLook > .5` = атлас, інакше старий вигляд) → штампи з контактною тінню → ріки → підписи (2D-канва, перемальовуються лише при зміні підписів/виду) → ефекти `WORLD_FX_FS`.
+- **Рельєф:** `lib/utils/terrain/world/relief.ts` будує поле висот із масок (`mount`, `hills`; хребет по осі мазка), `relief-pass.ts` — `uHeight` (16 біт у RG) і `uShade` (освітлення/схил, `.a` = схил), м'яка відкидна тінь. У пергаменті `uShade.a` дає штрихування схилів, `cloud` — пунктир хмар (лише при `uLook > .5`).
+- **Хмари** запечені в базовий прохід (`cloudDen` у `atlas-glsl.ts`, канал `cloud` у `uRelief0.g`) і не рухаються, тож шар гравця не дублює їх.
+- **Ріки:** окремий шар `river-layer.ts` (смуга за `catmullRom` + `riverWidths`, шейдер води `ws` з тими самими `GLSL_ATLAS_WATER`); `river-cover.ts` додає покриття річок в анімаційну маску гравця, щоб вода текла й там, де маски немає.
+- **Підписи:** `scene.labels` малюються гравірованими літерами (`labels.ts`) у кадрі й запіканні; інструмент підпису є в редакторі світу.
+- **R2 (косий підйом):** код є (`lift.ts`, `lift-glsl.ts`, `liftGround`), але `DEFAULT_LIFT = 0` — вимкнено до рішення за виміром кадру.
+- **Ґрунти:** `uGround` — масив 512² (було 1024²) у бюджеті GPU; палітра матеріалів світу не показується.
+- **Символи:** `wm-*` штампи атласу використовуються, коли вони є в каталозі; інакше — запасні (`painted`/схематичні).
+

@@ -6,8 +6,7 @@ import { materialsFor } from '@/lib/constants/terrain';
 import { WORLD_MATERIALS } from '@/lib/constants/terrain/materials/world';
 
 const REQUIRED = [
-    'ocean', 'sea-shallow', 'lake', 'land', 'grass', 'forest-floor', 'desert',
-    'savanna', 'tundra', 'snow', 'swamp', 'jungle', 'volcanic', 'mountain-rock',
+    'ocean', 'lake', 'land', 'grass', 'forest-floor', 'tundra', 'snow', 'swamp',
 ];
 
 describe('world materials', () => {

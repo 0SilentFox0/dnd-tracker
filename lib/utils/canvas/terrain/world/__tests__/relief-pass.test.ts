@@ -71,7 +71,7 @@ describe('world pass relief scheduling', () => {
 
         const pass = createWorldPass(gl, {} as WebGLVertexArrayObject);
 
-        const scene = { size: { w: 100, h: 100 }, seed: 1, style: 'color', mode: 'world' } as unknown as TerrainScene;
+        const scene = { size: { w: 100, h: 100 }, seed: 1, style: 'color', mode: 'world', labels: [] } as unknown as TerrainScene;
 
         const args = { w: 10, h: 10, view: { x: 0, y: 0, zoom: 1 }, scene, maskTex: [{} as WebGLTexture], maskSize: { w: 8, h: 8 }, time: 0, anim: false };
 
@@ -100,7 +100,7 @@ describe('world pass relief scheduling', () => {
 
         const pass = createWorldPass(gl, {} as WebGLVertexArrayObject);
 
-        const scene = { size: { w: 100, h: 100 }, seed: 1, style: 'color', mode: 'world' } as unknown as TerrainScene;
+        const scene = { size: { w: 100, h: 100 }, seed: 1, style: 'color', mode: 'world', labels: [] } as unknown as TerrainScene;
 
         const args = { w: 10, h: 10, view: { x: 0, y: 0, zoom: 1 }, scene, maskTex: [{} as WebGLTexture], maskSize: { w: 8, h: 8 }, time: 0, anim: false };
 
@@ -116,7 +116,7 @@ describe('world pass relief scheduling', () => {
 
         const pass = createWorldPass(gl, {} as WebGLVertexArrayObject);
 
-        const scene = { size: { w: 100, h: 100 }, seed: 1, style: 'color', mode: 'world' } as unknown as TerrainScene;
+        const scene = { size: { w: 100, h: 100 }, seed: 1, style: 'color', mode: 'world', labels: [] } as unknown as TerrainScene;
 
         const args = { w: 10, h: 10, view: { x: 0, y: 0, zoom: 1 }, scene, maskTex: [{} as WebGLTexture], maskSize: { w: 8, h: 8 }, time: 0, anim: false };
 

@@ -145,4 +145,14 @@ describe('oblique relief lift', () => {
         expect(STAMP_VS).toContain('liftBase(iA.xy)');
         expect(ROAD_VS).toContain('uHeight');
     });
+
+    it('parchment gets slope hatching and cloud dashes only in the atlas look', () => {
+        const at = WORLD_FS.indexOf('float hs=step(.55,fract((px.x-px.y)/4.5))');
+
+        expect(at).toBeGreaterThan(WORLD_FS.indexOf('vec3 paper='));
+        expect(WORLD_FS.slice(at - 120, at)).toContain('if(uLook>.5)');
+        expect(WORLD_FS).toContain('texture(uShade,vUv).a');
+        expect(WORLD_FS).toContain('float dash=step(.5,fract((px.x+px.y)/7.))*smoothstep(.1,.35,cd)');
+        expect(samplers(WORLD_FS)).toBe(9);
+    });
 });

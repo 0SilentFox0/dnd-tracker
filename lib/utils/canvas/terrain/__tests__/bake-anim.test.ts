@@ -45,7 +45,7 @@ describe('bakeAnimMask', () => {
     });
 
     it('returns null when nothing animates', async () => {
-        const scene = { ...emptyScene('world', SIZE, 'color', 1, 'land'), materials: ['desert'] };
+        const scene = { ...emptyScene('world', SIZE, 'color', 1, 'land'), materials: ['forest-floor'] };
 
         expect(await bakeAnimMask(scene as never, createMaskSet(4, 1, 1))).toBeNull();
     });

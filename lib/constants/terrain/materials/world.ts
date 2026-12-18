@@ -22,25 +22,6 @@ export const WORLD_MATERIALS: readonly TerrainMaterial[] = [
         anim: { speed: 0.012, pulse: 0 },
     },
     {
-        id: 'sea-shallow',
-        modes: ['world'],
-        look: {
-            color: {
-                texture: '/assets/textures/sea-floor-2.webp',
-                palette: ['#3b86a8', '#5ca7c4', '#27607c'],
-                edge: 'coast',
-                shadow: 0.2,
-            },
-            ink: {
-                texture: '/assets/textures/sea-floor-2.webp',
-                palette: ['#b4c8c8', '#9bb3b4', '#5d787b'],
-                edge: 'coast',
-                shadow: 0.2,
-            },
-        },
-        anim: { speed: 0.016, pulse: 0 },
-    },
-    {
         id: 'lake',
         modes: ['world'],
         look: {
@@ -92,38 +73,6 @@ export const WORLD_MATERIALS: readonly TerrainMaterial[] = [
         },
     },
     {
-        id: 'desert',
-        modes: ['world'],
-        look: {
-            color: {
-                texture: '/assets/textures/desert-dunes-1.webp',
-                palette: ['#d3b36e', '#e2c585', '#a98a4c'],
-                edge: 'soft',
-            },
-            ink: {
-                texture: '/assets/textures/desert-dunes-1.webp',
-                palette: ['#e0d6b8', '#cbbf9b', '#8a7f60'],
-                edge: 'soft',
-            },
-        },
-    },
-    {
-        id: 'savanna',
-        modes: ['world'],
-        look: {
-            color: {
-                texture: '/assets/textures/savanna-grass-2.webp',
-                palette: ['#a8a14e', '#bdb55f', '#7c7636'],
-                edge: 'soft',
-            },
-            ink: {
-                texture: '/assets/textures/savanna-grass-2.webp',
-                palette: ['#d9d0b2', '#c2b894', '#827a5e'],
-                edge: 'soft',
-            },
-        },
-    },
-    {
         id: 'tundra',
         modes: ['world', 'battle'],
         look: {
@@ -168,56 +117,6 @@ export const WORLD_MATERIALS: readonly TerrainMaterial[] = [
                 texture: '/assets/textures/peat-bog-1.webp',
                 palette: ['#c6bfa4', '#aea68a', '#6f6954'],
                 edge: 'soft',
-            },
-        },
-    },
-    {
-        id: 'jungle',
-        modes: ['world'],
-        look: {
-            color: {
-                texture: '/assets/textures/jungle-floor-2.webp',
-                palette: ['#2f5f30', '#3f7a3d', '#1f4121'],
-                edge: 'soft',
-            },
-            ink: {
-                texture: '/assets/textures/jungle-floor-2.webp',
-                palette: ['#c4bda2', '#aaa386', '#6b6550'],
-                edge: 'soft',
-            },
-        },
-    },
-    {
-        id: 'volcanic',
-        modes: ['world'],
-        look: {
-            color: {
-                texture: '/assets/textures/volcanic-rock-1.webp',
-                palette: ['#4a3d3a', '#62524d', '#2c2321'],
-                edge: 'rock',
-            },
-            ink: {
-                texture: '/assets/textures/volcanic-rock-1.webp',
-                palette: ['#bcb4a0', '#a19a85', '#645e4c'],
-                edge: 'rock',
-            },
-        },
-    },
-    {
-        id: 'mountain-rock',
-        modes: ['world'],
-        look: {
-            color: {
-                texture: '/assets/textures/ruins-floor-2.webp',
-                palette: ['#7d7d78', '#9a9a94', '#53534f'],
-                edge: 'rock',
-                shadow: 0.25,
-            },
-            ink: {
-                texture: '/assets/textures/ruins-floor-2.webp',
-                palette: ['#cdc6b2', '#b2ab96', '#6c6656'],
-                edge: 'rock',
-                shadow: 0.25,
             },
         },
     },

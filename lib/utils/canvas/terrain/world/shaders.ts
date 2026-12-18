@@ -188,6 +188,14 @@ void main(){
   gr=mix(gr,gr*vec3(.85,.7,.55),hl*.5);
   col=mix(water,gr,land);
   col=mix(col,ink,(1.-smoothstep(1.,2.2,dpx)));
+  if(uLook>.5){
+   float slope=uRelief>.5?texture(uShade,vUv).a:0.;
+   float hs=step(.55,fract((px.x-px.y)/4.5))*smoothstep(.25,.7,slope)*land;
+   col=mix(col,ink,hs*.5);
+   float cd=cloudDen(vUv,px);
+   float dash=step(.5,fract((px.x+px.y)/7.))*smoothstep(.1,.35,cd)*(1.-smoothstep(.55,.8,cd));
+   col=mix(col,ink,dash*.4);
+  }
  }
  o=outside?vec4(0):vec4(col,1);
 }`;
