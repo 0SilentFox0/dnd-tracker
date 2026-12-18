@@ -1,5 +1,5 @@
 import {
-    LEGACY_WORLD_CHANNEL_COUNT,
+    LEGACY_WORLD_CHANNEL_COUNTS,
     SEA_STAMP_CATEGORIES,
     WORLD_CHANNELS,
     WORLD_MASK_COUNT,
@@ -33,12 +33,12 @@ export function isWorldChannelScene(scene: TerrainScene): boolean {
 function isLegacyWorldScene(scene: TerrainScene): boolean {
     return (
         scene.mode === 'world' &&
-        scene.materials.length === LEGACY_WORLD_CHANNEL_COUNT &&
+        (LEGACY_WORLD_CHANNEL_COUNTS as readonly number[]).includes(scene.materials.length) &&
         scene.materials.every((m, i) => m === WORLD_CHANNELS[i])
     );
 }
 
-/** Channel scenes (current or the 11-channel layout) keep their masks; anything else starts empty. */
+/** Channel scenes (current or an earlier, shorter layout) keep their masks; anything else starts empty. */
 export const keepsWorldMasks = (scene: TerrainScene): boolean =>
     isWorldChannelScene(scene) || isLegacyWorldScene(scene);
 

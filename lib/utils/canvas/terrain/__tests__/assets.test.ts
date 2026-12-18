@@ -1,10 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/lib/utils/common/image-decode', () => ({ loadImage: vi.fn(async (name: string) => ({ name })) }));
+
 import { createTerrainAssetCache, loadTerrainAssets } from '../assets';
 import type { TerrainRenderer } from '../renderer';
 
-import { WORLD_CHANNELS, WORLD_TEXTURES } from '@/lib/constants/terrain/world-channels';
+import { stampVariants } from '@/lib/constants/terrain/stamps';
+import { WORLD_CHANNELS, WORLD_TEXTURE_FILES } from '@/lib/constants/terrain/world-channels';
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/auto-stamps';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const scene = emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass');
@@ -63,16 +67,36 @@ describe('loadTerrainAssets', () => {
         expect(renderer.setScene).not.toHaveBeenCalled();
     });
 
-    it('loads the eight world textures and never resolves channel ids as materials', async () => {
+    it('loads every world texture and never resolves channel ids as materials', async () => {
         const { renderer, cache, get } = setup();
 
         const world = emptyWorldScene({ w: 1024, h: 768 }, 'color', 1);
 
         expect(world.materials).toEqual([...WORLD_CHANNELS]);
         expect(await loadTerrainAssets(renderer, world, cache, () => false)).toBe(true);
-        expect(get).toHaveBeenCalledTimes(8);
+        expect(get).toHaveBeenCalledTimes(WORLD_TEXTURE_FILES.length);
         expect([...vi.mocked(renderer.setScene).mock.calls[0][1].keys()].sort()).toEqual(
-            Object.values(WORLD_TEXTURES).sort()
+            [...WORLD_TEXTURE_FILES].sort()
         );
+    });
+
+    it('loads the painted auto stamp images only for the painted look', async () => {
+        const painted = setup();
+
+        const world = emptyWorldScene({ w: 1024, h: 768 }, 'color', 1);
+
+        await loadTerrainAssets(painted.renderer, world, painted.cache, () => false);
+
+        const expected = PAINTED_CATEGORIES.flatMap((c) => stampVariants('color', c));
+
+        expect(painted.get.mock.calls.length).toBe(WORLD_TEXTURE_FILES.length);
+        expect(expected.length).toBeGreaterThan(50);
+        expect([...painted.cache.stamps.keys()].sort()).toEqual([...expected].sort());
+
+        const schematic = setup();
+
+        await loadTerrainAssets(schematic.renderer, { ...world, stampLook: 'schematic' }, schematic.cache, () => false);
+
+        expect(schematic.cache.stamps.size).toBe(0);
     });
 });

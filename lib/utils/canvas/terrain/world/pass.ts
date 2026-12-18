@@ -1,4 +1,4 @@
-import { refScaleOf, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
+import { refScaleOf, WORLD_GROUND_LAYERS, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import {
     bindUnit,
     createProgram,
@@ -7,6 +7,7 @@ import {
     uploadImage,
 } from '@/lib/utils/canvas/terrain/gl';
 import { type BlurPass, type BlurTargets, createBlurPass } from '@/lib/utils/canvas/terrain/world/blur-pass';
+import { createGroundArray, type GroundArray } from '@/lib/utils/canvas/terrain/world/ground-array';
 import { WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 import type { TerrainScene } from '@/types/terrain';
 
@@ -30,17 +31,7 @@ export interface WorldPass {
     dispose(): void;
 }
 
-const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater'] as const;
-
-const TEXTURE_SAMPLERS: readonly [string, string][] = [
-    ['tGrass', WORLD_TEXTURES.grass],
-    ['tGrass2', WORLD_TEXTURES.grass2],
-    ['tDesert', WORLD_TEXTURES.desert],
-    ['tSnow', WORLD_TEXTURES.snow],
-    ['tSea', WORLD_TEXTURES.sea],
-    ['tRock', WORLD_TEXTURES.rock],
-    ['tBog', WORLD_TEXTURES.bog],
-];
+const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx', 'uWater', 'uBiomeC'] as const;
 
 export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): WorldPass | null {
     let baseProg: Program;
@@ -62,6 +53,8 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
 
     const textures = new Map<string, WebGLTexture>();
 
+    const ground: GroundArray = createGroundArray(gl);
+
     const blank = createTexture(gl, { repeat: true });
 
     gl.bindTexture(gl.TEXTURE_2D, blank);
@@ -72,7 +65,11 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
     let dirty = true;
 
     function setTextures(next: Map<string, TexImageSource>): void {
+        ground.set(next);
+
         for (const [key, src] of next) {
+            if ((WORLD_GROUND_LAYERS as readonly string[]).includes(key)) continue;
+
             let tex = textures.get(key);
 
             if (!tex) {
@@ -113,7 +110,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
     }
 
     function bindFields(prog: Program, t: BlurTargets, names: readonly string[]): void {
-        const all = [t.fields, t.biomeA, t.biomeB, t.fx, t.water];
+        const all = [t.fields, t.biomeA, t.biomeB, t.fx, t.water, t.biomeC];
 
         names.forEach((name, i) => {
             const idx = SAMPLERS.indexOf(name as (typeof SAMPLERS)[number]);
@@ -134,12 +131,12 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
             Math.max(1, (a.view.zoom * Math.max(a.scene.size.w, a.scene.size.h)) / (WORLD_REF_EDGE * worldScaleOf(a.scene))),
         );
 
-        TEXTURE_SAMPLERS.forEach(([name, file], i) => {
-            const unit = SAMPLERS.length + i;
+        const seaUnit = SAMPLERS.length;
 
-            bindUnit(gl, unit, textures.get(file) ?? blank);
-            gl.uniform1i(baseProg.uniform(name), unit);
-        });
+        bindUnit(gl, seaUnit, textures.get(WORLD_TEXTURES.sea) ?? blank);
+        gl.uniform1i(baseProg.uniform('tSea'), seaUnit);
+        ground.bind(seaUnit + 1);
+        gl.uniform1i(baseProg.uniform('uGround'), seaUnit + 1);
 
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindVertexArray(null);
@@ -160,6 +157,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         textures.forEach((t) => gl.deleteTexture(t));
         textures.clear();
         gl.deleteTexture(blank);
+        ground.dispose();
         blur.dispose();
         gl.deleteProgram(baseProg.program);
         gl.deleteProgram(fxProg.program);

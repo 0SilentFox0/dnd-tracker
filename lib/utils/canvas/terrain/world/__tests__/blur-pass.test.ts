@@ -11,7 +11,7 @@ describe('BLUR_JOBS', () => {
         const land = BLUR_JOBS.filter((j) => j.channel === 'land');
 
         expect(land.map((j) => j.protoSigma)).toEqual([1, 9, 32]);
-        expect(BLUR_JOBS).toHaveLength(18);
+        expect(BLUR_JOBS).toHaveLength(23);
     });
 
     it('packs the water channels into the water target and lagoon into fx.b', () => {
@@ -19,6 +19,13 @@ describe('BLUR_JOBS', () => {
 
         expect(['shallow', 'deep', 'ice', 'cursed'].map((c) => at(c)?.target)).toEqual(Array(4).fill('water'));
         expect(at('lagoon')).toMatchObject({ target: 'fx', out: 2, protoSigma: 6 });
+    });
+
+    it('packs the five new grounds into biomeC and crystal into fx.a', () => {
+        const at = (c: string) => BLUR_JOBS.find((j) => j.channel === c);
+
+        expect(['badlands', 'ash', 'steppe', 'glowmoss'].map((c) => at(c)?.target)).toEqual(Array(4).fill('biomeC'));
+        expect(at('crystal')).toMatchObject({ target: 'fx', out: 3 });
     });
 
     it('never writes the same target channel twice', () => {

@@ -12,20 +12,28 @@ describe('terrainSceneSchema', () => {
         expect(ok(world())).toBe(true);
     });
 
-    it('rejects 17 materials', () => {
-        const materials = Array.from({ length: 17 }, (_, i) => `m${i}`);
+    it('rejects 25 materials and accepts 24 in a world scene', () => {
+        const mk = (n: number) => Array.from({ length: n }, (_, i) => `m${i}`);
 
-        expect(ok({ ...world(), materials })).toBe(false);
+        expect(ok({ ...world(), materials: mk(25) })).toBe(false);
+        expect(ok({ ...world(), materials: mk(24) })).toBe(true);
     });
 
-    it('accepts 16 materials', () => {
-        const materials = Array.from({ length: 16 }, (_, i) => `m${i}`);
+    it('keeps the 16 material / 4 mask limits for location and battle scenes', () => {
+        const loc = emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass');
 
-        expect(ok({ ...world(), materials })).toBe(true);
+        const mk = (n: number) => Array.from({ length: n }, (_, i) => `m${i}`);
+
+        expect(ok({ ...loc, materials: mk(16) })).toBe(true);
+        expect(ok({ ...loc, materials: mk(17) })).toBe(false);
+        expect(ok({ ...loc, masks: ['a', 'b', 'c', 'd', 'e'] })).toBe(false);
     });
 
-    it('rejects 5 masks', () => {
-        expect(ok({ ...world(), masks: ['a', 'b', 'c', 'd', 'e'] })).toBe(false);
+    it('accepts 6 masks and rejects 7 in a world scene', () => {
+        const mk = (n: number) => Array.from({ length: n }, () => 'a');
+
+        expect(ok({ ...world(), masks: mk(6) })).toBe(true);
+        expect(ok({ ...world(), masks: mk(7) })).toBe(false);
     });
 
     it('rejects duplicate materials', () => {
@@ -50,5 +58,15 @@ describe('terrainSceneSchema', () => {
         expect(ok({ ...world(), size: { w: 4097, h: 10 } })).toBe(false);
         expect(ok({ ...world(), size: { w: 4096, h: 2731 } })).toBe(true);
         expect(ok({ ...emptyScene('battle', { w: 4096, h: 4096 }, 'color', 1, 'grass'), battle: { cols: 256, rows: 256 } })).toBe(false);
+    });
+});
+
+describe('stampLook', () => {
+    it('is optional, accepts painted and schematic in a world and rejects other values and modes', () => {
+        expect(ok(world())).toBe(true);
+        expect(ok({ ...world(), stampLook: 'painted' })).toBe(true);
+        expect(ok({ ...world(), stampLook: 'schematic' })).toBe(true);
+        expect(ok({ ...world(), stampLook: 'ink' })).toBe(false);
+        expect(ok({ ...emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass'), stampLook: 'painted' })).toBe(false);
     });
 });

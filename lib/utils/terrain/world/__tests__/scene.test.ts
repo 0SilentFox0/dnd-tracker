@@ -17,7 +17,7 @@ describe('world scene', () => {
         const s = emptyWorldScene({ w: 4096, h: 2731 }, 'color', 7);
 
         expect(s.materials).toEqual([...WORLD_CHANNELS]);
-        expect(s.materials).toHaveLength(16);
+        expect(s.materials).toHaveLength(21);
         expect(s.mode).toBe('world');
         expect(s.fx).toEqual([]);
         expect(isWorldChannelScene(s)).toBe(true);
@@ -25,6 +25,8 @@ describe('world scene', () => {
 
     it('assigns channel slots', () => {
         expect(worldSlot('lagoon')).toEqual({ mask: 3, channel: 3 });
+        expect(worldSlot('badlands')).toEqual({ mask: 4, channel: 0 });
+        expect(worldSlot('crystal')).toEqual({ mask: 5, channel: 0 });
         expect(worldSlot('blizzard')).toEqual({ mask: 2, channel: 1 });
         expect(worldSlot('hell')).toEqual({ mask: 2, channel: 2 });
     });
@@ -74,9 +76,21 @@ describe('world scene', () => {
 
         const padded = padWorldMasks(set);
 
-        expect(padded.data).toHaveLength(4);
+        expect(padded.data).toHaveLength(6);
         expect(padded.data[0][0]).toBe(7);
-        expect(padded.data[3]).toHaveLength(8 * 8 * 4);
+        expect(padded.data[5]).toHaveLength(8 * 8 * 4);
+    });
+
+    it('upgrades the 16-channel layout in place and pads to 6 masks', () => {
+        const old = emptyWorldScene({ w: 300, h: 200 }, 'color', 5);
+
+        old.materials = old.materials.slice(0, 16);
+
+        const n = normalizeWorldScene(old);
+
+        expect(n.materials).toEqual([...WORLD_CHANNELS]);
+        expect(keepsWorldMasks(old)).toBe(true);
+        expect(padWorldMasks(createMaskSet(8, 8, 4)).data).toHaveLength(6);
     });
 
     it('returns a channel scene by reference', () => {
@@ -88,7 +102,7 @@ describe('world scene', () => {
     it('sizes the mask set', () => {
         const set = worldMaskSet({ w: 4096, h: 2731 });
 
-        expect(set.data).toHaveLength(4);
+        expect(set.data).toHaveLength(6);
         expect(set.w).toBe(1024);
     });
 });

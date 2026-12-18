@@ -42,3 +42,12 @@ describe('world scale', () => {
         expect(terrainSceneSchema.safeParse({ ...scene, mode: 'location', worldScale: 2 }).success).toBe(false);
     });
 });
+
+describe('stampLookOf', () => {
+    it('treats an absent look as painted', async () => {
+        const { stampLookOf } = await import('@/lib/constants/terrain/world-channels');
+
+        expect(stampLookOf({})).toBe('painted');
+        expect(stampLookOf({ stampLook: 'schematic' })).toBe('schematic');
+    });
+});

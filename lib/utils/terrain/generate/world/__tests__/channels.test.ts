@@ -15,7 +15,7 @@ const forest = readChannel(masks, 'forest');
 describe('world generator channels', () => {
     it('is a channel scene with a plausible land share', () => {
         expect(isWorldChannelScene(scene)).toBe(true);
-        expect(masks.data).toHaveLength(4);
+        expect(masks.data).toHaveLength(6);
 
         const share = land.reduce((s, v) => s + (v > 0.5 ? 1 : 0), 0) / land.length;
 
@@ -32,12 +32,27 @@ describe('world generator channels', () => {
         }
     });
 
+    it('writes the new grounds only on land and never glowmoss or crystal', () => {
+        for (const c of ['badlands', 'ash', 'steppe'] as const) {
+            const ch = readChannel(masks, c);
+
+            for (let i = 0; i < land.length; i++) if (ch[i] > 0 && land[i] === 0) throw new Error(`${c} on water at ${i}`);
+        }
+
+        expect(readChannel(masks, 'glowmoss').every((v) => v === 0)).toBe(true);
+        expect(readChannel(masks, 'crystal').every((v) => v === 0)).toBe(true);
+    });
+
     it('blizzard never exceeds snow', () => {
         const snow = readChannel(masks, 'snow');
 
         const blizzard = readChannel(masks, 'blizzard');
 
-        for (let i = 0; i < snow.length; i++) expect(blizzard[i]).toBeLessThanOrEqual(snow[i]);
+        let over = 0;
+
+        for (let i = 0; i < snow.length; i++) if (blizzard[i] > snow[i]) over++;
+
+        expect(over).toBe(0);
     });
 
     it('rivers are stroke paths that start on land and leave land intact', () => {

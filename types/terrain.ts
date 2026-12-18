@@ -68,6 +68,9 @@ export interface TerrainBattle {
     cellOverrides: Record<string, MaterialId | 'none'>;
 }
 
+/** Auto forests and mountains of a world: catalog images or procedural sprites. */
+export type StampLook = 'painted' | 'schematic';
+
 export interface TerrainScene {
     v: 1;
     mode: TerrainMode;
@@ -76,6 +79,8 @@ export interface TerrainScene {
     seed: number;
     /** World mode only; absent = 1 (region). */
     worldScale?: 1 | 2 | 3 | 4;
+    /** World mode only; absent = painted. */
+    stampLook?: StampLook;
     base: MaterialId;
     materials: MaterialId[];
     masks: string[];

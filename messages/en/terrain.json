@@ -249,6 +249,11 @@
       }
     },
     "map": {
+      "look": {
+        "label": "Forest and mountain look",
+        "painted": "Painted",
+        "schematic": "Schematic"
+      },
       "style": {
         "label": "Map style",
         "color": "Color",
@@ -269,7 +274,12 @@
         "swamp": "Swamp",
         "jungle": "Jungle",
         "savanna": "Savanna",
-        "volcanic": "Volcanic land"
+        "volcanic": "Volcanic land",
+        "badlands": "Badlands",
+        "ash": "Ash",
+        "steppe": "Tundra / steppe",
+        "glowmoss": "Glowmoss",
+        "crystal": "Crystals"
       }
     },
     "water": {

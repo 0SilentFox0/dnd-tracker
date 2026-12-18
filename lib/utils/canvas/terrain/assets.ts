@@ -2,11 +2,12 @@ import type { TerrainRenderer } from './renderer';
 import { loadRoofImages } from './roof-images';
 
 import { getMaterial } from '@/lib/constants/terrain';
-import { stampImage } from '@/lib/constants/terrain/stamps';
-import { WORLD_TEXTURES } from '@/lib/constants/terrain/world-channels';
+import { stampImage, stampVariants } from '@/lib/constants/terrain/stamps';
+import { stampLookOf, WORLD_TEXTURE_FILES } from '@/lib/constants/terrain/world-channels';
 import { loadImage } from '@/lib/utils/common/image-decode';
 import { createRetryingLoader, type RetryingLoader } from '@/lib/utils/common/retrying-loader';
 import { buildingInstances } from '@/lib/utils/terrain/buildings/render-data';
+import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/auto-stamps';
 import type { TerrainScene } from '@/types/terrain';
 
 export interface TerrainAssetCache {
@@ -35,7 +36,7 @@ export async function loadTerrainAssets(
     // world textures are keyed by file name (the pass looks them up that way), materials by path
     const sources = new Map<string, string>(
         scene.mode === 'world'
-            ? Object.values(WORLD_TEXTURES).map((name) => [name, `/assets/textures/${name}.webp`])
+            ? WORLD_TEXTURE_FILES.map((name) => [name, `/assets/textures/${name}.webp`])
             : [scene.base, ...scene.materials].map((id) => {
                   const key = getMaterial(id).look[scene.style].texture;
 
@@ -63,6 +64,10 @@ export async function loadTerrainAssets(
     for (const key of loaded.keys()) cache.textures.add(key);
 
     const names = new Set(scene.stamps.flatMap((s) => stampImage(scene.style, s)?.file ?? []));
+
+    if (scene.mode === 'world' && stampLookOf(scene) === 'painted') {
+        PAINTED_CATEGORIES.forEach((cat) => stampVariants(scene.style, cat).forEach((file) => names.add(file)));
+    }
 
     await Promise.all(
         [...names]

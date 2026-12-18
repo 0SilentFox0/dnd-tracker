@@ -1,3 +1,5 @@
+import type { StampLook } from '@/types/terrain';
+
 export const WORLD_CHANNELS = [
     'land',
     'forest',
@@ -15,14 +17,19 @@ export const WORLD_CHANNELS = [
     'ice',
     'cursed',
     'lagoon',
+    'badlands',
+    'ash',
+    'steppe',
+    'glowmoss',
+    'crystal',
 ] as const;
 
-/** The 11-channel layout saved before the water channels were appended. */
-export const LEGACY_WORLD_CHANNEL_COUNT = 11;
+/** Channel counts of layouts saved before channels were appended (prefixes of WORLD_CHANNELS). */
+export const LEGACY_WORLD_CHANNEL_COUNTS = [11, 16] as const;
 
 export type WorldChannel = (typeof WORLD_CHANNELS)[number];
 
-export const WORLD_MASK_COUNT = 4;
+export const WORLD_MASK_COUNT = 6;
 
 export const worldSlot = (c: WorldChannel) => {
     const i = WORLD_CHANNELS.indexOf(c);
@@ -33,6 +40,8 @@ export const worldSlot = (c: WorldChannel) => {
 export const WORLD_REF_EDGE = 1536;
 
 export const PROTO_MASK_EDGE = 768;
+
+export const stampLookOf = (scene: { stampLook?: StampLook }): StampLook => scene.stampLook ?? 'painted';
 
 export const WORLD_SCALES = [1, 2, 3, 4] as const;
 
@@ -53,7 +62,19 @@ export const refScaleOf = (scene: { size: { w: number; h: number }; worldScale?:
 /** Land blur is kept fine-grained at high scales: the mask resolution does not grow with the world. */
 export const LAND_BLUR_MIN_SIGMA = 0.75;
 
-export const GROUND_CHANNELS = ['desert', 'snow', 'swamp', 'jungle', 'savanna', 'volcanic'] as const;
+export const GROUND_CHANNELS = [
+    'desert',
+    'snow',
+    'swamp',
+    'jungle',
+    'savanna',
+    'volcanic',
+    'badlands',
+    'ash',
+    'steppe',
+    'glowmoss',
+    'crystal',
+] as const;
 
 export const WATER_CHANNELS = ['shallow', 'deep', 'ice', 'cursed', 'lagoon'] as const;
 
@@ -87,18 +108,44 @@ export const WORLD_BLUR = {
     ice: 6,
     cursed: 6,
     lagoon: 6,
+    badlands: 5,
+    ash: 5,
+    steppe: 5,
+    glowmoss: 5,
+    crystal: 5,
 } as const;
 
+/** Texture files by role; every ground texture is also a layer of the `uGround` array (see WORLD_GROUND_LAYERS). */
 export const WORLD_TEXTURES = {
-    grass: 'jungle-floor-2',
-    grass2: 'savanna-grass-1',
-    desert: 'desert-dunes-2',
-    snow: 'tundra-1',
     sea: 'sea-floor-1',
-    rock: 'volcanic-rock-1',
-    bog: 'peat-bog-1',
     road: 'dirt-road-1',
 } as const;
+
+export const WORLD_GROUND_LAYERS = [
+    'jungle-floor-2',
+    'savanna-grass-1',
+    'desert-dunes-2',
+    'tundra-1',
+    'peat-bog-1',
+    'jungle-floor-1',
+    'savanna-grass-2',
+    'volcanic-rock-2',
+    'cracked-earth-1',
+    'cracked-earth-2',
+    'ash-field-1',
+    'tundra-2',
+    'tundra-3',
+    'glow-moss-1',
+    'crystal-floor-1',
+    'crystal-floor-2',
+    'crystal-floor-3',
+    'volcanic-rock-1',
+] as const;
+
+export const WORLD_GROUND_LAYER_SIZE = 1024;
+
+/** Every texture file the world pass loads. */
+export const WORLD_TEXTURE_FILES: readonly string[] = [...Object.values(WORLD_TEXTURES), ...WORLD_GROUND_LAYERS];
 
 export const WORLD_SYMBOLS = [
     'castle',

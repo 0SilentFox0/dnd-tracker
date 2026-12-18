@@ -29,6 +29,8 @@ export function classifyLand(
         return h < 0.56 ? 'swamp' : 'forest-floor';
     }
 
+    if (m < 0.09) return 'badlands';
+
     if (m < 0.24) return 'desert';
 
     if (m < 0.3) return 'savanna';

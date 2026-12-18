@@ -3,8 +3,10 @@ import { z } from 'zod';
 import { WORLD_MAP_MAX_EDGE_PX } from '@/lib/constants/world';
 
 export const TERRAIN_LIMITS = {
-    materials: 16,
-    masks: 4,
+    materials: 24,
+    masks: 6,
+    nonWorldMaterials: 16,
+    nonWorldMasks: 4,
     stamps: 20000,
     paths: 2000,
     labels: 500,
@@ -103,6 +105,7 @@ export const terrainSceneSchema = z
         style: z.enum(['color', 'ink']),
         seed: z.number().int(),
         worldScale: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
+        stampLook: z.enum(['painted', 'schematic']).optional(),
         base: materialId,
         materials: z.array(materialId).max(TERRAIN_LIMITS.materials),
         masks: z.array(z.string().min(1).max(2000)).max(TERRAIN_LIMITS.masks),
@@ -120,6 +123,13 @@ export const terrainSceneSchema = z
                 path: ['materials'],
                 message: 'duplicate material',
             });
+        }
+
+        if (
+            scene.mode !== 'world' &&
+            (scene.materials.length > TERRAIN_LIMITS.nonWorldMaterials || scene.masks.length > TERRAIN_LIMITS.nonWorldMasks)
+        ) {
+            ctx.addIssue({ code: 'custom', path: ['materials'], message: 'too many materials or masks' });
         }
 
         if (scene.mode === 'battle') {
@@ -149,6 +159,10 @@ export const terrainSceneSchema = z
                 path: ['battle'],
                 message: 'battle only allowed in battle mode',
             });
+        }
+
+        if (scene.stampLook !== undefined && scene.mode !== 'world') {
+            ctx.addIssue({ code: 'custom', path: ['stampLook'], message: 'stampLook only allowed in world mode' });
         }
 
         if (scene.worldScale !== undefined && scene.mode !== 'world') {

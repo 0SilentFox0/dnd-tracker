@@ -144,15 +144,20 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
 
             const wv = v + ((fbm(warpNoise, u * 40 + 50, v * 40 + 50, 2, 0.5) - 0.5) * 2 * warpPx) / masks.h;
 
-            switch (classifyLand(h, tAt(wu, wv), mAt(wu, wv), vAt(wu, wv) > 0.5, p)) {
+            const vol = vAt(wu, wv);
+
+            switch (classifyLand(h, tAt(wu, wv), mAt(wu, wv), vol > 0.5, p)) {
                 case 'desert':
                     write(px, 'desert', 255);
+                    break;
+                case 'badlands':
+                    write(px, 'badlands', 255);
                     break;
                 case 'snow':
                     write(px, 'snow', 255);
                     break;
                 case 'tundra':
-                    write(px, 'snow', 140);
+                    write(px, 'steppe', 255);
                     break;
                 case 'forest-floor':
                     write(px, 'forest', 255);
@@ -178,6 +183,8 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
                 default:
                     break;
             }
+
+            if (vol > 0.18 && vol <= 0.5) write(px, 'ash', 255);
 
             const ridge = 1 - Math.abs(fbm(ridgeNoise, u * 7 * worldScale + 40, v * 7 * worldScale + 11, 4, 0.5) - 0.5) * 2;
 

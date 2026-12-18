@@ -1,4 +1,4 @@
-import { BAKE_TIME, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
+import { BAKE_TIME, stampLookOf, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import { createBuildingsPass } from '@/lib/utils/canvas/terrain/buildings-pass';
 import {
     bindUnit,
@@ -403,7 +403,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             lastStamps,
             lastImages,
             autoStampEntries(
-                scatterAutoStamps(lastMasks, scene.size, scene.seed, scene.style, worldScaleOf(scene)),
+                scatterAutoStamps(lastMasks, scene.size, scene.seed, scene.style, worldScaleOf(scene), stampLookOf(scene)),
                 scene.size,
                 scene.style,
                 worldScaleOf(scene),
