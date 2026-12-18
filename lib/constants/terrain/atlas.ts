@@ -25,11 +25,11 @@ export const ATLAS_CANOPY = {
     coniferPx: 4.5,
     jitter: 0.12,
     gap: 0.12,
-    gapDark: 0.5,
+    gapDark: 0.65,
     edgeNoise: 0.12,
     lo: 0.33,
     hi: 0.52,
-    coniferDark: 0.8,
+    coniferDark: 0.9,
     starK: 0.25,
     jungleMix: 0.4,
     lambertMix: 0.35,
@@ -39,7 +39,7 @@ export const ATLAS_CANOPY = {
 // Swamp plateaus at ~0.35 and jungle at ~0.78 of the blurred forest mask: the band must start above the first.
 export const FOREST_EDGE = { lo: 0.4, hi: 0.62, interior: 0.02 } as const;
 
-export const STAMP_GRADE = { desat: 0.45, mul: 0.82, tintMix: 0.25 } as const;
+export const STAMP_GRADE = { desat: 0.35, mul: 1.06, tintMix: 0.3 } as const;
 
 export const ATLAS_MASSIF = { lo: 0.25, hi: 0.65, noise: 0.25, mix: 0.75, warm: 0.3, contrast: 0.7 } as const;
 
@@ -58,20 +58,22 @@ export const ATLAS_STAMPS = {
 
 export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;
 
+export const ATLAS_SHADE = { lo: 0.6, hi: 1.3, cast: 0.18, cavity: 0.12, edge: 0.12, vignette: 0.12 } as const;
+
 export const ATLAS_PALETTE = {
-    seaDeep: [0.08, 0.15, 0.19],
-    seaShallow: [0.17, 0.29, 0.3],
-    grass: [0.37, 0.39, 0.19],
-    dry: [0.52, 0.46, 0.28],
-    rock: [0.36, 0.34, 0.3],
-    snow: [0.72, 0.74, 0.76],
-    beach: [0.5, 0.45, 0.32],
+    seaDeep: [0.16, 0.3, 0.36],
+    seaShallow: [0.3, 0.48, 0.48],
+    grass: [0.5, 0.52, 0.3],
+    dry: [0.7, 0.62, 0.38],
+    rock: [0.52, 0.48, 0.42],
+    snow: [0.92, 0.91, 0.86],
+    beach: [0.74, 0.68, 0.5],
     coastInk: [0.1, 0.09, 0.07],
-    forestDark: [0.07, 0.11, 0.06],
-    forestLight: [0.2, 0.25, 0.11],
+    forestDark: [0.14, 0.22, 0.1],
+    forestLight: [0.34, 0.44, 0.2],
 } as const;
 
-export const ATLAS_GRADE = { desat: 0.12, warm: 0.04, lift: 0.03, haze: 0.06 } as const;
+export const ATLAS_GRADE = { desat: 0.06, warm: 0.05, lift: 0.04, haze: 0.06 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
@@ -91,6 +93,8 @@ export function atlasDefines(): string {
     for (const [k, v] of Object.entries(STAMP_GRADE)) lines.push(`#define STAMP_${upper(k)} ${f(v)}`);
 
     for (const [k, v] of Object.entries(ATLAS_MASSIF)) lines.push(`#define MASSIF_${upper(k)} ${f(v)}`);
+
+    for (const [k, v] of Object.entries(ATLAS_SHADE)) lines.push(`#define SHADE_${upper(k)} ${f(v)}`);
 
     for (const [k, v] of Object.entries(ATLAS_FX)) lines.push(`#define FX_${upper(k)} ${f(v)}`);
 

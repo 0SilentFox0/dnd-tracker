@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+
+import { ATLAS_GRADE, ATLAS_PALETTE, ATLAS_SHADE, atlasDefines,STAMP_GRADE } from '@/lib/constants/terrain/atlas';
+
+const lum = (c: readonly number[]) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+
+describe('atlas light palette', () => {
+    it.each(['grass', 'dry', 'rock', 'beach'] as const)('%s is light and warm', (k) => {
+        const c = ATLAS_PALETTE[k];
+
+        expect(lum(c)).toBeGreaterThanOrEqual(0.48);
+        expect(c[0]).toBeGreaterThanOrEqual(c[2] + 0.12 / 2);
+    });
+
+    it('snow is near white, canopy is mid green, sea is not near black', () => {
+        expect(lum(ATLAS_PALETTE.snow)).toBeGreaterThan(0.85);
+        expect(lum(ATLAS_PALETTE.forestLight)).toBeGreaterThanOrEqual(0.38);
+        expect(lum(ATLAS_PALETTE.seaDeep)).toBeGreaterThanOrEqual(0.25);
+    });
+
+    it('shading does not darken flat land and stays light', () => {
+        const flat = ATLAS_SHADE.lo + (ATLAS_SHADE.hi - ATLAS_SHADE.lo) * 0.67;
+
+        expect(flat).toBeGreaterThanOrEqual(1);
+        expect(ATLAS_SHADE.vignette).toBeLessThanOrEqual(0.15);
+        expect(ATLAS_SHADE.cast + ATLAS_SHADE.cavity).toBeLessThanOrEqual(0.3);
+    });
+
+    it('expected mean land luminance after shading and grade clears the target', () => {
+        const mean = (lum(ATLAS_PALETTE.grass) + lum(ATLAS_PALETTE.dry) + lum(ATLAS_PALETTE.rock)) / 3;
+
+        expect(mean * (1 - ATLAS_SHADE.cast * 0.3)).toBeGreaterThan(0.45);
+        expect(ATLAS_GRADE.desat).toBeLessThanOrEqual(0.1);
+        expect(STAMP_GRADE.mul).toBeGreaterThanOrEqual(1);
+    });
+
+    it('emits shade defines', () => {
+        expect(atlasDefines()).toContain('#define SHADE_VIGNETTE 0.12');
+    });
+});

@@ -106,9 +106,9 @@ describe('world shaders atlas look', () => {
     });
 
     it('grades painted stamps with the atlas stamp constants', () => {
-        expect(STAMP_FS).toContain('#define STAMP_DESAT 0.45');
-        expect(STAMP_FS).toContain('#define STAMP_MUL 0.82');
-        expect(STAMP_FS).toContain('#define STAMP_TINT_MIX 0.25');
+        expect(STAMP_FS).toContain('#define STAMP_DESAT 0.35');
+        expect(STAMP_FS).toContain('#define STAMP_MUL 1.06');
+        expect(STAMP_FS).toContain('#define STAMP_TINT_MIX 0.3');
         expect(STAMP_FS).toContain('rgb*=STAMP_MUL');
     });
 

@@ -50,7 +50,7 @@ vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,floa
  gr=mix(gr,PAL_SNOW,snow);
  gr=mix(gr,PAL_BEACH,(1.-smoothstep(.03,.06,ht))*(1.-rk)*(1.-snw));
  float occ=clamp(.5-sd.b,0.,.5)*2.;
- gr*=(1.+(mix(.45,1.35,sd.r)-1.)*(1.+MASSIF_CONTRAST*ms))*(1.-.28*(1.-sd.g))*(1.-.2*occ);
+ gr*=(1.+(mix(SHADE_LO,SHADE_HI,sd.r)-1.)*(1.+MASSIF_CONTRAST*ms))*(1.-SHADE_CAST*(1.-sd.g))*(1.-SHADE_CAVITY*occ);
  if(fo>.2){
   vec4 cp=canopy(px,fo,max(snw,stp),jun,sd.r);
   cp.rgb*=1.-CANOPY_SHADE_K*(1.-sd.g);
@@ -69,8 +69,8 @@ vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,f
   ht=(t.r*256.+t.g)/65535.*2.;
  }
  vec3 col=mix(atlasWater(px,w,wm,dpx,shadow,calm,icF,cuF,lgF),atlasLand(px,ht,sd,f,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,mo,inner),land);
- col*=1.-.25*land*(1.-smoothstep(.5,3.,dpx));
- col*=1.-.3*smoothstep(.3,.8,length(vUv-.5));
+ col*=1.-SHADE_EDGE*land*(1.-smoothstep(.5,3.,dpx));
+ col*=1.-SHADE_VIGNETTE*smoothstep(.3,.8,length(vUv-.5));
  col=mix(col,PAL_SNOW,GRADE_HAZE*smoothstep(.9,1.5,ht)*land);
  return atlasGrade(col);
 }`;
