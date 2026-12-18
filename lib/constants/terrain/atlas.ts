@@ -44,7 +44,7 @@ export const STAMP_GRADE = { desat: 0.35, mul: 1.06, tintMix: 0.3 } as const;
 export const STAMP_LAND_TINT = [0.5, 0.48, 0.3] as const;
 
 // Contact seat of a symbol stamp: AO under the footprint, a soft cast toward SE (NW light) and a ground blend over the sprite's base rows.
-export const STAMP_SEAT = { ao: 0.3, cast: 0.3, castX: 0.5, castY: 0.18, fadeLo: 0.76, fadeHi: 0.9, groundMix: 0.45, groundDark: 0.75, fadeA: 0.35 } as const;
+export const STAMP_SEAT = { ao: 0.45, cast: 0.5, castX: 0.6, castY: 0.2, edgeDark: 0.6, edgePx: 1.6, fadeLo: 0.76, fadeHi: 0.9, groundMix: 0.45, groundDark: 0.75, fadeA: 0.35 } as const;
 
 export const ATLAS_MASSIF = { lo: 0.25, hi: 0.65, noise: 0.25, mix: 0, warm: 0.3, contrast: 0 } as const;
 

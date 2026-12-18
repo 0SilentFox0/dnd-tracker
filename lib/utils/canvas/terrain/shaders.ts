@@ -169,6 +169,10 @@ void main(){
     float l2=dot(rgb,lw);
     rgb+=(mix(l2,.5,.2)-l2)*g;
     rgb+=.05*g*(1.-smoothstep(0.,.4,l2));
+    vec2 ts=SEAT_EDGE_PX/vec2(textureSize(uAtlas,0));
+    float na=min(min(texture(uAtlas,vUv+vec2(ts.x,0.)).a,texture(uAtlas,vUv-vec2(ts.x,0.)).a),min(texture(uAtlas,vUv+vec2(0.,ts.y)).a,texture(uAtlas,vUv-vec2(0.,ts.y)).a));
+    float rim=(1.-na)*g;
+    rgb=mix(rgb,rgb*vec3(.55,.5,.42),rim*SEAT_EDGE_DARK);
     float seat=smoothstep(SEAT_FADE_LO,SEAT_FADE_HI,vY)*g;
     rgb=mix(rgb,vTint.rgb*SEAT_GROUND_DARK,seat*SEAT_GROUND_MIX);
     float al=c.a*(1.-seat*SEAT_FADE_A);
