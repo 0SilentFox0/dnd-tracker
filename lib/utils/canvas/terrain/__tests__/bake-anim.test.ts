@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { bakeAnimMask } from '../bake';
 
+import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const encoded = vi.hoisted(() => ({ pixels: null as Uint8ClampedArray | null }));
 
@@ -46,5 +48,26 @@ describe('bakeAnimMask', () => {
         const scene = { ...emptyScene('world', SIZE, 'color', 1, 'land'), materials: ['desert'] };
 
         expect(await bakeAnimMask(scene as never, createMaskSet(4, 1, 1))).toBeNull();
+    });
+
+    it.each([
+        ['color', 200],
+        ['ink', 100],
+    ] as const)('encodes the world anim mask for %s even without snow or hell', async (style, marker) => {
+        const scene = emptyWorldScene({ w: 8, h: 8 }, style, 1);
+
+        const masks = createMaskSet(8, 8, 3);
+
+        const land = worldSlot('land');
+
+        for (let i = 0; i < 64; i++) masks.data[land.mask][i * 4 + land.channel] = 255;
+
+        expect(await bakeAnimMask(scene, masks)).not.toBeNull();
+
+        const px = encoded.pixels as Uint8ClampedArray;
+
+        expect(px[3]).toBe(marker);
+        expect(px[(4 * 8 + 4) * 4]).toBeGreaterThan(0);
+        expect(px[(4 * 8 + 4) * 4 + 1]).toBe(0);
     });
 });

@@ -9,6 +9,8 @@ import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { type BakeStep,bakeSteps } from '@/lib/utils/terrain/bake-size';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { materialSlot } from '@/lib/utils/terrain/scene';
+import { worldAnimMaskPixels } from '@/lib/utils/terrain/world/anim-mask';
+import { isWorldChannelScene } from '@/lib/utils/terrain/world/scene';
 import type { TerrainScene } from '@/types/terrain';
 
 export { ANIM_MASK_MAX_PX };
@@ -143,6 +145,12 @@ export function animMaskPixels(
 }
 
 export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<Blob | null> {
+    if (isWorldChannelScene(scene)) {
+        const world = worldAnimMaskPixels(set, scene.style);
+
+        return encodeMaskPng(world.rgba, world.w, world.h);
+    }
+
     const pixels = animMaskPixels(scene, set);
 
     return pixels ? encodeMaskPng(pixels.rgba, pixels.w, pixels.h) : null;
