@@ -83,7 +83,6 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog,
 
     const overlay: TerrainEditorMount['overlay'] = (api, view) => (
         <>
-            {editorProps?.mount?.overlay?.(api, view)}
             <PathDraftOverlay draft={draft} size={view.size} style={api.scene.style} />
         </>
     );

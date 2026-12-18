@@ -23,14 +23,14 @@ export function useMaterialSwatches(ids: readonly MaterialId[], style: TerrainSt
             });
         };
 
-        const idle = window.requestIdleCallback;
+        const hasIdle = typeof window.requestIdleCallback === 'function';
 
-        const handle = idle ? idle(run) : window.setTimeout(run, 0);
+        const handle = hasIdle ? window.requestIdleCallback(run) : window.setTimeout(run, 0);
 
         return () => {
             cancelled = true;
 
-            if (idle) window.cancelIdleCallback(handle);
+            if (hasIdle) window.cancelIdleCallback(handle);
             else window.clearTimeout(handle);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` encodes ids and style
