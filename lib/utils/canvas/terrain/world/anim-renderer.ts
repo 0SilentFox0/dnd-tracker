@@ -1,3 +1,4 @@
+import { atlasDefines } from '@/lib/constants/terrain/atlas';
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/terrain/gl';
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
@@ -8,6 +9,7 @@ import type { TerrainStyle } from '@/types/terrain';
 // uMask2 (R = fog, G = storm, B = sandstorm, A = arcane) is the bottom half of a double-height mask, black for old masks.
 export const WORLD_ANIM_FS = `#version 300 es
 precision highp float;
+${atlasDefines()}
 out vec4 o;
 uniform sampler2D uMask;
 uniform sampler2D uMask2;
@@ -18,10 +20,12 @@ uniform float uTime;
 uniform float uAnim;
 uniform float uSeed;
 uniform float uPxScale;
-uniform float uFxPx;${GLSL_NOISE}${GLSL_RING}
+uniform float uFxPx;
+uniform float uLook;${GLSL_NOISE}${GLSL_RING}
 ${GLSL_FLAKES}
 vec4 fxSample(vec2 uv){return texture(uMask,uv).gbaa;}
 vec4 fx2Sample(vec2 uv){return texture(uMask2,uv);}
+float fx2Land(vec2 uv){return uLook*smoothstep(.45,.55,texture(uMask,uv).r);}
 ${GLSL_FX}${GLSL_FX2}
 void main(){
  vec2 vUv=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut;
@@ -55,7 +59,7 @@ export interface WorldAnimRenderer {
 
 export function createWorldAnimRenderer(
     canvas: HTMLCanvasElement,
-    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number; fx2?: boolean },
+    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number; fx2?: boolean; painted?: boolean },
 ): WorldAnimRenderer | null {
     const gl = getGl2(canvas);
 
@@ -65,7 +69,9 @@ export function createWorldAnimRenderer(
 
     try {
         prog = createProgram(gl, WORLD_VS, WORLD_ANIM_FS);
-    } catch {
+    } catch (e) {
+        console.error('[terrain] world anim shader', e);
+
         return null;
     }
 
@@ -132,6 +138,7 @@ export function createWorldAnimRenderer(
             gl.uniform1f(prog.uniform('uStyle'), mask.style === 'ink' ? 1 : 0);
             gl.uniform1f(prog.uniform('uTime'), time);
             gl.uniform1f(prog.uniform('uAnim'), 1);
+            gl.uniform1f(prog.uniform('uLook'), mask.painted ? 1 : 0);
             gl.uniform1f(prog.uniform('uSeed'), 0);
             gl.uniform1f(prog.uniform('uPxScale'), 1);
             gl.uniform1f(prog.uniform('uFxPx'), 1);
