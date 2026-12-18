@@ -51,6 +51,7 @@ export interface TerrainToolDef {
         point: TerrainPoint,
         api: TerrainEditorApi,
     ) => void;
+    onHover?: (point: TerrainPoint | null, api: TerrainEditorApi) => void;
 }
 
 export interface TerrainEditorApi {
@@ -415,6 +416,10 @@ export function useTerrainEditor({
         }
     };
 
+    const hover = (p: TerrainPoint | null) => {
+        extraTools.find((t) => t.id === tool)?.onHover?.(p, api);
+    };
+
     const replay = (dir: 'undo' | 'redo') => {
         const entry = dir === 'undo' ? history.undo() : history.redo();
 
@@ -450,7 +455,7 @@ export function useTerrainEditor({
         setMaterial,
         stampType,
         setStampType,
-        pointer: { down, move, up },
+        pointer: { down, move, up, hover },
         undo: () => replay('undo'),
         redo: () => replay('redo'),
         canUndo: history.canUndo,

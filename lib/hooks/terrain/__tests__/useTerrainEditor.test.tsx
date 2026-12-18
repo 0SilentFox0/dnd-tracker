@@ -225,4 +225,51 @@ describe('useTerrainEditor', () => {
         expect(hook.result.current.sceneDraft.materials).toHaveLength(13);
         expect(hook.result.current.api.ensureMaterial('m5')).toBe(5);
     });
+
+    describe('hover', () => {
+        const withTool = (onHover: ReturnType<typeof vi.fn>, onPointer = vi.fn()) => {
+            const scene = emptyScene('world', { w: 100, h: 100 }, 'color', 7, 'grass');
+
+            const masks = createMaskSet(100, 100, 1);
+
+            const hook = renderHook(() =>
+                useTerrainEditor({
+                    scene,
+                    masks,
+                    mode: 'world',
+                    extraTools: [{ id: 'x', icon: () => null, hotkey: 'X', labelKey: 'x', onPointer, onHover }],
+                })
+            );
+
+            return { hook, masks, onPointer };
+        };
+
+        it('forwards hover to the active extra tool, never as a pointer phase', () => {
+            const onHover = vi.fn();
+
+            const { hook, onPointer } = withTool(onHover);
+
+            act(() => hook.result.current.setTool('x'));
+            act(() => hook.result.current.pointer.hover({ x: 5, y: 6 }));
+
+            expect(onHover).toHaveBeenCalledWith({ x: 5, y: 6 }, expect.anything());
+            expect(onPointer).not.toHaveBeenCalled();
+
+            act(() => hook.result.current.pointer.hover(null));
+
+            expect(onHover).toHaveBeenLastCalledWith(null, expect.anything());
+        });
+
+        it('is a no-op for core tools', () => {
+            const onHover = vi.fn();
+
+            const { hook, masks } = withTool(onHover);
+
+            act(() => hook.result.current.pointer.hover({ x: 50, y: 50 }));
+
+            expect(onHover).not.toHaveBeenCalled();
+            expect(masks.data[0].every((v) => v === 0)).toBe(true);
+            expect(hook.result.current.dirty).toBe(false);
+        });
+    });
 });
