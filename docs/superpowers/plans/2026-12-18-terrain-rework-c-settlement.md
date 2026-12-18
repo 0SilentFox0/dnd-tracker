@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Ревізія 2026-12-18 (атласний поворот, спека `2026-12-18-terrain-atlas-look-design.md`).** Поселення отримує **два вигляди однієї моделі**: «Схема» — прототип згори (Task 1–12 без змін по суті) і «Мальований» — планометрична ¾ коса проєкція з процедурними 2,5D-будинками й мальованими спрайтами `st-*` (нові Task 14–18). Порядок виконання: **1–12 → 14–18 → 13** (фінальна перевірка й повний прогін тестів — останніми, бо це кінець епіка). Що змінилось у тексті: цей блок; рішення 10; Review Focus 6; Task 14–18; у Task 13 — перевірка обох виглядів; відкриті питання 6–7 (з рішень власника спеки 3–5). Задачі 1–12 не переписувались — мальований вигляд підключається через вигляд сцени й окремий художник, не змінюючи схему. Ассети — `REQUEST-settlement-sprites.md`; до їх появи мальований вигляд малює дерева/реквізит процедурними художниками прототипу.
+
 **Goal:** вкладена карта маркера (локація) генерується й редагується як поселення прототипу `world-proto/location.html` v2: вулиці, ділянки, будинки з текстурними дахами й тінями, мури з вежами й брамами, поля, сади, дерева, мости, пристані, човни, декор, картуш і компас, анімована вода — у редакторі, у прев'ю генератора, у запіканні й у гравців; палітра об'єктів з примарами й причиною відмови; пензель ґрунту останнім.
 
 **Architecture:** нове поле сцени `scene.settlement` (модель прототипу в «одиницях поселення» su = пікселі прототипу) замість SDF-будівель. Чистий генератор `build()` → `lib/utils/terrain/generate/settlement/`, чиста логіка редагування (`validate`, фабрики, `commit`, гумка) → `lib/utils/terrain/settlement/`. Рендер — Canvas2D-порт `paintBase`/`paintTop` у `lib/utils/canvas/terrain/settlement/`, який `TerrainRenderer` використовує як прохід для `mode: 'location'`: GL-шейдер води прототипу на весь кадр + текстура Canvas2D-вмісту (вода вирізана) + віньєтка. Тому `useTerrainRender`, viewport, прев'ю генератора, `bakeTerrainImage` і `saveTerrain` лишаються спільними. Редактор локації — `SettlementEditor` через `TerrainEditorMount` (два extra-інструменти, панель палітри з відрендереними мініатюрами, оверлей примари, `mount.onKey` для R/V/G/Esc).
@@ -19,6 +21,8 @@
 3. **Назви.** Типово: склади прототипу в `messages/uk` (14 префіксів, по 5 суфіксів на тип), англійські склади в `messages/en`; назва й підпис («Село»/«Місто») розв'язуються в мову ДМ під час генерації і зберігаються рядками в моделі (як підписи карти: зміна мови їх не перекладає). (Task 6)
 4. **Інструмент ріки в локації.** Типово: немає (у прототипі й спеці C4 його нема); вода — з генератора та, у C6, пензлем ґрунту `river`/`harbor-water`. Нинішні світові інструменти «Ріка»/«Дорога» з редактора локації прибираються (дорога — пункт палітри). (Task 10)
 5. **Вода в гравців.** Типово: анімаційна маска ≤ 512 px, R = «видима вода» (вода мінус мости/пристані/човни), шар гравця малює воду непрозоро лише там. Якщо в браузері навколо човнів буде помітний ореол — альтернатива: 1024 px (більший `anim_url`, egress). (Task 8)
+6. **Проєкція й будинки мальованого вигляду** (спека, рішення 3–4). Типово: планометрична ¾ коса (`OBLIQUE_LIFT = 0,7`, план незмінний), будинки процедурні 2,5D з моделі; спрайти `st-*` — дерева, реквізит, човни, вітряки. Якщо власник обере **спрайтові будинки**: Task 15 додає `drawBuildingSprite` (категорія за `kind` + клас розміру за площею основи S/M/L, орієнтація — найближча з 2 до кута будинку + дзеркало, без обертання зображення), процедурний `drawBuildingOblique` лишається для складних основ (крила, апсиди) і відсутніх категорій; хіт-тест — силует спрайта. (Task 14–17)
+7. **Типовий вигляд нового поселення** (спека, рішення 5). Типово: «Мальований», щойно Task 16 пройде браузерний крок; до того й для старих сцен без `stampLook` — «Схема». (Task 14)
 
 ## Global Constraints
 
@@ -44,6 +48,7 @@
 7. **Редактор.** Інструменти `settlement-place` (`B`, палітра) і `settlement-erase` (`E`); `G` (клік/група), `R` (+90°, `Shift+R` +15°), `V` (наступний варіант), `Esc` (скасувати протяг лінії) — через нове `mount.onKey(e, api) → boolean`, яке ядро викликає **перед** своїми клавішами. Примара — `TerrainToolDef.onHover` + оверлей-полотно розміру bbox примари; причина відмови — ключ `terrain.location.reason.*` (чип біля курсора + рядок у панелі). Undo — ядро (`updateScene`), груповий мазок = **один** крок через нове `updateScene(patch, { before })`. Бюджет історії ядра (64 МБ, `JSON.stringify`) при моделі 200–300 КБ дає ≈ 80 кроків — як прототип.
 8. **Гравці.** Анімаційна маска поселення (≤ 512 px): R = видима вода, G/B = вектор течії (128 = 0), A = маркер формату: 150 = поселення/кольоровий, 50 = поселення/пергамент (світ 200–203/100–103, легасі 255 — без змін). Шар гравця відновлює blur 14/50 з R на CPU і малює той самий `FS` води з альфою R.
 9. **Видалення старого** (C1): `scene.buildings`/`Building`, `buildingSchema`, `lib/utils/terrain/buildings/`, `generate/location/`, `buildings-pass.ts`, `building-shaders.ts`, `roof-images.ts`, `BuildingTool`, `BuildingSettingsPanel`, `useBuildingSelection`, `useBuildingSettings`, `renderer.setBuildings`, дах-матеріали `roof-*` у `materials/location.ts` (якщо `grep` не знайде інших споживачів). Ґрунтові матеріали локації лишаються для C6.
+10. **Два вигляди (ревізія).** Вигляд — `scene.stampLook` (`'schematic' | 'painted'`, те саме поле, що в світу; схема дозволяє його і для `location`). Модель, генератор, валідація, інструменти, маски C6, вода й анімаційна маска — **спільні**; різниться лише художник `paintTop` (і палітра ґрунту в `paintBase`). Мальований: план незмінний, вертикалі вгору з `OBLIQUE_LIFT = 0,7` (ht прототипу → su висоти через `HT_SU = 14`), південні стіни + підняті площини дахів прототипу, тіні — шар прототипу; «стоячі» об'єкти одним списком за `y` основи, мур різаний на сегменти ≤ 40 su. Світло NW (`LDIR` прототипу). Хіт-тест і примара в мальованому — за силуетом (основа ∪ основа − підйом), найближчий до глядача — більший `y` основи. Запікається вибраний вигляд.
 
 **Що перевикористовується:** `TerrainEditor`/`TerrainEditorMount`/`useTerrainEditor` (історія, збереження, dirty, `onHover`, `cursor`, оверлей), `useTerrainRender` + viewport (A3), `renderTerrainPreview` і `GenerateTerrainDialog` (A5, `GenerateTerrainParams`), `useWorldTerrainFlow` + `useTerrainEntryFlow` + `TerrainEntryHost` (вкладена карта з маркера), `bakeTerrainImage`/`useTerrainBake`/`saveTerrain`, `encodeMaskPng`/`decodeMaskPng`, `TerrainMapAnimLayer` (вибір шару за A), `gaussBlur`, `mulberry32`, `gl.ts`, `subscribe`, `useReducedMotion`, `SwatchTile`, `PanelSection`, `HudSegmented`, `Slider`/`SelectField`/`SwitchField`, ґрунтові матеріали `materials/location.ts`, core-пензель маски (C6). **Нове** лише там, де прототип не має аналога в коді: модель поселення, порт генератора, Canvas2D-художник, прохід поселення в рендерері, логіка палітри/валідації.
 
@@ -54,6 +59,7 @@
 3. **Груповий мазок і undo** — мазок «Хати (мікс)» у режимі «Група» з десятком вставок, що зрізали дерева, скасовується **одним** `Ctrl+Z`, дерева повертаються → тест у Task 10.
 4. **Відмова з причиною** — постановка за межею, на воді, на дорозі, у полі, на мурі, на зайнятому місці; пристань/водяний млин далеко від води → `needWater`; примара червона, `commit` не відбувається, `Alt` (force) ставить попри причину (крім `needWater`) → тести у Task 9 (`validate`, `makeBundle`) і Task 10 (інструмент).
 5. **Стара сцена локації** (`buildings[]`, матеріали, без `settlement`) і локація без WebGL2/з reduced motion у гравця → відкривається порожнім поселенням того ж розміру; гравець бачить запечену картинку / статичний кадр → тест у Task 1 (`normalizeLocationScene`), Task 6 (flow) і Task 8 (шар гравця).
+6. **Перемикання вигляду нічого не зсуває і не губить** — та сама модель до й після, undo не отримує кроку від перемикача (вигляд — `updateScene(..., { undoable: false })`), гумка/постановка в мальованому працюють за тими ж координатами su; клік по даху високої будівлі, що перекриває будинок позаду, бере передню → тести Task 14 (`pickStanding`) і Task 18.
 
 ---
 
@@ -501,6 +507,114 @@ export function coastFns(s: Settlement): { toLocal(x: number, y: number): Pt; to
 - [ ] **Step 5: Commit** `feat(terrain): settlement ground brush — soft-edged material masks and painted water`.
 - [ ] **Step 6 (контролер):** намалювати бруківку площі, сад, поле, затоку `harbor-water` біля берега й рукав `river` → вода рухається, береговий шейдер працює, об'єкти поверх ґрунту; undo пензля; пергамент; зберегти → запекти → гравець бачить нову воду анімованою. Скріни `C12-ground-{color,ink}.png`, `C12-painted-water.png`.
 
+> **Task 14–18 — мальований вигляд (ревізія).** Виконуються після Task 12, перед Task 13. Схема (Task 1–12) не змінюється: її тести зелені без правок.
+
+### Task 14: Вигляд поселення — поле, перемикач, коса геометрія (чисті функції)
+
+**Files:**
+- Modify: `lib/schemas/terrain.ts` (`stampLook` дозволено для `world` і `location`), `lib/constants/terrain/settlement.ts` (`OBLIQUE_LIFT = 0.7`, `HT_SU = 14`, `WALL_SEGMENT_SU = 40`), `components/terrain/location/SettlementEditor.tsx` (панель: `HudSegmented` «Мальований / Схема», `updateScene({ stampLook }, { undoable: false })`), `lib/utils/terrain/settlement/scene.ts` (`emptyLocationScene` ставить `DEFAULT_SETTLEMENT_LOOK`), `messages/{uk,en}/terrain.json` (`terrain.location.look.{painted,schematic}`)
+- Create: `lib/utils/terrain/settlement/oblique.ts`
+- Test: `lib/utils/terrain/settlement/__tests__/oblique.test.ts`, `lib/schemas/__tests__/terrain-settlement.test.ts` (доповнити), `components/terrain/location/__tests__/SettlementEditor.test.tsx` (доповнити)
+
+**Interfaces — Produces:**
+```ts
+export const DEFAULT_SETTLEMENT_LOOK: StampLook; // 'schematic' until the Task 16 browser step passes, then 'painted' (owner question 7)
+export const settlementLookOf = (scene: TerrainScene): StampLook;      // scene.stampLook ?? 'schematic'
+export const liftSu = (ht: number): number;                            // ht · HT_SU · OBLIQUE_LIFT
+export function visibleWalls(corners: Pt[]): [Pt, Pt][];               // edges with outward normal y > 0 (south-facing), CCW-agnostic
+export type Standing =
+    | { t: 'house'; id: number; baseY: number } | { t: 'tower'; id: number; baseY: number } | { t: 'wall'; id: number; seg: number; baseY: number }
+    | { t: 'gate'; id: number; baseY: number } | { t: 'tree'; id: number; baseY: number } | { t: 'decor'; id: number; baseY: number }
+    | { t: 'boat'; id: number; baseY: number } | { t: 'stall'; id: number; baseY: number };
+export function standingList(s: Settlement): Standing[];               // baseY = max y of the footprint; walls (wallPoly, uwalls, castle) cut into ≤ WALL_SEGMENT_SU segments; stable sort by (baseY, t, id)
+export function silhouette(s: Settlement, it: Standing): Pt[];         // convex hull of footprint ∪ footprint shifted by (0, −liftSu(ht))
+export function pickStanding(s: Settlement, p: Pt): Standing | null;   // among silhouettes containing p, the largest baseY
+```
+- [ ] **Step 1: Failing tests:** `visibleWalls` прямокутника без повороту → рівно 1 ребро (нижнє); повернутого на 30° → 2 ребра; `standingList` на згенерованому місті `seed 42` — відсортований за `baseY`, мур розрізаний (жоден сегмент > 40 su), кількість будинків = `houses.length + uhouses`; `pickStanding` у точці над дахом передньої високої будівлі, що перекриває задню, → передня; у точці на землі між будинками → `null`; схема приймає `stampLook` у `location`, відхиляє в `battle`; перемикач у редакторі не додає кроку undo і не змінює `settlement` (посилання те саме).
+- [ ] **Step 2–4:** FAIL → implement → `pnpm test:run` на 3 файли PASS; eslint.
+- [ ] **Step 5: Commit** `feat(terrain): settlement look switch and oblique geometry`.
+
+### Task 15: Мальовані будівлі — стіни, дахи, фасади, вежі, мур
+
+**Files:**
+- Create: `lib/utils/canvas/terrain/settlement/painted/{building,facade,fortif}.ts`
+- Modify: `lib/utils/canvas/terrain/settlement/roofs.ts` (лише експорт `fillPlane`/`drawRoofPart` з параметром зсуву `dy`, без зміни поведінки при `dy = 0`)
+- Test: `lib/utils/canvas/terrain/settlement/painted/__tests__/{building,facade,fortif}.test.ts`
+
+**Interfaces — Produces:**
+```ts
+// facade.ts — procedural wall materials (no assets): 256×256 su-tiles drawn once per style into canvases → CanvasPattern
+export type FacadeKind = 'plaster' | 'plaster-ochre' | 'timber' | 'stone' | 'brick';
+export function facadeFor(b: SBuilding): FacadeKind;                   // by kind/rk/tone: church/cathedral/keep → stone, thatch/shingle houses → timber|plaster, terracotta → plaster-ochre, city halls → brick
+export function buildFacades(createCanvas: (w: number, h: number) => HTMLCanvasElement): Record<FacadeKind, HTMLCanvasElement>;
+export function drawOpenings(c: CanvasRenderingContext2D, wall: [Pt, Pt], hSu: number, seed: number, kind: SBuilding['kind']): void; // windows/door: deterministic by building id
+// building.ts
+export function drawBuildingOblique(p: PaintCtx, b: SBuilding, fac: Record<FacadeKind, CanvasPattern>): void;
+//   per part (partsOf): south walls (visibleWalls) as quads base → −liftSu(ht), facade pattern × light (wall normal · LDIR), AO strip at the base;
+//   then roof planes (planesOf) translated by (0, −liftSu(ht)) via drawRoofPart(..., dy); chimneys/dormers/post (apse, cone) lifted likewise; dome → lifted dome + drum wall
+// fortif.ts
+export function drawTowerOblique(p: PaintCtx, t: STower): void;        // cylinder: front half-ellipse wall + lifted roof (cone/slate/terra) or crenellated top
+export function drawWallSegmentOblique(p: PaintCtx, a: Pt, b: Pt, hSu: number, crenel: boolean): void; // ribbon: south face if visible + top walk + merlons
+export function drawGateOblique(p: PaintCtx, g: SGate): void;
+```
+- [ ] **Step 1: Failing tests** (мок-контекст, що записує виклики): будинок без повороту — рівно 1 стіна (`fill` з патерном фасаду) і площини даху з `dy = −liftSu(ht)`; повернутий на 30° — 2 стіни; `dy = 0` у `drawRoofPart` дає той самий журнал, що до зміни (схема не змінилась); `drawOpenings` детермінований від `seed`, вікон на стіні 40 su ≥ 2; `facadeFor` для `church` → `stone`; вежа з `cone` малює конус вище за стіну на `liftSu`; сегмент муру, що йде на північ (нормаль догори), не малює південну грань.
+- [ ] **Step 2–4:** FAIL → implement → `pnpm test:run lib/utils/canvas/terrain/settlement/painted` PASS; eslint.
+- [ ] **Step 5: Commit** `feat(terrain): painted oblique buildings, towers and walls for settlements`.
+
+### Task 16: Мальований художник і прохід — z-порядок, тіні, ґрунт (видимий зріз 4)
+
+**Files:**
+- Create: `lib/utils/canvas/terrain/settlement/painted/paint-top.ts`, `lib/utils/canvas/terrain/settlement/painted/ground-style.ts`
+- Modify: `lib/utils/canvas/terrain/settlement/pass.ts` (вибір художника за `settlementLookOf`; зміна вигляду → base і top dirty; `renderFull` — вибраний вигляд), `lib/utils/canvas/terrain/settlement/paint-base.ts` (параметр `look`: у мальованому — `ground-style.ts`: насиченіша трава з текстурою, колії на ґрунтових дорогах, рядки полів сильніші, бруківка `street-cobble-1` на вулицях міста)
+- Test: `lib/utils/canvas/terrain/settlement/painted/__tests__/paint-top.test.ts`, доповнити `lib/utils/canvas/terrain/settlement/__tests__/pass.test.ts`
+
+**Interfaces — Produces:**
+```ts
+export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSource, scale: number, sprites: SettlementSprites | null): void;
+//   base → shadow layers (prototype 1044–1068, offsets ×1.25 so the cast shadow matches the lifted roof) → standingList(s) in order:
+//   house → drawBuildingOblique, tower/wall/gate → fortif.ts, tree/decor/boat/stall → sprite (Task 17) or the prototype painter lifted (fallback) → title + compass (as schematic)
+export const PAINTED_GROUND: Record<'c', { grass: string; grassTex: number; rut: number; field: number }>;
+```
+- [ ] **Step 1: Failing tests:** журнал викликів `paintTopPainted` на селі `seed 42` — будинки й дерева чергуються за `baseY` (дерево перед будинком, якщо його `baseY` більший); тіні малюються до першої стіни; без `sprites` дерева малює процедурний художник; `pass`: зміна `stampLook` → обидва художники викликані, `paintTop` схеми — ні; `renderFull` у мальованому вигляді викликає `paintTopPainted`.
+- [ ] **Step 2–4:** FAIL → implement → `pnpm test:related lib/utils/canvas/terrain/settlement/pass.ts` PASS; eslint.
+- [ ] **Step 5: Commit** `feat(terrain): painted settlement look — depth-sorted oblique painter`.
+- [ ] **Step 6 (контролер, браузер):** село й місто `seed 42` у мальованому вигляді поруч із `ref-island-editor.png` і зі схемою того ж seed: перемикання не зсуває об'єкти; стіни видно лише південні; тіні на SE; мур із вежами читається; час `paintTop` столиці ≤ 150 мс (лог). Скріни `C16-{village,city}-{painted,schematic}.png`. Пройдено → `DEFAULT_SETTLEMENT_LOOK = 'painted'` (окремий коміт), запис у ledger.
+
+### Task 17: Спрайти `st-*` — дерева, реквізит, човни, вітряки
+
+**Files:**
+- Create: `lib/utils/canvas/terrain/settlement/painted/sprites.ts`
+- Modify: `lib/utils/canvas/terrain/assets.ts` (локація в мальованому вигляді: завантажити категорії `st-*`, що є в `STAMP_CATALOG.color`), `lib/utils/canvas/terrain/settlement/pass.ts` (передати `SettlementSprites`)
+- Test: `lib/utils/canvas/terrain/settlement/painted/__tests__/sprites.test.ts`, доповнити `lib/utils/canvas/terrain/__tests__/assets.test.ts`
+
+**Interfaces — Produces:**
+```ts
+export const SPRITE_FOR: {
+    tree: Record<STree['sp'], string>;          // oak → st-tree-oak, birch → st-tree-birch, poplar → st-tree-poplar, pine → st-tree-pine, willow → st-tree-willow, bush → st-bush, fruit → st-tree-fruit
+    decor: Partial<Record<SDecor['t'], string>>; // well, hay, wheel(watermill), windmill, grave, sign, barrel, forge → st-*
+    boat: (b: SBoat) => string;                 // ship → st-ship, sail → st-sailboat, else st-boat
+    stall: string;                              // st-stall
+};
+export interface SettlementSprites { has(cat: string): boolean; draw(c: CanvasRenderingContext2D, cat: string, at: { x: number; y: number; sizeSu: number; a?: number; id: number; tint: [number, number, number] }): void }
+export function createSettlementSprites(images: Map<string, CanvasImageSource>, catalog: Catalog): SettlementSprites;
+//   variant = id % variants (stable per object); size from object (tree r·2.4, decor s, boat len) in su; anchor bottom-centre at the footprint base;
+//   contact shadow (6j ellipse) + ground grading (stamp-grade tint, strength .25); boats rotate only by mirroring (a in (π/2, 3π/2) → flip), not by rotation
+```
+- [ ] **Step 1: Failing tests:** `SPRITE_FOR.tree.pine === 'st-tree-pine'`; каталог-фікстура без `st-tree-birch` → `has` false → художник бере процедурне дерево (журнал); варіант стабільний для того самого `id` і різний для сусідніх; човен з `a = π` дзеркалиться; `assets` для локації в мальованому вигляді просить `st-*` з каталогу, у схемі — ні.
+- [ ] **Step 2–4:** FAIL → implement → тести PASS; eslint.
+- [ ] **Step 5: Commit** `feat(terrain): painted settlement sprites with procedural fallback`.
+
+### Task 18: Редагування в мальованому вигляді — хіт-тест, примара, мініатюри (видимий зріз 5)
+
+**Files:**
+- Modify: `components/terrain/location/settlementTools.ts` (гумка-клік і вибір під курсором у мальованому — `pickStanding`; радіусна гумка — без змін, у su), `lib/utils/canvas/terrain/settlement/ghost.ts` (`drawSettlementGhost(..., look)`: мальований — `drawBuildingOblique` з `globalAlpha .65` + обвідка основи зеленим/червоним на землі), `lib/utils/canvas/terrain/settlement/swatches.ts` + `lib/hooks/terrain-location/useSettlementSwatches.ts` (мініатюри в поточному вигляді, кеш за `style+look`)
+- Test: доповнити `components/terrain/location/__tests__/settlementTools.test.ts`, `lib/utils/canvas/terrain/settlement/__tests__/{ghost,swatches}.test.ts`
+
+- [ ] **Step 1: Failing tests:** у мальованому вигляді клік гумкою в точку даху передньої будівлі (поза її основою, у межах силуету) видаляє її, а не задню; та сама точка в схемі — нічого (поза основою); примара в мальованому малює стіну й обвідку основи; мініатюри для `painted` і `schematic` кешуються окремо (художник викликано по разу на вигляд); причина відмови однакова в обох виглядах (той самий `validate`).
+- [ ] **Step 2–4:** FAIL → implement → `pnpm test:related` PASS; eslint.
+- [ ] **Step 5: Commit** `feat(terrain): editing in the painted settlement look`.
+- [ ] **Step 6 (контролер, браузер):** у мальованому вигляді поставити таверну, групу хат, мур із вежами, пристань; стерти дерево за будинком і будинок за вежею; перемкнути на схему й назад — усе на місці; зберегти → запекти → гравець бачить мальований вигляд. Поруч `ref-island-editor.png`. Скріни `C18-{edit,player}.png`.
+
 ### Task 13: Прибирання, документація, фінальна перевірка
 
 **Files:**
@@ -511,7 +625,7 @@ export function coastFns(s: Settlement): { toLocal(x: number, y: number): Pt; to
 - [ ] **Step 2:** `pnpm cycles`; `NODE_OPTIONS=--max-old-space-size=10240 pnpm exec tsc --noEmit`; повний `pnpm test:run` (один процес, без паралельного лінту) — усе зелене; `pnpm lint:dirs --changed main`.
 - [ ] **Step 3:** документація й ledger.
 - [ ] **Step 4: Commit** `chore(terrain): settlement docs, what's new, cleanup`.
-- [ ] **Step 5 (контролер): Перевірка C зі спеки повністю** — село/містечко/місто з тим самим seed поруч зі скрінами 04–06 і живим прототипом; кожен інструмент палітри (примара, постановка, відмова з причиною); мур із вежами, дорога з мостом, пристань; пергамент; запечена карта маркера в гравця (анімована вода); бій і світ — один швидкий прохід (нічого не змінилось). Скріни `C13-*`. Потім фінальне рев'ю Opus на diff плану C (рядки `minor (deferred)` і `Ruling:` з ledger — рецензенту) і одна хвиля виправлень. Прибрати тестові карти/маркери, створені під час перевірок.
+- [ ] **Step 5 (контролер): Перевірка C зі спеки повністю** — у **обох виглядах** (схема поруч зі скрінами 04–06 і живим прототипом; мальований поруч із `ref-island-editor.png`; документація — розділ «Два вигляди», `stampLook` у локації, коса геометрія, спрайти `st-*`): село/містечко/місто з тим самим seed; кожен інструмент палітри (примара, постановка, відмова з причиною); мур із вежами, дорога з мостом, пристань; пергамент; запечена карта маркера в гравця (анімована вода); бій і світ — один швидкий прохід (нічого не змінилось). Скріни `C13-*`. Потім фінальне рев'ю Opus на diff плану C (рядки `minor (deferred)` і `Ruling:` з ledger — рецензенту) і одна хвиля виправлень. Прибрати тестові карти/маркери, створені під час перевірок.
 
 ## Браузерні кроки (контролер)
 
