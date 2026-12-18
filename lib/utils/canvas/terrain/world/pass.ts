@@ -8,6 +8,7 @@ import {
 } from '@/lib/utils/canvas/terrain/gl';
 import { type BlurPass, type BlurTargets, createBlurPass } from '@/lib/utils/canvas/terrain/world/blur-pass';
 import { createGroundArray, type GroundArray } from '@/lib/utils/canvas/terrain/world/ground-array';
+import { createReliefPass, type ReliefPass } from '@/lib/utils/canvas/terrain/world/relief-pass';
 import { WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 import type { TerrainScene } from '@/types/terrain';
 
@@ -25,6 +26,7 @@ export interface WorldDrawArgs {
 export interface WorldPass {
     setTextures(textures: Map<string, TexImageSource>): void;
     markMasksDirty(): void;
+    settleRelief(): void;
     texture(name: string): WebGLTexture | undefined;
     drawBase(args: WorldDrawArgs): void;
     drawFx(args: WorldDrawArgs): void;
@@ -55,6 +57,8 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
 
     const blur: BlurPass = made;
 
+    const relief: ReliefPass | null = createReliefPass(gl, triVao);
+
     const textures = new Map<string, WebGLTexture>();
 
     const ground: GroundArray = createGroundArray(gl);
@@ -67,6 +71,12 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
     let targets: BlurTargets | null = null;
 
     let dirty = true;
+
+    let reliefDirty = true;
+
+    let reliefWanted = false;
+
+    let lastArgs: WorldDrawArgs | null = null;
 
     function setTextures(next: Map<string, TexImageSource>): void {
         ground.set(next);
@@ -93,7 +103,28 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
             dirty = false;
         }
 
+        lastArgs = a;
+        runRelief();
+
         return true;
+    }
+
+    function runRelief(): void {
+        if (!relief || !reliefWanted || !reliefDirty || dirty || !targets || !lastArgs) return;
+
+        relief.run({ fields: targets, scene: lastArgs.scene, seed: lastArgs.scene.seed });
+        reliefDirty = false;
+        reliefWanted = false;
+    }
+
+    function settleRelief(): void {
+        reliefWanted = reliefDirty;
+        runRelief();
+    }
+
+    function markMasksDirty(): void {
+        dirty = true;
+        reliefDirty = true;
     }
 
     function common(prog: Program, a: WorldDrawArgs): void {
@@ -149,6 +180,13 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         ground.bind(seaUnit + 1);
         gl.uniform1i(baseProg.uniform('uGround'), seaUnit + 1);
 
+        if (relief) {
+            bindUnit(gl, seaUnit + 2, relief.height);
+            gl.uniform1i(baseProg.uniform('uHeight'), seaUnit + 2);
+            bindUnit(gl, seaUnit + 3, relief.shade);
+            gl.uniform1i(baseProg.uniform('uShade'), seaUnit + 3);
+        }
+
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindVertexArray(null);
         gl.activeTexture(gl.TEXTURE0);
@@ -171,11 +209,10 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         gl.deleteTexture(blank);
         ground.dispose();
         blur.dispose();
+        relief?.dispose();
         gl.deleteProgram(baseProg.program);
         gl.deleteProgram(fxProg.program);
     }
 
-    return { setTextures, texture: (name) => textures.get(name), markMasksDirty() {
-            dirty = true;
-        }, drawBase, drawFx, dispose };
+    return { setTextures, texture: (name) => textures.get(name), markMasksDirty, settleRelief, drawBase, drawFx, dispose };
 }

@@ -396,6 +396,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         if (!scene || scene.mode !== 'world' || !lastMasks || !masksChanged) return;
 
         masksChanged = false;
+        worldPass?.settleRelief();
         setStamps(
             lastStamps,
             lastImages,

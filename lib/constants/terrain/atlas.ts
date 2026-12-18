@@ -7,6 +7,7 @@ export const RELIEF = {
     ridgeMix: 0.45,
     canopy: 0.05,
     liftK: 0.04,
+    zPx: 0.06,
 } as const;
 
 export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;
