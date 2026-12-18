@@ -227,7 +227,7 @@ describe('useTerrainEditor', () => {
     });
 
     describe('hover', () => {
-        const withTool = (onHover: ReturnType<typeof vi.fn>, onPointer = vi.fn()) => {
+        const withTool = (onHover: () => void, onPointer = vi.fn()) => {
             const scene = emptyScene('world', { w: 100, h: 100 }, 'color', 7, 'grass');
 
             const masks = createMaskSet(100, 100, 1);
@@ -245,7 +245,7 @@ describe('useTerrainEditor', () => {
         };
 
         it('forwards hover to the active extra tool, never as a pointer phase', () => {
-            const onHover = vi.fn();
+            const onHover = vi.fn<() => void>();
 
             const { hook, onPointer } = withTool(onHover);
 
@@ -261,7 +261,7 @@ describe('useTerrainEditor', () => {
         });
 
         it('is a no-op for core tools', () => {
-            const onHover = vi.fn();
+            const onHover = vi.fn<() => void>();
 
             const { hook, masks } = withTool(onHover);
 
