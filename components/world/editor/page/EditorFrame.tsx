@@ -10,6 +10,7 @@ import { LayersPanel } from '@/components/world/editor/layers/LayersPanel';
 import { WorldMapSettings } from '@/components/world/editor/maps/WorldMapSettings';
 import { WorldMarkerPanel } from '@/components/world/editor/panels/WorldMarkerPanel';
 import { MapTree } from '@/components/world/nav/MapTree';
+import { NewMapButton } from '@/components/world/nav/NewMapButton';
 import { TrailBubble } from '@/components/world/nav/TrailBubble';
 import { pickCard } from '@/lib/utils/world/pick-card';
 import type { WorldMapDetail } from '@/types/world';
@@ -37,6 +38,13 @@ function buildParts(page: EditorPage, d: WorldMapDetail): EditorParts {
 
                     if (!isDesktop) editor.dialogs.tree.set(false);
                 }}
+                footer={
+                    eyes.asHeroId ? null : (
+                        <NewMapButton
+                            onClick={() => editor.dialogs.create.set(true)}
+                        />
+                    )
+                }
             />
         ),
         layersPanel: (
