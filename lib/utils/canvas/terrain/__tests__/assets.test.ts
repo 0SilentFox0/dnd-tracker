@@ -1,0 +1,63 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { createTerrainAssetCache, loadTerrainAssets } from '../assets';
+import type { TerrainRenderer } from '../renderer';
+
+import { emptyScene } from '@/lib/utils/terrain/scene';
+
+const scene = emptyScene('world', { w: 1024, h: 768 }, 'color', 1, 'grass');
+
+function setup() {
+    const renderer = {
+        setScene: vi.fn(),
+        setStamps: vi.fn(),
+        setBuildings: vi.fn(),
+    } as unknown as TerrainRenderer;
+
+    const cache = createTerrainAssetCache();
+
+    const get = vi.fn(async () => ({}) as TexImageSource);
+
+    cache.loader = { get };
+
+    return { renderer, cache, get };
+}
+
+describe('loadTerrainAssets', () => {
+    it('uploads textures once per scene and reuses the cache', async () => {
+        const { renderer, cache, get } = setup();
+
+        expect(await loadTerrainAssets(renderer, scene, cache, () => false)).toBe(true);
+
+        const first = vi.mocked(renderer.setScene).mock.calls[0][1];
+
+        expect(first.size).toBe(1);
+        expect(get).toHaveBeenCalledTimes(1);
+
+        await loadTerrainAssets(renderer, scene, cache, () => false);
+
+        expect(vi.mocked(renderer.setScene).mock.calls[1][1].size).toBe(0);
+        expect(get).toHaveBeenCalledTimes(1);
+        expect(renderer.setStamps).toHaveBeenCalledTimes(2);
+        expect(renderer.setBuildings).toHaveBeenCalledTimes(2);
+    });
+
+    it('stops before stamps when cancelled after textures', async () => {
+        const { renderer, cache } = setup();
+
+        let calls = 0;
+
+        const ok = await loadTerrainAssets(renderer, scene, cache, () => ++calls > 1);
+
+        expect(ok).toBe(false);
+        expect(renderer.setScene).toHaveBeenCalledTimes(1);
+        expect(renderer.setStamps).not.toHaveBeenCalled();
+    });
+
+    it('does not touch the renderer when cancelled before textures resolve', async () => {
+        const { renderer, cache } = setup();
+
+        expect(await loadTerrainAssets(renderer, scene, cache, () => true)).toBe(false);
+        expect(renderer.setScene).not.toHaveBeenCalled();
+    });
+});

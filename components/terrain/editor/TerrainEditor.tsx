@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    type PointerEvent,
     useCallback,
     useEffect,
     useRef,
@@ -14,12 +13,11 @@ import { BrushOptions } from './BrushOptions';
 import { MaterialPalette } from './MaterialPalette';
 import type { TerrainEditorMount, WithEditorApi } from './mount';
 import { NoWebgl } from './NoWebgl';
+import { TerrainCanvas } from './TerrainCanvas';
 import { CORE_TOOL_ICONS, TerrainToolbar, type ToolbarTool } from './TerrainToolbar';
 
 import { Button } from '@/components/ui/button';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
-import { getMaterial } from '@/lib/constants/terrain';
-import { stampImage } from '@/lib/constants/terrain/stamps';
 import {
     MAX_TERRAIN_MATERIALS,
     useTerrainBake,
@@ -27,11 +25,8 @@ import {
     useTerrainSave,
 } from '@/lib/hooks/terrain';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
-import { loadRoofImages } from '@/lib/utils/canvas/terrain/roof-images';
-import { loadImage } from '@/lib/utils/common/image-decode';
-import { createRetryingLoader } from '@/lib/utils/common/retrying-loader';
-import { buildingInstances } from '@/lib/utils/terrain/buildings/render-data';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import { cellCoverage } from '@/lib/utils/terrain/mask/coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -44,8 +39,6 @@ import type {
 export type { TerrainEditorMount, TerrainSaveContext } from './mount';
 
 const MASK_LONGEST_EDGE = 1024;
-
-const MAX_CANVAS_PX = 2048;
 
 const SIZE_STEP = 1.2;
 
@@ -90,13 +83,7 @@ export function TerrainEditor({
 
     const rendererRef = useRef<TerrainRenderer | null>(null);
 
-    const textureLoader = useRef(createRetryingLoader<TexImageSource>(loadImage));
-
-    const uploadedTextures = useRef(new Set<string>());
-
-    const stampImages = useRef(new Map<string, TexImageSource>());
-
-    const roofImages = useRef(new Map<string, TexImageSource>());
+    const assets = useRef(createTerrainAssetCache());
 
     const ownerRef = useRef(owner ?? null);
 
@@ -148,7 +135,7 @@ export function TerrainEditor({
 
         if (!canvas) return;
 
-        const uploaded = uploadedTextures.current;
+        const cache = assets.current;
 
         const created = createTerrainRenderer(canvas);
 
@@ -159,7 +146,7 @@ export function TerrainEditor({
         return () => {
             created?.dispose();
             rendererRef.current = null;
-            uploaded.clear();
+            cache.textures.clear();
         };
     }, []);
 
@@ -168,61 +155,9 @@ export function TerrainEditor({
 
         let cancelled = false;
 
-        void (async () => {
-            const keys = new Set(
-                [sceneDraft.base, ...sceneDraft.materials].map(
-                    (id) => getMaterial(id).look[sceneDraft.style].texture
-                )
-            );
-
-            const fresh = [...keys].filter((key) => !uploadedTextures.current.has(key));
-
-            const loaded = new Map<string, TexImageSource>();
-
-            await Promise.all(
-                fresh.map(async (key) => {
-                    // a missing texture keeps the flat fallback and is retried with backoff
-                    const image = await textureLoader.current.get(key);
-
-                    if (image) loaded.set(key, image);
-                })
-            );
-
-            if (cancelled) return;
-
-            renderer.setScene(sceneDraft, loaded);
-
-            for (const key of loaded.keys()) uploadedTextures.current.add(key);
-
-            const names = new Set(
-                sceneDraft.stamps.flatMap((s) => stampImage(sceneDraft.style, s)?.file ?? [])
-            );
-
-            await Promise.all(
-                [...names]
-                    .filter((name) => !stampImages.current.has(name))
-                    .map(async (name) => {
-                        try {
-                            stampImages.current.set(name, await loadImage(name));
-                        } catch {
-                            // skipped stamps simply do not render
-                        }
-                    })
-            );
-
-            if (cancelled) return;
-
-            await loadRoofImages(sceneDraft, roofImages.current, (key) => textureLoader.current.get(key));
-
-            if (cancelled) return;
-
-            renderer.setStamps(sceneDraft.stamps, stampImages.current);
-            renderer.setBuildings(
-                buildingInstances(sceneDraft.buildings ?? [], sceneDraft.style),
-                roofImages.current
-            );
-            redraw(sceneDraft);
-        })();
+        void loadTerrainAssets(renderer, sceneDraft, assets.current, () => cancelled).then((done) => {
+            if (done) redraw(sceneDraft);
+        });
 
         return () => {
             cancelled = true;
@@ -269,15 +204,6 @@ export function TerrainEditor({
 
         return () => window.removeEventListener('keydown', onKey);
     });
-
-    const pointAt = (e: PointerEvent<HTMLCanvasElement>) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-
-        return {
-            x: ((e.clientX - rect.left) / (rect.width || 1)) * sceneDraft.size.w,
-            y: ((e.clientY - rect.top) / (rect.height || 1)) * sceneDraft.size.h,
-        };
-    };
 
     const resolveOwner = async () => {
         if (ownerRef.current) return ownerRef.current;
@@ -364,8 +290,6 @@ export function TerrainEditor({
 
     const { size } = sceneDraft;
 
-    const canvasW = Math.min(size.w, MAX_CANVAS_PX);
-
     return createPortal(
         <FullscreenOverlay label={t('editor.title')} modal className="z-50 flex flex-col bg-hud-bg">
             <header className="flex flex-wrap items-center gap-3 border-b border-hud-faint-deco px-3 py-2">
@@ -436,34 +360,12 @@ export function TerrainEditor({
                         />
                     )}
                 </aside>
-                <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden p-3">
-                    <div
-                        className="relative max-h-full max-w-full"
-                        style={{ aspectRatio: `${size.w} / ${size.h}` }}
-                    >
-                        <canvas
-                            ref={canvasRef}
-                            width={canvasW}
-                            height={Math.round((canvasW * size.h) / size.w)}
-                            className="block h-full w-full cursor-crosshair touch-none"
-                            style={{ aspectRatio: `${size.w} / ${size.h}` }}
-                            onPointerDown={(e) => {
-                                e.currentTarget.setPointerCapture?.(e.pointerId);
-                                editor.pointer.down(pointAt(e));
-                            }}
-                            onPointerMove={(e) => {
-                                if (e.buttons) editor.pointer.move(pointAt(e));
-                            }}
-                            onPointerUp={(e) => editor.pointer.up(pointAt(e))}
-                            onPointerCancel={(e) => editor.pointer.up(pointAt(e))}
-                        />
-                        {mount?.overlay && (
-                            <div data-terrain-overlay className="pointer-events-none absolute inset-0">
-                                {mount.overlay(editor.api, { size })}
-                            </div>
-                        )}
-                    </div>
-                </div>
+                <TerrainCanvas
+                    canvasRef={canvasRef}
+                    size={size}
+                    pointer={editor.pointer}
+                    overlay={mount?.overlay?.(editor.api, { size })}
+                />
                 {mount?.panels && (
                     <aside className="w-72 shrink-0 overflow-y-auto p-3">{withApi(mount.panels)}</aside>
                 )}
