@@ -7,11 +7,10 @@ import { WORLD_STAMP_TYPES } from '@/lib/utils/terrain/generate/world/stamps';
 const size = { w: 800, h: 500 };
 
 describe('world generator stamps from the real catalog', () => {
-    it('places only catalog types with valid variants and respects the footprint gap', () => {
+    it('places only volcano stamps of catalog types with valid variants and respects the footprint gap', () => {
         for (const style of ['color', 'ink'] as const) {
             const { stamps } = generateWorld({ seed: 11, size, style }).scene;
 
-            expect(stamps.length).toBeGreaterThan(0);
             expect(stamps.length).toBeLessThanOrEqual(1500);
 
             for (const s of stamps) {

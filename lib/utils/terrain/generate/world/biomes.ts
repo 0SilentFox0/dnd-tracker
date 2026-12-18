@@ -1,24 +1,6 @@
 import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
 import type { MaterialId } from '@/types/terrain';
 
-export const WORLD_ORDER: readonly MaterialId[] = [
-    'sea-shallow',
-    'land',
-    'grass',
-    'savanna',
-    'desert',
-    'tundra',
-    'forest-floor',
-    'jungle',
-    'swamp',
-    'snow',
-    'mountain-rock',
-    'volcanic',
-    'lake',
-];
-
-export const slotOf = (id: MaterialId): number => WORLD_ORDER.indexOf(id);
-
 /** Whittaker-style table; elevation overrides the climate on peaks. */
 export function classifyLand(
     h: number,

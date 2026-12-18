@@ -1,4 +1,4 @@
-import { slotOf } from '@/lib/utils/terrain/generate/world/biomes';
+import { WORLD_CHANNELS, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { WORLD_STAMP_TYPES } from '@/lib/utils/terrain/generate/world/stamps';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainScene } from '@/types/terrain';
@@ -12,27 +12,21 @@ export function structuralMetrics(scene: TerrainScene, masks: MaskSet): number[]
 
     const gh = Math.floor(masks.h / stride);
 
-    const fractions = new Array<number>(scene.materials.length).fill(0);
+    const fractions = new Array<number>(WORLD_CHANNELS.length - 2).fill(0);
 
     const land = new Uint8Array(gw * gh);
 
-    const water = [slotOf('sea-shallow'), slotOf('lake')];
+    const slots = WORLD_CHANNELS.slice(0, -2).map(worldSlot);
 
     for (let gy = 0; gy < gh; gy++) {
         for (let gx = 0; gx < gw; gx++) {
             const px = gy * stride * masks.w + gx * stride;
 
-            let isLand = false;
-
-            scene.materials.forEach((_, i) => {
-                if (masks.data[i >> 2][px * 4 + (i & 3)] >= 128) {
-                    fractions[i]++;
-
-                    if (!water.includes(i)) isLand = true;
-                }
+            slots.forEach((s, i) => {
+                if (masks.data[s.mask][px * 4 + s.channel] >= 128) fractions[i]++;
             });
 
-            land[gy * gw + gx] = isLand ? 1 : 0;
+            land[gy * gw + gx] = masks.data[0][px * 4] >= 128 ? 1 : 0;
         }
     }
 

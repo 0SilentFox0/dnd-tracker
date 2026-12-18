@@ -1,24 +1,20 @@
+import { WORLD_CHANNELS, type WorldChannel,worldSlot } from '@/lib/constants/terrain/world-channels';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32 } from '@/lib/utils/common/rng';
-import { classifyLand, slotOf, WORLD_ORDER } from '@/lib/utils/terrain/generate/world/biomes';
+import { classifyLand } from '@/lib/utils/terrain/generate/world/biomes';
 import { generateClimate } from '@/lib/utils/terrain/generate/world/climate';
 import { fbm, generateHeights, type Grid, SEA_LEVEL, valueNoise } from '@/lib/utils/terrain/generate/world/heightmap';
 import { randomWorldParams, type WorldParams } from '@/lib/utils/terrain/generate/world/params';
 import { type Hydrology, priorityFlood, type River, traceRivers } from '@/lib/utils/terrain/generate/world/rivers';
-import { SEA, softenBiomes } from '@/lib/utils/terrain/generate/world/soften';
 import { placeWorldStamps } from '@/lib/utils/terrain/generate/world/stamps';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { rasterizePath } from '@/lib/utils/terrain/paths/rasterize';
-import { emptyScene } from '@/lib/utils/terrain/scene';
+import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
 import type { TerrainPath, TerrainScene, TerrainStyle } from '@/types/terrain';
 
 export { randomWorldParams, type WorldParams } from '@/lib/utils/terrain/generate/world/params';
 
 const GRID_LONG = 256;
-
-const MASK_LONG = 1024;
-
-const SHALLOW_FROM = 0.42;
 
 const FINE_AMPLITUDE = 0.012;
 
@@ -75,9 +71,7 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
 
     const grid: Grid = { w: Math.max(8, Math.round((size.w / k) * GRID_LONG)), h: Math.max(8, Math.round((size.h / k) * GRID_LONG)) };
 
-    const mk = Math.min(1, MASK_LONG / k);
-
-    const masks = createMaskSet(Math.max(1, Math.round(size.w * mk)), Math.max(1, Math.round(size.h * mk)), Math.ceil(WORLD_ORDER.length / 4));
+    const masks = worldMaskSet(size);
 
     const { heights, volcano } = generateHeights(p, grid, seed);
 
@@ -99,19 +93,23 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
 
     const fine = valueNoise(seed + 909);
 
-    const write = (px: number, slot: number, value: number) => {
-        masks.data[slot >> 2][px * 4 + (slot & 3)] = value;
+    const slots = Object.fromEntries(WORLD_CHANNELS.map((c) => [c, worldSlot(c)])) as Record<WorldChannel, { mask: number; channel: number }>;
+
+    const write = (px: number, c: WorldChannel, value: number) => {
+        const s = slots[c];
+
+        masks.data[s.mask][px * 4 + s.channel] = value;
     };
 
-    const shallow = slotOf('sea-shallow');
-
-    const lake = slotOf('lake');
-
-    const biome = new Uint8Array(masks.w * masks.h).fill(SEA);
+    const read = (px: number, c: WorldChannel) => masks.data[slots[c].mask][px * 4 + slots[c].channel];
 
     const warpPx = Math.max(masks.w, masks.h) / 170;
 
     const warpNoise = valueNoise(seed + 1313);
+
+    const ridgeNoise = valueNoise(seed + 77);
+
+    const blizzardNoise = valueNoise(seed + 78);
 
     for (let y = 0; y < masks.h; y++) {
         for (let x = 0; x < masks.w; x++) {
@@ -123,37 +121,70 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
 
             const h = hAt(u, v) + (fbm(fine, u * 60, v * 60, 2, 0.5) - 0.5) * FINE_AMPLITUDE * 2;
 
-            if (h <= SEA_LEVEL) {
-                write(px, shallow, Math.round(255 * smooth(SHALLOW_FROM, SEA_LEVEL - 0.01, h)));
-                continue;
-            }
+            if (h <= SEA_LEVEL || lakeAt(u, v) > 0.008) continue;
+
+            write(px, 'land', 255);
 
             const wu = u + ((fbm(warpNoise, u * 40, v * 40, 2, 0.5) - 0.5) * 2 * warpPx) / masks.w;
 
             const wv = v + ((fbm(warpNoise, u * 40 + 50, v * 40 + 50, 2, 0.5) - 0.5) * 2 * warpPx) / masks.h;
 
-            biome[px] = slotOf(classifyLand(h, tAt(wu, wv), mAt(wu, wv), vAt(wu, wv) > 0.5, p));
+            switch (classifyLand(h, tAt(wu, wv), mAt(wu, wv), vAt(wu, wv) > 0.5, p)) {
+                case 'desert':
+                    write(px, 'desert', 255);
+                    break;
+                case 'snow':
+                    write(px, 'snow', 255);
+                    break;
+                case 'tundra':
+                    write(px, 'snow', 140);
+                    break;
+                case 'forest-floor':
+                    write(px, 'forest', 255);
+                    break;
+                case 'jungle':
+                    write(px, 'jungle', 255);
+                    write(px, 'forest', 200);
+                    break;
+                case 'swamp':
+                    write(px, 'swamp', 255);
+                    write(px, 'forest', 90);
+                    break;
+                case 'savanna':
+                    write(px, 'savanna', 255);
+                    break;
+                case 'volcanic':
+                    write(px, 'volcanic', 255);
+                    write(px, 'mount', 255);
+                    break;
+                case 'mountain-rock':
+                    write(px, 'mount', 255);
+                    break;
+                default:
+                    break;
+            }
 
-            const depth = lakeAt(u, v);
+            const ridge = 1 - Math.abs(fbm(ridgeNoise, u * 7 + 40, v * 7 + 11, 4, 0.5) - 0.5) * 2;
 
-            if (depth > 0.008) write(px, lake, Math.round(255 * smooth(0.008, 0.014, depth)));
+            const ridgeMount = 255 * smooth(SEA_LEVEL + 0.08, SEA_LEVEL + 0.18, h) * smooth(0.62, 0.8, ridge);
+
+            write(px, 'mount', Math.round(Math.max(read(px, 'mount'), ridgeMount)));
+
+            const snow = read(px, 'snow');
+
+            write(px, 'blizzard', Math.round(snow * smooth(0.4, 0.6, fbm(blizzardNoise, u * 5 + 9, v * 5, 3, 0.5))));
+
+            write(px, 'forest', Math.round(read(px, 'forest') * (1 - read(px, 'mount') / 255)));
         }
     }
-
-    softenBiomes(
-        biome,
-        masks,
-        WORLD_ORDER.map((_, i) => i).filter((i) => i !== shallow && i !== lake),
-        Math.max(2, Math.round(Math.max(masks.w, masks.h) / 256))
-    );
 
     const maskPerCellX = masks.w / grid.w;
 
     const maskPerCellY = masks.h / grid.h;
 
-    const long = Math.max(masks.w, masks.h);
+    const riverMask = createMaskSet(masks.w, masks.h, 1);
 
-    const riverW = Math.max(2, long / 180);
+    const riverW = Math.max(2, Math.max(masks.w, masks.h) / 180);
 
     const paths: TerrainPath[] = [];
 
@@ -161,8 +192,8 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
         const cells = river.cells.map((c): [number, number] => [c % grid.w, Math.floor(c / grid.w)]);
 
         rasterizePath(
-            masks,
-            lake,
+            riverMask,
+            0,
             { pts: cells.map(([cx, cy]) => [(cx + 0.5) * maskPerCellX, (cy + 0.5) * maskPerCellY]), w: riverW },
             { taper: true }
         );
@@ -174,9 +205,17 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
         });
     }
 
-    const scene = emptyScene('world', size, style, seed, 'ocean');
+    for (let px = 0; px < masks.w * masks.h; px++) {
+        const river = riverMask.data[0][px * 4];
 
-    scene.materials = [...WORLD_ORDER];
+        if (river === 0) continue;
+
+        write(px, 'land', Math.round(read(px, 'land') * (1 - river / 255)));
+        write(px, 'forest', Math.round(read(px, 'forest') * (1 - river / 255)));
+    }
+
+    const scene = emptyWorldScene(size, style, seed);
+
     scene.paths = paths;
     scene.stamps = placeWorldStamps({
         params: p,

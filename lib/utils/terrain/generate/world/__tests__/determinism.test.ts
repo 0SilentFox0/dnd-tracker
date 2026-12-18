@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { generateWorld, randomWorldParams } from '@/lib/utils/terrain/generate/world';
+import { isWorldChannelScene } from '@/lib/utils/terrain/world/scene';
 
 const size = { w: 800, h: 500 };
 
@@ -14,11 +15,11 @@ describe('world generator determinism', () => {
         expect(a.scene).toEqual(b.scene);
     });
 
-    it('stays within 16 materials and the mask aspect', () => {
+    it('writes a channel scene with three masks and the scene aspect', () => {
         const { scene, masks } = generateWorld({ seed: 3, size, style: 'ink' });
 
-        expect(scene.materials.length).toBeLessThanOrEqual(16);
-        expect(masks.data).toHaveLength(Math.ceil(scene.materials.length / 4));
+        expect(isWorldChannelScene(scene)).toBe(true);
+        expect(masks.data).toHaveLength(3);
         expect(Math.abs(masks.w / masks.h - size.w / size.h)).toBeLessThan(0.01);
     });
 

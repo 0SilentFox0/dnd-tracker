@@ -6,9 +6,7 @@ import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
 import { scatterStamps } from '@/lib/utils/terrain/stamps';
 import type { TerrainStamp, TerrainStyle } from '@/types/terrain';
 
-export const WORLD_STAMP_TYPES = ['mountain', 'mountain-snow', 'tree', 'pine', 'palm', 'volcano'] as const;
-
-const COLD_FOREST = 0.34;
+export const WORLD_STAMP_TYPES = ['volcano'] as const;
 
 const MAX_STAMPS = 1500;
 
@@ -25,7 +23,7 @@ interface Input {
     lakeDepth: Float32Array;
 }
 
-/** One jittered-grid pass: stamps come from `scatterStamps` when the catalog has the type, else a plain placement (variant 0). */
+/** Volcano centres only (forests and mountains are auto-stamps); one jittered-grid pass: stamps come from `scatterStamps` when the catalog has the type, else a plain placement (variant 0). */
 export function placeWorldStamps(input: Input): TerrainStamp[] {
     const { params, grid, size, style } = input;
 
@@ -55,22 +53,9 @@ export function placeWorldStamps(input: Input): TerrainStamp[] {
 
             const biome = classifyLand(h, input.temperature[i], input.moisture[i], input.volcano[i] > 0, params);
 
-            let type: (typeof WORLD_STAMP_TYPES)[number] | null = null;
+            if (biome !== 'volcanic' || rnd() > 0.25) continue;
 
-            let p = 0;
-
-            if (biome === 'volcanic') {
-                type = 'volcano';
-                p = 0.25;
-            } else if (biome === 'mountain-rock' || biome === 'snow') {
-                type = biome === 'snow' ? 'mountain-snow' : 'mountain';
-                p = 0.5 * params.mountainDensity;
-            } else if (biome === 'forest-floor' || biome === 'jungle') {
-                type = biome === 'jungle' ? 'palm' : input.temperature[i] < COLD_FOREST ? 'pine' : 'tree';
-                p = 0.55 * params.forestDensity;
-            }
-
-            if (!type || rnd() > p) continue;
+            const type = 'volcano';
 
             const x = (jx + 0.5) * sx;
 
