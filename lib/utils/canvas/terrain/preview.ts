@@ -32,7 +32,9 @@ export async function renderTerrainPreview(
         renderer.settle();
 
         return renderer.readPixels(scene.size.w, scene.size.h);
-    } catch {
+    } catch (error) {
+        console.error('[terrain] preview render failed', error);
+
         return fallback(scene, masks);
     } finally {
         renderer.dispose();

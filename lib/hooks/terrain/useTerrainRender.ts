@@ -70,7 +70,8 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
             try {
                 if (full) current.setScene(scene, new Map());
-            } catch {
+            } catch (error) {
+                console.error('[terrain] setScene failed', error);
                 setNoWebgl(true);
 
                 return;
@@ -146,7 +147,9 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                     redraw(scene, undefined, true, true);
                     setAnimated(renderer.animated);
                 })
-                .catch(() => {
+                .catch((error: unknown) => {
+                    console.error('[terrain] asset load failed', error);
+
                     if (!cancelled) setNoWebgl(true);
                 });
 
