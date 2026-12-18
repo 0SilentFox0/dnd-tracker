@@ -7,6 +7,7 @@ import { WorldToolPanels } from '../WorldToolPanels';
 import { GROUND_CHANNELS, WATER_CHANNELS } from '@/lib/constants/terrain/world-channels';
 import type { WorldToolsState } from '@/lib/hooks/terrain';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
+import { landSymbols } from '@/lib/utils/terrain/world/symbols';
 
 vi.mock('@/lib/hooks/terrain/useWorldSwatches', () => ({
     useWorldSwatches: (ids: readonly string[]) => new Map(ids.map((id) => [id, `data:image/webp;base64,${id}`])),
@@ -27,8 +28,8 @@ const state: WorldToolsState = {
     eraseNature: true,
 };
 
-const setup = (tool: string, onChange = vi.fn()) => {
-    const api = { scene: emptyWorldScene({ w: 1536, h: 1024 }, 'color', 1), tool, updateScene: vi.fn() };
+const setup = (tool: string, onChange = vi.fn(), patch: Record<string, unknown> = {}) => {
+    const api = { scene: { ...emptyWorldScene({ w: 1536, h: 1024 }, 'color', 1), ...patch }, tool, updateScene: vi.fn() };
 
     render(<WorldToolPanels api={api as never} state={state} onChange={onChange} />);
 
@@ -100,5 +101,29 @@ describe('WorldToolPanels swatches', () => {
         setup('world-fx');
         expect(screen.getAllByAltText('terrain.world.fx.names.cloud').length).toBeGreaterThan(0);
         expect(screen.getAllByText('terrain.world.fx.names.cloud').length).toBeGreaterThan(0);
+    });
+});
+
+describe('WorldToolPanels land symbols', () => {
+    it('lists the schematic symbols for a schematic scene', () => {
+        setup('world-land-stamps', vi.fn(), { stampLook: 'schematic' });
+
+        const shown = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent ?? '');
+
+        for (const id of landSymbols('color', 'schematic')) {
+            expect(shown.some((name) => name.includes(`stamps.${id}`))).toBe(true);
+        }
+
+        expect(shown.some((name) => name.includes('stamps.wm-'))).toBe(false);
+    });
+
+    it('label tool panel reports the chosen kind and size', () => {
+        const onChange = setup('label');
+
+        fireEvent.click(screen.getByRole('button', { name: 'terrain.world.label.kind.sea' }));
+        expect(onChange).toHaveBeenCalledWith({ labelKind: 'sea' });
+
+        fireEvent.click(screen.getByRole('button', { name: 'L' }));
+        expect(onChange).toHaveBeenCalledWith({ labelSize: 'L' });
     });
 });

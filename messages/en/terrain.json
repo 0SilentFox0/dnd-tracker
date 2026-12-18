@@ -213,6 +213,17 @@
     "saveFirst": "Save the map changes first: opening the mask editor rebuilds the map from the saved copy."
   },
   "world": {
+    "label": {
+      "kind": {
+        "label": "Label type",
+        "region": "Region",
+        "area": "Area",
+        "sea": "Sea"
+      },
+      "size": {
+        "label": "Size"
+      }
+    },
     "tools": {
       "river": "River",
       "road": "Road",

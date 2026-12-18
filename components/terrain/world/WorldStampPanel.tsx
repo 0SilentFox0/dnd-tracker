@@ -11,7 +11,7 @@ import { NATURE_BRUSHES } from '@/lib/constants/terrain/world-channels';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
 import { landSymbols, seaSymbols } from '@/lib/utils/terrain/world/symbols';
-import type { TerrainStyle } from '@/types/terrain';
+import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 function SymbolTile({ style, type, active, onSelect }: {
     style: TerrainStyle;
@@ -29,9 +29,9 @@ function SymbolTile({ style, type, active, onSelect }: {
 }
 
 export function WorldLandStampPanel(
-    props: PanelProps & { style: TerrainStyle; swatches: Map<WorldSwatchId, string> }
+    props: PanelProps & { style: TerrainStyle; look: StampLook; swatches: Map<WorldSwatchId, string> }
 ) {
-    const { state, onChange, style, swatches } = props;
+    const { state, onChange, style, look, swatches } = props;
 
     const t = useTranslations('terrain.world.stamps');
 
@@ -44,7 +44,7 @@ export function WorldLandStampPanel(
                 onSelect={(landStamp) => onChange({ landStamp })}
                 swatches={swatches}
             >
-                {landSymbols(style).map((type) => (
+                {landSymbols(style, look).map((type) => (
                     <SymbolTile
                         key={type}
                         style={style}

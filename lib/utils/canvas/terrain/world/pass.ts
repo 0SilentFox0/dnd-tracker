@@ -18,6 +18,7 @@ import {
 } from '@/lib/utils/canvas/terrain/gl';
 import { type BlurPass, type BlurTargets, createBlurPass } from '@/lib/utils/canvas/terrain/world/blur-pass';
 import { createGroundArray, type GroundArray } from '@/lib/utils/canvas/terrain/world/ground-array';
+import { createLabelLayer, type LabelLayer } from '@/lib/utils/canvas/terrain/world/labels';
 import { bindLift, liftOf } from '@/lib/utils/canvas/terrain/world/lift';
 import { createReliefPass, type ReliefPass,reliefRes } from '@/lib/utils/canvas/terrain/world/relief-pass';
 import { WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
@@ -94,6 +95,8 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
     const textures = new Map<string, WebGLTexture>();
 
     const ground: GroundArray = createGroundArray(gl);
+
+    const labelLayer: LabelLayer = createLabelLayer(gl, triVao);
 
     const blank = createTexture(gl, { repeat: true });
 
@@ -241,6 +244,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindVertexArray(null);
         gl.activeTexture(gl.TEXTURE0);
+        labelLayer.draw(a);
     }
 
     function bindLiftTo(prog: Program, unit: number): void {
@@ -258,6 +262,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         textures.clear();
         gl.deleteTexture(blank);
         ground.dispose();
+        labelLayer.dispose();
         blur.dispose();
         relief?.dispose();
         gl.deleteProgram(baseProg.program);

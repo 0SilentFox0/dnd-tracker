@@ -6,6 +6,7 @@ import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { defaultCreateCanvas } from '@/lib/utils/canvas/map-art/bake';
 import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
+import { loadLabelFonts } from '@/lib/utils/canvas/terrain/world/labels';
 import { riverCover } from '@/lib/utils/canvas/terrain/world/river-cover';
 import { type BakeStep,bakeSteps } from '@/lib/utils/terrain/bake-size';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -60,6 +61,8 @@ export async function bakeTerrainImage(input: BakeInput): Promise<BakeOutput> {
     renderer.setScene(scene, new Map());
     renderer.uploadMasks(masks);
     renderer.settle();
+
+    if (scene.mode === 'world' && scene.labels.length > 0) await loadLabelFonts();
 
     for (let i = 0; i < steps.length; i++) {
         const { w, h } = steps[i];

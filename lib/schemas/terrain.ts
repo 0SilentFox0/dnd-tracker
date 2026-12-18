@@ -51,6 +51,8 @@ const labelSchema = z.object({
     size: z.number().finite().positive(),
     r: coord.optional(),
     font: z.enum(['serif', 'hand']).optional(),
+    kind: z.enum(['region', 'area', 'sea']).optional(),
+    spacing: z.number().finite().min(0).max(2).optional(),
 });
 
 const fxSchema = z.object({

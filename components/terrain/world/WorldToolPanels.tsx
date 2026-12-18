@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { WorldLabelPanel } from './WorldLabelPanel';
 import { DensitySlider, EraseSwitch, type PanelProps, SizeSlider, SwatchPicker } from './WorldPanelParts';
 import { WorldLandStampPanel, WorldSeaStampPanel } from './WorldStampPanel';
 
@@ -113,9 +114,11 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                     </>
                 );
             case 'world-land-stamps':
-                return <WorldLandStampPanel {...props} style={style} swatches={swatches} />;
+                return <WorldLandStampPanel {...props} style={style} look={look} swatches={swatches} />;
             case 'world-sea-stamps':
                 return <WorldSeaStampPanel {...props} style={style} />;
+            case 'label':
+                return <WorldLabelPanel {...props} />;
             case 'world-erase':
                 return (
                     <>

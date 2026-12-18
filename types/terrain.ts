@@ -39,6 +39,10 @@ export interface TerrainLabel {
     size: number;
     r?: number;
     font?: 'serif' | 'hand';
+    /** World maps: engraved caption class (default region). */
+    kind?: 'region' | 'area' | 'sea';
+    /** Extra letter spacing in em. */
+    spacing?: number;
 }
 
 export interface TerrainFx {
