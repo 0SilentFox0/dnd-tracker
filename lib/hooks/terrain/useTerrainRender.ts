@@ -144,7 +144,11 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                 .then((done) => {
                     if (!done) return;
 
-                    redraw(scene, undefined, true, true);
+                    // loadTerrainAssets already ran setScene; masks are uploaded once, later edits arrive through redraw
+                    if (!renderer.hasMasks(masks)) renderer.uploadMasks(masks);
+
+                    renderer.settle();
+                    scheduleDraw();
                     setAnimated(renderer.animated);
                 })
                 .catch((error: unknown) => {
@@ -158,7 +162,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
             };
     
         },
-        [renderer, redraw]
+        [renderer, masks, scheduleDraw]
     );
 
     return { renderer, rendererRef, noWebgl, drawView, redraw, scheduleDraw, settle, syncScene };

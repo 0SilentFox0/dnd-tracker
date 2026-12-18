@@ -19,6 +19,7 @@ enableRealIntl();
 const stubRenderer = vi.hoisted(() => ({
     setScene: vi.fn(),
     uploadMasks: vi.fn(),
+    hasMasks: vi.fn(() => false),
     setStamps: vi.fn(),
     setBuildings: vi.fn(),
     draw: vi.fn(),

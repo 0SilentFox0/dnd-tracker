@@ -8,6 +8,7 @@ import {
     type Program,
     uploadImage,
 } from '@/lib/utils/canvas/terrain/gl';
+import { uploadMaskTextures } from '@/lib/utils/canvas/terrain/mask-upload';
 import {
     createPathLayer,
     PATH_FS,
@@ -34,6 +35,7 @@ import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries'
 import { createWorldPass, type WorldPass } from '@/lib/utils/canvas/terrain/world/pass';
 import { createRiverLayer, type RiverLayer } from '@/lib/utils/canvas/terrain/world/river-layer';
 import { createRoadLayer, type RoadLayer } from '@/lib/utils/canvas/terrain/world/roads';
+import { scatterKeyOf } from '@/lib/utils/canvas/terrain/world/scatter-key';
 import { makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -49,6 +51,7 @@ export interface TerrainView {
 export interface TerrainRenderer {
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
     uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void;
+    hasMasks(set: MaskSet): boolean;
     setStamps(
         stamps: TerrainStamp[],
         images: Map<string, TexImageSource>,
@@ -183,6 +186,10 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let masksChanged = false;
 
+    let scatterKey = '';
+
+    let stampsDirty = false;
+
     let lastStamps: TerrainStamp[] = [];
 
     let lastImages = new Map<string, TexImageSource>();
@@ -210,13 +217,20 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
             worldPass.setTextures(textures);
 
+            const scatter = scatterKeyOf(next);
+
+            if (scatter !== scatterKey) {
+                scatterKey = scatter;
+                lastAuto = [];
+                masksChanged = true;
+                worldPass.markMasksDirty();
+            }
+
             const key = `${next.style}:${next.seed}`;
 
             if (key !== spritesKey) {
                 spritesKey = key;
                 sprites = makeWorldSprites(next.style, next.seed);
-                lastAuto = [];
-                masksChanged = true;
             }
 
             return;
@@ -240,49 +254,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         worldPass?.markMasksDirty();
         lastMasks = set;
         masksChanged = true;
-
-        const resized = set.w !== maskSize.w || set.h !== maskSize.h;
-
-        set.data.forEach((data, i) => {
-            let tex = maskTextures[i];
-
-            const fresh = !tex || resized;
-
-            if (!tex) {
-                tex = createTexture(gl);
-                maskTextures[i] = tex;
-            }
-
-            gl.bindTexture(gl.TEXTURE_2D, tex);
-
-            const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-
-            if (fresh || !dirty) {
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, set.w, set.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
-
-                return;
-            }
-
-            const x0 = Math.max(0, dirty.x0);
-
-            const y0 = Math.max(0, dirty.y0);
-
-            const w = Math.min(set.w, dirty.x1) - x0;
-
-            const h = Math.min(set.h, dirty.y1) - y0;
-
-            if (w <= 0 || h <= 0) return;
-
-            gl.pixelStorei(gl.UNPACK_ROW_LENGTH, set.w);
-            gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x0);
-            gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y0);
-            gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
-            gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
-            gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
-            gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
-        });
-
-        maskSize = { w: set.w, h: set.h };
+        maskSize = uploadMaskTextures(gl, maskTextures, maskSize, set, dirty);
     }
 
     function setStamps(
@@ -295,8 +267,22 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         lastStamps = stamps;
         lastImages = images;
         lastAuto = auto;
+        stampsDirty = true;
+    }
+
+    // Built lazily so a load's setStamps and the settle that follows it cost one atlas.
+    function flushStamps(): void {
+        if (!stampsDirty || !scene) return;
+
+        stampsDirty = false;
 
         const world = scene.mode === 'world';
+
+        const auto = lastAuto;
+
+        const stamps = lastStamps;
+
+        const images = lastImages;
 
         const batch = buildStampBatch(scene, stamps, world ? new Map([...images, ...sprites]) : images, world ? auto : []);
 
@@ -336,6 +322,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function render(w: number, h: number, view: TerrainView, time: number, anim: boolean): void {
+        flushStamps();
+
         const world = scene?.mode === 'world' ? worldPass : null;
 
         if (!scene || (!uniforms && !world)) return;
@@ -486,6 +474,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     return {
         setScene,
         uploadMasks,
+        hasMasks: (set) => lastMasks === set && maskTextures.length > 0,
         setStamps,
         draw,
         settle,

@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+
+import { scatterKeyOf } from '../scatter-key';
+
+import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
+import type { TerrainScene } from '@/types/terrain';
+
+describe('scatterKeyOf', () => {
+    const base = { ...emptyWorldScene({ w: 400, h: 300 }, 'color', 7), stampLook: 'painted', worldScale: 1 } as TerrainScene;
+
+    it('is stable across scene-only edits', () => {
+        expect(scatterKeyOf({ ...base, labels: [], paths: [] })).toBe(scatterKeyOf(base));
+    });
+
+    it.each([
+        ['seed', { seed: 8 }],
+        ['style', { style: 'ink' }],
+        ['world scale', { worldScale: 3 }],
+        ['look', { stampLook: 'schematic' }],
+    ])('changes with the %s', (_name, patch) => {
+        expect(scatterKeyOf({ ...base, ...patch } as TerrainScene)).not.toBe(scatterKeyOf(base));
+    });
+});
