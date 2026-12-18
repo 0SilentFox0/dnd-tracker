@@ -98,16 +98,32 @@ in vec2 corner;
 in vec4 iA;
 in vec4 iB;
 in vec4 iUv;
+in vec4 iC;
 uniform vec3 uView;
 uniform vec2 uOut;
+uniform float uShadow;
+uniform vec2 uShadowOff;
 out vec2 vUv;
+out vec4 vTint;
+out vec2 vLocal;
 void main(){
   vec2 c=corner;
-  float fx=iB.y>.5?1.-c.x:c.x;
-  vUv=mix(iUv.xy,iUv.zw,vec2(fx,c.y));
-  vec2 local=vec2((c.x-.5)*iA.z,(c.y-1.)*iA.w);
-  float cs=cos(iB.x),sn=sin(iB.x);
-  vec2 world=iA.xy+vec2(local.x*cs-local.y*sn,local.x*sn+local.y*cs);
+  vTint=iC;
+  vec2 world;
+  if(uShadow>.5){
+    if(iC.w<=0.){gl_Position=vec4(2.,2.,2.,1.);vUv=vec2(0.);vLocal=vec2(0.);return;}
+    vec2 r=vec2(iA.z*.35,iA.z*.35*.22);
+    vLocal=(c*2.-1.)*1.6;
+    vUv=vec2(0.);
+    world=iA.xy+uShadowOff+vLocal*r;
+  }else{
+    float fx=iB.y>.5?1.-c.x:c.x;
+    vUv=mix(iUv.xy,iUv.zw,vec2(fx,c.y));
+    vLocal=vec2(0.);
+    vec2 local=vec2((c.x-.5)*iA.z,(c.y-1.)*iA.w);
+    float cs=cos(iB.x),sn=sin(iB.x);
+    world=iA.xy+vec2(local.x*cs-local.y*sn,local.x*sn+local.y*cs);
+  }
   vec2 s=(world-uView.xy)*uView.z;
   gl_Position=vec4(s.x/uOut.x*2.-1.,1.-s.y/uOut.y*2.,0.,1.);
 }`;
@@ -115,6 +131,31 @@ void main(){
 export const STAMP_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
+in vec4 vTint;
+in vec2 vLocal;
 out vec4 o;
 uniform sampler2D uAtlas;
-void main(){o=texture(uAtlas,vUv);}`;
+uniform float uShadow;
+uniform float uGrade;
+void main(){
+  if(uShadow>.5){
+    float d=length(vLocal);
+    float a=.35*exp(-d*d*1.2)*(1.-smoothstep(1.2,1.6,d));
+    o=vec4(vec3(.12,.10,.06)*a,a);
+    return;
+  }
+  vec4 c=texture(uAtlas,vUv);
+  float g=uGrade*vTint.w;
+  if(g>0.&&c.a>0.){
+    vec3 lw=vec3(.299,.587,.114);
+    vec3 rgb=c.rgb/c.a;
+    float lum=dot(rgb,lw);
+    rgb=mix(rgb,vec3(lum),.35*g);
+    rgb=mix(rgb,vTint.rgb*(lum/max(dot(vTint.rgb,lw),.05)),.25*g);
+    float l2=dot(rgb,lw);
+    rgb+=(mix(l2,.5,.2)-l2)*g;
+    rgb+=.05*g*(1.-smoothstep(0.,.4,l2));
+    c=vec4(clamp(rgb,0.,1.)*c.a,c.a);
+  }
+  o=c;
+}`;

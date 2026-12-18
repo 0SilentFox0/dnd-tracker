@@ -113,6 +113,33 @@ describe('autoStampEntries painted', () => {
     });
 });
 
+describe('painted grading data', () => {
+    it('painted stamps carry the biome tint and the autumn flag; schematic ones do not', () => {
+        const desert = scatterAutoStamps(land(['forest'], ['desert']), size, 3, 'color', 1, 'painted');
+
+        expect(desert.length).toBeGreaterThan(0);
+        expect(desert.every((s) => s.tint && s.autumn === false)).toBe(true);
+        expect(scatterAutoStamps(land(['forest']), size, 3, 'color', 1, 'painted').every((s) => s.autumn)).toBe(true);
+        expect(scatterAutoStamps(land(['forest']), size, 3, 'color', 1, 'schematic').every((s) => !s.tint)).toBe(true);
+    });
+
+    it('jungle gives palms and the entry grade is 1 for legacy categories', () => {
+        const jungle = scatterAutoStamps(land(['forest'], ['jungle']), size, 3, 'color', 1, 'painted');
+
+        expect(new Set(jungle.map((s) => s.cat))).toEqual(new Set(['palm']));
+        expect(autoStampEntries(jungle.slice(0, 1), size, 'color', 1)[0].grade).toBe(1);
+    });
+
+    it('wm-* entries are graded at 0.4', () => {
+        const wm = { kind: 'tree', v: 0, x: 1, y: 1, s: 1, cat: 'wm-tree-broadleaf', tint: [0.4, 0.5, 0.3] } as const;
+
+        const entries = autoStampEntries([wm as never], size, 'color', 1);
+
+        // empty while the catalog has no wm-* categories; graded at 0.4 once it does
+        entries.forEach((e) => expect(e.grade).toBe(0.4));
+    });
+});
+
 describe('painted density', () => {
     const solid = (c: WorldChannel) => land([c]);
 

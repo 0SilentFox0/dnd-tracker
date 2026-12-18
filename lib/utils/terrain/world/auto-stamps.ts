@@ -1,6 +1,9 @@
 import { gaussBlur, landSigma, maskSigma, readChannel } from './blur';
+import { type PickCtx,pickPaintedCategory } from './painted-pick';
+import { createBiomeSampler, type Rgb } from './stamp-grade';
 
 import { paintedCellFactor } from '@/lib/constants/terrain/painted-density';
+import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32 } from '@/lib/utils/common/rng';
@@ -9,20 +12,14 @@ import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 export type AutoStampKind = 'tree' | 'pine' | 'mount' | 'mount-desert';
 
-export type PaintedCategory =
-    | 'tree'
-    | 'pine'
-    | 'pine-snow'
-    | 'tree-dead'
-    | 'mountain'
-    | 'mountain-snow'
-    | 'mountain-range'
-    | 'hill';
+export type { PaintedCategory } from './painted-pick';
+export { paintedForest, paintedMount, type PaintedPick, SNOW_LEVEL } from './painted-pick';
 
-export const PAINTED_CATEGORIES: readonly PaintedCategory[] = [
+export const PAINTED_CATEGORIES: readonly string[] = [
     'tree',
     'pine',
     'pine-snow',
+    'palm',
     'tree-dead',
     'mountain',
     'mountain-snow',
@@ -37,38 +34,11 @@ export interface AutoStamp {
     y: number;
     s: number;
     /** Catalog category of a painted auto stamp; absent for the procedural sprites. */
-    cat?: PaintedCategory;
-}
-
-export interface PaintedPick {
-    snow: number;
-    /** Max of the ash and badlands coverage. */
-    dead: number;
-    mount: number;
-    /** The 2-cell neighbourhood is mountain too. */
-    rangeOk: boolean;
-    /** Uniform draw in [0, 1) already used for the schematic pine split. */
-    roll: number;
-}
-
-export const SNOW_LEVEL = 0.4;
-
-export function paintedForest({ snow, dead, roll }: PaintedPick): PaintedCategory {
-    if (snow > SNOW_LEVEL) return 'pine-snow';
-
-    if (dead > 0.5) return 'tree-dead';
-
-    return roll > 0.8 ? 'pine' : 'tree';
-}
-
-export function paintedMount({ snow, mount, rangeOk }: PaintedPick): PaintedCategory {
-    if (snow > SNOW_LEVEL) return 'mountain-snow';
-
-    if (mount > 0.85 && rangeOk) return 'mountain-range';
-
-    if (mount > 0.25 && mount < 0.45) return 'hill';
-
-    return 'mountain';
+    cat?: string;
+    /** Ground colour under a painted stamp (grading target). */
+    tint?: Rgb;
+    /** Grass or savanna ground: autumn-coloured variants are allowed. */
+    autumn?: boolean;
 }
 
 const TREE_CELL = 10;
@@ -104,6 +74,10 @@ export function scatterAutoStamps(
 
         for (let i = 0; i < dead.length; i++) dead[i] = Math.max(dead[i], badlands[i]);
     }
+
+    const sample = painted ? createBiomeSampler(set) : null;
+
+    const catalog = STAMP_CATALOG[style];
 
     const forest = readChannel(set, 'forest');
 
@@ -152,13 +126,24 @@ export function scatterAutoStamps(
 
                 const variant = Math.floor(v * 8);
 
-                if (painted && dead) {
-                    const pick: PaintedPick = {
+                if (painted && dead && sample) {
+                    const mx = (x / size.w) * w;
+
+                    const my = (y / size.h) * h;
+
+                    const biome = sample(mx, my);
+
+                    const pick: PickCtx = {
+                        kind: mount ? 'mount' : 'tree',
                         snow: at(snow, x, y),
                         dead: at(dead, x, y),
                         mount: m,
                         rangeOk: false,
                         roll: v,
+                        jungle: biome.weights.jungle,
+                        steppe: biome.weights.steppe,
+                        desert: at(desert, x, y),
+                        dense: !mount && [[cell, 0], [0, cell], [cell, cell]].every(([dx, dy]) => at(mask, x + dx, y + dy) > 0.8) && m > 0.8,
                     };
 
                     if (mount) {
@@ -166,18 +151,30 @@ export function scatterAutoStamps(
 
                         // a range stands for ~3 mountain cells: thin out and skip two neighbours
                         pick.rangeOk = near.every((n) => n > 0.5) && mulberry32((gx * 7919) ^ (gy * 104729) ^ seed)() < 0.3;
-
-                        const cat = paintedMount(pick);
-
-                        if (cat === 'mountain-range') {
-                            consumed.add(gy * nx + gx + 1);
-                            consumed.add((gy + 1) * nx + gx);
-                        }
-
-                        out.push({ kind: 'mount', v: Math.floor(v * 1000), x, y, s: 0.8 + m * 0.6, cat });
-                    } else {
-                        out.push({ kind: 'tree', v: Math.floor(v * 1000), x, y, s: 0.85 + m * 0.35, cat: paintedForest(pick) });
                     }
+
+                    const cat = pickPaintedCategory(pick, catalog);
+
+                    if (cat.endsWith('mountain-range')) {
+                        consumed.add(gy * nx + gx + 1);
+                        consumed.add((gy + 1) * nx + gx);
+                    }
+
+                    if (cat.startsWith('wm-forest-clump')) {
+                        [gx + 1, gx].forEach((cx) => consumed.add((gy + 1) * nx + cx));
+                        consumed.add(gy * nx + gx + 1);
+                    }
+
+                    out.push({
+                        kind: mount ? 'mount' : 'tree',
+                        v: Math.floor(v * 1000),
+                        x,
+                        y,
+                        s: mount ? 0.8 + m * 0.6 : 0.85 + m * 0.35,
+                        cat,
+                        tint: biome.tint,
+                        autumn: biome.grassy,
+                    });
 
                     continue;
                 }

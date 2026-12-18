@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 
-import { buildStampBatch, STAMP_STRIDE } from '../stamp-batch';
+import { buildStampBatch, shadowInstanceCount, STAMP_STRIDE } from '../stamp-batch';
 
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import { emptyScene } from '@/lib/utils/terrain/scene';
@@ -52,5 +52,22 @@ describe('autoStampEntries', () => {
         expect(m).toMatchObject({ name: 'auto:mount:1', w: 70, h: 56 });
         expect(m.y).toBeCloseTo(100 + 5.6);
         expect(t).toMatchObject({ name: 'auto:tree:2', y: 100, w: 26 });
+    });
+});
+
+describe('buildStampBatch grading', () => {
+    it('writes tint and grade after the uv; shadows count the graded instances only', () => {
+        const wide = { width: 100, height: 50 } as unknown as TexImageSource;
+
+        const batch = buildStampBatch(scene, [], new Map([['/p.webp', wide]]), [
+            { name: '/p.webp', x: 1, y: 2, w: 0, h: 0, k: 0.5, tint: [0.1, 0.2, 0.3], grade: 0.4 },
+            { name: '/p.webp', x: 1, y: 9, w: 3, h: 3 },
+            { name: '/p.webp', x: 1, y: 5, w: 0, h: 0, k: 0.5, tint: [0.4, 0.5, 0.6] },
+        ]);
+
+        expect([...batch.data.slice(12, 16)].map((n) => +n.toFixed(2))).toEqual([0.1, 0.2, 0.3, 0.4]);
+        expect(batch.data[STAMP_STRIDE + 15]).toBe(1);
+        expect(batch.data[2 * STAMP_STRIDE + 15]).toBe(0);
+        expect(shadowInstanceCount(batch.data)).toBe(2);
     });
 });

@@ -2,7 +2,7 @@ import { stampImage } from '@/lib/constants/terrain';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
-export const STAMP_STRIDE = 12;
+export const STAMP_STRIDE = 16;
 
 const ATLAS_WIDTH = 2048;
 
@@ -31,6 +31,9 @@ export interface AutoStampEntry {
     h: number;
     /** Catalog scale (like `TerrainStamp.s`): the size follows the image, `w`/`h` are ignored. */
     k?: number;
+    /** Ground colour and grading strength (0 = none) of a painted stamp. */
+    tint?: [number, number, number];
+    grade?: number;
 }
 
 export interface StampBatch {
@@ -106,6 +109,8 @@ export function buildStampBatch(
         h: number;
         r: number;
         f: number;
+        tint: [number, number, number];
+        grade: number;
     }
 
     const items: Item[] = [];
@@ -129,6 +134,8 @@ export function buildStampBatch(
             h: cells ? cells.rows * cellPx * s.s : draw.h,
             r: s.r,
             f: s.f ? 1 : 0,
+            tint: [0, 0, 0],
+            grade: 0,
         });
     });
 
@@ -139,7 +146,7 @@ export function buildStampBatch(
 
         const size = a.k === undefined ? a : stampDrawSize(e, a.k, sceneSize);
 
-        items.push({ name: a.name, x: a.x, y: a.y, w: size.w, h: size.h, r: 0, f: 0 });
+        items.push({ name: a.name, x: a.x, y: a.y, w: size.w, h: size.h, r: 0, f: 0, tint: a.tint ?? [0, 0, 0], grade: a.tint ? (a.grade ?? 1) : 0 });
     });
 
     items.sort((a, b) => a.y - b.y);
@@ -152,10 +159,19 @@ export function buildStampBatch(
         if (!e) return;
 
         data.set(
-            [it.x, it.y, it.w, it.h, it.r, it.f, 0, 0, e.u0 / ATLAS_WIDTH, e.v0 / atlasH, e.u1 / ATLAS_WIDTH, e.v1 / atlasH],
+            [it.x, it.y, it.w, it.h, it.r, it.f, 0, 0, e.u0 / ATLAS_WIDTH, e.v0 / atlasH, e.u1 / ATLAS_WIDTH, e.v1 / atlasH, ...it.tint, it.grade],
             i * STAMP_STRIDE,
         );
     });
 
     return { atlas, data, count: items.length };
+}
+
+/** Instances drawn with a contact shadow: exactly the graded (painted) ones. */
+export function shadowInstanceCount(data: Float32Array): number {
+    let n = 0;
+
+    for (let i = STAMP_STRIDE - 1; i < data.length; i += STAMP_STRIDE) if (data[i] > 0) n++;
+
+    return n;
 }

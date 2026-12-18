@@ -1,12 +1,17 @@
 import { autoStampName, spriteProtoSize } from './sprites';
+import { pickVariant } from './variant-tone';
 
 import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
 import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamps';
+import { isWmCategory } from '@/lib/utils/terrain/world/painted-pick';
 import type { TerrainStyle } from '@/types/terrain';
 
 const MOUNT_ANCHOR = 0.9;
+
+/** wm-* stamps are drawn for the map: they get this share of the legacy grading. */
+const WM_GRADE = 0.4;
 
 export function autoStampEntries(
     stamps: AutoStamp[],
@@ -25,7 +30,18 @@ export function autoStampEntries(
             if (variants.length === 0 || base === undefined) return [];
 
             // the catalog scale is defined at ×1; larger worlds shrink the symbols like the sprites
-            return [{ name: variants[a.v % variants.length], x: a.x, y: a.y, w: 0, h: 0, k: (base * a.s) / worldScale }];
+            return [
+                {
+                    name: pickVariant(variants, a.v, a.autumn ?? true),
+                    x: a.x,
+                    y: a.y,
+                    w: 0,
+                    h: 0,
+                    k: (base * a.s) / worldScale,
+                    tint: a.tint,
+                    grade: a.tint ? (isWmCategory(a.cat) ? WM_GRADE : 1) : undefined,
+                },
+            ];
         }
 
         const proto = spriteProtoSize(style, a.kind);

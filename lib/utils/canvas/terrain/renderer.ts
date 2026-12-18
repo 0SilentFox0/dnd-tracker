@@ -24,6 +24,7 @@ import {
     buildStampBatch,
     STAMP_STRIDE,
 } from '@/lib/utils/canvas/terrain/stamp-batch';
+import { drawStampPass } from '@/lib/utils/canvas/terrain/stamp-draw';
 import {
     buildLayerUniforms,
     type LayerUniform,
@@ -121,7 +122,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
 
-    (['iA', 'iB', 'iUv'] as const).forEach((name, i) => {
+    (['iA', 'iB', 'iUv', 'iC'] as const).forEach((name, i) => {
         const loc = gl.getAttribLocation(stampProg.program, name);
 
         gl.enableVertexAttribArray(loc);
@@ -375,13 +376,9 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         if (!world) buildingsPass?.draw(view, w, h, scene.style);
 
         if (stampCount > 0 && atlasTex) {
-            gl.useProgram(stampProg.program);
             gl.bindVertexArray(stampVao);
-            gl.uniform1i(stampProg.uniform('uAtlas'), ATLAS_UNIT);
-            gl.uniform3f(stampProg.uniform('uView'), view.x, view.y, view.zoom);
-            gl.uniform2f(stampProg.uniform('uOut'), w, h);
             bindUnit(gl, ATLAS_UNIT, atlasTex);
-            gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, stampCount);
+            drawStampPass(gl, stampProg, { scene, view, w, h, count: stampCount });
         }
 
         world?.drawFx({ w, h, view, scene, maskTex: maskTextures, maskSize, time, anim });

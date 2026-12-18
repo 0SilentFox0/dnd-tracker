@@ -1,3 +1,4 @@
+import { recordTone } from './world/variant-tone';
 import type { TerrainRenderer } from './renderer';
 import { loadRoofImages } from './roof-images';
 
@@ -8,6 +9,7 @@ import { loadImage } from '@/lib/utils/common/image-decode';
 import { createRetryingLoader, type RetryingLoader } from '@/lib/utils/common/retrying-loader';
 import { buildingInstances } from '@/lib/utils/terrain/buildings/render-data';
 import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/auto-stamps';
+import { WM_CATEGORIES } from '@/lib/utils/terrain/world/painted-pick';
 import type { TerrainScene } from '@/types/terrain';
 
 export interface TerrainAssetCache {
@@ -66,7 +68,7 @@ export async function loadTerrainAssets(
     const names = new Set(scene.stamps.flatMap((s) => stampImage(scene.style, s)?.file ?? []));
 
     if (scene.mode === 'world' && stampLookOf(scene) === 'painted') {
-        PAINTED_CATEGORIES.forEach((cat) => stampVariants(scene.style, cat).forEach((file) => names.add(file)));
+        [...PAINTED_CATEGORIES, ...WM_CATEGORIES].forEach((cat) => stampVariants(scene.style, cat).forEach((file) => names.add(file)));
     }
 
     await Promise.all(
@@ -74,7 +76,10 @@ export async function loadTerrainAssets(
             .filter((name) => !cache.stamps.has(name))
             .map(async (name) => {
                 try {
-                    cache.stamps.set(name, await loadImage(name));
+                    const img = await loadImage(name);
+
+                    cache.stamps.set(name, img);
+                    recordTone(name, img);
                 } catch {
                     // skipped stamps simply do not render
                 }
