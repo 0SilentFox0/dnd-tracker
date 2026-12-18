@@ -21,7 +21,7 @@ vec4 canopy(vec2 px,float forest,float conifer,float jungle,float lambert){
  vec3 nrm=vec3(nxy,sqrt(max(1.-dot(nxy,nxy),.02)));
  float lit=clamp(dot(nrm,normalize(ATLAS_LIGHT)),0.,1.);
  lit=mix(lit,lambert,CANOPY_LAMBERT_MIX)*(1.-smoothstep(.45,.9,d));
- vec3 col=mix(PAL_FOREST_DARK,PAL_FOREST_LIGHT,lit)*(1.+CANOPY_JITTER*(c.y*2.-1.));
+ vec3 col=mix(PAL_FOREST_DARK,PAL_FOREST_LIGHT,.3+.7*lit)*(1.+CANOPY_JITTER*(c.y*2.-1.));
  col*=1.-conifer*(1.-CANOPY_CONIFER_DARK);
  col=mix(col,PAL_FOREST_LIGHT*1.1,jungle*CANOPY_JUNGLE_MIX);
  vec2 v=vor(p);

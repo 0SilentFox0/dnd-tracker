@@ -30,7 +30,7 @@ void main(){
  float wob=(fbm(vec2(along/34.,uSeed+vLc.z*7.))-.5)*.16;
  float e=max(abs(vLc.x)+wob,0.);
  float body=1.-smoothstep(.7,1.,e);
- float w=.8*smoothstep(.2,1.,e);
+ float w=.5+.4*smoothstep(.3,1.,e);
  float wm=.5-.35*min(e,1.)+(fbm(px/60.+uSeed)-.5)*.1;
  float dpx=(1.-e)/max(fwidth(e),1e-4)/uPxScale;
  vec3 col=atlasGrade(atlasWater(px,w,wm,dpx,0.,1.,0.,0.,0.));

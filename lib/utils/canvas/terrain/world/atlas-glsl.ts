@@ -14,7 +14,7 @@ vec3 atlasGrade(vec3 c){
 export const GLSL_ATLAS_WATER = `
 vec3 atlasWater(vec2 px,float w,float wm,float dpx,float shadow,float calm,float icF,float cuF,float lgF){
  float sl=lum(tex2(tSea,px,300.));
- float shallow=pow(smoothstep(.0,.7,w),1.4);
+ float shallow=pow(smoothstep(.0,.7,clamp(w+(fbm(px/380.+7.)-.5)*.55,0.,1.)),1.4);
  vec3 water=mix(PAL_SEA_DEEP,PAL_SEA_SHALLOW,shallow);
  water*=mix(1.,.6+.8*sl,.6);
  float ph=fract(uTime*.12),waves=0.;
@@ -42,8 +42,8 @@ vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,floa
  gr=mix(gr,mix(PAL_FOREST_DARK,PAL_GRASS,.5),swp*.9);
  gr=mix(gr,mix(PAL_DRY,PAL_BEACH,.5),des*.94);
  gr=mix(gr,mix(PAL_DRY,PAL_ROCK,.5),bad*.9);
- gr=mix(gr,PAL_ROCK*.7,ash*.9);
- gr=mix(gr,PAL_ROCK*.6,vol*.9);
+ gr=mix(gr,PAL_ROCK*.9,ash*.9);
+ gr=mix(gr,PAL_ROCK*.85,vol*.9);
  gr=mix(gr,mix(PAL_FOREST_DARK,PAL_SEA_SHALLOW,.4),gmo*.9);
  gr=mix(gr,mix(PAL_ROCK,PAL_SNOW,.4),crs*.9);
  gr=mix(gr,PAL_SNOW,snw*.35);
@@ -53,9 +53,9 @@ vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,floa
  float slope=sd.a;
  float rk=max(smoothstep(.35,.6,slope),smoothstep(.25,.35,ht)*(1.-smoothstep(.5,.58,f)));
  float rl=lum(tex2a(17.,px,200.));
- gr=mix(gr,PAL_ROCK*(.55+.9*rl),rk);
+ gr=mix(gr,PAL_ROCK*(.75+.6*rl),rk);
  float ms=smoothstep(MASSIF_LO,MASSIF_HI,mo+(fbm(px/60.)-.5)*MASSIF_NOISE)*(1.-snw*.6);
- gr=mix(gr,mix(PAL_ROCK,PAL_DRY,MASSIF_WARM)*(.7+.6*rl),ms*MASSIF_MIX);
+ gr=mix(gr,mix(PAL_ROCK,PAL_DRY,MASSIF_WARM)*(.85+.4*rl),ms*MASSIF_MIX);
  float snowLine=.95-.2*snw;
  float snow=smoothstep(snowLine,snowLine+.2,ht)*(1.-smoothstep(.4,.7,slope))*.85;
  gr=mix(gr,PAL_SNOW,snow);

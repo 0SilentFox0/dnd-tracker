@@ -43,6 +43,8 @@ export interface AutoStamp {
     autumn?: boolean;
 }
 
+const RING = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] as const;
+
 const TREE_CELL = 10;
 
 const MOUNT_CELL = 26;
@@ -129,7 +131,10 @@ export function scatterAutoStamps(
                 if (forestBlur && !mount) {
                     const e = at(forestBlur, x, y);
 
-                    const edge = e > FOREST_EDGE.lo && e < FOREST_EDGE.hi;
+                    // relative test: painted strengths vary, so "interior" = no neighbour ring point much weaker than this one
+                    const reach = cell * FOREST_EDGE.reach;
+
+                    const edge = RING.some(([dx, dy]) => at(forestBlur, x + dx * reach, y + dy * reach) < e * FOREST_EDGE.drop);
 
                     if (!edge && rng() >= FOREST_EDGE.interior) continue;
                 }

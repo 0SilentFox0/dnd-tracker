@@ -32,7 +32,7 @@ export function autoStampEntries(
             // the catalog scale is defined at ×1; larger worlds shrink the symbols like the sprites
             return [
                 {
-                    name: pickVariant(variants, a.v, a.autumn ?? true),
+                    name: pickVariant(variants, a.v, false),
                     x: a.x,
                     y: a.y,
                     w: 0,

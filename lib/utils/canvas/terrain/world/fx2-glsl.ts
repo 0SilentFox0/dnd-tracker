@@ -11,18 +11,18 @@ vec4 fx2Accum(vec2 px,vec2 vUv,float t){
  float sm=uAnim*smoothstep(.0,.4,m.g+(fbm(px/90.+2.)-.5)*.5);
  if(sm>.001){
   float cl=fbm(px/240.-vec2(t*.05,t*.02));
-  acc=fx2ov(fx2pm(vec3(.18,.2,.24),sm*.75*lb*smoothstep(.15,.6,cl)),acc);
+  acc=fx2ov(fx2pm(vec3(.6,.62,.66),sm*.5*lb*smoothstep(.15,.6,cl)),acc);
   vec2 pf=px/uFxPx;vec2 r=vec2(pf.x+pf.y*.3,pf.y);float cx=floor(r.x/3.);
   float yy=r.y/28.+t*2.2+h(vec2(cx,1.))*10.;float f=fract(yy);
-  float drop=step(.35,h(vec2(cx,floor(yy))))*smoothstep(0.,.1,f)*(1.-smoothstep(.1,.6,f));
-  float lw=1.-smoothstep(.17,.23,abs(fract(r.x/3.)-.5));
-  acc=fx2ov(fx2pm(vec3(.75,.8,.9),sm*drop*lw*lb),acc);
+  float drop=step(.72,h(vec2(cx,floor(yy))))*smoothstep(0.,.1,f)*(1.-smoothstep(.1,.6,f));
+  float lw=1.-smoothstep(.06,.12,abs(fract(r.x/3.)-.5));
+  acc=fx2ov(fx2pm(vec3(.75,.8,.9),sm*drop*lw*lb*.6),acc);
   vec2 cid=floor(px/420.);float per=4.+3.*h(cid+1.);
   float ph=mod(t+h(cid)*20.,per);
   float fl=ph<.25?pow(1.-ph/.25,2.)*(.6+.4*step(.5,sin(ph*60.))):0.;
   float lx=(cid.x+.2+.6*h(cid+3.))*420.+(vn(vec2(px.y/60.,cid.x))-.5)*90.;
   float fork=(1.-smoothstep(0.,2.5,abs(px.x-lx)))*step(px.y,(cid.y+.3+.5*h(cid+5.))*420.);
-  acc=fx2ov(fx2pm(vec3(.85,.9,1.),sm*clamp(fl*.25+fl*fork,0.,1.)),acc);}
+  acc=fx2ov(fx2pm(vec3(.85,.9,1.),sm*clamp(fl*.25*(1.-smoothstep(.15,.5,length(fract(px/420.)-.5)))+fl*fork,0.,1.)),acc);}
  float sd=uAnim*smoothstep(.0,.7,m.b+(fbm(px/80.)-.5)*.5);
  if(sd>.001){float v=fbm(vec2(px.x/260.-t*.9,px.y/90.));
   float st=smoothstep(.5,.85,fbm(vec2(px.x/120.-t*2.2,px.y/6.)));

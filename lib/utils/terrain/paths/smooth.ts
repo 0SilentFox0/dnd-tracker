@@ -108,7 +108,7 @@ export function pathWidthRange(kind: 'river' | 'road', size: { w: number; h: num
     const long = Math.max(size.w, size.h, 1);
 
     return kind === 'river'
-        ? { min: long / 1200, max: long / 120, initial: long / 450 }
+        ? { min: long / 1200, max: long / 120, initial: long / 300 }
         : { min: long / 1600, max: long / 250, initial: long / 800 };
 }
 
