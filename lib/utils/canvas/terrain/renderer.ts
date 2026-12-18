@@ -58,8 +58,11 @@ export interface TerrainRenderer {
     readonly animated: boolean;
     setBuildings(instances: Float32Array, roofs: Map<MaterialId, TexImageSource>): void;
     readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number }): ImageData;
+    groundPoint(p: { x: number; y: number }): { x: number; y: number };
     dispose(): void;
 }
+
+const LIFT_UNIT = 5;
 
 const MASK_UNIT = 0;
 
@@ -371,14 +374,16 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         pathLayer.draw(view, w, h);
 
-        if (world) roadLayer?.draw({ view, w, h, texture: world.texture(WORLD_TEXTURES.road), seed: scene.seed % 97 });
+        const bindLift = world ? (prog: Program) => world.bindLift(prog, LIFT_UNIT) : undefined;
+
+        if (world) roadLayer?.draw({ view, w, h, texture: world.texture(WORLD_TEXTURES.road), seed: scene.seed % 97, bindLift });
 
         if (!world) buildingsPass?.draw(view, w, h, scene.style);
 
         if (stampCount > 0 && atlasTex) {
             gl.bindVertexArray(stampVao);
             bindUnit(gl, ATLAS_UNIT, atlasTex);
-            drawStampPass(gl, stampProg, { scene, view, w, h, count: stampCount });
+            drawStampPass(gl, stampProg, { scene, view, w, h, count: stampCount, bindLift });
         }
 
         world?.drawFx({ w, h, view, scene, maskTex: maskTextures, maskSize, time, anim });
@@ -479,6 +484,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         },
         setBuildings: (instances, roofs) => buildingsPass?.set(instances, roofs),
         readPixels,
+        groundPoint: (p) => worldPass?.groundAt(p) ?? p,
         dispose,
     };
 }

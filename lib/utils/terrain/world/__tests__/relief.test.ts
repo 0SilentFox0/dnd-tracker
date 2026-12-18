@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { atlasDefines, RELIEF } from '@/lib/constants/terrain/atlas';
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
-import { reliefAt, reliefLow, ridgePeaks } from '@/lib/utils/terrain/world/relief';
+import { groundFromScreen, liftScene, reliefAt, reliefLow, ridgePeaks } from '@/lib/utils/terrain/world/relief';
 
 function scene(w: number, h: number, land = true) {
     const set = createMaskSet(w, h, 7);
@@ -81,5 +81,50 @@ describe('atlasDefines', () => {
         expect(d).toContain(`#define RELIEF_SPINE_POW ${RELIEF.spinePow}`);
         expect(d).toContain('#define ATLAS_LIGHT vec3(-0.55,-0.83,0.9)');
         expect(d).toContain('#define PAL_SEA_DEEP vec3(0.08,0.15,0.19)');
+    });
+});
+
+describe('groundFromScreen', () => {
+    const size = { w: 64, h: 64 };
+
+    const field = (fn: (x: number, y: number) => number) => {
+        const data = new Float32Array(64 * 64);
+
+        let max = 0;
+
+        for (let y = 0; y < 64; y++)
+            for (let x = 0; x < 64; x++) {
+                data[y * 64 + x] = fn(x, y);
+                max = Math.max(max, data[y * 64 + x]);
+            }
+
+        return { w: 64, h: 64, data, max };
+    };
+
+    const cone = field((x, y) => Math.max(0, 1 - Math.hypot(x - 32, y - 32) / 20));
+
+    it('returns the same point on a flat field', () => {
+        const flat = field(() => 0);
+
+        expect(groundFromScreen(flat, size, { x: 10, y: 12 })).toEqual({ x: 10, y: 12 });
+    });
+
+    it('finds the south-slope ground point that projects under the cursor', () => {
+        const p = { x: 32, y: 40 };
+
+        const g = groundFromScreen(cone, size, p);
+
+        expect(g.x).toBe(p.x);
+        expect(g.y).toBeGreaterThan(p.y);
+        expect(Math.abs(g.y - liftScene(reliefAt(cone, g.x / 64, g.y / 64), size) - p.y)).toBeLessThanOrEqual(0.6);
+    });
+
+    it('never returns a point behind (north of) the cursor', () => {
+        const peakTop = 32 - liftScene(1, size);
+
+        const g = groundFromScreen(cone, size, { x: 32, y: peakTop - 1 });
+
+        expect(g.y).toBeGreaterThanOrEqual(peakTop - 1);
+        expect(g.y).toBeLessThan(32 + 20);
     });
 });

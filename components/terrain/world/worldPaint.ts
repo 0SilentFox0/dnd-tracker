@@ -29,11 +29,17 @@ export function createStrokeWriter(state: { readonly current: WorldToolsState })
 
         const scale = api.maskSet.w / api.scene.size.w;
 
+        const ground = api.ground ?? ((q: TerrainPoint) => q);
+
         const r = state.current.size * scale;
 
-        const a = { x: from.x * scale, y: from.y * scale };
+        const gFrom = ground(from);
 
-        const b = { x: to.x * scale, y: to.y * scale };
+        const gTo = ground(to);
+
+        const a = { x: gFrom.x * scale, y: gFrom.y * scale };
+
+        const b = { x: gTo.x * scale, y: gTo.y * scale };
 
         const dabs = first ? [{ x: b.x, y: b.y, r }] : worldStrokeDabs(a, b, r);
 

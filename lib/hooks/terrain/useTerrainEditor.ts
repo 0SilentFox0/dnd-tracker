@@ -63,6 +63,8 @@ export interface TerrainEditorApi {
     readonly scene: TerrainScene;
     readonly maskSet: MaskSet;
     readonly tool: string;
+    /** Maps a screen-space cursor point to the ground under it (oblique relief); identity otherwise. */
+    ground?: (p: TerrainPoint) => TerrainPoint;
     /** Merges `patch` into the draft and, unless `undoable: false`, records one undo step. */
     updateScene: (patch: Partial<TerrainScene>, opts?: { undoable?: boolean }) => void;
     /** Index of `id` in `scene.materials`, appending it (and a mask if needed); -1 when all 16 slots are taken. */
@@ -94,6 +96,7 @@ interface Args {
     initialTool?: string;
     stampTypes?: readonly string[];
     onMasksChanged?: (dirty?: DirtyRect | null) => void;
+    groundOf?: (p: TerrainPoint) => TerrainPoint;
 }
 
 const MIN_STAMP_GAP = 0.6;
@@ -121,6 +124,7 @@ export function useTerrainEditor({
     initialTool = 'material',
     stampTypes,
     onMasksChanged,
+    groundOf,
 }: Args) {
     const [sceneDraft, setSceneState] = useState(scene);
 
@@ -355,6 +359,7 @@ export function useTerrainEditor({
         },
         maskSet,
         tool,
+        ground: groundOf,
         updateScene,
         ensureMaterial: materialIndex,
         beginMaskEdit,

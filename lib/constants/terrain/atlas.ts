@@ -7,6 +7,7 @@ export const RELIEF = {
     ridgeMix: 0.45,
     canopy: 0.05,
     liftK: 0.04,
+    liftSteps: 48,
     zPx: 0.09,
 } as const;
 

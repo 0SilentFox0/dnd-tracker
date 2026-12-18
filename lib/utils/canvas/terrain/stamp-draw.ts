@@ -16,10 +16,11 @@ interface StampPass {
     w: number;
     h: number;
     count: number;
+    bindLift?: (prog: Program) => void;
 }
 
 /** Shadows (one per graded instance) go under all stamps, then the stamps themselves. */
-export function drawStampPass(gl: WebGL2RenderingContext, prog: Program, { scene, view, w, h, count }: StampPass): void {
+export function drawStampPass(gl: WebGL2RenderingContext, prog: Program, { scene, view, w, h, count, bindLift }: StampPass): void {
     const grade = stampGradeOn(scene);
 
     const rs = refScaleOf(scene);
@@ -30,6 +31,9 @@ export function drawStampPass(gl: WebGL2RenderingContext, prog: Program, { scene
     gl.uniform2f(prog.uniform('uOut'), w, h);
     gl.uniform1f(prog.uniform('uGrade'), grade ? 1 : 0);
     gl.uniform2f(prog.uniform('uShadowOff'), SHADOW_OFFSET_REF[0] / rs, SHADOW_OFFSET_REF[1] / rs);
+
+    if (bindLift) bindLift(prog);
+    else gl.uniform1f(prog.uniform('uLift'), 0);
 
     if (grade) {
         gl.uniform1f(prog.uniform('uShadow'), 1);

@@ -8,8 +8,10 @@ import {
 } from '@/lib/utils/canvas/terrain/gl';
 import { type BlurPass, type BlurTargets, createBlurPass } from '@/lib/utils/canvas/terrain/world/blur-pass';
 import { createGroundArray, type GroundArray } from '@/lib/utils/canvas/terrain/world/ground-array';
+import { bindLift, liftOf } from '@/lib/utils/canvas/terrain/world/lift';
 import { createReliefPass, type ReliefPass } from '@/lib/utils/canvas/terrain/world/relief-pass';
 import { WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
+import { groundFromScreen } from '@/lib/utils/terrain/world/relief';
 import type { TerrainScene } from '@/types/terrain';
 
 export interface WorldDrawArgs {
@@ -30,6 +32,8 @@ export interface WorldPass {
     texture(name: string): WebGLTexture | undefined;
     drawBase(args: WorldDrawArgs): void;
     drawFx(args: WorldDrawArgs): void;
+    bindLift(prog: Program, unit: number): void;
+    groundAt(p: { x: number; y: number }): { x: number; y: number };
     dispose(): void;
 }
 
@@ -178,6 +182,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
 
         gl.uniform1f(baseProg.uniform('uLook'), stampLookOf(a.scene) === 'painted' ? 1 : 0);
         gl.uniform1f(baseProg.uniform('uRelief'), relief && reliefReady ? 1 : 0);
+        gl.uniform1f(baseProg.uniform('uLift'), relief && reliefReady ? liftOf(a.scene) : 0);
 
         const seaUnit = SAMPLERS.length;
 
@@ -210,6 +215,16 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         gl.activeTexture(gl.TEXTURE0);
     }
 
+    function bindLiftTo(prog: Program, unit: number): void {
+        if (lastArgs) bindLift(gl, prog, unit, lastArgs.scene, relief && reliefReady ? relief.height : null);
+    }
+
+    function groundAt(p: { x: number; y: number }): { x: number; y: number } {
+        if (!relief || !reliefReady || !lastArgs || liftOf(lastArgs.scene) === 0) return p;
+
+        return groundFromScreen(relief.readHeight(), lastArgs.scene.size, p);
+    }
+
     function dispose(): void {
         textures.forEach((t) => gl.deleteTexture(t));
         textures.clear();
@@ -221,5 +236,5 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         gl.deleteProgram(fxProg.program);
     }
 
-    return { setTextures, texture: (name) => textures.get(name), markMasksDirty, settleRelief, drawBase, drawFx, dispose };
+    return { setTextures, texture: (name) => textures.get(name), markMasksDirty, settleRelief, drawBase, drawFx, bindLift: bindLiftTo, groundAt, dispose };
 }

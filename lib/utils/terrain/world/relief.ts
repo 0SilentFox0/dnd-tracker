@@ -110,3 +110,27 @@ export function ridgePeaks(f: ReliefField, minH: number, cell: number): { u: num
 
     return out;
 }
+
+/** Upward screen shift of a point of height `h`, in scene units. */
+export const liftScene = (h: number, size: { w: number; h: number }): number => h * RELIEF.liftK * size.h;
+
+/** Front-most ground point g under screen point p: g.x = p.x and g.y - lift(H(g)) = p.y. */
+export function groundFromScreen(
+    f: ReliefField,
+    size: { w: number; h: number },
+    p: { x: number; y: number }
+): { x: number; y: number } {
+    const maxLift = liftScene(f.max, size);
+
+    if (!(maxLift > 0)) return p;
+
+    const step = (0.5 * size.w) / f.w;
+
+    for (let i = Math.ceil(maxLift / step); i > 0; i--) {
+        const y = p.y + i * step;
+
+        if (y - liftScene(reliefAt(f, p.x / size.w, y / size.h), size) <= p.y) return { x: p.x, y };
+    }
+
+    return p;
+}

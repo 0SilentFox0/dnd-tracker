@@ -116,6 +116,7 @@ export function TerrainEditor({
             (coreTools.includes('material') ? 'material' : (coreTools[0] ?? mount?.extraTools?.[0]?.id)),
         stampTypes: mount?.stampTypes,
         onMasksChanged: (dirty) => redraw(initialScene, dirty, false),
+        groundOf: (p) => renderer?.groundPoint(p) ?? p,
     });
 
     const { sceneDraft } = editor;

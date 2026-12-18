@@ -1,4 +1,5 @@
 import { atlasDefines } from '@/lib/constants/terrain/atlas';
+import { GLSL_LIFT_VERTEX } from '@/lib/utils/canvas/terrain/world/lift-glsl';
 
 export const FULLSCREEN_VS = `#version 300 es
 in vec2 p;
@@ -104,7 +105,7 @@ in vec4 iC;
 uniform vec3 uView;
 uniform vec2 uOut;
 uniform float uShadow;
-uniform vec2 uShadowOff;
+uniform vec2 uShadowOff;${GLSL_LIFT_VERTEX}
 out vec2 vUv;
 out vec4 vTint;
 out vec2 vLocal;
@@ -127,6 +128,7 @@ void main(){
     float cs=cos(iB.x),sn=sin(iB.x);
     world=iA.xy+vec2(local.x*cs-local.y*sn,local.x*sn+local.y*cs);
   }
+  world.y-=liftBase(iA.xy);
   vec2 s=(world-uView.xy)*uView.z;
   gl_Position=vec4(s.x/uOut.x*2.-1.,1.-s.y/uOut.y*2.,0.,1.);
 }`;

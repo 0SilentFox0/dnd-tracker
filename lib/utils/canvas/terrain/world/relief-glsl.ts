@@ -1,4 +1,5 @@
 import { atlasDefines } from '@/lib/constants/terrain/atlas';
+import { GLSL_HT } from '@/lib/utils/canvas/terrain/world/lift-glsl';
 import { GLSL_NOISE, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 
 export { WORLD_VS as RELIEF_VS };
@@ -37,22 +38,12 @@ void main(){
 
 export const SHADE_FS = `${HEAD}
 uniform sampler2D uHeight;
-float ht(ivec2 c){
- ivec2 s=textureSize(uHeight,0);
- vec4 t=texelFetch(uHeight,clamp(c,ivec2(0),s-1),0)*255.;
- return (t.r*256.+t.g)/65535.*2.;
-}
-float htB(vec2 p){
- vec2 f=floor(p);
- vec2 w=p-f;
- ivec2 i=ivec2(f);
- return mix(mix(ht(i),ht(i+ivec2(1,0)),w.x),mix(ht(i+ivec2(0,1)),ht(i+ivec2(1,1)),w.x),w.y);
-}
+${GLSL_HT}
 void main(){
  ivec2 c=ivec2(gl_FragCoord.xy);
  float z=RELIEF_Z_PX*max(uOut.x,uOut.y);
- float h0=ht(c);
- vec2 d=vec2(ht(c+ivec2(1,0))-ht(c-ivec2(1,0)),ht(c+ivec2(0,1))-ht(c-ivec2(0,1)))*.5*z;
+ float h0=hgt(c);
+ vec2 d=vec2(hgt(c+ivec2(1,0))-hgt(c-ivec2(1,0)),hgt(c+ivec2(0,1))-hgt(c-ivec2(0,1)))*.5*z;
  vec3 L=normalize(ATLAS_LIGHT);
  float lam=clamp(dot(normalize(vec3(-d,1.)),L),0.,1.);
  float sh=1.;
@@ -60,12 +51,12 @@ void main(){
  float slopeUp=L.z/max(length(L.xy),1e-3);
  for(int i=1;i<=int(SHADOW_STEPS);i++){
   float dist=SHADOW_STEP*float(i);
-  float clear=h0*z+dist*slopeUp-htB(vec2(c)+dir*dist)*z+SHADOW_BIAS;
+  float clear=h0*z+dist*slopeUp-hgtB(vec2(c)+dir*dist)*z+SHADOW_BIAS;
   float occ=1.-clamp(SHADOW_PENUMBRA_K*clear/dist,0.,1.);
   sh=min(sh,1.-occ*clamp(1.-dist/SHADOW_FADE_DIST,0.,1.));
  }
  float avg=0.;
- for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++)avg+=ht(c+ivec2(i,j));
+ for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++)avg+=hgt(c+ivec2(i,j));
  float cav=clamp(.5+(h0-avg/25.)*z*.25,0.,1.);
  o=vec4(lam,sh,cav,clamp(length(d),0.,1.));
 }`;

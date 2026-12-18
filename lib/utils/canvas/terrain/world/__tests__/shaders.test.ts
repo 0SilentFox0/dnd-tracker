@@ -8,7 +8,8 @@ import { GLSL_FX2 } from '../fx2-glsl';
 import { BLUR_FS, WORLD_FS, WORLD_FX_FS } from '../shaders';
 
 import { ATLAS_PALETTE } from '@/lib/constants/terrain/atlas';
-import { STAMP_FS } from '@/lib/utils/canvas/terrain/shaders';
+import { STAMP_FS, STAMP_VS } from '@/lib/utils/canvas/terrain/shaders';
+import { ROAD_VS } from '@/lib/utils/canvas/terrain/world/roads';
 
 const samplers = (src: string) => src.match(/uniform (highp )?sampler\w+/g)?.length ?? 0;
 
@@ -129,5 +130,19 @@ describe('world shaders atlas look', () => {
         expect(GLSL_CANOPY).toContain('vec4 canopy(');
         expect(WORLD_FS).toContain('canopy(px,fo');
         expect(WORLD_FS).toContain('#define CANOPY_CROWN_PX');
+    });
+});
+
+describe('oblique relief lift', () => {
+    it('WORLD_FS searches the ground point only when uLift is set', () => {
+        expect(WORLD_FS).toContain('uniform float uLift');
+        expect(WORLD_FS).toContain('if(uLift>0.&&uRelief>.5)sp=liftGround(sp)');
+        expect(WORLD_FS).toContain('#define RELIEF_LIFT_STEPS 48.0');
+    });
+
+    it('stamp and road vertex shaders lift by the height texture', () => {
+        expect(STAMP_VS).toContain('uHeight');
+        expect(STAMP_VS).toContain('liftBase(iA.xy)');
+        expect(ROAD_VS).toContain('uHeight');
     });
 });

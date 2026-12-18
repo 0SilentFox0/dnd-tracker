@@ -1,4 +1,5 @@
 import { bindUnit, createProgram, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { GLSL_LIFT_VERTEX } from '@/lib/utils/canvas/terrain/world/lift-glsl';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import type { TerrainPath } from '@/types/terrain';
 
@@ -15,13 +16,13 @@ export const ROAD_VS = `#version 300 es
 in vec2 pos;
 in vec3 lc;
 uniform vec3 uView;
-uniform vec2 uOut;
+uniform vec2 uOut;${GLSL_LIFT_VERTEX}
 out vec3 vLc;
 out vec2 vPos;
 void main(){
   vLc=lc;
   vPos=pos;
-  vec2 s=(pos-uView.xy)*uView.z;
+  vec2 s=(vec2(pos.x,pos.y-liftBase(pos))-uView.xy)*uView.z;
   gl_Position=vec4(s.x/uOut.x*2.-1.,1.-s.y/uOut.y*2.,0.,1.);
 }`;
 
@@ -114,6 +115,7 @@ export interface RoadLayer {
         h: number;
         texture?: WebGLTexture;
         seed: number;
+        bindLift?: (prog: Program) => void;
     }): void;
     dispose(): void;
 }
@@ -156,7 +158,7 @@ export function createRoadLayer(gl: WebGL2RenderingContext): RoadLayer | null {
             gl.bindBuffer(gl.ARRAY_BUFFER, buf);
             gl.bufferData(gl.ARRAY_BUFFER, mesh.data, gl.DYNAMIC_DRAW);
         },
-        draw({ view, w, h, texture, seed }) {
+        draw({ view, w, h, texture, seed, bindLift }) {
             if (verts === 0) return;
 
             gl.useProgram(program.program);
@@ -169,6 +171,9 @@ export function createRoadLayer(gl: WebGL2RenderingContext): RoadLayer | null {
             gl.uniform1i(program.uniform('uTex'), TEX_UNIT);
 
             if (texture) bindUnit(gl, TEX_UNIT, texture);
+
+            if (bindLift) bindLift(program);
+            else gl.uniform1f(program.uniform('uLift'), 0);
 
             gl.drawArrays(gl.TRIANGLES, 0, verts);
             gl.bindVertexArray(null);
