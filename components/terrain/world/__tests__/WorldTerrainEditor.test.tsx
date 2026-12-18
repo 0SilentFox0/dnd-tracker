@@ -45,6 +45,7 @@ describe('WorldTerrainEditor', () => {
             ['world-sea-stamps', 'A'],
             ['world-erase', 'E'],
             ['world-fx', 'F'],
+            ['label', 'T'],
             ['river', 'R'],
             ['road', 'D'],
         ]);

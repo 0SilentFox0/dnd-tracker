@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WorldToolPanels } from '../WorldToolPanels';
 
@@ -105,6 +105,8 @@ describe('WorldToolPanels swatches', () => {
 });
 
 describe('WorldToolPanels land symbols', () => {
+    afterEach(cleanup);
+
     it('lists the schematic symbols for a schematic scene', () => {
         setup('world-land-stamps', vi.fn(), { stampLook: 'schematic' });
 
@@ -115,6 +117,13 @@ describe('WorldToolPanels land symbols', () => {
         }
 
         expect(shown.some((name) => name.includes('stamps.wm-'))).toBe(false);
+    });
+
+    it('label tool panel reports the typed text', () => {
+        const onChange = setup('label');
+
+        fireEvent.change(screen.getByLabelText('terrain.world.label.text.label'), { target: { value: 'Mere' } });
+        expect(onChange).toHaveBeenCalledWith({ labelText: 'Mere' });
     });
 
     it('label tool panel reports the chosen kind and size', () => {

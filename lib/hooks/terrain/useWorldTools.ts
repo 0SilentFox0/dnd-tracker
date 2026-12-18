@@ -27,6 +27,7 @@ export interface WorldToolsState {
     eraseNature: boolean;
     labelKind?: 'region' | 'area' | 'sea';
     labelSize?: 'S' | 'M' | 'L';
+    labelText?: string;
 }
 
 export interface WorldBrushRange {

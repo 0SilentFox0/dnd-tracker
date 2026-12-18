@@ -214,6 +214,10 @@
   },
   "world": {
     "label": {
+      "text": {
+        "label": "Label text",
+        "placeholder": "Name on the map"
+      },
       "kind": {
         "label": "Label type",
         "region": "Region",

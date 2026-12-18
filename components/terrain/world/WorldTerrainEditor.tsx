@@ -3,6 +3,7 @@
 import { type ComponentType, useMemo } from 'react';
 
 import { GenerateWorldDialog, type GenerateWorldDialogProps } from './GenerateWorldDialog';
+import { createLabelTool } from './LabelTool';
 import { PathDraftOverlay } from './PathDraftOverlay';
 import { createPathTool } from './PathTool';
 import { WorldPathPanel } from './WorldPathPanel';
@@ -44,6 +45,7 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog,
                       createWorldSeaStampsTool(world.ref),
                       createWorldEraseTool(world.ref),
                       createWorldFxTool(world.ref),
+                      createLabelTool(world.ref),
                   ]
                 : []),
             createPathTool({ kind: 'river', width: (size) => widthOf('river', size), draft }),

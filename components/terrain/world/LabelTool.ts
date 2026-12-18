@@ -3,10 +3,7 @@ import { Type } from 'lucide-react';
 import type { TerrainToolDef, WorldToolsState } from '@/lib/hooks/terrain';
 import { addLabel, labelSizeOf } from '@/lib/utils/terrain/labels';
 
-export function createLabelTool(
-    requestText: () => Promise<string | null>,
-    state?: { readonly current: WorldToolsState }
-): TerrainToolDef {
+export function createLabelTool(state: { readonly current: WorldToolsState }): TerrainToolDef {
     return {
         id: 'label',
         icon: Type,
@@ -15,24 +12,18 @@ export function createLabelTool(
         onPointer(phase, point, api) {
             if (phase !== 'down') return;
 
-            void requestText().then((text) => {
-                if (!text) return;
+            const { labelText = '', labelSize = 'M', labelKind = 'region' } = state.current;
 
-                const picked = state?.current;
+            const labels = addLabel(
+                api.scene.labels,
+                labelText,
+                point.x,
+                point.y,
+                labelSizeOf(labelSize, api.scene.size),
+                labelKind
+            );
 
-                const labels = picked
-                    ? addLabel(
-                          api.scene.labels,
-                          text,
-                          point.x,
-                          point.y,
-                          labelSizeOf(picked.labelSize ?? 'M', api.scene.size),
-                          picked.labelKind ?? 'region'
-                      )
-                    : addLabel(api.scene.labels, text, point.x, point.y);
-
-                if (labels.length !== api.scene.labels.length) api.updateScene({ labels });
-            });
+            if (labels.length !== api.scene.labels.length) api.updateScene({ labels });
         },
     };
 }
