@@ -14,7 +14,6 @@ const SIZE = { w: 1536, h: 1536 };
 
 const baseState = (patch: Partial<WorldToolsState> = {}): WorldToolsState => ({
     size: 60,
-    worldScale: 1,
     density: 1,
     shape: 'land',
     ground: 'desert',
@@ -101,6 +100,25 @@ describe('world ground tool', () => {
         t.state.current = baseState({ ground: 'grass' });
         for (let i = 0; i < 6; i++) t.click(700, 700);
         expect(t.at('desert', 700, 700)).toBeLessThan(10);
+    });
+});
+
+describe('world ground tool: new grounds', () => {
+    it.each(['badlands', 'ash', 'steppe', 'glowmoss', 'crystal'] as const)('%s paints over land only and grass erases it', (ground) => {
+        const sea = setup(createWorldGroundTool, { ground });
+
+        sea.click(700, 700);
+        expect(sea.at(ground, 700, 700)).toBe(0);
+
+        const t = setup(createWorldGroundTool, { ground });
+
+        t.fillLand(255);
+        t.click(700, 700);
+        expect(t.at(ground, 700, 700)).toBeGreaterThan(100);
+
+        t.state.current = baseState({ ground: 'grass' });
+        for (let i = 0; i < 6; i++) t.click(700, 700);
+        expect(t.at(ground, 700, 700)).toBeLessThan(10);
     });
 });
 

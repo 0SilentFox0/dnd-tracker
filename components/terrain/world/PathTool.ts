@@ -1,6 +1,5 @@
 import { Route, Waves } from 'lucide-react';
 
-import { worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import type { TerrainEditorApi, TerrainToolDef } from '@/lib/hooks/terrain';
 import type { PathDraft } from '@/lib/utils/terrain/paths/draft';
 import { rasterizePath } from '@/lib/utils/terrain/paths/rasterize';
@@ -45,7 +44,7 @@ function rasterizeRiver(api: TerrainEditorApi, path: TerrainPath) {
 interface PathToolOptions {
     kind: 'river' | 'road';
     /** Scene units; a function follows a slider. */
-    width: number | ((size: { w: number; h: number }, worldScale: number) => number);
+    width: number | ((size: { w: number; h: number }) => number);
     draft?: PathDraft;
     /** Road kind; read at stroke end. */
     style?: () => 'tract' | 'trail';
@@ -56,7 +55,7 @@ export function createPathTool({ kind, width, draft, style }: PathToolOptions): 
 
     let removing = false;
 
-    const widthNow = (api: TerrainEditorApi) => (typeof width === 'number' ? width : width(api.scene.size, worldScaleOf(api.scene)));
+    const widthNow = (api: TerrainEditorApi) => (typeof width === 'number' ? width : width(api.scene.size));
 
     const publish = (api: TerrainEditorApi) =>
         draft?.set(pts.length ? { kind, width: widthNow(api), roadStyle: style?.(), pts: [...pts] } : null);

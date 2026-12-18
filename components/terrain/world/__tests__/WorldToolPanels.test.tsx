@@ -14,7 +14,6 @@ vi.mock('@/lib/hooks/terrain/useWorldSwatches', () => ({
 
 const state: WorldToolsState = {
     size: 30,
-    worldScale: 1,
     density: 0.7,
     shape: 'land',
     ground: 'desert',
@@ -40,7 +39,9 @@ describe('WorldToolPanels swatches', () => {
     it('ground tiles show an image and a label each, selection reports the id', () => {
         const onChange = setup('world-ground');
 
-        const names = ['terrain.world.ground.names.grass', 'terrain.world.ground.names.desert', 'terrain.world.ground.names.snow', 'terrain.world.ground.names.swamp', 'terrain.world.ground.names.jungle', 'terrain.world.ground.names.savanna', 'terrain.world.ground.names.volcanic'];
+        const names = ['terrain.world.ground.names.grass', 'terrain.world.ground.names.desert', 'terrain.world.ground.names.snow', 'terrain.world.ground.names.swamp', 'terrain.world.ground.names.jungle', 'terrain.world.ground.names.savanna', 'terrain.world.ground.names.volcanic', 'terrain.world.ground.names.badlands', 'terrain.world.ground.names.ash', 'terrain.world.ground.names.steppe', 'terrain.world.ground.names.glowmoss', 'terrain.world.ground.names.crystal'];
+
+        expect(names).toHaveLength(12);
 
         for (const name of names) expect(screen.getByAltText(name)).toBeTruthy();
 

@@ -7,8 +7,7 @@ import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { SwitchField } from '@/components/ui/switch-field';
-import { refScale } from '@/lib/constants/terrain/world-channels';
-import { WORLD_BRUSH_REF_RADIUS, type WorldToolsState } from '@/lib/hooks/terrain';
+import { worldBrushRange, type WorldToolsState } from '@/lib/hooks/terrain';
 import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
 
 export interface PanelProps {
@@ -22,7 +21,7 @@ export function SizeSlider({ state, onChange, sceneSize }: PanelProps) {
 
     const id = useId();
 
-    const k = refScale(sceneSize, state.worldScale);
+    const range = worldBrushRange(sceneSize);
 
     return (
         <div className="flex flex-col gap-1">
@@ -31,11 +30,11 @@ export function SizeSlider({ state, onChange, sceneSize }: PanelProps) {
             </Label>
             <Slider
                 id={id}
-                min={WORLD_BRUSH_REF_RADIUS.min}
-                max={WORLD_BRUSH_REF_RADIUS.max}
-                step={1}
-                value={Math.round(state.size * k)}
-                onValueChange={(value) => onChange({ size: value / k })}
+                min={range.min}
+                max={range.max}
+                step={(range.max - range.min) / 100}
+                value={state.size}
+                onValueChange={(size) => onChange({ size })}
             />
         </div>
     );

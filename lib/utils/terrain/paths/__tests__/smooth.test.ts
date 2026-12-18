@@ -57,7 +57,9 @@ describe('pathWidthRange', () => {
             expect(r.initial).toBeLessThan(r.max);
         }
 
-        expect(pathWidthRange('river', { w: 2200, h: 100 }).initial).toBeCloseTo(10);
+        expect(pathWidthRange('river', { w: 2200, h: 100 }).initial).toBeCloseTo(2200 / 450);
+        expect(pathWidthRange('river', { w: 2400, h: 100 })).toMatchObject({ min: 2, max: 20 });
+        expect(pathWidthRange('road', { w: 2400, h: 100 })).toMatchObject({ min: 1.5, max: 9.6 });
     });
 });
 

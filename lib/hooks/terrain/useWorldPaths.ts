@@ -19,8 +19,8 @@ export function useWorldPaths() {
     // Pointer tools read the latest widths synchronously, between renders.
     const ref = useRef(overrides);
 
-    const widthOf = useCallback((kind: PathKind, size: Size, worldScale = 1) => {
-        const range = pathWidthRange(kind, size, worldScale);
+    const widthOf = useCallback((kind: PathKind, size: Size) => {
+        const range = pathWidthRange(kind, size);
 
         return clamp(ref.current[kind] ?? range.initial, range.min, range.max);
     }, []);
