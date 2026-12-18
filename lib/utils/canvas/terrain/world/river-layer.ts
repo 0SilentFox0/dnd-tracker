@@ -38,10 +38,10 @@ void main(){
  // over open sea the sea pass already is this water; fade out so no pale stripe shows
  vec4 fl=texture(uFields,vPos/uScene);
  body*=mix(1.,smoothstep(.42,.58,mix(fl.r,fl.g,.55)),uHasFields);
- float w=.5+.4*smoothstep(.3,1.,e);
+ float w=.36+.42*smoothstep(.3,1.,e);
  float wm=.5-.35*min(e,1.)+(fbm(px/60.+uSeed)-.5)*.1;
  float dpx=(1.-e)/max(fwidth(e),1e-4)/uPxScale;
- vec3 col=atlasGrade(atlasWater(px,w,wm,dpx,0.,1.,0.,0.,0.));
+ vec3 col=atlasGrade(atlasWater(px,w,wm,dpx,0.,.3,0.,0.,0.));
  o=vec4(col*body,body);
 }`;
 
