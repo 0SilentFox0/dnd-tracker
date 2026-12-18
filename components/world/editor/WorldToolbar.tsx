@@ -24,7 +24,6 @@ import { HudButton } from '@/components/hud';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
     TOOL_BUTTON,
-    TOOL_SEPARATOR,
     ToolButton,
     ToolPopover,
 } from '@/components/world/nav/ToolButton';
@@ -93,7 +92,7 @@ export function WorldToolbar({
                     data-slot="world-tools"
                     role="group"
                     aria-label={t('group')}
-                    className="flex min-w-0 flex-wrap items-center gap-1"
+                    className="hud-tool-col-h flex min-w-0 flex-wrap items-center"
                 >
                     {TOOLS.filter(({ key }) =>
                         MODE_TOOLS[mode].includes(key)
@@ -126,53 +125,41 @@ export function WorldToolbar({
                         );
                     })}
                     {tool === 'zone' ? (
-                        <>
-                            {TOOL_SEPARATOR}
-                            <ToolButton
-                                label={t('undoVertex')}
-                                hint={{ hotkey: '⌫' }}
-                                Icon={Undo2}
-                                state={{ disabled: draft.length === 0 }}
-                                onClick={undoVertex}
-                            />
-                        </>
+                        <ToolButton
+                            label={t('undoVertex')}
+                            hint={{ hotkey: '⌫' }}
+                            Icon={Undo2}
+                            state={{ disabled: draft.length === 0 }}
+                            onClick={undoVertex}
+                        />
                     ) : null}
                     {parent ? (
-                        <>
-                            {TOOL_SEPARATOR}
-                            <HudButton
-                                type="button"
-                                aria-label={t('toParent', {
-                                    name: parent.name,
-                                })}
-                                onClick={() => openMap(parent.id)}
-                                className={cn(
-                                    TOOL_BUTTON,
-                                    'w-auto max-w-36 gap-1 px-2 text-xs'
-                                )}
-                            >
-                                <CornerLeftUp
-                                    className="size-4 shrink-0"
-                                    aria-hidden
-                                />
-                                <span className="truncate">{parent.name}</span>
-                            </HudButton>
-                        </>
+                        <HudButton
+                            type="button"
+                            aria-label={t('toParent', {
+                                name: parent.name,
+                            })}
+                            onClick={() => openMap(parent.id)}
+                            className={cn(
+                                TOOL_BUTTON,
+                                'world-tool-wide gap-1 px-2 text-xs'
+                            )}
+                        >
+                            <CornerLeftUp aria-hidden />
+                            <span className="truncate">{parent.name}</span>
+                        </HudButton>
                     ) : null}
                     {snap && mode === 'build' ? (
-                        <>
-                            {TOOL_SEPARATOR}
-                            <ToolButton
-                                label={t('snap')}
-                                hint={{ tip: t('snapHint') }}
-                                Icon={Magnet}
-                                state={{
-                                    active: snap.enabled,
-                                    disabled: readOnly,
-                                }}
-                                onClick={() => snap.setEnabled(!snap.enabled)}
-                            />
-                        </>
+                        <ToolButton
+                            label={t('snap')}
+                            hint={{ tip: t('snapHint') }}
+                            Icon={Magnet}
+                            state={{
+                                active: snap.enabled,
+                                disabled: readOnly,
+                            }}
+                            onClick={() => snap.setEnabled(!snap.enabled)}
+                        />
                     ) : null}
                     {onSettings && mode === 'build' ? (
                         <ToolButton
@@ -183,15 +170,12 @@ export function WorldToolbar({
                         />
                     ) : null}
                     {filters ? (
-                        <>
-                            {TOOL_SEPARATOR}
-                            <ToolPopover
-                                label={tj('filters')}
-                                Icon={Filter}
-                            >
-                                {filters}
-                            </ToolPopover>
-                        </>
+                        <ToolPopover
+                            label={tj('filters')}
+                            Icon={Filter}
+                        >
+                            {filters}
+                        </ToolPopover>
                     ) : null}
                 </div>
             </CornerControl>

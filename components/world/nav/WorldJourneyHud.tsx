@@ -10,11 +10,13 @@ import {
     Search,
 } from 'lucide-react';
 
-import { HudButton } from '@/components/hud';
+import '@/components/hud/tool/hud-tool.css';
+import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MARKER_ICON } from '@/components/world/marker-icons';
 import { PlaceSearchBar } from '@/components/world/nav/PlaceSearchBar';
 import { NO_LAYER_KEY } from '@/lib/constants/world';
+import { cn } from '@/lib/utils';
 import type { WorldMapSummary, WorldMarker } from '@/types/world';
 
 export function WorldJourneyHud({
@@ -60,7 +62,10 @@ export function WorldJourneyHud({
                 return (
                     <div
                         key={marker.id}
-                        className="world-journey-result"
+                        className={cn(
+                            'world-journey-result',
+                            marker.id === places.selectedId && 'hud-frame-lit'
+                        )}
                         data-current={
                             marker.id === places.selectedId || undefined
                         }
@@ -116,12 +121,12 @@ export function WorldJourneyHud({
     return (
         <nav
             data-tour="world.places"
-            className="world-journey world-glass"
+            className={cn('world-journey', HUD_FRAME_PANEL)}
             aria-label={t('journey.title')}
         >
             <div className="world-journey-header">
                 <h2 className="world-journey-heading">{t('journey.title')}</h2>
-                <div className="world-journey-sections">
+                <div className="world-journey-sections hud-tool-col-h">
                     <HudButton
                         className="world-journey-icon"
                         aria-label={t('tree.toggle')}

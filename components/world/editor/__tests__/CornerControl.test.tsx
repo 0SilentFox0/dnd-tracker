@@ -27,7 +27,7 @@ const setup = (open: boolean, onOpenChange = vi.fn()) =>
 
 describe('CornerControl toggle', () => {
     it.each([true, false])(
-        'has the same box as the icon buttons (open=%s)',
+        'uses the battle tool cell like the icon buttons (open=%s)',
         (open) => {
             setup(open);
 
@@ -35,14 +35,12 @@ describe('CornerControl toggle', () => {
                 name: open ? 'hide' : 'show',
             });
 
-            expect(toggle.className).toContain('size-10');
-            expect(toggle.className).toContain('items-center');
-            expect(toggle.className).toContain('justify-center');
+            expect(toggle.className).toContain('hud-tool-cell');
 
             if (open)
                 expect(
                     screen.getByRole('button', { name: 'tool' }).className
-                ).toContain('size-10');
+                ).toContain('hud-tool-cell');
         }
     );
 

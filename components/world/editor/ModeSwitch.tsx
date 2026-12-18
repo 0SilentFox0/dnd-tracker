@@ -27,7 +27,7 @@ export function ModeSwitch({
             data-slot="world-mode-switch"
             role="group"
             aria-label={t('label')}
-            className="flex gap-0.5 rounded-lg border border-hud-rule bg-hud-field p-0.5"
+            className="hud-tool-col-h flex"
         >
             {MODES.map(({ key, Icon }) => (
                 <ToolButton
