@@ -1,4 +1,5 @@
 import { createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/terrain/gl';
+import { layoutLabels } from '@/lib/utils/canvas/terrain/world/label-layout';
 import { WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 import type { TerrainLabel, TerrainScene, TerrainStyle } from '@/types/terrain';
 
@@ -11,6 +12,8 @@ export const LABEL_FONTS = {
 export const FONT_LOAD_TIMEOUT_MS = 3000;
 
 const HALO_WIDTH = 0.18;
+
+const REF_PX = 100;
 
 const COLORS = {
     color: { fill: 'rgb(237,227,199)', halo: 'rgba(20,16,10,0.75)' },
@@ -33,15 +36,23 @@ export function drawLabels(c: CanvasRenderingContext2D, labels: readonly Terrain
     c.textBaseline = 'middle';
     c.lineJoin = 'round';
 
-    for (const label of labels) {
-        const px = label.size * t.scale;
+    const placements = layoutLabels(labels, (label) => {
+        c.font = fontOf(label.kind ?? 'region', REF_PX);
 
-        if (px < 1) continue;
+        return Array.from(label.text).map((g) => (c.measureText(g).width * label.size) / REF_PX);
+    });
+
+    labels.forEach((label, i) => {
+        const { dx, dy, k } = placements[i];
+
+        const px = label.size * k * t.scale;
+
+        if (px < 1) return;
 
         const kind = label.kind ?? 'region';
 
         c.save();
-        c.translate((label.x - t.ox) * t.scale, (label.y - t.oy) * t.scale);
+        c.translate((label.x + dx - t.ox) * t.scale, (label.y + dy - t.oy) * t.scale);
 
         if (label.r) c.rotate(label.r);
 
@@ -65,11 +76,11 @@ export function drawLabels(c: CanvasRenderingContext2D, labels: readonly Terrain
 
         c.lineWidth = HALO_WIDTH * px;
         c.strokeStyle = palette.halo;
-        glyphs.forEach((g, i) => c.strokeText(g, xs[i], 0));
+        glyphs.forEach((g, j) => c.strokeText(g, xs[j], 0));
         c.fillStyle = palette.fill;
-        glyphs.forEach((g, i) => c.fillText(g, xs[i], 0));
+        glyphs.forEach((g, j) => c.fillText(g, xs[j], 0));
         c.restore();
-    }
+    });
 }
 
 let fontsLoad: Promise<void> | null = null;
