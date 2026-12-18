@@ -175,7 +175,7 @@ void main(){
   vec3 dt=cellv(px,5.,0.);float st=(1.-smoothstep(.5,1.1,length(dt.xy)))*step(.55,dt.z)*des;gr=mix(gr,ink,st*.6);
   gr=mix(gr,paper*1.06,snw*.6);
   gr=mix(gr,ink,step(.7,fract(px.y/4.))*swp*.3);
-  gr=mix(gr,gr*vec3(.88,.8,.72),vol);
+  
   vec2 bv=vor(px/26.);gr=mix(gr,ink,(1.-smoothstep(0.,.06,bv.y-bv.x))*bad*.6);
   vec3 ad=cellv(px,6.,11.);gr=mix(gr,ink,(1.-smoothstep(.4,.9,length(ad.xy)))*step(.8,ad.z)*ash*.55);
   vec3 sk=cellv(px,7.,13.);gr=mix(gr,ink,step(abs(sk.x),.6)*step(abs(sk.y+1.),2.2)*step(.7,sk.z)*stp*.6);
@@ -190,11 +190,11 @@ void main(){
   col=mix(col,ink,(1.-smoothstep(1.,2.2,dpx)));
   if(uLook>.5){
    float slope=uRelief>.5?texture(uShade,vUv).a:0.;
-   float hp=(px.x-px.y)/4.5,hw=fwidth(hp);float hs=smoothstep(.55-hw,.55+hw,fract(hp))*(1.-smoothstep(.3,.6,hw))*smoothstep(.45,.85,slope)*land;
-   col=mix(col,ink,hs*.5);
+   float hp=(px.x-px.y)/4.5,hw=fwidth(hp);float hs=smoothstep(.55-hw,.55+hw,fract(hp))*(1.-smoothstep(.3,.6,hw))*smoothstep(.6,1.,slope+(fbm(px/32.)-.5)*.35)*land;
+   col=mix(col,ink,hs*.3);
    float cd=cloudDen(vUv,px);
    float dash=step(.5,fract((px.x+px.y)/7.))*smoothstep(.1,.35,cd)*(1.-smoothstep(.55,.8,cd))*(1.-smoothstep(.3,.6,fwidth((px.x+px.y)/7.)));
-   col=mix(col,ink,dash*.4);
+   col=mix(col,ink,dash*.25);
   }
  }
  o=outside?vec4(0):vec4(col,1);
