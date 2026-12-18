@@ -74,7 +74,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
 
     let reliefDirty = true;
 
-    let reliefWanted = false;
+    let reliefWanted = true;
 
     let reliefReady = false;
 

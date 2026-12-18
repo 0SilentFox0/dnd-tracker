@@ -71,18 +71,54 @@ describe('world pass relief scheduling', () => {
         const args = { w: 10, h: 10, view: { x: 0, y: 0, zoom: 1 }, scene, maskTex: [{} as WebGLTexture], maskSize: { w: 8, h: 8 }, time: 0, anim: false };
 
         pass?.markMasksDirty();
+        pass?.drawBase(args);
+        expect(run).toHaveBeenCalledTimes(1);
 
         for (let i = 0; i < 5; i++) {
             pass?.markMasksDirty();
             pass?.drawBase(args);
         }
 
-        expect(run).toHaveBeenCalledTimes(0);
-
-        pass?.settleRelief();
         expect(run).toHaveBeenCalledTimes(1);
 
         pass?.settleRelief();
+        expect(run).toHaveBeenCalledTimes(2);
+
+        pass?.settleRelief();
+        expect(run).toHaveBeenCalledTimes(2);
+    });
+
+    it('runs on the first draw after load without any settle call', async () => {
+        const { createWorldPass } = await import('../pass');
+
+        const gl = new Proxy({}, { get: () => () => ({}) }) as unknown as WebGL2RenderingContext;
+
+        const pass = createWorldPass(gl, {} as WebGLVertexArrayObject);
+
+        const scene = { size: { w: 100, h: 100 }, seed: 1, style: 'color', mode: 'world' } as unknown as TerrainScene;
+
+        const args = { w: 10, h: 10, view: { x: 0, y: 0, zoom: 1 }, scene, maskTex: [{} as WebGLTexture], maskSize: { w: 8, h: 8 }, time: 0, anim: false };
+
+        pass?.markMasksDirty();
+        pass?.drawBase(args);
+        expect(run).toHaveBeenCalledTimes(1);
+    });
+
+    it('runs for bake and preview order: upload, settle, then the draw', async () => {
+        const { createWorldPass } = await import('../pass');
+
+        const gl = new Proxy({}, { get: () => () => ({}) }) as unknown as WebGL2RenderingContext;
+
+        const pass = createWorldPass(gl, {} as WebGLVertexArrayObject);
+
+        const scene = { size: { w: 100, h: 100 }, seed: 1, style: 'color', mode: 'world' } as unknown as TerrainScene;
+
+        const args = { w: 10, h: 10, view: { x: 0, y: 0, zoom: 1 }, scene, maskTex: [{} as WebGLTexture], maskSize: { w: 8, h: 8 }, time: 0, anim: false };
+
+        pass?.markMasksDirty();
+        pass?.settleRelief();
+        pass?.drawBase(args);
+        pass?.drawFx(args);
         expect(run).toHaveBeenCalledTimes(1);
     });
 });
