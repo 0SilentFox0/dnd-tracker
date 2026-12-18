@@ -18,6 +18,8 @@ const GRID_LONG = 256;
 
 const FINE_AMPLITUDE = 0.012;
 
+const COAST_AMPLITUDE = 0.03;
+
 export interface WorldDetail {
     scene: TerrainScene;
     masks: MaskSet;
@@ -93,6 +95,8 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
 
     const fine = valueNoise(seed + 909);
 
+    const coastNoise = valueNoise(seed + 919);
+
     const slots = Object.fromEntries(WORLD_CHANNELS.map((c) => [c, worldSlot(c)])) as Record<WorldChannel, { mask: number; channel: number }>;
 
     const write = (px: number, c: WorldChannel, value: number) => {
@@ -121,7 +125,9 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
 
             const h = hAt(u, v) + (fbm(fine, u * 60, v * 60, 2, 0.5) - 0.5) * FINE_AMPLITUDE * 2;
 
-            if (h <= SEA_LEVEL || lakeAt(u, v) > 0.008) continue;
+            const hCoast = h + (fbm(coastNoise, u * 220, v * 220, 3, 0.55) - 0.5) * COAST_AMPLITUDE * 2;
+
+            if (hCoast <= SEA_LEVEL || lakeAt(u, v) > 0.008) continue;
 
             write(px, 'land', 255);
 

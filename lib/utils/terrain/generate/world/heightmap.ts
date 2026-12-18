@@ -112,6 +112,10 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number): Heigh
 
     const ridge = valueNoise(seed + 202);
 
+    const riftNoise = valueNoise(seed + 303);
+
+    const edgeNoise = valueNoise(seed + 404);
+
     const list = blobs(p, rnd);
 
     const aspect = grid.w / grid.h;
@@ -149,9 +153,13 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number): Heigh
             }
 
             if (p.relief === 'rift') {
-                const d = Math.abs((nx - 0.5) * Math.cos(riftAngle) + (ny - 0.5) * Math.sin(riftAngle) - riftOff);
+                const d =
+                    Math.abs((nx - 0.5) * Math.cos(riftAngle) + (ny - 0.5) * Math.sin(riftAngle) - riftOff) +
+                    (fbm(riftNoise, nx * 3, ny * 3, 2, 0.5) - 0.5) * 0.24;
 
-                c *= Math.min(1, d / 0.04);
+                const width = 0.03 + 0.04 * riftNoise(nx * 5 + 60, ny * 5 + 60);
+
+                c *= clamp(d / width, 0, 1);
             }
 
             const base = fbm(noise, nx * 6, ny * 6, p.octaves, p.persistence);
@@ -171,9 +179,17 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number): Heigh
                 }
             }
 
-            const edge = Math.min(nx, ny, 1 - nx, 1 - ny);
+            const ex = Math.abs(nx - 0.5) * 2;
 
-            if (edge < 0.05) h = Math.min(h, SEA_LEVEL - 0.25 + (edge / 0.05) * 0.2);
+            const ey = Math.abs(ny - 0.5) * 2;
+
+            const ring = Math.max(ex, ey) + (fbm(edgeNoise, nx * 4, ny * 4, 3, 0.5) - 0.5) * 0.25;
+
+            h -= Math.pow(clamp(ring, 0, 1), 3) * 0.38;
+
+            const warpedEdge = Math.min(nx, ny, 1 - nx, 1 - ny) + (edgeNoise(nx * 9 + 30, ny * 9 + 30) - 0.5) * 0.02;
+
+            h = Math.min(h, SEA_LEVEL - 0.1 + clamp(warpedEdge / 0.03, 0, 1) * 0.25);
 
             heights[gy * grid.w + gx] = clamp(h, 0, 1);
         }

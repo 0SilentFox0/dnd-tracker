@@ -96,7 +96,7 @@ void main(){
   vec3 gr=mix(mix(g,dz,des),sz,snw);
   gr=mix(gr,tex2(tBog,px,220.)*vec3(.62,.7,.5),swp*.85);
   gr=mix(gr,g*vec3(.55,.82,.45),jun*(1.-snw));
-  gr=mix(gr,mix(g,vec3(.72,.66,.38),.55),sav*(1.-snw));
+  gr=mix(gr,mix(g,vec3(.72,.66,.38),.3),sav*.7*(1.-snw));
   gr=mix(gr,tex2(tRock,px,190.)*vec3(.42,.36,.34),vol*(1.-snw));
   gr=mix(gr,tex2(tRock,px,200.)*vec3(.95,.9,.82)+.15,mo*.5*(1.-snw));
   gr*=1.-fo*.22;
