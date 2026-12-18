@@ -4,10 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const create = vi.fn();
 
 vi.mock('../renderer', () => ({ createTerrainRenderer: (...a: unknown[]) => create(...a) }));
-vi.mock('../assets', () => ({
-    createTerrainAssetCache: () => ({}),
-    loadTerrainAssets: vi.fn(async () => true),
-}));
+vi.mock('@/lib/utils/common/image-decode', () => ({ loadImage: vi.fn(async () => ({})) }));
 
 import { renderTerrainPreview } from '../preview';
 
@@ -17,6 +14,17 @@ import { emptyScene } from '@/lib/utils/terrain/scene';
 const scene = emptyScene('world', { w: 64, h: 48 }, 'color', 1, 'grass');
 
 const masks = {} as MaskSet;
+
+function fakeRenderer(image = { width: 64, height: 48 } as ImageData) {
+    return {
+        setScene: vi.fn(),
+        setStamps: vi.fn(),
+        setBuildings: vi.fn(),
+        uploadMasks: vi.fn(),
+        readPixels: vi.fn(() => image),
+        dispose: vi.fn(),
+    };
+}
 
 describe('renderTerrainPreview', () => {
     beforeEach(() => create.mockReset());
@@ -32,7 +40,7 @@ describe('renderTerrainPreview', () => {
     it('reads pixels at scene size and disposes the renderer', async () => {
         const image = { width: 64, height: 48 } as ImageData;
 
-        const renderer = { uploadMasks: vi.fn(), readPixels: vi.fn(() => image), dispose: vi.fn() };
+        const renderer = fakeRenderer(image);
 
         create.mockReturnValue(renderer);
 
@@ -43,5 +51,33 @@ describe('renderTerrainPreview', () => {
         expect(renderer.uploadMasks).toHaveBeenCalledWith(masks);
         expect(renderer.dispose).toHaveBeenCalled();
         expect(fallback).not.toHaveBeenCalled();
+    });
+
+    it('uploads textures again for every new renderer', async () => {
+        const first = fakeRenderer();
+
+        const second = fakeRenderer();
+
+        create.mockReturnValueOnce(first).mockReturnValueOnce(second);
+
+        await renderTerrainPreview(scene, masks, vi.fn());
+        await renderTerrainPreview(scene, masks, vi.fn());
+
+        expect(first.setScene.mock.calls[0][1].size).toBeGreaterThan(0);
+        expect(second.setScene.mock.calls[0][1].size).toBeGreaterThan(0);
+    });
+
+    it('falls back when rendering throws', async () => {
+        const renderer = fakeRenderer();
+
+        renderer.readPixels.mockImplementation(() => {
+            throw new Error('MAX_TEXTURE_SIZE');
+        });
+        create.mockReturnValue(renderer);
+
+        const image = { width: 1, height: 1 } as ImageData;
+
+        expect(await renderTerrainPreview(scene, masks, () => image)).toBe(image);
+        expect(renderer.dispose).toHaveBeenCalled();
     });
 });

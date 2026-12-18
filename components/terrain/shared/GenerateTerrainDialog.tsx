@@ -99,7 +99,12 @@ function GenerateTerrainForm<P>({
 
             if (cancelled) return;
 
-            const image = await renderTerrainPreview(result.scene, result.masks, preview.fallback);
+            const image = await renderTerrainPreview(
+                result.scene,
+                result.masks,
+                preview.fallback,
+                () => cancelled
+            );
 
             if (cancelled) return;
 

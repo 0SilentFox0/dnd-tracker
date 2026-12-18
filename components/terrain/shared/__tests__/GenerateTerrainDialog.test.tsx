@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const renderPreview = vi.fn();
@@ -79,5 +79,44 @@ describe('GenerateTerrainDialog preview', () => {
         await act(async () => resolve({ width: 1, height: 1 } as ImageData));
 
         expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('drops a late result after the seed changed', async () => {
+        const resolvers: ((i: ImageData) => void)[] = [];
+
+        renderPreview.mockImplementation(
+            () => new Promise<ImageData>((r) => resolvers.push(r))
+        );
+
+        const put = vi.fn();
+
+        const ctx = { putImageData: put };
+
+        const spy = vi
+            .spyOn(HTMLCanvasElement.prototype, 'getContext')
+            .mockReturnValue(ctx as never);
+
+        let n = 0;
+
+        const { ui } = setup();
+
+        const ui2 = ui(0);
+
+        render({
+            ...ui2,
+            props: { ...ui2.props, dialog: { ...ui2.props.dialog, initialSeed: () => ++n } },
+        });
+
+        await flush();
+        fireEvent.click(screen.getByRole('button', { name: 'Ще варіант' }));
+        await flush();
+
+        const stale = { width: 1, height: 1, tag: 'stale' } as unknown as ImageData;
+
+        await act(async () => resolvers[0](stale));
+
+        expect(put).not.toHaveBeenCalledWith(stale, 0, 0);
+
+        spy.mockRestore();
     });
 });

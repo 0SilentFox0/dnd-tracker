@@ -37,7 +37,7 @@ describe('GenerateWorldDialog', () => {
         await act(() => vi.runAllTimersAsync());
 
         expect(generate).toHaveBeenLastCalledWith(
-            expect.objectContaining({ seed: 11, size: { w: 256, h: 171 } })
+            expect.objectContaining({ seed: 11, size: { w: 768, h: 512 } })
         );
 
         fireEvent.click(screen.getByRole('button', { name: /another/ }));
