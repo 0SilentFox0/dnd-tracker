@@ -327,7 +327,7 @@ describe('TerrainEditor', () => {
             id: 'world-brush',
             icon: () => null,
             hotkey: 'B',
-            labelKey: 'world.brush.tool',
+            labelKey: 'world.tools.shape',
             onPointer: vi.fn(),
             cursor: () => ({ size: 10, dashed: false }),
         };
@@ -342,13 +342,13 @@ describe('TerrainEditor', () => {
             expect(screen.queryByRole('button', { name: /^Material/ })).toBeNull();
             expect(screen.queryByRole('button', { name: /^Eraser/ })).toBeNull();
             expect(screen.getByRole('button', { name: /^Stamps?/ })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: /^Brush/ })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('button', { name: /^Shape/ })).toHaveAttribute('aria-pressed', 'true');
 
             fireEvent.keyDown(window, { key: 'e' });
             fireEvent.keyDown(window, { key: 's' });
             fireEvent.keyDown(window, { key: 'b' });
 
-            expect(screen.getByRole('button', { name: /^Brush/ })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('button', { name: /^Shape/ })).toHaveAttribute('aria-pressed', 'true');
         });
 
         it('shows the cursor of an extra tool that defines one', async () => {

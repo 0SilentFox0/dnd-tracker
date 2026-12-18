@@ -23,6 +23,6 @@ export { useTerrainSave } from './useTerrainSave';
 export { useTerrainScene } from './useTerrainScene';
 export { type TerrainViewport, useTerrainViewport } from './useTerrainViewport';
 export { useWorldAnimMask, type WorldAnimMask } from './useWorldAnimMask';
-export { useWorldBrush, WORLD_BRUSH_REF_RADIUS, type WorldBrushState } from './useWorldBrush';
 export { type PathKind, type RoadStyle, useWorldPaths } from './useWorldPaths';
 export { useWorldTerrainFlow, type WorldTerrainFlowArgs } from './useWorldTerrainFlow';
+export { useWorldTools, WORLD_BRUSH_REF_RADIUS, type WorldToolsState } from './useWorldTools';

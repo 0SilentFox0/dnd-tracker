@@ -2,26 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
-import { worldBrushTarget, worldDab, worldStrokeDabs } from '@/lib/utils/terrain/world/brush';
+import { paintWorldTargets, worldDab, worldStrokeDabs } from '@/lib/utils/terrain/world/brush';
 
 const at = (set: ReturnType<typeof createMaskSet>, x: number, y: number, ch: number) =>
     set.data[0][(y * set.w + x) * 4 + ch];
-
-describe('worldBrushTarget', () => {
-    it('maps sea to the land channel with inverted colour', () => {
-        const t = worldBrushTarget('sea', false);
-
-        expect(t.channel).toBe('land');
-        expect(t.white).toBe(false);
-        expect(t.alpha(0.3)).toBe(0.9);
-        expect(worldBrushTarget('sea', true).white).toBe(true);
-    });
-
-    it('scales biome alpha by density', () => {
-        expect(worldBrushTarget('forest', false).alpha(0.7)).toBeCloseTo(0.42);
-        expect(worldBrushTarget('land', false).alpha(0.1)).toBe(0.9);
-    });
-});
 
 describe('worldDab', () => {
     const slot = worldSlot('forest');
@@ -88,6 +72,66 @@ describe('worldDab', () => {
 
         expect(c).toBeNull();
         expect(set.data[0].length).toBe(len);
+    });
+});
+
+describe('worldDab clip', () => {
+    const ground = worldSlot('desert');
+
+    const land = worldSlot('land');
+
+    const dab = { x: 16, y: 16, r: 8 };
+
+    const fillLand = (set: ReturnType<typeof createMaskSet>, test: (x: number) => number) => {
+        for (let y = 0; y < set.h; y++) {
+            for (let x = 0; x < set.w; x++) set.data[land.mask][(y * set.w + x) * 4 + land.channel] = test(x);
+        }
+    };
+
+    it('leaves the target untouched over sea and paints normally over land', () => {
+        const sea = createMaskSet(32, 32, 4);
+
+        worldDab(sea, ground, dab, { white: true, alpha: 1, clip: { slot: land } });
+        expect(at(sea, 16, 16, ground.channel)).toBe(0);
+
+        const dry = createMaskSet(32, 32, 4);
+
+        fillLand(dry, () => 255);
+        worldDab(dry, ground, dab, { white: true, alpha: 1, clip: { slot: land } });
+        expect(at(dry, 16, 16, ground.channel)).toBe(255);
+    });
+
+    it('scales alpha by half coverage and inverts for sea-only paint', () => {
+        const half = createMaskSet(32, 32, 4);
+
+        fillLand(half, () => 128);
+        worldDab(half, ground, dab, { white: true, alpha: 1, clip: { slot: land } });
+        expect(Math.abs(at(half, 16, 16, ground.channel) - 128)).toBeLessThanOrEqual(1);
+
+        const shore = createMaskSet(32, 32, 4);
+
+        fillLand(shore, (x) => (x < 16 ? 255 : 0));
+
+        const water = worldSlot('shallow');
+
+        worldDab(shore, water, dab, { white: true, alpha: 1, clip: { slot: land, invert: true } });
+        expect(shore.data[water.mask][(16 * 32 + 10) * 4 + water.channel]).toBe(0);
+        expect(shore.data[water.mask][(16 * 32 + 18) * 4 + water.channel]).toBeGreaterThan(0);
+    });
+
+    it('writes several targets with one set of dabs', () => {
+        const set = createMaskSet(32, 32, 4);
+
+        paintWorldTargets(
+            set,
+            [
+                { channel: 'forest', white: true, alpha: 1 },
+                { channel: 'mount', white: true, alpha: 1 },
+            ],
+            [dab]
+        );
+        expect(at(set, 16, 16, worldSlot('forest').channel)).toBe(255);
+        expect(at(set, 16, 16, worldSlot('mount').channel)).toBe(255);
     });
 });
 

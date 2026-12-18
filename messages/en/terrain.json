@@ -204,7 +204,13 @@
       "river": "River",
       "road": "Road",
       "label": "Label",
-      "fx": "Effect"
+      "fx": "Effects",
+      "shape": "Shape",
+      "ground": "Ground",
+      "water": "Water",
+      "landStamps": "Land stamps",
+      "seaStamps": "Sea stamps",
+      "erase": "Eraser"
     },
     "generate": {
       "title": "Generate a world",
@@ -233,32 +239,6 @@
     "replacePaint": {
       "description": "Painting starts on a blank map; on save the uploaded picture is replaced and deleted."
     },
-    "brush": {
-      "tool": "Brush",
-      "erase": "Erase",
-      "size": "Size",
-      "density": "Density",
-      "brushes": "Brushes",
-      "style": {
-        "label": "Map style",
-        "color": "Color",
-        "ink": "Parchment"
-      },
-      "names": {
-        "land": "Land",
-        "sea": "Sea",
-        "forest": "Forest",
-        "mount": "Mountains",
-        "desert": "Desert",
-        "snow": "Snow",
-        "swamp": "Swamp",
-        "jungle": "Jungle",
-        "savanna": "Savanna",
-        "volcanic": "Volcanic land",
-        "blizzard": "Blizzard",
-        "hell": "Hell"
-      }
-    },
     "path": {
       "width": "Width",
       "deleteHint": "Alt+click to delete",
@@ -267,6 +247,65 @@
         "tract": "Highway",
         "trail": "Trail"
       }
+    },
+    "map": {
+      "style": {
+        "label": "Map style",
+        "color": "Color",
+        "ink": "Parchment"
+      }
+    },
+    "shape": {
+      "label": "Shape",
+      "land": "Land",
+      "sea": "Sea"
+    },
+    "ground": {
+      "label": "Ground",
+      "names": {
+        "grass": "Grass",
+        "desert": "Desert",
+        "snow": "Snow",
+        "swamp": "Swamp",
+        "jungle": "Jungle",
+        "savanna": "Savanna",
+        "volcanic": "Volcanic land"
+      }
+    },
+    "water": {
+      "label": "Water",
+      "names": {
+        "shallow": "Shallows",
+        "deep": "Deep",
+        "ice": "Pack ice",
+        "cursed": "Cursed water",
+        "lagoon": "Lagoon"
+      }
+    },
+    "stamps": {
+      "land": "Land stamps",
+      "sea": "Sea stamps",
+      "nature": {
+        "forest": "Forest",
+        "mount": "Mountains"
+      },
+      "seaEmpty": "Sea stamps are still being generated"
+    },
+    "erase": {
+      "symbols": "Symbols",
+      "nature": "Forest and mountains"
+    },
+    "fx": {
+      "label": "Effects",
+      "names": {
+        "blizzard": "Blizzard",
+        "hell": "Hell"
+      }
+    },
+    "panel": {
+      "size": "Size",
+      "density": "Density",
+      "erase": "Erase"
     }
   },
   "location": {

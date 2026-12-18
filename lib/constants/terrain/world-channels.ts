@@ -53,23 +53,6 @@ export type WorldFxChannel = (typeof WORLD_FX_CHANNELS)[number];
 
 export type NatureBrush = (typeof NATURE_BRUSHES)[number];
 
-export type WorldBrushId = 'land' | 'sea' | Exclude<WorldChannel, 'land'>;
-
-export const WORLD_BRUSHES: readonly WorldBrushId[] = [
-    'land',
-    'sea',
-    'forest',
-    'mount',
-    'desert',
-    'snow',
-    'swamp',
-    'jungle',
-    'savanna',
-    'volcanic',
-    'blizzard',
-    'hell',
-];
-
 // Blur sigma in prototype mask px (768): land at three scales, then per channel.
 export const WORLD_BLUR = {
     land: [1, 9, 32],

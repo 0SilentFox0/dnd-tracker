@@ -1,4 +1,4 @@
-import type { WorldBrushId, WorldChannel } from '@/lib/constants/terrain/world-channels';
+import { type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 
@@ -8,19 +8,12 @@ export interface WorldDab {
     r: number;
 }
 
-export function worldBrushTarget(
-    brush: WorldBrushId,
-    erase: boolean,
-): { channel: WorldChannel; white: boolean; alpha: (density: number) => number } {
-    if (brush === 'sea') {
-        return { channel: 'land', white: erase, alpha: () => 0.9 };
-    }
-
-    if (brush === 'land') {
-        return { channel: 'land', white: !erase, alpha: () => 0.9 };
-    }
-
-    return { channel: brush, white: !erase, alpha: (density) => density * 0.6 };
+export interface WorldPaintTarget {
+    channel: WorldChannel;
+    white: boolean;
+    alpha: number;
+    /** Scales alpha by this channel's raw coverage (or its complement). */
+    clip?: { channel: WorldChannel; invert?: boolean };
 }
 
 // Piecewise linear radial profile of the prototype gradient: 0 -> 1, 0.6 -> 0.8, 1 -> 0.
@@ -30,7 +23,7 @@ export function worldDab(
     set: MaskSet,
     slot: { mask: number; channel: number },
     dab: WorldDab,
-    paint: { white: boolean; alpha: number },
+    paint: { white: boolean; alpha: number; clip?: { slot: { mask: number; channel: number }; invert?: boolean } },
 ): DirtyRect | null {
     const mask = set.data[slot.mask];
 
@@ -52,6 +45,10 @@ export function worldDab(
 
     const target = paint.white ? 255 : 0;
 
+    const { clip } = paint;
+
+    const clipMask = clip ? set.data[clip.slot.mask] : null;
+
     for (let y = y0; y < y1; y++) {
         for (let x = x0; x < x1; x++) {
             const d = Math.hypot(x - dab.x, y - dab.y);
@@ -60,15 +57,39 @@ export function worldDab(
                 continue;
             }
 
-            const a = paint.alpha * falloff(d / dab.r);
+            const base = (y * set.w + x) * 4;
 
-            const i = (y * set.w + x) * 4 + slot.channel;
+            let cover = 1;
+
+            if (clip) {
+                const raw = clipMask ? clipMask[base + clip.slot.channel] / 255 : 0;
+
+                cover = clip.invert ? 1 - raw : raw;
+            }
+
+            const a = paint.alpha * falloff(d / dab.r) * cover;
+
+            const i = base + slot.channel;
 
             mask[i] = mask[i] + (target - mask[i]) * a;
         }
     }
 
     return { x0, y0, x1, y1 };
+}
+
+export function paintWorldTargets(set: MaskSet, targets: readonly WorldPaintTarget[], dabs: readonly WorldDab[]): void {
+    for (const t of targets) {
+        const paint = {
+            white: t.white,
+            alpha: t.alpha,
+            clip: t.clip && { slot: worldSlot(t.clip.channel), invert: t.clip.invert },
+        };
+
+        const slot = worldSlot(t.channel);
+
+        for (const dab of dabs) worldDab(set, slot, dab, paint);
+    }
 }
 
 export function worldStrokeDabs(

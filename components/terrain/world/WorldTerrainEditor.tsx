@@ -5,13 +5,13 @@ import { type ComponentType, useMemo } from 'react';
 import { GenerateWorldDialog, type GenerateWorldDialogProps } from './GenerateWorldDialog';
 import { PathDraftOverlay } from './PathDraftOverlay';
 import { createPathTool } from './PathTool';
-import { WorldBrushPanel } from './WorldBrushPanel';
-import { createWorldBrushTool } from './WorldBrushTool';
 import { WorldPathPanel } from './WorldPathPanel';
+import { createWorldEraseTool, createWorldLandStampsTool, createWorldSeaStampsTool } from './WorldStampTools';
+import { WorldToolPanels } from './WorldToolPanels';
+import { createWorldFxTool, createWorldGroundTool, createWorldShapeTool, createWorldWaterTool } from './WorldTools';
 
 import { TerrainEditor, type TerrainEditorMount } from '@/components/terrain/editor/TerrainEditor';
-import { WORLD_SYMBOLS } from '@/lib/constants/terrain/world-channels';
-import { type TerrainEditorApi, useWorldBrush, useWorldPaths, type useWorldTerrainFlow } from '@/lib/hooks/terrain';
+import { type TerrainEditorApi, useWorldPaths, type useWorldTerrainFlow,useWorldTools } from '@/lib/hooks/terrain';
 
 type Flow = ReturnType<typeof useWorldTerrainFlow>;
 
@@ -27,7 +27,7 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog,
 
     const isWorld = editorProps?.mode === 'world';
 
-    const brush = useWorldBrush(flow.size);
+    const world = useWorldTools(flow.size);
 
     const paths = useWorldPaths();
 
@@ -35,7 +35,17 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog,
 
     const tools = useMemo(() => {
         return [
-            ...(isWorld ? [createWorldBrushTool(brush.ref)] : []),
+            ...(isWorld
+                ? [
+                      createWorldShapeTool(world.ref),
+                      createWorldGroundTool(world.ref),
+                      createWorldWaterTool(world.ref),
+                      createWorldLandStampsTool(world.ref),
+                      createWorldSeaStampsTool(world.ref),
+                      createWorldEraseTool(world.ref),
+                      createWorldFxTool(world.ref),
+                  ]
+                : []),
             createPathTool({ kind: 'river', width: (size) => widthOf('river', size), draft }),
             createPathTool({
                 kind: 'road',
@@ -60,12 +70,11 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog,
 
     const worldMount: Partial<TerrainEditorMount> = isWorld
         ? {
-              coreTools: ['stamp'],
-              initialTool: 'world-brush',
-              stampTypes: WORLD_SYMBOLS,
+              coreTools: [],
+              initialTool: 'world-shape',
               panels: (api) => (
                   <>
-                      <WorldBrushPanel state={brush.state} onChange={brush.set} api={api} />
+                      <WorldToolPanels state={world.state} onChange={world.set} api={api} />
                       {extraPanels(api)}
                   </>
               ),
