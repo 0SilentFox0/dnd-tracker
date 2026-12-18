@@ -7,6 +7,7 @@ import { WorldMarkerPanel } from '../WorldMarkerPanel';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext';
+import { TerrainEntryHostProvider } from '@/lib/hooks/terrain-location';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldMarker } from '@/types/world';
@@ -71,7 +72,9 @@ const renderPanel = (m: WorldMarker) => {
     return renderWithConfirm(
         <QueryClientProvider client={new QueryClient()}>
             <WorldEditorContext.Provider value={ctx}>
-                <WorldMarkerPanel />
+                <TerrainEntryHostProvider>
+                    <WorldMarkerPanel />
+                </TerrainEntryHostProvider>
             </WorldEditorContext.Provider>
         </QueryClientProvider>
     );

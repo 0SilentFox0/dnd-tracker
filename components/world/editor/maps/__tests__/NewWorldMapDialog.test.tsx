@@ -47,14 +47,14 @@ const renderDialog = (parentMarker?: { id: string; name: string }) => {
 
     renderWithConfirm(
         <WorldEditorContext.Provider value={ctx}>
-<TerrainEntryHostProvider>
-            <NewWorldMapDialog
-                open
-                onOpenChange={onOpenChange}
-                parentMarker={parentMarker}
-            />
-        </TerrainEntryHostProvider>
-</WorldEditorContext.Provider>
+            <TerrainEntryHostProvider>
+                <NewWorldMapDialog
+                    open
+                    onOpenChange={onOpenChange}
+                    parentMarker={parentMarker}
+                />
+            </TerrainEntryHostProvider>
+        </WorldEditorContext.Provider>
     );
 
     return onOpenChange;

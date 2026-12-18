@@ -10,6 +10,7 @@ import { WorldToolHint } from '../editor/WorldToolbar';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import { TerrainEntryHostProvider } from '@/lib/hooks/terrain-location';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { WorldMarker } from '@/types/world';
 
@@ -72,7 +73,9 @@ describe('world en', () => {
             <ConfirmProvider>
                 <QueryClientProvider client={new QueryClient()}>
                     <WorldEditorContext.Provider value={ctx}>
-                        <WorldMarkerPanel />
+                        <TerrainEntryHostProvider>
+                            <WorldMarkerPanel />
+                        </TerrainEntryHostProvider>
                         <WorldToolHint tool="zone" vertices={3} />
                     </WorldEditorContext.Provider>
                 </QueryClientProvider>

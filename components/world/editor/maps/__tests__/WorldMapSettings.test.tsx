@@ -80,10 +80,10 @@ const ctx = {
 const renderSettings = () =>
     renderWithConfirm(
         <WorldEditorContext.Provider value={ctx}>
-<TerrainEntryHostProvider>
-            <WorldMapSettings />
-        </TerrainEntryHostProvider>
-</WorldEditorContext.Provider>
+            <TerrainEntryHostProvider>
+                <WorldMapSettings />
+            </TerrainEntryHostProvider>
+        </WorldEditorContext.Provider>
     );
 
 beforeEach(() => {

@@ -69,25 +69,25 @@ export function WorldEditorPageClient({
     return (
         <WorldEditorContext.Provider value={editor.ctx}>
             <TerrainEntryHostProvider>
-            <HudPage width="wide" className="world-game-page">
-                <OnboardingHint id="dm.world" />
-                <QueryState query={maps} empty={emptyView}>
-                    {() =>
-                        mapId ? (
-                            <QueryState query={detail}>
-                                {(d) => <EditorFrame page={page} d={d} />}
-                            </QueryState>
-                        ) : (
-                            emptyView
-                        )
-                    }
-                </QueryState>
-                <NewWorldMapDialog
-                    open={editor.dialogs.create.open}
-                    onOpenChange={editor.dialogs.create.set}
-                />
-            </HudPage>
-            <TerrainEntryOutlet />
+                <HudPage width="wide" className="world-game-page">
+                    <OnboardingHint id="dm.world" />
+                    <QueryState query={maps} empty={emptyView}>
+                        {() =>
+                            mapId ? (
+                                <QueryState query={detail}>
+                                    {(d) => <EditorFrame page={page} d={d} />}
+                                </QueryState>
+                            ) : (
+                                emptyView
+                            )
+                        }
+                    </QueryState>
+                    <NewWorldMapDialog
+                        open={editor.dialogs.create.open}
+                        onOpenChange={editor.dialogs.create.set}
+                    />
+                </HudPage>
+                <TerrainEntryOutlet />
             </TerrainEntryHostProvider>
         </WorldEditorContext.Provider>
     );
