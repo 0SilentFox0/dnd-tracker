@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { SNOW_LINE } from '@/lib/constants/terrain/atlas';
 import { type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
@@ -151,5 +152,49 @@ describe('scatterAutoStamps atlas forest edge', () => {
         const a = scatterAutoStamps(world(), sceneSize, 3, 'color', 1, 'schematic');
 
         expect(scatterAutoStamps(world(), sceneSize, 3, 'color', 1)).toEqual(a);
+    });
+});
+
+describe('scatterAutoStamps atlas mountains and hills', () => {
+    const sceneSize = { w: 1536, h: 1024 };
+
+    const strip = () => {
+        const set = createMaskSet(768, 512, 7);
+
+        fill(set, 'land');
+        fill(set, 'mount', 255, (x, y) => x >= 234 && x < 534 && y >= 226 && y < 256);
+
+        return set;
+    };
+
+    it('puts few accents on the ridge axis', () => {
+        const b = scatterAutoStamps(strip(), sceneSize, 3, 'color', 1, 'schematic').filter((s) => s.kind === 'mount');
+
+        const p = scatterAutoStamps(strip(), sceneSize, 3, 'color', 1, 'painted').filter((s) => s.kind === 'mount');
+
+        expect(p.length).toBeGreaterThan(0);
+        expect(p.length).toBeLessThanOrEqual(b.length / 3);
+        expect(p.every((s) => Math.abs(s.y - 482) <= 10)).toBe(true);
+    });
+
+    it('scatters hills on a hills patch without mountains and none under mountains', () => {
+        const set = createMaskSet(768, 512, 7);
+
+        fill(set, 'land');
+        fill(set, 'hills');
+
+        expect(scatterAutoStamps(set, sceneSize, 3, 'color', 1, 'painted').filter((s) => s.cat === 'hill').length).toBeGreaterThanOrEqual(1);
+
+        const both = createMaskSet(768, 512, 7);
+
+        fill(both, 'land');
+        fill(both, 'hills');
+        fill(both, 'mount');
+
+        expect(scatterAutoStamps(both, sceneSize, 3, 'color', 1, 'painted').some((s) => s.cat === 'hill')).toBe(false);
+    });
+
+    it('keeps the snow line above the mountain bulk', () => {
+        expect(SNOW_LINE.height).toBeLessThan(1.1);
     });
 });

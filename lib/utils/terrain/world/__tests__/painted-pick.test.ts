@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { type PickCtx, pickPaintedCategory, WM_CATEGORIES } from '../painted-pick';
 
+import { SNOW_LINE } from '@/lib/constants/terrain/atlas';
+
 const ctx = (over: Partial<PickCtx> = {}): PickCtx => ({
     kind: 'tree',
     snow: 0,
@@ -63,5 +65,17 @@ describe('pickPaintedCategory with wm-*', () => {
         expect(pickPaintedCategory(ctx({ kind: 'mount' }), partial)).toBe('wm-mountain');
         expect(pickPaintedCategory(ctx(), partial)).toBe('tree');
         expect(pickPaintedCategory(ctx({ kind: 'mount', snow: 0.9 }), partial)).toBe('mountain-snow');
+    });
+});
+
+describe('mountain snow by height', () => {
+    it('caps a peak above the snow line regardless of the snow mask', () => {
+        expect(pickPaintedCategory(ctx({ kind: 'mount', height: SNOW_LINE.height + 0.01 }), legacy)).toBe('mountain-snow');
+        expect(pickPaintedCategory(ctx({ kind: 'mount', height: SNOW_LINE.height + 0.01 }), withWm)).toBe('wm-mountain-snow');
+        expect(pickPaintedCategory(ctx({ kind: 'mount', snow: 0.9, height: 0.5 }), legacy)).toBe('mountain');
+    });
+
+    it('lowers the line where the snow mask is set', () => {
+        expect(pickPaintedCategory(ctx({ kind: 'mount', snow: 1, height: SNOW_LINE.height - 0.1 }), legacy)).toBe('mountain-snow');
     });
 });

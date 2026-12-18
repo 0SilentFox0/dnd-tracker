@@ -46,7 +46,7 @@ function fill(set: MaskSet, c: WorldChannel, v = 255) {
 const size = { w: 1536, h: 1024 };
 
 const land = (...extra: [WorldChannel, number?][]) => {
-    const set = createMaskSet(768, 512, 6);
+    const set = createMaskSet(768, 512, 7);
 
     fill(set, 'land');
     extra.forEach(([c, v]) => fill(set, c, v));
@@ -79,14 +79,13 @@ describe('scatterAutoStamps painted', () => {
         expect(cats(land(['forest'], ['badlands']))).toEqual(new Set(['tree-dead']));
     });
 
-    it('solid mountains mix ranges (thinned) with single mountains; edges give hills', () => {
+    it('solid mountains give sparse ridge accents, no ranges; hills only from the hills mask', () => {
         const solid = scatterAutoStamps(land(['mount']), size, 3, 'color', 1, 'painted');
 
-        const ranges = solid.filter((s) => s.cat === 'mountain-range').length;
-
-        expect(ranges).toBeGreaterThan(0);
-        expect(ranges).toBeLessThan(solid.length * 0.5);
-        expect(cats(land(['mount', 90]))).toEqual(new Set(['hill']));
+        expect(solid.length).toBeGreaterThan(0);
+        expect(solid.some((s) => s.cat === 'mountain-range')).toBe(false);
+        expect(cats(land(['mount', 90]))).toEqual(new Set());
+        expect(cats(land(['hills']))).toEqual(new Set(['hill']));
     });
 
     it('is deterministic', () => {
@@ -168,8 +167,8 @@ describe('painted density', () => {
         });
     });
 
-    it('forest stays sparse (canopy carries the mass); peaks nearly touch on solid mountains', () => {
+    it('solid forest and mountains stay sparse: the canopy and relief carry the mass', () => {
         expect(coverage(solid('forest'))).toBeLessThan(0.7);
-        expect(coverage(solid('mount'))).toBeGreaterThanOrEqual(0.7);
+        expect(coverage(solid('mount'))).toBeLessThan(0.7);
     });
 });

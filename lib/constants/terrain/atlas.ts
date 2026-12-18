@@ -37,6 +37,17 @@ export const ATLAS_CANOPY = {
 
 export const FOREST_EDGE = { lo: 0.3, hi: 0.7, interior: 0.08 } as const;
 
+export const SNOW_LINE = { height: 0.95, snowShift: 0.2 } as const;
+
+export const ATLAS_STAMPS = {
+    ridgeCells: 3,
+    ridgeMinHeight: 0.35,
+    ridgeMinMount: 0.2,
+    hillCell: 40,
+    hillChance: 0.3,
+    hillMountMax: 0.2,
+} as const;
+
 export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;
 
 export const ATLAS_PALETTE = {

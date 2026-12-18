@@ -1,8 +1,9 @@
 import { gaussBlur, landSigma, maskSigma, readChannel } from './blur';
 import { type PickCtx,pickPaintedCategory } from './painted-pick';
+import { reliefLow, ridgePeaks } from './relief';
 import { createBiomeSampler, type Rgb } from './stamp-grade';
 
-import { FOREST_EDGE } from '@/lib/constants/terrain/atlas';
+import { ATLAS_STAMPS, FOREST_EDGE } from '@/lib/constants/terrain/atlas';
 import { paintedCellFactor } from '@/lib/constants/terrain/painted-density';
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
@@ -205,7 +206,104 @@ export function scatterAutoStamps(
 
     scat(TREE_CELL, forest, false);
 
-    scat(MOUNT_CELL, mount, true);
+    const ridges = () => {
+        if (!sample || !dead) return;
+
+        const mountCell = MOUNT_CELL * paintedCellFactor(style, 'mount');
+
+        const cellPx = Math.max(1, Math.round(((ATLAS_STAMPS.ridgeCells * mountCell) / rs) * (w / size.w)));
+
+        for (const pk of ridgePeaks(reliefLow(set, worldScale), ATLAS_STAMPS.ridgeMinHeight, cellPx)) {
+            const x = pk.u * size.w;
+
+            const y = pk.v * size.h;
+
+            const m = at(mount, x, y);
+
+            if (m < ATLAS_STAMPS.ridgeMinMount || at(land, x, y) < 0.64) continue;
+
+            const v = mulberry32(((Math.floor(x) * 73856093) ^ (Math.floor(y) * 19349663) ^ seed) >>> 0)();
+
+            const pick: PickCtx = {
+                kind: 'mount',
+                snow: at(snow, x, y),
+                dead: at(dead, x, y),
+                mount: m,
+                rangeOk: false,
+                roll: v,
+                desert: at(desert, x, y),
+                dense: false,
+                height: pk.h,
+            };
+
+            const biome = sample((x / size.w) * w, (y / size.h) * h);
+
+            out.push({
+                kind: 'mount',
+                v: Math.floor(v * 1000),
+                x,
+                y,
+                s: 0.8 + m * 0.6,
+                cat: pickPaintedCategory(pick, catalog),
+                tint: biome.tint,
+                autumn: biome.grassy,
+            });
+        }
+    };
+
+    const hills = () => {
+        if (!sample) return;
+
+        const hillMask = gaussBlur(readChannel(set, 'hills'), w, h, maskSigma(6, set));
+
+        const mountBlur = gaussBlur(mount, w, h, maskSigma(WORLD_BLUR.mount, set));
+
+        const cell = ATLAS_STAMPS.hillCell / rs;
+
+        const nx = Math.ceil(size.w / cell);
+
+        const ny = Math.ceil(size.h / cell);
+
+        for (let gy = 0; gy < ny; gy++) {
+            for (let gx = 0; gx < nx; gx++) {
+                const rng = mulberry32(((gx * 73856093) ^ (gy * 19349663) ^ (ATLAS_STAMPS.hillCell * 83492791) ^ seed) >>> 0);
+
+                const x = (gx + rng()) * cell;
+
+                const y = (gy + rng()) * cell;
+
+                const m = at(hillMask, x, y);
+
+                if (at(land, x, y) < 0.64 || at(mountBlur, x, y) >= ATLAS_STAMPS.hillMountMax) continue;
+
+                if (rng() > m * ATLAS_STAMPS.hillChance) continue;
+
+                const v = rng();
+
+                const biome = sample((x / size.w) * w, (y / size.h) * h);
+
+                const pick: PickCtx = { kind: 'mount', snow: 0, dead: 0, mount: 0.3, rangeOk: false, roll: v, desert: 0, dense: false };
+
+                out.push({
+                    kind: 'mount',
+                    v: Math.floor(v * 1000),
+                    x,
+                    y,
+                    s: 0.8 + m * 0.4,
+                    cat: pickPaintedCategory(pick, catalog),
+                    tint: biome.tint,
+                    autumn: biome.grassy,
+                });
+            }
+        }
+    };
+
+    if (painted) {
+        ridges();
+        hills();
+    } else {
+        scat(MOUNT_CELL, mount, true);
+    }
 
     return out.sort((a, b) => a.y - b.y);
 }

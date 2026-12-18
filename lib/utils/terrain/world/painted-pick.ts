@@ -1,3 +1,5 @@
+import { SNOW_LINE } from '@/lib/constants/terrain/atlas';
+
 export type PaintedCategory =
     | 'tree'
     | 'pine'
@@ -20,6 +22,8 @@ export interface PaintedPick {
     roll: number;
     jungle?: number;
     steppe?: number;
+    /** Relief height at the peak (atlas look); when set it decides the snow cap instead of the snow mask. */
+    height?: number;
 }
 
 export const SNOW_LEVEL = 0.4;
@@ -36,8 +40,10 @@ export function paintedForest({ snow, dead, roll, jungle = 0, steppe = 0 }: Pain
     return roll > 0.8 ? 'pine' : 'tree';
 }
 
-export function paintedMount({ snow, mount, rangeOk }: PaintedPick): PaintedCategory {
-    if (snow > SNOW_LEVEL) return 'mountain-snow';
+export function paintedMount({ snow, mount, rangeOk, height }: PaintedPick): PaintedCategory {
+    const capped = height === undefined ? snow > SNOW_LEVEL : height + SNOW_LINE.snowShift * snow > SNOW_LINE.height;
+
+    if (capped) return 'mountain-snow';
 
     if (mount > 0.85 && rangeOk) return 'mountain-range';
 
