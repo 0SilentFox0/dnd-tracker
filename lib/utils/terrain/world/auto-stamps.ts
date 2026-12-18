@@ -1,0 +1,97 @@
+import { gaussBlur, maskSigma, readChannel } from './blur';
+
+import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
+import { clamp } from '@/lib/utils/common/clamp';
+import { mulberry32 } from '@/lib/utils/common/rng';
+import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import type { TerrainStyle } from '@/types/terrain';
+
+export type AutoStampKind = 'tree' | 'pine' | 'mount' | 'mount-desert';
+
+export interface AutoStamp {
+    kind: AutoStampKind;
+    v: number;
+    x: number;
+    y: number;
+    s: number;
+}
+
+const TREE_CELL = 10;
+
+const MOUNT_CELL = 26;
+
+export function scatterAutoStamps(
+    set: MaskSet,
+    size: { w: number; h: number },
+    seed: number,
+    style: TerrainStyle,
+): AutoStamp[] {
+    const { w, h } = set;
+
+    const rs = refScale(size);
+
+    const land = gaussBlur(readChannel(set, 'land'), w, h, maskSigma(WORLD_BLUR.land[1], set));
+
+    const snow = gaussBlur(readChannel(set, 'snow'), w, h, maskSigma(WORLD_BLUR.snow, set));
+
+    const desert = gaussBlur(readChannel(set, 'desert'), w, h, maskSigma(WORLD_BLUR.desert, set));
+
+    const forest = readChannel(set, 'forest');
+
+    const mount = readChannel(set, 'mount');
+
+    const out: AutoStamp[] = [];
+
+    const at = (f: Float32Array, x: number, y: number) => {
+        const mx = Math.min(w - 1, Math.max(0, Math.floor((x / size.w) * w)));
+
+        const my = Math.min(h - 1, Math.max(0, Math.floor((y / size.h) * h)));
+
+        return f[my * w + mx];
+    };
+
+    const scat = (cellRef: number, mask: Float32Array, mount: boolean) => {
+        const cell = cellRef / rs;
+
+        const nx = Math.ceil((size.w * rs) / cellRef);
+
+        const ny = Math.ceil((size.h * rs) / cellRef);
+
+        for (let gy = 0; gy < ny; gy++) {
+            for (let gx = 0; gx < nx; gx++) {
+                const rng = mulberry32(
+                    (gx * 73856093) ^ (gy * 19349663) ^ (cellRef * 83492791) ^ seed,
+                );
+
+                const x = (gx + rng()) * cell;
+
+                const y = (gy + rng()) * cell;
+
+                const m = at(mask, x, y);
+
+                if (at(land, x, y) < 0.64 || rng() > m * 1.15) {
+                    continue;
+                }
+
+                const v = rng();
+
+                const variant = Math.floor(v * 8);
+
+                if (mount) {
+                    const kind = style === 'color' && at(desert, x, y) > 0.5 ? 'mount-desert' : 'mount';
+
+                    out.push({ kind, v: variant, x, y, s: 0.8 + m * 0.6 });
+                } else {
+                    const kind = at(snow, x, y) > 0.4 || v > 0.8 ? 'pine' : 'tree';
+
+                    out.push({ kind, v: variant, x, y, s: 0.85 + m * 0.35 });
+                }
+            }
+        }
+    };
+
+    scat(TREE_CELL, forest, false);
+    scat(MOUNT_CELL, mount, true);
+
+    return out.sort((a, b) => a.y - b.y);
+}
