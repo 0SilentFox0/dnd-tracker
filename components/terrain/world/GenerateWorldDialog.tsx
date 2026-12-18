@@ -6,7 +6,7 @@ import {
 } from '@/components/terrain/shared/GenerateTerrainDialog';
 import { renderWorldPreview } from '@/lib/utils/terrain/generate/world/preview';
 
-const PREVIEW = { edge: 256, render: renderWorldPreview };
+const PREVIEW = { edge: 768, fallback: renderWorldPreview };
 
 export type GenerateWorldDialogProps = GenerateTerrainDialogProps;
 

@@ -8,6 +8,7 @@ import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Button } from '@/components/ui/button';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
+import { renderTerrainPreview } from '@/lib/utils/canvas/terrain/preview';
 import { whenIdle } from '@/lib/utils/common/idle';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainGenerator, TerrainScene, TerrainStyle } from '@/types/terrain';
@@ -41,7 +42,7 @@ interface SharedProps<P> extends GenerateTerrainDialogProps {
     formId: string;
     preview: {
         edge: number;
-        render(scene: TerrainScene, masks: MaskSet): ImageData;
+        fallback(scene: TerrainScene, masks: MaskSet): ImageData;
     };
     params?: GenerateTerrainParams<P>;
 }
@@ -63,11 +64,15 @@ function GenerateTerrainForm<P>({
 
     const tc = useTranslations('common.actions');
 
+    const ts = useTranslations('common.states');
+
     const [seed, setSeed] = useState(() => dialog.initialSeed());
 
     const [style, setStyle] = useState<TerrainStyle>('color');
 
     const [param, setParam] = useState<P>(params?.initial as P);
+
+    const [rendering, setRendering] = useState(true);
 
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -81,6 +86,8 @@ function GenerateTerrainForm<P>({
         let cancelled = false;
 
         const cancelIdle = whenIdle(async () => {
+            setRendering(true);
+
             const k = Math.min(1, preview.edge / Math.max(size.w, size.h));
 
             const result = await generate({
@@ -92,13 +99,17 @@ function GenerateTerrainForm<P>({
 
             if (cancelled) return;
 
+            const image = await renderTerrainPreview(result.scene, result.masks, preview.fallback);
+
+            if (cancelled) return;
+
+            setRendering(false);
+
             const canvas = canvasRef.current;
 
             const ctx = canvas?.getContext('2d');
 
             if (!canvas || !ctx) return;
-
-            const image = preview.render(result.scene, result.masks);
 
             canvas.width = image.width;
             canvas.height = image.height;
@@ -126,12 +137,19 @@ function GenerateTerrainForm<P>({
             form={{ id: formId }}
             onSubmit={() => dialog.onAccept({ seed, style, ...(extra && { extra }) })}
         >
-            <canvas
-                ref={canvasRef}
-                aria-label={t('preview')}
-                className="w-full rounded-lg border border-hud-line"
-                style={{ aspectRatio: `${size.w} / ${size.h}` }}
-            />
+            <div>
+                <canvas
+                    ref={canvasRef}
+                    aria-label={t('preview')}
+                    className="w-full rounded-lg border border-hud-line"
+                    style={{ aspectRatio: `${size.w} / ${size.h}` }}
+                />
+                {rendering && (
+                    <p role="status" className="mt-1 text-xs text-hud-muted">
+                        {ts('loading')}
+                    </p>
+                )}
+            </div>
             {params && <params.Field value={param} onChange={setParam} />}
             <div className="flex items-end gap-2">
                 <LabeledInput

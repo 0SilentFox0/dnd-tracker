@@ -32,7 +32,7 @@ const PARAMS: GenerateTerrainParams<LocationKind> = {
     Field: KindField,
 };
 
-const PREVIEW = { edge: 1024, render: renderLocationPreview };
+const PREVIEW = { edge: 1024, fallback: renderLocationPreview };
 
 export function GenerateLocationDialog(props: GenerateTerrainDialogProps) {
     return (
