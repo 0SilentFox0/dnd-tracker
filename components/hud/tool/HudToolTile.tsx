@@ -63,7 +63,7 @@ export function HudToolTile({
                 compact
                     ? 'hud-tool-cell pointer-coarse:min-h-0'
                     : stacked
-                      ? 'hud-tile flex min-h-16 min-w-20 flex-col items-center justify-center gap-1 px-3 text-xs'
+                      ? 'hud-tile flex min-h-12 min-w-20 flex-col py-1.5 items-center justify-center gap-1 px-3 text-xs'
                       : 'hud-tile flex min-h-12 min-w-[calc(50%-0.25rem)] flex-1 items-center justify-center gap-2.5 px-3 text-base',
                 active
                     ? 'hud-frame-lit'
