@@ -14,7 +14,7 @@ describe('WORLD_ANIM_FS', () => {
         expect(WORLD_ANIM_FS).not.toContain('tSea');
         expect(WORLD_ANIM_FS).not.toContain('uFields');
         expect(WORLD_ANIM_FS).not.toContain('1.41421');
-        expect(WORLD_ANIM_FS.match(/uniform sampler2D/g)).toHaveLength(1);
+        expect(WORLD_ANIM_FS.match(/uniform sampler2D/g)).toHaveLength(2);
     });
 
     it('shares its GLSL helpers with the editor shaders', () => {
@@ -24,5 +24,8 @@ describe('WORLD_ANIM_FS', () => {
         }
 
         expect(WORLD_FX_FS).toContain('vec4 fxAccum(');
+        expect(WORLD_FX_FS).toContain('vec4 fx2Accum(');
+        expect(WORLD_FX_FS).toContain('uniform sampler2D uFx2;');
+        expect(WORLD_ANIM_FS).toContain('vec4 fx2Accum(');
     });
 });

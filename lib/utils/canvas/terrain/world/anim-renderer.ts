@@ -1,13 +1,16 @@
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/terrain/gl';
+import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
 import { GLSL_FLAKES, GLSL_FX, GLSL_NOISE, GLSL_RING, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 import type { TerrainStyle } from '@/types/terrain';
 
 // Mask: R = land blur, G = blizzard, B = hell. fxSample remaps it to the FX pass layout (r = blizzard, g = hell).
+// uMask2 (R = fog, G = storm, B = sandstorm, A = arcane) is the bottom half of a double-height mask, black for old masks.
 export const WORLD_ANIM_FS = `#version 300 es
 precision highp float;
 out vec4 o;
 uniform sampler2D uMask;
+uniform sampler2D uMask2;
 uniform vec2 uRes;
 uniform vec2 uOut;
 uniform float uStyle;
@@ -17,7 +20,8 @@ uniform float uSeed;
 uniform float uPxScale;${GLSL_NOISE}${GLSL_RING}
 ${GLSL_FLAKES}
 vec4 fxSample(vec2 uv){return texture(uMask,uv).gbaa;}
-${GLSL_FX}
+vec4 fx2Sample(vec2 uv){return texture(uMask2,uv);}
+${GLSL_FX}${GLSL_FX2}
 void main(){
  vec2 vUv=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut;
  vec2 px=vUv*uRes;float t=uTime;
@@ -38,7 +42,7 @@ void main(){
   float wa=waves*.55*(1.-land);
   acc=vec4(vec3(.27,.18,.1)*wa,wa);
  }
- vec4 fx=fxAccum(px,vUv,t);
+ vec4 fx=fxAll(px,vUv,t);
  o=fx+acc*(1.-fx.a);
 }`;
 
@@ -50,7 +54,7 @@ export interface WorldAnimRenderer {
 
 export function createWorldAnimRenderer(
     canvas: HTMLCanvasElement,
-    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number },
+    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number; fx2?: boolean },
 ): WorldAnimRenderer | null {
     const gl = getGl2(canvas);
 
@@ -75,21 +79,28 @@ export function createWorldAnimRenderer(
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
 
+    const upload = (t: WebGLTexture, w: number, h: number, data: Uint8Array) => {
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    };
+
+    const bytes = new Uint8Array(mask.rgba.buffer, mask.rgba.byteOffset, mask.rgba.byteLength);
+
     const tex = createTexture(gl);
 
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
-    gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA,
-        mask.w,
-        mask.h,
-        0,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        new Uint8Array(mask.rgba.buffer, mask.rgba.byteOffset, mask.rgba.byteLength),
-    );
+    const tex2 = createTexture(gl);
+
+    if (mask.fx2) {
+        // double-height mask: the top half is the base layout, the bottom half carries the fx2 channels
+        const half = mask.w * mask.h * 4;
+
+        upload(tex, mask.w, mask.h, bytes.subarray(0, half));
+        upload(tex2, mask.w, mask.h, bytes.subarray(half, half * 2));
+    } else {
+        upload(tex, mask.w, mask.h, bytes);
+        upload(tex2, 1, 1, new Uint8Array(4));
+    }
 
     let size = { w: Math.max(1, canvas.width), h: Math.max(1, canvas.height) };
 
@@ -111,6 +122,10 @@ export function createWorldAnimRenderer(
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, tex);
             gl.uniform1i(prog.uniform('uMask'), 0);
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, tex2);
+            gl.uniform1i(prog.uniform('uMask2'), 1);
+            gl.activeTexture(gl.TEXTURE0);
             gl.uniform2f(prog.uniform('uOut'), size.w, size.h);
             gl.uniform2f(prog.uniform('uRes'), size.w * rs, size.h * rs);
             gl.uniform1f(prog.uniform('uStyle'), mask.style === 'ink' ? 1 : 0);
@@ -123,6 +138,7 @@ export function createWorldAnimRenderer(
         },
         dispose() {
             gl.deleteTexture(tex);
+            gl.deleteTexture(tex2);
             gl.deleteBuffer(buffer);
             gl.deleteVertexArray(vao);
             gl.deleteProgram(prog.program);

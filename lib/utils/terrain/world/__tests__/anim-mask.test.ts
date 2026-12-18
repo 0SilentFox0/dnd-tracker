@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
+import { decodeMaskPng, encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { animFormatOf, worldAnimMaskPixels } from '@/lib/utils/terrain/world/anim-mask';
 
@@ -19,25 +20,30 @@ describe('worldAnimMaskPixels', () => {
     it('downsamples to 512 and packs channels', () => {
         const { w, h, rgba } = worldAnimMaskPixels(set, 'color');
 
-        const c = ((h >> 1) * w + (w >> 1)) * 4;
+        const c = ((h / 2 >> 1) * w + (w >> 1)) * 4;
 
-        expect([w, h]).toEqual([512, 342]);
+        expect([w, h]).toEqual([512, 684]);
         expect(rgba[c]).toBeGreaterThan(250);
         expect(rgba[c + 1]).toBe(0);
         expect(rgba[c + 2]).toBe(255);
-        expect(rgba[3]).toBe(200);
-        expect(worldAnimMaskPixels(set, 'ink').rgba[3]).toBe(100);
+        expect(rgba[3]).toBe(220);
+        expect(worldAnimMaskPixels(set, 'ink').rgba[3]).toBe(120);
     });
 
     it('recognises the format marker', () => {
         const of = (a: number) => animFormatOf(Uint8ClampedArray.from([0, 0, 0, a]));
 
-        expect(of(200)).toEqual({ kind: 'world', style: 'color', worldScale: 1 });
-        expect(of(100)).toEqual({ kind: 'world', style: 'ink', worldScale: 1 });
+        expect(of(220)).toEqual({ kind: 'world', style: 'color', worldScale: 1, fx2: true });
+        expect(of(120)).toEqual({ kind: 'world', style: 'ink', worldScale: 1, fx2: true });
+        expect(of(200)).toEqual({ kind: 'world', style: 'color', worldScale: 1, fx2: false });
+        expect(of(100)).toEqual({ kind: 'world', style: 'ink', worldScale: 1, fx2: false });
+        expect(of(203)).toEqual({ kind: 'world', style: 'color', worldScale: 4, fx2: false });
         expect(of(255).kind).toBe('legacy');
         expect(of(0).kind).toBe('legacy');
         expect(of(204).kind).toBe('legacy');
         expect(of(104).kind).toBe('legacy');
+        expect(of(224).kind).toBe('legacy');
+        expect(of(124).kind).toBe('legacy');
     });
 
     it('round-trips the world scale through the marker', () => {
@@ -45,18 +51,53 @@ describe('worldAnimMaskPixels', () => {
             for (const worldScale of [1, 2, 3, 4] as const) {
                 const { rgba } = worldAnimMaskPixels(createMaskSet(64, 64, 3), style, worldScale);
 
-                expect(animFormatOf(rgba)).toEqual({ kind: 'world', style, worldScale });
+                expect(animFormatOf(rgba)).toEqual({ kind: 'world', style, worldScale, fx2: true });
             }
         }
 
-        expect(worldAnimMaskPixels(createMaskSet(64, 64, 3), 'color', 3).rgba[3]).toBe(202);
-        expect(worldAnimMaskPixels(createMaskSet(64, 64, 3), 'ink', 4).rgba[3]).toBe(103);
+        expect(worldAnimMaskPixels(createMaskSet(64, 64, 3), 'color', 3).rgba[3]).toBe(222);
+        expect(worldAnimMaskPixels(createMaskSet(64, 64, 3), 'ink', 4).rgba[3]).toBe(123);
     });
 
     it('works on small masks', () => {
         const { w, h, rgba } = worldAnimMaskPixels(createMaskSet(192, 128, 3), 'color');
 
-        expect([w, h]).toEqual([192, 128]);
+        expect([w, h]).toEqual([192, 256]);
         expect(rgba[0]).toBe(0);
+    });
+
+    it('carries fog, storm, sandstorm and arcane in the bottom half and keeps each half within 512 px', () => {
+        const big = createMaskSet(1024, 683, 7);
+
+        for (const [c, v] of [['fog', 255], ['storm', 128], ['sandstorm', 64], ['arcane', 0]] as const) {
+            const s = worldSlot(c);
+
+            for (let i = 0; i < 1024 * 683; i++) big.data[s.mask][i * 4 + s.channel] = v;
+        }
+
+        const { w, h, rgba } = worldAnimMaskPixels(big, 'color');
+
+        const o = (h / 2 * w + (w >> 1)) * 4;
+
+        expect(Math.max(w, h / 2)).toBeLessThanOrEqual(512);
+        expect(rgba.length).toBe(w * h * 4);
+        expect([rgba[o], rgba[o + 1], rgba[o + 2], rgba[o + 3]]).toEqual([255, 128, 64, 0]);
+    });
+
+    it('survives the non-premultiplied PNG round trip with arcane 0 and fog 1', async () => {
+        const one = createMaskSet(16, 16, 7);
+
+        const f = worldSlot('fog');
+
+        for (let i = 0; i < 256; i++) one.data[f.mask][i * 4 + f.channel] = 255;
+
+        const { w, h, rgba } = worldAnimMaskPixels(one, 'ink', 3);
+
+        const back = await decodeMaskPng(await encodeMaskPng(rgba, w, h));
+
+        expect([back.w, back.h]).toEqual([16, 32]);
+        expect([...back.data]).toEqual([...rgba]);
+        expect(animFormatOf(back.data)).toEqual({ kind: 'world', style: 'ink', worldScale: 3, fx2: true });
+        expect([back.data[16 * 16 * 4], back.data[16 * 16 * 4 + 3]]).toEqual([255, 0]);
     });
 });

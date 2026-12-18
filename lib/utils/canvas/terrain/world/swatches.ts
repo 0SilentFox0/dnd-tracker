@@ -6,6 +6,7 @@ import {
     type NatureBrush,
     WATER_CHANNELS,
     type WaterChannel,
+    WORLD_FX_CHANNELS,
     WORLD_MASK_COUNT,
     type WorldChannel,
     type WorldFxChannel,
@@ -28,7 +29,16 @@ export type WorldSwatchId =
 
 const MASK_EDGE = 256;
 
-const FX_BASE: Record<WorldFxChannel, WorldChannel> = { blizzard: 'snow', hell: 'volcanic' };
+const FX_BASE: Record<WorldFxChannel, WorldChannel> = {
+    blizzard: 'snow',
+    hell: 'volcanic',
+    fog: 'land',
+    storm: 'land',
+    sandstorm: 'desert',
+    arcane: 'glowmoss',
+};
+
+const isFx = (id: string): id is WorldFxChannel => (WORLD_FX_CHANNELS as readonly string[]).includes(id);
 
 const FX_TIME = 3;
 
@@ -83,7 +93,7 @@ export function worldSwatchMasks(id: WorldSwatchId): MaskSet {
     } else {
         fill(set, 'land', FULL);
 
-        if (id === 'blizzard' || id === 'hell') {
+        if (isFx(id)) {
             fill(set, FX_BASE[id], FULL);
             fill(set, id, FULL);
         } else if (id !== 'grass') {
@@ -136,7 +146,7 @@ export async function renderWorldSwatches(
                     renderer.uploadMasks(worldSwatchMasks(id));
                     renderer.settle();
 
-                    const animated = id === 'blizzard' || id === 'hell';
+                    const animated = isFx(id);
 
                     ctx.putImageData(
                         renderer.readPixels(px, px, animated ? { anim: true, time: FX_TIME } : undefined),

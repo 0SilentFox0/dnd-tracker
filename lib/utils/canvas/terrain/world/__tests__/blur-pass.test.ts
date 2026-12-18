@@ -11,7 +11,7 @@ describe('BLUR_JOBS', () => {
         const land = BLUR_JOBS.filter((j) => j.channel === 'land');
 
         expect(land.map((j) => j.protoSigma)).toEqual([1, 9, 32]);
-        expect(BLUR_JOBS).toHaveLength(23);
+        expect(BLUR_JOBS).toHaveLength(27);
     });
 
     it('packs the water channels into the water target and lagoon into fx.b', () => {
@@ -32,5 +32,12 @@ describe('BLUR_JOBS', () => {
         const pairs = BLUR_JOBS.map((j) => `${j.target}.${j.out}`);
 
         expect(new Set(pairs).size).toBe(pairs.length);
+    });
+
+    it('packs the four new effects into fx2', () => {
+        const at = (c: string) => BLUR_JOBS.find((j) => j.channel === c);
+
+        expect(['fog', 'storm', 'sandstorm', 'arcane'].map((c) => at(c)?.target)).toEqual(['fx2', 'fx2', 'fx2', 'fx2']);
+        expect(['fog', 'storm', 'sandstorm', 'arcane'].map((c) => at(c)?.out)).toEqual([0, 1, 2, 3]);
     });
 });

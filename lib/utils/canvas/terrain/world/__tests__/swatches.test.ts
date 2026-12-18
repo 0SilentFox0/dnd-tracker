@@ -91,7 +91,14 @@ describe('worldSwatchMasks', () => {
     it.each(['badlands', 'ash', 'steppe', 'glowmoss', 'crystal'] as const)('builds land + %s for the new grounds', (id) => {
         const set = worldSwatchMasks(id);
 
-        expect(set.data).toHaveLength(6);
+        expect(set.data).toHaveLength(7);
+        expect(at(set, 'land', 3, 3)).toBe(255);
+        expect(at(set, id, 3, 3)).toBe(255);
+    });
+
+    it.each(['fog', 'storm', 'sandstorm', 'arcane'] as const)('fills land + %s for the new effects', (id) => {
+        const set = worldSwatchMasks(id);
+
         expect(at(set, 'land', 3, 3)).toBe(255);
         expect(at(set, id, 3, 3)).toBe(255);
     });

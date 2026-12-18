@@ -324,7 +324,7 @@ describe('useWorldTerrainFlow', () => {
         });
 
     describe('world channel scenes', () => {
-        it('a new world map opens with the channel scene and 6 masks', async () => {
+        it('a new world map opens with the channel scene and 7 masks', async () => {
             const { result } = renderHook(
                 () => useWorldTerrainFlow({ campaignId: 'c1', defaultName: 'Map', generate }),
                 { wrapper }
@@ -335,7 +335,7 @@ describe('useWorldTerrainFlow', () => {
             const props = result.current.editorProps;
 
             expect(props?.initialScene.materials).toEqual([...WORLD_CHANNELS]);
-            expect(props?.initialMasks.data).toHaveLength(6);
+            expect(props?.initialMasks.data).toHaveLength(7);
         });
 
         it('opens an old-format stored scene normalized with fresh world masks', async () => {
@@ -361,10 +361,10 @@ describe('useWorldTerrainFlow', () => {
             expect(props?.initialScene.materials).toEqual([...WORLD_CHANNELS]);
             expect(props?.initialScene.style).toBe('ink');
             expect(props?.initialScene.seed).toBe(7);
-            expect(props?.initialMasks.data).toHaveLength(6);
+            expect(props?.initialMasks.data).toHaveLength(7);
         });
 
-        it('upgrades an 11-channel scene in place and keeps its masks, padded to six', async () => {
+        it('upgrades an 11-channel scene in place and keeps its masks, padded to seven', async () => {
             const old = emptyWorldScene({ w: 1000, h: 500 }, 'color', 3);
 
             old.materials = old.materials.slice(0, 11);
@@ -388,7 +388,7 @@ describe('useWorldTerrainFlow', () => {
             const props = result.current.editorProps;
 
             expect(props?.initialScene.materials).toEqual([...WORLD_CHANNELS]);
-            expect(props?.initialMasks.data).toHaveLength(6);
+            expect(props?.initialMasks.data).toHaveLength(7);
             expect(props?.initialMasks.data[0][0]).toBe(99);
         });
 

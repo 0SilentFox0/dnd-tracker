@@ -85,6 +85,9 @@ describe('WorldToolPanels swatches', () => {
         setup('world-fx');
 
         expect(screen.getByAltText('terrain.world.fx.names.blizzard')).toBeTruthy();
-        expect(screen.getByAltText('terrain.world.fx.names.hell')).toBeTruthy();
+        for (const id of ['hell', 'fog', 'storm', 'sandstorm', 'arcane']) {
+            expect(screen.getByAltText(`terrain.world.fx.names.${id}`)).toBeTruthy();
+        }
+
     });
 });

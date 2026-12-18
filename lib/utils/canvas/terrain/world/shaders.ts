@@ -1,3 +1,5 @@
+import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
+
 export const WORLD_VS = `#version 300 es
 layout(location=0) in vec2 p;
 void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -201,15 +203,17 @@ vec4 fxAccum(vec2 px,vec2 vUv,float t){
 export const WORLD_FX_FS = `#version 300 es
 precision highp float;
 out vec4 o;
-uniform sampler2D uFx;${VIEW}${GLSL_NOISE}
+uniform sampler2D uFx;
+uniform sampler2D uFx2;${VIEW}${GLSL_NOISE}
 ${GLSL_FLAKES}
 vec4 fxSample(vec2 uv){return texture(uFx,uv);}
-${GLSL_FX}
+vec4 fx2Sample(vec2 uv){return texture(uFx2,uv);}
+${GLSL_FX}${GLSL_FX2}
 void main(){
  vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;
  vec2 vUv=sp/uScene;
  if(vUv.x<0.||vUv.y<0.||vUv.x>1.||vUv.y>1.){o=vec4(0);return;}
- vec2 px=vUv*uRes;vec4 acc=fxAccum(px,vUv,uTime);
+ vec2 px=vUv*uRes;vec4 acc=fxAll(px,vUv,uTime);
  float e=length((vUv-.5)*2.)/1.41421;
  float vg=uStyle>.5?smoothstep(.55,1.,e)*.45:smoothstep(.65,1.,e)*.35;
  vec3 vc=uStyle>.5?vec3(70.,40.,10.)/255.:vec3(0);

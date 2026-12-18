@@ -309,7 +309,11 @@
       "label": "Effects",
       "names": {
         "blizzard": "Blizzard",
-        "hell": "Hell"
+        "hell": "Hell",
+        "fog": "Fog",
+        "storm": "Storm",
+        "sandstorm": "Sandstorm",
+        "arcane": "Arcane glow"
       }
     },
     "panel": {

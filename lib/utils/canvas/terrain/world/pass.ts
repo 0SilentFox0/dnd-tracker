@@ -110,12 +110,18 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
     }
 
     function bindFields(prog: Program, t: BlurTargets, names: readonly string[]): void {
-        const all = [t.fields, t.biomeA, t.biomeB, t.fx, t.water, t.biomeC];
+        const all: Record<string, WebGLTexture> = {
+            uFields: t.fields,
+            uBiomeA: t.biomeA,
+            uBiomeB: t.biomeB,
+            uFx: t.fx,
+            uWater: t.water,
+            uBiomeC: t.biomeC,
+            uFx2: t.fx2,
+        };
 
         names.forEach((name, i) => {
-            const idx = SAMPLERS.indexOf(name as (typeof SAMPLERS)[number]);
-
-            bindUnit(gl, i, all[idx]);
+            bindUnit(gl, i, all[name]);
             gl.uniform1i(prog.uniform(name), i);
         });
     }
@@ -147,7 +153,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         if (!refresh(a) || !targets) return;
 
         common(fxProg, a);
-        bindFields(fxProg, targets, ['uFx']);
+        bindFields(fxProg, targets, ['uFx', 'uFx2']);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindVertexArray(null);
         gl.activeTexture(gl.TEXTURE0);
