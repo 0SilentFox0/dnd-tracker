@@ -29,6 +29,7 @@ export async function renderTerrainPreview(
         if (!ok) return new ImageData(1, 1);
 
         renderer.uploadMasks(masks);
+        renderer.settle();
 
         return renderer.readPixels(scene.size.w, scene.size.h);
     } catch {

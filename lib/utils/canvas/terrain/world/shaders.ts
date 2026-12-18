@@ -1,0 +1,166 @@
+export const WORLD_VS = `#version 300 es
+layout(location=0) in vec2 p;
+void main(){gl_Position=vec4(p,0.,1.);}`;
+
+export const BLUR_FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uSrc;
+uniform vec4 uChan;
+uniform vec2 uDir;
+uniform vec2 uInv;
+uniform float uSigma;
+uniform int uRadius;
+void main(){
+ vec2 uv=gl_FragCoord.xy*uInv;
+ float s=max(uSigma,1e-3);
+ float k=-.5/(s*s);
+ float acc=dot(texture(uSrc,uv),uChan),sum=1.;
+ for(int i=1;i<=25;i++){
+  if(i>uRadius)break;
+  float fi=float(i),wgt=exp(k*fi*fi);
+  acc+=wgt*(dot(texture(uSrc,uv+uDir*fi),uChan)+dot(texture(uSrc,uv-uDir*fi),uChan));
+  sum+=2.*wgt;
+ }
+ o=vec4(acc/sum);
+}`;
+
+const NOISE = `
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}`;
+
+const VIEW = `
+uniform vec2 uScene;
+uniform vec3 uView;
+uniform vec2 uOut;
+uniform vec2 uRes;
+uniform float uStyle;
+uniform float uTime;
+uniform float uAnim;`;
+
+export const WORLD_FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uFields;
+uniform sampler2D uBiomeA;
+uniform sampler2D uBiomeB;
+uniform sampler2D uFx;
+uniform sampler2D tGrass;
+uniform sampler2D tGrass2;
+uniform sampler2D tDesert;
+uniform sampler2D tSnow;
+uniform sampler2D tSea;
+uniform sampler2D tRock;
+uniform sampler2D tBog;
+uniform float uSeed;
+uniform float uPxScale;${VIEW}${NOISE}
+float field(vec2 uv,vec2 px){float a=texture(uFields,uv).r,b=texture(uFields,uv).g;
+ return mix(a,b,.55)+(fbm(px/110.+uSeed)-.5)*.55+(fbm(px/23.+uSeed*1.7)-.5)*.16;}
+vec3 tex2(sampler2D t,vec2 px,float s){vec3 a=texture(t,px/s).rgb;vec3 b=texture(t,mat2(.8,-.6,.6,.8)*px/(s*.53)+.37).rgb;return mix(a,b,.45);}
+float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+float ring(float r,float t,float w){float d=abs(r-t)/max(fwidth(r),1e-4)/uPxScale;return 1.-smoothstep(w*.5,w*.5+1.,d);}
+void main(){
+ vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;
+ vec2 vUv=sp/uScene;
+ bool outside=vUv.x<0.||vUv.y<0.||vUv.x>1.||vUv.y>1.;
+ vec2 px=vUv*uRes;float n=fbm(px/140.+uSeed*.3),n2=fbm(px/9.);
+ float f=field(vUv,px);float aa=fwidth(f);
+ float land=smoothstep(.5-aa,.5+aa,f);
+ float dpx=abs(f-.5)/max(aa,1e-4)/uPxScale;
+ float sh=field(vUv-vec2(4.,5.)/uRes,px-vec2(4.,5.));float shadow=smoothstep(.45,.55,sh)*(1.-land);
+ vec4 fl4=texture(uFields,vUv),bA=texture(uBiomeA,vUv),bB=texture(uBiomeB,vUv);
+ float w=fl4.b+(n-.5)*.18;float wm=fl4.g+(n-.5)*.25;
+ float dm=bA.r+(fbm(px/40.)-.5)*.35,sm=bA.g+(fbm(px/45.+9.)-.5)*.35;
+ float des=smoothstep(.42,.58,dm),snw=smoothstep(.42,.58,sm);
+ float fo=bA.b,mo=bA.a;
+ float swp=smoothstep(.42,.58,bB.r+(fbm(px/38.+4.)-.5)*.35),jun=smoothstep(.42,.58,bB.g+(fbm(px/44.+6.)-.5)*.35),sav=smoothstep(.42,.58,bB.b+(fbm(px/52.+8.)-.5)*.35),vol=smoothstep(.42,.58,bB.a+(fbm(px/36.+2.)-.5)*.35);
+ float inner=1.-smoothstep(.5,.75,fl4.g+(n-.5)*.3);
+ vec3 col;
+ if(uStyle<.5){
+  vec3 sea=tex2(tSea,px,300.);float sl=lum(sea);
+  vec3 deep=vec3(.13,.29,.42),shal=vec3(.33,.58,.64);
+  float flow=fbm(px/150.+vec2(uTime*.035,uTime*.02))+fbm(px/70.-vec2(uTime*.05,-uTime*.03))*.5;
+  vec3 water=mix(deep,shal,smoothstep(.02,.42,w))*(.85+.3*sl)*(.82+.28*flow);
+  float ph=fract(uTime*.12),waves=0.;
+  for(int i=0;i<4;i++){float k=float(i)+ph;float t=.48-k*.075;waves+=ring(wm,t,1.3)*(1.-k/4.)*smoothstep(0.,.35,k);}
+  water=mix(water,vec3(.8,.92,.92),waves*.6*uAnim);
+  float gl=smoothstep(.84,.9,fbm(px/7.+vec2(uTime*.4,uTime*.25))*fbm(px/40.-uTime*.05)*1.9);
+  water+=gl*.18*uAnim*(1.-land)*smoothstep(.0,.25,w);
+  water=mix(water,vec3(.86,.93,.9),(1.-smoothstep(1.,6.,dpx))*(1.-land)*.55);
+  water*=1.-shadow*.35;
+  vec3 g=mix(tex2(tGrass,px,210.),tex2(tGrass2,px,260.),smoothstep(.35,.65,n));
+  g=mix(g,vec3(.42,.56,.25)*(.7+.6*lum(g)),.45);
+  vec3 dz=mix(tex2(tDesert,px,240.),vec3(.86,.68,.38),.35);
+  vec3 sz=mix(tex2(tSnow,px,240.),vec3(.92,.95,.98),.55);
+  vec3 gr=mix(mix(g,dz,des),sz,snw);
+  gr=mix(gr,tex2(tBog,px,220.)*vec3(.62,.7,.5),swp*.85);
+  gr=mix(gr,g*vec3(.55,.82,.45),jun*(1.-snw));
+  gr=mix(gr,mix(g,vec3(.72,.66,.38),.55),sav*(1.-snw));
+  gr=mix(gr,tex2(tRock,px,190.)*vec3(.42,.36,.34),vol*(1.-snw));
+  gr=mix(gr,tex2(tRock,px,200.)*vec3(.95,.9,.82)+.15,mo*.5*(1.-snw));
+  gr*=1.-fo*.22;
+  gr=mix(gr,vec3(.87,.79,.58),inner*.45*(1.-snw));
+  gr*=.88+.24*n;
+  float hl=smoothstep(.3,.6,texture(uFx,vUv).g+(fbm(px/50.+3.)-.5)*.3);
+  float crack=1.-smoothstep(0.,.035,abs(fbm(px/38.)-.5));
+  float pulse=.65+.35*sin(uTime*2.+fbm(px/90.)*12.);
+  gr=mix(gr,tex2(tRock,px,180.)*.45,hl);
+  gr=mix(gr,vec3(1.,.42,.08)*1.3,hl*crack*pulse);
+  col=mix(water,gr,land);
+  col=mix(col,vec3(.16,.16,.11),(1.-smoothstep(.6,1.6,dpx)));
+ }else{
+  vec3 paper=vec3(.9,.83,.67)*(.9+.14*fbm(px/60.))*(.97+.05*n2);
+  vec3 water=paper*vec3(.93,.92,.88);
+  float ph=fract(uTime*.07),waves=0.;
+  for(int i=0;i<6;i++){float k=float(i)+ph;float t=.5-k*.058;waves+=ring(wm,t,.9)*(1.-k/6.)*smoothstep(0.,.35,k);}
+  vec3 ink=vec3(.27,.18,.1);
+  water=mix(water,ink,waves*.55*uAnim);
+  water*=1.-shadow*.12;
+  vec3 gr=paper*vec3(1.02,1.,.96);
+  vec2 cc=floor(px/5.);vec2 jp=cc*5.+2.5+(vec2(h(cc),h(cc+3.1))-.5)*3.;float st=(1.-smoothstep(.5,1.1,length(px-jp)))*step(.55,h(cc+7.))*des;gr=mix(gr,ink,st*.6);
+  gr=mix(gr,paper*1.06,snw*.6);
+  gr=mix(gr,ink,step(.7,fract(px.y/4.))*swp*.3);
+  gr=mix(gr,gr*vec3(.88,.8,.72),vol);
+  float hat=step(.5,fract((px.x+px.y)/5.))*inner*.35;gr=mix(gr,ink,hat*.35);
+  float hl=smoothstep(.3,.6,texture(uFx,vUv).g+(fbm(px/50.+3.)-.5)*.3);
+  float crack=1.-smoothstep(0.,.03,abs(fbm(px/38.)-.5));
+  gr=mix(gr,mix(ink,vec3(.75,.2,.05),.5+.5*sin(uTime*2.)),hl*crack);
+  gr=mix(gr,gr*vec3(.85,.7,.55),hl*.5);
+  col=mix(water,gr,land);
+  col=mix(col,ink,(1.-smoothstep(1.,2.2,dpx)));
+ }
+ o=outside?vec4(0):vec4(col,1);
+}`;
+
+export const WORLD_FX_FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uFx;${VIEW}${NOISE}
+float flakes(vec2 px,float t,float cell,float sp,float r){vec2 p=(px+vec2(t*95.,t*38.)*sp+vec2(sin(t*.7+px.y*.01)*10.,0.))/cell;vec2 c=floor(p),f=fract(p)-.5-(vec2(h(c),h(c+5.3))-.5)*.6;
+ return (1.-smoothstep(r*.4,r,length(f)))*step(.55,h(c+2.1));}
+void main(){
+ vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;
+ vec2 vUv=sp/uScene;
+ if(vUv.x<0.||vUv.y<0.||vUv.x>1.||vUv.y>1.){o=vec4(0);return;}
+ vec2 px=vUv*uRes;float t=uTime;vec4 acc=vec4(0);
+ float b=uAnim*smoothstep(.12,.55,texture(uFx,vUv).r+(fbm(px/70.+t*.05)-.5)*.35);
+ if(b>.001){mat2 R=mat2(.94,-.34,.34,.94);vec2 q=R*px;
+  float haze=fbm(px/180.-vec2(t*.25,t*.1));float streak=smoothstep(.45,.8,fbm(vec2(q.x/160.-t*1.6,q.y/7.)));
+  float fl=flakes(px,t,22.,1.,.13)+flakes(px,t,14.,.7,.16)*.8+flakes(px,t,36.,1.4,.1);
+  float a=b*clamp(haze*.45+streak*.3+fl*.95,0.,1.);vec3 c=uStyle>.5?vec3(.97,.95,.9):vec3(.93,.97,1.);acc+=vec4(c*a,a);}
+ float hm=uAnim*smoothstep(.12,.55,texture(uFx,vUv).g+(fbm(px/60.)-.5)*.35);
+ if(hm>.001){float fl=fbm(vec2(px.x/34.,px.y/48.+t*1.7))*fbm(vec2(px.x/90.,px.y/120.+t*.6))*2.;
+  float fire=hm*smoothstep(.38,.75,fl+(hm-.5)*.35);
+  vec3 fc=mix(vec3(.9,.18,.02),vec3(1.,.82,.3),smoothstep(.5,.9,fl));
+  float smoke=hm*smoothstep(.3,.8,fbm(px/90.+vec2(t*.05,t*.35)))*.35;
+  vec2 e=(px+vec2(sin(t+px.y*.03)*6.,t*55.))/16.;vec2 ec=floor(e),ef=fract(e)-.5;float ember=hm*(1.-smoothstep(.03,.09,length(ef)))*step(.82,h(ec))*(.5+.5*sin(t*6.+h(ec)*30.));
+  vec4 s=vec4(vec3(.12,.08,.07)*smoothstep(.0,1.,smoke),smoke);acc=acc+s*(1.-acc.a);
+  float fa=clamp(fire*.85+ember,0.,1.);vec3 col=mix(fc,vec3(1.,.7,.25),ember);acc=vec4(col*fa,fa)+acc*(1.-fa);
+  float glow=hm*.18*(.8+.2*sin(t*3.));acc=vec4(vec3(1.,.35,.05)*glow,glow*.6)+acc*(1.-glow*.6);}
+ float e=length((vUv-.5)*2.)/1.41421;
+ float vg=uStyle>.5?smoothstep(.55,1.,e)*.45:smoothstep(.65,1.,e)*.35;
+ vec3 vc=uStyle>.5?vec3(70.,40.,10.)/255.:vec3(0);
+ acc=vec4(vc*vg,vg)+acc*(1.-vg);
+ o=acc;
+}`;

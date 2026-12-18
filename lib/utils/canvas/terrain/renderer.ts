@@ -1,4 +1,4 @@
-import { type StampImage, stampImage } from '@/lib/constants/terrain';
+import { BAKE_TIME } from '@/lib/constants/terrain/world-channels';
 import { createBuildingsPass } from '@/lib/utils/canvas/terrain/buildings-pass';
 import {
     bindUnit,
@@ -19,14 +19,15 @@ import {
     STAMP_FS,
     STAMP_VS,
 } from '@/lib/utils/canvas/terrain/shaders';
+import { buildStampBatch, STAMP_STRIDE } from '@/lib/utils/canvas/terrain/stamp-batch';
 import {
     buildLayerUniforms,
     type LayerUniform,
     type LayerUniforms,
 } from '@/lib/utils/canvas/terrain/uniforms';
+import { createWorldPass, type WorldPass } from '@/lib/utils/canvas/terrain/world/pass';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export interface TerrainView {
@@ -39,7 +40,9 @@ export interface TerrainRenderer {
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
     uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void;
     setStamps(stamps: TerrainStamp[], images: Map<string, TexImageSource>): void;
-    draw(view: TerrainView): void;
+    draw(view: TerrainView, time?: number): void;
+    settle(): void;
+    readonly animated: boolean;
     setBuildings(instances: Float32Array, roofs: Map<MaterialId, TexImageSource>): void;
     readPixels(w: number, h: number): ImageData;
     dispose(): void;
@@ -50,27 +53,6 @@ const MASK_UNIT = 0;
 const TEX_UNIT = 1;
 
 const ATLAS_UNIT = 2;
-
-const ATLAS_WIDTH = 2048;
-
-const ATLAS_MAX_HEIGHT = 4096;
-
-const STAMP_STRIDE = 12;
-
-interface AtlasEntry {
-    u0: number;
-    v0: number;
-    u1: number;
-    v1: number;
-    w: number;
-    h: number;
-}
-
-function sourceSize(src: TexImageSource): { w: number; h: number } {
-    const s = src as { naturalWidth?: number; naturalHeight?: number; width: number; height: number };
-
-    return { w: s.naturalWidth || s.width, h: s.naturalHeight || s.height };
-}
 
 export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRenderer | null {
     const ctx0 = getGl2(canvas);
@@ -141,6 +123,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let scene: TerrainScene | null = null;
 
+    let worldPass: WorldPass | null = null;
+
     let uniforms: LayerUniforms | null = null;
 
     const surfaceTextures = new Map<string, WebGLTexture>();
@@ -166,14 +150,26 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let atlasTex: WebGLTexture | null = null;
 
-    let stampData = new Float32Array(0);
+    let stampData: Float32Array<ArrayBufferLike> = new Float32Array(0);
 
     let stampCount = 0;
 
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
-        uniforms = buildLayerUniforms(next);
         pathLayer.set(next.paths, next.style);
+
+        if (next.mode === 'world') {
+            uniforms = null;
+            worldPass ??= createWorldPass(gl, triVao);
+
+            if (!worldPass) throw new Error('terrain: world pass unavailable');
+
+            worldPass.setTextures(textures);
+
+            return;
+        }
+
+        uniforms = buildLayerUniforms(next);
 
         for (const [key, src] of textures) {
             let tex = surfaceTextures.get(key);
@@ -188,6 +184,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void {
+        worldPass?.markMasksDirty();
+
         const resized = set.w !== maskSize.w || set.h !== maskSize.h;
 
         set.data.forEach((data, i) => {
@@ -235,103 +233,14 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     function setStamps(stamps: TerrainStamp[], images: Map<string, TexImageSource>): void {
         if (!scene) return;
 
-        const style = scene.style;
+        const batch = buildStampBatch(scene, stamps, images);
 
-        const resolved = stamps.map((s) => stampImage(style, s));
-
-        const names = resolved.map((r) => r?.file ?? null);
-
-        const sceneSize = scene.size;
-
-        const cellPx = scene.battle ? scene.size.w / scene.battle.cols : 16;
-
-        const atlas = document.createElement('canvas');
-
-        atlas.width = ATLAS_WIDTH;
-
-        const entries = new Map<string, AtlasEntry>();
-
-        let cx = 0;
-
-        let cy = 0;
-
-        let rowH = 0;
-
-        const placed: { name: string; x: number; y: number; src: TexImageSource }[] = [];
-
-        for (const name of new Set(names)) {
-            const src = name ? images.get(name) : undefined;
-
-            if (!name || !src) continue;
-
-            const { w, h } = sourceSize(src);
-
-            if (cx + w + 2 > ATLAS_WIDTH) {
-                cx = 0;
-                cy += rowH + 2;
-                rowH = 0;
-            }
-
-            if (cy + h > ATLAS_MAX_HEIGHT) continue;
-
-            placed.push({ name, x: cx, y: cy, src });
-            entries.set(name, { u0: cx, v0: cy, u1: cx + w, v1: cy + h, w, h });
-            cx += w + 2;
-            rowH = Math.max(rowH, h);
-        }
-
-        const atlasH = Math.max(1, cy + rowH);
-
-        atlas.height = atlasH;
-
-        const ctx = atlas.getContext('2d');
-
-        if (ctx) placed.forEach((p) => ctx.drawImage(p.src as CanvasImageSource, p.x, p.y));
-
-        const order = stamps
-            .map((s, i) => ({ s, name: names[i], cells: resolved[i]?.cells }))
-            .filter(
-                (e): e is { s: TerrainStamp; name: string; cells: StampImage['cells'] } =>
-                    !!e.name && entries.has(e.name),
-            )
-            .sort((a, b) => a.s.y - b.s.y);
-
-        const data = new Float32Array(order.length * STAMP_STRIDE);
-
-        order.forEach(({ s, name, cells }, i) => {
-            const e = entries.get(name);
-
-            if (!e) return;
-
-            const draw = stampDrawSize(e, s.s, sceneSize);
-
-            const o = i * STAMP_STRIDE;
-
-            data.set(
-                [
-                    s.x,
-                    s.y,
-                    cells ? cells.cols * cellPx * s.s : draw.w,
-                    cells ? cells.rows * cellPx * s.s : draw.h,
-                    s.r,
-                    s.f ? 1 : 0,
-                    0,
-                    0,
-                    e.u0 / ATLAS_WIDTH,
-                    e.v0 / atlasH,
-                    e.u1 / ATLAS_WIDTH,
-                    e.v1 / atlasH,
-                ],
-                o,
-            );
-        });
-
-        stampData = data;
-        stampCount = order.length;
+        stampData = batch.data;
+        stampCount = batch.count;
 
         if (!atlasTex) atlasTex = createTexture(gl);
 
-        if (stampCount > 0) uploadImage(gl, atlasTex, atlas, { premultiply: true });
+        if (stampCount > 0) uploadImage(gl, atlasTex, batch.atlas, { premultiply: true });
 
         gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
         gl.bufferData(gl.ARRAY_BUFFER, stampData, gl.DYNAMIC_DRAW);
@@ -361,8 +270,10 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         bindUnit(gl, TEX_UNIT, surfaceTextures.get(key) ?? blank);
     }
 
-    function render(w: number, h: number, view: TerrainView): void {
-        if (!scene || !uniforms) return;
+    function render(w: number, h: number, view: TerrainView, time: number, anim: boolean): void {
+        const world = scene?.mode === 'world' ? worldPass : null;
+
+        if (!scene || (!uniforms && !world)) return;
 
         gl.viewport(0, 0, w, h);
         gl.clearColor(0, 0, 0, 0);
@@ -370,38 +281,42 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-        gl.useProgram(layerProg.program);
-        gl.bindVertexArray(triVao);
+        if (world) {
+            world.drawBase({ w, h, view, scene, maskTex: maskTextures, maskSize, time, anim });
+        } else if (uniforms) {
+            gl.useProgram(layerProg.program);
+            gl.bindVertexArray(triVao);
 
-        const u = layerProg.uniform.bind(layerProg);
+            const u = layerProg.uniform.bind(layerProg);
 
-        gl.uniform1i(u('uMask'), MASK_UNIT);
-        gl.uniform1i(u('uTex'), TEX_UNIT);
-        gl.uniform1f(u('uStyle'), scene.style === 'ink' ? 1 : 0);
-        gl.uniform1f(u('uSeed'), scene.seed % 97);
-        gl.uniform2f(u('uScene'), scene.size.w, scene.size.h);
-        gl.uniform3f(u('uView'), view.x, view.y, view.zoom);
-        gl.uniform2f(u('uOut'), w, h);
+            gl.uniform1i(u('uMask'), MASK_UNIT);
+            gl.uniform1i(u('uTex'), TEX_UNIT);
+            gl.uniform1f(u('uStyle'), scene.style === 'ink' ? 1 : 0);
+            gl.uniform1f(u('uSeed'), scene.seed % 97);
+            gl.uniform2f(u('uScene'), scene.size.w, scene.size.h);
+            gl.uniform3f(u('uView'), view.x, view.y, view.zoom);
+            gl.uniform2f(u('uOut'), w, h);
 
-        setLayerUniforms(uniforms.base, true);
-        bindSurface(uniforms.base.textureKey);
-        bindUnit(gl, MASK_UNIT, maskTextures[0] ?? blank);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-        for (const layer of uniforms.layers) {
-            const mask = maskTextures[layer.maskUnit];
-
-            if (!mask) continue;
-
-            setLayerUniforms(layer, false);
-            bindSurface(layer.textureKey);
-            bindUnit(gl, MASK_UNIT, mask);
+            setLayerUniforms(uniforms.base, true);
+            bindSurface(uniforms.base.textureKey);
+            bindUnit(gl, MASK_UNIT, maskTextures[0] ?? blank);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+            for (const layer of uniforms.layers) {
+                const mask = maskTextures[layer.maskUnit];
+
+                if (!mask) continue;
+
+                setLayerUniforms(layer, false);
+                bindSurface(layer.textureKey);
+                bindUnit(gl, MASK_UNIT, mask);
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+            }
         }
 
         pathLayer.draw(view, w, h);
 
-        buildingsPass?.draw(view, w, h, scene.style);
+        if (!world) buildingsPass?.draw(view, w, h, scene.style);
 
         if (stampCount > 0 && atlasTex) {
             gl.useProgram(stampProg.program);
@@ -413,13 +328,19 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, stampCount);
         }
 
+        world?.drawFx({ w, h, view, scene, maskTex: maskTextures, maskSize, time, anim });
+
         gl.bindVertexArray(null);
         gl.activeTexture(gl.TEXTURE0);
     }
 
-    function draw(view: TerrainView): void {
+    function draw(view: TerrainView, time: number = BAKE_TIME): void {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        render(canvas.width, canvas.height, view);
+        render(canvas.width, canvas.height, view, time, true);
+    }
+
+    function settle(): void {
+        // world auto stamps are rescattered here
     }
 
     function readPixels(w: number, h: number): ImageData {
@@ -439,7 +360,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
 
-        render(w, h, { x: 0, y: 0, zoom: w / scene.size.w });
+        render(w, h, { x: 0, y: 0, zoom: w / scene.size.w }, BAKE_TIME, false);
 
         const raw = new Uint8ClampedArray(w * h * 4);
 
@@ -467,6 +388,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
         if (atlasTex) gl.deleteTexture(atlasTex);
 
+        worldPass?.dispose();
         buildingsPass?.dispose();
         gl.deleteTexture(blank);
         gl.deleteBuffer(triBuf);
@@ -484,6 +406,10 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         uploadMasks,
         setStamps,
         draw,
+        settle,
+        get animated() {
+            return scene?.mode === 'world';
+        },
         setBuildings: (instances, roofs) => buildingsPass?.set(instances, roofs),
         readPixels,
         dispose,

@@ -1,0 +1,170 @@
+import { refScale,WORLD_REF_EDGE, WORLD_TEXTURES } from '@/lib/constants/terrain/world-channels';
+import {
+    bindUnit,
+    createProgram,
+    createTexture,
+    type Program,
+    uploadImage,
+} from '@/lib/utils/canvas/terrain/gl';
+import { type BlurPass, type BlurTargets, createBlurPass } from '@/lib/utils/canvas/terrain/world/blur-pass';
+import { WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
+import type { TerrainScene } from '@/types/terrain';
+
+export interface WorldDrawArgs {
+    w: number;
+    h: number;
+    view: { x: number; y: number; zoom: number };
+    scene: TerrainScene;
+    maskTex: WebGLTexture[];
+    maskSize: { w: number; h: number };
+    time: number;
+    anim: boolean;
+}
+
+export interface WorldPass {
+    setTextures(textures: Map<string, TexImageSource>): void;
+    markMasksDirty(): void;
+    drawBase(args: WorldDrawArgs): void;
+    drawFx(args: WorldDrawArgs): void;
+    dispose(): void;
+}
+
+const SAMPLERS = ['uFields', 'uBiomeA', 'uBiomeB', 'uFx'] as const;
+
+const TEXTURE_SAMPLERS: readonly [string, string][] = [
+    ['tGrass', WORLD_TEXTURES.grass],
+    ['tGrass2', WORLD_TEXTURES.grass2],
+    ['tDesert', WORLD_TEXTURES.desert],
+    ['tSnow', WORLD_TEXTURES.snow],
+    ['tSea', WORLD_TEXTURES.sea],
+    ['tRock', WORLD_TEXTURES.rock],
+    ['tBog', WORLD_TEXTURES.bog],
+];
+
+export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): WorldPass | null {
+    let baseProg: Program;
+
+    let fxProg: Program;
+
+    try {
+        baseProg = createProgram(gl, WORLD_VS, WORLD_FS);
+        fxProg = createProgram(gl, WORLD_VS, WORLD_FX_FS);
+    } catch {
+        return null;
+    }
+
+    const made = createBlurPass(gl, triVao);
+
+    if (!made) return null;
+
+    const blur: BlurPass = made;
+
+    const textures = new Map<string, WebGLTexture>();
+
+    const blank = createTexture(gl, { repeat: true });
+
+    gl.bindTexture(gl.TEXTURE_2D, blank);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([200, 200, 200, 255]));
+
+    let targets: BlurTargets | null = null;
+
+    let dirty = true;
+
+    function setTextures(next: Map<string, TexImageSource>): void {
+        for (const [key, src] of next) {
+            let tex = textures.get(key);
+
+            if (!tex) {
+                tex = createTexture(gl, { repeat: true, mipmap: true });
+                textures.set(key, tex);
+            }
+
+            uploadImage(gl, tex, src, { mipmap: true });
+        }
+    }
+
+    function refresh(a: WorldDrawArgs): boolean {
+        if (a.maskTex.length === 0 || a.maskSize.w < 1 || a.maskSize.h < 1) return false;
+
+        if (dirty || !targets) {
+            targets = blur.run(a.maskTex, a.maskSize);
+            dirty = false;
+        }
+
+        return true;
+    }
+
+    function common(prog: Program, a: WorldDrawArgs): void {
+        const u = prog.uniform.bind(prog);
+
+        const rs = refScale(a.scene.size);
+
+        gl.viewport(0, 0, a.w, a.h);
+        gl.useProgram(prog.program);
+        gl.bindVertexArray(triVao);
+        gl.uniform2f(u('uScene'), a.scene.size.w, a.scene.size.h);
+        gl.uniform3f(u('uView'), a.view.x, a.view.y, a.view.zoom);
+        gl.uniform2f(u('uOut'), a.w, a.h);
+        gl.uniform2f(u('uRes'), a.scene.size.w * rs, a.scene.size.h * rs);
+        gl.uniform1f(u('uStyle'), a.scene.style === 'ink' ? 1 : 0);
+        gl.uniform1f(u('uTime'), a.time);
+        gl.uniform1f(u('uAnim'), a.anim ? 1 : 0);
+    }
+
+    function bindFields(prog: Program, t: BlurTargets, names: readonly string[]): void {
+        const all = [t.fields, t.biomeA, t.biomeB, t.fx];
+
+        names.forEach((name, i) => {
+            const idx = SAMPLERS.indexOf(name as (typeof SAMPLERS)[number]);
+
+            bindUnit(gl, i, all[idx]);
+            gl.uniform1i(prog.uniform(name), i);
+        });
+    }
+
+    function drawBase(a: WorldDrawArgs): void {
+        if (!refresh(a) || !targets) return;
+
+        common(baseProg, a);
+        bindFields(baseProg, targets, SAMPLERS);
+        gl.uniform1f(baseProg.uniform('uSeed'), a.scene.seed % 97);
+        gl.uniform1f(
+            baseProg.uniform('uPxScale'),
+            Math.max(1, (a.view.zoom * Math.max(a.scene.size.w, a.scene.size.h)) / WORLD_REF_EDGE),
+        );
+
+        TEXTURE_SAMPLERS.forEach(([name, file], i) => {
+            const unit = SAMPLERS.length + i;
+
+            bindUnit(gl, unit, textures.get(file) ?? blank);
+            gl.uniform1i(baseProg.uniform(name), unit);
+        });
+
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindVertexArray(null);
+        gl.activeTexture(gl.TEXTURE0);
+    }
+
+    function drawFx(a: WorldDrawArgs): void {
+        if (!refresh(a) || !targets) return;
+
+        common(fxProg, a);
+        bindFields(fxProg, targets, ['uFx']);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindVertexArray(null);
+        gl.activeTexture(gl.TEXTURE0);
+    }
+
+    function dispose(): void {
+        textures.forEach((t) => gl.deleteTexture(t));
+        textures.clear();
+        gl.deleteTexture(blank);
+        blur.dispose();
+        gl.deleteProgram(baseProg.program);
+        gl.deleteProgram(fxProg.program);
+    }
+
+    return { setTextures, markMasksDirty() {
+            dirty = true;
+        }, drawBase, drawFx, dispose };
+}

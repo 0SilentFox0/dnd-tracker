@@ -1,0 +1,127 @@
+import { type StampImage, stampImage } from '@/lib/constants/terrain';
+import { stampDrawSize } from '@/lib/utils/terrain/stamps';
+import type { TerrainScene, TerrainStamp } from '@/types/terrain';
+
+export const STAMP_STRIDE = 12;
+
+const ATLAS_WIDTH = 2048;
+
+const ATLAS_MAX_HEIGHT = 4096;
+
+interface AtlasEntry {
+    u0: number;
+    v0: number;
+    u1: number;
+    v1: number;
+    w: number;
+    h: number;
+}
+
+function sourceSize(src: TexImageSource): { w: number; h: number } {
+    const s = src as { naturalWidth?: number; naturalHeight?: number; width: number; height: number };
+
+    return { w: s.naturalWidth || s.width, h: s.naturalHeight || s.height };
+}
+
+export interface StampBatch {
+    atlas: HTMLCanvasElement;
+    data: Float32Array;
+    count: number;
+}
+
+export function buildStampBatch(
+    scene: TerrainScene,
+    stamps: TerrainStamp[],
+    images: Map<string, TexImageSource>,
+): StampBatch {
+    const style = scene.style;
+
+    const resolved = stamps.map((s) => stampImage(style, s));
+
+    const names = resolved.map((r) => r?.file ?? null);
+
+    const sceneSize = scene.size;
+
+    const cellPx = scene.battle ? scene.size.w / scene.battle.cols : 16;
+
+    const atlas = document.createElement('canvas');
+
+    atlas.width = ATLAS_WIDTH;
+
+    const entries = new Map<string, AtlasEntry>();
+
+    let cx = 0;
+
+    let cy = 0;
+
+    let rowH = 0;
+
+    const placed: { name: string; x: number; y: number; src: TexImageSource }[] = [];
+
+    for (const name of new Set(names)) {
+        const src = name ? images.get(name) : undefined;
+
+        if (!name || !src) continue;
+
+        const { w, h } = sourceSize(src);
+
+        if (cx + w + 2 > ATLAS_WIDTH) {
+            cx = 0;
+            cy += rowH + 2;
+            rowH = 0;
+        }
+
+        if (cy + h > ATLAS_MAX_HEIGHT) continue;
+
+        placed.push({ name, x: cx, y: cy, src });
+        entries.set(name, { u0: cx, v0: cy, u1: cx + w, v1: cy + h, w, h });
+        cx += w + 2;
+        rowH = Math.max(rowH, h);
+    }
+
+    const atlasH = Math.max(1, cy + rowH);
+
+    atlas.height = atlasH;
+
+    const ctx = atlas.getContext('2d');
+
+    if (ctx) placed.forEach((p) => ctx.drawImage(p.src as CanvasImageSource, p.x, p.y));
+
+    const order = stamps
+        .map((s, i) => ({ s, name: names[i], cells: resolved[i]?.cells }))
+        .filter(
+            (e): e is { s: TerrainStamp; name: string; cells: StampImage['cells'] } =>
+                !!e.name && entries.has(e.name),
+        )
+        .sort((a, b) => a.s.y - b.s.y);
+
+    const data = new Float32Array(order.length * STAMP_STRIDE);
+
+    order.forEach(({ s, name, cells }, i) => {
+        const e = entries.get(name);
+
+        if (!e) return;
+
+        const draw = stampDrawSize(e, s.s, sceneSize);
+
+        data.set(
+            [
+                s.x,
+                s.y,
+                cells ? cells.cols * cellPx * s.s : draw.w,
+                cells ? cells.rows * cellPx * s.s : draw.h,
+                s.r,
+                s.f ? 1 : 0,
+                0,
+                0,
+                e.u0 / ATLAS_WIDTH,
+                e.v0 / atlasH,
+                e.u1 / ATLAS_WIDTH,
+                e.v1 / atlasH,
+            ],
+            i * STAMP_STRIDE,
+        );
+    });
+
+    return { atlas, data, count: order.length };
+}

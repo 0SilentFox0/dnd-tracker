@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { createTerrainAssetCache, loadTerrainAssets } from '../assets';
 import type { TerrainRenderer } from '../renderer';
 
+import { WORLD_CHANNELS, WORLD_TEXTURES } from '@/lib/constants/terrain/world-channels';
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
-const scene = emptyScene('world', { w: 1024, h: 768 }, 'color', 1, 'grass');
+const scene = emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass');
 
 function setup() {
     const renderer = {
@@ -59,5 +61,18 @@ describe('loadTerrainAssets', () => {
 
         expect(await loadTerrainAssets(renderer, scene, cache, () => true)).toBe(false);
         expect(renderer.setScene).not.toHaveBeenCalled();
+    });
+
+    it('loads the seven world textures and never resolves channel ids as materials', async () => {
+        const { renderer, cache, get } = setup();
+
+        const world = emptyWorldScene({ w: 1024, h: 768 }, 'color', 1);
+
+        expect(world.materials).toEqual([...WORLD_CHANNELS]);
+        expect(await loadTerrainAssets(renderer, world, cache, () => false)).toBe(true);
+        expect(get).toHaveBeenCalledTimes(7);
+        expect([...vi.mocked(renderer.setScene).mock.calls[0][1].keys()].sort()).toEqual(
+            Object.values(WORLD_TEXTURES).sort()
+        );
     });
 });

@@ -3,6 +3,7 @@ import { loadRoofImages } from './roof-images';
 
 import { getMaterial } from '@/lib/constants/terrain';
 import { stampImage } from '@/lib/constants/terrain/stamps';
+import { WORLD_TEXTURES } from '@/lib/constants/terrain/world-channels';
 import { loadImage } from '@/lib/utils/common/image-decode';
 import { createRetryingLoader, type RetryingLoader } from '@/lib/utils/common/retrying-loader';
 import { buildingInstances } from '@/lib/utils/terrain/buildings/render-data';
@@ -31,18 +32,25 @@ export async function loadTerrainAssets(
     cache: TerrainAssetCache,
     cancelled: () => boolean
 ): Promise<boolean> {
-    const keys = new Set(
-        [scene.base, ...scene.materials].map((id) => getMaterial(id).look[scene.style].texture)
+    // world textures are keyed by file name (the pass looks them up that way), materials by path
+    const sources = new Map<string, string>(
+        scene.mode === 'world'
+            ? Object.values(WORLD_TEXTURES).map((name) => [name, `/assets/textures/${name}.webp`])
+            : [scene.base, ...scene.materials].map((id) => {
+                  const key = getMaterial(id).look[scene.style].texture;
+
+                  return [key, key];
+              })
     );
 
-    const fresh = [...keys].filter((key) => !cache.textures.has(key));
+    const fresh = [...sources.keys()].filter((key) => !cache.textures.has(key));
 
     const loaded = new Map<string, TexImageSource>();
 
     await Promise.all(
         fresh.map(async (key) => {
             // a missing texture keeps the flat fallback and is retried with backoff
-            const image = await cache.loader.get(key);
+            const image = await cache.loader.get(sources.get(key) ?? key);
 
             if (image) loaded.set(key, image);
         })

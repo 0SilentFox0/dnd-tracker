@@ -21,6 +21,7 @@ function fakeRenderer(image = { width: 64, height: 48 } as ImageData) {
         setStamps: vi.fn(),
         setBuildings: vi.fn(),
         uploadMasks: vi.fn(),
+        settle: vi.fn(),
         readPixels: vi.fn(() => image),
         dispose: vi.fn(),
     };
@@ -49,6 +50,9 @@ describe('renderTerrainPreview', () => {
         expect(await renderTerrainPreview(scene, masks, fallback)).toBe(image);
         expect(renderer.readPixels).toHaveBeenCalledWith(64, 48);
         expect(renderer.uploadMasks).toHaveBeenCalledWith(masks);
+        expect(renderer.settle.mock.invocationCallOrder[0]).toBeLessThan(
+            renderer.readPixels.mock.invocationCallOrder[0]
+        );
         expect(renderer.dispose).toHaveBeenCalled();
         expect(fallback).not.toHaveBeenCalled();
     });
