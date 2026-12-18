@@ -61,6 +61,20 @@ export const ATLAS_STAMPS = {
     hillMountMax: 0.2,
 } as const;
 
+export const ATLAS_CARPET = {
+    overlapX: 0.55,
+    overlapY: 0.3,
+    jitter: 0.35,
+    forest: { lo: 0.35, hi: 0.6 },
+    mount: { lo: 0.3, hi: 0.55 },
+    treeSize: { edge: 0.8, core: 1, jitter: 0.15 },
+    mountSize: { edge: 0.75, core: 1.05, jitter: 0.2 },
+    clusterK: 0.6,
+    clusterCells: 3,
+    maxStamps: 30000,
+    scale: 0.65,
+} as const;
+
 export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;
 
 export const ATLAS_SHADE = { lo: 0.72, hi: 1.3, cast: 0.12, cavity: 0.06, edge: 0.12, vignette: 0.12 } as const;
