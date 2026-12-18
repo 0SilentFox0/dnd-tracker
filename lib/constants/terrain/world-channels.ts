@@ -26,10 +26,12 @@ export const WORLD_CHANNELS = [
     'storm',
     'sandstorm',
     'arcane',
+    'hills',
+    'cloud',
 ] as const;
 
 /** Channel counts of layouts saved before channels were appended (prefixes of WORLD_CHANNELS). */
-export const LEGACY_WORLD_CHANNEL_COUNTS = [11, 16, 21] as const;
+export const LEGACY_WORLD_CHANNEL_COUNTS = [11, 16, 21, 25] as const;
 
 export type WorldChannel = (typeof WORLD_CHANNELS)[number];
 
@@ -82,9 +84,9 @@ export const GROUND_CHANNELS = [
 
 export const WATER_CHANNELS = ['shallow', 'deep', 'ice', 'cursed', 'lagoon'] as const;
 
-export const WORLD_FX_CHANNELS = ['blizzard', 'hell', 'fog', 'storm', 'sandstorm', 'arcane'] as const;
+export const WORLD_FX_CHANNELS = ['blizzard', 'hell', 'fog', 'storm', 'sandstorm', 'arcane', 'cloud'] as const;
 
-export const NATURE_BRUSHES = ['forest', 'mount'] as const;
+export const NATURE_BRUSHES = ['forest', 'mount', 'hills'] as const;
 
 export type GroundChannel = (typeof GROUND_CHANNELS)[number];
 
@@ -121,6 +123,8 @@ export const WORLD_BLUR = {
     storm: 9,
     sandstorm: 8,
     arcane: 8,
+    hills: 6,
+    cloud: 12,
 } as const;
 
 /** Texture files by role; every ground texture is also a layer of the `uGround` array (see WORLD_GROUND_LAYERS). */

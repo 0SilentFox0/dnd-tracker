@@ -17,7 +17,7 @@ describe('world scene', () => {
         const s = emptyWorldScene({ w: 4096, h: 2731 }, 'color', 7);
 
         expect(s.materials).toEqual([...WORLD_CHANNELS]);
-        expect(s.materials).toHaveLength(25);
+        expect(s.materials).toHaveLength(27);
         expect(s.mode).toBe('world');
         expect(s.fx).toEqual([]);
         expect(isWorldChannelScene(s)).toBe(true);
@@ -121,5 +121,25 @@ describe('world scene', () => {
 
         expect(set.data).toHaveLength(7);
         expect(set.w).toBe(1024);
+    });
+
+    it('appends hills and cloud to mask 6 and upgrades 21- and 25-channel layouts', () => {
+        expect(WORLD_CHANNELS).toHaveLength(27);
+        expect(worldSlot('hills')).toEqual({ mask: 6, channel: 1 });
+        expect(worldSlot('cloud')).toEqual({ mask: 6, channel: 2 });
+
+        for (const n of [21, 25]) {
+            const old = emptyWorldScene({ w: 300, h: 200 }, 'color', 5);
+
+            old.materials = WORLD_CHANNELS.slice(0, n) as never;
+
+            expect(keepsWorldMasks(old)).toBe(true);
+            expect(normalizeWorldScene(old).materials).toEqual([...WORLD_CHANNELS]);
+
+            const padded = padWorldMasks(createMaskSet(8, 8, n === 25 ? 7 : 6));
+
+            expect(padded.data).toHaveLength(7);
+            expect(padded.data[6].every((v) => v === 0)).toBe(true);
+        }
     });
 });

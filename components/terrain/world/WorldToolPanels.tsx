@@ -28,7 +28,7 @@ const LOOKS: StampLook[] = ['painted', 'schematic'];
 
 const SHAPES = ['shape-land', 'shape-sea'] as const;
 
-const NATURE_IDS: readonly WorldSwatchId[] = ['forest', 'mount'];
+const NATURE_IDS: readonly WorldSwatchId[] = ['forest', 'mount', 'hills'];
 
 const TOOL_SWATCHES: Record<string, readonly WorldSwatchId[]> = {
     'world-shape': SHAPES,

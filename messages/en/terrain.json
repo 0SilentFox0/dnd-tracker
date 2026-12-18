@@ -297,13 +297,14 @@
       "sea": "Sea stamps",
       "nature": {
         "forest": "Forest",
-        "mount": "Mountains"
+        "mount": "Mountains",
+        "hills": "Hills"
       },
       "seaEmpty": "Sea stamps are still being generated"
     },
     "erase": {
       "symbols": "Symbols",
-      "nature": "Forest and mountains"
+      "nature": "Forest, hills and mountains"
     },
     "fx": {
       "label": "Effects",
@@ -313,7 +314,8 @@
         "fog": "Fog",
         "storm": "Storm",
         "sandstorm": "Sandstorm",
-        "arcane": "Arcane glow"
+        "arcane": "Arcane glow",
+        "cloud": "Clouds"
       }
     },
     "panel": {

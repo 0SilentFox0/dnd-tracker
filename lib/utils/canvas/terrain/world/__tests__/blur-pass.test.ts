@@ -11,7 +11,7 @@ describe('BLUR_JOBS', () => {
         const land = BLUR_JOBS.filter((j) => j.channel === 'land');
 
         expect(land.map((j) => j.protoSigma)).toEqual([1, 9, 32]);
-        expect(BLUR_JOBS).toHaveLength(27);
+        expect(BLUR_JOBS).toHaveLength(29);
     });
 
     it('packs the water channels into the water target and lagoon into fx.b', () => {
@@ -39,5 +39,14 @@ describe('BLUR_JOBS', () => {
 
         expect(['fog', 'storm', 'sandstorm', 'arcane'].map((c) => at(c)?.target)).toEqual(['fx2', 'fx2', 'fx2', 'fx2']);
         expect(['fog', 'storm', 'sandstorm', 'arcane'].map((c) => at(c)?.out)).toEqual([0, 1, 2, 3]);
+    });
+});
+
+describe('relief0 target', () => {
+    it('packs hills and cloud into relief0.rg', () => {
+        const at = (c: string) => BLUR_JOBS.find((j) => j.channel === c);
+
+        expect(at('hills')).toMatchObject({ target: 'relief0', out: 0, protoSigma: 6 });
+        expect(at('cloud')).toMatchObject({ target: 'relief0', out: 1, protoSigma: 12 });
     });
 });

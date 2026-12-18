@@ -122,6 +122,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
             uWater: t.water,
             uBiomeC: t.biomeC,
             uFx2: t.fx2,
+            uRelief0: t.relief0,
         };
 
         names.forEach((name, i) => {

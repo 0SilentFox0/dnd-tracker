@@ -38,6 +38,7 @@ const FX_BASE: Record<WorldFxChannel, WorldChannel> = {
     storm: 'land',
     sandstorm: 'desert',
     arcane: 'glowmoss',
+    cloud: 'land',
 };
 
 const isFx = (id: string): id is WorldFxChannel => (WORLD_FX_CHANNELS as readonly string[]).includes(id);

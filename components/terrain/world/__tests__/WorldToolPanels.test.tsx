@@ -90,4 +90,15 @@ describe('WorldToolPanels swatches', () => {
         }
 
     });
+
+    it('offers hills as a land stamp brush and clouds as an effect, both labelled', () => {
+        setup('world-land-stamps');
+        expect(screen.getAllByAltText('terrain.world.stamps.nature.hills').length).toBeGreaterThan(0);
+    });
+
+    it('lists clouds among the effects', () => {
+        setup('world-fx');
+        expect(screen.getAllByAltText('terrain.world.fx.names.cloud').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('terrain.world.fx.names.cloud').length).toBeGreaterThan(0);
+    });
 });
