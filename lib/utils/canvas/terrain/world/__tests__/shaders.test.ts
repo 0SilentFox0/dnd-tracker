@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { GLSL_ATLAS } from '../atlas-glsl';
+import { GLSL_CANOPY } from '../canopy-glsl';
 import { BLUR_FS, WORLD_FS, WORLD_FX_FS } from '../shaders';
 
 import { ATLAS_PALETTE } from '@/lib/constants/terrain/atlas';
@@ -99,5 +100,13 @@ describe('world shaders atlas look', () => {
 
     it('reads the relief only when it has been computed', () => {
         expect(GLSL_ATLAS).toContain('uRelief>.5');
+    });
+
+    it('GLSL_CANOPY builds crowns from the palette defines and runs in the atlas land', () => {
+        expect(GLSL_CANOPY).toContain('vor(');
+        expect(GLSL_CANOPY).toContain('PAL_FOREST_DARK');
+        expect(GLSL_CANOPY).toContain('vec4 canopy(');
+        expect(WORLD_FS).toContain('canopy(px,fo');
+        expect(WORLD_FS).toContain('#define CANOPY_CROWN_PX');
     });
 });

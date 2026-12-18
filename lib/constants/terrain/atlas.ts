@@ -19,6 +19,24 @@ export const ATLAS_SHADOW = {
     blurRadius: 1.5,
 } as const;
 
+export const ATLAS_CANOPY = {
+    crownPx: 6.5,
+    coniferPx: 4.5,
+    jitter: 0.12,
+    gap: 0.12,
+    gapDark: 0.5,
+    edgeNoise: 0.12,
+    lo: 0.35,
+    hi: 0.6,
+    coniferDark: 0.8,
+    starK: 0.25,
+    jungleMix: 0.4,
+    lambertMix: 0.35,
+    shadeK: 0.28,
+} as const;
+
+export const FOREST_EDGE = { lo: 0.3, hi: 0.7, interior: 0.08 } as const;
+
 export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;
 
 export const ATLAS_PALETTE = {
@@ -46,6 +64,8 @@ export function atlasDefines(): string {
     const lines: string[] = [];
 
     for (const [k, v] of Object.entries(RELIEF)) lines.push(`#define RELIEF_${upper(k)} ${f(v)}`);
+
+    for (const [k, v] of Object.entries(ATLAS_CANOPY)) lines.push(`#define CANOPY_${upper(k)} ${f(v)}`);
 
     for (const [k, v] of Object.entries(ATLAS_SHADOW)) lines.push(`#define SHADOW_${upper(k)} ${f(v)}`);
 

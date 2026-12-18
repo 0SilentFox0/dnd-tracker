@@ -111,3 +111,45 @@ describe('scatterAutoStamps', () => {
         expect(out.every((s) => s.x < 1024 + 10 && s.y < 1536 + 10)).toBe(true);
     });
 });
+
+describe('scatterAutoStamps atlas forest edge', () => {
+    const sq = (set: MaskSet) => {
+        const inBox = (x: number, y: number) => x >= 234 && x < 534 && y >= 106 && y < 406;
+
+        fill(set, 'land');
+        fill(set, 'forest', 255, inBox);
+
+        return set;
+    };
+
+    const world = () => sq(createMaskSet(768, 512, 3));
+
+    const sceneSize = { w: 1536, h: 1024 };
+
+    const box = { x0: 2 * 234, x1: 2 * 534, y0: 2 * 106, y1: 2 * 406 };
+
+    const inner = (s: { x: number; y: number }, m: number) =>
+        s.x > box.x0 + m && s.x < box.x1 - m && s.y > box.y0 + m && s.y < box.y1 - m;
+
+    it('keeps trees at the edge and thins the interior in the painted look', () => {
+        const b = scatterAutoStamps(world(), sceneSize, 3, 'color', 1, 'schematic');
+
+        const p = scatterAutoStamps(world(), sceneSize, 3, 'color', 1, 'painted').filter((s) => s.kind === 'tree');
+
+        const innerB = b.filter((s) => inner(s, 40)).length;
+
+        const innerP = p.filter((s) => inner(s, 40)).length;
+
+        // the 0.3..0.7 blur band is ~5 ref px wide, so the edge strip is measured at that width
+        const ring = (s: { x: number; y: number }) => inner(s, -5) && !inner(s, 5);
+
+        expect(innerP).toBeLessThanOrEqual(innerB * 0.1);
+        expect(p.filter(ring).length).toBeGreaterThanOrEqual(b.filter(ring).length * 0.7);
+    });
+
+    it('leaves the schematic look as it was', () => {
+        const a = scatterAutoStamps(world(), sceneSize, 3, 'color', 1, 'schematic');
+
+        expect(scatterAutoStamps(world(), sceneSize, 3, 'color', 1)).toEqual(a);
+    });
+});

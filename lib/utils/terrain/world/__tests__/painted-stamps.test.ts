@@ -151,16 +151,13 @@ describe('painted density', () => {
             0
         ) / refArea;
 
-    it('a solid forest gets at least 0.8 of the schematic tree count, scaled by the box size ratio', () => {
+    it('a solid forest keeps only the sparse interior trees; the canopy shader covers the rest', () => {
         const schematic = scatterAutoStamps(solid('forest'), size, 3, 'color', 1, 'schematic').length;
 
         const painted = scatterAutoStamps(solid('forest'), size, 3, 'color', 1, 'painted').length;
 
-        const box = SPRITE_PROTO_SIZE.tree.w * SPRITE_PROTO_SIZE.tree.h;
-
-        const drawn = paintedOpaqueArea('color', 'tree') / SCHEMATIC_OPAQUE;
-
-        expect(painted).toBeGreaterThanOrEqual(0.8 * schematic * Math.min(1, box / drawn));
+        expect(painted).toBeLessThanOrEqual(0.2 * schematic);
+        expect(painted).toBeGreaterThan(0);
     });
 
     it('keeps the schematic reference sizes in sync with the sprites', () => {
@@ -171,8 +168,8 @@ describe('painted density', () => {
         });
     });
 
-    it('crowns cover a solid forest and peaks nearly touch on solid mountains', () => {
-        expect(coverage(solid('forest'))).toBeGreaterThanOrEqual(1);
+    it('forest stays sparse (canopy carries the mass); peaks nearly touch on solid mountains', () => {
+        expect(coverage(solid('forest'))).toBeLessThan(0.7);
         expect(coverage(solid('mount'))).toBeGreaterThanOrEqual(0.7);
     });
 });

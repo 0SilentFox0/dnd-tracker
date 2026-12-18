@@ -2,6 +2,7 @@ import { gaussBlur, landSigma, maskSigma, readChannel } from './blur';
 import { type PickCtx,pickPaintedCategory } from './painted-pick';
 import { createBiomeSampler, type Rgb } from './stamp-grade';
 
+import { FOREST_EDGE } from '@/lib/constants/terrain/atlas';
 import { paintedCellFactor } from '@/lib/constants/terrain/painted-density';
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
@@ -81,6 +82,8 @@ export function scatterAutoStamps(
 
     const forest = readChannel(set, 'forest');
 
+    const forestBlur = painted ? gaussBlur(forest, w, h, maskSigma(WORLD_BLUR.forest, set)) : null;
+
     const mount = readChannel(set, 'mount');
 
     const out: AutoStamp[] = [];
@@ -120,6 +123,14 @@ export function scatterAutoStamps(
 
                 if (at(land, x, y) < 0.64 || rng() > m * 1.15) {
                     continue;
+                }
+
+                if (forestBlur && !mount) {
+                    const e = at(forestBlur, x, y);
+
+                    const edge = e > FOREST_EDGE.lo && e < FOREST_EDGE.hi;
+
+                    if (!edge && rng() >= FOREST_EDGE.interior) continue;
                 }
 
                 const v = rng();
@@ -193,6 +204,7 @@ export function scatterAutoStamps(
     };
 
     scat(TREE_CELL, forest, false);
+
     scat(MOUNT_CELL, mount, true);
 
     return out.sort((a, b) => a.y - b.y);

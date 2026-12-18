@@ -49,6 +49,11 @@ vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,floa
  gr=mix(gr,PAL_BEACH,(1.-smoothstep(.03,.06,ht))*(1.-rk)*(1.-snw));
  float occ=clamp(.5-sd.b,0.,.5)*2.;
  gr*=mix(.45,1.35,sd.r)*(1.-.28*(1.-sd.g))*(1.-.2*occ);
+ if(fo>.2){
+  vec4 cp=canopy(px,fo,max(snw,stp),jun,sd.r);
+  cp.rgb*=1.-CANOPY_SHADE_K*(1.-sd.g);
+  gr=mix(gr,cp.rgb,cp.a*(1.-rk));
+ }
  return gr;
 }
 vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,float shadow,float calm,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float inner,float icF,float cuF,float lgF){
