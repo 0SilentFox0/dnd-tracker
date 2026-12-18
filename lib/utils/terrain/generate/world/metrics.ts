@@ -114,3 +114,71 @@ export function structuralMetrics(scene: TerrainScene, masks: MaskSet): number[]
         landCells > 0 ? coast / landCells : 0,
     ];
 }
+
+export interface LandmassStats {
+    count: number;
+    sizes: number[];
+    total: number;
+}
+
+export function landmassStats(masks: MaskSet, minFraction = 0.002): LandmassStats {
+    const stride = 2;
+
+    const gw = Math.floor(masks.w / stride);
+
+    const gh = Math.floor(masks.h / stride);
+
+    const slot = worldSlot('land');
+
+    const land = new Uint8Array(gw * gh);
+
+    let total = 0;
+
+    for (let gy = 0; gy < gh; gy++) {
+        for (let gx = 0; gx < gw; gx++) {
+            if (masks.data[slot.mask][(gy * stride * masks.w + gx * stride) * 4 + slot.channel] >= 128) {
+                land[gy * gw + gx] = 1;
+                total++;
+            }
+        }
+    }
+
+    const cells = gw * gh;
+
+    const seen = new Uint8Array(cells);
+
+    const sizes: number[] = [];
+
+    for (let i = 0; i < cells; i++) {
+        if (!land[i] || seen[i]) continue;
+
+        let area = 0;
+
+        const stack = [i];
+
+        seen[i] = 1;
+
+        while (stack.length > 0) {
+            const c = stack.pop() as number;
+
+            const cx = c % gw;
+
+            area++;
+
+            const next = [cx > 0 ? c - 1 : -1, cx < gw - 1 ? c + 1 : -1, c - gw, c + gw];
+
+            for (const n of next) {
+                if (n >= 0 && n < cells && land[n] && !seen[n]) {
+                    seen[n] = 1;
+                    stack.push(n);
+                }
+            }
+        }
+
+        if (area / cells >= minFraction) sizes.push(area / cells);
+    }
+
+    sizes.sort((a, b) => b - a);
+
+    return { count: sizes.length, sizes, total: total / cells };
+}

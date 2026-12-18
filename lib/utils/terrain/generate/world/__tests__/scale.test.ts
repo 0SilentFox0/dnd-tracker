@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { generateWorld, generateWorldDetail, randomWorldParams } from '@/lib/utils/terrain/generate/world';
+import { landmassStats } from '@/lib/utils/terrain/generate/world/metrics';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 
 const size = { w: 960, h: 640 };
@@ -82,5 +83,56 @@ describe('world generator scale', () => {
         expect(desert).toBeLessThanOrEqual(0.2);
         expect(Math.max(...runs.map((r) => r.mount))).toBeLessThan(0.3);
         expect(Math.max(...runs.map((r) => r.desert))).toBeLessThan(0.3);
+    });
+
+    describe('landmass shapes per scale over 10 seeds', () => {
+        const stats = (worldScale: number) =>
+            Array.from({ length: 10 }, (_, i) => {
+                const seed = (i + 1) * 7919;
+
+                return landmassStats(
+                    generateWorldDetail({ seed, size, style: 'color', params: randomWorldParams(seed), extra: { worldScale } }).masks
+                );
+            });
+
+        it('x1 has one main landmass of 35-55 %', () => {
+            for (const s of stats(1)) {
+                expect(s.sizes[0]).toBeGreaterThanOrEqual(0.35);
+                expect(s.sizes[0]).toBeLessThanOrEqual(0.55);
+                expect(s.sizes.slice(1).every((x) => x < 0.1)).toBe(true);
+            }
+        });
+
+        it('x2 has a 30-45 % continent plus islands', () => {
+            for (const s of stats(2)) {
+                expect(s.sizes[0]).toBeGreaterThanOrEqual(0.3);
+                expect(s.sizes[0]).toBeLessThanOrEqual(0.45);
+            }
+        });
+
+        it('x3 has big continents and 35-50 % land', () => {
+            for (const s of stats(3)) {
+                expect(s.sizes[0]).toBeGreaterThanOrEqual(0.2);
+                expect(s.total).toBeGreaterThanOrEqual(0.35);
+                expect(s.total).toBeLessThanOrEqual(0.5);
+            }
+        });
+
+        it('x4 has 3-5 continents of at least 5 % and 30-45 % land', () => {
+            const all = stats(4);
+
+            for (const s of all) {
+                expect(s.total).toBeGreaterThanOrEqual(0.3);
+                expect(s.total).toBeLessThanOrEqual(0.45);
+            }
+
+            const ok = all.filter((s) => {
+                const big = s.sizes.filter((x) => x >= 0.05).length;
+
+                return big >= 3 && big <= 5;
+            });
+
+            expect(ok.length).toBeGreaterThanOrEqual(8);
+        });
     });
 });

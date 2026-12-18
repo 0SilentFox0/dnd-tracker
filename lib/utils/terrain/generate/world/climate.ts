@@ -37,7 +37,7 @@ export function generateClimate(p: WorldParams, grid: Grid, heights: Float32Arra
 
             const n = fbm(noise, (gx / grid.w) * 5, (gy / grid.h) * 5, 3, 0.5);
 
-            moisture[i] = clamp(m * 0.85 + (n - 0.5) * 0.5 + 0.15 * (1 - lat * 1.5) + 0.1, 0, 1);
+            moisture[i] = clamp(m * 0.85 + (n - 0.5) * 0.5 + 0.15 * (1 - lat * 1.5) + 0.15, 0, 1);
             temperature[i] = clamp(1 - lat * 1.7 + (n - 0.5) * 0.15 - Math.max(0, h - SEA_LEVEL) * 0.9, 0, 1);
         }
     }
