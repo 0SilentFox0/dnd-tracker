@@ -172,6 +172,31 @@ export const WORLD_SYMBOLS = [
     'tree-dead',
 ] as const;
 
+export const WM_CATEGORIES = [
+    'wm-city',
+    'wm-town',
+    'wm-village',
+    'wm-castle',
+    'wm-ruins',
+    'wm-port',
+    'wm-temple',
+    'wm-tower',
+    'wm-compass',
+] as const;
+
+/** Painted-look replacements for schematic symbols; used only when the catalog carries the wm category. */
+export const PAINTED_SYMBOL_ALIAS: Readonly<Record<string, string>> = {
+    city: 'wm-city',
+    town: 'wm-town',
+    village: 'wm-village',
+    castle: 'wm-castle',
+    ruins: 'wm-ruins',
+    tower: 'wm-tower',
+};
+
+/** Painted-only symbols with no schematic counterpart (compass is decoration, not a placeable symbol). */
+export const PAINTED_EXTRA_SYMBOLS = ['wm-port', 'wm-temple'] as const;
+
 export const BAKE_TIME = 6;
 
 export const ANIM_MASK_MAX_PX = 512;

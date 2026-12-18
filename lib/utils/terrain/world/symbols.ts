@@ -1,8 +1,14 @@
 import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
-import { SEA_STAMP_CATEGORIES, WORLD_SYMBOLS, worldSlot } from '@/lib/constants/terrain/world-channels';
+import {
+    PAINTED_EXTRA_SYMBOLS,
+    PAINTED_SYMBOL_ALIAS,
+    SEA_STAMP_CATEGORIES,
+    WORLD_SYMBOLS,
+    worldSlot,
+} from '@/lib/constants/terrain/world-channels';
 import { mulberry32, randInt } from '@/lib/utils/common/rng';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainScene, TerrainStamp, TerrainStyle } from '@/types/terrain';
+import type { StampLook, TerrainScene, TerrainStamp, TerrainStyle } from '@/types/terrain';
 
 export type SymbolKind = 'land' | 'sea';
 
@@ -28,7 +34,23 @@ export function rawLandAt(set: MaskSet, sceneSize: { w: number; h: number }, p: 
 const available = (style: TerrainStyle, ids: readonly string[]) =>
     ids.filter((id) => stampVariants(style, id).length > 0 && STAMP_CATALOG[style][id]);
 
-export const landSymbols = (style: TerrainStyle) => available(style, WORLD_SYMBOLS);
+const inCatalog = (style: TerrainStyle, id: string) => available(style, [id]).length > 0;
+
+/** Painted look swaps a symbol for its atlas `wm-*` twin when the catalog has it; the schematic look never does. */
+export const symbolFor = (style: TerrainStyle, id: string, look: StampLook = 'painted'): string => {
+    const alias = PAINTED_SYMBOL_ALIAS[id];
+
+    return look === 'painted' && alias && inCatalog(style, alias) ? alias : id;
+};
+
+export function landSymbols(style: TerrainStyle, look: StampLook = 'painted'): string[] {
+    const base = available(
+        style,
+        WORLD_SYMBOLS.map((id) => symbolFor(style, id, look)),
+    );
+
+    return look === 'painted' ? [...base, ...available(style, PAINTED_EXTRA_SYMBOLS)] : base;
+}
 
 export const seaSymbols = (style: TerrainStyle) => available(style, SEA_STAMP_CATEGORIES);
 

@@ -4,6 +4,7 @@ import { classifyLand } from '@/lib/utils/terrain/generate/world/biomes';
 import { type Grid, SEA_LEVEL } from '@/lib/utils/terrain/generate/world/heightmap';
 import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
 import { scatterStamps } from '@/lib/utils/terrain/stamps';
+import { symbolFor } from '@/lib/utils/terrain/world/symbols';
 import type { TerrainStamp, TerrainStyle } from '@/types/terrain';
 
 export const WORLD_STAMP_TYPES = ['volcano'] as const;
@@ -55,7 +56,7 @@ export function placeWorldStamps(input: Input): TerrainStamp[] {
 
             if (biome !== 'volcanic' || rnd() > 0.25) continue;
 
-            const type = 'volcano';
+            const type = symbolFor(style, 'volcano');
 
             const x = (jx + 0.5) * sx;
 
