@@ -22,6 +22,10 @@ const COAST_AMPLITUDE = 0.03;
 
 const LAKE_MIN_DEPTH = 0.03;
 
+const HILLS_GAIN = 0.8;
+
+const HILLS_MOUNT_CUTOFF = 200;
+
 export interface WorldDetail {
     scene: TerrainScene;
     masks: MaskSet;
@@ -199,6 +203,12 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
             write(px, 'blizzard', Math.round(snow * smooth(0.4, 0.6, fbm(blizzardNoise, u * 5 + 9, v * 5, 3, 0.5))));
 
             write(px, 'forest', Math.round(read(px, 'forest') * (1 - read(px, 'mount') / 255)));
+
+            const mountNow = read(px, 'mount');
+
+            if (mountNow <= HILLS_MOUNT_CUTOFF) {
+                write(px, 'hills', Math.round(255 * smooth(SEA_LEVEL + 0.04, SEA_LEVEL + 0.12, h) * (1 - mountNow / 255) * HILLS_GAIN));
+            }
         }
     }
 
