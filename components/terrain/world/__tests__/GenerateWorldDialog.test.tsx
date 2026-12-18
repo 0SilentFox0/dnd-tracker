@@ -60,6 +60,6 @@ describe('GenerateWorldDialog', () => {
 
         fireEvent.submit(form);
 
-        expect(onAccept).toHaveBeenCalledWith({ seed: 11, style: 'color' });
+        expect(onAccept).toHaveBeenCalledWith({ seed: 11, style: 'color', extra: { worldScale: 3 } });
     });
 });

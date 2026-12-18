@@ -1,4 +1,4 @@
-import { WORLD_CHANNELS, type WorldChannel,worldSlot } from '@/lib/constants/terrain/world-channels';
+import { WORLD_CHANNELS, WORLD_SCALES, type WorldChannel, type WorldScale, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { classifyLand } from '@/lib/utils/terrain/generate/world/biomes';
@@ -35,6 +35,7 @@ interface Args {
     size: { w: number; h: number };
     style: TerrainStyle;
     params?: WorldParams;
+    extra?: Record<string, unknown>;
 }
 
 const smooth = (a: number, b: number, x: number) => {
@@ -66,8 +67,16 @@ function sampler(data: Float32Array, grid: Grid) {
     };
 }
 
-export function generateWorldDetail({ seed, size, style, params }: Args): WorldDetail {
+function worldScaleFrom(extra: Args['extra']): WorldScale {
+    const s = Number(extra?.worldScale);
+
+    return (WORLD_SCALES as readonly number[]).includes(s) ? (s as WorldScale) : 1;
+}
+
+export function generateWorldDetail({ seed, size, style, params, extra }: Args): WorldDetail {
     const p = params ?? randomWorldParams(seed);
+
+    const worldScale = worldScaleFrom(extra);
 
     const k = Math.max(size.w, size.h);
 
@@ -75,13 +84,13 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
 
     const masks = worldMaskSet(size);
 
-    const { heights, volcano } = generateHeights(p, grid, seed);
+    const { heights, volcano } = generateHeights(p, grid, seed, worldScale);
 
     const { temperature, moisture } = generateClimate(p, grid, heights, seed);
 
     const hydrology = priorityFlood(heights, grid);
 
-    const rivers = traceRivers(hydrology, heights, moisture, grid, p.rivers, mulberry32(seed + 55));
+    const rivers = traceRivers(hydrology, heights, moisture, grid, Math.min(120, p.rivers * worldScale), mulberry32(seed + 55));
 
     const hAt = sampler(heights, grid);
 
@@ -123,9 +132,9 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
 
             const px = y * masks.w + x;
 
-            const h = hAt(u, v) + (fbm(fine, u * 60, v * 60, 2, 0.5) - 0.5) * FINE_AMPLITUDE * 2;
+            const h = hAt(u, v) + (fbm(fine, u * 60 * worldScale, v * 60 * worldScale, 2, 0.5) - 0.5) * FINE_AMPLITUDE * 2;
 
-            const hCoast = h + (fbm(coastNoise, u * 220, v * 220, 3, 0.55) - 0.5) * COAST_AMPLITUDE * 2;
+            const hCoast = h + (fbm(coastNoise, u * 220 * worldScale, v * 220 * worldScale, 3, 0.55) - 0.5) * COAST_AMPLITUDE * 2;
 
             if (hCoast <= SEA_LEVEL || lakeAt(u, v) > 0.008) continue;
 
@@ -170,7 +179,7 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
                     break;
             }
 
-            const ridge = 1 - Math.abs(fbm(ridgeNoise, u * 7 + 40, v * 7 + 11, 4, 0.5) - 0.5) * 2;
+            const ridge = 1 - Math.abs(fbm(ridgeNoise, u * 7 * worldScale + 40, v * 7 * worldScale + 11, 4, 0.5) - 0.5) * 2;
 
             const ridgeMount = 255 * smooth(SEA_LEVEL + 0.08, SEA_LEVEL + 0.18, h) * smooth(0.62, 0.8, ridge);
 
@@ -220,6 +229,8 @@ export function generateWorldDetail({ seed, size, style, params }: Args): WorldD
     }
 
     const scene = emptyWorldScene(size, style, seed);
+
+    if (worldScale > 1) scene.worldScale = worldScale;
 
     scene.paths = paths;
     scene.stamps = placeWorldStamps({

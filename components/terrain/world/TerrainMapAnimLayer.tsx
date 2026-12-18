@@ -16,12 +16,12 @@ export function TerrainMapAnimLayer({ animUrl, width, height }: Props) {
 
     if (!animUrl || !mask) return null;
 
-    if (mask.format === 'legacy') return <AnimatedWaterLayer animUrl={animUrl} width={width} height={height} />;
+    if (mask.format.kind === 'legacy') return <AnimatedWaterLayer animUrl={animUrl} width={width} height={height} />;
 
     return (
         <WorldAnimLayer
             mask={mask}
-            style={mask.format === 'world-ink' ? 'ink' : 'color'}
+            style={mask.format.style}
             width={width}
             height={height}
         />

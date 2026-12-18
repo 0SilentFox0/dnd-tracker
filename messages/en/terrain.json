@@ -306,6 +306,13 @@
       "size": "Size",
       "density": "Density",
       "erase": "Erase"
+    },
+    "scale": {
+      "label": "Scale",
+      "1": "Region",
+      "2": "Country",
+      "3": "Continent",
+      "4": "World"
     }
   },
   "location": {

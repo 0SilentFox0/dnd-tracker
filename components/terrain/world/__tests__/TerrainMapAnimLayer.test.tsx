@@ -19,7 +19,13 @@ import { TerrainMapAnimLayer } from '../TerrainMapAnimLayer';
 
 import { BAKE_TIME } from '@/lib/constants/terrain/world-channels';
 
-const maskOf = (format: string) => ({ format, rgba: new Uint8ClampedArray(4), w: 1, h: 1 });
+const FORMATS = {
+    'world-color': { kind: 'world', style: 'color', worldScale: 1 },
+    'world-ink': { kind: 'world', style: 'ink', worldScale: 3 },
+    legacy: { kind: 'legacy', style: 'color', worldScale: 1 },
+} as const;
+
+const maskOf = (format: keyof typeof FORMATS) => ({ format: FORMATS[format], rgba: new Uint8ClampedArray(4), w: 1, h: 1 });
 
 const renderer = () => ({ resize: vi.fn(), frame: vi.fn(), dispose: vi.fn() });
 
@@ -38,13 +44,14 @@ describe('TerrainMapAnimLayer', () => {
         expect(container.firstChild).toBeNull();
     });
 
-    it.each(['world-color', 'world-ink'])('renders the world layer for %s', (format) => {
+    it.each(['world-color', 'world-ink'] as const)('renders the world layer for %s', (format) => {
         mocks.mask.mockReturnValue(maskOf(format));
 
         const { container } = render(<TerrainMapAnimLayer animUrl="u" width={100} height={50} />);
 
         expect(container.querySelector('[data-terrain-world-anim]')).not.toBeNull();
         expect(mocks.create.mock.calls[0][1].style).toBe(format === 'world-ink' ? 'ink' : 'color');
+        expect(mocks.create.mock.calls[0][1].worldScale).toBe(format === 'world-ink' ? 3 : 1);
     });
 
     it('keeps the legacy water layer for legacy masks', () => {

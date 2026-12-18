@@ -1,4 +1,4 @@
-import { gaussBlur, maskSigma, readChannel } from './blur';
+import { gaussBlur, landSigma, maskSigma, readChannel } from './blur';
 
 import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
 import { clamp } from '@/lib/utils/common/clamp';
@@ -25,12 +25,13 @@ export function scatterAutoStamps(
     size: { w: number; h: number },
     seed: number,
     style: TerrainStyle,
+    worldScale = 1,
 ): AutoStamp[] {
     const { w, h } = set;
 
-    const rs = refScale(size);
+    const rs = refScale(size, worldScale);
 
-    const land = gaussBlur(readChannel(set, 'land'), w, h, maskSigma(WORLD_BLUR.land[1], set));
+    const land = gaussBlur(readChannel(set, 'land'), w, h, landSigma(WORLD_BLUR.land[1], set, worldScale));
 
     const snow = gaussBlur(readChannel(set, 'snow'), w, h, maskSigma(WORLD_BLUR.snow, set));
 

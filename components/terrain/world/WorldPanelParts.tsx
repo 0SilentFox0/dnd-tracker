@@ -22,7 +22,7 @@ export function SizeSlider({ state, onChange, sceneSize }: PanelProps) {
 
     const id = useId();
 
-    const k = refScale(sceneSize);
+    const k = refScale(sceneSize, state.worldScale);
 
     return (
         <div className="flex flex-col gap-1">

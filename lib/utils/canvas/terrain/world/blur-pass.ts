@@ -1,7 +1,7 @@
 import { WORLD_BLUR, type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
 import { BLUR_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
-import { blurPlan, maskSigma } from '@/lib/utils/terrain/world/blur';
+import { blurPlan, landSigma, maskSigma } from '@/lib/utils/terrain/world/blur';
 
 export interface BlurTargets {
     fields: WebGLTexture;
@@ -42,7 +42,7 @@ export const BLUR_JOBS: readonly BlurJob[] = [
 const TARGET_KEYS: (keyof BlurTargets)[] = ['fields', 'biomeA', 'biomeB', 'fx', 'water'];
 
 export interface BlurPass {
-    run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }): BlurTargets;
+    run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }, worldScale?: number): BlurTargets;
     dispose(): void;
 }
 
@@ -114,7 +114,7 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    function run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }): BlurTargets {
+    function run(maskTex: WebGLTexture[], maskSize: { w: number; h: number }, worldScale = 1): BlurTargets {
         const out = ensureTargets(maskSize);
 
         const prevFbo = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
@@ -141,7 +141,11 @@ export function createBlurPass(gl: WebGL2RenderingContext, triVao: WebGLVertexAr
 
             if (!src) continue;
 
-            const plan = blurPlan(maskSigma(job.protoSigma, maskSize));
+            const plan = blurPlan(
+                job.channel === 'land'
+                    ? landSigma(job.protoSigma, maskSize, worldScale)
+                    : maskSigma(job.protoSigma, maskSize),
+            );
 
             const hw = Math.max(1, Math.ceil(maskSize.w / plan.down));
 

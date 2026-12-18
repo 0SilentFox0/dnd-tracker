@@ -37,7 +37,13 @@ export function WorldAnimLayer({ mask, style, width, height }: Props) {
 
         if (!canvas) return;
 
-        const renderer = createWorldAnimRenderer(canvas, { rgba: mask.rgba, w: mask.w, h: mask.h, style });
+        const renderer = createWorldAnimRenderer(canvas, {
+            rgba: mask.rgba,
+            w: mask.w,
+            h: mask.h,
+            style,
+            worldScale: mask.format.worldScale,
+        });
 
         if (!renderer) {
             // no webgl2: the baked image stays (deferred to keep setState out of the effect body)

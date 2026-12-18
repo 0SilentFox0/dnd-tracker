@@ -8,12 +8,15 @@ import {
     refScale,
     type WaterChannel,
     type WorldFxChannel,
+    type WorldScale,
 } from '@/lib/constants/terrain/world-channels';
 import { clamp } from '@/lib/utils/common/clamp';
 
 export interface WorldToolsState {
     /** Radius in scene units, shared by every world brush. */
     size: number;
+    /** Mirrors the scene's scale; `size` is clamped to the range of ref-px at this scale. */
+    worldScale: WorldScale;
     density: number;
     shape: 'land' | 'sea';
     /** `grass` erases every ground channel back to the base. */
@@ -31,10 +34,9 @@ export interface WorldToolsState {
 export const WORLD_BRUSH_REF_RADIUS = { min: 3, max: 80, initial: 30 } as const;
 
 export function useWorldTools(sceneSize: { w: number; h: number }) {
-    const k = refScale(sceneSize);
-
     const [state, setState] = useState<WorldToolsState>(() => ({
-        size: WORLD_BRUSH_REF_RADIUS.initial / k,
+        size: WORLD_BRUSH_REF_RADIUS.initial / refScale(sceneSize),
+        worldScale: 1,
         density: 0.7,
         shape: 'land',
         ground: 'desert',
@@ -55,13 +57,15 @@ export function useWorldTools(sceneSize: { w: number; h: number }) {
         (patch: Partial<WorldToolsState>) => {
             const next = { ...ref.current, ...patch };
 
+            const k = refScale(sceneSize, next.worldScale);
+
             next.size = clamp(next.size, WORLD_BRUSH_REF_RADIUS.min / k, WORLD_BRUSH_REF_RADIUS.max / k);
             next.density = clamp(next.density, 0.05, 1);
 
             ref.current = next;
             setState(next);
         },
-        [k]
+        [sceneSize]
     );
 
     return { state, set, ref };

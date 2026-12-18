@@ -8,6 +8,7 @@ import { terrainKeys } from './keys';
 
 import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
 import { createWorldMap, discardWorldMapUpload, uploadWorldMapImage } from '@/lib/api/world';
+import { DEFAULT_NEW_WORLD_SCALE } from '@/lib/constants/terrain/world-channels';
 import { useConfirm } from '@/lib/hooks/common';
 import { worldKeys } from '@/lib/hooks/world';
 import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
@@ -97,7 +98,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
     const blank = (): Session['scene'] =>
         mode === 'world'
-            ? emptyWorldScene(size, 'color', randomSeed())
+            ? { ...emptyWorldScene(size, 'color', randomSeed()), worldScale: DEFAULT_NEW_WORLD_SCALE }
             : emptyScene(mode, size, 'color', randomSeed(), 'grass');
 
     const confirmReplace = (description: string) =>

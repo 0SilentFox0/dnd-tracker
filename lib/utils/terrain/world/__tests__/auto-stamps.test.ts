@@ -27,6 +27,19 @@ const forested = () => {
     return set;
 };
 
+describe('scatterAutoStamps world scale', () => {
+    it('places about scale squared more stamps for the same masks and scene', () => {
+        const base = scatterAutoStamps(forested(), size, 1, 'color', 1).length;
+
+        for (const scale of [2, 3] as const) {
+            const n = scatterAutoStamps(forested(), size, 1, 'color', scale).length;
+
+            expect(n / base).toBeGreaterThan(scale * scale * 0.9);
+            expect(n / base).toBeLessThan(scale * scale * 1.1);
+        }
+    });
+});
+
 describe('scatterAutoStamps', () => {
     it('returns nothing for empty masks', () => {
         expect(scatterAutoStamps(createMaskSet(768, 512, 3), size, 1, 'color')).toEqual([]);

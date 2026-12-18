@@ -103,8 +103,12 @@ export interface PathWidthRange {
     initial: number;
 }
 
-export function pathWidthRange(kind: 'river' | 'road', size: { w: number; h: number }): PathWidthRange {
-    const long = Math.max(size.w, size.h, 1);
+export function pathWidthRange(
+    kind: 'river' | 'road',
+    size: { w: number; h: number },
+    worldScale = 1,
+): PathWidthRange {
+    const long = Math.max(size.w, size.h, 1) / worldScale;
 
     return kind === 'river'
         ? { min: long / 600, max: long / 80, initial: long / 220 }

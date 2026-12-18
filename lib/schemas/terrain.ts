@@ -99,6 +99,7 @@ export const terrainSceneSchema = z
         size: z.object({ w: edge, h: edge }),
         style: z.enum(['color', 'ink']),
         seed: z.number().int(),
+        worldScale: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
         base: materialId,
         materials: z.array(materialId).max(TERRAIN_LIMITS.materials),
         masks: z.array(z.string().min(1).max(2000)).max(TERRAIN_LIMITS.masks),
@@ -140,6 +141,14 @@ export const terrainSceneSchema = z
                 code: 'custom',
                 path: ['battle'],
                 message: 'battle only allowed in battle mode',
+            });
+        }
+
+        if (scene.worldScale !== undefined && scene.mode !== 'world') {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['worldScale'],
+                message: 'worldScale only allowed in world mode',
             });
         }
     });

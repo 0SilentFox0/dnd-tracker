@@ -1,14 +1,23 @@
-import { gaussBlur, maskSigma, readChannel } from './blur';
+import { gaussBlur, landSigma, readChannel } from './blur';
 
-import { ANIM_MASK_MAX_PX, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
+import { ANIM_MASK_MAX_PX, WORLD_BLUR, type WorldScale } from '@/lib/constants/terrain/world-channels';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainStyle } from '@/types/terrain';
 
-export const WORLD_ANIM_FORMAT = { color: 200, ink: 100, legacy: 255 } as const;
+const FORMAT_BASE = { color: 200, ink: 100 } as const;
+
+export const WORLD_ANIM_FORMAT = { ...FORMAT_BASE, legacy: 255 } as const;
+
+export interface AnimFormat {
+    kind: 'world' | 'legacy';
+    style: TerrainStyle;
+    worldScale: WorldScale;
+}
 
 export function worldAnimMaskPixels(
     set: MaskSet,
     style: TerrainStyle,
+    worldScale: WorldScale = 1,
 ): { w: number; h: number; rgba: Uint8ClampedArray } {
     const scale = Math.min(1, ANIM_MASK_MAX_PX / Math.max(set.w, set.h));
 
@@ -20,7 +29,7 @@ export function worldAnimMaskPixels(
         readChannel(set, 'land'),
         set.w,
         set.h,
-        maskSigma(WORLD_BLUR.land[1], set),
+        landSigma(WORLD_BLUR.land[1], set, worldScale),
     );
 
     const blizzard = readChannel(set, 'blizzard');
@@ -40,17 +49,21 @@ export function worldAnimMaskPixels(
             rgba[o] = Math.round(land[si] * 255);
             rgba[o + 1] = Math.round(blizzard[si] * 255);
             rgba[o + 2] = Math.round(hell[si] * 255);
-            rgba[o + 3] = WORLD_ANIM_FORMAT[style];
+            rgba[o + 3] = FORMAT_BASE[style] + worldScale - 1;
         }
     }
 
     return { w, h, rgba };
 }
 
-export function animFormatOf(rgba: Uint8ClampedArray): 'world-color' | 'world-ink' | 'legacy' {
-    if (rgba[3] === WORLD_ANIM_FORMAT.color) {
-        return 'world-color';
+export function animFormatOf(rgba: Uint8ClampedArray): AnimFormat {
+    const a = rgba[3];
+
+    for (const style of ['color', 'ink'] as const) {
+        const s = a - FORMAT_BASE[style];
+
+        if (s >= 0 && s <= 3) return { kind: 'world', style, worldScale: (s + 1) as WorldScale };
     }
 
-    return rgba[3] === WORLD_ANIM_FORMAT.ink ? 'world-ink' : 'legacy';
+    return { kind: 'legacy', style: 'color', worldScale: 1 };
 }

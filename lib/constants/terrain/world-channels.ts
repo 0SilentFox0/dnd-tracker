@@ -34,8 +34,24 @@ export const WORLD_REF_EDGE = 1536;
 
 export const PROTO_MASK_EDGE = 768;
 
-export const refScale = (size: { w: number; h: number }) =>
-    WORLD_REF_EDGE / Math.max(size.w, size.h, 1);
+export const WORLD_SCALES = [1, 2, 3, 4] as const;
+
+export type WorldScale = (typeof WORLD_SCALES)[number];
+
+export const DEFAULT_NEW_WORLD_SCALE: WorldScale = 3;
+
+export const worldScaleOf = (scene: { worldScale?: number }): WorldScale =>
+    (WORLD_SCALES as readonly number[]).includes(scene.worldScale ?? 1) ? ((scene.worldScale ?? 1) as WorldScale) : 1;
+
+/** Ref-px per scene unit; the reference edge grows with the scale so symbols and detail shrink relative to the map. */
+export const refScale = (size: { w: number; h: number }, worldScale: number = 1) =>
+    (WORLD_REF_EDGE * worldScale) / Math.max(size.w, size.h, 1);
+
+export const refScaleOf = (scene: { size: { w: number; h: number }; worldScale?: number }) =>
+    refScale(scene.size, worldScaleOf(scene));
+
+/** Land blur is kept fine-grained at high scales: the mask resolution does not grow with the world. */
+export const LAND_BLUR_MIN_SIGMA = 0.75;
 
 export const GROUND_CHANNELS = ['desert', 'snow', 'swamp', 'jungle', 'savanna', 'volcanic'] as const;
 

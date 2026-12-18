@@ -1,4 +1,5 @@
 import {
+    LAND_BLUR_MIN_SIGMA,
     PROTO_MASK_EDGE,
     type WorldChannel,
     worldSlot,
@@ -104,6 +105,10 @@ export function gaussBlur(src: Float32Array, w: number, h: number, sigma: number
 
 export const maskSigma = (protoSigma: number, set: { w: number; h: number }) =>
     (protoSigma * Math.max(set.w, set.h)) / PROTO_MASK_EDGE;
+
+/** Land sigma at a world scale: divided by sqrt(scale) so the coast keeps its detail, floored at LAND_BLUR_MIN_SIGMA mask px. */
+export const landSigma = (protoSigma: number, set: { w: number; h: number }, worldScale = 1) =>
+    Math.max(LAND_BLUR_MIN_SIGMA, maskSigma(protoSigma, set) / Math.sqrt(worldScale));
 
 const MAX_TAPS_RADIUS = 25;
 

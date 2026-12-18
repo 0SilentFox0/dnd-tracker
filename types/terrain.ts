@@ -74,6 +74,8 @@ export interface TerrainScene {
     size: { w: number; h: number };
     style: TerrainStyle;
     seed: number;
+    /** World mode only; absent = 1 (region). */
+    worldScale?: 1 | 2 | 3 | 4;
     base: MaterialId;
     materials: MaterialId[];
     masks: string[];

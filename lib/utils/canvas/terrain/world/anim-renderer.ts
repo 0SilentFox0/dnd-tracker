@@ -50,7 +50,7 @@ export interface WorldAnimRenderer {
 
 export function createWorldAnimRenderer(
     canvas: HTMLCanvasElement,
-    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle },
+    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number },
 ): WorldAnimRenderer | null {
     const gl = getGl2(canvas);
 
@@ -100,7 +100,7 @@ export function createWorldAnimRenderer(
             canvas.height = size.h;
         },
         frame(time) {
-            const rs = refScale(size);
+            const rs = refScale(size, mask.worldScale ?? 1);
 
             gl.viewport(0, 0, size.w, size.h);
             gl.clearColor(0, 0, 0, 0);

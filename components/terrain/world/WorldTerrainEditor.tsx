@@ -46,10 +46,10 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog,
                       createWorldFxTool(world.ref),
                   ]
                 : []),
-            createPathTool({ kind: 'river', width: (size) => widthOf('river', size), draft }),
+            createPathTool({ kind: 'river', width: (size, scale) => widthOf('river', size, scale), draft }),
             createPathTool({
                 kind: 'road',
-                width: (size) => widthOf('road', size),
+                width: (size, scale) => widthOf('road', size, scale),
                 draft,
                 style: getRoadStyle,
             }),

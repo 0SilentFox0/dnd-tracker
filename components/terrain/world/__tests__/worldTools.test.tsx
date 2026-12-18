@@ -14,6 +14,7 @@ const SIZE = { w: 1536, h: 1536 };
 
 const baseState = (patch: Partial<WorldToolsState> = {}): WorldToolsState => ({
     size: 60,
+    worldScale: 1,
     density: 1,
     shape: 'land',
     ground: 'desert',

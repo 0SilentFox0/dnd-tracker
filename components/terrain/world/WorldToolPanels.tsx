@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import {
     CloudSnow,
@@ -20,7 +21,15 @@ import { ChannelTiles, DensitySlider, EraseSwitch, type PanelProps, SizeSlider }
 import { WorldLandStampPanel, WorldSeaStampPanel } from './WorldStampPanel';
 
 import { HudChipTabs } from '@/components/hud/page';
-import { GROUND_CHANNELS, WATER_CHANNELS, WORLD_FX_CHANNELS } from '@/lib/constants/terrain/world-channels';
+import { SelectField } from '@/components/ui/select-field';
+import {
+    GROUND_CHANNELS,
+    WATER_CHANNELS,
+    WORLD_FX_CHANNELS,
+    WORLD_SCALES,
+    type WorldScale,
+    worldScaleOf,
+} from '@/lib/constants/terrain/world-channels';
 import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import type { TerrainStyle } from '@/types/terrain';
 
@@ -50,6 +59,12 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
     const props: PanelProps = { ...base, sceneSize: api.scene.size };
 
     const style = api.scene.style;
+
+    const scale = worldScaleOf(api.scene);
+
+    useEffect(() => {
+        if (state.worldScale !== scale) onChange({ worldScale: scale });
+    }, [scale, state.worldScale, onChange]);
 
     const tool = (() => {
         switch (api.tool) {
@@ -140,6 +155,12 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                     active: style === key,
                     onSelect: () => api.updateScene({ style: key }),
                 }))}
+            />
+            <SelectField
+                aria-label={t('scale.label')}
+                value={String(scale)}
+                onValueChange={(v) => api.updateScene({ worldScale: Number(v) as WorldScale })}
+                options={WORLD_SCALES.map((value) => ({ value: String(value), label: t(`scale.${value}`) }))}
             />
             {tool}
         </div>

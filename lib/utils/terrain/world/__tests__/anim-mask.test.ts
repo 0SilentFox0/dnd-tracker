@@ -30,10 +30,27 @@ describe('worldAnimMaskPixels', () => {
     });
 
     it('recognises the format marker', () => {
-        expect(animFormatOf(Uint8ClampedArray.from([0, 0, 0, 200]))).toBe('world-color');
-        expect(animFormatOf(Uint8ClampedArray.from([0, 0, 0, 100]))).toBe('world-ink');
-        expect(animFormatOf(Uint8ClampedArray.from([0, 0, 0, 255]))).toBe('legacy');
-        expect(animFormatOf(Uint8ClampedArray.from([0, 0, 0, 0]))).toBe('legacy');
+        const of = (a: number) => animFormatOf(Uint8ClampedArray.from([0, 0, 0, a]));
+
+        expect(of(200)).toEqual({ kind: 'world', style: 'color', worldScale: 1 });
+        expect(of(100)).toEqual({ kind: 'world', style: 'ink', worldScale: 1 });
+        expect(of(255).kind).toBe('legacy');
+        expect(of(0).kind).toBe('legacy');
+        expect(of(204).kind).toBe('legacy');
+        expect(of(104).kind).toBe('legacy');
+    });
+
+    it('round-trips the world scale through the marker', () => {
+        for (const style of ['color', 'ink'] as const) {
+            for (const worldScale of [1, 2, 3, 4] as const) {
+                const { rgba } = worldAnimMaskPixels(createMaskSet(64, 64, 3), style, worldScale);
+
+                expect(animFormatOf(rgba)).toEqual({ kind: 'world', style, worldScale });
+            }
+        }
+
+        expect(worldAnimMaskPixels(createMaskSet(64, 64, 3), 'color', 3).rgba[3]).toBe(202);
+        expect(worldAnimMaskPixels(createMaskSet(64, 64, 3), 'ink', 4).rgba[3]).toBe(103);
     });
 
     it('works on small masks', () => {

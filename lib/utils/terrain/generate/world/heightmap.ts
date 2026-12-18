@@ -75,7 +75,7 @@ interface Blob {
     ry: number;
 }
 
-function blobs(p: WorldParams, rnd: Rng): Blob[] {
+function blobs(p: WorldParams, rnd: Rng, scale: number): Blob[] {
     const reach = 0.7 + p.landFraction * 1.1;
 
     const place = (n: number, r: number, spread: number): Blob[] =>
@@ -86,16 +86,26 @@ function blobs(p: WorldParams, rnd: Rng): Blob[] {
             ry: r * (0.7 + rnd() * 0.6),
         }));
 
-    switch (p.relief) {
-        case 'islands':
-            return place(p.continents * 7, 0.07 * reach, 0.8);
-        case 'pangea':
-            return place(3, 0.2 * reach, 0.25);
-        case 'rift':
-            return place(p.continents + 1, 0.2 * reach, 0.7);
-        default:
-            return place(p.continents, (0.3 / Math.sqrt(p.continents)) * reach, 0.7);
-    }
+    // Same land area at every scale, split into `scale` times more, smaller landmasses.
+    const shrink = 1 / Math.sqrt(scale);
+
+    const main = (() => {
+        switch (p.relief) {
+            case 'islands':
+                return place(p.continents * 7 * scale, 0.07 * reach * shrink, 0.8);
+            case 'pangea':
+                return place(3 * scale, 0.2 * reach * shrink, 0.25 + 0.1 * (scale - 1));
+            case 'rift':
+                return place((p.continents + 1) * scale, 0.2 * reach * shrink, 0.7);
+            default:
+                return place(p.continents * scale, (0.3 / Math.sqrt(p.continents * scale)) * reach, 0.7);
+        }
+    })();
+
+    // Archipelagos around the main landmasses; no rng is drawn at scale 1.
+    const islets = place(scale > 1 ? 6 * (scale - 1) : 0, 0.035 * reach, 0.9);
+
+    return [...main, ...islets];
 }
 
 export interface HeightResult {
@@ -103,7 +113,7 @@ export interface HeightResult {
     volcano: Float32Array;
 }
 
-export function generateHeights(p: WorldParams, grid: Grid, seed: number): HeightResult {
+export function generateHeights(p: WorldParams, grid: Grid, seed: number, worldScale = 1): HeightResult {
     const rnd = mulberry32(seed);
 
     const noise = valueNoise(seed);
@@ -116,7 +126,7 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number): Heigh
 
     const edgeNoise = valueNoise(seed + 404);
 
-    const list = blobs(p, rnd);
+    const list = blobs(p, rnd, worldScale);
 
     const aspect = grid.w / grid.h;
 
@@ -125,8 +135,14 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number): Heigh
     const riftOff = (rnd() - 0.5) * 0.3;
 
     const volcanoes = p.volcanoes
-        ? Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => ({ x: 0.2 + rnd() * 0.6, y: 0.2 + rnd() * 0.6, r: 0.025 + rnd() * 0.025 }))
+        ? Array.from({ length: (1 + Math.floor(rnd() * 3)) * worldScale }, () => ({
+              x: 0.2 + rnd() * 0.6,
+              y: 0.2 + rnd() * 0.6,
+              r: (0.025 + rnd() * 0.025) / Math.sqrt(worldScale),
+          }))
         : [];
+
+    const detail = 1 + (worldScale - 1) * 0.5;
 
     const heights = new Float32Array(grid.w * grid.h);
 
@@ -162,7 +178,7 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number): Heigh
                 c *= clamp(d / width, 0, 1);
             }
 
-            const base = fbm(noise, nx * 6, ny * 6, p.octaves, p.persistence);
+            const base = fbm(noise, nx * 6 * detail, ny * 6 * detail, p.octaves, p.persistence);
 
             const mount = 1 - Math.abs(2 * fbm(ridge, nx * 5, ny * 5, 4, 0.5) - 1);
 

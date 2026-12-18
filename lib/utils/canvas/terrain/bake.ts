@@ -1,5 +1,5 @@
 import { animKindOf, getMaterial } from '@/lib/constants/terrain';
-import { ANIM_MASK_MAX_PX } from '@/lib/constants/terrain/world-channels';
+import { ANIM_MASK_MAX_PX, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import { MAX_WORLD_MAP_BYTES, WORLD_MAP_UPLOAD_QUALITY } from '@/lib/constants/world';
 import { BAKE } from '@/lib/utils/battle/map-art/bake-size';
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
@@ -146,7 +146,7 @@ export function animMaskPixels(
 
 export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<Blob | null> {
     if (isWorldChannelScene(scene)) {
-        const world = worldAnimMaskPixels(set, scene.style);
+        const world = worldAnimMaskPixels(set, scene.style, worldScaleOf(scene));
 
         return encodeMaskPng(world.rgba, world.w, world.h);
     }

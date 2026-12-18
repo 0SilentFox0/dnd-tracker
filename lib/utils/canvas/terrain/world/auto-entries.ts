@@ -11,8 +11,9 @@ export function autoStampEntries(
     stamps: AutoStamp[],
     size: { w: number; h: number },
     style: TerrainStyle,
+    worldScale = 1,
 ): AutoStampEntry[] {
-    const rs = refScale(size);
+    const rs = refScale(size, worldScale);
 
     return stamps.map((a) => {
         const proto = spriteProtoSize(style, a.kind);

@@ -1,4 +1,4 @@
-import { refScale,WORLD_REF_EDGE, WORLD_TEXTURES } from '@/lib/constants/terrain/world-channels';
+import { refScaleOf, WORLD_REF_EDGE, WORLD_TEXTURES, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import {
     bindUnit,
     createProgram,
@@ -88,7 +88,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         if (a.maskTex.length === 0 || a.maskSize.w < 1 || a.maskSize.h < 1) return false;
 
         if (dirty || !targets) {
-            targets = blur.run(a.maskTex, a.maskSize);
+            targets = blur.run(a.maskTex, a.maskSize, worldScaleOf(a.scene));
             dirty = false;
         }
 
@@ -98,7 +98,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
     function common(prog: Program, a: WorldDrawArgs): void {
         const u = prog.uniform.bind(prog);
 
-        const rs = refScale(a.scene.size);
+        const rs = refScaleOf(a.scene);
 
         gl.viewport(0, 0, a.w, a.h);
         gl.useProgram(prog.program);
@@ -131,7 +131,7 @@ export function createWorldPass(gl: WebGL2RenderingContext, triVao: WebGLVertexA
         gl.uniform1f(baseProg.uniform('uSeed'), a.scene.seed % 97);
         gl.uniform1f(
             baseProg.uniform('uPxScale'),
-            Math.max(1, (a.view.zoom * Math.max(a.scene.size.w, a.scene.size.h)) / WORLD_REF_EDGE),
+            Math.max(1, (a.view.zoom * Math.max(a.scene.size.w, a.scene.size.h)) / (WORLD_REF_EDGE * worldScaleOf(a.scene))),
         );
 
         TEXTURE_SAMPLERS.forEach(([name, file], i) => {
