@@ -25,10 +25,18 @@ void main(){
  o=vec4(acc/sum);
 }`;
 
-const NOISE = `
+export const GLSL_NOISE = `
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}`;
+
+// Declares no uniforms: the including shader must declare `uPxScale`.
+export const GLSL_RING = `
+float ring(float r,float t,float w){float d=abs(r-t)/max(fwidth(r),1e-4)/uPxScale;return 1.-smoothstep(w*.5,w*.5+1.,d);}`;
+
+export const GLSL_FLAKES = `
+float flakes(vec2 px,float t,float cell,float sp,float r){vec2 p=(px+vec2(t*95.,t*38.)*sp+vec2(sin(t*.7+px.y*.01)*10.,0.))/cell;vec2 c=floor(p),f=fract(p)-.5-(vec2(h(c),h(c+5.3))-.5)*.6;
+ return (1.-smoothstep(r*.4,r,length(f)))*step(.55,h(c+2.1));}`;
 
 const VIEW = `
 uniform vec2 uScene;
@@ -54,12 +62,12 @@ uniform sampler2D tSea;
 uniform sampler2D tRock;
 uniform sampler2D tBog;
 uniform float uSeed;
-uniform float uPxScale;${VIEW}${NOISE}
+uniform float uPxScale;${VIEW}${GLSL_NOISE}
 float field(vec2 uv,vec2 px){float a=texture(uFields,uv).r,b=texture(uFields,uv).g;
  return mix(a,b,.55)+(fbm(px/110.+uSeed)-.5)*.55+(fbm(px/23.+uSeed*1.7)-.5)*.16;}
 vec3 tex2(sampler2D t,vec2 px,float s){vec3 a=texture(t,px/s).rgb;vec3 b=texture(t,mat2(.8,-.6,.6,.8)*px/(s*.53)+.37).rgb;return mix(a,b,.45);}
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
-float ring(float r,float t,float w){float d=abs(r-t)/max(fwidth(r),1e-4)/uPxScale;return 1.-smoothstep(w*.5,w*.5+1.,d);}
+${GLSL_RING}
 void main(){
  vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;
  vec2 vUv=sp/uScene;
@@ -133,23 +141,16 @@ void main(){
  o=outside?vec4(0):vec4(col,1);
 }`;
 
-export const WORLD_FX_FS = `#version 300 es
-precision highp float;
-out vec4 o;
-uniform sampler2D uFx;${VIEW}${NOISE}
-float flakes(vec2 px,float t,float cell,float sp,float r){vec2 p=(px+vec2(t*95.,t*38.)*sp+vec2(sin(t*.7+px.y*.01)*10.,0.))/cell;vec2 c=floor(p),f=fract(p)-.5-(vec2(h(c),h(c+5.3))-.5)*.6;
- return (1.-smoothstep(r*.4,r,length(f)))*step(.55,h(c+2.1));}
-void main(){
- vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;
- vec2 vUv=sp/uScene;
- if(vUv.x<0.||vUv.y<0.||vUv.x>1.||vUv.y>1.){o=vec4(0);return;}
- vec2 px=vUv*uRes;float t=uTime;vec4 acc=vec4(0);
- float b=uAnim*smoothstep(.12,.55,texture(uFx,vUv).r+(fbm(px/70.+t*.05)-.5)*.35);
+// Blizzard (fxSample.r) and hell (fxSample.g) passes; the including shader defines fxSample and VIEW uniforms.
+export const GLSL_FX = `
+vec4 fxAccum(vec2 px,vec2 vUv,float t){
+ vec4 acc=vec4(0);
+ float b=uAnim*smoothstep(.12,.55,fxSample(vUv).r+(fbm(px/70.+t*.05)-.5)*.35);
  if(b>.001){mat2 R=mat2(.94,-.34,.34,.94);vec2 q=R*px;
   float haze=fbm(px/180.-vec2(t*.25,t*.1));float streak=smoothstep(.45,.8,fbm(vec2(q.x/160.-t*1.6,q.y/7.)));
   float fl=flakes(px,t,22.,1.,.13)+flakes(px,t,14.,.7,.16)*.8+flakes(px,t,36.,1.4,.1);
   float a=b*clamp(haze*.45+streak*.3+fl*.95,0.,1.);vec3 c=uStyle>.5?vec3(.97,.95,.9):vec3(.93,.97,1.);acc+=vec4(c*a,a);}
- float hm=uAnim*smoothstep(.12,.55,texture(uFx,vUv).g+(fbm(px/60.)-.5)*.35);
+ float hm=uAnim*smoothstep(.12,.55,fxSample(vUv).g+(fbm(px/60.)-.5)*.35);
  if(hm>.001){float fl=fbm(vec2(px.x/34.,px.y/48.+t*1.7))*fbm(vec2(px.x/90.,px.y/120.+t*.6))*2.;
   float fire=hm*smoothstep(.38,.75,fl+(hm-.5)*.35);
   vec3 fc=mix(vec3(.9,.18,.02),vec3(1.,.82,.3),smoothstep(.5,.9,fl));
@@ -158,6 +159,21 @@ void main(){
   vec4 s=vec4(vec3(.12,.08,.07)*smoothstep(.0,1.,smoke),smoke);acc=acc+s*(1.-acc.a);
   float fa=clamp(fire*.85+ember,0.,1.);vec3 col=mix(fc,vec3(1.,.7,.25),ember);acc=vec4(col*fa,fa)+acc*(1.-fa);
   float glow=hm*.18*(.8+.2*sin(t*3.));acc=vec4(vec3(1.,.35,.05)*glow,glow*.6)+acc*(1.-glow*.6);}
+ return acc;
+}`;
+
+export const WORLD_FX_FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uFx;${VIEW}${GLSL_NOISE}
+${GLSL_FLAKES}
+vec4 fxSample(vec2 uv){return texture(uFx,uv);}
+${GLSL_FX}
+void main(){
+ vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;
+ vec2 vUv=sp/uScene;
+ if(vUv.x<0.||vUv.y<0.||vUv.x>1.||vUv.y>1.){o=vec4(0);return;}
+ vec2 px=vUv*uRes;vec4 acc=fxAccum(px,vUv,uTime);
  float e=length((vUv-.5)*2.)/1.41421;
  float vg=uStyle>.5?smoothstep(.55,1.,e)*.45:smoothstep(.65,1.,e)*.35;
  vec3 vc=uStyle>.5?vec3(70.,40.,10.)/255.:vec3(0);

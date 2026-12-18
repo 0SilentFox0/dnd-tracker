@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+
+import { WORLD_ANIM_FS } from '../anim-renderer';
+import { WORLD_FS, WORLD_FX_FS } from '../shaders';
+
+describe('WORLD_ANIM_FS', () => {
+    it('carries waves, glints and the FX pass', () => {
+        expect(WORLD_ANIM_FS).toContain('ring(');
+        expect(WORLD_ANIM_FS).toContain('flakes(');
+        expect(WORLD_ANIM_FS).toContain('fxAccum(');
+    });
+
+    it('reads only the anim mask and has no vignette', () => {
+        expect(WORLD_ANIM_FS).not.toContain('tSea');
+        expect(WORLD_ANIM_FS).not.toContain('uFields');
+        expect(WORLD_ANIM_FS).not.toContain('1.41421');
+        expect(WORLD_ANIM_FS.match(/uniform sampler2D/g)).toHaveLength(1);
+    });
+
+    it('shares its GLSL helpers with the editor shaders', () => {
+        for (const fn of ['float fbm(', 'float ring(']) {
+            expect(WORLD_FS).toContain(fn);
+            expect(WORLD_ANIM_FS).toContain(fn);
+        }
+
+        expect(WORLD_FX_FS).toContain('vec4 fxAccum(');
+    });
+});

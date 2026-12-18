@@ -1,0 +1,132 @@
+import { refScale } from '@/lib/constants/terrain/world-channels';
+import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/terrain/gl';
+import { GLSL_FLAKES, GLSL_FX, GLSL_NOISE, GLSL_RING, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
+import type { TerrainStyle } from '@/types/terrain';
+
+// Mask: R = land blur, G = blizzard, B = hell. fxSample remaps it to the FX pass layout (r = blizzard, g = hell).
+export const WORLD_ANIM_FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uMask;
+uniform vec2 uRes;
+uniform vec2 uOut;
+uniform float uStyle;
+uniform float uTime;
+uniform float uAnim;
+uniform float uSeed;
+uniform float uPxScale;${GLSL_NOISE}${GLSL_RING}
+${GLSL_FLAKES}
+vec4 fxSample(vec2 uv){return texture(uMask,uv).gbaa;}
+${GLSL_FX}
+void main(){
+ vec2 vUv=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut;
+ vec2 px=vUv*uRes;float t=uTime;
+ float R=texture(uMask,vUv).r;
+ float wm=R+(fbm(px/140.+uSeed*.3)-.5)*.25;
+ float land=smoothstep(.45,.55,R);
+ vec4 acc;
+ if(uStyle<.5){
+  float ph=fract(t*.12),waves=0.;
+  for(int i=0;i<4;i++){float k=float(i)+ph;float tt=.48-k*.075;waves+=ring(wm,tt,1.3)*(1.-k/4.)*smoothstep(0.,.35,k);}
+  float wa=waves*.6*(1.-land);
+  float gl=smoothstep(.84,.9,fbm(px/7.+vec2(t*.4,t*.25))*fbm(px/40.-t*.05)*1.9);
+  float add=gl*.18*(1.-land)*smoothstep(0.,.25,R);
+  acc=vec4(vec3(.8,.92,.92)*wa+vec3(add),wa);
+ }else{
+  float ph=fract(t*.07),waves=0.;
+  for(int i=0;i<6;i++){float k=float(i)+ph;float tt=.5-k*.058;waves+=ring(wm,tt,.9)*(1.-k/6.)*smoothstep(0.,.35,k);}
+  float wa=waves*.55*(1.-land);
+  acc=vec4(vec3(.27,.18,.1)*wa,wa);
+ }
+ vec4 fx=fxAccum(px,vUv,t);
+ o=fx+acc*(1.-fx.a);
+}`;
+
+export interface WorldAnimRenderer {
+    resize(w: number, h: number): void;
+    frame(time: number): void;
+    dispose(): void;
+}
+
+export function createWorldAnimRenderer(
+    canvas: HTMLCanvasElement,
+    mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle },
+): WorldAnimRenderer | null {
+    const gl = getGl2(canvas);
+
+    if (!gl) return null;
+
+    let prog: ReturnType<typeof createProgram>;
+
+    try {
+        prog = createProgram(gl, WORLD_VS, WORLD_ANIM_FS);
+    } catch {
+        return null;
+    }
+
+    const vao = gl.createVertexArray();
+
+    const buffer = gl.createBuffer();
+
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+
+    const tex = createTexture(gl);
+
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
+    gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        mask.w,
+        mask.h,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        new Uint8Array(mask.rgba.buffer, mask.rgba.byteOffset, mask.rgba.byteLength),
+    );
+
+    let size = { w: Math.max(1, canvas.width), h: Math.max(1, canvas.height) };
+
+    return {
+        resize(w, h) {
+            size = { w: Math.max(1, w), h: Math.max(1, h) };
+            canvas.width = size.w;
+            canvas.height = size.h;
+        },
+        frame(time) {
+            const rs = refScale(size);
+
+            gl.viewport(0, 0, size.w, size.h);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.disable(gl.BLEND);
+            gl.useProgram(prog.program);
+            gl.bindVertexArray(vao);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.uniform1i(prog.uniform('uMask'), 0);
+            gl.uniform2f(prog.uniform('uOut'), size.w, size.h);
+            gl.uniform2f(prog.uniform('uRes'), size.w * rs, size.h * rs);
+            gl.uniform1f(prog.uniform('uStyle'), mask.style === 'ink' ? 1 : 0);
+            gl.uniform1f(prog.uniform('uTime'), time);
+            gl.uniform1f(prog.uniform('uAnim'), 1);
+            gl.uniform1f(prog.uniform('uSeed'), 0);
+            gl.uniform1f(prog.uniform('uPxScale'), 1);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            gl.bindVertexArray(null);
+        },
+        dispose() {
+            gl.deleteTexture(tex);
+            gl.deleteBuffer(buffer);
+            gl.deleteVertexArray(vao);
+            gl.deleteProgram(prog.program);
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+        },
+    };
+}

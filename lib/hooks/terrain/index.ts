@@ -20,4 +20,5 @@ export { useTerrainMasks } from './useTerrainMasks';
 export { useTerrainSave } from './useTerrainSave';
 export { useTerrainScene } from './useTerrainScene';
 export { type TerrainViewport, useTerrainViewport } from './useTerrainViewport';
+export { useWorldAnimMask, type WorldAnimMask } from './useWorldAnimMask';
 export { useWorldTerrainFlow, type WorldTerrainFlowArgs } from './useWorldTerrainFlow';

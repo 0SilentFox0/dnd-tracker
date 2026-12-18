@@ -8,7 +8,7 @@ import { ZoneVertexHandles } from '../ZoneVertexHandles';
 import { MAX_SIZES_ZOOM } from './constants';
 import { useWorldMapLayout } from './WorldMapContext';
 
-import { AnimatedWaterLayer } from '@/components/terrain/world/AnimatedWaterLayer';
+import { TerrainMapAnimLayer } from '@/components/terrain/world/TerrainMapAnimLayer';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type {
     MapPoint,
@@ -49,7 +49,7 @@ export function MapBaseLayer({ layers, zones, vertex }: MapBaseLayerProps) {
                 sizes={sizes}
                 className="pointer-events-none object-fill select-none"
             />
-            <AnimatedWaterLayer
+            <TerrainMapAnimLayer
                 animUrl={map.animUrl}
                 width={map.width}
                 height={map.height}
