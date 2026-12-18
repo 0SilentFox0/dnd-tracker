@@ -47,6 +47,7 @@ interface Session {
     key: number;
     scene: TerrainScene;
     masks: MaskSet;
+    unsaved: boolean;
 }
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
@@ -91,8 +92,8 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
     sessionSize.current = session ? session.scene.size : size;
 
-    const begin = (scene: TerrainScene, masks: MaskSet) =>
-        setSession({ key: ++sessions.current, scene, masks });
+    const begin = (scene: TerrainScene, masks: MaskSet, unsaved = false) =>
+        setSession({ key: ++sessions.current, scene, masks, unsaved });
 
     const ownerOf = (id: string): TerrainOwnerRef => ({ kind: 'world', campaignId, mapId: id });
 
@@ -203,7 +204,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
             const scene = blank();
 
-            begin(scene, mode === 'world' ? worldMaskSet(scene.size) : createMaskSet(...maskDims(scene), 1));
+            begin(scene, mode === 'world' ? worldMaskSet(scene.size) : createMaskSet(...maskDims(scene), 1), true);
         } finally {
             setBusy(false);
         }
@@ -222,7 +223,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
             const result = await generate({ ...req, size });
 
             setDialogOpen(false);
-            begin(result.scene, result.masks);
+            begin(result.scene, result.masks, true);
         } finally {
             setBusy(false);
         }
@@ -242,7 +243,7 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
               mode,
               initialScene: session.scene,
               initialMasks: session.masks,
-              mount: { ensureOwner, onSaved },
+              mount: { ensureOwner, onSaved, startDirty: session.unsaved },
               onClose: close,
           }
         : null;

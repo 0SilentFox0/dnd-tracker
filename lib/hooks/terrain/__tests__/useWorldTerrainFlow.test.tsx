@@ -9,6 +9,7 @@ import { useWorldTerrainFlow } from '../useWorldTerrainFlow';
 import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
 import { createWorldMap, discardWorldMapUpload, uploadWorldMapImage } from '@/lib/api/world';
 import { WORLD_CHANNELS } from '@/lib/constants/terrain/world-channels';
+import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
@@ -49,6 +50,28 @@ beforeEach(() => {
 });
 
 describe('useWorldTerrainFlow', () => {
+    it('enables Save for generated and blank sessions, not for an opened saved scene', async () => {
+        const args = { campaignId: 'c1', defaultName: 'Map', mapId: 'm1', generate };
+
+        const { result } = renderHook(() => useWorldTerrainFlow(args), { wrapper });
+
+        await act(() => result.current.dialog.onAccept({ seed: 5, style: 'color' }));
+
+        expect(result.current.editorProps?.mount.startDirty).toBe(true);
+
+        act(() => result.current.editorProps?.onClose());
+
+        const saved = emptyWorldScene({ w: 300, h: 200 }, 'color', 1);
+
+        vi.mocked(getTerrainScene).mockResolvedValue({ scene: saved, sceneVersion: 1 } as never);
+        vi.mocked(loadMaskSet).mockResolvedValueOnce(createMaskSet(8, 8, 4));
+
+        await act(() => result.current.open('paint'));
+
+        expect(result.current.editorProps?.initialScene).toBe(saved);
+        expect(result.current.editorProps?.mount.startDirty).toBeFalsy();
+    });
+
     it('keeps the aspect of an existing map: 3:2 gives 1024x683 masks', async () => {
         const { result } = renderHook(
             () =>
