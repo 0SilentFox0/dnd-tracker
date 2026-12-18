@@ -263,10 +263,10 @@ describe('TerrainEditor', () => {
             return canvas;
         };
 
-        it('shows a ring sized brush.size * cssScale for core tools and hides it on leave', async () => {
+        it('shows a ring sized 2 * brush.size * cssScale for core tools and hides it on leave', async () => {
             renderer.available = true;
 
-            await render('en');
+            await render('en', { mount: { overlay: () => <svg /> } });
 
             const canvas = hoverCanvas();
 
@@ -277,7 +277,11 @@ describe('TerrainEditor', () => {
             const ring = document.querySelector('[data-brush-cursor]') as HTMLElement;
 
             expect(ring).not.toBeNull();
-            expect(parseFloat(ring.style.width)).toBeGreaterThan(0);
+            const layer = document.querySelector('[data-terrain-overlay]') as HTMLElement;
+
+            const scale = parseFloat(/scale\(([\d.]+)\)/.exec(layer.style.transform)?.[1] ?? 'NaN');
+
+            expect(parseFloat(ring.style.width)).toBeCloseTo(2 * 4 * scale, 2);
             expect(canvas.className).toContain('cursor-none');
 
             fireEvent.pointerLeave(canvas);

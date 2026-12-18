@@ -87,7 +87,7 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                 </div>
             )}
             {showCursor && cursor && hover && (
-                <BrushCursor at={hover} diameter={cursor.size * cssScale} dashed={cursor.dashed} />
+                <BrushCursor at={hover} diameter={2 * cursor.size * cssScale} dashed={cursor.dashed} />
             )}
             <ZoomControls viewport={viewport} />
         </div>
