@@ -56,6 +56,7 @@ export async function bakeTerrainImage(input: BakeInput): Promise<BakeOutput> {
 
     renderer.setScene(scene, new Map());
     renderer.uploadMasks(masks);
+    renderer.settle();
 
     for (let i = 0; i < steps.length; i++) {
         const { w, h } = steps[i];

@@ -1,4 +1,4 @@
-import { type StampImage, stampImage } from '@/lib/constants/terrain';
+import { stampImage } from '@/lib/constants/terrain';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
@@ -23,6 +23,14 @@ function sourceSize(src: TexImageSource): { w: number; h: number } {
     return { w: s.naturalWidth || s.width, h: s.naturalHeight || s.height };
 }
 
+export interface AutoStampEntry {
+    name: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
 export interface StampBatch {
     atlas: HTMLCanvasElement;
     data: Float32Array;
@@ -33,6 +41,7 @@ export function buildStampBatch(
     scene: TerrainScene,
     stamps: TerrainStamp[],
     images: Map<string, TexImageSource>,
+    auto: AutoStampEntry[] = [],
 ): StampBatch {
     const style = scene.style;
 
@@ -58,7 +67,7 @@ export function buildStampBatch(
 
     const placed: { name: string; x: number; y: number; src: TexImageSource }[] = [];
 
-    for (const name of new Set(names)) {
+    for (const name of new Set([...names, ...auto.map((a) => a.name)])) {
         const src = name ? images.get(name) : undefined;
 
         if (!name || !src) continue;
@@ -87,41 +96,58 @@ export function buildStampBatch(
 
     if (ctx) placed.forEach((p) => ctx.drawImage(p.src as CanvasImageSource, p.x, p.y));
 
-    const order = stamps
-        .map((s, i) => ({ s, name: names[i], cells: resolved[i]?.cells }))
-        .filter(
-            (e): e is { s: TerrainStamp; name: string; cells: StampImage['cells'] } =>
-                !!e.name && entries.has(e.name),
-        )
-        .sort((a, b) => a.s.y - b.s.y);
+    interface Item {
+        name: string;
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+        r: number;
+        f: number;
+    }
 
-    const data = new Float32Array(order.length * STAMP_STRIDE);
+    const items: Item[] = [];
 
-    order.forEach(({ s, name, cells }, i) => {
-        const e = entries.get(name);
+    stamps.forEach((s, i) => {
+        const name = names[i];
 
-        if (!e) return;
+        const e = name ? entries.get(name) : undefined;
+
+        if (!name || !e) return;
+
+        const cells = resolved[i]?.cells;
 
         const draw = stampDrawSize(e, s.s, sceneSize);
 
+        items.push({
+            name,
+            x: s.x,
+            y: s.y,
+            w: cells ? cells.cols * cellPx * s.s : draw.w,
+            h: cells ? cells.rows * cellPx * s.s : draw.h,
+            r: s.r,
+            f: s.f ? 1 : 0,
+        });
+    });
+
+    auto.forEach((a) => {
+        if (entries.has(a.name)) items.push({ ...a, r: 0, f: 0 });
+    });
+
+    items.sort((a, b) => a.y - b.y);
+
+    const data = new Float32Array(items.length * STAMP_STRIDE);
+
+    items.forEach((it, i) => {
+        const e = entries.get(it.name);
+
+        if (!e) return;
+
         data.set(
-            [
-                s.x,
-                s.y,
-                cells ? cells.cols * cellPx * s.s : draw.w,
-                cells ? cells.rows * cellPx * s.s : draw.h,
-                s.r,
-                s.f ? 1 : 0,
-                0,
-                0,
-                e.u0 / ATLAS_WIDTH,
-                e.v0 / atlasH,
-                e.u1 / ATLAS_WIDTH,
-                e.v1 / atlasH,
-            ],
+            [it.x, it.y, it.w, it.h, it.r, it.f, 0, 0, e.u0 / ATLAS_WIDTH, e.v0 / atlasH, e.u1 / ATLAS_WIDTH, e.v1 / atlasH],
             i * STAMP_STRIDE,
         );
     });
 
-    return { atlas, data, count: order.length };
+    return { atlas, data, count: items.length };
 }

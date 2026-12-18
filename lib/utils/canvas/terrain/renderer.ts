@@ -19,15 +19,22 @@ import {
     STAMP_FS,
     STAMP_VS,
 } from '@/lib/utils/canvas/terrain/shaders';
-import { buildStampBatch, STAMP_STRIDE } from '@/lib/utils/canvas/terrain/stamp-batch';
+import {
+    type AutoStampEntry,
+    buildStampBatch,
+    STAMP_STRIDE,
+} from '@/lib/utils/canvas/terrain/stamp-batch';
 import {
     buildLayerUniforms,
     type LayerUniform,
     type LayerUniforms,
 } from '@/lib/utils/canvas/terrain/uniforms';
+import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import { createWorldPass, type WorldPass } from '@/lib/utils/canvas/terrain/world/pass';
+import { makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export interface TerrainView {
@@ -39,7 +46,11 @@ export interface TerrainView {
 export interface TerrainRenderer {
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
     uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void;
-    setStamps(stamps: TerrainStamp[], images: Map<string, TexImageSource>): void;
+    setStamps(
+        stamps: TerrainStamp[],
+        images: Map<string, TexImageSource>,
+        auto?: AutoStampEntry[],
+    ): void;
     draw(view: TerrainView, time?: number): void;
     settle(): void;
     readonly animated: boolean;
@@ -154,6 +165,20 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     let stampCount = 0;
 
+    let sprites = new Map<string, TexImageSource>();
+
+    let spritesKey = '';
+
+    let lastMasks: MaskSet | null = null;
+
+    let masksChanged = false;
+
+    let lastStamps: TerrainStamp[] = [];
+
+    let lastImages = new Map<string, TexImageSource>();
+
+    let lastAuto: AutoStampEntry[] = [];
+
     function setScene(next: TerrainScene, textures: Map<string, TexImageSource>): void {
         scene = next;
         pathLayer.set(next.paths, next.style);
@@ -165,6 +190,15 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             if (!worldPass) throw new Error('terrain: world pass unavailable');
 
             worldPass.setTextures(textures);
+
+            const key = `${next.style}:${next.seed}`;
+
+            if (key !== spritesKey) {
+                spritesKey = key;
+                sprites = makeWorldSprites(next.style, next.seed);
+                lastAuto = [];
+                masksChanged = true;
+            }
 
             return;
         }
@@ -185,6 +219,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
 
     function uploadMasks(set: MaskSet, dirty?: DirtyRect | null): void {
         worldPass?.markMasksDirty();
+        lastMasks = set;
+        masksChanged = true;
 
         const resized = set.w !== maskSize.w || set.h !== maskSize.h;
 
@@ -230,10 +266,20 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         maskSize = { w: set.w, h: set.h };
     }
 
-    function setStamps(stamps: TerrainStamp[], images: Map<string, TexImageSource>): void {
+    function setStamps(
+        stamps: TerrainStamp[],
+        images: Map<string, TexImageSource>,
+        auto: AutoStampEntry[] = lastAuto,
+    ): void {
         if (!scene) return;
 
-        const batch = buildStampBatch(scene, stamps, images);
+        lastStamps = stamps;
+        lastImages = images;
+        lastAuto = auto;
+
+        const world = scene.mode === 'world';
+
+        const batch = buildStampBatch(scene, stamps, world ? new Map([...images, ...sprites]) : images, world ? auto : []);
 
         stampData = batch.data;
         stampCount = batch.count;
@@ -340,7 +386,18 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
     }
 
     function settle(): void {
-        // world auto stamps are rescattered here
+        if (!scene || scene.mode !== 'world' || !lastMasks || !masksChanged) return;
+
+        masksChanged = false;
+        setStamps(
+            lastStamps,
+            lastImages,
+            autoStampEntries(
+                scatterAutoStamps(lastMasks, scene.size, scene.seed, scene.style),
+                scene.size,
+                scene.style,
+            ),
+        );
     }
 
     function readPixels(w: number, h: number): ImageData {
