@@ -5,6 +5,11 @@
     "saving": "Saving…",
     "baking": "Baking image…",
     "uploading": "Uploading image…",
+    "discard": {
+      "title": "Discard changes?",
+      "body": "Unsaved changes will be lost.",
+      "confirm": "Discard"
+    },
     "cancel": "Cancel",
     "undo": "Undo",
     "redo": "Redo",

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TerrainEditor } from '../TerrainEditor';
 
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { putTerrainScene } from '@/lib/api/terrain';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
@@ -56,7 +57,9 @@ const render = (
 ) => {
     const tree = (
         <QueryClientProvider client={new QueryClient()}>
-            <TerrainEditor owner={owner} mode="world" initialScene={scene} onClose={vi.fn()} {...props} />
+            <ConfirmProvider>
+                <TerrainEditor owner={owner} mode="world" initialScene={scene} onClose={vi.fn()} {...props} />
+            </ConfirmProvider>
         </QueryClientProvider>
     );
 
@@ -277,6 +280,7 @@ describe('TerrainEditor', () => {
             const ring = document.querySelector('[data-brush-cursor]') as HTMLElement;
 
             expect(ring).not.toBeNull();
+
             const layer = document.querySelector('[data-terrain-overlay]') as HTMLElement;
 
             const scale = parseFloat(/scale\(([\d.]+)\)/.exec(layer.style.transform)?.[1] ?? 'NaN');
@@ -313,6 +317,64 @@ describe('TerrainEditor', () => {
             fireEvent.keyDown(window, { key: 'w' });
 
             expect(document.querySelector('[data-brush-cursor]')).toBeNull();
+        });
+    });
+
+    describe('cancel and focus', () => {
+        const stroke = async () => {
+            const canvas = document.querySelector('canvas') as HTMLCanvasElement;
+
+            vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+                left: 0,
+                top: 0,
+                width: 100,
+                height: 100,
+            } as DOMRect);
+
+            fireEvent.pointerDown(canvas, { clientX: 50, clientY: 50, buttons: 1 });
+            fireEvent.pointerUp(canvas, { clientX: 50, clientY: 50 });
+
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled());
+        };
+
+        it('asks before discarding painted edits and closes only after confirmation', async () => {
+            renderer.available = true;
+
+            const onClose = vi.fn();
+
+            await render('en', { onClose });
+
+            await stroke();
+
+            fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+            expect(await screen.findByText('Discard changes?')).toBeInTheDocument();
+            expect(onClose).not.toHaveBeenCalled();
+
+            fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
+
+            await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+        });
+
+        it('closes at once on Cancel without edits', async () => {
+            renderer.available = true;
+
+            const onClose = vi.fn();
+
+            await render('en', { onClose });
+
+            fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+            await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+            expect(screen.queryByText('Discard changes?')).toBeNull();
+        });
+
+        it('focuses the overlay on mount', async () => {
+            renderer.available = true;
+
+            await render('en');
+
+            expect(document.activeElement).toBe(screen.getByRole('dialog'));
         });
     });
 });

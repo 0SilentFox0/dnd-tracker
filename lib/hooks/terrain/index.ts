@@ -2,6 +2,7 @@ export { terrainKeys } from './keys';
 export { type AnimMaskImages, maskToAlpha, useAnimMask } from './useAnimMask';
 export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleTerrainInitial';
 export { useBattleTerrainOwned } from './useBattleTerrainOwned';
+export { useEditorKeys } from './useEditorKeys';
 export { useTerrainAnim } from './useTerrainAnim';
 export { useTerrainBake } from './useTerrainBake';
 export {

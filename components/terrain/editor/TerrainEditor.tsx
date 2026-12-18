@@ -18,9 +18,11 @@ import { CORE_TOOL_ICONS, TerrainToolbar, type ToolbarTool } from './TerrainTool
 
 import { Button } from '@/components/ui/button';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
+import { useConfirm } from '@/lib/hooks/common';
 import {
     MAX_TERRAIN_MATERIALS,
     type TerrainPoint,
+    useEditorKeys,
     useTerrainBake,
     useTerrainEditor,
     useTerrainSave,
@@ -66,10 +68,6 @@ export function defaultMaskSize(mode: TerrainMode, size: { w: number; h: number 
     return { w: Math.max(1, Math.round(size.w * k)), h: Math.max(1, Math.round(size.h * k)) };
 }
 
-const isTyping = (target: EventTarget | null) =>
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-
 export function TerrainEditor({
     owner,
     mode,
@@ -81,6 +79,10 @@ export function TerrainEditor({
     const t = useTranslations('terrain');
 
     const tDynamic = useTranslator('terrain');
+
+    const confirm = useConfirm();
+
+    const rootRef = useRef<HTMLDivElement>(null);
 
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -197,11 +199,35 @@ export function TerrainEditor({
 
     const { tool, setTool, brush, setBrush } = editor;
 
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (isTyping(e.target)) return;
+    const busy = saving || phase === 'baking' || phase === 'uploading';
 
+    const requestClose = async () => {
+        if (busy) return;
+
+        if (editor.dirty) {
+            const ok = await confirm({
+                title: t('editor.discard.title'),
+                description: t('editor.discard.body'),
+                confirmLabel: t('editor.discard.confirm'),
+                destructive: true,
+            });
+
+            if (!ok) return;
+        }
+
+        onClose();
+    };
+
+    useEditorKeys({
+        rootRef,
+        handle: (e) => {
             const key = e.key.toLowerCase();
+
+            if (key === 'escape') {
+                void requestClose();
+
+                return true;
+            }
 
             if ((e.metaKey || e.ctrlKey) && key === 'z') {
                 e.preventDefault();
@@ -209,10 +235,10 @@ export function TerrainEditor({
                 if (e.shiftKey) editor.redo();
                 else editor.undo();
 
-                return;
+                return true;
             }
 
-            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            if (e.metaKey || e.ctrlKey || e.altKey) return false;
 
             const core = CORE_TOOLS.find((id) => HOTKEYS[id].toLowerCase() === key);
 
@@ -223,21 +249,17 @@ export function TerrainEditor({
             if (next) {
                 setTool(next);
 
-                return;
+                return true;
             }
 
             if (key === '0') viewport.fit();
+            else if (key === '1') viewport.actual();
+            else if (key === '[') setBrush({ size: brush.size / SIZE_STEP });
+            else if (key === ']') setBrush({ size: brush.size * SIZE_STEP });
+            else return false;
 
-            if (key === '1') viewport.actual();
-
-            if (key === '[') setBrush({ size: brush.size / SIZE_STEP });
-
-            if (key === ']') setBrush({ size: brush.size * SIZE_STEP });
-        };
-
-        window.addEventListener('keydown', onKey);
-
-        return () => window.removeEventListener('keydown', onKey);
+            return true;
+        },
     });
 
     const resolveOwner = async () => {
@@ -317,8 +339,6 @@ export function TerrainEditor({
         })),
     ];
 
-    const busy = saving || phase === 'baking' || phase === 'uploading';
-
     const status = saving
         ? t('editor.saving')
         : phase === 'baking'
@@ -330,7 +350,7 @@ export function TerrainEditor({
     const { size } = sceneDraft;
 
     return createPortal(
-        <FullscreenOverlay label={t('editor.title')} modal className="z-50 flex flex-col bg-hud-page">
+        <FullscreenOverlay rootRef={rootRef} label={t('editor.title')} modal className="z-50 flex flex-col bg-hud-page">
             <header className="flex flex-wrap items-center gap-3 border-b border-hud-faint-deco bg-hud-panel px-3 py-2">
                 <TerrainToolbar
                     tools={tools}
@@ -341,7 +361,7 @@ export function TerrainEditor({
                 />
                 <div className="ml-auto flex items-center gap-2">
                     {status && <span className="text-sm text-hud-muted">{status}</span>}
-                    <Button variant="ghost" onClick={onClose} disabled={busy}>
+                    <Button variant="ghost" onClick={() => void requestClose()} disabled={busy}>
                         {t('editor.cancel')}
                     </Button>
                     <Button onClick={handleSave} disabled={busy || !(editor.dirty || mount?.startDirty)}>
