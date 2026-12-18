@@ -251,6 +251,26 @@ Decisions:
 - [ ] **Step 2:** run → FAIL; implement; run → PASS; commit `feat(world): new map entry in the maps list`.
 - **Browser check:** maps list shows the button; dialog opens; cancel leaves no map.
 
+### Task 10: Розкладка редактора за референсом власника
+
+Референс: `/Users/silentfox/Work/terrain-src/audit-2026-12-18/owner-editor-ref.png` («приблизно так»). Виконується після хвилі виправлень фінального рев'ю, до закриття (Task 9).
+
+**Files:**
+- Modify: `components/terrain/editor/TerrainToolbar.tsx`, `components/terrain/editor/MaterialPalette.tsx`, `components/terrain/editor/TerrainEditor.tsx` (header, left aside, canvas frame), `components/terrain/editor/BrushOptions.tsx`
+- Create: `components/terrain/editor/PanelSection.tsx` (collapsible section: icon + title + chevron)
+- Test: existing `components/terrain/editor/__tests__/{TerrainEditor,MaterialPalette}.test.tsx`
+
+Decisions:
+- Header: tools as `HudToolTile variant="full"` (icon above, label below, active = gold frame `hud-frame-lit`), hotkey in the tooltip; separator; undo/redo; right side «Скасувати» (`Button variant="outline"`) and «Зберегти» (primary gold `Button` with `Save` icon).
+- Left aside (`w-72`, `bg-hud-panel`): `PanelSection`s — «Матеріали» (open by default), then mode sections from `mount.panels`, then brush options. Sections remember open state per session (component state only).
+- Material palette: 3-column grid of tiles — texture thumbnail (`material.look[style].texture` via `next/image` `fill`, `object-cover`, `rounded-lg`) with the palette colour as fallback, name under it (`text-xs`, truncate); active tile = gold frame; disabled-by-limit = `DISABLED_CLASS`.
+- Canvas area: frame `rounded-xl border border-hud-accent/…` is forbidden (translucent) — use a solid `border-hud-edge` 1 px + inner `ring-1 ring-hud-accent-2` style from existing tokens; no ornaments, no background images (owner rule: no decorative backgrounds — the castle art in the reference is left out).
+- Everything on solid surfaces; both palettes (tavern/parchment) checked.
+
+- [ ] **Step 1:** tests: palette renders 3-col tiles with an `<img>` per material having a texture; active tile has `aria-pressed=true`; toolbar tiles render their labels; Save button has the icon; sections toggle with `aria-expanded`.
+- [ ] **Step 2:** implement; run the touched test files; commit `feat(terrain): editor layout per owner reference`.
+- **Browser check:** world, location and battle editors next to `owner-editor-ref.png` (one screenshot each, `steps/A10-*`), tavern + parchment palette.
+
 ### Task 9: Закриття частини A
 
 - [ ] Full `pnpm test:run` once (no other heavy process running), `pnpm exec tsc --noEmit`, `pnpm cycles`.
