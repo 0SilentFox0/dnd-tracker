@@ -6,23 +6,11 @@ import { WorldMapSettings } from '../WorldMapSettings';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext';
+import { TerrainEntryHostProvider } from '@/lib/hooks/terrain-location';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 enableRealIntl();
-
-vi.mock('@/lib/hooks/terrain', () => ({
-    useWorldTerrainFlow: () => ({
-        open: vi.fn(),
-        busy: false,
-        editorProps: null,
-        dialog: { open: false },
-    }),
-}));
-
-vi.mock('@/components/terrain/world/WorldTerrainEditor', () => ({
-    WorldTerrainEditor: () => null,
-}));
 
 vi.mock('@/lib/hooks/world/useWorldMapUpload', () => ({
     useWorldMapUpload: () => ({
@@ -92,8 +80,10 @@ const ctx = {
 const renderSettings = () =>
     renderWithConfirm(
         <WorldEditorContext.Provider value={ctx}>
+<TerrainEntryHostProvider>
             <WorldMapSettings />
-        </WorldEditorContext.Provider>
+        </TerrainEntryHostProvider>
+</WorldEditorContext.Provider>
     );
 
 beforeEach(() => {

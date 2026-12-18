@@ -1,4 +1,11 @@
 export {
+    type EntryKind,
+    type EntrySessionState,
+    TerrainEntryHostProvider,
+    useTerrainEntryHost,
+    useTerrainEntrySession,
+} from './TerrainEntryHost';
+export {
     type BuildingSelection,
     createBuildingSelection,
     useBuildingSelectionKeys,

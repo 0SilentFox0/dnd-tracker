@@ -7,6 +7,7 @@ import { NewWorldMapDialog } from '../NewWorldMapDialog';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { TerrainEntryHostProvider } from '@/lib/hooks/terrain-location';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
@@ -15,19 +16,6 @@ enableRealIntl();
 const upload = vi.fn();
 
 const notify = vi.fn();
-
-vi.mock('@/lib/hooks/terrain', () => ({
-    useWorldTerrainFlow: () => ({
-        open: vi.fn(),
-        busy: false,
-        editorProps: null,
-        dialog: { open: false },
-    }),
-}));
-
-vi.mock('@/components/terrain/world/WorldTerrainEditor', () => ({
-    WorldTerrainEditor: () => null,
-}));
 
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
@@ -59,12 +47,14 @@ const renderDialog = (parentMarker?: { id: string; name: string }) => {
 
     renderWithConfirm(
         <WorldEditorContext.Provider value={ctx}>
+<TerrainEntryHostProvider>
             <NewWorldMapDialog
                 open
                 onOpenChange={onOpenChange}
                 parentMarker={parentMarker}
             />
-        </WorldEditorContext.Provider>
+        </TerrainEntryHostProvider>
+</WorldEditorContext.Provider>
     );
 
     return onOpenChange;

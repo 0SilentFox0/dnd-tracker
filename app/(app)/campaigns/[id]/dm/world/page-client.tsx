@@ -5,12 +5,14 @@ import { useState } from 'react';
 import { QueryState } from '@/components/common/states';
 import { HudPage } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
+import { TerrainEntryOutlet } from '@/components/terrain/location/TerrainEntryOutlet';
 import { NewWorldMapDialog } from '@/components/world/editor/maps/NewWorldMapDialog';
 import { EditorEmptyView } from '@/components/world/editor/page/EditorEmptyView';
 import { EditorFrame } from '@/components/world/editor/page/EditorFrame';
 import type { EditorPage } from '@/components/world/editor/page/types';
 import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
+import { TerrainEntryHostProvider } from '@/lib/hooks/terrain-location';
 import {
     useHeroSelection,
     useTrailView,
@@ -66,6 +68,7 @@ export function WorldEditorPageClient({
 
     return (
         <WorldEditorContext.Provider value={editor.ctx}>
+            <TerrainEntryHostProvider>
             <HudPage width="wide" className="world-game-page">
                 <OnboardingHint id="dm.world" />
                 <QueryState query={maps} empty={emptyView}>
@@ -84,6 +87,8 @@ export function WorldEditorPageClient({
                     onOpenChange={editor.dialogs.create.set}
                 />
             </HudPage>
+            <TerrainEntryOutlet />
+            </TerrainEntryHostProvider>
         </WorldEditorContext.Provider>
     );
 }

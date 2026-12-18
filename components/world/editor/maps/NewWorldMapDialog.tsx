@@ -7,12 +7,11 @@ import { useWorldEditorContext } from '../WorldEditorContext';
 import { MapFileDropzone } from './MapFileDropzone';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { TerrainEntryEditor } from '@/components/terrain/location/TerrainEntryEditor';
 import { Button } from '@/components/ui/button';
 import { FormField, LabeledInput } from '@/components/ui/labeled-input';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
 import { useNotify } from '@/lib/hooks/common';
-import { useTerrainEntryFlow } from '@/lib/hooks/terrain-location';
+import { useTerrainEntryHost } from '@/lib/hooks/terrain-location';
 import { useWorldMapUpload } from '@/lib/hooks/world';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { WorldMarker } from '@/types/world';
@@ -23,7 +22,7 @@ interface Props {
     parentMarker?: Pick<WorldMarker, 'id' | 'name'>;
 }
 
-// the key remounts the form so every opening starts from a clean state; the flow and editor live outside it
+// the key remounts the form so every opening starts from a clean state
 export function NewWorldMapDialog(props: Props) {
     const { open, onOpenChange, parentMarker } = props;
 
@@ -42,40 +41,42 @@ export function NewWorldMapDialog(props: Props) {
         setName(parentMarker?.name ?? '');
     }
 
-    const entry = useTerrainEntryFlow({
-        nested: !!parentMarker,
-        campaignId,
-        name,
-        defaultName: t('newMap.title'),
-        parentMarkerId: parentMarker?.id,
-        onClosed: (id) => {
-            if (!id) return;
+    const host = useTerrainEntryHost();
 
-            onOpenChange(false);
-            openMap(id);
-        },
-    });
+    const startEntry = (kind: 'paint' | 'generate') =>
+        host.start(
+            {
+                nested: !!parentMarker,
+                campaignId,
+                name,
+                defaultName: t('newMap.title'),
+                parentMarkerId: parentMarker?.id,
+                onClosed: (id) => {
+                    if (!id) return;
 
-    const { flow } = entry;
-
-    const hidden = !!flow.editorProps || flow.dialog.open;
+                    onOpenChange(false);
+                    openMap(id);
+                },
+            },
+            kind
+        );
 
     return (
-        <>
-            <NewWorldMapDialogForm
-                key={formKey}
-                {...props}
-                open={open && !hidden}
-                name={name}
-                setName={setName}
-                entry={entry}
-            />
-            <TerrainEntryEditor entry={entry} />
-        </>
+        <NewWorldMapDialogForm
+            key={formKey}
+            {...props}
+            open={open && !host.active}
+            name={name}
+            setName={setName}
+            entry={{ start: startEntry, active: host.active }}
+        />
     );
 }
 
-type Entry = ReturnType<typeof useTerrainEntryFlow>;
+interface Entry {
+    start(kind: 'paint' | 'generate'): void;
+    active: boolean;
+}
 
 function NewWorldMapDialogForm({
     open,
@@ -100,8 +101,6 @@ function NewWorldMapDialogForm({
     const [error, setError] = useState<string | null>(null);
 
     const nested = !!parentMarker;
-
-    const { flow } = entry;
 
     const tWorld = useTranslations('terrain.world.entry');
 
@@ -179,8 +178,8 @@ function NewWorldMapDialogForm({
                     <Button
                         type="button"
                         variant="outline"
-                        disabled={!name.trim() || flow.busy}
-                        onClick={() => void entry.open('paint')}
+                        disabled={!name.trim() || entry.active}
+                        onClick={() => entry.start('paint')}
                         className="flex-1"
                     >
                         {tt('paint')}
@@ -188,8 +187,8 @@ function NewWorldMapDialogForm({
                     <Button
                         type="button"
                         variant="outline"
-                        disabled={!name.trim() || flow.busy}
-                        onClick={() => void entry.open('generate')}
+                        disabled={!name.trim() || entry.active}
+                        onClick={() => entry.start('generate')}
                         className="flex-1"
                     >
                         {tt('generate')}

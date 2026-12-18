@@ -13,13 +13,12 @@ import { useWorldEditorContext } from '../WorldEditorContext';
 import { ChildMapList, ImageFileInput, RadiusRange } from './MapFieldParts';
 
 import { HudSection } from '@/components/hud/form';
-import { TerrainEntryEditor } from '@/components/terrain/location/TerrainEntryEditor';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Switch } from '@/components/ui/switch';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
-import { useTerrainEntryFlow } from '@/lib/hooks/terrain-location';
+import { useTerrainEntryHost } from '@/lib/hooks/terrain-location';
 import type { WorldMapDetail } from '@/types/world';
 
 export function WorldMapSettings() {
@@ -45,15 +44,19 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
 
     const tt = nested ? tLocation : tWorld;
 
-    const entry = useTerrainEntryFlow({
-        nested,
-        campaignId,
-        mapId: detail.map.id,
-        mapSize: { width: detail.map.width, height: detail.map.height },
-        defaultName: t('newMap.title'),
-    });
+    const host = useTerrainEntryHost();
 
-    const { flow } = entry;
+    const startEntry = (kind: 'paint' | 'generate') =>
+        host.start(
+            {
+                nested,
+                campaignId,
+                mapId: detail.map.id,
+                mapSize: { width: detail.map.width, height: detail.map.height },
+                defaultName: t('newMap.title'),
+            },
+            kind
+        );
 
     return (
         <div>
@@ -153,8 +156,8 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                     <Button
                         type="button"
                         variant="outline"
-                        disabled={flow.busy}
-                        onClick={() => void entry.open('paint')}
+                        disabled={host.active}
+                        onClick={() => startEntry('paint')}
                         className="flex-1"
                     >
                         {tt('paint')}
@@ -162,14 +165,13 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                     <Button
                         type="button"
                         variant="outline"
-                        disabled={flow.busy}
-                        onClick={() => void entry.open('generate')}
+                        disabled={host.active}
+                        onClick={() => startEntry('generate')}
                         className="flex-1"
                     >
                         {tt('generate')}
                     </Button>
                 </div>
-                <TerrainEntryEditor entry={entry} />
             </HudSection>
             <QuietDeleteButton
                 label={t('editor.deleteMap')}
