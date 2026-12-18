@@ -1,1 +1,14 @@
-{}
+{
+    "files.watcherExclude": {
+        "**/.next/**": true,
+        "**/node_modules/**": true,
+        "**/.superpowers/**": true,
+        "**/coverage/**": true,
+        "**/.claude/worktrees/**": true
+    },
+    "search.exclude": {
+        "**/.next": true,
+        "**/.superpowers": true,
+        "**/coverage": true
+    }
+}
