@@ -40,6 +40,7 @@ export { useMapNavigate } from './useMapNavigate';
 export { useMarkerBubblePosition } from './useMarkerBubblePosition';
 export { useMarkerFields } from './useMarkerFields';
 export { useMoveTarget } from './useMoveTarget';
+export { NEW_POINT, useNewMapAttach } from './useNewMapAttach';
 export { useNotesPanel } from './useNotesPanel';
 export { useOpenMarkerDetails } from './useOpenMarkerDetails';
 export { usePinGesture } from './usePinGesture';

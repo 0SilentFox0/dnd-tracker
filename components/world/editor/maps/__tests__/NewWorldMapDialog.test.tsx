@@ -17,12 +17,20 @@ const upload = vi.fn();
 
 const notify = vi.fn();
 
+const hostStart = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/hooks/terrain-location', async (orig) => ({
+    ...(await orig<object>()),
+    useTerrainEntryHost: () => ({ start: hostStart, active: false }),
+}));
+
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useNotify: () => notify,
 }));
 
-vi.mock('@/lib/hooks/world', () => ({
+vi.mock('@/lib/hooks/world', async (orig) => ({
+    ...(await orig<object>()),
     useWorldMapUpload: () => ({ upload, discard: vi.fn(), uploading: false }),
 }));
 
@@ -30,7 +38,11 @@ const create = vi.fn();
 
 const openMap = vi.fn();
 
-const ctx = {
+const markerCreate = vi.fn();
+
+const markerRemove = vi.fn();
+
+const baseCtx = {
     campaignId: 'c1',
     detail: null,
     maps: [],
@@ -39,8 +51,31 @@ const ctx = {
     openMap,
     tool: 'select',
     setTool: vi.fn(),
-    editor: { map: { create: { mutateAsync: create, isPending: false } } },
-} as unknown as WorldEditorCtx;
+    editor: {
+        map: { create: { mutateAsync: create, isPending: false } },
+        marker: {
+            create: { mutateAsync: markerCreate },
+            remove: { mutateAsync: markerRemove },
+        },
+    },
+};
+
+const withRoot = {
+    ...baseCtx,
+    maps: [
+        { id: 'root', parentMarkerId: null },
+        { id: 'child', parentMarkerId: 'm2' },
+    ],
+    detail: {
+        map: { id: 'root' },
+        markers: [
+            { id: 'm1', name: 'Місто', childMapId: null },
+            { id: 'm2', name: 'Замок', childMapId: 'child' },
+        ],
+    },
+};
+
+let ctx = baseCtx as unknown as WorldEditorCtx;
 
 const renderDialog = (parentMarker?: { id: string; name: string }) => {
     const onOpenChange = vi.fn();
@@ -86,7 +121,12 @@ beforeEach(() => {
     create.mockResolvedValue({ id: 'new' });
 });
 
+const useRoot = () => {
+    ctx = withRoot as unknown as WorldEditorCtx;
+};
+
 afterEach(() => {
+    ctx = baseCtx as unknown as WorldEditorCtx;
     cleanup();
     vi.clearAllMocks();
     vi.unstubAllGlobals();
@@ -194,5 +234,80 @@ describe('NewWorldMapDialog', () => {
         );
         expect(create).not.toHaveBeenCalled();
         expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    });
+
+    it('without a root there is no attach select', () => {
+        renderDialog();
+
+        expect(screen.queryByText('Прикріпити до')).toBeNull();
+    });
+
+    describe('with a root map', () => {
+        beforeEach(() => {
+            useRoot();
+            markerCreate.mockResolvedValue({ id: 'pt' });
+            markerRemove.mockResolvedValue({});
+        });
+
+        it('shows the select with only free markers and "new point" by default', async () => {
+            renderDialog();
+
+            expect(screen.getByText('Прикріпити до')).toBeTruthy();
+
+            fireEvent.click(screen.getByRole('combobox'));
+
+            expect(await screen.findByRole('option', { name: 'Місто' })).toBeTruthy();
+            expect(screen.queryByRole('option', { name: 'Замок' })).toBeNull();
+            expect(screen.getByRole('option', { name: 'Нова точка на цій карті' })).toBeTruthy();
+        });
+
+        it('Paint creates a point and starts a world flow under it', async () => {
+            renderDialog();
+            fireEvent.change(screen.getByLabelText(/Назва/), { target: { value: 'Острів' } });
+            fireEvent.click(screen.getByRole('button', { name: "Намалювати" }));
+
+            await waitFor(() => expect(hostStart).toHaveBeenCalled());
+
+            expect(markerCreate).toHaveBeenCalledWith({
+                mapId: 'root',
+                kind: 'point',
+                x: 0.5,
+                y: 0.5,
+                name: 'Острів',
+            });
+
+            const [args, kind] = hostStart.mock.calls[0];
+
+            expect(kind).toBe('paint');
+            expect(args).toMatchObject({ nested: false, parentMarkerId: 'pt' });
+
+            args.onClosed(null);
+
+            expect(markerRemove).toHaveBeenCalledWith('pt');
+        });
+
+        it('upload path attaches to the chosen existing marker', async () => {
+            renderDialog();
+            fireEvent.change(screen.getByLabelText(/Назва/), { target: { value: 'Острів' } });
+            fireEvent.click(screen.getByRole('combobox'));
+            fireEvent.click(await screen.findByRole('option', { name: 'Місто' }));
+            pickFile();
+            submit();
+
+            await waitFor(() => expect(openMap).toHaveBeenCalledWith('new'));
+
+            expect(markerCreate).not.toHaveBeenCalled();
+            expect(create).toHaveBeenCalledWith(expect.objectContaining({ parentMarkerId: 'm1' }));
+        });
+
+        it('removes the just-created point when map creation fails', async () => {
+            create.mockRejectedValue(new Error('x'));
+            renderDialog();
+            fireEvent.change(screen.getByLabelText(/Назва/), { target: { value: 'Острів' } });
+            pickFile();
+            submit();
+
+            await waitFor(() => expect(markerRemove).toHaveBeenCalledWith('pt'));
+        });
     });
 });

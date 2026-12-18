@@ -9,10 +9,11 @@ import { MapFileDropzone } from './MapFileDropzone';
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Button } from '@/components/ui/button';
 import { FormField, LabeledInput } from '@/components/ui/labeled-input';
+import { SelectField } from '@/components/ui/select-field';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
 import { useNotify } from '@/lib/hooks/common';
 import { useTerrainEntryHost } from '@/lib/hooks/terrain-location';
-import { useWorldMapUpload } from '@/lib/hooks/world';
+import { NEW_POINT, useNewMapAttach, useWorldMapUpload } from '@/lib/hooks/world';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { WorldMarker } from '@/types/world';
 
@@ -26,7 +27,11 @@ interface Props {
 export function NewWorldMapDialog(props: Props) {
     const { open, onOpenChange, parentMarker } = props;
 
-    const { campaignId, openMap } = useWorldEditorContext();
+    const ctx = useWorldEditorContext();
+
+    const { campaignId, openMap } = ctx;
+
+    const attach = useNewMapAttach(ctx, !parentMarker);
 
     const t = useTranslations('world');
 
@@ -43,16 +48,30 @@ export function NewWorldMapDialog(props: Props) {
 
     const host = useTerrainEntryHost();
 
-    const startEntry = (kind: 'paint' | 'generate') =>
+    const startEntry = async (kind: 'paint' | 'generate') => {
+        let target;
+
+        try {
+            target = await attach.resolve(name.trim() || t('newMap.title'));
+        } catch {
+            return;
+        }
+
+        // nested:false keeps the world editor; only a marker's own "nested map" UI opens the location editor
         host.start(
             {
                 nested: !!parentMarker,
                 campaignId,
                 name,
                 defaultName: t('newMap.title'),
-                parentMarkerId: parentMarker?.id,
+                parentMarkerId: parentMarker?.id ?? target.markerId,
                 onClosed: (id) => {
-                    if (!id) return;
+                    if (!id) {
+                        if (target.created && target.markerId)
+                            void attach.release(target.markerId);
+
+                        return;
+                    }
 
                     onOpenChange(false);
                     openMap(id);
@@ -60,6 +79,7 @@ export function NewWorldMapDialog(props: Props) {
             },
             kind
         );
+    };
 
     return (
         <NewWorldMapDialogForm
@@ -68,7 +88,8 @@ export function NewWorldMapDialog(props: Props) {
             open={open && !host.active}
             name={name}
             setName={setName}
-            entry={{ start: startEntry, active: host.active }}
+            attach={attach}
+            entry={{ start: (kind) => void startEntry(kind), active: host.active }}
         />
     );
 }
@@ -85,7 +106,13 @@ function NewWorldMapDialogForm({
     name,
     setName,
     entry,
-}: Props & { name: string; setName(v: string): void; entry: Entry }) {
+    attach,
+}: Props & {
+    name: string;
+    setName(v: string): void;
+    entry: Entry;
+    attach: ReturnType<typeof useNewMapAttach>;
+}) {
     const { campaignId, editor, openMap } = useWorldEditorContext();
 
     const { upload, discard, uploading } = useWorldMapUpload(campaignId);
@@ -110,6 +137,10 @@ function NewWorldMapDialogForm({
 
     const busy = uploading || editor.map.create.isPending;
 
+    const pointOptions = attach.options.map((o) =>
+        o.value === NEW_POINT ? { ...o, label: t('newMap.newPoint') } : o
+    );
+
     const submit = async () => {
         if (!file || !name.trim()) return;
 
@@ -125,11 +156,15 @@ function NewWorldMapDialogForm({
             return;
         }
 
+        let target: Awaited<ReturnType<typeof attach.resolve>> | undefined;
+
         try {
+            target = await attach.resolve(name.trim());
+
             const created = await editor.map.create.mutateAsync({
                 name: name.trim(),
                 ...image,
-                parentMarkerId: parentMarker?.id,
+                parentMarkerId: parentMarker?.id ?? target.markerId,
             });
 
             onOpenChange(false);
@@ -137,6 +172,9 @@ function NewWorldMapDialogForm({
         } catch (err) {
             setError(errorMessage(err, t('errors.createMap')));
             void discard(image.imageUrl);
+
+            if (target?.created && target.markerId)
+                void attach.release(target.markerId);
         }
     };
 
@@ -171,6 +209,23 @@ function NewWorldMapDialogForm({
                     error={error ?? undefined}
                     onChange={(e) => setName(e.target.value)}
                 />
+                {attach.needed && (
+                    <FormField
+                        label={t('newMap.attachTo')}
+                        required
+                        description={
+                            attach.hasFree ? undefined : t('newMap.noFreeMarkers')
+                        }
+                    >
+                        <SelectField
+                            aria-label={t('newMap.attachTo')}
+                            value={attach.value}
+                            onValueChange={attach.setValue}
+                            options={pointOptions}
+                            required
+                        />
+                    </FormField>
+                )}
                 <FormField label={t('newMap.image')} required>
                     <MapFileDropzone file={file} onFile={setFile} />
                 </FormField>

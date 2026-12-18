@@ -112,7 +112,10 @@
     "descriptionMarker": "Nested map for “{name}”: it opens when the heroes enter this place.",
     "description": "A name and an image for the map. Markers, zones and nested maps are added in the editor.",
     "uploading": "Uploading…",
-    "image": "Image"
+    "image": "Image",
+    "attachTo": "Attach to",
+    "newPoint": "New point on this map",
+    "noFreeMarkers": "This map has no free markers: a new point will be created."
   },
   "dropzone": {
     "ariaLabel": "Map image",
