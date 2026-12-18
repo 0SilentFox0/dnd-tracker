@@ -1,21 +1,22 @@
-// Fog (fx2Sample.r), storm (.g), sandstorm (.b) and arcane (.a) passes; the includer defines fx2Sample and GLSL_FX.
+// Fog (fx2Sample.r), storm (.g), sandstorm (.b) and arcane (.a) passes; the includer defines fx2Sample, fx2Land (0 on sea or outside the atlas look) and GLSL_FX.
 export const GLSL_FX2 = `
 vec4 fx2pm(vec3 c,float a){return vec4(c*a,a);}
 vec4 fx2ov(vec4 o,vec4 u){return o+u*(1.-o.a);}
 vec4 fx2Accum(vec2 px,vec2 vUv,float t){
  vec4 acc=vec4(0);vec4 m=fx2Sample(vUv);
+ float lb=1.+FX_LAND_BOOST*fx2Land(vUv);
  float fg=uAnim*smoothstep(.1,.5,m.r+(fbm(px/130.+vec2(t*.03,t*.012))-.5)*.4);
  if(fg>.001){float bank=fbm(px/210.+vec2(t*.04,-t*.015)+7.);
   acc=fx2ov(fx2pm(vec3(.8,.83,.86),fg*(.18+.37*smoothstep(.25,.8,bank))),acc);}
  float sm=uAnim*smoothstep(.0,.4,m.g+(fbm(px/90.+2.)-.5)*.5);
  if(sm>.001){
   float cl=fbm(px/240.-vec2(t*.05,t*.02));
-  acc=fx2ov(fx2pm(vec3(.18,.2,.24),sm*.75*smoothstep(.15,.6,cl)),acc);
+  acc=fx2ov(fx2pm(vec3(.18,.2,.24),sm*.75*lb*smoothstep(.15,.6,cl)),acc);
   vec2 pf=px/uFxPx;vec2 r=vec2(pf.x+pf.y*.3,pf.y);float cx=floor(r.x/3.);
   float yy=r.y/28.+t*2.2+h(vec2(cx,1.))*10.;float f=fract(yy);
   float drop=step(.35,h(vec2(cx,floor(yy))))*smoothstep(0.,.1,f)*(1.-smoothstep(.1,.6,f));
   float lw=1.-smoothstep(.17,.23,abs(fract(r.x/3.)-.5));
-  acc=fx2ov(fx2pm(vec3(.75,.8,.9),sm*drop*lw),acc);
+  acc=fx2ov(fx2pm(vec3(.75,.8,.9),sm*drop*lw*lb),acc);
   vec2 cid=floor(px/420.);float per=4.+3.*h(cid+1.);
   float ph=mod(t+h(cid)*20.,per);
   float fl=ph<.25?pow(1.-ph/.25,2.)*(.6+.4*step(.5,sin(ph*60.))):0.;
@@ -26,7 +27,7 @@ vec4 fx2Accum(vec2 px,vec2 vUv,float t){
  if(sd>.001){float v=fbm(vec2(px.x/260.-t*.9,px.y/90.));
   float st=smoothstep(.5,.85,fbm(vec2(px.x/120.-t*2.2,px.y/6.)));
   vec2 pg=px/uFxPx;float gr=step(.86,h(floor(vec2(pg.x/2.-t*70.,pg.y/2.))));
-  acc=fx2ov(fx2pm(vec3(.76,.6,.36),sd*clamp(.1+.3*v+.2*st+.12*gr,0.,.65)),acc);}
+  acc=fx2ov(fx2pm(vec3(.76,.6,.36),sd*clamp(.1+.3*v+.2*st+.12*gr,0.,.65)*lb),acc);}
  float ar=uAnim*smoothstep(.12,.55,m.a+(fbm(px/70.)-.5)*.35);
  if(ar>.001){float w=px.x/150.+sin(px.y/110.+t*.5)*.9+fbm(vec2(px.x/220.,t*.08))*3.;
   float band=pow(abs(sin(w*2.)),3.);float sh=.6+.4*sin(t*1.3+px.y/45.+px.x/80.);

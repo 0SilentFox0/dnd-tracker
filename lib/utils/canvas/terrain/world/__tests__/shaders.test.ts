@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 import { GLSL_ATLAS } from '../atlas-glsl';
 import { GLSL_CANOPY } from '../canopy-glsl';
+import { GLSL_FX2 } from '../fx2-glsl';
 import { BLUR_FS, WORLD_FS, WORLD_FX_FS } from '../shaders';
 
 import { ATLAS_PALETTE } from '@/lib/constants/terrain/atlas';
+import { STAMP_FS } from '@/lib/utils/canvas/terrain/shaders';
 
 const samplers = (src: string) => src.match(/uniform (highp )?sampler\w+/g)?.length ?? 0;
 
@@ -100,6 +102,25 @@ describe('world shaders atlas look', () => {
 
     it('reads the relief only when it has been computed', () => {
         expect(GLSL_ATLAS).toContain('uRelief>.5');
+    });
+
+    it('grades painted stamps with the atlas stamp constants', () => {
+        expect(STAMP_FS).toContain('#define STAMP_DESAT 0.45');
+        expect(STAMP_FS).toContain('#define STAMP_MUL 0.82');
+        expect(STAMP_FS).toContain('#define STAMP_TINT_MIX 0.25');
+        expect(STAMP_FS).toContain('rgb*=STAMP_MUL');
+    });
+
+    it('builds a rock massif under the mountain mask with extra hillshade contrast', () => {
+        expect(WORLD_FS).toContain('#define MASSIF_MIX');
+        expect(GLSL_ATLAS).toContain('MASSIF_CONTRAST*ms');
+        expect(WORLD_FS).toContain('crs,fo,mo,inner');
+    });
+
+    it('fx boosts storm and sandstorm over land only in the atlas look', () => {
+        expect(WORLD_FX_FS).toContain('#define FX_LAND_BOOST 0.2');
+        expect(WORLD_FX_FS).toContain('uLook*smoothstep');
+        expect(GLSL_FX2).toContain('lb=1.+FX_LAND_BOOST*fx2Land(vUv)');
     });
 
     it('GLSL_CANOPY builds crowns from the palette defines and runs in the atlas land', () => {

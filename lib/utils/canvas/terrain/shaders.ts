@@ -1,3 +1,5 @@
+import { atlasDefines } from '@/lib/constants/terrain/atlas';
+
 export const FULLSCREEN_VS = `#version 300 es
 in vec2 p;
 void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -131,6 +133,7 @@ void main(){
 
 export const STAMP_FS = `#version 300 es
 precision highp float;
+${atlasDefines()}
 in vec2 vUv;
 in vec4 vTint;
 in vec2 vLocal;
@@ -151,8 +154,9 @@ void main(){
     vec3 lw=vec3(.299,.587,.114);
     vec3 rgb=c.rgb/c.a;
     float lum=dot(rgb,lw);
-    rgb=mix(rgb,vec3(lum),.35*g);
-    rgb=mix(rgb,vTint.rgb*(lum/max(dot(vTint.rgb,lw),.05)),.25*g);
+    rgb=mix(rgb,vec3(lum),STAMP_DESAT);
+    rgb=mix(rgb,vTint.rgb*(lum/max(dot(vTint.rgb,lw),.05)),STAMP_TINT_MIX);
+    rgb*=STAMP_MUL;
     float l2=dot(rgb,lw);
     rgb+=(mix(l2,.5,.2)-l2)*g;
     rgb+=.05*g*(1.-smoothstep(0.,.4,l2));

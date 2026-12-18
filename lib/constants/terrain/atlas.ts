@@ -26,8 +26,8 @@ export const ATLAS_CANOPY = {
     gap: 0.12,
     gapDark: 0.5,
     edgeNoise: 0.12,
-    lo: 0.35,
-    hi: 0.6,
+    lo: 0.33,
+    hi: 0.52,
     coniferDark: 0.8,
     starK: 0.25,
     jungleMix: 0.4,
@@ -35,16 +35,23 @@ export const ATLAS_CANOPY = {
     shadeK: 0.28,
 } as const;
 
-export const FOREST_EDGE = { lo: 0.3, hi: 0.7, interior: 0.08 } as const;
+// Swamp plateaus at ~0.35 and jungle at ~0.78 of the blurred forest mask: the band must start above the first.
+export const FOREST_EDGE = { lo: 0.4, hi: 0.62, interior: 0.02 } as const;
+
+export const STAMP_GRADE = { desat: 0.45, mul: 0.82, tintMix: 0.25 } as const;
+
+export const ATLAS_MASSIF = { lo: 0.25, hi: 0.65, noise: 0.25, mix: 0.75, warm: 0.3, contrast: 0.7 } as const;
+
+export const ATLAS_FX = { landBoost: 0.2 } as const;
 
 export const SNOW_LINE = { height: 0.95, snowShift: 0.2 } as const;
 
 export const ATLAS_STAMPS = {
-    ridgeCells: 3,
+    ridgeCells: 4.8,
     ridgeMinHeight: 0.35,
     ridgeMinMount: 0.2,
-    hillCell: 40,
-    hillChance: 0.3,
+    hillCell: 68,
+    hillChance: 0.2,
     hillMountMax: 0.2,
 } as const;
 
@@ -79,6 +86,12 @@ export function atlasDefines(): string {
     for (const [k, v] of Object.entries(ATLAS_CANOPY)) lines.push(`#define CANOPY_${upper(k)} ${f(v)}`);
 
     for (const [k, v] of Object.entries(ATLAS_SHADOW)) lines.push(`#define SHADOW_${upper(k)} ${f(v)}`);
+
+    for (const [k, v] of Object.entries(STAMP_GRADE)) lines.push(`#define STAMP_${upper(k)} ${f(v)}`);
+
+    for (const [k, v] of Object.entries(ATLAS_MASSIF)) lines.push(`#define MASSIF_${upper(k)} ${f(v)}`);
+
+    for (const [k, v] of Object.entries(ATLAS_FX)) lines.push(`#define FX_${upper(k)} ${f(v)}`);
 
     lines.push(`#define ATLAS_LIGHT ${vec(ATLAS_LIGHT)}`);
 

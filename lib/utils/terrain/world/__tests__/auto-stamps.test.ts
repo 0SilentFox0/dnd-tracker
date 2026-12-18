@@ -141,11 +141,11 @@ describe('scatterAutoStamps atlas forest edge', () => {
 
         const innerP = p.filter((s) => inner(s, 40)).length;
 
-        // the 0.3..0.7 blur band is ~5 ref px wide, so the edge strip is measured at that width
+        // the 0.4..0.62 blur band is ~3 ref px wide, so the edge strip is measured at 5
         const ring = (s: { x: number; y: number }) => inner(s, -5) && !inner(s, 5);
 
         expect(innerP).toBeLessThanOrEqual(innerB * 0.1);
-        expect(p.filter(ring).length).toBeGreaterThanOrEqual(b.filter(ring).length * 0.7);
+        expect(p.filter(ring).length).toBeGreaterThanOrEqual(b.filter(ring).length * 0.5);
     });
 
     it('leaves the schematic look as it was', () => {
@@ -174,7 +174,7 @@ describe('scatterAutoStamps atlas mountains and hills', () => {
 
         expect(p.length).toBeGreaterThan(0);
         expect(p.length).toBeLessThanOrEqual(b.length / 3);
-        expect(p.every((s) => Math.abs(s.y - 482) <= 10)).toBe(true);
+        expect(p.every((s) => Math.abs(s.y - 482) <= 16)).toBe(true);
     });
 
     it('scatters hills on a hills patch without mountains and none under mountains', () => {

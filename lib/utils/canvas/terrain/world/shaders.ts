@@ -103,7 +103,7 @@ void main(){
  float calm=1.-max(dpF,icF);
  vec3 col;
  if(uStyle<.5){
-  if(uLook>.5){col=atlasColor(px,vUv,land,w,wm,dpx,f,shadow,calm,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,inner,icF,cuF,lgF);}else{
+  if(uLook>.5){col=atlasColor(px,vUv,land,w,wm,dpx,f,shadow,calm,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,fo,mo,inner,icF,cuF,lgF);}else{
   vec3 sea=tex2(tSea,px,300.);float sl=lum(sea);
   vec3 deep=vec3(.13,.29,.42),shal=vec3(.33,.58,.64);
   float ft=uTime*(1.-.6*cuF),fz=1.+.5*cuF;float flow=fbm(px/(150.*fz)+vec2(ft*.035,ft*.02))+fbm(px/(70.*fz)-vec2(ft*.05,-ft*.03))*.5;
@@ -212,13 +212,17 @@ vec4 fxAccum(vec2 px,vec2 vUv,float t){
 
 export const WORLD_FX_FS = `#version 300 es
 precision highp float;
+${atlasDefines()}
 out vec4 o;
 uniform sampler2D uFx;
 uniform sampler2D uFx2;
+uniform sampler2D uFields;
+uniform float uLook;
 uniform float uFxPx;${VIEW}${GLSL_NOISE}
 ${GLSL_FLAKES}
 vec4 fxSample(vec2 uv){return texture(uFx,uv);}
 vec4 fx2Sample(vec2 uv){return texture(uFx2,uv);}
+float fx2Land(vec2 uv){vec4 fl=texture(uFields,uv);return uLook*smoothstep(.45,.55,mix(fl.r,fl.g,.55));}
 ${GLSL_FX}${GLSL_FX2}
 void main(){
  vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;

@@ -159,6 +159,20 @@ describe('painted density', () => {
         expect(painted).toBeGreaterThan(0);
     });
 
+    it('a weak plateau (swamp-like forest ~0.35) does not get the edge-band carpet', () => {
+        const weak = scatterAutoStamps(land(['forest', 90]), size, 3, 'color', 1, 'painted').length;
+
+        const schematic = scatterAutoStamps(land(['forest', 90]), size, 3, 'color', 1, 'schematic').length;
+
+        expect(weak).toBeLessThanOrEqual(0.1 * schematic);
+    });
+
+    it('hills stay rare: far fewer than one per 40 ref-px cell of a solid hills mask', () => {
+        const n = scatterAutoStamps(land(['hills']), size, 3, 'color', 1, 'painted').length;
+
+        expect(n).toBeLessThan((size.w / 68) * (size.h / 68) * 0.3);
+    });
+
     it('keeps the schematic reference sizes in sync with the sprites', () => {
         (['tree', 'pine', 'mount'] as const).forEach((k) => {
             const { w, h } = SPRITE_PROTO_SIZE[k];
