@@ -8,6 +8,7 @@ import {
     listWorldMaps,
     readWorldMapDetail,
 } from '@/lib/server/world/map-store';
+import { terrainAnimUrlFor } from '@/lib/server/world/terrain-anim-url';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -206,16 +207,12 @@ export async function viewHandler(req: Request, campaignId: string) {
 
         const heroNames = await heroNamesOf(campaignId, positions);
 
-        const art = await prisma.terrainArt.findUnique({
-            where: { worldMapId: target },
-            select: { animUrl: true, bakedUrl: true },
-        });
+        const animUrl = await terrainAnimUrlFor(target, detail.map.imageUrl);
 
         return NextResponse.json(
             buildWorldView({
                 map: detail.map,
-                animUrl:
-                    art?.bakedUrl === detail.map.imageUrl ? art?.animUrl : undefined,
+                animUrl,
                 markers: detail.markers,
                 layers,
                 allMaps,

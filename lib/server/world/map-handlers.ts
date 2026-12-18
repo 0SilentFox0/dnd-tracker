@@ -20,6 +20,7 @@ import {
     worldImageInUse,
 } from '@/lib/server/world/map-store';
 import { listPublicMapNotes } from '@/lib/server/world/note-store';
+import { terrainAnimUrlFor } from '@/lib/server/world/terrain-anim-url';
 import { listHeroesOnMap } from '@/lib/server/world/travel-store';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import {
@@ -199,15 +200,16 @@ export function getWorldMapHandler(campaignId: string, mapId: string) {
 
         if (detail instanceof NextResponse) return detail;
 
-        const [heroes, notes, enemies, layers] = await Promise.all([
+        const [heroes, notes, enemies, layers, animUrl] = await Promise.all([
             listHeroesOnMap(campaignId, mapId),
             listPublicMapNotes(mapId, access.userId),
             listEnemies(mapId),
             listDmLayers(mapId),
+            terrainAnimUrlFor(mapId, detail.map.imageUrl),
         ]);
 
         return NextResponse.json({
-            map: detail.map,
+            map: animUrl ? { ...detail.map, animUrl } : detail.map,
             markers: detail.markers,
             heroes,
             notes,
