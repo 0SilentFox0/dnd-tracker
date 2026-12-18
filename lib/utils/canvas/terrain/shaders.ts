@@ -109,9 +109,11 @@ uniform vec2 uShadowOff;${GLSL_LIFT_VERTEX}
 out vec2 vUv;
 out vec4 vTint;
 out vec2 vLocal;
+out float vY;
 void main(){
   vec2 c=corner;
   vTint=iC;
+  vY=c.y;
   vec2 world;
   if(uShadow>.5){
     if(iC.w<=0.){gl_Position=vec4(2.,2.,2.,1.);vUv=vec2(0.);vLocal=vec2(0.);return;}
@@ -139,6 +141,7 @@ ${atlasDefines()}
 in vec2 vUv;
 in vec4 vTint;
 in vec2 vLocal;
+in float vY;
 out vec4 o;
 uniform sampler2D uAtlas;
 uniform float uShadow;
@@ -146,7 +149,11 @@ uniform float uGrade;
 void main(){
   if(uShadow>.5){
     float d=length(vLocal);
-    float a=.35*exp(-d*d*1.2)*(1.-smoothstep(1.2,1.6,d));
+    vec2 aq=vLocal*vec2(1.,1.5);
+    vec2 cq=vLocal-vec2(SEAT_CAST_X,SEAT_CAST_Y);
+    float ao=SEAT_AO*exp(-dot(aq,aq)*2.2);
+    float cs=SEAT_CAST*exp(-dot(cq,cq)*1.4);
+    float a=(ao+cs*(1.-ao))*(1.-smoothstep(1.2,1.6,d));
     o=vec4(vec3(.12,.10,.06)*a,a);
     return;
   }
@@ -162,7 +169,10 @@ void main(){
     float l2=dot(rgb,lw);
     rgb+=(mix(l2,.5,.2)-l2)*g;
     rgb+=.05*g*(1.-smoothstep(0.,.4,l2));
-    c=vec4(clamp(rgb,0.,1.)*c.a,c.a);
+    float seat=smoothstep(SEAT_FADE_LO,SEAT_FADE_HI,vY)*g;
+    rgb=mix(rgb,vTint.rgb*SEAT_GROUND_DARK,seat*SEAT_GROUND_MIX);
+    float al=c.a*(1.-seat*SEAT_FADE_A);
+    c=vec4(clamp(rgb,0.,1.)*al,al);
   }
   o=c;
 }`;

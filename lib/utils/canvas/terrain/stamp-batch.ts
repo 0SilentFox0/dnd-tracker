@@ -1,4 +1,6 @@
 import { stampImage } from '@/lib/constants/terrain';
+import { STAMP_LAND_TINT } from '@/lib/constants/terrain/atlas';
+import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
@@ -115,6 +117,8 @@ export function buildStampBatch(
 
     const items: Item[] = [];
 
+    const seat = stampGradeOn(scene);
+
     stamps.forEach((s, i) => {
         const name = names[i];
 
@@ -134,8 +138,8 @@ export function buildStampBatch(
             h: cells ? cells.rows * cellPx * s.s : draw.h,
             r: s.r,
             f: s.f ? 1 : 0,
-            tint: [0, 0, 0],
-            grade: 0,
+            tint: seat ? [...STAMP_LAND_TINT] : [0, 0, 0],
+            grade: seat ? 1 : 0,
         });
     });
 
