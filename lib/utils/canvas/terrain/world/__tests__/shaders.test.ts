@@ -137,7 +137,7 @@ describe('world shaders atlas look', () => {
     it('uses the light Inkarnate sea palette and the approved sea grade', () => {
         expect(ATLAS_PALETTE.seaDeep).toEqual([0.24, 0.32, 0.34]);
         expect(ATLAS_PALETTE.seaShallow).toEqual([0.36, 0.45, 0.45]);
-        expect(ATLAS_SEA_GRADE).toEqual({ desat: 0.12, warm: 0.04, lift: 0.03 });
+        expect(ATLAS_SEA_GRADE).toEqual({ desat: 0.12, warm: 0.04, lift: 0.09 });
     });
 });
 

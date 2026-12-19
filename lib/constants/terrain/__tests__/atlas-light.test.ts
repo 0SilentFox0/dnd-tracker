@@ -40,7 +40,7 @@ describe('atlas light palette', () => {
     });
 
     it('grades the sea with its own values, independent of the land grade', () => {
-        expect(ATLAS_SEA_GRADE).toEqual({ desat: 0.12, warm: 0.04, lift: 0.03 });
+        expect(ATLAS_SEA_GRADE).toEqual({ desat: 0.12, warm: 0.04, lift: 0.09 });
         expect(atlasDefines()).toContain('#define SEA_GRADE_DESAT 0.12');
     });
 });

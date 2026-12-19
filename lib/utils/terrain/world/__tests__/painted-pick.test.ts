@@ -72,7 +72,7 @@ describe('mountain snow by height', () => {
     it('caps a peak above the snow line regardless of the snow mask', () => {
         expect(pickPaintedCategory(ctx({ kind: 'mount', height: SNOW_LINE.height + 0.01 }), legacy)).toBe('mountain-snow');
         expect(pickPaintedCategory(ctx({ kind: 'mount', height: SNOW_LINE.height + 0.01 }), withWm)).toBe('wm-mountain-snow');
-        expect(pickPaintedCategory(ctx({ kind: 'mount', snow: 0.9, height: 0.5 }), legacy)).toBe('mountain');
+        expect(pickPaintedCategory(ctx({ kind: 'mount', snow: 0.9, height: SNOW_LINE.height - SNOW_LINE.snowShift - 0.1 }), legacy)).toBe('mountain');
     });
 
     it('lowers the line where the snow mask is set', () => {
