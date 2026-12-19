@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { TOOL_BUTTON } from '@/components/world/nav/ToolButton';
+import { TOOL_BAR, TOOL_BUTTON } from '@/components/world/nav/ToolButton';
 import { cn } from '@/lib/utils';
 
 const SIDES = {
@@ -22,7 +22,7 @@ const SIDES = {
     },
 } as const;
 
-/** Compact glass pill pinned to a map corner; collapses to its current-state icon and a chevron. */
+/** Framed tool strip pinned to a map corner; collapses to its current-state icon and a chevron. */
 export function CornerControl({
     side,
     open,
@@ -51,21 +51,23 @@ export function CornerControl({
                     aria-label={open ? labels.hide : labels.show}
                     aria-expanded={open}
                     onClick={() => onOpenChange(!open)}
-                    className={cn(
-                        TOOL_BUTTON,
-                        'gap-0.5 p-0 leading-none',
-                        !open && 'w-auto px-2'
-                    )}
+                    className={TOOL_BUTTON}
                 >
-                    {open ? null : <Icon className="block size-5" aria-hidden />}
-                    <Collapse
-                        className={cn(
-                            'block shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none',
-                            open ? 'size-6' : 'size-5 rotate-180 text-hud-muted'
-                        )}
-                        strokeWidth={2.25}
-                        aria-hidden
-                    />
+                    {open ? (
+                        <Collapse className="text-hud-muted" aria-hidden />
+                    ) : (
+                        <>
+                            <Icon aria-hidden />
+                            <Collapse
+                                className={cn(
+                                    'absolute bottom-0.5 size-3.5 rotate-180 text-hud-muted',
+                                    side === 'left' ? 'right-0.5' : 'left-0.5'
+                                )}
+                                strokeWidth={2.5}
+                                aria-hidden
+                            />
+                        </>
+                    )}
                 </HudButton>
             </TooltipTrigger>
             <TooltipContent side="bottom">
@@ -78,7 +80,8 @@ export function CornerControl({
         <div
             {...rest}
             className={cn(
-                'world-glass pointer-events-auto absolute z-20 flex max-w-[calc(100%-5.5rem)] gap-1 rounded-xl p-0.5 lg:max-w-[calc(100%-1rem)]',
+                TOOL_BAR,
+                'hud-tool-col-h pointer-events-auto absolute z-20 flex max-w-[calc(100%-5.5rem)] lg:max-w-[calc(100%-1rem)]',
                 position,
                 open && 'flex-wrap'
             )}

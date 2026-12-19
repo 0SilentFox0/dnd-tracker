@@ -83,7 +83,7 @@ export function EditorViewControls({
                     hide: t('viewControls.hide'),
                 }}
             >
-                <div className="flex min-w-0 flex-wrap items-center gap-1">
+                <div className="hud-tool-col-h flex min-w-0 flex-wrap items-center">
                     <ToolButton
                         label={t('tree.toggle')}
                         Icon={ListTree}
