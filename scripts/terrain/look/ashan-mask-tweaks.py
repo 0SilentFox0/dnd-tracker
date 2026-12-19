@@ -3,14 +3,17 @@ import sys
 from collections import deque
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 src, dst = sys.argv[1], sys.argv[2]
 REF = sys.argv[3] if len(sys.argv) > 3 else None
-ISLET_MAX, GROW = 420, 1
+ISLET_MAX, GROW = 420, 2
 REF_ISLET_MAX = 1500
 SHIPS = ((140, 175, 175, 205), (432, 376, 474, 408))  # ref ships read as land; not islands
 COAST_ERODE, MOUNT_INSET, NORTH_INSET = 1, 9, 17
+BAY_CLOSE, BAY_WIDEN = 10, 3  # the blurred land field fills narrow bays and straits: widen them in the mask
+MISSED_ISLETS = ((201, 94), (521, 91), (156, 260), (602, 354))  # ref px; below the ref component floor of the painter
+ISLET_R = 3.2
 
 
 def load(i):
@@ -39,6 +42,14 @@ for y0, x0 in zip(*np.nonzero(land)):
         n += 1
         for y, x in comp:
             grown[max(0, y - GROW):y + GROW + 1, max(0, x - GROW):x + GROW + 1] = True
+def grow(m, n):
+    for _ in range(n):
+        k = m.copy()
+        k[1:] |= m[:-1]; k[:-1] |= m[1:]; k[:, 1:] |= m[:, :-1]; k[:, :-1] |= m[:, 1:]
+        m = k
+    return m
+
+
 def shrink(m, n):
     for _ in range(n):
         k = m.copy()
@@ -78,9 +89,15 @@ if REF:
     grown |= big & ~land
     print('ref islets painted', added)
 
-core = shrink(land, COAST_ERODE)
+yy0, xx0 = np.mgrid[0:h, 0:w]
+for ix, iy in MISSED_ISLETS:
+    grown |= (xx0 - ix * w / 800) ** 2 + (yy0 - iy * h / 600) ** 2 <= (ISLET_R * w / 800) ** 2
+bays = shrink(grow(land, BAY_CLOSE), BAY_CLOSE) & ~land
+widen = grow(bays, BAY_WIDEN)
+core = shrink(land, COAST_ERODE) & ~widen
 grown = np.where(grown & ~land, grown, core | (grown & ~land))
 grown |= core
+grown &= ~(widen & land)
 inland = shrink(land, MOUNT_INSET)
 north = shrink(land, NORTH_INSET)
 rows = (np.arange(h) < int(h * 0.4))[:, None]
@@ -89,9 +106,17 @@ m0[..., 2] = np.where(m0[..., 2] > 127, 255, 0) * inland
 k = w / 800
 m0[int(240 * k):int(320 * k), int(560 * k):int(660 * k), 2] = 0  # plains east of Stoneheim stay mountain-free
 m0[..., 0] = np.where(grown, 255, 0)
+m6 = load(6)
+# soft painted relief on the Ranaar plain: large smooth blobs in the hills channel
+rng = np.random.default_rng(7)
+blob = np.array(Image.fromarray((rng.random((h // 40, w // 40)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)).astype(np.float32) / 255
+plain = np.zeros((h, w), np.float32)
+plain[int(150 * h / 600):int(330 * h / 600), int(500 * w / 800):] = 1
+plain = np.array(Image.fromarray((plain * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(12))).astype(np.float32) / 255
+m6[..., 1] = np.maximum(m6[..., 1], (np.clip((blob - 0.3) * 2.2, 0, 0.75) * plain * 255 * grown).astype(np.uint8))
+Image.fromarray(m6).save(f'{dst}/m6.png')
 yy = np.arange(h)[:, None] / h
-# the shader dithers the field, so mid values mottle: keep two plateaus with narrow steps
-band = (np.interp(yy, [0, 0.1, 0.12, 0.3, 0.32], [1, 1, 0.59, 0.59, 0]) * np.ones((1, w)))
+band = np.interp(yy, [0, 0.1, 0.2, 0.36], [0.85, 0.8, 0.45, 0]) * np.ones((1, w))  # smooth ramp: bright sets the field's dither to 0
 m2[..., 3] = np.maximum(m2[..., 3], (band * 255 * (~grown)).astype(np.uint8))
 Image.fromarray(m0).save(f'{dst}/m0.png')
 Image.fromarray(m2).save(f'{dst}/m2.png')

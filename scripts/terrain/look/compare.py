@@ -73,8 +73,8 @@ ASHAN_SEAS = ('sea_w', 'sea_n')
 ISLAND_MIN_PX = 20
 GLOW_BAND_PX = 6
 GLOW_GROW_PX = 12
-# The ref ship in Heresh bay classifies as land; the box is excluded from land_iou instead of painting land there.
-SHIP_BOX = (432, 376, 474, 408)
+# The ref ships (Heresh bay, west sea) classify as land; their boxes are excluded from land_iou instead of painting land there.
+SHIP_BOXES = ((432, 376, 474, 408), (140, 175, 175, 205))
 
 
 def ashan_sea_mask(im):
@@ -114,8 +114,8 @@ def coast_band(sea, width):
 
 def ship_box(shape):
     m = np.zeros(shape, dtype=bool)
-    x0, y0, x1, y1 = SHIP_BOX
-    m[y0:y1, x0:x1] = True
+    for x0, y0, x1, y1 in SHIP_BOXES:
+        m[y0:y1, x0:x1] = True
     return m
 
 

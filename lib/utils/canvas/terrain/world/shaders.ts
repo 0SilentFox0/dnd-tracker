@@ -100,7 +100,7 @@ void main(){
  float dpx=abs(f-.5)/max(aa,1e-4)/uPxScale;
  float sh=field(vUv-vec2(4.,5.)/uRes,px-vec2(4.,5.));float shadow=smoothstep(.45,.55,sh)*(1.-land);
  vec4 fl4=texture(uFields,vUv),bA=texture(uBiomeA,vUv),bB=texture(uBiomeB,vUv);
- float w=fl4.b+(n-.5)*.18;float wm=fl4.g+(n-.5)*.25;
+ float w=fl4.b+(n-.5)*.18*GLOW_SEA_NOISE;float wm=fl4.g+(n-.5)*.25;
  float dm=bA.r+(fbm(px/40.)-.5)*.35,sm=bA.g+(fbm(px/45.+9.)-.5)*.35;
  float des=smoothstep(.42,.58,dm),snw=smoothstep(.42,.58,sm);
  float fo=bA.b,mo=bA.a;

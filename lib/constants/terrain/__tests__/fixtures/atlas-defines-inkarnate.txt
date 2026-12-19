@@ -88,5 +88,8 @@
 #define GLOW_SIGMA 18.0
 #define GLOW_COAST_ROCK 1.0
 #define GLOW_SEA_TEX 0.6
+#define GLOW_HUE_MIX 0.8
+#define GLOW_HUE_CHROMA 1.0
+#define GLOW_SEA_NOISE 1.0
 #define GLOW_ON 0
 #define PAL_GLOW vec3(0.92,0.96,0.97)

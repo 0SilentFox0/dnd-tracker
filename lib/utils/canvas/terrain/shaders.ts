@@ -176,7 +176,8 @@ void main(){
       float sat=(mx-min(min(rgb.r,rgb.g),rgb.b))/max(mx,.01);
       vec3 hc=clamp(abs(mod(mod(vHue,360.)/60.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);
       vec3 rot=clamp(hueRot(rgb,vHue),0.,1.);
-      rgb=clamp(mix(rot,hc*(dot(rgb,lw)/max(dot(hc,lw),.1)),.8*(1.-smoothstep(.25,.85,sat))),0.,1.);
+      vec3 hf=hc*(dot(rgb,lw)/max(dot(hc,lw),.1));
+      rgb=clamp(mix(rot,mix(vec3(dot(rgb,lw)),hf,GLOW_HUE_CHROMA),GLOW_HUE_MIX*(1.-smoothstep(.25,.85,sat))),0.,1.);
     }
     float lum=dot(rgb,lw);
     rgb=mix(rgb,vec3(lum),STAMP_DESAT);
