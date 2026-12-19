@@ -70,9 +70,13 @@ export function SwatchTile({
                     />
                 )}
             </span>
-            <span className={cn('w-full truncate', card ? 'text-left font-medium' : 'text-center')}>{label}</span>
-            {card && description && (
-                <span className="w-full truncate text-left text-[11px] text-hud-muted">{description}</span>
+            {card ? (
+                <span className="flex w-full flex-col gap-0.5 px-1.5 pt-0.5 pb-1 text-left">
+                    <span className="truncate font-medium">{label}</span>
+                    {description && <span className="line-clamp-2 text-[11px] leading-snug opacity-75">{description}</span>}
+                </span>
+            ) : (
+                <span className="w-full truncate text-center">{label}</span>
             )}
         </HudButton>
     );
