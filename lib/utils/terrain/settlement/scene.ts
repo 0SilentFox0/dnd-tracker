@@ -1,7 +1,7 @@
 import { protoType, SETTLEMENT_SIZES, type SettlementSizeId } from '@/lib/constants/terrain/settlement';
 import { emptyScene } from '@/lib/utils/terrain/scene';
-import { hashSeed, makeNoise, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
-import type { Pt, Settlement, SettlementKind, TerrainScene } from '@/types/terrain';
+import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
+import type { Pt, Settlement, SettlementCoast, SettlementKind, TerrainScene } from '@/types/terrain';
 
 export function settlementSize(
     choice: SettlementSizeId,
@@ -111,20 +111,20 @@ export interface CoastFns {
     coastV(u: number): number;
 }
 
-export function coastFns(s: Settlement): CoastFns | null {
-    const c = s.coast;
-
-    if (!c) return null;
-
-    const N = makeNoise(mulberry32(hashSeed(`${s.seedKey}|${protoType(s.kind)}`)));
-
-    const { w: W, h: H } = s;
-
+export function buildCoastFns(N: ProtoNoise, w: number, h: number, c: SettlementCoast): CoastFns {
     const { side, base, amp, off } = c;
 
     return {
         coastV: (u) => base + amp * (N.fbm(u / 240 + off, 1.7, 4) - 0.5) * 2 + 30 * (N.fbm(u / 70 + off, 9.1, 2) - 0.5),
-        toLocal: (x, y) => (side === 0 ? [x, y] : side === 1 ? [y, W - x] : side === 2 ? [x, H - y] : [y, x]),
-        toWorld: (u, v) => (side === 0 ? [u, v] : side === 1 ? [W - v, u] : side === 2 ? [u, H - v] : [v, u]),
+        toLocal: (x, y) => (side === 0 ? [x, y] : side === 1 ? [y, w - x] : side === 2 ? [x, h - y] : [y, x]),
+        toWorld: (u, v) => (side === 0 ? [u, v] : side === 1 ? [w - v, u] : side === 2 ? [u, h - v] : [v, u]),
     };
+}
+
+export function coastFns(s: Settlement): CoastFns | null {
+    if (!s.coast) return null;
+
+    const N = makeNoise(mulberry32(hashSeed(`${s.seedKey}|${protoType(s.kind)}`)));
+
+    return buildCoastFns(N, s.w, s.h, s.coast);
 }

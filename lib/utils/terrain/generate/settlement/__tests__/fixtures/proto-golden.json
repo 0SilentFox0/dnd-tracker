@@ -1,0 +1,2803 @@
+[
+ {
+  "key": "alpha|village|1400x1000|wall1|river1|coast0",
+  "counts": {
+   "houses": 106,
+   "roads": 8,
+   "paths": 48,
+   "yards": 69,
+   "lots": 0,
+   "fields": 8,
+   "trees": 954,
+   "ponds": 1,
+   "bridges": 1,
+   "towers": 0,
+   "gates": 0,
+   "decor": 4,
+   "docks": 2,
+   "boats": 2,
+   "plazas": 0,
+   "greens": 2
+  },
+  "houses": [
+   {
+    "x": 899.076517,
+    "y": 536.732935,
+    "w": 40,
+    "h": 20,
+    "a": 2.959194,
+    "kind": "church",
+    "rk": "stone",
+    "wings": 0
+   },
+   {
+    "x": 1155.677238,
+    "y": 516.466278,
+    "w": 32.635399,
+    "h": 22.875417,
+    "a": -2.39573,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 1095.427053,
+    "y": 529.72165,
+    "w": 26.002403,
+    "h": 22.431387,
+    "a": -2.415908,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 2
+   },
+   {
+    "x": 1079.303903,
+    "y": 535.919766,
+    "w": 7.809483,
+    "h": 7.245939,
+    "a": -2.415908,
+    "kind": "shed",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 1095.405344,
+    "y": 473.689324,
+    "w": 29.181449,
+    "h": 17.6494,
+    "a": -2.707069,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 1
+   }
+  ],
+  "roadsHead": {
+   "w": 15,
+   "kind": "dirt",
+   "n": 201,
+   "first": [
+    1418.745943,
+    558.793712
+   ],
+   "last": [
+    -19.992264,
+    403.095472
+   ]
+  },
+  "sums": {
+   "hx": 73052.449539,
+   "tx": 676726.334757,
+   "fx": 6080.479499
+  },
+  "name": {
+   "prefix": 4,
+   "suffix": 3
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 605,
+   "w": 26
+  },
+  "coastSide": null
+ },
+ {
+  "key": "alpha|village|1400x1000|wall0|river0|coast1",
+  "counts": {
+   "houses": 85,
+   "roads": 8,
+   "paths": 43,
+   "yards": 56,
+   "lots": 0,
+   "fields": 11,
+   "trees": 875,
+   "ponds": 1,
+   "bridges": 0,
+   "towers": 0,
+   "gates": 0,
+   "decor": 4,
+   "docks": 2,
+   "boats": 3,
+   "plazas": 0,
+   "greens": 2
+  },
+  "houses": [
+   {
+    "x": 911.814419,
+    "y": 513.358057,
+    "w": 40,
+    "h": 20,
+    "a": 2.87367,
+    "kind": "church",
+    "rk": "stone",
+    "wings": 0
+   },
+   {
+    "x": 1100.803833,
+    "y": 522.671399,
+    "w": 38.168661,
+    "h": 22.489924,
+    "a": -2.317596,
+    "kind": "barn",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 1104.933787,
+    "y": 504.551542,
+    "w": 8.651676,
+    "h": 6.247819,
+    "a": -2.317596,
+    "kind": "shed",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 1061.280876,
+    "y": 554.920457,
+    "w": 30.842274,
+    "h": 19.974624,
+    "a": -2.382166,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 2
+   },
+   {
+    "x": 1043.73414,
+    "y": 557.39198,
+    "w": 10.562826,
+    "h": 6.25813,
+    "a": -2.382166,
+    "kind": "shed",
+    "rk": "shingle",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 15,
+   "kind": "dirt",
+   "n": 201,
+   "first": [
+    1419.912887,
+    520.936206
+   ],
+   "last": [
+    -12.827789,
+    377.20961
+   ]
+  },
+  "sums": {
+   "hx": 53180.417523,
+   "tx": 538700.830898,
+   "fx": 8083.607225
+  },
+  "name": {
+   "prefix": 5,
+   "suffix": 4
+  },
+  "biome": "savanna-grass-1",
+  "river": null,
+  "coastSide": 1
+ },
+ {
+  "key": "alpha|village|1400x1000|wall1|river1|coast1",
+  "counts": {
+   "houses": 87,
+   "roads": 9,
+   "paths": 44,
+   "yards": 58,
+   "lots": 0,
+   "fields": 11,
+   "trees": 752,
+   "ponds": 1,
+   "bridges": 5,
+   "towers": 0,
+   "gates": 0,
+   "decor": 4,
+   "docks": 4,
+   "boats": 5,
+   "plazas": 0,
+   "greens": 2
+  },
+  "houses": [
+   {
+    "x": 754.423831,
+    "y": 133.428551,
+    "w": 40,
+    "h": 20,
+    "a": 2.372313,
+    "kind": "church",
+    "rk": "stone",
+    "wings": 0
+   },
+   {
+    "x": 876.565686,
+    "y": 119.460125,
+    "w": 30.734883,
+    "h": 21.070202,
+    "a": 2.306029,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 882.383991,
+    "y": 134.590572,
+    "w": 7.197041,
+    "h": 7.849211,
+    "a": 2.306029,
+    "kind": "shed",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 817.27074,
+    "y": 112.87155,
+    "w": 28.353851,
+    "h": 23.347231,
+    "a": 2.338156,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 830.135512,
+    "y": 171.28397,
+    "w": 33.934439,
+    "h": 21.821718,
+    "a": 2.503965,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 1
+   }
+  ],
+  "roadsHead": {
+   "w": 15,
+   "kind": "dirt",
+   "n": 161,
+   "first": [
+    934.272317,
+    -15.476112
+   ],
+   "last": [
+    202.333033,
+    1016.121954
+   ]
+  },
+  "sums": {
+   "hx": 53781.616271,
+   "tx": 500257.369565,
+   "fx": 8610.683252
+  },
+  "name": {
+   "prefix": 4,
+   "suffix": 2
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 595,
+   "w": 26
+  },
+  "coastSide": 1
+ },
+ {
+  "key": "alpha|town|1400x1000|wall1|river1|coast0",
+  "counts": {
+   "houses": 167,
+   "roads": 6,
+   "paths": 3,
+   "yards": 10,
+   "lots": 323,
+   "fields": 13,
+   "trees": 1213,
+   "ponds": 0,
+   "bridges": 5,
+   "towers": 7,
+   "gates": 3,
+   "decor": 5,
+   "docks": 3,
+   "boats": 4,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 693.215142,
+    "y": 516.465553,
+    "w": 40,
+    "h": 18,
+    "a": -1.320071,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 625.740813,
+    "y": 625.063652,
+    "w": 32.074799,
+    "h": 19.276075,
+    "a": 2.29838,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 667.251162,
+    "y": 596.343721,
+    "w": 23.849625,
+    "h": 8.18612,
+    "a": -1.190112,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 622.558882,
+    "y": 489.60535,
+    "w": 19.540825,
+    "h": 8.745021,
+    "a": -2.88836,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 630.624781,
+    "y": 469.422771,
+    "w": 19.15516,
+    "h": 10.645032,
+    "a": -2.614247,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 14,
+   "kind": "street",
+   "n": 53,
+   "first": [
+    691.256259,
+    517.060838
+   ],
+   "last": [
+    468.004707,
+    714.844455
+   ]
+  },
+  "sums": {
+   "hx": 111707.935572,
+   "tx": 877049.756502,
+   "fx": 10878.530987
+  },
+  "name": {
+   "prefix": 3,
+   "suffix": 1
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 595,
+   "w": 34
+  },
+  "coastSide": null
+ },
+ {
+  "key": "alpha|town|1400x1000|wall0|river0|coast1",
+  "counts": {
+   "houses": 211,
+   "roads": 6,
+   "paths": 3,
+   "yards": 12,
+   "lots": 379,
+   "fields": 13,
+   "trees": 828,
+   "ponds": 0,
+   "bridges": 0,
+   "towers": 7,
+   "gates": 3,
+   "decor": 5,
+   "docks": 3,
+   "boats": 7,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 693.215142,
+    "y": 616.465553,
+    "w": 40,
+    "h": 18,
+    "a": -1.320071,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 625.208342,
+    "y": 725.971775,
+    "w": 32.592759,
+    "h": 19.418119,
+    "a": 2.299338,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 667.166944,
+    "y": 696.741653,
+    "w": 24.304139,
+    "h": 8.212052,
+    "a": -1.189154,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 622.343368,
+    "y": 589.524402,
+    "w": 19.820372,
+    "h": 8.774784,
+    "a": -2.88836,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 630.435416,
+    "y": 569.290902,
+    "w": 19.462933,
+    "h": 10.686957,
+    "a": -2.614247,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 14,
+   "kind": "street",
+   "n": 54,
+   "first": [
+    691.256259,
+    617.060838
+   ],
+   "last": [
+    468.004707,
+    814.844455
+   ]
+  },
+  "sums": {
+   "hx": 137502.12893,
+   "tx": 603949.151588,
+   "fx": 11332.679342
+  },
+  "name": {
+   "prefix": 1,
+   "suffix": 0
+  },
+  "biome": "savanna-grass-1",
+  "river": null,
+  "coastSide": 0
+ },
+ {
+  "key": "alpha|town|1400x1000|wall1|river1|coast1",
+  "counts": {
+   "houses": 167,
+   "roads": 6,
+   "paths": 3,
+   "yards": 14,
+   "lots": 338,
+   "fields": 13,
+   "trees": 846,
+   "ponds": 0,
+   "bridges": 4,
+   "towers": 7,
+   "gates": 3,
+   "decor": 5,
+   "docks": 7,
+   "boats": 11,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 690.65701,
+    "y": 616.384435,
+    "w": 40,
+    "h": 18,
+    "a": 0.660124,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 605.561445,
+    "y": 511.432718,
+    "w": 22.996533,
+    "h": 14.821675,
+    "a": -2.501829,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 622.065821,
+    "y": 537.065943,
+    "w": 24.656143,
+    "h": 12.551424,
+    "a": -0.879117,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 651.732584,
+    "y": 552.392987,
+    "w": 23.181715,
+    "h": 15.576254,
+    "a": 0.700178,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 660.935021,
+    "y": 506.237875,
+    "w": 39.549427,
+    "h": 17.088652,
+    "a": 2.126962,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 14,
+   "kind": "street",
+   "n": 54,
+   "first": [
+    691.256259,
+    617.060838
+   ],
+   "last": [
+    468.004707,
+    814.844455
+   ]
+  },
+  "sums": {
+   "hx": 114900.506511,
+   "tx": 645352.000884,
+   "fx": 8366.531663
+  },
+  "name": {
+   "prefix": 1,
+   "suffix": 1
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 599,
+   "w": 34
+  },
+  "coastSide": 0
+ },
+ {
+  "key": "alpha|city|1400x1000|wall1|river1|coast0",
+  "counts": {
+   "houses": 262,
+   "roads": 8,
+   "paths": 4,
+   "yards": 10,
+   "lots": 690,
+   "fields": 14,
+   "trees": 614,
+   "ponds": 0,
+   "bridges": 5,
+   "towers": 7,
+   "gates": 4,
+   "decor": 3,
+   "docks": 4,
+   "boats": 5,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 739.111374,
+    "y": 472.834955,
+    "w": 48,
+    "h": 20,
+    "a": 1.298411,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 811.377414,
+    "y": 383.450401,
+    "w": 24.239518,
+    "h": 11.603014,
+    "a": -1.907669,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 832.82456,
+    "y": 371.701128,
+    "w": 20.927048,
+    "h": 11.854735,
+    "a": -1.768289,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 802.847844,
+    "y": 354.113581,
+    "w": 16.150148,
+    "h": 11.14119,
+    "a": -0.435784,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 798.494211,
+    "y": 330.535846,
+    "w": 15.918884,
+    "h": 15.198876,
+    "a": -0.336873,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 16,
+   "kind": "street",
+   "n": 73,
+   "first": [
+    739.151131,
+    473.181806
+   ],
+   "last": [
+    1113.342397,
+    306.581121
+   ]
+  },
+  "sums": {
+   "hx": 196987.324614,
+   "tx": 393106.167324,
+   "fx": 8403.98011
+  },
+  "name": {
+   "prefix": 2,
+   "suffix": 1
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 593,
+   "w": 40
+  },
+  "coastSide": null
+ },
+ {
+  "key": "alpha|city|1400x1000|wall0|river0|coast1",
+  "counts": {
+   "houses": 335,
+   "roads": 8,
+   "paths": 4,
+   "yards": 9,
+   "lots": 718,
+   "fields": 13,
+   "trees": 783,
+   "ponds": 0,
+   "bridges": 0,
+   "towers": 7,
+   "gates": 4,
+   "decor": 2,
+   "docks": 4,
+   "boats": 7,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 609.111374,
+    "y": 472.834955,
+    "w": 48,
+    "h": 20,
+    "a": 1.298411,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 681.377414,
+    "y": 383.450401,
+    "w": 24.239518,
+    "h": 11.603014,
+    "a": -1.907669,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 702.82456,
+    "y": 371.701128,
+    "w": 20.927048,
+    "h": 11.854735,
+    "a": -1.768289,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 672.847844,
+    "y": 354.113581,
+    "w": 16.150148,
+    "h": 11.14119,
+    "a": -0.435784,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 668.494211,
+    "y": 330.535846,
+    "w": 15.918884,
+    "h": 15.198876,
+    "a": -0.336873,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 16,
+   "kind": "street",
+   "n": 73,
+   "first": [
+    609.151131,
+    473.181806
+   ],
+   "last": [
+    983.342397,
+    306.581121
+   ]
+  },
+  "sums": {
+   "hx": 198829.85548,
+   "tx": 503559.932333,
+   "fx": 9517.73668
+  },
+  "name": {
+   "prefix": 2,
+   "suffix": 3
+  },
+  "biome": "savanna-grass-1",
+  "river": null,
+  "coastSide": 1
+ },
+ {
+  "key": "alpha|city|1400x1000|wall1|river1|coast1",
+  "counts": {
+   "houses": 281,
+   "roads": 8,
+   "paths": 4,
+   "yards": 11,
+   "lots": 691,
+   "fields": 13,
+   "trees": 684,
+   "ponds": 0,
+   "bridges": 4,
+   "towers": 6,
+   "gates": 4,
+   "decor": 5,
+   "docks": 8,
+   "boats": 11,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 608.892292,
+    "y": 474.000669,
+    "w": 48,
+    "h": 20,
+    "a": 1.519792,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 699.155352,
+    "y": 394.044381,
+    "w": 28.441246,
+    "h": 13.923687,
+    "a": -2.098169,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 718.984159,
+    "y": 384.613432,
+    "w": 16.603741,
+    "h": 12.166353,
+    "a": -2.154258,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 0
+   },
+   {
+    "x": 704.506494,
+    "y": 357.121604,
+    "w": 16.033415,
+    "h": 10.279655,
+    "a": 0.929907,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 0
+   },
+   {
+    "x": 686.041028,
+    "y": 365.99828,
+    "w": 19.538598,
+    "h": 16.841765,
+    "a": -0.436415,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 16,
+   "kind": "street",
+   "n": 71,
+   "first": [
+    609.151131,
+    473.181806
+   ],
+   "last": [
+    212.682622,
+    557.453789
+   ]
+  },
+  "sums": {
+   "hx": 172991.731064,
+   "tx": 436830.401192,
+   "fx": 8790.383908
+  },
+  "name": {
+   "prefix": 8,
+   "suffix": 2
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 602,
+   "w": 40
+  },
+  "coastSide": 1
+ },
+ {
+  "key": "42|village|1400x1000|wall1|river1|coast0",
+  "counts": {
+   "houses": 89,
+   "roads": 11,
+   "paths": 44,
+   "yards": 63,
+   "lots": 0,
+   "fields": 9,
+   "trees": 1336,
+   "ponds": 1,
+   "bridges": 3,
+   "towers": 0,
+   "gates": 0,
+   "decor": 3,
+   "docks": 2,
+   "boats": 2,
+   "plazas": 0,
+   "greens": 2
+  },
+  "houses": [
+   {
+    "x": 735.995944,
+    "y": 546.71441,
+    "w": 40,
+    "h": 20,
+    "a": -1.694534,
+    "kind": "church",
+    "rk": "stone",
+    "wings": 0
+   },
+   {
+    "x": 821.737704,
+    "y": 936.81869,
+    "w": 27.839162,
+    "h": 23.384262,
+    "a": -1.267143,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 778.05518,
+    "y": 897.333054,
+    "w": 33.776771,
+    "h": 19.957573,
+    "a": -1.480764,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 1
+   },
+   {
+    "x": 828.214093,
+    "y": 876.843644,
+    "w": 37.543455,
+    "h": 18.444219,
+    "a": -1.657076,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 779.19075,
+    "y": 848.184194,
+    "w": 33.132875,
+    "h": 18.04956,
+    "a": -1.764975,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 1
+   }
+  ],
+  "roadsHead": {
+   "w": 15,
+   "kind": "dirt",
+   "n": 137,
+   "first": [
+    792.624052,
+    1019.006161
+   ],
+   "last": [
+    580.637167,
+    -15.226771
+   ]
+  },
+  "sums": {
+   "hx": 62510.069848,
+   "tx": 1009436.766403,
+   "fx": 8182.076072
+  },
+  "name": {
+   "prefix": 6,
+   "suffix": 3
+  },
+  "biome": "jungle-floor-2",
+  "river": {
+   "n": 604,
+   "w": 26
+  },
+  "coastSide": null
+ },
+ {
+  "key": "42|village|1400x1000|wall0|river0|coast1",
+  "counts": {
+   "houses": 90,
+   "roads": 11,
+   "paths": 46,
+   "yards": 65,
+   "lots": 0,
+   "fields": 9,
+   "trees": 1084,
+   "ponds": 1,
+   "bridges": 0,
+   "towers": 0,
+   "gates": 0,
+   "decor": 5,
+   "docks": 2,
+   "boats": 3,
+   "plazas": 0,
+   "greens": 2
+  },
+  "houses": [
+   {
+    "x": 795.995944,
+    "y": 546.71441,
+    "w": 40,
+    "h": 20,
+    "a": -1.694534,
+    "kind": "church",
+    "rk": "stone",
+    "wings": 0
+   },
+   {
+    "x": 881.737704,
+    "y": 936.81869,
+    "w": 27.839162,
+    "h": 23.384262,
+    "a": -1.267143,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 838.05518,
+    "y": 897.333054,
+    "w": 33.776771,
+    "h": 19.957573,
+    "a": -1.480764,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 1
+   },
+   {
+    "x": 888.214093,
+    "y": 876.843644,
+    "w": 37.543455,
+    "h": 18.444219,
+    "a": -1.657076,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 839.19075,
+    "y": 848.184194,
+    "w": 33.132875,
+    "h": 18.04956,
+    "a": -1.764975,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 1
+   }
+  ],
+  "roadsHead": {
+   "w": 15,
+   "kind": "dirt",
+   "n": 137,
+   "first": [
+    852.624052,
+    1019.006161
+   ],
+   "last": [
+    640.637167,
+    -15.226771
+   ]
+  },
+  "sums": {
+   "hx": 64620.454271,
+   "tx": 887400.152706,
+   "fx": 7807.503156
+  },
+  "name": {
+   "prefix": 9,
+   "suffix": 2
+  },
+  "biome": "jungle-floor-2",
+  "river": null,
+  "coastSide": 3
+ },
+ {
+  "key": "42|village|1400x1000|wall1|river1|coast1",
+  "counts": {
+   "houses": 78,
+   "roads": 9,
+   "paths": 41,
+   "yards": 50,
+   "lots": 0,
+   "fields": 8,
+   "trees": 1068,
+   "ponds": 1,
+   "bridges": 2,
+   "towers": 0,
+   "gates": 0,
+   "decor": 4,
+   "docks": 4,
+   "boats": 5,
+   "plazas": 0,
+   "greens": 1
+  },
+  "houses": [
+   {
+    "x": 684.875553,
+    "y": 589.858156,
+    "w": 40,
+    "h": 20,
+    "a": 1.501173,
+    "kind": "church",
+    "rk": "stone",
+    "wings": 0
+   },
+   {
+    "x": 573.746475,
+    "y": 182.329875,
+    "w": 37.657321,
+    "h": 17.876966,
+    "a": 1.044683,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 1
+   },
+   {
+    "x": 591.300631,
+    "y": 187.250477,
+    "w": 8.984796,
+    "h": 6.522262,
+    "a": 1.044683,
+    "kind": "shed",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 570.788031,
+    "y": 329.113772,
+    "w": 34.164496,
+    "h": 20.498404,
+    "a": 1.253625,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 627.926415,
+    "y": 337.120559,
+    "w": 33.440946,
+    "h": 20.873135,
+    "a": 1.119012,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 15,
+   "kind": "dirt",
+   "n": 149,
+   "first": [
+    373.606705,
+    -15.717187
+   ],
+   "last": [
+    836.173324,
+    1017.054567
+   ]
+  },
+  "sums": {
+   "hx": 53096.111249,
+   "tx": 940390.166704,
+   "fx": 5795.978217
+  },
+  "name": {
+   "prefix": 2,
+   "suffix": 1
+  },
+  "biome": "jungle-floor-2",
+  "river": {
+   "n": 604,
+   "w": 26
+  },
+  "coastSide": 3
+ },
+ {
+  "key": "42|town|1400x1000|wall1|river1|coast0",
+  "counts": {
+   "houses": 157,
+   "roads": 6,
+   "paths": 3,
+   "yards": 15,
+   "lots": 318,
+   "fields": 13,
+   "trees": 1249,
+   "ponds": 0,
+   "bridges": 3,
+   "towers": 7,
+   "gates": 3,
+   "decor": 5,
+   "docks": 3,
+   "boats": 4,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 667.877003,
+    "y": 477.79689,
+    "w": 40,
+    "h": 18,
+    "a": 1.796453,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 567.008977,
+    "y": 436.374451,
+    "w": 24.860488,
+    "h": 16.154072,
+    "a": -0.918144,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 0
+   },
+   {
+    "x": 583.952107,
+    "y": 413.791816,
+    "w": 17.415092,
+    "h": 12.38304,
+    "a": 0.900187,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 0
+   },
+   {
+    "x": 536.045573,
+    "y": 428.096344,
+    "w": 20.344701,
+    "h": 13.681767,
+    "a": 0.242807,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 534.279241,
+    "y": 459.365187,
+    "w": 24.386751,
+    "h": 12.695797,
+    "a": 0.415188,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 14,
+   "kind": "street",
+   "n": 53,
+   "first": [
+    668.629741,
+    479.461166
+   ],
+   "last": [
+    373.317025,
+    479.461166
+   ]
+  },
+  "sums": {
+   "hx": 103455.306381,
+   "tx": 1017497.44414,
+   "fx": 10020.566381
+  },
+  "name": {
+   "prefix": 1,
+   "suffix": 0
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 602,
+   "w": 34
+  },
+  "coastSide": null
+ },
+ {
+  "key": "42|town|1400x1000|wall0|river0|coast1",
+  "counts": {
+   "houses": 178,
+   "roads": 6,
+   "paths": 3,
+   "yards": 13,
+   "lots": 353,
+   "fields": 13,
+   "trees": 1026,
+   "ponds": 0,
+   "bridges": 0,
+   "towers": 7,
+   "gates": 3,
+   "decor": 6,
+   "docks": 3,
+   "boats": 7,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 667.58224,
+    "y": 577.574093,
+    "w": 40,
+    "h": 18,
+    "a": 1.782361,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 566.25406,
+    "y": 536.104414,
+    "w": 26.761153,
+    "h": 17.276049,
+    "a": -0.918144,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 0
+   },
+   {
+    "x": 583.385849,
+    "y": 513.270065,
+    "w": 17.840857,
+    "h": 12.762352,
+    "a": 0.900187,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 564.918917,
+    "y": 496.054529,
+    "w": 15.017864,
+    "h": 7.752897,
+    "a": -0.135948,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 535.158619,
+    "y": 527.766367,
+    "w": 20.68501,
+    "h": 14.066159,
+    "a": 0.243077,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 14,
+   "kind": "street",
+   "n": 53,
+   "first": [
+    668.629741,
+    579.461166
+   ],
+   "last": [
+    373.317025,
+    579.461166
+   ]
+  },
+  "sums": {
+   "hx": 115121.130753,
+   "tx": 805026.001024,
+   "fx": 10883.143993
+  },
+  "name": {
+   "prefix": 10,
+   "suffix": 1
+  },
+  "biome": "savanna-grass-1",
+  "river": null,
+  "coastSide": 0
+ },
+ {
+  "key": "42|town|1400x1000|wall1|river1|coast1",
+  "counts": {
+   "houses": 138,
+   "roads": 6,
+   "paths": 3,
+   "yards": 12,
+   "lots": 299,
+   "fields": 13,
+   "trees": 1078,
+   "ponds": 0,
+   "bridges": 4,
+   "towers": 7,
+   "gates": 3,
+   "decor": 6,
+   "docks": 6,
+   "boats": 10,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 668.447026,
+    "y": 578.672562,
+    "w": 40,
+    "h": 18,
+    "a": 1.280132,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 727.180614,
+    "y": 618.515435,
+    "w": 16.923119,
+    "h": 9.698752,
+    "a": 2.5344,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 734.758834,
+    "y": 637.365573,
+    "w": 25.776327,
+    "h": 10.634829,
+    "a": -0.607193,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 756.012481,
+    "y": 687.223907,
+    "w": 22.038899,
+    "h": 11.1735,
+    "a": -2.18548,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 746.961649,
+    "y": 658.643725,
+    "w": 24.313097,
+    "h": 14.448596,
+    "a": -0.454622,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 14,
+   "kind": "street",
+   "n": 53,
+   "first": [
+    668.629741,
+    579.461166
+   ],
+   "last": [
+    373.317025,
+    579.461166
+   ]
+  },
+  "sums": {
+   "hx": 94915.760689,
+   "tx": 919144.823664,
+   "fx": 10429.818875
+  },
+  "name": {
+   "prefix": 5,
+   "suffix": 3
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 600,
+   "w": 34
+  },
+  "coastSide": 0
+ },
+ {
+  "key": "42|city|1400x1000|wall1|river1|coast0",
+  "counts": {
+   "houses": 222,
+   "roads": 8,
+   "paths": 4,
+   "yards": 16,
+   "lots": 547,
+   "fields": 14,
+   "trees": 1131,
+   "ponds": 0,
+   "bridges": 5,
+   "towers": 6,
+   "gates": 4,
+   "decor": 4,
+   "docks": 4,
+   "boats": 5,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 694.363233,
+    "y": 508.922172,
+    "w": 48,
+    "h": 20,
+    "a": -2.452485,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 754.284963,
+    "y": 395.183451,
+    "w": 20.829292,
+    "h": 16.91184,
+    "a": 0.496969,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 734.293236,
+    "y": 372.903016,
+    "w": 26.723778,
+    "h": 17.358269,
+    "a": 2.193875,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 708.174405,
+    "y": 357.702372,
+    "w": 17.380384,
+    "h": 14.618166,
+    "a": -2.474437,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 683.611301,
+    "y": 378.528454,
+    "w": 22.513641,
+    "h": 14.278314,
+    "a": 0.667155,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 16,
+   "kind": "street",
+   "n": 67,
+   "first": [
+    694.863133,
+    510.229981
+   ],
+   "last": [
+    503.310849,
+    178.451692
+   ]
+  },
+  "sums": {
+   "hx": 152268.920267,
+   "tx": 796141.383772,
+   "fx": 10962.350681
+  },
+  "name": {
+   "prefix": 8,
+   "suffix": 3
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 603,
+   "w": 40
+  },
+  "coastSide": null
+ },
+ {
+  "key": "42|city|1400x1000|wall0|river0|coast1",
+  "counts": {
+   "houses": 295,
+   "roads": 8,
+   "paths": 4,
+   "yards": 11,
+   "lots": 632,
+   "fields": 10,
+   "trees": 717,
+   "ponds": 0,
+   "bridges": 0,
+   "towers": 7,
+   "gates": 4,
+   "decor": 5,
+   "docks": 4,
+   "boats": 7,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 694.363233,
+    "y": 378.922172,
+    "w": 48,
+    "h": 20,
+    "a": -2.452485,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 754.78756,
+    "y": 265.592039,
+    "w": 18.397863,
+    "h": 18.02926,
+    "a": 3.829495,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 735.853187,
+    "y": 243.889784,
+    "w": 27.255243,
+    "h": 16.646475,
+    "a": 2.193875,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 680.599758,
+    "y": 252.303845,
+    "w": 17.028384,
+    "h": 8.681678,
+    "a": 2.303921,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 694.980971,
+    "y": 303.908525,
+    "w": 15.000099,
+    "h": 10.696639,
+    "a": 2.413402,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 16,
+   "kind": "street",
+   "n": 68,
+   "first": [
+    694.863133,
+    380.229981
+   ],
+   "last": [
+    503.310849,
+    48.451692
+   ]
+  },
+  "sums": {
+   "hx": 210826.239096,
+   "tx": 521544.582453,
+   "fx": 6650.217228
+  },
+  "name": {
+   "prefix": 0,
+   "suffix": 3
+  },
+  "biome": "savanna-grass-1",
+  "river": null,
+  "coastSide": 2
+ },
+ {
+  "key": "42|city|1400x1000|wall1|river1|coast1",
+  "counts": {
+   "houses": 225,
+   "roads": 8,
+   "paths": 4,
+   "yards": 8,
+   "lots": 547,
+   "fields": 10,
+   "trees": 790,
+   "ponds": 0,
+   "bridges": 5,
+   "towers": 7,
+   "gates": 4,
+   "decor": 4,
+   "docks": 8,
+   "boats": 11,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 693.305279,
+    "y": 378.768728,
+    "w": 48,
+    "h": 20,
+    "a": -2.856781,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 604.42887,
+    "y": 428.00542,
+    "w": 15.295715,
+    "h": 13.582117,
+    "a": 0.396143,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 622.73664,
+    "y": 407.185601,
+    "w": 19.286397,
+    "h": 10.741979,
+    "a": -2.745449,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 572.614403,
+    "y": 413.238723,
+    "w": 35.050742,
+    "h": 15.15086,
+    "a": -2.701143,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 550.408148,
+    "y": 446.718821,
+    "w": 25.010521,
+    "h": 13.339638,
+    "a": 0.927437,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 16,
+   "kind": "street",
+   "n": 65,
+   "first": [
+    694.863133,
+    380.229981
+   ],
+   "last": [
+    807.162491,
+    34.608096
+   ]
+  },
+  "sums": {
+   "hx": 157862.115011,
+   "tx": 609767.640553,
+   "fx": 6733.760411
+  },
+  "name": {
+   "prefix": 11,
+   "suffix": 3
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 604,
+   "w": 40
+  },
+  "coastSide": 2
+ },
+ {
+  "key": "mill|village|1400x1000|wall1|river1|coast0",
+  "counts": {
+   "houses": 89,
+   "roads": 11,
+   "paths": 43,
+   "yards": 59,
+   "lots": 0,
+   "fields": 9,
+   "trees": 1460,
+   "ponds": 1,
+   "bridges": 3,
+   "towers": 0,
+   "gates": 0,
+   "decor": 4,
+   "docks": 2,
+   "boats": 3,
+   "plazas": 0,
+   "greens": 2
+  },
+  "houses": [
+   {
+    "x": 424.566827,
+    "y": 645.692644,
+    "w": 40,
+    "h": 20,
+    "a": -0.079411,
+    "kind": "church",
+    "rk": "stone",
+    "wings": 0
+   },
+   {
+    "x": 269.63693,
+    "y": 641.06472,
+    "w": 35.869695,
+    "h": 20.83579,
+    "a": -0.01847,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 2
+   },
+   {
+    "x": 353.861999,
+    "y": 630.3996,
+    "w": 44.396572,
+    "h": 25.821083,
+    "a": -0.301921,
+    "kind": "barn",
+    "rk": "shingle",
+    "wings": 2
+   },
+   {
+    "x": 370.010175,
+    "y": 643.294952,
+    "w": 10.064954,
+    "h": 6.501339,
+    "a": -0.301921,
+    "kind": "shed",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 378.045897,
+    "y": 574.597655,
+    "w": 26.231141,
+    "h": 23.952392,
+    "a": -0.208024,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 15,
+   "kind": "dirt",
+   "n": 188,
+   "first": [
+    -15.232394,
+    636.74882
+   ],
+   "last": [
+    1415.79354,
+    621.475947
+   ]
+  },
+  "sums": {
+   "hx": 64212.679554,
+   "tx": 1028636.242631,
+   "fx": 6240.566417
+  },
+  "name": {
+   "prefix": 3,
+   "suffix": 3
+  },
+  "biome": "jungle-floor-2",
+  "river": {
+   "n": 601,
+   "w": 26
+  },
+  "coastSide": null
+ },
+ {
+  "key": "mill|village|1400x1000|wall0|river0|coast1",
+  "counts": {
+   "houses": 105,
+   "roads": 11,
+   "paths": 51,
+   "yards": 67,
+   "lots": 0,
+   "fields": 8,
+   "trees": 1351,
+   "ponds": 1,
+   "bridges": 0,
+   "towers": 0,
+   "gates": 0,
+   "decor": 5,
+   "docks": 2,
+   "boats": 3,
+   "plazas": 0,
+   "greens": 2
+  },
+  "houses": [
+   {
+    "x": 355.852295,
+    "y": 536.453232,
+    "w": 40,
+    "h": 20,
+    "a": -0.079411,
+    "kind": "church",
+    "rk": "stone",
+    "wings": 0
+   },
+   {
+    "x": 159.730107,
+    "y": 638.391108,
+    "w": 27.542762,
+    "h": 18.457505,
+    "a": 0.163517,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 2
+   },
+   {
+    "x": 187.386031,
+    "y": 592.377486,
+    "w": 27.33066,
+    "h": 22.757322,
+    "a": 0.081829,
+    "kind": "house",
+    "rk": "thatch",
+    "wings": 1
+   },
+   {
+    "x": 196.618263,
+    "y": 577.567427,
+    "w": 7.527428,
+    "h": 7.777236,
+    "a": 0.081829,
+    "kind": "shed",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 209.63507,
+    "y": 641.542963,
+    "w": 37.702583,
+    "h": 22.214721,
+    "a": 0.115599,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 1
+   }
+  ],
+  "roadsHead": {
+   "w": 15,
+   "kind": "dirt",
+   "n": 188,
+   "first": [
+    -12.447315,
+    625.058986
+   ],
+   "last": [
+    1418.657681,
+    609.723879
+   ]
+  },
+  "sums": {
+   "hx": 65118.910487,
+   "tx": 841371.526946,
+   "fx": 4851.693913
+  },
+  "name": {
+   "prefix": 0,
+   "suffix": 4
+  },
+  "biome": "jungle-floor-2",
+  "river": null,
+  "coastSide": 1
+ },
+ {
+  "key": "mill|village|1400x1000|wall1|river1|coast1",
+  "counts": {
+   "houses": 92,
+   "roads": 7,
+   "paths": 44,
+   "yards": 62,
+   "lots": 0,
+   "fields": 8,
+   "trees": 1292,
+   "ponds": 1,
+   "bridges": 1,
+   "towers": 0,
+   "gates": 0,
+   "decor": 4,
+   "docks": 4,
+   "boats": 5,
+   "plazas": 0,
+   "greens": 2
+  },
+  "houses": [
+   {
+    "x": 484.039644,
+    "y": 428.582963,
+    "w": 40,
+    "h": 20,
+    "a": 0.233868,
+    "kind": "church",
+    "rk": "stone",
+    "wings": 0
+   },
+   {
+    "x": 138.026889,
+    "y": 422.008702,
+    "w": 31.377838,
+    "h": 17.115408,
+    "a": -0.018196,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 2
+   },
+   {
+    "x": 141.587874,
+    "y": 467.065648,
+    "w": 45.053937,
+    "h": 22.4186,
+    "a": -0.142913,
+    "kind": "barn",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 156.174089,
+    "y": 480.423148,
+    "w": 8.68061,
+    "h": 7.266374,
+    "a": -0.142913,
+    "kind": "shed",
+    "rk": "thatch",
+    "wings": 0
+   },
+   {
+    "x": 187.549166,
+    "y": 415.502419,
+    "w": 29.061204,
+    "h": 23.058799,
+    "a": 0.093979,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 15,
+   "kind": "dirt",
+   "n": 198,
+   "first": [
+    -13.576587,
+    487.102134
+   ],
+   "last": [
+    1417.062259,
+    944.194637
+   ]
+  },
+  "sums": {
+   "hx": 53805.336022,
+   "tx": 803585.733595,
+   "fx": 5018.050602
+  },
+  "name": {
+   "prefix": 2,
+   "suffix": 0
+  },
+  "biome": "jungle-floor-2",
+  "river": {
+   "n": 609,
+   "w": 26
+  },
+  "coastSide": 1
+ },
+ {
+  "key": "mill|town|1400x1000|wall1|river1|coast0",
+  "counts": {
+   "houses": 163,
+   "roads": 6,
+   "paths": 3,
+   "yards": 10,
+   "lots": 340,
+   "fields": 13,
+   "trees": 1095,
+   "ponds": 0,
+   "bridges": 3,
+   "towers": 6,
+   "gates": 3,
+   "decor": 4,
+   "docks": 3,
+   "boats": 3,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 709.289856,
+    "y": 498.082632,
+    "w": 40,
+    "h": 18,
+    "a": 0.349484,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 594.234365,
+    "y": 425.015818,
+    "w": 20.759186,
+    "h": 13.862439,
+    "a": 0.854134,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 608.554234,
+    "y": 456.498482,
+    "w": 22.336614,
+    "h": 11.199847,
+    "a": -2.874254,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 642.002104,
+    "y": 453.884121,
+    "w": 29.15502,
+    "h": 16.427108,
+    "a": -2.111301,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 728.047041,
+    "y": 356.461875,
+    "w": 22.425215,
+    "h": 10.055664,
+    "a": -2.674039,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 14,
+   "kind": "street",
+   "n": 53,
+   "first": [
+    708.951769,
+    496.966292
+   ],
+   "last": [
+    967.465147,
+    632.64458
+   ]
+  },
+  "sums": {
+   "hx": 109739.115869,
+   "tx": 770748.705273,
+   "fx": 10319.511992
+  },
+  "name": {
+   "prefix": 13,
+   "suffix": 1
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 599,
+   "w": 34
+  },
+  "coastSide": null
+ },
+ {
+  "key": "mill|town|1400x1000|wall0|river0|coast1",
+  "counts": {
+   "houses": 205,
+   "roads": 6,
+   "paths": 3,
+   "yards": 12,
+   "lots": 346,
+   "fields": 13,
+   "trees": 885,
+   "ponds": 0,
+   "bridges": 0,
+   "towers": 7,
+   "gates": 3,
+   "decor": 6,
+   "docks": 3,
+   "boats": 7,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 709.101024,
+    "y": 398.147702,
+    "w": 40,
+    "h": 18,
+    "a": -0.753266,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 614.138695,
+    "y": 308.782991,
+    "w": 37.132863,
+    "h": 14.352938,
+    "a": 0.861878,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 593.50034,
+    "y": 324.410335,
+    "w": 20.502057,
+    "h": 13.857361,
+    "a": 0.856226,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 607.759646,
+    "y": 356.19912,
+    "w": 22.27517,
+    "h": 11.098219,
+    "a": -2.874254,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 641.875737,
+    "y": 353.571566,
+    "w": 30.249623,
+    "h": 17.20017,
+    "a": -2.109209,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 14,
+   "kind": "street",
+   "n": 53,
+   "first": [
+    708.951769,
+    396.966292
+   ],
+   "last": [
+    967.465147,
+    532.64458
+   ]
+  },
+  "sums": {
+   "hx": 143971.271978,
+   "tx": 614026.485196,
+   "fx": 11624.06143
+  },
+  "name": {
+   "prefix": 3,
+   "suffix": 2
+  },
+  "biome": "savanna-grass-1",
+  "river": null,
+  "coastSide": 2
+ },
+ {
+  "key": "mill|town|1400x1000|wall1|river1|coast1",
+  "counts": {
+   "houses": 146,
+   "roads": 6,
+   "paths": 3,
+   "yards": 10,
+   "lots": 301,
+   "fields": 13,
+   "trees": 949,
+   "ponds": 0,
+   "bridges": 5,
+   "towers": 7,
+   "gates": 3,
+   "decor": 4,
+   "docks": 7,
+   "boats": 11,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 708.826455,
+    "y": 395.244491,
+    "w": 40,
+    "h": 18,
+    "a": 2.419444,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 666.86516,
+    "y": 492.041649,
+    "w": 66.3,
+    "h": 22.1,
+    "a": -2.797902,
+    "kind": "cathedral",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 634.264516,
+    "y": 389.801697,
+    "w": 19.506146,
+    "h": 17.226291,
+    "a": -1.122272,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 0
+   },
+   {
+    "x": 592.244582,
+    "y": 369.383457,
+    "w": 20.394819,
+    "h": 7.639712,
+    "a": -1.428894,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 0
+   },
+   {
+    "x": 575.716463,
+    "y": 367.103273,
+    "w": 19.204062,
+    "h": 9.222479,
+    "a": 1.712698,
+    "kind": "house",
+    "rk": "moss",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 14,
+   "kind": "street",
+   "n": 57,
+   "first": [
+    708.951769,
+    396.966292
+   ],
+   "last": [
+    428.81765,
+    543.99202
+   ]
+  },
+  "sums": {
+   "hx": 102427.195132,
+   "tx": 624213.980312,
+   "fx": 10936.258233
+  },
+  "name": {
+   "prefix": 0,
+   "suffix": 4
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 603,
+   "w": 34
+  },
+  "coastSide": 2
+ },
+ {
+  "key": "mill|city|1400x1000|wall1|river1|coast0",
+  "counts": {
+   "houses": 256,
+   "roads": 8,
+   "paths": 4,
+   "yards": 8,
+   "lots": 687,
+   "fields": 14,
+   "trees": 846,
+   "ponds": 0,
+   "bridges": 5,
+   "towers": 6,
+   "gates": 4,
+   "decor": 4,
+   "docks": 4,
+   "boats": 4,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 709.387899,
+    "y": 475.035816,
+    "w": 48,
+    "h": 20,
+    "a": -2.231867,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 723.995001,
+    "y": 613.999038,
+    "w": 29.901449,
+    "h": 14.621793,
+    "a": 0.928327,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 740.940574,
+    "y": 595.375709,
+    "w": 28.468389,
+    "h": 10.21216,
+    "a": 1.176839,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 722.489823,
+    "y": 556.932237,
+    "w": 17.30048,
+    "h": 16.589544,
+    "a": -0.559389,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 590.812733,
+    "y": 513.999371,
+    "w": 27.340298,
+    "h": 17.288904,
+    "a": -3.040116,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 16,
+   "kind": "street",
+   "n": 77,
+   "first": [
+    708.277511,
+    474.627245
+   ],
+   "last": [
+    662.902025,
+    906.346156
+   ]
+  },
+  "sums": {
+   "hx": 186217.174265,
+   "tx": 580584.738474,
+   "fx": 10350.810686
+  },
+  "name": {
+   "prefix": 10,
+   "suffix": 4
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 597,
+   "w": 40
+  },
+  "coastSide": null
+ },
+ {
+  "key": "mill|city|1400x1000|wall0|river0|coast1",
+  "counts": {
+   "houses": 332,
+   "roads": 8,
+   "paths": 4,
+   "yards": 5,
+   "lots": 745,
+   "fields": 14,
+   "trees": 813,
+   "ponds": 0,
+   "bridges": 0,
+   "towers": 6,
+   "gates": 4,
+   "decor": 1,
+   "docks": 4,
+   "boats": 7,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 709.387899,
+    "y": 605.035816,
+    "w": 48,
+    "h": 20,
+    "a": -2.231867,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 723.995001,
+    "y": 743.999038,
+    "w": 29.901449,
+    "h": 14.621793,
+    "a": 0.928327,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 740.940574,
+    "y": 725.375709,
+    "w": 28.468389,
+    "h": 10.21216,
+    "a": 1.176839,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 722.489823,
+    "y": 686.932237,
+    "w": 17.30048,
+    "h": 16.589544,
+    "a": -0.559389,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   },
+   {
+    "x": 590.812733,
+    "y": 643.999371,
+    "w": 27.340298,
+    "h": 17.288904,
+    "a": -3.040116,
+    "kind": "house",
+    "rk": "slate",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 16,
+   "kind": "street",
+   "n": 77,
+   "first": [
+    708.277511,
+    604.627245
+   ],
+   "last": [
+    662.902025,
+    1036.346156
+   ]
+  },
+  "sums": {
+   "hx": 233473.122142,
+   "tx": 570677.710433,
+   "fx": 9718.077063
+  },
+  "name": {
+   "prefix": 9,
+   "suffix": 0
+  },
+  "biome": "savanna-grass-1",
+  "river": null,
+  "coastSide": 0
+ },
+ {
+  "key": "mill|city|1400x1000|wall1|river1|coast1",
+  "counts": {
+   "houses": 268,
+   "roads": 8,
+   "paths": 4,
+   "yards": 9,
+   "lots": 671,
+   "fields": 11,
+   "trees": 710,
+   "ponds": 0,
+   "bridges": 5,
+   "towers": 7,
+   "gates": 4,
+   "decor": 6,
+   "docks": 8,
+   "boats": 11,
+   "plazas": 1,
+   "greens": 0
+  },
+  "houses": [
+   {
+    "x": 709.429894,
+    "y": 603.578738,
+    "w": 48,
+    "h": 20,
+    "a": -1.790401,
+    "kind": "hall",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 782.848128,
+    "y": 698.277948,
+    "w": 15.645973,
+    "h": 14.61248,
+    "a": 1.793745,
+    "kind": "house",
+    "rk": "terracotta",
+    "wings": 0
+   },
+   {
+    "x": 740.547665,
+    "y": 668.807562,
+    "w": 30.582484,
+    "h": 8.561966,
+    "a": -0.592753,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 768.561112,
+    "y": 740.785733,
+    "w": 22.011008,
+    "h": 12.971175,
+    "a": 0.08971,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 772.229103,
+    "y": 720.891918,
+    "w": 20.100309,
+    "h": 10.931026,
+    "a": 0.44373,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 16,
+   "kind": "street",
+   "n": 69,
+   "first": [
+    708.277511,
+    604.627245
+   ],
+   "last": [
+    438.630322,
+    904.100787
+   ]
+  },
+  "sums": {
+   "hx": 184513.69821,
+   "tx": 545233.801755,
+   "fx": 7397.635708
+  },
+  "name": {
+   "prefix": 7,
+   "suffix": 1
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 595,
+   "w": 40
+  },
+  "coastSide": 0
+ },
+ {
+  "key": "alpha|village|1000x720|wall0|river1|coast0",
+  "counts": {
+   "houses": 89,
+   "roads": 8,
+   "paths": 39,
+   "yards": 56,
+   "lots": 0,
+   "fields": 11,
+   "trees": 310,
+   "ponds": 1,
+   "bridges": 2,
+   "towers": 0,
+   "gates": 0,
+   "decor": 5,
+   "docks": 2,
+   "boats": 2,
+   "plazas": 0,
+   "greens": 2
+  },
+  "houses": [
+   {
+    "x": 871.187176,
+    "y": 282.825204,
+    "w": 40,
+    "h": 20,
+    "a": -2.712355,
+    "kind": "church",
+    "rk": "stone",
+    "wings": 0
+   },
+   {
+    "x": 938.5523,
+    "y": 356.66226,
+    "w": 45.240808,
+    "h": 26.388142,
+    "a": -2.478972,
+    "kind": "barn",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 940.446826,
+    "y": 336.143321,
+    "w": 7.436303,
+    "h": 6.268991,
+    "a": -2.478972,
+    "kind": "shed",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 803.925477,
+    "y": 294.596036,
+    "w": 29.451521,
+    "h": 20.650463,
+    "a": -2.90525,
+    "kind": "house",
+    "rk": "shingle",
+    "wings": 0
+   },
+   {
+    "x": 799.362982,
+    "y": 278.745872,
+    "w": 7.786068,
+    "h": 7.274121,
+    "a": -2.90525,
+    "kind": "shed",
+    "rk": "thatch",
+    "wings": 0
+   }
+  ],
+  "roadsHead": {
+   "w": 15,
+   "kind": "dirt",
+   "n": 147,
+   "first": [
+    1016.29281,
+    480.288977
+   ],
+   "last": [
+    -17.573645,
+    212.889626
+   ]
+  },
+  "sums": {
+   "hx": 44612.200932,
+   "tx": 153820.148945,
+   "fx": 6969.894998
+  },
+  "name": {
+   "prefix": 1,
+   "suffix": 4
+  },
+  "biome": "savanna-grass-1",
+  "river": {
+   "n": 435,
+   "w": 26
+  },
+  "coastSide": null
+ }
+]
