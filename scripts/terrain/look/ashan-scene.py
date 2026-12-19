@@ -1,0 +1,84 @@
+"""ashan-layout.json (ref px) -> scene-patch.json (scene units 4096x3072) and layout-overlay.jpg. Usage:
+python3 -I ashan-scene.py --ref ref-ashan.webp --layout ashan-layout.json --out <dir> [--overlay <jpg>]"""
+import argparse, json, os
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PUBLIC = os.path.join(HERE, '../../../public')
+MANIFEST = os.path.join(HERE, '../../../public/assets/terrain/stamps/manifest.json')
+SCENE_W, SCENE_H, REF_W, REF_H = 4096, 3072, 800, 600
+K = SCENE_W / REF_W
+STAMP_REF = 2048  # drawn width = image width * s * long edge / STAMP_REF
+LABEL_SPACING = {'region': 0.2, 'area': 0.1, 'sea': 0.12, 'city': 0.02}
+
+
+def stamp(cat, e, widths, cats):
+    n = len(cats[cat]['variants'])
+    v = e.get('v', 0) % n
+    iw = widths[(cat, v)]
+    s = e['s'] * K / (iw * SCENE_W / STAMP_REF)
+    out = dict(t=cat, v=v, x=round(e['x'] * K, 1), y=round(e['y'] * K, 1), s=round(s, 4), r=0)
+    if 'hue' in e:
+        out['hue'] = e['hue']
+    return out
+
+
+def river(r):
+    pts = [[round(x * K, 1), round(y * K, 1)] for x, y in r['pts']]
+    n = len(pts)
+    ws = [round((r['w0'] + (r['w1'] - r['w0']) * i / max(1, n - 1)) * K, 1) for i in range(n)]
+    return dict(kind='river', pts=pts, w=ws[0], ws=ws)
+
+
+def build(layout, out, ref, overlay):
+    cats = json.load(open(MANIFEST))['styles']['color']
+    widths = {}
+    for c in {e['t'] for e in layout['cities'] + layout['mountains']}:
+        for v in range(len(cats[c]['variants'])):
+            widths[(c, v)] = Image.open(os.path.join(PUBLIC, cats[c]['variants'][v].lstrip('/'))).size[0]
+    stamps = [stamp(e['t'], e, widths, cats) for e in layout['cities'] + layout['mountains']]
+    labels = []
+    for l in layout['labels']:
+        size = round(l['size'] * SCENE_W)
+        labels.append(dict(text=l['text'], x=round(l['x'] * K, 1), y=round(l['y'] * K, 1), size=size, r=0,
+                           kind=l['kind'], spacing=LABEL_SPACING[l['kind']]))
+    patch = dict(mode='world', size=dict(w=SCENE_W, h=SCENE_H), style='color', worldScale=1, stampLook='painted',
+                 atlasTone='bright', stamps=stamps, paths=[river(r) for r in layout['rivers']], labels=labels)
+    os.makedirs(out, exist_ok=True)
+    json.dump(patch, open(os.path.join(out, 'scene-patch.json'), 'w'), ensure_ascii=False)
+    if overlay:
+        draw_overlay(layout, ref, overlay)
+    counts = dict(cities=len(layout['cities']), mountains=len(layout['mountains']), rivers=len(layout['rivers']),
+                  labels=len(labels), stamps=len(stamps))
+    print(json.dumps(counts))
+
+
+def draw_overlay(layout, ref, path):
+    k = 3
+    im = Image.open(ref).convert('RGB').resize((REF_W * k, REF_H * k), Image.LANCZOS)
+    d = ImageDraw.Draw(im)
+    f = ImageFont.load_default()
+    for e in layout['mountains'] + layout['cities']:
+        x, y, w = e['x'] * k, e['y'] * k, e['s'] * k / 2
+        col = (255, 0, 255) if e in layout['mountains'] else (255, 0, 0)
+        d.rectangle([x - w, y - w * 0.8, x + w, y + w * 0.8], outline=col, width=2)
+        d.text((x - w, y - w * 0.8 - 10), e['t'], fill=col, font=f)
+    for r in layout['rivers']:
+        d.line([(x * k, y * k) for x, y in r['pts']], fill=(0, 255, 255), width=3)
+    for l in layout['labels']:
+        x, y = l['x'] * k, l['y'] * k
+        hgt = l['size'] * REF_W * k / 2
+        wd = len(l['text']) * hgt * 0.8
+        d.rectangle([x - wd / 2, y - hgt / 2, x + wd / 2, y + hgt / 2], outline=(255, 200, 0), width=2)
+        d.text((x - wd / 2, y - hgt / 2), l['text'], fill=(0, 0, 0), font=f)
+    im.convert('RGB').save(path, quality=88)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser()
+    p.add_argument('--ref', required=True)
+    p.add_argument('--layout', default=os.path.join(HERE, 'ashan-layout.json'))
+    p.add_argument('--out', required=True)
+    p.add_argument('--overlay')
+    a = p.parse_args()
+    build(json.load(open(a.layout)), a.out, a.ref, a.overlay)
