@@ -1,4 +1,8 @@
 {
+  "2026-12-19-map-editor-ux": {
+    "title": "Easier map editors",
+    "body": "Map editors have a new layout: tools grouped in a ribbon, a Map style panel (key Y) with visual previews, picture tiles for grounds, shapes and roads, and a paint/erase switch (Alt erases while painting). On narrow screens the panels become sheets."
+  },
   "2026-12-19-atlas-bright-tone": {
     "title": "Bright world map tone",
     "body": "In the world map editor pick \"Bright\" under Tone: a light sea with a glow along the coasts, vivid ground colours and atlas-style labels. \"Muted\" stays as it was."
@@ -668,9 +672,5 @@
   "2026-12-09-illusions": {
     "title": "Study an illusion",
     "body": "Illusory spells (Minor Illusion, Silent Image) now block sight for those fooled by them. Spend the new Study action to make an Investigation check against the spell DC and see through it; touching an illusion reveals it too, and truesight ignores it."
-  },
-  "2026-12-18-terrain-world": {
-    "title": "Paint or generate a world map",
-    "body": "In the world map editor, press Paint or Generate: draw land, rivers, roads and labels with brushes, or roll a random world with its own seed. Players see the baked picture with animated water."
   }
 }
