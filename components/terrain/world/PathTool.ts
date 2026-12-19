@@ -66,6 +66,7 @@ export function createPathTool({ kind, width, draft, style }: PathToolOptions): 
         id: kind,
         icon: kind === 'river' ? Waves : Route,
         hotkey: kind === 'river' ? 'R' : 'D',
+        group: 'lines',
         labelKey: `world.tools.${kind}`,
         cursor: (api) => ({ size: widthNow(api) / 2, dashed: false }),
         onPointer(phase, point, api) {

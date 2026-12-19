@@ -16,7 +16,7 @@ export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
 
 /**
  * Extension surface for modes (world, location, battle, buildings); modes never patch the core.
- * - `extraTools[].onPointer(phase, point, api)`, `panels` and `toolbarExtras` (node or render
+ * - `extraTools[].onPointer(phase, point, api)`, `toolPanel`, `stylePanel` and `toolbarExtras` (node or render
  *   function) get the editor API: fresh `scene`, `maskSet`, active `tool`, and `updateScene`
  *   (records an undo step unless `undoable: false`).
  * - `battleSave` runs at save time with the current scene, masks and coverage; it must build its
@@ -32,7 +32,10 @@ export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
  */
 export interface TerrainEditorMount {
     toolbarExtras?: WithEditorApi;
-    panels?: WithEditorApi;
+    /** Left panel content for `api.tool`; the mode returns what the active tool needs. */
+    toolPanel?: WithEditorApi;
+    /** Whole-map style panel (right, closed by default, key Y); the button is hidden without it. */
+    stylePanel?: WithEditorApi;
     overlay?: (api: TerrainEditorApi, view: { size: { w: number; h: number }; scale: number }) => ReactNode;
     /** Runs before the core keys; returning true swallows the key. */
     onKey?: (e: KeyboardEvent, api: TerrainEditorApi) => boolean;

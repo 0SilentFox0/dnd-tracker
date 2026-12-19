@@ -378,9 +378,9 @@ export function TerrainEditor({
                             />
                         </PanelSection>
                     )}
-                    {mount?.panels && (
+                    {mount?.toolPanel && (
                         <PanelSection title={t('editor.panels')} icon={<Layers className="size-5" />} defaultOpen>
-                            {withApi(mount.panels)}
+                            {withApi(mount.toolPanel)}
                         </PanelSection>
                     )}
                     {coreTools.some((id) => id === tool) && (

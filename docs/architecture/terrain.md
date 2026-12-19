@@ -66,7 +66,7 @@
 
 `TerrainEditor` (`components/terrain/editor/`) приймає `owner?`, `mode`, `initialScene`, `initialMasks?`, `mount?: TerrainEditorMount`, `onClose`. Режими розширюють його лише через `mount`, ядро не патчать:
 
-- `extraTools[].onPointer(phase, point, api)`, `panels`, `toolbarExtras` (вузол або render-функція) отримують `TerrainEditorApi`: актуальна `scene`, `maskSet`, активний `tool`, `updateScene(patch, { undoable? })` (за замовчуванням пише крок undo);
+- `extraTools[].onPointer(phase, point, api)`, `toolPanel`, `stylePanel`, `toolbarExtras` (вузол або render-функція; `toolbarExtras` лишено в типі, але режими його більше не використовують) отримують `TerrainEditorApi`: актуальна `scene`, `maskSet`, активний `tool`, `updateScene(patch, { undoable? })` (за замовчуванням пише крок undo);
 - `overlay(api, { size })` малює шар над полотном (той самий бокс, `pointer-events: none`, перемальовується разом із редактором); `size` — розмір сцени, тож `<svg viewBox>` у одиницях сцени збігається з полотном;
 - **Правка масок з інструмента режиму** — лише через `api.beginMaskEdit()`: `write(area, fn)` знімає тайли під `area` (усі маски або `masks`), виконує `fn(maskSet)`, бруднить маски для збереження й перемальовує; `commit()` пише **один** крок undo. `api.ensureMaterial(id)` дає індекс слота (додає матеріал/маску) або `-1`, коли зайнято всі 16 слотів; палітра тоді блокує нові матеріали з підказкою.
 - Шляхи `scene.paths[]` (`road`/`wall`) малює рендерер штрихами (обвідка + ядро, `path-strokes.ts`, палітра матеріалу шляху або дефолт за видом, обидва вигляди); `river` лише маскою.
@@ -75,7 +75,7 @@
 - `ensureOwner(): Promise<TerrainOwnerRef>` створює карту при першому збереженні, якщо `owner` не передано;
 - `onSaved(record)` — після кожного успішного збереження, до запікання; `onClose` — лише після запікання.
 
-Панелі режиму (`panels`) рендеряться в лівому aside редактора (секція «Панелі»), а не під полотном; `onHover` — окремий необов'язковий метод `TerrainToolDef`, див. нижче.
+`toolPanel` — вміст лівої панелі для активного `api.tool` (режим сам повертає потрібне; панель під заголовком інструмента), `stylePanel?` — права панель «Стиль карти» (закрита за замовчуванням, клавіша `Y`, кнопка в шапці зʼявляється лише коли вона є). `TerrainToolDef.group` (`terrain|objects|lines|atmosphere|text|erase`, порядок груп — `TOOL_GROUPS`) визначає групу в стрічці, `hintKey?` — однорядковий опис у заголовку панелі інструмента; `onHover` — окремий необов'язковий метод `TerrainToolDef`, див. нижче.
 
 ## Оболонка редактора (план A, `feat/terrain-painter`)
 

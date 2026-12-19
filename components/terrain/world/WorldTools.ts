@@ -17,6 +17,7 @@ export const createWorldShapeTool = (state: State): TerrainToolDef =>
         id: 'world-shape',
         icon: Brush,
         hotkey: 'B',
+        group: 'terrain',
         labelKey: 'world.tools.shape',
         state,
         targets: (s) => [{ channel: 'land', white: s.shape === 'land', alpha: 0.9 }],
@@ -29,6 +30,7 @@ export const createWorldGroundTool = (state: State): TerrainToolDef =>
         id: 'world-ground',
         icon: Sprout,
         hotkey: 'G',
+        group: 'terrain',
         labelKey: 'world.tools.ground',
         state,
         targets: (s): WorldPaintTarget[] =>
@@ -43,6 +45,7 @@ export const createWorldWaterTool = (state: State): TerrainToolDef =>
         id: 'world-water',
         icon: Droplet,
         hotkey: 'W',
+        group: 'terrain',
         labelKey: 'world.tools.water',
         state,
         targets: (s) => [
@@ -56,6 +59,7 @@ export const createWorldFxTool = (state: State): TerrainToolDef =>
         id: 'world-fx',
         icon: CloudSnow,
         hotkey: 'F',
+        group: 'atmosphere',
         labelKey: 'world.tools.fx',
         state,
         targets: (s) => [{ channel: s.fx, white: !s.fxErase, alpha: s.density * 0.6 }],

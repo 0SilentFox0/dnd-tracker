@@ -346,6 +346,7 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
             id: PLACE_TOOL_ID,
             icon: Hammer,
             hotkey: 'B',
+            group: 'objects',
             labelKey: 'location.tools.place',
             onPointer: placePointer,
             onHover: (p, api) => {
@@ -369,6 +370,7 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
             id: ERASE_TOOL_ID,
             icon: Eraser,
             hotkey: 'E',
+            group: 'erase',
             labelKey: 'location.tools.erase',
             onPointer: erasePointer,
             cursor: cursorFor(ERASE_FACTOR),

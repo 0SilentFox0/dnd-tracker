@@ -8,6 +8,7 @@ export function createLabelTool(state: { readonly current: WorldToolsState }): T
         id: 'label',
         icon: Type,
         hotkey: 'T',
+        group: 'text',
         labelKey: 'world.tools.label',
         onPointer(phase, point, api) {
             if (phase !== 'down') return;

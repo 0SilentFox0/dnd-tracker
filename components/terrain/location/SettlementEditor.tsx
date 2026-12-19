@@ -56,7 +56,7 @@ export function SettlementEditor({ flow }: { flow: Flow }) {
                         extraTools,
                         initialTool: PLACE_TOOL_ID,
                         onKey: toolset.onKey,
-                        panels: (api) => (
+                        toolPanel: (api) => (
                             <div className="flex flex-col gap-4">
                                 <SettlementLookSwitch api={api} />
                                 <SettlementPalettePanel api={api} tools={tools} />

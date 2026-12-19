@@ -31,6 +31,7 @@ export function battleTools({ grid, override, newId }: BattleToolContext): Terra
         id: 'battle-wall',
         icon: BrickWall,
         hotkey: 'W',
+        group: 'lines',
         labelKey: 'battle.tools.wall',
         onPointer(phase, point, api) {
             const { battle } = api.scene;
@@ -57,6 +58,7 @@ export function battleTools({ grid, override, newId }: BattleToolContext): Terra
         id: 'battle-door',
         icon: DoorOpen,
         hotkey: 'D',
+        group: 'lines',
         labelKey: 'battle.tools.door',
         onPointer(phase, point, api) {
             const g = geometryOf(api.scene, grid);
@@ -73,6 +75,7 @@ export function battleTools({ grid, override, newId }: BattleToolContext): Terra
         id: 'battle-light',
         icon: Lightbulb,
         hotkey: 'L',
+        group: 'atmosphere',
         labelKey: 'battle.tools.light',
         onPointer(phase, point, api) {
             const g = geometryOf(api.scene, grid);
@@ -89,6 +92,7 @@ export function battleTools({ grid, override, newId }: BattleToolContext): Terra
         id: 'battle-cell',
         icon: MousePointerClick,
         hotkey: 'O',
+        group: 'terrain',
         labelKey: 'battle.tools.cell',
         onPointer(phase, point, api) {
             const g = geometryOf(api.scene, grid);

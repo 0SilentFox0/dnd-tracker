@@ -100,7 +100,7 @@ describe('useTerrainEditor', () => {
                 masks: createMaskSet(100, 100, 1),
                 mode: 'world',
                 extraTools: [
-                    { id: 'path', icon: () => null, hotkey: 'P', labelKey: 'x', onPointer },
+                    { id: 'path', icon: () => null, hotkey: 'P', labelKey: 'x', group: 'objects', onPointer },
                 ],
             })
         );
@@ -256,7 +256,7 @@ describe('useTerrainEditor', () => {
                     scene,
                     masks,
                     mode: 'world',
-                    extraTools: [{ id: 'x', icon: () => null, hotkey: 'X', labelKey: 'x', onPointer, onHover }],
+                    extraTools: [{ id: 'x', icon: () => null, hotkey: 'X', labelKey: 'x', group: 'objects', onPointer, onHover }],
                 })
             );
 

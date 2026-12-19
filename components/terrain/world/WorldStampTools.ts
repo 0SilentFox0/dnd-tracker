@@ -36,6 +36,7 @@ export function createWorldLandStampsTool(state: State): TerrainToolDef {
         id: 'world-land-stamps',
         icon: Castle,
         hotkey: 'S',
+        group: 'objects',
         labelKey: 'world.tools.landStamps',
         cursor: () => (isNatureBrush(state.current.landStamp) ? { size: state.current.size, dashed: false } : null),
         onPointer(phase, point, api) {
@@ -59,6 +60,7 @@ export function createWorldSeaStampsTool(state: State): TerrainToolDef {
         id: 'world-sea-stamps',
         icon: Anchor,
         hotkey: 'A',
+        group: 'objects',
         labelKey: 'world.tools.seaStamps',
         onPointer(phase, point, api) {
             if (phase !== 'down') return;
@@ -126,6 +128,7 @@ export function createWorldEraseTool(state: State): TerrainToolDef {
         id: 'world-erase',
         icon: Eraser,
         hotkey: 'E',
+        group: 'erase',
         labelKey: 'world.tools.erase',
         cursor: () => ({ size: state.current.size, dashed: true }),
         onPointer(phase, point, api) {

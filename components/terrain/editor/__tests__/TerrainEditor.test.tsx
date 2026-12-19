@@ -353,6 +353,7 @@ describe('TerrainEditor', () => {
                 icon: () => null,
                 hotkey: 'W',
                 labelKey: 'tools.material.name',
+                group: 'lines' as const,
                 onPointer: vi.fn(),
             };
 
@@ -377,6 +378,7 @@ describe('TerrainEditor', () => {
             icon: () => null,
             hotkey: 'B',
             labelKey: 'world.tools.shape',
+            group: 'terrain' as const,
             onPointer: vi.fn(),
             cursor: () => ({ size: 10, dashed: false }),
         };

@@ -40,6 +40,10 @@ export interface TerrainPoint {
     alt?: boolean;
 }
 
+export const TOOL_GROUPS = ['terrain', 'objects', 'lines', 'atmosphere', 'text', 'erase'] as const;
+
+export type ToolGroup = (typeof TOOL_GROUPS)[number];
+
 export interface TerrainToolDef {
     id: string;
     icon: ComponentType<{
@@ -48,6 +52,9 @@ export interface TerrainToolDef {
     }>;
     hotkey: string;
     labelKey: string;
+    group: ToolGroup;
+    /** Translation key (terrain namespace) of the one-line description shown in the tool panel header. */
+    hintKey?: string;
     onPointer: (
         phase: TerrainPointerPhase,
         point: TerrainPoint,

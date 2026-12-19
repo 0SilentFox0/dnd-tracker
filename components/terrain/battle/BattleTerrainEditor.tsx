@@ -143,7 +143,7 @@ export function BattleTerrainSurface({
                 showMechanics={view.mechanics}
             />
         ),
-        panels: (api) => (
+        toolPanel: (api) => (
             <BattlePanels
                 api={api}
                 view={view}

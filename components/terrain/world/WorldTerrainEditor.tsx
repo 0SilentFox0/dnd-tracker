@@ -19,8 +19,8 @@ type Flow = ReturnType<typeof useWorldTerrainFlow>;
 interface Props {
     flow: Flow;
     GenerateDialog?: ComponentType<GenerateWorldDialogProps>;
-    /** Extra tools and panels contributed by a mode (e.g. locations). */
-    mountExtras?: Pick<TerrainEditorMount, 'extraTools' | 'panels'>;
+    /** Extra tools and tool panel contributed by a mode (e.g. locations). */
+    mountExtras?: Pick<TerrainEditorMount, 'extraTools' | 'toolPanel'>;
 }
 
 type EditorProps = NonNullable<Flow['editorProps']>;
@@ -67,7 +67,7 @@ function WorldEditorBody({ editorProps, world, paths, mountExtras }: BodyProps) 
                 roadStyle={paths.roadStyle}
                 onRoadStyle={paths.setRoadStyle}
             />
-            {typeof mountExtras?.panels === 'function' ? mountExtras.panels(api) : mountExtras?.panels}
+            {typeof mountExtras?.toolPanel === 'function' ? mountExtras.toolPanel(api) : mountExtras?.toolPanel}
         </>
     );
 
@@ -75,14 +75,14 @@ function WorldEditorBody({ editorProps, world, paths, mountExtras }: BodyProps) 
         ? {
               coreTools: [],
               initialTool: 'world-shape',
-              panels: (api) => (
+              toolPanel: (api) => (
                   <>
                       <WorldToolPanels state={world.state} onChange={world.set} api={api} />
                       {extraPanels(api)}
                   </>
               ),
           }
-        : { panels: extraPanels };
+        : { toolPanel: extraPanels };
 
     const overlay: TerrainEditorMount['overlay'] = (api, view) => (
         <>
