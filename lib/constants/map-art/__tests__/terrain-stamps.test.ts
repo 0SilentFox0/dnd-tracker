@@ -96,3 +96,16 @@ describe('terrain stamps in the map-art registry', () => {
         }
     });
 });
+
+describe('terrain stamp blocking follows the fitted sprite', () => {
+    it('is narrower in height for wide sprites and in width for tall ones', () => {
+        const wide = required(terrainStampDef('terrain:mountain-range/00')?.blocks);
+
+        expect(wide.w).toBeGreaterThan(wide.h);
+
+        const tower = required(terrainStampDef('terrain:tower/01')?.blocks);
+
+        expect(tower.h).toBeGreaterThanOrEqual(tower.w);
+        expect(tower.w).toBeLessThanOrEqual(1.1);
+    });
+});

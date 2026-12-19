@@ -1,5 +1,6 @@
 import type { StampDef, StampLayer } from './stamp-types';
 
+import { STAMP_ASPECT } from '@/lib/constants/terrain/stamp-aspects';
 import { STAMP_BLOCKING } from '@/lib/constants/terrain/stamp-blocking';
 import { STAMP_DATA } from '@/lib/constants/terrain/stamps-data';
 import { clamp } from '@/lib/utils/common/clamp';
@@ -128,6 +129,10 @@ function buildDef(category: string, variantIndex: number, file: string, baseScal
 
     const solid = Math.max(1, Math.round(cells * 0.6));
 
+    const aspect = STAMP_ASPECT[`${category}/${fileNumber(file)}`] ?? 1;
+
+    const fit = (x: number): number => Math.max(1, Math.round(solid * Math.min(1, x) * 10) / 10);
+
     return {
         id: terrainStampId(category, fileNumber(file)),
         biome: category.startsWith(WORLD_PREFIX) ? 'decor' : 'terrain',
@@ -138,7 +143,7 @@ function buildDef(category: string, variantIndex: number, file: string, baseScal
         rows: cells,
         layer,
         shadow: layer === 'decal' ? 'none' : 'soft',
-        ...(blocking && { blocks: { shape: 'ellipse' as const, w: solid, h: solid } }),
+        ...(blocking && { blocks: { shape: 'ellipse' as const, w: fit(aspect), h: fit(1 / aspect) } }),
         ...(blocking?.sight && { sight: true as const }),
         priority: 1,
         contain: true,
