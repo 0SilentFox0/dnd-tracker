@@ -9,6 +9,8 @@ export {
     useBattleMapTiles,
     usePatchBattleMapTiles,
 } from './useBattleMaps';
+export { type EditorGenerator, useEditorGenerator } from './useEditorGenerator';
+export { useGeneratorSetup } from './useGeneratorSetup';
 export { useFreshMapSaveBase } from './useFreshMapSaveBase';
 export { useImportCatalogMap } from './useImportCatalogMap';
 export { useDeleteMapArt, useMapArt } from './useMapArt';
@@ -29,6 +31,7 @@ export {
     panelsForMode,
     useMapEditorWorkspace,
 } from './useMapEditorWorkspace';
+export { type MapGenerator, useMapGenerator } from './useMapGenerator';
 export { type NewMapForm, useMapLibrary } from './useMapLibrary';
 export { useRefreshBattleMap } from './useRefreshBattleMap';
 export { useSaveMapToLibrary } from './useSaveMapToLibrary';
