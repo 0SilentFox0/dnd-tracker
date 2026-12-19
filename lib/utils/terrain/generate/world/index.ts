@@ -7,6 +7,7 @@ import { autoClouds } from '@/lib/utils/terrain/generate/world/clouds';
 import { fbm, generateHeights, type Grid, SEA_LEVEL, valueNoise } from '@/lib/utils/terrain/generate/world/heightmap';
 import { randomWorldParams, type WorldParams } from '@/lib/utils/terrain/generate/world/params';
 import { flowAccumulation, type Hydrology, priorityFlood, type River, riverWidthsOf, traceRivers } from '@/lib/utils/terrain/generate/world/rivers';
+import { placeSettlements } from '@/lib/utils/terrain/generate/world/settlements';
 import { placeWorldStamps } from '@/lib/utils/terrain/generate/world/stamps';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { rasterizePath } from '@/lib/utils/terrain/paths/rasterize';
@@ -271,6 +272,16 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
         volcano,
         lakeDepth: hydrology.lakeDepth,
     });
+
+    if (p.settlements !== false && extra?.settlements !== false) {
+        const riverCells = new Uint8Array(grid.w * grid.h);
+
+        for (const river of rivers) for (const c of river.cells) riverCells[c] = 1;
+
+        scene.stamps.push(
+            ...placeSettlements({ grid, heights, moisture, rivers: riverCells, size, style, seed, worldScale, masks }),
+        );
+    }
 
     return { scene, masks, grid, heights, hydrology, rivers, params: p };
 }

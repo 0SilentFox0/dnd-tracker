@@ -69,7 +69,9 @@ describe('world generator channels', () => {
         expect(land[py * masks.w + px]).toBeGreaterThanOrEqual(0.5);
     });
 
-    it('keeps only volcano stamps', () => {
-        expect(scene.stamps.every((s) => s.t === 'volcano')).toBe(true);
+    it('keeps only volcano stamps when settlements are off', () => {
+        const off = generateWorldDetail({ seed: 7, size: { w: 1536, h: 1024 }, style: 'color', extra: { settlements: false } }).scene;
+
+        expect(off.stamps.every((s) => s.t === 'volcano')).toBe(true);
     });
 });

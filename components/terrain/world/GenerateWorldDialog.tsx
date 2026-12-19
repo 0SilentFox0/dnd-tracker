@@ -19,6 +19,7 @@ export type GenerateWorldDialogProps = GenerateTerrainDialogProps;
 interface WorldGenParams {
     worldScale: WorldScale;
     clouds: boolean;
+    settlements: boolean;
 }
 
 function WorldParamFields({ value, onChange }: { value: WorldGenParams; onChange(next: WorldGenParams): void }) {
@@ -40,13 +41,19 @@ function WorldParamFields({ value, onChange }: { value: WorldGenParams; onChange
                 checked={value.clouds}
                 onCheckedChange={(clouds) => onChange({ ...value, clouds })}
             />
+            <SwitchField
+                id="generate-world-settlements"
+                label={tg('settlements')}
+                checked={value.settlements}
+                onCheckedChange={(settlements) => onChange({ ...value, settlements })}
+            />
         </div>
     );
 }
 
 const PARAMS: GenerateTerrainParams<WorldGenParams> = {
-    initial: { worldScale: DEFAULT_NEW_WORLD_SCALE, clouds: true },
-    extra: ({ worldScale, clouds }) => ({ worldScale, clouds }),
+    initial: { worldScale: DEFAULT_NEW_WORLD_SCALE, clouds: true, settlements: true },
+    extra: ({ worldScale, clouds, settlements }) => ({ worldScale, clouds, settlements }),
     Field: WorldParamFields,
 };
 

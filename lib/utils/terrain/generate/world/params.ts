@@ -16,6 +16,7 @@ export interface WorldParams {
     forestDensity: number;
     mountainDensity: number;
     clouds: boolean;
+    settlements: boolean;
 }
 
 export function randomWorldParams(seed: number): WorldParams {
@@ -37,5 +38,6 @@ export function randomWorldParams(seed: number): WorldParams {
         forestDensity: between(0.3, 1),
         mountainDensity: between(0.3, 1),
         clouds: true,
+        settlements: true,
     };
 }

@@ -60,7 +60,7 @@ describe('GenerateWorldDialog', () => {
 
         fireEvent.submit(form);
 
-        expect(onAccept).toHaveBeenCalledWith({ seed: 11, style: 'color', extra: { worldScale: 3, clouds: true } });
+        expect(onAccept).toHaveBeenCalledWith({ seed: 11, style: 'color', extra: { worldScale: 3, clouds: true, settlements: true } });
     });
 
     it('passes clouds:false when the clouds switch is off', async () => {
@@ -70,7 +70,7 @@ describe('GenerateWorldDialog', () => {
 
         await act(() => vi.runAllTimersAsync());
 
-        fireEvent.click(screen.getByRole('switch'));
+        fireEvent.click(screen.getAllByRole('switch')[0]);
 
         await act(() => vi.runAllTimersAsync());
 
@@ -83,5 +83,19 @@ describe('GenerateWorldDialog', () => {
         fireEvent.submit(form);
 
         expect(onAccept).toHaveBeenCalledWith(expect.objectContaining({ extra: expect.objectContaining({ clouds: false }) }));
+    });
+
+    it('passes settlements:false when the settlements switch is off', async () => {
+        render(<GenerateWorldDialog dialog={dialog()} size={{ w: 300, h: 200 }} />);
+
+        await act(() => vi.runAllTimersAsync());
+
+        fireEvent.click(screen.getAllByRole('switch')[1]);
+
+        await act(() => vi.runAllTimersAsync());
+
+        expect(generate).toHaveBeenLastCalledWith(
+            expect.objectContaining({ extra: expect.objectContaining({ settlements: false, clouds: true }) }),
+        );
     });
 });
