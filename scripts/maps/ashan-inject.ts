@@ -3,7 +3,7 @@
  * Injects repainted Ashan masks and stamps into the LOCAL terrain scene (labels, paths, atlasTone, stampLook stay).
  * Run a fresh `terrain-backup.ts backup --apply` first; the editor Save afterwards re-bakes the image.
  *
- *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/maps/ashan-inject.ts --map <id> --masks <dir> --patch <scene-patch.json> [--apply]
+ *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/maps/ashan-inject.ts --map <id> [--masks <dir>] --patch <scene-patch.json> [--apply]
  */
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -44,9 +44,9 @@ async function main() {
 
     const storage = createAdminClient().storage.from(WORLD_MAPS_BUCKET);
 
-    const masks: string[] = [];
+    const masks: string[] = process.argv.includes('--masks') ? [] : rec.scene.masks;
 
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; masks.length === 0 && i < 8; i++) {
         const path = `${map.campaignId}/terrain/${randomUUID().replace(/-/g, '')}.png`;
 
         const body = await readFile(join(flag('--masks'), `m${i}.png`));

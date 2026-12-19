@@ -5,7 +5,7 @@ import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
 import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamps';
-import { isWmCategory } from '@/lib/utils/terrain/world/painted-pick';
+import { isMountSymbol, isWmCategory } from '@/lib/utils/terrain/world/painted-pick';
 import type { TerrainStyle } from '@/types/terrain';
 
 const MOUNT_ANCHOR = 0.9;
@@ -34,7 +34,7 @@ export function autoStampEntries(
 
             return [
                 {
-                    name: pickVariant(variants, a.v, false),
+                    name: pickVariant(variants, a.v, false, undefined, isMountSymbol(a.cat) ? 'autumn' : 'green'),
                     x: a.x,
                     y: a.y,
                     w: 0,

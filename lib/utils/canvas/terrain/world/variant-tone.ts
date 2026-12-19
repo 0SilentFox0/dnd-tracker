@@ -58,11 +58,11 @@ export function recordTone(name: string, src: TexImageSource): void {
 
 export const toneOf = (name: string): Tone | undefined => tones.get(name);
 
-/** Variant index `v` over the allowed pool; green-only when autumn is not allowed and green variants exist. */
-export function pickVariant(variants: string[], v: number, autumnOk: boolean, tone: (n: string) => Tone | undefined = toneOf): string {
-    const green = autumnOk ? [] : variants.filter((n) => tone(n) === 'green');
+/** Variant index `v` over the allowed pool; `want`-toned only when autumn is not allowed and such variants exist (mountains want the warm ones). */
+export function pickVariant(variants: string[], v: number, autumnOk: boolean, tone: (n: string) => Tone | undefined = toneOf, want: Tone = 'green'): string {
+    const wanted = autumnOk ? [] : variants.filter((n) => tone(n) === want);
 
-    const pool = green.length > 0 ? green : variants;
+    const pool = wanted.length > 0 ? wanted : variants;
 
     return pool[v % pool.length];
 }

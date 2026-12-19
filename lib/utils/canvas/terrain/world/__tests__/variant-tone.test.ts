@@ -29,3 +29,16 @@ describe('pickVariant', () => {
         expect(pickVariant(['x', 'y'], 1, false, () => undefined)).toBe('y');
     });
 });
+
+describe('pickVariant want', () => {
+    const tones: Record<string, 'autumn' | 'green'> = { a: 'green', b: 'autumn', c: 'autumn' };
+
+    it('picks only variants of the wanted tone', () => {
+        expect(pickVariant(['a', 'b', 'c'], 0, false, (n) => tones[n], 'autumn')).toBe('b');
+        expect(pickVariant(['a', 'b', 'c'], 1, false, (n) => tones[n], 'autumn')).toBe('c');
+    });
+
+    it('falls back to every variant when none has the wanted tone', () => {
+        expect(pickVariant(['a'], 0, false, (n) => tones[n], 'autumn')).toBe('a');
+    });
+});

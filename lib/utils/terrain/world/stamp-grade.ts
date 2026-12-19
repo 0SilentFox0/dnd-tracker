@@ -21,7 +21,7 @@ export const BIOME_TINT: Record<BiomeKey, Rgb> = {
     ash: [0.45, 0.43, 0.42],
     volcanic: [0.35, 0.3, 0.29],
     savanna: [0.62, 0.55, 0.3],
-    necrotic: [0.38, 0.4, 0.32],
+    necrotic: [0.4, 0.37, 0.32],
     cave: [0.32, 0.34, 0.38],
     glowmoss: [0.8, 0.88, 0.55],
 };
