@@ -39,7 +39,7 @@ vec3 atlasWater(vec2 px,float w,float wm,float dpx,float land,float shadow,float
  float gw=pow(1.-smoothstep(0.,GLOW_PX,dg),GLOW_GAMMA)*GLOW_K*(1.-land);
  water=mix(water,PAL_GLOW,gw);
  // the glow covers the rings drawn above, so they are drawn again over it in a darker colour
- water=mix(water,WAVE_COLOR_BRIGHT,clamp(max(wvA*1.6,rp*(1.-land)),0.,1.)*gw);
+ water=mix(water,WAVE_COLOR_BRIGHT,clamp(max(wvA*2.6,rp*(1.-land)),0.,1.)*gw);
 #endif
  return water*(1.-shadow*.3);
 }`;

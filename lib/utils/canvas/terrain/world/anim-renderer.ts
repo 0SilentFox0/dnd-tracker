@@ -41,7 +41,7 @@ void main(){
   float wa=waves4s(wm,mix(1.,WAVE_SPEED,uLook))*mix(.6,.5,uLook)*(1.-land)*calm;
   vec3 wc=mix(vec3(.8,.92,.92),WAVE_COLOR,uLook);
 #if GLOW_ON
-  wc=WAVE_COLOR_BRIGHT;wa=min(wa*1.6,1.);
+  wc=WAVE_COLOR_BRIGHT*.85;wa=min(wa*3.,1.);
 #endif
   float gl=smoothstep(.84,.9,fbm(px/7.+vec2(t*.4,t*.25))*fbm(px/40.-t*.05)*1.9);
   float add=gl*.18*(1.-land)*smoothstep(0.,.25,R)*(1.-uLook);
@@ -54,8 +54,8 @@ void main(){
  }else{
   float ph=fract(t*.07*mix(1.,WAVE_SPEED,uLook)),waves=0.;
   for(int i=0;i<6;i++){float k=float(i)+ph;float tt=.5-k*.058;waves+=ring(wm,tt,.9)*(1.-k/6.)*smoothstep(0.,.35,k);}
-  float wa=waves*.55*(1.-land);
-  acc=vec4(vec3(.27,.18,.1)*wa,wa);
+  float wa=min(waves*mix(.55,1.1,uLook),1.)*(1.-land);
+  acc=vec4(vec3(.22,.14,.07)*wa,wa);
  }
  vec4 fx=fxAll(px,vUv,t);
  o=fx+acc*(1.-fx.a);

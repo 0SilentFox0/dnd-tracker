@@ -219,10 +219,10 @@ export const ATLAS_TONES: Record<AtlasTone, AtlasToneOverrides> = {
         stampTints: { base: [0.45, 0.5, 0.4], mount: [0.56, 0.48, 0.4] },
         // rippleW stays above 0: smoothstep(0, 0, x) is undefined in GLSL and painted the whole sea pale on some drivers.
         coast: { beachPx: 3, beachSoft: 1.5, ink: 0.25, rippleW: 0.001 },
-        look: { motes: 1, necroGlow: 1, enchant: 1, waveBright: 0.58 },
+        look: { motes: 1, necroGlow: 1, enchant: 1, waveBright: 0.58, driftK: 0.1 },
         glow: { k: 1, px: 36, gamma: 1.4, coastRock: 0, seaTex: 0.15, hueMix: 0.8, hueChroma: 0.72, seaNoise: 0 },
         carpet: {
-            mountSize: { core: 1.6, edge: 1.1 },
+            mountSize: { core: 1.05, edge: 0.75 },
             sets: { mount: { rangeWeight: 0.4 }, hills: { density: 0 }, grass: { density: 0 } },
         },
     },

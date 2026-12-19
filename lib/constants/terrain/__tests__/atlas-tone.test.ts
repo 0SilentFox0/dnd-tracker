@@ -33,7 +33,7 @@ describe('atlas tone', () => {
 
     it('returns the base tables for inkarnate and the merged ones for bright', () => {
         expect(atlasTable('inkarnate', 'carpet')).toBe(ATLAS_CARPET);
-        expect(atlasTable('bright', 'carpet').mountSize.core).toBe(1.6);
+        expect(atlasTable('bright', 'carpet').mountSize.core).toBe(1.05);
         expect(atlasTable('bright', 'carpet').sets.mount.rangeWeight).toBe(0.4);
         expect(atlasTable('bright', 'carpet').sets.hills.density).toBe(0);
         expect(atlasTable('bright', 'carpet').sets.forest.density).toBe(ATLAS_CARPET.sets.forest.density);
