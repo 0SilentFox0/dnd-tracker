@@ -482,7 +482,7 @@
       "shape": "Paint the outline of land and sea.",
       "ground": "Paint the ground on land.",
       "water": "Paint shallows, depths and ice.",
-      "landObjects": "Place forests, mountains and buildings.",
+      "landObjects": "Place forests, mountains and buildings. On sand or snow the look may adapt (desert mountains, snowy trees).",
       "seaObjects": "Place ships and sea objects.",
       "river": "Draw a river from source to mouth.",
       "road": "Lay a highway or a trail.",
