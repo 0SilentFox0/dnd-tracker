@@ -40,9 +40,7 @@ describe('settlement generator vs prototype', () => {
     for (const c of golden as Case[]) {
         const o = parse(c.key);
 
-        const run = o.kind === 'village' ? it : it.todo;
-
-        run(c.key, () => {
+        it(c.key, () => {
             const M = generateSettlementRaw(o);
 
             for (const [k, n] of Object.entries(c.counts)) {

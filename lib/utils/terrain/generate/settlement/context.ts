@@ -1,4 +1,5 @@
 import { protoType } from '@/lib/constants/terrain/settlement';
+import { KIND_PARAMS } from '@/lib/utils/terrain/generate/settlement/kinds';
 import { bbox, centroid, distPoly, pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
@@ -167,7 +168,7 @@ export function createGenCtx(o: GenOpts): GenCtx {
         LL: Math.hypot(W, H),
         isV,
         isC,
-        Rw: isV ? 58 : isC ? 400 : 310,
+        Rw: KIND_PARAMS[o.kind].rw,
         o,
         R,
         rr,

@@ -2,6 +2,7 @@ import { ROOFSETS } from '@/lib/constants/terrain/settlement';
 import { clamp } from '@/lib/utils/common/clamp';
 import { placeAlong, placeFarmsteads, placeFields, roadPath } from '@/lib/utils/terrain/generate/settlement/along';
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
+import type { KindParams } from '@/lib/utils/terrain/generate/settlement/kinds';
 import { bridgesFor } from '@/lib/utils/terrain/generate/settlement/water';
 import { insetConvex, nearestIdx, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import type { Pt, SPart } from '@/types/terrain';
@@ -84,7 +85,7 @@ function placeChurch(g: GenCtx, hubs: Pt[], main: Pt[]): void {
 
 }
 
-export function buildVillage(g: GenCtx): void {
+export function buildVillage(g: GenCtx, kp: KindParams): void {
     const { M, rr, ri, R, cx, cy, LL } = g;
 
     const hubs: Pt[] = [];
@@ -103,7 +104,7 @@ export function buildVillage(g: GenCtx): void {
 
     const branches: Pt[][] = [];
 
-    const nb = ri(5, 7);
+    const nb = ri(kp.branches[0], kp.branches[1]);
 
     for (let k = 0; k < nb; k++) {
         const idx = Math.floor(main.length * (0.2 + (0.6 * (k + R() * 0.7)) / nb));
@@ -164,7 +165,7 @@ export function buildVillage(g: GenCtx): void {
 
     const roadsAll = [main, ...branches];
 
-    placeChurch(g, hubs, main);
+    if (kp.churchP >= 1 || R() < kp.churchP) placeChurch(g, hubs, main);
 
     const dHub = (x: number, y: number) => {
         let m = 1e9;
@@ -183,7 +184,7 @@ export function buildVillage(g: GenCtx): void {
             size: [26, 38, 17, 24],
             yb: 12,
             prob: (x, y) => clamp(1.55 - dHub(x, y) / 170, 0.28, 1),
-            max: 62 - total,
+            max: kp.houseCap - total,
             filter: (x, y) => Math.hypot(x - cx, y - cy) < 470,
             set: ROOFSETS.village,
             hipP: 0.18,
@@ -203,7 +204,7 @@ export function buildVillage(g: GenCtx): void {
             size: [20, 28, 14, 19],
             yb: 8,
             prob: (x, y) => Math.max(0.1, 0.9 - dHub(x, y) / 200),
-            max: 70 - total,
+            max: kp.rearCap - total,
             filter: (x, y) => Math.hypot(x - cx, y - cy) < 380,
             set: ROOFSETS.village,
             hipP: 0.1,
@@ -216,8 +217,8 @@ export function buildVillage(g: GenCtx): void {
         });
     }
 
-    placeFields(g, ri(8, 12), 200, L2(g, 520), null);
-    placeFarmsteads(g, ri(2, 3), 330, 560, null);
+    placeFields(g, ri(kp.fields[0], kp.fields[1]), 200, L2(g, 520), null);
+    placeFarmsteads(g, ri(kp.farmsteads[0], kp.farmsteads[1]), 330, 560, null);
 
     for (let t = 0; t < 80; t++) {
         const a = rr(0, TAU);
