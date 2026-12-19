@@ -2,7 +2,7 @@
 import { type ComponentProps, StrictMode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TerrainEditor } from '../TerrainEditor';
 
@@ -515,6 +515,87 @@ describe('TerrainEditor', () => {
             await render('en');
 
             expect(document.activeElement).toBe(screen.getByRole('dialog'));
+        });
+    });
+
+    describe('shell', () => {
+        const tool = (id: string, hotkey: string, group: 'terrain' | 'lines') => ({
+            id,
+            icon: () => null,
+            hotkey,
+            labelKey: 'world.tools.shape',
+            group,
+            onPointer: vi.fn(),
+        });
+
+        const mount = {
+            coreTools: [] as never[],
+            initialTool: 'a',
+            extraTools: [tool('a', 'B', 'terrain'), tool('b', 'R', 'lines')],
+            toolPanel: <div>tool-panel-body</div>,
+            stylePanel: <div>style-panel-body</div>,
+        };
+
+        beforeEach(() => {
+            window.localStorage.clear();
+        });
+
+        it('renders the tool panel and keeps the style panel closed by default', async () => {
+            renderer.available = true;
+
+            await render('en', { mount });
+
+            expect(screen.getByText('tool-panel-body')).toBeInTheDocument();
+            expect(screen.queryByText('style-panel-body')).toBeNull();
+            expect(screen.getByRole('button', { name: /Map style/ })).toHaveAttribute('aria-expanded', 'false');
+        });
+
+        it('Y toggles the style panel', async () => {
+            renderer.available = true;
+
+            await render('en', { mount });
+
+            fireEvent.keyDown(window, { key: 'y' });
+
+            expect(await screen.findByText('style-panel-body')).toBeInTheDocument();
+
+            fireEvent.keyDown(window, { key: 'y' });
+
+            await waitFor(() => expect(screen.queryByText('style-panel-body')).toBeNull());
+        });
+
+        it('hides the style button without a style panel', async () => {
+            renderer.available = true;
+
+            await render('en', { mount: { ...mount, stylePanel: undefined } });
+
+            expect(screen.queryByRole('button', { name: /Map style/ })).toBeNull();
+
+            fireEvent.keyDown(window, { key: 'y' });
+
+            expect(screen.queryByText('style-panel-body')).toBeNull();
+        });
+
+        it('shows a hotkey corner on each tool tile and separates groups', async () => {
+            renderer.available = true;
+
+            await render('en', { mount });
+
+            const groups = screen.getAllByRole('group');
+
+            expect(groups).toHaveLength(2);
+            expect(groups[0]).toHaveTextContent('B');
+            expect(groups[1]).toHaveTextContent('R');
+        });
+
+        it('? opens the hotkey list', async () => {
+            renderer.available = true;
+
+            await render('en', { mount });
+
+            fireEvent.keyDown(window, { key: '?' });
+
+            expect(await screen.findByText('Keyboard shortcuts', { selector: 'h2' })).toBeInTheDocument();
         });
     });
 });

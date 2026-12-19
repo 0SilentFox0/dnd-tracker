@@ -7,15 +7,16 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { Brush, Layers, Palette, Save } from 'lucide-react';
+import { Palette, Save } from 'lucide-react';
 
 import { BrushOptions } from './BrushOptions';
+import { HotkeyPopover } from './HotkeyPopover';
+import { MapEditorShell } from './MapEditorShell';
 import { MaterialPalette } from './MaterialPalette';
 import type { TerrainEditorMount, WithEditorApi } from './mount';
 import { NoWebgl } from './NoWebgl';
-import { PanelSection } from './PanelSection';
 import { TerrainCanvas } from './TerrainCanvas';
-import { CORE_TOOL_ICONS, TerrainToolbar, type ToolbarTool } from './TerrainToolbar';
+import { CORE_TOOL_GROUPS, CORE_TOOL_ICONS, TerrainToolbar, type ToolbarTool } from './TerrainToolbar';
 
 import { Button } from '@/components/ui/button';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
@@ -25,6 +26,7 @@ import {
     MAX_TERRAIN_MATERIALS,
     type TerrainPoint,
     useEditorKeys,
+    useMapEditorUi,
     useTerrainBake,
     useTerrainEditor,
     useTerrainRender,
@@ -94,6 +96,10 @@ export function TerrainEditor({
     const hotkeys = { ...HOTKEYS, ...mount?.coreHotkeys };
 
     const [saveError, setSaveError] = useState(false);
+
+    const [hotkeysOpen, setHotkeysOpen] = useState(false);
+
+    const ui = useMapEditorUi();
 
     const [masks] = useState(() => {
         if (initialMasks) return initialMasks;
@@ -219,7 +225,9 @@ export function TerrainEditor({
                 return true;
             }
 
-            if (key === '0') viewport.fit();
+            if (key === 'y' && mount?.stylePanel) ui.toggleStyle();
+            else if (key === '?') setHotkeysOpen((v) => !v);
+            else if (key === '0') viewport.fit();
             else if (key === '1') viewport.actual();
             else if (key === '[') setBrush({ size: brush.size / SIZE_STEP });
             else if (key === ']') setBrush({ size: brush.size * SIZE_STEP });
@@ -297,14 +305,19 @@ export function TerrainEditor({
             hotkey: hotkeys[id],
             name: t(`tools.${id}.name`),
             hint: t(`tools.${id}.hint`),
+            group: CORE_TOOL_GROUPS[id],
         })),
         ...(mount?.extraTools ?? []).map((def) => ({
             id: def.id,
             icon: def.icon,
             hotkey: def.hotkey,
             name: tDynamic(def.labelKey),
+            hint: def.hintKey ? tDynamic(def.hintKey) : undefined,
+            group: def.group,
         })),
     ];
+
+    const activeTool = tools.find((entry) => entry.id === tool);
 
     const status = saving
         ? t('editor.saving')
@@ -316,106 +329,161 @@ export function TerrainEditor({
 
     const { size } = sceneDraft;
 
+    const coreActive = coreTools.some((id) => id === tool);
+
+    const hotkeyEntries = {
+        tools: tools.map(({ hotkey, name }) => ({ keys: hotkey, label: name })),
+        core: [
+            { keys: 'Ctrl+Z', label: t('editor.undo') },
+            { keys: 'Shift+Ctrl+Z', label: t('editor.redo') },
+            ...(mount?.stylePanel ? [{ keys: 'Y', label: t('editor.style.button') }] : []),
+            { keys: '[ ]', label: t('editor.hotkeys.size') },
+            { keys: '0', label: t('editor.zoom.fit') },
+            { keys: '1', label: t('editor.zoom.actual') },
+            { keys: 'Esc', label: t('editor.cancel') },
+        ],
+    };
+
     return createPortal(
         <FullscreenOverlay rootRef={rootRef} label={t('editor.title')} modal className="z-50 flex flex-col bg-hud-page">
-            <header className="flex flex-wrap items-center gap-3 border-b border-hud-faint-deco bg-hud-panel px-3 py-2">
-                <TerrainToolbar
-                    tools={tools}
-                    tool={tool}
-                    onTool={setTool}
-                    history={history}
-                    extras={withApi(mount?.toolbarExtras)}
-                />
-                <div className="ml-auto flex items-center gap-2">
-                    {status && <span className="text-sm text-hud-muted">{status}</span>}
-                    <Button variant="outline" onClick={() => void requestClose()} disabled={busy}>
-                        {t('editor.cancel')}
-                    </Button>
-                    <Button onClick={handleSave} disabled={busy || !(editor.dirty || mount?.startDirty)}>
-                        <Save aria-hidden />
-                        {t('editor.save')}
-                    </Button>
-                </div>
-            </header>
-            {(conflict || saveError || phase === 'error') && (
-                <div role="alert" className="flex items-center gap-3 bg-hud-panel px-3 py-2 text-sm text-hud-crimson-fg">
-                    <span>
-                        {conflict
-                            ? t('errors.conflict')
-                            : phase === 'error'
-                              ? t('errors.bakeFailed')
-                              : t('errors.saveFailed')}
-                    </span>
-                    {conflict && (
-                        <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
-                            {t('editor.reload')}
-                        </Button>
-                    )}
-                    {phase === 'error' && !conflict && (
-                        <Button size="sm" variant="outline" onClick={() =>
-                                void retry().then((ok) => {
-                                    viewport.refresh();
+            <MapEditorShell
+                header={{
+                    title: mount?.mapName ?? t('editor.title'),
+                    modeLabel: t(`editor.modes.${mode}`),
+                    closeLabel: t('editor.close'),
+                    onClose: () => void requestClose(),
+                    ribbon: (
+                        <TerrainToolbar
+                            tools={tools}
+                            tool={tool}
+                            onTool={setTool}
+                            history={history}
+                            extras={withApi(mount?.toolbarExtras)}
+                        />
+                    ),
+                    actions: (
+                        <>
+                            {status && <span className="text-sm text-hud-muted">{status}</span>}
+                            <HotkeyPopover
+                                title={t('editor.hotkeys.title')}
+                                open={hotkeysOpen}
+                                onOpenChange={setHotkeysOpen}
+                                {...hotkeyEntries}
+                            />
+                            {mount?.stylePanel && (
+                                <Button
+                                    variant="outline"
+                                    aria-expanded={ui.styleOpen}
+                                    onClick={ui.toggleStyle}
+                                >
+                                    <Palette aria-hidden />
+                                    {t('editor.style.button')}
+                                    <kbd className="rounded-sm border border-hud-faint-deco px-1 text-xs">Y</kbd>
+                                </Button>
+                            )}
+                            <Button variant="outline" onClick={() => void requestClose()} disabled={busy}>
+                                {t('editor.cancel')}
+                            </Button>
+                            <Button onClick={handleSave} disabled={busy || !(editor.dirty || mount?.startDirty)}>
+                                <Save aria-hidden />
+                                {t('editor.save')}
+                            </Button>
+                        </>
+                    ),
+                }}
+                alert={
+                    (conflict || saveError || phase === 'error') && (
+                        <div role="alert" className="flex items-center gap-3 bg-hud-panel px-3 py-2 text-sm text-hud-crimson-fg">
+                            <span>
+                                {conflict
+                                    ? t('errors.conflict')
+                                    : phase === 'error'
+                                      ? t('errors.bakeFailed')
+                                      : t('errors.saveFailed')}
+                            </span>
+                            {conflict && (
+                                <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
+                                    {t('editor.reload')}
+                                </Button>
+                            )}
+                            {phase === 'error' && !conflict && (
+                                <Button size="sm" variant="outline" onClick={() =>
+                                        void retry().then((ok) => {
+                                            viewport.refresh();
 
-                                    if (ok) onClose();
-                                })
-                            }>
-                            {t('editor.retryBake')}
-                        </Button>
-                    )}
-                </div>
-            )}
-            <div className="flex min-h-0 flex-1 gap-2 p-2">
-                <aside className="flex w-72 shrink-0 flex-col gap-2 overflow-y-auto bg-hud-panel p-3">
-                    {tool === 'material' && coreTools.includes('material') && (
-                        <PanelSection title={t('palette.materials')} icon={<Palette className="size-5" />} defaultOpen>
-                            <MaterialPalette
-                                mode={mode}
-                                style={sceneDraft.style}
-                                value={editor.material}
-                                used={sceneDraft.materials}
-                                limit={MAX_TERRAIN_MATERIALS - sceneDraft.fx.length}
-                                onChange={editor.setMaterial}
-                            />
-                        </PanelSection>
-                    )}
-                    {mount?.toolPanel && (
-                        <PanelSection title={t('editor.panels')} icon={<Layers className="size-5" />} defaultOpen>
-                            {withApi(mount.toolPanel)}
-                        </PanelSection>
-                    )}
-                    {coreTools.some((id) => id === tool) && (
-                        <PanelSection title={t('brush.title')} icon={<Brush className="size-5" />} defaultOpen>
-                            <BrushOptions
-                                brush={brush}
-                                maxSize={size.w}
-                                onChange={setBrush}
-                                stamp={
-                                    tool === 'stamp'
-                                        ? {
-                                              style: sceneDraft.style,
-                                              type: editor.stampType,
-                                              types: mount?.stampTypes,
-                                              onType: editor.setStampType,
-                                          }
-                                        : undefined
-                                }
-                            />
-                        </PanelSection>
-                    )}
-                </aside>
+                                            if (ok) onClose();
+                                        })
+                                    }>
+                                    {t('editor.retryBake')}
+                                </Button>
+                            )}
+                        </div>
+                    )
+                }
+                toolPanel={{
+                    header: activeTool
+                        ? { icon: activeTool.icon, name: activeTool.name, hotkey: activeTool.hotkey, hint: activeTool.hint }
+                        : null,
+                    body: (
+                        <>
+                            {tool === 'material' && coreTools.includes('material') && (
+                                <MaterialPalette
+                                    mode={mode}
+                                    style={sceneDraft.style}
+                                    value={editor.material}
+                                    used={sceneDraft.materials}
+                                    limit={MAX_TERRAIN_MATERIALS - sceneDraft.fx.length}
+                                    onChange={editor.setMaterial}
+                                />
+                            )}
+                            {withApi(mount?.toolPanel)}
+                            {coreActive && (
+                                <BrushOptions
+                                    brush={brush}
+                                    maxSize={size.w}
+                                    onChange={setBrush}
+                                    stamp={
+                                        tool === 'stamp'
+                                            ? {
+                                                  style: sceneDraft.style,
+                                                  type: editor.stampType,
+                                                  types: mount?.stampTypes,
+                                                  onType: editor.setStampType,
+                                              }
+                                            : undefined
+                                    }
+                                />
+                            )}
+                        </>
+                    ),
+                }}
+                style={
+                    mount?.stylePanel
+                        ? {
+                              title: t('editor.style.button'),
+                              subtitle: t('editor.style.subtitle'),
+                              closeLabel: t('editor.close'),
+                              open: ui.styleOpen,
+                              inFlow: ui.wide,
+                              onOpenChange: ui.setStyleOpen,
+                              body: withApi(mount.stylePanel),
+                          }
+                        : undefined
+                }
+            >
                 <TerrainCanvas
                     canvasRef={canvasRef}
                     size={size}
                     pointer={pointer}
                     viewport={viewport}
                     cursor={
-                        coreTools.some((id) => id === tool)
+                        coreActive
                             ? { size: brush.size, dashed: tool === 'eraser' }
                             : (mount?.extraTools?.find((def) => def.id === tool)?.cursor?.(editor.api) ?? null)
                     }
                     overlay={mount?.overlay?.(editor.api, { size, scale: viewport.cssScale })}
                 />
-            </div>
+            </MapEditorShell>
         </FullscreenOverlay>,
         document.body
     );

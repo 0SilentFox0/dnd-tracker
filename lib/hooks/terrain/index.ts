@@ -3,6 +3,7 @@ export { type AnimMaskImages, maskToAlpha, useAnimMask } from './useAnimMask';
 export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleTerrainInitial';
 export { useBattleTerrainOwned } from './useBattleTerrainOwned';
 export { useEditorKeys } from './useEditorKeys';
+export { useMapEditorUi } from './useMapEditorUi';
 export { useMaterialSwatches } from './useMaterialSwatches';
 export { useStylePreviews } from './useStylePreviews';
 export { useTerrainAnim } from './useTerrainAnim';

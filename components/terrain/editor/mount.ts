@@ -31,6 +31,8 @@ export type WithEditorApi = ReactNode | ((api: TerrainEditorApi) => ReactNode);
  * - `onSaved` fires after each successful save, before the bake; `onClose` only after the bake.
  */
 export interface TerrainEditorMount {
+    /** Map name for the header; falls back to the generic editor title. */
+    mapName?: string;
     toolbarExtras?: WithEditorApi;
     /** Left panel content for `api.tool`; the mode returns what the active tool needs. */
     toolPanel?: WithEditorApi;
