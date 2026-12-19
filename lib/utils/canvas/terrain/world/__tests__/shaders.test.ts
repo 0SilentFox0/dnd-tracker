@@ -3,11 +3,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { GLSL_ATLAS } from '../atlas-glsl';
-import { GLSL_CANOPY } from '../canopy-glsl';
 import { GLSL_FX2 } from '../fx2-glsl';
 import { BLUR_FS, WORLD_FS, WORLD_FX_FS } from '../shaders';
 
-import { ATLAS_PALETTE } from '@/lib/constants/terrain/atlas';
+import { ATLAS_PALETTE, ATLAS_SEA_GRADE } from '@/lib/constants/terrain/atlas';
 import { STAMP_FS, STAMP_VS } from '@/lib/utils/canvas/terrain/shaders';
 import { ROAD_VS } from '@/lib/utils/canvas/terrain/world/roads';
 
@@ -110,15 +109,14 @@ describe('world shaders atlas look', () => {
     });
 
     it('grades painted stamps with the atlas stamp constants', () => {
-        expect(STAMP_FS).toContain('#define STAMP_DESAT 0.35');
+        expect(STAMP_FS).toContain('#define STAMP_DESAT 0.2');
         expect(STAMP_FS).toContain('#define STAMP_MUL 1.06');
         expect(STAMP_FS).toContain('#define STAMP_TINT_MIX 0.3');
         expect(STAMP_FS).toContain('rgb*=STAMP_MUL');
     });
 
-    it('builds a rock massif under the mountain mask with extra hillshade contrast', () => {
-        expect(WORLD_FS).toContain('#define MASSIF_MIX');
-        expect(GLSL_ATLAS).toContain('MASSIF_CONTRAST*ms');
+    it('has no massif region and keeps the mountain mask parameter', () => {
+        expect(WORLD_FS).not.toContain('MASSIF_');
         expect(WORLD_FS).toContain('crs,fo,mo,inner');
     });
 
@@ -128,12 +126,18 @@ describe('world shaders atlas look', () => {
         expect(GLSL_FX2).toContain('lb=1.+FX_LAND_BOOST*fx2Land(vUv)');
     });
 
-    it('GLSL_CANOPY builds crowns from the palette defines and runs in the atlas land', () => {
-        expect(GLSL_CANOPY).toContain('vor(');
-        expect(GLSL_CANOPY).toContain('PAL_FOREST_DARK');
-        expect(GLSL_CANOPY).toContain('vec4 canopy(');
-        expect(WORLD_FS).toContain('canopy(px,fo');
-        expect(WORLD_FS).toContain('#define CANOPY_CROWN_PX');
+    it('has no canopy region and grades the ground from the biome mix defines', () => {
+        expect(WORLD_FS).not.toContain('canopy(');
+        expect(WORLD_FS).not.toContain('CANOPY_');
+        expect(WORLD_FS).toContain('PAL_FOREST_FLOOR');
+        expect(WORLD_FS).toContain('#define BIOME_MIX_SNOW 0.95');
+        expect(WORLD_FS).toContain('#define SNOW_LINE_HEIGHT');
+    });
+
+    it('keeps the sea palette and sea grade approved in 772eead98', () => {
+        expect(ATLAS_PALETTE.seaDeep).toEqual([0.08, 0.15, 0.19]);
+        expect(ATLAS_PALETTE.seaShallow).toEqual([0.17, 0.29, 0.3]);
+        expect(ATLAS_SEA_GRADE).toEqual({ desat: 0.12, warm: 0.04, lift: 0.03 });
     });
 });
 

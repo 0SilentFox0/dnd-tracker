@@ -5,7 +5,6 @@ export const RELIEF = {
     mount: 1,
     spinePow: 1.5,
     ridgeMix: 0.45,
-    canopy: 0.05,
     liftK: 0.04,
     liftSteps: 48,
     zPx: 0.09,
@@ -20,34 +19,18 @@ export const ATLAS_SHADOW = {
     blurRadius: 1.5,
 } as const;
 
-export const ATLAS_CANOPY = {
-    crownPx: 6.5,
-    coniferPx: 4.5,
-    jitter: 0.12,
-    gap: 0.12,
-    gapDark: 0.65,
-    edgeNoise: 0.12,
-    lo: 0.33,
-    hi: 0.52,
-    coniferDark: 0.9,
-    starK: 0.25,
-    jungleMix: 0.4,
-    lambertMix: 0.35,
-    shadeK: 0.28,
-} as const;
-
-export const STAMP_GRADE = { desat: 0.35, mul: 1.06, tintMix: 0.3 } as const;
+export const STAMP_GRADE = { desat: 0.2, mul: 1.06, tintMix: 0.3 } as const;
 
 export const STAMP_LAND_TINT = [0.5, 0.48, 0.3] as const;
 
 // Contact seat of a symbol stamp: AO under the footprint, a soft cast toward SE (NW light) and a ground blend over the sprite's base rows.
 export const STAMP_SEAT = { ao: 0.45, cast: 0.5, castX: 0.6, castY: 0.2, edgeDark: 0.6, edgePx: 1.6, fadeLo: 0.76, fadeHi: 0.9, groundMix: 0.45, groundDark: 0.75, fadeA: 0.35 } as const;
 
-export const ATLAS_MASSIF = { lo: 0.25, hi: 0.65, noise: 0.25, mix: 0, warm: 0.3, contrast: 0 } as const;
-
 export const ATLAS_FX = { landBoost: 0.2 } as const;
 
 export const SNOW_LINE = { height: 0.95, snowShift: 0.2 } as const;
+
+export const ATLAS_BIOME_MIX = { snow: 0.95, forestFloor: 0.6, desert: 0.94 } as const;
 
 export const ATLAS_CARPET = {
     overlapX: 0.55,
@@ -87,12 +70,12 @@ export const ATLAS_CARPET = {
 
 export const ATLAS_LIGHT = [-0.55, -0.83, 0.9] as const;
 
-export const ATLAS_SHADE = { lo: 0.72, hi: 1.3, cast: 0.12, cavity: 0.06, edge: 0.12, vignette: 0.12 } as const;
+export const ATLAS_SHADE = { lo: 0.88, hi: 1.12, cast: 0.05, cavity: 0.06, edge: 0.12, vignette: 0.12 } as const;
 
 export const ATLAS_PALETTE = {
     seaDeep: [0.08, 0.15, 0.19],
     seaShallow: [0.17, 0.29, 0.3],
-    grass: [0.43, 0.5, 0.21],
+    grass: [0.45, 0.44, 0.27],
     dry: [0.74, 0.6, 0.28],
     rock: [0.56, 0.5, 0.4],
     snow: [0.92, 0.91, 0.86],
@@ -100,6 +83,7 @@ export const ATLAS_PALETTE = {
     coastInk: [0.1, 0.09, 0.07],
     forestDark: [0.13, 0.3, 0.1],
     forestLight: [0.29, 0.46, 0.14],
+    forestFloor: [0.27, 0.28, 0.15],
 } as const;
 
 export const ATLAS_CLOUDS = { lo: 0.2, hi: 0.5, noise: 0.45, scale: 44, alpha: 0.94, shadow: 0.22, shadowDx: 7, shadowDy: 9, rim: 3, rimPx: 3, under: 0.84 } as const;
@@ -120,15 +104,15 @@ export function atlasDefines(): string {
 
     for (const [k, v] of Object.entries(RELIEF)) lines.push(`#define RELIEF_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(ATLAS_CANOPY)) lines.push(`#define CANOPY_${upper(k)} ${f(v)}`);
-
     for (const [k, v] of Object.entries(ATLAS_SHADOW)) lines.push(`#define SHADOW_${upper(k)} ${f(v)}`);
 
     for (const [k, v] of Object.entries(STAMP_GRADE)) lines.push(`#define STAMP_${upper(k)} ${f(v)}`);
 
     for (const [k, v] of Object.entries(STAMP_SEAT)) lines.push(`#define SEAT_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(ATLAS_MASSIF)) lines.push(`#define MASSIF_${upper(k)} ${f(v)}`);
+    for (const [k, v] of Object.entries(SNOW_LINE)) lines.push(`#define SNOW_LINE_${upper(k)} ${f(v)}`);
+
+    for (const [k, v] of Object.entries(ATLAS_BIOME_MIX)) lines.push(`#define BIOME_MIX_${upper(k)} ${f(v)}`);
 
     for (const [k, v] of Object.entries(ATLAS_SHADE)) lines.push(`#define SHADE_${upper(k)} ${f(v)}`);
 

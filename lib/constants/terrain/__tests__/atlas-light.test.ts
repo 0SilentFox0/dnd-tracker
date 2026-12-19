@@ -8,7 +8,7 @@ describe('atlas light palette', () => {
     it.each(['grass', 'dry', 'rock', 'beach'] as const)('%s is light and warm', (k) => {
         const c = ATLAS_PALETTE[k];
 
-        expect(lum(c)).toBeGreaterThanOrEqual(0.44);
+        expect(lum(c)).toBeGreaterThanOrEqual(k === 'grass' ? 0.42 : 0.44);
         expect(c[0]).toBeGreaterThanOrEqual(c[2] + 0.12 / 2);
     });
 

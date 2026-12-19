@@ -62,33 +62,26 @@ vec3 atlasLand(vec2 px,float ht,vec4 sd,float f,float n,float snw,float des,floa
  gr=mix(gr,PAL_DRY,stp*.85);
  gr=mix(gr,PAL_FOREST_LIGHT,jun*.9);
  gr=mix(gr,mix(PAL_FOREST_DARK,PAL_GRASS,.5),swp*.9);
- gr=mix(gr,mix(PAL_DRY,PAL_BEACH,.5),des*.94);
+ gr=mix(gr,mix(PAL_DRY,PAL_BEACH,.5),des*BIOME_MIX_DESERT);
  gr=mix(gr,mix(PAL_DRY,PAL_ROCK,.5),bad*.9);
  gr=mix(gr,PAL_ROCK*.9,ash*.9);
  gr=mix(gr,PAL_ROCK*.85,vol*.9);
  gr=mix(gr,mix(PAL_FOREST_DARK,PAL_SEA_SHALLOW,.4),gmo*.9);
  gr=mix(gr,mix(PAL_ROCK,PAL_SNOW,.4),crs*.9);
- gr=mix(gr,PAL_SNOW,snw*.35);
- gr=mix(gr,mix(PAL_FOREST_LIGHT,PAL_FOREST_DARK,.5),fo*.5);
+ gr=mix(gr,PAL_SNOW,snw*BIOME_MIX_SNOW);
+ gr=mix(gr,PAL_FOREST_FLOOR,fo*BIOME_MIX_FOREST_FLOOR);
  gr=mix(gr,PAL_BEACH,inner*.15*(1.-snw));
  gr*=(tl-.35)*1.4+.78;
  float slope=sd.a;
  float rk=max(smoothstep(.35,.6,slope),smoothstep(.25,.35,ht)*(1.-smoothstep(.5,.58,f)));
  float rl=lum(tex2a(17.,px,200.));
  gr=mix(gr,PAL_ROCK*(.75+.6*rl),rk);
- float ms=smoothstep(MASSIF_LO,MASSIF_HI,mo+(fbm(px/60.)-.5)*MASSIF_NOISE)*(1.-snw*.6);
- gr=mix(gr,mix(PAL_ROCK,PAL_DRY,MASSIF_WARM)*(.85+.4*rl),ms*MASSIF_MIX);
- float snowLine=.95-.2*snw;
+ float snowLine=SNOW_LINE_HEIGHT-SNOW_LINE_SNOW_SHIFT*snw;
  float snow=smoothstep(snowLine,snowLine+.2,ht)*(1.-smoothstep(.4,.7,slope))*.85;
  gr=mix(gr,PAL_SNOW,snow);
  gr=mix(gr,PAL_BEACH,(1.-smoothstep(.03,.06,ht))*(1.-rk)*(1.-snw));
  float occ=clamp(.5-sd.b,0.,.5)*2.;
- gr*=(1.+(mix(SHADE_LO,SHADE_HI,sd.r)-1.)*(1.+MASSIF_CONTRAST*ms))*(1.-SHADE_CAST*(1.-sd.g))*(1.-SHADE_CAVITY*occ);
- if(fo>.2){
-  vec4 cp=canopy(px,fo,max(snw,stp),jun,sd.r);
-  cp.rgb*=1.-CANOPY_SHADE_K*(1.-sd.g);
-  gr=mix(gr,cp.rgb,cp.a*(1.-rk));
- }
+ gr*=mix(SHADE_LO,SHADE_HI,sd.r)*(1.-SHADE_CAST*(1.-sd.g))*(1.-SHADE_CAVITY*occ);
  return gr;
 }
 vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,float shadow,float calm,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float fo,float mo,float inner,float icF,float cuF,float lgF){
