@@ -1,13 +1,15 @@
 import { SETTLEMENT_TEXTURES, settlementLookOf } from '@/lib/constants/terrain/settlement';
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { bindUnit, createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/terrain/gl';
+import { createShadowCache } from '@/lib/utils/canvas/terrain/settlement/filter';
 import { paintBase } from '@/lib/utils/canvas/terrain/settlement/paint-base';
 import { paintTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { paintTopPainted } from '@/lib/utils/canvas/terrain/settlement/painted/paint-top';
-import { createSettlementSprites } from '@/lib/utils/canvas/terrain/settlement/painted/sprites';
+import { createSettlementSprites, type SettlementSprites } from '@/lib/utils/canvas/terrain/settlement/painted/sprites';
 import { needsSharp, SHARP_DELAY_MS, visibleRectSu } from '@/lib/utils/canvas/terrain/settlement/sharp';
 import { type PaintCtx, STY, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import { buildSettlementTextures, type SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
+import { captureTopAlpha, type TopAlpha } from '@/lib/utils/canvas/terrain/settlement/top-alpha';
 import { SETTLEMENT_COMPOSITE_FS, SETTLEMENT_WATER_FS, SETTLEMENT_WATER_VS } from '@/lib/utils/canvas/terrain/settlement/water-shader';
 import { hasWater, waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { emptySettlement, settlementSize } from '@/lib/utils/terrain/settlement/scene';
@@ -26,6 +28,8 @@ export interface SettlementPass {
     setGround(paint: ((c: CanvasRenderingContext2D) => void) | null, waterExtra?: { mask: Uint8Array; w: number; h: number }, opts?: { cut?: (c: CanvasRenderingContext2D) => void; settled?: boolean }): void;
     draw(args: { w: number; h: number; view: SettlementView; time: number }): void;
     renderFull(w: number, h: number, time: number): void;
+    /** Alpha of the top layer from the last `renderFull`, downsampled to the anim-mask size. */
+    topAlpha(): TopAlpha | null;
     readonly animated: boolean;
     dispose(): void;
 }
@@ -59,6 +63,8 @@ interface Rect {
     w: number;
     h: number;
 }
+
+const hasHall = (x: Settlement) => x.houses.some((h) => h.id === x.hallId);
 
 const differs = (a: Settlement, b: Settlement, keys: readonly (keyof Settlement)[]) => keys.some((k) => a[k] !== b[k]);
 
@@ -136,10 +142,22 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
     let disposed = false;
 
+    let topAlphaOut: TopAlpha | null = null;
+
+    const shadowCache = createShadowCache(createCanvas);
+
+    let spritesCache: { st: 'c' | 'p'; value: SettlementSprites } | null = null;
+
+    const spritesFor = () => {
+        if (spritesCache?.st !== st) spritesCache = { st, value: createSettlementSprites(images, STAMP_CATALOG[st === 'c' ? 'color' : 'ink']) };
+
+        return spritesCache.value;
+    };
+
     const k = () => (scene && s ? scene.size.w / s.w : 1);
 
-    function ctxFor(c: CanvasRenderingContext2D): PaintCtx {
-        return { c, st, S: STY[st], tex: tex!, createCanvas, labels };
+    function ctxFor(c: CanvasRenderingContext2D, shadows?: PaintCtx['shadows']): PaintCtx {
+        return { c, st, S: STY[st], tex: tex!, createCanvas, labels, shadows };
     }
 
     function ensureCanvases(): void {
@@ -183,8 +201,10 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
         if (!doTop) return;
 
-        if (look === 'painted') paintTopPainted(ctxFor(top.getContext('2d')!), s, base, scale, origin, createSettlementSprites(images, STAMP_CATALOG[st === 'c' ? 'color' : 'ink']));
-        else paintTop(ctxFor(top.getContext('2d')!), s, base, scale, origin);
+        const shadows = top === topCv ? shadowCache.get : undefined;
+
+        if (look === 'painted') paintTopPainted(ctxFor(top.getContext('2d')!, shadows), s, base, scale, origin, spritesFor());
+        else paintTop(ctxFor(top.getContext('2d')!, shadows), s, base, scale, origin);
     }
 
     function ensureContent(): void {
@@ -348,6 +368,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
         layers(base, top, w / s.w, [0, 0], true, true);
         uploadImage(gl, windowTex, top, { premultiply: true });
+        topAlphaOut = captureTopAlpha(top, createCanvas);
         base.width = 0;
         top.width = 0;
         drawFrame({ w, h, view: { x: 0, y: 0, zoom: w / scene.size.w }, time }, windowTex, { x: 0, y: 0, w: s.w, h: s.h });
@@ -359,6 +380,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
             if (images.get(key) === value) continue;
 
             images.set(key, value as CanvasImageSource);
+            spritesCache = null;
             texDirty = true;
             seaDirty ||= key === SETTLEMENT_TEXTURES.sea;
         }
@@ -383,7 +405,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
             texDirty = true;
             waterDirty = true;
         } else if (nextS !== s) {
-            if (BASE_KEYS.some((key) => s![key] !== nextS[key]) || BASE_VALUES.some((key) => s![key] !== nextS[key])) baseDirty = true;
+            if (BASE_KEYS.some((key) => s![key] !== nextS[key]) || BASE_VALUES.some((key) => s![key] !== nextS[key]) || hasHall(s) !== hasHall(nextS)) baseDirty = true;
 
             if (differs(s, nextS, WATER_KEYS)) waterDirty = true;
 
@@ -431,6 +453,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
 
         for (const t of [mTex, fTex, seaTex, contentTex, windowTex]) gl.deleteTexture(t);
 
+        shadowCache.dispose();
         gl.deleteProgram(waterProg.program);
         gl.deleteProgram(compProg.program);
     }
@@ -441,6 +464,7 @@ export function createSettlementPass(gl: WebGL2RenderingContext, triVao: WebGLVe
         setGround,
         draw,
         renderFull,
+        topAlpha: () => topAlphaOut,
         get animated() {
             return !!s && (hasWater(s) || !!waterExtra);
         },

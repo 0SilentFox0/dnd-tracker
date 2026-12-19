@@ -150,9 +150,9 @@ export function animMaskPixels(
     return { w, h, rgba };
 }
 
-export async function bakeAnimMask(scene: TerrainScene, set: MaskSet): Promise<Blob | null> {
+export async function bakeAnimMask(scene: TerrainScene, set: MaskSet, topAlpha?: { w: number; h: number; data: Uint8Array } | null): Promise<Blob | null> {
     if (scene.mode === 'location' && scene.settlement) {
-        const pixels = settlementAnimMaskPixels(scene.settlement, scene.style, groundWaterExtra(scene, set));
+        const pixels = settlementAnimMaskPixels(scene.settlement, scene.style, groundWaterExtra(scene, set), topAlpha);
 
         return pixels ? encodeMaskPng(pixels.rgba, pixels.w, pixels.h) : null;
     }

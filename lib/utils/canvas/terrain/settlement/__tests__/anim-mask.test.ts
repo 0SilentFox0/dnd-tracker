@@ -69,4 +69,22 @@ describe('animFormatOf', () => {
         expect(animFormatOf(px(150))).toMatchObject({ kind: 'settlement', style: 'color' });
         expect(animFormatOf(px(50))).toMatchObject({ kind: 'settlement', style: 'ink' });
     });
+
+    it('clears the water where the top layer paints over it', () => {
+        const s = village(true);
+
+        const a = s.river!.pts[Math.floor(s.river!.pts.length / 2)];
+
+        const open = settlementAnimMaskPixels(s, 'color')!;
+
+        const k = open.w / s.w;
+
+        expect(sample(open, k, a[0], a[1])).toBeGreaterThan(200);
+
+        const data = new Uint8Array(open.w * open.h).fill(255);
+
+        const covered = settlementAnimMaskPixels(s, 'color', null, { w: open.w, h: open.h, data })!;
+
+        expect(sample(covered, k, a[0], a[1])).toBe(0);
+    });
 });

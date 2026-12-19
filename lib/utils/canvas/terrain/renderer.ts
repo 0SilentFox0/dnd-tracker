@@ -62,6 +62,7 @@ export interface TerrainRenderer {
     settle(): void;
     readonly animated: boolean;
     readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number }): ImageData;
+    settlementTopAlpha(): { w: number; h: number; data: Uint8Array } | null;
     groundPoint(p: { x: number; y: number }): { x: number; y: number };
     dispose(): void;
 }
@@ -492,6 +493,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
             return scene?.mode === 'world' || locationSync.animated;
         },
         readPixels,
+        settlementTopAlpha: () => locationSync.topAlpha(),
         groundPoint: (p) => worldPass?.groundAt(p) ?? p,
         dispose,
     };

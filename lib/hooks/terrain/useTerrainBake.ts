@@ -43,7 +43,7 @@ export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
 
             const baked = await bakeTerrainImage({ renderer, scene, masks });
 
-            const anim = await bakeAnimMask(scene, masks);
+            const anim = await bakeAnimMask(scene, masks, renderer.settlementTopAlpha());
 
             setPhase('uploading');
 

@@ -21,8 +21,8 @@ function footprints(s: Settlement): Pt[][] {
     return out;
 }
 
-/** R = water (calm-water mask) minus bridge, dock and boat footprints; G/B = river flow; A = format. Null without water. */
-export function settlementAnimMaskPixels(s: Settlement, style: TerrainStyle, extra?: { mask: Uint8Array; w: number; h: number } | null): { w: number; h: number; rgba: Uint8ClampedArray } | null {
+/** R = water (calm-water mask) minus bridge, dock, boat footprints and anything the top layer paints over it (`top` alpha); G/B = river flow; A = format. Null without water. */
+export function settlementAnimMaskPixels(s: Settlement, style: TerrainStyle, extra?: { mask: Uint8Array; w: number; h: number } | null, top?: { w: number; h: number; data: Uint8Array } | null): { w: number; h: number; rgba: Uint8ClampedArray } | null {
     if (!hasWater(s) && !extra) return null;
 
     const field = waterField(s, extra ?? undefined);
@@ -54,7 +54,11 @@ export function settlementAnimMaskPixels(s: Settlement, style: TerrainStyle, ext
 
             const i = at(u, v) * 4;
 
-            rgba[o] = Math.round(hard);
+            let occ = 0;
+
+            if (top) occ = top.data[Math.min(top.h - 1, Math.floor(((y + 0.5) / h) * top.h)) * top.w + Math.min(top.w - 1, Math.floor(((x + 0.5) / w) * top.w))] / 255;
+
+            rgba[o] = Math.round(hard * (1 - occ));
             rgba[o + 1] = field.flow[i];
             rgba[o + 2] = field.flow[i + 1];
             rgba[o + 3] = alpha;

@@ -58,14 +58,16 @@ precision highp float;out vec4 o;uniform sampler2D uM,uF,uT;uniform float uTime,
  vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;vec2 px=sp/uK;vec2 uv=px/uRes;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){o=vec4(0.);return;}
  o=waterColor(px,uv,uTime);}`;
 
-// Player layer: same water over the baked picture, alpha from the calm-water mask (R) so the shore matches the bake.
+// Player layer: same water over the baked picture, alpha from the calm-water mask (R) so the shore matches the bake; vignette as in the composite.
 export const SETTLEMENT_ANIM_FS = `#version 300 es
 precision highp float;out vec4 o;uniform sampler2D uM,uF,uT;uniform float uTime,uStyle;uniform vec2 uRes,uOut;
 ` + GLSL_WATER_NOISE + GLSL_WATER_COLOR + `void main(){
  vec2 uv=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut;
  vec4 w=waterColor(uv*uRes,uv,uTime);
  float a=smoothstep(.45,.55,texture(uM,uv).r)*w.a;
- o=vec4(w.rgb*a,a);}`;
+ float d=length((uv-.5)*2.)/1.41421356;float av=.36*clamp((d-.55)/.45,0.,1.);
+ vec3 vig=mix(vec3(10.,15.,5.),vec3(90.,60.,25.),uStyle)/255.;
+ o=vec4((w.rgb*(1.-av)+vig*av)*a,a);}`;
 
 const SCENE_PX = `vec2 sp=uView.xy+vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uView.z;vec2 px=sp/uK;vec2 uv=px/uRes;`;
 

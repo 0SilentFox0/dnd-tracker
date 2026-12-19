@@ -1,5 +1,6 @@
 import { settlementGround } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
 import { createSettlementPass, type SettlementPass, type SettlementView } from '@/lib/utils/canvas/terrain/settlement/pass';
+import type { TopAlpha } from '@/lib/utils/canvas/terrain/settlement/top-alpha';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainScene } from '@/types/terrain';
 
@@ -14,6 +15,7 @@ export interface LocationSync {
     hasMasks(set: MaskSet): boolean;
     draw(w: number, h: number, view: SettlementView, time: number): void;
     bake(w: number, h: number, time: number): void;
+    topAlpha(): TopAlpha | null;
     readonly animated: boolean;
     dispose(): void;
 }
@@ -48,7 +50,11 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
             scene = next;
             pass ??= createSettlementPass(gl, triVao);
 
-            if (!pass) throw new Error('terrain: settlement pass unavailable');
+            if (!pass) {
+                console.error('[terrain] settlement pass unavailable');
+
+                return;
+            }
 
             if (labels) pass.setLabels(labels);
 
@@ -78,6 +84,7 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
         hasMasks: (set) => masks === set,
         draw: (w, h, view, time) => pass?.draw({ w, h, view, time }),
         bake: (w, h, time) => pass?.renderFull(w, h, time),
+        topAlpha: () => pass?.topAlpha() ?? null,
         get animated() {
             return !!pass?.animated;
         },

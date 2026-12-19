@@ -133,7 +133,7 @@ export function createSettlementAnimRenderer(canvas: HTMLCanvasElement, mask: Se
             gl.deleteBuffer(buffer);
             gl.deleteVertexArray(vao);
             gl.deleteProgram(prog.program);
-            gl.getExtension('WEBGL_lose_context')?.loseContext();
+            // no loseContext: the layer re-creates the renderer on the same canvas and would get a dead context
         },
     };
 }
