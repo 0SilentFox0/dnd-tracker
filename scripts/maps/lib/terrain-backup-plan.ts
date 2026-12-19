@@ -1,0 +1,123 @@
+import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
+import { bucketObjectPath } from '@/lib/utils/common/image-url';
+
+export interface WorldMapRow {
+    id: string;
+    campaignId: string;
+    imageUrl: string;
+    width: number;
+    height: number;
+}
+
+export interface TerrainArtRow {
+    scene: { masks?: string[] } & Record<string, unknown>;
+    sceneVersion: number;
+    bakedUrl: string | null;
+    bakedSceneVersion: number | null;
+    animUrl: string | null;
+}
+
+export type MarkerRow = Record<string, unknown>;
+
+export interface BackupFile {
+    url: string;
+    path: string;
+    sha256: string;
+}
+
+export interface BackupManifest {
+    mapId: string;
+    campaignId: string;
+    takenAt: string;
+    worldMap: { imageUrl: string; width: number; height: number };
+    terrainArt: TerrainArtRow | null;
+    markers: MarkerRow[];
+    files: BackupFile[];
+}
+
+export const MANIFEST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+export function filesToBackup(
+    map: Pick<WorldMapRow, 'imageUrl'>,
+    art: TerrainArtRow | null
+): string[] {
+    const urls = [
+        map.imageUrl,
+        art?.bakedUrl,
+        art?.animUrl,
+        ...(art?.scene.masks ?? []),
+    ];
+
+    return [...new Set(urls.filter((u): u is string => !!u))];
+}
+
+export function protectPlan(
+    map: Pick<WorldMapRow, 'campaignId' | 'imageUrl'>,
+    newKey: string
+): { copyFrom: string; copyTo: string; setImageUrl: string } {
+    const copyFrom = bucketObjectPath(map.imageUrl, WORLD_MAPS_BUCKET);
+
+    if (!copyFrom) throw new Error('imageUrl is not in the world-maps bucket');
+
+    const ext = copyFrom.split('.').pop();
+
+    const copyTo = `${map.campaignId}/${newKey}.${ext}`;
+
+    const marker = `/${WORLD_MAPS_BUCKET}/`;
+
+    const at = map.imageUrl.indexOf(marker);
+
+    return {
+        copyFrom,
+        copyTo,
+        setImageUrl: `${map.imageUrl.slice(0, at + marker.length)}${copyTo}`,
+    };
+}
+
+export interface RestoreState {
+    worldMap: { imageUrl: string; width: number; height: number };
+    hasTerrainArt: boolean;
+    missingUrls: string[];
+}
+
+export interface RestoreActions {
+    deleteTerrainArt: boolean;
+    setWorldMap: BackupManifest['worldMap'] | null;
+    reupload: string[];
+}
+
+export function restorePlan(
+    manifest: Pick<BackupManifest, 'worldMap'>,
+    current: RestoreState
+): RestoreActions {
+    const want = manifest.worldMap;
+
+    const have = current.worldMap;
+
+    const same =
+        have.imageUrl === want.imageUrl &&
+        have.width === want.width &&
+        have.height === want.height;
+
+    return {
+        deleteTerrainArt: current.hasTerrainArt,
+        setWorldMap: same ? null : want,
+        reupload: current.missingUrls.includes(want.imageUrl)
+            ? [want.imageUrl]
+            : [],
+    };
+}
+
+export function isFreshManifest(
+    manifest: Pick<BackupManifest, 'mapId' | 'takenAt'>,
+    mapId: string,
+    now: Date,
+    maxAgeMs = MANIFEST_MAX_AGE_MS
+): boolean {
+    const age = now.getTime() - Date.parse(manifest.takenAt);
+
+    return manifest.mapId === mapId && age >= 0 && age <= maxAgeMs;
+}
+
+export const backupDirName = (mapId: string, now: Date) =>
+    `${mapId}-${now.toISOString().slice(0, 10)}`;
