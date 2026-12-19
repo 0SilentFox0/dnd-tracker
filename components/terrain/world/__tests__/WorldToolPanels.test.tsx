@@ -150,24 +150,32 @@ describe('WorldToolPanels land symbols', () => {
     });
 });
 
-describe('WorldToolPanels tone switch', () => {
+describe('WorldToolPanels scope', () => {
     afterEach(cleanup);
 
-    it('switches the atlas tone for a painted colour world and marks the current one', () => {
-        const api = { scene: { ...emptyWorldScene({ w: 1536, h: 1024 }, 'color', 1), atlasTone: 'bright' }, tool: 'world-ground', updateScene: vi.fn() };
+    it('has no map-style controls', () => {
+        setup('world-ground');
 
-        render(<WorldToolPanels api={api as never} state={state} onChange={vi.fn()} />);
+        for (const name of ['map.tone.bright', 'map.look.schematic', 'map.style.ink']) {
+            expect(screen.queryByRole('button', { name: `terrain.world.${name}` })).toBeNull();
+        }
 
-        expect(screen.getByRole('button', { name: 'terrain.world.map.tone.bright', pressed: true })).toBeTruthy();
-
-        fireEvent.click(screen.getByRole('button', { name: 'terrain.world.map.tone.inkarnate' }));
-
-        expect(api.updateScene).toHaveBeenCalledWith({ atlasTone: 'inkarnate' });
+        expect(screen.queryByLabelText('terrain.world.scale.label')).toBeNull();
     });
 
-    it('is hidden for the schematic look', () => {
-        setup('world-ground', vi.fn(), { stampLook: 'schematic' });
+    it('water has a paint/erase switch reporting the choice', () => {
+        const onChange = setup('world-water');
 
-        expect(screen.queryByRole('button', { name: 'terrain.world.map.tone.bright' })).toBeNull();
+        fireEvent.click(screen.getByRole('radio', { name: 'terrain.world.brush.erase' }));
+
+        expect(onChange).toHaveBeenCalledWith({ waterErase: true });
+    });
+
+    it('eraser offers toggle tiles for what to erase', () => {
+        const onChange = setup('world-erase');
+
+        fireEvent.click(screen.getByRole('button', { name: 'terrain.world.erase.nature' }));
+
+        expect(onChange).toHaveBeenCalledWith({ eraseNature: false });
     });
 });

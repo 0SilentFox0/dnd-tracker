@@ -3,33 +3,25 @@
 import { useTranslations } from 'next-intl';
 
 import { WorldLabelPanel } from './WorldLabelPanel';
-import { DensitySlider, EraseSwitch, type PanelProps, SizeSlider, SwatchPicker } from './WorldPanelParts';
+import { BrushBlock, type PanelProps, SwatchPicker } from './WorldPanelParts';
 import { WorldLandStampPanel, WorldSeaStampPanel } from './WorldStampPanel';
 
-import { HudChipTabs } from '@/components/hud/page';
-import { SelectField } from '@/components/ui/select-field';
+import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
+import { stampVariants } from '@/lib/constants/terrain/stamps';
 import {
     GROUND_CHANNELS,
     stampLookOf,
     WATER_CHANNELS,
     WORLD_FX_CHANNELS,
-    WORLD_SCALES,
-    type WorldScale,
     worldScaleOf,
 } from '@/lib/constants/terrain/world-channels';
 import { type TerrainEditorApi, useWorldSwatches } from '@/lib/hooks/terrain';
 import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
-import type { AtlasTone, StampLook, TerrainStyle } from '@/types/terrain';
+import { landSymbols } from '@/lib/utils/terrain/world/symbols';
 
 const GROUND_IDS = ['grass', ...GROUND_CHANNELS] as const;
 
 const PAINTED_ONLY_GROUNDS: readonly string[] = ['necrotic', 'cave'];
-
-const STYLES: TerrainStyle[] = ['color', 'ink'];
-
-const LOOKS: StampLook[] = ['painted', 'schematic'];
-
-const TONES: AtlasTone[] = ['inkarnate', 'bright'];
 
 const SHAPES = ['shape-land', 'shape-sea'] as const;
 
@@ -41,6 +33,7 @@ const TOOL_SWATCHES: Record<string, readonly WorldSwatchId[]> = {
     'world-water': WATER_CHANNELS,
     'world-fx': WORLD_FX_CHANNELS,
     'world-land-stamps': NATURE_IDS,
+    'world-erase': ['forest'],
 };
 
 export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> & { api: TerrainEditorApi }) {
@@ -58,7 +51,7 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
 
     const paintedLook = style === 'color' && look === 'painted';
 
-    const tone = api.scene.atlasTone ?? 'inkarnate';
+    const symbolThumb = stampVariants(style, landSymbols(style, look)[0] ?? '')[0];
 
     const swatches = useWorldSwatches(TOOL_SWATCHES[api.tool] ?? [], style, scale, look);
 
@@ -74,7 +67,7 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                             onSelect={(id) => onChange({ shape: id === 'shape-land' ? 'land' : 'sea' })}
                             swatches={swatches}
                         />
-                        <SizeSlider {...props} />
+                        <BrushBlock panel={props} density={false} />
                     </>
                 );
             case 'world-ground':
@@ -87,8 +80,7 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                             onSelect={(ground) => onChange({ ground })}
                             swatches={swatches}
                         />
-                        <SizeSlider {...props} />
-                        <DensitySlider {...props} />
+                        <BrushBlock panel={props} />
                     </>
                 );
             case 'world-water':
@@ -101,24 +93,20 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                             onSelect={(water) => onChange({ water })}
                             swatches={swatches}
                         />
-                        <EraseSwitch checked={state.waterErase} onChange={(waterErase) => onChange({ waterErase })} />
-                        <SizeSlider {...props} />
-                        <DensitySlider {...props} />
+                        <BrushBlock panel={props} erase={{ value: state.waterErase, onChange: (waterErase) => onChange({ waterErase }) }} />
                     </>
                 );
             case 'world-fx':
                 return (
                     <>
                         <SwatchPicker
-                            label={t('fx.label')}
+                            label={t('fx.weather')}
                             options={WORLD_FX_CHANNELS.map((id) => ({ id, name: t(`fx.names.${id}`) }))}
                             value={state.fx}
                             onSelect={(fx) => onChange({ fx })}
                             swatches={swatches}
                         />
-                        <EraseSwitch checked={state.fxErase} onChange={(fxErase) => onChange({ fxErase })} />
-                        <SizeSlider {...props} />
-                        <DensitySlider {...props} />
+                        <BrushBlock panel={props} erase={{ value: state.fxErase, onChange: (fxErase) => onChange({ fxErase }) }} />
                     </>
                 );
             case 'world-land-stamps':
@@ -130,9 +118,24 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
             case 'world-erase':
                 return (
                     <>
-                        <SizeSlider {...props} />
-                        <EraseSwitch checked={state.eraseSymbols} onChange={(eraseSymbols) => onChange({ eraseSymbols })} label={t('erase.symbols')} />
-                        <EraseSwitch checked={state.eraseNature} onChange={(eraseNature) => onChange({ eraseNature })} label={t('erase.nature')} />
+                        <SwatchGrid label={t('erase.label')} cols={2}>
+                            <SwatchTile
+                                toggle
+                                label={t('erase.symbols')}
+                                active={state.eraseSymbols}
+                                src={symbolThumb}
+                                onSelect={() => onChange({ eraseSymbols: !state.eraseSymbols })}
+                            />
+                            <SwatchTile
+                                toggle
+                                label={t('erase.nature')}
+                                active={state.eraseNature}
+                                src={swatches.get('forest')}
+                                unoptimized
+                                onSelect={() => onChange({ eraseNature: !state.eraseNature })}
+                            />
+                        </SwatchGrid>
+                        <BrushBlock panel={props} density={false} />
                     </>
                 );
             default:
@@ -140,44 +143,5 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
         }
     })();
 
-    return (
-        <div className="flex flex-col gap-3">
-            <HudChipTabs
-                ariaLabel={t('map.style.label')}
-                items={STYLES.map((key) => ({
-                    key,
-                    label: t(`map.style.${key}`),
-                    active: style === key,
-                    onSelect: () => api.updateScene({ style: key }),
-                }))}
-            />
-            <HudChipTabs
-                ariaLabel={t('map.look.label')}
-                items={LOOKS.map((key) => ({
-                    key,
-                    label: t(`map.look.${key}`),
-                    active: look === key,
-                    onSelect: () => api.updateScene({ stampLook: key }),
-                }))}
-            />
-            {paintedLook && (
-                <HudChipTabs
-                    ariaLabel={t('map.tone.label')}
-                    items={TONES.map((key) => ({
-                        key,
-                        label: t(`map.tone.${key}`),
-                        active: tone === key,
-                        onSelect: () => api.updateScene({ atlasTone: key }),
-                    }))}
-                />
-            )}
-            <SelectField
-                aria-label={t('scale.label')}
-                value={String(scale)}
-                onValueChange={(v) => api.updateScene({ worldScale: Number(v) as WorldScale })}
-                options={WORLD_SCALES.map((value) => ({ value: String(value), label: t(`scale.${value}`) }))}
-            />
-            {tool}
-        </div>
-    );
+    return <div className="flex flex-col gap-3">{tool}</div>;
 }

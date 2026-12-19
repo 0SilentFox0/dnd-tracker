@@ -8,6 +8,7 @@ import { PathDraftOverlay } from './PathDraftOverlay';
 import { createPathTool } from './PathTool';
 import { WorldPathPanel } from './WorldPathPanel';
 import { createWorldEraseTool, createWorldLandStampsTool, createWorldSeaStampsTool } from './WorldStampTools';
+import { WorldStylePanel } from './WorldStylePanel';
 import { WorldToolPanels } from './WorldToolPanels';
 import { createWorldFxTool, createWorldGroundTool, createWorldShapeTool, createWorldWaterTool } from './WorldTools';
 
@@ -19,6 +20,7 @@ type Flow = ReturnType<typeof useWorldTerrainFlow>;
 interface Props {
     flow: Flow;
     GenerateDialog?: ComponentType<GenerateWorldDialogProps>;
+    mapName?: string;
     /** Extra tools and tool panel contributed by a mode (e.g. locations). */
     mountExtras?: Pick<TerrainEditorMount, 'extraTools' | 'toolPanel'>;
 }
@@ -30,10 +32,11 @@ interface BodyProps {
     world: ReturnType<typeof useWorldTools>;
     paths: ReturnType<typeof useWorldPaths>;
     mountExtras: Props['mountExtras'];
+    mapName?: string;
 }
 
 // Tools hold stroke state, so they are built once per mounted editor (the parent keys it by scene).
-function WorldEditorBody({ editorProps, world, paths, mountExtras }: BodyProps) {
+function WorldEditorBody({ editorProps, world, paths, mountExtras, mapName }: BodyProps) {
     const isWorld = editorProps.mode === 'world';
 
     const { draft, widthOf, getRoadStyle } = paths;
@@ -75,6 +78,7 @@ function WorldEditorBody({ editorProps, world, paths, mountExtras }: BodyProps) 
         ? {
               coreTools: [],
               initialTool: 'world-shape',
+              stylePanel: (api) => <WorldStylePanel api={api} />,
               toolPanel: (api) => (
                   <>
                       <WorldToolPanels state={world.state} onChange={world.set} api={api} />
@@ -96,13 +100,13 @@ function WorldEditorBody({ editorProps, world, paths, mountExtras }: BodyProps) 
             mode={editorProps.mode}
             initialScene={editorProps.initialScene}
             initialMasks={editorProps.initialMasks}
-            mount={{ ...editorProps.mount, extraTools: tools, overlay, ...worldMount }}
+            mount={{ ...editorProps.mount, mapName, extraTools: tools, overlay, ...worldMount }}
             onClose={editorProps.onClose}
         />
     );
 }
 
-export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog, mountExtras }: Props) {
+export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog, mountExtras, mapName }: Props) {
     const { editorProps } = flow;
 
     const world = useWorldTools(flow.size);
@@ -112,7 +116,7 @@ export function WorldTerrainEditor({ flow, GenerateDialog = GenerateWorldDialog,
     return (
         <>
             <GenerateDialog dialog={flow.dialog} size={flow.size} busy={flow.busy} />
-            {editorProps && <WorldEditorBody key={editorProps.key} editorProps={editorProps} world={world} paths={paths} mountExtras={mountExtras} />}
+            {editorProps && <WorldEditorBody key={editorProps.key} editorProps={editorProps} world={world} paths={paths} mountExtras={mountExtras} mapName={mapName} />}
         </>
     );
 }
