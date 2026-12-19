@@ -114,6 +114,53 @@ describe('TerrainEditor', () => {
         expect(screen.getByRole('button', { name: 'Redo' })).toBeEnabled();
     });
 
+    it('mount.onKey runs before the core keys and swallows a handled key', async () => {
+        renderer.available = true;
+
+        const onKey = vi.fn((e: KeyboardEvent) => e.key === 'r');
+
+        await render('en', { mount: { onKey } });
+
+        const handled = fireEvent.keyDown(window, { key: 'r' });
+
+        expect(onKey).toHaveBeenCalledTimes(1);
+        expect(handled).toBe(false);
+
+        fireEvent.keyDown(window, { key: 'x' });
+
+        expect(onKey).toHaveBeenCalledTimes(2);
+    });
+
+    it('lets Escape through to the core when onKey declines it', async () => {
+        renderer.available = true;
+
+        const onClose = vi.fn();
+
+        await render('en', { mount: { onKey: () => false }, onClose });
+
+        fireEvent.keyDown(window, { key: 'Escape' });
+
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+    });
+
+    it('coreHotkeys remap the core tool keys', async () => {
+        renderer.available = true;
+
+        await render('en', { mount: { coreHotkeys: { material: 'T', eraser: 'X' }, initialTool: 'stamp' } });
+
+        const material = () => screen.getAllByRole('button', { name: /^Material/ })[0];
+
+        expect(material()).not.toHaveAttribute('aria-pressed', 'true');
+
+        fireEvent.keyDown(window, { key: 'b' });
+
+        expect(material()).not.toHaveAttribute('aria-pressed', 'true');
+
+        fireEvent.keyDown(window, { key: 't' });
+
+        await waitFor(() => expect(material()).toHaveAttribute('aria-pressed', 'true'));
+    });
+
     it('keeps the editor under StrictMode and disposes the renderer on unmount', async () => {
         renderer.available = true;
 
@@ -144,6 +191,7 @@ describe('TerrainEditor', () => {
         expect(layer.parentElement?.querySelector('canvas')).not.toBeNull();
         expect(overlay).toHaveBeenCalledWith(expect.objectContaining({ scene: expect.anything() }), {
             size: { w: 100, h: 100 },
+            scale: expect.any(Number),
         });
     });
 

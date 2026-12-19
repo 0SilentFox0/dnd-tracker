@@ -91,6 +91,8 @@ export function TerrainEditor({
 
     const coreTools = mount?.coreTools ?? CORE_TOOLS;
 
+    const hotkeys = { ...HOTKEYS, ...mount?.coreHotkeys };
+
     const [saveError, setSaveError] = useState(false);
 
     const [masks] = useState(() => {
@@ -184,6 +186,8 @@ export function TerrainEditor({
     useEditorKeys({
         rootRef,
         handle: (e) => {
+            if (mount?.onKey?.(e, editor.api)) return true;
+
             const key = e.key.toLowerCase();
 
             if (key === 'escape') {
@@ -203,7 +207,7 @@ export function TerrainEditor({
 
             if (e.metaKey || e.ctrlKey || e.altKey) return false;
 
-            const core = coreTools.find((id) => HOTKEYS[id].toLowerCase() === key);
+            const core = coreTools.find((id) => hotkeys[id].toLowerCase() === key);
 
             const custom = mount?.extraTools?.find((def) => def.hotkey.toLowerCase() === key);
 
@@ -290,7 +294,7 @@ export function TerrainEditor({
         ...coreTools.map((id) => ({
             id,
             icon: CORE_TOOL_ICONS[id],
-            hotkey: HOTKEYS[id],
+            hotkey: hotkeys[id],
             name: t(`tools.${id}.name`),
             hint: t(`tools.${id}.hint`),
         })),
@@ -409,7 +413,7 @@ export function TerrainEditor({
                             ? { size: brush.size, dashed: tool === 'eraser' }
                             : (mount?.extraTools?.find((def) => def.id === tool)?.cursor?.(editor.api) ?? null)
                     }
-                    overlay={mount?.overlay?.(editor.api, { size })}
+                    overlay={mount?.overlay?.(editor.api, { size, scale: viewport.cssScale })}
                 />
             </div>
         </FullscreenOverlay>,

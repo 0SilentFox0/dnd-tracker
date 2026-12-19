@@ -356,7 +356,9 @@
   },
   "location": {
     "tools": {
-      "idle": "View"
+      "idle": "View",
+      "place": "Build",
+      "erase": "Eraser"
     },
     "generate": {
       "title": "Generate a settlement",
@@ -442,6 +444,19 @@
       "city": "City",
       "capital": "Capital"
     },
-    "compassNorth": "N"
+    "compassNorth": "N",
+    "reason": {
+      "edge": "Too close to the edge",
+      "occupied": "Spot is taken",
+      "water": "Water here",
+      "road": "Road here",
+      "field": "Field here",
+      "wall": "Too close to the wall",
+      "tree": "A tree is here",
+      "needWater": "Needs water nearby"
+    },
+    "hint": {
+      "groupOnlyHouses": "The stroke works for houses, farms and trees only"
+    }
   }
 }

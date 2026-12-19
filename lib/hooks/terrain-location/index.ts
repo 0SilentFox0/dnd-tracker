@@ -6,4 +6,6 @@ export {
     useTerrainEntrySession,
 } from './TerrainEntryHost';
 export { useLocationGenerator } from './useLocationGenerator';
+export { useSettlementTextures } from './useSettlementTextures';
+export { DEFAULT_SETTLEMENT_TOOL_STATE, type SettlementTools, type SettlementToolState, useSettlementTools } from './useSettlementTools';
 export { useTerrainEntryFlow } from './useTerrainEntryFlow';

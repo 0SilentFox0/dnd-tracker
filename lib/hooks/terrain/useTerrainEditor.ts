@@ -65,8 +65,11 @@ export interface TerrainEditorApi {
     readonly tool: string;
     /** Maps a screen-space cursor point to the ground under it (oblique relief); identity otherwise. */
     ground?: (p: TerrainPoint) => TerrainPoint;
-    /** Merges `patch` into the draft and, unless `undoable: false`, records one undo step. */
-    updateScene: (patch: Partial<TerrainScene>, opts?: { undoable?: boolean }) => void;
+    /**
+     * Merges `patch` into the draft and, unless `undoable: false`, records one undo step.
+     * `before` overrides the recorded "before" so a multi-commit stroke undoes as one step.
+     */
+    updateScene: (patch: Partial<TerrainScene>, opts?: { undoable?: boolean; before?: Partial<TerrainScene> }) => void;
     /** Index of `id` in `scene.materials`, appending it (and a mask if needed); -1 when all 16 slots are taken. */
     ensureMaterial: (id: MaterialId) => number;
     /**
@@ -312,7 +315,7 @@ export function useTerrainEditor({
         commitScene({ ...current, ...patch });
 
         if (opts?.undoable !== false)
-            history.push({ kind: 'scene', before, after: patch });
+            history.push({ kind: 'scene', before: opts?.before ?? before, after: patch });
 
         markChanged();
     };

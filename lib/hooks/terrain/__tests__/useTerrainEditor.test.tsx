@@ -138,6 +138,25 @@ describe('useTerrainEditor', () => {
 
         expect(hook.result.current.sceneDraft.seed).toBe(1);
     });
+    it('updateScene({ before }) makes a multi-commit stroke undo as one step', () => {
+        const hook = renderHook(() =>
+            useTerrainEditor({
+                scene: emptyScene('world', { w: 100, h: 100 }, 'color', 1, 'grass'),
+                masks: createMaskSet(100, 100, 1),
+                mode: 'world',
+            })
+        );
+
+        act(() => hook.result.current.api.updateScene({ seed: 5 }, { undoable: false }));
+        act(() => hook.result.current.api.updateScene({ seed: 9 }, { undoable: false }));
+        act(() => hook.result.current.api.updateScene({ seed: 9 }, { before: { seed: 1 } }));
+
+        act(() => hook.result.current.undo());
+
+        expect(hook.result.current.sceneDraft.seed).toBe(1);
+        expect(hook.result.current.canUndo).toBe(false);
+    });
+
     it('beginMaskEdit writes are dirty-tracked and undone as one step', () => {
         const { hook, masks, onMasksChanged } = setup();
 

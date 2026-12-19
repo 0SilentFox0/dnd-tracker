@@ -1,28 +1,34 @@
 'use client';
 
 import { useMemo } from 'react';
-import { MousePointer2 } from 'lucide-react';
 
 import { GenerateLocationDialog } from './GenerateLocationDialog';
+import { SettlementGhostOverlay } from './SettlementGhostOverlay';
+import { createSettlementTools, PLACE_TOOL_ID } from './settlementTools';
 
 import { TerrainEditor } from '@/components/terrain/editor/TerrainEditor';
-import type { TerrainToolDef, useWorldTerrainFlow } from '@/lib/hooks/terrain';
+import type { useWorldTerrainFlow } from '@/lib/hooks/terrain';
+import { useSettlementTextures, useSettlementTools } from '@/lib/hooks/terrain-location';
+import { useTranslator } from '@/lib/i18n/use-translator';
+import { settlementScale } from '@/lib/utils/terrain/settlement/scene';
 
 type Flow = ReturnType<typeof useWorldTerrainFlow>;
 
-const IDLE_TOOL: TerrainToolDef = {
-    id: 'settlement-idle',
-    icon: MousePointer2,
-    hotkey: 'H',
-    labelKey: 'location.tools.idle',
-    onPointer: () => {},
-};
-
-/** Settlement editor shell: generator, save and bake; the object tools join in the editing tasks. */
+/** Settlement editor shell: generator, save and bake, plus the place/erase tools with their ghost overlay. */
 export function SettlementEditor({ flow }: { flow: Flow }) {
     const { editorProps } = flow;
 
-    const tools = useMemo(() => [IDLE_TOOL], []);
+    const t = useTranslator('terrain');
+
+    const tools = useSettlementTools();
+
+    const tex = useSettlementTextures();
+
+    const { setGhost, set, setStatus, ref } = tools;
+
+    const toolset = useMemo(() => createSettlementTools({ ref, set, setGhost, setStatus }), [ref, set, setGhost, setStatus]);
+
+    const extraTools = useMemo(() => [toolset.place, toolset.erase], [toolset]);
 
     return (
         <>
@@ -34,7 +40,24 @@ export function SettlementEditor({ flow }: { flow: Flow }) {
                     mode="location"
                     initialScene={editorProps.initialScene}
                     initialMasks={editorProps.initialMasks}
-                    mount={{ ...editorProps.mount, coreTools: [], extraTools: tools, initialTool: IDLE_TOOL.id }}
+                    mount={{
+                        ...editorProps.mount,
+                        coreTools: [],
+                        extraTools,
+                        initialTool: PLACE_TOOL_ID,
+                        onKey: toolset.onKey,
+                        overlay: (api, view) =>
+                            api.scene.settlement && (
+                                <SettlementGhostOverlay
+                                    ghost={api.tool === PLACE_TOOL_ID ? tools.ghost : null}
+                                    tex={tex}
+                                    style={api.scene.style}
+                                    k={settlementScale(api.scene)}
+                                    scale={view.scale}
+                                    reasonLabel={tools.ghost?.reason ? t(`location.reason.${tools.ghost.reason}`) : null}
+                                />
+                            ),
+                    }}
                     onClose={editorProps.onClose}
                 />
             )}
