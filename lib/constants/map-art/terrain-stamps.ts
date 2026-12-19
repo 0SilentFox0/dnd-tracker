@@ -55,6 +55,7 @@ const CELLS: Readonly<Record<string, number>> = {
     'wm-castle-elf': 6,
     'wm-castle-necro': 6,
     'wm-palace-east': 6,
+    'wm-camp-orc': 5,
     'wm-city': 8,
     'wm-town': 6,
     'wm-port': 7,

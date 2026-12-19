@@ -14,7 +14,7 @@ const REAL_ROOT = 'public/assets/terrain/stamps';
 
 const MAX_STAMP_BYTES = 60 * 1024;
 
-const MAX_STYLE_BYTES = 6 * 1024 * 1024;
+const MAX_STYLE_BYTES = 6.5 * 1024 * 1024;
 
 const STYLES = ['color', 'ink'] as const;
 

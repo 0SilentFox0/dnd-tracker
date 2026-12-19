@@ -247,6 +247,10 @@
     "baseScale": 0.44,
     "footprint": 0.0483
   },
+  "wm-camp-orc": {
+    "baseScale": 0.242,
+    "footprint": 0.0246
+  },
   "wm-castle": {
     "baseScale": 0.251,
     "footprint": 0.028

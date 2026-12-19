@@ -762,6 +762,17 @@
         "baseScale": 0.44,
         "footprint": 0.0483
       },
+      "wm-camp-orc": {
+        "variants": [
+          "/assets/terrain/stamps/color/wm-camp-orc/00.webp",
+          "/assets/terrain/stamps/color/wm-camp-orc/01.webp",
+          "/assets/terrain/stamps/color/wm-camp-orc/02.webp",
+          "/assets/terrain/stamps/color/wm-camp-orc/03.webp",
+          "/assets/terrain/stamps/color/wm-camp-orc/04.webp"
+        ],
+        "baseScale": 0.242,
+        "footprint": 0.0246
+      },
       "wm-castle": {
         "variants": [
           "/assets/terrain/stamps/color/wm-castle/00.webp",
@@ -1655,6 +1666,17 @@
         ],
         "baseScale": 0.44,
         "footprint": 0.0483
+      },
+      "wm-camp-orc": {
+        "variants": [
+          "/assets/terrain/stamps/ink/wm-camp-orc/00.webp",
+          "/assets/terrain/stamps/ink/wm-camp-orc/01.webp",
+          "/assets/terrain/stamps/ink/wm-camp-orc/02.webp",
+          "/assets/terrain/stamps/ink/wm-camp-orc/03.webp",
+          "/assets/terrain/stamps/ink/wm-camp-orc/04.webp"
+        ],
+        "baseScale": 0.242,
+        "footprint": 0.0246
       },
       "wm-castle": {
         "variants": [

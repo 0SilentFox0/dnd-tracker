@@ -37,6 +37,7 @@ export const STAMP_BLOCKING: Readonly<Record<string, { sight?: true }>> = {
     'wm-castle-elf': { sight: true },
     'wm-castle-necro': { sight: true },
     'wm-palace-east': { sight: true },
+    'wm-camp-orc': {},
     'wm-hill': {},
     'wm-ruins': {},
     lighthouse: { sight: true },
