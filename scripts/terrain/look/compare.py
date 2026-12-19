@@ -3,7 +3,6 @@ import argparse, json, os, sys
 import numpy as np
 from PIL import Image
 
-REF = '/Users/silentfox/Work/terrain-src/audit-2026-12-18/ref-inkarnate-arturia.webp'
 BAKED = os.path.join(os.path.dirname(__file__), '../../../.superpowers/sdd/2026-12-18-terrain-rework-b2-atlas/tools/art_baked.webp')
 REGIONS = {'forest': (420, 220, 520, 300), 'snow': (230, 200, 330, 300), 'desert': (680, 180, 780, 260),
            'sea': (20, 450, 120, 550), 'faewood': (350, 600, 450, 650)}
@@ -92,8 +91,8 @@ def write_images(ref, ours, out, tag):
     sheet.save(os.path.join(out, f'{tag}-crops.jpg'), quality=90)
 
 
-def self_test():
-    ref = Image.open(REF).convert('RGB')
+def self_test(ref_path):
+    ref = Image.open(ref_path).convert('RGB')
     a = measure(ref)
     ours = load_ours(BAKED, ref.size, (56, 911))
     b = measure(ours)
@@ -106,13 +105,13 @@ def self_test():
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--ref'); p.add_argument('--ours')
+    p.add_argument('--ref', required=True, help='path to the reference image'); p.add_argument('--ours')
     p.add_argument('--crop', help='ox,cw in scene units (x4 in the baked image); omit to resize the whole image')
     p.add_argument('--out', default='.'); p.add_argument('--tag', default='cmp')
     p.add_argument('--self-test', action='store_true')
     a = p.parse_args()
     if a.self_test:
-        return self_test()
+        return self_test(a.ref)
     ref = Image.open(a.ref).convert('RGB')
     crop = tuple(int(x) for x in a.crop.split(',')) if a.crop else None
     ours = load_ours(a.ours, ref.size, crop) if a.ours != a.ref or crop else ref

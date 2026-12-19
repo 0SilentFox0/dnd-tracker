@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import { cachedSwatches, renderMaterialSwatches } from '@/lib/utils/canvas/terrain/swatches';
 import type { MaterialId, TerrainStyle } from '@/types/terrain';
@@ -14,11 +14,13 @@ export function useMaterialSwatches(ids: readonly MaterialId[], style: TerrainSt
         map: cachedSwatches(ids, style),
     }));
 
+    const render = useEffectEvent(() => renderMaterialSwatches(ids, style));
+
     useEffect(() => {
         let cancelled = false;
 
         const run = () => {
-            void renderMaterialSwatches(ids, style).then((map) => {
+            void render().then((map) => {
                 if (!cancelled) setRendered({ key, map });
             });
         };
@@ -33,7 +35,6 @@ export function useMaterialSwatches(ids: readonly MaterialId[], style: TerrainSt
             if (hasIdle) window.cancelIdleCallback(handle);
             else window.clearTimeout(handle);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` encodes ids and style
     }, [key]);
 
     return rendered.key === key ? rendered.map : new Map();

@@ -116,7 +116,7 @@ void main(){
  float calm=1.-max(dpF,icF);
  vec3 col;
  if(uStyle<.5){
-  if(uLook>.5){col=atlasColor(px,vUv,land,w,wm,dpx,f,shadow,calm,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,nec,cav,fo,mo,inner,icF,cuF,lgF);}else{
+  if(uLook>.5){col=atlasColor(px,vUv,land,w,wm,dpx,f,shadow,calm,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,nec,cav,fo,icF,cuF,lgF);}else{
   vec3 sea=tex2(tSea,px,300.);float sl=lum(sea);
   vec3 deep=vec3(.13,.29,.42),shal=vec3(.33,.58,.64);
   float ft=uTime*(1.-.6*cuF),fz=1.+.5*cuF;float flow=fbm(px/(150.*fz)+vec2(ft*.035,ft*.02))+fbm(px/(70.*fz)-vec2(ft*.05,-ft*.03))*.5;

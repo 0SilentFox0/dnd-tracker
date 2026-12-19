@@ -20,28 +20,6 @@ const PAINTED_IMAGE: Record<TerrainStyle, Record<string, { w: number; h: number;
     },
 };
 
-/** Procedural sprite prototype sizes (mirrors SPRITE_PROTO_SIZE / INK_PROTO_SIZE in the canvas layer). */
-const SCHEMATIC_SIZE: Record<TerrainStyle, Record<string, { w: number; h: number }>> = {
-    color: { tree: { w: 26, h: 28 }, pine: { w: 22, h: 32 }, mountain: { w: 70, h: 56 } },
-    ink: { tree: { w: 24, h: 28 }, pine: { w: 20, h: 30 }, mountain: { w: 70, h: 56 } },
-};
-
-/** Share of a procedural sprite's box that is drawn. */
-export const SCHEMATIC_OPAQUE = 0.6;
-
-/** Opaque area of a painted category at s = 1 in ref px (scene long side = WORLD_REF_EDGE). */
-export function paintedOpaqueArea(style: TerrainStyle, cat: string): number {
-    const img = PAINTED_IMAGE[style][cat];
-
-    const base = STAMP_CATALOG[style][cat]?.baseScale;
-
-    if (!img || base === undefined) return 0;
-
-    const k = (base * WORLD_REF_EDGE) / STAMP_REF_SIZE;
-
-    return img.w * k * img.h * k * img.opaque;
-}
-
 /** Image size of a painted category at s = 1 in ref px (scene long side = WORLD_REF_EDGE). */
 export function paintedRefSize(style: TerrainStyle, cat: string): { w: number; h: number } | null {
     const img = PAINTED_IMAGE[style][cat];
@@ -53,10 +31,4 @@ export function paintedRefSize(style: TerrainStyle, cat: string): { w: number; h
     const k = (base * WORLD_REF_EDGE) / STAMP_REF_SIZE;
 
     return { w: img.w * k, h: img.h * k };
-}
-
-export function schematicOpaqueArea(style: TerrainStyle, cat: string): number {
-    const s = SCHEMATIC_SIZE[style][cat];
-
-    return s ? s.w * s.h * SCHEMATIC_OPAQUE : 0;
 }

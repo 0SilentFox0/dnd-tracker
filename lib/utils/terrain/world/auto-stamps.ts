@@ -10,7 +10,7 @@ import type { StampLook, TerrainStyle } from '@/types/terrain';
 
 export type { AutoStamp, AutoStampKind } from './auto-stamp-types';
 export type { PaintedCategory } from './painted-pick';
-export { paintedForest, paintedMount, type PaintedPick, SNOW_LEVEL } from './painted-pick';
+export { SNOW_LEVEL } from './painted-pick';
 
 export const PAINTED_CATEGORIES: readonly string[] = [
     'tree',

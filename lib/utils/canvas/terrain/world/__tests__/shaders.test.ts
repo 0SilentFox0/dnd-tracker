@@ -125,9 +125,10 @@ describe('world shaders atlas look', () => {
         expect(STAMP_FS).toContain('rgb*=STAMP_MUL');
     });
 
-    it('has no massif region and keeps the mountain mask parameter', () => {
+    it('has no massif region and no dead atlas parameters', () => {
         expect(WORLD_FS).not.toContain('MASSIF_');
-        expect(WORLD_FS).toContain('crs,nec,cav,fo,mo,inner');
+        expect(WORLD_FS).toContain('crs,nec,cav,fo,icF');
+        expect(WORLD_FS).not.toContain('fo,mo,inner');
     });
 
     it('fx boosts storm and sandstorm over land only in the atlas look', () => {

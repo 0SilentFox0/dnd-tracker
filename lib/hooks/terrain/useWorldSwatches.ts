@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import type { WorldScale } from '@/lib/constants/terrain/world-channels';
 import { cachedWorldSwatches, renderWorldSwatches, type WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
@@ -20,11 +20,13 @@ export function useWorldSwatches(
         map: cachedWorldSwatches(ids, style, worldScale, look),
     }));
 
+    const render = useEffectEvent(() => renderWorldSwatches(ids, style, worldScale, undefined, look));
+
     useEffect(() => {
         let cancelled = false;
 
         const run = () => {
-            void renderWorldSwatches(ids, style, worldScale, undefined, look).then((map) => {
+            void render().then((map) => {
                 if (!cancelled) setRendered({ key, map });
             });
         };
@@ -39,7 +41,6 @@ export function useWorldSwatches(
             if (hasIdle) window.cancelIdleCallback(handle);
             else window.clearTimeout(handle);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` encodes ids, style, scale and look
     }, [key]);
 
     return rendered.key === key ? rendered.map : new Map();

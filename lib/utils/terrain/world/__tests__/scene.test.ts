@@ -151,7 +151,7 @@ describe('world scene', () => {
 
         const old = emptyWorldScene({ w: 300, h: 200 }, 'color', 5);
 
-        old.materials = WORLD_CHANNELS.slice(0, 27) as never;
+        old.materials = WORLD_CHANNELS.slice(0, 27);
         expect(keepsWorldMasks(old)).toBe(true);
         expect(normalizeWorldScene(old).materials).toEqual([...WORLD_CHANNELS]);
 

@@ -57,7 +57,7 @@ export const GLSL_ATLAS = `
 ${GLSL_ATLAS_GRADE}
 ${GLSL_ATLAS_WATER}
 ${GLSL_ATLAS_CLOUDS}
-vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float nec,float cav,float fo,float mo,float inner){
+vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float nec,float cav,float fo){
  float lg=lum(tex2a(0.,px,210.)),ld=lum(tex2a(2.,px,240.)),lw=lum(tex2a(5.,px,200.));
  float dryM=max(max(des,sav),bad),wetM=max(jun,swp);
  float tl=mix(mix(lg,lw,wetM),ld,dryM);
@@ -95,7 +95,7 @@ vec3 atlasLand(vec2 px,float ht,float dpx,vec4 sd,float f,float n,float snw,floa
  gr*=mix(SHADE_LO,SHADE_HI,sd.r)*(1.-SHADE_CAST*(1.-sd.g))*(1.-SHADE_CAVITY*occ);
  return gr;
 }
-vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,float shadow,float calm,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float nec,float cav,float fo,float mo,float inner,float icF,float cuF,float lgF){
+vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,float shadow,float calm,float n,float snw,float des,float swp,float jun,float sav,float vol,float bad,float ash,float stp,float gmo,float crs,float nec,float cav,float fo,float icF,float cuF,float lgF){
  vec4 sd=vec4(.67,1.,.5,0.);
  float ht=.12;
  if(uRelief>.5){
@@ -105,7 +105,7 @@ vec3 atlasColor(vec2 px,vec2 vUv,float land,float w,float wm,float dpx,float f,f
   vec4 t=floor(texture(uHeight,vUv)*255.+.5);
   ht=(t.r*256.+t.g)/65535.*2.;
  }
- vec3 col=mix(atlasWater(px,w,wm,dpx,land,shadow,calm,icF,cuF,lgF),atlasLand(px,ht,dpx,sd,f,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,nec,cav,fo,mo,inner),land);
+ vec3 col=mix(atlasWater(px,w,wm,dpx,land,shadow,calm,icF,cuF,lgF),atlasLand(px,ht,dpx,sd,f,n,snw,des,swp,jun,sav,vol,bad,ash,stp,gmo,crs,nec,cav,fo),land);
  col=mix(col,PAL_COAST_INK,COAST_INK*(1.-smoothstep(0.,COAST_INK_PX,dpx)));
  col*=1.-SHADE_EDGE*land*(1.-smoothstep(.5,3.,dpx));
  col*=1.-mix(.15,SHADE_VIGNETTE,land)*smoothstep(.3,.8,length(vUv-.5));

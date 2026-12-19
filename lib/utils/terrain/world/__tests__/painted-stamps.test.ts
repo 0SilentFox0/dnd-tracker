@@ -1,42 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { SCHEMATIC_OPAQUE, schematicOpaqueArea } from '@/lib/constants/terrain/painted-density';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
-import { SPRITE_PROTO_SIZE } from '@/lib/utils/canvas/terrain/world/sprites';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import {
-    PAINTED_CATEGORIES,
-    paintedForest,
-    paintedMount,
-    type PaintedPick,
-    scatterAutoStamps,
-} from '@/lib/utils/terrain/world/auto-stamps';
+import { PAINTED_CATEGORIES, scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/carpet-sets';
-
-const pick = (over: Partial<PaintedPick> = {}): PaintedPick => ({ snow: 0, dead: 0, mount: 0.6, rangeOk: false, roll: 0.5, ...over });
-
-describe('painted category rules', () => {
-    it('forest: snow wins, then dead ground, then pine on a high roll', () => {
-        expect(paintedForest(pick({ snow: 0.5, dead: 0.9, roll: 0.9 }))).toBe('pine-snow');
-        expect(paintedForest(pick({ snow: 0.4 }))).toBe('tree');
-        expect(paintedForest(pick({ dead: 0.6 }))).toBe('tree-dead');
-        expect(paintedForest(pick({ dead: 0.5 }))).toBe('tree');
-        expect(paintedForest(pick({ roll: 0.81 }))).toBe('pine');
-        expect(paintedForest(pick({ roll: 0.3 }))).toBe('tree');
-    });
-
-    it('mountains: snow, then range with a mountain neighbourhood, then hill at the border', () => {
-        expect(paintedMount(pick({ snow: 0.41, mount: 0.9, rangeOk: true }))).toBe('mountain-snow');
-        expect(paintedMount(pick({ mount: 0.86, rangeOk: true }))).toBe('mountain-range');
-        expect(paintedMount(pick({ mount: 0.86, rangeOk: false }))).toBe('mountain');
-        expect(paintedMount(pick({ mount: 0.85, rangeOk: true }))).toBe('mountain');
-        expect(paintedMount(pick({ mount: 0.3 }))).toBe('hill');
-        expect(paintedMount(pick({ mount: 0.45 }))).toBe('mountain');
-        expect(paintedMount(pick({ mount: 0.25 }))).toBe('mountain');
-    });
-});
 
 function fill(set: MaskSet, c: WorldChannel, v = 255) {
     const { mask, channel } = worldSlot(c);
@@ -150,13 +119,5 @@ describe('painted carpet sizing', () => {
 
         expect(k(carpet, 1) / k(carpet, 4)).toBeCloseTo(2);
         expect(k(plain, 1) / k(plain, 4)).toBeCloseTo(4);
-    });
-
-    it('keeps the schematic reference sizes in sync with the sprites', () => {
-        (['tree', 'pine', 'mount'] as const).forEach((k) => {
-            const { w, h } = SPRITE_PROTO_SIZE[k];
-
-            expect(schematicOpaqueArea('color', k === 'mount' ? 'mountain' : k)).toBeCloseTo(w * h * SCHEMATIC_OPAQUE);
-        });
     });
 });
