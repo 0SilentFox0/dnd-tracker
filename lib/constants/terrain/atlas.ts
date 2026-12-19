@@ -61,6 +61,9 @@ export const ATLAS_CARPET = {
     clusterCells: 3,
     maxStamps: 30000,
     scale: 0.65,
+    clearK: 1.1,
+    miniPx: 144,
+    atlasPad: 8,
     // Weights per layer; a biome whose weights sum below 1 thins out (the remainder draws nothing).
     sets: {
         forest: {

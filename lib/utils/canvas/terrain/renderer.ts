@@ -289,9 +289,12 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement): TerrainRendere
         stampData = batch.data;
         stampCount = batch.count;
 
-        if (!atlasTex) atlasTex = createTexture(gl);
+        if (!atlasTex) {
+            atlasTex = createTexture(gl, { mipmap: true });
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3);
+        }
 
-        if (stampCount > 0) uploadImage(gl, atlasTex, batch.atlas, { premultiply: true });
+        if (stampCount > 0) uploadImage(gl, atlasTex, batch.atlas, { premultiply: true, mipmap: true });
 
         gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
         gl.bufferData(gl.ARRAY_BUFFER, stampData, gl.DYNAMIC_DRAW);

@@ -1,10 +1,14 @@
 import { stampImage } from '@/lib/constants/terrain';
-import { STAMP_LAND_TINT } from '@/lib/constants/terrain/atlas';
+import { ATLAS_CARPET, STAMP_LAND_TINT } from '@/lib/constants/terrain/atlas';
+import { SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world-channels';
+import { clearAroundSymbols } from '@/lib/utils/canvas/terrain/stamp-clear';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export const STAMP_STRIDE = 16;
+
+export const isSeaStamp = (t: string) => (SEA_STAMP_CATEGORIES as readonly string[]).includes(t);
 
 const ATLAS_WIDTH = 2048;
 
@@ -17,6 +21,8 @@ interface AtlasEntry {
     v1: number;
     w: number;
     h: number;
+    nw: number;
+    nh: number;
 }
 
 function sourceSize(src: TexImageSource): { w: number; h: number } {
@@ -74,26 +80,40 @@ export function buildStampBatch(
 
     let rowH = 0;
 
-    const placed: { name: string; x: number; y: number; src: TexImageSource }[] = [];
+    const placed: { name: string; x: number; y: number; w: number; h: number; src: TexImageSource }[] = [];
 
-    for (const name of new Set([...names, ...auto.map((a) => a.name)])) {
+    const handNames = new Set(names);
+
+    const pad = ATLAS_CARPET.atlasPad;
+
+    const kept = stampGradeOn(scene) ? clearAroundSymbols(auto, stamps, style, sceneSize) : auto;
+
+    for (const name of new Set([...names, ...kept.map((a) => a.name)])) {
         const src = name ? images.get(name) : undefined;
 
         if (!name || !src) continue;
 
-        const { w, h } = sourceSize(src);
+        const nat = sourceSize(src);
 
-        if (cx + w + 2 > ATLAS_WIDTH) {
+        const mini = !handNames.has(name) && Math.max(nat.w, nat.h) > ATLAS_CARPET.miniPx;
+
+        const k = mini ? ATLAS_CARPET.miniPx / Math.max(nat.w, nat.h) : 1;
+
+        const w = Math.max(1, Math.round(nat.w * k));
+
+        const h = Math.max(1, Math.round(nat.h * k));
+
+        if (cx + w + pad > ATLAS_WIDTH) {
             cx = 0;
-            cy += rowH + 2;
+            cy += rowH + pad;
             rowH = 0;
         }
 
         if (cy + h > ATLAS_MAX_HEIGHT) continue;
 
-        placed.push({ name, x: cx, y: cy, src });
-        entries.set(name, { u0: cx, v0: cy, u1: cx + w, v1: cy + h, w, h });
-        cx += w + 2;
+        placed.push({ name, x: cx, y: cy, w, h, src });
+        entries.set(name, { u0: cx, v0: cy, u1: cx + w, v1: cy + h, w, h, nw: nat.w, nh: nat.h });
+        cx += w + pad;
         rowH = Math.max(rowH, h);
     }
 
@@ -103,7 +123,10 @@ export function buildStampBatch(
 
     const ctx = atlas.getContext('2d');
 
-    if (ctx) placed.forEach((p) => ctx.drawImage(p.src as CanvasImageSource, p.x, p.y));
+    if (ctx) {
+        ctx.imageSmoothingQuality = 'high';
+        placed.forEach((p) => ctx.drawImage(p.src as CanvasImageSource, p.x, p.y, p.w, p.h));
+    }
 
     interface Item {
         name: string;
@@ -130,7 +153,9 @@ export function buildStampBatch(
 
         const cells = resolved[i]?.cells;
 
-        const draw = stampDrawSize(e, s.s, sceneSize);
+        const graded = seat && !isSeaStamp(s.t);
+
+        const draw = stampDrawSize({ w: e.nw, h: e.nh }, s.s, sceneSize);
 
         items.push({
             name,
@@ -140,17 +165,17 @@ export function buildStampBatch(
             h: cells ? cells.rows * cellPx * s.s : draw.h,
             r: s.r,
             f: s.f ? 1 : 0,
-            tint: seat ? [...STAMP_LAND_TINT] : [0, 0, 0],
-            grade: seat ? 1 : 0,
+            tint: graded ? [...STAMP_LAND_TINT] : [0, 0, 0],
+            grade: graded ? 1 : 0,
         });
     });
 
-    auto.forEach((a) => {
+    kept.forEach((a) => {
         const e = entries.get(a.name);
 
         if (!e) return;
 
-        const size = a.k === undefined ? a : stampDrawSize(e, a.k, sceneSize);
+        const size = a.k === undefined ? a : stampDrawSize({ w: e.nw, h: e.nh }, a.k, sceneSize);
 
         items.push({ name: a.name, x: a.x, y: a.y, w: size.w, h: size.h, r: 0, f: a.f ?? 0, tint: a.tint ?? [0, 0, 0], grade: a.tint ? (a.grade ?? 1) : 0 });
     });

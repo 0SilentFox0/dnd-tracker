@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 
-import { buildStampBatch, shadowInstanceCount, STAMP_STRIDE } from '../stamp-batch';
+import { buildStampBatch, isSeaStamp, shadowInstanceCount, STAMP_STRIDE } from '../stamp-batch';
 
+import { ATLAS_CARPET, STAMP_LAND_TINT } from '@/lib/constants/terrain/atlas';
+import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
@@ -69,5 +71,59 @@ describe('buildStampBatch grading', () => {
         expect(batch.data[STAMP_STRIDE + 15]).toBe(1);
         expect(batch.data[2 * STAMP_STRIDE + 15]).toBe(0);
         expect(shadowInstanceCount(batch.data)).toBe(2);
+    });
+});
+
+describe('carpet clearance, atlas packing and sea symbols', () => {
+    const big = { width: 256, height: 256 } as unknown as TexImageSource;
+
+    const castleFile = stampVariants('color', 'castle')[0];
+
+    const castle = { t: 'castle', v: 0, x: 700, y: 700, s: STAMP_CATALOG.color.castle.baseScale, r: 0 };
+
+    const radius = (STAMP_CATALOG.color.castle.footprint * 1536) / 2;
+
+    const tree = (x: number, y: number) => ({ name: '/t.webp', x, y, w: 0, h: 0, k: 0.3, f: 0 as const });
+
+    it('drops carpet stamps inside a symbol footprint and keeps those beyond 1.2x', () => {
+        const batch = buildStampBatch(scene, [castle], new Map([[castleFile, big], ['/t.webp', big]]), [
+            tree(700 + radius * 0.5, 700),
+            tree(700 + radius * 1.2, 700),
+            { name: '/t.webp', x: 700, y: 700, w: 5, h: 5 },
+        ]);
+
+        expect(batch.count).toBe(3);
+    });
+
+    it('paints land symbols with the land tint and leaves sea symbols ungraded', () => {
+        const batch = buildStampBatch(scene, [castle], new Map([[castleFile, big]]));
+
+        expect([...batch.data.slice(12, 16)].map((n) => +n.toFixed(2))).toEqual([...STAMP_LAND_TINT, 1].map((n) => +n.toFixed(2)));
+        expect(['ship', 'sea-rocks', 'lighthouse', 'sea-monster'].every(isSeaStamp)).toBe(true);
+        expect(isSeaStamp('castle')).toBe(false);
+    });
+
+    it('keeps a full carpet category set within a 2048 px atlas and draws minified entries at natural size', () => {
+        const names = Array.from({ length: 25 }, (_, c) => Array.from({ length: 6 }, (_, v) => `/c${c}-${v}.webp`)).flat();
+
+        const batch = buildStampBatch(scene, [], new Map(names.map((n) => [n, big])), names.map((name, i) => ({ name, x: i, y: i, w: 0, h: 0, k: 0.5, f: 0 as const })));
+
+        expect(batch.atlas.height).toBeLessThanOrEqual(2048);
+        expect(batch.count).toBe(150);
+
+        const u = batch.data[8] * 2048;
+
+        const uEnd = batch.data[10] * 2048;
+
+        expect(uEnd - u).toBeLessThanOrEqual(ATLAS_CARPET.miniPx);
+        expect(batch.data[2]).toBeCloseTo(256 * 0.5 * (1536 / 2048));
+    });
+
+    it('packs a name used by a hand stamp at full resolution', () => {
+        const batch = buildStampBatch(scene, [{ t: 'castle', v: 0, x: 1, y: 1, s: 0.3, r: 0 }], new Map([[castleFile, big]]), [
+            { name: castleFile, x: 9, y: 9, w: 0, h: 0, k: 0.3, f: 0 },
+        ]);
+
+        expect(Math.round((batch.data[10] - batch.data[8]) * 2048)).toBe(256);
     });
 });
